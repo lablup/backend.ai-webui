@@ -335,7 +335,7 @@ test.describe(
 
 #### Base Infrastructure
 
-- Feature-based directory structure (auth, user, vfolder, session, serving, etc.)
+- Console- and page-based directory structure (`admin/`, `project-admin/`, `project/`, `common/`; see "Directory Structure")
 - Base POM classes (BasePage, BaseModal)
 - Consistent tag strategy (@smoke, @critical, @regression)
 - Standardized naming conventions
