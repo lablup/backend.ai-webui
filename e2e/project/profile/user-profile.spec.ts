@@ -486,7 +486,7 @@ test.describe(
     // Password
     // =========================================================================
     test.describe('Password', () => {
-      test('Password fields are present without original password field', async ({
+      test('Password fields are present including the original password field', async ({
         page,
         request,
       }) => {
@@ -495,17 +495,20 @@ test.describe(
 
         const modal = profileModal(page);
 
+        // Changing the password requires the current one (#12017), so the
+        // "Original password" field must be present exactly once.
+        await expect(
+          modal.getByRole('textbox', { name: /original password/i }),
+        ).toHaveCount(1);
+        await expect(
+          modal.getByRole('textbox', { name: 'Original password', exact: true }),
+        ).toBeVisible();
         await expect(
           modal.getByRole('textbox', { name: 'New Password', exact: true }),
         ).toBeVisible();
         await expect(
           modal.getByRole('textbox', { name: 'New password (again)' }),
         ).toBeVisible();
-
-        // "Original password" field should NOT be present
-        await expect(
-          modal.getByRole('textbox', { name: /original password/i }),
-        ).toHaveCount(0);
 
         await modal.getByRole('button', { name: 'Cancel' }).click();
       });
