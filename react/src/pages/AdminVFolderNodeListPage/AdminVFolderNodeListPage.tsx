@@ -88,7 +88,6 @@ const USAGE_MODE_FILTERS: Partial<
     ],
   },
   data: { usageMode: { equals: 'DATA' } },
-  automount: { name: { iStartsWith: '.' } },
   model: { usageMode: { equals: 'MODEL' } },
 };
 
@@ -341,10 +340,6 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                     loginConfig.fasttrackEndpoint && {
                       label: t('data.Pipeline'),
                       value: 'data',
-                    },
-                    {
-                      label: t('data.AutoMount'),
-                      value: 'automount',
                     },
                     loginConfig.enableModelFolders && {
                       label: t('data.Models'),
