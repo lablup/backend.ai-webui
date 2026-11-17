@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Автоматаар маунт хийсэн хавтаснууд",
     "AutoMountedFoldersForbidden": "Автоматаар холбогдох хавтаснуудыг харах эрх танд байхгүй байна.",
     "AutoMountedFoldersLoadFailed": "Автоматаар холбогдох хавтаснуудыг ачаалж чадсангүй.",
+    "AutoMountedFoldersRemoved": "Автоматаар холбогддог хавтаснуудыг сонголтоос хассан.",
     "CreateFolder": "Шинэ хадгалах фолдер үүсгэх",
     "DestinationPath": "Контейнерийн зам (destination)",
     "Folders": "Фолдерууд",

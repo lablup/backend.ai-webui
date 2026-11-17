@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Otomatik bağlanan klasörler",
     "AutoMountedFoldersForbidden": "Otomatik bağlanan klasörleri görüntüleme izniniz yok.",
     "AutoMountedFoldersLoadFailed": "Otomatik bağlanan klasörler yüklenemedi.",
+    "AutoMountedFoldersRemoved": "Zaten otomatik bağlanan klasörler seçimden kaldırıldı.",
     "CreateFolder": "Yeni bir depolama klasörü oluşturun",
     "DestinationPath": "Konteyner yolu (destination)",
     "Folders": "klasörler",

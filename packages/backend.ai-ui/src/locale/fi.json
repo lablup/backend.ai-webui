@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Automaattisesti liitetyt kansiot",
     "AutoMountedFoldersForbidden": "Sinulla ei ole oikeutta nähdä automaattisesti liitettyjä kansioita.",
     "AutoMountedFoldersLoadFailed": "Automaattisesti liitettyjä kansioita ei voitu ladata.",
+    "AutoMountedFoldersRemoved": "Jo automaattisesti liitettävät kansiot poistettiin valinnasta.",
     "CreateFolder": "Luo uusi tallennuskansio",
     "DestinationPath": "Kontin polku (destination)",
     "Folders": "Kansiot",

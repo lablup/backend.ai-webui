@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Φάκελοι αυτόματης προσάρτησης",
     "AutoMountedFoldersForbidden": "Δεν έχετε δικαίωμα προβολής των φακέλων αυτόματης προσάρτησης.",
     "AutoMountedFoldersLoadFailed": "Δεν ήταν δυνατή η φόρτωση των φακέλων αυτόματης προσάρτησης.",
+    "AutoMountedFoldersRemoved": "Οι φάκελοι που προσαρτώνται ήδη αυτόματα αφαιρέθηκαν από την επιλογή.",
     "CreateFolder": "Δημιουργήστε έναν νέο φάκελο αποθήκευσης",
     "DestinationPath": "Διαδρομή container (destination)",
     "Folders": "Φάκελοι",

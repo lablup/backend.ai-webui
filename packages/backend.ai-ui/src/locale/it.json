@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Cartelle montate automaticamente",
     "AutoMountedFoldersForbidden": "Non hai il permesso di visualizzare le cartelle montate automaticamente.",
     "AutoMountedFoldersLoadFailed": "Impossibile caricare le cartelle montate automaticamente.",
+    "AutoMountedFoldersRemoved": "Le cartelle già montate automaticamente sono state rimosse dalla selezione.",
     "CreateFolder": "Crea una nuova cartella di archiviazione",
     "DestinationPath": "Percorso del container (destination)",
     "Folders": "cartelle",

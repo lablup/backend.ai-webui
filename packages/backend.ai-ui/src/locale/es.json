@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Carpetas de montaje automático",
     "AutoMountedFoldersForbidden": "No tiene permiso para ver las carpetas de montaje automático.",
     "AutoMountedFoldersLoadFailed": "No se pudieron cargar las carpetas de montaje automático.",
+    "AutoMountedFoldersRemoved": "Se quitaron de la selección las carpetas que ya se montan automáticamente.",
     "CreateFolder": "Crear una nueva carpeta de almacenamiento",
     "DestinationPath": "Ruta del contenedor (destination)",
     "Folders": "Carpetas",

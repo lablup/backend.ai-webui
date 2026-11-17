@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Dossiers montés automatiquement",
     "AutoMountedFoldersForbidden": "Vous n'avez pas l'autorisation de voir les dossiers montés automatiquement.",
     "AutoMountedFoldersLoadFailed": "Impossible de charger les dossiers montés automatiquement.",
+    "AutoMountedFoldersRemoved": "Les dossiers déjà montés automatiquement ont été retirés de la sélection.",
     "CreateFolder": "Créer un nouveau dossier de stockage",
     "DestinationPath": "Chemin du conteneur (destination)",
     "Folders": "Dossiers",

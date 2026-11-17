@@ -31,7 +31,13 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { ArrowRight, PlusIcon, RotateCw, XIcon } from 'lucide-react';
-import React, { useImperativeHandle, useRef, useTransition } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useTransition,
+} from 'react';
 import type { LinkProps } from 'react-router-dom';
 
 export type { AutoMountedFolder };
@@ -363,6 +369,23 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
     aliasBasePath,
     autoMountedFolders,
   });
+
+  const autoMountedIds = _.map(autoMountedFolders, 'vfolderId');
+  const autoMountedInValueKey = _.intersection(
+    _.map(mountConfigs, 'vfolderId'),
+    autoMountedIds,
+  ).join();
+  const removeAutoMountedFromValue = useEffectEvent(() => {
+    setValue((prev) =>
+      prev.filter((entry) => !autoMountedIds.includes(entry.vfolderId)),
+    );
+    message.warning(
+      t('comp:BAIVFolderMountConfigInput.AutoMountedFoldersRemoved'),
+    );
+  });
+  useEffect(() => {
+    if (autoMountedInValueKey) removeAutoMountedFromValue();
+  }, [autoMountedInValueKey]);
 
   // A value restored from a template or a URL can name a folder this user and
   // project cannot mount, or carry no name. Drop the former with a warning

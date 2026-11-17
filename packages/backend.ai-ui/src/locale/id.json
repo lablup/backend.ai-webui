@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Folder mount otomatis",
     "AutoMountedFoldersForbidden": "Anda tidak memiliki izin untuk melihat folder mount otomatis.",
     "AutoMountedFoldersLoadFailed": "Tidak dapat memuat folder mount otomatis.",
+    "AutoMountedFoldersRemoved": "Folder yang sudah di-mount otomatis telah dihapus dari pilihan.",
     "CreateFolder": "Buat folder penyimpanan baru",
     "DestinationPath": "Jalur kontainer (destination)",
     "Folders": "Folder",

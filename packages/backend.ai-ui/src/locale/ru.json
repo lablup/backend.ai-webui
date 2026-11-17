@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Папки с автомонтированием",
     "AutoMountedFoldersForbidden": "У вас нет прав на просмотр автоматически монтируемых папок.",
     "AutoMountedFoldersLoadFailed": "Не удалось загрузить автоматически монтируемые папки.",
+    "AutoMountedFoldersRemoved": "Папки, которые уже монтируются автоматически, удалены из выбора.",
     "CreateFolder": "Создать новую папку для хранения",
     "DestinationPath": "Путь в контейнере (destination)",
     "Folders": "Папки",

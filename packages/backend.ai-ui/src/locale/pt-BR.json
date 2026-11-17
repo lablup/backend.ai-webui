@@ -1550,6 +1550,7 @@
     "AutoMountedFolders": "Pastas de montagem automática",
     "AutoMountedFoldersForbidden": "Você não tem permissão para ver as pastas de montagem automática.",
     "AutoMountedFoldersLoadFailed": "Não foi possível carregar as pastas de montagem automática.",
+    "AutoMountedFoldersRemoved": "As pastas já montadas automaticamente foram removidas da seleção.",
     "CreateFolder": "Crie uma nova pasta de armazenamento",
     "DestinationPath": "Caminho do contêiner (destination)",
     "Folders": "Pastas",

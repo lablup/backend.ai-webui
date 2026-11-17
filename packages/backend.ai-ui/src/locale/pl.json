@@ -1544,6 +1544,7 @@
     "AutoMountedFolders": "Automatycznie montowane foldery",
     "AutoMountedFoldersForbidden": "Nie masz uprawnień do wyświetlania automatycznie montowanych folderów.",
     "AutoMountedFoldersLoadFailed": "Nie udało się wczytać automatycznie montowanych folderów.",
+    "AutoMountedFoldersRemoved": "Foldery montowane już automatycznie zostały usunięte z wyboru.",
     "CreateFolder": "Utwórz nowy folder przechowywania",
     "DestinationPath": "Ścieżka w kontenerze (destination)",
     "Folders": "Foldery",
