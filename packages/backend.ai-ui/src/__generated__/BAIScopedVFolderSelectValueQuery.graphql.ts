@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<298ff63b8d21256f13ae00763dd438ab>>
+ * @generated SignedSource<<f60b11db9a03c96dbb64d2f2bb92e4d3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -147,14 +147,12 @@ export type BAIScopedVFolderSelectValueQuery$data = {
   readonly scopedVFoldersV2?: {
     readonly edges: ReadonlyArray<{
       readonly node: {
-        readonly accessControl: {
-          readonly permission: VFolderMountPermission;
-        };
         readonly entityId: string;
         readonly host: string;
         readonly metadata: {
           readonly name: string;
         };
+        readonly mountPermission: VFolderMountPermission | null | undefined;
       };
     }>;
   } | null | undefined;
@@ -237,19 +235,8 @@ v7 = {
 v8 = {
   "alias": null,
   "args": null,
-  "concreteType": "VFolderAccessControlInfo",
-  "kind": "LinkedField",
-  "name": "accessControl",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "permission",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "mountPermission",
   "storageKey": null
 };
 return {
@@ -377,16 +364,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "0d43fe02396845983cc0df78bc040874",
+    "cacheID": "ae957907a1de487f77d40718a557d844",
     "id": null,
     "metadata": {},
     "name": "BAIScopedVFolderSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIScopedVFolderSelectValueQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit) @skip(if: $skip) {\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n        }\n        accessControl {\n          permission\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedVFolderSelectValueQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit) @skip(if: $skip) {\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n        }\n        mountPermission\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0a3ac92c4723be49b06e46c6e4203996";
+(node as any).hash = "9707f65b3e7352015c214cc14c2a3246";
 
 export default node;

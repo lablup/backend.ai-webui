@@ -192,6 +192,7 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
               permission: folder.permission,
               ownershipType: folder.ownershipType,
             },
+            mountPermission: folder.permission,
             ownership: { creatorEmail: folder.creatorEmail },
           },
         })),

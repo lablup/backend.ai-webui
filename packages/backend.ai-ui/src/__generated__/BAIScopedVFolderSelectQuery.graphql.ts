@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0f385ff09dde1589702824d1ba338875>>
+ * @generated SignedSource<<4a61439aea803120c93ca9836093ceeb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -148,9 +148,6 @@ export type BAIScopedVFolderSelectQuery$data = {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
-        readonly accessControl: {
-          readonly permission: VFolderMountPermission;
-        };
         readonly entityId: string;
         readonly host: string;
         readonly metadata: {
@@ -158,6 +155,7 @@ export type BAIScopedVFolderSelectQuery$data = {
           readonly name: string;
           readonly usageMode: VFolderUsageMode;
         };
+        readonly mountPermission: VFolderMountPermission | null | undefined;
         readonly ownership: {
           readonly creatorEmail: string | null | undefined;
         };
@@ -279,19 +277,8 @@ v8 = {
 v9 = {
   "alias": null,
   "args": null,
-  "concreteType": "VFolderAccessControlInfo",
-  "kind": "LinkedField",
-  "name": "accessControl",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "permission",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "mountPermission",
   "storageKey": null
 },
 v10 = {
@@ -427,16 +414,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f8503b094ad7ec0fa9b12716124861dc",
+    "cacheID": "735e95dd01123f4a67a1aeb1fe48837c",
     "id": null,
     "metadata": {},
     "name": "BAIScopedVFolderSelectQuery",
     "operationKind": "query",
-    "text": "query BAIScopedVFolderSelectQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: CREATED_AT, direction: DESC}]) {\n    count\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n          usageMode\n          createdAt\n        }\n        accessControl {\n          permission\n        }\n        ownership {\n          creatorEmail\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedVFolderSelectQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: CREATED_AT, direction: DESC}]) {\n    count\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n          usageMode\n          createdAt\n        }\n        mountPermission\n        ownership {\n          creatorEmail\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8175ce72d83449756845852dfc7fe0f0";
+(node as any).hash = "fc97a8ae18ba3cea57ac40b59b4c77bc";
 
 export default node;
