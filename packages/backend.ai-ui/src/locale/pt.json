@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "O caminho de montagem sobrepõe-se a uma pasta de montagem automática.",
     "AliasPlaceholder": "Caminho de montagem",
     "AutoMountedFolders": "Pastas de montagem automática",
+    "AutoMountedFoldersForbidden": "Não tem permissão para ver as pastas de montagem automática.",
+    "AutoMountedFoldersLoadFailed": "Não foi possível carregar as pastas de montagem automática.",
     "CreateFolder": "Crie uma nova pasta de armazenamento",
     "DestinationPath": "Caminho do contentor (destination)",
     "Folders": "Pastas",

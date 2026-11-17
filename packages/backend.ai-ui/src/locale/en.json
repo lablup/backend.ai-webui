@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Mount path overlaps with an auto-mounted folder.",
     "AliasPlaceholder": "Mount path",
     "AutoMountedFolders": "Automount Folders",
+    "AutoMountedFoldersForbidden": "You don't have permission to view the auto-mounted folders.",
+    "AutoMountedFoldersLoadFailed": "Couldn't load the auto-mounted folders.",
     "CreateFolder": "Create a new storage folder",
     "DestinationPath": "Container path (destination)",
     "Folders": "Folders",

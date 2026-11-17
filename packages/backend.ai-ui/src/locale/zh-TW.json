@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "掛載路徑與自動掛載資料夾重疊。",
     "AliasPlaceholder": "掛載路徑",
     "AutoMountedFolders": "自動掛載資料夾",
+    "AutoMountedFoldersForbidden": "您沒有檢視自動掛載資料夾的權限。",
+    "AutoMountedFoldersLoadFailed": "無法載入自動掛載資料夾。",
     "CreateFolder": "創建一個新的存儲文件夾",
     "DestinationPath": "容器路徑 (destination)",
     "Folders": "文件夾",

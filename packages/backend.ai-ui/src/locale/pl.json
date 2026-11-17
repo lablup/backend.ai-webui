@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Ścieżka montowania pokrywa się z automatycznie montowanym folderem.",
     "AliasPlaceholder": "Ścieżka montowania",
     "AutoMountedFolders": "Automatycznie montowane foldery",
+    "AutoMountedFoldersForbidden": "Nie masz uprawnień do wyświetlania automatycznie montowanych folderów.",
+    "AutoMountedFoldersLoadFailed": "Nie udało się wczytać automatycznie montowanych folderów.",
     "CreateFolder": "Utwórz nowy folder przechowywania",
     "DestinationPath": "Ścieżka w kontenerze (destination)",
     "Folders": "Foldery",

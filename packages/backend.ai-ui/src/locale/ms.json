@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Laluan mount bertindih dengan folder mount automatik.",
     "AliasPlaceholder": "Laluan mount",
     "AutoMountedFolders": "Folder mount automatik",
+    "AutoMountedFoldersForbidden": "Anda tidak mempunyai kebenaran untuk melihat folder lekap automatik.",
+    "AutoMountedFoldersLoadFailed": "Tidak dapat memuatkan folder lekap automatik.",
     "CreateFolder": "Buat folder storan baru",
     "DestinationPath": "Laluan kontena (destination)",
     "Folders": "Folder",

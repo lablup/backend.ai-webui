@@ -344,8 +344,11 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
   );
   const selectRef = useRef<BAIScopedVFolderSelectRef>(null);
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  const { autoMountedFolders, refetch: refetchAutoMountedFolders } =
-    useSuspendedAutoMountedVFolders({ scope, mountableHosts });
+  const {
+    autoMountedFolders,
+    loadError: autoMountedFoldersLoadError,
+    refetch: refetchAutoMountedFolders,
+  } = useSuspendedAutoMountedVFolders({ scope, mountableHosts });
 
   const refetch = () => {
     startRefetchTransition(() => {
@@ -629,6 +632,13 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
             })}
           </div>
         </BAICard>
+      )}
+      {autoMountedFoldersLoadError && (
+        <BAIText type="warning">
+          {autoMountedFoldersLoadError === 'forbidden'
+            ? t('comp:BAIVFolderMountConfigInput.AutoMountedFoldersForbidden')
+            : t('comp:BAIVFolderMountConfigInput.AutoMountedFoldersLoadFailed')}
+        </BAIText>
       )}
       {autoMountedFolders.length > 0 && (
         <BAIFlex gap="xxs" align="center" wrap="wrap">

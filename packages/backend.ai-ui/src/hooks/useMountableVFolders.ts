@@ -76,6 +76,8 @@ export const notAutoMountedVFolderFilter = (
   },
 });
 
+export type AutoMountedVFoldersLoadError = 'forbidden' | 'failed';
+
 const AUTO_MOUNTED_FOLDER_LIMIT = 100;
 
 /**
@@ -127,7 +129,16 @@ export const useSuspendedAutoMountedVFolders = ({
       { fetchKey, fetchPolicy: 'store-and-network' },
     );
 
-  const isFailed = !scopedVfolderAutoMounts.ok;
+  const loadError: AutoMountedVFoldersLoadError | undefined =
+    scopedVfolderAutoMounts.ok
+      ? undefined
+      : _.some(
+            scopedVfolderAutoMounts.errors,
+            (error) =>
+              _.get(error, 'extensions.code') === 'permission_access_forbidden',
+          )
+        ? 'forbidden'
+        : 'failed';
   const autoMountedFolders: Array<AutoMountedFolder> = _.compact(
     _.map(
       scopedVfolderAutoMounts.ok ? scopedVfolderAutoMounts.value?.edges : [],
@@ -145,8 +156,8 @@ export const useSuspendedAutoMountedVFolders = ({
   );
   return {
     autoMountedFolders,
-    /** The read was refused (e.g. no READ on the scope's auto-mounts), so `autoMountedFolders` is empty rather than known. */
-    isFailed,
+    /** Set when the read failed, so `autoMountedFolders` is empty rather than known. */
+    loadError,
     refetch: () => updateFetchKey(),
   };
 };

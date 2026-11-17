@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Маунтын зам автоматаар маунт хийсэн хавтастай давхцаж байна.",
     "AliasPlaceholder": "Маунтын зам",
     "AutoMountedFolders": "Автоматаар маунт хийсэн хавтаснууд",
+    "AutoMountedFoldersForbidden": "Автоматаар холбогдох хавтаснуудыг харах эрх танд байхгүй байна.",
+    "AutoMountedFoldersLoadFailed": "Автоматаар холбогдох хавтаснуудыг ачаалж чадсангүй.",
     "CreateFolder": "Шинэ хадгалах фолдер үүсгэх",
     "DestinationPath": "Контейнерийн зам (destination)",
     "Folders": "Фолдерууд",

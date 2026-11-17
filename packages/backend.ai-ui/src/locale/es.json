@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "La ruta de montaje se superpone con una carpeta de montaje automático.",
     "AliasPlaceholder": "Ruta de montaje",
     "AutoMountedFolders": "Carpetas de montaje automático",
+    "AutoMountedFoldersForbidden": "No tiene permiso para ver las carpetas de montaje automático.",
+    "AutoMountedFoldersLoadFailed": "No se pudieron cargar las carpetas de montaje automático.",
     "CreateFolder": "Crear una nueva carpeta de almacenamiento",
     "DestinationPath": "Ruta del contenedor (destination)",
     "Folders": "Carpetas",

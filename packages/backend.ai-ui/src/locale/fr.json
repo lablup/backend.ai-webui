@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Le chemin de montage chevauche un dossier monté automatiquement.",
     "AliasPlaceholder": "Chemin de montage",
     "AutoMountedFolders": "Dossiers montés automatiquement",
+    "AutoMountedFoldersForbidden": "Vous n'avez pas l'autorisation de voir les dossiers montés automatiquement.",
+    "AutoMountedFoldersLoadFailed": "Impossible de charger les dossiers montés automatiquement.",
     "CreateFolder": "Créer un nouveau dossier de stockage",
     "DestinationPath": "Chemin du conteneur (destination)",
     "Folders": "Dossiers",

@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Liitospolku on päällekkäinen automaattisesti liitetyn kansion kanssa.",
     "AliasPlaceholder": "Liitospolku",
     "AutoMountedFolders": "Automaattisesti liitetyt kansiot",
+    "AutoMountedFoldersForbidden": "Sinulla ei ole oikeutta nähdä automaattisesti liitettyjä kansioita.",
+    "AutoMountedFoldersLoadFailed": "Automaattisesti liitettyjä kansioita ei voitu ladata.",
     "CreateFolder": "Luo uusi tallennuskansio",
     "DestinationPath": "Kontin polku (destination)",
     "Folders": "Kansiot",

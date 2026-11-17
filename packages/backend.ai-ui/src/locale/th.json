@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "พาธ mount ซ้ำซ้อนกับโฟลเดอร์ที่ mount อัตโนมัติ",
     "AliasPlaceholder": "พาธ mount",
     "AutoMountedFolders": "โฟลเดอร์ที่ mount อัตโนมัติ",
+    "AutoMountedFoldersForbidden": "คุณไม่มีสิทธิ์ดูโฟลเดอร์ที่เมานต์อัตโนมัติ",
+    "AutoMountedFoldersLoadFailed": "ไม่สามารถโหลดโฟลเดอร์ที่เมานต์อัตโนมัติได้",
     "CreateFolder": "สร้างโฟลเดอร์จัดเก็บใหม่",
     "DestinationPath": "พาธในคอนเทนเนอร์ (destination)",
     "Folders": "โฟลเดอร์",

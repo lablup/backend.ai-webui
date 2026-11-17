@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Путь монтирования перекрывается с папкой автомонтирования.",
     "AliasPlaceholder": "Путь монтирования",
     "AutoMountedFolders": "Папки с автомонтированием",
+    "AutoMountedFoldersForbidden": "У вас нет прав на просмотр автоматически монтируемых папок.",
+    "AutoMountedFoldersLoadFailed": "Не удалось загрузить автоматически монтируемые папки.",
     "CreateFolder": "Создать новую папку для хранения",
     "DestinationPath": "Путь в контейнере (destination)",
     "Folders": "Папки",

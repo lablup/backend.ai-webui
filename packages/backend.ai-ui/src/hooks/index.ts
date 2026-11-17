@@ -203,6 +203,7 @@ export {
 } from './useMountableVFolders';
 export type {
   AutoMountedFolder,
+  AutoMountedVFoldersLoadError,
   VFolderFilter,
   VFolderMountScope,
   VFolderScope,

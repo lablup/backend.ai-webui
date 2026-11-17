@@ -1542,6 +1542,8 @@
     "AliasOverlappingWithAutoMount": "Η διαδρομή προσάρτησης επικαλύπτεται με φάκελο αυτόματης προσάρτησης.",
     "AliasPlaceholder": "Διαδρομή προσάρτησης",
     "AutoMountedFolders": "Φάκελοι αυτόματης προσάρτησης",
+    "AutoMountedFoldersForbidden": "Δεν έχετε δικαίωμα προβολής των φακέλων αυτόματης προσάρτησης.",
+    "AutoMountedFoldersLoadFailed": "Δεν ήταν δυνατή η φόρτωση των φακέλων αυτόματης προσάρτησης.",
     "CreateFolder": "Δημιουργήστε έναν νέο φάκελο αποθήκευσης",
     "DestinationPath": "Διαδρομή container (destination)",
     "Folders": "Φάκελοι",
