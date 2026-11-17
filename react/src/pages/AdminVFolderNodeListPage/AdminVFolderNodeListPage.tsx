@@ -81,12 +81,7 @@ const modeValues = ['all', 'general', 'data', 'automount', 'model'] as const;
 const USAGE_MODE_FILTERS: Partial<
   Record<(typeof modeValues)[number], VFolderFilter>
 > = {
-  general: {
-    AND: [
-      { name: { iNotStartsWith: '.' } },
-      { usageMode: { equals: 'GENERAL' } },
-    ],
-  },
+  general: { usageMode: { equals: 'GENERAL' } },
   data: { usageMode: { equals: 'DATA' } },
   model: { usageMode: { equals: 'MODEL' } },
 };
