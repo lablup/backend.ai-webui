@@ -257,7 +257,7 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
       truncated: edges.length >= FOLDER_LOOKUP_LIMIT,
       folders: _.compact(
         _.map(edges, ({ node }) =>
-          node.mountPermission === 'NONE'
+          !node.mountPermission || node.mountPermission === 'NONE'
             ? null
             : { vfolderId: node.entityId, name: node.metadata.name },
         ),

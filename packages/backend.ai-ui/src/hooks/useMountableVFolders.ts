@@ -144,6 +144,7 @@ export const useSuspendedAutoMountedVFolders = ({
       scopedVfolderAutoMounts.ok ? scopedVfolderAutoMounts.value?.edges : [],
       ({ node }) =>
         node.vfolder?.status === 'READY' &&
+        !!node.vfolder.mountPermission &&
         node.vfolder.mountPermission !== 'NONE' &&
         _.includes(mountableHosts, node.vfolder.host)
           ? {
