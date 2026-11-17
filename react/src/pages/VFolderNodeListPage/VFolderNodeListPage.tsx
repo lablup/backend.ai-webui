@@ -26,6 +26,7 @@ import {
 } from '../../helper/vfolderStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -120,6 +121,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   const isLabelable = useIsLabelableEntityType('vfolder');
   const currentProject = useCurrentProjectValue();
   const projectContext = toProjectContext(currentProject);
+  const { personalProject } = useAccessibleProjects();
   const [currentUser] = useCurrentUserInfo();
   const loginConfig = useEffectiveLoginConfig();
   // Deferred, so a project's first invitation read does not suspend the page.
@@ -594,6 +596,9 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
       <FolderCreateModal
         open={isOpenCreateModal}
         project={projectContext}
+        autoMountScopeType={
+          currentProject.id === personalProject?.id ? 'USER' : 'PROJECT'
+        }
         initialValues={{
           usage_mode: queryParams.mode === 'model' ? 'model' : 'general',
         }}
