@@ -80,8 +80,9 @@ const AUTO_MOUNTED_FOLDER_LIMIT = 100;
 
 /**
  * The ready folders the user's and the project's auto-mount settings mount
- * into a session in `scope`, without those the caller's mount level is NONE for. Suspends. Callers passing the same scope share
- * one query, so a `refetch` from any of them updates all.
+ * into a session in `scope`, without those the caller's mount level is NONE for.
+ * Suspends. Callers passing the same scope share one query, so a `refetch`
+ * from any of them updates all.
  */
 export const useSuspendedAutoMountedVFolders = ({
   scope,
@@ -100,7 +101,7 @@ export const useSuspendedAutoMountedVFolders = ({
             scope: $autoMountScope
             limit: $limit
             orderBy: [{ field: MOUNT_DESTINATION, direction: ASC }]
-          ) {
+          ) @catch(to: RESULT) {
             edges {
               node {
                 vfolderId
@@ -126,21 +127,26 @@ export const useSuspendedAutoMountedVFolders = ({
       { fetchKey, fetchPolicy: 'store-and-network' },
     );
 
+  const isFailed = !scopedVfolderAutoMounts.ok;
   const autoMountedFolders: Array<AutoMountedFolder> = _.compact(
-    _.map(scopedVfolderAutoMounts?.edges, ({ node }) =>
-      node.vfolder?.status === 'READY' &&
-      node.vfolder.mountPermission !== 'NONE' &&
-      _.includes(mountableHosts, node.vfolder.host)
-        ? {
-            vfolderId: node.vfolderId,
-            name: node.vfolder.metadata.name,
-            mountDestination: node.mountDestination,
-          }
-        : null,
+    _.map(
+      scopedVfolderAutoMounts.ok ? scopedVfolderAutoMounts.value?.edges : [],
+      ({ node }) =>
+        node.vfolder?.status === 'READY' &&
+        node.vfolder.mountPermission !== 'NONE' &&
+        _.includes(mountableHosts, node.vfolder.host)
+          ? {
+              vfolderId: node.vfolderId,
+              name: node.vfolder.metadata.name,
+              mountDestination: node.mountDestination,
+            }
+          : null,
     ),
   );
   return {
     autoMountedFolders,
+    /** The read was refused (e.g. no READ on the scope's auto-mounts), so `autoMountedFolders` is empty rather than known. */
+    isFailed,
     refetch: () => updateFetchKey(),
   };
 };

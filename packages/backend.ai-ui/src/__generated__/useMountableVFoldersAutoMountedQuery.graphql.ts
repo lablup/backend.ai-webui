@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d0f33fd1a3507d0b11b72a2c5f5377b0>>
+ * @generated SignedSource<<9ee3b408f9ff4a2d6ac3c2ed493d1082>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { Result } from "relay-runtime";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
 export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
 export type VFolderAutoMountScope = {
@@ -24,7 +25,7 @@ export type useMountableVFoldersAutoMountedQuery$variables = {
   limit: number;
 };
 export type useMountableVFoldersAutoMountedQuery$data = {
-  readonly scopedVfolderAutoMounts: {
+  readonly scopedVfolderAutoMounts: Result<{
     readonly edges: ReadonlyArray<{
       readonly node: {
         readonly mountDestination: string;
@@ -39,7 +40,7 @@ export type useMountableVFoldersAutoMountedQuery$data = {
         readonly vfolderId: string;
       };
     }>;
-  } | null | undefined;
+  } | null | undefined, unknown>;
 };
 export type useMountableVFoldersAutoMountedQuery = {
   response: useMountableVFoldersAutoMountedQuery$data;
@@ -149,54 +150,58 @@ return {
     "name": "useMountableVFoldersAutoMountedQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "VFolderAutoMountConnection",
-        "kind": "LinkedField",
-        "name": "scopedVfolderAutoMounts",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "VFolderAutoMountEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "VFolderAutoMount",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "VFolder",
-                    "kind": "LinkedField",
-                    "name": "vfolder",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      (v5/*: any*/),
-                      (v6/*: any*/),
-                      (v7/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
+        "kind": "CatchField",
+        "field": {
+          "alias": null,
+          "args": (v1/*: any*/),
+          "concreteType": "VFolderAutoMountConnection",
+          "kind": "LinkedField",
+          "name": "scopedVfolderAutoMounts",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "VFolderAutoMountEdge",
+              "kind": "LinkedField",
+              "name": "edges",
+              "plural": true,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "VFolderAutoMount",
+                  "kind": "LinkedField",
+                  "name": "node",
+                  "plural": false,
+                  "selections": [
+                    (v2/*: any*/),
+                    (v3/*: any*/),
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "VFolder",
+                      "kind": "LinkedField",
+                      "name": "vfolder",
+                      "plural": false,
+                      "selections": [
+                        (v4/*: any*/),
+                        (v5/*: any*/),
+                        (v6/*: any*/),
+                        (v7/*: any*/)
+                      ],
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        },
+        "to": "RESULT"
       }
     ],
     "type": "Query",
@@ -273,6 +278,6 @@ return {
 };
 })();
 
-(node as any).hash = "ab64b58dfb000e45e958faf253600f6b";
+(node as any).hash = "7b581c5aef6d4637e4c1624248982245";
 
 export default node;
