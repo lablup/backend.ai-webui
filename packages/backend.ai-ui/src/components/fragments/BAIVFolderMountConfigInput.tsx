@@ -169,6 +169,13 @@ export interface VFolderMountConfigEntryStatus {
  * Exported so a consumer can gate a form on validity or translate the error
  * kinds itself.
  */
+const normalizeMountPath = (path: string) =>
+  path
+    .replace(/\/+/g, '/')
+    .replace(/\/(\.\/)+/g, '/')
+    .replace(/\/\.$/, '')
+    .replace(/(.)\/$/, '$1');
+
 export const getVFolderMountConfigStatuses = (
   value: VFolderMountConfigValue[] | undefined,
   options?: VFolderMountConfigStatusOptions,
@@ -178,20 +185,24 @@ export const getVFolderMountConfigStatuses = (
 
   const mountDestinationByVFolderId: Record<string, string> = {};
   entries.forEach((entry) => {
-    mountDestinationByVFolderId[entry.vfolderId] = inputToMountDestination(
-      entry.name || entry.vfolderId,
-      entry.mountDestination,
-      basePath,
+    mountDestinationByVFolderId[entry.vfolderId] = normalizeMountPath(
+      inputToMountDestination(
+        entry.name || entry.vfolderId,
+        entry.mountDestination,
+        basePath,
+      ),
     );
   });
   // Auto-mounted folders occupy their set or default mount path; include them
   // so a user alias colliding with an auto-mounted folder counts as an overlap.
   const autoMountDestinations = new Set(
     (options?.autoMountedFolders ?? []).map((folder) =>
-      inputToMountDestination(
-        folder.name,
-        folder.mountDestination ?? '',
-        basePath,
+      normalizeMountPath(
+        inputToMountDestination(
+          folder.name,
+          folder.mountDestination ?? '',
+          basePath,
+        ),
       ),
     ),
   );

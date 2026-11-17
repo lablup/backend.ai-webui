@@ -139,6 +139,21 @@ describe('getVFolderMountConfigStatuses', () => {
     expect(statuses[dataFolder].aliasError).toBeUndefined();
   });
 
+  it.each(['/home/work/data/', './data', '/home/work//data', 'data/.'])(
+    'matches an auto-mount path written as %s',
+    (autoMountDestination) => {
+      const statuses = getVFolderMountConfigStatuses(
+        [{ vfolderId: dataFolder, name: 'my-data', mountDestination: 'data' }],
+        {
+          autoMountedFolders: [
+            { name: 'team-config', mountDestination: autoMountDestination },
+          ],
+        },
+      );
+      expect(statuses[dataFolder].aliasError).toBe('overlappingWithAutoMount');
+    },
+  );
+
   it('reports a plain overlap between two user aliases', () => {
     const statuses = getVFolderMountConfigStatuses([
       { vfolderId: dataFolder, name: 'my-data', mountDestination: 'shared' },
