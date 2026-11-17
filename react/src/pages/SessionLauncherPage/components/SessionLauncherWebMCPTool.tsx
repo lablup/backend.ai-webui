@@ -24,6 +24,7 @@ import {
 } from '../helper/webmcpSessionPrefill';
 import {
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   mountableVFolderScope,
   useWebMCPTool,
   webMCPError,
@@ -205,6 +206,7 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
   const relayEnvironment = useRelayEnvironment();
 
   const findFolders: PrepareSessionToolDeps['findFolders'] = async (names) => {
+    const scope = mountableVFolderScope(baiClient.user_uuid, project.id);
     const result = await fetchQuery<SessionLauncherWebMCPToolFoldersQuery>(
       relayEnvironment,
       graphql`
@@ -233,10 +235,11 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
         }
       `,
       {
-        scope: mountableVFolderScope(baiClient.user_uuid, project.id),
+        scope,
         filter: {
           AND: [
             mountableVFolderFilter(mountableHosts),
+            notAutoMountedVFolderFilter(scope),
             {
               status: { equals: 'READY' },
               OR: names.map((name) => ({ name: { equals: name } })),

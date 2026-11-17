@@ -56,6 +56,26 @@ export const notDeletedVFolderFilter: VFolderFilter = {
   },
 };
 
+/** Leaves out folders auto-mounted on the scope's projects or users, which a session mounts on its own. */
+export const notAutoMountedVFolderFilter = (
+  scope: VFolderScope,
+): VFolderFilter => ({
+  autoMounts: {
+    none: {
+      OR: _.compact([
+        !_.isEmpty(scope.project) && {
+          scopeType: { equals: 'PROJECT' as const },
+          scopeId: { in: _.map(scope.project, 'value') },
+        },
+        !_.isEmpty(scope.user) && {
+          scopeType: { equals: 'USER' as const },
+          scopeId: { in: _.map(scope.user, 'value') },
+        },
+      ]),
+    },
+  },
+});
+
 const AUTO_MOUNTED_FOLDER_LIMIT = 100;
 
 /**

@@ -420,6 +420,23 @@ describe('SessionLauncherWebMCPTool', () => {
     expect(JSON.stringify(variables.filter)).toContain(
       '"host":{"in":["local:volume1"]}',
     );
+    expect(variables.filter).toMatchObject({
+      AND: expect.arrayContaining([
+        {
+          autoMounts: {
+            none: {
+              OR: [
+                {
+                  scopeType: { equals: 'PROJECT' },
+                  scopeId: { in: ['project-1'] },
+                },
+                { scopeType: { equals: 'USER' }, scopeId: { in: ['user-1'] } },
+              ],
+            },
+          },
+        },
+      ]),
+    });
     expect(variables.orderBy).toEqual([{ field: 'NAME', direction: 'ASC' }]);
     const formValues = JSON.parse(
       new URLSearchParams(openLauncher.mock.calls[0][0]).get('formValues')!,

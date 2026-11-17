@@ -196,6 +196,7 @@ export {
 export type { ScalingGroupItem } from './useProjectResourceGroups';
 export {
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   mountableVFolderScope,
   notDeletedVFolderFilter,
   useSuspendedAutoMountedVFolders,

@@ -4,6 +4,7 @@ import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import {
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   useSuspendedAutoMountedVFolders,
   type AutoMountedFolder,
   type VFolderFilter,
@@ -423,22 +424,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
           optionFilter={{
             AND: _.compact([
               { status: { equals: 'READY' } },
-              {
-                autoMounts: {
-                  none: {
-                    OR: _.compact([
-                      scope.project && {
-                        scopeType: { equals: 'PROJECT' },
-                        scopeId: { in: _.map(scope.project, 'value') },
-                      },
-                      scope.user && {
-                        scopeType: { equals: 'USER' },
-                        scopeId: { in: _.map(scope.user, 'value') },
-                      },
-                    ]),
-                  },
-                },
-              },
+              notAutoMountedVFolderFilter(scope),
               filter,
             ]),
           }}
