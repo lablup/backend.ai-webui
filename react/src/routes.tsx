@@ -202,6 +202,9 @@ const [SchedulerPage, preloadSchedulerPage] = lazyWithPreload(
 const [BrandingPage, preloadBrandingPage] = lazyWithPreload(
   () => import('./pages/BrandingPage/BrandingPage'),
 );
+const [AdminNotificationPage, preloadAdminNotificationPage] = lazyWithPreload(
+  () => import('./pages/AdminNotificationPage/AdminNotificationPage'),
+);
 const [WebUISettingsPage, preloadWebUISettingsPage] = lazyWithPreload(
   () => import('./pages/WebUISettingsPage/WebUISettingsPage'),
 );
@@ -1061,6 +1064,21 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           menuKey: 'branding',
           access: 'superadmin',
           labelKey: 'webui.menu.Branding',
+        },
+      },
+      {
+        path: 'notifications',
+        element: (
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <AdminNotificationPage />
+          </Suspense>
+        ),
+        handle: {
+          preload: preloadAdminNotificationPage,
+          scope: 'admin',
+          menuKey: 'notifications',
+          access: 'superadmin',
+          labelKey: 'webui.menu.ExternalNotifications',
         },
       },
       {
