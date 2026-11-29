@@ -5,7 +5,10 @@
 import { App } from '../../app-shim';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { webUIAssistantDrawerOpenState } from '../../hooks/useShellPanels';
+import {
+  notificationDrawerOpenState,
+  webUIAssistantDrawerOpenState,
+} from '../../hooks/useShellPanels';
 import BAIErrorBoundary from '../BAIErrorBoundary';
 import { useCustomEndpointApiKey } from '../Chat/customEndpointKeyStore';
 import { useCurrentLanguage } from '../DefaultProviders';
@@ -23,7 +26,7 @@ import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import { BAIFlex, BAIUnmountAfterClose, useBAILogger } from 'backend.ai-ui';
-import { useSetAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
 import {
   EllipsisVertical,
   EraserIcon,
@@ -276,6 +279,16 @@ const WebUIAssistantFloating: React.FC = () => {
   };
 
   const setDrawerOpen = useSetAtom(webUIAssistantDrawerOpenState);
+  // The notification drawer takes the same edge: opening one closes the other.
+  const [isNotificationOpen, setNotificationOpen] = useAtom(
+    notificationDrawerOpenState,
+  );
+  const [prevNotificationOpen, setPrevNotificationOpen] =
+    useState(isNotificationOpen);
+  if (isNotificationOpen !== prevNotificationOpen) {
+    setPrevNotificationOpen(isNotificationOpen);
+    if (isNotificationOpen && isDrawerMode) setIsOpen(false);
+  }
   const isDrawerShown = isPanelShown && !!isDrawerMode;
   useEffect(() => {
     setDrawerOpen(isDrawerShown);
@@ -329,20 +342,24 @@ const WebUIAssistantFloating: React.FC = () => {
           // BAIFlex's inline style beats classes; the header matches the app header's band.
           style={{
             flexShrink: 0,
-            minHeight: 'var(--webui-header-height, 60px)',
+            height: 'var(--webui-header-height, 60px)',
+            boxSizing: 'border-box',
             padding: '0 var(--spacing-4)',
             borderBlockEnd: '1px solid var(--color-border)',
           }}
         >
           <BAIFlex gap="xs" align="center" style={{ minWidth: 0 }}>
-            <IconButton
-              variant="ghost"
-              size="sm"
-              data-testid="webui-assistant-close"
-              icon={<X size="1em" />}
-              label={t('button.Close')}
-              onClick={closePanel}
-            />
+            {/* The floating panel closes from its button; only the drawer needs its own. */}
+            {isDrawerMode && (
+              <IconButton
+                variant="ghost"
+                size="sm"
+                data-testid="webui-assistant-close"
+                icon={<X size="1em" />}
+                label={t('button.Close')}
+                onClick={closePanel}
+              />
+            )}
             <Heading level={5}>{title}</Heading>
             {isDrawerMode && isWorking && <Spinner size="sm" />}
           </BAIFlex>
@@ -363,7 +380,10 @@ const WebUIAssistantFloating: React.FC = () => {
                 ) : (
                   <PanelRightOpen size="1em" />
                 ),
-                onClick: () => setIsDrawerMode(!isDrawerMode),
+                onClick: () => {
+                  if (!isDrawerMode) setNotificationOpen(false);
+                  setIsDrawerMode(!isDrawerMode);
+                },
               },
               {
                 label: t('webuiAssistant.ChangeConnection'),
@@ -446,6 +466,7 @@ const WebUIAssistantFloating: React.FC = () => {
             return;
           }
           if (!isOpen && !(await loadChunk(loadChat))) return;
+          if (!isOpen && isDrawerMode) setNotificationOpen(false);
           startTransition(() => setIsOpen((open) => !open));
         }}
       />
