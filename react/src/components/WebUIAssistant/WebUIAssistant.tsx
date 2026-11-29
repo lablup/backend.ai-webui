@@ -326,6 +326,10 @@ const WebUIAssistantFloating: React.FC = () => {
           position: 'fixed',
           display: isPanelShown && !isDrawerCovered ? 'flex' : 'none',
           ...offsetStyle,
+          // BAIFlex zeroes the border inline; the drawer keeps the notification drawer's edge.
+          ...(isDrawerMode && {
+            borderInlineStart: '1px solid var(--color-border-emphasized)',
+          }),
         }}
         role="dialog"
         aria-label={title}
@@ -340,11 +344,14 @@ const WebUIAssistantFloating: React.FC = () => {
             flexShrink: 0,
             height: 'var(--webui-header-height, 60px)',
             boxSizing: 'border-box',
-            padding: '0 var(--spacing-4)',
+            padding: '0 var(--spacing-6)',
             borderBlockEnd: '1px solid var(--color-border)',
           }}
         >
-          <BAIFlex gap="xs" align="center" style={{ minWidth: 0 }}>
+          <BAIFlex
+            align="center"
+            style={{ minWidth: 0, columnGap: 'var(--spacing-2)' }}
+          >
             {/* The floating panel closes from its button; only the drawer needs its own. */}
             {isDrawerMode && (
               <IconButton
@@ -365,7 +372,6 @@ const WebUIAssistantFloating: React.FC = () => {
               icon: <EllipsisVertical size="1em" />,
               isIconOnly: true,
               variant: 'ghost',
-              size: 'sm',
             }}
             hasChevron={false}
             items={[
