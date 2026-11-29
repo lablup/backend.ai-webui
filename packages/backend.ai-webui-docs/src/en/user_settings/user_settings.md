@@ -325,7 +325,10 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
 - **WebUI Assistant**: Adds a floating chat button that answers questions about
   using the WebUI, based on this user manual. The first time you open it, you
   connect it to a deployment or to an OpenAI-compatible endpoint that serves a
-  chat model.
+  chat model. The assistant can also act on the WebUI for you: it opens a page
+  you name, fills in the session launcher for you to review before launching,
+  and proposes dashboard changes that are previewed on the board until you
+  apply them.
 
 <a id="logs-tab"></a>
 
