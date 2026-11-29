@@ -331,6 +331,11 @@ const WebUIAssistantFloating: React.FC = () => {
             flexShrink: 0,
             padding:
               'var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4)',
+            // BAIFlex's inline style beats classes; the drawer header matches the app header's band.
+            ...(isDrawerMode && {
+              minHeight: 'var(--webui-header-height, 60px)',
+              borderBlockEnd: '1px solid var(--color-border)',
+            }),
           }}
         >
           <BAIFlex gap="xs" align="center">
