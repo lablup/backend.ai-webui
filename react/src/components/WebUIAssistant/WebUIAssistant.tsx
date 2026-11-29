@@ -279,16 +279,12 @@ const WebUIAssistantFloating: React.FC = () => {
   };
 
   const setDrawerOpen = useSetAtom(webUIAssistantDrawerOpenState);
-  // The notification drawer takes the same edge: opening one closes the other.
+  // The notification drawer takes the same edge: while it is open the assistant drawer steps aside
+  // (hidden, not closed) and comes back when it closes; opening the assistant drawer closes it.
   const [isNotificationOpen, setNotificationOpen] = useAtom(
     notificationDrawerOpenState,
   );
-  const [prevNotificationOpen, setPrevNotificationOpen] =
-    useState(isNotificationOpen);
-  if (isNotificationOpen !== prevNotificationOpen) {
-    setPrevNotificationOpen(isNotificationOpen);
-    if (isNotificationOpen && isDrawerMode) setIsOpen(false);
-  }
+  const isDrawerCovered = !!isDrawerMode && isNotificationOpen;
   const isDrawerShown = isPanelShown && !!isDrawerMode;
   useEffect(() => {
     setDrawerOpen(isDrawerShown);
@@ -328,7 +324,7 @@ const WebUIAssistantFloating: React.FC = () => {
         // BAIFlex's inline `position`/`display` would beat the class and `hidden`.
         style={{
           position: 'fixed',
-          display: isPanelShown ? 'flex' : 'none',
+          display: isPanelShown && !isDrawerCovered ? 'flex' : 'none',
           ...offsetStyle,
         }}
         role="dialog"
