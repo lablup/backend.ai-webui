@@ -12,7 +12,8 @@
     --webui-assistant-inset: var(--spacing-6);
     --webui-assistant-dx: 0px;
     --webui-assistant-dy: 0px;
-    --webui-assistant-drawer-width: min(480px, 100vw);
+    /* The notification drawer's width (WEBUINotificationDrawer DRAWER_WIDTH). */
+    --webui-assistant-drawer-width: min(280px, 100vw);
   }
 
   .webui-assistant-fab {
@@ -195,18 +196,12 @@
 
   /* Layout (flex, padding, border) is inline: BAIFlex's inline style beats classes. */
   .webui-assistant-panel__header {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
   }
 
   .webui-assistant-panel__header button {
     color: inherit;
-  }
-
-  /* In drawer mode the header reads like the notification drawer's (height and rule are inline). */
-  .webui-assistant-panel[data-mode='drawer'] .webui-assistant-panel__header {
-    background: var(--color-background-surface);
-    color: var(--color-text-primary);
   }
 }
 

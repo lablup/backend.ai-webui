@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App } from '../../app-shim';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { webUIAssistantDrawerOpenState } from '../../hooks/useShellPanels';
@@ -17,17 +18,14 @@ import {
   WEBUI_ASSISTANT_KEY_ID,
   type WebUIAssistantConnection,
 } from './webUIAssistantPrompt';
+import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
+import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Spinner } from '@lablup/ui-common/Spinner';
-import { Text } from '@lablup/ui-common/Text';
-import {
-  BAIFlex,
-  BAIPopconfirm,
-  BAIUnmountAfterClose,
-  useBAILogger,
-} from 'backend.ai-ui';
+import { BAIFlex, BAIUnmountAfterClose, useBAILogger } from 'backend.ai-ui';
 import { useSetAtom } from 'jotai';
 import {
+  EllipsisVertical,
   EraserIcon,
   MessageCircle,
   PanelRightOpen,
@@ -66,6 +64,7 @@ const WebUIAssistantFloating: React.FC = () => {
 
   const { t } = useTranslation();
   const { logger } = useBAILogger();
+  const { modal } = App.useApp();
   const [lang] = useCurrentLanguage();
   const [connection] = useMyAppConfig<WebUIAssistantConnection>(
     'userConfig',
@@ -327,75 +326,63 @@ const WebUIAssistantFloating: React.FC = () => {
           align="center"
           gap="xs"
           className="webui-assistant-panel__header"
+          // BAIFlex's inline style beats classes; the header matches the app header's band.
           style={{
             flexShrink: 0,
-            padding:
-              'var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4)',
-            // BAIFlex's inline style beats classes; the drawer header matches the app header's band.
-            ...(isDrawerMode && {
-              minHeight: 'var(--webui-header-height, 60px)',
-              borderBlockEnd: '1px solid var(--color-border)',
-            }),
+            minHeight: 'var(--webui-header-height, 60px)',
+            padding: '0 var(--spacing-4)',
+            borderBlockEnd: '1px solid var(--color-border)',
           }}
         >
-          <BAIFlex gap="xs" align="center">
-            <MessageCircle size="1em" />
-            <Text weight="semibold" color="inherit">
-              {title}
-            </Text>
-            {isDrawerMode && isWorking && <Spinner size="sm" />}
-          </BAIFlex>
-          <BAIFlex gap="xxs" align="center">
+          <BAIFlex gap="xs" align="center" style={{ minWidth: 0 }}>
             <IconButton
               variant="ghost"
               size="sm"
-              data-testid="webui-assistant-mode-toggle"
-              icon={
-                isDrawerMode ? (
+              data-testid="webui-assistant-close"
+              icon={<X size="1em" />}
+              label={t('button.Close')}
+              onClick={closePanel}
+            />
+            <Heading level={5}>{title}</Heading>
+            {isDrawerMode && isWorking && <Spinner size="sm" />}
+          </BAIFlex>
+          <DropdownMenu
+            button={{
+              label: t('button.More'),
+              icon: <EllipsisVertical size="1em" />,
+              isIconOnly: true,
+              variant: 'ghost',
+              size: 'sm',
+            }}
+            hasChevron={false}
+            items={[
+              {
+                label: modeToggleLabel,
+                icon: isDrawerMode ? (
                   <PictureInPicture2 size="1em" />
                 ) : (
                   <PanelRightOpen size="1em" />
-                )
-              }
-              label={modeToggleLabel}
-              tooltip={modeToggleLabel}
-              onClick={() => setIsDrawerMode(!isDrawerMode)}
-            />
-            <IconButton
-              variant="ghost"
-              size="sm"
-              icon={<PlugZap size="1em" />}
-              label={t('webuiAssistant.ChangeConnection')}
-              tooltip={t('webuiAssistant.ChangeConnection')}
-              clickAction={async () => {
-                await openConnectModal();
-              }}
-            />
-            <BAIPopconfirm
-              title={t('webuiAssistant.ClearConversationConfirm')}
-              okText={t('webuiAssistant.ClearConversation')}
-              isDanger
-              onConfirm={() => setConversationKey((key) => key + 1)}
-            >
-              <IconButton
-                variant="ghost"
-                size="sm"
-                icon={<EraserIcon size="1em" />}
-                label={t('webuiAssistant.ClearConversation')}
-                tooltip={t('webuiAssistant.ClearConversation')}
-              />
-            </BAIPopconfirm>
-            {isDrawerMode && (
-              <IconButton
-                variant="ghost"
-                size="sm"
-                icon={<X size="1em" />}
-                label={t('button.Close')}
-                tooltip={t('button.Close')}
-                onClick={closePanel}
-              />
-            )}
-          </BAIFlex>
+                ),
+                onClick: () => setIsDrawerMode(!isDrawerMode),
+              },
+              {
+                label: t('webuiAssistant.ChangeConnection'),
+                icon: <PlugZap size="1em" />,
+                onClick: () => void openConnectModal(),
+              },
+              {
+                label: t('webuiAssistant.ClearConversation'),
+                icon: <EraserIcon size="1em" />,
+                onClick: () =>
+                  modal.confirm({
+                    title: t('webuiAssistant.ClearConversationConfirm'),
+                    okText: t('webuiAssistant.ClearConversation'),
+                    okButtonProps: { danger: true },
+                    onOk: () => setConversationKey((key) => key + 1),
+                  }),
+              },
+            ]}
+          />
         </BAIFlex>
         <Suspense
           fallback={
