@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-11437-theme-family-before-shell",
   "baseSha": "a9e7bb048347cc0b05039b1285e12cc8bcfc4c70",
-  "headSha": "a7d5be89e63a4d20eb2cde167bb85273bca3299d",
+  "headSha": "2f48cfa38f75bc8103684567b050d41e62624102",
   "adrs": [
     {
       "id": "0033",
