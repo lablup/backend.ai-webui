@@ -171,21 +171,22 @@ const WebUIHeader: React.FC<WebUIHeaderProps> = () => {
             button, because it also owns a `Tooltip` whose panel is an inline
             sibling — see that file. */}
         <BAINotificationButton data-testid="button-notification" />
-        {/* Same swap, same reason as the project group above: these controls
-            sit ON the accent band, so they take the on-dark media context and
-            their glyphs come out white instead of the dark theme's grey.
-            Both are plain `IconButton`s — they open no floating surface, so a
-            shared wrapper has nothing to leak into. On mobile both move into
-            the user menu so the band does not overflow. */}
-        {/* With the WebUI Assistant on, its button takes the theme toggle's place (the theme stays in User Settings). */}
-        <MediaTheme mode={bandMediaMode}>
-          {isAssistantEnabled ? (
-            <WebUIAssistantHeaderButton data-testid="button-webui-assistant" />
-          ) : (
-            !isMobile && <WebUIThemeToggleButton data-testid="button-theme" />
-          )}
-          {!isMobile && <WEBUIHelpButton data-testid="button-help" />}
-        </MediaTheme>
+        {/* The theme toggle sits ON the accent band, so it takes the on-dark media context and its glyph
+            comes out white; on mobile it moves into the user menu. With the WebUI Assistant on, the
+            assistant's button takes its place (the theme stays in User Settings). The assistant and help
+            buttons own tooltips, so they scope the band context to the button, as `BAINotificationButton`. */}
+        {isAssistantEnabled ? (
+          <WebUIAssistantHeaderButton data-testid="button-webui-assistant" />
+        ) : (
+          !isMobile && (
+            <MediaTheme mode={bandMediaMode}>
+              <WebUIThemeToggleButton data-testid="button-theme" />
+            </MediaTheme>
+          )
+        )}
+        {!isMobile && (
+          <WEBUIHelpButton data-testid="button-help" isOnHeaderBand />
+        )}
         {/* `UserDropdownMenu` declares its OWN on-dark context, on just the
             trigger button.
 

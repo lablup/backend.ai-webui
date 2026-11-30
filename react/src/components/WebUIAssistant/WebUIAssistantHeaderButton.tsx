@@ -6,7 +6,9 @@ import {
   webUIAssistantDrawerOpenState,
   webUIAssistantToggleRequestState,
 } from '../../hooks/useShellPanels';
+import { useThemeMode } from '../../hooks/useThemeMode';
 import { IconButton } from '@lablup/ui-common/IconButton';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { MessageCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,17 +25,22 @@ const WebUIAssistantHeaderButton: React.FC<WebUIAssistantHeaderButtonProps> = (
   const { t } = useTranslation();
   const isOpen = useAtomValue(webUIAssistantDrawerOpenState);
   const requestToggle = useSetAtom(webUIAssistantToggleRequestState);
+  // On the header band; the context stays on the button so the tooltip keeps the page's palette.
+  const { isDarkMode } = useThemeMode();
 
   return (
-    <IconButton
-      variant="ghost"
-      label={isOpen ? t('button.Close') : t('webuiAssistant.Open')}
-      tooltip={t('webuiAssistant.Open')}
-      icon={<MessageCircle size="1em" />}
-      aria-expanded={isOpen}
-      onClick={() => requestToggle((count) => count + 1)}
-      {...props}
-    />
+    <Tooltip content={t('webuiAssistant.Open')} placement="start">
+      <IconButton
+        data-astryx-media={isDarkMode ? 'light' : 'dark'}
+        variant="ghost"
+        label={isOpen ? t('button.Close') : t('webuiAssistant.Open')}
+        icon={<MessageCircle size="1em" />}
+        aria-expanded={isOpen}
+        onClick={() => requestToggle((count) => count + 1)}
+        style={{ color: 'var(--color-icon-primary)' }}
+        {...props}
+      />
+    </Tooltip>
   );
 };
 
