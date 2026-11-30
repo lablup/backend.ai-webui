@@ -81,6 +81,7 @@ import { Spinner } from '@lablup/ui-common/Spinner';
 import { Text } from '@lablup/ui-common/Text';
 import { Timestamp } from '@lablup/ui-common/Timestamp';
 import { useClipboard } from '@lablup/ui-common/hooks';
+import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
   DefaultChatTransport,
@@ -308,6 +309,8 @@ interface WebUIAssistantChatProps {
 const styles = stylex.create({
   // Grows with its messages so the resize observer sees the growth.
   messageList: { flex: '1 0 auto' },
+  // The bubble's metadata slot pulls up for a text-only row; the footer's buttons need room for their hover.
+  metadata: { marginBlockStart: spacingVars['--spacing-2'] },
 });
 
 const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
@@ -765,6 +768,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     const canRegenerate = isLast && !isStreaming && (isAnswer || hasFailed);
     return (
       <ChatMessageMetadata
+        xstyle={styles.metadata}
         timestamp={
           createdAt ? <Timestamp value={createdAt} format="time" /> : undefined
         }
