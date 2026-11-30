@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-10529-automount-list-settings",
-  "baseSha": "c8af4a389b4ae825b0f20079bb2351917904299c",
-  "headSha": "1248ca30d86a0054b48fbe2470c1bf9946c932ee",
+  "baseSha": "7ae84bc91cd0ba88784d99fd7012ddfc60c566d4",
+  "headSha": "f66961324ee47a4bc4bf0a79ea91aee34f02d79f",
   "adrs": [
     {
       "id": "0042",
