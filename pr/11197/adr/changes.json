@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-10529-automount-session-mount",
+  "baseSha": "7ae84bc91cd0ba88784d99fd7012ddfc60c566d4",
+  "headSha": "67e0894603163180cc4f539e7148267212f4ecb9",
+  "adrs": [
+    {
+      "id": "0042",
+      "status": "added",
+      "title": "One auto-mount per folder",
+      "files": {
+        "en": {
+          "path": "adr/0042-one-auto-mount-per-folder.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0042-one-auto-mount-per-folder.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
