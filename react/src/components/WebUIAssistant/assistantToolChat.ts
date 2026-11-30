@@ -174,6 +174,8 @@ export interface StreamToolChatOptions {
   }>;
   abortSignal?: AbortSignal;
   maxSteps?: number;
+  /** Sampling parameters forwarded to every model call as-is. */
+  parameters?: object;
 }
 
 /**
@@ -192,6 +194,7 @@ export const streamToolChat = ({
   prefetch = [],
   abortSignal,
   maxSteps = MAX_TOOL_STEPS,
+  parameters,
 }: StreamToolChatOptions): Response => {
   const provider = createOpenAICompatible({
     name: 'backend-ai',
@@ -257,6 +260,7 @@ export const streamToolChat = ({
             messages: history,
             ...(withTools ? { tools: toolSetOf(registry, searchManual) } : {}),
             abortSignal,
+            ...parameters,
           });
           writer.merge(
             result.toUIMessageStream({

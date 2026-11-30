@@ -228,6 +228,8 @@ interface WebUIAssistantChatProps {
   preferredModelId?: string;
   /** The endpoint's model ids, for the panel's model picker. */
   onModelsChange?: (modelIds: Array<string>) => void;
+  /** Sampling parameters the user set (Parameters in the panel's more menu). */
+  parameters?: object;
 }
 
 const styles = stylex.create({
@@ -243,6 +245,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   onWorkingChange,
   preferredModelId,
   onModelsChange,
+  parameters,
 }) => {
   'use memo';
 
@@ -471,6 +474,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
               );
             },
             abortSignal: init?.signal || undefined,
+            parameters,
           });
         }
         if (dashboardAgent && lastUser) {
@@ -489,6 +493,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           modelId: modelId ?? '',
           messages: uiMessages,
           abortSignal: init?.signal || undefined,
+          parameters,
           system: buildAssistantSystemPrompt({
             basePrompt: WEBUI_ASSISTANT_PROFILE.systemPrompt,
             page: { path: location.pathname, manualURL: helpURL ?? undefined },

@@ -10,6 +10,7 @@ import {
   webUIAssistantDrawerOpenState,
 } from '../../hooks/useShellPanels';
 import BAIErrorBoundary from '../BAIErrorBoundary';
+import { DEFAULT_CHAT_PARAMETERS } from '../Chat/ChatModel';
 import { useCustomEndpointApiKey } from '../Chat/customEndpointKeyStore';
 import { useCurrentLanguage } from '../DefaultProviders';
 import { DRAWER_WIDTH as NOTIFICATION_DRAWER_WIDTH } from '../WEBUINotificationDrawer';
@@ -29,6 +30,7 @@ import { Spinner } from '@lablup/ui-common/Spinner';
 import {
   BAIDrawer,
   BAIFlex,
+  BAIModal,
   BAIUnmountAfterClose,
   useBAILogger,
 } from 'backend.ai-ui';
@@ -40,6 +42,7 @@ import {
   PanelRightOpen,
   PictureInPicture2,
   PlugZap,
+  SlidersHorizontal,
   Plus,
   X,
 } from 'lucide-react';
@@ -61,6 +64,12 @@ const loadChat = () => import('./WebUIAssistantChat');
 const loadConnectModal = () => import('./WebUIAssistantConnectModal');
 const WebUIAssistantChat = lazy(loadChat);
 const WebUIAssistantConnectModal = lazy(loadConnectModal);
+// Lazy: the sliders module builds its labels with `t` when it loads, which must be after i18n.
+const ChatParametersSliders = lazy(() =>
+  import('../Chat/ChatParametersSliders').then((module) => ({
+    default: module.ChatParametersSliders,
+  })),
+);
 
 /** The floating WebUI Assistant; renders nothing until the user turns it on. */
 const WebUIAssistant: React.FC = () => {
@@ -86,6 +95,13 @@ const WebUIAssistantFloating: React.FC = () => {
   const [preferredModelId, setPreferredModelId] = useBAISettingUserState(
     'webui_assistant_model_id',
   );
+  const [parameters, setParameters] = useBAISettingUserState(
+    'webui_assistant_parameters',
+  );
+  const [usingParameters, setUsingParameters] = useBAISettingUserState(
+    'webui_assistant_using_parameters',
+  );
+  const [isParametersOpen, setIsParametersOpen] = useState(false);
   // The endpoint's models as the chat last fetched them, for the picker in the more menu.
   const [modelIds, setModelIds] = useState<Array<string>>([]);
   const activeModelId = modelIds.includes(preferredModelId ?? '')
@@ -327,6 +343,11 @@ const WebUIAssistantFloating: React.FC = () => {
               ]
             : []),
           {
+            label: t('chatui.chat.parameter.Title'),
+            icon: <SlidersHorizontal size="1em" />,
+            onClick: () => setIsParametersOpen(true),
+          },
+          {
             label: t('webuiAssistant.ChangeConnection'),
             icon: <PlugZap size="1em" />,
             onClick: () => void openConnectModal(),
@@ -363,6 +384,7 @@ const WebUIAssistantFloating: React.FC = () => {
               onWorkingChange={setIsWorking}
               preferredModelId={preferredModelId}
               onModelsChange={setModelIds}
+              parameters={usingParameters ? parameters : undefined}
             />
           </BAIErrorBoundary>
         ))}
@@ -481,6 +503,24 @@ const WebUIAssistantFloating: React.FC = () => {
           startTransition(() => setIsOpen((open) => !open));
         }}
       />
+      <BAIModal
+        open={isParametersOpen}
+        onCancel={() => setIsParametersOpen(false)}
+        footer={null}
+        width={320}
+      >
+        {/* The chat page's own parameter form, kept for the assistant in user settings. */}
+        <Suspense fallback={<Spinner />}>
+          <ChatParametersSliders
+            parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
+            usingParameters={!!usingParameters}
+            onChangeParameter={(nextUsing, nextParameters) => {
+              setUsingParameters(nextUsing);
+              setParameters(nextParameters);
+            }}
+          />
+        </Suspense>
+      </BAIModal>
       {connection?.deploymentId && connection.hasApiKey && !apiKey && (
         <WebUIAssistantKeyRestorer connection={connection} />
       )}
