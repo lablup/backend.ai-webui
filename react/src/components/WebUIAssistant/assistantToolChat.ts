@@ -37,6 +37,7 @@ export const ASSISTANT_PAGE_TOOLS = [
   'bai_get_current_dashboard',
   'bai_prepare_dashboard',
   'bai_prepare_session',
+  'bai_list_images',
 ] as const;
 
 export const SEARCH_MANUAL_TOOL = 'search_manual';
