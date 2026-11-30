@@ -27,7 +27,6 @@ import {
   DropdownMenuDivider,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuSubMenu,
 } from '@lablup/ui-common/DropdownMenu';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -46,7 +45,6 @@ import {
   PanelRightOpen,
   PictureInPicture2,
   PlugZap,
-  SlidersHorizontal,
   Plus,
   X,
 } from 'lucide-react';
@@ -70,12 +68,8 @@ const WebUIAssistantChat = lazy(loadChat);
 const WebUIAssistantConnectModal = lazy(loadConnectModal);
 // The floating panel's width; `--webui-assistant-drawer-width` in WebUIAssistant.css mirrors it.
 const ASSISTANT_DRAWER_WIDTH = 400;
-// Lazy: the sliders module builds its labels with `t` when it loads, which must be after i18n.
-const ChatParametersSliders = lazy(() =>
-  import('../Chat/ChatParametersSliders').then((module) => ({
-    default: module.ChatParametersSliders,
-  })),
-);
+// The chat page's parameter button. Lazy: its sliders module builds labels with `t` at load, which must be after i18n.
+const ChatParametersButton = lazy(() => import('../Chat/ChatParametersButton'));
 
 /** The floating WebUI Assistant; renders nothing until the user turns it on. */
 const WebUIAssistant: React.FC = () => {
@@ -107,8 +101,6 @@ const WebUIAssistantFloating: React.FC = () => {
   const [usingParameters, setUsingParameters] = useBAISettingUserState(
     'webui_assistant_using_parameters',
   );
-  // Remounts the parameter form after a reset, since it reads its values only on mount.
-  const [parametersFormKey, setParametersFormKey] = useState(0);
   // The endpoint's models as the chat last fetched them, for the picker in the more menu.
   const [modelIds, setModelIds] = useState<Array<string>>([]);
   const activeModelId = modelIds.includes(preferredModelId ?? '')
@@ -306,6 +298,17 @@ const WebUIAssistantFloating: React.FC = () => {
           })
         }
       />
+      <Suspense fallback={null}>
+        <ChatParametersButton
+          size="sm"
+          parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
+          usingParameters={!!usingParameters}
+          onChangeParameter={(nextUsing, nextParameters) => {
+            setUsingParameters(nextUsing);
+            setParameters(nextParameters);
+          }}
+        />
+      </Suspense>
       <IconButton
         variant="ghost"
         size="sm"
@@ -350,39 +353,6 @@ const WebUIAssistantFloating: React.FC = () => {
             <DropdownMenuDivider />
           </>
         )}
-        {/* The chat page's own parameter form in the flyout's header; the row below resets it. */}
-        <DropdownMenuSubMenu
-          label={t('chatui.chat.parameter.Title')}
-          icon={<SlidersHorizontal size="1em" />}
-          header={
-            <BAIFlex
-              direction="column"
-              align="stretch"
-              style={{ padding: 'var(--spacing-3) var(--spacing-4) 0' }}
-            >
-              <Suspense fallback={<Spinner />}>
-                <ChatParametersSliders
-                  key={parametersFormKey}
-                  parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
-                  usingParameters={!!usingParameters}
-                  onChangeParameter={(nextUsing, nextParameters) => {
-                    setUsingParameters(nextUsing);
-                    setParameters(nextParameters);
-                  }}
-                />
-              </Suspense>
-            </BAIFlex>
-          }
-        >
-          <DropdownMenuItem
-            label={t('button.Reset')}
-            hasCloseOnSelect={false}
-            onClick={() => {
-              setParameters(DEFAULT_CHAT_PARAMETERS);
-              setParametersFormKey((key) => key + 1);
-            }}
-          />
-        </DropdownMenuSubMenu>
         <DropdownMenuItem
           label={t('webuiAssistant.ChangeConnection')}
           icon={<PlugZap size="1em" />}
