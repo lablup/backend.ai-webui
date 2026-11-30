@@ -1,4 +1,4 @@
-# 0041 — Manager plugin settings through raw etcd with write-only secrets
+# 0042 — Manager plugin settings through raw etcd with write-only secrets
 
 ## Summary
 
