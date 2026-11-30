@@ -255,10 +255,12 @@ const WebUIAssistantFloating: React.FC = () => {
     host.className = 'webui-assistant-chat-host';
     return host;
   });
+  // A drawer hidden behind notifications reserves no room, so the page takes only their width.
+  const isDrawerDocked = isDrawerShown && !isDrawerCovered;
   useEffect(() => {
-    setDrawerOpen(isDrawerShown);
+    setDrawerOpen(isDrawerDocked);
     return () => setDrawerOpen(false);
-  }, [isDrawerShown, setDrawerOpen]);
+  }, [isDrawerDocked, setDrawerOpen]);
 
   const onEscape = useEffectEvent(() => closePanel());
   useEffect(() => {
