@@ -4,7 +4,6 @@
  */
 // Keep this file import-free: e2e/utils loads it through webuiSettings.ts under
 // Node, where `backend.ai-ui` (ESM-only exports) cannot be required.
-// SIGNED_32BIT_MAX_INT comes from `backend.ai-ui` directly.
 export const SIGNED_32BIT_MIN_INT = -2147483648;
 
 export const MAX_CPU_QUOTA = 1e16;
