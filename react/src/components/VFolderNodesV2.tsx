@@ -38,6 +38,7 @@ import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAlertIconWithTooltip,
@@ -290,44 +291,46 @@ const VFolderAutoMountCell: React.FC<{
     vfolderFrgmt,
   );
   const autoMount = vfolderAutoMounts?.edges[0]?.node;
-  return (
-    <HStack gap={1} vAlign="center">
-      <BAIBooleanToken
-        value={!!autoMount}
-        trueLabel={t('autoMount.Configured')}
-        falseLabel={t('autoMount.NotConfigured')}
-      />
-      {autoMount && (
+  return autoMount ? (
+    <Token
+      color="green"
+      label={t('autoMount.Configured')}
+      endContent={
         <BAIIconWithTooltip
-          icon={<InfoIcon size="1em" />}
+          icon={
+            <InfoIcon size="1em" style={{ color: 'var(--color-text-green)' }} />
+          }
           aria-label={t('autoMount.AutoMount')}
           content={
             <VStack>
-              {/* Inherit the tooltip's own colour; the default is page text. */}
-              <Text color="inherit" weight="semibold">
+              <BAIText inheritColor strong>
                 {autoMount.scopeType === 'USER'
                   ? t('autoMount.ScopeUser')
                   : t('autoMount.ScopeProject')}
-              </Text>
-              <Text color="inherit">
-                {t('autoMount.MountDestination')}: {autoMount.mountDestination}
-              </Text>
-              <Text color="inherit">
-                {t('autoMount.Subpath')}: {autoMount.subpath}
-              </Text>
-              <Text color="inherit">
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.MountDestination')}:{' '}
+                <BAIText code>{autoMount.mountDestination}</BAIText>
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.Subpath')}:{' '}
+                <BAIText code>{autoMount.subpath}</BAIText>
+              </BAIText>
+              <BAIText inheritColor>
                 {t('autoMount.MountPermission')}:{' '}
                 {autoMount.mountPermission === 'READ_ONLY'
                   ? t('data.ReadOnly')
                   : autoMount.mountPermission === 'READ_WRITE'
                     ? t('data.ReadWrite')
                     : t('autoMount.ReadWriteDelete')}
-              </Text>
+              </BAIText>
             </VStack>
           }
         />
-      )}
-    </HStack>
+      }
+    />
+  ) : (
+    <BAIBooleanToken value={false} falseLabel={t('autoMount.NotConfigured')} />
   );
 };
 

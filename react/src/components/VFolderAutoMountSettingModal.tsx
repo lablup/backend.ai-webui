@@ -10,11 +10,11 @@ import { Form, type FormInstance } from '../form-engine';
 import BAIFormItem from './BAIFormItem';
 import { Banner } from '@lablup/ui-common/Banner';
 import { HStack } from '@lablup/ui-common/Stack';
-import { Text } from '@lablup/ui-common/Text';
 import {
   BAIModal,
   type BAIModalProps,
   BAISelect,
+  BAIText,
   BAITextInput,
   useErrorMessageResolver,
   useMutationWithPromise,
@@ -188,7 +188,7 @@ const VFolderAutoMountSettingModal: React.FC<
         <BAIFormItem label={t('autoMount.Folder')}>
           <HStack gap={2} vAlign="center">
             <FolderIcon size="1em" />
-            <Text weight="semibold">{vfolder.name}</Text>
+            <BAIText strong>{vfolder.name}</BAIText>
           </HStack>
         </BAIFormItem>
         <BAIFormItem

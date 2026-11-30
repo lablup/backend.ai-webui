@@ -14,13 +14,13 @@ import VFolderAutoMountSettingModal, {
   type VFolderAutoMountScopeType,
 } from './VFolderAutoMountSettingModal';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
-import { Text } from '@lablup/ui-common/Text';
 import {
   BAIMetadataList,
   BAIMetadataListItem,
   BAINameActionCell,
   type BAINameActionCellAction,
   BAIQuestionIconWithTooltip,
+  BAIText,
   useErrorMessageResolver,
   useMutationWithPromise,
 } from 'backend.ai-ui';
@@ -172,7 +172,7 @@ const VFolderAutoMountMetadataSection: React.FC<
 
   const title = (
     <HStack gap={1} vAlign="center">
-      <Text weight="semibold">{t('autoMount.AutoMount')}</Text>
+      <BAIText strong>{t('autoMount.AutoMount')}</BAIText>
       <BAIQuestionIconWithTooltip
         title={
           scope?.scopeType === 'PROJECT'
@@ -208,10 +208,10 @@ const VFolderAutoMountMetadataSection: React.FC<
       {autoMount ? (
         <BAIMetadataList columns="single">
           <BAIMetadataListItem label={t('autoMount.MountDestination')}>
-            {autoMount.mountDestination}
+            <BAIText code>{autoMount.mountDestination}</BAIText>
           </BAIMetadataListItem>
           <BAIMetadataListItem label={t('autoMount.Subpath')}>
-            {autoMount.subpath}
+            <BAIText code>{autoMount.subpath}</BAIText>
           </BAIMetadataListItem>
           <BAIMetadataListItem label={t('autoMount.MountPermission')}>
             {autoMount.mountPermission === 'READ_ONLY'
@@ -222,7 +222,7 @@ const VFolderAutoMountMetadataSection: React.FC<
           </BAIMetadataListItem>
         </BAIMetadataList>
       ) : (
-        <Text color="secondary">{t('autoMount.NotAutoMounted')}</Text>
+        <BAIText type="secondary">{t('autoMount.NotAutoMounted')}</BAIText>
       )}
       {scope ? (
         <VFolderAutoMountSettingModal

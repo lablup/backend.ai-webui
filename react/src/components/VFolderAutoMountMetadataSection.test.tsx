@@ -8,7 +8,6 @@ import type { VFolderAutoMountMetadataSectionTestQuery } from '../__generated__/
 import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { BAIAppProvider } from 'backend.ai-ui';
 import { Suspense } from 'react';
 import {
@@ -115,17 +114,11 @@ describe('VFolderAutoMountMetadataSection', () => {
       scopeType: 'project',
       scopeId: 'folder-project-id',
     });
-    // jsdom has no layout, so the cell folds every action into its menu.
-    await userEvent.click(
-      await screen.findByRole('button', {
-        name: 'comp:BAINameActionCell.MoreActions',
-      }),
-    );
-    const addItem = await screen.findByRole('menuitem', {
+    const addButton = await screen.findByRole('button', {
       name: /autoMount\.AddAutoMount/,
     });
     await waitFor(() =>
-      expect(addItem).toHaveAttribute('aria-disabled', 'true'),
+      expect(addButton).toHaveAttribute('aria-disabled', 'true'),
     );
   });
 });
