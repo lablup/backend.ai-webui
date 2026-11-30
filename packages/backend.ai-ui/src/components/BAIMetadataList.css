@@ -23,16 +23,11 @@
  a row holds several cells, so no `:nth-last-of-type()` formula drops the final
  row's rule without hard-coding the column count). So the frame and rules are
  painted as the GRID GAP: the `<dl>` takes `--color-border` as its background
- plus a 1px gap and 1px padding, and every direct grid child covers it with an
- opaque fill. What shows through is exactly a 1px lattice plus a 1px frame, for
- any column count and any number of rows. Two consequences, both accepted:
-
-  - Cells need an OPAQUE fill (`--bai-metadata-list-cell-bg`, default
-    `--color-background-card`); override it when the list sits on a surface
-    that is not card-coloured.
-  - The frame is padding, not a `border`: `--color-border` is an alpha token,
-    so a border over the background would composite the colour twice and read
-    heavier than the interior rules.
+ plus a 1px gap, and every direct grid child covers it with an opaque fill.
+ What shows through is exactly a 1px lattice, for any column count and any
+ number of rows; the outer frame is a 1px border. Cells need an OPAQUE fill
+ (`--bai-metadata-list-cell-bg`, default `--color-background-card`); override
+ it when the list sits on a surface that is not card-coloured.
 
  The direct grid child differs by layout — the item wrapper `<div>` for stacked
  labels (multi-column default), the `<dt>`/`<dd>` pair for side labels — so the
@@ -107,8 +102,13 @@
 
 .bai-metadata-list--bordered > dl {
   gap: var(--border-width);
-  padding: var(--border-width);
+  /* A real border, not 1px padding: `overflow: hidden` clips to the padding
+     box, so with a padding frame the corner cells painted over the rounded
+     frame's corners. `padding-box` keeps the alpha colour from compositing
+     twice under the border. */
+  border: var(--border-width) solid var(--color-border);
   background-color: var(--color-border);
+  background-clip: padding-box;
   border-radius: var(--radius-element);
   /* Astryx aligns the side-label grid on `baseline`, which leaves short cells
      shorter than their row — the lattice would show through in ragged blocks.
