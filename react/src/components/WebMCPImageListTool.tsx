@@ -3,11 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type {
+  ImageSearchScope,
   ImageV2Filter,
   WebMCPImageListToolQuery,
 } from '../__generated__/WebMCPImageListToolQuery.graphql';
 import { compareImageVersions, isPrivateImage } from '../helper';
-import { useSuspendedBackendaiClient } from '../hooks';
+import { useCurrentDomain, useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useWebMCPTool, webMCPError, type WebMCPTool } from 'backend.ai-ui';
@@ -179,6 +180,22 @@ export const listImages = (
   };
 };
 
+/**
+ * The scopes the image read ORs together, as the other `scopedImagesV2` pickers do.
+ * `project` alone misses registries reached through the domain on current managers.
+ */
+export const imageScopeOf = ({
+  domainId,
+  projectId,
+}: {
+  domainId: string | null | undefined;
+  projectId: string;
+}): ImageSearchScope => ({
+  ...(domainId && { domain: [{ value: domainId }] }),
+  project: [{ value: projectId }],
+  public: true,
+});
+
 export interface ImageListContext {
   userId: string;
   projectId: string | null | undefined;
@@ -249,6 +266,7 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
   // Sanctioned global reader (ADR 0001): the images the current project reaches.
   const currentProject = useCurrentProjectValue();
   const baiClient = useSuspendedBackendaiClient();
+  const { id: currentDomainId } = useCurrentDomain();
 
   const fetchImages = async (filter: ImageV2Filter, projectId: string) => {
     const result = await fetchQuery<WebMCPImageListToolQuery>(
@@ -304,7 +322,7 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
         }
       `,
       {
-        scope: { project: [{ value: projectId }], public: true },
+        scope: imageScopeOf({ domainId: currentDomainId, projectId }),
         filter,
         limit: FETCH_LIMIT,
       },

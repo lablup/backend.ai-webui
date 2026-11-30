@@ -6,6 +6,7 @@ import WebMCPImageListTool, {
   appsOf,
   createListImagesTool,
   imageFilterOf,
+  imageScopeOf,
   listImages,
 } from './WebMCPImageListTool';
 import { render, waitFor } from '@testing-library/react';
@@ -28,6 +29,7 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => ({
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks')>()),
   useSuspendedBackendaiClient: () => ({ user_uuid: 'u-1' }),
+  useCurrentDomain: () => ({ name: 'default', id: 'd-1' }),
 }));
 
 const SERVICE_PORTS = {
@@ -111,6 +113,23 @@ describe('imageFilterOf', () => {
       ],
     });
     expect(imageFilterOf({})).toEqual({ status: { equals: 'ALIVE' } });
+  });
+});
+
+describe('imageScopeOf', () => {
+  it('ORs the domain, the project and public registries', () => {
+    expect(imageScopeOf({ domainId: 'd-1', projectId: 'p-1' })).toEqual({
+      domain: [{ value: 'd-1' }],
+      project: [{ value: 'p-1' }],
+      public: true,
+    });
+  });
+
+  it('leaves the domain out when the login did not record its id', () => {
+    expect(imageScopeOf({ domainId: '', projectId: 'p-1' })).toEqual({
+      project: [{ value: 'p-1' }],
+      public: true,
+    });
   });
 });
 
@@ -226,7 +245,7 @@ describe('WebMCPImageListTool', () => {
     delete (document as { modelContext?: unknown }).modelContext;
   });
 
-  it('registers bai_list_images and reads scopedImagesV2 over the current project and public registries', async () => {
+  it('registers bai_list_images and reads scopedImagesV2 over the current domain, project and public registries', async () => {
     const environment = createMockEnvironment();
     render(
       <RelayEnvironmentProvider environment={environment}>
@@ -248,7 +267,11 @@ describe('WebMCPImageListTool', () => {
     );
     const operation = environment.mock.getMostRecentOperation();
     expect(operation.request.variables).toEqual({
-      scope: { project: [{ value: 'p-1' }], public: true },
+      scope: {
+        domain: [{ value: 'd-1' }],
+        project: [{ value: 'p-1' }],
+        public: true,
+      },
       filter: imageFilterOf({ keyword: 'python' }),
       limit: 100,
     });
