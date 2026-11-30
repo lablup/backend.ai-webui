@@ -15,7 +15,8 @@ import { Theme as AstryxTheme, useTheme } from '@lablup/ui-common/theme';
 import { render, screen } from '@testing-library/react';
 import { Suspense, useInsertionEffect } from 'react';
 
-vi.mock('../../hooks', () => ({
+vi.mock('../../hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks')>()),
   useSuspendedBackendaiClient: () => ({}),
 }));
 
