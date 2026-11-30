@@ -1288,7 +1288,7 @@
       "ShareWithProject": "Partager avec un projet",
       "ShareWithUser": "Partager avec un utilisateur",
       "SharedFolderAlertDesc": "Il s'agit d'un dossier partagé externe.",
-      "SharedMountPermissionDesc": "L'autorisation de montage par défaut pour les utilisateurs avec qui ce dossier est partagé. Un utilisateur partagé sans autorisation individuelle reçoit cette autorisation. Le créateur du dossier reçoit toujours lecture et écriture.",
+      "SharedMountPermissionDesc": "L'autorisation de montage par défaut pour les destinataires de ce dossier. Un destinataire sans autorisation individuelle reçoit cette autorisation. Le créateur du dossier reçoit toujours lecture et écriture.",
       "SharedProjectFolderVisibleToMembers": "Les dossiers d'un projet général (autre que votre projet personnel) sont aussi visibles par les autres membres du projet. Si le dossier est réservé à votre usage, créez-le dans votre projet personnel.",
       "SharedUser": "Utilisateur partagé",
       "SharedUserDesc": "Seuls les utilisateurs qui ont accepté l'invitation sont affichés sur la liste.\n\nLes utilisateurs qui invitent encore ne sont pas affichés.",

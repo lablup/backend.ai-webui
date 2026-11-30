@@ -1288,7 +1288,7 @@
       "ShareWithProject": "共享给项目",
       "ShareWithUser": "共享给用户",
       "SharedFolderAlertDesc": "这是一个外部共享的文件夹。",
-      "SharedMountPermissionDesc": "与此文件夹共享的用户的默认挂载权限。未设置单独权限的共享用户将获得此权限。文件夹创建者始终拥有读写权限。",
+      "SharedMountPermissionDesc": "接收者的默认挂载权限。未设置单独权限的接收者将获得此权限。文件夹创建者始终拥有读写权限。",
       "SharedProjectFolderVisibleToMembers": "非个人项目的普通项目中的文件夹，该项目的其他成员也可以看到。如果文件夹仅供您自己使用，请在个人项目中创建。",
       "SharedUser": "共享用户",
       "SharedUserDesc": "列表中只有接受邀请的用户。\n\n仍未显示仍在邀请的用户。",

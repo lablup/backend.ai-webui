@@ -1288,7 +1288,7 @@
       "ShareWithProject": "Condividi con progetto",
       "ShareWithUser": "Condividi con utente",
       "SharedFolderAlertDesc": "Questa è una cartella condivisa esternamente.",
-      "SharedMountPermissionDesc": "L'autorizzazione di montaggio predefinita per gli utenti con cui questa cartella è condivisa. Un utente condiviso senza autorizzazione individuale riceve questa autorizzazione. Il creatore della cartella riceve sempre lettura e scrittura.",
+      "SharedMountPermissionDesc": "L'autorizzazione di montaggio predefinita per i destinatari di questa cartella. Un destinatario senza autorizzazione individuale riceve questa autorizzazione. Il creatore della cartella riceve sempre lettura e scrittura.",
       "SharedProjectFolderVisibleToMembers": "Le cartelle di un progetto generale (non il tuo progetto personale) sono visibili anche agli altri membri del progetto. Se la cartella è solo per te, creala nel tuo progetto personale.",
       "SharedUser": "Utente condiviso",
       "SharedUserDesc": "Solo gli utenti che hanno accettato l'invito vengono visualizzati nell'elenco.\n\nGli utenti che sono ancora invitanti non vengono visualizzati.",
