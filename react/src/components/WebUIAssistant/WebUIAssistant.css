@@ -2,90 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- The chat panel sits on the ladder's `assistant` rung and the floating button on
- `assistantButton` (packages/backend.ai-ui/src/styles/zIndexLadder.ts): the
- button stays above notifications and the user drags it; the open panel hides it.
+ The WebUI Assistant drawer, opened from the header's assistant button.
 */
 @layer components {
   :root {
-    --webui-assistant-fab-size: 48px;
-    --webui-assistant-inset: var(--spacing-6);
-    --webui-assistant-dx: 0px;
-    --webui-assistant-dy: 0px;
-    --webui-assistant-panel-width: min(
-      400px,
-      calc(100vw - var(--webui-assistant-inset) * 2)
-    );
     /* Mirrors ASSISTANT_DRAWER_WIDTH in WebUIAssistant.tsx; the content area reserves it. */
     --webui-assistant-drawer-width: min(400px, 100vw);
-  }
-
-  .webui-assistant-fab {
-    position: fixed;
-    inset-block-end: calc(
-      var(--webui-assistant-inset) + env(safe-area-inset-bottom, 0px)
-    );
-    inset-inline-end: calc(
-      var(--webui-assistant-inset) + env(safe-area-inset-right, 0px)
-    );
-    z-index: var(--bai-z-assistant-button);
-    touch-action: none;
-    /* The drag offset, clamped to the viewport again after a resize. */
-    translate: clamp(
-        calc(
-          var(--webui-assistant-fab-size) + var(--webui-assistant-inset) - 100vw
-        ),
-        var(--webui-assistant-dx),
-        var(--webui-assistant-inset)
-      )
-      clamp(
-        calc(
-          var(--webui-assistant-fab-size) + var(--webui-assistant-inset) -
-            100dvh
-        ),
-        var(--webui-assistant-dy),
-        var(--webui-assistant-inset)
-      );
-    width: var(--webui-assistant-fab-size);
-    height: var(--webui-assistant-fab-size);
-    border-radius: 50%;
-  }
-
-  .webui-assistant-panel {
-    --webui-assistant-panel-height: max(
-      320px,
-      min(
-        640px,
-        calc(
-          100dvh - var(--webui-header-height, 60px) -
-            var(--webui-titlebar-height, 0px) - var(--spacing-6)
-        )
-      )
-    );
-    /* Floating: flush with the bottom of the window, at the right inset (the button hides while open). */
-    position: fixed;
-    inset-block-end: 0;
-    inset-inline-end: calc(
-      var(--webui-assistant-inset) + env(safe-area-inset-right, 0px)
-    );
-    z-index: var(--bai-z-assistant);
-    width: var(--webui-assistant-panel-width);
-    height: var(--webui-assistant-panel-height);
-    padding-block-end: env(safe-area-inset-bottom, 0px);
-    overflow: hidden;
-    background: var(--color-background-surface);
-    border-start-start-radius: var(--radius-container);
-    border-start-end-radius: var(--radius-container);
-    box-shadow: var(--shadow-high);
-  }
-
-  /* The chat lives in one host the floating panel or the drawer adopts (WebUIAssistant.tsx). */
-  .webui-assistant-chat-slot,
-  .webui-assistant-chat-host {
-    display: flex;
-    flex: 1 1 0%;
-    flex-direction: column;
-    min-height: 0;
   }
 
   .webui-assistant-drawer-body {
@@ -98,63 +20,6 @@
   body:has(.main-layout-main-content.assistant-docked) .astryx-drawer {
     box-shadow: none !important;
     border-left: 1px solid var(--color-border-emphasized);
-  }
-
-  .webui-assistant-fab--hidden {
-    display: none;
-  }
-
-  /* While an answer is being written, a gradient ring runs around the button. */
-  .webui-assistant-fab--working::before {
-    content: '';
-    position: absolute;
-    inset: -5px;
-    z-index: 1;
-    padding: 3px;
-    border-radius: inherit;
-    background: conic-gradient(
-      from var(--webui-assistant-angle),
-      var(--color-accent),
-      color-mix(in srgb, var(--color-accent) 10%, transparent) 30%,
-      var(--color-accent) 55%,
-      color-mix(in srgb, var(--color-accent) 10%, transparent) 80%,
-      var(--color-accent)
-    );
-    mask:
-      linear-gradient(black 0 0) content-box,
-      linear-gradient(black 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-    animation: webui-assistant-working 1.6s linear infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .webui-assistant-fab--working::before {
-      animation: none;
-      background: var(--color-accent);
-    }
-  }
-
-  /* Layout (flex, padding, border) is inline: BAIFlex's inline style beats classes. */
-  .webui-assistant-panel__header {
-    background: var(--color-background-surface);
-    color: var(--color-text-primary);
-  }
-
-  .webui-assistant-panel__header button {
-    color: inherit;
-  }
-}
-
-@property --webui-assistant-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes webui-assistant-working {
-  to {
-    --webui-assistant-angle: 360deg;
   }
 }
 

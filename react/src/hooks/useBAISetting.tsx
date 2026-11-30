@@ -51,10 +51,8 @@ export interface UserSettings {
   experimental_session_resource_grid?: boolean;
   /** Header session monitor (chip, polling, idle alerts); default off. */
   experimental_session_monitor?: boolean;
-  /** Floating WebUI Assistant chat; default off. */
+  /** WebUI Assistant chat drawer, opened from the header; default off. */
   experimental_webui_assistant?: boolean;
-  /** The WebUI Assistant opens as a right-side drawer instead of a floating window. */
-  webui_assistant_drawer_mode?: boolean;
   /** The model the WebUI Assistant answers with; unset means the endpoint's first. */
   webui_assistant_model_id?: string;
   /** Sampling parameters for the WebUI Assistant, sent only while the switch is on. */

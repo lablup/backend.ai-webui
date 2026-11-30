@@ -43,6 +43,21 @@
   margin-right: var(--bai-drawer-area-width, 256px);
 }
 
+/* Mirrors DRAWER_WIDTH in WEBUINotificationDrawer.tsx, for what sits outside this element. */
+:root {
+  --webui-notification-drawer-width: 280px;
+}
+
+/* Notification cards stack at the bottom right; an open right-side drawer pushes them left of it. */
+:root:has(.main-layout-main-content.notification-drawer-open)
+  .bai-notification-stack {
+  inset-inline-end: var(--webui-notification-drawer-width);
+}
+
+:root:has(.main-layout-main-content.assistant-docked) .bai-notification-stack {
+  inset-inline-end: var(--webui-assistant-drawer-width, 400px);
+}
+
 /* The WebUI Assistant drawer docks beside the content; with both open the wider one wins. */
 .main-layout-main-content.assistant-docked {
   margin-right: var(--webui-assistant-drawer-width, 400px);

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useIsProjectAgnosticPage } from '../../hooks/useIsProjectAgnosticPage';
 import { useRouteScope } from '../../hooks/useRouteScope';
 import { sessionMonitorScopeAtom } from '../../hooks/useSessionMonitor';
@@ -13,6 +14,7 @@ import LoginSessionExtendButton from '../LoginSessionExtendButton';
 import SessionMonitorButton from '../SessionMonitor/SessionMonitorButton';
 import UserDropdownMenu from '../UserDropdownMenu';
 import WEBUIHelpButton from '../WEBUIHelpButton';
+import WebUIAssistantHeaderButton from '../WebUIAssistant/WebUIAssistantHeaderButton';
 import WebUIThemeToggleButton from '../WebUIThemeToggleButton';
 import './WebUIHeader.css';
 import WebUIHeaderProjectSelect from './WebUIHeaderProjectSelect';
@@ -39,6 +41,9 @@ const WebUIHeader: React.FC<WebUIHeaderProps> = () => {
   // context, so the header and the shell share one breakpoint verdict (no
   // off-by-one band around 768px between two media queries).
   const { isMobile, openMobileNav } = useAppShellMobile();
+  const [isAssistantEnabled] = useBAISettingUserState(
+    'experimental_webui_assistant',
+  );
   const { isDarkMode } = useThemeMode();
   // The brand band is a REVERSED surface: its content polarity is the opposite
   // of the app's, so it is "on dark" in light mode and "on light" in dark.
@@ -172,12 +177,15 @@ const WebUIHeader: React.FC<WebUIHeaderProps> = () => {
             Both are plain `IconButton`s — they open no floating surface, so a
             shared wrapper has nothing to leak into. On mobile both move into
             the user menu so the band does not overflow. */}
-        {!isMobile && (
-          <MediaTheme mode={bandMediaMode}>
-            <WebUIThemeToggleButton data-testid="button-theme" />
-            <WEBUIHelpButton data-testid="button-help" />
-          </MediaTheme>
-        )}
+        {/* With the WebUI Assistant on, its button takes the theme toggle's place (the theme stays in User Settings). */}
+        <MediaTheme mode={bandMediaMode}>
+          {isAssistantEnabled ? (
+            <WebUIAssistantHeaderButton data-testid="button-webui-assistant" />
+          ) : (
+            !isMobile && <WebUIThemeToggleButton data-testid="button-theme" />
+          )}
+          {!isMobile && <WEBUIHelpButton data-testid="button-help" />}
+        </MediaTheme>
         {/* `UserDropdownMenu` declares its OWN on-dark context, on just the
             trigger button.
 

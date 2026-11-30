@@ -46,6 +46,7 @@ const BAIContentWithDrawerArea: React.FC<Props> = ({
       {...contextProps}
       className={
         `main-layout-main-content ${drawerStyle}` +
+        (isOpenDrawer ? ' notification-drawer-open' : '') +
         (isAssistantDocked ? ' assistant-docked ' : ' ') +
         (contextProps.className || '')
       }

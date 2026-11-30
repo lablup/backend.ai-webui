@@ -1,15 +1,9 @@
-/* On the assistant's line: same bottom inset and height as its button, just left of it. */
+/* Bottom right, left of an open right-side drawer. */
 @layer components {
   .dashboard-draft-confirm-bar {
     position: fixed;
-    inset-block-end: calc(
-      var(--webui-assistant-inset, var(--spacing-6)) +
-        env(safe-area-inset-bottom, 0px)
-    );
-    inset-inline-end: calc(
-      var(--webui-assistant-inset, var(--spacing-6)) +
-        env(safe-area-inset-right, 0px)
-    );
+    inset-block-end: calc(var(--spacing-6) + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: calc(var(--spacing-6) + env(safe-area-inset-right, 0px));
     z-index: var(--bai-z-assistant);
     max-width: calc(100vw - var(--spacing-6) * 2);
     background: var(--color-background-surface);
@@ -17,38 +11,21 @@
     box-shadow: var(--shadow-high);
   }
 
-  :root:has(.webui-assistant-fab) .dashboard-draft-confirm-bar {
-    inset-inline-end: calc(
-      var(--webui-assistant-inset) + var(--webui-assistant-fab-size) +
-        var(--spacing-3) + env(safe-area-inset-right, 0px)
-    );
-    max-width: calc(
-      100vw - var(--webui-assistant-fab-size) - var(--spacing-6) * 3
-    );
-  }
-
-  /* The open floating panel sits on the bottom edge at the button's inset; the bar moves left of it. */
-  :root:has(.webui-assistant-panel[data-mode='floating'][data-open])
+  /* An open drawer (the assistant's or the notifications') takes the right edge; the bar moves left of it. */
+  :root:has(.main-layout-main-content.notification-drawer-open)
     .dashboard-draft-confirm-bar {
     inset-inline-end: calc(
-      var(--webui-assistant-panel-width) + var(--webui-assistant-inset) * 2 +
-        env(safe-area-inset-right, 0px)
-    );
-    max-width: calc(
-      100vw - var(--webui-assistant-panel-width) - var(--spacing-6) * 3
+      var(--webui-notification-drawer-width) + var(--spacing-6)
     );
   }
 
-  /* An open drawer hides the button; the bar moves left of the drawer when there is room. */
-  @media (min-width: 960px) {
-    :root:has(.main-layout-main-content.assistant-docked)
-      .dashboard-draft-confirm-bar {
-      inset-inline-end: calc(
-        var(--webui-assistant-drawer-width) + var(--webui-assistant-inset)
-      );
-      max-width: calc(
-        100vw - var(--webui-assistant-drawer-width) - var(--spacing-6) * 2
-      );
-    }
+  :root:has(.main-layout-main-content.assistant-docked)
+    .dashboard-draft-confirm-bar {
+    inset-inline-end: calc(
+      var(--webui-assistant-drawer-width) + var(--spacing-6)
+    );
+    max-width: calc(
+      100vw - var(--webui-assistant-drawer-width) - var(--spacing-6) * 2
+    );
   }
 }

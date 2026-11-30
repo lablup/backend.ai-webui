@@ -16,6 +16,9 @@ export const notificationDrawerOpenState = atom(false);
 /** The WebUI Assistant is open as a drawer; the content area makes room for it. */
 export const webUIAssistantDrawerOpenState = atom(false);
 
+/** Bumped by the header's assistant button; the assistant toggles its drawer on each bump. */
+export const webUIAssistantToggleRequestState = atom(0);
+
 export const useNotificationDrawerState = () => {
   'use memo';
   return useAtom(notificationDrawerOpenState);

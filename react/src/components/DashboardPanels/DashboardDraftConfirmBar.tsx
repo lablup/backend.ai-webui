@@ -38,7 +38,7 @@ const DashboardDraftConfirmBar: React.FC<DashboardDraftConfirmBarProps> = ({
       // BAIFlex's inline `position`, `minHeight`, `padding` and `border` would beat the class.
       style={{
         position: 'fixed',
-        minHeight: 'var(--webui-assistant-fab-size, 48px)',
+        minHeight: 48,
         padding: '0 var(--spacing-2) 0 var(--spacing-4)',
         border: '1px solid var(--color-border)',
       }}
