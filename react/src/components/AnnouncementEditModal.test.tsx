@@ -84,11 +84,11 @@ describe('AnnouncementEditModal (FR-3723)', () => {
     // visible, and nothing may be published, until the editor reports ready.
     await screen.findByTestId('code-editor');
     expect(previewLabel()).not.toBeVisible();
-    expect(publishButton()).toBeDisabled();
+    expect(publishButton()).toHaveAttribute('aria-disabled', 'true');
 
     act(() => mountEditor());
     expect(previewLabel()).toBeVisible();
-    expect(publishButton()).not.toBeDisabled();
+    expect(publishButton()).not.toHaveAttribute('aria-disabled');
     // The revealed row must still be a flex container: BAIFlex merges as
     // `{ display: 'flex', ...style }`, so gating with `undefined` would drop it
     // and drop the preview below the editor, out of the modal body.

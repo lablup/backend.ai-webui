@@ -215,7 +215,7 @@ describe('ImportArtifactRevisionToFolderModal destination project (ADR-0001, FR-
     const createButton = await screen.findByTestId(
       'import-artifact-create-folder-button',
     );
-    expect(createButton).toBeDisabled();
+    expect(createButton).toHaveAttribute('aria-disabled', 'true');
     // …and the folder picker is not silently scoped to the ambient project.
     expect(
       screen.getByTestId('mock-vfolder-select').getAttribute('data-scope'),

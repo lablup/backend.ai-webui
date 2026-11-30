@@ -268,7 +268,8 @@ describe('BAIEntitySharePermissionSelector', () => {
     expect(trigger()).toHaveTextContent('Read only');
   });
 
-  it('disables the trigger', () => {
+  it('disables the trigger', async () => {
+    const user = userEvent.setup();
     render(
       <BAIEntitySharePermissionSelector
         label="Permission"
@@ -276,6 +277,8 @@ describe('BAIEntitySharePermissionSelector', () => {
         isDisabled
       />,
     );
-    expect(trigger()).toBeDisabled();
+    expect(trigger()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(trigger());
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
   });
 });

@@ -427,7 +427,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
       ).toBeInTheDocument(),
     );
     // A warning, not a block: the image still registers, only the list hides it.
-    expect(importButton()).toBeEnabled();
+    expect(importButton()).not.toHaveAttribute('aria-disabled');
 
     queueRegistryPages(
       environment,
@@ -472,7 +472,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
       ).toBeInTheDocument(),
     );
     // A warning, not a block, as with any disallowed registry.
-    expect(importButton()).toBeEnabled();
+    expect(importButton()).not.toHaveAttribute('aria-disabled');
   });
 
   it('matches against registries from every page of the connection', async () => {
@@ -489,7 +489,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
     expect(
       screen.queryByText('environment.ImportImageRegistryNotRegistered'),
     ).not.toBeInTheDocument();
-    expect(importButton()).toBeEnabled();
+    expect(importButton()).not.toHaveAttribute('aria-disabled');
   });
 
   it('reports the whole batch, calls onAdded and closes when every line succeeds', async () => {
@@ -603,7 +603,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
     expect(
       screen.queryByText('environment.ImportImageReferencesRequired'),
     ).not.toBeInTheDocument();
-    expect(importButton()).toBeEnabled();
+    expect(importButton()).not.toHaveAttribute('aria-disabled');
     await user.click(importButton());
 
     expect(
@@ -630,7 +630,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
     expect(
       screen.getByText('environment.ImportImageLinesBlocked:1'),
     ).toBeInTheDocument();
-    expect(importButton()).toBeEnabled();
+    expect(importButton()).not.toHaveAttribute('aria-disabled');
     await user.click(importButton());
     expect(mockScanRequest).not.toHaveBeenCalled();
 
@@ -677,7 +677,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
     expect(
       screen.queryByText(/environment\.ImportImageRegistryNotRegistered/),
     ).not.toBeInTheDocument();
-    expect(importButton()).toBeEnabled();
+    expect(importButton()).not.toHaveAttribute('aria-disabled');
     expect(
       screen.queryByText(/environment\.ImportImageLinesBlocked/),
     ).not.toBeInTheDocument();
@@ -816,7 +816,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
     // `BAIUnmountAfterClose` in `ImageList` unmounts this tree on close, so a
     // dismissal here would abandon the sequential loop mid-run.
     expect(closeButton()).not.toBeInTheDocument();
-    expect(cancelButton()).toBeDisabled();
+    expect(cancelButton()).toHaveAttribute('aria-disabled', 'true');
     await user.keyboard('{Escape}');
     expect(onRequestClose).not.toHaveBeenCalled();
 
@@ -880,7 +880,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
       ).toBeInTheDocument(),
     );
     expect(retryButton()).not.toHaveAttribute('aria-busy');
-    expect(cancelButton()).toBeEnabled();
+    expect(cancelButton()).not.toHaveAttribute('aria-disabled');
   });
 
   it('reports the client-side timeout as a scan that may still be running', async () => {
@@ -925,8 +925,8 @@ describe('ImportImageModal (FR-3940 review round)', () => {
       ).toBeInTheDocument(),
     );
     expect(retryButton()).not.toHaveAttribute('aria-busy');
-    expect(retryButton()).toBeEnabled();
-    expect(cancelButton()).toBeEnabled();
+    expect(retryButton()).not.toHaveAttribute('aria-disabled');
+    expect(cancelButton()).not.toHaveAttribute('aria-disabled');
     // The row still carries a message rather than staying silent.
     expect(screen.getByText('bad request')).toBeInTheDocument();
     expect(onRequestClose).not.toHaveBeenCalled();

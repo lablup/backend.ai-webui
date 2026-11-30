@@ -322,7 +322,7 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
     await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'deployment.AddRevision' }),
-      ).toBeDisabled();
+      ).toHaveAttribute('aria-disabled', 'true');
     });
     // ...the folder picker is disabled rather than scoped to ambient...
     const folderSelect = screen.getByTestId('mock-vfolder-select');

@@ -287,7 +287,7 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    expect(launchButton).toBeDisabled();
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
     // Disabled means no data fetch at all: no per-project vhost lookup.
     expect(mockListHosts).not.toHaveBeenCalled();
 
@@ -312,7 +312,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // Volume-host info is fetched per passed project (not the ambient
     // derived atom, which the decoy above would surface as
@@ -347,7 +349,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // The dropdown trigger is the second button in the compact group.
     const menuTrigger = launchButton
@@ -382,7 +386,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
     await user.click(launchButton);
 
     expect(

@@ -371,7 +371,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
     renderModal();
 
     // Nothing chosen.
-    expect(installButton()).toBeDisabled();
+    expect(installButton()).toHaveAttribute('aria-disabled', 'true');
     expect(
       await screen.findByTestId('mock-resource-group-select'),
     ).toHaveAttribute('data-disabled', 'true');
@@ -379,10 +379,10 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
     // Project only — still not enough, the resource group is the axis that
     // decides where the image is actually pulled.
     await user.click(screen.getByTestId('mock-project-select'));
-    expect(installButton()).toBeDisabled();
+    expect(installButton()).toHaveAttribute('aria-disabled', 'true');
 
     await user.click(screen.getByTestId('mock-resource-group-option-alpha-rg'));
-    expect(installButton()).toBeEnabled();
+    expect(installButton()).not.toHaveAttribute('aria-disabled');
   });
 
   it('scopes the resource-group options to the chosen project and drops a stale choice when the project changes', async () => {
@@ -424,7 +424,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
     expect(
       screen.getByTestId('mock-resource-group-option-beta-rg'),
     ).toBeInTheDocument();
-    expect(installButton()).toBeDisabled();
+    expect(installButton()).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('enqueues the install session with exactly the chosen project and resource group', async () => {
@@ -627,7 +627,7 @@ describe('ImageInstallModal in-flight behaviour while installing (FR-3415)', () 
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
     expect(
       screen.getByText('general.button.Cancel').closest('button'),
-    ).toBeEnabled();
+    ).not.toHaveAttribute('aria-disabled');
 
     await chooseTargetsAndInstall(user);
 
@@ -637,7 +637,7 @@ describe('ImageInstallModal in-flight behaviour while installing (FR-3415)', () 
     ).not.toBeInTheDocument();
     expect(
       screen.getByText('general.button.Cancel').closest('button'),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
 
     deferred.resolve({ sessionId: 'installed-session-id' });
 
@@ -739,6 +739,6 @@ describe('ImageInstallModal exit animation + state reset (FR-3415)', () => {
       'data-value',
       '',
     );
-    expect(installButton()).toBeDisabled();
+    expect(installButton()).toHaveAttribute('aria-disabled', 'true');
   });
 });
