@@ -70,8 +70,8 @@ flowchart LR
 - **Defaults first, then each document**: 상태는 코드 기본값에 3절의 파일 키를 적용한 값(`refreshConfigFromToml`)으로 시작하고, `applyWebUISettings(state, doc, scope)`가 그 스코프의 키만 덮는다. 다른 스코프의 키, 정의표에 없는 키, `isValidWebUISettingValue`를 통과하지 못한 값은 무시한다. 그래서 PUBLIC과 DOMAIN 문서는 겹치지 않는다. `config.toml`에 남은 설정 키는 무시한다.
 - **Option-limited lists**: `options`가 있는 `stringList` 정의는 목록 밖의 값을 병합과 저장 모두에서 버린다(`restrictToOptions`).
 - **No seeding**: 저장은 관리자가 설정한 키를 문서에 쓰며, 코드 기본값과 같은 값도 쓴다(`buildWebUISettingsDocument`). 입력을 비우거나 행을 초기화하면 키가 지워지고, 그 키는 계속 기본값을 따른다. 남은 키가 없으면 `settings` 서브키를 지운다.
-- **Read failures**: 문서를 읽지 못하면 경고만 남기고 코드 기본값으로 진행한다. DOMAIN 문서는 로그인 query(`loginSessionAuthMyUserQuery`의 `myAppConfigs … @catch(to: NULL)`, `readDomainWebUISettings`)에 실려 오고, PUBLIC 문서는 `fetchPublicDomainConfigOnce`가 읽는다.
-- **Merge points**: PUBLIC 문서는 부트(`initializeConfigOnce`)와 다른 webserver의 설정을 받을 때(`loadConfigFromWebServer`) 병합한다. 후자는 그 webserver의 `apiEndpoint`로 문서를 찾고, 그 서버의 파일 키를 내장 `config.toml` 위에 병합한다. DOMAIN 문서는 로그인(`connectViaGQL`) 때 병합한다.
+- **Read failures**: 문서를 읽지 못하면 경고만 남기고 코드 기본값으로 진행한다. DOMAIN 문서는 로그인 query(`loginBootstrapQuery`의 `myAppConfigs … @catch(to: NULL)`, `readDomainWebUISettings`)에 실려 오고, PUBLIC 문서는 `fetchPublicDomainConfigOnce`가 읽는다.
+- **Merge points**: PUBLIC 문서는 부트(`initializeConfigOnce`. LoginView의 silent login은 webserver가 `login-check`에 응답한 뒤에야 부르고, LoginView가 돌지 않는 `/verify-email`, `/change-password`, sToken 진입은 직접 부른다)와 다른 webserver의 설정을 받을 때(`loadConfigFromWebServer`) 병합한다. 후자는 그 webserver의 `apiEndpoint`로 문서를 찾고, 그 서버의 파일 키를 내장 `config.toml` 위에 병합한다. webserver에 붙는 LoginView는 내장 설정의 문서는 읽지 않고 그 서버의 문서만 읽는다(`loadWebServerPublicConfig`). 두 읽기 모두 그 slice의 `appearance`를 theme.json 위에 적용한다(`applyDomainAppearance`). 부트 자체는 theme.json만 적용한다. DOMAIN 문서는 로그인(`connectViaGQL`) 때 병합한다.
 - **One store**: 병합을 마친 값은 `loginConfigState`에만 있다. React 밖에서 읽는 값도 `jotaiStore.get(loginConfigState)`로 읽고, `globalThis` 사본을 두지 않는다. 파일을 해석하는 `refreshConfigFromToml`은 부작용이 없다.
 
 ### 3. `config.toml`에만 남는 키

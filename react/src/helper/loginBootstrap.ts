@@ -123,6 +123,8 @@ export const bootstrapAccessKey = (
 ): string | undefined => bootstrap?.myKeypairs?.edges[0]?.node.accessKey;
 
 const AUTH_FAILED_TYPE = 'https://api.backend.ai/probs/auth-failed';
+const REQUEST_TIMEOUT_TYPE =
+  'https://api.backend.ai/probs/request-timeout-error';
 
 interface GraphQLErrorEntry {
   extensions?: {
@@ -280,22 +282,33 @@ function classifyProbeFailure(err: unknown): never {
 }
 
 /**
- * Ask the webserver whether it holds a session for this browser
- * (`login-check`), and only then, once `reachable` resolves, load the bootstrap
- * together with the manager version. `null` means no session; any other
- * failure, `reachable`'s included, is thrown, so an outage is not mistaken for
- * a logged-out browser.
+ * Whether the webserver holds a session for this browser (`login-check`). A
+ * refusal is `false`; another HTTP failure throws `LoginBootstrapIncompleteError`;
+ * no answer at all (network error, timeout) throws the client's error as is.
  */
-export async function probeLoginSession(
+export async function checkLoginSession(
   client: BackendAIClient,
-  reachable?: Promise<unknown>,
+): Promise<boolean> {
+  try {
+    return (await client.check_login({ rethrow: true })) === true;
+  } catch (err) {
+    const { statusCode, type } =
+      (err as { statusCode?: unknown; type?: unknown } | null) ?? {};
+    if (typeof statusCode !== 'number' || type === REQUEST_TIMEOUT_TYPE) {
+      throw err;
+    }
+    if (!isSessionAuthFailure(err) && statusCode >= 400 && statusCode !== 403) {
+      throw new LoginBootstrapIncompleteError(err);
+    }
+    return false;
+  }
+}
+
+/** The bootstrap and the manager version of a live session; `null` once refused. */
+export async function fetchSessionBootstrap(
+  client: BackendAIClient,
 ): Promise<LoginBootstrap | null> {
   try {
-    const authenticated = await client
-      .check_login({ rethrow: true })
-      .catch(classifyProbeFailure);
-    if (authenticated !== true) return null;
-    await reachable;
     const [, bootstrap] = await Promise.all([
       client.get_manager_version().catch(classifyProbeFailure),
       fetchLoginBootstrap(client),
@@ -305,4 +318,24 @@ export async function probeLoginSession(
     if (err instanceof SessionAuthFailureError) return null;
     throw err;
   }
+}
+
+/** A SESSION client's startup checks, every rejection already handled. */
+export interface SessionProbe {
+  client: BackendAIClient;
+  authenticated: Promise<boolean>;
+  session: Promise<LoginBootstrap | null>;
+}
+
+/**
+ * `login-check`, then the bootstrap (`session`) of a live session. `session`
+ * is `null` when there is no session.
+ */
+export function startSessionProbe(client: BackendAIClient): SessionProbe {
+  const authenticated = checkLoginSession(client);
+  const session = authenticated.then((isLive) =>
+    isLive ? fetchSessionBootstrap(client) : null,
+  );
+  session.catch(() => {});
+  return { client, authenticated, session };
 }

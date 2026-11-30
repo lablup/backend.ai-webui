@@ -6,7 +6,10 @@ import {
   fetchAndParseConfig,
   fetchAppConfigOnce,
 } from '../hooks/useWebUIConfig';
-import { loadConfigFromWebServer } from './loginSessionAuth';
+import {
+  loadConfigFromWebServer,
+  mergeWebServerConfig,
+} from './loginSessionAuth';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const store = new Map<unknown, unknown>();
@@ -20,6 +23,7 @@ vi.mock('../hooks/useWebUIConfig', () => ({
   domainWebUISettingsState: Symbol('domainWebUISettingsState'),
   loginConfigState: Symbol('loginConfigState'),
   autoLogoutState: Symbol('autoLogoutState'),
+  configLoadedState: Symbol('configLoadedState'),
   loginPluginState: Symbol('loginPluginState'),
 }));
 vi.mock('../components/DefaultProviders', () => ({
@@ -27,7 +31,7 @@ vi.mock('../components/DefaultProviders', () => ({
     // The effective config is derived in the real module; these tests only read rawConfigState.
     get: (atom: unknown) =>
       String(atom) === 'Symbol(loginConfigState)'
-        ? { autoLogout: false }
+        ? { autoLogout: false, loginPlugin: 'public-login' }
         : store.get(atom),
     set: (atom: unknown, value: unknown) => store.set(atom, value),
   },
@@ -78,10 +82,21 @@ describe('loadConfigFromWebServer', () => {
     expect(merged.plugin).toEqual({ login: 'bundled' });
   });
 
-  it('keeps the bundled login plugin', async () => {
-    const { loginPluginState } = await import('../hooks/useWebUIConfig');
+  it("loads no login plugin from a joined server's public config", async () => {
+    const { configLoadedState, loginPluginState } =
+      await import('../hooks/useWebUIConfig');
     await loadConfigFromWebServer('https://a.example');
     expect(store.has(loginPluginState)).toBe(false);
+    expect(store.get(configLoadedState)).toBe(true);
+  });
+
+  it('loads the login plugin of the server the bundled config pins', async () => {
+    const { loginPluginState } = await import('../hooks/useWebUIConfig');
+    vi.mocked(fetchAppConfigOnce).mockResolvedValue({
+      config: { general: { apiEndpoint: 'https://a.example/' } },
+    } as any);
+    await loadConfigFromWebServer('https://a.example');
+    expect(store.get(loginPluginState)).toBe('public-login');
   });
 
   it("keeps a sub-path deployment's last segment and bounds the fetch", async () => {
@@ -114,5 +129,16 @@ describe('loadConfigFromWebServer', () => {
     await loadConfigFromWebServer(window.location.origin);
     const merged = store.get(rawConfigState) as Record<string, any>;
     expect(merged.general).toEqual({ apiEndpoint: '' });
+  });
+
+  it('merges the server config without reading its public settings', async () => {
+    vi.mocked(fetchAppConfigOnce).mockResolvedValue({
+      config: { general: { apiDomainName: 'default', apiEndpoint: '' } },
+    } as any);
+    const fetchSpy = vi.spyOn(global, 'fetch');
+    await expect(mergeWebServerConfig('https://a.example')).resolves.toBe(
+      'loaded',
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

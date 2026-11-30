@@ -12,6 +12,7 @@
  * Config values are also set on globalThis for backward compatibility with
  * non-React code (e.g. globalThis.packageEdition, globalThis.packageValidUntil).
  */
+import { applyDomainAppearance } from '../helper/customThemeConfig';
 import {
   getDefaultLoginConfig,
   refreshConfigFromToml,
@@ -66,6 +67,11 @@ export const rawConfigState = atom<RawTomlConfig | null>(null);
 /** config.toml processed into LoginConfigState (or the defaults), before any `settings` document. */
 export const baseLoginConfigState = atom<LoginConfigState | null>(null);
 
+/** config.toml is read (or its defaults applied). */
+export const tomlConfigLoadedState = atom(
+  (get) => get(baseLoginConfigState) !== null,
+);
+
 /** The public `settings` slice read for the login page's domain (#10436). */
 export const publicWebUISettingsState = atom<unknown>(undefined);
 
@@ -86,9 +92,7 @@ export const loginConfigState = atom<LoginConfigState | null>((get) => {
   );
 });
 
-/**
- * Indicates whether config.toml has been fetched and processed.
- */
+/** config.toml and the public `settings` slice are both applied. */
 export const configLoadedState = atom<boolean>(false);
 
 /**
@@ -112,13 +116,8 @@ export const proxyUrlState = atom<string>('');
  */
 export const loginPluginState = atom<string>('');
 
-/**
- * Module-level in-flight promise so config.toml is fetched and processed at
- * most once per page load, even when multiple entry points race to
- * initialize it (LoginView via `useInitializeConfig`, sToken entry paths via
- * `initializeConfigOnce` — see FR-3128). Concurrent callers share the same
- * promise instead of observing a half-initialized state.
- */
+// At most once per page load, shared by LoginView and the sToken entry (FR-3128).
+let tomlInitPromise: Promise<RawTomlConfig | null> | null = null;
 let configInitPromise: Promise<void> | null = null;
 
 /**
@@ -250,43 +249,22 @@ function processConfig(config: RawTomlConfig): {
 }
 
 /**
- * Fetch and process config.toml exactly once per page load, writing the
- * results into the given Jotai store (the app-level `jotaiStore` in
- * production — `index.tsx` passes it to the root `JotaiProvider`, so
- * `useStore()` resolves to the same instance).
- *
- * Historically only `LoginView` (via `useInitializeConfig`) triggered this
- * bootstrap. Entry points that authenticate *before* the regular layout
- * mounts — e.g. `STokenLoginBoundary` on sToken/SSO URLs — must await this
- * themselves, otherwise the login sequence runs against
- * `getDefaultLoginConfig()` alone and silently drops the bootstrap's
- * file-only keys and public settings slice (FR-3128).
- *
- * Missing or unparsable config.toml is not an error: defaults are applied
- * and the promise resolves, mirroring the previous `useInitializeConfig`
- * behavior.
+ * Fetch and process config.toml once per page load into `store`; resolves to
+ * the parsed file. A missing or unparsable file applies the defaults.
  */
-export function initializeConfigOnce(
+export function loadTomlConfigOnce(
   store: JotaiStore,
   logger: Pick<Console, 'error' | 'warn'> = console,
-): Promise<void> {
-  if (!configInitPromise) {
-    configInitPromise = (async () => {
+): Promise<RawTomlConfig | null> {
+  if (!tomlInitPromise) {
+    tomlInitPromise = (async () => {
       const result = await fetchAppConfigOnce();
 
       if (!result.config) {
-        // config.toml is missing or failed to parse — apply defaults so the
-        // app remains functional (login page renders with empty API endpoint
-        // field).
         const defaultConfig = getDefaultLoginConfig();
         store.set(baseLoginConfigState, defaultConfig);
         store.set(proxyUrlState, defaultConfig.proxy_url);
-        store.set(autoLogoutState, false);
-        store.set(configLoadedState, true);
 
-        // Ensure config-derived globals are set even when config.toml is
-        // missing, so edition-dependent logic behaves consistently with the
-        // normal path.
         const globalScope = globalThis as Record<string, unknown>;
         if (globalScope.packageEdition === undefined) {
           globalScope.packageEdition = 'Open Source';
@@ -304,34 +282,45 @@ export function initializeConfigOnce(
         } else {
           logger.warn('[config.toml] Not found — using default configuration');
         }
-        return;
+        return null;
       }
 
       store.set(rawConfigState, result.config);
-
       const { proxyUrl, loginConfig } = processConfig(result.config);
-
-      // The domain's public `settings` slice overrides the code defaults for
-      // the keys the login page needs before sign-in (#10436).
-      const publicSlice = await fetchPublicDomainConfigOnce(
-        resolvePublicConfigTarget(result.config),
-      );
       store.set(baseLoginConfigState, loginConfig);
+      store.set(proxyUrlState, proxyUrl);
+      return result.config;
+    })().catch((error) => {
+      tomlInitPromise = null;
+      throw error;
+    });
+  }
+  return tomlInitPromise;
+}
+
+/**
+ * `loadTomlConfigOnce`, then the domain's public `settings` (#10436) and
+ * `appearance` slices, once per page load; sets `configLoadedState` when applied.
+ */
+export function initializeConfigOnce(
+  store: JotaiStore,
+  logger: Pick<Console, 'error' | 'warn'> = console,
+): Promise<void> {
+  if (!configInitPromise) {
+    configInitPromise = (async () => {
+      const config = await loadTomlConfigOnce(store, logger);
+      const publicTarget = resolvePublicConfigTarget(config);
+      const publicSlice = await fetchPublicDomainConfigOnce(publicTarget);
+      await applyDomainAppearance(publicSlice, publicTarget);
       store.set(
         publicWebUISettingsState,
         publicSlice?.[WEBUI_SETTINGS_CONFIG_KEY],
       );
       const effectiveLoginConfig = store.get(loginConfigState)!;
       store.set(autoLogoutState, effectiveLoginConfig.autoLogout);
-      store.set(proxyUrlState, proxyUrl);
       store.set(loginPluginState, effectiveLoginConfig.loginPlugin);
-
       store.set(configLoadedState, true);
     })().catch((error) => {
-      // The body above is designed never to reject (fetch/parse failures
-      // resolve through the defaults path). If it somehow does, drop the
-      // cached promise so a later caller can retry instead of permanently
-      // caching the rejection.
       configInitPromise = null;
       throw error;
     });
@@ -344,33 +333,27 @@ export function initializeConfigOnce(
 // ---------------------------------------------------------------------------
 
 /**
- * Hook that initializes the config system by fetching and parsing config.toml.
- * Should be called once at the app root level (e.g., in the Lit shell bridge
- * or in a top-level React component).
- *
- * This replaces the Lit shell's _parseConfig() + loadConfig() flow.
+ * LoginView's config handle: `loadConfig` reads config.toml (`isLoaded`), and
+ * `loadPublicConfig` adds the public `settings` slice.
  */
 export function useInitializeConfig(): {
   isLoaded: boolean;
-  rawConfig: RawTomlConfig | null;
   loginConfig: LoginConfigState | null;
-  loadConfig: () => Promise<void>;
+  loadConfig: () => Promise<RawTomlConfig | null>;
+  loadPublicConfig: () => Promise<void>;
 } {
   'use memo';
   const store = useStore();
   const { logger } = useBAILogger();
 
-  const isLoaded = useAtomValue(configLoadedState);
-  const rawConfig = useAtomValue(rawConfigState);
+  const isLoaded = useAtomValue(tomlConfigLoadedState);
   const currentLoginConfig = useAtomValue(loginConfigState);
-
-  const loadConfig = () => initializeConfigOnce(store, logger);
 
   return {
     isLoaded,
-    rawConfig,
     loginConfig: currentLoginConfig,
-    loadConfig,
+    loadConfig: () => loadTomlConfigOnce(store, logger),
+    loadPublicConfig: () => initializeConfigOnce(store, logger),
   };
 }
 

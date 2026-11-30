@@ -65,7 +65,7 @@ flowchart LR
 ### 1. `myAppConfigState` and `loadMyAppConfig`
 
 - **Atom**: `myAppConfigState` in `react/src/hooks/useAppConfig.ts` holds `{ status, configs }`. `configs` maps each of `publicConfigByDomain`, `domainConfig` and `userConfig` to its merged document; `status` is `idle`, `loaded` or `failed`. `useMyAppConfig` returns `status` as its fourth item.
-- **Sign-in read**: `loginSessionAuthMyUserQuery` selects `myAppConfigs` for the three names with `@catch(to: NULL)`, and `connectViaGQL` passes the answer to `setMyAppConfigs` before `applyConfigToClient` marks the client ready. No screen behind `useSuspendedBackendaiClient` renders before the atom holds the answer.
+- **Sign-in read**: `loginBootstrapQuery` selects `myAppConfigs` for the three names with `@catch(to: NULL)`, and `connectViaGQL` passes the answer to `setMyAppConfigs` before `applyConfigToClient` marks the client ready. No screen behind `useSuspendedBackendaiClient` renders before the atom holds the answer.
 - **Reload**: `loadMyAppConfig(store, environment?)` is a plain function. It reads the same three names with `fetchQuery` and `network-only` and stores the answer through `setMyAppConfigs`. Calls made while a read runs share one read that starts after it, so a burst of writes costs at most two reads. A `userConfig` change made in the atom and not sent yet is applied again on the answer, so a reload does not undo it.
 - **Failed read**: when the first read fails, `setMyAppConfigs` sets `status: 'failed'`. A failed later read keeps the earlier answer and its `loaded` status, because that answer is still a base the next write can build on.
 - **Failed-read readers**: a reader that treats a missing value as "the account has none" checks the `status` `useMyAppConfig` returns first. `DismissSplashOnMount` keeps the mirrored theme family, and `useSessionHistoryStore` does not move the local history, while `status` is not `loaded`.
@@ -74,9 +74,9 @@ flowchart LR
 
 ### 2. `useMyAppConfig`
 
-| Call                                                                | Returns                                 | Reads                                     | Writes                                                         |
-| ------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------- |
-| `useMyAppConfig<T>('userConfig', subKey)`                           | `[value, set, reset, status]`           | `configs.userConfig` at `subKey`          | the USER scope, through `myAtomicBulkUpsertAppConfigFragments` |
+| Call                                                                   | Returns                                 | Reads                                     | Writes                                                         |
+| ---------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------- |
+| `useMyAppConfig<T>('userConfig', subKey)`                              | `[value, set, reset, status]`           | `configs.userConfig` at `subKey`          | the USER scope, through `myAtomicBulkUpsertAppConfigFragments` |
 | `useMyAppConfig<T>('domainConfig' \| 'publicConfigByDomain', subKey?)` | `[value, undefined, undefined, status]` | `configs[configName]` at `subKey`, or all | nothing                                                        |
 
 - **Write base**: `set(update)` applies `update` (a value, or a function of the current value; `undefined` removes the key) to the merged `userConfig` in the atom at once (`applyMyUserConfig`), then sends the atom's whole `userConfig` as the USER document (`sendMyUserConfig`). A send whose document equals the one the server last accepted sends nothing.
@@ -108,12 +108,12 @@ flowchart LR
 
 ### 4. Settings layers in the login config
 
-| Atom                       | Holds                                                                                                                                | Written by                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `baseLoginConfigState`     | `config.toml` processed into `LoginConfigState`, or the defaults                                                                     | `initializeConfigOnce`, `loadConfigFromWebServer`; `connectViaGQL` when still empty |
-| `publicWebUISettingsState` | the public `settings` slice of the login page's domain                                                                               | `initializeConfigOnce`, `loadConfigFromWebServer`, `setEffectiveWebUISettings`      |
-| `domainWebUISettingsState` | the signed-in domain's `domainConfig.settings`                                                                                       | `connectViaGQL`, `setEffectiveWebUISettings`                                        |
-| `loginConfigState`         | derived: `withWebUISettings` resets every setting of the base to its code default, then applies the public, then the domain document | nothing; read only                                                                  |
+| Atom                       | Holds                                                                                                                                | Written by                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `baseLoginConfigState`     | `config.toml` processed into `LoginConfigState`, or the defaults                                                                     | `loadTomlConfigOnce`, `mergeWebServerConfig`; `connectViaGQL` when still empty   |
+| `publicWebUISettingsState` | the public `settings` slice of the login page's domain                                                                               | `initializeConfigOnce`, `loadWebServerPublicConfig`, `setEffectiveWebUISettings` |
+| `domainWebUISettingsState` | the signed-in domain's `domainConfig.settings`                                                                                       | `connectViaGQL`, `setEffectiveWebUISettings`                                     |
+| `loginConfigState`         | derived: `withWebUISettings` resets every setting of the base to its code default, then applies the public, then the domain document | nothing; read only                                                               |
 
 - **Layer write**: `WebUISettingList` calls `setEffectiveWebUISettings` with the whole `settings` documents built from the page's values before each write (ADR 0034), so `loginConfigState` and its readers update at once.
 - **Same domain**: `setEffectiveWebUISettings` writes the signed-in domain's public slice into `publicWebUISettingsState`, which holds the login page's domain slice. A deployment serves one domain, so the two are the same slice.

@@ -9,7 +9,7 @@
  * It handles:
  *   - Skipping when the client is already connected
  *   - Skipping for edu-applauncher / applauncher pages
- *   - Electron web-server config loading
+ *   - Order: session check, then the public app config, then the decision
  *   - Normal login flow (silent re-login)
  *   - Auto-logout flow (single tab, fresh navigation, auto_logout enabled)
  *     - Stale session (closed > 3s ago) → logout + open login panel
@@ -18,16 +18,15 @@
  *   - Error path → block with error message
  *   - Running only once even if configLoaded fires again
  *
- * Jotai atoms (configLoadedState, autoLogoutState) are driven by writing to
- * the atom store, simulating the config load that normally happens in
- * useInitializeConfig.
+ * `baseLoginConfigState` stands for config.toml being read; `onLoadPublicConfig`
+ * writes `autoLogoutState`, as the public app config does.
  */
 import { backendaiOptions } from '../global-stores';
-import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
+import { getDefaultLoginConfig } from '../helper/loginConfig';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
 import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
-import { configLoadedState, autoLogoutState } from './useWebUIConfig';
+import { autoLogoutState, baseLoginConfigState } from './useWebUIConfig';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import React from 'react';
@@ -58,39 +57,35 @@ vi.mock('../lib/TabCounter', () => {
   };
 });
 
-// Mock loadConfigFromWebServer so we don't make real network requests.
-vi.mock('../helper/loginSessionAuth', () => ({
-  loadConfigFromWebServer: vi.fn().mockResolvedValue(undefined),
-}));
-
 const MockedTabCount = vi.mocked(TabCount, { partial: false });
-const mockedLoadConfig = vi.mocked(loadConfigFromWebServer);
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-/**
- * Create a Jotai store with configLoadedState and autoLogoutState set to the
- * desired values, then build a wrapper provider for renderHook.
- */
-function makeWrapper(
-  configLoaded: boolean,
-  autoLogout: boolean,
-): React.ComponentType<{ children: React.ReactNode }> {
-  const store = createStore();
-  store.set(configLoadedState, configLoaded);
-  store.set(autoLogoutState, autoLogout);
+type JotaiStore = ReturnType<typeof createStore>;
 
+function makeStore(configLoaded: boolean): JotaiStore {
+  const store = createStore();
+  if (configLoaded) store.set(baseLoginConfigState, getDefaultLoginConfig());
+  return store;
+}
+
+function makeWrapper(
+  store: JotaiStore,
+): React.ComponentType<{ children: React.ReactNode }> {
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(Provider, { store }, children);
   return Wrapper;
 }
 
 /**
- * Build default options for useLoginOrchestration.
+ * Build default options for useLoginOrchestration. The public app config
+ * carries `autoLogout`.
  */
 function makeOptions(
+  store: JotaiStore,
+  autoLogout: boolean,
   overrides: Partial<Parameters<typeof useLoginOrchestration>[0]> = {},
 ) {
   return {
@@ -98,12 +93,14 @@ function makeOptions(
     onOpen: vi.fn(),
     onBlock: vi.fn(),
     onCheckLogin: vi
-      .fn<() => Promise<boolean | 'unreachable'>>()
+      .fn<() => Promise<boolean | 'unreachable' | 'cancelled'>>()
       .mockResolvedValue(false),
+    onLoadPublicConfig: vi.fn(async () => {
+      store.set(autoLogoutState, autoLogout);
+    }),
     onServerUnreachable: vi.fn(),
     onLogoutSession: vi.fn().mockResolvedValue(undefined),
     apiEndpoint: 'https://api.example.com',
-    connectionMode: 'SESSION' as const,
     ...overrides,
   };
 }
@@ -162,15 +159,11 @@ beforeEach(() => {
     this.tabsCount = vi.fn().mockReturnValue(1);
     this.pause = vi.fn();
   } as unknown as () => TabCount);
-
-  mockedLoadConfig.mockResolvedValue({ status: 'loaded', domainName: null });
 });
 
 afterEach(() => {
   clearClient();
-  // `vi.restoreAllMocks()` only affects `spyOn` spies. Factory-created mocks
-  // (e.g. `mockedLoadConfig`, `MockedTabCount`) need `clearAllMocks` to wipe
-  // their call history between tests.
+  // `vi.restoreAllMocks()` only affects `spyOn` spies; factory mocks need `clearAllMocks`.
   vi.clearAllMocks();
   vi.restoreAllMocks();
   backendaiOptions.set('last_window_close_time', 0);
@@ -185,14 +178,15 @@ async function renderOrchestrationHook(
   autoLogout: boolean,
   opts?: Partial<Parameters<typeof useLoginOrchestration>[0]>,
 ) {
-  const options = makeOptions(opts);
-  const wrapper = makeWrapper(configLoaded, autoLogout);
+  const store = makeStore(configLoaded);
+  const options = makeOptions(store, autoLogout, opts);
+  const wrapper = makeWrapper(store);
   const { result } = renderHook(() => useLoginOrchestration(options), {
     wrapper,
   });
   // Allow async effects to settle
   await act(async () => {
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
   return { options, result };
 }
@@ -208,6 +202,7 @@ describe('useLoginOrchestration - not yet loaded', () => {
     expect(options.onOpen).not.toHaveBeenCalled();
     expect(options.onBlock).not.toHaveBeenCalled();
     expect(options.onCheckLogin).not.toHaveBeenCalled();
+    expect(options.onLoadPublicConfig).not.toHaveBeenCalled();
   });
 });
 
@@ -216,12 +211,13 @@ describe('useLoginOrchestration - not yet loaded', () => {
 // ---------------------------------------------------------------------------
 
 describe('useLoginOrchestration - client already connected', () => {
-  it('does nothing when backendaiclient is ready', async () => {
+  it('only loads the public app config when backendaiclient is ready', async () => {
     makeConnectedClient();
     const { options } = await renderOrchestrationHook(true, false);
     expect(options.onLogin).not.toHaveBeenCalled();
     expect(options.onOpen).not.toHaveBeenCalled();
     expect(options.onCheckLogin).not.toHaveBeenCalled();
+    expect(options.onLoadPublicConfig).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -235,6 +231,7 @@ describe('useLoginOrchestration - applauncher pages', () => {
     const { options } = await renderOrchestrationHook(true, false);
     expect(options.onLogin).not.toHaveBeenCalled();
     expect(options.onOpen).not.toHaveBeenCalled();
+    expect(options.onLoadPublicConfig).not.toHaveBeenCalled();
   });
 
   it('does nothing on the applauncher route', async () => {
@@ -274,6 +271,7 @@ describe('useLoginOrchestration - intentional logout flag', () => {
     expect(options.onOpen).toHaveBeenCalledTimes(1);
     expect(options.onLogin).not.toHaveBeenCalled();
     expect(options.onCheckLogin).not.toHaveBeenCalled();
+    expect(options.onLoadPublicConfig).toHaveBeenCalledTimes(1);
   });
 
   it('removes the INTENTIONAL_LOGOUT_FLAG from sessionStorage after reading it', async () => {
@@ -335,49 +333,61 @@ describe('useLoginOrchestration - normal flow', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Tests: Electron config loading
+// Tests: request order
 // ---------------------------------------------------------------------------
 
-describe('useLoginOrchestration - Electron', () => {
-  it('loads config from web server in SESSION mode on Electron', async () => {
-    (globalThis as any).isElectron = true;
+describe('useLoginOrchestration - request order', () => {
+  it('checks the session before loading the public app config in SESSION mode', async () => {
     const { options } = await renderOrchestrationHook(true, false, {
-      connectionMode: 'SESSION',
-      apiEndpoint: 'https://api.example.com',
+      onCheckLogin: vi.fn().mockResolvedValue(true),
     });
-    expect(mockedLoadConfig).toHaveBeenCalledWith('https://api.example.com');
-    expect(options.onLogin).toHaveBeenCalled();
-  });
-
-  it('falls back to localStorage endpoint if apiEndpoint is empty on Electron', async () => {
-    (globalThis as any).isElectron = true;
-    localStorage.setItem(
-      'backendaiwebui.api_endpoint',
-      '"https://stored.example.com"',
+    expect(
+      vi.mocked(options.onCheckLogin).mock.invocationCallOrder[0],
+    ).toBeLessThan(
+      vi.mocked(options.onLoadPublicConfig).mock.invocationCallOrder[0],
     );
-    await renderOrchestrationHook(true, false, {
-      connectionMode: 'SESSION',
-      apiEndpoint: '',
-    });
-    expect(mockedLoadConfig).toHaveBeenCalledWith('https://stored.example.com');
+    expect(
+      vi.mocked(options.onLoadPublicConfig).mock.invocationCallOrder[0],
+    ).toBeLessThan(vi.mocked(options.onLogin).mock.invocationCallOrder[0]);
   });
 
-  it('does not load config from web server in API mode on Electron', async () => {
-    (globalThis as any).isElectron = true;
-    await renderOrchestrationHook(true, false, {
-      connectionMode: 'API',
-      apiEndpoint: 'https://api.example.com',
+  it('decides only after the public app config arrives', async () => {
+    let finishPublicConfig!: () => void;
+    const { options } = await renderOrchestrationHook(true, false, {
+      onLoadPublicConfig: vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finishPublicConfig = resolve;
+          }),
+      ),
     });
-    expect(mockedLoadConfig).not.toHaveBeenCalled();
+    expect(options.onCheckLogin).toHaveBeenCalledTimes(1);
+    expect(options.onLogin).not.toHaveBeenCalled();
+    expect(options.onOpen).not.toHaveBeenCalled();
+    await act(async () => {
+      finishPublicConfig();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(options.onLogin).toHaveBeenCalledWith(false);
   });
 
-  it('does not load config from web server when not Electron', async () => {
-    (globalThis as any).isElectron = false;
-    await renderOrchestrationHook(true, false, {
-      connectionMode: 'SESSION',
-      apiEndpoint: 'https://api.example.com',
+  it('loads no public app config while the webserver is unreachable', async () => {
+    const { options } = await renderOrchestrationHook(true, false, {
+      onCheckLogin: vi.fn().mockResolvedValue('unreachable'),
     });
-    expect(mockedLoadConfig).not.toHaveBeenCalled();
+    expect(options.onServerUnreachable).toHaveBeenCalledTimes(1);
+    expect(options.onLoadPublicConfig).not.toHaveBeenCalled();
+    expect(options.onLogin).not.toHaveBeenCalled();
+    expect(options.onOpen).not.toHaveBeenCalled();
+  });
+
+  it('opens the login panel after a cancelled check', async () => {
+    const { options } = await renderOrchestrationHook(true, false, {
+      onCheckLogin: vi.fn().mockResolvedValue('cancelled'),
+    });
+    expect(options.onLoadPublicConfig).toHaveBeenCalledTimes(1);
+    expect(options.onOpen).toHaveBeenCalledTimes(1);
+    expect(options.onLogin).not.toHaveBeenCalled();
   });
 });
 
@@ -450,11 +460,11 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     expect(options.onLogoutSession).not.toHaveBeenCalled();
   });
 
-  it('reports an unreachable manager instead of opening the login panel, and retry re-runs the check', async () => {
+  it('reports an unreachable webserver instead of opening the login panel, and retry re-runs the check', async () => {
     const now = Date.now() / 1000;
     backendaiOptions.set('last_window_close_time', now - 10);
     const onCheckLogin = vi
-      .fn<() => Promise<boolean | 'unreachable'>>()
+      .fn<() => Promise<boolean | 'unreachable' | 'cancelled'>>()
       .mockResolvedValueOnce('unreachable')
       .mockResolvedValueOnce(true);
 
@@ -473,8 +483,19 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     });
 
     expect(onCheckLogin).toHaveBeenCalledTimes(2);
+    expect(options.onLoadPublicConfig).toHaveBeenCalledTimes(1);
     expect(options.onLogoutSession).toHaveBeenCalled();
     expect(options.onOpen).toHaveBeenCalled();
+  });
+
+  it('reads autoLogout from the public app config, not the initial state', async () => {
+    const now = Date.now() / 1000;
+    backendaiOptions.set('last_window_close_time', now - 10);
+    const { options } = await renderOrchestrationHook(true, false, {
+      onCheckLogin: vi.fn().mockResolvedValue(true),
+    });
+    expect(options.onLogoutSession).not.toHaveBeenCalled();
+    expect(options.onLogin).toHaveBeenCalledWith(false);
   });
 });
 
@@ -502,22 +523,23 @@ describe('useLoginOrchestration - error handling', () => {
 
 describe('useLoginOrchestration - runs only once', () => {
   it('does not re-run orchestration if the hook re-renders while configLoaded stays true', async () => {
-    const options = makeOptions();
-    const wrapper = makeWrapper(true, false);
+    const store = makeStore(true);
+    const options = makeOptions(store, false);
+    const wrapper = makeWrapper(store);
 
     const { rerender } = renderHook(() => useLoginOrchestration(options), {
       wrapper,
     });
 
     await act(async () => {
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
     // Trigger a re-render
     rerender();
 
     await act(async () => {
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
     // onLogin should have been called exactly once despite re-renders

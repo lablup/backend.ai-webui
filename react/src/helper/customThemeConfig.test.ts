@@ -1,24 +1,6 @@
 import type { BAIAppearanceConfig } from './customThemeConfig';
 import type { Mock } from 'vitest';
 
-// The loader resolves the domain and REST base from config.toml
-// (`publicAppConfig.ts`); both are controlled per test via the hoisted state.
-const resolverState = vi.hoisted(() => ({
-  apiDomainName: undefined as string | undefined,
-  apiEndpoint: '' as string,
-}));
-
-vi.mock('../hooks/useWebUIConfig', () => ({
-  fetchAppConfigOnce: vi.fn(async () => ({
-    config: {
-      general: {
-        apiDomainName: resolverState.apiDomainName,
-        apiEndpoint: resolverState.apiEndpoint,
-      },
-    },
-  })),
-}));
-
 const V2_THEME: BAIAppearanceConfig = {
   schemaVersion: 2,
   theme: {
@@ -62,8 +44,6 @@ describe('customThemeConfig (v2 appearance bootstrap)', () => {
     originalFetch = global.fetch;
     fetchMock = vi.fn();
     global.fetch = fetchMock as unknown as typeof global.fetch;
-    resolverState.apiDomainName = undefined;
-    resolverState.apiEndpoint = '';
     document.head
       .querySelectorAll('link[rel="stylesheet"]')
       .forEach((el) => el.remove());
@@ -168,117 +148,122 @@ describe('customThemeConfig (v2 appearance bootstrap)', () => {
     expect(link).not.toBeNull();
   });
 
-  describe('domain document resolution', () => {
-    it('the saved domain appearance slice wins wholesale over theme.json', async () => {
-      resolverState.apiDomainName = 'default';
-      resolverState.apiEndpoint = 'https://api.example.com';
-      const mod = await importFreshModule();
-      mockFetchRoutes({
-        staticDoc: V2_THEME,
-        publicConfigByDomain: {
-          default: { appearance: V2_DOMAIN_THEME },
-        },
-      });
+  it('requests no public config at boot, even with a domain configured', async () => {
+    const mod = await importFreshModule();
+    mockFetchRoutes({
+      staticDoc: V2_THEME,
+      publicConfigByDomain: { default: { appearance: V2_DOMAIN_THEME } },
+    });
 
+    mod.loadCustomThemeConfig();
+    await flush();
+
+    expect(mod.getCustomTheme()).toEqual(V2_THEME);
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+      'resources/theme.json',
+    ]);
+  });
+
+  describe('applyDomainAppearance', () => {
+    const target = { domainName: 'default', restBase: 'https://b.example' };
+
+    it('the domain appearance slice wins wholesale over theme.json', async () => {
+      const mod = await importFreshModule();
+      mockFetchRoutes({ staticDoc: V2_THEME });
       mod.loadCustomThemeConfig();
       await flush();
+
+      await mod.applyDomainAppearance({ appearance: V2_DOMAIN_THEME }, target);
 
       expect(mod.getCustomTheme()).toEqual(V2_DOMAIN_THEME);
       expect(mod.getDomainAppearanceConfig()).toEqual(V2_DOMAIN_THEME);
       expect(mod.getStaticAppearanceConfig()).toEqual(V2_THEME);
     });
 
-    it('skips the REST fetch entirely when no domain is known', async () => {
+    it("replaces a previous server's appearance with the joined one", async () => {
       const mod = await importFreshModule();
       mockFetchRoutes({ staticDoc: V2_THEME });
-
       mod.loadCustomThemeConfig();
-      await flush();
-
-      expect(mod.getCustomTheme()).toEqual(V2_THEME);
-      expect(
-        fetchMock.mock.calls.filter(([url]) =>
-          String(url).includes('app-config'),
-        ),
-      ).toHaveLength(0);
-    });
-
-    it('falls back to theme.json when the REST fetch fails', async () => {
-      resolverState.apiDomainName = 'default';
-      resolverState.apiEndpoint = 'https://api.example.com';
-      const mod = await importFreshModule();
-      mockFetchRoutes({ staticDoc: V2_THEME, restStatus: 500 });
-
-      mod.loadCustomThemeConfig();
-      await flush();
-
-      expect(mod.getCustomTheme()).toEqual(V2_THEME);
-      expect(mod.getDomainAppearanceConfig()).toBeUndefined();
-    });
-
-    it('ignores an invalid (v1-shaped) domain slice and keeps theme.json', async () => {
-      resolverState.apiDomainName = 'default';
-      resolverState.apiEndpoint = 'https://api.example.com';
-      const mod = await importFreshModule();
-      const consoleErrorSpy = vi
-        .spyOn(console, 'error')
-        .mockImplementation(() => {});
-      mockFetchRoutes({
-        staticDoc: V2_THEME,
-        publicConfigByDomain: { default: { appearance: V1_THEME } },
-      });
-
-      mod.loadCustomThemeConfig();
-      await flush();
-
-      expect(mod.getCustomTheme()).toEqual(V2_THEME);
-      expect(consoleErrorSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('applyJoinedServerAppearance (Electron endpoint step)', () => {
-    const target = { domainName: 'default', restBase: 'https://b.example' };
-
-    it("replaces the previous server's appearance with the joined one", async () => {
-      resolverState.apiDomainName = 'default';
-      resolverState.apiEndpoint = 'https://a.example';
-      const mod = await importFreshModule();
-      mockFetchRoutes({
-        staticDoc: V2_THEME,
-        publicConfigByDomain: { default: { appearance: V2_DOMAIN_THEME } },
-      });
-      mod.loadCustomThemeConfig();
-      await flush();
-      expect(mod.getCustomTheme()).toEqual(V2_DOMAIN_THEME);
+      await mod.applyDomainAppearance({ appearance: V2_DOMAIN_THEME }, target);
 
       const joined: BAIAppearanceConfig = {
         schemaVersion: 2,
         branding: { brandName: 'Joined' },
       };
-      await mod.applyJoinedServerAppearance({ appearance: joined }, target);
+      await mod.applyDomainAppearance({ appearance: joined }, target);
       expect(mod.getCustomTheme()).toEqual(joined);
     });
 
-    it('falls back to theme.json when the joined server has no appearance', async () => {
-      resolverState.apiDomainName = 'default';
-      resolverState.apiEndpoint = 'https://a.example';
+    it('keeps theme.json when the read failed, has no slice or no target', async () => {
       const mod = await importFreshModule();
-      mockFetchRoutes({
-        staticDoc: V2_THEME,
-        publicConfigByDomain: { default: { appearance: V2_DOMAIN_THEME } },
-      });
+      mockFetchRoutes({ staticDoc: V2_THEME });
       mod.loadCustomThemeConfig();
-      await flush();
+      await mod.applyDomainAppearance({ appearance: V2_DOMAIN_THEME }, target);
 
-      await mod.applyJoinedServerAppearance(undefined, target);
+      await mod.applyDomainAppearance(undefined, target);
       expect(mod.getCustomTheme()).toEqual(V2_THEME);
       expect(mod.getDomainAppearanceConfig()).toBeUndefined();
 
-      await mod.applyJoinedServerAppearance(
+      await mod.applyDomainAppearance({}, target);
+      expect(mod.getCustomTheme()).toEqual(V2_THEME);
+
+      await mod.applyDomainAppearance(
         { appearance: V2_DOMAIN_THEME },
         undefined,
       );
       expect(mod.getCustomTheme()).toEqual(V2_THEME);
+    });
+
+    it('dispatches nothing when no domain appearance is applied or replaced', async () => {
+      const mod = await importFreshModule();
+      mockFetchRoutes({ staticDoc: V2_THEME });
+      mod.loadCustomThemeConfig();
+      await flush();
+      const dispatchEventSpy = vi.spyOn(document, 'dispatchEvent');
+
+      await mod.applyDomainAppearance({}, target);
+
+      expect(
+        dispatchEventSpy.mock.calls.filter(
+          ([e]) => (e as CustomEvent).type === 'custom-theme-loaded',
+        ),
+      ).toHaveLength(0);
+    });
+
+    it('ignores an invalid (v1-shaped) domain slice and keeps theme.json', async () => {
+      const mod = await importFreshModule();
+      const consoleErrorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      mockFetchRoutes({ staticDoc: V2_THEME });
+      mod.loadCustomThemeConfig();
+
+      await mod.applyDomainAppearance({ appearance: V1_THEME }, target);
+
+      expect(mod.getCustomTheme()).toEqual(V2_THEME);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+
+    it('injects the font CSS of the domain document', async () => {
+      const mod = await importFreshModule();
+      mockFetchRoutes({ staticDoc: { schemaVersion: 2 } });
+      mod.loadCustomThemeConfig();
+
+      await mod.applyDomainAppearance(
+        {
+          appearance: {
+            schemaVersion: 2,
+            theme: { fontFamily: "'Noto Sans', sans-serif" },
+          },
+        },
+        target,
+      );
+
+      expect(
+        document.head.querySelector(
+          'link[href="resources/fonts/noto-sans/noto-sans.css"]',
+        ),
+      ).not.toBeNull();
     });
 
     it('waits for the start-up bootstrap so it is not overwritten by it', async () => {
@@ -287,10 +272,7 @@ describe('customThemeConfig (v2 appearance bootstrap)', () => {
       const dispatchEventSpy = vi.spyOn(document, 'dispatchEvent');
 
       mod.loadCustomThemeConfig();
-      await mod.applyJoinedServerAppearance(
-        { appearance: V2_DOMAIN_THEME },
-        target,
-      );
+      await mod.applyDomainAppearance({ appearance: V2_DOMAIN_THEME }, target);
       await flush();
 
       expect(mod.getCustomTheme()).toEqual(V2_DOMAIN_THEME);

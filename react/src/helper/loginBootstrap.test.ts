@@ -5,10 +5,12 @@
 import type { BackendAIClient } from '../hooks';
 import {
   LoginBootstrapIncompleteError,
+  checkLoginSession,
+  fetchSessionBootstrap,
   isSessionAuthFailure,
   loginBootstrapVariables,
   refusalDetail,
-  probeLoginSession,
+  startSessionProbe,
 } from './loginBootstrap';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -79,6 +81,7 @@ function makeClient(overrides: Record<string, unknown> = {}) {
       return this._managerVersion !== '';
     },
     check_login: vi.fn().mockResolvedValue(true),
+    probeServer: vi.fn().mockResolvedValue(undefined),
     get_manager_version: vi.fn().mockResolvedValue('26.10.0'),
     ...overrides,
   };
@@ -153,10 +156,94 @@ describe('loginBootstrapVariables', () => {
   });
 });
 
-describe('probeLoginSession', () => {
+describe('checkLoginSession', () => {
+  it('sends only login-check', async () => {
+    const client = makeClient();
+    await expect(checkLoginSession(client)).resolves.toBe(true);
+    expect(client.check_login).toHaveBeenCalledWith({ rethrow: true });
+    expect(client._wrapWithPromise).not.toHaveBeenCalled();
+    expect(client.get_manager_version).not.toHaveBeenCalled();
+  });
+
+  it('reads a refusal or authenticated:false as logged out', async () => {
+    await expect(
+      checkLoginSession(
+        makeClient({ check_login: vi.fn().mockRejectedValue(authFailed) }),
+      ),
+    ).resolves.toBe(false);
+    await expect(
+      checkLoginSession(
+        makeClient({ check_login: vi.fn().mockResolvedValue(false) }),
+      ),
+    ).resolves.toBe(false);
+  });
+
+  it('reports a 5xx as incomplete, not as logged out', async () => {
+    const client = makeClient({
+      check_login: vi
+        .fn()
+        .mockRejectedValue({ isError: true, statusCode: 503, message: 'x' }),
+    });
+    await expect(checkLoginSession(client)).rejects.toBeInstanceOf(
+      LoginBootstrapIncompleteError,
+    );
+  });
+
+  it('rethrows a network error or a timeout as is', async () => {
+    const network = {
+      isError: true,
+      type: 'https://api.backend.ai/probs/client-request-error',
+      statusCode: undefined,
+    };
+    const timeout = {
+      isError: true,
+      type: 'https://api.backend.ai/probs/request-timeout-error',
+      statusCode: 408,
+    };
+    for (const err of [network, timeout]) {
+      await expect(
+        checkLoginSession(
+          makeClient({ check_login: vi.fn().mockRejectedValue(err) }),
+        ),
+      ).rejects.toBe(err);
+    }
+  });
+
+  it('reads a 403 as logged out', async () => {
+    const client = makeClient({
+      check_login: vi
+        .fn()
+        .mockRejectedValue({ isError: true, statusCode: 403 }),
+    });
+    await expect(checkLoginSession(client)).resolves.toBe(false);
+  });
+});
+
+describe('fetchSessionBootstrap', () => {
+  it('sends the version and the bootstrap query together', async () => {
+    const client = makeClient();
+    const data = await fetchSessionBootstrap(client);
+    expect(data?.myUserV2?.entityId).toBe('uuid-1');
+    expect(client.check_login).not.toHaveBeenCalled();
+    expect(client.get_manager_version).toHaveBeenCalledTimes(1);
+    expect(client._wrapWithPromise).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns null when the session was refused meanwhile', async () => {
+    const client = makeClient({
+      get_manager_version: vi.fn().mockRejectedValue(authFailed),
+    });
+    await expect(fetchSessionBootstrap(client)).resolves.toBeNull();
+  });
+});
+
+describe('startSessionProbe', () => {
+  const sessionOf = (client: BackendAIClient) =>
+    startSessionProbe(client).session;
+
   it('asks login-check first, then sends the bootstrap with the version', async () => {
     const client = makeClient();
-    const data = await probeLoginSession(client);
+    const data = await sessionOf(client);
     expect(data?.myUserV2?.basicInfo?.email).toBe('user@example.com');
     expect(client.check_login).toHaveBeenCalledWith({ rethrow: true });
     expect(client.get_manager_version).toHaveBeenCalledTimes(1);
@@ -173,65 +260,40 @@ describe('probeLoginSession', () => {
     const client = makeClient({
       check_login: vi.fn().mockResolvedValue(false),
     });
-    await expect(probeLoginSession(client)).resolves.toBeNull();
+    await expect(sessionOf(client)).resolves.toBeNull();
     expect(client._wrapWithPromise).not.toHaveBeenCalled();
     expect(client.get_manager_version).not.toHaveBeenCalled();
   });
 
-  it('holds the bootstrap and the version until the manager is reachable', async () => {
+  it('sends the bootstrap and the version right after login-check, with no health check', async () => {
     const client = makeClient();
-    let markReachable!: () => void;
-    const reachable = new Promise<void>((resolve) => {
-      markReachable = resolve;
-    });
-    const probe = probeLoginSession(client, reachable);
-    await vi.waitFor(() => expect(client.check_login).toHaveBeenCalled());
+    let answerLoginCheck!: (authenticated: boolean) => void;
+    client.check_login.mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        answerLoginCheck = resolve;
+      }),
+    );
+    const probe = startSessionProbe(client);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(client._wrapWithPromise).not.toHaveBeenCalled();
     expect(client.get_manager_version).not.toHaveBeenCalled();
-    markReachable();
-    await expect(probe).resolves.toMatchObject({
+    answerLoginCheck(true);
+    await expect(probe.authenticated).resolves.toBe(true);
+    await expect(probe.session).resolves.toMatchObject({
       myUserV2: { entityId: 'uuid-1' },
     });
-    expect(client._wrapWithPromise).toHaveBeenCalledTimes(1);
+    expect(client.newSignedRequest.mock.calls.map(([, path]) => path)).toEqual([
+      '/admin/gql',
+    ]);
     expect(client.get_manager_version).toHaveBeenCalledTimes(1);
-  });
-
-  it('rejects with the reachability failure and sends nothing more', async () => {
-    const client = makeClient();
-    const down = Object.assign(new Error('Gateway Timeout'), {
-      isError: true,
-      statusCode: 504,
-    });
-    await expect(probeLoginSession(client, Promise.reject(down))).rejects.toBe(
-      down,
-    );
-    expect(client._wrapWithPromise).not.toHaveBeenCalled();
-    expect(client.get_manager_version).not.toHaveBeenCalled();
-  });
-
-  it('does not read an unreachable manager as no session', async () => {
-    const client = makeClient();
-    await expect(
-      probeLoginSession(client, Promise.reject(authFailed)),
-    ).rejects.toBe(authFailed);
-  });
-
-  it('ignores reachability when login-check finds no session', async () => {
-    const client = makeClient({
-      check_login: vi.fn().mockResolvedValue(false),
-    });
-    const reachable = new Promise<void>(() => {});
-    await expect(probeLoginSession(client, reachable)).resolves.toBeNull();
-    expect(client._wrapWithPromise).not.toHaveBeenCalled();
-    expect(client.get_manager_version).not.toHaveBeenCalled();
+    expect(client.probeServer).not.toHaveBeenCalled();
   });
 
   it('returns null when login-check is refused', async () => {
     const client = makeClient({
       check_login: vi.fn().mockRejectedValue(authFailed),
     });
-    await expect(probeLoginSession(client)).resolves.toBeNull();
+    await expect(sessionOf(client)).resolves.toBeNull();
     expect(client._wrapWithPromise).not.toHaveBeenCalled();
   });
 
@@ -240,32 +302,36 @@ describe('probeLoginSession', () => {
     const client = makeClient({
       check_login: vi.fn().mockRejectedValue(boom),
     });
-    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+    await expect(sessionOf(client)).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
-    await expect(probeLoginSession(client)).rejects.toThrow('bad gateway');
+    await expect(sessionOf(client)).rejects.toThrow('bad gateway');
   });
 
-  it('rethrows a login-check failure that carries no HTTP status', async () => {
+  it('rejects authenticated and session with a login-check failure that carries no HTTP status', async () => {
     const network = new Error('sending request has failed');
     const client = makeClient({
       check_login: vi.fn().mockRejectedValue(network),
     });
-    await expect(probeLoginSession(client)).rejects.toBe(network);
+    const probe = startSessionProbe(client);
+    await expect(probe.authenticated).rejects.toBe(network);
+    await expect(probe.session).rejects.toBe(network);
+    expect(client._wrapWithPromise).not.toHaveBeenCalled();
+    expect(client.get_manager_version).not.toHaveBeenCalled();
   });
 
   it('returns null for a session the webserver dropped after login-check', async () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockRejectedValue(authFailed),
     });
-    await expect(probeLoginSession(client)).resolves.toBeNull();
+    await expect(sessionOf(client)).resolves.toBeNull();
   });
 
   it('returns null when the router wraps the manager 401 in a 200', async () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockResolvedValue(routerAuthFailed),
     });
-    await expect(probeLoginSession(client)).resolves.toBeNull();
+    await expect(sessionOf(client)).resolves.toBeNull();
   });
 
   it('reports an HTTP failure of the bootstrap as incomplete', async () => {
@@ -273,7 +339,7 @@ describe('probeLoginSession', () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockRejectedValue(boom),
     });
-    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+    await expect(sessionOf(client)).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
   });
@@ -284,7 +350,7 @@ describe('probeLoginSession', () => {
         .fn()
         .mockRejectedValue({ isError: true, statusCode: 503 }),
     });
-    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+    await expect(sessionOf(client)).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
   });
@@ -303,10 +369,10 @@ describe('probeLoginSession', () => {
         ],
       }),
     });
-    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+    await expect(sessionOf(client)).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
-    await expect(probeLoginSession(client)).rejects.toThrow('manager exploded');
+    await expect(sessionOf(client)).rejects.toThrow('manager exploded');
   });
 
   it('rejects when the identity fails to resolve', async () => {
@@ -316,7 +382,7 @@ describe('probeLoginSession', () => {
         errors: [{ message: 'resolver failed', path: ['myUserV2'] }],
       }),
     });
-    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+    await expect(sessionOf(client)).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
   });
@@ -328,7 +394,7 @@ describe('probeLoginSession', () => {
         errors: [{ message: 'configs failed', path: ['myAppConfigs'] }],
       }),
     });
-    await expect(probeLoginSession(client)).resolves.toMatchObject({
+    await expect(sessionOf(client)).resolves.toMatchObject({
       myUserV2: { entityId: 'uuid-1' },
     });
   });

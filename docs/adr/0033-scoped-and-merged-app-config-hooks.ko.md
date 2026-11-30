@@ -65,7 +65,7 @@ flowchart LR
 ### 1. `myAppConfigState`와 `loadMyAppConfig`
 
 - **Atom**: `react/src/hooks/useAppConfig.ts`의 `myAppConfigState`는 `{ status, configs }`를 담는다. `configs`는 `publicConfigByDomain`, `domainConfig`, `userConfig` 각각을 merge된 문서에 대응시키고, `status`는 `idle`, `loaded`, `failed` 중 하나다. `useMyAppConfig`가 네 번째 값으로 `status`를 돌려준다.
-- **Sign-in read**: `loginSessionAuthMyUserQuery`가 세 이름의 `myAppConfigs`를 `@catch(to: NULL)`로 선택하고, `connectViaGQL`이 `applyConfigToClient`가 client를 ready로 만들기 전에 응답을 `setMyAppConfigs`에 넘긴다. `useSuspendedBackendaiClient` 뒤의 화면은 atom이 응답을 담기 전에 렌더하지 않는다.
+- **Sign-in read**: `loginBootstrapQuery`가 세 이름의 `myAppConfigs`를 `@catch(to: NULL)`로 선택하고, `connectViaGQL`이 `applyConfigToClient`가 client를 ready로 만들기 전에 응답을 `setMyAppConfigs`에 넘긴다. `useSuspendedBackendaiClient` 뒤의 화면은 atom이 응답을 담기 전에 렌더하지 않는다.
 - **Reload**: `loadMyAppConfig(store, environment?)`는 일반 함수다. 같은 세 이름을 `fetchQuery`와 `network-only`로 읽고 `setMyAppConfigs`로 응답을 저장한다. 읽기가 진행 중일 때 들어온 호출은 그 뒤에 시작하는 읽기 하나를 함께 쓰므로, 쓰기가 몰려도 읽기는 많아야 두 번이다. atom에서 바꿨지만 아직 보내지 않은 `userConfig` 변경은 응답 위에 다시 적용하므로, 다시 읽어도 사라지지 않는다.
 - **Failed read**: 첫 읽기가 실패하면 `setMyAppConfigs`가 `status: 'failed'`로 둔다. 이후 읽기가 실패하면 이전 응답과 `loaded` 상태를 유지한다. 그 응답이 여전히 다음 쓰기의 기준이 될 수 있기 때문이다.
 - **Failed-read readers**: 값이 없음을 "계정에 값이 없다"로 해석하는 reader는 먼저 `useMyAppConfig`가 돌려준 `status`를 확인한다. `status`가 `loaded`가 아니면 `DismissSplashOnMount`는 mirror에 있는 테마 family를 유지하고, `useSessionHistoryStore`는 로컬 기록을 옮기지 않는다.
@@ -74,9 +74,9 @@ flowchart LR
 
 ### 2. `useMyAppConfig`
 
-| 호출                                                                | 반환                                    | 읽는 곳                                    | 쓰는 곳                                                  |
-| ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
-| `useMyAppConfig<T>('userConfig', subKey)`                           | `[value, set, reset, status]`           | `subKey`의 `configs.userConfig`            | `myAtomicBulkUpsertAppConfigFragments`를 거친 USER scope |
+| 호출                                                                   | 반환                                    | 읽는 곳                                     | 쓰는 곳                                                  |
+| ---------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| `useMyAppConfig<T>('userConfig', subKey)`                              | `[value, set, reset, status]`           | `subKey`의 `configs.userConfig`             | `myAtomicBulkUpsertAppConfigFragments`를 거친 USER scope |
 | `useMyAppConfig<T>('domainConfig' \| 'publicConfigByDomain', subKey?)` | `[value, undefined, undefined, status]` | `subKey`의 `configs[configName]`, 또는 전체 | 없음                                                     |
 
 - **Write base**: `set(update)`는 atom의 merge된 `userConfig`에 `update`(값, 또는 현재 값을 받는 함수. `undefined`는 키를 지운다)를 즉시 적용하고(`applyMyUserConfig`), atom의 `userConfig` 전체를 USER 문서로 보낸다(`sendMyUserConfig`). 보낼 문서가 서버가 마지막으로 받아들인 문서와 같으면 아무것도 보내지 않는다.
@@ -108,12 +108,12 @@ flowchart LR
 
 ### 4. 로그인 config의 settings 층
 
-| Atom                       | 담는 값                                                                                                                    | 쓰는 곳                                                                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `baseLoginConfigState`     | `LoginConfigState`로 처리한 `config.toml`, 또는 기본값                                                                     | `initializeConfigOnce`, `loadConfigFromWebServer`, 비어 있을 때의 `connectViaGQL` |
-| `publicWebUISettingsState` | 로그인 페이지 domain의 public `settings` slice                                                                             | `initializeConfigOnce`, `loadConfigFromWebServer`, `setEffectiveWebUISettings`    |
-| `domainWebUISettingsState` | 로그인한 domain의 `domainConfig.settings`                                                                                  | `connectViaGQL`, `setEffectiveWebUISettings`                                      |
-| `loginConfigState`         | derived: `withWebUISettings`가 base의 모든 setting을 코드 기본값으로 되돌린 뒤 public 문서, 그다음 domain 문서를 적용한 값 | 없음, 읽기 전용                                                                   |
+| Atom                       | 담는 값                                                                                                                    | 쓰는 곳                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `baseLoginConfigState`     | `LoginConfigState`로 처리한 `config.toml`, 또는 기본값                                                                     | `loadTomlConfigOnce`, `mergeWebServerConfig`, 비어 있을 때의 `connectViaGQL`     |
+| `publicWebUISettingsState` | 로그인 페이지 domain의 public `settings` slice                                                                             | `initializeConfigOnce`, `loadWebServerPublicConfig`, `setEffectiveWebUISettings` |
+| `domainWebUISettingsState` | 로그인한 domain의 `domainConfig.settings`                                                                                  | `connectViaGQL`, `setEffectiveWebUISettings`                                     |
+| `loginConfigState`         | derived: `withWebUISettings`가 base의 모든 setting을 코드 기본값으로 되돌린 뒤 public 문서, 그다음 domain 문서를 적용한 값 | 없음, 읽기 전용                                                                  |
 
 - **Layer write**: `WebUISettingList`는 쓰기마다 그 전에 페이지 값으로 만든 `settings` 문서 전체로 `setEffectiveWebUISettings`를 부른다(ADR 0034). 그래서 `loginConfigState`와 그 reader가 곧바로 갱신된다.
 - **Same domain**: `setEffectiveWebUISettings`는 로그인한 domain의 public slice를 `publicWebUISettingsState`에 쓰는데, 이 atom은 로그인 페이지 domain의 slice를 담는다. 배포 하나는 domain 하나를 서비스하므로 두 slice는 같다.

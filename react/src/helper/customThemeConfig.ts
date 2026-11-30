@@ -2,12 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { fetchAppConfigOnce } from '../hooks/useWebUIConfig';
-import {
-  fetchPublicDomainConfigOnce,
-  resolvePublicConfigTarget,
-  type PublicConfigTarget,
-  type PublicDomainConfigSlice,
+import type {
+  PublicConfigTarget,
+  PublicDomainConfigSlice,
 } from './publicAppConfig';
 import * as _ from 'lodash-es';
 
@@ -263,31 +260,6 @@ const appearanceFromSlice = (
       );
 };
 
-/**
- * The domain's saved `appearance` slice out of the one anonymous
- * `publicConfigByDomain` read per page load (`publicAppConfig.ts`). A
- * session that cannot fetch it keeps theme.json until the next reload —
- * accepted per FR-1964; there is no retry and no connect listener.
- */
-const fetchDomainDoc = async (): Promise<BAIAppearanceConfig | undefined> => {
-  try {
-    const { config } = await fetchAppConfigOnce();
-    const target = resolvePublicConfigTarget(config);
-    if (!target) {
-      return undefined;
-    }
-    return appearanceFromSlice(
-      await fetchPublicDomainConfigOnce(target),
-      target,
-    );
-  } catch (error) {
-    logAppearanceError(
-      `the domain appearance document could not be fetched (${String(error)}).`,
-    );
-    return undefined;
-  }
-};
-
 const fetchStaticDoc = async (): Promise<BAIAppearanceConfig | undefined> => {
   let response: Response;
   try {
@@ -341,16 +313,14 @@ const applyDomainDoc = (domainDoc: BAIAppearanceConfig | undefined) => {
 let bootstrap: Promise<void> | undefined;
 
 /**
- * One-shot appearance bootstrap: theme.json and the domain's saved document
- * are fetched in parallel, the domain slice wins wholesale, and a single
- * `custom-theme-loaded` event fires once both have settled — including when
- * neither document is usable, so listeners never wait forever.
+ * Boot step: applies theme.json and fires `custom-theme-loaded`, also when it
+ * is unusable, so listeners never wait forever.
  */
 export const loadCustomThemeConfig = () => {
-  bootstrap = Promise.all([fetchStaticDoc(), fetchDomainDoc()])
-    .then(([staticDoc, domainDoc]) => {
+  bootstrap = fetchStaticDoc()
+    .then((staticDoc) => {
       store.staticDoc = staticDoc;
-      applyDomainDoc(domainDoc);
+      applyDomainDoc(undefined);
     })
     .catch((error) => {
       logAppearanceError(`appearance bootstrap failed (${String(error)}).`);
@@ -361,15 +331,17 @@ export const loadCustomThemeConfig = () => {
 };
 
 /**
- * Re-applies the appearance for a server joined after start-up (the Electron
- * endpoint step, #10872): its saved `appearance`, else theme.json — never the
- * previous server's. Waits for the bootstrap so it cannot be overwritten by it.
+ * Applies the `appearance` of a public config read on top of theme.json: the
+ * domain slice wholesale, else theme.json (FR-1964: a failed read keeps it,
+ * no retry). Waits for the bootstrap so it cannot be overwritten by it.
  */
-export const applyJoinedServerAppearance = async (
+export const applyDomainAppearance = async (
   slice: PublicDomainConfigSlice | undefined,
   target: PublicConfigTarget | undefined,
 ) => {
   await bootstrap;
-  applyDomainDoc(target ? appearanceFromSlice(slice, target) : undefined);
+  const domainDoc = target ? appearanceFromSlice(slice, target) : undefined;
+  if (!domainDoc && !store.domainDoc) return;
+  applyDomainDoc(domainDoc);
   document.dispatchEvent(new CustomEvent('custom-theme-loaded'));
 };

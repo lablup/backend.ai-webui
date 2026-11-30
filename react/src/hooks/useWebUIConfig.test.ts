@@ -386,3 +386,87 @@ describe('fetchAppConfigOnce', () => {
     );
   });
 });
+
+// ---------------------------------------------------------------------------
+// loadTomlConfigOnce / initializeConfigOnce
+// ---------------------------------------------------------------------------
+
+describe('loadTomlConfigOnce and initializeConfigOnce', () => {
+  const toml =
+    '[general]\napiEndpoint = "https://api.example.com"\napiDomainName = "default"';
+
+  beforeEach(() => {
+    vi.resetModules();
+    global.fetch = vi.fn(async (url: RequestInfo | URL) =>
+      String(url).endsWith('/func/v2/app-config/public/get')
+        ? ({
+            ok: true,
+            json: async () => ({
+              app_configs: [
+                {
+                  config_name: 'publicConfigByDomain',
+                  config: {
+                    default: {
+                      settings: { autoLogout: true },
+                      appearance: {
+                        schemaVersion: 2,
+                        branding: { brandName: 'Acme' },
+                      },
+                    },
+                  },
+                },
+              ],
+            }),
+          } as unknown as Response)
+        : ({
+            status: 200,
+            text: async () => toml,
+            headers: new Headers({
+              'content-type': 'application/octet-stream',
+            }),
+          } as unknown as Response),
+    ) as typeof fetch;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const urls = () =>
+    vi.mocked(global.fetch).mock.calls.map(([url]) => String(url));
+
+  it('reads config.toml without the public app config', async () => {
+    const mod = await import('./useWebUIConfig');
+    const store = createStore();
+    await mod.loadTomlConfigOnce(store, { error: vi.fn(), warn: vi.fn() });
+    expect(urls()).toEqual(['../../config.toml']);
+    expect(store.get(mod.baseLoginConfigState)?.api_endpoint).toBe(
+      'https://api.example.com',
+    );
+    expect(store.get(mod.configLoadedState)).toBe(false);
+  });
+
+  it('adds the public settings after config.toml and marks the config loaded', async () => {
+    const mod = await import('./useWebUIConfig');
+    const store = createStore();
+    await mod.loadTomlConfigOnce(store);
+    await mod.initializeConfigOnce(store);
+    expect(urls()).toEqual([
+      '../../config.toml',
+      'https://api.example.com/func/v2/app-config/public/get',
+    ]);
+    expect(store.get(mod.autoLogoutState)).toBe(true);
+    expect(store.get(mod.configLoadedState)).toBe(true);
+  });
+
+  it('applies the appearance of the same public config read', async () => {
+    const mod = await import('./useWebUIConfig');
+    const { getCustomTheme } = await import('../helper/customThemeConfig');
+    await mod.initializeConfigOnce(createStore());
+    await mod.initializeConfigOnce(createStore());
+    expect(
+      urls().filter((url) => url.endsWith('/func/v2/app-config/public/get')),
+    ).toHaveLength(1);
+    expect(getCustomTheme()?.branding?.brandName).toBe('Acme');
+  });
+});

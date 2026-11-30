@@ -37,13 +37,13 @@ import {
 import {
   LoginBootstrapIncompleteError,
   SessionAuthFailureError,
-  probeLoginSession,
   refusalDetail,
+  startSessionProbe,
   type LoginBootstrap,
+  type SessionProbe,
 } from '../helper/loginBootstrap';
 import {
   getDefaultLoginConfig,
-  refreshConfigFromToml,
   type LoginConfigState,
 } from '../helper/loginConfig';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
@@ -53,19 +53,16 @@ import {
   createBackendAIClient,
   escapeLoginProbe,
   loadConfigFromWebServer,
+  loadWebServerPublicConfig,
   loginWithOpenID,
   loginWithSAML,
+  mergeWebServerConfig,
   probeManager,
 } from '../helper/loginSessionAuth';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
-import {
-  isAppLauncherPage,
-  isClientConnected,
-  useLoginOrchestration,
-} from '../hooks/useLoginOrchestration';
-import { INTENTIONAL_LOGOUT_FLAG } from '../hooks/useLogout';
+import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import {
   useInitializeConfig,
   useConfigRefreshPageEffect,
@@ -101,15 +98,7 @@ import { useTranslation } from 'react-i18next';
 
 type ConnectionMode = 'SESSION' | 'API';
 
-/** A SESSION client and its two startup checks, rejections already handled. */
-interface SessionProbe {
-  endpoint: string;
-  client: ReturnType<typeof createBackendAIClient>['client'];
-  session: Promise<LoginBootstrap | null>;
-  manager: Promise<void>;
-}
-
-function startSessionProbe(
+function probeSession(
   endpoint: string,
   userId = '',
   password = '',
@@ -120,12 +109,7 @@ function startSessionProbe(
     endpoint,
     'SESSION',
   );
-  const manager = probeManager(client);
-  const session = probeLoginSession(client, manager);
-  // Awaited only once the manager answers; keep both rejections handled.
-  session.catch(() => {});
-  manager.catch(() => {});
-  return { endpoint, client, session, manager };
+  return startSessionProbe(client);
 }
 
 // Only echo code-shaped `bai_error` values, so a crafted link cannot put prose in the banner.
@@ -178,9 +162,9 @@ const LoginView: React.FC<{
   // Initialize config from config.toml (replaces Lit shell's _parseConfig + loadConfig)
   const {
     isLoaded: isConfigLoaded,
-    rawConfig,
     loginConfig: atomLoginConfig,
     loadConfig,
+    loadPublicConfig: loadPublicAppConfig,
   } = useInitializeConfig();
 
   // Set up proxy URL on backend client when connected
@@ -309,17 +293,8 @@ const LoginView: React.FC<{
   const forceLoginApprovedRef = useRef(false);
   // One-shot: marks the automatic login fired right after a forced password change.
   const reloginAfterPasswordChangeRef = useRef(false);
-  // A session the orchestrator's check already bootstrapped; the silent
-  // login that follows connects with it instead of probing again.
-  const probedSessionRef = useRef<{
-    endpoint: string;
-    client: ReturnType<typeof createBackendAIClient>['client'];
-    bootstrap: LoginBootstrap;
-  } | null>(null);
-  // The silent login's checks, started once config.toml names the endpoint so
-  // they run while the public app config still loads; taken once.
-  const prefetchedProbeRef = useRef<SessionProbe | null>(null);
-  const hasPrefetchedRef = useRef(false);
+  // The orchestrator's session checks; the silent login that follows reuses them.
+  const probedSessionRef = useRef<SessionProbe | null>(null);
   // Dev-only Backspace bumps this to cancel the login in flight; each step compares
   // the value it started with after every await and drops a stale result.
   const loginAttemptRef = useRef(0);
@@ -335,43 +310,6 @@ const LoginView: React.FC<{
   useEffect(() => {
     loadConfig();
   }, [loadConfig]);
-
-  const prefetchSessionProbe = useEffectEvent(() => {
-    if (hasPrefetchedRef.current || !rawConfig) return;
-    hasPrefetchedRef.current = true;
-    // Only where the silent login is sure to follow, against a pinned
-    // webserver (SESSION mode, no endpoint step).
-    const tomlEndpoint = refreshConfigFromToml(rawConfig).api_endpoint;
-    if (
-      !tomlEndpoint ||
-      devApiEndpointOverride ||
-      (globalThis as Record<string, unknown>).isElectron ||
-      isAppLauncherPage() ||
-      isClientConnected() ||
-      sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1' ||
-      localStorage.getItem('sToken') !== null ||
-      sessionStorage.getItem('sToken') !== null ||
-      new URLSearchParams(window.location.search).has('sToken')
-    )
-      return;
-    const ep = (apiEndpoint || tomlEndpoint).trim().replace(/\/+$/, '');
-    prefetchedProbeRef.current = startSessionProbe(ep);
-  });
-  useEffect(() => {
-    if (rawConfig && !isConfigLoaded) prefetchSessionProbe();
-  }, [rawConfig, isConfigLoaded]);
-
-  /** The prefetched checks when they target `ep`, else fresh ones. */
-  const takeSessionProbe = (
-    ep: string,
-    userId = '',
-    password = '',
-  ): SessionProbe => {
-    const prefetched = prefetchedProbeRef.current;
-    prefetchedProbeRef.current = null;
-    if (prefetched?.endpoint === ep) return prefetched;
-    return startSessionProbe(ep, userId, password);
-  };
 
   const [appliedLoginConfig, setAppliedLoginConfig] = useState<
     typeof atomLoginConfig | null
@@ -972,48 +910,38 @@ const LoginView: React.FC<{
 
       const probed = probedSessionRef.current;
       probedSessionRef.current = null;
-      if (!showError && probed?.endpoint === ep) {
-        clientRef.current = probed.client;
-        try {
-          await doGQLConnect(probed.client, probed.bootstrap, attempt);
-        } catch (err: unknown) {
-          if (!isCancelled()) handleGQLError(err, showError);
-        }
-        return;
-      }
 
       const userId = (form.getFieldValue('user_id') || '').trim();
       const password = form.getFieldValue('password') || '';
       const otp = form.getFieldValue('otp') || '';
 
-      const probe = showError
-        ? startSessionProbe(ep, userId, password)
-        : takeSessionProbe(ep, userId, password);
-      let client = probe.client;
+      const probe =
+        !showError && probed?.client._config.endpoint === ep
+          ? probed
+          : probeSession(ep, userId, password);
+      let client: any = probe.client;
       clientRef.current = client;
 
-      // The session probe runs alongside the reachability check, which is
-      // awaited first so Backspace can still abort it.
       const sessionProbe = probe.session.catch((err: unknown) =>
         err instanceof LoginBootstrapIncompleteError ? err : null,
       );
       try {
-        await probe.manager;
+        await probe.authenticated;
       } catch (err: unknown) {
         if (isCancelled()) return;
-        if (!showError && !(err instanceof LoginProbeCancelledError)) {
-          showServerUnreachable(async () => {
-            await connectUsingSessionRef.current?.(false, ep);
-          });
+        if (!(err instanceof LoginBootstrapIncompleteError)) {
+          if (!showError) {
+            showServerUnreachable(async () => {
+              await connectUsingSessionRef.current?.(false, ep);
+            });
+            return;
+          }
+          setIsBlockPanelOpen(false);
+          open();
+          setIsLoading(false);
+          notification(t('error.CannotConnectToServer'));
           return;
         }
-        setIsBlockPanelOpen(false);
-        open();
-        setIsLoading(false);
-        if (showError && !(err instanceof LoginProbeCancelledError)) {
-          notification(t('error.CannotConnectToServer'));
-        }
-        return;
       }
 
       const bootstrap = await sessionProbe;
@@ -1039,7 +967,7 @@ const LoginView: React.FC<{
         return;
       }
       const { _config: probedAs } = probe.client;
-      if (probedAs.userId !== userId || probedAs.password !== password) {
+      if (probedAs._userId !== userId || probedAs._password !== password) {
         client = createBackendAIClient(userId, password, ep, 'SESSION').client;
         clientRef.current = client;
       }
@@ -1219,9 +1147,6 @@ const LoginView: React.FC<{
   const login = useCallback(
     async (showError = true) => {
       const ep = resolveEndpoint();
-      if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
-        await loadConfigFromWebServer(ep);
-      }
       if (effectiveConnectionMode === 'SESSION') {
         await connectUsingSession(showError, ep);
       } else if (effectiveConnectionMode === 'API') {
@@ -1232,7 +1157,6 @@ const LoginView: React.FC<{
     },
     [
       resolveEndpoint,
-      usesEndpointStep,
       effectiveConnectionMode,
       connectUsingSession,
       connectUsingAPI,
@@ -1240,38 +1164,37 @@ const LoginView: React.FC<{
     ],
   );
 
-  // Check if a session login exists on the server.
+  const joinsWebServer =
+    effectiveConnectionMode === 'SESSION' &&
+    (usesEndpointStep || !!(globalThis as Record<string, unknown>).isElectron);
+
   // Used by the orchestration hook as `onCheckLogin`.
-  const checkLogin = useCallback(async (): Promise<boolean | 'unreachable'> => {
+  const checkLogin = async (): Promise<
+    boolean | 'unreachable' | 'cancelled'
+  > => {
+    if (effectiveConnectionMode !== 'SESSION') return false;
     const ep = resolveEndpoint();
-    if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
-      await loadConfigFromWebServer(ep);
-    }
-    if (effectiveConnectionMode === 'SESSION') {
-      if (ep === '') return false;
-      const { client, session: sessionProbe, manager } = takeSessionProbe(ep);
-      clientRef.current = client;
-      const attempt = loginAttemptRef.current;
-      try {
-        await manager;
-      } catch (err) {
-        if (attempt !== loginAttemptRef.current) return false;
-        return err instanceof LoginProbeCancelledError ? false : 'unreachable';
-      }
-      try {
-        const bootstrap = await sessionProbe;
-        if (attempt !== loginAttemptRef.current) return false;
-        probedSessionRef.current = bootstrap
-          ? { endpoint: ep, client, bootstrap }
-          : null;
-        return bootstrap !== null;
-      } catch (err) {
-        // Live, only its user failed to load; the connect step shows the dialog.
-        return err instanceof LoginBootstrapIncompleteError;
-      }
-    }
-    return false;
-  }, [resolveEndpoint, usesEndpointStep, effectiveConnectionMode]);
+    if (ep === '') return false;
+    const attempt = loginAttemptRef.current;
+    if (joinsWebServer) await mergeWebServerConfig(ep);
+    const probe = probeSession(ep);
+    clientRef.current = probe.client;
+    // A live session whose user failed to load; the connect step shows the dialog.
+    const isLive = await probe.authenticated.catch((err: unknown) =>
+      err instanceof LoginBootstrapIncompleteError ? true : 'unreachable',
+    );
+    if (attempt !== loginAttemptRef.current) return 'cancelled';
+    if (isLive === 'unreachable') return isLive;
+    probedSessionRef.current = probe;
+    return isLive;
+  };
+
+  // Used by the orchestration hook as `onLoadPublicConfig`.
+  const loadPublicConfig = async () => {
+    const ep = resolveEndpoint();
+    if (joinsWebServer && ep) await loadWebServerPublicConfig(ep);
+    else await loadPublicAppConfig();
+  };
 
   // Log out the current session on the server.
   // Used by the orchestration hook as `onLogoutSession`.
@@ -1289,10 +1212,10 @@ const LoginView: React.FC<{
     onOpen: open,
     onBlock: block,
     onCheckLogin: checkLogin,
+    onLoadPublicConfig: loadPublicConfig,
     onServerUnreachable: showServerUnreachable,
     onLogoutSession: logoutSession,
     apiEndpoint,
-    connectionMode: effectiveConnectionMode,
   });
 
   const canChangeSigninMode =

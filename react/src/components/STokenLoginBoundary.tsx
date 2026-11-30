@@ -13,7 +13,7 @@ import { Form } from '../form-engine';
 import { extractErrorType } from '../helper';
 import {
   LoginBootstrapIncompleteError,
-  probeLoginSession,
+  startSessionProbe,
 } from '../helper/loginBootstrap';
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
@@ -313,18 +313,27 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');
 
-    // The session probe runs alongside the reachability check; a browser the
-    // webserver already knows skips `token_login` (also without a URL token).
-    const sessionProbe = probeLoginSession(client).catch((err: unknown) =>
+    // A browser the webserver already knows skips `token_login` (also without a URL token).
+    const probe = startSessionProbe(client);
+    const sessionProbe = probe.session.catch((err: unknown) =>
       err instanceof LoginBootstrapIncompleteError ? err : null,
     );
     try {
-      await client.probeServer();
+      await probe.authenticated;
     } catch (cause) {
-      logger.error('[STokenLoginBoundary] server unreachable', cause);
-      surfaceError({ kind: 'server-unreachable', cause });
-      return;
+      if (!(cause instanceof LoginBootstrapIncompleteError)) {
+        logger.error('[STokenLoginBoundary] server unreachable', cause);
+        surfaceError({ kind: 'server-unreachable', cause });
+        return;
+      }
     }
+    // Started before the session checks so their error cards get the domain appearance too.
+    const configReady = initializeConfigOnce(store, logger).catch((cause) => {
+      logger.warn(
+        '[STokenLoginBoundary] config.toml bootstrap failed — continuing with defaults',
+        cause,
+      );
+    });
     const probed = (await sessionProbe) ?? null;
     // A live session whose user the manager could not return: token_login
     // would only be refused as "already logged in", so offer a retry.
@@ -344,23 +353,9 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
       return;
     }
 
-    // Ensure the app-level config.toml bootstrap has completed before
-    // deriving the login config. On sToken entry paths `LoginView` — the
-    // usual `useInitializeConfig` caller — only mounts after this boundary
-    // succeeds, so without this await the login would always run against
-    // `getDefaultLoginConfig()` alone and silently drop the bootstrap's
-    // file-only keys and public settings slice (FR-3128). This is the same-origin bootstrap load,
-    // not the cross-origin `loadConfigFromWebServer` merge — the latter is
-    // still intentionally NOT invoked here (ADR 0022); callers may invoke it
-    // from `onSuccess` when the API endpoint lives on another origin.
-    try {
-      await initializeConfigOnce(store, logger);
-    } catch (cause) {
-      logger.warn(
-        '[STokenLoginBoundary] config.toml bootstrap failed — continuing with defaults',
-        cause,
-      );
-    }
+    // LoginView mounts only after this boundary, so the login config waits here (FR-3128);
+    // the cross-origin `loadConfigFromWebServer` merge stays out (ADR 0022).
+    await configReady;
 
     // Prefer the live atom state; fall back to the documented defaults so
     // `applyConfigToClient(cfg)` downstream of `connectViaGQL` does not write
@@ -510,7 +505,7 @@ const kindToI18nKey = (kind: STokenLoginError['kind']): string =>
  *
  * `step` drives the description line so the user can see which phase is
  * currently running — mostly relevant on slower networks where
- * `probeServer` and `token_login` together take a few seconds.
+ * `login-check` and `token_login` together take a few seconds.
  * The outer Suspense boundary (during endpoint resolution) renders this
  * without a `step` prop, which defaults to `connecting` — the same label
  * the inner component starts with on mount.

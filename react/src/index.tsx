@@ -16,6 +16,7 @@ import {
 import { loadCustomThemeConfig } from './helper/customThemeConfig';
 import { updateDocumentTitle } from './helper/documentTitle';
 import { ThemeModeProvider } from './hooks/useThemeMode';
+import { fetchAppConfigOnce } from './hooks/useWebUIConfig';
 import reportWebVitals from './reportWebVitals';
 import { Provider as JotaiProvider } from 'jotai';
 import React from 'react';
@@ -61,6 +62,7 @@ if (process.env.NODE_ENV === 'development') {
 
 function bootstrap() {
   loadCustomThemeConfig();
+  fetchAppConfigOnce().catch(() => {});
 
   // Writes the first title, before any route or session state exists; it carries
   // the Portless app name in dev.

@@ -23,7 +23,7 @@
 import '../../__test__/matchMedia.mock.js';
 import {
   LoginBootstrapIncompleteError,
-  probeLoginSession,
+  startSessionProbe,
 } from '../helper/loginBootstrap';
 import {
   connectViaGQL,
@@ -80,7 +80,11 @@ vi.mock('../helper/loginSessionAuth', () => ({
 }));
 vi.mock('../helper/loginBootstrap', () => ({
   __esModule: true,
-  probeLoginSession: vi.fn().mockResolvedValue(null),
+  startSessionProbe: vi.fn((client: unknown) => ({
+    client,
+    authenticated: Promise.resolve(false),
+    session: Promise.resolve(null),
+  })),
   LoginBootstrapIncompleteError: class LoginBootstrapIncompleteError extends Error {},
 }));
 
@@ -115,9 +119,21 @@ const mockedTokenLogin = tokenLogin as MockedFunction<typeof tokenLogin>;
 const mockedConnectViaGQL = connectViaGQL as MockedFunction<
   typeof connectViaGQL
 >;
-const mockedProbeLoginSession = probeLoginSession as MockedFunction<
-  typeof probeLoginSession
+const mockedStartSessionProbe = startSessionProbe as MockedFunction<
+  typeof startSessionProbe
 >;
+const mockSession = (
+  session: Promise<unknown>,
+  authenticated: Promise<boolean> = Promise.resolve(true),
+) =>
+  mockedStartSessionProbe.mockImplementationOnce(
+    (client) =>
+      ({
+        client,
+        authenticated,
+        session,
+      }) as ReturnType<typeof startSessionProbe>,
+  );
 const endpointState = (
   endpointModule as unknown as { __endpointState: { endpoint: string } }
 ).__endpointState;
@@ -225,6 +241,7 @@ describe('STokenLoginBoundary', () => {
     });
     expect(tokenLogin).not.toHaveBeenCalled();
     expect(connectedEventCount).toBe(0);
+    expect(initializeConfigOnce).toHaveBeenCalledTimes(1);
   });
 
   test('reports endpoint-unresolved when the resolver returns empty', async () => {
@@ -239,7 +256,7 @@ describe('STokenLoginBoundary', () => {
     expect(connectedEventCount).toBe(0);
   });
 
-  test('probes the server without asking for the manager version before login', async () => {
+  test('sends no health check and no manager version before login', async () => {
     const client = buildFakeClient();
     mockedCreateBackendAIClient.mockImplementation(() => ({
       client,
@@ -250,19 +267,16 @@ describe('STokenLoginBoundary', () => {
     await waitFor(() => {
       expect(screen.getByText('children-rendered')).toBeInTheDocument();
     });
-    expect(client.probeServer).toHaveBeenCalledTimes(1);
+    expect(mockedStartSessionProbe).toHaveBeenCalledWith(client);
+    expect(client.probeServer).not.toHaveBeenCalled();
     expect(client.get_manager_version).not.toHaveBeenCalled();
   });
 
-  test('reports server-unreachable when the server probe rejects', async () => {
+  test('reports server-unreachable when login-check gets no answer', async () => {
     const serverErr = new Error('network down');
-    mockedCreateBackendAIClient.mockImplementation(() => ({
-      client: buildFakeClient({
-        probeServer: vi.fn().mockRejectedValue(serverErr),
-        token_login: vi.fn(),
-      }),
-      clientConfig: {},
-    }));
+    const failed = Promise.reject(serverErr);
+    failed.catch(() => {});
+    mockSession(failed, failed);
     const onError = vi.fn();
     renderBoundary({ onError });
 
@@ -273,6 +287,7 @@ describe('STokenLoginBoundary', () => {
       });
     });
     expect(tokenLogin).not.toHaveBeenCalled();
+    expect(initializeConfigOnce).not.toHaveBeenCalled();
     expect(connectedEventCount).toBe(0);
   });
 
@@ -299,7 +314,7 @@ describe('STokenLoginBoundary', () => {
       clientConfig: {},
     }));
     const bootstrap = { myUserV2: null, myAppConfigs: null };
-    mockedProbeLoginSession.mockResolvedValueOnce(bootstrap);
+    mockSession(Promise.resolve(bootstrap));
     const onSuccess = vi.fn();
     renderBoundary({ onSuccess });
 
@@ -318,7 +333,7 @@ describe('STokenLoginBoundary', () => {
 
   test('offers a retry instead of token_login when the live session has no user', async () => {
     const incomplete = new LoginBootstrapIncompleteError('resolver failed');
-    mockedProbeLoginSession.mockRejectedValueOnce(incomplete);
+    mockSession(Promise.reject(incomplete));
     const onError = vi.fn();
     renderBoundary({ onError });
 
@@ -333,16 +348,30 @@ describe('STokenLoginBoundary', () => {
     expect(connectedEventCount).toBe(0);
   });
 
+  test('reports a login-check 5xx as account-unavailable, not server-unreachable', async () => {
+    const incomplete = new LoginBootstrapIncompleteError('login-check 502');
+    const failed = Promise.reject(incomplete);
+    failed.catch(() => {});
+    mockSession(failed, failed);
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'account-unavailable',
+        cause: incomplete,
+      });
+    });
+    expect(tokenLogin).not.toHaveBeenCalled();
+  });
+
   test('reports a manager failure after sign-in as account-unavailable, not token-invalid', async () => {
     const client = buildFakeClient();
     mockedCreateBackendAIClient.mockImplementation(() => ({
       client,
       clientConfig: {},
     }));
-    mockedProbeLoginSession.mockResolvedValueOnce({
-      myUserV2: null,
-      myAppConfigs: null,
-    });
+    mockSession(Promise.resolve({ myUserV2: null, myAppConfigs: null }));
     const incomplete = new LoginBootstrapIncompleteError('version read 502');
     mockedConnectViaGQL.mockRejectedValueOnce(incomplete);
     const onError = vi.fn();

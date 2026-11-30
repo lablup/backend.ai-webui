@@ -4,7 +4,9 @@
  */
 import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
 import { useApiEndpoint } from '../../hooks/useApiEndpoint';
-import React, { Suspense } from 'react';
+import { useInitializeConfig } from '../../hooks/useWebUIConfig';
+import { useBAILogger } from 'backend.ai-ui';
+import React, { Suspense, useEffect } from 'react';
 
 const ChangePasswordViewLazy = React.lazy(
   () => import('./components/ChangePasswordView'),
@@ -16,6 +18,15 @@ const ChangePasswordViewLazy = React.lazy(
  * Gets apiEndpoint from localStorage or config.
  */
 const ChangePasswordPage: React.FC = () => {
+  'use memo';
+  const { logger } = useBAILogger();
+  const { loadPublicConfig } = useInitializeConfig();
+  useEffect(() => {
+    loadPublicConfig().catch((error) =>
+      logger.error('[ChangePasswordPage] public config load failed', error),
+    );
+  }, [loadPublicConfig, logger]);
+
   return (
     <>
       <CSSTokenVariables />

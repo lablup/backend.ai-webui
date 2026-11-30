@@ -3,31 +3,19 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 /**
- * useLoginOrchestration - React hook that orchestrates the initial login flow.
+ * useLoginOrchestration - runs the initial login flow once config.toml is read.
  *
- * This replaces the login orchestration logic that was previously in the Lit
- * shell's firstUpdated() method (backend-ai-webui.ts). It handles:
- *
- * 1. Waiting for config.toml to be loaded
- * 2. Checking if backendaiclient is already connected
- * 3. Skipping orchestration for edu-applauncher/applauncher pages (React Router)
- * 4. Tab counting and auto-logout logic
- * 5. Triggering the appropriate login method
- *
- * The auto-logout logic checks whether:
- * - auto_logout is enabled in config
- * - This is the only open tab (via TabCount)
- * - The page was NOT reloaded (fresh navigation)
- * - More than 3 seconds have passed since the last window close
- * If all conditions are met, it logs out the stale session and shows the
- * login panel. Otherwise, it attempts a silent re-login.
+ * login-check (API mode checks nothing), then the public app config
+ * (the silent login's bootstrap already runs beside it), then the decision. With
+ * auto_logout on, a single fresh tab more than 3 s after the last window close
+ * logs the stale session out and shows the login panel; otherwise the silent
+ * login continues.
  */
 import { backendaiOptions } from '../global-stores';
-import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
 import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
-import { autoLogoutState, configLoadedState } from './useWebUIConfig';
-import { useAtomValue } from 'jotai';
+import { autoLogoutState, tomlConfigLoadedState } from './useWebUIConfig';
+import { useAtomValue, useStore } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 /**
@@ -52,7 +40,7 @@ function isPageReloaded(): boolean {
  * applauncher route. These routes are handled entirely by React Router and
  * should not trigger the normal login orchestration.
  */
-export function isAppLauncherPage(): boolean {
+function isAppLauncherPage(): boolean {
   const currentPage = window.location.pathname.replace(/^\//, '').split('/')[0];
   return currentPage === 'edu-applauncher' || currentPage === 'applauncher';
 }
@@ -60,7 +48,7 @@ export function isAppLauncherPage(): boolean {
 /**
  * Check whether backendaiclient is connected and ready.
  */
-export function isClientConnected(): boolean {
+function isClientConnected(): boolean {
   return (
     typeof globalThis.backendaiclient !== 'undefined' &&
     globalThis.backendaiclient !== null &&
@@ -88,14 +76,17 @@ interface UseLoginOrchestrationOptions {
   onBlock: (message: string, type: string) => void;
 
   /**
-   * Called to check if a session login exists on the server.
-   * Equivalent to the old loginPanel.check_login(). Resolves to
-   * `'unreachable'` when the manager could not be reached to tell.
+   * Called to check if a session login exists on the server (`false` in API
+   * mode). Resolves to `'unreachable'` when the webserver did not answer, and to
+   * `'cancelled'` when the check was aborted.
    */
-  onCheckLogin: () => Promise<boolean | 'unreachable'>;
+  onCheckLogin: () => Promise<boolean | 'unreachable' | 'cancelled'>;
+
+  /** Called to load the public app config, before the login panel or the decision needs it. */
+  onLoadPublicConfig: () => Promise<void>;
 
   /**
-   * Called when `onCheckLogin` could not reach the manager; `retry` runs the
+   * Called when `onCheckLogin` could not reach the webserver; `retry` runs the
    * check again.
    */
   onServerUnreachable: (retry: () => Promise<void>) => void;
@@ -110,11 +101,6 @@ interface UseLoginOrchestrationOptions {
    * The current API endpoint URL.
    */
   apiEndpoint: string;
-
-  /**
-   * The current connection mode.
-   */
-  connectionMode: 'SESSION' | 'API';
 }
 
 /**
@@ -128,13 +114,14 @@ export function useLoginOrchestration({
   onOpen,
   onBlock,
   onCheckLogin,
+  onLoadPublicConfig,
   onServerUnreachable,
   onLogoutSession,
   apiEndpoint,
-  connectionMode,
 }: UseLoginOrchestrationOptions): void {
-  const isConfigLoaded = useAtomValue(configLoadedState);
-  const autoLogout = useAtomValue(autoLogoutState);
+  'use memo';
+  const store = useStore();
+  const isConfigLoaded = useAtomValue(tomlConfigLoadedState);
 
   // Guard against running the effect more than once
   const hasRunRef = useRef(false);
@@ -152,67 +139,58 @@ export function useLoginOrchestration({
     // Edu-applauncher and applauncher pages are handled by React Router
     // routes that perform their own login flow.
     if (isAppLauncherPage()) return;
-
-    // If the client is already connected, nothing to do.
-    if (isClientConnected()) return;
-
-    if (wasIntentionalLogout) {
-      onOpen();
+    if (isClientConnected()) {
+      onLoadPublicConfig().catch(() => {});
       return;
     }
 
     try {
-      // Load config from web server for Electron
-      if (
-        connectionMode === 'SESSION' &&
-        (globalThis as Record<string, unknown>).isElectron
-      ) {
-        const ep =
-          apiEndpoint ||
-          localStorage
-            .getItem('backendaiwebui.api_endpoint')
-            ?.replace(/^"+|"+$/g, '') ||
-          '';
-        if (ep) {
-          await loadConfigFromWebServer(ep);
-        }
+      if (wasIntentionalLogout) {
+        await onLoadPublicConfig();
+        onOpen();
+        return;
       }
 
       const tabcount = new TabCount();
       const reloaded = isPageReloaded();
       tabcount.tabsCount(true);
+      const isFreshSingleTab = tabcount.tabsCounter === 1 && !reloaded;
+      const isStale = () => {
+        const currentTime = Date.now() / 1000;
+        const lastCloseTime = backendaiOptions.get(
+          'last_window_close_time',
+          currentTime,
+        );
+        return currentTime - lastCloseTime > 3.0;
+      };
 
-      if (autoLogout === true && tabcount.tabsCounter === 1 && !reloaded) {
-        // Auto-logout scenario: single tab, fresh navigation, auto_logout enabled
-        const checkAndDecide = async (): Promise<void> => {
-          const isLoggedIn = await onCheckLogin();
-          if (isLoggedIn === 'unreachable') {
-            onServerUnreachable(checkAndDecide);
-            return;
-          }
-          const currentTime = Date.now() / 1000;
-          const lastCloseTime = backendaiOptions.get(
-            'last_window_close_time',
-            currentTime,
-          );
-
-          if (isLoggedIn && currentTime - lastCloseTime > 3.0) {
-            // Stale session: logged in but window was closed more than 3s ago
-            await onLogoutSession();
-            onOpen();
-          } else if (isLoggedIn) {
-            // Recently closed window - try to re-login silently
-            onLogin(false);
-          } else {
-            // Not logged in, show login panel
-            onOpen();
-          }
-        };
-        await checkAndDecide();
-      } else {
-        // Normal flow: attempt silent login
+      const checkAndDecide = async (): Promise<void> => {
+        const isLoggedIn = await onCheckLogin();
+        if (isLoggedIn === 'unreachable') {
+          onServerUnreachable(checkAndDecide);
+          return;
+        }
+        await onLoadPublicConfig();
+        if (isLoggedIn === 'cancelled') {
+          onOpen();
+          return;
+        }
+        if (!store.get(autoLogoutState) || !isFreshSingleTab) {
+          onLogin(false);
+          return;
+        }
+        if (!isLoggedIn) {
+          onOpen();
+          return;
+        }
+        if (isStale()) {
+          await onLogoutSession();
+          onOpen();
+          return;
+        }
         onLogin(false);
-      }
+      };
+      await checkAndDecide();
     } catch {
       // If orchestration fails, show a blocking error
       onBlock('Configuration is not loaded.', 'Error');

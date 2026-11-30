@@ -128,7 +128,7 @@ async function failAsMockedManager(
 }
 
 /**
- * The login screen's reachability probe. In a dev build it runs under an
+ * The API-mode login's reachability probe. In a dev build it runs under an
  * AbortController that `escapeLoginProbe` can fire; a caller-supplied signal
  * replaces the client-wide timer, so the same deadline is re-created here.
  */
@@ -470,12 +470,13 @@ const isPageOrigin = (endpoint: string) => {
 };
 
 /**
- * Load webserver config when the api_endpoint differs from current URL origin.
- * Uses React's fetchAndParseConfig instead of the Lit shell's _parseConfig.
+ * Merge the webserver's config.toml onto the bundled one when `apiEndpoint`
+ * is not this page's origin; the public `settings` follow in
+ * `loadWebServerPublicConfig`.
  */
-export async function loadConfigFromWebServer(
+export async function mergeWebServerConfig(
   apiEndpoint: string,
-): Promise<WebServerConfigResult> {
+): Promise<WebServerConfigResult['status']> {
   // Same origin: this page's own config.toml is the server's, so only the
   // bundled config is merged — which also drops a previous server's.
   let serverConfig: Record<string, any> = {};
@@ -485,10 +486,10 @@ export async function loadConfigFromWebServer(
     try {
       const endpointUrl = new URL(apiEndpoint);
       if (!['http:', 'https:'].includes(endpointUrl.protocol)) {
-        return { status: 'invalid-url' };
+        return 'invalid-url';
       }
     } catch {
-      return { status: 'invalid-url' };
+      return 'invalid-url';
     }
     // A trailing slash keeps a sub-path deployment's last segment.
     const webserverConfigURL = new URL(
@@ -499,12 +500,12 @@ export async function loadConfigFromWebServer(
       webserverConfigURL,
       PUBLIC_CONFIG_FETCH_TIMEOUT_MS,
     );
-    if (!config) return { status: unreachable ? 'unreachable' : 'no-config' };
+    if (!config) return unreachable ? 'unreachable' : 'no-config';
     serverConfig = config;
   }
 
   const backendaiutils = (globalThis as Record<string, any>).backendaiutils;
-  if (!backendaiutils) return { status: 'no-config' };
+  if (!backendaiutils) return 'no-config';
 
   if (Object.keys(serverConfig).length > 0) {
     ['general.apiEndpoint', 'wsproxy'].forEach((key) => {
@@ -515,40 +516,16 @@ export async function loadConfigFromWebServer(
   // Merge onto the bundled config.toml, not the current state: that may
   // already carry another endpoint's server config.
   const { jotaiStore } = await import('../components/DefaultProviders');
-  const { rawConfigState } = await import('../hooks/useWebUIConfig');
+  const { rawConfigState, baseLoginConfigState, domainWebUISettingsState } =
+    await import('../hooks/useWebUIConfig');
   const { config: bundledConfig } = await fetchAppConfigOnce();
-  const currentConfig = structuredClone(bundledConfig ?? {});
   const mergedConfig = backendaiutils.mergeNestedObjects(
-    currentConfig,
+    structuredClone(bundledConfig ?? {}),
     serverConfig,
   );
-
-  // Update the Jotai store with merged config
   jotaiStore.set(rawConfigState, mergedConfig);
-
-  // Re-process the merged config
   const { refreshConfigFromToml } = await import('./loginConfig');
-  const {
-    autoLogoutState,
-    baseLoginConfigState,
-    domainWebUISettingsState,
-    loginConfigState,
-    publicWebUISettingsState,
-  } = await import('../hooks/useWebUIConfig');
-  // `mergedConfig` keeps this page's own endpoint (the webserver's was
-  // stripped above); the public slice belongs to the server being joined.
-  const publicTarget = resolvePublicConfigTarget({
-    ...mergedConfig,
-    general: { ...mergedConfig.general, apiEndpoint },
-  });
-  const publicSlice = await fetchPublicDomainConfigOnce(publicTarget);
-  const { applyJoinedServerAppearance } = await import('./customThemeConfig');
-  await applyJoinedServerAppearance(publicSlice, publicTarget);
   jotaiStore.set(baseLoginConfigState, refreshConfigFromToml(mergedConfig));
-  jotaiStore.set(
-    publicWebUISettingsState,
-    publicSlice?.[WEBUI_SETTINGS_CONFIG_KEY],
-  );
   // The previous server's domain settings stop applying until this one's sign-in.
   jotaiStore.set(domainWebUISettingsState, undefined);
   const { stopAccountUserSettingsSync } =
@@ -556,11 +533,62 @@ export async function loadConfigFromWebServer(
   stopAccountUserSettingsSync();
   const { clearMyAppConfigs } = await import('../hooks/useAppConfig');
   clearMyAppConfigs(jotaiStore);
+  return 'loaded';
+}
+
+/**
+ * The public `settings` and `appearance` of the server `mergeWebServerConfig`
+ * joined, in place of the bundled config's; resolves to its domain, null when
+ * it names none.
+ */
+export async function loadWebServerPublicConfig(
+  apiEndpoint: string,
+): Promise<string | null> {
+  const { jotaiStore } = await import('../components/DefaultProviders');
+  const {
+    autoLogoutState,
+    configLoadedState,
+    loginConfigState,
+    loginPluginState,
+    publicWebUISettingsState,
+    rawConfigState,
+  } = await import('../hooks/useWebUIConfig');
+  const mergedConfig = jotaiStore.get(rawConfigState) ?? {};
+  // `mergedConfig` keeps this page's own endpoint (the webserver's was
+  // stripped); the public slice belongs to the server being joined.
+  const publicTarget = resolvePublicConfigTarget({
+    ...mergedConfig,
+    general: { ...mergedConfig.general, apiEndpoint },
+  });
+  const publicSlice = await fetchPublicDomainConfigOnce(publicTarget);
+  const { applyDomainAppearance } = await import('./customThemeConfig');
+  await applyDomainAppearance(publicSlice, publicTarget);
+  jotaiStore.set(
+    publicWebUISettingsState,
+    publicSlice?.[WEBUI_SETTINGS_CONFIG_KEY],
+  );
   const effectiveLoginConfig = jotaiStore.get(loginConfigState)!;
   jotaiStore.set(autoLogoutState, effectiveLoginConfig.autoLogout);
-  // loginPluginState stays on the bundled value; whether the joined
-  // server's login plugin should load is still open (#10872).
-  return { status: 'loaded', domainName: publicTarget?.domainName ?? null };
+  // Only the server the bundled config pins loads its login plugin; a joined
+  // one's is still open (#10872).
+  const pinnedEndpoint = String(mergedConfig.general?.apiEndpoint ?? '');
+  if (pinnedEndpoint.replace(/\/+$/, '') === apiEndpoint.replace(/\/+$/, '')) {
+    jotaiStore.set(loginPluginState, effectiveLoginConfig.loginPlugin);
+  }
+  jotaiStore.set(configLoadedState, true);
+  return publicTarget?.domainName ?? null;
+}
+
+/** `mergeWebServerConfig`, then `loadWebServerPublicConfig`. */
+export async function loadConfigFromWebServer(
+  apiEndpoint: string,
+): Promise<WebServerConfigResult> {
+  const status = await mergeWebServerConfig(apiEndpoint);
+  if (status !== 'loaded') return { status };
+  return {
+    status,
+    domainName: await loadWebServerPublicConfig(apiEndpoint),
+  };
 }
 
 /**

@@ -4,7 +4,9 @@
  */
 import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
 import { useApiEndpoint } from '../../hooks/useApiEndpoint';
-import React, { Suspense } from 'react';
+import { useInitializeConfig } from '../../hooks/useWebUIConfig';
+import { useBAILogger } from 'backend.ai-ui';
+import React, { Suspense, useEffect } from 'react';
 
 const EmailVerificationViewLazy = React.lazy(
   () => import('./components/EmailVerificationView'),
@@ -16,6 +18,15 @@ const EmailVerificationViewLazy = React.lazy(
  * Gets apiEndpoint from localStorage or config.
  */
 const EmailVerificationPage: React.FC = () => {
+  'use memo';
+  const { logger } = useBAILogger();
+  const { loadPublicConfig } = useInitializeConfig();
+  useEffect(() => {
+    loadPublicConfig().catch((error) =>
+      logger.error('[EmailVerificationPage] public config load failed', error),
+    );
+  }, [loadPublicConfig, logger]);
+
   return (
     <>
       <CSSTokenVariables />
