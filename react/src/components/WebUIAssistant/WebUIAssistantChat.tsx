@@ -96,7 +96,7 @@ import {
   LocateFixed,
   MessageCircleQuestion,
 } from 'lucide-react';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const MODEL_POLL_INTERVAL_MS = 5000;
@@ -413,6 +413,11 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     return dashboardResponse(reply, { items }, metadata);
   };
 
+  // Tool-call groups the user opened or closed, by message id.
+  const [toggledGroups, setToggledGroups] = useState<Record<string, boolean>>(
+    {},
+  );
+
   // ChatMessageList does not scroll on its own (ChatLayout does), so the panel follows growth here.
   const messagesScrollRef = useRef<HTMLDivElement>(null);
   // The scroller mounts only once a model is ready; `enabled` attaches its listeners then.
@@ -596,20 +601,21 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     </BAIFlex>
   );
 
-  /** A tool the answer called, with what it did in the user's language. */
-  /** `isOpen`: the answer is still streaming, so a call without output is still running. */
+  /**
+   * A tool the answer called, with what it did in the user's language.
+   * `isOpen`: the answer is still streaming, so a call without output is still running.
+   */
   const toolCallOf = (part: ToolPart, isOpen: boolean): ChatToolCallItem => {
     const name =
       part.type === 'dynamic-tool' ? part.toolName : getToolName(part);
     const call = { key: part.toolCallId, name };
-    if (part.state === 'output-error') {
-      return {
-        ...call,
-        status: 'error',
-        target: part.errorText,
-        errorMessage: part.errorText,
-      };
-    }
+    const failed = (reason?: string): ChatToolCallItem => ({
+      ...call,
+      status: 'error',
+      target: reason,
+      errorMessage: reason,
+    });
+    if (part.state === 'output-error') return failed(part.errorText);
     if (part.state !== 'output-available') {
       // A call cut off by Stop or a stream error never gets its output.
       return isOpen
@@ -617,21 +623,14 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             ...call,
             status: part.state === 'input-streaming' ? 'pending' : 'running',
           }
-        : { ...call, status: 'error' };
+        : failed(error?.message);
     }
     const input = (part.input ?? {}) as Record<string, unknown>;
     const output = (part.output ?? undefined) as
       Record<string, unknown> | undefined;
     const failure = (output?.error as { message?: string } | undefined)
       ?.message;
-    if (failure) {
-      return {
-        ...call,
-        status: 'error',
-        target: failure,
-        errorMessage: failure,
-      };
-    }
+    if (failure) return failed(failure);
     // The reasons are English for the model, which explains them in the user's language.
     const rejected = output?.rejected as Array<unknown> | undefined;
     const applied = Array.isArray(output?.applied)
@@ -640,12 +639,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     // A filled form or a previewed change carries a path; a refused one has none.
     const hasApplied = output?.path != null || !!applied?.length;
     if (rejected?.length && !hasApplied) {
-      return {
-        ...call,
-        status: 'error',
-        target: t('webuiAssistant.ToolRejected'),
-        errorMessage: t('webuiAssistant.ToolRejected'),
-      };
+      return failed(t('webuiAssistant.ToolRejected'));
     }
     const stats = rejected?.length
       ? t('webuiAssistant.ToolRejected')
@@ -754,14 +748,17 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       const text = messageText(message);
       const metadata = metadataOf(message);
       const { dashboard, notice, references } = metadata;
+      if (notice) {
+        return <ChatSystemMessage key={message.id}>{text}</ChatSystemMessage>;
+      }
       const toolParts = isUser ? [] : toolPartsOf(message);
       const toolCalls = toolParts.map((part) =>
         toolCallOf(part, isMessageStreaming),
       );
-      const hasFailedCall = toolCalls.some((call) => call.status === 'error');
-      if (notice) {
-        return <ChatSystemMessage key={message.id}>{text}</ChatSystemMessage>;
-      }
+      // A failed or partly rejected call opens the group until the user toggles it.
+      const needsAttention = toolCalls.some(
+        (call) => call.status === 'error' || call.stats,
+      );
       return (
         <ChatMessage key={message.id} sender={isUser ? 'user' : 'assistant'}>
           <ChatMessageBubble
@@ -772,11 +769,15 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             }
           >
             {toolParts.length > 0 ? (
-              // Remounted when a call fails, so the group opens on the failure.
               <ChatToolCalls
-                key={hasFailedCall ? 'failed' : 'ok'}
                 calls={toolCalls}
-                defaultIsExpanded={hasFailedCall}
+                isExpanded={toggledGroups[message.id] ?? needsAttention}
+                onExpandedChange={(isExpanded) =>
+                  setToggledGroups((groups) => ({
+                    ...groups,
+                    [message.id]: isExpanded,
+                  }))
+                }
               />
             ) : null}
             {isUser ? (
