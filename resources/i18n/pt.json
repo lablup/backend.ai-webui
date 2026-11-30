@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Selecione um projeto",
       "Serve": "Serviço de modelo",
       "ShareFolder": "Partilhar pasta",
-      "SharePermission": "Permissão de partilha",
+      "SharePermission": "Permissão",
       "SharePermissionDesc": "O que o destinatário pode fazer com a pasta e o seu conteúdo, como ler, carregar, editar ou eliminar. É independente da forma como a pasta é montada nas sessões.",
       "ShareType": "Tipo de partilha",
       "ShareWithProject": "Partilhar com projeto",

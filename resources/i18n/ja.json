@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "プロジェクトを選択",
       "Serve": "サービス",
       "ShareFolder": "フォルダの共有",
-      "SharePermission": "共有権限",
+      "SharePermission": "権限",
       "SharePermissionDesc": "受信者がフォルダーとその中身に対して行える操作(読み取り、アップロード、編集、削除など)です。セッションでのフォルダーのマウント方法とは別の設定です。",
       "ShareType": "共有タイプ",
       "ShareWithProject": "プロジェクトに共有",

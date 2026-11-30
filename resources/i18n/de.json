@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Projekt auswählen",
       "Serve": "Das Modell dient",
       "ShareFolder": "Ordner teilen",
-      "SharePermission": "Freigabeberechtigung",
+      "SharePermission": "Berechtigung",
       "SharePermissionDesc": "Was der Empfänger mit dem Ordner und seinem Inhalt tun kann, z. B. lesen, hochladen, bearbeiten oder löschen. Dies ist unabhängig davon, wie der Ordner in Sitzungen eingebunden wird.",
       "ShareType": "Freigabetyp",
       "ShareWithProject": "Mit Projekt teilen",

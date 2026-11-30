@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Chọn dự án",
       "Serve": "Phục vụ người mẫu",
       "ShareFolder": "Chia sẻ thư mục",
-      "SharePermission": "Quyền chia sẻ",
+      "SharePermission": "Quyền",
       "SharePermissionDesc": "Những gì người nhận có thể làm với thư mục và nội dung bên trong, như đọc, tải lên, chỉnh sửa hoặc xóa. Điều này tách biệt với cách thư mục được gắn trong phiên.",
       "ShareType": "Loại chia sẻ",
       "ShareWithProject": "Chia sẻ với dự án",

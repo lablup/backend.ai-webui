@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "프로젝트 선택",
       "Serve": "서비스",
       "ShareFolder": "폴더 공유하기",
-      "SharePermission": "공유 권한",
+      "SharePermission": "권한",
       "SharePermissionDesc": "수신자가 폴더와 그 안의 파일로 할 수 있는 작업(읽기, 업로드, 수정, 삭제 등)입니다. 세션에 폴더를 마운트하는 방식과는 별개입니다.",
       "ShareType": "공유 타입",
       "ShareWithProject": "프로젝트로 공유",

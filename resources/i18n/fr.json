@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Sélectionnez un projet",
       "Serve": "Modèle en service",
       "ShareFolder": "Dossier de partage",
-      "SharePermission": "Autorisation de partage",
+      "SharePermission": "Autorisation",
       "SharePermissionDesc": "Ce que le destinataire peut faire avec le dossier et son contenu, comme lire, téléverser, modifier ou supprimer. Ce réglage est indépendant de la façon dont le dossier est monté dans les sessions.",
       "ShareType": "Type de partage",
       "ShareWithProject": "Partager avec un projet",

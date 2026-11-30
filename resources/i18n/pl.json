@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Wybierz projekt",
       "Serve": "Model obsługujący",
       "ShareFolder": "Folder udostępniony",
-      "SharePermission": "Uprawnienie udostępniania",
+      "SharePermission": "Uprawnienie",
       "SharePermissionDesc": "Co odbiorca może zrobić z folderem i jego zawartością, np. odczytać, przesłać, edytować lub usunąć. Jest to niezależne od sposobu montowania folderu w sesjach.",
       "ShareType": "Typ udostępnienia",
       "ShareWithProject": "Udostępnij projektowi",

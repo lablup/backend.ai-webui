@@ -1283,7 +1283,7 @@
       "SelectProjectToShare": "選擇專案",
       "Serve": "服务模式",
       "ShareFolder": "共享文件夹",
-      "SharePermission": "共享權限",
+      "SharePermission": "權限",
       "SharePermissionDesc": "接收者可以對資料夾及其內容執行的操作,例如讀取、上傳、編輯或刪除。這與資料夾在工作階段中的掛載方式無關。",
       "ShareType": "共用類型",
       "ShareWithProject": "共享給專案",

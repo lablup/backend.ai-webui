@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Valitse projekti",
       "Serve": "Malli, joka palvelee",
       "ShareFolder": "Jaa kansio",
-      "SharePermission": "Jako-oikeus",
+      "SharePermission": "Oikeus",
       "SharePermissionDesc": "Mitä vastaanottaja voi tehdä kansiolle ja sen sisällölle, kuten lukea, ladata, muokata tai poistaa. Tämä on eri asia kuin se, miten kansio liitetään istuntoihin.",
       "ShareType": "Jakotyyppi",
       "ShareWithProject": "Jaa projektille",

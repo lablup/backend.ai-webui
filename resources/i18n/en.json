@@ -1269,7 +1269,7 @@
       "SelectProjectToShare": "Select a project",
       "Serve": "Model serving",
       "ShareFolder": "Share Folder",
-      "SharePermission": "Share permission",
+      "SharePermission": "Permission",
       "SharePermissionDesc": "What the recipient can do with the folder and its contents, such as reading, uploading, editing or deleting. This is separate from how the folder is mounted in sessions.",
       "ShareType": "Share type",
       "ShareWithProject": "Share with project",

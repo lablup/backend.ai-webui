@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Seleccione un proyecto",
       "Serve": "Modelo de servicio",
       "ShareFolder": "Compartir carpeta",
-      "SharePermission": "Permiso de uso compartido",
+      "SharePermission": "Permiso",
       "SharePermissionDesc": "Lo que el destinatario puede hacer con la carpeta y su contenido, como leer, subir, editar o eliminar. Es independiente de cómo se monta la carpeta en las sesiones.",
       "ShareType": "Tipo de uso compartido",
       "ShareWithProject": "Compartir con proyecto",

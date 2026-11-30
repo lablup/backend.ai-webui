@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Seleziona un progetto",
       "Serve": "Modello di servizio",
       "ShareFolder": "Cartella di condivisione",
-      "SharePermission": "Autorizzazione di condivisione",
+      "SharePermission": "Autorizzazione",
       "SharePermissionDesc": "Cosa può fare il destinatario con la cartella e il suo contenuto, ad esempio leggere, caricare, modificare o eliminare. È indipendente da come la cartella viene montata nelle sessioni.",
       "ShareType": "Tipo di condivisione",
       "ShareWithProject": "Condividi con progetto",

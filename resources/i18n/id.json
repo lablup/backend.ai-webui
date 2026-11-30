@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Pilih proyek",
       "Serve": "Model penyajian",
       "ShareFolder": "Folder berbagi",
-      "SharePermission": "Izin berbagi",
+      "SharePermission": "Izin",
       "SharePermissionDesc": "Apa yang dapat dilakukan penerima terhadap folder dan isinya, seperti membaca, mengunggah, mengedit, atau menghapus. Ini terpisah dari cara folder dipasang di sesi.",
       "ShareType": "Jenis berbagi",
       "ShareWithProject": "Bagikan ke proyek",

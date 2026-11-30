@@ -1282,7 +1282,7 @@
       "SelectProjectToShare": "Bir proje seçin",
       "Serve": "Model servis",
       "ShareFolder": "Paylaşım klasörü",
-      "SharePermission": "Paylaşım izni",
+      "SharePermission": "İzin",
       "SharePermissionDesc": "Alıcının klasör ve içeriğiyle yapabilecekleri; örneğin okuma, yükleme, düzenleme veya silme. Bu, klasörün oturumlara nasıl bağlandığından ayrıdır.",
       "ShareType": "Paylaşım türü",
       "ShareWithProject": "Projeyle paylaş",
