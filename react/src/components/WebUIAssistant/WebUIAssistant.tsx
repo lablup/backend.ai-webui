@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { App } from '../../app-shim';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import {
@@ -40,6 +39,8 @@ import {
 import { useAtom, useSetAtom } from 'jotai';
 import {
   Check,
+  EllipsisVertical,
+  EraserIcon,
   MessageCircle,
   PanelRightOpen,
   PictureInPicture2,
@@ -47,7 +48,6 @@ import {
   Settings,
   SlidersHorizontal,
   Sparkles,
-  Plus,
   X,
 } from 'lucide-react';
 import {
@@ -90,7 +90,6 @@ const WebUIAssistantFloating: React.FC = () => {
 
   const { t } = useTranslation();
   const { logger } = useBAILogger();
-  const { modal } = App.useApp();
   const [lang] = useCurrentLanguage();
   const [connection] = useMyAppConfig<WebUIAssistantConnection>(
     'userConfig',
@@ -295,22 +294,6 @@ const WebUIAssistantFloating: React.FC = () => {
       <IconButton
         variant="ghost"
         size="sm"
-        data-testid="webui-assistant-new-chat"
-        icon={<Plus size="1em" />}
-        label={t('webuiAssistant.NewChat')}
-        tooltip={t('webuiAssistant.NewChat')}
-        onClick={() =>
-          modal.confirm({
-            title: t('webuiAssistant.ClearConversationConfirm'),
-            okText: t('webuiAssistant.NewChat'),
-            okButtonProps: { danger: true },
-            onOk: () => setConversationKey((key) => key + 1),
-          })
-        }
-      />
-      <IconButton
-        variant="ghost"
-        size="sm"
         data-testid="webui-assistant-mode-toggle"
         icon={
           isDrawerMode ? (
@@ -326,6 +309,25 @@ const WebUIAssistantFloating: React.FC = () => {
           setIsDrawerMode(!isDrawerMode);
         }}
       />
+      {/* The chat page's more menu and its Clear Chat, which clears without asking. */}
+      <DropdownMenu
+        alignment="end"
+        menuWidth="max-content"
+        button={{
+          variant: 'ghost',
+          size: 'sm',
+          icon: <EllipsisVertical size="1em" />,
+          label: t('button.MoreActions'),
+          isIconOnly: true,
+        }}
+      >
+        <DropdownMenuItem
+          data-testid="webui-assistant-clear-chat"
+          label={t('chatui.DeleteChatHistory')}
+          icon={<EraserIcon size="1em" />}
+          onClick={() => setConversationKey((key) => key + 1)}
+        />
+      </DropdownMenu>
     </BAIFlex>
   );
   // Inside the composer, below the input: one settings menu with the model, the parameters and the connection.
