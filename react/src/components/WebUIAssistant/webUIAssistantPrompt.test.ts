@@ -107,26 +107,40 @@ describe('linkManualReferences', () => {
     expect(linkManualReferences(text, references)).toBe(text);
     expect(linkManualReferences('[1] A', [])).toBe('[1] A');
   });
+
+  it('keeps trailing punctuation out of the link text', () => {
+    expect(linkManualReferences('- [2] Share folders.', references)).toBe(
+      '- [Share folders](https://docs/ko/vfolder.html)',
+    );
+  });
 });
 
 describe('tidyReferenceLinks', () => {
   const a = '[Share storage folders](https://docs/en/vfolder.html#share)';
   const b = '[Adjust permission](https://docs/en/vfolder.html#permission)';
 
-  it('drops the period between and after reference links', () => {
+  it('puts each link of a links-only line on its own line, without punctuation', () => {
     expect(tidyReferenceLinks(`References: ${a}. ${b}.`)).toBe(
-      `References: ${a}\n\n${b}`,
+      `References:\n${a}  \n${b}`,
     );
-    expect(tidyReferenceLinks(`${a}.\n${b}.`)).toBe(`${a}\n\n${b}`);
+    expect(tidyReferenceLinks(`${a} . ${b}`)).toBe(`${a}  \n${b}`);
+    expect(tidyReferenceLinks(`${a}.\n${b}.`)).toBe(`${a}  \n${b}`);
     expect(tidyReferenceLinks(`- ${a},\n- ${b};`)).toBe(`- ${a}\n- ${b}`);
+    expect(tidyReferenceLinks(`- ${a}, ${b}`)).toBe(`- ${a}\n- ${b}`);
+    expect(tidyReferenceLinks('[Docs](https://x/a_(b)).')).toBe(
+      '[Docs](https://x/a_(b))',
+    );
   });
 
-  it('removes a line holding only punctuation', () => {
-    expect(tidyReferenceLinks(`${a}\n.\n${b}`)).toBe(`${a}\n\n${b}`);
+  it('removes a punctuation-only line next to a link line', () => {
+    expect(tidyReferenceLinks(`${a}\n.\n${b}`)).toBe(`${a}  \n${b}`);
+    expect(tidyReferenceLinks('Wait\n...\nmore')).toBe('Wait\n...\nmore');
   });
 
-  it('leaves sentences and links inside a sentence alone', () => {
-    const text = `See ${a} for details, then save.\nDone.`;
-    expect(tidyReferenceLinks(text)).toBe(text);
+  it('leaves prose and code alone', () => {
+    const prose = `Open ${a}, ${b} or the list.\n1. Click ${a}.\nDone.`;
+    expect(tidyReferenceLinks(prose)).toBe(prose);
+    const code = '```\n.\n' + a + '.\n```';
+    expect(tidyReferenceLinks(code)).toBe(code);
   });
 });

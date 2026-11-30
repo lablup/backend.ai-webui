@@ -104,24 +104,61 @@ export function linkManualReferences(
     (line, prefix: string, index: string, label: string) => {
       const reference = references[Number(index) - 1];
       if (!reference || label.includes('](')) return line;
-      const title = (label.trim() || reference.title).replace(/[[\]]/g, '');
+      const title = (
+        label.trim().replace(/[.,;]+$/, '') || reference.title
+      ).replace(/[[\]]/g, '');
       return `${prefix}[${title}](${reference.url})`;
     },
   );
 }
 
-const LINK = String.raw`\[[^\]\n]+\]\([^()\s]*\)`;
+const LINK = String.raw`\[[^\]\n]+\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*(?:\s+"[^"\n]*")?\)`;
+// A line made only of links (after an optional bullet or a short `References:` label).
+const LINK_LINE = new RegExp(
+  String.raw`^([ \t]*(?:[-*][ \t]+)?)([^\[\]\n]{1,40}:[ \t]*)?((?:${LINK}[ \t]*[.,;]?[ \t]*)+)$`,
+);
+const PUNCT_LINE = /^[ \t]*[.,;][ \t]*$/;
+const FENCE = /^[ \t]*(?:```|~~~)/;
 
 /**
- * Drops the punctuation a model writes after its reference links (`[A](u). [B](u)`)
- * and puts each link that stands alone on its own line.
+ * Puts each link of a links-only line on its own line, without the punctuation a
+ * model writes between and after them (`[A](u). [B](u).`). Prose and code stay as is.
  */
 export function tidyReferenceLinks(text: string): string {
-  return text
-    .replace(new RegExp(`(${LINK})[.,;]+[ \t]+(?=${LINK})`, 'g'), '$1\n\n')
-    .replace(new RegExp(`(${LINK})[ \t]*[.,;]+[ \t]*$`, 'gm'), '$1')
-    .replace(/^[ \t]*[.,;]+[ \t]*(?:\n|$)/gm, '')
-    .replace(new RegExp(`^(${LINK})\n(?=${LINK})`, 'gm'), '$1\n\n');
+  const lines = text.split('\n');
+  const isLinkLine = (line?: string) => !!line && LINK_LINE.test(line);
+  const out: string[] = [];
+  let bareLinkBefore = false;
+  let inFence = false;
+  lines.forEach((line, i) => {
+    if (FENCE.test(line)) inFence = !inFence;
+    const match = inFence || FENCE.test(line) ? null : LINK_LINE.exec(line);
+    if (!match) {
+      if (
+        !inFence &&
+        PUNCT_LINE.test(line) &&
+        (isLinkLine(lines[i - 1]) || isLinkLine(lines[i + 1]))
+      ) {
+        return;
+      }
+      bareLinkBefore = false;
+      out.push(line);
+      return;
+    }
+    const [, bullet, label, body] = match;
+    if (label) out.push(`${bullet}${label.trim()}`);
+    for (const link of body.match(new RegExp(LINK, 'g')) ?? []) {
+      if (bullet && !label) {
+        out.push(`${bullet}${link}`);
+        continue;
+      }
+      // Two trailing spaces: a hard break, so consecutive links stay on separate lines.
+      if (bareLinkBefore) out[out.length - 1] += '  ';
+      out.push(link);
+      bareLinkBefore = true;
+    }
+  });
+  return out.join('\n');
 }
 
 /** Splits `https://…/<lang>/<page>.html#<anchor>` into the section key it points at. */
