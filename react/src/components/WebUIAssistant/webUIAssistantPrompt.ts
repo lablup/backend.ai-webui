@@ -104,10 +104,72 @@ export function linkManualReferences(
     (line, prefix: string, index: string, label: string) => {
       const reference = references[Number(index) - 1];
       if (!reference || label.includes('](')) return line;
-      const title = (label.trim() || reference.title).replace(/[[\]]/g, '');
+      const title = (
+        label.trim().replace(/[.,;]+$/, '') || reference.title
+      ).replace(/[[\]]/g, '');
       return `${prefix}[${title}](${reference.url})`;
     },
   );
+}
+
+const LINK = String.raw`\[[^\]\n]+\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*(?:\s+"[^"\n]*")?\)`;
+// A line made only of links (after an optional bullet or a short `References:` label).
+const LINK_LINE = new RegExp(
+  // One `[ \t]*` per gap: two around the optional punctuation backtrack exponentially.
+  String.raw`^( {0,3})((?:[-*][ \t]+)?)([^\[\]\n]{1,40}:[ \t]*)?((?:${LINK}[ \t]*(?:[.,;][ \t]*)?)+)$`,
+);
+const PUNCT_LINE = /^[ \t]*[.,;][ \t]*$/;
+const FENCE = /^ {0,3}(```|~~~)/;
+
+/**
+ * Puts each link of a links-only line on its own line, without the punctuation a
+ * model writes between and after them (`[A](u). [B](u).`). Prose and code stay as is.
+ */
+export function tidyReferenceLinks(text: string): string {
+  const lines = text.split('\n');
+  const isLinkLine = (line?: string) => !!line && LINK_LINE.test(line);
+  const out: string[] = [];
+  let bareLinkBefore = false;
+  let fence: string | null = null;
+  lines.forEach((line, i) => {
+    const fenceMark = FENCE.exec(line)?.[1];
+    if (fenceMark && (fence === null || fence === fenceMark)) {
+      fence = fence === null ? fenceMark : null;
+      bareLinkBefore = false;
+      out.push(line);
+      return;
+    }
+    const match = fence === null ? LINK_LINE.exec(line) : null;
+    if (!match) {
+      if (
+        fence === null &&
+        PUNCT_LINE.test(line) &&
+        (isLinkLine(lines[i - 1]) || isLinkLine(lines[i + 1]))
+      ) {
+        return;
+      }
+      bareLinkBefore = false;
+      out.push(line);
+      return;
+    }
+    const [, indent, bullet, label, body] = match;
+    if (label) {
+      out.push(`${indent}${bullet}${label.trim()}`);
+      bareLinkBefore = true;
+    }
+    for (const link of body.match(new RegExp(LINK, 'g')) ?? []) {
+      if (bullet && !label) {
+        out.push(`${indent}${bullet}${link}`);
+        bareLinkBefore = false;
+        continue;
+      }
+      // Two trailing spaces: a hard break, so consecutive links stay on separate lines.
+      if (bareLinkBefore) out[out.length - 1] += '  ';
+      out.push(`${indent}${link}`);
+      bareLinkBefore = true;
+    }
+  });
+  return out.join('\n');
 }
 
 /** Splits `https://…/<lang>/<page>.html#<anchor>` into the section key it points at. */
