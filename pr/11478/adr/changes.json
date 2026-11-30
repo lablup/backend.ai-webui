@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-11476-webmcp-list-images",
   "baseSha": "8589d04780d05f30299ddbd66b2abccb2f3b8b53",
-  "headSha": "2d6eb199adbfb80829e7ec4d18c56b605f5767e6",
+  "headSha": "d4692a1af193a63fc6312e420791b174acd2091e",
   "adrs": [
     {
       "id": "0025",

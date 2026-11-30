@@ -96,6 +96,7 @@ flowchart LR
 - **Secrets stay out of the link**: `webui_url`은 form 값을 평문으로 싣고 채팅과 browser 기록을 거쳐 간다. 그래서 사람이 쓴 text를 받는 입력(`startupCommand` 등)의 설명은 비밀값을 넣지 말라고 적고, 비밀값은 사용자가 launcher의 환경 변수에 직접 넣게 한다. launcher도 사람이 입력한 form을 같은 방식으로 URL에 동기화하므로, 이 경고는 새 노출 경로가 아니라 그 link가 채팅으로 건너간다는 점에 대한 것이다.
 - **Next step**: `nextStep`은 결과로 무엇을 할지 말한다. `rejected`가 있으면 필드를 고쳐 다시 부르거나 적용되지 않은 값을 사용자에게 알리라고 하고, link를 넘기라고 하지 않는다. `rejected`에 image가 있으면 form은 이미 launcher가 고른 다른 image로 바뀐 상태이므로 이 문구가 그 사실도 함께 말한다.
 - **No extra data**: tool은 자기를 등록한 component가 화면에 그리는 data만 돌려준다. 권한 때문에 화면에 없는 field를 tool을 위해 더 가져오지 않는다.
+- **Catalog lookups**: 예외는 하나다. 사용자가 WebUI 어딘가에서 이미 고를 수 있는 목록을, tool이 불릴 때 읽기 전용으로 조회하는 경우다. 이 목록은 tool의 component가 화면에 그리지 않아도 된다. `bai_list_images`가 이렇게 session launcher의 이미지 선택지를 돌려주므로 agent는 이미지 이름을 추측하지 않는다. 이런 조회는 그 선택지를 보여 주는 화면과 같은 query와 filter를 쓰고, 그 화면이 숨기는 field는 돌려주지 않는다. 민감할 수 있는 data(다른 사용자, credential, secret, quota)는 이 예외에 들지 않으며, 그런 data와 모든 mutation은 위 규칙을 따른다.
 - **No login by URL**: `bai_navigate`는 `sToken`이나 `stoken` parameter가 붙은 경로를 거절한다(`path_not_allowed`). 이 parameter는 도착하는 것만으로 login을 시작하기 때문이다.
 
 ### 5. tool은 입력을 스스로 검사한다
