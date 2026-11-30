@@ -7,9 +7,10 @@ import type {
   WebMCPImageListToolQuery,
 } from '../__generated__/WebMCPImageListToolQuery.graphql';
 import { compareImageVersions, isPrivateImage } from '../helper';
+import { useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
-import { useWebMCPTool, type WebMCPTool } from 'backend.ai-ui';
+import { useWebMCPTool, webMCPError, type WebMCPTool } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
@@ -33,7 +34,6 @@ export interface ListedImage {
   resourceLimits: Record<string, { min: string; max: string }>;
   sizeBytes: number;
   lastUsedAt: string | null;
-  customized: boolean;
 }
 
 export const DEFAULT_IMAGE_LIMIT = 20;
@@ -41,14 +41,15 @@ export const MAX_IMAGE_LIMIT = 50;
 /** One page of the server's answer; the version sort and the private filter run on it. */
 export const FETCH_LIMIT = 100;
 
-const ARCHITECTURE_ALIASES: Record<string, string> = {
-  amd64: 'x86_64',
-  arm64: 'aarch64',
-};
+const ARCHITECTURE_ALIASES: ReadonlyArray<ReadonlyArray<string>> = [
+  ['x86_64', 'amd64'],
+  ['aarch64', 'arm64'],
+];
 
-export const normalizeArchitecture = (architecture: string) => {
+/** The spellings a registry may store for this architecture. */
+export const architectureSpellings = (architecture: string) => {
   const lower = architecture.toLowerCase();
-  return ARCHITECTURE_ALIASES[lower] ?? lower;
+  return ARCHITECTURE_ALIASES.find((names) => names.includes(lower)) ?? [lower];
 };
 
 /** The server-side filter: alive images, every keyword word in the image path or tag. */
@@ -59,18 +60,26 @@ export const imageFilterOf = ({
   keyword?: string;
   architecture?: string;
 }): ImageV2Filter => {
-  const words = _.words(keyword ?? '', /[^\s]+/g);
+  // `python:3.11` is the image path and the tag, so `:` separates words too.
+  const words = _.words(keyword ?? '', /[^\s:]+/g);
+  const conditions: Array<ImageV2Filter> = [
+    ...(architecture
+      ? [
+          {
+            OR: architectureSpellings(architecture).map((name) => ({
+              architecture: { iEquals: name },
+            })),
+          },
+        ]
+      : []),
+    // The registry host would match short words on every image.
+    ...words.map((word) => ({
+      OR: [{ image: { iContains: word } }, { tag: { iContains: word } }],
+    })),
+  ];
   return {
     status: { equals: 'ALIVE' },
-    ...(architecture && {
-      architecture: { iEquals: normalizeArchitecture(architecture) },
-    }),
-    // The registry host would match short words on every image.
-    ...(words.length > 0 && {
-      AND: words.map((word) => ({
-        OR: [{ image: { iContains: word } }, { tag: { iContains: word } }],
-      })),
-    }),
+    ...(conditions.length > 0 && { AND: conditions }),
   };
 };
 
@@ -110,21 +119,48 @@ export const toListedImage = (node: ImageNode): ListedImage => {
     ),
     sizeBytes: node.metadata.sizeBytes,
     lastUsedAt: node.metadata.lastUsedAt ?? null,
-    customized: node.customized,
   };
 };
 
+const CUSTOMIZED_OWNER_LABEL = 'ai.backend.customized-image.owner';
+const CUSTOMIZED_NAME_LABEL = 'ai.backend.customized-image.name';
+
 /**
- * The page's images the launcher would offer (private ones left out), grouped
- * by `registry/namespace` with the newest tag first in each group.
+ * A session-committed image is the user's own or the project's; the project
+ * scope also reaches other members' ones, which the launcher never offers.
+ */
+export const isOwnOrSharedImage = (
+  node: ImageNode,
+  { userId, projectId }: { userId: string; projectId: string },
+) => {
+  const owner = labelValue(node, CUSTOMIZED_OWNER_LABEL);
+  if (owner === undefined) {
+    return labelValue(node, CUSTOMIZED_NAME_LABEL) === undefined;
+  }
+  return owner === `user:${userId}` || owner === `project:${projectId}`;
+};
+
+/**
+ * The page's images the launcher would offer (private ones and other users'
+ * customized ones left out), grouped by `registry/namespace` with the newest
+ * tag first in each group.
  */
 export const listImages = (
   nodes: ReadonlyArray<ImageNode>,
-  { count, limit = DEFAULT_IMAGE_LIMIT }: { count: number; limit?: number },
+  {
+    count,
+    limit = DEFAULT_IMAGE_LIMIT,
+    userId,
+    projectId,
+  }: { count: number; limit?: number; userId: string; projectId: string },
 ) => {
   const listed = nodes
     // The launcher hides private images too (`ImageEnvironmentSelectFormItems`).
-    .filter((node) => !isPrivateImage(node.metadata))
+    .filter(
+      (node) =>
+        !isPrivateImage(node.metadata) &&
+        isOwnOrSharedImage(node, { userId, projectId }),
+    )
     .map(toListedImage)
     .sort((a, b) => {
       const groupA = a.image.slice(0, a.image.lastIndexOf(':'));
@@ -143,15 +179,24 @@ export const listImages = (
   };
 };
 
+export interface ImageListContext {
+  userId: string;
+  projectId: string | null | undefined;
+}
+
 export const createListImagesTool = (
-  fetchImages: (filter: ImageV2Filter) => Promise<{
+  context: ImageListContext,
+  fetchImages: (
+    filter: ImageV2Filter,
+    projectId: string,
+  ) => Promise<{
     nodes: ReadonlyArray<ImageNode>;
     count: number;
   }>,
 ): WebMCPTool => ({
   name: 'bai_list_images',
   description:
-    'List the container images this user can pick for a session in the current project, grouped by registry/namespace with the newest tag first in each group. Narrow with keyword (every word must appear in the image path or tag, e.g. "python" or "vllm 0.9") and architecture (e.g. "x86_64" or "aarch64"). Returns { images: [{ image, name, tag, architecture, apps, versions, accelerators, resourceLimits, sizeBytes, lastUsedAt, customized }], total, truncated }: apps are the apps a session can open (e.g. jupyter, vscode), versions the parsed tag components (e.g. python, cuda), accelerators the supported accelerator types, resourceLimits the min/max per resource slot. When truncated, narrow the keyword. Pass an image value unchanged as bai_prepare_session\'s image; never guess image names.',
+    'List the container images this user can pick for a session in the current project, grouped by registry/namespace with the newest tag first in each group. Narrow with keyword (every word must appear in the image path or tag, e.g. "python" or "vllm 0.9") and architecture (e.g. "x86_64" or "aarch64"). Returns { images: [{ image, name, tag, architecture, apps, versions, accelerators, resourceLimits, sizeBytes, lastUsedAt }], total, truncated }: apps are the apps a session can open (e.g. jupyter, vscode), versions the parsed tag components (e.g. python, cuda), accelerators the supported accelerator types, resourceLimits the min/max per resource slot. When truncated, narrow the keyword. Pass an image value unchanged as bai_prepare_session\'s image; never guess image names.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -183,10 +228,18 @@ export const createListImagesTool = (
       architecture?: string;
       limit?: number;
     };
+    const { userId, projectId } = context;
+    if (!projectId) {
+      return webMCPError(
+        'no_project',
+        'No project is selected in this tab, so there are no images to list.',
+      );
+    }
     const { nodes, count } = await fetchImages(
       imageFilterOf({ keyword, architecture }),
+      projectId,
     );
-    return listImages(nodes, { count, limit });
+    return listImages(nodes, { count, limit, userId, projectId });
   },
 });
 
@@ -195,9 +248,9 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
   const relayEnvironment = useRelayEnvironment();
   // Sanctioned global reader (ADR 0001): the images the current project reaches.
   const currentProject = useCurrentProjectValue();
+  const baiClient = useSuspendedBackendaiClient();
 
-  const fetchImages = async (filter: ImageV2Filter) => {
-    if (!currentProject?.id) return { nodes: [], count: 0 };
+  const fetchImages = async (filter: ImageV2Filter, projectId: string) => {
     const result = await fetchQuery<WebMCPImageListToolQuery>(
       relayEnvironment,
       // `scopedImagesV2` needs a 26.9.0a4+ manager (ADR 0012).
@@ -245,14 +298,13 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
                     max
                   }
                 }
-                customized
               }
             }
           }
         }
       `,
       {
-        scope: { project: [{ value: currentProject.id }], public: true },
+        scope: { project: [{ value: projectId }], public: true },
         filter,
         limit: FETCH_LIMIT,
       },
@@ -265,7 +317,12 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
     };
   };
 
-  useWebMCPTool(createListImagesTool(fetchImages));
+  useWebMCPTool(
+    createListImagesTool(
+      { userId: baiClient.user_uuid, projectId: currentProject?.id },
+      fetchImages,
+    ),
+  );
 
   return null;
 };

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<13c8af62994076c23373443f242c3ec1>>
+ * @generated SignedSource<<9a8f8137782c4c33f75772d277edfdcd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -130,7 +130,6 @@ export type WebMCPImageListToolQuery$data = {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
-        readonly customized: boolean;
         readonly id: string;
         readonly identity: {
           readonly architecture: string;
@@ -388,13 +387,6 @@ v5 = [
                   }
                 ],
                 "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "customized",
-                "storageKey": null
               }
             ],
             "storageKey": null
@@ -432,16 +424,16 @@ return {
     "selections": (v5/*: any*/)
   },
   "params": {
-    "cacheID": "aacabd9b3ad11ce01a9a3dfa0adfa57f",
+    "cacheID": "d0406c32bddbbb7804075d7deb5d56f8",
     "id": null,
     "metadata": {},
     "name": "WebMCPImageListToolQuery",
     "operationKind": "query",
-    "text": "query WebMCPImageListToolQuery(\n  $scope: ImageSearchScope!\n  $filter: ImageV2Filter\n  $limit: Int!\n) {\n  scopedImagesV2(scope: $scope, filter: $filter, orderBy: [{field: IMAGE, direction: ASC}, {field: TAG, direction: DESC}], limit: $limit) {\n    count\n    edges {\n      node {\n        id\n        identity {\n          canonicalName\n          namespace\n          architecture\n        }\n        metadata {\n          sizeBytes\n          lastUsedAt\n          tags {\n            key\n            value\n          }\n          labels {\n            key\n            value\n          }\n        }\n        requirements {\n          supportedAccelerators\n          resourceLimits {\n            key\n            min\n            max\n          }\n        }\n        customized\n      }\n    }\n  }\n}\n"
+    "text": "query WebMCPImageListToolQuery(\n  $scope: ImageSearchScope!\n  $filter: ImageV2Filter\n  $limit: Int!\n) {\n  scopedImagesV2(scope: $scope, filter: $filter, orderBy: [{field: IMAGE, direction: ASC}, {field: TAG, direction: DESC}], limit: $limit) {\n    count\n    edges {\n      node {\n        id\n        identity {\n          canonicalName\n          namespace\n          architecture\n        }\n        metadata {\n          sizeBytes\n          lastUsedAt\n          tags {\n            key\n            value\n          }\n          labels {\n            key\n            value\n          }\n        }\n        requirements {\n          supportedAccelerators\n          resourceLimits {\n            key\n            min\n            max\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "34092720368700d8049f0b5d2600ec5f";
+(node as any).hash = "3e121be176c231adfa42c034aaf81088";
 
 export default node;
