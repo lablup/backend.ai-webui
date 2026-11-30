@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-9774-sso-oidc-settings",
+  "baseSha": "92836719d348dfc015aa4c9d4af02ea62a4e1898",
+  "headSha": "b5455301dabe2030e6adb64c7ae51343d4b2b431",
+  "adrs": [
+    {
+      "id": "0042",
+      "status": "added",
+      "title": "Manager plugin settings through raw etcd with write-only secrets",
+      "files": {
+        "en": {
+          "path": "adr/0042-manager-plugin-settings-through-raw-etcd-with-write-only-secrets.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0042-manager-plugin-settings-through-raw-etcd-with-write-only-secrets.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
