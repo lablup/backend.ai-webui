@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "fix/gh-11437-theme-family-before-shell",
+  "baseSha": "a9e7bb048347cc0b05039b1285e12cc8bcfc4c70",
+  "headSha": "a7d5be89e63a4d20eb2cde167bb85273bca3299d",
+  "adrs": [
+    {
+      "id": "0033",
+      "status": "modified",
+      "title": "App config hooks",
+      "files": {
+        "en": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0043",
+      "status": "added",
+      "title": "Theme family sync at sign-in",
+      "files": {
+        "en": {
+          "path": "adr/0043-theme-family-sync-at-sign-in.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0043-theme-family-sync-at-sign-in.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
