@@ -25,8 +25,8 @@ import {
 import {
   DropdownMenu,
   DropdownMenuDivider,
-  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSubMenu,
 } from '@lablup/ui-common/DropdownMenu';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -44,6 +44,8 @@ import {
   PanelRightOpen,
   PictureInPicture2,
   PlugZap,
+  Settings2,
+  SlidersHorizontal,
   Sparkles,
   Plus,
   X,
@@ -68,8 +70,12 @@ const WebUIAssistantChat = lazy(loadChat);
 const WebUIAssistantConnectModal = lazy(loadConnectModal);
 // The floating panel's width; `--webui-assistant-drawer-width` in WebUIAssistant.css mirrors it.
 const ASSISTANT_DRAWER_WIDTH = 400;
-// The chat page's parameter button. Lazy: its sliders module builds labels with `t` at load, which must be after i18n.
-const ChatParametersButton = lazy(() => import('../Chat/ChatParametersButton'));
+// Lazy: the sliders module builds its labels with `t` when it loads, which must be after i18n.
+const ChatParametersSliders = lazy(() =>
+  import('../Chat/ChatParametersSliders').then((module) => ({
+    default: module.ChatParametersSliders,
+  })),
+);
 
 /** The floating WebUI Assistant; renders nothing until the user turns it on. */
 const WebUIAssistant: React.FC = () => {
@@ -103,6 +109,8 @@ const WebUIAssistantFloating: React.FC = () => {
   );
   // The endpoint's models as the chat last fetched them, for the picker in the more menu.
   const [modelIds, setModelIds] = useState<Array<string>>([]);
+  // Remounts the parameter form after a reset, since it reads its values only on mount.
+  const [parametersFormKey, setParametersFormKey] = useState(0);
   const activeModelId = modelIds.includes(preferredModelId ?? '')
     ? preferredModelId
     : modelIds[0];
@@ -320,53 +328,85 @@ const WebUIAssistantFloating: React.FC = () => {
       />
     </BAIFlex>
   );
-  // Inside the composer, below the input: the model picker (with the connection change) and parameters.
+  // Inside the composer, below the input: one settings menu with the model, the parameters and the connection.
   const composerActions = (
-    <BAIFlex align="center" gap="xxs">
-      <DropdownMenu
-        button={{
-          label: activeModelId ?? t('webuiAssistant.Model'),
-          icon: <Sparkles size="1em" />,
-          variant: 'ghost',
-          size: 'sm',
-          'data-testid': 'webui-assistant-model-select',
-        }}
+    <DropdownMenu
+      button={{
+        label: t('button.Settings'),
+        icon: (
+          <Settings2
+            size="1em"
+            style={{
+              color: usingParameters ? 'var(--color-accent)' : undefined,
+            }}
+          />
+        ),
+        isIconOnly: true,
+        variant: 'ghost',
+        size: 'sm',
+      }}
+      hasChevron={false}
+    >
+      <DropdownMenuSubMenu
+        label={t('webuiAssistant.Model')}
+        description={activeModelId}
+        icon={<Sparkles size="1em" />}
+        isDisabled={modelIds.length === 0}
       >
-        {modelIds.length > 0 && (
-          <>
-            <DropdownMenuGroup title={t('webuiAssistant.Model')}>
-              {modelIds.map((id) => (
-                <DropdownMenuItem
-                  key={id}
-                  label={id}
-                  endContent={
-                    id === activeModelId ? <Check size="1em" /> : undefined
-                  }
-                  onClick={() => setPreferredModelId(id)}
-                />
-              ))}
-            </DropdownMenuGroup>
-            <DropdownMenuDivider />
-          </>
-        )}
+        {modelIds.map((id) => (
+          <DropdownMenuItem
+            key={id}
+            label={id}
+            endContent={id === activeModelId ? <Check size="1em" /> : undefined}
+            onClick={() => setPreferredModelId(id)}
+          />
+        ))}
+      </DropdownMenuSubMenu>
+      {/* The chat page's parameter form in the flyout's header; the row below resets it. */}
+      <DropdownMenuSubMenu
+        label={t('chatui.chat.parameter.Title')}
+        icon={<SlidersHorizontal size="1em" />}
+        header={
+          <BAIFlex
+            direction="column"
+            align="stretch"
+            // The flyout caps itself at 300px (Astryx menu surface); the form scrolls inside it.
+            style={{
+              padding: 'var(--spacing-3) var(--spacing-4) 0',
+              maxHeight: 240,
+              overflowY: 'auto',
+            }}
+          >
+            <Suspense fallback={<Spinner />}>
+              <ChatParametersSliders
+                key={parametersFormKey}
+                parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
+                usingParameters={!!usingParameters}
+                onChangeParameter={(nextUsing, nextParameters) => {
+                  setUsingParameters(nextUsing);
+                  setParameters(nextParameters);
+                }}
+              />
+            </Suspense>
+          </BAIFlex>
+        }
+      >
         <DropdownMenuItem
-          label={t('webuiAssistant.ChangeConnection')}
-          icon={<PlugZap size="1em" />}
-          onClick={() => void openConnectModal()}
-        />
-      </DropdownMenu>
-      <Suspense fallback={null}>
-        <ChatParametersButton
-          size="sm"
-          parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
-          usingParameters={!!usingParameters}
-          onChangeParameter={(nextUsing, nextParameters) => {
-            setUsingParameters(nextUsing);
-            setParameters(nextParameters);
+          label={t('button.Reset')}
+          hasCloseOnSelect={false}
+          onClick={() => {
+            setParameters(DEFAULT_CHAT_PARAMETERS);
+            setParametersFormKey((key) => key + 1);
           }}
         />
-      </Suspense>
-    </BAIFlex>
+      </DropdownMenuSubMenu>
+      <DropdownMenuDivider />
+      <DropdownMenuItem
+        label={t('webuiAssistant.ChangeConnection')}
+        icon={<PlugZap size="1em" />}
+        onClick={() => void openConnectModal()}
+      />
+    </DropdownMenu>
   );
   // Rendered once into a detached host that the floating panel or the drawer adopts,
   // so switching modes moves the conversation instead of remounting it.
