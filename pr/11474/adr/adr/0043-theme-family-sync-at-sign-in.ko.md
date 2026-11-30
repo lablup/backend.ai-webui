@@ -17,7 +17,7 @@
 - **Theme providers**: `DefaultProvidersForReactRoot`의 `AstryxBrandTheme`이 app-level `<Theme>`이다. `MainLayout`의 `SystemAdminScopeTheme`은 shell을 두 번째 `<Theme>`으로 감싸고, 그 role은 admin console에서 `admin`, 그 밖에서는 `brand`다. `AstryxAdminTheme`과 `AstryxReverseTheme`은 shell 안의 영역을 감싼다.
 - **Theme names**: 각 provider는 `resolveRoleTheme`으로 theme을 정하고, `computeThemeName`이 theme 이름을 `bai-r<rev>-<family>-<role>-h<hash>`로 짓는다. 그래서 user console에서는 app-level provider와 `SystemAdminScopeTheme`이 같은 theme 이름을 쓴다.
 - **Precompiled theme**: 기본 제공 `default` family의 brand theme은 미리 compile되어 있고(`builtBackendAiBrandTheme`), 어떤 `<Theme>`도 그 CSS를 주입하지 않는다. 그 밖의 theme은 모두 runtime theme이다.
-- **First injector**: Astryx `Theme`의 `useThemeStyleInjection`은 runtime theme의 CSS를 그 theme 이름을 처음 쓰는 `<Theme>`에서 주입한다. 같은 이름을 쓰는 이후의 `<Theme>`은 모두 주입을 건너뛴다.
+- **First injector**: `@lablup/ui-common`이 고정한 버전인 Astryx 0.7.11에서, `Theme`의 `useThemeStyleInjection`은 runtime theme의 CSS를 그 theme 이름을 처음 쓰는 `<Theme>`에서 주입한다. 같은 이름을 쓰는 이후의 `<Theme>`은 모두 주입을 건너뛴다.
 - **Removal**: CSS를 주입한 `<Theme>`은 자신의 `theme` prop이 바뀌거나 unmount될 때, 다른 `<Theme>`이 그 이름을 아직 쓰고 있어도 CSS를 제거한다.
 - **Effect order**: React는 한 commit 안에서 descendant의 insertion effect를 ancestor의 것보다 먼저 실행하므로, descendant가 first injector가 된다.
 - **Stale family**: `DismissSplashOnMount`가 mount effect에서 계정의 family를 mirror에 썼다. 이전 hook은 쓰기를 DOM event로 알렸고, 각 caller는 `useEffect`에서 listener를 추가했다. shell의 theme provider들은 `DismissSplashOnMount`와 같은 commit에 mount되어 아직 listener가 없었고, 이전 계정의 family를 유지했다.
@@ -91,7 +91,7 @@ sequenceDiagram
 - **Atom-backed hook alone**: hook만 바꿔도 모든 provider가 계정의 family를 받는다. 이 안은 기각한다. shell이 쓰기보다 먼저 mount되어, `SystemAdminScopeTheme`이 brand CSS를 주입하고 admin console에서 제거하기 때문이다.
 - **Role in the app-level theme**: app-level `<Theme>`이 route scope에서 role을 받고 `SystemAdminScopeTheme`을 없애면, app-level에 provider가 하나만 남는다. 이 안은 기각한다. app-level `<Theme>`이 admin console에서 admin CSS를 주입하고 route가 project admin page로 바뀔 때 제거하는데, 그곳의 중첩 `AstryxAdminTheme`이 그 CSS를 아직 쓰기 때문이다.
 - **CSS-holding theme**: theme 이름마다 빈 `<Theme>`을 먼저 mount하면 그 `<Theme>`이 CSS를 주입하고 바뀌지 않는다. 이 안은 기각한다. 그 `<Theme>`이 각 이름의 다른 모든 사용자보다 먼저 mount될 때만 동작하는데 이를 검사하는 것이 없고, 사용자가 보지 않을 수도 있는 theme까지 build하기 때문이다.
-- **Reference-counted injection**: Astryx의 `Theme`, 또는 `@lablup/ui-common`에 둔 그 사본이, 어떤 `<Theme>`도 그 이름을 쓰지 않을 때만 theme의 CSS를 제거하면 모든 경우에서 순서 제약이 사라진다. 이 안은 기각한다. Astryx나 `@lablup/ui-common`을 바꿔야 하는데, 이 저장소만으로는 그 변경을 반영할 수 없기 때문이다.
+- **Reference-counted injection**: Astryx 0.7.12는 theme 이름을 쓰는 `<Theme>`을 세고 마지막 `<Theme>`이 떠날 때 CSS를 제거하므로, 모든 경우에서 순서 제약이 사라진다. 이번 변경에서는 이 안을 기각한다. `@lablup/ui-common`이 Astryx pin을 올려야 WebUI가 그 버전을 받는데, 이 저장소만으로는 pin을 올릴 수 없기 때문이다(#11472).
 - **`atomWithStorage` from jotai**: `subscribe`가 없는 storage adapter를 준 `atomWithStorage`를 쓰면 직접 만든 atom을 더 적은 줄로 대신할 수 있다. 이 안은 기각한다. atom이 첫 subscriber를 얻을 때마다 storage를 다시 읽어서 storage가 거부한 값을 잃고, JSON round trip 결과가 아니라 caller가 준 값을 그대로 들기 때문이다. 두 동작을 모두 지키려면 같은 코드를 adapter 안으로 옮겨야 한다.
 - **Write during sign-in**: `connectViaGQL`이 component 없이 `setMyAppConfigs` 바로 뒤에 mirror를 쓸 수 있다. 이 안은 기각한다. `connectViaGQL`이 같은 호출에서 client를 준비 상태로 만들므로, app-level provider의 commit과 shell의 mount 순서가 React가 두 update를 schedule하는 방식에 달리고, 어느 component의 코드에도 그 순서가 드러나지 않기 때문이다.
 
@@ -102,13 +102,14 @@ sequenceDiagram
 - **Admin CSS owner**: gate는 brand theme의 순서만 정한다. admin theme의 CSS는 여전히, 그 이름을 처음 쓰는 commit에서 insertion effect가 가장 먼저 실행되는 admin provider가 주입한다.
 - **One family per document**: 한 document의 theme provider들은 family가 서로 어긋날 수 없다. 다른 탭이 storage에 쓴 변경은 다음 page load에서 읽는다.
 - **Changes under a mounted shell**: gate는 sign-in 때의 family 쓰기 순서만 정한다. User Settings에서 family를 바꾸거나, shell이 mount된 상태에서 `loadCustomThemeConfig`가 appearance document를 확정하거나 Branding page가 적용하면, mount된 모든 provider가 여전히 한 commit에 바뀐다(#11472).
+- **Astryx version**: 3절과 4절은 Astryx 0.7.11까지만 필요하다. 0.7.12부터는 theme의 CSS가 그 이름을 쓰는 마지막 `<Theme>`이 unmount될 때까지 남으므로, 1절의 hook만으로 brand CSS가 유지된다.
 - **Unchecked rules**: gate 밖에 render한 `<Theme>`이나 mirror의 세 번째 writer는 admin console에서 brand CSS가 다시 사라지게 만들 수 있다. `AccountThemeFamilyGate.test.tsx`가 실제 Astryx `Theme`으로 gate 자체의 순서를 검증한다.
 
 ## 출처
 
 - GitHub issue #11437, 2026-11-30 결정. PR #11438이 기각한 대안 "Role in the app-level theme"을 구현했고, 그 PR의 `MainLayout.tsx` review thread가 admin CSS가 사라지는 경우를 설명한다.
 - mount된 shell 아래에서 일어나는 변경은 GitHub issue #11472가 다룬다.
-- Astryx 0.7.11의 `@astryxdesign/core` `src/theme/Theme.tsx`에 있는 `useThemeStyleInjection`, 그리고 `jotai` 2.20.2의 `useAtomValue`.
+- Astryx 0.7.11과 0.7.12의 `@astryxdesign/core` `src/theme/Theme.tsx`에 있는 `useThemeStyleInjection`, 그리고 `jotai` 2.20.2의 `useAtomValue`.
 - 관련: [ADR 0033](0033-scoped-and-merged-app-config-hooks.ko.md) (`userConfig`의 sign-in read), [ADR 0035](0035-personal-settings-in-the-user-app-config.ko.md) (act-as 탭의 family mirror), [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md) (`Theme`은 `@lablup/ui-common`에서 온다).
 
 ## 용어

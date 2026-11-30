@@ -17,7 +17,7 @@
 - **Theme providers**: `AstryxBrandTheme` in `DefaultProvidersForReactRoot` is the app-level `<Theme>`. `SystemAdminScopeTheme` in `MainLayout` wraps the shell in a second `<Theme>`, whose role is `admin` on the admin console and `brand` elsewhere. `AstryxAdminTheme` and `AstryxReverseTheme` wrap regions inside the shell.
 - **Theme names**: Each provider resolves its theme with `resolveRoleTheme`, and `computeThemeName` names the theme `bai-r<rev>-<family>-<role>-h<hash>`. On the user console the app-level provider and `SystemAdminScopeTheme` therefore use the same theme name.
 - **Precompiled theme**: The brand theme of the shipped `default` family is precompiled (`builtBackendAiBrandTheme`), and no `<Theme>` injects its CSS. Every other theme is a runtime theme.
-- **First injector**: `useThemeStyleInjection` in Astryx's `Theme` injects a runtime theme's CSS from the first `<Theme>` that uses the theme's name. Every later `<Theme>` with that name skips the injection.
+- **First injector**: In Astryx 0.7.11, the version `@lablup/ui-common` pins, `useThemeStyleInjection` in `Theme` injects a runtime theme's CSS from the first `<Theme>` that uses the theme's name. Every later `<Theme>` with that name skips the injection.
 - **Removal**: The `<Theme>` that injected the CSS removes it when its `theme` prop changes or when it unmounts, also while other `<Theme>`s still use the name.
 - **Effect order**: Within one commit React runs a descendant's insertion effect before its ancestor's, so the descendant is the first injector.
 - **Stale family**: `DismissSplashOnMount` wrote the account's family into the mirror from a mount effect. The earlier hook announced a write through a DOM event, and each caller added its listener in `useEffect`. The shell's theme providers mounted in the same commit as `DismissSplashOnMount`, so they had no listener yet and kept the previous account's family.
@@ -91,7 +91,7 @@ sequenceDiagram
 - **Atom-backed hook alone**: The hook change by itself gives every provider the account's family. It is rejected because the shell then mounts before the write, so `SystemAdminScopeTheme` injects the brand CSS and removes it on the admin console.
 - **Role in the app-level theme**: The app-level `<Theme>` takes its role from the route scope and `SystemAdminScopeTheme` is removed, which leaves one provider at the app level. It is rejected because the app-level `<Theme>` then injects the admin CSS on the admin console and removes it when the route changes to a project admin page, where a nested `AstryxAdminTheme` still uses it.
 - **CSS-holding theme**: An empty `<Theme>` mounted first for each theme name would inject the CSS and never switch. It is rejected because it works only while it mounts before every other user of each name, which nothing checks, and because it builds themes a user may never see.
-- **Reference-counted injection**: Astryx's `Theme`, or a copy of it in `@lablup/ui-common`, could remove a theme's CSS only when no `<Theme>` uses the name any more, which removes the ordering constraint in every case. It is rejected because it needs a change in Astryx or `@lablup/ui-common`, which this repository cannot land alone.
+- **Reference-counted injection**: Astryx 0.7.12 counts the `<Theme>`s that use a theme name and removes the CSS with the last one, which removes the ordering constraint in every case. It is rejected for this change because the WebUI gets that version only when `@lablup/ui-common` moves its Astryx pin, which this repository cannot do alone (#11472).
 - **`atomWithStorage` from jotai**: `atomWithStorage` with a storage adapter that has no `subscribe` would replace the hand-written atom with fewer lines. It is rejected because it reads the storage again whenever the atom gets its first subscriber, which drops a value the storage refused, and because it keeps the caller's value instead of its JSON round trip. Keeping both behaviours would move the same code into the adapter.
 - **Write during sign-in**: `connectViaGQL` could write the mirror right after `setMyAppConfigs`, with no component involved. It is rejected because `connectViaGQL` makes the client ready in the same call, so the order of the app-level provider's commit and the shell's mount would depend on how React schedules the two updates, and no component's code would show that order.
 
@@ -102,13 +102,14 @@ sequenceDiagram
 - **Admin CSS owner**: The gate orders the brand theme only. The admin theme's CSS still comes from the admin provider whose insertion effect runs first in the commit that first uses the name.
 - **One family per document**: The theme providers of one document cannot disagree on the family. A change another tab made to the storage is read at the next page load.
 - **Changes under a mounted shell**: The gate orders only the sign-in write of the family. A family change in User Settings, or an appearance document that `loadCustomThemeConfig` settles or the Branding page applies while the shell is mounted, still switches every mounted provider in one commit (#11472).
+- **Astryx version**: Sections 3 and 4 are needed only up to Astryx 0.7.11. From 0.7.12 a theme's CSS stays until the last `<Theme>` that uses the name unmounts, so the hook of section 1 alone keeps the brand CSS.
 - **Unchecked rules**: A `<Theme>` rendered outside the gate, or a third writer of the mirror, can make the admin console lose the brand CSS again. `AccountThemeFamilyGate.test.tsx` covers the gate's own order with a real Astryx `Theme`.
 
 ## Sources
 
 - GitHub issue #11437, decided 2026-11-30. PR #11438 implemented the rejected "Role in the app-level theme" alternative, and its review thread on `MainLayout.tsx` describes the lost admin CSS.
 - GitHub issue #11472 for the changes under a mounted shell.
-- `useThemeStyleInjection` in `@astryxdesign/core` `src/theme/Theme.tsx` at Astryx 0.7.11, and `useAtomValue` in `jotai` 2.20.2.
+- `useThemeStyleInjection` in `@astryxdesign/core` `src/theme/Theme.tsx` at Astryx 0.7.11 and 0.7.12, and `useAtomValue` in `jotai` 2.20.2.
 - Related: [ADR 0033](0033-scoped-and-merged-app-config-hooks.md) (the sign-in read of `userConfig`), [ADR 0035](0035-personal-settings-in-the-user-app-config.md) (the family mirror of an act-as tab), [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.md) (`Theme` comes from `@lablup/ui-common`).
 
 ## Glossary
