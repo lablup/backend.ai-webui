@@ -44,7 +44,7 @@ import {
   PanelRightOpen,
   PictureInPicture2,
   PlugZap,
-  Settings2,
+  Settings,
   SlidersHorizontal,
   Sparkles,
   Plus,
@@ -109,8 +109,6 @@ const WebUIAssistantFloating: React.FC = () => {
   );
   // The endpoint's models as the chat last fetched them, for the picker in the more menu.
   const [modelIds, setModelIds] = useState<Array<string>>([]);
-  // Remounts the parameter form after a reset, since it reads its values only on mount.
-  const [parametersFormKey, setParametersFormKey] = useState(0);
   const activeModelId = modelIds.includes(preferredModelId ?? '')
     ? preferredModelId
     : modelIds[0];
@@ -334,7 +332,7 @@ const WebUIAssistantFloating: React.FC = () => {
       button={{
         label: t('button.Settings'),
         icon: (
-          <Settings2
+          <Settings
             size="1em"
             style={{
               color: usingParameters ? 'var(--color-accent)' : undefined,
@@ -362,7 +360,7 @@ const WebUIAssistantFloating: React.FC = () => {
           />
         ))}
       </DropdownMenuSubMenu>
-      {/* The chat page's parameter form in the flyout's header; the row below resets it. */}
+      {/* The chat page's parameter form in the flyout's header; the flyout has no rows of its own. */}
       <DropdownMenuSubMenu
         label={t('chatui.chat.parameter.Title')}
         icon={<SlidersHorizontal size="1em" />}
@@ -379,7 +377,6 @@ const WebUIAssistantFloating: React.FC = () => {
           >
             <Suspense fallback={<Spinner />}>
               <ChatParametersSliders
-                key={parametersFormKey}
                 parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
                 usingParameters={!!usingParameters}
                 onChangeParameter={(nextUsing, nextParameters) => {
@@ -391,14 +388,7 @@ const WebUIAssistantFloating: React.FC = () => {
           </BAIFlex>
         }
       >
-        <DropdownMenuItem
-          label={t('button.Reset')}
-          hasCloseOnSelect={false}
-          onClick={() => {
-            setParameters(DEFAULT_CHAT_PARAMETERS);
-            setParametersFormKey((key) => key + 1);
-          }}
-        />
+        {null}
       </DropdownMenuSubMenu>
       <DropdownMenuDivider />
       <DropdownMenuItem
