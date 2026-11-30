@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-11457-whoami-user-identity",
+  "baseSha": "9245200573d249d72b6f69967ddfd8baa8adf3f9",
+  "headSha": "52c875705400be48ab67a9cd7333a02e81077e56",
+  "adrs": [
+    {
+      "id": "0041",
+      "status": "modified",
+      "title": "WebUI Assistant tool calls through the page's WebMCP tools",
+      "files": {
+        "en": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
