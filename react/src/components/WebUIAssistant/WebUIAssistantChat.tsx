@@ -162,8 +162,6 @@ interface AssistantMessageMetadata {
   references?: Array<ManualReference>;
   /** When the message was sent or its answer started, as an ISO string. */
   createdAt?: string;
-  /** The model that wrote an answer. */
-  model?: string;
 }
 
 const metadataOf = (message: ChatUIMessage) =>
@@ -428,7 +426,6 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
 
   const answerMetadata = (): AssistantMessageMetadata => ({
     createdAt: new Date().toISOString(),
-    model: modelId,
   });
 
   /** The agent's answer, or null when the request is a question for the manual. */
@@ -755,10 +752,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     };
   };
 
-  /** Time, model and actions under a message; `isLast` adds Regenerate and the error status. */
+  /** Time and actions under a message; `isLast` adds Regenerate and the error status. */
   const metadataView = (
     message: ChatUIMessage,
-    { createdAt, model }: AssistantMessageMetadata,
+    { createdAt }: AssistantMessageMetadata,
     isLast: boolean,
   ) => {
     const isAnswer = message.role === 'assistant';
@@ -774,7 +771,6 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         status={hasFailed ? 'error' : undefined}
         footer={
           <BAIFlex gap="xxs" align="center">
-            {isAnswer && model ? <Text size="sm">{model}</Text> : null}
             {text.trim() ? <CopyMessageButton text={text} /> : null}
             {canRegenerate ? (
               <IconButton
