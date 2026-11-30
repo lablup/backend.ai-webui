@@ -23,14 +23,19 @@ import {
   WEBUI_ASSISTANT_KEY_ID,
   type WebUIAssistantConnection,
 } from './webUIAssistantPrompt';
-import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
+import {
+  DropdownMenu,
+  DropdownMenuDivider,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSubMenu,
+} from '@lablup/ui-common/DropdownMenu';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import {
   BAIDrawer,
   BAIFlex,
-  BAIModal,
   BAIUnmountAfterClose,
   useBAILogger,
 } from 'backend.ai-ui';
@@ -101,7 +106,8 @@ const WebUIAssistantFloating: React.FC = () => {
   const [usingParameters, setUsingParameters] = useBAISettingUserState(
     'webui_assistant_using_parameters',
   );
-  const [isParametersOpen, setIsParametersOpen] = useState(false);
+  // Remounts the parameter form after a reset, since it reads its values only on mount.
+  const [parametersFormKey, setParametersFormKey] = useState(0);
   // The endpoint's models as the chat last fetched them, for the picker in the more menu.
   const [modelIds, setModelIds] = useState<Array<string>>([]);
   const activeModelId = modelIds.includes(preferredModelId ?? '')
@@ -325,35 +331,63 @@ const WebUIAssistantFloating: React.FC = () => {
           variant: 'ghost',
         }}
         hasChevron={false}
-        items={[
-          ...(modelIds.length > 0
-            ? [
-                {
-                  type: 'section' as const,
-                  title: t('webuiAssistant.Model'),
-                  items: modelIds.map((id) => ({
-                    id,
-                    label: id,
-                    endContent:
-                      id === activeModelId ? <Check size="1em" /> : undefined,
-                    onClick: () => setPreferredModelId(id),
-                  })),
-                },
-                { type: 'divider' as const },
-              ]
-            : []),
-          {
-            label: t('chatui.chat.parameter.Title'),
-            icon: <SlidersHorizontal size="1em" />,
-            onClick: () => setIsParametersOpen(true),
-          },
-          {
-            label: t('webuiAssistant.ChangeConnection'),
-            icon: <PlugZap size="1em" />,
-            onClick: () => void openConnectModal(),
-          },
-        ]}
-      />
+      >
+        {modelIds.length > 0 && (
+          <>
+            <DropdownMenuGroup title={t('webuiAssistant.Model')}>
+              {modelIds.map((id) => (
+                <DropdownMenuItem
+                  key={id}
+                  label={id}
+                  endContent={
+                    id === activeModelId ? <Check size="1em" /> : undefined
+                  }
+                  onClick={() => setPreferredModelId(id)}
+                />
+              ))}
+            </DropdownMenuGroup>
+            <DropdownMenuDivider />
+          </>
+        )}
+        {/* The chat page's own parameter form in the flyout's header; the row below resets it. */}
+        <DropdownMenuSubMenu
+          label={t('chatui.chat.parameter.Title')}
+          icon={<SlidersHorizontal size="1em" />}
+          header={
+            <BAIFlex
+              direction="column"
+              align="stretch"
+              style={{ padding: 'var(--spacing-3) var(--spacing-4) 0' }}
+            >
+              <Suspense fallback={<Spinner />}>
+                <ChatParametersSliders
+                  key={parametersFormKey}
+                  parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
+                  usingParameters={!!usingParameters}
+                  onChangeParameter={(nextUsing, nextParameters) => {
+                    setUsingParameters(nextUsing);
+                    setParameters(nextParameters);
+                  }}
+                />
+              </Suspense>
+            </BAIFlex>
+          }
+        >
+          <DropdownMenuItem
+            label={t('button.Reset')}
+            hasCloseOnSelect={false}
+            onClick={() => {
+              setParameters(DEFAULT_CHAT_PARAMETERS);
+              setParametersFormKey((key) => key + 1);
+            }}
+          />
+        </DropdownMenuSubMenu>
+        <DropdownMenuItem
+          label={t('webuiAssistant.ChangeConnection')}
+          icon={<PlugZap size="1em" />}
+          onClick={() => void openConnectModal()}
+        />
+      </DropdownMenu>
     </BAIFlex>
   );
   // Rendered once into a detached host that the floating panel or the drawer adopts,
@@ -503,24 +537,6 @@ const WebUIAssistantFloating: React.FC = () => {
           startTransition(() => setIsOpen((open) => !open));
         }}
       />
-      <BAIModal
-        open={isParametersOpen}
-        onCancel={() => setIsParametersOpen(false)}
-        footer={null}
-        width={320}
-      >
-        {/* The chat page's own parameter form, kept for the assistant in user settings. */}
-        <Suspense fallback={<Spinner />}>
-          <ChatParametersSliders
-            parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
-            usingParameters={!!usingParameters}
-            onChangeParameter={(nextUsing, nextParameters) => {
-              setUsingParameters(nextUsing);
-              setParameters(nextParameters);
-            }}
-          />
-        </Suspense>
-      </BAIModal>
       {connection?.deploymentId && connection.hasApiKey && !apiKey && (
         <WebUIAssistantKeyRestorer connection={connection} />
       )}
