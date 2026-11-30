@@ -3844,6 +3844,7 @@
       "RequiredWithoutWellKnown": "검색 URL이 비어 있으면 필수입니다.",
       "SecretMismatch": "웹 앱과 훅의 값이 다릅니다. 새 값을 입력하면 둘 다 설정됩니다.",
       "SelectDomainFirst": "도메인을 먼저 선택하세요",
+      "SelectValue": "값을 선택해 주세요",
       "ShowSignInButton": "SSO 로그인 버튼 설정",
       "SignIn": "로그인",
       "SingleSignOn": "SSO 공급자",

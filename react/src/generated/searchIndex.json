@@ -3098,6 +3098,7 @@
         "settings.sso.RequiredWithoutWellKnown",
         "settings.sso.SecretMismatch",
         "settings.sso.SelectDomainFirst",
+        "settings.sso.SelectValue",
         "settings.sso.ShowSignInButton",
         "settings.sso.SignIn",
         "settings.sso.SingleSignOnDesc",

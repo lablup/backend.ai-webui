@@ -3841,6 +3841,7 @@
       "RequiredWithoutWellKnown": "Obligatorio si la URL de descubrimiento está vacía.",
       "SecretMismatch": "Los valores de la aplicación web y del hook difieren. Introduzca un valor nuevo para establecer ambos.",
       "SelectDomainFirst": "Seleccione primero un dominio",
+      "SelectValue": "Seleccione un valor",
       "ShowSignInButton": "Configurar los botones de inicio de sesión SSO",
       "SignIn": "Inicio de sesión",
       "SingleSignOn": "Proveedores de SSO",

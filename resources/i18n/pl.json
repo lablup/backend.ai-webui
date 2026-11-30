@@ -3844,6 +3844,7 @@
       "RequiredWithoutWellKnown": "Wymagane, gdy adres URL wykrywania jest pusty.",
       "SecretMismatch": "Wartości aplikacji webowej i hooka różnią się. Wpisz nową wartość, aby ustawić obie.",
       "SelectDomainFirst": "Najpierw wybierz domenę",
+      "SelectValue": "Wybierz wartość",
       "ShowSignInButton": "Ustaw przyciski logowania SSO",
       "SignIn": "Logowanie",
       "SingleSignOn": "Dostawcy SSO",

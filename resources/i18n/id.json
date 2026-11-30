@@ -3845,6 +3845,7 @@
       "RequiredWithoutWellKnown": "Wajib jika URL penemuan kosong.",
       "SecretMismatch": "Nilai aplikasi web dan hook berbeda. Masukkan nilai baru untuk mengatur keduanya.",
       "SelectDomainFirst": "Pilih domain terlebih dahulu",
+      "SelectValue": "Pilih nilai",
       "ShowSignInButton": "Atur tombol masuk SSO",
       "SignIn": "Masuk",
       "SingleSignOn": "Penyedia SSO",

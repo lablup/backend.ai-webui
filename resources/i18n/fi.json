@@ -3841,6 +3841,7 @@
       "RequiredWithoutWellKnown": "Pakollinen, kun discovery-URL on tyhjä.",
       "SecretMismatch": "Verkkosovelluksen ja koukun arvot eroavat. Anna uusi arvo asettaaksesi molemmat.",
       "SelectDomainFirst": "Valitse ensin toimialue",
+      "SelectValue": "Valitse arvo",
       "ShowSignInButton": "Aseta SSO-kirjautumispainikkeet",
       "SignIn": "Kirjautuminen",
       "SingleSignOn": "SSO-palveluntarjoajat",

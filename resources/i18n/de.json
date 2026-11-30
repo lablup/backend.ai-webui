@@ -3843,6 +3843,7 @@
       "RequiredWithoutWellKnown": "Erforderlich, wenn die Discovery-URL leer ist.",
       "SecretMismatch": "Die Werte von Web-App und Hook unterscheiden sich. Geben Sie einen neuen Wert ein, um beide zu setzen.",
       "SelectDomainFirst": "Wählen Sie zuerst eine Domäne aus",
+      "SelectValue": "Wählen Sie einen Wert aus",
       "ShowSignInButton": "SSO-Anmeldeschaltflächen festlegen",
       "SignIn": "Anmeldung",
       "SingleSignOn": "SSO-Anbieter",

@@ -3841,6 +3841,7 @@
       "RequiredWithoutWellKnown": "Обязательно, если URL обнаружения пуст.",
       "SecretMismatch": "Значения веб-приложения и хука различаются. Введите новое значение, чтобы задать оба.",
       "SelectDomainFirst": "Сначала выберите домен",
+      "SelectValue": "Выберите значение",
       "ShowSignInButton": "Настроить кнопки входа через SSO",
       "SignIn": "Вход",
       "SingleSignOn": "Провайдеры SSO",

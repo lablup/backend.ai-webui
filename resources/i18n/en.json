@@ -3828,6 +3828,7 @@
       "RequiredWithoutWellKnown": "Required when the discovery URL is empty.",
       "SecretMismatch": "The web app and hook values differ. Enter a new value to set both.",
       "SelectDomainFirst": "Select a domain first",
+      "SelectValue": "Select a value",
       "ShowSignInButton": "Set the SSO sign-in buttons",
       "SignIn": "Sign-in",
       "SingleSignOn": "SSO Providers",

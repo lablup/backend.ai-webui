@@ -191,7 +191,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
   return (
     <BAIModal
       title={t('settings.sso.OpenIDConnect')}
-      width={720}
+      width={1000}
       onCancel={onRequestClose}
       onOk={save}
       okText={t('button.Save')}
@@ -403,6 +403,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                       {
                         key: 'domain',
                         header: t('credential.Domain'),
+                        width: 1.5,
                         render: ({ key: _key, name, ...rest }, index) => (
                           <Form.Item
                             {...rest}
@@ -435,6 +436,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                       {
                         key: 'project',
                         header: t('general.Project'),
+                        width: 2,
                         render: ({ key: _key, name, ...rest }, index) => (
                           <Form.Item
                             noStyle
@@ -467,6 +469,9 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                                       ) : (
                                         <BAISelect
                                           disabled
+                                          disabledMessage={t(
+                                            'settings.sso.SelectDomainFirst',
+                                          )}
                                           aria-label={`${t('general.Project')} ${index + 1}`}
                                           placeholder={t(
                                             'settings.sso.SelectDomainFirst',
@@ -484,6 +489,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                       {
                         key: 'user_resource_policy',
                         header: t('credential.UserResourcePolicy'),
+                        width: 1.6,
                         render: ({ key: _key, name, ...rest }, index) => (
                           <Form.Item
                             {...rest}
@@ -495,7 +501,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                                 <UserResourcePolicySelect
                                   {...controlProps}
                                   allowClear
-                                  placeholder="default"
+                                  placeholder={t('settings.sso.SelectValue')}
                                   aria-label={`${t('credential.UserResourcePolicy')} ${index + 1}`}
                                 />
                               )}
@@ -506,6 +512,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                       {
                         key: 'keypair_resource_policy',
                         header: t('resourcePolicy.KeypairResourcePolicy'),
+                        width: 1.6,
                         render: ({ key: _key, name, ...rest }, index) => (
                           <Form.Item
                             {...rest}
@@ -519,7 +526,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                                   label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
                                   isLabelHidden
                                   allowClear
-                                  placeholder="default"
+                                  placeholder={t('settings.sso.SelectValue')}
                                 />
                               )}
                             />

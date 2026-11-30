@@ -3845,6 +3845,7 @@
       "RequiredWithoutWellKnown": "探索 URL 為空時必填。",
       "SecretMismatch": "Web 應用程式與掛鉤的值不一致。輸入新值以同時設定兩者。",
       "SelectDomainFirst": "請先選擇網域",
+      "SelectValue": "請選擇值",
       "ShowSignInButton": "設定 SSO 登入按鈕",
       "SignIn": "登入",
       "SingleSignOn": "SSO 提供者",

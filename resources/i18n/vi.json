@@ -3843,6 +3843,7 @@
       "RequiredWithoutWellKnown": "Bắt buộc khi URL khám phá để trống.",
       "SecretMismatch": "Giá trị của ứng dụng web và hook khác nhau. Nhập giá trị mới để đặt cả hai.",
       "SelectDomainFirst": "Hãy chọn miền trước",
+      "SelectValue": "Chọn một giá trị",
       "ShowSignInButton": "Đặt các nút đăng nhập SSO",
       "SignIn": "Đăng nhập",
       "SingleSignOn": "Nhà cung cấp SSO",

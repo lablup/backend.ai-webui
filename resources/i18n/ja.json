@@ -3843,6 +3843,7 @@
       "RequiredWithoutWellKnown": "ディスカバリー URL が空の場合は必須です。",
       "SecretMismatch": "Web アプリとフックの値が異なります。新しい値を入力すると両方に設定されます。",
       "SelectDomainFirst": "先にドメインを選択してください",
+      "SelectValue": "値を選択してください",
       "ShowSignInButton": "SSO サインインボタンを設定",
       "SignIn": "サインイン",
       "SingleSignOn": "SSO プロバイダー",

@@ -3827,6 +3827,7 @@
       "RequiredWithoutWellKnown": "จำเป็นเมื่อ Discovery URL ว่าง",
       "SecretMismatch": "ค่าของเว็บแอปและ hook ไม่ตรงกัน ป้อนค่าใหม่เพื่อตั้งค่าทั้งสองแห่ง",
       "SelectDomainFirst": "เลือกโดเมนก่อน",
+      "SelectValue": "เลือกค่า",
       "ShowSignInButton": "ตั้งค่าปุ่มลงชื่อเข้าใช้ SSO",
       "SignIn": "การลงชื่อเข้าใช้",
       "SingleSignOn": "ผู้ให้บริการ SSO",

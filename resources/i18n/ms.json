@@ -3841,6 +3841,7 @@
       "RequiredWithoutWellKnown": "Diperlukan apabila URL penemuan kosong.",
       "SecretMismatch": "Nilai aplikasi web dan cangkuk berbeza. Masukkan nilai baharu untuk menetapkan kedua-duanya.",
       "SelectDomainFirst": "Pilih domain dahulu",
+      "SelectValue": "Pilih nilai",
       "ShowSignInButton": "Tetapkan butang log masuk SSO",
       "SignIn": "Log masuk",
       "SingleSignOn": "Penyedia SSO",

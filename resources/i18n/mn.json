@@ -3843,6 +3843,7 @@
       "RequiredWithoutWellKnown": "Илрүүлэх URL хоосон бол заавал шаардлагатай.",
       "SecretMismatch": "Вэб апп болон hook-ийн утга өөр байна. Хоёуланг нь тохируулахын тулд шинэ утга оруулна уу.",
       "SelectDomainFirst": "Эхлээд домэйн сонгоно уу",
+      "SelectValue": "Утга сонгоно уу",
       "ShowSignInButton": "SSO нэвтрэх товчнуудыг тохируулах",
       "SignIn": "Нэвтрэлт",
       "SingleSignOn": "SSO үйлчилгээ үзүүлэгчид",

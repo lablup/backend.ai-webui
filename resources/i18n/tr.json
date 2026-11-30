@@ -3841,6 +3841,7 @@
       "RequiredWithoutWellKnown": "Keşif URL'si boşsa zorunludur.",
       "SecretMismatch": "Web uygulaması ve kanca değerleri farklı. İkisini de ayarlamak için yeni bir değer girin.",
       "SelectDomainFirst": "Önce bir etki alanı seçin",
+      "SelectValue": "Bir değer seçin",
       "ShowSignInButton": "SSO giriş düğmelerini ayarla",
       "SignIn": "Giriş",
       "SingleSignOn": "SSO Sağlayıcıları",

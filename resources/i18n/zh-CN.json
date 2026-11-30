@@ -3843,6 +3843,7 @@
       "RequiredWithoutWellKnown": "发现 URL 为空时必填。",
       "SecretMismatch": "Web 应用和钩子的值不一致。输入新值以同时设置两者。",
       "SelectDomainFirst": "请先选择域",
+      "SelectValue": "请选择一个值",
       "ShowSignInButton": "设置 SSO 登录按钮",
       "SignIn": "登录",
       "SingleSignOn": "SSO 提供商",

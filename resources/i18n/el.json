@@ -3841,6 +3841,7 @@
       "RequiredWithoutWellKnown": "Απαιτείται όταν το URL εντοπισμού είναι κενό.",
       "SecretMismatch": "Οι τιμές της εφαρμογής web και του hook διαφέρουν. Εισαγάγετε νέα τιμή για να οριστούν και οι δύο.",
       "SelectDomainFirst": "Επιλέξτε πρώτα τομέα",
+      "SelectValue": "Επιλέξτε μια τιμή",
       "ShowSignInButton": "Ορισμός κουμπιών σύνδεσης SSO",
       "SignIn": "Σύνδεση",
       "SingleSignOn": "Πάροχοι SSO",
