@@ -175,6 +175,8 @@ export interface StreamToolChatOptions {
   }>;
   abortSignal?: AbortSignal;
   maxSteps?: number;
+  /** Metadata the answer message carries from its first chunk. */
+  startMetadata?: object;
 }
 
 /**
@@ -193,6 +195,7 @@ export const streamToolChat = ({
   prefetch = [],
   abortSignal,
   maxSteps = MAX_TOOL_STEPS,
+  startMetadata,
 }: StreamToolChatOptions): Response => {
   const provider = createOpenAICompatible({
     name: 'backend-ai',
@@ -207,7 +210,7 @@ export const streamToolChat = ({
     stream: createUIMessageStream<ChatMessage>({
       execute: async ({ writer }) => {
         const history = [...messages];
-        writer.write({ type: 'start' });
+        writer.write({ type: 'start', messageMetadata: startMetadata });
         const tools = toolSetOf(registry, searchManual);
         const calledBefore = new Set<string>();
         for (const { toolName, input } of prefetch) {
