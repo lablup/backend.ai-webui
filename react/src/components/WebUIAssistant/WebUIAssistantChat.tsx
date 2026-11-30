@@ -65,6 +65,7 @@ import { Button } from '@lablup/ui-common/Button';
 import {
   ChatComposer,
   ChatComposerInput,
+  ChatLayoutScrollButton,
   ChatMessage,
   ChatMessageBubble,
   ChatMessageList,
@@ -305,6 +306,14 @@ interface WebUIAssistantChatProps {
   onChangeConnection: () => void;
   /** Whether an answer is being written, for the panel's working indicator. */
   onWorkingChange?: (isWorking: boolean) => void;
+  /** The model the user picked; the endpoint's first model when unset or no longer served. */
+  preferredModelId?: string;
+  /** The endpoint's model ids, for the panel's model picker. */
+  onModelsChange?: (modelIds: Array<string>) => void;
+  /** Sampling parameters the user set (the parameters button below the input). */
+  parameters?: object;
+  /** The panel's controls shown inside the composer, below the input (model, parameters). */
+  composerActions?: React.ReactNode;
 }
 
 const styles = stylex.create({
@@ -320,6 +329,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   isVisible,
   onChangeConnection,
   onWorkingChange,
+  preferredModelId,
+  onModelsChange,
+  parameters,
+  composerActions,
 }) => {
   'use memo';
 
@@ -363,7 +376,15 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     modelsQuery.error instanceof ModelsQueryError
       ? modelsQuery.error.detail
       : undefined;
-  const modelId = models[0]?.id;
+  const modelId =
+    models.find((model) => model.id === preferredModelId)?.id ?? models[0]?.id;
+  const modelIdsKey = models.map((model) => model.id).join('\n');
+  const reportModels = useEffectEvent(() =>
+    onModelsChange?.(models.map((model) => model.id)),
+  );
+  useEffect(() => {
+    reportModels();
+  }, [modelIdsKey]);
   const isTokenRejected = isAuthRejected(modelsError);
 
   // Tool calls when the endpoint takes them; otherwise the prompt-only answers below.
@@ -494,7 +515,11 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     scrollRef: messagesScrollRef,
     enabled: !!modelId,
   });
-  const { contentRef: messagesContentRef } = useChatNewMessages({
+  const {
+    contentRef: messagesContentRef,
+    hasNewMessages,
+    dismiss: dismissNewMessages,
+  } = useChatNewMessages({
     isLocked: streamScroll.isLocked,
     onResize: streamScroll.scrollIfLocked,
   });
@@ -553,6 +578,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
               );
             },
             abortSignal: init?.signal || undefined,
+            parameters,
           });
         }
         if (dashboardAgent && lastUser) {
@@ -572,6 +598,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           modelId: modelId ?? '',
           messages: uiMessages,
           abortSignal: init?.signal || undefined,
+          parameters,
           system: buildAssistantSystemPrompt({
             basePrompt: WEBUI_ASSISTANT_PROFILE.systemPrompt,
             page: { path: location.pathname, manualURL: helpURL ?? undefined },
@@ -931,76 +958,96 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       <BAIFlex
         direction="column"
         align="stretch"
-        gap="sm"
-        ref={messagesScrollRef}
-        className="webui-assistant-panel__messages"
-        style={{
-          flex: '1 1 0%',
-          minHeight: 0,
-          overflowY: 'auto',
-          padding: 'var(--spacing-3) var(--spacing-4)',
-        }}
+        style={{ position: 'relative', flex: '1 1 0%', minHeight: 0 }}
       >
-        {manualQuery.isError && (
-          <Banner
-            status="warning"
-            title={t('webuiAssistant.ManualUnavailable')}
-          />
-        )}
-        {messageItems.length === 0 ? (
-          <BAIFlex
-            direction="column"
-            align="stretch"
-            justify="center"
-            gap="sm"
-            style={{ flex: '1 1 0%' }}
-          >
+        <BAIFlex
+          direction="column"
+          align="stretch"
+          gap="sm"
+          ref={messagesScrollRef}
+          className="webui-assistant-panel__messages"
+          style={{
+            flex: '1 1 0%',
+            minHeight: 0,
+            overflowY: 'auto',
+            padding: 'var(--spacing-3) var(--spacing-4)',
+          }}
+        >
+          {manualQuery.isError && (
+            <Banner
+              status="warning"
+              title={t('webuiAssistant.ManualUnavailable')}
+            />
+          )}
+          {messageItems.length === 0 ? (
             <BAIFlex
               direction="column"
-              align="center"
+              align="stretch"
+              justify="center"
               gap="sm"
-              style={{ textAlign: 'center' }}
+              style={{ flex: '1 1 0%' }}
             >
-              <MessageCircleQuestion
-                size={32}
-                // A global rule sizes SVGs to 1em, so `size` alone stays at text size.
-                style={{ fontSize: 32 }}
-                color="var(--color-text-secondary)"
-                aria-hidden
-              />
-              <Text color="secondary">
-                {dashboardAgent
-                  ? t('webuiAssistant.DashboardChatEmpty')
-                  : t('webuiAssistant.EmptyState')}
-              </Text>
-            </BAIFlex>
-            {/* A ReactNode label wraps; a Button would cut a sentence to one line. */}
-            <List density="compact" hasDividers>
-              {examples.map((example) => (
-                <ListItem
-                  key={example}
-                  startContent={<CornerDownRight size="1em" aria-hidden />}
-                  label={<Text size="sm">{example}</Text>}
-                  align="first-line"
-                  isDisabled={isStreaming}
-                  onClick={() => sendMessage({ text: example })}
+              <BAIFlex
+                direction="column"
+                align="center"
+                gap="sm"
+                style={{ textAlign: 'center' }}
+              >
+                <MessageCircleQuestion
+                  size={32}
+                  // A global rule sizes SVGs to 1em, so `size` alone stays at text size.
+                  style={{ fontSize: 32 }}
+                  color="var(--color-text-secondary)"
+                  aria-hidden
                 />
-              ))}
-            </List>
-          </BAIFlex>
-        ) : (
-          <ChatMessageList
-            ref={messagesContentRef}
-            density="compact"
-            isStreaming={isStreaming}
-            xstyle={styles.messageList}
-          >
-            {messageItems}
-          </ChatMessageList>
-        )}
-        {error?.message && (
-          <Banner status="error" title={error.message} role="alert" />
-        )}
+                <Text color="secondary">
+                  {dashboardAgent
+                    ? t('webuiAssistant.DashboardChatEmpty')
+                    : t('webuiAssistant.EmptyState')}
+                </Text>
+              </BAIFlex>
+              {/* A ReactNode label wraps; a Button would cut a sentence to one line. */}
+              <List density="compact" hasDividers>
+                {examples.map((example) => (
+                  <ListItem
+                    key={example}
+                    startContent={<CornerDownRight size="1em" aria-hidden />}
+                    label={<Text size="sm">{example}</Text>}
+                    align="first-line"
+                    isDisabled={isStreaming}
+                    onClick={() => sendMessage({ text: example })}
+                  />
+                ))}
+              </List>
+            </BAIFlex>
+          ) : (
+            <ChatMessageList
+              ref={messagesContentRef}
+              density="compact"
+              isStreaming={isStreaming}
+              xstyle={styles.messageList}
+            >
+              {messageItems}
+            </ChatMessageList>
+          )}
+          {error?.message && (
+            <Banner status="error" title={error.message} role="alert" />
+          )}
+        </BAIFlex>
+        {/* The chat page's button: shows while scrolled up or when an answer grows below the fold. */}
+        <ChatLayoutScrollButton
+          isVisible={streamScroll.isScrolledUp || hasNewMessages}
+          style={{
+            position: 'absolute',
+            insetInline: 0,
+            insetBlockEnd: 0,
+            pointerEvents: 'none',
+          }}
+          onClick={() => {
+            dismissNewMessages();
+            streamScroll.scrollToBottom();
+          }}
+        />
       </BAIFlex>
       <BAIFlex
         direction="column"
@@ -1009,7 +1056,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         style={{
           flexShrink: 0,
           borderTop: '1px solid var(--color-border)',
-          padding: 'var(--spacing-3) var(--spacing-4)',
+          padding: 'var(--spacing-3) var(--spacing-4) var(--spacing-5)',
         }}
       >
         <ChatComposer
@@ -1027,6 +1074,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           }
           isStopShown={isStreaming}
           onStop={stop}
+          footerActions={composerActions}
           onSubmit={(value) => {
             if (value.trim()) sendMessage({ text: value });
           }}
