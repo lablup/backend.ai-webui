@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-9774-sso-oidc-settings",
   "baseSha": "92836719d348dfc015aa4c9d4af02ea62a4e1898",
-  "headSha": "b5455301dabe2030e6adb64c7ae51343d4b2b431",
+  "headSha": "38d6c06355d4c346735f64fcc54a53ddda4aed8c",
   "adrs": [
     {
       "id": "0042",
