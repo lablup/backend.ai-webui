@@ -170,3 +170,9 @@
 .webui-assistant-drawer-header [role='button'] {
   -webkit-app-region: no-drag;
 }
+
+/* Astryx caps a sub-menu flyout at 300px; the parameter form needs its full height,
+   as in the chat page's popover. The cap sits on the flyout layer, the frame's parent. */
+:has(> .astryx-dropdown-menu > * > .webui-assistant-parameters-flyout) {
+  max-height: none !important;
+}

@@ -368,12 +368,8 @@ const WebUIAssistantFloating: React.FC = () => {
           <BAIFlex
             direction="column"
             align="stretch"
-            // The flyout caps itself at 300px (Astryx menu surface); the form scrolls inside it.
-            style={{
-              padding: 'var(--spacing-3) var(--spacing-4) 0',
-              maxHeight: 240,
-              overflowY: 'auto',
-            }}
+            className="webui-assistant-parameters-flyout"
+            style={{ padding: 'var(--spacing-3) var(--spacing-4)' }}
           >
             <Suspense fallback={<Spinner />}>
               <ChatParametersSliders
