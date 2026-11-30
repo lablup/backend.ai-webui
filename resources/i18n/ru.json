@@ -4512,7 +4512,6 @@
     "Placeholder": "Задайте вопрос о WebUI",
     "Token": "Токен",
     "TokenHint": "Это развертывание не публичное. Выберите один из его токенов доступа.",
-    "ToolFailed": "{{name}}: ошибка: {{error}}",
     "ToolNavigate": "Открыта страница {{page}}",
     "ToolPrepareSession": "Форма запуска сеанса заполнена для проверки",
     "ToolPreviewDashboard": "Предпросмотр на панели: {{change}}",
@@ -4520,7 +4519,6 @@
     "ToolReadPage": "Текущая страница прочитана",
     "ToolRejected": "Некоторые изменения не удалось применить.",
     "ToolSearchManual": "Поиск «{{query}}» в руководстве",
-    "ToolUsed": "Использован {{name}}",
     "ViewModelInfo": "Просмотреть сведения о модели"
   },
   "webuiSettings": {

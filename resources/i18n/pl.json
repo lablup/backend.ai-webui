@@ -4515,7 +4515,6 @@
     "Placeholder": "Zadaj pytanie o WebUI",
     "Token": "Token",
     "TokenHint": "To wdrożenie nie jest publiczne. Wybierz jeden z jego tokenów dostępu.",
-    "ToolFailed": "{{name}} nie powiodło się: {{error}}",
     "ToolNavigate": "Otwarto {{page}}",
     "ToolPrepareSession": "Wypełniono launcher sesji do sprawdzenia",
     "ToolPreviewDashboard": "Podgląd na pulpicie: {{change}}",
@@ -4523,7 +4522,6 @@
     "ToolReadPage": "Odczytano bieżącą stronę",
     "ToolRejected": "Nie udało się zastosować niektórych zmian.",
     "ToolSearchManual": "Wyszukano „{{query}}” w podręczniku",
-    "ToolUsed": "Użyto {{name}}",
     "ViewModelInfo": "Wyświetl informacje o modelu"
   },
   "webuiSettings": {

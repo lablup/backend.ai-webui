@@ -67,7 +67,10 @@ import {
   ChatMessage,
   ChatMessageBubble,
   ChatMessageList,
+  ChatMessageMetadata,
   ChatSystemMessage,
+  ChatToolCalls,
+  type ChatToolCallItem,
   useChatNewMessages,
   useChatStreamScroll,
 } from '@lablup/ui-common/Chat';
@@ -75,6 +78,7 @@ import { IconButton } from '@lablup/ui-common/IconButton';
 import { List, ListItem } from '@lablup/ui-common/List';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import { Text } from '@lablup/ui-common/Text';
+import { Timestamp } from '@lablup/ui-common/Timestamp';
 import * as stylex from '@stylexjs/stylex';
 import {
   DefaultChatTransport,
@@ -151,19 +155,28 @@ interface AssistantMessageMetadata {
   notice?: boolean;
   /** The manual excerpts the answer's `[n]` references point at. */
   references?: Array<ManualReference>;
+  /** When the message was sent or its answer started, as an ISO string. */
+  createdAt?: string;
+  /** The model that wrote an answer. */
+  model?: string;
 }
 
 const metadataOf = (message: ChatUIMessage) =>
   (message.metadata ?? {}) as AssistantMessageMetadata;
 
 /** A dashboard answer as `useChat` reads a streamed one. */
-const dashboardResponse = (reply: string, turn: DashboardTurn) =>
+const dashboardResponse = (
+  reply: string,
+  turn: DashboardTurn,
+  metadata: AssistantMessageMetadata,
+) =>
   createUIMessageStreamResponse({
     stream: createUIMessageStream({
       execute: ({ writer }) => {
         writer.write({
           type: 'start',
           messageMetadata: {
+            ...metadata,
             dashboard: turn,
           } satisfies AssistantMessageMetadata,
         });
@@ -345,6 +358,11 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           ? [{ toolName: 'bai_get_current_dashboard', input: {} }]
           : [];
 
+  const answerMetadata = (): AssistantMessageMetadata => ({
+    createdAt: new Date().toISOString(),
+    model: modelId,
+  });
+
   /** The agent's answer, or null when the request is a question for the manual. */
   const askDashboard = async (
     agent: DashboardAgent,
@@ -391,7 +409,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     )
       return null;
     if (effective.length) agent.propose(effective.map((item) => item.action));
-    return dashboardResponse(reply, { items });
+    return dashboardResponse(reply, { items }, answerMetadata());
   };
 
   // ChatMessageList does not scroll on its own (ChatLayout does), so the panel follows growth here.
@@ -441,6 +459,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             ),
             messages: textOnlyModelMessages(uiMessages),
             registry: pageToolRegistry,
+            startMetadata: answerMetadata(),
             prefetch: prefetchFor(lastUser ? messageText(lastUser) : ''),
             searchManual: (query) => {
               if (!manualIndex) {
@@ -482,6 +501,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             manualBaseURL,
           }),
           startMetadata: {
+            ...answerMetadata(),
             references: manualReferencesOf(excerpts ?? [], manualBaseURL),
           } satisfies AssistantMessageMetadata,
         });
@@ -573,21 +593,26 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     </BAIFlex>
   );
 
-  /** One line for a tool the answer called; the result's own text when it has one. */
-  const toolLineOf = (part: ToolPart): string => {
+  /** A tool the answer called, with what it did in the user's language. */
+  const toolCallOf = (part: ToolPart): ChatToolCallItem => {
     const name =
       part.type === 'dynamic-tool' ? part.toolName : getToolName(part);
+    const call = { key: part.toolCallId, name };
     if (part.state === 'output-error') {
-      return t('webuiAssistant.ToolFailed', { name, error: part.errorText });
+      return { ...call, status: 'error', errorMessage: part.errorText };
+    }
+    if (part.state !== 'output-available') {
+      return {
+        ...call,
+        status: part.state === 'input-streaming' ? 'pending' : 'running',
+      };
     }
     const input = (part.input ?? {}) as Record<string, unknown>;
-    const output = (
-      part.state === 'output-available' ? part.output : undefined
-    ) as Record<string, unknown> | undefined;
+    const output = (part.output ?? undefined) as
+      Record<string, unknown> | undefined;
     const failure = (output?.error as { message?: string } | undefined)
       ?.message;
-    if (failure)
-      return t('webuiAssistant.ToolFailed', { name, error: failure });
+    if (failure) return { ...call, status: 'error', errorMessage: failure };
     // The reasons are English for the model, which explains them in the user's language.
     const rejected = output?.rejected as Array<unknown> | undefined;
     const applied = Array.isArray(output?.applied)
@@ -596,38 +621,58 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     // A filled form or a previewed change carries a path; a refused one has none.
     const hasApplied = output?.path != null || !!applied?.length;
     if (rejected?.length && !hasApplied) {
-      return t('webuiAssistant.ToolRejected');
+      return {
+        ...call,
+        status: 'error',
+        errorMessage: t('webuiAssistant.ToolRejected'),
+      };
     }
-    const partly = rejected?.length
-      ? ` (${t('webuiAssistant.ToolRejected')})`
-      : '';
-    switch (name) {
-      case 'search_manual':
-        return t('webuiAssistant.ToolSearchManual', {
-          query: String(input.query ?? ''),
-        });
-      case 'bai_navigate':
-        return t('webuiAssistant.ToolNavigate', {
-          page: String(output?.path ?? input.path ?? input.page ?? ''),
-        });
-      case 'bai_get_current_page':
-        return t('webuiAssistant.ToolReadPage');
-      case 'bai_get_current_dashboard':
-        return t('webuiAssistant.ToolReadDashboard');
-      case 'bai_prepare_dashboard':
-        return output
-          ? t('webuiAssistant.ToolPreviewDashboard', {
-              change: applied?.join(', '),
-            }) + partly
-          : t('webuiAssistant.ToolUsed', { name });
-      case 'bai_prepare_session':
-        return output
-          ? t('webuiAssistant.ToolPrepareSession') + partly
-          : t('webuiAssistant.ToolUsed', { name });
-      default:
-        return t('webuiAssistant.ToolUsed', { name });
-    }
+    const stats = rejected?.length ? (
+      <Text size="sm" color="secondary">
+        {t('webuiAssistant.ToolRejected')}
+      </Text>
+    ) : undefined;
+    const target = (() => {
+      switch (name) {
+        case 'search_manual':
+          return t('webuiAssistant.ToolSearchManual', {
+            query: String(input.query ?? ''),
+          });
+        case 'bai_navigate':
+          return t('webuiAssistant.ToolNavigate', {
+            page: String(output?.path ?? input.path ?? input.page ?? ''),
+          });
+        case 'bai_get_current_page':
+          return t('webuiAssistant.ToolReadPage');
+        case 'bai_get_current_dashboard':
+          return t('webuiAssistant.ToolReadDashboard');
+        case 'bai_prepare_dashboard':
+          return output
+            ? t('webuiAssistant.ToolPreviewDashboard', {
+                change: applied?.join(', '),
+              })
+            : undefined;
+        case 'bai_prepare_session':
+          return output ? t('webuiAssistant.ToolPrepareSession') : undefined;
+        default:
+          return undefined;
+      }
+    })();
+    return { ...call, status: 'complete', target, stats };
   };
+
+  const metadataView = (
+    message: ChatUIMessage,
+    { createdAt, model }: AssistantMessageMetadata,
+  ) =>
+    createdAt || model ? (
+      <ChatMessageMetadata
+        timestamp={
+          createdAt ? <Timestamp value={createdAt} format="time" /> : undefined
+        }
+        footer={message.role === 'assistant' ? model : undefined}
+      />
+    ) : undefined;
 
   const dashboardTurnView = (text: string, turn: DashboardTurn) => (
     <BAIFlex direction="column" align="stretch" gap="xxs">
@@ -676,7 +721,12 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
 
   const sendMessage = (message: { text: string }) => {
     streamScroll.scrollToBottom();
-    sendChatMessage(message);
+    sendChatMessage({
+      ...message,
+      metadata: {
+        createdAt: new Date().toISOString(),
+      } satisfies AssistantMessageMetadata,
+    });
   };
 
   const messageItems = [
@@ -684,22 +734,21 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       const isUser = message.role === 'user';
       const isMessageStreaming = isStreaming && index === messages.length - 1;
       const text = messageText(message);
-      const { dashboard, notice, references } = metadataOf(message);
+      const metadata = metadataOf(message);
+      const { dashboard, notice, references } = metadata;
       const toolParts = isUser ? [] : toolPartsOf(message);
       if (notice) {
         return <ChatSystemMessage key={message.id}>{text}</ChatSystemMessage>;
       }
       return (
         <ChatMessage key={message.id} sender={isUser ? 'user' : 'assistant'}>
-          <ChatMessageBubble>
+          <ChatMessageBubble
+            metadata={
+              isMessageStreaming ? undefined : metadataView(message, metadata)
+            }
+          >
             {toolParts.length > 0 ? (
-              <BAIFlex direction="column" align="stretch" gap="xxs">
-                {toolParts.map((part) => (
-                  <Text key={part.toolCallId} size="sm" color="secondary">
-                    {`· ${toolLineOf(part)}`}
-                  </Text>
-                ))}
-              </BAIFlex>
+              <ChatToolCalls calls={toolParts.map(toolCallOf)} />
             ) : null}
             {isUser ? (
               text

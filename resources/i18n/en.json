@@ -4497,7 +4497,6 @@
     "Placeholder": "Ask a question about WebUI",
     "Token": "Token",
     "TokenHint": "This deployment is not public. Pick one of its access tokens.",
-    "ToolFailed": "{{name}} failed: {{error}}",
     "ToolNavigate": "Opened {{page}}",
     "ToolPrepareSession": "Filled in the session launcher for you to review",
     "ToolPreviewDashboard": "Previewed on the dashboard: {{change}}",
@@ -4505,7 +4504,6 @@
     "ToolReadPage": "Read the current page",
     "ToolRejected": "Some changes could not be applied.",
     "ToolSearchManual": "Searched the manual for \"{{query}}\"",
-    "ToolUsed": "Used {{name}}",
     "ViewModelInfo": "View model info"
   },
   "webuiSettings": {

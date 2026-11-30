@@ -4514,7 +4514,6 @@
     "Placeholder": "Stellen Sie eine Frage zur WebUI",
     "Token": "Token",
     "TokenHint": "Diese Bereitstellung ist nicht öffentlich. Wählen Sie eines ihrer Zugriffstoken.",
-    "ToolFailed": "{{name}} fehlgeschlagen: {{error}}",
     "ToolNavigate": "{{page}} geöffnet",
     "ToolPrepareSession": "Session-Launcher zur Prüfung ausgefüllt",
     "ToolPreviewDashboard": "Vorschau im Dashboard: {{change}}",
@@ -4522,7 +4521,6 @@
     "ToolReadPage": "Aktuelle Seite gelesen",
     "ToolRejected": "Einige Änderungen konnten nicht übernommen werden.",
     "ToolSearchManual": "Handbuch nach „{{query}}“ durchsucht",
-    "ToolUsed": "{{name}} verwendet",
     "ViewModelInfo": "Modellinformationen anzeigen"
   },
   "webuiSettings": {

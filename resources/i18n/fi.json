@@ -4513,7 +4513,6 @@
     "Placeholder": "Kysy WebUI:sta",
     "Token": "Tunnus",
     "TokenHint": "Tämä käyttöönotto ei ole julkinen. Valitse jokin sen käyttötunnuksista.",
-    "ToolFailed": "{{name}} epäonnistui: {{error}}",
     "ToolNavigate": "Avattiin {{page}}",
     "ToolPrepareSession": "Istunnon käynnistin täytettiin tarkistettavaksi",
     "ToolPreviewDashboard": "Esikatselu kojelaudalla: {{change}}",
@@ -4521,7 +4520,6 @@
     "ToolReadPage": "Nykyinen sivu luettiin",
     "ToolRejected": "Joitakin muutoksia ei voitu ottaa käyttöön.",
     "ToolSearchManual": "Haettiin käyttöohjeesta \"{{query}}\"",
-    "ToolUsed": "Käytettiin {{name}}",
     "ViewModelInfo": "Näytä mallin tiedot"
   },
   "webuiSettings": {

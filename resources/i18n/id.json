@@ -4516,7 +4516,6 @@
     "Placeholder": "Ajukan pertanyaan tentang WebUI",
     "Token": "Token",
     "TokenHint": "Deployment ini tidak publik. Pilih salah satu token aksesnya.",
-    "ToolFailed": "{{name}} gagal: {{error}}",
     "ToolNavigate": "Membuka {{page}}",
     "ToolPrepareSession": "Peluncur sesi telah diisi untuk Anda tinjau",
     "ToolPreviewDashboard": "Pratinjau di dasbor: {{change}}",
@@ -4524,7 +4523,6 @@
     "ToolReadPage": "Membaca halaman saat ini",
     "ToolRejected": "Beberapa perubahan tidak dapat diterapkan.",
     "ToolSearchManual": "Mencari \"{{query}}\" di manual",
-    "ToolUsed": "Menggunakan {{name}}",
     "ViewModelInfo": "Lihat info model"
   },
   "webuiSettings": {
