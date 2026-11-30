@@ -31,6 +31,7 @@ import * as _ from 'lodash-es';
  * cannot hold every list tool's description, so the list tools are left out.
  */
 export const ASSISTANT_PAGE_TOOLS = [
+  'bai_whoami',
   'bai_get_current_page',
   'bai_navigate',
   'bai_get_current_dashboard',
@@ -176,6 +177,8 @@ export interface StreamToolChatOptions {
   maxSteps?: number;
   /** Sampling parameters forwarded to every model call as-is. */
   parameters?: object;
+  /** Metadata the answer message carries from its first chunk. */
+  startMetadata?: object;
 }
 
 /**
@@ -195,6 +198,7 @@ export const streamToolChat = ({
   abortSignal,
   maxSteps = MAX_TOOL_STEPS,
   parameters,
+  startMetadata,
 }: StreamToolChatOptions): Response => {
   const provider = createOpenAICompatible({
     name: 'backend-ai',
@@ -209,7 +213,7 @@ export const streamToolChat = ({
     stream: createUIMessageStream<ChatMessage>({
       execute: async ({ writer }) => {
         const history = [...messages];
-        writer.write({ type: 'start' });
+        writer.write({ type: 'start', messageMetadata: startMetadata });
         const tools = toolSetOf(registry, searchManual);
         const calledBefore = new Set<string>();
         for (const { toolName, input } of prefetch) {

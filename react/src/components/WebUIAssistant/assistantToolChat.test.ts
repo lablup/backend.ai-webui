@@ -29,8 +29,13 @@ describe('offeredPageTools', () => {
       descriptor('bai_prepare_dashboard'),
       descriptor('bai_list_visible_session'),
       descriptor('bai_navigate'),
+      descriptor('bai_whoami'),
     ]).map((tool) => tool.name);
-    expect(names).toEqual(['bai_navigate', 'bai_prepare_dashboard']);
+    expect(names).toEqual([
+      'bai_whoami',
+      'bai_navigate',
+      'bai_prepare_dashboard',
+    ]);
   });
 });
 
