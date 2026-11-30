@@ -44,7 +44,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -111,11 +111,6 @@ const ImageEnvironmentSelectFormItems: React.FC<
     useBAISettingUserState('show_accelerator_dedicated_images_first');
   // On until the user explicitly turns it off.
   const showDedicatedFirst = showDedicatedFirstSetting ?? true;
-
-  // `BAISelect` accepts `ref` but never attaches it (P26-8), so `.focus()` on
-  // this ref is a no-op; the type keeps the declaration compiling.
-  type SelectFocusHandle = { focus: () => void };
-  const versionSelectRef = useRef<SelectFocusHandle>(null);
 
   const imageEnvironmentSelectFormItemsVariables =
     loginConfig.showNonInstalledImages ? {} : { installed: true };
@@ -656,7 +651,6 @@ const ImageEnvironmentSelectFormItems: React.FC<
                 ]}
               >
                 <BAISelect
-                  ref={versionSelectRef}
                   optionLabelProp="children"
                   popupMatchSelectWidth={false}
                   onChange={(value) => {
