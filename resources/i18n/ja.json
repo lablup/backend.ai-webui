@@ -4509,6 +4509,7 @@
     "ExampleStartSession": "セッションはどうやって開始しますか？",
     "ExpandToDrawer": "サイドパネルに展開",
     "ManualUnavailable": "ユーザーマニュアルを読み込めなかったため、回答の精度が下がる可能性があります。",
+    "Model": "モデル",
     "ModelLoading": "モデルに接続しています…",
     "NewChat": "新しいチャット",
     "NoEndpointURL": "このデプロイにはまだエンドポイント URL がありません。準備ができるまで待つか、別のデプロイを選んでください。",

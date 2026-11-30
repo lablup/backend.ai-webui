@@ -4510,6 +4510,7 @@
     "ExampleStartSession": "Jak uruchomić sesję?",
     "ExpandToDrawer": "Rozwiń do panelu bocznego",
     "ManualUnavailable": "Nie udało się wczytać podręcznika użytkownika, więc odpowiedzi mogą być mniej dokładne.",
+    "Model": "Model",
     "ModelLoading": "Łączenie z modelem…",
     "NewChat": "Nowy czat",
     "NoEndpointURL": "To wdrożenie nie ma jeszcze adresu URL punktu końcowego. Poczekaj, aż będzie gotowe, lub wybierz inne.",

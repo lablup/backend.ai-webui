@@ -4509,6 +4509,7 @@
     "ExampleStartSession": "Wie starte ich eine Sitzung?",
     "ExpandToDrawer": "Als Seitenleiste erweitern",
     "ManualUnavailable": "Das Benutzerhandbuch konnte nicht geladen werden; die Antworten sind daher möglicherweise ungenauer.",
+    "Model": "Modell",
     "ModelLoading": "Verbindung zum Modell wird hergestellt…",
     "NewChat": "Neuer Chat",
     "NoEndpointURL": "Diese Bereitstellung hat noch keine Endpunkt-URL. Warten Sie, bis sie bereit ist, oder wählen Sie eine andere.",

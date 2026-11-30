@@ -4510,6 +4510,7 @@
     "ExampleStartSession": "세션은 어떻게 시작하나요?",
     "ExpandToDrawer": "사이드 패널로 확장",
     "ManualUnavailable": "사용자 매뉴얼을 불러오지 못해 답변이 부정확할 수 있습니다.",
+    "Model": "모델",
     "ModelLoading": "모델에 연결하는 중…",
     "NewChat": "새 채팅",
     "NoEndpointURL": "이 배포에는 아직 엔드포인트 URL이 없습니다. 준비될 때까지 기다리거나 다른 배포를 고르세요.",

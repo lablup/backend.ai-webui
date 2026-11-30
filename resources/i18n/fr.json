@@ -4510,6 +4510,7 @@
     "ExampleStartSession": "Comment démarrer une session ?",
     "ExpandToDrawer": "Agrandir en panneau latéral",
     "ManualUnavailable": "Le manuel utilisateur n'a pas pu être chargé ; les réponses peuvent être moins précises.",
+    "Model": "Modèle",
     "ModelLoading": "Connexion au modèle…",
     "NewChat": "Nouvelle discussion",
     "NoEndpointURL": "Ce déploiement n'a pas encore d'URL de point de terminaison. Attendez qu'il soit prêt ou choisissez-en un autre.",

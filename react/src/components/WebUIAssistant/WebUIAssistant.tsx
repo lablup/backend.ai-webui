@@ -28,6 +28,7 @@ import { Spinner } from '@lablup/ui-common/Spinner';
 import { BAIFlex, BAIUnmountAfterClose, useBAILogger } from 'backend.ai-ui';
 import { useAtom, useSetAtom } from 'jotai';
 import {
+  Check,
   EllipsisVertical,
   MessageCircle,
   PanelRightOpen,
@@ -75,6 +76,14 @@ const WebUIAssistantFloating: React.FC = () => {
   );
   const [isConnectOpen, setIsConnectOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [preferredModelId, setPreferredModelId] = useBAISettingUserState(
+    'webui_assistant_model_id',
+  );
+  // The endpoint's models as the chat last fetched them, for the picker in the more menu.
+  const [modelIds, setModelIds] = useState<Array<string>>([]);
+  const activeModelId = modelIds.includes(preferredModelId ?? '')
+    ? preferredModelId
+    : modelIds[0];
   const [isDrawerMode, setIsDrawerMode] = useBAISettingUserState(
     'webui_assistant_drawer_mode',
   );
@@ -379,6 +388,24 @@ const WebUIAssistantFloating: React.FC = () => {
               }}
               hasChevron={false}
               items={[
+                ...(modelIds.length > 0
+                  ? [
+                      {
+                        type: 'section' as const,
+                        title: t('webuiAssistant.Model'),
+                        items: modelIds.map((id) => ({
+                          id,
+                          label: id,
+                          endContent:
+                            id === activeModelId ? (
+                              <Check size="1em" />
+                            ) : undefined,
+                          onClick: () => setPreferredModelId(id),
+                        })),
+                      },
+                      { type: 'divider' as const },
+                    ]
+                  : []),
                 {
                   label: t('webuiAssistant.ChangeConnection'),
                   icon: <PlugZap size="1em" />,
@@ -415,6 +442,8 @@ const WebUIAssistantFloating: React.FC = () => {
                   isVisible={isPanelShown}
                   onChangeConnection={openConnectModal}
                   onWorkingChange={setIsWorking}
+                  preferredModelId={preferredModelId}
+                  onModelsChange={setModelIds}
                 />
               </BAIErrorBoundary>
             ))}

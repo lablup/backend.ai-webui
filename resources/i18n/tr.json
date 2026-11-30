@@ -4507,6 +4507,7 @@
     "ExampleStartSession": "Bir oturumu nasıl başlatırım?",
     "ExpandToDrawer": "Yan panele genişlet",
     "ManualUnavailable": "Kullanıcı kılavuzu yüklenemedi; yanıtlar daha az doğru olabilir.",
+    "Model": "Model",
     "ModelLoading": "Modele bağlanılıyor…",
     "NewChat": "Yeni sohbet",
     "NoEndpointURL": "Bu dağıtımın henüz bir uç nokta URL'si yok. Hazır olmasını bekleyin veya başka birini seçin.",

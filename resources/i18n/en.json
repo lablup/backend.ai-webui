@@ -4492,6 +4492,7 @@
     "ExampleStartSession": "How do I start a session?",
     "ExpandToDrawer": "Expand to side panel",
     "ManualUnavailable": "The user manual could not be loaded, so answers may be less accurate.",
+    "Model": "Model",
     "ModelLoading": "Connecting to the model…",
     "NewChat": "New chat",
     "NoEndpointURL": "This deployment has no endpoint URL yet. Wait until it is ready, or pick another one.",

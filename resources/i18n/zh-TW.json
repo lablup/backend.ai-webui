@@ -4511,6 +4511,7 @@
     "ExampleStartSession": "如何啟動工作階段？",
     "ExpandToDrawer": "展開為側邊面板",
     "ManualUnavailable": "無法載入使用者手冊，回答可能不夠準確。",
+    "Model": "模型",
     "ModelLoading": "正在連線模型…",
     "NewChat": "新對話",
     "NoEndpointURL": "此部署尚無端點 URL。請等待它就緒，或選擇其他部署。",

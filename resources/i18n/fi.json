@@ -4508,6 +4508,7 @@
     "ExampleStartSession": "Miten aloitan istunnon?",
     "ExpandToDrawer": "Laajenna sivupaneeliksi",
     "ManualUnavailable": "Käyttöopasta ei voitu ladata, joten vastaukset voivat olla epätarkempia.",
+    "Model": "Malli",
     "ModelLoading": "Yhdistetään malliin…",
     "NewChat": "Uusi keskustelu",
     "NoEndpointURL": "Tällä käyttöönotolla ei ole vielä päätepisteen URL-osoitetta. Odota, kunnes se on valmis, tai valitse toinen.",

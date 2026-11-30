@@ -224,6 +224,10 @@ interface WebUIAssistantChatProps {
   onChangeConnection: () => void;
   /** Whether an answer is being written, for the panel's working indicator. */
   onWorkingChange?: (isWorking: boolean) => void;
+  /** The model the user picked; the endpoint's first model when unset or no longer served. */
+  preferredModelId?: string;
+  /** The endpoint's model ids, for the panel's model picker. */
+  onModelsChange?: (modelIds: Array<string>) => void;
 }
 
 const styles = stylex.create({
@@ -237,6 +241,8 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   isVisible,
   onChangeConnection,
   onWorkingChange,
+  preferredModelId,
+  onModelsChange,
 }) => {
   'use memo';
 
@@ -280,7 +286,15 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     modelsQuery.error instanceof ModelsQueryError
       ? modelsQuery.error.detail
       : undefined;
-  const modelId = models[0]?.id;
+  const modelId =
+    models.find((model) => model.id === preferredModelId)?.id ?? models[0]?.id;
+  const modelIdsKey = models.map((model) => model.id).join('\n');
+  const reportModels = useEffectEvent(() =>
+    onModelsChange?.(models.map((model) => model.id)),
+  );
+  useEffect(() => {
+    reportModels();
+  }, [modelIdsKey]);
   const isTokenRejected = isAuthRejected(modelsError);
 
   // Tool calls when the endpoint takes them; otherwise the prompt-only answers below.

@@ -4507,6 +4507,7 @@
     "ExampleStartSession": "¿Cómo inicio una sesión?",
     "ExpandToDrawer": "Expandir al panel lateral",
     "ManualUnavailable": "No se pudo cargar el manual de usuario, por lo que las respuestas pueden ser menos precisas.",
+    "Model": "Modelo",
     "ModelLoading": "Conectando con el modelo…",
     "NewChat": "Nuevo chat",
     "NoEndpointURL": "Este despliegue aún no tiene URL de endpoint. Espere a que esté listo o elija otro.",

@@ -4509,6 +4509,7 @@
     "ExampleStartSession": "Làm thế nào để bắt đầu một phiên?",
     "ExpandToDrawer": "Mở rộng thành bảng bên",
     "ManualUnavailable": "Không thể tải hướng dẫn sử dụng nên câu trả lời có thể kém chính xác hơn.",
+    "Model": "Mô hình",
     "ModelLoading": "Đang kết nối tới mô hình…",
     "NewChat": "Cuộc trò chuyện mới",
     "NoEndpointURL": "Triển khai này chưa có URL endpoint. Hãy chờ đến khi sẵn sàng hoặc chọn triển khai khác.",
