@@ -830,7 +830,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         style={{
           flexShrink: 0,
           borderTop: '1px solid var(--color-border)',
-          padding: 'var(--spacing-3) var(--spacing-4)',
+          padding: 'var(--spacing-3) var(--spacing-4) var(--spacing-5)',
         }}
       >
         <ChatComposer

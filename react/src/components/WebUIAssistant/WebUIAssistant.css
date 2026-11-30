@@ -81,10 +81,8 @@
 
   /* Drawer mode: docked to the right edge, from under the header to the bottom. */
   .webui-assistant-panel[data-mode='drawer'] {
-    inset-block-start: var(
-      --webui-assistant-drawer-top,
-      calc(var(--webui-header-height, 60px) + var(--webui-titlebar-height, 0px))
-    );
+    /* Full height from the top of the window, as the notification drawer. */
+    inset-block-start: 0;
     inset-block-end: 0;
     inset-inline-end: 0;
     translate: none;
@@ -100,10 +98,6 @@
   /* Docked beside the content (BAIContentWithDrawerArea): full height next to the header, no shadow. */
   body:has(.main-layout-main-content.assistant-docked)
     .webui-assistant-panel[data-mode='drawer'] {
-    inset-block-start: var(
-      --webui-assistant-docked-top,
-      var(--webui-titlebar-height, 0px)
-    );
     box-shadow: none;
   }
 

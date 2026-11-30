@@ -132,24 +132,6 @@ const WebUIAssistantFloating: React.FC = () => {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const fabRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  // The drawer starts under the header, which banners above it push down.
-  const measureDrawerTop = () => {
-    const header = document.querySelector('[data-testid="webui-header"]');
-    const panelStyle = panelRef.current?.style;
-    if (!panelStyle) return;
-    // Docked beside the content it runs from the header's top; over it, from its bottom.
-    const rect = header?.getBoundingClientRect();
-    if (rect) {
-      panelStyle.setProperty(
-        '--webui-assistant-drawer-top',
-        `${rect.bottom}px`,
-      );
-      panelStyle.setProperty('--webui-assistant-docked-top', `${rect.top}px`);
-    } else {
-      panelStyle.removeProperty('--webui-assistant-drawer-top');
-      panelStyle.removeProperty('--webui-assistant-docked-top');
-    }
-  };
   const focusFabOnCloseRef = useRef(false);
   const closePanel = () => {
     // The button is hidden while the panel is open, so focus would fall to <body>.
@@ -211,37 +193,14 @@ const WebUIAssistantFloating: React.FC = () => {
     dragRef.current = null;
   };
 
-  const onLayoutChange = useEffectEvent(() => {
-    if (isDrawerMode) measureDrawerTop();
-  });
   const onPanelHidden = useEffectEvent(() => {
     if (!focusFabOnCloseRef.current) return;
     focusFabOnCloseRef.current = false;
     fabRef.current?.focus();
   });
   useLayoutEffect(() => {
-    if (!isPanelShown) {
-      onPanelHidden();
-      return;
-    }
-    if (!isDrawerMode) return;
-    measureDrawerTop();
-    window.addEventListener('resize', onLayoutChange);
-    // A banner shown or dismissed above the header resizes one of its ancestors.
-    const header = document.querySelector('[data-testid="webui-header"]');
-    const observer = new ResizeObserver(onLayoutChange);
-    for (
-      let node = header?.parentElement;
-      node && node !== document.body;
-      node = node.parentElement
-    ) {
-      observer.observe(node);
-    }
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', onLayoutChange);
-    };
-  }, [isPanelShown, isDrawerMode]);
+    if (!isPanelShown) onPanelHidden();
+  }, [isPanelShown]);
 
   const loadChunk = async (load: () => Promise<unknown>) => {
     try {
