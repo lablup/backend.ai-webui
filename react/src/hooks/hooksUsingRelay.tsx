@@ -7,8 +7,7 @@ import { hooksUsingRelay_ImageCanonicalNameQuery } from '../__generated__/hooksU
 import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_KeyPairQuery.graphql';
 import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
-import { SIGNED_32BIT_MAX_INT } from '../helper/const-vars';
-import { useUpdatableState } from 'backend.ai-ui';
+import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
 import { useCallback } from 'react';
 import { graphql, FetchPolicy, useLazyLoadQuery } from 'react-relay';
 

@@ -13,10 +13,7 @@ import { App } from '../../../app-shim';
 import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
-import {
-  CATALOG_FETCH_LIMIT,
-  SIGNED_32BIT_MAX_INT,
-} from '../../../helper/const-vars';
+import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -32,6 +29,7 @@ import {
   BAIModalProps,
   BAISkeleton,
   useBAILogger,
+  SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';

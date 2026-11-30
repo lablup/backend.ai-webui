@@ -17,7 +17,6 @@ import ProjectSelect from '../../../components/ProjectSelect';
 import TOTPActivateModal from '../../../components/TOTPActivateModalLazy';
 import { Form, FormInstance } from '../../../form-engine';
 import { isValidIPOrCidr } from '../../../helper';
-import { SIGNED_32BIT_MAX_INT } from '../../../helper/const-vars';
 import { roleFromV2 } from '../../../helper/userRole';
 import {
   useCurrentDomainValue,
@@ -55,6 +54,7 @@ import {
   useBAILogger,
   useToggle,
   useUpdatableState,
+  SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleAlert } from 'lucide-react';

@@ -9,7 +9,6 @@ import type {
 } from '../../../__generated__/KeypairResourcePolicyV2Query.graphql';
 import { App } from '../../../app-shim';
 import { convertToOrderBy } from '../../../helper';
-import { SIGNED_32BIT_MAX_INT } from '../../../helper/const-vars';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
 import { CSV_EXPORT_MAX_ROWS } from '../../../helper/pagedExport';
 import { useCurrentDomain } from '../../../hooks';
@@ -31,6 +30,7 @@ import {
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useFetchKey,
+  SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
