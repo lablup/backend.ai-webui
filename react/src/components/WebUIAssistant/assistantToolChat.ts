@@ -31,6 +31,7 @@ import * as _ from 'lodash-es';
  * cannot hold every list tool's description, so the list tools are left out.
  */
 export const ASSISTANT_PAGE_TOOLS = [
+  'bai_whoami',
   'bai_get_current_page',
   'bai_navigate',
   'bai_get_current_dashboard',
