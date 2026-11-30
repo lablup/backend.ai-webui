@@ -54,6 +54,7 @@ import {
   buildAssistantSystemPrompt,
   buildToolSystemPrompt,
   linkManualReferences,
+  tidyReferenceLinks,
   manualReferencesOf,
   type ManualReference,
   parseManualTarget,
@@ -898,7 +899,9 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
               thinking
             ) : text.trim() || !toolParts.length ? (
               <ChatMessageContent isStreaming={isMessageStreaming}>
-                {linkManualReferences(text, references ?? [])}
+                {tidyReferenceLinks(
+                  linkManualReferences(text, references ?? []),
+                )}
               </ChatMessageContent>
             ) : null}
           </ChatMessageBubble>

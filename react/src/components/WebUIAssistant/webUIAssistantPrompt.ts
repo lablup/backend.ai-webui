@@ -110,6 +110,20 @@ export function linkManualReferences(
   );
 }
 
+const LINK = String.raw`\[[^\]\n]+\]\([^()\s]*\)`;
+
+/**
+ * Drops the punctuation a model writes after its reference links (`[A](u). [B](u)`)
+ * and puts each link that stands alone on its own line.
+ */
+export function tidyReferenceLinks(text: string): string {
+  return text
+    .replace(new RegExp(`(${LINK})[.,;]+[ \t]+(?=${LINK})`, 'g'), '$1\n\n')
+    .replace(new RegExp(`(${LINK})[ \t]*[.,;]+[ \t]*$`, 'gm'), '$1')
+    .replace(/^[ \t]*[.,;]+[ \t]*(?:\n|$)/gm, '')
+    .replace(new RegExp(`^(${LINK})\n(?=${LINK})`, 'gm'), '$1\n\n');
+}
+
 /** Splits `https://…/<lang>/<page>.html#<anchor>` into the section key it points at. */
 export function parseManualTarget(
   url: string,

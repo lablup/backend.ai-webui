@@ -6,6 +6,7 @@ import {
   linkManualReferences,
   buildAssistantSystemPrompt,
   parseManualTarget,
+  tidyReferenceLinks,
 } from './webUIAssistantPrompt';
 
 const base = 'https://webui.docs.backend.ai/next/en/';
@@ -105,5 +106,27 @@ describe('linkManualReferences', () => {
       '- [1] [Start](https://docs/ko/session.html)\n- [7] Nowhere\nSee [1](x) and step [2] above.';
     expect(linkManualReferences(text, references)).toBe(text);
     expect(linkManualReferences('[1] A', [])).toBe('[1] A');
+  });
+});
+
+describe('tidyReferenceLinks', () => {
+  const a = '[Share storage folders](https://docs/en/vfolder.html#share)';
+  const b = '[Adjust permission](https://docs/en/vfolder.html#permission)';
+
+  it('drops the period between and after reference links', () => {
+    expect(tidyReferenceLinks(`References: ${a}. ${b}.`)).toBe(
+      `References: ${a}\n\n${b}`,
+    );
+    expect(tidyReferenceLinks(`${a}.\n${b}.`)).toBe(`${a}\n\n${b}`);
+    expect(tidyReferenceLinks(`- ${a},\n- ${b};`)).toBe(`- ${a}\n- ${b}`);
+  });
+
+  it('removes a line holding only punctuation', () => {
+    expect(tidyReferenceLinks(`${a}\n.\n${b}`)).toBe(`${a}\n\n${b}`);
+  });
+
+  it('leaves sentences and links inside a sentence alone', () => {
+    const text = `See ${a} for details, then save.\nDone.`;
+    expect(tidyReferenceLinks(text)).toBe(text);
   });
 });
