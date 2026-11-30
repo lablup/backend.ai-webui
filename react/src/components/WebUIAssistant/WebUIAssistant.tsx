@@ -134,8 +134,6 @@ const WebUIAssistantFloating: React.FC = () => {
       ? !connection.hasApiKey || !!apiKey
       : customBaseURLThisLoad === connection.baseURL);
   const isPanelShown = isOpen && isConnected;
-  // The open panel covers the button's corner; its header's close button takes over.
-  const isFabHidden = isPanelShown;
   const modeToggleLabel = isDrawerMode
     ? t('webuiAssistant.CollapseToFloating')
     : t('webuiAssistant.ExpandToDrawer');
@@ -256,6 +254,10 @@ const WebUIAssistantFloating: React.FC = () => {
   const isDrawerCovered = !!isDrawerMode && isNotificationOpen;
   const isDrawerShown = isPanelShown && !!isDrawerMode;
   const isFloatingShown = isPanelShown && !isDrawerMode;
+  // A visible panel covers the button's corner and its header's close button takes over; while
+  // notifications cover the drawer the button stays, and pressing it brings the drawer back.
+  const isPanelVisible = isPanelShown && !isDrawerCovered;
+  const isFabHidden = isPanelVisible;
   const [chatHost] = useState(() => {
     const host = document.createElement('div');
     host.className = 'webui-assistant-chat-host';
@@ -516,10 +518,10 @@ const WebUIAssistantFloating: React.FC = () => {
         variant="primary"
         size="lg"
         elevation="med"
-        icon={isPanelShown ? <X /> : <MessageCircle />}
-        label={isPanelShown ? t('button.Close') : t('webuiAssistant.Open')}
-        tooltip={isPanelShown ? undefined : title}
-        aria-expanded={isPanelShown}
+        icon={isPanelVisible ? <X /> : <MessageCircle />}
+        label={isPanelVisible ? t('button.Close') : t('webuiAssistant.Open')}
+        tooltip={isPanelVisible ? undefined : title}
+        aria-expanded={isPanelVisible}
         style={offsetStyle}
         onPointerDown={onFabPointerDown}
         onPointerMove={onFabPointerMove}
@@ -537,8 +539,12 @@ const WebUIAssistantFloating: React.FC = () => {
             }
             return;
           }
+          // One drawer on the edge at a time: the assistant's replaces the notification drawer.
+          if (isDrawerCovered) {
+            setNotificationOpen(false);
+            if (isOpen) return;
+          }
           if (!isOpen && !(await loadChunk(loadChat))) return;
-          if (!isOpen && isDrawerMode) setNotificationOpen(false);
           startTransition(() => setIsOpen((open) => !open));
         }}
       />
