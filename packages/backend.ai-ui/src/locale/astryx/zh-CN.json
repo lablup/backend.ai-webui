@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "{label}时间",
   "@astryx.dialog.close": "关闭",
   "@astryx.dropdownMenu.label": "菜单",
+  "@astryx.field.labelTooltip": "关于{label}",
   "@astryx.field.optional": "可选",
   "@astryx.field.required": "必填",
   "@astryx.fileInput.clearLabel": "清除 {label}",

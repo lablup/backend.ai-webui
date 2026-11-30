@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Kellonaika: {label}",
   "@astryx.dialog.close": "Sulje",
   "@astryx.dropdownMenu.label": "Valikko",
+  "@astryx.field.labelTooltip": "Tietoja: {label}",
   "@astryx.field.optional": "Valinnainen",
   "@astryx.field.required": "Pakollinen",
   "@astryx.fileInput.clearLabel": "Tyhjennä {label}",
