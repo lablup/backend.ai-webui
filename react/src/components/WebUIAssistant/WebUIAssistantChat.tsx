@@ -368,6 +368,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     agent: DashboardAgent,
     history: ReadonlyArray<ChatUIMessage>,
     request: string,
+    metadata: AssistantMessageMetadata,
     abortSignal?: AbortSignal,
   ): Promise<Response | null> => {
     let answer: string;
@@ -409,7 +410,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     )
       return null;
     if (effective.length) agent.propose(effective.map((item) => item.action));
-    return dashboardResponse(reply, { items }, answerMetadata());
+    return dashboardResponse(reply, { items }, metadata);
   };
 
   // ChatMessageList does not scroll on its own (ChatLayout does), so the panel follows growth here.
@@ -435,6 +436,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     transport: new DefaultChatTransport({
       api: apiBaseURL,
       fetch: useEventNotStable(async (_input, init) => {
+        const metadata = answerMetadata();
         const body = JSON.parse(init?.body as string);
         const uiMessages = ((body?.messages ?? []) as ChatUIMessage[]).filter(
           (message) => !metadataOf(message).notice,
@@ -459,7 +461,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             ),
             messages: textOnlyModelMessages(uiMessages),
             registry: pageToolRegistry,
-            startMetadata: answerMetadata(),
+            startMetadata: metadata,
             prefetch: prefetchFor(lastUser ? messageText(lastUser) : ''),
             searchManual: (query) => {
               if (!manualIndex) {
@@ -483,6 +485,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             dashboardAgent,
             uiMessages.slice(0, -1),
             messageText(lastUser),
+            metadata,
             init?.signal || undefined,
           );
           if (response) return response;
@@ -501,7 +504,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             manualBaseURL,
           }),
           startMetadata: {
-            ...answerMetadata(),
+            ...metadata,
             references: manualReferencesOf(excerpts ?? [], manualBaseURL),
           } satisfies AssistantMessageMetadata,
         });
@@ -594,25 +597,41 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   );
 
   /** A tool the answer called, with what it did in the user's language. */
-  const toolCallOf = (part: ToolPart): ChatToolCallItem => {
+  /** `isOpen`: the answer is still streaming, so a call without output is still running. */
+  const toolCallOf = (part: ToolPart, isOpen: boolean): ChatToolCallItem => {
     const name =
       part.type === 'dynamic-tool' ? part.toolName : getToolName(part);
     const call = { key: part.toolCallId, name };
     if (part.state === 'output-error') {
-      return { ...call, status: 'error', errorMessage: part.errorText };
-    }
-    if (part.state !== 'output-available') {
       return {
         ...call,
-        status: part.state === 'input-streaming' ? 'pending' : 'running',
+        status: 'error',
+        target: part.errorText,
+        errorMessage: part.errorText,
       };
+    }
+    if (part.state !== 'output-available') {
+      // A call cut off by Stop or a stream error never gets its output.
+      return isOpen
+        ? {
+            ...call,
+            status: part.state === 'input-streaming' ? 'pending' : 'running',
+          }
+        : { ...call, status: 'error' };
     }
     const input = (part.input ?? {}) as Record<string, unknown>;
     const output = (part.output ?? undefined) as
       Record<string, unknown> | undefined;
     const failure = (output?.error as { message?: string } | undefined)
       ?.message;
-    if (failure) return { ...call, status: 'error', errorMessage: failure };
+    if (failure) {
+      return {
+        ...call,
+        status: 'error',
+        target: failure,
+        errorMessage: failure,
+      };
+    }
     // The reasons are English for the model, which explains them in the user's language.
     const rejected = output?.rejected as Array<unknown> | undefined;
     const applied = Array.isArray(output?.applied)
@@ -624,14 +643,13 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       return {
         ...call,
         status: 'error',
+        target: t('webuiAssistant.ToolRejected'),
         errorMessage: t('webuiAssistant.ToolRejected'),
       };
     }
-    const stats = rejected?.length ? (
-      <Text size="sm" color="secondary">
-        {t('webuiAssistant.ToolRejected')}
-      </Text>
-    ) : undefined;
+    const stats = rejected?.length
+      ? t('webuiAssistant.ToolRejected')
+      : undefined;
     const target = (() => {
       switch (name) {
         case 'search_manual':
@@ -737,6 +755,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
       const metadata = metadataOf(message);
       const { dashboard, notice, references } = metadata;
       const toolParts = isUser ? [] : toolPartsOf(message);
+      const toolCalls = toolParts.map((part) =>
+        toolCallOf(part, isMessageStreaming),
+      );
+      const hasFailedCall = toolCalls.some((call) => call.status === 'error');
       if (notice) {
         return <ChatSystemMessage key={message.id}>{text}</ChatSystemMessage>;
       }
@@ -744,11 +766,18 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         <ChatMessage key={message.id} sender={isUser ? 'user' : 'assistant'}>
           <ChatMessageBubble
             metadata={
-              isMessageStreaming ? undefined : metadataView(message, metadata)
+              isMessageStreaming && !isUser
+                ? undefined
+                : metadataView(message, metadata)
             }
           >
             {toolParts.length > 0 ? (
-              <ChatToolCalls calls={toolParts.map(toolCallOf)} />
+              // Remounted when a call fails, so the group opens on the failure.
+              <ChatToolCalls
+                key={hasFailedCall ? 'failed' : 'ok'}
+                calls={toolCalls}
+                defaultIsExpanded={hasFailedCall}
+              />
             ) : null}
             {isUser ? (
               text
