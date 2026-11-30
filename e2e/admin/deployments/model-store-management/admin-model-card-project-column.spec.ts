@@ -29,13 +29,13 @@ async function setColumnVisible(
 
 const MODEL_CARD_COLUMNS_SETTING = 'table_column_overrides.AdminModelCard';
 
-// Hiding a default-hidden column stores no override for it, so this puts the
-// shared account back on the default; the write is debounced, so wait for it.
+// Puts the shared account back on the default-hidden column; a saved width may
+// remain, so only `hidden: false` counts as shown. The write is debounced.
 async function restoreModifiedAtDefault(page: Page): Promise<void> {
   const restored = waitForAccountSettingsWrite(page, (settings) => {
     const overrides = settings[MODEL_CARD_COLUMNS_SETTING] as
-      Record<string, unknown> | undefined;
-    return !overrides || !('updatedAt' in overrides);
+      Record<string, { hidden?: boolean } | undefined> | undefined;
+    return overrides?.updatedAt?.hidden !== false;
   });
   await setColumnVisible(page, 'Modified At', false);
   await restored;
