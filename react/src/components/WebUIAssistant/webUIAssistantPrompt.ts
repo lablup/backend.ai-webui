@@ -115,10 +115,11 @@ export function linkManualReferences(
 const LINK = String.raw`\[[^\]\n]+\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*(?:\s+"[^"\n]*")?\)`;
 // A line made only of links (after an optional bullet or a short `References:` label).
 const LINK_LINE = new RegExp(
-  String.raw`^([ \t]*(?:[-*][ \t]+)?)([^\[\]\n]{1,40}:[ \t]*)?((?:${LINK}[ \t]*[.,;]?[ \t]*)+)$`,
+  // One `[ \t]*` per gap: two around the optional punctuation backtrack exponentially.
+  String.raw`^( {0,3})((?:[-*][ \t]+)?)([^\[\]\n]{1,40}:[ \t]*)?((?:${LINK}[ \t]*(?:[.,;][ \t]*)?)+)$`,
 );
 const PUNCT_LINE = /^[ \t]*[.,;][ \t]*$/;
-const FENCE = /^[ \t]*(?:```|~~~)/;
+const FENCE = /^ {0,3}(```|~~~)/;
 
 /**
  * Puts each link of a links-only line on its own line, without the punctuation a
@@ -129,13 +130,19 @@ export function tidyReferenceLinks(text: string): string {
   const isLinkLine = (line?: string) => !!line && LINK_LINE.test(line);
   const out: string[] = [];
   let bareLinkBefore = false;
-  let inFence = false;
+  let fence: string | null = null;
   lines.forEach((line, i) => {
-    if (FENCE.test(line)) inFence = !inFence;
-    const match = inFence || FENCE.test(line) ? null : LINK_LINE.exec(line);
+    const fenceMark = FENCE.exec(line)?.[1];
+    if (fenceMark && (fence === null || fence === fenceMark)) {
+      fence = fence === null ? fenceMark : null;
+      bareLinkBefore = false;
+      out.push(line);
+      return;
+    }
+    const match = fence === null ? LINK_LINE.exec(line) : null;
     if (!match) {
       if (
-        !inFence &&
+        fence === null &&
         PUNCT_LINE.test(line) &&
         (isLinkLine(lines[i - 1]) || isLinkLine(lines[i + 1]))
       ) {
@@ -145,16 +152,20 @@ export function tidyReferenceLinks(text: string): string {
       out.push(line);
       return;
     }
-    const [, bullet, label, body] = match;
-    if (label) out.push(`${bullet}${label.trim()}`);
+    const [, indent, bullet, label, body] = match;
+    if (label) {
+      out.push(`${indent}${bullet}${label.trim()}`);
+      bareLinkBefore = true;
+    }
     for (const link of body.match(new RegExp(LINK, 'g')) ?? []) {
       if (bullet && !label) {
-        out.push(`${bullet}${link}`);
+        out.push(`${indent}${bullet}${link}`);
+        bareLinkBefore = false;
         continue;
       }
       // Two trailing spaces: a hard break, so consecutive links stay on separate lines.
       if (bareLinkBefore) out[out.length - 1] += '  ';
-      out.push(link);
+      out.push(`${indent}${link}`);
       bareLinkBefore = true;
     }
   });

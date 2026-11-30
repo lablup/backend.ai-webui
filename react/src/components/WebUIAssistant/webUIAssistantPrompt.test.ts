@@ -121,8 +121,10 @@ describe('tidyReferenceLinks', () => {
 
   it('puts each link of a links-only line on its own line, without punctuation', () => {
     expect(tidyReferenceLinks(`References: ${a}. ${b}.`)).toBe(
-      `References:\n${a}  \n${b}`,
+      `References:  \n${a}  \n${b}`,
     );
+    expect(tidyReferenceLinks(`  ${a}. ${b}.`)).toBe(`  ${a}  \n  ${b}`);
+    expect(tidyReferenceLinks(`${a}\n- ${b}\n${a}`)).toBe(`${a}\n- ${b}\n${a}`);
     expect(tidyReferenceLinks(`${a} . ${b}`)).toBe(`${a}  \n${b}`);
     expect(tidyReferenceLinks(`${a}.\n${b}.`)).toBe(`${a}  \n${b}`);
     expect(tidyReferenceLinks(`- ${a},\n- ${b};`)).toBe(`- ${a}\n- ${b}`);
@@ -140,7 +142,15 @@ describe('tidyReferenceLinks', () => {
   it('leaves prose and code alone', () => {
     const prose = `Open ${a}, ${b} or the list.\n1. Click ${a}.\nDone.`;
     expect(tidyReferenceLinks(prose)).toBe(prose);
-    const code = '```\n.\n' + a + '.\n```';
+    const code = '```\n.\n' + a + '.\n~~~\n' + b + '.\n```';
     expect(tidyReferenceLinks(code)).toBe(code);
+    expect(tidyReferenceLinks(`    ${a}.`)).toBe(`    ${a}.`);
+  });
+
+  it('answers quickly on a long line that is not a link line', () => {
+    const line = Array.from({ length: 30 }, () => a).join('   ') + ' x';
+    const started = performance.now();
+    expect(tidyReferenceLinks(line)).toBe(line);
+    expect(performance.now() - started).toBeLessThan(200);
   });
 });
