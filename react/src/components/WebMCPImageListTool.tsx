@@ -55,7 +55,7 @@ const normalizeArchitecture = (architecture: string) => {
 
 /**
  * The images the launcher's selector offers, narrowed by keyword (matched
- * against `namespace:tag`) and architecture, grouped by image name with the
+ * against `namespace:tag`) and architecture, grouped by `registry/namespace` with the
  * newest tag first in each group.
  */
 export const listImages = (
@@ -72,7 +72,14 @@ export const listImages = (
     : null;
   const sorted = _.compact(images)
     .filter((image) => {
-      if (!image.registry || !image.namespace || !image.tag) return false;
+      if (
+        !image.registry ||
+        !image.namespace ||
+        !image.tag ||
+        !image.architecture
+      ) {
+        return false;
+      }
       // The launcher hides private images too (`ImageEnvironmentSelectFormItems`).
       if (isPrivateImage(image)) return false;
       if (
@@ -87,6 +94,7 @@ export const listImages = (
     })
     .sort(
       (a, b) =>
+        (a.registry ?? '').localeCompare(b.registry ?? '') ||
         (a.namespace ?? '').localeCompare(b.namespace ?? '') ||
         compareImageVersions(
           b.tag?.split('-')?.[0] ?? '',
@@ -115,7 +123,7 @@ export const createListImagesTool = (
 ): WebMCPTool => ({
   name: 'bai_list_images',
   description:
-    'List the container images this user can pick in the session launcher, grouped by image name with the newest tag first in each group. Narrow with keyword (words matched against "namespace:tag", e.g. "python" or "vllm 0.9") and architecture (e.g. "x86_64" or "aarch64"). Returns { images: [{ image, name, tag, architecture, installed }], total, truncated }; when truncated, narrow the keyword. Pass an image value unchanged as bai_prepare_session\'s image; never guess image names.',
+    'List the container images this user can pick in the session launcher, grouped by registry/namespace with the newest tag first in each group. Narrow with keyword (words matched against "namespace:tag", e.g. "python" or "vllm 0.9") and architecture (e.g. "x86_64" or "aarch64"). Returns { images: [{ image, name, tag, architecture, installed }], total, truncated }; when truncated, narrow the keyword. Pass an image value unchanged as bai_prepare_session\'s image; never guess image names.',
   inputSchema: {
     type: 'object',
     properties: {

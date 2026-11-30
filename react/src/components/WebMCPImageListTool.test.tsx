@@ -88,6 +88,13 @@ describe('listImages', () => {
     ).toEqual(['aarch64']);
   });
 
+  it('leaves out images without an architecture, which have no exact name to pass on', () => {
+    expect(
+      listImages([image('stable/python', '3.11', { architecture: null })], {})
+        .images,
+    ).toEqual([]);
+  });
+
   it('reports the total and truncation when the limit cuts the list', () => {
     const result = listImages(IMAGES, { limit: 1 });
     expect(result.images).toHaveLength(1);
