@@ -57,14 +57,15 @@ sequenceDiagram
 - **First read**: 아직 어떤 caller도 쓰지 않았으면 atom이 storage를 동기적으로 읽으므로, 첫 render가 저장된 값을 갖는다.
 - **Write**: setter는 값의 JSON round trip 결과를 atom에 넣고 같은 호출에서 storage에도 쓴다. `index.html`이 React보다 먼저 storage를 읽기 때문이다. 값이 `undefined`이면 setter는 항목을 지운다.
 - **Refused write**: storage가 쓰기를 거부하면 atom은 마지막 caller가 unmount된 뒤에도 그 값을 유지하고, hook으로 다음 쓰기가 일어나면 바꾼다.
-- **Outside writes**: hook은 `storage` event를 듣지 않는다. caller가 하나라도 mount되어 있는 동안에는 모든 caller가 atom을 읽으므로, 다른 탭이나 다른 코드가 storage에 쓴 값은 읽지 않는다. 마지막 caller가 unmount된 뒤의 다음 mount는 storage를 다시 읽는다.
+- **Outside writes**: hook은 `storage` event를 듣지 않는다. caller가 하나라도 mount되어 있는 동안에는 모든 caller가 atom을 읽으므로, 다른 탭이나 다른 코드가 storage에 쓴 값은 읽지 않는다. mount된 caller가 없다가 첫 caller가 mount되면 atom이 storage를 다시 읽는다.
+- **Failure report**: hook은 실패한 storage 읽기, 쓰기, 삭제를 `console.error`로 알린다.
 - **Users**: `react/src/hooks/useThemeMode.tsx`의 `ThemeModeProvider`는 `useLocalStorageGlobalState`로 `themeMode`를 유지한다. `react/src/hooks/useCustomThemeConfig.tsx`의 `useThemeFamilyMirror`는 `useThemeFamilyGlobalState`로 family mirror를 유지한다.
 
 ### 2. `AccountThemeFamilyGate` writes the mirror
 
 - **Place**: `MainLayout`은 자신의 `<Suspense>` 안에서 gate로 `DismissSplashOnMount`, `PrefetchLabelableEntityTypes`, `SystemAdminScopeTheme`을 감싼다. gate는 `children`만 받는다.
 - **Routes without the gate**: `/` route만 `MainLayout`을 render한다. `/interactive-login`, `/cli-login`, `/edu-applauncher`, `/applauncher` route는 gate를 render하지 않고, 그 route의 `AstryxBrandTheme`은 mirror에 있는 family를 유지한다.
-- **Wait**: gate는 `useSuspendedBackendaiClient`를 호출하므로, sign-in이 `myAppConfigState`를 채운 뒤에 render된다(ADR 0033).
+- **Wait**: gate는 `useSuspendedBackendaiClient`를 호출하므로, sign-in이 `myAppConfigState`를 채운 뒤에 render된다(ADR 0033). `DismissSplashOnMount`와 `PrefetchLabelableEntityTypes`는 gate 아래에서 render되므로 따로 기다리지 않는다.
 - **Mirror access**: `useThemeFamilyMirror()`는 `readonly [string | undefined, (next: string | undefined) => void]`를 돌려준다. 값은 저장된 그대로의 family로, appearance document에 없는 family를 `useCustomThemeConfig`가 `default`로 바꾸기 전의 값이다.
 - **Write**: gate는 mirror를 `useMyAppConfig('userConfig', 'themeFamily')`와 비교한다. `useMyAppConfig`가 네 번째 항목으로 돌려주는 read status가 `loaded`이고 두 값이 다르면, effect가 계정의 family를 쓰고, 계정에 family가 없으면 `undefined`를 쓴다.
 - **Failed read**: read status가 `loaded`가 아니면 gate는 mirror를 유지하고 아무것도 쓰지 않는다.
@@ -75,6 +76,7 @@ sequenceDiagram
 
 - **Flag**: gate는 state `isShellAllowed`가 true인 동안에만 children을 render한다. mirror가 이미 계정의 family를 갖고 있거나 read status가 `loaded`가 아니면 이 state는 true로 시작한다.
 - **Later commit**: 그렇지 않으면, gate가 mirror와 계정의 family가 같은 상태로 render한 commit 뒤에 effect가 flag를 켠다. app-level `AstryxBrandTheme`은 같은 atom을 읽어 그 commit에 함께 바뀌므로, shell의 provider들이 mount되기 전에 brand CSS를 주입해 둔다.
+- **Transition**: effect는 `startTransition` 안에서 flag를 켠다. 그래서 첫 render에서 suspend하는 shell이 gate를 감싼 `<Suspense>`의 fallback을 다시 띄우지 않는다.
 - **One direction**: flag는 false로 돌아가지 않는다. 그래서 이후에 `userConfig.themeFamily`와 mirror가 달라져도 shell이 unmount되지 않는다.
 
 ### 4. Rules for code near the gate
@@ -90,6 +92,7 @@ sequenceDiagram
 - **Role in the app-level theme**: app-level `<Theme>`이 route scope에서 role을 받고 `SystemAdminScopeTheme`을 없애면, app-level에 provider가 하나만 남는다. 이 안은 기각한다. app-level `<Theme>`이 admin console에서 admin CSS를 주입하고 route가 project admin page로 바뀔 때 제거하는데, 그곳의 중첩 `AstryxAdminTheme`이 그 CSS를 아직 쓰기 때문이다.
 - **CSS-holding theme**: theme 이름마다 빈 `<Theme>`을 먼저 mount하면 그 `<Theme>`이 CSS를 주입하고 바뀌지 않는다. 이 안은 기각한다. 그 `<Theme>`이 각 이름의 다른 모든 사용자보다 먼저 mount될 때만 동작하는데 이를 검사하는 것이 없고, 사용자가 보지 않을 수도 있는 theme까지 build하기 때문이다.
 - **Reference-counted injection**: Astryx의 `Theme`, 또는 `@lablup/ui-common`에 둔 그 사본이, 어떤 `<Theme>`도 그 이름을 쓰지 않을 때만 theme의 CSS를 제거하면 모든 경우에서 순서 제약이 사라진다. 이 안은 기각한다. Astryx나 `@lablup/ui-common`을 바꿔야 하는데, 이 저장소만으로는 그 변경을 반영할 수 없기 때문이다.
+- **`atomWithStorage` from jotai**: `subscribe`가 없는 storage adapter를 준 `atomWithStorage`를 쓰면 직접 만든 atom을 더 적은 줄로 대신할 수 있다. 이 안은 기각한다. atom이 첫 subscriber를 얻을 때마다 storage를 다시 읽어서 storage가 거부한 값을 잃고, JSON round trip 결과가 아니라 caller가 준 값을 그대로 들기 때문이다. 두 동작을 모두 지키려면 같은 코드를 adapter 안으로 옮겨야 한다.
 - **Write during sign-in**: `connectViaGQL`이 component 없이 `setMyAppConfigs` 바로 뒤에 mirror를 쓸 수 있다. 이 안은 기각한다. `connectViaGQL`이 같은 호출에서 client를 준비 상태로 만들므로, app-level provider의 commit과 shell의 mount 순서가 React가 두 update를 schedule하는 방식에 달리고, 어느 component의 코드에도 그 순서가 드러나지 않기 때문이다.
 
 ## Consequences
