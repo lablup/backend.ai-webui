@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Giờ của {label}",
   "@astryx.dialog.close": "Đóng",
   "@astryx.dropdownMenu.label": "Menu",
+  "@astryx.field.labelTooltip": "Giới thiệu về {label}",
   "@astryx.field.optional": "Tùy chọn",
   "@astryx.field.required": "Bắt buộc",
   "@astryx.fileInput.clearLabel": "Xóa {label}",

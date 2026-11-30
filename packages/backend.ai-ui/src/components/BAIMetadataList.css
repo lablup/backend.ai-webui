@@ -3,38 +3,15 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
  `BAIMetadataList` paint: a lightened item label and top-aligned side labels
- (always), plus the `bordered` variant — outer frame + a 1px rule between
- items, on the list's own layout (no forced side labels, no label-column
- fill).
+ (always), plus the opt-in `bordered` variant. CSS over the `.astryx-*`
+ surface because `MetadataList` reflects only `columns`/`orientation`, so a
+ theme variant cannot target bordered lists; unlayered, so it beats Astryx's
+ `@layer astryx-base` atomics.
 
- ## Why CSS, not a theme variant
-
- `defineTheme({ components })` can't express it: a custom variant key only
- renders if the component reflects that prop, and `MetadataList` reflects
- `columns`/`orientation` only; `metadata-list-item.base` is flat per-component,
- so it would repaint every list, but bordered is opt-in. So this uses
- `className` + tokens over the stable `.astryx-*` surface (the preferred
- surface for new CSS). The rules are unlayered, so they win over Astryx's
- `@layer astryx-base` atomics without `!important`.
-
- ## How the rules are drawn
-
- The `<dl>` is a GRID, and its last row is not addressable (with `columns={2}`
- a row holds several cells, so no `:nth-last-of-type()` formula drops the final
- row's rule without hard-coding the column count). So the frame and rules are
- painted as the GRID GAP: the `<dl>` takes `--color-border` as its background
- plus a 1px gap, and every direct grid child covers it with an opaque fill.
- What shows through is exactly a 1px lattice, for any column count and any
- number of rows; the outer frame is a 1px border. Cells need an OPAQUE fill
- (`--bai-metadata-list-cell-bg`, default `--color-background-card`); override
- it when the list sits on a surface that is not card-coloured.
-
- The direct grid child differs by layout — the item wrapper `<div>` for stacked
- labels (multi-column default), the `<dt>`/`<dd>` pair for side labels — so the
- cell rule targets `> dl > *` rather than a specific tag.
-
- Cell padding: `--spacing-4`/`--spacing-6` (16/24px), stepped down by `size`
- to 12/24 (`middle`) and 8/16 (`small`).
+ Bordered: the last grid row is not addressable for any column count, so the
+ inner rules are the GRID GAP showing the `<dl>`'s `--color-border` background
+ between opaque cells (`--bai-metadata-list-cell-bg`; override it off a card
+ surface), and the outer frame is a 1px border.
 */
 
 /* Label tone. Astryx paints `dt` at `--color-text-secondary` (alpha .65), which

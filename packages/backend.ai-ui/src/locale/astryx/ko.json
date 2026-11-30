@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "{label} 시각",
   "@astryx.dialog.close": "닫기",
   "@astryx.dropdownMenu.label": "메뉴",
+  "@astryx.field.labelTooltip": "{label} 정보",
   "@astryx.field.optional": "선택",
   "@astryx.field.required": "필수",
   "@astryx.fileInput.clearLabel": "{label} 지우기",

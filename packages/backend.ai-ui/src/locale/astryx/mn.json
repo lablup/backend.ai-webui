@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "{label}-ийн цаг",
   "@astryx.dialog.close": "Хаах",
   "@astryx.dropdownMenu.label": "Цэс",
+  "@astryx.field.labelTooltip": "{label}-ийн тухай",
   "@astryx.field.optional": "Сонголтоор",
   "@astryx.field.required": "Заавал",
   "@astryx.fileInput.clearLabel": "{label}-г цэвэрлэх",

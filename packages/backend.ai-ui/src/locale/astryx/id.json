@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Waktu {label}",
   "@astryx.dialog.close": "Tutup",
   "@astryx.dropdownMenu.label": "Menu",
+  "@astryx.field.labelTooltip": "Tentang {label}",
   "@astryx.field.optional": "Opsional",
   "@astryx.field.required": "Wajib",
   "@astryx.fileInput.clearLabel": "Hapus {label}",
