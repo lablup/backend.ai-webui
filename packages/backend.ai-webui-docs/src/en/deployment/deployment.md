@@ -193,7 +193,7 @@ Key fields in the **Model Loading** tab:
 
 **SGLang Runtime Parameters**
 
-![=648px](../images/service_launcher_runtime_params_sglang.png)
+![=752px](../images/service_launcher_runtime_params_sglang.png)
 
 SGLang provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning**, and others.
 
@@ -611,6 +611,10 @@ Each row has an **Apply** button and a **More** menu.
 
 - **Apply**: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.
 - **New revision based on this**: Available from the **More** menu. It opens the Add Revision modal pre-filled with that revision's settings, so you can quickly modify and redeploy it.
+
+To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
+
+<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
 
 - A green **Current** tag marks the revision that is currently active.
 - A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.
