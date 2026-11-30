@@ -55,7 +55,6 @@ const node = (
     architecture,
   },
   metadata: {
-    sizeBytes: 1024,
     lastUsedAt: null,
     tags: [{ key: 'python', value: '3.11' }],
     labels,
@@ -157,7 +156,6 @@ describe('listImages', () => {
       versions: { python: '3.11' },
       accelerators: ['cuda'],
       resourceLimits: { mem: { min: '1g', max: '' } },
-      sizeBytes: 1024,
       lastUsedAt: null,
     });
     // The private image is left out, as the launcher does.
@@ -290,6 +288,28 @@ describe('WebMCPImageListTool', () => {
           apps: ['jupyter', 'vscode'],
         },
       ],
+    });
+  });
+
+  it('reports an error, not an empty list, when a field error nulls the connection', async () => {
+    const environment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <BAIWebMCPProvider enabled>
+          <WebMCPImageListTool />
+        </BAIWebMCPProvider>
+      </RelayEnvironmentProvider>,
+    );
+    await waitFor(() => expect(registerTool).toHaveBeenCalled());
+    const pending = registerTool.mock.calls[0][0].execute({});
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    environment.mock.resolve(environment.mock.getMostRecentOperation(), {
+      data: { scopedImagesV2: null },
+    });
+    expect(await pending).toMatchObject({
+      error: { code: 'execution_failed' },
     });
   });
 });

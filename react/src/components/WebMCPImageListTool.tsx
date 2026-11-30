@@ -33,7 +33,6 @@ export interface ListedImage {
   accelerators: ReadonlyArray<string>;
   /** Per resource slot, the `min`/`max` the image asks for (`max` empty when unbounded). */
   resourceLimits: Record<string, { min: string; max: string }>;
-  sizeBytes: number;
   lastUsedAt: string | null;
 }
 
@@ -118,7 +117,6 @@ export const toListedImage = (node: ImageNode): ListedImage => {
         { min, max },
       ]),
     ),
-    sizeBytes: node.metadata.sizeBytes,
     lastUsedAt: node.metadata.lastUsedAt ?? null,
   };
 };
@@ -213,7 +211,7 @@ export const createListImagesTool = (
 ): WebMCPTool => ({
   name: 'bai_list_images',
   description:
-    'List the container images this user can pick for a session in the current project, grouped by registry/namespace with the newest tag first in each group. Narrow with keyword (every word must appear in the image path or tag, e.g. "python" or "vllm 0.9") and architecture (e.g. "x86_64" or "aarch64"). Returns { images: [{ image, name, tag, architecture, apps, versions, accelerators, resourceLimits, sizeBytes, lastUsedAt }], total, truncated }: apps are the apps a session can open (e.g. jupyter, vscode), versions the parsed tag components (e.g. python, cuda), accelerators the supported accelerator types, resourceLimits the min/max per resource slot. When truncated, narrow the keyword. Pass an image value unchanged as bai_prepare_session\'s image; never guess image names.',
+    'List the container images this user can pick for a session in the current project, grouped by registry/namespace with the newest tag first in each group. Narrow with keyword (every word must appear in the image path or tag, e.g. "python" or "vllm 0.9") and architecture (e.g. "x86_64" or "aarch64"). Returns { images: [{ image, name, tag, architecture, apps, versions, accelerators, resourceLimits, lastUsedAt }], total, truncated }: apps are the apps a session can open (e.g. jupyter, vscode), versions the parsed tag components (e.g. python, cuda), accelerators the supported accelerator types, resourceLimits the min/max per resource slot. When truncated, narrow the keyword. Pass an image value unchanged as bai_prepare_session\'s image; never guess image names.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -297,7 +295,6 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
                   architecture
                 }
                 metadata {
-                  sizeBytes
                   lastUsedAt
                   tags {
                     key
@@ -329,6 +326,10 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
       { fetchPolicy: 'network-only' },
     ).toPromise();
     const connection = result?.scopedImagesV2;
+    // A field error nulls the whole connection; report it instead of "no images".
+    if (!connection) {
+      throw new Error('The image list could not be read from the server.');
+    }
     return {
       nodes: _.map(connection?.edges, 'node'),
       count: connection?.count ?? 0,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9a8f8137782c4c33f75772d277edfdcd>>
+ * @generated SignedSource<<26acd73b7a7a32d185de74b5d2441ac8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -142,7 +142,6 @@ export type WebMCPImageListToolQuery$data = {
             readonly value: string;
           }>;
           readonly lastUsedAt: string | null | undefined;
-          readonly sizeBytes: number;
           readonly tags: ReadonlyArray<{
             readonly key: string;
             readonly value: string;
@@ -311,13 +310,6 @@ v5 = [
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "sizeBytes",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
                     "name": "lastUsedAt",
                     "storageKey": null
                   },
@@ -424,16 +416,16 @@ return {
     "selections": (v5/*: any*/)
   },
   "params": {
-    "cacheID": "d0406c32bddbbb7804075d7deb5d56f8",
+    "cacheID": "5519db0e418ade15a003781a7df957f4",
     "id": null,
     "metadata": {},
     "name": "WebMCPImageListToolQuery",
     "operationKind": "query",
-    "text": "query WebMCPImageListToolQuery(\n  $scope: ImageSearchScope!\n  $filter: ImageV2Filter\n  $limit: Int!\n) {\n  scopedImagesV2(scope: $scope, filter: $filter, orderBy: [{field: IMAGE, direction: ASC}, {field: TAG, direction: DESC}], limit: $limit) {\n    count\n    edges {\n      node {\n        id\n        identity {\n          canonicalName\n          namespace\n          architecture\n        }\n        metadata {\n          sizeBytes\n          lastUsedAt\n          tags {\n            key\n            value\n          }\n          labels {\n            key\n            value\n          }\n        }\n        requirements {\n          supportedAccelerators\n          resourceLimits {\n            key\n            min\n            max\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query WebMCPImageListToolQuery(\n  $scope: ImageSearchScope!\n  $filter: ImageV2Filter\n  $limit: Int!\n) {\n  scopedImagesV2(scope: $scope, filter: $filter, orderBy: [{field: IMAGE, direction: ASC}, {field: TAG, direction: DESC}], limit: $limit) {\n    count\n    edges {\n      node {\n        id\n        identity {\n          canonicalName\n          namespace\n          architecture\n        }\n        metadata {\n          lastUsedAt\n          tags {\n            key\n            value\n          }\n          labels {\n            key\n            value\n          }\n        }\n        requirements {\n          supportedAccelerators\n          resourceLimits {\n            key\n            min\n            max\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3e121be176c231adfa42c034aaf81088";
+(node as any).hash = "c9bd6c3903f5e564eac09276055fa1ba";
 
 export default node;
