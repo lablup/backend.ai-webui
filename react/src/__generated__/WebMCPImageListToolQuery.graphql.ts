@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1131193e758766c4340a91350a600bdb>>
+ * @generated SignedSource<<47d998192ebbce56287050dd409333d3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,6 +15,7 @@ export type WebMCPImageListToolQuery$variables = {
 export type WebMCPImageListToolQuery$data = {
   readonly images: ReadonlyArray<{
     readonly architecture: string | null | undefined;
+    readonly id: string | null | undefined;
     readonly installed: boolean | null | undefined;
     readonly labels: ReadonlyArray<{
       readonly key: string | null | undefined;
@@ -53,6 +54,13 @@ v1 = [
     "name": "images",
     "plural": true,
     "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
       {
         "alias": null,
         "args": null,
@@ -135,16 +143,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "14e5e01db3d7cfb653ac998dfe46c0de",
+    "cacheID": "926ec81aa47923b692630582d021a9e5",
     "id": null,
     "metadata": {},
     "name": "WebMCPImageListToolQuery",
     "operationKind": "query",
-    "text": "query WebMCPImageListToolQuery(\n  $installed: Boolean\n) {\n  images(is_installed: $installed) {\n    registry\n    namespace\n    tag\n    architecture\n    installed\n    labels {\n      key\n      value\n    }\n  }\n}\n"
+    "text": "query WebMCPImageListToolQuery(\n  $installed: Boolean\n) {\n  images(is_installed: $installed) {\n    id\n    registry\n    namespace\n    tag\n    architecture\n    installed\n    labels {\n      key\n      value\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "17967ca3cf9b7715b0215be82209f90d";
+(node as any).hash = "40aa2d9f59c9bb38aba1b97458a8b3b3";
 
 export default node;
