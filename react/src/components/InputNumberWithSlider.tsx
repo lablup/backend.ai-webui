@@ -203,6 +203,8 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
             min={min}
             step={step ?? undefined}
             hasNumberSteppers
+            // Without allowClear an emptied field keeps its number, so a clear button would do nothing.
+            hasClear={!!allowClear}
             disabled={isDisabled}
             value={displayValue ?? null}
             placeholder={inputNumberProps?.placeholder}

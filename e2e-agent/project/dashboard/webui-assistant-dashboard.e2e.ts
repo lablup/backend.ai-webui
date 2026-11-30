@@ -10,7 +10,7 @@ test(
   async ({ app, agent }) => {
     await app.open("/dashboard");
     await agent.act(
-      "Open the WebUI Assistant from the round button at the bottom right",
+      "Open the WebUI Assistant from its button in the header",
     );
     await agent.act('Send "Hide the resource presets card" in the chat');
     await agent.act('Send "Add a table of running interactive sessions"');
@@ -29,7 +29,7 @@ test(
   async ({ app, agent }) => {
     await app.open("/dashboard");
     await agent.act(
-      "Open the WebUI Assistant from the round button at the bottom right",
+      "Open the WebUI Assistant from its button in the header",
     );
     await agent.act('Press the example "How do I start a session?"');
   },
@@ -45,7 +45,7 @@ test(
   async ({ app, agent }) => {
     await app.open("/admin/dashboard");
     await agent.act(
-      "Open the WebUI Assistant from the round button at the bottom right",
+      "Open the WebUI Assistant from its button in the header",
     );
     await agent.act(
       'Send "Create a board named Incidents with pending sessions and scheduling failures"',

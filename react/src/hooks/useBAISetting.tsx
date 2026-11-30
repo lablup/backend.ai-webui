@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { ChatParameters } from '../components/Chat/ChatModel';
 import { jotaiStore } from '../components/DefaultProviders';
 import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
@@ -50,8 +51,13 @@ export interface UserSettings {
   experimental_session_resource_grid?: boolean;
   /** Header session monitor (chip, polling, idle alerts); default off. */
   experimental_session_monitor?: boolean;
-  /** Floating WebUI Assistant chat; default off. */
+  /** WebUI Assistant chat drawer, opened from the header; default off. */
   experimental_webui_assistant?: boolean;
+  /** The model the WebUI Assistant answers with; unset means the endpoint's first. */
+  webui_assistant_model_id?: string;
+  /** Sampling parameters for the WebUI Assistant, sent only while the switch is on. */
+  webui_assistant_parameters?: ChatParameters;
+  webui_assistant_using_parameters?: boolean;
   extra_ai_agents?: Array<AgentProfile>;
   agent_endpoints?: AgentEndpointBindings;
   session_metrics_board_items?: Array<Omit<BAIBoardItem, 'data'>>;
