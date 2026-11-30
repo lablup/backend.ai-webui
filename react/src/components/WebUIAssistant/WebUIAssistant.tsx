@@ -40,11 +40,11 @@ import {
 import { useAtom, useSetAtom } from 'jotai';
 import {
   Check,
-  EllipsisVertical,
   MessageCircle,
   PanelRightOpen,
   PictureInPicture2,
   PlugZap,
+  Sparkles,
   Plus,
   X,
 } from 'lucide-react';
@@ -300,17 +300,6 @@ const WebUIAssistantFloating: React.FC = () => {
           })
         }
       />
-      <Suspense fallback={null}>
-        <ChatParametersButton
-          size="sm"
-          parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
-          usingParameters={!!usingParameters}
-          onChangeParameter={(nextUsing, nextParameters) => {
-            setUsingParameters(nextUsing);
-            setParameters(nextParameters);
-          }}
-        />
-      </Suspense>
       <IconButton
         variant="ghost"
         size="sm"
@@ -329,14 +318,19 @@ const WebUIAssistantFloating: React.FC = () => {
           setIsDrawerMode(!isDrawerMode);
         }}
       />
+    </BAIFlex>
+  );
+  // Inside the composer, below the input: the model picker (with the connection change) and parameters.
+  const composerActions = (
+    <BAIFlex align="center" gap="xxs">
       <DropdownMenu
         button={{
-          label: t('button.More'),
-          icon: <EllipsisVertical size="1em" />,
-          isIconOnly: true,
+          label: activeModelId ?? t('webuiAssistant.Model'),
+          icon: <Sparkles size="1em" />,
           variant: 'ghost',
+          size: 'sm',
+          'data-testid': 'webui-assistant-model-select',
         }}
-        hasChevron={false}
       >
         {modelIds.length > 0 && (
           <>
@@ -361,6 +355,17 @@ const WebUIAssistantFloating: React.FC = () => {
           onClick={() => void openConnectModal()}
         />
       </DropdownMenu>
+      <Suspense fallback={null}>
+        <ChatParametersButton
+          size="sm"
+          parameters={parameters ?? DEFAULT_CHAT_PARAMETERS}
+          usingParameters={!!usingParameters}
+          onChangeParameter={(nextUsing, nextParameters) => {
+            setUsingParameters(nextUsing);
+            setParameters(nextParameters);
+          }}
+        />
+      </Suspense>
     </BAIFlex>
   );
   // Rendered once into a detached host that the floating panel or the drawer adopts,
@@ -392,6 +397,7 @@ const WebUIAssistantFloating: React.FC = () => {
               preferredModelId={preferredModelId}
               onModelsChange={setModelIds}
               parameters={usingParameters ? parameters : undefined}
+              composerActions={composerActions}
             />
           </BAIErrorBoundary>
         ))}

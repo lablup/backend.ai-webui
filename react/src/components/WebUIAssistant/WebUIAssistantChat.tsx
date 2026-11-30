@@ -228,8 +228,10 @@ interface WebUIAssistantChatProps {
   preferredModelId?: string;
   /** The endpoint's model ids, for the panel's model picker. */
   onModelsChange?: (modelIds: Array<string>) => void;
-  /** Sampling parameters the user set (Parameters in the panel's more menu). */
+  /** Sampling parameters the user set (the parameters button below the input). */
   parameters?: object;
+  /** The panel's controls shown inside the composer, below the input (model, parameters). */
+  composerActions?: React.ReactNode;
 }
 
 const styles = stylex.create({
@@ -246,6 +248,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   preferredModelId,
   onModelsChange,
   parameters,
+  composerActions,
 }) => {
   'use memo';
 
@@ -853,6 +856,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           }
           isStopShown={isStreaming}
           onStop={stop}
+          footerActions={composerActions}
           onSubmit={(value) => {
             if (value.trim()) sendMessage({ text: value });
           }}
