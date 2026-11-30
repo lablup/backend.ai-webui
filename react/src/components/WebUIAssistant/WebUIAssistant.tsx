@@ -13,7 +13,6 @@ import BAIErrorBoundary from '../BAIErrorBoundary';
 import { DEFAULT_CHAT_PARAMETERS } from '../Chat/ChatModel';
 import { useCustomEndpointApiKey } from '../Chat/customEndpointKeyStore';
 import { useCurrentLanguage } from '../DefaultProviders';
-import { DRAWER_WIDTH as NOTIFICATION_DRAWER_WIDTH } from '../WEBUINotificationDrawer';
 import './WebUIAssistant.css';
 import WebUIAssistantKeyRestorer from './WebUIAssistantKeyRestorer';
 import { useCustomConnectionThisLoad } from './customConnectionThisLoad';
@@ -69,6 +68,8 @@ const loadChat = () => import('./WebUIAssistantChat');
 const loadConnectModal = () => import('./WebUIAssistantConnectModal');
 const WebUIAssistantChat = lazy(loadChat);
 const WebUIAssistantConnectModal = lazy(loadConnectModal);
+// The floating panel's width; `--webui-assistant-drawer-width` in WebUIAssistant.css mirrors it.
+const ASSISTANT_DRAWER_WIDTH = 400;
 // Lazy: the sliders module builds its labels with `t` when it loads, which must be after i18n.
 const ChatParametersSliders = lazy(() =>
   import('../Chat/ChatParametersSliders').then((module) => ({
@@ -480,12 +481,12 @@ const WebUIAssistantFloating: React.FC = () => {
           <div ref={adoptChatHost} className="webui-assistant-chat-slot" />
         )}
       </BAIFlex>
-      {/* The side panel is the notification drawer's own component, at its width. */}
+      {/* The side panel is the notification drawer's own component. */}
       <BAIDrawer
         open={isDrawerShown && !isDrawerCovered}
         onClose={closePanel}
         side="end"
-        size={NOTIFICATION_DRAWER_WIDTH}
+        size={ASSISTANT_DRAWER_WIDTH}
         hasScrim={false}
         title={title}
         label={title}

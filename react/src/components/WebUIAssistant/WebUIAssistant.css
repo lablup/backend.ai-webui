@@ -16,8 +16,8 @@
       400px,
       calc(100vw - var(--webui-assistant-inset) * 2)
     );
-    /* The notification drawer's width (WEBUINotificationDrawer DRAWER_WIDTH). */
-    --webui-assistant-drawer-width: min(280px, 100vw);
+    /* Mirrors ASSISTANT_DRAWER_WIDTH in WebUIAssistant.tsx; the content area reserves it. */
+    --webui-assistant-drawer-width: min(400px, 100vw);
   }
 
   .webui-assistant-fab {
