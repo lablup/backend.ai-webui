@@ -4,7 +4,7 @@
 
  The chat panel sits on the ladder's `assistant` rung and the floating button on
  `assistantButton` (packages/backend.ai-ui/src/styles/zIndexLadder.ts): the
- button stays above notifications, and the user drags it (the panel follows).
+ button stays above notifications and the user drags it; the open panel hides it.
 */
 @layer components {
   :root {
@@ -12,6 +12,10 @@
     --webui-assistant-inset: var(--spacing-6);
     --webui-assistant-dx: 0px;
     --webui-assistant-dy: 0px;
+    --webui-assistant-panel-width: min(
+      400px,
+      calc(100vw - var(--webui-assistant-inset) * 2)
+    );
     /* The notification drawer's width (WEBUINotificationDrawer DRAWER_WIDTH). */
     --webui-assistant-drawer-width: min(280px, 100vw);
   }
@@ -48,86 +52,31 @@
   }
 
   .webui-assistant-panel {
-    --webui-assistant-panel-bottom: calc(
-      var(--webui-assistant-inset) + var(--webui-assistant-fab-size) +
-        var(--spacing-3)
-    );
-    --webui-assistant-panel-width: min(
-      400px,
-      calc(100vw - var(--webui-assistant-inset) * 2)
-    );
     --webui-assistant-panel-height: max(
       320px,
       min(
-        600px,
+        640px,
         calc(
           100dvh - var(--webui-header-height, 60px) -
-            var(--webui-assistant-fab-size) - var(--spacing-6) * 3
+            var(--webui-titlebar-height, 0px) - var(--spacing-6)
         )
       )
     );
+    /* Floating: flush with the bottom of the window, at the right inset (the button hides while open). */
     position: fixed;
-    inset-block-end: calc(
-      var(--webui-assistant-panel-bottom) + env(safe-area-inset-bottom, 0px)
-    );
+    inset-block-end: 0;
     inset-inline-end: calc(
       var(--webui-assistant-inset) + env(safe-area-inset-right, 0px)
     );
     z-index: var(--bai-z-assistant);
     width: var(--webui-assistant-panel-width);
     height: var(--webui-assistant-panel-height);
-    /* Follows the button, but stays inside the viewport. */
-    translate: clamp(
-        calc(
-          var(--webui-assistant-panel-width) + var(--webui-assistant-inset) -
-            100vw
-        ),
-        var(--webui-assistant-dx),
-        var(--webui-assistant-inset)
-      )
-      clamp(
-        min(
-          calc(
-            var(--webui-assistant-panel-height) +
-              var(--webui-assistant-panel-bottom) +
-              var(--webui-header-height, 60px) +
-              var(--webui-titlebar-height, 0px) - 100dvh
-          ),
-          var(--webui-assistant-panel-bottom)
-        ),
-        var(--webui-assistant-dy),
-        var(--webui-assistant-panel-bottom)
-      );
+    padding-block-end: env(safe-area-inset-bottom, 0px);
     overflow: hidden;
     background: var(--color-background-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-container);
+    border-start-start-radius: var(--radius-container);
+    border-start-end-radius: var(--radius-container);
     box-shadow: var(--shadow-high);
-  }
-
-  /* Below the button: its top sits a gap under the button's bottom edge, under the header. */
-  .webui-assistant-panel[data-below] {
-    inset-block-start: 0;
-    inset-block-end: auto;
-    translate: clamp(
-        calc(
-          var(--webui-assistant-panel-width) + var(--webui-assistant-inset) -
-            100vw
-        ),
-        var(--webui-assistant-dx),
-        var(--webui-assistant-inset)
-      )
-      clamp(
-        calc(
-          var(--webui-header-height, 60px) + var(--webui-titlebar-height, 0px)
-        ),
-        calc(
-          100dvh - var(--webui-assistant-inset) -
-            env(safe-area-inset-bottom, 0px) + var(--webui-assistant-dy) +
-            var(--spacing-3)
-        ),
-        calc(100dvh - var(--webui-assistant-panel-height))
-      );
   }
 
   /* Drawer mode: docked to the right edge, from under the header to the bottom. */

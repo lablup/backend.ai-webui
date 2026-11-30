@@ -29,11 +29,11 @@ import { BAIFlex, BAIUnmountAfterClose, useBAILogger } from 'backend.ai-ui';
 import { useAtom, useSetAtom } from 'jotai';
 import {
   EllipsisVertical,
-  EraserIcon,
   MessageCircle,
   PanelRightOpen,
   PictureInPicture2,
   PlugZap,
+  Plus,
   X,
 } from 'lucide-react';
 import {
@@ -97,8 +97,8 @@ const WebUIAssistantFloating: React.FC = () => {
       ? !connection.hasApiKey || !!apiKey
       : customBaseURLThisLoad === connection.baseURL);
   const isPanelShown = isOpen && isConnected;
-  // The drawer covers the button's corner, so its header carries the close button instead.
-  const isFabHidden = isPanelShown && !!isDrawerMode;
+  // The open panel covers the button's corner; its header's close button takes over.
+  const isFabHidden = isPanelShown;
   const modeToggleLabel = isDrawerMode
     ? t('webuiAssistant.CollapseToFloating')
     : t('webuiAssistant.ExpandToDrawer');
@@ -119,31 +119,10 @@ const WebUIAssistantFloating: React.FC = () => {
     moved: boolean;
   } | null>(null);
   const wasDraggedRef = useRef(false);
-  // How far the user dragged the button from its corner; the panel follows it.
+  // How far the user dragged the button from its corner.
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  // The panel opens below the button when there is no room for it above.
-  const [isPanelBelow, setIsPanelBelow] = useState(false);
   const fabRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const updatePanelSide = () => {
-    const rect = fabRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const rootStyle = getComputedStyle(document.body);
-    const top =
-      (Number.parseFloat(rootStyle.getPropertyValue('--webui-header-height')) ||
-        60) +
-      (Number.parseFloat(
-        rootStyle.getPropertyValue('--webui-titlebar-height'),
-      ) || 0);
-    const gap = 12;
-    // A hidden panel has no height; the fallback mirrors the CSS formula.
-    const panelHeight =
-      panelRef.current?.offsetHeight ||
-      Math.min(600, Math.max(320, window.innerHeight - top - 120));
-    const roomAbove = rect.top - top - gap;
-    const roomBelow = window.innerHeight - rect.bottom - gap;
-    setIsPanelBelow(roomAbove < panelHeight && roomBelow > roomAbove);
-  };
   // The drawer starts under the header, which banners above it push down.
   const measureDrawerTop = () => {
     const header = document.querySelector('[data-testid="webui-header"]');
@@ -164,8 +143,8 @@ const WebUIAssistantFloating: React.FC = () => {
   };
   const focusFabOnCloseRef = useRef(false);
   const closePanel = () => {
-    // In drawer mode the button is hidden while open, so focus would fall to <body>.
-    focusFabOnCloseRef.current = isPanelShown && !!isDrawerMode;
+    // The button is hidden while the panel is open, so focus would fall to <body>.
+    focusFabOnCloseRef.current = isPanelShown;
     setIsOpen(false);
   };
   const offsetStyle = {
@@ -215,7 +194,6 @@ const WebUIAssistantFloating: React.FC = () => {
     if (dragRef.current?.pointerId !== event.pointerId) return;
     wasDraggedRef.current = dragRef.current.moved;
     dragRef.current = null;
-    updatePanelSide();
   };
   // No click follows a cancelled pointer, so nothing must be swallowed later.
   const onFabPointerCancel = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -224,10 +202,8 @@ const WebUIAssistantFloating: React.FC = () => {
     dragRef.current = null;
   };
 
-  // Measured after the mode renders: the button and the floating height exist only then.
   const onLayoutChange = useEffectEvent(() => {
     if (isDrawerMode) measureDrawerTop();
-    else updatePanelSide();
   });
   const onPanelHidden = useEffectEvent(() => {
     if (!focusFabOnCloseRef.current) return;
@@ -239,23 +215,21 @@ const WebUIAssistantFloating: React.FC = () => {
       onPanelHidden();
       return;
     }
-    // The drawer top is a DOM write and goes before paint; the floating side is state.
-    if (isDrawerMode) measureDrawerTop();
-    const frame = requestAnimationFrame(() => onLayoutChange());
+    if (!isDrawerMode) return;
+    measureDrawerTop();
     window.addEventListener('resize', onLayoutChange);
     // A banner shown or dismissed above the header resizes one of its ancestors.
     const header = document.querySelector('[data-testid="webui-header"]');
-    const observer = isDrawerMode ? new ResizeObserver(onLayoutChange) : null;
+    const observer = new ResizeObserver(onLayoutChange);
     for (
       let node = header?.parentElement;
-      observer && node && node !== document.body;
+      node && node !== document.body;
       node = node.parentElement
     ) {
       observer.observe(node);
     }
     return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
+      observer.disconnect();
       window.removeEventListener('resize', onLayoutChange);
     };
   }, [isPanelShown, isDrawerMode]);
@@ -318,14 +292,12 @@ const WebUIAssistantFloating: React.FC = () => {
         align="stretch"
         ref={panelRef}
         className="webui-assistant-panel"
-        data-below={isPanelBelow || undefined}
         data-mode={isDrawerMode ? 'drawer' : 'floating'}
         data-open={isPanelShown || undefined}
         // BAIFlex's inline `position`/`display` would beat the class and `hidden`.
         style={{
           position: 'fixed',
           display: isPanelShown && !isDrawerCovered ? 'flex' : 'none',
-          ...offsetStyle,
           // BAIFlex zeroes the border inline; the drawer keeps the notification drawer's edge.
           ...(isDrawerMode && {
             borderInlineStart: '1px solid var(--color-border-emphasized)',
@@ -352,59 +324,69 @@ const WebUIAssistantFloating: React.FC = () => {
             align="center"
             style={{ minWidth: 0, columnGap: 'var(--spacing-2)' }}
           >
-            {/* The floating panel closes from its button; only the drawer needs its own. */}
-            {isDrawerMode && (
-              <IconButton
-                variant="ghost"
-                size="sm"
-                data-testid="webui-assistant-close"
-                icon={<X size="1em" />}
-                label={t('button.Close')}
-                onClick={closePanel}
-              />
-            )}
+            <IconButton
+              variant="ghost"
+              size="sm"
+              data-testid="webui-assistant-close"
+              icon={<X size="1em" />}
+              label={t('button.Close')}
+              onClick={closePanel}
+            />
             <Heading level={5}>{title}</Heading>
-            {isDrawerMode && isWorking && <Spinner size="sm" />}
+            {isWorking && <Spinner size="sm" />}
           </BAIFlex>
-          <DropdownMenu
-            button={{
-              label: t('button.More'),
-              icon: <EllipsisVertical size="1em" />,
-              isIconOnly: true,
-              variant: 'ghost',
-            }}
-            hasChevron={false}
-            items={[
-              {
-                label: modeToggleLabel,
-                icon: isDrawerMode ? (
+          <BAIFlex align="center" gap="xxs">
+            <IconButton
+              variant="ghost"
+              size="sm"
+              data-testid="webui-assistant-new-chat"
+              icon={<Plus size="1em" />}
+              label={t('webuiAssistant.NewChat')}
+              tooltip={t('webuiAssistant.NewChat')}
+              onClick={() =>
+                modal.confirm({
+                  title: t('webuiAssistant.ClearConversationConfirm'),
+                  okText: t('webuiAssistant.NewChat'),
+                  okButtonProps: { danger: true },
+                  onOk: () => setConversationKey((key) => key + 1),
+                })
+              }
+            />
+            <IconButton
+              variant="ghost"
+              size="sm"
+              data-testid="webui-assistant-mode-toggle"
+              icon={
+                isDrawerMode ? (
                   <PictureInPicture2 size="1em" />
                 ) : (
                   <PanelRightOpen size="1em" />
-                ),
-                onClick: () => {
-                  if (!isDrawerMode) setNotificationOpen(false);
-                  setIsDrawerMode(!isDrawerMode);
+                )
+              }
+              label={modeToggleLabel}
+              tooltip={modeToggleLabel}
+              onClick={() => {
+                if (!isDrawerMode) setNotificationOpen(false);
+                setIsDrawerMode(!isDrawerMode);
+              }}
+            />
+            <DropdownMenu
+              button={{
+                label: t('button.More'),
+                icon: <EllipsisVertical size="1em" />,
+                isIconOnly: true,
+                variant: 'ghost',
+              }}
+              hasChevron={false}
+              items={[
+                {
+                  label: t('webuiAssistant.ChangeConnection'),
+                  icon: <PlugZap size="1em" />,
+                  onClick: () => void openConnectModal(),
                 },
-              },
-              {
-                label: t('webuiAssistant.ChangeConnection'),
-                icon: <PlugZap size="1em" />,
-                onClick: () => void openConnectModal(),
-              },
-              {
-                label: t('webuiAssistant.ClearConversation'),
-                icon: <EraserIcon size="1em" />,
-                onClick: () =>
-                  modal.confirm({
-                    title: t('webuiAssistant.ClearConversationConfirm'),
-                    okText: t('webuiAssistant.ClearConversation'),
-                    okButtonProps: { danger: true },
-                    onOk: () => setConversationKey((key) => key + 1),
-                  }),
-              },
-            ]}
-          />
+              ]}
+            />
+          </BAIFlex>
         </BAIFlex>
         <Suspense
           fallback={
@@ -459,7 +441,6 @@ const WebUIAssistantFloating: React.FC = () => {
           const wasDragged = wasDraggedRef.current && event.detail !== 0;
           wasDraggedRef.current = false;
           if (wasDragged) return;
-          updatePanelSide();
           // Without a connection the button asks for one; the chat opens once it is saved.
           if (!isConnected) {
             if (await openConnectModal()) {

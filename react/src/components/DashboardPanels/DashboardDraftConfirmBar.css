@@ -27,6 +27,18 @@
     );
   }
 
+  /* The open floating panel sits on the bottom edge at the button's inset; the bar moves left of it. */
+  :root:has(.webui-assistant-panel[data-mode='floating'][data-open])
+    .dashboard-draft-confirm-bar {
+    inset-inline-end: calc(
+      var(--webui-assistant-panel-width) + var(--webui-assistant-inset) * 2 +
+        env(safe-area-inset-right, 0px)
+    );
+    max-width: calc(
+      100vw - var(--webui-assistant-panel-width) - var(--spacing-6) * 3
+    );
+  }
+
   /* An open drawer hides the button; the bar moves left of the drawer when there is room. */
   @media (min-width: 960px) {
     :root:has(.webui-assistant-panel[data-mode='drawer'][data-open])
