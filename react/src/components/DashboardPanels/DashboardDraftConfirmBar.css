@@ -41,7 +41,7 @@
 
   /* An open drawer hides the button; the bar moves left of the drawer when there is room. */
   @media (min-width: 960px) {
-    :root:has(.webui-assistant-panel[data-mode='drawer'][data-open])
+    :root:has(.main-layout-main-content.assistant-docked)
       .dashboard-draft-confirm-bar {
       inset-inline-end: calc(
         var(--webui-assistant-drawer-width) + var(--webui-assistant-inset)
