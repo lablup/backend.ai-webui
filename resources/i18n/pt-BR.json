@@ -493,7 +493,6 @@
     "History": "História",
     "NewChat": "Novo chat",
     "NoDesiredReplicas": "O número desejado de réplicas para esta implantação é 0, portanto ela não pode responder. Defina o número desejado de réplicas como 1 ou mais para usá-la.",
-    "ScrollToBottom": "Rolar para baixo",
     "SelectAgent": "Selecionar agente",
     "SelectEndpoint": "Selecione o ponto final",
     "SelectModel": "Selecione o modelo",

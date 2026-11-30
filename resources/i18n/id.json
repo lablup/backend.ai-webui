@@ -493,7 +493,6 @@
     "History": "Sejarah",
     "NewChat": "Obrolan Baru",
     "NoDesiredReplicas": "Jumlah replika yang diinginkan untuk penerapan ini adalah 0, sehingga tidak dapat merespons. Setel jumlah replika yang diinginkan menjadi 1 atau lebih untuk menggunakannya.",
-    "ScrollToBottom": "Gulir ke bawah",
     "SelectAgent": "Pilih Agen",
     "SelectEndpoint": "Pilih Titik Akhir",
     "SelectModel": "Pilih Model",

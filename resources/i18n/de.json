@@ -493,7 +493,6 @@
     "History": "Geschichte",
     "NewChat": "Neuer Chat",
     "NoDesiredReplicas": "Die gewünschte Anzahl an Replikaten für diese Bereitstellung ist 0, daher kann sie nicht antworten. Setzen Sie die gewünschte Anzahl an Replikaten auf 1 oder mehr, um sie zu verwenden.",
-    "ScrollToBottom": "Nach unten scrollen",
     "SelectAgent": "Agent auswählen",
     "SelectEndpoint": "Wählen Sie Endpunkt aus",
     "SelectModel": "Wählen Sie Modell aus",

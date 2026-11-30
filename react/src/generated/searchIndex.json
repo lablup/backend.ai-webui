@@ -4220,7 +4220,6 @@
         "chatui.History",
         "chatui.NewChat",
         "chatui.NoDesiredReplicas",
-        "chatui.ScrollToBottom",
         "chatui.SelectAgent",
         "chatui.SelectEndpoint",
         "chatui.SelectModel",

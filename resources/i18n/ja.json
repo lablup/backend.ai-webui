@@ -493,7 +493,6 @@
     "History": "歴史",
     "NewChat": "新しいチャット",
     "NoDesiredReplicas": "このデプロイの目標レプリカ数が0のため、応答できません。目標レプリカ数を1以上に設定してください。",
-    "ScrollToBottom": "一番下へスクロール",
     "SelectAgent": "エージェントを選択",
     "SelectEndpoint": "エンドポイントの選択",
     "SelectModel": "モデルの選択",

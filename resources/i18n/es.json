@@ -493,7 +493,6 @@
     "History": "Historia",
     "NewChat": "Nuevo chat",
     "NoDesiredReplicas": "El número deseado de réplicas para este despliegue es 0, por lo que no puede responder. Establezca el número deseado de réplicas en 1 o más para usarlo.",
-    "ScrollToBottom": "Desplazarse al final",
     "SelectAgent": "Seleccionar agente",
     "SelectEndpoint": "Seleccionar punto final",
     "SelectModel": "Seleccionar modelo",

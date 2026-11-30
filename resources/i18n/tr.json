@@ -493,7 +493,6 @@
     "History": "Tarih",
     "NewChat": "Yeni sohbet",
     "NoDesiredReplicas": "Bu dağıtım için istenen kopya sayısı 0 olduğundan yanıt veremiyor. Kullanmak için istenen kopya sayısını 1 veya daha fazla olarak ayarlayın.",
-    "ScrollToBottom": "En alta kaydır",
     "SelectAgent": "Aracı Seç",
     "SelectEndpoint": "Uç Noktayı Seçin",
     "SelectModel": "Modeli Seçin",

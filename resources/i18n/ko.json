@@ -493,7 +493,6 @@
     "History": "히스토리",
     "NewChat": "새 채팅",
     "NoDesiredReplicas": "이 배포의 목표 복제본 수가 0이라 응답할 수 없습니다. 목표 복제본 수를 1 이상으로 설정해 주세요.",
-    "ScrollToBottom": "맨 아래로 스크롤",
     "SelectAgent": "에이전트 선택",
     "SelectEndpoint": "엔드포인트 선택",
     "SelectModel": "모델 선택",

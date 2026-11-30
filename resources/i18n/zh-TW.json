@@ -493,7 +493,6 @@
     "History": "历史",
     "NewChat": "新聊天",
     "NoDesiredReplicas": "此部署的目標副本數為 0，因此無法回應。請將目標副本數設定為 1 或以上以使用它。",
-    "ScrollToBottom": "捲動到底部",
     "SelectAgent": "選擇代理",
     "SelectEndpoint": "選擇端點",
     "SelectModel": "選擇型號",

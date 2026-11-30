@@ -493,7 +493,6 @@
     "History": "Historia",
     "NewChat": "Uusi keskustelu",
     "NoDesiredReplicas": "Tämän käyttöönoton haluttu replikoiden määrä on 0, joten se ei voi vastata. Aseta haluttu replikoiden määrä arvoon 1 tai enemmän käyttääksesi sitä.",
-    "ScrollToBottom": "Vieritä alas",
     "SelectAgent": "Valitse agentti",
     "SelectEndpoint": "Valitse Päätepiste",
     "SelectModel": "Valitse Malli",

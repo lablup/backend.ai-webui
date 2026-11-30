@@ -493,7 +493,6 @@
     "History": "História",
     "NewChat": "Novo chat",
     "NoDesiredReplicas": "O número desejado de réplicas para esta implementação é 0, pelo que não pode responder. Defina o número desejado de réplicas para 1 ou mais para a utilizar.",
-    "ScrollToBottom": "Deslocar para baixo",
     "SelectAgent": "Selecionar agente",
     "SelectEndpoint": "Selecione o ponto final",
     "SelectModel": "Selecione o modelo",

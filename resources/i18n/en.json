@@ -480,7 +480,6 @@
     "History": "History",
     "NewChat": "New Chat",
     "NoDesiredReplicas": "The desired replica count for this deployment is 0, so it cannot respond. Set the desired replica count to 1 or more to use it.",
-    "ScrollToBottom": "Scroll to bottom",
     "SelectAgent": "Select Agent",
     "SelectEndpoint": "Select Endpoint",
     "SelectModel": "Select Model",
