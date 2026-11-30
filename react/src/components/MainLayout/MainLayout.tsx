@@ -7,7 +7,7 @@ import {
   AstryxReverseTheme,
   resolveRoleTheme,
 } from '../../astryx-theme';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import { useWebUINavigate } from '../../hooks';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
@@ -514,18 +514,12 @@ export const CSSTokenVariables = () => {
 };
 
 /**
- * Dismisses the HTML splash overlay when mounted.
- * Suspends on the client itself rather than relying on a sibling to hold the
- * boundary: below the `md` breakpoint the sider renders into AppShell's drawer
- * (its own `Suspense`), so nothing else in this boundary suspends and the
- * splash was torn down before login had even finished.
- *
- * Mounts with the shell under `AccountThemeFamilyGate`, so the splash goes
- * only after the account's theme family is applied.
+ * Dismisses the HTML splash overlay when mounted. Mounts with the shell under
+ * `AccountThemeFamilyGate`, which suspends until sign-in finished, so the
+ * splash goes only after the account's theme family is applied.
  */
 const DismissSplashOnMount = () => {
   'use memo';
-  useSuspendedBackendaiClient();
   useEffect(() => {
     (globalThis as any).__dismissSplash?.();
     (globalThis as any).__mainLayoutReady = true;
@@ -540,7 +534,6 @@ const DismissSplashOnMount = () => {
 // Asks `entityTypes` once after login; label UIs read the cached answer.
 const PrefetchLabelableEntityTypes = () => {
   'use memo';
-  useSuspendedBackendaiClient();
   useLabelableEntityTypes();
   return null;
 };

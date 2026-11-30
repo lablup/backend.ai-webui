@@ -5,6 +5,10 @@
 import { atom, useAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 
+const logStorageError = (action: string, key: string, error: unknown) =>
+  // eslint-disable-next-line no-console -- module-scope diagnostics; no logger exists outside React here
+  console.error(`[storage] could not ${action} "${key}"`, error);
+
 /**
  * A storage-backed state whose instances in one document stay in sync. Call it
  * at module scope with the storage to use (localStorage, sessionStorage, …).
@@ -17,7 +21,8 @@ export const createGlobalStorageStateHook = (
     try {
       const raw = getStorage()?.getItem(key);
       return raw ? JSON.parse(raw) : undefined;
-    } catch {
+    } catch (error) {
+      logStorageError('read', key, error);
       return undefined;
     }
   };
@@ -30,14 +35,16 @@ export const createGlobalStorageStateHook = (
       try {
         getStorage()?.removeItem(key);
         return { isWritten: true, isSaved: true };
-      } catch {
+      } catch (error) {
+        logStorageError('remove', key, error);
         return { isWritten: true, isSaved: false };
       }
     }
     let raw: string | undefined;
     try {
       raw = JSON.stringify(value);
-    } catch {
+    } catch (error) {
+      logStorageError('serialize', key, error);
       raw = undefined;
     }
     // `JSON.stringify` gives `undefined`, without throwing, for a function or a symbol.
@@ -49,23 +56,28 @@ export const createGlobalStorageStateHook = (
       const storage = getStorage();
       storage?.setItem(key, raw);
       return { isWritten: true, isSaved: !!storage, value: saved };
-    } catch {
+    } catch (error) {
       // Privacy mode or quota: the value lives in the atom only.
+      logStorageError('write', key, error);
       return { isWritten: true, isSaved: false, value: saved };
     }
   };
+
+  // A new object unless the storage refused the value: jotai keeps the last
+  // read of an unmounted atom until a dependency changes.
+  const backToStorage = (written: Written): Written =>
+    written.isWritten && !written.isSaved ? written : { isWritten: false };
 
   const storedAtomFamily = atomFamily((key: string) => {
     // The value last written through the hook. While an instance is mounted
     // the atom, not the storage, is what every instance reads.
     const writtenAtom = atom<Written>({ isWritten: false });
-    // With no instance left the storage is the source again, unless it refused
-    // the value. A new object each time: jotai keeps the last read for an
-    // unmounted atom until a dependency changes.
-    writtenAtom.onMount = (setWritten) => () =>
-      setWritten((written) =>
-        written.isWritten && !written.isSaved ? written : { isWritten: false },
-      );
+    // The storage is the source again when the first instance mounts and
+    // when the last one leaves.
+    writtenAtom.onMount = (setWritten) => {
+      setWritten(backToStorage);
+      return () => setWritten(backToStorage);
+    };
     return atom(
       (get) => {
         const written = get(writtenAtom);

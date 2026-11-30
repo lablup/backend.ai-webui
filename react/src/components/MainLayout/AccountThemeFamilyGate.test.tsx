@@ -12,8 +12,8 @@ import {
 import { ThemeModeProvider } from '../../hooks/useThemeMode';
 import AccountThemeFamilyGate from './AccountThemeFamilyGate';
 import { Theme as AstryxTheme, useTheme } from '@lablup/ui-common/theme';
-import { render, screen } from '@testing-library/react';
-import { Suspense, useInsertionEffect } from 'react';
+import { act, render, screen } from '@testing-library/react';
+import { Suspense, use, useEffect, useInsertionEffect } from 'react';
 
 vi.mock('../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks')>()),
@@ -151,6 +151,43 @@ describe('AccountThemeFamilyGate', () => {
       'ancestor:stained',
       'shell:stained',
     ]);
+  });
+
+  it('keeps the Suspense fallback away while the shell suspends after a sign-in that changed the family', async () => {
+    mirror('glass');
+    signInWith('stained');
+    let resolveShell = () => {};
+    const shellData = new Promise<void>((resolve) => {
+      resolveShell = resolve;
+    });
+    const SuspendingShell = () => {
+      use(shellData);
+      return <span data-testid="shell" />;
+    };
+    const onFallbackMount = vi.fn();
+    const Fallback = () => {
+      useEffect(() => {
+        onFallbackMount();
+      }, []);
+      return null;
+    };
+    // Awaited: React asks for it when a component suspends inside `act`.
+    await act(async () => {
+      render(
+        <Suspense fallback={<Fallback />}>
+          <AccountThemeFamilyGate>
+            <SuspendingShell />
+          </AccountThemeFamilyGate>
+        </Suspense>,
+      );
+    });
+    expect(screen.queryByTestId('shell')).not.toBeInTheDocument();
+    await act(async () => {
+      resolveShell();
+      await shellData;
+    });
+    expect(await screen.findByTestId('shell')).toBeInTheDocument();
+    expect(onFallbackMount).not.toHaveBeenCalled();
   });
 
   it("follows the account's family when it changes before the shell mounts", () => {

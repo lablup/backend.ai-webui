@@ -5,7 +5,12 @@
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useThemeFamilyMirror } from '../../hooks/useCustomThemeConfig';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import React, {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from 'react';
 
 /**
  * Copies the signed-in account's `userConfig.themeFamily` into the family
@@ -43,10 +48,10 @@ const AccountThemeFamilyGate = ({
   }, [accountFamily]);
 
   // The extra commit is the point: the shell must mount after the commit in
-  // which the app-level theme switches family, never in it.
+  // which the app-level theme switches family, never in it. A transition, so a
+  // shell that suspends does not bring the Suspense fallback back.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- see above
-    if (isMirrorSynced) setIsShellAllowed(true);
+    if (isMirrorSynced) startTransition(() => setIsShellAllowed(true));
   }, [isMirrorSynced]);
 
   return isShellAllowed ? children : null;

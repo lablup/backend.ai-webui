@@ -57,14 +57,15 @@ sequenceDiagram
 - **First read**: While no caller has written, the atom reads the storage synchronously, so the first render has the stored value.
 - **Write**: The setter stores the JSON round trip of the value in the atom and writes it to the storage in the same call, because `index.html` reads the storage before React. A value of `undefined` removes the entry.
 - **Refused write**: When the storage refuses a write, the atom keeps the value, also after the last caller unmounted, until the next write through the hook.
-- **Outside writes**: The hook does not listen to the `storage` event. While a caller is mounted, every caller reads the atom, so a write another tab or other code makes to the storage is not read. The next mount after the last caller unmounted reads the storage again.
+- **Outside writes**: The hook does not listen to the `storage` event. While a caller is mounted, every caller reads the atom, so a write another tab or other code makes to the storage is not read. When the first caller mounts after none was mounted, the atom reads the storage again.
+- **Failure report**: The hook reports a storage read, write or remove that fails with `console.error`.
 - **Users**: `ThemeModeProvider` in `react/src/hooks/useThemeMode.tsx` keeps `themeMode` through `useLocalStorageGlobalState`. `useThemeFamilyMirror` in `react/src/hooks/useCustomThemeConfig.tsx` keeps the family mirror through `useThemeFamilyGlobalState`.
 
 ### 2. `AccountThemeFamilyGate` writes the mirror
 
 - **Place**: `MainLayout` renders the gate inside its `<Suspense>`, around `DismissSplashOnMount`, `PrefetchLabelableEntityTypes` and `SystemAdminScopeTheme`. The gate takes only `children`.
 - **Routes without the gate**: Only the `/` route renders `MainLayout`. The routes `/interactive-login`, `/cli-login`, `/edu-applauncher` and `/applauncher` render no gate, and their `AstryxBrandTheme` keeps the mirrored family.
-- **Wait**: The gate calls `useSuspendedBackendaiClient`, so it renders after sign-in filled `myAppConfigState` (ADR 0033).
+- **Wait**: The gate calls `useSuspendedBackendaiClient`, so it renders after sign-in filled `myAppConfigState` (ADR 0033). `DismissSplashOnMount` and `PrefetchLabelableEntityTypes` render under it and need no wait of their own.
 - **Mirror access**: `useThemeFamilyMirror()` returns `readonly [string | undefined, (next: string | undefined) => void]`. The value is the family as stored, before `useCustomThemeConfig` falls back to `default` for a family the appearance document lacks.
 - **Write**: The gate compares the mirror with `useMyAppConfig('userConfig', 'themeFamily')`. When the read status that `useMyAppConfig` returns as its fourth item is `loaded` and the two differ, an effect writes the account's family, or `undefined` when the account has none.
 - **Failed read**: When the read status is not `loaded`, the gate keeps the mirror and writes nothing.
@@ -75,6 +76,7 @@ sequenceDiagram
 
 - **Flag**: The gate renders its children only while its state `isShellAllowed` is true. The state starts true when the mirror already holds the account's family, or when the read status is not `loaded`.
 - **Later commit**: Otherwise an effect sets the flag after the commit in which the gate rendered the mirror equal to the account's family. The app-level `AstryxBrandTheme` reads the same atom and switches in that commit, so it has injected the brand CSS before the shell's providers mount.
+- **Transition**: The effect sets the flag inside `startTransition`, so a shell that suspends on its first render does not make the `<Suspense>` around the gate show its fallback again.
 - **One direction**: The flag never returns to false, so a later difference between `userConfig.themeFamily` and the mirror does not unmount the shell.
 
 ### 4. Rules for code near the gate
@@ -90,6 +92,7 @@ sequenceDiagram
 - **Role in the app-level theme**: The app-level `<Theme>` takes its role from the route scope and `SystemAdminScopeTheme` is removed, which leaves one provider at the app level. It is rejected because the app-level `<Theme>` then injects the admin CSS on the admin console and removes it when the route changes to a project admin page, where a nested `AstryxAdminTheme` still uses it.
 - **CSS-holding theme**: An empty `<Theme>` mounted first for each theme name would inject the CSS and never switch. It is rejected because it works only while it mounts before every other user of each name, which nothing checks, and because it builds themes a user may never see.
 - **Reference-counted injection**: Astryx's `Theme`, or a copy of it in `@lablup/ui-common`, could remove a theme's CSS only when no `<Theme>` uses the name any more, which removes the ordering constraint in every case. It is rejected because it needs a change in Astryx or `@lablup/ui-common`, which this repository cannot land alone.
+- **`atomWithStorage` from jotai**: `atomWithStorage` with a storage adapter that has no `subscribe` would replace the hand-written atom with fewer lines. It is rejected because it reads the storage again whenever the atom gets its first subscriber, which drops a value the storage refused, and because it keeps the caller's value instead of its JSON round trip. Keeping both behaviours would move the same code into the adapter.
 - **Write during sign-in**: `connectViaGQL` could write the mirror right after `setMyAppConfigs`, with no component involved. It is rejected because `connectViaGQL` makes the client ready in the same call, so the order of the app-level provider's commit and the shell's mount would depend on how React schedules the two updates, and no component's code would show that order.
 
 ## Consequences

@@ -3,8 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useLocalStorageGlobalState } from './useLocalStorageGlobalState';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { useEffect, useEffectEvent } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { Suspense, use, useEffect, useEffectEvent } from 'react';
 
 const KEY = 'backendaiwebui.settings.test.globalState';
 
@@ -92,6 +92,36 @@ describe('useLocalStorageGlobalState', () => {
     expect(screen.getByTestId('fresh')).toHaveTextContent('glass');
   });
 
+  it('reads the storage again when an instance mounts after a render that did not commit', async () => {
+    localStorage.setItem(KEY, JSON.stringify('stained'));
+    let resolveData = () => {};
+    const data = new Promise<void>((resolve) => {
+      resolveData = resolve;
+    });
+    const SuspendedReader = () => {
+      const [value] = useLocalStorageGlobalState<string | undefined>(
+        KEY,
+        undefined,
+      );
+      use(data);
+      return <span data-testid="suspended">{value ?? 'none'}</span>;
+    };
+    // Awaited: React asks for it when a component suspends inside `act`.
+    await act(async () => {
+      render(
+        <Suspense fallback={null}>
+          <SuspendedReader />
+        </Suspense>,
+      );
+    });
+    localStorage.setItem(KEY, JSON.stringify('bliss'));
+    await act(async () => {
+      resolveData();
+      await data;
+    });
+    expect(await screen.findByTestId('suspended')).toHaveTextContent('bliss');
+  });
+
   it('keeps a value the storage refused, also after every instance unmounted', () => {
     // Its own key: the refused value stays in the atom for the rest of the file.
     const REFUSED_KEY = 'backendaiwebui.settings.test.globalState.refused';
@@ -107,17 +137,24 @@ describe('useLocalStorageGlobalState', () => {
         </>
       );
     };
+    const refusal = new DOMException('quota', 'QuotaExceededError');
     const setItem = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
-        throw new DOMException('quota', 'QuotaExceededError');
+        throw refusal;
       });
+    const reported = vi.spyOn(console, 'error').mockImplementation(() => {});
     const first = render(<RefusedKeyView next="glass" />);
     try {
       fireEvent.click(screen.getByRole('button', { name: 'write' }));
       expect(screen.getByTestId('refused')).toHaveTextContent('glass');
+      expect(reported).toHaveBeenCalledWith(
+        expect.stringContaining(REFUSED_KEY),
+        refusal,
+      );
     } finally {
       setItem.mockRestore();
+      reported.mockRestore();
     }
     expect(localStorage.getItem(REFUSED_KEY)).toBeNull();
     first.unmount();
