@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "feat/gh-11476-webmcp-list-images",
+  "baseSha": "8589d04780d05f30299ddbd66b2abccb2f3b8b53",
+  "headSha": "2d6eb199adbfb80829e7ec4d18c56b605f5767e6",
+  "adrs": [
+    {
+      "id": "0025",
+      "status": "modified",
+      "title": "WebMCP tool surface",
+      "files": {
+        "en": {
+          "path": "adr/0025-webmcp-tool-surface.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0025-webmcp-tool-surface.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0041",
+      "status": "modified",
+      "title": "WebUI Assistant tool calls through the page's WebMCP tools",
+      "files": {
+        "en": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
