@@ -1,0 +1,57 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11432-login-check-first-splash",
+  "baseSha": "a9e7bb048347cc0b05039b1285e12cc8bcfc4c70",
+  "headSha": "dff2749dc1ce3d8ce5e32f4810995d44e3037723",
+  "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0028",
+      "status": "modified",
+      "title": "WebUI settings in the app config settings key",
+      "files": {
+        "en": {
+          "path": "adr/0028-webui-settings-in-the-app-config-settings-key.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0028-webui-settings-in-the-app-config-settings-key.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0033",
+      "status": "modified",
+      "title": "App config hooks",
+      "files": {
+        "en": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0033-scoped-and-merged-app-config-hooks.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
