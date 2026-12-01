@@ -1,4 +1,4 @@
-# 0042 — One auto-mount per folder
+# 0044 — One auto-mount per folder
 
 ## Summary
 
