@@ -47,16 +47,24 @@ describe('typed-confirm destructive flow through the app-shim', () => {
       </BAIAppProvider>,
     );
 
+    // A disabled Astryx Button is aria-disabled and keeps its Tab stop, so the
+    // gate is also checked by pressing it.
     const okButton = screen.getByRole('button', { name: /delete/i });
-    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
+    await user.click(okButton);
+    expect(handleOk).not.toHaveBeenCalled();
 
     const input = screen.getByRole('textbox');
     await user.type(input, 'wrong-name');
-    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
+    await user.click(okButton);
+    expect(handleOk).not.toHaveBeenCalled();
 
     await user.clear(input);
     await user.type(input, 'my-folder');
-    expect(okButton).toBeEnabled();
+    expect(okButton).not.toHaveAttribute('aria-disabled');
 
     await user.click(okButton);
     expect(handleOk).toHaveBeenCalledTimes(1);

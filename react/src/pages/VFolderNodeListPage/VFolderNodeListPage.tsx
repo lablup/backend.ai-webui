@@ -19,10 +19,14 @@ import VFolderNodesV2, {
   availableVFolderSorterValues,
 } from '../../components/VFolderNodesV2';
 import { convertToOrderBy, handleRowSelectionChange } from '../../helper';
-import { isDeletedCategory } from '../../helper/vfolderStatus';
+import {
+  VFOLDER_STATUS_FILTER_ACTIVE,
+  VFOLDER_STATUS_FILTER_TRASH,
+  isDeletedCategory,
+} from '../../helper/vfolderStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import { useIsPersonalProject } from '../../hooks/useAccessibleProjects';
+import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -79,26 +83,7 @@ interface VFolderNodeListPageProps {}
 
 const DEFAULT_ORDER = '-created_at';
 const statusCategoryValues = ['active', 'deleted'] as const;
-const modeValues = ['all', 'general', 'data', 'automount', 'model'] as const;
-
-const DELETE_STATUSES = [
-  'DELETE_PENDING',
-  'DELETE_ONGOING',
-  'DELETE_ERROR',
-  'DELETE_COMPLETE',
-] as const;
-const VISIBLE_DELETED_STATUSES = [
-  'DELETE_PENDING',
-  'DELETE_ONGOING',
-  'DELETE_ERROR',
-] as const;
-
-const STATUS_FILTER_ACTIVE = {
-  status: { notIn: DELETE_STATUSES },
-} as const;
-const STATUS_FILTER_DELETED = {
-  status: { in: VISIBLE_DELETED_STATUSES },
-} as const;
+const modeValues = ['all', 'general', 'data', 'model'] as const;
 
 // V2 `VFolderOperationStatus` has no PERFORMING / MOUNTED / ERROR values
 // (unlike V1's `VirtualFolderNode.status`), so the status filter property
@@ -117,14 +102,8 @@ const VFOLDER_STATUSES_V2 = [
 const USAGE_MODE_FILTERS: Partial<
   Record<(typeof modeValues)[number], VFolderFilter>
 > = {
-  general: {
-    AND: [
-      { name: { iNotStartsWith: '.' } },
-      { usageMode: { equals: 'GENERAL' } },
-    ],
-  },
+  general: { usageMode: { equals: 'GENERAL' } },
   data: { usageMode: { equals: 'DATA' } },
-  automount: { name: { iStartsWith: '.' } },
   model: { usageMode: { equals: 'MODEL' } },
 };
 
@@ -137,7 +116,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   const isLabelable = useIsLabelableEntityType('vfolder');
   const currentProject = useCurrentProjectValue();
   const projectContext = toProjectContext(currentProject);
-  const isPersonalProject = useIsPersonalProject(currentProject.id);
+  const { personalProject } = useAccessibleProjects();
   const [currentUser] = useCurrentUserInfo();
   const loginConfig = useEffectiveLoginConfig();
   // Deferred, so a project's first invitation read does not suspend the page.
@@ -210,8 +189,8 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
 
   const statusFilter =
     queryParams.statusCategory === 'deleted'
-      ? STATUS_FILTER_DELETED
-      : STATUS_FILTER_ACTIVE;
+      ? VFOLDER_STATUS_FILTER_TRASH
+      : VFOLDER_STATUS_FILTER_ACTIVE;
 
   // Built from literals and stable references only (no helper call): the
   // compiler keeps unknown calls with mutable arguments un-memoized.
@@ -246,8 +225,8 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     orderBy: convertToOrderBy<VFolderOrderBy>(
       queryParams.order || DEFAULT_ORDER,
     ),
-    filterForActiveCount: STATUS_FILTER_ACTIVE,
-    filterForDeletedCount: STATUS_FILTER_DELETED,
+    filterForActiveCount: VFOLDER_STATUS_FILTER_ACTIVE,
+    filterForDeletedCount: VFOLDER_STATUS_FILTER_TRASH,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);
@@ -393,7 +372,6 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                     label: t('data.Pipeline'),
                     value: 'data',
                   },
-                  { label: t('data.AutoMount'), value: 'automount' },
                   loginConfig.enableModelFolders && {
                     label: t('data.Models'),
                     value: 'model',
@@ -435,6 +413,11 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                   {
                     key: 'cloneable',
                     propertyLabel: t('data.folders.Cloneable'),
+                    type: 'boolean',
+                  },
+                  {
+                    key: 'autoMounts.exists',
+                    propertyLabel: t('autoMount.AutoMount'),
                     type: 'boolean',
                   },
                   ...(isLabelable
@@ -608,14 +591,11 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
       <FolderCreateModal
         open={isOpenCreateModal}
         project={projectContext}
-        allowAutoMount={isPersonalProject}
+        autoMountScopeType={
+          currentProject.id === personalProject?.id ? 'USER' : 'PROJECT'
+        }
         initialValues={{
-          usage_mode:
-            queryParams.mode === 'model'
-              ? 'model'
-              : queryParams.mode === 'automount'
-                ? 'automount'
-                : 'general',
+          usage_mode: queryParams.mode === 'model' ? 'model' : 'general',
         }}
         onRequestClose={(success) => {
           if (success) {

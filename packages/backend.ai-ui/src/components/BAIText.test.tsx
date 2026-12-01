@@ -123,9 +123,9 @@ describe('BAIText structure', () => {
     );
     const kbd = screen.getByTestId('t').querySelector('.astryx-kbd');
     expect(kbd).not.toBeNull();
-    // Known keys become glyphs (shift -> ⇧); unknown ones render verbatim.
-    expect(kbd?.textContent).toMatch(/F5/);
-    expect(kbd?.textContent).not.toMatch(/shift/i);
+    // The `+` spec is split into keys; off Apple platforms (jsdom) a modifier
+    // shows its name, on Apple platforms its symbol (⇧).
+    expect(kbd?.textContent).toBe('ShiftF5');
   });
 
   it.each([

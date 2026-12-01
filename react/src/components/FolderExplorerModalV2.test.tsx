@@ -107,6 +107,12 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
 // is pinned per scenario (the sanctioned location mock for route-derived
 // pieces).
 let mockIsProjectAgnosticPage = false;
+vi.mock('../hooks/useAccessibleProjects', () => ({
+  useAccessibleProjects: () => ({
+    personalProject: { id: 'personal-project-id', name: 'me' },
+  }),
+}));
+
 vi.mock('../hooks/useIsProjectAgnosticPage', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useIsProjectAgnosticPage')>();
@@ -423,7 +429,9 @@ describe('FolderExplorerModalV2 open feedback', () => {
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'button.Close' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'button.Close' }),
+    ).not.toHaveAttribute('aria-disabled');
     expect(screen.queryByTestId('mock-file-explorer')).not.toBeInTheDocument();
     expect(
       environment.mock
@@ -473,9 +481,11 @@ describe('FolderExplorerModalV2 project context (ADR-0001, FR-3413)', () => {
     const fileBrowserButton = await screen.findByRole('button', {
       name: 'File Browser',
     });
-    expect(fileBrowserButton).toBeDisabled();
+    expect(fileBrowserButton).toHaveAttribute('aria-disabled', 'true');
+    expect(fileBrowserButton).not.toHaveAttribute('aria-busy');
     const sftpButton = screen.getByRole('button', { name: 'SSH / SFTP' });
-    expect(sftpButton).toBeDisabled();
+    expect(sftpButton).toHaveAttribute('aria-disabled', 'true');
+    expect(sftpButton).not.toHaveAttribute('aria-busy');
 
     // The page-provided reason surfaces on hover.
     // antd `Space.Compact` -> Astryx `ButtonGroup` (`role="group"`). The

@@ -187,6 +187,18 @@ dashboard. A panel whose data source your role cannot query remains listed in
 the sidebar but is not shown on the board.
 :::
 
+<a id="assistant-proposed-changes"></a>
+
+### Changes Proposed by the WebUI Assistant
+
+When the **WebUI Assistant** is turned on in the **Experimental features**
+section of the [User Settings](#user-settings) page, you can describe a change
+to this dashboard in its chat — hiding a card, moving one, or adding a card or
+panel. The assistant proposes the change on the board instead of saving it,
+marking each affected card **Added**, **Will be hidden**, or **Changed**. Click
+**Apply** to save the proposed changes, or **Discard** to leave the board as it
+was.
+
 ## Automatic Refresh
 
 The refresh control on the dashboard bar sets how often every card refreshes —

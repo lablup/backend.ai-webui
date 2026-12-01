@@ -193,7 +193,7 @@ vLLM มีแท็บพารามิเตอร์ดังต่อไป
 
 **พารามิเตอร์ Runtime ของ SGLang**
 
-![=648px](../images/service_launcher_runtime_params_sglang.png)
+![=752px](../images/service_launcher_runtime_params_sglang.png)
 
 SGLang มีแท็บพารามิเตอร์ดังต่อไปนี้: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** และอื่น ๆ
 
@@ -592,6 +592,10 @@ vllm:
 
 - **ปรับใช้**: คลิกเพื่อเปิดกล่องโต้ตอบยืนยัน เมื่อยืนยัน Revision ที่เลือกจะกลายเป็น Revision ปัจจุบันและการปรับใช้จะเริ่มให้บริการทราฟฟิกด้วยการกำหนดค่าใหม่ Revision ก่อนหน้าจะถูกเก็บไว้ในประวัติ
 - **สร้าง Revision ใหม่จากนี้**: เลือกได้จากเมนูเพิ่มเติม จะเปิดหน้าต่างเพิ่ม Revision โดยกรอกการกำหนดค่าของ Revision นั้นไว้ล่วงหน้า เพื่อให้คุณแก้ไขและปรับใช้ใหม่ได้อย่างรวดเร็ว
+
+หากต้องการดูความแตกต่างระหว่าง Revision สองรายการ ให้เลือกสองแถวด้วยช่องทำเครื่องหมายแล้วคลิก **เปรียบเทียบ** หรือเลือก **เปรียบเทียบกับปัจจุบัน** จากเมนูเพิ่มเติมของแถว Drawer **เปรียบเทียบรีวิชัน** จะแสดงการตั้งค่าที่แตกต่างกันระหว่าง Revision ทั้งสองโดยจัดกลุ่มตามหมวด เปิด **แสดงรายการที่ไม่เปลี่ยน** เพื่อแสดงการตั้งค่าทั้งหมด และ **ใช้ #N** จะปรับใช้ Revision ที่นำมาเปรียบเทียบกับ Revision ปัจจุบัน
+
+<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
 
 - แท็กสีเขียว **ปัจจุบัน** ทำเครื่องหมาย Revision ที่ใช้งานอยู่ในปัจจุบัน
 - แท็กสีเหลือง **กำลังปรับใช้** (พร้อมตัวหมุนโหลด) ทำเครื่องหมาย Revision ที่กำลังถูกปรับใช้

@@ -13,7 +13,7 @@ import {
   type ChatModel,
   type ChatParameters,
 } from './ChatModel';
-import { ChatParametersSliders } from './ChatParametersSliders';
+import ChatParametersButton from './ChatParametersButton';
 import DeploymentSelect, { DeploymentSelectProps } from './DeploymentSelect';
 import ModelSelect from './ModelSelect';
 import {
@@ -21,7 +21,6 @@ import {
   type DropdownMenuOption,
 } from '@lablup/ui-common/DropdownMenu';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { Popover } from '@lablup/ui-common/Popover';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, filterOutEmpty } from 'backend.ai-ui';
@@ -31,7 +30,6 @@ import {
   EllipsisVertical,
   EraserIcon,
   ScaleIcon,
-  SlidersHorizontal,
   ToggleLeftIcon,
   ToggleRightIcon,
   X,
@@ -265,39 +263,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             }}
           />
         )}
-        <Popover
-          content={
-            <ChatParametersSliders
-              parameters={parameters}
-              usingParameters={usingParameters}
-              onChangeParameter={(usingParameters, parameters) => {
-                startTransition(() => {
-                  onChangeParameter(usingParameters, parameters);
-                });
-              }}
-            />
-          }
-          placement="below"
-          alignment="end"
-          style={{
-            padding: token('--spacing-2'),
+        <ChatParametersButton
+          parameters={parameters}
+          usingParameters={usingParameters}
+          onChangeParameter={(usingParameters, parameters) => {
+            startTransition(() => {
+              onChangeParameter(usingParameters, parameters);
+            });
           }}
-        >
-          <Tooltip content={t('chatui.chat.parameter.Title')}>
-            <IconButton
-              variant="ghost"
-              label={t('chatui.chat.parameter.Title')}
-              icon={
-                <SlidersHorizontal
-                  style={{
-                    color: usingParameters ? 'var(--color-accent)' : undefined,
-                  }}
-                  size="1em"
-                />
-              }
-            />
-          </Tooltip>
-        </Popover>
+        />
         {cloneable && (
           <Tooltip content={t('chatui.CreateCompareChat')}>
             <IconButton

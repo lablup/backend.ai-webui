@@ -15,10 +15,7 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
 import { convertToBinaryUnit } from '../../../helper';
-import {
-  MAX_CPU_QUOTA,
-  SIGNED_32BIT_MAX_INT,
-} from '../../../helper/const-vars';
+import { MAX_CPU_QUOTA } from '../../../helper/const-vars';
 import {
   MOUNT_IN_SESSION_PERMISSION,
   v2PermissionToKey,
@@ -41,6 +38,7 @@ import {
   BAINumberInput,
   BAISelect,
   BAITextInput,
+  SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';

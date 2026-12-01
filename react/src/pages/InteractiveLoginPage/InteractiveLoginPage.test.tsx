@@ -139,6 +139,9 @@ describe('InteractiveLoginPage', () => {
     renderLogin('?name=webapp&callback=%20');
 
     expect(screen.getByText('-')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'login.Login' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'login.Login' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });

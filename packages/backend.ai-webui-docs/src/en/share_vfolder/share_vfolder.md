@@ -39,15 +39,15 @@ name in the list.
 ![](../images/share_button_on_list.png)
 
 A Share Folder modal opens. In the **Invite User** section, select User B in
-the user selector, set **Share permission** and **Mount Permission**, then
-click **Invite**. **Share permission** is what the share lets the user do with
-the folder, and **Mount Permission** is how the folder is mounted into the
-user's sessions. An address that does not have an account yet is invited with
+the user selector, set **Permission** and **Mount Permission**, then click
+**Invite**. **Permission** is what the share lets the user do with the folder,
+and **Mount Permission** is how the folder is mounted into the user's sessions.
+An address that does not have an account yet is invited with
 **Invite by e-mail**.
 
 A folder can also be shared with a whole project — choose **Share with
-project**, select the project, set **Share permission**, and click **Invite**;
-the project's members mount the folder at its **Default mount permission**.
+project**, select the project, set **Permission**, and click **Invite**; the
+project's members mount the folder at its **Default mount permission**.
 
 ![=720px](../images/send_vfolder_invitation.png)
 
@@ -108,7 +108,7 @@ For details, go to [sharing a project storage folder with project members](#shar
 You can modify the permissions of shared users from the Share Folder modal.
 The **Shared Users** table lists both the users who have accepted the
 invitation and the invitations that are still waiting for an answer. Change a
-listed user's **Share permission** or **Mount Permission** in their row.
+listed user's **Permission** or **Mount Permission** in their row.
 
 ![=760px](../images/modify_perm.png)
 

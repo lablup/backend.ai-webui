@@ -14,9 +14,12 @@ import { gzipSync } from "node:zlib";
 
 // Measured 2026-10-29 on Vite 8: 2.18 MB of eager JS in 133 chunks (entry
 // 0.37 MB); the 2026-10-22 budget kept the same ~30% headroom over a 1.9 MB
-// entry. Raise this only with a chunk report showing why
+// entry. Raised from 2.8 MB on 2026-12-01: main measured 2.69 MB in 148 chunks
+// and Astryx 0.7.11 → 0.7.17 added 0.16 MB in 11 chunks, all of it inside
+// @astryxdesign/core (keyboard, Layer, motion, theme, utils; #11472). Raise this
+// only with a chunk report showing why
 // (`VITE_CHUNK_REPORT=<file> vite build`, react/vite-plugins/chunk-report.ts).
-export const BUDGET_BYTES = 2.8 * 1024 * 1024;
+export const BUDGET_BYTES = 3.0 * 1024 * 1024;
 // `maximumFileSizeToCacheInBytes` in react/vite.config.ts.
 export const PRECACHE_LIMIT_BYTES = 5 * 1024 * 1024;
 
