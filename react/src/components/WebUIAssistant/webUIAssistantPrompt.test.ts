@@ -5,6 +5,7 @@
 import {
   linkManualReferences,
   buildAssistantSystemPrompt,
+  mergeExcerpts,
   parseManualTarget,
   tidyReferenceLinks,
 } from './webUIAssistantPrompt';
@@ -152,5 +153,30 @@ describe('tidyReferenceLinks', () => {
     const started = performance.now();
     expect(tidyReferenceLinks(line)).toBe(line);
     expect(performance.now() - started).toBeLessThan(200);
+  });
+});
+
+describe('mergeExcerpts', () => {
+  const section = (heading: string) => ({
+    page: 'vfolder',
+    pageTitle: 'Data',
+    heading,
+    text: heading,
+  });
+  const hits = ['a', 'b', 'c', 'd', 'e'].map(section);
+  const current = section('current');
+
+  it('puts the current page section in the last place unless it is already a hit', () => {
+    expect(mergeExcerpts(hits, current)).toEqual([
+      ...hits.slice(0, 4),
+      current,
+    ]);
+    expect(mergeExcerpts(hits, hits[1])).toBe(hits);
+    expect(mergeExcerpts([], undefined)).toEqual([]);
+  });
+
+  it('keeps the current page section when the searched pages were unreadable', () => {
+    expect(mergeExcerpts(null, current)).toEqual([current]);
+    expect(mergeExcerpts(null, undefined)).toBeNull();
   });
 });

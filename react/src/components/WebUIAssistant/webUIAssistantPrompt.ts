@@ -43,7 +43,7 @@ export function buildAssistantSystemPrompt({
 }: {
   basePrompt: string;
   page?: AssistantPageContext;
-  /** `null` when the docs site's search index could not be loaded. */
+  /** `null` when the search index or every page picked for the question could not be read. */
   excerpts: ManualSection[] | null;
   manualBaseURL: string;
 }): string {
@@ -71,6 +71,20 @@ export function buildAssistantSystemPrompt({
           ].join('\n\n'),
   );
   return parts.join('\n\n');
+}
+
+/**
+ * The search hits plus the current page's section in the last place; `null`
+ * only when the pages were unreadable and there is no page section either.
+ */
+export function mergeExcerpts(
+  hits: ManualSection[] | null,
+  pageSection: ManualSection | undefined,
+): ManualSection[] | null {
+  if (hits === null) return pageSection ? [pageSection] : null;
+  return pageSection && !hits.includes(pageSection)
+    ? [...hits.slice(0, WEBUI_ASSISTANT_EXCERPT_COUNT - 1), pageSection]
+    : hits;
 }
 
 /** A manual excerpt as the answer cites it: `[n]` is its 1-based position in the prompt. */

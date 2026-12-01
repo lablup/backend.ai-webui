@@ -49,6 +49,7 @@ import {
   buildAssistantSystemPrompt,
   buildToolSystemPrompt,
   linkManualReferences,
+  mergeExcerpts,
   tidyReferenceLinks,
   manualReferencesOf,
   type ManualReference,
@@ -417,12 +418,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         ? manual.sectionsOf(target.page, signal)
         : [],
     ]);
-    if (hits === null) return null;
-    const pageSection =
-      pageSections.find((s) => s.anchor === target?.anchor) ?? pageSections[0];
-    return pageSection && !hits.includes(pageSection)
-      ? [...hits.slice(0, WEBUI_ASSISTANT_EXCERPT_COUNT - 1), pageSection]
-      : hits;
+    return mergeExcerpts(
+      hits,
+      pageSections.find((s) => s.anchor === target?.anchor) ?? pageSections[0],
+    );
   };
 
   /** A request that names a card, a panel or the board itself. */
