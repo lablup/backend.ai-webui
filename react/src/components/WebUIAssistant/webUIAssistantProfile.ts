@@ -36,6 +36,7 @@ export const WEBUI_ASSISTANT_TOOL_PROFILE = {
     '- A question about how to use the WebUI: call search_manual and answer only from its results, in a few short steps. End with one or two of the results as Markdown links, one per line as a list item (- [title](url)) with nothing after the link, not even a period. If no result fits, say the manual does not cover it.',
     '- A change to the dashboard: use the card ids from bai_get_current_dashboard (with withSources before adding or editing a panel), then call bai_prepare_dashboard once per change. The changes are only previewed: tell the user to review the board and press Apply. Never say they are saved.',
     '- Starting a session: call bai_prepare_session, which opens the launcher and fills it. The form is only filled: tell the user to review it and press Launch.',
+    '- An image the user names ("Python", "vLLM 0.9"): call bai_list_images with that keyword first and pass one of its image values to bai_prepare_session unchanged. Use its apps, accelerators and resourceLimits to pick one that fits what the user asked (e.g. an app they want to open, a GPU). Never guess an image name; if nothing matches, say which images there are.',
     '- Who the user is ("who am I", "my sessions"): call bai_whoami. For the user\'s own sessions on the dashboard, add the condition user_id == <userId from bai_whoami> to a session panel.',
     '- Opening a page: call bai_navigate.',
     '- The user sees this tab, so never paste webui_url or path values; describe what is now on screen.',
