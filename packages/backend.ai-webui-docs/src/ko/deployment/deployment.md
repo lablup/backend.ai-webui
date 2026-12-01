@@ -185,7 +185,7 @@ vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resourc
 
 **SGLang 런타임 파라미터**
 
-![=648px](../images/service_launcher_runtime_params_sglang.png)
+![=752px](../images/service_launcher_runtime_params_sglang.png)
 
 SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** 등.
 
@@ -586,6 +586,10 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 - **적용**: 클릭하면 확인 대화상자가 열립니다. 확인하면 선택한 리비전이 현재 리비전이 되고, 배포는 새 설정으로 트래픽을 처리하기 시작합니다. 이전 리비전은 히스토리에 보존됩니다.
 - **이 리비전 기반으로 리비전 생성**: 더보기 메뉴에서 선택할 수 있습니다. 해당 리비전의 설정을 미리 채운 상태로 리비전 추가 모달을 열어 빠르게 수정·재배포할 수 있습니다.
+
+두 리비전의 차이를 확인하려면 체크박스로 두 행을 선택하고 **비교** 를 클릭하거나, 행의 더보기 메뉴에서 **현재 리비전과 비교** 를 선택합니다. **리비전 비교** 드로어는 두 리비전 간에 다른 설정을 영역별로 묶어 보여줍니다. **변경 없는 항목 표시** 를 켜면 모든 설정이 표시되고, **#N 적용** 은 현재 리비전과 비교한 리비전을 적용합니다.
+
+<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
 
 - 초록색 **현재** 태그는 현재 활성 리비전을 표시합니다.
 - 노란색 **적용 중** 태그(로딩 스피너 포함)는 적용 중인 리비전을 표시합니다.
