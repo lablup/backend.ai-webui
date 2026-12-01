@@ -2,7 +2,7 @@
   "base": "main",
   "head": "chore/gh-11517-docs-webp-screenshots",
   "baseSha": "4df270381e2eee9fc4232f69a94175cc4a8cdcaa",
-  "headSha": "aaa61188d4bca4f4e5afc1780323ab783239d1c9",
+  "headSha": "72bca1b88f1bcc591e6b511324681ccfcc4e359d",
   "adrs": [
     {
       "id": "0046",

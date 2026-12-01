@@ -51,7 +51,7 @@ flowchart LR
 
 - **Default**: `acceptImages` in `image-gate.ts` takes `format`, `"webp"` unless `--format png` is passed. The manual never passes it.
 - **Comparison**: The gate compares the capture with the stored `<name>.webp` by decoded pixels, with the thresholds it had before.
-- **Refusals**: The gate throws `ImageGateError` and writes nothing when `--to` still holds `<name>.png` for a capture it would store as `<name>.webp`, or when `--from` holds one name as both `.png` and `.webp`.
+- **Refusals**: The gate throws `ImageGateError` and writes nothing when `--to` already holds the capture's name in the other format (`<name>.png` for a capture it would store as `<name>.webp`, or `<name>.webp` under `--format png`), or when `--from` holds one name as both `.png` and `.webp`.
 - **Report**: Each entry of the report carries `file`, the capture's name, and `dest`, the name it is stored under. `--force` takes the capture's name.
 
 ### 3. The toolkit reads WebP dimensions
