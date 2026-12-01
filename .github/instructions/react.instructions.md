@@ -212,8 +212,73 @@ interfaces, enum members.
   The logger is disabled in production automatically and supports `withContext`.
 - **No empty `catch {}`** — it trips the security scanner. Either log via `logger.error`, or
   make the ignore explicit: `catch { return undefined; }`.
-- Use the pre-defined boundaries: `BAIErrorBoundary` (user-facing fallback) and
-  `ErrorBoundaryWithNullFallback` (silent). Do not write new error boundary components.
+- Use the pre-defined boundaries: `BAIErrorBoundary` (page), `BAIBoardItemErrorBoundary`
+  (board item), or `react-error-boundary`'s `ErrorBoundary` with a visible section fallback.
+  Do not write new error boundary components.
+
+### Error boundaries: no null fallback (ADR 0044)
+
+An error boundary never renders nothing for an error it caught. The user cannot tell "this
+value does not exist" from "this value failed to load", and nothing is logged.
+
+1. **No null fallback for content.** No `ErrorBoundaryWithNullFallback`,
+   `<ErrorBoundary fallback={null}>`, `fallbackRender={() => null}` or empty fragment around
+   anything the user sees (a value, a button, a banner, an alert, a form field, a panel). A
+   placeholder that looks like "no data" (`-`, statistics without values) hides it the same way.
+2. **Foreseeable errors are handled by the component.** Validation failures, a 4xx it can
+   explain, a manager version without the feature (gate before the query, ADR 0010), absent or
+   empty data, a permission denial it is built to report: check the condition or catch the
+   error in the handler / query result, and render a message, a disabled control with its
+   reason, or an explicit "not available" value.
+3. **Permissions propagate.** A failed permission query is not a "no permission" answer: do not
+   render the value as absent. Which actions to block while permissions are unknown is decided
+   per action.
+4. **Everything else propagates** to `BAIErrorBoundary` or a section boundary whose fallback
+   says the section failed and offers a recovery (`resetKeys` tied to the fetch key, a retry
+   calling `resetErrorBoundary`, or a reload). A boundary other than `BAIErrorBoundary` logs
+   with `useBAILogger` in `onError`.
+5. **Place a boundary where a fallback means something**: the page (routes already render under
+   `BAIErrorBoundary`), or an independent section that can fail on its own — a card (inside
+   `BAICard`, so the title stays), a drawer, a modal body, a tab panel, a board item, a table
+   cell. A component does not get a boundary only because it fetches data.
+6. **A filtering boundary** renders a fallback for one error class and re-throws the rest
+   (`StorageHostFetchErrorBoundary`, `PanelPermissionBoundary`).
+7. **A `null` fallback is allowed in two cases only**, written as
+   `<ErrorBoundary fallbackRender={() => null} onError={…}>` (never
+   `ErrorBoundaryWithNullFallback`): `onError` shows the error elsewhere (a toast and a closed
+   modal in `FolderExplorerOpener.tsx`, the error step in `EduAppLauncher.tsx`), or the wrapped
+   component renders no content of its own (an effect-only or opener component in the app shell,
+   such as `RouteDocumentTitle`) and `onError` logs with `useBAILogger`.
+8. No sweep: apply this to code you are writing or already changing. ADR 0044 lists the
+   existing call sites.
+
+```tsx
+// ❌ The permission looks missing when the query fails
+<ErrorBoundaryWithNullFallback>
+  <MyMountPermission vfolderNodeFrgmt={vfolderNode} />
+</ErrorBoundaryWithNullFallback>
+
+// ✅ No local boundary: the error reaches the drawer's or the page's fallback
+<MyMountPermission vfolderNodeFrgmt={vfolderNode} />
+
+// ✅ An independent card fails on its own, visibly, and recovers on refetch
+<BAICard title={t('section.Title')}>
+  <ErrorBoundary
+    resetKeys={[fetchKey]}
+    onError={(error) => logger.error(error)}
+    fallbackRender={({ resetErrorBoundary }) => (
+      <SectionErrorState onRetry={resetErrorBoundary} />
+    )}
+  >
+    <Suspense fallback={<BAISkeleton />}>
+      <SectionContent fetchKey={fetchKey} />
+    </Suspense>
+  </ErrorBoundary>
+</BAICard>
+```
+
+`SectionErrorState` stands for the section's own fallback content (a message and a retry
+button).
 
 ## File conventions
 
@@ -266,6 +331,9 @@ templates — copy the nearest one and adapt.
 - [ ] i18n: correct hook for the package (`useTranslation` vs `useBAIi18n`), no hard-coded
       user-facing strings.
 - [ ] `useBAILogger` instead of `console.*`; no empty catch; pre-defined error boundaries.
+- [ ] Error boundaries (ADR 0044): no new null fallback around content; foreseeable errors
+      handled in the component; a new boundary sits on an independent section with a visible
+      fallback and a recovery.
 - [ ] Tokens/`var(--…)` instead of hard-coded colours or px; works in light and dark;
       `node scripts/migration-gates/astryx-token-gate.mjs --strict` reports no new findings.
 - [ ] `bash scripts/verify.sh` passes.

@@ -97,7 +97,8 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 - Use `BAIButton` `action` prop for async operations (auto loading state). Reach for Astryx first, then a `BAI*` wrapper when it adds real behaviour; never introduce a new Ant Design import.
 - Follow Relay fragment architecture: query orchestrator (useLazyLoadQuery) + fragment component (useFragment).
 - Fragment prop naming: `queryRef` for Query types, `{typeName}Frgmt` for others.
-- Use `useBAILogger` instead of `console.log`. Use pre-defined error boundaries (`BAIErrorBoundary`, `ErrorBoundaryWithNullFallback`).
+- Use `useBAILogger` instead of `console.log`. Use pre-defined error boundaries (`BAIErrorBoundary`, `BAIBoardItemErrorBoundary`).
+- Error boundaries (ADR 0044): never a null fallback around content (`ErrorBoundaryWithNullFallback` is not used in new code); the component handles errors it can foresee, and the rest propagate to the page or an independent section's boundary with a visible fallback (`.github/instructions/react.instructions.md`).
 - Use Jotai for global state, Relay for GraphQL state.
 - Forms (ADR 0040): `<Form ref={formRef}>` by default; keep `Form.useForm()` only when the instance is read during render outside the `<Form>` or the input must survive a brief unmount (`.claude/rules/form-store-ownership.md`).
 - Comment only what the code cannot say — ≤2 lines by default; the reasoning behind a change goes in the commit body and the PR, not the source file (`.claude/rules/comment-density.md`). The long justification blocks already in the tree are migration-era history: trim a file's blocks when you edit it, don't sweep.
