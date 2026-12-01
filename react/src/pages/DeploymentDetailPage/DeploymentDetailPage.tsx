@@ -29,6 +29,7 @@ import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
+import { getDeploymentPollInterval } from './helper/deploymentLiveUpdate';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -58,11 +59,6 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
-
-// Poll interval (ms) for refreshing the page query while a revision rollout is
-// in progress, so the deployment state moves off the "applying" banner once the
-// rollout settles.
-const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 
 // Smooth-scroll a page section into view. Shared by the deep-link handler and
 // the revision/access-token "created" callbacks.
@@ -174,6 +170,11 @@ const DeploymentDetailPage: React.FC = () => {
             runningReplicas: replicas(filter: { status: { equals: RUNNING } }) {
               count
             }
+            transitioningReplicas: replicas(
+              filter: { status: { in: [PROVISIONING, TERMINATING] } }
+            ) {
+              count
+            }
             accessTokens {
               count
             }
@@ -260,14 +261,16 @@ const DeploymentDetailPage: React.FC = () => {
   // warning would otherwise contradict that state.
   const hasNoRevision =
     !deployment.currentRevision && !deployment.deployingRevision;
-  // A different revision is rolling out. Drive the page query's auto-refresh
-  // (through the always-mounted BasicInfoCard refresh button) while this is
-  // true so the rollout state keeps refreshing no matter which revision
-  // sub-tab is active. Previously this poll lived in the Current revision tab,
-  // which stopped polling once the user switched tabs and unmounted it.
   const isDeployingDifferentRevision =
     !!deployment.deployingRevision &&
     deployment.deployingRevision.id !== deployment.currentRevision?.id;
+  // Drives the always-mounted BasicInfoCard refresh button, so polling keeps
+  // running whichever revision sub-tab is active.
+  const pollInterval = getDeploymentPollInterval({
+    deploymentStatus,
+    isDeployingDifferentRevision,
+    transitioningReplicaCount: deployment.transitioningReplicas?.count ?? 0,
+  });
   const hasEndpointUrl = !!deployment.networkAccess.endpointUrl;
   const hasAccessTokens = (deployment.accessTokens?.count ?? 0) > 0;
   const isDeploymentDestroying =
@@ -308,8 +311,13 @@ const DeploymentDetailPage: React.FC = () => {
         ? t('deployment.accessToken.EndpointNotIssuedYet')
         : undefined;
 
-  const handleRefetch = () => {
-    startRefetchTransition(() => updateFetchKey());
+  // The one refresh path for the page's live state: the refresh button, its
+  // poll, and later the replicaStatusChanged subscription all land here.
+  const refreshDeploymentState = () => {
+    startRefetchTransition(() => {
+      updateFetchKey();
+      updateReplicaFetchKey();
+    });
   };
 
   const handleAddRevisionRequestClose = (
@@ -472,10 +480,8 @@ const DeploymentDetailPage: React.FC = () => {
       <DeploymentBasicInfoCard
         deploymentFrgmt={deployment}
         isPendingRefetch={isPendingRefetch}
-        onRefetch={handleRefetch}
-        autoUpdateDelay={
-          isDeployingDifferentRevision ? REVISION_ROLLOUT_POLL_INTERVAL : null
-        }
+        onRefetch={refreshDeploymentState}
+        autoUpdateDelay={pollInterval}
       />
       <DeploymentRevisionCard
         deploymentFrgmt={deployment}
@@ -509,7 +515,7 @@ const DeploymentDetailPage: React.FC = () => {
           // Refresh the page-level query so `accessTokens.count` updates;
           // otherwise the "Private deployment" alert (which is gated on
           // `hasAccessTokens === false`) stays visible after creation.
-          handleRefetch();
+          refreshDeploymentState();
           scrollSectionIntoView(accessTokensSectionRef.current);
         }}
       />
