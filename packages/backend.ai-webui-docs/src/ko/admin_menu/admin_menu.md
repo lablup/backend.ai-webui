@@ -8,7 +8,7 @@ navTitle: 관리자 기능
 
 슈퍼 관리자는 로그인 직후 관리자 페이지로 이동하며, 사용자 메뉴의 **관리자 콘솔로 전환**과 **사용자 콘솔로 전환**으로 관리자 페이지와 사용자 페이지를 오갈 수 있습니다. 관리자 페이지에서는 사이드바에 관리자 메뉴만 표시됩니다. Backend.AI에 등록된 사용자 정보는 **사용자** 메뉴에서 볼 수 있습니다. 슈퍼 관리자는 모든 사용자의 정보를 확인하고, 사용자를 생성하거나 비활성화할 수 있습니다.
 
-![](../images/admin_user_page.png)
+![](../images/admin_user_page.webp)
 
 
 <a id="admin-dashboard"></a>
@@ -19,7 +19,7 @@ navTitle: 관리자 기능
 
 보드, 카드 설정, 새로고침 컨트롤은 사용자 [대시보드](#dashboard)와 동일하게 동작합니다.
 
-![](../images/admin_dashboard.png)
+![](../images/admin_dashboard.webp)
 
 <a id="create-and-update-users"></a>
 
@@ -29,21 +29,21 @@ navTitle: 관리자 기능
 
 이미 같은 이메일이나 사용자 이름이 있는 사용자가 존재한다면 사용자를 생성할 수 없습니다. 다른 이메일과 사용자 이름을 사용해 보십시오.
 
-![](../images/create_user_dialog.png)
+![](../images/create_user_dialog.webp)
 
 
 사용자가 생성되었는지 확인합니다.
 
-![](../images/check_if_user_created.png)
-<!-- TODO: Re-capture check_if_user_created.png framed to the card (currently has no padding). -->
+![](../images/check_if_user_created.webp)
+<!-- TODO: Re-capture check_if_user_created.webp framed to the card (currently has no padding). -->
 
 해당 사용자의 **이메일** 컬럼 행에 있는 정보 아이콘을 클릭하면 더 자세한 사용자 정보를 확인할 수 있습니다. 사용자가 속한 도메인과 프로젝트 정보도 확인할 수 있습니다.
 
-![=520px](../images/user_detail_dialog.png)
+![=520px](../images/user_detail_dialog.webp)
 
 해당 사용자의 **이메일** 컬럼 행에 있는 **수정**(연필) 아이콘을 클릭하면 이미 존재하는 사용자의 설정을 변경할 수 있습니다. 사용자의 이름, 비밀번호, 활성화 상태 등을 변경할 수 있습니다. 사용자 ID(이메일)는 변경할 수 없습니다. 변경 내용을 적용하려면 **저장**을 클릭합니다.
 
-![=520px](../images/user_update_dialog.png)
+![=520px](../images/user_update_dialog.webp)
 
 
 사용자 생성/수정 대화 상자에는 다음과 같은 필드가 포함되어 있습니다.
@@ -56,7 +56,7 @@ navTitle: 관리자 기능
 - **설명**: 사용자에 대한 선택적 설명입니다 (최대 500자).
 - **사용자 상태**: 사용자의 상태를 나타냅니다. 비활성 사용자는 로그인할 수 없습니다. 검증 필요는 이메일 인증이나 관리자의 승인과 같은 추가 단계를 거쳐야 계정을 활성화할 수 있는 상태를 나타냅니다. 비활성 사용자는 비활성 탭에 별도로 표시됩니다.
 
-  ![](../images/active_user_selection.png)
+  ![](../images/active_user_selection.webp)
 
 - **역할**: 사용자의 역할 (user, admin, superadmin). 현재 사용자의 권한에 따라 선택 가능한 옵션이 달라집니다.
 - **sudo 세션 허용**: 사용자가 연산 세션에서 sudo를 사용할 수 있도록 허용합니다. 이는 사용자가 root 권한이 필요한 패키지를 설치하거나 명령을 실행해야 할 때 유용합니다. 그러나 보안 문제를 일으킬 수 있으므로 모든 사용자에게 이 옵션을 활성화하는 것은 권장되지 않습니다.
@@ -81,7 +81,7 @@ navTitle: 관리자 기능
 열고 **이 사용자로 이용하기**를 선택한 다음 **새 탭에서 열기**로 확인합니다. 확인 창에서
 **디버그 모드**를 선택하면 해당 탭에서 원본 오류 내용 등 디버깅 정보가 표시됩니다.
 
-![=520px](../images/admin_user_use_as_this_user.png)
+![=520px](../images/admin_user_use_as_this_user.webp)
 
 새 탭은 해당 사용자로 실행되며, 배너의 **이용 종료**를 클릭하면 그 탭이 다시 본인 계정으로 돌아옵니다.
 다른 탭은 관리자 화면을 그대로 유지하며, 관리자 계정이 작업을 수행했다는 기록이 감사로그에 남습니다.
@@ -95,7 +95,7 @@ navTitle: 관리자 기능
 드롭다운 버튼이 표시됩니다. 이 드롭다운 버튼을 클릭하고 **사용자 일괄 생성**을
 선택하면 일괄 생성 대화 상자가 열립니다.
 
-![](../images/bulk_create_user_csv_dropdown.png)
+![](../images/bulk_create_user_csv_dropdown.webp)
 
 일괄 생성 대화 상자에는 다음 필드가 포함되어 있습니다. 대화 상자 상단의 안내 배너에
 접두사 뒤에 zero-padded 순번이 붙어 이메일과 사용자명이 자동 생성된다는 설명이
@@ -115,7 +115,7 @@ navTitle: 관리자 기능
   각 사용자가 첫 로그인 시 비밀번호를 변경하라는 안내를 받게 됩니다.
 - **상태**, **역할**, **sudo 세션 허용**, **자원 정책**, **프로젝트**, **허용된 클라이언트 IP** 등 나머지 필드는 단일 사용자 생성과 동일합니다. [사용자 목록 조회 및 관리](#create-and-update-users) 섹션을 참고하세요.
 
-![](../images/bulk_create_user_dialog.png)
+![](../images/bulk_create_user_dialog.webp)
 
 사용자 이름과 이메일 주소는 입력한 접두사와 접미사를 기반으로 자동 생성됩니다.
 예를 들어, 이메일 접두사를 `student`, 이메일 접미사를 `example.com`, 생성할 사용자
@@ -146,7 +146,7 @@ navTitle: 관리자 기능
 
 사용자를 직접 일괄 생성하는 대신, CSV 파일을 업로드하여 사용자를 생성할 수도 있습니다. **사용자 추가** 버튼 옆의 말줄임표(`...`) 드롭다운을 클릭하고 **CSV 파일로 사용자 일괄 생성**을 선택하면 CSV 업로드 대화 상자가 열립니다.
 
-![](../images/bulk_create_user_csv_dropdown.png)
+![](../images/bulk_create_user_csv_dropdown.webp)
 
 #### CSV 파일 준비
 
@@ -183,7 +183,7 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 - 형식 오류나 유효성 검사 오류가 있는 행은 인라인 오류 메시지와 함께 강조 표시되므로, 재시도 전에 소스 파일을 수정할 수 있습니다.
 - 미리보기 상단의 요약에는 유효한 행과 유효하지 않은 행의 총 수가 표시됩니다.
 
-![](../images/bulk_create_user_csv_modal.png)
+![](../images/bulk_create_user_csv_modal.webp)
 
 :::note
 `password` 컬럼이 없는 CSV(예: 사용자 목록에서 내보낸 파일)도 정상적으로 불러올 수 있습니다. **기본값**
@@ -196,7 +196,7 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 
 일부 행만 성공한 경우 `N명의 사용자가 생성되었습니다. M명의 사용자 생성에 실패했습니다.`라는 메시지가 표시되고, 대화 상자 위에 실패 목록이 열려 생성하지 못한 사용자의 이메일, 사용자 이름, 반환된 오류가 표시됩니다. 일부 계정이 생성된 경우에는 생성된 키페어 목록이 먼저 표시되며, 이를 닫으면 실패 목록이 이어서 표시됩니다. 이미 생성된 계정은 그대로 유지되므로, 보고된 행만 수정하면 됩니다.
 
-![](../images/bulk_create_user_partial_failure.png)
+![](../images/bulk_create_user_partial_failure.webp)
 
 :::warning
 일부 행이 실패한 경우 성공한 행만 새 계정이 생성됩니다. 실패한 행은 개별적으로 보고됩니다. 소스 CSV를 수정하고 다시 업로드하여 나머지 계정을 생성하십시오.
@@ -213,7 +213,7 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 2. 툴바에 선택 개수가 표시됩니다. 그 옆의 수정(연필) 버튼을 클릭합니다.
 3. **사용자 일괄 수정** 대화 상자가 열립니다.
 
-![=520px](../images/bulk_edit_users_modal.png)
+![=520px](../images/bulk_edit_users_modal.webp)
 
 대화 상자 상단의 알림에는 변경이 적용될 모든 사용자의 이메일 주소가 나열되므로, 실행 전에 선택 내용을 확인할 수
 있습니다. 또한 UID 또는 GID를 설정하면 기존에 생성된 폴더 마운트의 사용이 제한될 수 있다는 경고도 함께
@@ -235,13 +235,13 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 
 사용자별 사용 통계 추적, 메트릭 보존, 실수로 인한 계정 손실 방지를 위해, 사용자가 로그인하지 못하도록 하는 권장 방법은 계정을 삭제하는 것이 아니라 **비활성화**하는 것입니다. 비활성화는 사용자의 레코드를 그대로 유지하면서 로그인만 차단합니다. 사용자를 비활성화하려면 해당 사용자의 **이메일** 컬럼 행에 있는 비활성화 아이콘을 클릭합니다. 확인 팝오버가 나타나면 **비활성화** 버튼을 클릭하여 사용자를 비활성화합니다.
 
-![=588px](../images/user_deactivate_confirmation.png)
-<!-- TODO: Re-capture user_deactivate_confirmation.png in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
+![=588px](../images/user_deactivate_confirmation.webp)
+<!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
 사용자를 다시 활성화하려면 사용자 페이지의 **비활성** 탭으로 이동한 뒤, 해당 사용자의 **이메일** 컬럼 행에 있는 복원(재활성화) 아이콘을 클릭합니다. 확인 팝오버가 나타나면 **활성화** 버튼을 클릭하여 사용자를 다시 활성화합니다.
 
-![=562px](../images/user_inactivate_confirmation.png)
-<!-- TODO: Re-capture user_inactivate_confirmation.png in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
+![=562px](../images/user_inactivate_confirmation.webp)
+<!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
 
 :::note
 사용자를 비활성화하거나 다시 활성화해도 사용자의 자격 증명은 변경되지 않습니다. 사용자 계정에는 여러 키페어가 있을 수 있으므로 어떤 자격 증명을 다시 활성화해야 할지 결정하기 어렵기 때문입니다.
@@ -262,14 +262,14 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 - **개별 영구 삭제**: 비활성 사용자 한 명의 **이메일** 컬럼 행에서 휴지통(영구 삭제) 아이콘을 클릭합니다.
 - **일괄 영구 삭제**: 행 체크박스로 하나 이상의 비활성 사용자를 선택한 다음, 선택 개수 옆에 나타나는 **사용자 영구 삭제** 버튼(휴지통 버튼)을 클릭합니다.
 
-![](../images/user_purge_inactive_tab.png)
+![](../images/user_purge_inactive_tab.webp)
 
 두 작업 모두 **사용자 영구 삭제** 확인 모달을 엽니다. 이 작업은 되돌릴 수 없으므로, 삭제 버튼이 활성화되기 전에 모달에 표시된 확인 문구를 입력해야 합니다. 또한 모달에는 다음 두 가지 옵션이 있습니다.
 
 - **공유된 가상 폴더도 함께 삭제하시겠습니까?**: 선택하면 영구 삭제되는 사용자가 공유한 가상 폴더도 함께 삭제됩니다. 선택하지 않으면 해당 폴더는 그대로 유지됩니다.
 - **생성된 배포도 함께 삭제하시겠습니까?**: 선택하면 영구 삭제되는 사용자가 생성한 배포도 함께 삭제됩니다. 선택하지 않으면 해당 배포는 삭제되지 않고 소유권이 위임됩니다.
 
-![=520px](../images/purge_users_modal.png)
+![=520px](../images/purge_users_modal.webp)
 
 선택한 사용자 중 일부를 영구 삭제하지 못한 경우, 해당 사용자의 이메일과 오류 메시지를 함께 보여 주는 실패 대화
 상자가 열리며, 나머지 사용자는 정상적으로 영구 삭제됩니다.
@@ -288,22 +288,22 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 
 키페어는 사용자 페이지의 자격 증명 탭에서 확인할 수 있습니다. 활성 키페어는 즉시 표시되며, 비활성 키페어를 보려면 표 위의 **비활성** 버튼을 클릭합니다.
 
-![](../images/credential_list_tab.png)
+![](../images/credential_list_tab.webp)
 
 사용자 탭과 마찬가지로 키페어 행에 있는 인라인 버튼을 사용하여 키페어 세부 정보를 보거나 수정할 수 있습니다. 정보 아이콘 버튼을 클릭하면 키페어의 구체적인 세부 정보를 확인할 수 있습니다. 필요한 경우 복사 버튼을 클릭하여 secret key를 복사할 수 있습니다.
 
-![=520px](../images/keypair_detail_dialog.png)
+![=520px](../images/keypair_detail_dialog.webp)
 
 키페어 행의 **수정**(연필) 버튼을 클릭하면 키페어의 자원 정책과 최대 요청수를 변경할 수 있습니다. 대화 상자의 제목은 **키페어 자원 정책 수정**이며, **저장**을 클릭하면 변경 내용이 적용됩니다. **최대 요청수** 값이 작으면 로그인과 같은 API 작업이 차단될 수 있으므로 주의하시기 바랍니다.
 
-![=500px](../images/keypair_update_dialog.png)
+![=500px](../images/keypair_update_dialog.webp)
 
 키페어 행의 `비활성화` 버튼이나 `활성화` 버튼을 클릭하여 키페어를 비활성화하거나 다시 활성화할 수도 있습니다. 사용자 탭과 달리 비활성 탭에서는 키페어를 영구적으로 삭제할 수 있습니다. 그러나 현재 사용자의 주요 액세스 키로 사용 중인 키페어는 영구적으로 삭제할 수 없습니다.
 
-![](../images/keypair_delete_button.png)
+![](../images/keypair_delete_button.webp)
 
-![=520px](../images/keypair_delete_confirmation.png)
-<!-- TODO: Re-capture keypair_delete_confirmation.png — shows the old UI. -->
+![=520px](../images/keypair_delete_confirmation.webp)
+<!-- TODO: Re-capture keypair_delete_confirmation.webp — shows the old UI. -->
 
 <a id="bulk-activate-deactivate-credentials"></a>
 
@@ -317,7 +317,7 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 3. 버튼을 클릭합니다. 확인 대화 상자에 대상 자격 증명 개수와 변경이 소유자에게 미치는 영향이 표시됩니다.
 4. 확인하면 변경이 적용됩니다.
 
-![](../images/credential_bulk_deactivate.png)
+![](../images/credential_bulk_deactivate.webp)
 
 일부만 성공한 경우 결과 메시지에 변경된 자격 증명 수와 실패한 자격 증명 수가 함께 표시됩니다. 탭을 전환하거나
 필터를 변경하거나 테이블을 정렬하거나 다른 페이지로 이동하면 선택이 해제됩니다.
@@ -328,7 +328,7 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 
 실수로 키페어를 삭제한 경우, 오른쪽 상단의 **자격증명 생성** 버튼을 클릭하여 사용자를 위한 키페어를 새로 만들 수 있습니다.
 
-![=500px](../images/add_keypair_dialog.png)
+![=500px](../images/add_keypair_dialog.webp)
 
 대화 상자에는 다음 필드가 있습니다.
 
@@ -356,12 +356,12 @@ Backend.AI는 사용자 자신의 스토리지 폴더 외에도 프로젝트를 
 
 먼저 관리자 계정으로 로그인하여 프로젝트 폴더를 생성합니다. 관리자용 데이터 페이지로 이동한 후 `폴더 생성`을 클릭하여 폴더 생성 대화 상자를 엽니다. 관리자용 데이터 페이지에서는 프로젝트 폴더만 생성할 수 있으므로, 이 대화 상자에는 폴더 종류를 선택하는 항목이 표시되지 않습니다. 대화 상자 상단의 **대상 프로젝트** 항목에서 폴더를 소유할 프로젝트를 선택한 다음, 폴더 이름을 입력합니다. 새로 만든 폴더는 읽기 전용으로 생성되며, 기본 마운트 권한은 생성 후 폴더의 **폴더 공유하기** 대화 상자에서 **폴더 정보** → **수정**으로 변경합니다.
 
-![=650px](../images/group_folder_creation.png)
+![=650px](../images/group_folder_creation.webp)
 
 폴더가 생성되었는지 확인한 후 사용자 B의 계정으로 로그인하여 데이터 페이지에 방금 생성한 프로젝트 폴더가 별도의 초대 절차 없이 표시되는지 확인합니다.
 
-![](../images/group_folder_listed_in_B.png)
-<!-- TODO: Re-capture group_folder_listed_in_B.png — shows the old UI. -->
+![](../images/group_folder_listed_in_B.webp)
+<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
 
 <a id="admin-features"></a>
 
@@ -372,7 +372,7 @@ Backend.AI는 사용자 자신의 스토리지 폴더 외에도 프로젝트를 
 
 ### 관리자 배포 페이지
 
-![](../images/admin_serving_page.png)
+![](../images/admin_serving_page.webp)
 
 관리자 배포 페이지에는 최대 네 개의 탭이 있습니다:
 
@@ -416,7 +416,7 @@ Backend.AI는 사용자 자신의 스토리지 폴더 외에도 프로젝트를 
 
 슈퍼 관리자는 관리자 배포 페이지의 모델 스토어 관리(Model Store Management) 탭을 통해 모델 카드를 관리할 수 있습니다. 새로 생성한 모델 카드는 모델 스토어 프로젝트에 자동으로 추가됩니다.
 
-![](../images/admin_model_card_list_v2.png)
+![](../images/admin_model_card_list_v2.webp)
 
 목록은 다음 컬럼을 제공합니다:
 
@@ -460,7 +460,7 @@ Backend.AI는 사용자 자신의 스토리지 폴더 외에도 프로젝트를 
    * `Internal`: 모델 카드를 소유한 프로젝트의 관리자에게만 표시됩니다. 일반 사용자는 모델 스토어에서 Internal 모델 카드를 볼 수 없습니다.
    * `Public`: 해당 프로젝트에 접근 권한이 있는 모든 사용자에게 표시됩니다.
 
-![=520px](../images/model_card_create_modal.png)
+![=520px](../images/model_card_create_modal.webp)
 
 #### 모델 카드 수정
 
@@ -470,7 +470,7 @@ Backend.AI는 사용자 자신의 스토리지 폴더 외에도 프로젝트를 
 
 모델 카드 이름 옆의 삭제 아이콘을 클릭하여 개별 모델 카드를 삭제하거나, 행 체크박스로 여러 모델 카드를 선택한 후 선택 개수 옆의 빨간색 휴지통 버튼을 클릭하여 일괄 삭제를 수행할 수 있습니다.
 
-![=520px](../images/model_card_delete_with_folder.png)
+![=520px](../images/model_card_delete_with_folder.webp)
 
 삭제 확인 대화 상자에는 **연결된 모델 폴더도 함께 삭제** 옵션이 포함되어 있습니다:
 
@@ -491,7 +491,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 슈퍼 관리자로 배포의 오토스케일링 규칙 편집기를 열고 메트릭 소스를 `Prometheus`로 설정한 뒤 프리셋을 선택하면, 프리셋 선택기 아래에 해당 프리셋의 **현재 값(Current value)** 이 실시간으로 표시됩니다. 이 미리보기는 슈퍼 관리자 계정에서만 제공됩니다.
 :::
 
-![](../images/admin_prometheus_preset_list.png)
+![](../images/admin_prometheus_preset_list.webp)
 
 <a id="prometheus-preset-list-and-filter"></a>
 
@@ -522,7 +522,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 
 테이블 우측 상단의 **프리셋 추가** 버튼을 클릭하여 **프리셋 생성** 모달을 엽니다.
 
-![=520px](../images/admin_prometheus_preset_create_modal.png)
+![=520px](../images/admin_prometheus_preset_create_modal.webp)
 
 모달에는 다음 필드가 있습니다.
 
@@ -548,7 +548,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 
 프리셋 행의 **이름** 셀에서 **수정** 액션을 클릭하면 **프리셋 수정** 모달이 열립니다. 모달에는 프리셋의 현재 값이 미리 채워져 있으며, 쿼리 템플릿의 라이브 프리뷰 영역을 포함하여 생성 다이얼로그와 동일한 필드가 제공됩니다.
 
-![=520px](../images/admin_prometheus_preset_edit_modal.png)
+![=520px](../images/admin_prometheus_preset_edit_modal.webp)
 
 **저장**을 클릭하여 변경 사항을 적용합니다. 해당 프리셋을 참조하는 소비자(예: 오토스케일링 규칙)는 다음 메트릭 평가 시 자동으로 새 쿼리 템플릿을 적용합니다.
 
@@ -570,7 +570,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 
 **배포 프리셋(Deployment Preset)** 은 이미지, 런타임, 자원 슬롯, 클러스터 모드, 환경 변수, 시작 명령, 복제본 수, 공개 여부 등 모델 배포에 필요한 기본 설정을 하나의 묶음으로 관리하는 관리자 정의 템플릿입니다. 최종 사용자가 스토리지 폴더에서 모델을 배포할 때 이 프리셋을 적용할 수 있으며, 관리자는 *vLLM-GPU-Large*, *SGLang-CPU-Small* 과 같이 조직이 검증한 배포 구성을 제공할 수 있습니다. 사용자는 모든 고급 옵션을 직접 입력하지 않고도 모델을 빠르게 배포할 수 있습니다.
 
-![](../images/deployment_preset_list.png)
+![](../images/deployment_preset_list.webp)
 
 ### 배포 프리셋이란?
 
@@ -597,7 +597,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 
 배포 프리셋을 생성, 편집, 삭제할 수 있는 사용자는 관리자뿐입니다. 관리자는 관리자 배포 페이지의 **배포 프리셋** 탭에서 프리셋을 관리합니다.
 
-![](../images/admin_deployment_preset_list.png)
+![](../images/admin_deployment_preset_list.webp)
 
 목록 화면에는 각 프리셋의 이름(수정/삭제 액션 포함), 런타임, 이미지, 복제본 수, 생성일, 수정일이 기본적으로 표시됩니다. 관리자는 이 화면에서 다음을 수행할 수 있습니다.
 
@@ -632,7 +632,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 
 모든 카드를 입력한 뒤 **프리셋 생성** 버튼을 클릭하여 저장합니다. 성공 알림이 표시됩니다.
 
-![=800px](../images/deployment_preset_create_modal.png)
+![=800px](../images/deployment_preset_create_modal.webp)
 
 :::note
 **헬스 체크 활성화** 토글은 vLLM 및 SGLang의 고급 모드(Advanced Mode)에도 동일하게 적용됩니다.
@@ -648,7 +648,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 2. *프리셋 편집* 대화 상자가 현재 값으로 채워진 상태로 열립니다. 사용 가능한 섹션은 *프리셋 생성* 대화 상자와 동일합니다.
 3. 필요한 값을 수정한 뒤 **프리셋 편집** 버튼을 클릭하여 저장합니다.
 
-![](../images/deployment_preset_edit_wizard.png)
+![](../images/deployment_preset_edit_wizard.webp)
 
 프리셋을 편집하면 **이후** 생성되는 배포의 기본값만 변경됩니다. 이미 해당 프리셋으로 생성된 기존 배포에는 영향을 주지 않습니다.
 
@@ -673,7 +673,7 @@ Backend.AI는 관리자가 재사용 가능한 **프로메테우스 쿼리 프�
 3. **프리셋으로 새 배포 생성** 모달이 열립니다. 적용할 배포 프리셋과 대상 자원 그룹을 선택합니다.
 4. 배포 전에 프리셋의 구성을 확인하려면 프리셋 선택기 옆의 **ⓘ**(정보) 버튼을 클릭하여 **배포 프리셋 상세** 화면을 엽니다.
 
-   ![](../images/vfolder_deploy_preset_detail.png)
+   ![](../images/vfolder_deploy_preset_detail.webp)
 
 5. **확인(OK)** 버튼을 클릭하면 선택한 프리셋의 값으로 배포가 생성됩니다.
 
@@ -691,11 +691,11 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 
 자원 정책 페이지에서 관리자는 등록된 모든 자원 정책의 목록을 볼 수 있습니다. 관리자는 이 페이지에서 키페어, 사용자, 프로젝트에 대해 설정된 자원 정책을 직접 검토할 수 있습니다. 키페어에 대한 자원 정책을 먼저 살펴보겠습니다. 무한대 기호(∞)는 해당 자원에 자원 제한이 적용되지 않았음을 나타냅니다.
 
-![](../images/resource_policy_page.png)
+![](../images/resource_policy_page.webp)
 
 이 가이드에서 사용되는 사용자 계정은 현재 default 자원 정책에 할당되어 있습니다. 이는 사용자 페이지의 자격 증명 탭에서 확인할 수 있습니다. 자원 정책 패널에서 모든 자원 정책이 default로 설정되어 있음을 확인할 수도 있습니다.
 
-![=520px](../images/credentials.png)
+![=520px](../images/credentials.webp)
 
 키페어 자원 정책 테이블에는 다음 컬럼이 표시됩니다. 이 중 두 컬럼은 제한 값이 아니라 정책이 적용되는 방식을
 설명합니다.
@@ -718,7 +718,7 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 자원 정책을 변경하려면 해당 정책의 이름 열에 있는 **수정**(연필) 액션을 클릭합니다.
 **키페어 자원 정책 수정** 대화 상자에서 목록의 자원 정책을 구분하는 기본 키 역할을 하는 자원 정책 이름을 제외한 모든 옵션을 편집할 수 있습니다. CPU, RAM, fGPU 하단의 무제한 체크박스를 해제하고 자원 제한을 원하는 값으로 설정합니다. 할당된 자원이 전체 하드웨어 용량보다 적은지 확인하세요. 이 경우 CPU, RAM, fGPU를 각각 2, 4, 1로 설정합니다. **저장**을 클릭하여 변경된 자원 정책을 적용합니다.
 
-![](../images/update_resource_policy.png)
+![](../images/update_resource_policy.webp)
 
 자원 정책 대화 상자의 각 옵션에 대한 세부 정보는 아래 설명을 참조하세요.
 
@@ -742,7 +742,7 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 
 키페어 자원 정책 목록에서 default 정책의 Resources 값이 업데이트되었는지 확인합니다.
 
-![=425px](../images/keypair_resource_policy_update_check.png)
+![=425px](../images/keypair_resource_policy_update_check.webp)
 
 테이블 오른쪽 상단의 **생성** 버튼을 클릭하여 새 자원 정책을 생성할 수 있습니다. 각 설정 값은 위에서 설명한 것과 동일합니다.
 
@@ -752,7 +752,7 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 
 이름 열의 휴지통 아이콘을 클릭하여 각 자원 키페어를 삭제할 수도 있습니다. 아이콘을 클릭하면 확인 대화 상자가 나타납니다. 확인 입력란에 정책 이름을 입력한 다음 `삭제` 버튼을 클릭하여 삭제합니다.
 
-![=520px](../images/resource_policy_delete_dialog.png)
+![=520px](../images/resource_policy_delete_dialog.webp)
 
 :::note
 삭제할 자원 정책을 따르는 사용자(비활성 사용자 포함)가 있으면 삭제할 수 없습니다. 자원 정책을 삭제하기 전에 해당 자원 정책 아래에 남아있는 사용자가 없는지 확인하십시오.
@@ -760,7 +760,7 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 
 특정 열을 숨기거나 표시하려면 테이블 오른쪽 하단의 `설정 (톱니바퀴)`를 클릭합니다. 표시하려는 열을 선택할 수 있는 대화 상자가 나타납니다.
 
-![=420px](../images/keypair_resource_policy_table_setting.png)
+![=420px](../images/keypair_resource_policy_table_setting.webp)
 
 <a id="user-resource-policy"></a>
 
@@ -768,7 +768,7 @@ Backend.AI에서 관리자는 각 키페어, 사용자, 프로젝트에 사용 �
 
 Backend.AI는 사용자 자원 정책 관리를 지원합니다. 각 사용자는 여러 키페어를 가질 수 있지만, 사용자는 하나의 사용자 자원 정책만 가질 수 있습니다. 사용자 자원 정책 페이지에서는 Max Folder Count 및 Max Folder Size와 같은 폴더 관련 다양한 설정에 대한 제한뿐만 아니라 Max Session Count Per Model Session 및 Max Customized Image Count와 같은 개별 자원 제한도 설정할 수 있습니다.
 
-![](../images/user_resource_policy_list.png)
+![](../images/user_resource_policy_list.webp)
 
 테이블에는 **ID**, **이름**(인라인 **수정** 및 **삭제** 액션 포함), **최대 폴더 수**,
 **최대 할당량 범위 크기**, **최대 사용자 정의 이미지 수**, **생성 날짜** 컬럼이 표시됩니다.
@@ -779,7 +779,7 @@ Backend.AI는 사용자 자원 정책 관리를 지원합니다. 각 사용자�
 
 새 사용자 자원 정책을 생성하려면 **생성** 버튼을 클릭합니다.
 
-![=520px](../images/create_user_resource_policy.png)
+![=520px](../images/create_user_resource_policy.webp)
 
 - 이름: 사용자 자원 정책의 이름입니다.
 - 최대 폴더 수: 사용자가 생성할 수 있는 최대 폴더 수입니다. 사용자의 폴더 수가 이 값을 초과하면 새 폴더를 생성할 수 없습니다. 무제한으로 설정하면 "∞"로 표시됩니다.
@@ -804,14 +804,14 @@ Backend.AI는 프로젝트 자원 정책 관리를 지원합니다. 프로젝트
 
 `자원 정책` 페이지의 `프로젝트` 탭을 클릭하면 프로젝트 자원 정책 목록을 볼 수 있습니다.
 
-![](../images/project_resource_policy_list.png)
+![](../images/project_resource_policy_list.webp)
 
 프로젝트 자원 정책 테이블에서 정책 목록을 확인하고 각 항목의 인라인 **수정** 및 **삭제** 액션을 사용할 수 있습니다.
 테이블의 속성 필터, 정렬, 페이지 이동 컨트롤을 사용해 필요한 정책을 빠르게 찾을 수 있습니다.
 
 새 프로젝트 자원 정책을 생성하려면 테이블 오른쪽 상단의 **생성** 버튼을 클릭합니다.
 
-![=520px](../images/create_project_resource_policy.png)
+![=520px](../images/create_project_resource_policy.webp)
 
 - **이름**: 프로젝트 자원 정책의 이름입니다.
 - **최대 폴더 수**: 관리자가 생성할 수 있는 최대 프로젝트 폴더 수입니다. 프로젝트 폴더 수가 이 값을 초과하면 관리자는 새 프로젝트 폴더를 생성할 수 없습니다. 무제한으로 설정하면 "∞"로 표시됩니다.
@@ -837,7 +837,7 @@ Backend.AI는 프로젝트 자원 정책 관리를 지원합니다. 프로젝트
 확인할 수 있습니다. 상태 옆에 표시되는 인덱스 번호는 충분한 자원이 확보되면 세션이
 생성될 대기열 위치를 나타냅니다.
 
-![](../images/scheduler_page.png)
+![](../images/scheduler_page.webp)
 
 목록 위의 **자원 그룹** 선택기로 어떤 자원 그룹의 대기열을 표시할지 선택합니다. 이 선택기는 검색이 가능하며, 클러스터의 모든 활성 자원 그룹을 이름순으로 나열합니다. 선택한 값은 페이지 URL에
 `resourceGroup` 쿼리 파라미터로 유지되므로, 탭을 북마크하거나 공유해 같은 자원 그룹으로 다시 돌아올 수 있습니다. URL에
@@ -890,7 +890,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 이 기능에 접근하려면 관리자 페이지의 사이드바에서 **스케줄러** 메뉴 항목을 클릭합니다.
 페이지에는 Fair Share 설정 탭과 4단계 드릴다운 인터페이스가 표시됩니다.
 
-![](../images/fair_share_resource_group_page.png)
+![](../images/fair_share_resource_group_page.webp)
 
 페이지는 다음과 같은 4개의 계층적 단계로 구성됩니다:
 
@@ -903,12 +903,12 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 완료된 단계에는 선택한 항목의 이름이 표시됩니다. 완료된 단계를 클릭하면
 해당 레벨로 돌아갈 수 있습니다.
 
-![](../images/fair_share_step_indicator.png)
+![](../images/fair_share_step_indicator.webp)
 
 선택한 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`로 설정되어 있지 않은 경우,
 해당 자원 그룹에 Fair Share 스케줄러가 적용되어 있지 않다는 경고 알림이 표시됩니다.
 
-![](../images/fair_share_scheduler_warning.png)
+![](../images/fair_share_scheduler_warning.webp)
 
 <a id="fair-share-resource-group-warnings"></a>
 
@@ -936,7 +936,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 
 자원 그룹 단계에서는 모든 자원 그룹과 Fair Share 설정 정보가 테이블로 표시됩니다.
 
-![](../images/fair_share_resource_group_page.png)
+![](../images/fair_share_resource_group_page.webp)
 
 테이블에는 다음과 같은 컬럼이 포함됩니다:
 
@@ -956,7 +956,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 자원 그룹의 제어 컬럼에 있는 설정(톱니바퀴) 버튼을 클릭하면 Fair Share 설정
 모달이 열립니다.
 
-![=520px](../images/fair_share_resource_group_setting_modal.png)
+![=520px](../images/fair_share_resource_group_setting_modal.webp)
 
 :::warning
 변경사항은 Fair Share 계산에 바로 반영되지 않으며, 계산 주기에 따라 약 5분
@@ -976,7 +976,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 자원 그룹을 선택하면 도메인 단계에서 해당 자원 그룹 내 도메인의 Fair Share 가중치와
 사용량을 테이블로 확인할 수 있습니다.
 
-![](../images/fair_share_domain_page.png)
+![](../images/fair_share_domain_page.webp)
 
 테이블에는 다음과 같은 컬럼이 포함됩니다:
 
@@ -1000,7 +1000,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 도메인을 선택하면 프로젝트 단계에서 도메인 단계와 동일한 컬럼 구조의 프로젝트
 테이블이 표시됩니다. 프로젝트 이름을 클릭하면 사용자 단계로 이동합니다.
 
-![](../images/fair_share_project_page.png)
+![](../images/fair_share_project_page.webp)
 
 행을 선택하면 동일한 일괄 작업(사용량 그래프 및 일괄 편집)을 사용할 수 있습니다.
 
@@ -1009,7 +1009,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 프로젝트를 선택하면 사용자 단계에서 개별 사용자의 Fair Share 가중치와 사용량을
 테이블로 확인할 수 있습니다.
 
-![](../images/fair_share_user_page.png)
+![](../images/fair_share_user_page.webp)
 
 테이블에는 다음과 같은 컬럼이 포함됩니다:
 
@@ -1029,7 +1029,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 도메인, 프로젝트 또는 사용자의 Fair Share 가중치를 편집하려면 해당 행의 제어 컬럼에
 있는 설정(톱니바퀴) 버튼을 클릭합니다. 가중치 설정 모달이 열립니다.
 
-![=520px](../images/fair_share_weight_setting_modal.png)
+![=520px](../images/fair_share_weight_setting_modal.webp)
 
 :::warning
 변경사항은 Fair Share 계산에 바로 반영되지 않으며, 계산 주기에 따라 약 5분
@@ -1044,7 +1044,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 일괄 편집(톱니바퀴 아이콘) 버튼을 클릭합니다. 일괄 편집 모드에서는 모달에 선택한
 모든 항목의 태그 목록과 모든 항목에 적용될 단일 가중치 입력 필드가 표시됩니다.
 
-![=520px](../images/fair_share_weight_bulk_edit_modal.png)
+![=520px](../images/fair_share_weight_bulk_edit_modal.webp)
 
 :::note
 선택한 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`로 설정되어 있지 않은 경우,
@@ -1057,8 +1057,8 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 행을 선택한 후 사용량 그래프(차트 아이콘) 버튼을 클릭합니다. 사용량 기록 모달이
 열립니다.
 
-![](../images/fair_share_usage_bucket_modal.png)
-<!-- TODO: Re-capture fair_share_usage_bucket_modal.png once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
+![](../images/fair_share_usage_bucket_modal.webp)
+<!-- TODO: Re-capture fair_share_usage_bucket_modal.webp once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
 
 모달에는 다음 내용이 표시됩니다:
 
@@ -1084,7 +1084,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 특정 에이전트를 선택하여 이미지를 설치하는 기능은 현재 개발 중입니다.
 :::
 
-![](../images/image_list_page.png)
+![](../images/image_list_page.webp)
 
 
 이미지 목록에는 더 자세한 이미지 정보를 위한 추가 컬럼이 표시됩니다.
@@ -1110,17 +1110,17 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 
 두 항목은 모두 필수이며, 프로젝트와 자원 그룹을 선택하기 전까지 대화 상자의 **설치** 버튼은 비활성화 상태로 유지됩니다. 선택한 이미지 중 이미 설치된 이미지는 요청에서 제외됩니다.
 
-![=520px](../images/image_install_modal.png)
+![=520px](../images/image_install_modal.webp)
 
 슈퍼 관리자는 레지스트리 전체를 다시 스캔하지 않고 특정 이미지만 등록할 수 있습니다. **이미지 가져오기** 버튼을 클릭하면 **레지스트리에서 이미지 가져오기** 대화 상자가 열립니다. **이미지 경로**에 태그까지 포함한 전체 이미지 경로를 한 줄에 하나씩 입력하고, 조회할 **아키텍처**를 선택한 다음 **가져올 이미지** 목록을 확인하고 **이미지 가져오기** 버튼을 클릭합니다. 이미지 경로 대신 NVIDIA NGC 카탈로그의 컨테이너 페이지 URL을 붙여 넣어도 됩니다.
 
-![=720px](../images/import_image_modal.png)
+![=720px](../images/import_image_modal.webp)
 
 슈퍼 관리자는 이미지 행의 **리스캔** 액션을 클릭해 해당 이미지의 메타데이터를 레지스트리에서 다시 읽어올 수도 있습니다.
 
 `제어` 패널의 **수정**(연필) 액션을 클릭하면 **최소 이미지 리소스 제한 수정** 대화 상자가 열려 각 이미지의 최소 자원 요구 사항을 변경할 수 있습니다. 각 이미지에는 최소 작동을 위한 하드웨어 및 자원 요구 사항이 있습니다. (예를 들어 GPU 전용 이미지의 경우 최소 할당 GPU가 있어야 합니다.) 최소 자원 양의 기본값은 이미지의 메타데이터에 포함되어 제공됩니다. 각 이미지에 지정된 자원 양보다 적은 자원으로 연산 세션을 생성하려고 하면 요청이 취소되지 않고 이미지의 최소 자원 요구 사항으로 자동 조정된 후 생성됩니다.
 
-![=640px](../images/update_image_resource_setting.png)
+![=640px](../images/update_image_resource_setting.webp)
 
 :::note
 이미지 메타데이터에 포함된 최소 자원 요구 사항은 테스트를 거쳐 결정된 값이므로, 변경하려는 최소 자원 양에 대해 확실한 이유가 없다면 기본값을 사용하는 것을 권장합니다.
@@ -1128,14 +1128,14 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 
 또한 `제어` 열의 `앱` 아이콘을 클릭하여 각 이미지에 지원되는 앱을 추가하거나 수정할 수 있습니다. 아이콘을 클릭하면 앱 이름과 해당 포트 번호가 표시됩니다.
 
-![=800px](../images/manage_app_dialog.png)
+![=800px](../images/manage_app_dialog.webp)
 
 이 인터페이스에서 **앱 추가** 버튼을 클릭하여 지원되는 커스텀 애플리케이션을 추가할 수 있습니다. 애플리케이션을 삭제하려면 해당 행의 **제거** 버튼을 클릭합니다.
 
 :::note
 
 
-![=520px](../images/confirmation_dialog_for_manage_app_change_in_image.png)
+![=520px](../images/confirmation_dialog_for_manage_app_change_in_image.webp)
 :::
 
 <a id="manage-docker-registry"></a>
@@ -1150,7 +1150,7 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 
 `제어`의 새로고침 아이콘을 클릭하면 연결된 레지스트리에서 Backend.AI용 이미지 메타데이터를 업데이트합니다. 레지스트리에 저장된 이미지 중 Backend.AI용 레이블이 없는 이미지 정보는 업데이트되지 않습니다.
 
-![](../images/image_registries_page.png)
+![](../images/image_registries_page.webp)
 
 **레지스트리 추가** 버튼을 클릭하여 자신만의 프라이빗 Docker 레지스트리를 추가할 수 있습니다. 레지스트리 생성 대화 상자에는 다음과 같은 필드가 포함되어 있습니다:
 
@@ -1165,8 +1165,8 @@ Fair Share 스케줄러는 자원 그룹의 스케줄러 타입이 `FAIR_SHARE`�
 - **전역 레지스트리로 설정(Set as Global Registry)**: 활성화하면 모든 프로젝트에서 해당 레지스트리에 접근할 수 있도록 허용하는 토글입니다.
 - **허용된 프로젝트(Allowed Projects)**: **전역 레지스트리로 설정** 토글을 끈 경우, 이 필드에서 해당 레지스트리를 사용할 수 있는 특정 프로젝트를 선택합니다.
 
-![](../images/container_registry_editor_modal.png)
-<!-- TODO: Re-capture container_registry_editor_modal.png to show the Set as Global Registry toggle and the Allowed Projects field -->
+![](../images/container_registry_editor_modal.webp)
+<!-- TODO: Re-capture container_registry_editor_modal.webp to show the Set as Global Registry toggle and the Allowed Projects field -->
 
 
 
@@ -1206,11 +1206,11 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 다음에 나열된 사전 정의된 자원 프리셋은 연산 세션을 생성할 때 자원 할당 패널에 표시됩니다. 슈퍼 관리자는 이러한 자원 프리셋을 관리할 수 있습니다.
 
-![](../images/resource_presets_in_resource_monitor.png)
+![](../images/resource_presets_in_resource_monitor.webp)
 
 실행 환경 페이지의 자원 프리셋 탭으로 이동합니다. 현재 정의된 자원 프리셋의 목록을 확인할 수 있습니다.
 
-![](../images/resource_preset_list.png)
+![](../images/resource_preset_list.webp)
 
 이름 열에 있는 **수정**(연필) 액션을 클릭하여 자원 프리셋에서 제공하는 CPU, RAM, fGPU 등의 자원을 설정할 수 있습니다. **자원 프리셋 생성** / **자원 프리셋 수정** 모달에는 현재 사용 가능한 자원의 필드가 표시됩니다. 서버 설정에 따라 특정 자원이 표시되지 않을 수 있습니다. 원하는 값으로 자원을 설정한 후 **저장**을 클릭하고, 연산 세션을 생성할 때 해당 프리셋이 표시되는지 확인합니다. 사용 가능한 자원이 프리셋에 정의된 자원 양보다 적으면 해당 프리셋이 표시되지 않습니다.
 
@@ -1221,11 +1221,11 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 - **자원 프리셋**: 사용 가능한 각 자원 유형(CPU, 메모리, GPU 등)에 대한 동적 필드 묶음입니다. 메모리 필드는 동적 단위 입력(MiB, GiB, TiB, PiB)을 지원합니다.
 - **공유 메모리**: 프리셋에 할당된 공유 메모리 양입니다. 이 값은 **메모리** 값보다 작아야 합니다.
 
-![=520px](../images/modify_resource_preset_dialog.png)
+![=520px](../images/modify_resource_preset_dialog.webp)
 
 또한 자원 프리셋 탭 오른쪽 상단의 **프리셋 생성** 버튼을 클릭하여 자원 프리셋을 생성할 수 있습니다. 자원 프리셋 이름은 여전히 고유해야 합니다. 이미 존재하는 이름을 입력하면 **생성**을 클릭할 때 서버에서 요청을 거부하고 오류 메시지가 표시됩니다.
 
-![=520px](../images/create_resource_preset_dialog.png)
+![=520px](../images/create_resource_preset_dialog.webp)
 
 <a id="manage-agent-nodes"></a>
 
@@ -1237,13 +1237,13 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 #### 에이전트 노드 조회
 
-![](../images/agent_list.png)
+![](../images/agent_list.webp)
 
 **연결중** / **비활성** 선택기로 현재 연결된 에이전트와 연결되어 있지 않은 에이전트를 전환하며 볼 수
 있습니다. 비활성 목록에는 종료된 에이전트, 연결이 끊긴 에이전트, 재시작 중인 에이전트가 각각의 상태와 함께
 표시됩니다.
 
-![](../images/inactive_agent_list.png)
+![](../images/inactive_agent_list.webp)
 
 속성 필터에서는 **ID**, **엔드포인트**, **스케줄 가능** 조건으로 목록을 좁힐 수 있습니다.
 
@@ -1253,7 +1253,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 **실행 중** / **종료됨** 선택기로 아직 노드의 자원을 점유하고 있는 세션과 이미 종료된 세션을 전환하며 볼 수 있으며,
 세션 이름을 클릭하면 해당 세션의 상세 정보가 표시됩니다.
 
-![=800px](../images/detailed_agent_node_usage_information.png)
+![=800px](../images/detailed_agent_node_usage_information.webp)
 
 사용자 설정에서 실험적 기능인 **세션 리소스 그리드 뷰**를 활성화하면([실험적 기능](#experimental-features) 섹션 참고)
 **세션** 탭의 새로고침 버튼 옆에 **테이블**과 **그리드**를 전환하는 **보기 모드** 컨트롤도 함께 표시됩니다. 그리드는
@@ -1261,7 +1261,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 정해지고 현재 선택된 **실행 중** / **종료됨** 조건을 그대로 따릅니다. 그리드 자체의 컨트롤에 대한 자세한 내용은
 [세션 목록 보기](#session-list-view-and-refresh) 섹션을 참고하세요.
 
-![=800px](../images/agent_info_sessions_view_mode.png)
+![=800px](../images/agent_info_sessions_view_mode.webp)
 
 <a id="control-agent-service"></a>
 
@@ -1273,7 +1273,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 - **에이전트 중지**: 에이전트 서비스를 종료합니다. 에이전트가 `ALIVE` 상태일 때만 사용할 수 있습니다.
 - **에이전트 재시작**: 에이전트 서비스를 재시작합니다.
 
-![=800px](../images/agent_watcher_actions.png)
+![=800px](../images/agent_watcher_actions.webp)
 
 각 동작을 선택하면 대상 에이전트를 명시하고 이 에이전트에서 실행 중인 세션이 영향을 받을 수 있다고 경고하는 확인
 대화 상자가 열립니다. 확인하면 요청이 전송되고, 시작·중지·재시작이 요청되었다는 메시지가 표시된 뒤 에이전트 상태를
@@ -1294,7 +1294,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 에이전트 서비스를 중지하지 않고 새로운 연산 세션이 해당 에이전트에 스케줄되는 것을 방지하고 싶을 수 있습니다. 이 경우 에이전트의 스케줄링 가능 상태를 비활성화할 수 있습니다. 그러면 에이전트에 기존 세션을 보존하면서 새 세션의 생성을 차단할 수 있습니다.
 
-![](../images/agent_settings.png)
+![](../images/agent_settings.webp)
 
 <a id="manage-resource-group"></a>
 
@@ -1304,7 +1304,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 특정 에이전트를 특정 자원 그룹에 추가하는 것은 현재 WebUI에서 처리되지 않으며, 설치 위치에서 에이전트 config 파일을 편집하고 에이전트 데몬을 재시작하여 수행할 수 있습니다. 자원 그룹의 관리는 `자원` 페이지의 자원 그룹 탭에서 가능합니다.
 
-![](../images/resource_group_page.png)
+![](../images/resource_group_page.webp)
 
 목록 위의 **활성**, **비활성** 버튼으로 표시할 자원 그룹을 선택할 수 있으며, 그 옆의 속성 필터로 **이름**,
 **설명**, **공개**, **기본** 기준으로 목록을 좁힐 수 있습니다. 조건 조합을 지원하지 않는 매니저에서는 한 번에
@@ -1320,7 +1320,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 자원 그룹 이름을 클릭하여 [상세 패널](#resource-group-detail-drawer)을 열고, 그곳의 **자원 그룹 수정** 동작으로 수정 대화 상자를 엽니다. **스케줄** 필드에서 연산 세션을 생성하기 위한 스케줄링 방법을 선택할 수 있습니다. 현재 `FIFO`, `LIFO`, `DRF`, `FAIR_SHARE` 네 가지 유형이 있습니다. `FIFO`와 `LIFO`는 작업 대기열에서 먼저 또는 마지막으로 대기열에 등록된 연산 세션을 생성하는 스케줄링 방법입니다. `DRF`는 Dominant Resource Fairness의 약자로, 각 사용자에게 가능한 한 공정하게 자원을 제공하는 것을 목표로 합니다. `FAIR_SHARE`는 과거 사용 패턴을 기반으로 연산 자원을 할당합니다. 자세한 내용은 [Fair Share 스케줄러](#fair-share-scheduler) 섹션을 참고하세요. **활성** 상태를 끄면 자원 그룹을 비활성화할 수 있습니다. **저장**을 클릭하면 변경 내용이 적용됩니다.
 
-![=520px](../images/modify_resource_group.png)
+![=520px](../images/modify_resource_group.webp)
 
 
 자원 그룹 편집 대화 상자에는 다음과 같은 추가 필드가 포함되어 있습니다:
@@ -1344,7 +1344,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 **자원 그룹 추가** 버튼을 클릭하여 새 자원 그룹을 생성할 수 있습니다. 다른 생성 옵션과 마찬가지로 이미 존재하는 이름으로는 자원 그룹을 생성할 수 없습니다. 이름은 키 값이기 때문입니다.
 
-![=520px](../images/create_resource_group.png)
+![=520px](../images/create_resource_group.webp)
 
 <a id="resource-group-detail-drawer"></a>
 
@@ -1352,7 +1352,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 상세 패널에서는 자원 그룹의 설정을 한눈에 확인하고 수정할 수 있습니다.
 
-![=800px](../images/resource_group_detail_drawer.png)
+![=800px](../images/resource_group_detail_drawer.webp)
 
 **기본 세션 옵션**과 **기본 배포 옵션** 탭에는 이 자원 그룹에서 만드는 세션과 배포가 값을 직접 지정하지
 않았을 때 적용되는 기본값이 있습니다. 각 섹션마다 수정 동작이 제공됩니다.
@@ -1373,7 +1373,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 2. 툴바에 선택 개수가 표시됩니다. 그 옆의 **일괄 수정**(톱니바퀴) 버튼을 클릭합니다.
 3. **자원 그룹 일괄 수정** 대화 상자가 열립니다.
 
-![=520px](../images/bulk_edit_resource_groups_modal.png)
+![=520px](../images/bulk_edit_resource_groups_modal.webp)
 
 대화 상자 상단의 알림에는 변경 대상이 되는 모든 자원 그룹이 나열됩니다. 그 아래에는 **SFTP 스토리지 프록시**
 필드가 있으며, 선택한 자원 그룹 중 하나라도 이미 사용 중인 프록시가 모두 미리 채워집니다.
@@ -1390,7 +1390,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 스토리지 탭에서는 어떤 종류의 마운트 볼륨(일반적으로 NFS)이 존재하는지 확인할 수 있습니다. Backend.AI는 가용량 관리를 지원하는 스토리지에서 사용자별/프로젝트별 가용량 설정을 제공합니다. 이 기능을 사용하면 관리자가 사용자 및 프로젝트 기반 폴더별 정확한 스토리지 사용량을 쉽게 관리하고 모니터링할 수 있습니다.
 
-![](../images/storage_list.png)
+![](../images/storage_list.webp)
 
 스토리지 호스트를 관리하려면 스토리지 목록에서 스토리지 호스트 이름을 클릭합니다. 그러면 가용량과 폴더 권한을 구성하는 **스토리지 호스트 상세 패널**이 열립니다.
 
@@ -1400,7 +1400,7 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 스토리지 호스트 상세 패널은 스토리지 호스트를 확인하고 관리하는 단일 공간입니다. 스토리지 목록에서 이름을 클릭하여 열 수 있으며, 상단에는 호스트에 대한 기본 정보가 표시되고 하단에는 폴더 권한과 가용량을 설정할 수 있는 탭이 제공됩니다.
 
-![](../images/storage_host_detail_drawer.png)
+![](../images/storage_host_detail_drawer.webp)
 
 패널에는 다음과 같은 탭이 있습니다.
 
@@ -1414,8 +1414,8 @@ GitLab 컨테이너 레지스트리를 추가할 때는 추가 정보 필드에 
 
 [스토리지 호스트 상세 패널](#storage-host-detail-drawer)의 **프로젝트 폴더 권한** 탭에서 관리자는 선택한 스토리지 호스트에 생성된 프로젝트 폴더가 어떤 권한을 가지는지 확인하고 관리할 수 있습니다.
 
-![](../images/project_folder_permission_tab.png)
-<!-- TODO: Capture screenshot of project_folder_permission_tab.png — Project Folder Permissions tab with the tri-state effective-permission indicators -->
+![](../images/project_folder_permission_tab.webp)
+<!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
 프로젝트 폴더 권한은 현재 도메인에 대한 권한과 해당 도메인 하위 프로젝트에 대한 권한으로 구성됩니다.
 
@@ -1429,8 +1429,8 @@ Backend.AI 구조에 따라 프로젝트는 특정 도메인 하위에 속하게
 
 사용자 폴더 권한은 키페어 자원 정책에 설정되는 권한입니다. 특정 사용자로 목록을 좁히려면 테이블 위의 필터 바에서 **사용자** 조건을 추가합니다. 값 입력란은 자유 입력 상자가 아니라 사용자 계정을 검색할 수 있는 드롭다운이므로, 주소를 직접 입력하는 대신 계정을 선택하면 됩니다. 그러면 해당 사용자의 키페어에 할당된 키페어 자원 정책만 표시되고, 생성된 필터 태그에는 사용자의 이메일 주소가 나타납니다. **할당 키페어** 열에서 해당 사용자의 기본 액세스 키를 확인할 수 있으며, 이 컬럼은 사용자를 선택했을 때만 표시됩니다. 다른 사용자를 다시 선택하면 조건이 추가되지 않고 기존 조건이 교체됩니다.
 
-![](../images/user_folder_permission_tab.png)
-<!-- TODO: Capture screenshot of user_folder_permission_tab.png — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
+![](../images/user_folder_permission_tab.webp)
+<!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
 <a id="quota-settings"></a>
 
@@ -1444,13 +1444,13 @@ Backend.AI 구조에 따라 프로젝트는 특정 도메인 하위에 속하게
 
 Backend.AI에는 사용자와 관리자(프로젝트)가 생성한 두 가지 유형의 vfolder가 있습니다. 이 섹션에서는 사용자별 현재 가용량 설정을 확인하고 구성하는 방법을 보여드리고자 합니다. 먼저 가용량 탭에서 가용량 설정 패널의 활성 하위 탭이 `사용자`인지 확인합니다. 그런 다음 가용량을 확인하고 편집하려는 사용자를 선택합니다. 이미 가용량을 설정한 경우 사용자 ID에 해당하는 가용량 범위 ID와 이미 설정된 구성을 테이블에서 볼 수 있습니다.
 
-![](../images/per_user_quota.png)
-<!-- TODO: Re-capture per_user_quota.png — needs update. -->
+![](../images/per_user_quota.webp)
+<!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 가용량 범위 ID 열의 수정 버튼을 클릭하면 가용량 설정을 할 수 있는 모달이 표시됩니다.
 
-![](../images/quota_settings_panel.png)
-<!-- TODO: Re-capture quota_settings_panel.png — needs update. -->
+![](../images/quota_settings_panel.webp)
+<!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
 <a id="set-project-quota"></a>
 
@@ -1458,8 +1458,8 @@ Backend.AI에는 사용자와 관리자(프로젝트)가 생성한 두 가지 �
 
 프로젝트 폴더에 가용량을 설정하는 것은 사용자 가용량을 설정하는 것과 유사합니다. 유일한 차이점은 가용량 설정 패널의 활성 하위 탭을 `프로젝트`로 설정한 다음, 아래 그림과 같이 프로젝트를 선택한다는 것입니다. 나머지는 동일합니다.
 
-![](../images/per_project_quota.png)
-<!-- TODO: Re-capture per_project_quota.png — needs update. -->
+![](../images/per_project_quota.webp)
+<!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <a id="unset-quota"></a>
 
@@ -1467,8 +1467,8 @@ Backend.AI에는 사용자와 관리자(프로젝트)가 생성한 두 가지 �
 
 가용량을 해제하는 기능도 제공합니다. 가용량 설정을 제거한 후에는 가용량이 자동으로 사용자 또는 프로젝트 기본 가용량을 따르게 되며, 이는 WebUI에서 설정할 수 없습니다. 기본 가용량 설정을 변경하려면 관리자 전용 페이지에 액세스해야 할 수 있습니다. 가용량 범위 ID 열의 초기화 버튼을 클릭하면 작은 snackbar 메시지가 표시되어 현재 가용량 설정을 정말로 삭제할 것인지 확인합니다. snackbar 메시지의 `확인` 버튼을 클릭하면 가용량 설정이 삭제되고 가용량 유형(사용자/프로젝트)에 따라 해당 가용량에 맞게 자동으로 재설정됩니다.
 
-![](../images/unset_quota.png)
-<!-- TODO: Re-capture unset_quota.png — needs update. -->
+![](../images/unset_quota.webp)
+<!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 :::note
 사용자/프로젝트별 구성이 없는 경우 사용자/프로젝트 자원 정책의 해당 값이 기본값으로 설정됩니다. 예를 들어 가용량에 대한 hard limit 값이 설정되지 않은 경우 자원 정책의 `max_vfolder_size` 값이 기본값으로 사용됩니다.
@@ -1482,7 +1482,7 @@ Backend.AI에는 사용자와 관리자(프로젝트)가 생성한 두 가지 �
 
 **시스템 설정** 탭에서 슈퍼 관리자는 로그인 방식, 세션 생성 옵션, 사이드바 메뉴 등 WebUI가 도메인의 모든 사용자에게 제공하는 옵션을 설정합니다. 변경한 값은 즉시 저장되어 모든 사용자에게 적용되며, **초기화**는 도메인에 저장된 모든 값을 삭제하여 각 설정을 기본값으로 되돌립니다. **JSON 설정**은 현재 설정을 JSON으로 보여주며, 파일로 내보내거나 파일에서 가져올 수 있습니다.
 
-![](../images/system_settings_page.png)
+![](../images/system_settings_page.webp)
 
 **환경 설정** 탭에서는 Backend.AI 서버의 주요 설정을 볼 수 있습니다. 현재 설정을 변경하고 나열할 수 있는 여러 컨트롤을 제공합니다.
 
@@ -1492,7 +1492,7 @@ Backend.AI에는 사용자와 관리자(프로젝트)가 생성한 두 가지 �
 각 규칙의 의미를 완전히 이해하지 않는 한 규칙 선택을 변경하지 마십시오.
 :::
 
-![](../images/system_setting_about_image.png)
+![](../images/system_setting_about_image.webp)
 
 **환경 설정** 탭에서는 플러그인 및 엔터프라이즈 기능의 상태도 표시됩니다:
 
@@ -1549,11 +1549,11 @@ Backend.AI는 다양한 벤더의 AI 가속기를 폭넓게 지원합니다:
 - **Cerebras**
   - WSE-3
 
-![](../images/system_setting_about_scaling_plugins.png)
+![](../images/system_setting_about_scaling_plugins.webp)
 
 사용자가 멀티 노드 클러스터 세션을 시작하면 Backend.AI는 private 노드 간 통신을 지원하기 위해 오버레이 네트워크를 동적으로 생성합니다. 관리자는 해당 값이 네트워크 속도를 향상시킬 것이 확실한 경우 오버레이 네트워크의 Maximum Transmission Unit (MTU) 값을 설정할 수 있습니다.
 
-![=374px](../images/overlay_network_setting_dialog.png)
+![=374px](../images/overlay_network_setting_dialog.webp)
 
 :::note
 Backend.AI Cluster 세션에 대한 자세한 내용은 [Backend.AI 클러스터 연산 세션](#backendai-cluster-compute-session) 섹션을 참고하세요.
@@ -1563,7 +1563,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 
 현재 지원되는 스케줄링 방법에는 `FIFO`, `LIFO`, `DRF`가 있습니다. 각 스케줄링 방법은 위의 [스케줄링 방법](#scheduling-methods)과 정확히 동일합니다. 스케줄러 옵션에는 세션 생성 재시도가 포함됩니다. 세션 생성 재시도는 실패한 경우 세션을 생성하기 위한 재시도 횟수를 나타냅니다. 시도 횟수 내에 세션을 생성할 수 없으면 요청이 무시되고 Backend.AI가 다음 요청을 처리합니다. 현재 스케줄러가 `FIFO`인 경우에만 변경이 가능합니다.
 
-![=374px](../images/system_setting_dialog_scheduler_settings.png)
+![=374px](../images/system_setting_dialog_scheduler_settings.webp)
 
 :::note
 더 광범위한 설정 컨트롤을 계속 추가할 예정입니다.
@@ -1580,7 +1580,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 관리 페이지로 이동하면 목적별로 묶인 서버 관리 항목이 표시됩니다. 페이지 상단의 검색창으로 원하는 항목을 빠르게
 찾을 수 있습니다.
 
-![](../images/maintenance_page.png)
+![](../images/maintenance_page.webp)
 
 **문제 해결**
 
@@ -1612,7 +1612,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 - 이미 발행된 공지가 있는 경우, 공지사항 배너에서 직접 엽니다. 배너는 모든 페이지 상단에 표시되므로 슈퍼 관리자는
   WebUI의 어느 화면에서든 편집기를 열 수 있습니다.
 
-![](../images/announcement_edit_modal.png)
+![](../images/announcement_edit_modal.webp)
 
 공지사항의 **제목**을 입력합니다. 제목은 배너에 항상 표시되는 짧은 일반 텍스트입니다. 그 아래의 내용은 선택
 사항이며, 사용자가 배너를 펼치면 표시됩니다. 내용은 다음 두 영역에서 작성합니다.
@@ -1639,7 +1639,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 설정할 수 있습니다. 정책이 활성화된 대상만 보존 기간이 지난 데이터가 정리됩니다. 선택할 수 있는 정책 대상은
 로그, 로그인 기록, 조정 기록, 역할 및 초대, 배포, 세션, 사용량 기록, 사용량 집계입니다.
 
-![](../images/admin_data_retention_policy_list.png)
+![](../images/admin_data_retention_policy_list.webp)
 
 - **정책 생성**: **정책 생성**을 클릭하고 **정책 대상**을 선택한 뒤 1일 이상의 보존 기간을 입력하고 활성화
   여부를 선택합니다. 대상마다 정책은 하나만 만들 수 있습니다.
@@ -1654,7 +1654,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 마스킹할지 설정할 수 있습니다. 선택할 수 있는 정책 대상은 기본, 로그인 기록, 감사로그입니다. 자체 정책이 없는
 대상은 기본 정책을 따르며, 기본 정책이 없으면 주소를 그대로 저장합니다.
 
-![](../images/admin_client_ip_masking_policy_list.png)
+![](../images/admin_client_ip_masking_policy_list.webp)
 
 - **정책 생성**: **정책 생성**을 클릭하고 **정책 대상**과 **마스킹 방식**을 선택합니다. 대상마다 정책은 하나만
   만들 수 있습니다.
@@ -1675,7 +1675,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 이 페이지는 현재 정보를 표시하기 위한 것입니다.
 :::
 
-![](../images/information_page.png)
+![](../images/information_page.webp)
 
 <a id="manage-projects"></a>
 
@@ -1686,7 +1686,7 @@ Scheduler의 config 버튼을 클릭하여 작업 스케줄러별 구성을 편�
 
 목록에는 기본적으로 개인 프로젝트가 표시되지 않으며, 미리 적용된 **유형** 필터를 제거하면 함께 표시됩니다.
 
-![](../images/projects_page.png)
+![](../images/projects_page.webp)
 
 목록 위의 **활성**, **비활성** 버튼으로 표시할 프로젝트를 선택할 수 있으며, 그 옆의 속성 필터로 **이름**,
 **자원 정책**, **프로젝트 ID**, **생성일**, **수정일** 기준으로 목록을 좁힐 수 있습니다.
@@ -1708,7 +1708,7 @@ RBAC 관리 페이지에서 프로젝트의 역할을 찾지 않고도, 프로�
    없습니다.
 3. **프로젝트 관리자 권한 설정** 대화 상자가 열립니다.
 
-![=600px](../images/set_project_admin_modal.png)
+![=600px](../images/set_project_admin_modal.webp)
 
 대화 상자는 다음으로 구성됩니다.
 
@@ -1744,7 +1744,7 @@ RBAC(역할 기반 접근 제어) 관리를 통해 슈퍼 관리자는 세분화
 
 슈퍼 관리자는 관리자 사이드바에서 **진단** 페이지를 열어 WebUI 배포에 대한 자동 상태 점검을 실행할 수 있습니다. 이 페이지는 브라우저와 서버 간 구성을 평가하고 잘못된 설정을 보고하여, 연결 또는 보안 문제가 사용자에게 영향을 미치기 전에 파악할 수 있도록 합니다.
 
-![](../images/diagnostics_page.png)
+![](../images/diagnostics_page.webp)
 
 페이지 상단의 도구 모음에서는 다음 컨트롤을 제공합니다.
 
@@ -1767,7 +1767,7 @@ Backend.AI에서 내보낸 CSV 파일은 파일 맨 앞에 UTF-8 BOM(Byte Order 
 **실패한 항목만 표시**를 켠 상태에서 모든 점검을 통과하면 화면이 비어 보이지 않습니다.
 `실패한 항목이 없습니다. 모든 진단을 통과했습니다.` 라는 안내가 표시되어 결과가 정상임을 분명히 알 수 있습니다.
 
-![](../images/diagnostics_empty_state.png)
+![](../images/diagnostics_empty_state.webp)
 
 :::tip
 연결 문제를 해결할 때는 먼저 **실패한 항목만 표시**를 켜고 `진단 재실행`을 실행하세요. 주의가 필요한 점검만 빠르게 확인할 수 있습니다.
@@ -1779,7 +1779,7 @@ Backend.AI에서 내보낸 CSV 파일은 파일 맨 앞에 UTF-8 BOM(Byte Order 
 
 **브랜딩** 페이지에서는 슈퍼 관리자가 조직의 기업 아이덴티티에 맞게 WebUI의 시각적 요소(색상, 로고, 폰트)를 사용자 지정할 수 있습니다. 관리자 사이드바에서 접근할 수 있습니다.
 
-![](../images/branding_page.png)
+![](../images/branding_page.webp)
 
 이 페이지에서 변경한 내용은 초안입니다. `미리보기`로 결과를 확인한 뒤 `적용`을 클릭하면 테마를 저장하여 모든 사용자에게 적용합니다.
 

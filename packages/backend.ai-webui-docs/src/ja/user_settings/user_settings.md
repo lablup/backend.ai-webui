@@ -14,7 +14,7 @@ navTitle: ユーザー設定
 ログや、現在アカウントにログインしているログインセッション、ログイン履歴を
 確認することもできます。
 
-![=180px](../images/preferences.png)
+![=180px](../images/preferences.webp)
 
 このダイアログは、左側に並ぶ **一般**、**ログ**、**ログインセッション**、
 **ログイン履歴** の4つのカテゴリで構成されています。画面が狭い場合はリストが
@@ -25,7 +25,7 @@ navTitle: ユーザー設定
 
 ## 一般
 
-![](../images/user_settings_page.png)
+![](../images/user_settings_page.webp)
 
 一般カテゴリには、**環境設定**、**シェル環境**、**実験的特徴**のグループに整理
 されたすべての設定項目が含まれています。すべてのグループが順に表示されるので、
@@ -73,7 +73,7 @@ WebUIの表示モードを設定します。以下から選択できます:
 選択したテーマはすぐに適用され、選択内容はアカウントに保存されます。設定の
 リセットボタンをクリックすると、**Default**テーマに戻ります。
 
-![](../images/user_settings_theme.png)
+![](../images/user_settings_theme.webp)
 
 :::note
 **テーマ**設定は、管理者がテーマのカスタマイズを有効にし、かつ環境に複数の
@@ -137,7 +137,7 @@ https://github.com/lablup/backend.ai-webui.
 クリックすると、アクセスキーとシークレットキーを確認できます。メインの
 アクセスキーペアは1つだけです。
 
-![](../images/my_keypair_management.png)
+![](../images/my_keypair_management.webp)
 
 ダイアログ上部の **メインアクセスキー** バナーには、現在のメインアクセスキーが
 表示されます。横のコピーアイコンをクリックすると、キーをクリップボードにコピー
@@ -175,7 +175,7 @@ https://github.com/lablup/backend.ai-webui.
 キーペアが発行されると、**キーペア資格情報** ダイアログが表示され、新しい資格
 情報が一度だけ表示されます。
 
-![=640px](../images/keypair_credential_info.png)
+![=640px](../images/keypair_credential_info.webp)
 
 ダイアログには次の値が、それぞれコピーボタンとともに表示されます:
 
@@ -200,7 +200,7 @@ https://github.com/lablup/backend.ai-webui.
   される前に確認プロンプトが表示されます。現在使用中のメインアクセスキーには
   この操作は表示されません。
 
-  ![](../images/keypair_set_as_main_confirm.png)
+  ![](../images/keypair_set_as_main_confirm.webp)
 
 - **非アクティブ化**: キーペアを無効化して使用できないようにします。キーペアが
   無効化される前に確認プロンプトが表示されます。メインアクセスキーは無効化
@@ -230,7 +230,7 @@ https://github.com/lablup/backend.ai-webui.
 入力する必要があります。
 :::
 
-![=548px](../images/keypair_delete_confirm.png)
+![=548px](../images/keypair_delete_confirm.webp)
 
 <a id="user-ssh-keypair-management"></a>
 
@@ -242,7 +242,7 @@ WebUIアプリを使用する際、コンピュートセッションに直接SSH
 **公開鍵**の項目には現在登録されているSSH公開鍵が表示され、そのまま編集
 できます。
 
-![=520px](../images/ssh_keypair_dialog.png)
+![=520px](../images/ssh_keypair_dialog.webp)
 
 :::note
 Backend.AIはOpenSSHに基づいたSSHキーペアを使用します。Windowsでは、これを
@@ -265,7 +265,7 @@ PPKキーに変換する必要がある場合があります。
 コンピュートセッションが開始された直後に一度だけスクリプトを実行したい場合は、
 ここに内容を記述してください。
 
-![=720px](../images/edit_bootstrap_script.png)
+![=720px](../images/edit_bootstrap_script.webp)
 
 :::note
 ブートストラップスクリプトの実行が完了するまで、コンピュートセッションは
@@ -289,7 +289,7 @@ PPKキーに変換する必要がある場合があります。
 隣の矢印から`閉じずに保存`を選択すると、ダイアログを開いたまま保存できます。
 ダイアログ左側のボタンでは、スクリプトの削除や未保存の変更のリセットができます。
 
-![=720px](../images/edit_user_config_script.png)
+![=720px](../images/edit_user_config_script.webp)
 
 <a id="experimental-features"></a>
 
@@ -298,7 +298,7 @@ PPKキーに変換する必要がある場合があります。
 新しい実験的機能に早期アクセスできます。これらは将来のアップデートで変更または
 削除される可能性があります。各機能は**有効**チェックボックスでオンにします。
 
-![](../images/experimental_features.png)
+![](../images/experimental_features.webp)
 
 - **AIエージェント**: AIエージェント機能を有効にします。この機能はWebUI内で
   エージェントベースのAI機能を提供します。有効にすると、セッションでAI
@@ -331,7 +331,7 @@ PPKキーに変換する必要がある場合があります。
 検索、フィルタリング、ログの更新、右上の**ログをクリアする**ボタンをクリックして
 のログクリアが可能です。
 
-![](../images/user_log.png)
+![](../images/user_log.webp)
 
 :::note
 1つのページにしかログインしていない場合、**更新**ボタンをクリックしても正しく
@@ -346,7 +346,7 @@ PPKキーに変換する必要がある場合があります。
 アイコンをクリックしてください。表示したい列を選択するダイアログが表示
 されます。
 
-![=420px](../images/logs_table_setting.png)
+![=420px](../images/logs_table_setting.webp)
 
 <a id="login-sessions-tab"></a>
 
@@ -357,7 +357,7 @@ PPKキーに変換する必要がある場合があります。
 項目が表示されるため、アカウントがどこで使用されているかを確認したり、不要に
 なったセッションをサインアウトさせたりできます。
 
-![](../images/login_sessions_tab.png)
+![](../images/login_sessions_tab.webp)
 
 テーブルには次の列が含まれます:
 
@@ -407,7 +407,7 @@ PPKキーに変換する必要がある場合があります。
 サインインの成功や失敗に加えて、ログアウトや期限切れなどのログインセッションに
 関するイベントも表示されます。このカテゴリは閲覧専用で、行に対する操作はありません。
 
-![](../images/login_history_tab.png)
+![](../images/login_history_tab.webp)
 
 テーブルには次の列が含まれます:
 

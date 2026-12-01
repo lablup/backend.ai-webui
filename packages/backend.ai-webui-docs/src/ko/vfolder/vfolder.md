@@ -10,7 +10,7 @@ navTitle: 스토리지 폴더
 Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다. 스토리지 폴더 목록은 사이드바의 데이터 페이지에서 확인합니다. 이 목록에는 폴더 이름과 ID, 폴더가 위치한 스토리지 호스트(위치) 등 주요 정보가 표시됩니다.
 
 
-![](../images/data_page.png)
+![](../images/data_page.webp)
 
 스토리지 폴더에는 `사용자`와 `프로젝트` 두 가지 유형이 있으며, '종류' 열에서 구분합니다.
 
@@ -24,7 +24,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 선택기에서 선택한 프로젝트를 따릅니다. 개인 프로젝트에서는 본인에게 보낸 초대가
 표시되고, 그 외의 프로젝트에서는 해당 프로젝트로 보낸 초대가 표시됩니다.
 
-![](../images/vfolder_invitation_badge.png)
+![](../images/vfolder_invitation_badge.webp)
 
 링크를 클릭하면 **초대된 폴더** 모달이 열리며, 대기 중인 초대를 각각 수락하거나
 거절합니다. 수락한 폴더는 즉시 폴더 목록에 표시됩니다.
@@ -37,7 +37,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 새 폴더를 만들려면 데이터 페이지에서 `폴더 생성`을 클릭합니다. 생성 대화 상자의 필드를 다음과 같이 채웁니다.
 
-![=650px](../images/vfolder_create_modal.png)
+![=650px](../images/vfolder_create_modal.webp)
 
 생성 대화 상자의 각 필드 의미는 다음과 같습니다.
 
@@ -67,7 +67,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 폴더 이름을 클릭하면 해당 폴더의 내용을 조회하는 파일 탐색기가 열립니다.
 
-![](../images/click_folder_name.png)
+![](../images/click_folder_name.webp)
 
 폴더 탐색기는 두 패널 레이아웃으로 구성됩니다.
 
@@ -78,9 +78,9 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 넓은 화면(xl 이상)에서는 드래그 가능한 구분선으로 두 패널을 분리해 워크플로우에 맞게 크기를 조절합니다. 좁은 화면에서는 패널이 세로로 쌓입니다.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
-![](../images/split_panel_folder_explorer.png)
+![](../images/split_panel_folder_explorer.webp)
 
 ### 파일 작업
 
@@ -101,7 +101,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 **위치** 열이나 폴더 상세 드로어에서 확인합니다.
 :::
 
-![](../images/vfolder_upload_disabled.png)
+![](../images/vfolder_upload_disabled.webp)
 
 폴더 내 파일 또는 디렉토리의 최대 이름 길이는 호스트 파일 시스템에 따라 달라질 수 있습니다. 일반적으로 255자를 초과할 수 없습니다.
 
@@ -114,11 +114,11 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 폴더 탐색기에서 텍스트 파일을 직접 편집합니다. 폴더 이름을 클릭하여 파일 탐색기를 연 다음, **이름** 열에서 해당 텍스트 파일 행의 **추가 작업**(⋮) 메뉴를 열고 **파일 편집**을 선택합니다.
 
-![](../images/folder_explorer_edit_button.png)
+![](../images/folder_explorer_edit_button.webp)
 
 텍스트 파일 편집기가 코드 편집기 인터페이스와 함께 모달로 열립니다. 편집기는 파일 확장자를 기반으로 파일 유형을 자동으로 감지하고 적절한 구문 강조를 적용합니다(예: Python, JavaScript, Markdown). 모달 제목에는 파일 이름과 크기가 표시됩니다.
 
-![](../images/text_file_editor_modal.png)
+![](../images/text_file_editor_modal.webp)
 
 편집기는 UI 환경 설정과 일치하는 라이트 및 다크 테마를 모두 지원합니다. 파일 내용을 편집한 후 **저장**을 클릭하면 수정된 파일이 업로드되고, **취소**를 클릭하면 변경 사항이 취소됩니다.
 
@@ -130,7 +130,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 오른쪽 패널의 **감사로그** 탭에는 이 스토리지 폴더에서 수행된 모든 작업(생성, 수정, 삭제 이벤트 등)의 시간순 목록이 표시됩니다.
 
-![](../images/vfolder_audit_log_tab.png)
+![](../images/vfolder_audit_log_tab.webp)
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 감사로그는 다음 항목을 순서대로 표시합니다.
@@ -150,7 +150,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 스토리지 폴더의 이름을 변경할 권한이 있으면, 폴더 상세 드로어를 열고 폴더 이름 옆의 수정 버튼을 클릭하여 이름을 변경합니다. 이름 변경 작업은 상세 드로어 내부에서만 수행됩니다.
 
-![](../images/rename_vfolder.png)
+![](../images/rename_vfolder.webp)
 
 
 ## 폴더 삭제하기
@@ -158,7 +158,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 스토리지 폴더를 삭제할 권한이 있으면, `휴지통` 버튼을 클릭하여 폴더를 `휴지통` 탭으로 이동시킵니다. 휴지통 탭으로 이동된 폴더는 삭제 대기(delete-pending) 상태로 표시됩니다.
 
-![](../images/move_to_trash.png)
+![](../images/move_to_trash.webp)
 
 ### 여러 폴더 한 번에 삭제하기
 
@@ -166,7 +166,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 휴지통 버튼이 나타납니다. 휴지통 버튼을 클릭하면 선택한 폴더 전체에 대한
 **휴지통으로 이동** 확인 창이 열립니다.
 
-![=520px](../images/vfolder_bulk_move_to_trash.png)
+![=520px](../images/vfolder_bulk_move_to_trash.webp)
 
 선택한 폴더 중에 삭제 권한이 없는 폴더가 있으면 모달에 *"삭제 권한이 없는 다음 폴더는
 제외됩니다."*라는 제목의 알림이 나타나고 해당 폴더 이름이 함께 표시됩니다. 삭제를
@@ -181,11 +181,11 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 
 이 상태에서 **이름** 열에 있는 해당 폴더 행의 복원 버튼을 클릭하면 폴더가 복원됩니다. 폴더를 영구적으로 삭제하려면 같은 행의 `휴지통` 버튼을 클릭합니다. 영구 삭제가 실제로 시작된 이후에는 폴더를 복원하거나 다시 삭제할 수 없으며, 해당 행의 두 버튼은 *"이 폴더는 이미 삭제가 시작되었습니다."*라는 사유와 함께 비활성화됩니다. 폴더에 대한 삭제 권한이 없는 경우에도 해당 행의 `휴지통` 버튼을 사용할 수 없습니다. 예를 들어 삭제가 허용되지 않은 공유 폴더나 프로젝트 폴더가 여기에 해당하며, 이때 버튼에는 *"삭제 권한이 없습니다"*라는 사유가 표시됩니다.
 
-![](../images/vfolder_trash_list.png)
+![](../images/vfolder_trash_list.webp)
 
 폴더 이름을 입력하라는 확인 모달이 나타납니다. 폴더 이름을 정확하게 입력하면 **영구 삭제** 버튼이 활성화되며, 이를 클릭하면 폴더가 완전히 삭제됩니다.
 
-![=520px](../images/vfolder_delete_dialog.png)
+![=520px](../images/vfolder_delete_dialog.webp)
 
 :::warning[모델 카드 연쇄 삭제]
 삭제하려는 폴더가 **모델 카드**와 연결되어 있는 경우, 확인 모달에는 *"연결된 모델
@@ -196,7 +196,7 @@ Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용
 모델 카드 목록을 반드시 확인하세요. 이 작업은 되돌릴 수 없습니다.
 :::
 
-![](../images/vfolder_cascading_delete_warning.png)
+![](../images/vfolder_cascading_delete_warning.webp)
 
 
 ## 파일 브라우저 사용하기
@@ -220,26 +220,26 @@ FileBrowser는 두 가지 방법으로 사용할 수 있습니다.
 
 데이터 페이지로 이동한 후 원하는 스토리지 폴더의 탐색기 대화 상자를 엽니다. 폴더 이름을 클릭하여 파일 탐색기를 엽니다.
 
-![](../images/click_folder_name.png)
+![](../images/click_folder_name.webp)
 
 탐색기 우측 상단의 `파일브라우저 실행` 버튼을 클릭합니다.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
 FileBrowser가 새 창에서 열립니다. 탐색기를 열었던 스토리지 폴더가 FileBrowser의 루트 디렉토리가 됩니다. FileBrowser 창에서 디렉토리와 파일을 자유롭게 업로드하고, 수정하고, 삭제합니다.
 
-![](../images/filebrowser_with_new_window.png)
+![](../images/filebrowser_with_new_window.webp)
 <!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
 사용자가 `파일브라우저 실행` 버튼을 클릭하면 Backend.AI는 자동으로 FileBrowser 전용 연산 세션을 하나 생성합니다. 따라서 세션 페이지에서 FileBrowser 연산 세션이 조회됩니다. 이 연산 세션을 삭제하는 것은 사용자의 몫입니다.
 
-![](../images/filebrowser_in_session_page.png)
+![](../images/filebrowser_in_session_page.webp)
 
 :::note
 FileBrowser 창을 실수로 종료하여 다시 열고자 한다면, 세션 페이지로 가서 해당
 FileBrowser 연산 세션의 애플리케이션 버튼을 클릭하면 됩니다.
 
-![=450px](../images/app_dialog_with_filebrowser.png)
+![=450px](../images/app_dialog_with_filebrowser.webp)
 
 탐색기에서 `파일브라우저 실행` 버튼을 다시 클릭하면 새로운 연산 세션이 생성되어
 총 두 개의 FileBrowser 세션이 나타납니다.
@@ -268,7 +268,7 @@ FileBrowser는 로컬 디렉토리의 트리 구조를 그대로 유지하면서
 읽기 전용 폴더에 파일을 업로드하는 경우, FileBrowser가 서버 에러를 표시합니다.
 :::
 
-![](../images/filebrowser_upload.png)
+![](../images/filebrowser_upload.webp)
 
 다음과 같은 구조를 가진 폴더를 업로드해 보겠습니다.
 
@@ -281,7 +281,7 @@ foo
 
 `foo` 디렉토리를 선택하면 디렉토리가 정상적으로 업로드됩니다.
 
-![=796px](../images/filebrowser_upload_finished.png)
+![=796px](../images/filebrowser_upload_finished.webp)
 
 드래그 앤 드롭으로 로컬 파일과 디렉토리를 업로드할 수도 있습니다.
 
@@ -291,21 +291,21 @@ FileBrowser에서 스토리지 폴더 내의 파일이나 디렉토리도 이동
 
 1. FileBrowser에서 이동할 디렉토리 또는 파일을 선택합니다.
 
-![=694px](../images/select_folders.png)
+![=694px](../images/select_folders.webp)
 
 2. FileBrowser 우측 상단의 `화살표` 버튼을 클릭합니다.
 
-![](../images/click_arrow_icon.png)
+![](../images/click_arrow_icon.webp)
 
 3. 이동할 대상 위치를 선택합니다.
 
-![=266px](../images/select_the_destination.png)
+![=266px](../images/select_the_destination.webp)
 
 4. `Move` 버튼을 클릭합니다.
 
 이동 작업이 정상적으로 완료됩니다.
 
-![=708px](../images/moving_operation_in_filebrowser_finished.png)
+![=708px](../images/moving_operation_in_filebrowser_finished.webp)
 
 
 :::note
@@ -330,11 +330,11 @@ Backend.AI는 데스크톱 앱과 웹 기반 WebUI 모두에서 SSH / SFTP 파�
 
 탐색기 우측 상단의 `SFTP 서버 사용` 버튼을 클릭합니다.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
 SSH / SFTP 연결 대화 상자가 나타납니다. 새로운 SFTP 세션이 자동으로 생성됩니다. (이 세션은 자원 점유에 영향을 주지 않습니다.)
 
-![=800px](../images/SSH_SFTP_connection.png)
+![=800px](../images/SSH_SFTP_connection.webp)
 
 연결을 위해 호스트와 포트 번호를 기억해 두고, 사용자 설정에 등록한 SSH 키페어의 개인 키를 사용하세요. 이후 대화 상자에 표시된 연결 예시 코드로 세션에 파일을 복사하거나, 다음 가이드를 참고할 수 있습니다: [SFTP 연결 가이드](#ssh-sftp-container). 파일을 보존하려면 스토리지 폴더로 파일을 전송해야 합니다. 또한 일정 시간 동안 전송이 없으면 세션이 자동으로 종료됩니다.
 
@@ -357,7 +357,7 @@ SSH / SFTP 연결 대화 상자가 나타납니다. 새로운 SFTP 세션이 자
 
 자동 마운트 폴더의 사용법에 대한 자세한 내용은 [자동 마운트 폴더 사용 예시](#using-automount-folder) 섹션을 참고하세요.
 
-![](../images/vfolder_automount_folders.png)
+![](../images/vfolder_automount_folders.webp)
 
 <a id="models"></a>
 
@@ -365,6 +365,6 @@ SSH / SFTP 연결 대화 상자가 나타납니다. 새로운 SFTP 세션이 자
 
 모델 탭은 간편한 배포를 지원합니다. [배포](#model-serving)에 필요한 입력 데이터와 학습 데이터를 포함한 필요한 데이터를 모델 폴더에 저장할 수 있습니다.
 
-![](../images/models.png)
+![](../images/models.webp)
 
 모델 폴더 목록에서 폴더의 `서비스로 배포` 버튼을 클릭하면, 별도의 설정 파일 없이 배포 프리셋을 선택해 바로 배포할 수 있습니다. 자세한 내용은 [빠른 배포](#quick-deploy) 섹션을 참고하세요.

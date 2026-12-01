@@ -26,7 +26,7 @@ navTitle: 대시보드
 - **URL 로 시작:**
     **지금 시작하기**를 클릭하면 Jupyter 노트북, GitHub 또는 GitLab 저장소, Hugging Face 모델을 URL 로 가져올 수 있습니다. [URL 로 시작](#start-from-url)을 참고하세요.
 
-![](../images/dashboard.png)
+![](../images/dashboard.webp)
 
 그 아래의 카드는 현재 프로젝트의 세션, 자원 사용량, 최근 활동을 보여 줍니다.
 
@@ -75,7 +75,7 @@ navTitle: 대시보드
 
 **편집** 버튼을 클릭하면 편집 사이드바가 열리고, **닫기**를 클릭하면 다시 숨겨집니다. 사이드바에는 해당 페이지에서 제공하는 모든 카드가 주제별로 나열됩니다. 카드를 선택하면 보드에 추가되고, 선택을 해제하면 보드에서 제거됩니다.
 
-![](../images/dashboard_edit_mode.png)
+![](../images/dashboard_edit_mode.webp)
 
 배치는 서버의 내 계정에 저장되므로, 로그인하는 모든 브라우저에서 동일하게 유지됩니다. 배치를 기본 상태로 되돌리려면 편집 사이드바 하단의 **기본 배치로 초기화** 버튼을 클릭한 뒤 확인합니다. 배치를 초기화해도 사용자 정의 패널은 삭제되지 않습니다.
 
@@ -103,7 +103,7 @@ WebUI 업데이트로 새로운 대시보드 카드가 추가되면, 저장된 �
 
 입력 항목 아래의 실시간 미리 보기에는 현재 조건과 일치하는 행이 표시됩니다. 미리 보기에서 열을 정렬하면 해당 정렬 순서가 패널에 적용됩니다. **추가** 버튼을 클릭하면 패널이 보드에 추가됩니다.
 
-![](../images/dashboard_panel_modal.png)
+![](../images/dashboard_panel_modal.webp)
 
 **배포** 패널은 배포 페이지와 동일한 테이블(이름, 상태, 복제본 요약, 모델, 생성일)을 사용해 현재 프로젝트의 모델 배포를 나열합니다. 배포 이름을 클릭하면 해당 배포의 상세 페이지가 열립니다.
 
@@ -146,7 +146,7 @@ Hugging Face 가져오기를 활성화하면 **Hugging Face 모델 가져오기*
 
 ### 노트북 가져오기
 
-![=800px](../images/start_from_url_notebook.png)
+![=800px](../images/start_from_url_notebook.webp)
 
 1. **가져올 노트북 URL** 필드에 Jupyter Notebook URL(`.ipynb`으로 끝나는)을
    입력합니다
@@ -174,7 +174,7 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
 
 ### GitHub 저장소 가져오기
 
-![=800px](../images/start_from_url_github.png)
+![=800px](../images/start_from_url_github.webp)
 
 1. **GitHub 주소** 필드에 유효한 GitHub 저장소 URL을 입력합니다
 2. 저장소가 저장될 **스토리지 호스트**를 선택합니다
@@ -185,7 +185,7 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
 
 ### GitLab 저장소 가져오기
 
-![=800px](../images/start_from_url_gitlab.png)
+![=800px](../images/start_from_url_gitlab.webp)
 
 1. **GitLab 주소** 필드에 유효한 GitLab 저장소 URL을 입력합니다
 2. 필요한 경우 **GitLab 브랜치 이름**을 지정합니다 (기본값: `master`)
@@ -205,7 +205,7 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
 업데이트에서 변경되거나 제거될 수 있습니다.
 :::
 
-![=800px](../images/start_from_url_huggingface.png)
+![=800px](../images/start_from_url_huggingface.webp)
 
 1. **Hugging Face 모델 URL 또는 ID** 필드에 모델을 입력합니다.
    `https://huggingface.co/openai/gpt-oss-20b`와 같은 모델 페이지 URL과

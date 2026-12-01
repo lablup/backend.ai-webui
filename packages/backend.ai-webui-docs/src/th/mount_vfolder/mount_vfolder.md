@@ -18,7 +18,7 @@ Backend.AI มีฟังก์ชันในการเมาท์โฟล
 เลือกโฟลเดอร์หนึ่งโฟลเดอร์หรือมากกว่านั้นจากดรอปดาวน์นี้ โฟลเดอร์ที่เลือกแต่ละรายการจะถูกเพิ่มเข้าไปในรายการโฟลเดอร์ที่จะเมาท์
 เอกสารนี้จะอธิบายวิธีการเมาท์โฟลเดอร์สองโฟลเดอร์คือ `user1-ml-test` และ `user2-vfolder` และสร้างเซสชัน
 
-![](../images/create_session_with_folders.png)
+![](../images/create_session_with_folders.webp)
 
 
 :::note
@@ -45,9 +45,9 @@ Backend.AI มีฟังก์ชันในการเมาท์โฟล
 หรือคุณสามารถเปิดแอปเทอร์มินัลจากการแจ้งเตือนได้เช่นกัน
 เมื่อรันคำสั่ง `ls` คุณจะเห็นว่าโฟลเดอร์ `user1-ml-test` และ `user2-vfolder` ถูกเมาท์ไว้ภายใต้ไดเรกทอรีโฮม
 
-![](../images/execute_terminal_app.png)
+![](../images/execute_terminal_app.webp)
 
-![](../images/execute_terminal_app2.png)
+![](../images/execute_terminal_app2.webp)
 
 
 :::note
@@ -69,7 +69,7 @@ Backend.AI มีตัวเลือกในการเก็บไฟล์
 ภายใต้ `user2-vfolder` ให้สร้าง `test_file`
 เติมเนื้อหาด้วยข้อความ "file inside user2-vfolder"
 
-![=682px](../images/mounted_folders_in_terminal.png)
+![=682px](../images/mounted_folders_in_terminal.webp)
 
 เมื่อรันคำสั่ง `ls` ที่ `user2-vfolder` ผู้ใช้จะยืนยันได้ว่าไฟล์ถูกสร้างขึ้นเรียบร้อยแล้ว
 โปรดทราบว่าสามารถตรวจสอบเนื้อหาของไฟล์ได้ด้วยคำสั่ง `cat`
@@ -79,7 +79,7 @@ Backend.AI มีตัวเลือกในการเก็บไฟล์
 คลิกปุ่ม 'ดาวน์โหลด' ที่แถวของไฟล์ ซึ่งแสดงอยู่ในคอลัมน์ 'ชื่อ' เพื่อดาวน์โหลดไฟล์ไปยังเครื่องในเครื่อง และเปิดไฟล์
 เพื่อยืนยันว่าเนื้อหาเป็น "file inside user2-vfolder"
 
-![](../images/download_file_from_folder.png)
+![](../images/download_file_from_folder.webp)
 
 เมื่อคุณจัดการไฟล์บนโฟลเดอร์ที่เมาท์ไว้ในขณะสร้างเซสชันการคำนวณ
 ข้อมูลจะสามารถคงอยู่ได้แม้หลังจากที่ผู้ใช้สิ้นสุดเซสชันการคำนวณ

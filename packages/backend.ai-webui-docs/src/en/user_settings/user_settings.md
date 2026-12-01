@@ -14,7 +14,7 @@ language, desktop notifications, SSH keypair management, shell scripts, and
 experimental features. You can also review the client-side logs, the login
 sessions currently signed in to your account, and your login history.
 
-![=175px](../images/preferences.png)
+![=175px](../images/preferences.webp)
 
 The dialog is organized into four categories, listed down its left side:
 **General**, **Logs**, **Login Sessions**, and **Login History**. On a narrow
@@ -25,7 +25,7 @@ button to return to the list.
 
 ## General
 
-![](../images/user_settings_page.png)
+![](../images/user_settings_page.webp)
 
 The General category contains all preference settings organized into groups:
 **Preferences**, **Shell Environments**, and **Experimental features**. Every
@@ -77,7 +77,7 @@ setting lets you pick one of the built-in themes that ship with the product:
 The selected theme is applied immediately, and the choice is remembered for your
 account. Click the setting's reset button to go back to **Default**.
 
-![](../images/user_settings_theme.png)
+![](../images/user_settings_theme.webp)
 
 :::note
 The **Theme** setting appears only when your administrator has enabled theme
@@ -145,7 +145,7 @@ automatically disabled, clicking the toggle again will resume update checks.
 Every user has at least one keypair. You can view your access key and secret key
 by clicking the `Config` button. Remember that only one main access keypair exists.
 
-![](../images/my_keypair_management.png)
+![](../images/my_keypair_management.webp)
 
 At the top of the dialog, the **Main Access Key** banner shows your current main
 access key. Click the copy icon next to it to copy the key to your clipboard.
@@ -180,7 +180,7 @@ Click the **Issue New Keypair** button to create a new keypair. After the
 keypair is issued, the **Keypair Credential Information** dialog appears, showing
 the new credentials one time only.
 
-![=640px](../images/keypair_credential_info.png)
+![=640px](../images/keypair_credential_info.webp)
 
 The dialog reveals the following values, each with a copy button:
 
@@ -205,7 +205,7 @@ For each active keypair, the **Controls** column provides these actions:
   appears before the change is applied. The current main access key already in
   use does not show this action.
 
-  ![](../images/keypair_set_as_main_confirm.png)
+  ![](../images/keypair_set_as_main_confirm.webp)
 
 - **Deactivate**: Deactivate the keypair so it can no longer be used. A
   confirmation prompt appears before the keypair is deactivated. The main access
@@ -235,7 +235,7 @@ deleted. To prevent accidental deletion, you must type **Permanently Delete**
 into the confirmation field before the delete is allowed.
 :::
 
-![=548px](../images/keypair_delete_confirm.png)
+![=548px](../images/keypair_delete_confirm.webp)
 
 <a id="user-ssh-keypair-management"></a>
 
@@ -247,7 +247,7 @@ provided. If you click the button on the right of the SSH Keypair Management
 section, the following dialog appears. The **Public Key** field shows the SSH
 public key currently registered, and you can edit it directly.
 
-![=520px](../images/ssh_keypair_dialog.png)
+![=520px](../images/ssh_keypair_dialog.webp)
 
 :::note
 Backend.AI uses SSH keypair based on OpenSSH. On Windows, you may need to convert
@@ -271,7 +271,7 @@ File Explorer. You can select a value between 2 and 5. The default value is 2.
 If you want to execute a one-time script just after your compute session
 starts, write down the contents here.
 
-![](../images/edit_bootstrap_script.png)
+![](../images/edit_bootstrap_script.webp)
 
 :::note
 The compute session will remain in the `PREPARING` status until the bootstrap
@@ -297,7 +297,7 @@ dialog, or open the arrow next to it and select `Save Without Close` to save
 while keeping the dialog open. The buttons on the left of the dialog delete the
 script or reset your unsaved changes.
 
-![](../images/edit_user_config_script.png)
+![](../images/edit_user_config_script.webp)
 
 <a id="experimental-features"></a>
 
@@ -306,7 +306,7 @@ script or reset your unsaved changes.
 Access new experimental features early -- these may change or be removed in
 future updates. Each feature is turned on with its **Enabled** checkbox.
 
-![](../images/experimental_features.png)
+![](../images/experimental_features.webp)
 
 - **AI Agents**: Enable the AI Agents feature, which provides agent-based AI
   capabilities within the WebUI. When turned on, AI agent functionality becomes
@@ -339,7 +339,7 @@ this category to find out more about errors that occurred.
 You can search and filter error logs, refresh the list, and clear all logs by
 clicking the **Clear Logs** button at the top right.
 
-![](../images/user_log.png)
+![](../images/user_log.webp)
 
 :::note
 If you only have one page logged in, clicking the **Refresh** button may not
@@ -353,7 +353,7 @@ If you want to hide or show certain columns, click the gear icon at the bottom
 right of the table. A dialog will appear where you can select the columns you
 want to see.
 
-![=420px](../images/logs_table_setting.png)
+![=420px](../images/logs_table_setting.webp)
 
 <a id="login-sessions-tab"></a>
 
@@ -364,7 +364,7 @@ account â€” one entry for every place where you are signed in to Backend.AI. Use
 it to review where your account is in use and to sign out a session you no
 longer need.
 
-![](../images/login_sessions_tab.png)
+![](../images/login_sessions_tab.webp)
 
 The table includes the following columns:
 
@@ -414,7 +414,7 @@ The Login History category shows the login attempts recorded for your account â€
 successful sign-ins, failed attempts, and login session events such as logout or
 expiry. This category is read-only; there are no actions on the rows.
 
-![](../images/login_history_tab.png)
+![](../images/login_history_tab.webp)
 
 The table includes the following columns:
 

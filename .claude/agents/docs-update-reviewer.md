@@ -92,8 +92,8 @@ Check for consistency across the documentation:
 - [ ] Bullet lists (`-`) for features/options
 - [ ] Numbered lists (`1.`) for step-by-step procedures
 - [ ] Admonitions (`:::note`, `:::warning`, ...) for new notes/warnings (3-space indented notes are legacy)
-- [ ] Image format: `![](images/filename.png)`
-- [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.png)`
+- [ ] Image format: `![](images/filename.webp)`
+- [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.webp)`
 - [ ] Cross-reference format: `[Display Text](#anchor-id)`
 - [ ] Professional, instructional tone throughout
 - [ ] Second person ("You can...", "Click the...")
@@ -164,8 +164,8 @@ Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` an
 ### Step 7: Image and Reference Review
 
 #### Images
-- [ ] All `![](images/filename.png)` references point to existing files
-- [ ] Image filenames use `snake_case.png` convention
+- [ ] All `![](images/filename.webp)` references point to existing files
+- [ ] Image filenames use `snake_case.webp` convention
 - [ ] Images are placed after introductory text, not before
 - [ ] TODO comments are added for screenshots that need to be captured
 - [ ] No broken image references
@@ -174,7 +174,7 @@ Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` an
   rm -rf /tmp/gate-check
   pnpm --filter backend.ai-docs-toolkit build   # dist/ is gitignored
   base=$(git merge-base origin/main HEAD)
-  git diff --name-only --diff-filter=M "$base" -- 'packages/backend.ai-webui-docs/src/*/images/*.png' |
+  git diff --name-only --diff-filter=M "$base" -- 'packages/backend.ai-webui-docs/src/*/images/*.webp' |
   while read -r f; do
     lang=$(basename "$(dirname "$(dirname "$f")")")
     mkdir -p "/tmp/gate-check/$lang/new" "/tmp/gate-check/$lang/old"

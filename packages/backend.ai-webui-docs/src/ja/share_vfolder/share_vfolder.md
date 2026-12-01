@@ -12,15 +12,15 @@ navTitle: ストレージフォルダの共有
 
 個人のストレージフォルダを他のユーザーと共有する方法を学びましょう。まず、ユーザーAのアカウントにログインし、データページに移動します。いくつかのフォルダがあり、`tests`というフォルダをユーザーBに共有したいとします。
 
-![](../images/list_of_vfolders_A.png)
+![](../images/list_of_vfolders_A.webp)
 
 `tests`フォルダ内には`hello.txt`や`myfolder`などのファイルやディレクトリがあります。
 
-![](../images/test_vfolder_explorer_A.png)
+![](../images/test_vfolder_explorer_A.webp)
 
 ユーザーBのアカウントにログインした際、`tests`フォルダがリストに表示されないことを確認します。
 
-![](../images/no_test_vfolder_in_B.png)
+![](../images/no_test_vfolder_in_B.webp)
 
 :::note
 ユーザーBのアカウントに`tests`という名前のフォルダが既に存在する場合、ユーザーAの`tests`フォルダをユーザーBと共有することはできません。
@@ -28,38 +28,38 @@ navTitle: ストレージフォルダの共有
 
 ユーザーAのアカウントに戻り、リストの`tests`フォルダ名の横にある共有ボタンをクリックします。
 
-![](../images/share_button_on_list.png)
+![](../images/share_button_on_list.webp)
 
 フォルダの共有モーダルが開きます。**ユーザーを招待します**セクションで、ユーザー選択からユーザーBを選択し、**権限**と**マウント許可**を設定して**招待**をクリックします。**権限**は共有によってそのユーザーがフォルダに対して行える操作であり、**マウント許可**はそのフォルダがユーザーのセッションにマウントされる方法です。まだアカウントを持たないアドレスは、**メールで招待**で招待します。
 
 フォルダはプロジェクト全体に共有することもできます。**プロジェクトに共有**を選択し、プロジェクトを選んで**権限**を設定して**招待**をクリックすると、プロジェクトのメンバーはフォルダの**デフォルトのマウント権限**でそのフォルダをマウントします。
 
-![=720px](../images/send_vfolder_invitation.png)
+![=720px](../images/send_vfolder_invitation.webp)
 
 ユーザーBのアカウントに切り替え、データページに移動します。応答待ちの招待がある場合、フォルダリスト上部の右側に**保留中の招待**リンクが表示され、保留中の招待の件数が表示されます。
 
-![](../images/vfolder_invitation_badge.png)
+![](../images/vfolder_invitation_badge.webp)
 
 リンクをクリックすると**招待されたフォルダー**モーダルが開き、保留中のフォルダ招待を承諾または辞退できます。
 
-![=520px](../images/invitation_accept.png)
+![=520px](../images/invitation_accept.webp)
 
 データページに移動し、`tests`フォルダがリストに表示されていることを確認します。リストに表示されない場合は、ブラウザページを更新してみてください。招待を承諾したので、ユーザーBのアカウントでユーザーAの`tests`フォルダの内容を確認できるようになりました。ユーザーBが作成したフォルダとは異なり、共有フォルダにはオーナー列にユーザーAのメールアドレスが表示されます。
 
-![](../images/test_vfolder_listed_in_B.png)
+![](../images/test_vfolder_listed_in_B.webp)
 <!-- TODO(screenshot): User B's /data after accepting - the folder list as the invitee, with User A in the Owner column and no Mount Permission column. Not captured: the capture backend admits no second (non-admin) account, so this image still shows the retired Mount Permission column. -->
 
 リストで`tests`フォルダ名をクリックして、フォルダ内に移動しましょう。ユーザーAのアカウントで確認した`hello.txt`と`myfolder`を再び確認できます。ユーザーAが`読み取り専用`で共有したため、フォルダーエクスプローラーでは書き込み系の操作が無効化されます。**アップロード**、**フォルダー作成**、**消去**の各ボタンと、項目名の隣にある**Rename**ボタンは使用できず、ユーザーBはフォルダの内容の閲覧とダウンロードのみ行えます。
 
-![](../images/folder_explorer_in_B.png)
+![](../images/folder_explorer_in_B.webp)
 
 ユーザーBのアカウントでこのストレージフォルダをマウントしてコンピュートセッションを作成してみましょう。
 
-![](../images/launch_session_with_test_mounted_B.png)
+![](../images/launch_session_with_test_mounted_B.webp)
 
 セッションを作成した後、ウェブターミナルを開き、`tests`フォルダがホームフォルダにマウントされていることを確認します。`tests`フォルダの内容は表示されますが、ファイルの作成や削除は許可されません。これは、ユーザーAが読み取り専用で共有したためです。書き込みアクセスを含む形で共有されている場合、ユーザーBは`tests`フォルダ内にファイルを作成できます。
 
-![=480px](../images/file_operations_on_shared_test_folder.png)
+![=480px](../images/file_operations_on_shared_test_folder.webp)
 
 この方法で、Backend.AIのメールアカウントに基づいて他のユーザーと個人のストレージフォルダを共有することができます。
 
@@ -74,7 +74,7 @@ Backend.AIはプロジェクトメンバーへのプロジェクトフォルダ�
 
 フォルダの共有モーダルから共有ユーザーの権限を変更できます。**共有ユーザー**テーブルには、招待を承諾したユーザーと、まだ回答を待っている招待の両方が表示されます。ユーザーの行で**権限**または**マウント許可**を変更します。
 
-![=760px](../images/modify_perm.png)
+![=760px](../images/modify_perm.webp)
 
 モーダルの**フォルダー情報**セクションには、フォルダの**デフォルトのマウント権限**が表示されます。**編集**をクリックすると変更できます。
 
@@ -88,8 +88,8 @@ Backend.AIはプロジェクトメンバーへのプロジェクトフォルダ�
 
 招待者としてフォルダの共有を停止するには、フォルダリストで該当フォルダ名の横にある共有ボタンをクリックして、フォルダの共有モーダルを開きます。**共有ユーザー**テーブルで、アクセスを取り消すユーザーの行にある**共有を停止します**をクリックします。確認ダイアログが表示されたら、`確認`ボタンをクリックしてそのユーザーのアクセスを取り消します。まだ回答を待っている招待は、代わりに**招待を取り消す**で取り消します。
 
-![=760px](../images/modify_permission_and_stop_sharing.png)
+![=760px](../images/modify_permission_and_stop_sharing.webp)
 
 招待されたユーザーとして共有フォルダへのアクセスが不要になった場合は、フォルダリストで該当フォルダの共有ボタンをクリックして、共有フォルダ権限モーダルを開きます。権限テーブルの**制御**列にある退出アイコンをクリックして、共有フォルダから退出します。操作が完了する前に確認ダイアログが表示されます。
 
-![=650px](../images/leave_shared_folder.png)
+![=650px](../images/leave_shared_folder.webp)

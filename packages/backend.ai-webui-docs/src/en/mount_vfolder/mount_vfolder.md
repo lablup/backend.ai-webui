@@ -19,7 +19,7 @@ Choose one or more folders from this dropdown; each selected folder is added to 
 The documentation will explain how to mount two folders, `user1-ml-test` and `user2-vfolder`,
 and then create a session.
 
-![](../images/create_session_with_folders.png)
+![](../images/create_session_with_folders.webp)
 
 
 :::note
@@ -47,9 +47,9 @@ Or you can also open terminal app from the notification.
 `ls` command will mount ``user1-ml-test` folder and `user2-vfolder` under the `user1-ml-test`
 and `user2-vfolder` folders are mounted under the home directory.
 
-![](../images/execute_terminal_app.png)
+![](../images/execute_terminal_app.webp)
 
-![](../images/execute_terminal_app2.png)
+![](../images/execute_terminal_app2.webp)
 
 
 :::note
@@ -71,7 +71,7 @@ The example below illustrates what's happening.
 Under the `user2-vfolder`, create a `test_file`.
 Fill the contents with \"file inside user2-vfolder\".
 
-![=682px](../images/mounted_folders_in_terminal.png)
+![=682px](../images/mounted_folders_in_terminal.webp)
 
 Running `ls` command against `user2-vfolder`, users can confirm the file was created successfully.
 Please note the contents of the file can be chekced with `cat` command.
@@ -82,7 +82,7 @@ Click the `Download` button on the file's row, which appears in the `Name` colum
 to download the file to the local machine and open it
 to confirm that the contents are \"file inside user2-vfolder\".
 
-![](../images/download_file_from_folder.png)
+![](../images/download_file_from_folder.webp)
 
 Performing file management on a mounted folder when you create a compute session,
 data can be preserved even after users ends the compute session.

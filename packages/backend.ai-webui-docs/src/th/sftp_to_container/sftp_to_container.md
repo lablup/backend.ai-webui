@@ -25,10 +25,10 @@ Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP
 ให้ลงทะเบียนคีย์สาธารณะใน[การจัดการคู่คีย์ SSH](#user-ssh-keypair-management)
 ของหน้าการตั้งค่าผู้ใช้ และเก็บคีย์ส่วนตัวที่คู่กันไว้ในเครื่องในพื้นที่
 
-![=800px](../images/SSH_SFTP_connection.png)
+![=800px](../images/SSH_SFTP_connection.webp)
 <!-- TODO: Recapture the dialog without the Download SSH Key button -->
 
-![](../images/sftp_app.png)
+![](../images/sftp_app.webp)
 
 ให้ใช้ที่อยู่สำหรับการเชื่อมต่อจากช่องโฮสต์และพอร์ตในกล่องโต้ตอบนี้เสมอ
 ค่าเหล่านี้ขึ้นอยู่กับวิธีที่คุณใช้งาน Backend.AI
@@ -82,7 +82,7 @@ f310e8dbce83:~$
 หากคุณได้รับข้อความเตือนต่อไปนี้ ให้ลองอีกครั้งหลังจากเปลี่ยน
 สิทธิ์ของไฟล์คีย์ส่วนตัวเป็น 600 (`chmod 600 "<private key path>"`)
 
-![](../images/bad_permissions.png)
+![](../images/bad_permissions.webp)
 :::
 
 <a id="connection-errors"></a>
@@ -127,29 +127,29 @@ Conversions เลือกไฟล์คีย์ส่วนตัวขอ�
 คลิกปุ่ม Save private key ของ PuTTYGen และบันทึกเป็นไฟล์ `.ppk`
 (เช่น `my_key.ppk`)
 
-![](../images/puttygen_conversion.png)
+![](../images/puttygen_conversion.webp)
 
 หลังจากเรียกใช้ไคลเอ็นต์ FileZilla แล้ว ให้ไปที่ Settings-Connection-SFTP
 และลงทะเบียนไฟล์คีย์ `.ppk` ที่แปลงแล้ว (ไฟล์คีย์ส่วนตัวเดิมสำหรับไคลเอ็นต์
 ที่รองรับ OpenSSH)
 
-![=628px](../images/filezilla_setting.png)
+![=628px](../images/filezilla_setting.webp)
 
 เปิด Site Manager สร้างไซต์ใหม่ และป้อนข้อมูลการเชื่อมต่อตาม
 ด้านล่าง
 
-![=798px](../images/filezilla_site_setting.png)
+![=798px](../images/filezilla_site_setting.webp)
 
 เมื่อเชื่อมต่อกับคอนเทนเนอร์เป็นครั้งแรก อาจมีป๊อปอัปยืนยัน
 ต่อไปนี้ปรากฏขึ้น คลิกปุ่ม OK เพื่อบันทึกคีย์โฮสต์
 
-![=501px](../images/unknown_host_key.png)
+![=501px](../images/unknown_host_key.webp)
 
 หลังจากครู่หนึ่ง คุณจะเห็นว่าการเชื่อมต่อถูกสร้างขึ้นดังต่อไปนี้
 ตอนนี้คุณสามารถถ่ายโอนไฟล์ขนาดใหญ่ไปยัง `/home/work/` หรือโฟลเดอร์จัดเก็บที่เมานต์อื่น
 ผ่านการเชื่อมต่อ SFTP นี้ได้
 
-![](../images/filezilla_connection_established.png)
+![](../images/filezilla_connection_established.webp)
 
 <a id="for-visual-studio-code"></a>
 
@@ -164,14 +164,14 @@ Backend.AI รองรับการพัฒนาด้วย Visual Studio 
 
 ลิงก์: https://aka.ms/vscode-remote/download/extension
 
-![](../images/vscode_install_remote_ssh.png)
+![](../images/vscode_install_remote_ssh.webp)
 
 หลังจากติดตั้งส่วนขยายแล้ว คุณควรกำหนดค่าการเชื่อมต่อ SSH สำหรับ
 เซสชันการคำนวณ ในกล่องโต้ตอบ VSCode Remote Connection คลิกปุ่มไอคอนคัดลอก
 เพื่อคัดลอกรหัสผ่าน SSH ระยะไกลของ Visual Studio Code นอกจากนี้
 ให้จดจำโฮสต์และหมายเลขพอร์ตที่แสดงในกล่องโต้ตอบ
 
-![=418px](../images/download_ssh_key.png)
+![=418px](../images/download_ssh_key.webp)
 
 จากนั้น ตั้งค่าไฟล์ SSH config แก้ไขไฟล์ `~/.ssh/config` (สำหรับ Linux/Mac)
 หรือ `C:\Users\[ชื่อผู้ใช้]\.ssh\config` (สำหรับ Windows) และเพิ่มบล็อกต่อไปนี้
@@ -190,28 +190,28 @@ UserKnownHostsFile /dev/null
 
 ตอนนี้ใน Visual Studio Code ให้เลือก `Command Palette...` จากเมนู `View`
 
-![](../images/vscode_view_commandpalett.png)
+![](../images/vscode_view_commandpalett.webp)
 
 Visual Studio Code สามารถตรวจจับประเภทของโฮสต์ที่คุณกำลังเชื่อมต่อได้
 โดยอัตโนมัติ เลือก `Remote-SSH: Connect to Host...`
 
-![](../images/vscode_remote_ssh_connect.png)
+![](../images/vscode_remote_ssh_connect.webp)
 
 คุณจะเห็นรายการโฮสต์ใน `.ssh/config` โปรดเลือกโฮสต์ที่จะ
 เชื่อมต่อ ในกรณีนี้ คือ `vscode`
 
-![](../images/vscode_remote_ssh_select_host.png)
+![](../images/vscode_remote_ssh_select_host.webp)
 
 การเลือกชื่อโฮสต์จะนำคุณไปสู่การเข้าถึงเซสชันการคำนวณระยะไกล
 หลังจากเชื่อมต่อแล้ว คุณจะเห็นหน้าต่างว่าง คุณสามารถดูแถบสถานะได้เสมอ
 เพื่อดูว่าคุณเชื่อมต่อกับโฮสต์ใดอยู่
 
-![=333px](../images/vscode_connect_finish.png)
+![=333px](../images/vscode_connect_finish.webp)
 
 จากนั้นคุณสามารถเปิดโฟลเดอร์หรือพื้นที่ทำงานใด ๆ บนโฮสต์ระยะไกลได้โดยการเข้าถึงเมนู `File >
 Open...` หรือ `File > Open Workspace...` เหมือนที่คุณทำตามปกติ!
 
-![=614px](../images/vscode_connected_host_file_open.png)
+![=614px](../images/vscode_connected_host_file_open.webp)
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>
 
@@ -247,7 +247,7 @@ docker pull lablup/backend.ai-client:${VERSION}
 เวอร์ชันของเซิร์ฟเวอร์ Backend.AI สามารถพบได้ในเมนู "About Backend.AI" ที่
 ปรากฏขึ้นเมื่อคุณคลิกที่ไอคอนรูปคนที่มุมขวาบนของ Web UI
 
-![=350px](../images/check_backend_server_version.png)
+![=350px](../images/check_backend_server_version.webp)
 
 เรียกใช้อิมเมจ Docker ด้วยคำสั่งต่อไปนี้:
 

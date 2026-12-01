@@ -14,7 +14,7 @@ navTitle: 프로젝트 관리자 기능
 
 헤더의 프로젝트 드롭다운을 열면 프로젝트 관리자 권한을 가진 프로젝트에는 이름 옆에 방패 모양의 배지가 표시됩니다. 배지 위에 마우스를 올리면 **프로젝트 관리자** 툴팁이 나타나며, 해당 프로젝트를 선택하면 아래에 설명된 프로젝트 관리자용 사이드바 항목들이 표시됩니다.
 
-![=262px](../images/header_project_selector_with_admin_badge.png)
+![=262px](../images/header_project_selector_with_admin_badge.webp)
 
 헤더의 프로젝트 선택기에서 다른 프로젝트로 전환하면 사용자의 역할이 다시 평가됩니다. 동일한 사용자가 한 로그인 세션 내에서 어떤 프로젝트에서는 프로젝트 관리자로, 다른 프로젝트에서는 일반 사용자로 동작할 수 있습니다. 프로젝트 관리자 역할을 부여하고 회수하는 방법은 RBAC 관리 장의 [프로젝트 관리자 권한 부여](#grant-project-admin) 섹션을 참고하세요.
 
@@ -22,7 +22,7 @@ navTitle: 프로젝트 관리자 기능
 프로젝트 관리자 권한은 선택한 프로젝트마다 다시 평가되므로 사용할 수 있는 페이지가 프로젝트에 따라 달라질 수 있습니다. 권한이 없는 URL을 열거나 권한이 없는 프로젝트를 선택하면 **허가되지 않은 접근입니다.** 페이지가 표시되며, 처음 사용할 수 있는 페이지로 돌아가는 버튼이 함께 제공됩니다.
 :::
 
-![](../images/forbidden_page.png)
+![](../images/forbidden_page.webp)
 
 <a id="set-project-admin"></a>
 
@@ -32,7 +32,7 @@ navTitle: 프로젝트 관리자 기능
 
 각 프로젝트 행에서 **프로젝트 관리자 권한 설정** 버튼을 클릭하여 모달을 엽니다.
 
-![](../images/project_admin_set_admin_action.png)
+![](../images/project_admin_set_admin_action.webp)
 
 :::note
 **프로젝트 관리자 권한 설정** 동작은 **매니저 26.8.0 이상**의 슈퍼 관리자에게 제공됩니다. 이전 버전의 매니저에서는 표시되지 않으며, 모델 스토어 프로젝트에서는 비활성화됩니다.
@@ -43,7 +43,7 @@ navTitle: 프로젝트 관리자 기능
 - **사용자 선택 및 추가**: 한 명 이상의 사용자를 선택하는 다중 선택기와, 현재 프로젝트에 대한 프로젝트 관리자 권한을 부여하는 **추가** 버튼입니다.
 - **현재 관리자 테이블**: 프로젝트의 현재 관리자 목록으로, 각 항목에는 해당 사용자의 프로젝트 관리자 권한을 제거하는 **관리자 권한 해제**(X) 동작이 있습니다.
 
-![](../images/project_admin_set_admin_modal.png)
+![](../images/project_admin_set_admin_modal.webp)
 
 이 모달에는 할당하거나 회수하기 전에 읽어야 하는 두 개의 알림이 표시됩니다:
 
@@ -65,11 +65,11 @@ navTitle: 프로젝트 관리자 기능
 - **세션** — 현재 프로젝트의 사용자들이 소유한 연산 세션
 - **배포** — 현재 프로젝트가 소유한 모델 배포
 
-![=240px](../images/project_admin_sidebar.png)
+![=240px](../images/project_admin_sidebar.webp)
 
 프로젝트 관리자 페이지에서는 상단의 프로젝트 선택기로 선택한 프로젝트 하위의 항목들만 표기됩니다. 이 내용은 페이지 상단의 배너를 통해 확인할 수 있습니다.
 
-![](../images/project_admin_scope_alert.png)
+![](../images/project_admin_scope_alert.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
@@ -78,7 +78,7 @@ navTitle: 프로젝트 관리자 기능
 
 **대시보드** 항목을 선택하면 선택한 프로젝트로 범위가 한정된 카드 보드가 열립니다: **세션 현황**, **대기 세션 스케줄링 기록**, **장시간 실행 중인 세션**, **자원 할당**, **배포**, **생성된 세션**, **상태별 세션**, **프로젝트 폴더**, **프로젝트 사용자**, **감사로그**. **대기 세션 스케줄링 기록**에서 행을 선택하면 해당 세션의 스케줄링 기록이 열립니다.
 
-![](../images/project_admin_dashboard.png)
+![](../images/project_admin_dashboard.webp)
 
 보드, 카드 설정, 새로고침 컨트롤은 사용자 [대시보드](#dashboard)와 동일하게 동작합니다.
 
@@ -88,7 +88,7 @@ navTitle: 프로젝트 관리자 기능
 
 **사용자** 페이지에는 현재 선택된 프로젝트에 속한 모든 사용자가 표시됩니다. 이 페이지를 사용하면 프로젝트의 멤버를 한눈에 검토할 수 있습니다. 예를 들어 프로젝트 리소스에 접근 가능한 사용자를 확인하거나 비활성 계정을 식별할 수 있습니다.
 
-![](../images/project_admin_users_page.png)
+![](../images/project_admin_users_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
@@ -110,7 +110,7 @@ navTitle: 프로젝트 관리자 기능
 
 **세션** 페이지에는 현재 선택된 프로젝트의 사용자들이 소유한 연산 세션이 표시됩니다. 이 페이지에서 활성 워크로드를 모니터링하거나, 장시간 실행 중인 세션을 식별하거나, 더 이상 필요하지 않은 세션을 종료할 수 있습니다.
 
-![](../images/project_admin_sessions_page.png)
+![](../images/project_admin_sessions_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
@@ -130,7 +130,7 @@ navTitle: 프로젝트 관리자 기능
 4. 필요한 경우 **강제 종료** 체크박스를 선택하여 현재 상태와 상관없이 세션을 종료하거나 취소합니다. 이 옵션을 활성화하면 경고가 표시되고 확인 버튼 레이블이 **종료**에서 **강제 종료**로 변경됩니다.
 5. 확인 버튼을 클릭하여 세션을 종료합니다.
 
-![=520px](../images/project_admin_terminate_session_modal.png)
+![=520px](../images/project_admin_terminate_session_modal.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
@@ -147,7 +147,7 @@ navTitle: 프로젝트 관리자 기능
 
 **배포** 페이지에는 현재 선택된 프로젝트가 소유한 모델 배포가 표시됩니다. 이 페이지에서 추론 엔드포인트를 관리하거나, 배포 설정을 편집하거나, 더 이상 사용하지 않는 배포를 제거할 수 있습니다.
 
-![](../images/project_admin_deployments_page.png)
+![](../images/project_admin_deployments_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
@@ -169,7 +169,7 @@ navTitle: 프로젝트 관리자 기능
 - **라벨 편집** 작업으로 배포의 키-값 라벨을 추가, 변경, 삭제할 수 있습니다.
 - **휴지통 아이콘**을 클릭하면 배포를 삭제할 수 있습니다. 삭제를 수행하려면 확인 모달에서 배포 이름을 직접 입력해야 합니다.
 
-![](../images/project_admin_deployment_detail.png)
+![](../images/project_admin_deployment_detail.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 배포 리비전, 복제본, 트래픽 라우팅에 대한 자세한 내용은 [배포](#model-serving) 장을 참고하세요.

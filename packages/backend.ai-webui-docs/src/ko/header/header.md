@@ -7,7 +7,7 @@ navTitle: 상단 바
 
 상단 바에는 WebUI 사용을 지원하는 다양한 기능이 포함되어 있습니다.
 
-![](../images/header.png)
+![](../images/header.webp)
 
 <a id="project-selector"></a>
 
@@ -20,7 +20,7 @@ navTitle: 상단 바
 프로젝트 이름이 포함된 주소로 접속하면, 다른 프로젝트로 임의로 전환되지 않고 프로젝트
 선택기가 선택되지 않은 상태로 표시되며 페이지에 상황이 안내됩니다.
 
-![](../images/project_not_found_or_no_access.png)
+![](../images/project_not_found_or_no_access.webp)
 
 - `프로젝트 '<name>'를 찾을 수 없거나 접근 권한이 없습니다.`라는 메시지가 표시됩니다.
 - 그 아래에는 페이지 상단의 프로젝트 선택기에서 접근 가능한 프로젝트를 선택하라는 안내가
@@ -60,7 +60,7 @@ navTitle: 상단 바
 
 버튼을 클릭하거나 `Ctrl-K`(macOS에서는 `Cmd-K`)를 누르면 팔레트가 열립니다. 입력 필드에 커서가 있는 상태에서도 단축키를 사용할 수 있습니다.
 
-![=640px](../images/global_search_palette.png)
+![=640px](../images/global_search_palette.webp)
 
 `페이지, 탭, 설정 검색`이라는 안내 문구가 표시된 검색 입력창에 검색어를 입력하면 페이지, 페이지 탭, 설정 항목을 한 번에 찾을 수 있습니다. 항목의 이름이 아니라 설명이 검색어와 일치한 경우에는 검색어가 발견된 위치를 알려주는 `...에서 찾음` 문구가 함께 표시되며, 관리자 메뉴에 속한 결과에는 `관리자` 또는 `프로젝트 관리자` 태그가 표시됩니다. 입력한 검색어와 일치하는 항목이 없으면 `검색 결과 없음`이 표시됩니다.
 
@@ -82,7 +82,7 @@ navTitle: 상단 바
 세션 모니터는 실험적 기능이며 기본적으로 비활성화되어 있습니다. 사용자 설정 페이지의 **실험적 기능**에서 **세션 모니터** 항목을 활성화한 경우에만 상단 바에 표시됩니다.
 :::
 
-![=618px](../images/session_monitor_popover.png)
+![=618px](../images/session_monitor_popover.webp)
 
 해당 설정에서 유휴 종료 항목을 켜면, 유휴 검사가 세션을 종료하기 30분과 10분 전에 알림도 받습니다.
 
@@ -93,7 +93,7 @@ navTitle: 상단 바
 
 종 모양 버튼은 이벤트 알림 버튼입니다. WebUI 사용 중 기록이 필요한 이벤트가 이곳에 표시됩니다. 연산 세션 생성과 같은 백그라운드 작업이 진행 중일 때, 여기에서 작업 상태를 확인할 수 있습니다. 단축키(`]`)를 눌러 알림 영역을 열거나 닫을 수 있습니다.
 
-![](../images/notification_collapse.png)
+![](../images/notification_collapse.webp)
 
 <a id="theme-mode"></a>
 
@@ -102,7 +102,7 @@ navTitle: 상단 바
 
 라이트모드/다크모드 버튼을 통하여 WebUI의 화면 모드를 변경할 수 있습니다.
 
-![](../images/theme_mode.png)
+![](../images/theme_mode.webp)
 
 :::note
 사용자 설정 페이지의 **실험적 기능**에서 **WebUI 도우미** 항목을 활성화한 경우에는 이 버튼 대신 WebUI 도우미 버튼이 표시되며, 화면 모드는 검색 팔레트의 `화면` 빠른 작업에서 전환할 수 있습니다.
@@ -129,7 +129,7 @@ navTitle: 상단 바
 
 상단 바 우측의 사용자 아이콘 버튼을 클릭하여 사용자 메뉴를 확인할 수 있습니다.
 
-![=175px](../images/user_drop_down.png)
+![=175px](../images/user_drop_down.webp)
 
 드롭다운 상단에는 다음과 같은 사용자 정보가 표시됩니다. 이 항목들은 클릭할 수 없는 참고 정보입니다.
 
@@ -152,7 +152,7 @@ navTitle: 상단 바
 
 `사용자 정보 변경`을 클릭하면 사용자 정보 변경 다이얼로그가 나타납니다.
 
-![](../images/my_account_information.png)
+![](../images/my_account_information.webp)
 
 각 항목은 다음과 같은 의미를 가집니다. 원하는 값을 입력하고 업데이트 버튼을 클릭하면
 사용자 정보가 변경됩니다.
@@ -179,7 +179,7 @@ navTitle: 상단 바
 
 `2FA Enabled` 스위치를 활성화하면 다음과 같은 다이얼로그가 나타납니다.
 
-![=520px](../images/2fa_setup.png)
+![=520px](../images/2fa_setup.webp)
 
 사용자가 사용하는 이중 인증 애플리케이션을 켜고 QR 코드를 스캔하거나 인증 코드를 직접 입력합니다. 이중 인증 지원 애플리케이션은 Google Authenticator, 2STP, 1Password, Bitwarden 등이 있습니다.
 
@@ -187,11 +187,11 @@ navTitle: 상단 바
 
 이후 해당 사용자의 로그인 과정에서 OTP 코드를 묻는 추가 필드가 나타납니다.
 
-![](../images/ask_otp_when_login.png)
+![](../images/ask_otp_when_login.webp)
 
 이중 인증 애플리케이션을 열고 One-time password 필드에 6자리 코드를 입력해야 로그인이 가능합니다.
 
-![=408px](../images/remove_2fa.png)
+![=408px](../images/remove_2fa.webp)
 
 이중 인증을 비활성화하려면 `2FA Enabled` 스위치를 끄고 다음 다이얼로그에서 확인 버튼을 클릭합니다.
 
@@ -202,13 +202,13 @@ navTitle: 상단 바
 `다운로드`를 선택하면 관리자가 활성화한 항목별로 탭이 구성된 다이얼로그가 나타납니다.
 탭은 `데스크톱 앱`과 `CLI`입니다.
 
-![=520px](../images/downloads_desktop_app_tab.png)
+![=520px](../images/downloads_desktop_app_tab.webp)
 
 `데스크톱 앱` 탭에서는 **OS** 항목에서 사용 중인 운영체제를 선택한 뒤, 사용 중인 CPU
 아키텍처에 해당하는 버튼을 클릭하면 다운로드가 시작됩니다. 독립형 앱을 사용하면 브라우저
 없이도 동일한 WebUI를 사용할 수 있습니다.
 
-![=520px](../images/downloads_cli_tab.png)
+![=520px](../images/downloads_cli_tab.webp)
 
 `CLI` 탭에서는 명령줄 클라이언트를 사용하는 두 가지 방법을 제공합니다.
 

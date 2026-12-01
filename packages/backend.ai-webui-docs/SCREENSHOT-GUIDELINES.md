@@ -6,7 +6,7 @@ Standards for capturing, naming, and maintaining screenshots in the Backend.AI W
 
 ### Convention
 
-- Use `snake_case` with `.png` extension
+- Use `snake_case`. Capture as `.png`; the docs store and reference the image as lossless `.webp` (see [Copying Captures Into the Docs](#copying-captures-into-the-docs))
 - Descriptive, noun-based names reflecting what the screenshot shows
 - Keep names concise: 2-5 words
 
@@ -14,20 +14,20 @@ Standards for capturing, naming, and maintaining screenshots in the Backend.AI W
 
 | Category | Pattern | Examples |
 |----------|---------|---------|
-| Page overview | `{page_name}.png` | `dashboard.png`, `session_page.png` |
-| Admin variant | `admin_{page_name}.png` | `admin_dashboard.png`, `admin_user_page.png` |
-| Dialog / Modal | `{feature}_{dialog/modal}.png` | `vfolder_create_modal.png`, `login_dialog.png` |
-| Action step | `{action}_{target}.png` | `click_folder_name.png`, `mounted_folders_in_terminal.png` |
-| UI component | `{component_name}.png` | `session_table_settings.png`, `header.png` |
-| Sequential | `{feature}{number}.png` | `service_launcher1.png`, `service_launcher2.png` |
-| State / Status | `{feature}_{state}.png` | `session_created.png`, `pending_to_running.png` |
+| Page overview | `{page_name}.webp` | `dashboard.webp`, `session_page.webp` |
+| Admin variant | `admin_{page_name}.webp` | `admin_dashboard.webp`, `admin_user_page.webp` |
+| Dialog / Modal | `{feature}_{dialog/modal}.webp` | `vfolder_create_modal.webp`, `login_dialog.webp` |
+| Action step | `{action}_{target}.webp` | `click_folder_name.webp`, `mounted_folders_in_terminal.webp` |
+| UI component | `{component_name}.webp` | `session_table_settings.webp`, `header.webp` |
+| Sequential | `{feature}{number}.webp` | `service_launcher1.webp`, `service_launcher2.webp` |
+| State / Status | `{feature}_{state}.webp` | `session_created.webp`, `pending_to_running.webp` |
 
 ### Naming Rules
 
 - All lowercase
 - Underscores between words (not hyphens)
 - Avoid abbreviations unless they are standard (e.g., `ssh`, `sftp`)
-- Acronyms in lowercase: `ssh_sftp_connection.png`, `llm_chat.png`
+- Acronyms in lowercase: `ssh_sftp_connection.webp`, `llm_chat.webp`
 
 ## File Location and Localization
 
@@ -69,7 +69,7 @@ Per-image workflow:
 2. Hide developer overlays (e.g., React Grab toolbar) once.
 3. Apply 2× zoom: `document.body.style.zoom = '2'` (see [2× zoom capture procedure](#2-zoom-capture-procedure)).
 4. Resize viewport to fit the zoomed element.
-5. Loop through the 4 languages: `switchLanguage(lang)` → re-apply zoom (it can reset on language switch) → take screenshot → save to `src/{lang}/images/<file>.png`.
+5. Loop through the 4 languages: `switchLanguage(lang)` → re-apply zoom (it can reset on language switch) → take screenshot → save as `<file>.png` in that language's capture directory (the gate stores it as `src/{lang}/images/<file>.webp`).
 6. Reset zoom (`document.body.style.zoom = ''`) before moving to the next screen.
 
 This pattern is ~4× faster than re-navigating to `/usersettings` for each language and avoids repeating the page setup four times.
@@ -101,7 +101,7 @@ document.body.style.zoom = '';
 
 The resulting PNG will be ~2× the natural CSS dimensions in pixels (e.g., a 450×700 modal becomes a 900×1400 PNG), giving noticeably sharper text and icons in the docs.
 
-> **Set the display width.** A 2× component capture must be referenced with a width hint equal to its natural CSS width (`![=450px](images/foo_modal.png)` for the 900px PNG above), or the web manual shows it at double size. See [Display Width for Component Captures](#display-width-for-component-captures-2-zoom).
+> **Set the display width.** A 2× component capture must be referenced with a width hint equal to its natural CSS width (`![=450px](images/foo_modal.webp)` for the 900px PNG above), or the web manual shows it at double size. See [Display Width for Component Captures](#display-width-for-component-captures-2-zoom).
 
 > **Note on `Match the Existing Screenshot's Framing`** (below): the framing *scope* contract is unchanged — only the pixel density doubles. A modal that was 450×700 at 1× zoom becomes 900×1400 at 2× zoom; both show the same modal-only scope.
 
@@ -132,10 +132,10 @@ When **replacing an existing screenshot** (same filename), the new image MUST ma
 #    The images are in Git LFS and .lfsconfig excludes them, so `git cat-file --filters`
 #    prints the pointer text; smudge the pointer explicitly instead (needs git-lfs on PATH;
 #    it downloads the object when it is not local)
-p=packages/backend.ai-webui-docs/src/en/images/foo.png
-(set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.png
-file /tmp/old.png        # note WIDTH x HEIGHT
-# 2. Open /tmp/old.png and identify:
+p=packages/backend.ai-webui-docs/src/en/images/foo.webp
+(set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.webp
+pnpm --filter backend.ai-webui-docs exec docs-toolkit image:size /tmp/old.webp   # WIDTHxHEIGHT
+# 2. Open /tmp/old.webp and identify:
 #    - Is it a header strip? (very wide, very short — e.g., 2358x222)
 #    - Is it a modal/dialog only? (medium, no chrome — e.g., 988x804)
 #    - Is it a sidebar segment? (narrow column — e.g., 1500x1098)
@@ -146,19 +146,19 @@ Then capture the new screenshot at the **same scope**:
 
 | Old image scope | Capture method |
 |---|---|
-| Header strip (e.g., `header.png`) | `ref` of `header`/top-bar element only — never `fullPage: true` |
+| Header strip (e.g., `header.webp`) | `ref` of `header`/top-bar element only — never `fullPage: true` |
 | Modal/dialog only | `ref` of `.ant-modal-wrap .ant-modal` or `[role="dialog"]` |
 | Sidebar segment | `ref` of the sidebar element |
 | Page region (e.g., a step in a wizard) | `ref` of the specific panel, not the whole layout |
 | Full page overview | `fullPage: true` is acceptable |
 
-**Anti-pattern observed in PR #6708**: `header.png` was 2358×222 (header strip only) on `main`, recaptured as 2880×1800 (full viewport including sidebar + main content + breadcrumbs). The filename promises "header" but the new image shows everything. **Always run the preflight above before re-capturing.**
+**Anti-pattern observed in PR #6708**: `header.webp` was 2358×222 (header strip only) on `main`, recaptured as 2880×1800 (full viewport including sidebar + main content + breadcrumbs). The filename promises "header" but the new image shows everything. **Always run the preflight above before re-capturing.**
 
-If the framing genuinely needs to change (e.g., the feature now spans more of the page), update the filename to reflect the new scope (e.g., `header.png` → `top_bar_with_session_timer.png`) rather than silently broadening an existing image.
+If the framing genuinely needs to change (e.g., the feature now spans more of the page), update the filename to reflect the new scope (e.g., `header.webp` → `top_bar_with_session_timer.webp`) rather than silently broadening an existing image.
 
 ### Copying Captures Into the Docs
 
-A re-capture is byte-different from the committed PNG even when nothing on screen changed, and every committed byte stays in the repository history. Never `cp` captures over `src/{lang}/images/`; copy them through the visual-change gate, which skips captures that look the same as the existing file:
+A re-capture is byte-different from the committed image even when nothing on screen changed, and every committed byte stays in the repository history. Never `cp` captures over `src/{lang}/images/`; pass them through the visual-change gate, which skips captures that look the same as the existing file and stores the rest as lossless WebP (`foo.png` → `foo.webp`: identical pixels, about a third of the bytes):
 
 ```bash
 pnpm run accept:images --from "<capture dir for one language>" --to "src/<lang>/images"
@@ -187,7 +187,7 @@ The images are in Git LFS, so the gate needs the real files: run `git lfs instal
 ## Markdown Reference Format
 
 ```markdown
-![](images/filename.png)
+![](images/filename.webp)
 ```
 
 - No alt text (current convention) — the only allowed alt content is a width hint (below)
@@ -207,8 +207,8 @@ Pin every **2× capture narrower than 1640px** to its real CSS width with the
 toolkit's size hint — half the PNG width:
 
 ```markdown
-![=520px](images/user_detail_dialog.png)        <!-- 1040×1108 PNG, 2× -->
-![=192px](images/endpoint_detail_more_menu.png)  <!-- 384×174 PNG, 2× -->
+![=520px](images/user_detail_dialog.webp)        <!-- 1040×1108 PNG, 2× -->
+![=192px](images/endpoint_detail_more_menu.webp)  <!-- 384×174 PNG, 2× -->
 ```
 
 | Capture | Hint |
@@ -219,8 +219,8 @@ toolkit's size hint — half the PNG width:
 
 Rules:
 
-- Compute the hint **per language** from that language's own PNG
-  (`file src/ko/images/foo.png`), since locale captures can differ in width.
+- Compute the hint **per language** from that language's own image
+  (`pnpm exec docs-toolkit image:size src/ko/images/foo.webp`), since locale captures can differ in width.
   Write the same hint into every locale's markdown only when the PNGs match.
 - When you **recapture** an image, re-check its width and update the hint in
   all four locales; when you change a 1× image to a 2× capture, add the hint.
@@ -249,7 +249,7 @@ Screenshots do NOT need updating for:
 When a screenshot needs to be captured but isn't available yet:
 
 ```markdown
-![](images/new_feature_dialog.png)
+![](images/new_feature_dialog.webp)
 <!-- TODO: Capture screenshot of the new feature dialog -->
 ```
 
