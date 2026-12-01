@@ -436,18 +436,17 @@ Sitemap: <og.baseUrl>/sitemap.xml
 ### Markdown pages and `llms.txt`
 
 Following the llms.txt proposal v2.1 (https://llmstxt.org/), the web build
-also writes, per version and language (`src/llms-txt.ts` builds the text):
+also writes, per version and language (`src/llms-txt.ts` builds the index,
+`src/markdown-publish.ts` the pages):
 
 | Output | Content |
 |---|---|
-| `<v>/<lang>/<slug>.md` | The page's Markdown source, copied byte for byte (front matter and `<a id>` lines included) |
+| `<v>/<lang>/<slug>.md` | The Markdown source with its links rewritten for the published location: image paths resolved from the language root, `#anchor` links owned by another page pointed at `<other-slug>.md#anchor`, `|version|` variables substituted as in HTML. Front matter, `<a id>` lines, directives and headings are untouched |
 | `<v>/<lang>/llms.txt` | H1 = language title, `>` = `summary` (falls back to `description`), one H2 per navigation category listing `[title](<slug>.md)` |
 | `dist/web/llms.txt` | H1, `>`, and links to each language's `llms.txt` in the version the root redirect targets |
 
 Every page's `<head>` carries `<link rel="alternate" type="text/markdown" href="./<slug>.md">`
-(chapter pages only) and `<link rel="describedby" href="./llms.txt">`. The
-copied Markdown keeps source-relative paths: `../images/…` references and
-`#anchor` links into other pages do not resolve against the `.md` URL.
+(chapter pages only) and `<link rel="describedby" href="./llms.txt">`.
 `.md` URLs are not in `sitemap.xml`.
 
 ### Default OG image strategy

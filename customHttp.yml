@@ -49,59 +49,12 @@
 applications:
   # WebUI docs site — App root: packages/backend.ai-webui-docs
   - appRoot: packages/backend.ai-webui-docs
-    # CORS on the manual's Markdown, llms.txt and search-index.json, so other
-    # origins (the WebUI Assistant) can read them; the content is public.
-    # The AWS docs do not say whether overlapping patterns merge, so each
-    # CORS rule repeats the baseline set.
     customHeaders:
       - pattern: "**"
         headers:
-          - key: "Strict-Transport-Security"
-            value: "max-age=31536000; includeSubDomains"
-          - key: "X-Frame-Options"
-            value: "DENY"
-          - key: "Content-Security-Policy"
-            value: "frame-ancestors 'none'"
-          - key: "X-Content-Type-Options"
-            value: "nosniff"
-          - key: "Referrer-Policy"
-            value: "strict-origin-when-cross-origin"
-          - key: "Permissions-Policy"
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-      - pattern: "**/*.md"
-        headers:
-          - key: "Access-Control-Allow-Origin"
-            value: "*"
-          - key: "Strict-Transport-Security"
-            value: "max-age=31536000; includeSubDomains"
-          - key: "X-Frame-Options"
-            value: "DENY"
-          - key: "Content-Security-Policy"
-            value: "frame-ancestors 'none'"
-          - key: "X-Content-Type-Options"
-            value: "nosniff"
-          - key: "Referrer-Policy"
-            value: "strict-origin-when-cross-origin"
-          - key: "Permissions-Policy"
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-      - pattern: "**/*.txt"
-        headers:
-          - key: "Access-Control-Allow-Origin"
-            value: "*"
-          - key: "Strict-Transport-Security"
-            value: "max-age=31536000; includeSubDomains"
-          - key: "X-Frame-Options"
-            value: "DENY"
-          - key: "Content-Security-Policy"
-            value: "frame-ancestors 'none'"
-          - key: "X-Content-Type-Options"
-            value: "nosniff"
-          - key: "Referrer-Policy"
-            value: "strict-origin-when-cross-origin"
-          - key: "Permissions-Policy"
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-      - pattern: "**/*.json"
-        headers:
+          # Public static manual, no credentials: lets the WebUI Assistant and
+          # AI agents read the .md pages, llms.txt and search-index.json
+          # cross-origin.
           - key: "Access-Control-Allow-Origin"
             value: "*"
           - key: "Strict-Transport-Security"

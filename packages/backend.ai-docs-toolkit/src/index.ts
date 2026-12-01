@@ -151,6 +151,14 @@ export type {
   LlmsTxtSection,
 } from "./llms-txt.js";
 export { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
+export type {
+  PublishMarkdownOptions,
+  PublishedMarkdown,
+} from "./markdown-publish.js";
+export {
+  anchorPageResolver,
+  rewriteMarkdownForPublish,
+} from "./markdown-publish.js";
 export type { RenderedOgImage } from "./og-image-renderer.js";
 export { renderDefaultOgImage, copyUserOgImage } from "./og-image-renderer.js";
 
