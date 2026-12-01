@@ -118,6 +118,11 @@ export interface RawBookConfig {
    */
   title: string | Record<string, string>;
   description?: string;
+  /**
+   * One-sentence summary of the manual, used as the llms.txt blockquote.
+   * A string or a per-language map with an optional `default` key.
+   */
+  summary?: string | Record<string, string>;
   languages: string[];
   navigation: Record<string, RawNavigation>;
 }
@@ -154,6 +159,8 @@ export interface NormalizedBookConfig {
   /** Per-language titles, multi-line form preserved. */
   titleMultilineByLang: Record<string, string>;
   description: string;
+  /** Per-language `summary`; a string `summary` yields `{ default: "..." }`. */
+  summaryByLang: Record<string, string>;
   languages: string[];
   /** Flat per-language nav list (backward-compatible, used by PDF pipeline). */
   navigation: Record<string, NavItem[]>;
@@ -191,6 +198,33 @@ export function resolveBookTitle(
     title: pick(config.titleByLang, config.title),
     titleMultiline: pick(config.titleMultilineByLang, config.titleMultiline),
   };
+}
+
+/**
+ * Resolve the llms.txt summary for one language: exact language, then
+ * `default`, then the book `description`. Empty when none is set.
+ */
+export function resolveBookSummary(
+  config: NormalizedBookConfig,
+  lang: string,
+): string {
+  return normalizeTitle(
+    config.summaryByLang[lang] ??
+      config.summaryByLang.default ??
+      config.description,
+  );
+}
+
+function normalizeSummary(
+  raw: string | Record<string, string> | undefined,
+): Record<string, string> {
+  if (typeof raw === "string") return { default: raw };
+  if (!raw || typeof raw !== "object") return {};
+  const byLang: Record<string, string> = {};
+  for (const [lang, value] of Object.entries(raw)) {
+    if (typeof value === "string") byLang[lang] = value;
+  }
+  return byLang;
 }
 
 /**
@@ -369,6 +403,7 @@ export function loadBookConfig(srcDir: string): NormalizedBookConfig {
     titleByLang,
     titleMultilineByLang,
     description: raw.description ?? "",
+    summaryByLang: normalizeSummary(raw.summary),
     languages: raw.languages ?? [],
     navigation,
     navigationGroups,
