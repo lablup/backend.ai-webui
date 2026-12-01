@@ -9,6 +9,7 @@ import type {
 } from '../../../__generated__/DeploymentBasicInfoCard_deployment.graphql';
 import { DeploymentSchedulingHistoryModalQuery } from '../../../__generated__/DeploymentSchedulingHistoryModalQuery.graphql';
 import { App } from '../../../app-shim';
+import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
 import { useWebUINavigate } from '../../../hooks';
 import { useProjectPath } from '../../../hooks/useRouteScope';
@@ -28,7 +29,6 @@ import {
   BAIDeploymentTagTokens,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
-  BAIFetchKeyButton,
   BAIFlex,
   BAIId,
   BAIMetadataList,
@@ -50,14 +50,6 @@ interface DeploymentBasicInfoCardProps {
   deploymentFrgmt: DeploymentBasicInfoCard_deployment$key | null;
   isPendingRefetch: boolean;
   onRefetch: () => void;
-  /**
-   * Auto-refresh interval (ms) for the page query's refresh button, or `null`
-   * to disable. The page sets this to a poll interval while a revision rollout
-   * is in flight so the deployment state keeps refreshing regardless of which
-   * revision sub-tab is active (the rollout poll used to live in the Current
-   * revision tab, which stopped polling once unmounted — FR-3104 review).
-   */
-  autoUpdateDelay?: number | null;
 }
 
 type DeploymentSectionData =
@@ -195,7 +187,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
   deploymentFrgmt,
   isPendingRefetch,
   onRefetch,
-  autoUpdateDelay = null,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -299,11 +290,12 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
         title={t('deployment.BasicInformation')}
         extra={
           <BAIFlex gap="xs" align="center">
-            <BAIFetchKeyButton
+            <AutoUpdateFetchKeyButton
+              settingId="deployment-detail"
+              defaultAutoUpdateDelay={10_000}
               loading={isPendingRefetch}
               value=""
               onChange={onRefetch}
-              autoUpdateDelay={autoUpdateDelay}
             />
             <ButtonGroup label={t('general.Control')}>
               <BAIButton

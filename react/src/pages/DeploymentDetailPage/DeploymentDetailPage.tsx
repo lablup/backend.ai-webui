@@ -29,7 +29,6 @@ import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
-import { getDeploymentPollInterval } from './helper/deploymentLiveUpdate';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -170,11 +169,6 @@ const DeploymentDetailPage: React.FC = () => {
             runningReplicas: replicas(filter: { status: { equals: RUNNING } }) {
               count
             }
-            transitioningReplicas: replicas(
-              filter: { status: { in: [PROVISIONING, TERMINATING] } }
-            ) {
-              count
-            }
             accessTokens {
               count
             }
@@ -261,16 +255,6 @@ const DeploymentDetailPage: React.FC = () => {
   // warning would otherwise contradict that state.
   const hasNoRevision =
     !deployment.currentRevision && !deployment.deployingRevision;
-  const isDeployingDifferentRevision =
-    !!deployment.deployingRevision &&
-    deployment.deployingRevision.id !== deployment.currentRevision?.id;
-  // Drives the always-mounted BasicInfoCard refresh button, so polling keeps
-  // running whichever revision sub-tab is active.
-  const pollInterval = getDeploymentPollInterval({
-    deploymentStatus,
-    isDeployingDifferentRevision,
-    transitioningReplicaCount: deployment.transitioningReplicas?.count ?? 0,
-  });
   const hasEndpointUrl = !!deployment.networkAccess.endpointUrl;
   const hasAccessTokens = (deployment.accessTokens?.count ?? 0) > 0;
   const isDeploymentDestroying =
@@ -311,13 +295,8 @@ const DeploymentDetailPage: React.FC = () => {
         ? t('deployment.accessToken.EndpointNotIssuedYet')
         : undefined;
 
-  // The one refresh path for the page's live state: the refresh button, its
-  // poll, and later the replicaStatusChanged subscription all land here.
-  const refreshDeploymentState = () => {
-    startRefetchTransition(() => {
-      updateFetchKey();
-      updateReplicaFetchKey();
-    });
+  const handleRefetch = () => {
+    startRefetchTransition(() => updateFetchKey());
   };
 
   const handleAddRevisionRequestClose = (
@@ -480,8 +459,7 @@ const DeploymentDetailPage: React.FC = () => {
       <DeploymentBasicInfoCard
         deploymentFrgmt={deployment}
         isPendingRefetch={isPendingRefetch}
-        onRefetch={refreshDeploymentState}
-        autoUpdateDelay={pollInterval}
+        onRefetch={handleRefetch}
       />
       <DeploymentRevisionCard
         deploymentFrgmt={deployment}
@@ -515,7 +493,7 @@ const DeploymentDetailPage: React.FC = () => {
           // Refresh the page-level query so `accessTokens.count` updates;
           // otherwise the "Private deployment" alert (which is gated on
           // `hasAccessTokens === false`) stays visible after creation.
-          refreshDeploymentState();
+          handleRefetch();
           scrollSectionIntoView(accessTokensSectionRef.current);
         }}
       />

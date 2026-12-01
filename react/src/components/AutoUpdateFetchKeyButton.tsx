@@ -27,6 +27,7 @@ export type FetchKeyAutoUpdateSettingId =
   | 'admin-deployment-list'
   | 'project-admin-deployments'
   | 'deployment-replicas'
+  | 'deployment-detail'
   // VFolder lists
   | 'vfolder-list'
   | 'admin-vfolder-list'
