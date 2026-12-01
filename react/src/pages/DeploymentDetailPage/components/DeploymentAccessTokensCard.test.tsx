@@ -174,7 +174,6 @@ describe('DeploymentAccessTokensCard — disabled create button states (FR-3679)
 
     const button = await waitFor(createButton);
     expect(button).not.toHaveAttribute('aria-disabled');
-    expect(button).not.toHaveAttribute('aria-disabled');
     expect(
       screen.queryByText('deployment.accessToken.EndpointNotIssuedYet'),
     ).not.toBeInTheDocument();
@@ -209,7 +208,6 @@ describe('DeploymentAccessTokensCard — the row Delete action carries the same 
     await flushPendingOperations();
 
     const button = await waitFor(deleteButton);
-    expect(button).not.toHaveAttribute('aria-disabled');
     expect(button).not.toHaveAttribute('aria-disabled');
   });
 });

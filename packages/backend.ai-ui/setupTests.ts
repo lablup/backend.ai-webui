@@ -128,8 +128,9 @@ if (typeof global.MessageChannel === 'undefined') {
 }
 
 // Astryx reads `--duration-exit` on every press release; with it unset it reads
-// each timing token, which jsdom resolves slowly (~5 s per click, #11472). The
-// value is core's own default. Mirrors `react/src/setupTests.ts`.
+// each timing token, which jsdom resolves slowly (~5 s per click, #11472). 175ms
+// is what core's default, `var(--duration-fast)`, resolves to. Mirrors
+// `react/src/setupTests.ts`.
 document.documentElement.style.setProperty('--duration-exit', '175ms');
 
 globalThis.fetch = (input: RequestInfo | URL) =>
