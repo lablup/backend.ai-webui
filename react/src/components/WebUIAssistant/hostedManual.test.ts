@@ -4,6 +4,7 @@
  */
 import {
   HostedManual,
+  MANUAL_FETCH_TIMEOUT_MS,
   loadHostedManual,
   parseDocsSearchIndex,
   rankManualPages,
@@ -82,6 +83,14 @@ const fetcherFor = (pages: Record<string, string> = PAGES) =>
     }
     const slug = url.slice(BASE.length).replace(/\.md$/, '');
     return slug in pages ? response(pages[slug]) : response('Not found', 404);
+  });
+
+/** A request that never answers, as on a network that drops packets, until it is aborted. */
+const hanging = (_url: string, { signal }: { signal: AbortSignal }) =>
+  new Promise<Response>((_resolve, reject) => {
+    signal.addEventListener('abort', () =>
+      reject(new DOMException('Aborted', 'AbortError')),
+    );
   });
 
 describe('tokenizeLikeDocsSite', () => {
@@ -262,5 +271,44 @@ describe('loadHostedManual', () => {
     const manual = await loadHostedManual(BASE, fetcherFor());
     expect(manual.baseURL).toBe(BASE);
     expect(manual.searchIndex.documents).toHaveLength(3);
+  });
+});
+
+describe('fetch deadline', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('fails the index load when the index does not answer in time', async () => {
+    const loading = loadHostedManual(BASE, hanging);
+    const failed = expect(loading).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(MANUAL_FETCH_TIMEOUT_MS);
+    await failed;
+  });
+
+  it('treats a page that does not answer in time as a failed page', async () => {
+    const answers = fetcherFor();
+    let stalled = true;
+    const fetcher = vi.fn(
+      (url: string, init: { signal: AbortSignal }): Promise<Response> =>
+        stalled && url === `${BASE}vfolder.md`
+          ? hanging(url, init)
+          : answers(url),
+    );
+    const manual = new HostedManual(
+      BASE,
+      parseDocsSearchIndex(siteIndex),
+      fetcher,
+    );
+    const searching = manual.search('mount a folder', 5);
+    await vi.advanceTimersByTimeAsync(MANUAL_FETCH_TIMEOUT_MS);
+    const hits = await searching;
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((hit) => hit.page === 'session_page')).toBe(true);
+
+    stalled = false;
+    const retried = await manual.sectionsOf('vfolder');
+    expect(retried.map((section) => section.heading)).toContain(
+      'Create a folder',
+    );
   });
 });

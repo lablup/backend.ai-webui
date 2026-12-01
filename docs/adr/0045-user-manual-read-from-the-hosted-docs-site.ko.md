@@ -69,6 +69,7 @@ flowchart LR
 
 - **`HostedManual` surface**: `baseURL`, `searchIndex`, `hasPage(slug)`, `sectionsOf(slug)`, `search(query, limit)`이며 모두 `hostedManual.ts`에 있다. chat은 base URL마다 instance 하나를 query의 data로 보관한다.
 - **Fetch**: `HostedManual.sectionsOf`는 `<base><slug>.md`를 받아 `splitManualMarkdown`(`manualSearch.ts`)으로 h1–h3 section으로 나눈다.
+- **Deadline**: search index와 페이지 요청은 body까지 포함해 `MANUAL_FETCH_TIMEOUT_MS`(8초)가 지나면 `AbortController`로 중단된다. `AbortSignal.timeout`은 빌드 target보다 새 API이기 때문이다. 시간이 지난 요청은 실패한 요청과 같이 다룬다.
 - **Page cache**: `HostedManual`은 chat의 query가 data를 보관하는 동안 각 페이지의 section을 보관하므로, chat은 한 페이지를 한 번만 받는다. 받지 못한 페이지는 section을 내지 않고, 다음 질문이 다시 받는다.
 - **Ranking**: `HostedManual.search`는 세 페이지의 section만으로 `createManualIndex`로 BM25 index를 만들고, `searchManual`로 상위 section을 돌려준다.
 - **Excerpt count**: 두 경로 모두 `search`에 `WEBUI_ASSISTANT_EXCERPT_COUNT`(5)개 section을 요청한다(`webUIAssistantPrompt.ts`). tool 경로는 ADR 0041이 정한 대로 그중 최대 3개를 각각 1500자로 잘라 돌려준다.
@@ -104,7 +105,7 @@ flowchart LR
 - **First panel open**: Assistant는 페이지 목록과 27개 페이지 대신 24–57 KB gzip의 search index 하나를 받는다.
 - **Per question**: 질문은 세 페이지 중 chat이 아직 받지 않은 페이지만 받는다.
 - **Hit rate**: 번들 복사본과 비교해 자연어 질문은 18개 중 1–3개 적게, 키워드 query는 같거나 1개 많이 기대한 section을 찾는다.
-- **No network path to the docs site**: 인터넷에 닿지 않는 설치, `connect-src`에 `https://webui.docs.backend.ai`가 없는 Content-Security-Policy 뒤의 설치(`CSP.md`의 production policy는 배포 자체의 host만 나열한다), #11512 이전에 게시된 docs 버전을 쓰는 설치에서는 매뉴얼 검색이 없다. Assistant는 여전히 답하고 page tool로 동작한다.
+- **No network path to the docs site**: 인터넷에 닿지 않는 설치, `connect-src`에 `https://webui.docs.backend.ai`가 없는 Content-Security-Policy 뒤의 설치(`CSP.md`의 production policy는 배포 자체의 host만 나열한다), #11512 이전에 게시된 docs 버전을 쓰는 설치에서는 매뉴얼 검색이 없다. Assistant는 여전히 답하고 page tool로 동작한다. `CSP.md`는 권장 policy의 `connect-src`에 `https://webui.docs.backend.ai`를 더하고, 그 host가 CSS exfil 경로가 아닌 이유를 적는다.
 - **Manual updates**: 릴리스 빌드는 site에서 자기 `major.minor` 매뉴얼을 읽으므로, 그 버전에 게시한 매뉴얼 수정은 WebUI 릴리스 없이 설치된 WebUI에 반영된다.
 - **Tokenizer copy**: `tokenizeLikeDocsSite`는 toolkit `search.js`의 tokenizer를 복사한 것이다. 한쪽만 바꾸면 페이지 순위가 search index와 어긋난다.
 

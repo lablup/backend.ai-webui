@@ -69,6 +69,7 @@ flowchart LR
 
 - **`HostedManual` surface**: `baseURL`, `searchIndex`, `hasPage(slug)`, `sectionsOf(slug)` and `search(query, limit)`, all in `hostedManual.ts`. The chat keeps one instance per base URL as the query's data.
 - **Fetch**: `HostedManual.sectionsOf` fetches `<base><slug>.md` and splits it into h1–h3 sections with `splitManualMarkdown` (`manualSearch.ts`).
+- **Deadline**: Every request for the search index or a page is aborted after `MANUAL_FETCH_TIMEOUT_MS` (8 seconds), body included, through an `AbortController`, because `AbortSignal.timeout` is newer than the build targets. A timed-out request counts as a failed one.
 - **Page cache**: `HostedManual` keeps each page's sections while the chat's query keeps its data, so the chat downloads a page once. A page that fails to load contributes no section, and the next question fetches it again.
 - **Ranking**: `HostedManual.search` builds a BM25 index with `createManualIndex` over the sections of the three pages only, and returns the best sections with `searchManual`.
 - **Excerpt count**: Both paths ask `search` for `WEBUI_ASSISTANT_EXCERPT_COUNT` (5) sections (`webUIAssistantPrompt.ts`). The tool path returns at most 3 of them, each cut to 1500 characters, as ADR 0041 fixes.
@@ -104,7 +105,7 @@ flowchart LR
 - **First panel open**: The Assistant downloads one search index of 24–57 KB gzip instead of a page list and 27 pages.
 - **Per question**: A question downloads only the pages among its three that the chat has not fetched yet.
 - **Hit rate**: Against the bundled copy, natural questions find the expected section 1–3 times fewer out of 18, and keyword queries as often or once more.
-- **No network path to the docs site**: An installation without internet access, behind a Content-Security-Policy whose `connect-src` leaves out `https://webui.docs.backend.ai` (the production policy in `CSP.md` lists only the deployment's own hosts), or on a docs version published before #11512 gets no manual search. The Assistant still answers and still acts through the page tools.
+- **No network path to the docs site**: An installation without internet access, behind a Content-Security-Policy whose `connect-src` leaves out `https://webui.docs.backend.ai` (the production policy in `CSP.md` lists only the deployment's own hosts), or on a docs version published before #11512 gets no manual search. The Assistant still answers and still acts through the page tools. `CSP.md` adds `https://webui.docs.backend.ai` to `connect-src` in its recommended policy, with the reason it is not a CSS-exfil sink.
 - **Manual updates**: A release build reads its own `major.minor` manual from the site, so a manual fix published to that version reaches installed WebUIs without a WebUI release.
 - **Tokenizer copy**: `tokenizeLikeDocsSite` copies the tokenizer in the toolkit's `search.js`. A change to one without the other makes page ranking disagree with the search index.
 

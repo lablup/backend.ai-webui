@@ -124,7 +124,32 @@ export function rankManualPages(
     .map(([doc]) => searchIndex.documents[doc].slug);
 }
 
-type Fetcher = (url: string) => Promise<Response>;
+/** The deadline of each manual request, body included; a network that drops packets would otherwise hold the answer. */
+export const MANUAL_FETCH_TIMEOUT_MS = 8_000;
+
+type Fetcher = (
+  url: string,
+  init: { signal: AbortSignal },
+) => Promise<Response>;
+
+const defaultFetcher: Fetcher = (url, init) => fetch(url, init);
+
+// AbortController, not `AbortSignal.timeout`: the build targets (chrome87, safari14) predate it.
+async function fetchWithDeadline<T>(
+  fetcher: Fetcher,
+  url: string,
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MANUAL_FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetcher(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await read(response);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * The manual on the docs site at `baseURL` (`.../<version>/<lang>/`): its search
@@ -136,7 +161,7 @@ export class HostedManual {
   constructor(
     readonly baseURL: string,
     readonly searchIndex: DocsSearchIndex,
-    private readonly fetcher: Fetcher = (url) => fetch(url),
+    private readonly fetcher: Fetcher = defaultFetcher,
   ) {}
 
   hasPage(slug: string): boolean {
@@ -169,9 +194,12 @@ export class HostedManual {
   }
 
   private async loadPage(slug: string): Promise<ManualSection[]> {
-    const response = await this.fetcher(`${this.baseURL}${slug}.md`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const { pageTitle, sections } = splitManualMarkdown(await response.text());
+    const markdown = await fetchWithDeadline(
+      this.fetcher,
+      `${this.baseURL}${slug}.md`,
+      (response) => response.text(),
+    );
+    const { pageTitle, sections } = splitManualMarkdown(markdown);
     const title =
       pageTitle ||
       this.searchIndex.documents.find((doc) => doc.slug === slug)?.title ||
@@ -189,13 +217,12 @@ export class HostedManual {
 /** Fetches and checks the site's search index; throws when it cannot be read. */
 export async function loadHostedManual(
   baseURL: string,
-  fetcher: Fetcher = (url) => fetch(url),
+  fetcher: Fetcher = defaultFetcher,
 ): Promise<HostedManual> {
-  const response = await fetcher(`${baseURL}${INDEX_FILE}`);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return new HostedManual(
-    baseURL,
-    parseDocsSearchIndex(await response.json()),
+  const searchIndex = await fetchWithDeadline(
     fetcher,
+    `${baseURL}${INDEX_FILE}`,
+    (response) => response.json() as Promise<unknown>,
   );
+  return new HostedManual(baseURL, parseDocsSearchIndex(searchIndex), fetcher);
 }
