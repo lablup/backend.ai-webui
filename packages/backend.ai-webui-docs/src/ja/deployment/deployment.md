@@ -193,7 +193,7 @@ vLLM は次のパラメータタブを提供します: **Model Loading**、**Res
 
 **SGLang ランタイムパラメータ**
 
-![=648px](../images/service_launcher_runtime_params_sglang.png)
+![=752px](../images/service_launcher_runtime_params_sglang.png)
 
 SGLang は次のパラメータタブを提供します: **Model Loading**、**Resource Memory**、**Serving Performance**、**Tool Reasoning** など。
 
@@ -601,6 +601,10 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 - **デプロイ**: クリックすると確認ダイアログが開きます。確認後、選択した Revision が現在の Revision となり、デプロイメントは新しい設定でトラフィックの処理を開始します。以前の Revision は履歴に保持されます。
 - **この Revision を基に Revision を作成**: その他メニューから選択できます。該当する Revision の設定が事前入力された状態で Revision 追加モーダルが開き、すばやく修正・再デプロイできます。
+
+2 つの Revision の差分を確認するには、チェックボックスで 2 行を選択して **比較** をクリックするか、行のその他メニューから **現在のリビジョンと比較** を選択します。**リビジョンの比較** ドロワーには、2 つの Revision 間で異なる設定が領域ごとにまとめて表示されます。**変更なしを表示** を有効にするとすべての設定が表示され、**#N を適用** は現在の Revision と比較している Revision を適用します。
+
+<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
 
 - 緑色の **現在** タグは、現在アクティブな Revision を示します。
 - 黄色の **デプロイ中** タグ（ローディングスピナー付き）は、デプロイ中の Revision を示します。
