@@ -1439,7 +1439,10 @@ async function buildLanguage(args: {
         const published = rewriteMarkdownForPublish(
           fs.readFileSync(sourcePath, "utf-8"),
           {
-            navPath: navEntry.path,
+            sourcePath: path
+              .relative(path.join(config.srcDir, lang), sourcePath)
+              .split(path.sep)
+              .join("/"),
             version,
             resolveAnchorPage: anchorRegistry
               ? anchorPageResolver(anchorRegistry, chapters[i].slug)
