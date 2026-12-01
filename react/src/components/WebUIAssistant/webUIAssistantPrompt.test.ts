@@ -180,3 +180,43 @@ describe('mergeExcerpts', () => {
     expect(mergeExcerpts(null, undefined)).toBeNull();
   });
 });
+
+describe('manual excerpt states in the prompt', () => {
+  const current = {
+    page: 'vfolder',
+    pageTitle: 'Data',
+    heading: 'Share a folder',
+    text: 'Press Share.',
+  };
+  const build = (
+    hits: Parameters<typeof mergeExcerpts>[0],
+    pageSection: typeof current | undefined,
+  ) =>
+    buildAssistantSystemPrompt({
+      basePrompt: 'Base.',
+      excerpts: mergeExcerpts(hits, pageSection),
+      isSearchUnreadable: hits === null,
+      manualBaseURL: base,
+    });
+
+  it('shows the excerpts without a note when the search could read its pages', () => {
+    const prompt = build([current], undefined);
+    expect(prompt).toContain('### [1] Data › Share a folder');
+    expect(prompt).not.toContain('could be read');
+    expect(prompt).not.toContain('not available');
+  });
+
+  it('keeps the current page section and says the rest could not be read', () => {
+    const prompt = build(null, current);
+    expect(prompt).toContain('### [1] Data › Share a folder');
+    expect(prompt).toContain(
+      '(Only the current page could be read; the rest of the manual is not available right now. Do not claim the manual lacks the topic.)',
+    );
+  });
+
+  it('says the manual is not available when nothing could be read', () => {
+    const prompt = build(null, undefined);
+    expect(prompt).toContain('The manual is not available right now.');
+    expect(prompt).not.toContain('### [1]');
+  });
+});

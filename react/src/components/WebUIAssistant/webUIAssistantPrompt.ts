@@ -35,16 +35,22 @@ export interface AssistantPageContext {
   manualURL?: string;
 }
 
+const SEARCH_UNREADABLE_NOTE =
+  '(Only the current page could be read; the rest of the manual is not available right now. Do not claim the manual lacks the topic.)';
+
 export function buildAssistantSystemPrompt({
   basePrompt,
   page,
   excerpts,
+  isSearchUnreadable = false,
   manualBaseURL,
 }: {
   basePrompt: string;
   page?: AssistantPageContext;
   /** `null` when the search index or every page picked for the question could not be read. */
   excerpts: ManualSection[] | null;
+  /** The search found no readable page, so `excerpts` holds at most the current page's section. */
+  isSearchUnreadable?: boolean;
   manualBaseURL: string;
 }): string {
   const parts = [basePrompt.trim()];
@@ -61,6 +67,7 @@ export function buildAssistantSystemPrompt({
         ? '## Manual excerpts\n(No manual section matched this question.)'
         : [
             '## Manual excerpts',
+            ...(isSearchUnreadable ? [SEARCH_UNREADABLE_NOTE] : []),
             ...excerpts.map((section, i) => {
               const text =
                 section.text.length > MAX_EXCERPT_CHARS

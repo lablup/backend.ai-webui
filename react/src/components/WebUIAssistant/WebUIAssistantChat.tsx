@@ -403,13 +403,16 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     retry: false,
   });
 
-  // `null` = the manual could not be read, which the prompt must not report as "nothing matched".
+  // `null` excerpts = the manual could not be read, which the prompt must not report as "nothing matched".
   const pickExcerpts = async (
     question: string,
     signal?: AbortSignal,
-  ): Promise<ManualSection[] | null> => {
+  ): Promise<{
+    excerpts: ManualSection[] | null;
+    isSearchUnreadable: boolean;
+  }> => {
     const manual = currentManual();
-    if (!manual) return null;
+    if (!manual) return { excerpts: null, isSearchUnreadable: false };
     // The page the user is on is the likeliest subject of "here" / "this".
     const target = helpURL ? parseManualTarget(helpURL) : null;
     const [hits, pageSections] = await Promise.all([
@@ -418,10 +421,14 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         ? manual.sectionsOf(target.page, signal)
         : [],
     ]);
-    return mergeExcerpts(
-      hits,
-      pageSections.find((s) => s.anchor === target?.anchor) ?? pageSections[0],
-    );
+    return {
+      excerpts: mergeExcerpts(
+        hits,
+        pageSections.find((s) => s.anchor === target?.anchor) ??
+          pageSections[0],
+      ),
+      isSearchUnreadable: hits === null,
+    };
   };
 
   /** A request that names a card, a panel or the board itself. */
@@ -589,7 +596,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           );
           if (response) return response;
         }
-        const excerpts = await pickExcerpts(
+        const { excerpts, isSearchUnreadable } = await pickExcerpts(
           lastUser ? messageText(lastUser) : '',
           init?.signal || undefined,
         );
@@ -604,6 +611,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             basePrompt: WEBUI_ASSISTANT_PROFILE.systemPrompt,
             page: { path: location.pathname, manualURL: helpURL ?? undefined },
             excerpts,
+            isSearchUnreadable,
             manualBaseURL,
           }),
           startMetadata: {

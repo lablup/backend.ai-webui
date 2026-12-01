@@ -80,7 +80,7 @@ flowchart LR
 
 - **Tool path**: `toolSetOf` (`assistantToolChat.ts`) takes an optional `ManualSearchTool` (`{ search, lang }`) and offers `search_manual` only when the chat passes one, which it does once the search index loaded. Without it the chat sends `WEBUI_ASSISTANT_TOOL_PROFILE.systemPromptWithoutManual` (`webUIAssistantProfile.ts`) instead of the prompt that tells the model to call `search_manual`. The page tools stay.
 - **Prompt-only path**: `buildAssistantSystemPrompt` receives `excerpts: null` and writes its line saying the manual is not available.
-- **Unreadable pages**: When the search index ranks pages for a question but none of them loads, `HostedManual.search` returns `null` instead of `[]`. The tool returns `MANUAL_UNREADABLE` (`{ error: { code: 'manual_unavailable', message } }`), and the tool prompt tells the model to say the manual could not be read, never that it lacks the topic. The prompt-only path passes `excerpts: null`. A query that ranks no page, or whose pages load and match no section, stays an empty result.
+- **Unreadable pages**: When the search index ranks pages for a question but none of them loads, `HostedManual.search` returns `null` instead of `[]`. The tool returns `MANUAL_UNREADABLE` (`{ error: { code: 'manual_unavailable', message } }`), and the tool prompt tells the model to say the manual could not be read, never that it lacks the topic. The prompt-only path passes `excerpts: null`, or, when the current page's section did load, that one section with `isSearchUnreadable`, which adds a line saying the rest of the manual could not be read. A query that ranks no page, or whose pages load and match no section, stays an empty result.
 - **No warning**: The chat shows no banner when the search index is missing, because on an installation without internet access the banner would never go away.
 - **Retry**: A question asked after a failed load starts the load again. The question itself does not wait for it.
 
@@ -92,7 +92,7 @@ flowchart LR
 
 ### 6. The WebUI build ships no manual
 
-- **Removed files and scripts**: `scripts/copy-manual.mjs`, the root `manual` script, its call in `copyresource` and in `scripts/dev.mjs`, and the `resources/manual/` entry in `.gitignore`.
+- **Removed files and scripts**: `scripts/copy-manual.mjs`, the root `manual` script, and its call in `copyresource` and in `scripts/dev.mjs`. The `resources/manual/` entry stays in `.gitignore`, so a copy left by earlier builds does not show as untracked.
 - **Module boundary**: `manualSection.ts` holds `ManualSection` and `manualSectionURL`, which the always-mounted Assistant shell imports through `webUIAssistantPrompt.ts`. Only the lazy `WebUIAssistantChat` chunk imports `hostedManual.ts` and `manualSearch.ts`.
 
 ## Rejected alternatives
