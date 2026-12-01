@@ -7,7 +7,6 @@ import '../../__test__/resizeObserver.mock.js';
 import FolderExplorerOpener, {
   useFolderExplorerOpener,
 } from './FolderExplorerOpener';
-import HeadlessErrorBoundary from './HeadlessErrorBoundary';
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
@@ -18,12 +17,7 @@ import {
   createBrowserRouter,
   useLocation,
 } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
-const messageError = vi.fn();
-vi.mock('../app-shim', () => ({
-  App: { useApp: () => ({ message: { error: messageError } }) },
-}));
+import { describe, expect, it, vi } from 'vitest';
 
 // Stands in for the explorer: reports the props the opener hands it.
 vi.mock('./FolderExplorerModalV2', () => {
@@ -76,9 +70,7 @@ const renderOpener = () => {
           <Page />
           {/* The app mounts the opener the same way (routes.tsx). */}
           <Suspense fallback={null}>
-            <HeadlessErrorBoundary>
-              <FolderExplorerOpener />
-            </HeadlessErrorBoundary>
+            <FolderExplorerOpener />
           </Suspense>
         </>
       ),
@@ -100,10 +92,6 @@ const expectOpen = (open: boolean) =>
   });
 
 describe('FolderExplorerOpener', () => {
-  afterEach(() => {
-    messageError.mockClear();
-  });
-
   it('keeps the explorer mounted while closed, so its lazy chunk is resolved before the first open', async () => {
     renderOpener();
 
@@ -171,8 +159,8 @@ describe('FolderExplorerOpener', () => {
     await act(async () => settleAction());
   });
 
-  // The boundary around the opener never resets, so one throw used to
-  // leave every later folder click changing the URL and opening nothing.
+  // A boundary that never resets left every later folder click changing the
+  // URL and opening nothing.
   it('opens the next folder after an explorer failed to render', async () => {
     const consoleError = vi
       .spyOn(console, 'error')
@@ -182,9 +170,6 @@ describe('FolderExplorerOpener', () => {
 
     fireEvent.click(screen.getByText('link-broken'));
 
-    await vi.waitFor(() => {
-      expect(messageError).toHaveBeenCalledTimes(1);
-    });
     // The URL stops claiming a folder is open.
     await vi.waitFor(() => {
       expect(screen.getByTestId('location')).toHaveTextContent(

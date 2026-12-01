@@ -6,7 +6,6 @@ import DashboardPanelBoard from '../../components/DashboardPanels/DashboardPanel
 import { DashboardRefreshProvider } from '../../components/DashboardPanels/DashboardRefreshContext';
 import { PANEL_CATALOG } from '../../components/DashboardPanels/panelCatalog';
 import FolderInvitationNotifier from '../../components/FolderInvitationNotifier';
-import HeadlessErrorBoundary from '../../components/HeadlessErrorBoundary';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import StartFromURLDeepLinkOpener from '../../components/StartFromURLDeepLinkOpener';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
@@ -34,11 +33,9 @@ const DashboardPage: React.FC = () => {
       {/* The session cards and the custom session panels open the drawer through `sessionDetail`. */}
       <SessionDetailAndContainerLogOpenerLegacy project={project} />
       <StartFromURLDeepLinkOpener />
-      <HeadlessErrorBoundary>
-        <Suspense fallback={null}>
-          <FolderInvitationNotifier project={project} />
-        </Suspense>
-      </HeadlessErrorBoundary>
+      <Suspense fallback={null}>
+        <FolderInvitationNotifier project={project} />
+      </Suspense>
     </DashboardRefreshProvider>
   );
 };

@@ -12,7 +12,7 @@ export const bailinkEllipsisRestriction = {
 };
 
 const nullFallbackMessage =
-  "An error boundary must not render null. Handle an expected error inside the component, let an unexpected one reach a boundary with a visible fallback, or give a component that renders no region a boundary that reports the error (ADR 0045, docs/adr/0045-error-boundary-fallback-policy.md).";
+  "An error boundary must not render null. Handle an expected error inside the component, or let an unexpected one reach a boundary with a visible fallback (ADR 0045, docs/adr/0045-error-boundary-fallback-policy.md).";
 const fallbackPropFunction =
   "JSXAttribute[name.name=/^(fallbackRender|FallbackComponent)$/] > JSXExpressionContainer > :matches(ArrowFunctionExpression, FunctionExpression)";
 export const nullFallbackErrorBoundaryRestrictions = [

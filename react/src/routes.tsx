@@ -10,7 +10,6 @@ import {
 import DevReviewRouteLabel, {
   isDevReviewOverlayEnabled,
 } from './components/DevReviewRouteLabel';
-import HeadlessErrorBoundary from './components/HeadlessErrorBoundary';
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
 import AdminScopeLayout from './components/MainLayout/AdminScopeLayout';
@@ -1753,17 +1752,11 @@ export const routes: RouteObject[] = [
               <LoginView />
             </Suspense>
             <MainLayout />
-            <HeadlessErrorBoundary>
-              <RoutingEventHandler />
-            </HeadlessErrorBoundary>
-            <HeadlessErrorBoundary>
-              <RouteDocumentTitle />
-            </HeadlessErrorBoundary>
+            <RoutingEventHandler />
+            <RouteDocumentTitle />
             {/* Suspends until login; renders nothing unless WebMCP is on. */}
             <Suspense fallback={null}>
-              <HeadlessErrorBoundary>
-                <WebMCPGlobalTools />
-              </HeadlessErrorBoundary>
+              <WebMCPGlobalTools />
             </Suspense>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
@@ -1778,37 +1771,25 @@ export const routes: RouteObject[] = [
                 : import.meta.env.VITE_REVIEW_OVERLAY_BUILD === '1' ||
                   import.meta.env.VITE_REVIEW_OVERLAY_BUILD === 'true'
             ) ? (
-              <HeadlessErrorBoundary>
-                <DevReviewRouteLabel />
-              </HeadlessErrorBoundary>
+              <DevReviewRouteLabel />
             ) : null}
-            <HeadlessErrorBoundary>
-              <ProductAnalyticsGate />
-            </HeadlessErrorBoundary>
+            <ProductAnalyticsGate />
             <Suspense>
-              <HeadlessErrorBoundary>
-                <AutoDiagnosticsEffect />
-              </HeadlessErrorBoundary>
+              <AutoDiagnosticsEffect />
             </Suspense>
             <Suspense>
               <LoginView />
-              <HeadlessErrorBoundary>
-                <FolderExplorerOpener />
-              </HeadlessErrorBoundary>
-              <HeadlessErrorBoundary>
-                <FolderInvitationResponseModalOpener />
-              </HeadlessErrorBoundary>
-              <HeadlessErrorBoundary>
-                <FileUploadManager />
-              </HeadlessErrorBoundary>
+              <FolderExplorerOpener />
+              <FolderInvitationResponseModalOpener />
+              <FileUploadManager />
             </Suspense>
             {/* Its own boundary: the opener suspends on the client, and
                 sharing the block above would unmount `FileUploadManager`
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
-              <HeadlessErrorBoundary>
+              <BAIErrorBoundary>
                 <UserSettingsModalOpener />
-              </HeadlessErrorBoundary>
+              </BAIErrorBoundary>
             </Suspense>
           </STokenGuard>
         </DefaultProvidersForReactRoot>

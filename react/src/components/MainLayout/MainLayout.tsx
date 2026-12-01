@@ -26,7 +26,6 @@ import BAIContentWithDrawerArea from '../BAIContentWithDrawerArea';
 import BAIErrorBoundary from '../BAIErrorBoundary';
 import { SIDER_WIDTH } from '../BAISider';
 import DevApiEndpointMismatchAlert from '../DevApiEndpointMismatchAlert';
-import HeadlessErrorBoundary from '../HeadlessErrorBoundary';
 import NetworkStatusBanner from '../NetworkStatusBanner';
 import NoResourceGroupAlert from '../NoResourceGroupAlert';
 import PasswordChangeRequestAlert from '../PasswordChangeRequestAlert';
@@ -183,11 +182,9 @@ function MainLayout() {
               banner={
                 <>
                   <ActAsBanner />
-                  <HeadlessErrorBoundary>
-                    <Suspense fallback={null}>
-                      <AnnouncementBanner />
-                    </Suspense>
-                  </HeadlessErrorBoundary>
+                  <Suspense fallback={null}>
+                    <AnnouncementBanner />
+                  </Suspense>
                 </>
               }
               sideNav={
@@ -246,16 +243,12 @@ function MainLayout() {
                       <WebUIHeader />
                     </Suspense>
                     {/* Alert components pinned under the header */}
-                    <HeadlessErrorBoundary>
-                      <Suspense fallback={null}>
-                        <NetworkStatusBanner />
-                      </Suspense>
-                    </HeadlessErrorBoundary>
-                    <HeadlessErrorBoundary>
-                      <Suspense fallback={null}>
-                        <SessionMonitorWatcher />
-                      </Suspense>
-                    </HeadlessErrorBoundary>
+                    <Suspense fallback={null}>
+                      <NetworkStatusBanner />
+                    </Suspense>
+                    <Suspense fallback={null}>
+                      <SessionMonitorWatcher />
+                    </Suspense>
                   </div>
                   {/* Anchors the overlay scrollbar's track to the scroll column. */}
                   <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
@@ -286,52 +279,40 @@ function MainLayout() {
                         VITE_DEFAULT_API_ENDPOINT. Guarded by import.meta.env.DEV
                         so it is dead-code eliminated from production builds. */}
                           {import.meta.env.DEV && (
-                            <HeadlessErrorBoundary>
-                              <DevApiEndpointMismatchAlert />
-                            </HeadlessErrorBoundary>
+                            <DevApiEndpointMismatchAlert />
                           )}
-                          <HeadlessErrorBoundary>
-                            <ThemePreviewModeAlert />
-                          </HeadlessErrorBoundary>
-                          <HeadlessErrorBoundary>
-                            <ProjectAdminScopeAlert />
-                          </HeadlessErrorBoundary>
-                          <HeadlessErrorBoundary>
-                            <NoResourceGroupAlert />
-                          </HeadlessErrorBoundary>
-                          <HeadlessErrorBoundary>
-                            <PasswordChangeRequestAlert
-                              showIcon
-                              icon={undefined}
-                              banner={false}
-                              closable
-                            />
-                          </HeadlessErrorBoundary>
+                          <ThemePreviewModeAlert />
+                          <ProjectAdminScopeAlert />
+                          <NoResourceGroupAlert />
+                          <PasswordChangeRequestAlert
+                            showIcon
+                            icon={undefined}
+                            banner={false}
+                            closable
+                          />
                         </BAIFlex>
                       </Suspense>
                       {/* Owns the breadcrumb AND the Outlet, so it is on screen for
                     the whole lazy-route fetch. With no fallback that window
                     rendered nothing — the shell with an empty body. */}
                       <Suspense fallback={<BAISkeleton rows={4} />}>
-                        <HeadlessErrorBoundary>
-                          <RouteAccessBreadcrumbGate>
-                            {isHiddenBreadcrumb ? (
-                              <div
-                                style={{
-                                  marginBottom: token('--spacing-5'),
-                                }}
-                              />
-                            ) : (
-                              <WebUIBreadcrumb
-                                style={{
-                                  marginBottom: token('--spacing-5'),
-                                  marginLeft: `calc(${token('--spacing-6')} * -1)`,
-                                  marginRight: `calc(${token('--spacing-6')} * -1)`,
-                                }}
-                              />
-                            )}
-                          </RouteAccessBreadcrumbGate>
-                        </HeadlessErrorBoundary>
+                        <RouteAccessBreadcrumbGate>
+                          {isHiddenBreadcrumb ? (
+                            <div
+                              style={{
+                                marginBottom: token('--spacing-5'),
+                              }}
+                            />
+                          ) : (
+                            <WebUIBreadcrumb
+                              style={{
+                                marginBottom: token('--spacing-5'),
+                                marginLeft: `calc(${token('--spacing-6')} * -1)`,
+                                marginRight: `calc(${token('--spacing-6')} * -1)`,
+                              }}
+                            />
+                          )}
+                        </RouteAccessBreadcrumbGate>
                         {/* Fills the viewport space left below header/alerts/
                       breadcrumb so route-error screens (RouteErrorContent
                       `flex: 1`) center in the Outlet area, identically in
@@ -350,17 +331,13 @@ function MainLayout() {
                           </BAIErrorBoundary>
                         </BAIFlex>
                       </Suspense>
-                      <HeadlessErrorBoundary>
-                        <PluginLoader />
-                      </HeadlessErrorBoundary>
+                      <PluginLoader />
                     </BAIFlex>
                     <BAIOverlayScrollbar targetRef={contentScrollFlexRef} />
                   </div>
-                  <HeadlessErrorBoundary>
-                    <Suspense fallback={null}>
-                      <WebUIAssistant />
-                    </Suspense>
-                  </HeadlessErrorBoundary>
+                  <Suspense fallback={null}>
+                    <WebUIAssistant />
+                  </Suspense>
                 </BAIErrorBoundary>
               </BAIContentWithDrawerArea>
             </BAIAppShell>

@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useWebUINavigate } from '../hooks';
-import HeadlessErrorBoundary from './HeadlessErrorBoundary';
+import BAIErrorBoundary from './BAIErrorBoundary';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -31,9 +31,7 @@ const FolderExplorerOpener = () => {
   };
 
   return (
-    // The boundary around this opener in routes.tsx never resets; this one
-    // retries on the next folder, and says so instead of opening nothing.
-    <HeadlessErrorBoundary resetKeys={[normalizedFolderId]} onError={close}>
+    <BAIErrorBoundary resetKeys={[normalizedFolderId]} onError={close}>
       {/* Rendered while closed too, so the lazy chunk is resolved before the
           first click; the modal unmounts its own content after each close
           (FR-4005). Its own Suspense, so the chunk never holds back the login
@@ -45,7 +43,7 @@ const FolderExplorerOpener = () => {
           onRequestClose={close}
         />
       </Suspense>
-    </HeadlessErrorBoundary>
+    </BAIErrorBoundary>
   );
 };
 

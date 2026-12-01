@@ -9,7 +9,6 @@ import EnvVarFormList, {
   sanitizeSensitiveEnv,
   EnvVarFormListValue,
 } from '../../components/EnvVarFormList';
-import HeadlessErrorBoundary from '../../components/HeadlessErrorBoundary';
 import ImageEnvironmentSelectFormItems, {
   ImageEnvironmentFormInput,
 } from '../../components/ImageEnvironmentSelectFormItems';
@@ -1486,15 +1485,13 @@ const SessionLauncherPageContent: React.FC<{
         open={isOpenTemplateModal}
       />
       {currentStep === steps.length - 1 ? (
-        <HeadlessErrorBoundary>
-          <SessionLauncherValidationTour
-            open={validationTourOpen}
-            onClose={() => {
-              setValidationTourOpen(false);
-            }}
-            scrollIntoViewOptions
-          />
-        </HeadlessErrorBoundary>
+        <SessionLauncherValidationTour
+          open={validationTourOpen}
+          onClose={() => {
+            setValidationTourOpen(false);
+          }}
+          scrollIntoViewOptions
+        />
       ) : undefined}
     </BAIFlex>
   );

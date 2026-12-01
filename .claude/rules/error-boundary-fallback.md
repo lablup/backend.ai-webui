@@ -1,5 +1,5 @@
 ---
-description: No error boundary renders null; a region gets BAIErrorBoundary, an inline piece propagates, an expected error is handled in the component, a headless helper gets HeadlessErrorBoundary
+description: No error boundary renders null; a region gets BAIErrorBoundary, everything else propagates, an expected error is handled in the component
 paths:
   - "react/**/*.{tsx,ts}"
   - "packages/backend.ai-ui/**/*.{tsx,ts}"
@@ -27,16 +27,16 @@ components this way and was deleted.
    fail on its own → `BAIErrorBoundary`. When its `EmptyState` is too large for the
    region, a `react-error-boundary` `ErrorBoundary` whose `fallbackRender` renders
    ui-common `ErrorState` with a `button.Retry` action calling `resetErrorBoundary`.
-3. **Inline piece** (one field, button, link, or summary line) → no boundary. Let the
-   error reach the region around it.
+3. **Everything else** → no boundary. An inline piece (one field, button, link, or
+   summary line) and a component that renders no region (an event handler, opener,
+   notifier, tour, plugin loader, or an optional banner strip) let the error reach the
+   nearest boundary around them.
 4. **Expected error** (validation, a 4xx the component can explain, a feature the
    manager does not support, absent data) → the component renders it: an alert, a
    disabled control with a tooltip, a short message.
-5. **Headless helper** (an event handler, opener, notifier, tour, plugin loader, or an
-   optional banner strip, mounted next to the shell) → `HeadlessErrorBoundary`
-   (`react/src/components/HeadlessErrorBoundary.tsx`). It logs and shows an error
-   notification. An opener passes `resetKeys` on what opens it and closes itself in
-   `onError`.
+5. **Modal opened from the URL or a button** → its body is a region, so
+   `BAIErrorBoundary` with `resetKeys` (or a `key`) on what opens it and an `onError`
+   that closes it, so the next open retries.
 6. **Not every fetching component needs a boundary.** Place one where a fallback and a
    retry make sense on their own.
 7. A failed permission query propagates; it never hides a value or silently disables
@@ -60,20 +60,22 @@ components this way and was deleted.
   </Suspense>
 </BAIErrorBoundary>
 
-// ✅ Headless helper
-<HeadlessErrorBoundary resetKeys={[folderId]} onError={close}>
+// ✅ Modal opened from the URL
+<BAIErrorBoundary resetKeys={[folderId]} onError={close}>
   <FolderExplorerModal vfolderID={folderId} open={!!folderId} />
-</HeadlessErrorBoundary>
+</BAIErrorBoundary>
+
+// ✅ Component without a region: no boundary
+<RoutingEventHandler />
 ```
 
 ## Verification
 
 - `bash scripts/verify.sh` passes; the lint lane fails on any null fallback.
-- No `eslint-disable` for `no-restricted-syntax` outside `HeadlessErrorBoundary.tsx`.
+- No `eslint-disable` for `no-restricted-syntax` on a null fallback.
 
 ## Related
 
 - ADR 0045 — `docs/adr/0045-error-boundary-fallback-policy.md`
 - `BAIErrorBoundary` — `react/src/components/BAIErrorBoundary.tsx`
-- `HeadlessErrorBoundary` — `react/src/components/HeadlessErrorBoundary.tsx`
 - Lint selectors — `nullFallbackErrorBoundaryRestrictions` in `packages/eslint-config-bai/react.js`

@@ -46,14 +46,14 @@ flowchart TD
 ### 1. Lazy chunk behind the app config
 
 - **Gate**: `ProductAnalyticsGate` in `react/src/routes.tsx` reads `domainConfig.analytics` and renders `React.lazy(() => import('./components/ProductAnalytics'))` only when the values pass section 2, passing them as the `apiKey` and `apiHost` props. Otherwise it renders `null`, and the browser never requests the chunk.
-- **Mount point**: the element of the `/` route mounts the gate inside `HeadlessErrorBoundary`, and the gate wraps the lazy component in `Suspense fallback={null}`. The app config is empty before sign-in, so screens before sign-in, the login screen included, are not collected.
-- **Failure isolation**: `ProductAnalytics` renders `null`. When the chunk fails to load or init throws, `HeadlessErrorBoundary` renders nothing in that spot, logs the error, and shows an error notification (ADR 0045).
+- **Mount point**: the element of the `/` route mounts the gate with no boundary of its own, and the gate wraps the lazy component in `Suspense fallback={null}`. The app config is empty before sign-in, so screens before sign-in, the login screen included, are not collected.
+- **Failure handling**: `ProductAnalytics` renders `null`. When the chunk fails to load or init throws, the error reaches the `BAIErrorBoundary` around the `/` route, which shows its error page (ADR 0045).
 
 ### 2. Connection settings
 
-| key                                  | meaning                                             |
-| ------------------------------------ | --------------------------------------------------- |
-| `domainConfig.analytics.posthogKey`  | PostHog project API key                             |
+| key                                  | meaning                                                     |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `domainConfig.analytics.posthogKey`  | PostHog project API key                                     |
 | `domainConfig.analytics.posthogHost` | PostHog API host, for example `https://posthog.example.com` |
 
 - **Read location**: `ProductAnalyticsGate` reads `useMyAppConfig('domainConfig', 'analytics')`, the merged `domainConfig` that sign-in stores in `myAppConfigState` (ADR 0033). It sends no query of its own.
@@ -73,22 +73,22 @@ flowchart TD
 
 ### 4. SDK configuration
 
-| option                            | value                                                   | reason                                           |
-| --------------------------------- | ------------------------------------------------------- | ------------------------------------------------ |
-| `persistence`                     | `'localStorage'`                                        | cookies do not work on Electron's `file://`      |
-| `person_profiles`                 | `'never'`                                               | no person profiles; `identify` is ignored        |
-| `capture_pageview`                | `'history_change'`                                      | a pageview on every SPA route change             |
-| `capture_pageleave`               | `true`                                                  | time on each screen                              |
-| `autocapture`                     | `true`                                                  | clicks                                           |
-| `disable_capture_url_hashes`      | `true`                                                  | URL fragments are not sent                       |
-| `capture_exceptions`              | unhandled errors and unhandled rejections only          | console errors are not collected                 |
-| `session_recording.maskAllInputs` | `true`                                                  | every input value is masked in replay            |
-| `session_recording.maskTextSelector` | `'*'`                                                | every text node is masked in replay; some screens show secrets as text |
-| `session_recording.maskAllElementAttributes` | `true`                                       | element attributes (`title`, `href`, `aria-label`, `data-*`) are masked in replay |
-| `session_recording.maskCapturedNetworkRequestFn` | strips `?` and `#` from `name`             | replay page addresses and recorded request URLs lose their query and fragment |
-| `session_recording.recordBody`, `recordHeaders` | `false`                                      | a custom `maskCapturedNetworkRequestFn` skips posthog-js's body scrubbing, so request and response bodies (passwords, new keys, tokens) and headers are never recorded, whatever the project setting |
-| `enable_recording_console_log` | `false`                                                 | replay does not record console output                    |
-| `before_send`                     | URL query and fragment removal, `$exception` dedupe     | sections 5 and 7                                 |
+| option                                           | value                                               | reason                                                                                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `persistence`                                    | `'localStorage'`                                    | cookies do not work on Electron's `file://`                                                                                                                                                          |
+| `person_profiles`                                | `'never'`                                           | no person profiles; `identify` is ignored                                                                                                                                                            |
+| `capture_pageview`                               | `'history_change'`                                  | a pageview on every SPA route change                                                                                                                                                                 |
+| `capture_pageleave`                              | `true`                                              | time on each screen                                                                                                                                                                                  |
+| `autocapture`                                    | `true`                                              | clicks                                                                                                                                                                                               |
+| `disable_capture_url_hashes`                     | `true`                                              | URL fragments are not sent                                                                                                                                                                           |
+| `capture_exceptions`                             | unhandled errors and unhandled rejections only      | console errors are not collected                                                                                                                                                                     |
+| `session_recording.maskAllInputs`                | `true`                                              | every input value is masked in replay                                                                                                                                                                |
+| `session_recording.maskTextSelector`             | `'*'`                                               | every text node is masked in replay; some screens show secrets as text                                                                                                                               |
+| `session_recording.maskAllElementAttributes`     | `true`                                              | element attributes (`title`, `href`, `aria-label`, `data-*`) are masked in replay                                                                                                                    |
+| `session_recording.maskCapturedNetworkRequestFn` | strips `?` and `#` from `name`                      | replay page addresses and recorded request URLs lose their query and fragment                                                                                                                        |
+| `session_recording.recordBody`, `recordHeaders`  | `false`                                             | a custom `maskCapturedNetworkRequestFn` skips posthog-js's body scrubbing, so request and response bodies (passwords, new keys, tokens) and headers are never recorded, whatever the project setting |
+| `enable_recording_console_log`                   | `false`                                             | replay does not record console output                                                                                                                                                                |
+| `before_send`                                    | URL query and fragment removal, `$exception` dedupe | sections 5 and 7                                                                                                                                                                                     |
 
 - **Platform property**: `ProductAnalytics` registers the super property `platform` (`web` or `electron`) from `globalThis.isElectron`.
 - **Session replay**: `ProductAnalytics` neither turns replay on nor off. The SDK records only when the PostHog project's settings turn replay on, and input values and all text are masked even then, so a replay shows layout and pointer movement, not what the screen says.
@@ -144,9 +144,9 @@ flowchart TD
 
 ## Glossary
 
-| term            | meaning                                                                                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| analytics chunk | The lazily loaded chunk of `react/src/components/ProductAnalytics.tsx` and `posthog-js`, requested only by `ProductAnalyticsGate`.                              |
+| term            | meaning                                                                                                                                                               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| analytics chunk | The lazily loaded chunk of `react/src/components/ProductAnalytics.tsx` and `posthog-js`, requested only by `ProductAnalyticsGate`.                                    |
 | logger plugin   | An object implementing `useBAILogger`'s `LoggerPlugin` interface, attached with `logger.use()`. It receives `beforeLog`, `afterLog` and `onError` for every log call. |
-| super property  | A property registered with `posthog.register()` that is attached to every later event.                                                                        |
-| autocapture     | The PostHog SDK feature that records DOM events such as clicks and form submits as events without code.                                                        |
+| super property  | A property registered with `posthog.register()` that is attached to every later event.                                                                                |
+| autocapture     | The PostHog SDK feature that records DOM events such as clicks and form submits as events without code.                                                               |

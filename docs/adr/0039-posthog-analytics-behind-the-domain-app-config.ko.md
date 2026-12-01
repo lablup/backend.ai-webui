@@ -46,8 +46,8 @@ flowchart TD
 ### 1. Lazy chunk behind the app config
 
 - **Gate**: `react/src/routes.tsx`의 `ProductAnalyticsGate`가 `domainConfig.analytics`를 읽고, 값이 2절을 통과할 때만 `React.lazy(() => import('./components/ProductAnalytics'))`를 그리며 그 값을 `apiKey`·`apiHost` prop으로 넘긴다. 아니면 `null`을 그리고, browser는 chunk를 요청하지 않는다.
-- **Mount point**: path `/` route의 element가 gate를 `HeadlessErrorBoundary` 안에 mount하고, gate는 lazy component를 `Suspense fallback={null}`로 감싼다. 로그인 전에는 app config가 비어 있으므로 로그인 화면을 포함해 로그인 전 화면은 수집하지 않는다.
-- **Failure isolation**: `ProductAnalytics`는 `null`을 render한다. chunk load나 init이 실패하면 `HeadlessErrorBoundary`가 그 자리에 아무것도 render하지 않고, error를 log에 남기고, error notification을 띄운다(ADR 0045).
+- **Mount point**: path `/` route의 element가 gate를 별도 boundary 없이 mount하고, gate는 lazy component를 `Suspense fallback={null}`로 감싼다. 로그인 전에는 app config가 비어 있으므로 로그인 화면을 포함해 로그인 전 화면은 수집하지 않는다.
+- **Failure handling**: `ProductAnalytics`는 `null`을 render한다. chunk load나 init이 실패하면 error가 `/` route를 감싼 `BAIErrorBoundary`까지 전파되고, 그 boundary가 error 화면을 보여 준다(ADR 0045).
 
 ### 2. Connection settings
 
@@ -73,22 +73,22 @@ flowchart TD
 
 ### 4. SDK configuration
 
-| option                            | 값                                              | 이유                                                |
-| --------------------------------- | ----------------------------------------------- | --------------------------------------------------- |
-| `persistence`                     | `'localStorage'`                                | Electron의 `file://`에서는 cookie가 동작하지 않는다 |
-| `person_profiles`                 | `'never'`                                       | person profile을 만들지 않고 `identify`를 무시한다  |
-| `capture_pageview`                | `'history_change'`                              | SPA route 전환마다 pageview를 남긴다                |
-| `capture_pageleave`               | `true`                                          | 화면별 체류 시간을 계산한다                         |
-| `autocapture`                     | `true`                                          | click을 수집한다                                    |
-| `disable_capture_url_hashes`      | `true`                                          | URL fragment를 보내지 않는다                        |
-| `capture_exceptions`              | unhandled error와 unhandled rejection만         | console error는 수집하지 않는다                     |
-| `session_recording.maskAllInputs` | `true`                                          | replay에서 모든 input 값을 가린다                   |
-| `session_recording.maskTextSelector` | `'*'`                                        | replay에서 모든 text를 가린다. 일부 화면은 secret을 text로 보여준다 |
-| `session_recording.maskAllElementAttributes` | `true`                               | replay에서 element attribute(`title`, `href`, `aria-label`, `data-*`)를 가린다 |
-| `session_recording.maskCapturedNetworkRequestFn` | `name`에서 `?`·`#` 뒤를 지움       | replay의 page 주소와 기록된 request URL에서 query와 fragment를 지운다 |
-| `session_recording.recordBody`, `recordHeaders` | `false`                              | 직접 준 `maskCapturedNetworkRequestFn`은 posthog-js의 본문 정리를 건너뛰므로, project 설정과 상관없이 요청·응답 본문(비밀번호, 새 key, token)과 header를 녹화하지 않는다 |
-| `enable_recording_console_log` | `false`                                         | replay가 console 출력을 녹화하지 않는다                |
-| `before_send`                     | URL query·fragment 제거, `$exception` 중복 제거 | 5절과 7절                                           |
+| option                                           | 값                                              | 이유                                                                                                                                                                     |
+| ------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `persistence`                                    | `'localStorage'`                                | Electron의 `file://`에서는 cookie가 동작하지 않는다                                                                                                                      |
+| `person_profiles`                                | `'never'`                                       | person profile을 만들지 않고 `identify`를 무시한다                                                                                                                       |
+| `capture_pageview`                               | `'history_change'`                              | SPA route 전환마다 pageview를 남긴다                                                                                                                                     |
+| `capture_pageleave`                              | `true`                                          | 화면별 체류 시간을 계산한다                                                                                                                                              |
+| `autocapture`                                    | `true`                                          | click을 수집한다                                                                                                                                                         |
+| `disable_capture_url_hashes`                     | `true`                                          | URL fragment를 보내지 않는다                                                                                                                                             |
+| `capture_exceptions`                             | unhandled error와 unhandled rejection만         | console error는 수집하지 않는다                                                                                                                                          |
+| `session_recording.maskAllInputs`                | `true`                                          | replay에서 모든 input 값을 가린다                                                                                                                                        |
+| `session_recording.maskTextSelector`             | `'*'`                                           | replay에서 모든 text를 가린다. 일부 화면은 secret을 text로 보여준다                                                                                                      |
+| `session_recording.maskAllElementAttributes`     | `true`                                          | replay에서 element attribute(`title`, `href`, `aria-label`, `data-*`)를 가린다                                                                                           |
+| `session_recording.maskCapturedNetworkRequestFn` | `name`에서 `?`·`#` 뒤를 지움                    | replay의 page 주소와 기록된 request URL에서 query와 fragment를 지운다                                                                                                    |
+| `session_recording.recordBody`, `recordHeaders`  | `false`                                         | 직접 준 `maskCapturedNetworkRequestFn`은 posthog-js의 본문 정리를 건너뛰므로, project 설정과 상관없이 요청·응답 본문(비밀번호, 새 key, token)과 header를 녹화하지 않는다 |
+| `enable_recording_console_log`                   | `false`                                         | replay가 console 출력을 녹화하지 않는다                                                                                                                                  |
+| `before_send`                                    | URL query·fragment 제거, `$exception` 중복 제거 | 5절과 7절                                                                                                                                                                |
 
 - **Platform property**: `ProductAnalytics`는 `globalThis.isElectron`으로 super property `platform`(`web` 또는 `electron`)을 등록한다.
 - **Session replay**: `ProductAnalytics`는 replay를 켜거나 끄지 않는다. PostHog project 설정이 replay를 켤 때만 SDK가 녹화하고, 그때도 input 값과 모든 text가 가려지므로, replay는 화면이 무엇을 말하는지가 아니라 layout과 pointer 움직임을 보여준다.
@@ -146,7 +146,7 @@ flowchart TD
 
 | 용어            | 뜻                                                                                                                                              |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| analytics chunk | `react/src/components/ProductAnalytics.tsx`와 `posthog-js`를 담은 lazy chunk로, `ProductAnalyticsGate`만 요청한다. |
+| analytics chunk | `react/src/components/ProductAnalytics.tsx`와 `posthog-js`를 담은 lazy chunk로, `ProductAnalyticsGate`만 요청한다.                              |
 | logger plugin   | `useBAILogger`의 `LoggerPlugin` interface를 구현해 `logger.use()`로 붙이는 객체로, 모든 log 호출마다 `beforeLog`·`afterLog`·`onError`를 받는다. |
 | super property  | `posthog.register()`로 등록해 이후 모든 event에 자동으로 붙는 property다.                                                                       |
 | autocapture     | PostHog SDK가 click, form submit 같은 DOM event를 코드 없이 event로 남기는 기능이다.                                                            |
