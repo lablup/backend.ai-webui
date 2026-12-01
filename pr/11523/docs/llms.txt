@@ -1,0 +1,7 @@
+# Backend.AI WebUI User Guide
+
+> วิธีใช้ Backend.AI WebUI เพื่อรันเซสชันการคำนวณ จัดการโฟลเดอร์จัดเก็บ และดูแลระบบคลัสเตอร์ Backend.AI
+
+## 26.9
+
+- [ภาษาไทย](26.9/th/llms.txt)
