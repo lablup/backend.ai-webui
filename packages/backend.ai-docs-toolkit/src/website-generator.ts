@@ -32,6 +32,7 @@ import type {
 } from "./website-builder.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
+import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
 import {
   copyUserOgImage,
   renderDefaultOgImage,
@@ -42,6 +43,7 @@ import { generateWebsiteStyles } from "./styles-web.js";
 import { getDocVersion } from "./version.js";
 import {
   loadBookConfig,
+  resolveBookSummary,
   resolveBookTitle,
   type NavGroup,
   type NormalizedBookConfig,
@@ -876,6 +878,28 @@ export async function generateWebsite(
     console.log(
       `Written: index.html (root redirect${loadedVersions.latest ? ` → ${loadedVersions.latest.label}` : ""})`,
     );
+
+    // Points at the same version and languages as the root redirect.
+    const rootLlmsLang = redirectLanguages.includes("en")
+      ? "en"
+      : redirectLanguages[0];
+    const rootLlmsTxt = buildLlmsTxt({
+      title,
+      summary: resolveBookSummary(bookConfig, rootLlmsLang),
+      sections: [
+        {
+          title: loadedVersions.latest?.label ?? title,
+          links: redirectLanguages.map((l) => ({
+            title: config.languageLabels[l] ?? l,
+            url: loadedVersions.latest
+              ? `${loadedVersions.latest.label}/${l}/llms.txt`
+              : `${l}/llms.txt`,
+          })),
+        },
+      ],
+    });
+    fs.writeFileSync(path.join(distBase, "llms.txt"), rootLlmsTxt, "utf-8");
+    console.log("Written: llms.txt (site root)");
   }
 
   // Per-language redirect stubs (FR-3247). Versioned mode only: emit
@@ -1311,6 +1335,7 @@ async function buildLanguage(args: {
 
   // Generate individual HTML pages
   console.log(`${labelPrefix} Generating ${chapters.length} pages...`);
+  const publishedTitleBySlug = new Map<string, string>();
   for (let i = 0; i < chapters.length; i++) {
     const navEntry = navigation.find(
       (n) => slugFromNavPath(n.path) === chapters[i].slug,
@@ -1389,6 +1414,29 @@ async function buildLanguage(args: {
     // breadcrumb renders without a middle segment in that case.
     const category = navEntry ? (categoryByPath.get(navEntry.path) ?? "") : "";
 
+    // Byte-for-byte copy: consumers split on its front matter and `<a id>` lines.
+    let markdownHref: string | undefined;
+    if (navEntry) {
+      try {
+        const sourcePath = resolveMarkdownPath(
+          lang,
+          navEntry.path,
+          config.srcDir,
+          config.pathFallbacks ?? {},
+        );
+        fs.copyFileSync(
+          sourcePath,
+          path.join(langDir, `${chapters[i].slug}.md`),
+        );
+        markdownHref = `./${chapters[i].slug}.md`;
+        publishedTitleBySlug.set(chapters[i].slug, chapters[i].title);
+      } catch {
+        console.warn(
+          `${labelPrefix} No Markdown source for "${chapters[i].slug}", skipping its .md`,
+        );
+      }
+    }
+
     let pageHtml = buildWebPage({
       chapter: chapters[i],
       allChapters: chapters,
@@ -1403,6 +1451,7 @@ async function buildLanguage(args: {
       category,
       versionContext,
       seo,
+      llmsLinks: { markdown: markdownHref, llmsTxt: "./llms.txt" },
     });
 
     // Fix image paths for static site (./images/foo.png).
@@ -1490,6 +1539,7 @@ async function buildLanguage(args: {
       peers: homePeers,
       versionContext: homeVersionContext,
       seo: homeSeo,
+      llmsLinks: { llmsTxt: "./llms.txt" },
     });
     // Mirror the chapter-page post-processing pipeline for image tags
     // (lazy-load attrs + WebP/AVIF rewrite). The home page does not
@@ -1502,6 +1552,23 @@ async function buildLanguage(args: {
     }
   }
   fs.writeFileSync(path.join(langDir, "index.html"), indexHtml, "utf-8");
+
+  if (chapters.length > 0) {
+    const llmsTxt = buildLlmsTxt({
+      title,
+      summary: resolveBookSummary(bookConfig, lang),
+      sections: llmsSectionsFromNav(
+        navGroups,
+        publishedTitleBySlug,
+        slugFromNavPath,
+        title,
+      ),
+    });
+    fs.writeFileSync(path.join(langDir, "llms.txt"), llmsTxt, "utf-8");
+    console.log(
+      `${labelPrefix} llms.txt + ${publishedTitleBySlug.size} Markdown pages`,
+    );
+  }
 
   // Build search index — partitioned per (version × lang) so search
   // results never leak across versions.

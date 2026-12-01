@@ -97,6 +97,7 @@ export { buildWebDocument } from "./html-builder-web.js";
 export type {
   LanguagePeer,
   LanguagePickerPageOptions,
+  LlmsHeadLinks,
   PageAssets,
   PageSeoContext,
   PageVersionContext,
@@ -125,6 +126,7 @@ export type {
 export {
   loadBookConfig,
   normalizeTitle,
+  resolveBookSummary,
   resolveBookTitle,
 } from "./book-config.js";
 
@@ -143,6 +145,12 @@ export type { BuildSitemapOptions } from "./sitemap.js";
 export { buildSitemapXml } from "./sitemap.js";
 export type { BuildRobotsTxtOptions } from "./robots-txt.js";
 export { buildRobotsTxt } from "./robots-txt.js";
+export type {
+  BuildLlmsTxtOptions,
+  LlmsTxtLink,
+  LlmsTxtSection,
+} from "./llms-txt.js";
+export { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
 export type { RenderedOgImage } from "./og-image-renderer.js";
 export { renderDefaultOgImage, copyUserOgImage } from "./og-image-renderer.js";
 

@@ -2119,3 +2119,39 @@ describe("keyboard shortcuts — single owner, layout-independent", () => {
     assert.match(code, /isSlash && !inField && !e\.defaultPrevented/);
   });
 });
+
+describe("buildWebPage / buildHomePage — llms.txt discovery links", () => {
+  const head = (html: string) => html.slice(0, html.indexOf("</head>"));
+
+  it("emits the Markdown alternate and describedby links in <head>", () => {
+    const html = buildWebPage({
+      ...makeContext(),
+      llmsLinks: { markdown: "./dashboard.md", llmsTxt: "./llms.txt" },
+    });
+    assert.match(
+      head(html),
+      /<link rel="alternate" type="text\/markdown" href="\.\/dashboard\.md" \/>/,
+    );
+    assert.match(head(html), /<link rel="describedby" href="\.\/llms\.txt" \/>/);
+  });
+
+  it("emits only describedby when the page has no Markdown copy", () => {
+    const ctx = makeContext();
+    const html = buildHomePage({
+      metadata: ctx.metadata,
+      config: ctx.config,
+      navGroups: ctx.navGroups,
+      allChapters: ctx.allChapters,
+      assets: ctx.assets,
+      peers: ctx.peers,
+      llmsLinks: { llmsTxt: "./llms.txt" },
+    });
+    assert.doesNotMatch(html, /type="text\/markdown"/);
+    assert.match(head(html), /<link rel="describedby" href="\.\/llms\.txt" \/>/);
+  });
+
+  it("emits neither link when llmsLinks is omitted", () => {
+    const html = buildWebPage(makeContext());
+    assert.doesNotMatch(html, /type="text\/markdown"|rel="describedby"/);
+  });
+});

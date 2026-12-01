@@ -95,6 +95,17 @@ export interface WebPageContext {
    * lastModified date.
    */
   seo?: PageSeoContext;
+  /** Markdown / llms.txt discovery links for `<head>`; omitted when absent. */
+  llmsLinks?: LlmsHeadLinks;
+}
+
+/**
+ * Page-relative hrefs for the llms.txt v2.1 discovery relations:
+ * `rel="alternate" type="text/markdown"` and `rel="describedby"`.
+ */
+export interface LlmsHeadLinks {
+  markdown?: string;
+  llmsTxt: string;
 }
 
 /**
@@ -807,6 +818,7 @@ function buildHeadAssetTags(
   prefix: string,
   seo: PageSeoContext | undefined,
   peers: LanguagePeer[],
+  llmsLinks?: LlmsHeadLinks,
 ): string {
   const lines: string[] = [
     `<meta charset="utf-8" />`,
@@ -921,6 +933,17 @@ function buildHeadAssetTags(
   if (xDefault) {
     lines.push(
       `<link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefault.href)}" />`,
+    );
+  }
+
+  if (llmsLinks?.markdown) {
+    lines.push(
+      `<link rel="alternate" type="text/markdown" href="${escapeHtml(llmsLinks.markdown)}" />`,
+    );
+  }
+  if (llmsLinks) {
+    lines.push(
+      `<link rel="describedby" href="${escapeHtml(llmsLinks.llmsTxt)}" />`,
     );
   }
 
@@ -1667,6 +1690,7 @@ export function buildWebPage(context: WebPageContext): string {
     prefix,
     context.seo,
     context.peers,
+    context.llmsLinks,
   );
   // Phase 2 (FR-2726): the version-switcher header bar is folded into
   // the BAI topbar — `buildPageHeaderBar` is intentionally not invoked.
@@ -1986,6 +2010,7 @@ export interface HomePageContext {
   versionContext?: PageVersionContext;
   /** Per-page SEO context. Optional. */
   seo?: PageSeoContext;
+  llmsLinks?: LlmsHeadLinks;
 }
 
 /**
@@ -2187,6 +2212,7 @@ export function buildHomePage(context: HomePageContext): string {
     prefix,
     context.seo,
     peers,
+    context.llmsLinks,
   );
 
   // Body data-* attrs for the code-copy script (it's content-hashed
