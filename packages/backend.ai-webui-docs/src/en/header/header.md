@@ -135,6 +135,13 @@ You can change the display mode of the WebUI via the light/dark mode button.
 
 ![](../images/theme_mode.png)
 
+:::note
+While the **WebUI Assistant** item under **Experimental features** on the User
+Settings page is enabled, the WebUI Assistant button takes this button's place,
+and you can switch the display mode from the search palette's `Appearance`
+actions instead.
+:::
+
 <a id="help"></a>
 
 ## Help
