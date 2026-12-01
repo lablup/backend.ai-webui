@@ -288,6 +288,7 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
       name: /RunSSH\/SFTPserver/,
     });
     expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(launchButton).not.toHaveAttribute('aria-busy');
     // Disabled means no data fetch at all: no per-project vhost lookup.
     expect(mockListHosts).not.toHaveBeenCalled();
 

@@ -476,8 +476,10 @@ describe('FolderExplorerModalV2 project context (ADR-0001, FR-3413)', () => {
       name: 'File Browser',
     });
     expect(fileBrowserButton).toHaveAttribute('aria-disabled', 'true');
+    expect(fileBrowserButton).not.toHaveAttribute('aria-busy');
     const sftpButton = screen.getByRole('button', { name: 'SSH / SFTP' });
     expect(sftpButton).toHaveAttribute('aria-disabled', 'true');
+    expect(sftpButton).not.toHaveAttribute('aria-busy');
 
     // The page-provided reason surfaces on hover.
     // antd `Space.Compact` -> Astryx `ButtonGroup` (`role="group"`). The

@@ -53,6 +53,7 @@ describe('BAIDeleteConfirmModal', () => {
 
     const ok = screen.getByRole('button', { name: 'Delete' });
     expect(ok).toHaveAttribute('aria-disabled', 'true');
+    expect(ok).not.toHaveAttribute('aria-busy');
     await userEvent.click(ok);
     expect(onOk).not.toHaveBeenCalled();
     await userEvent.type(
@@ -76,6 +77,7 @@ describe('BAIDeleteConfirmModal', () => {
 
     const ok = screen.getByRole('button', { name: 'Delete' });
     expect(ok).toHaveAttribute('aria-disabled', 'true');
+    expect(ok).not.toHaveAttribute('aria-busy');
     await userEvent.click(ok);
     expect(onOk).not.toHaveBeenCalled();
   });

@@ -80,6 +80,7 @@ describe('CliLoginConsent', () => {
 
     const confirm = screen.getByRole('button', { name: 'cliLogin.Confirm' });
     expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    expect(confirm).not.toHaveAttribute('aria-busy');
     // Confirm also waits for the verification code, so settle it first.
     await settleVerificationCode();
 

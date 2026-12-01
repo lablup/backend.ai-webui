@@ -480,7 +480,7 @@ export const baiR30DefaultBrandH10lscusTheme = {
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -518,31 +518,31 @@ export const baiR30DefaultBrandH10lscusTheme = {
         "padding": "var(--spacing-3)"
       },
       "variant:blue": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:cyan": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:green": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:orange": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:pink": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:purple": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:red": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:teal": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       },
       "variant:yellow": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65))"
       }
     },
     "section": {

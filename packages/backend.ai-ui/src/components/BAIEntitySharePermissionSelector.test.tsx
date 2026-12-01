@@ -278,6 +278,7 @@ describe('BAIEntitySharePermissionSelector', () => {
       />,
     );
     expect(trigger()).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger()).not.toHaveAttribute('aria-busy');
     await user.click(trigger());
     expect(trigger()).toHaveAttribute('aria-expanded', 'false');
   });

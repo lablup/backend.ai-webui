@@ -817,6 +817,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
     // dismissal here would abandon the sequential loop mid-run.
     expect(closeButton()).not.toBeInTheDocument();
     expect(cancelButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(cancelButton()).not.toHaveAttribute('aria-busy');
     await user.keyboard('{Escape}');
     expect(onRequestClose).not.toHaveBeenCalled();
 

@@ -320,9 +320,11 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
     ).toBeInTheDocument();
     // ...submission is disabled...
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', { name: 'deployment.AddRevision' }),
-      ).toHaveAttribute('aria-disabled', 'true');
+      const addRevision = screen.getByRole('button', {
+        name: 'deployment.AddRevision',
+      });
+      expect(addRevision).toHaveAttribute('aria-disabled', 'true');
+      expect(addRevision).not.toHaveAttribute('aria-busy');
     });
     // ...the folder picker is disabled rather than scoped to ambient...
     const folderSelect = screen.getByTestId('mock-vfolder-select');

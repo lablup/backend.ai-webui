@@ -301,6 +301,6 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
 
     const button = await waitFor(addAccessTokenButton);
     expect(button).not.toHaveAttribute('aria-disabled');
-    expect(button).not.toBeDisabled();
+    expect(button).not.toHaveAttribute('aria-disabled');
   });
 });

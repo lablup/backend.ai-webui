@@ -127,6 +127,11 @@ if (typeof global.MessageChannel === 'undefined') {
     MockMessageChannel as unknown as typeof MessageChannel;
 }
 
+// Astryx reads `--duration-exit` on every press release; with it unset it reads
+// each timing token, which jsdom resolves slowly (~5 s per click, #11472). The
+// value is core's own default. Mirrors `react/src/setupTests.ts`.
+document.documentElement.style.setProperty('--duration-exit', '175ms');
+
 globalThis.fetch = (input: RequestInfo | URL) =>
   Promise.reject(
     new Error(

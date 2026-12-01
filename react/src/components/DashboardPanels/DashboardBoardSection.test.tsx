@@ -172,9 +172,11 @@ describe('DashboardBoardSection', () => {
       name: 'button.Delete',
     });
     expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
 
     await user.type(within(dialog).getByRole('textbox'), 'Op');
     expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
     await user.type(within(dialog).getByRole('textbox'), 's');
     expect(okButton).not.toHaveAttribute('aria-disabled');
     await user.click(okButton);

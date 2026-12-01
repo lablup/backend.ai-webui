@@ -595,7 +595,7 @@
   }
 
   .astryx-segmented-control-item {
-    --color-text-secondary: light-dark(#474747, #c6c6c6);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-segmented-control-item[data-size="sm"] {
@@ -635,39 +635,39 @@
   }
 
   .astryx-card[data-variant="blue"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="cyan"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="green"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="orange"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="pink"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="purple"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="red"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="teal"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-card[data-variant="yellow"] {
-    --color-text-secondary: light-dark(#474747, #b9b9b9);
+    --color-text-secondary: light-dark(rgba(0,0,0,0.65), rgba(255,255,255,0.65));
   }
 
   .astryx-section {

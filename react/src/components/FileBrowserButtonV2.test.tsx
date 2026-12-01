@@ -243,6 +243,7 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
       name: /ExecuteFileBrowser/,
     });
     expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(launchButton).not.toHaveAttribute('aria-busy');
 
     // The reason is the page-provided tooltip — the component itself never
     // knows why the project is absent.

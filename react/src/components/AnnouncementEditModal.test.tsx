@@ -85,6 +85,7 @@ describe('AnnouncementEditModal (FR-3723)', () => {
     await screen.findByTestId('code-editor');
     expect(previewLabel()).not.toBeVisible();
     expect(publishButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(publishButton()).not.toHaveAttribute('aria-busy');
 
     act(() => mountEditor());
     expect(previewLabel()).toBeVisible();

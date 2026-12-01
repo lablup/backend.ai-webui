@@ -770,6 +770,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
       name: 'button.Save',
     });
     expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).not.toHaveAttribute('aria-busy');
     await user.click(
       within(editModal).getByRole('combobox', {
         name: 'data.folders.DefaultMountPermission',

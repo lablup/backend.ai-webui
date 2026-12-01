@@ -372,6 +372,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
 
     // Nothing chosen.
     expect(installButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(installButton()).not.toHaveAttribute('aria-busy');
     expect(
       await screen.findByTestId('mock-resource-group-select'),
     ).toHaveAttribute('data-disabled', 'true');
@@ -380,6 +381,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
     // decides where the image is actually pulled.
     await user.click(screen.getByTestId('mock-project-select'));
     expect(installButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(installButton()).not.toHaveAttribute('aria-busy');
 
     await user.click(screen.getByTestId('mock-resource-group-option-alpha-rg'));
     expect(installButton()).not.toHaveAttribute('aria-disabled');
@@ -425,6 +427,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
       screen.getByTestId('mock-resource-group-option-beta-rg'),
     ).toBeInTheDocument();
     expect(installButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(installButton()).not.toHaveAttribute('aria-busy');
   });
 
   it('enqueues the install session with exactly the chosen project and resource group', async () => {
@@ -635,9 +638,11 @@ describe('ImageInstallModal in-flight behaviour while installing (FR-3415)', () 
     expect(
       screen.queryByRole('button', { name: 'Close' }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText('general.button.Cancel').closest('button'),
-    ).toHaveAttribute('aria-disabled', 'true');
+    const cancelButton = screen
+      .getByText('general.button.Cancel')
+      .closest('button');
+    expect(cancelButton).toHaveAttribute('aria-disabled', 'true');
+    expect(cancelButton).not.toHaveAttribute('aria-busy');
 
     deferred.resolve({ sessionId: 'installed-session-id' });
 
@@ -740,5 +745,6 @@ describe('ImageInstallModal exit animation + state reset (FR-3415)', () => {
       '',
     );
     expect(installButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(installButton()).not.toHaveAttribute('aria-busy');
   });
 });

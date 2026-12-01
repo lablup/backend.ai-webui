@@ -110,6 +110,12 @@ describe('runtime theme CSS while a Theme uses it', () => {
       themeName('brand', 'bliss'),
     );
     expect(themeNamesWithoutCss()).toEqual([]);
+    // No Theme uses the old family any more, so its CSS has left the document.
+    expect(
+      document.querySelector(
+        `style[data-astryx-theme="${themeName('brand', 'stained')}"]`,
+      ),
+    ).toBeNull();
 
     view.rerender(<App shellRole="admin" />);
     expect(

@@ -51,12 +51,14 @@ describe('typed-confirm destructive flow through the app-shim', () => {
     // gate is also checked by pressing it.
     const okButton = screen.getByRole('button', { name: /delete/i });
     expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
     await user.click(okButton);
     expect(handleOk).not.toHaveBeenCalled();
 
     const input = screen.getByRole('textbox');
     await user.type(input, 'wrong-name');
     expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
     await user.click(okButton);
     expect(handleOk).not.toHaveBeenCalled();
 
