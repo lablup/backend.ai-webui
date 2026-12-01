@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11517-docs-webp-screenshots",
+  "baseSha": "4df270381e2eee9fc4232f69a94175cc4a8cdcaa",
+  "headSha": "aaa61188d4bca4f4e5afc1780323ab783239d1c9",
+  "adrs": [
+    {
+      "id": "0046",
+      "status": "added",
+      "title": "User manual screenshots stored as lossless WebP",
+      "files": {
+        "en": {
+          "path": "adr/0046-user-manual-screenshots-stored-as-lossless-webp.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0046-user-manual-screenshots-stored-as-lossless-webp.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
