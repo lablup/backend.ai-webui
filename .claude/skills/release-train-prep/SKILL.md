@@ -346,18 +346,21 @@ every step below is described, not executed. Steps, in order:
    FR-3392, FR-3238 all follow it). Type **Epic**, falling back to Task when
    the org has no Epic type.
 
-   The body stays short. It links the range instead of listing its PRs:
-   every `#N` in an issue body adds a cross-reference to that PR's timeline
-   (the v26.10.0 train listed 655), and a long body pushes the sub-issues
-   panel a long scroll down. The repository is public, so the body names the
+   The body stays short. The PRs go in a collapsed `<details>` list with
+   each line in a code span: a bare `#N` (the subject's own `(#N)` scope
+   included) adds a cross-reference to that PR's timeline (the v26.10.0
+   train listed 655), and an open list pushes the sub-issues panel a long
+   scroll down. The repository is public, so the body names the
    kickoff thread without linking it, and nothing from the Teams subject is
    copied in.
 
    ```bash
-   BASE=$(jq -r .base /tmp/release-risk.json)
-   SINCE=$(git log -1 --format=%cs "$BASE")      # merge-base date
    N_COMMITS=$(jq '.commits | length' /tmp/release-risk.json)
-   N_PRS=$(jq '[.commits[].pr | select(.)] | unique | length' /tmp/release-risk.json)
+   # one line per distinct PR, whole line in a code span so no #N links
+   PR_LINES=$(jq -r '[.commits[] | select(.pr)] | unique_by(.pr)[]
+     | "- `#\(.pr) \(.subject | sub(" \\(#[0-9]+\\)$"; "") | gsub("`"; "'"'"'"))`"' \
+     /tmp/release-risk.json)
+   N_PRS=$(grep -c '^- ' <<<"$PR_LINES")
    R=https://github.com/lablup/backend.ai-webui
    TYPE=Epic
    gh api orgs/lablup/issue-types --jq '.[].name' | grep -qx Epic || TYPE=Task
@@ -375,7 +378,13 @@ every step below is described, not executed. Steps, in order:
 
    ## Changes in this train ($FROM → $TO)
    - Commits: [$FROM...$TO]($R/compare/$FROM...$TO) ($N_COMMITS at kickoff)
-   - Merged PRs: [merged into main since $SINCE]($R/pulls?q=is%3Apr+is%3Amerged+base%3Amain+merged%3A%3E%3D$SINCE) ($N_PRS at kickoff)
+
+   <details>
+   <summary>PRs in this train ($N_PRS)</summary>
+
+   $PR_LINES
+
+   </details>
    EOF
    ```
 
