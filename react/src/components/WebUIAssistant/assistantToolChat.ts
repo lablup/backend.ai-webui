@@ -49,21 +49,33 @@ export const MAX_TOOL_STEPS = 8;
 const MAX_MANUAL_RESULTS = 3;
 const MAX_MANUAL_CHARS = 1500;
 
+/** The pages the search picked could not be fetched: not the same as the manual lacking the topic. */
+export const MANUAL_UNREADABLE = {
+  error: {
+    code: 'manual_unavailable',
+    message:
+      'The manual pages for this question could not be read right now. Do not say the manual lacks the topic: say the manual could not be read, and answer briefly only if you are sure.',
+  },
+};
+
 /** The manual search as the model calls it; the excerpts carry their URL to cite. */
 export const searchManualResult = (
-  sections: ReadonlyArray<ManualSection>,
+  sections: ReadonlyArray<ManualSection> | null,
   manualBaseURL: string,
-) => ({
-  results: sections.slice(0, MAX_MANUAL_RESULTS).map((section) => ({
-    title: `${section.pageTitle} › ${section.heading}`,
-    url: manualSectionURL(manualBaseURL, section),
-    text: section.text.slice(0, MAX_MANUAL_CHARS),
-  })),
-});
+) =>
+  sections === null
+    ? MANUAL_UNREADABLE
+    : {
+        results: sections.slice(0, MAX_MANUAL_RESULTS).map((section) => ({
+          title: `${section.pageTitle} › ${section.heading}`,
+          url: manualSectionURL(manualBaseURL, section),
+          text: section.text.slice(0, MAX_MANUAL_CHARS),
+        })),
+      };
 
 /** The manual search offered as `search_manual`; absent when the docs site's index did not load. */
 export interface ManualSearchTool {
-  search: (query: string) => unknown;
+  search: (query: string, abortSignal?: AbortSignal) => unknown;
   /** The manual's language; the query must be in it, because the index is. */
   lang: string;
 }
@@ -145,7 +157,7 @@ const manualSearchTool = ({ search, lang }: ManualSearchTool) => {
       required: ['query'],
       additionalProperties: false,
     }),
-    execute: async ({ query }) => search(query),
+    execute: async ({ query }, { abortSignal }) => search(query, abortSignal),
   });
 };
 
@@ -246,6 +258,7 @@ export const streamToolChat = ({
           const output = await execute(input, {
             toolCallId,
             messages: history,
+            abortSignal,
           });
           writer.write({ type: 'start-step' });
           writer.write({

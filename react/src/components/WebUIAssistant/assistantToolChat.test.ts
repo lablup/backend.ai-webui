@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
+  MANUAL_UNREADABLE,
   languageNameOf,
   modelOutputOf,
   offeredPageTools,
@@ -65,6 +66,15 @@ describe('searchManualResult', () => {
       ],
     });
   });
+
+  it('reports unreadable pages as an error, not as an empty result', () => {
+    expect(searchManualResult(null, 'https://docs/en/')).toEqual(
+      MANUAL_UNREADABLE,
+    );
+    expect(searchManualResult([], 'https://docs/en/')).toEqual({
+      results: [],
+    });
+  });
 });
 
 describe('toolSetOf', () => {
@@ -105,6 +115,17 @@ describe('toolSetOf', () => {
     expect(toolSetOf(createPageToolRegistry())).not.toHaveProperty(
       'search_manual',
     );
+  });
+
+  it('hands the abort signal of the call to the manual search', async () => {
+    const search = vi.fn(() => null);
+    const tools = toolSetOf(createPageToolRegistry(), { lang: 'en', search });
+    const stop = new AbortController();
+    await tools.search_manual.execute?.(
+      { query: 'share' },
+      { ...callOptions, abortSignal: stop.signal },
+    );
+    expect(search).toHaveBeenCalledWith('share', stop.signal);
   });
 
   it('asks for the query in the manual language', () => {

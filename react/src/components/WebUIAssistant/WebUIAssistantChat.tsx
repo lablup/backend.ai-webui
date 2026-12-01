@@ -402,20 +402,22 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     retry: false,
   });
 
-  // `null` = the manual is not loaded, which the prompt must not report as "nothing matched".
+  // `null` = the manual could not be read, which the prompt must not report as "nothing matched".
   const pickExcerpts = async (
     question: string,
+    signal?: AbortSignal,
   ): Promise<ManualSection[] | null> => {
     const manual = currentManual();
     if (!manual) return null;
     // The page the user is on is the likeliest subject of "here" / "this".
     const target = helpURL ? parseManualTarget(helpURL) : null;
     const [hits, pageSections] = await Promise.all([
-      manual.search(question, WEBUI_ASSISTANT_EXCERPT_COUNT),
+      manual.search(question, WEBUI_ASSISTANT_EXCERPT_COUNT, signal),
       target && manual.hasPage(target.page)
-        ? manual.sectionsOf(target.page)
+        ? manual.sectionsOf(target.page, signal)
         : [],
     ]);
+    if (hits === null) return null;
     const pageSection =
       pageSections.find((s) => s.anchor === target?.anchor) ?? pageSections[0];
     return pageSection && !hits.includes(pageSection)
@@ -564,9 +566,13 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             prefetch: prefetchFor(lastUser ? messageText(lastUser) : ''),
             manualSearch: manual && {
               lang: docsLang,
-              search: async (query) =>
+              search: async (query, abortSignal) =>
                 searchManualResult(
-                  await manual.search(query, WEBUI_ASSISTANT_EXCERPT_COUNT),
+                  await manual.search(
+                    query,
+                    WEBUI_ASSISTANT_EXCERPT_COUNT,
+                    abortSignal,
+                  ),
                   manual.baseURL,
                 ),
             },
@@ -586,6 +592,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         }
         const excerpts = await pickExcerpts(
           lastUser ? messageText(lastUser) : '',
+          init?.signal || undefined,
         );
         return streamChatCompletion({
           baseURL: apiBaseURL ?? '',

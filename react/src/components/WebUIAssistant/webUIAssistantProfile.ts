@@ -49,7 +49,7 @@ const toolPromptOf = (manualLine: string) =>
 /** The assistant's instructions when the endpoint takes tool calls (ADR 0041). */
 export const WEBUI_ASSISTANT_TOOL_PROFILE = {
   systemPrompt: toolPromptOf(
-    '- A question about how to use the WebUI: call search_manual and answer only from its results, in a few short steps. End with one or two of the results as Markdown links, one per line as a list item (- [title](url)) with nothing after the link, not even a period. If no result fits, say the manual does not cover it.',
+    '- A question about how to use the WebUI: call search_manual and answer only from its results, in a few short steps. End with one or two of the results as Markdown links, one per line as a list item (- [title](url)) with nothing after the link, not even a period. If no result fits, say the manual does not cover it. If it returns an error instead of results, say the manual could not be read right now, never that it lacks the topic.',
   ),
   /** Used when `search_manual` is not offered because the docs site's index did not load (ADR 0045). */
   systemPromptWithoutManual: toolPromptOf(

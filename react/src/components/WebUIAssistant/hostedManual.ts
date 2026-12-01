@@ -100,8 +100,11 @@ export function rankManualPages(
 ): string[] {
   const scores = new Map<number, number>();
   for (const token of tokenizeLikeDocsSite(query)) {
-    // `Object.hasOwn`: a token such as `constructor` must not reach the prototype.
-    const entries = Object.hasOwn(searchIndex.index, token)
+    // Own keys only: a token such as `constructor` must not reach the prototype.
+    const entries = Object.prototype.hasOwnProperty.call(
+      searchIndex.index,
+      token,
+    )
       ? searchIndex.index[token]
       : undefined;
     if (!Array.isArray(entries)) continue;
@@ -151,12 +154,33 @@ async function fetchWithDeadline<T>(
   }
 }
 
+/** How long a page that failed to load is not asked for again, so a broken network costs one deadline. */
+export const MANUAL_PAGE_RETRY_MS = 60_000;
+
+/** Waits for `promise` until `signal` aborts; the work behind the promise goes on. */
+function untilAborted<T>(
+  promise: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (!signal) return promise;
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new DOMException('Aborted', 'AbortError'));
+    if (signal.aborted) return abort();
+    signal.addEventListener('abort', abort, { once: true });
+    promise
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener('abort', abort));
+  });
+}
+
 /**
  * The manual on the docs site at `baseURL` (`.../<version>/<lang>/`): its search
  * index picks pages, and each page is fetched once as `<slug>.md` and kept.
  */
 export class HostedManual {
-  private readonly pages = new Map<string, Promise<ManualSection[]>>();
+  // A page's load is shared by every question that needs it, so no question's abort stops it.
+  private readonly pages = new Map<string, Promise<ManualSection[] | null>>();
+  private readonly failedAt = new Map<string, number>();
 
   constructor(
     readonly baseURL: string,
@@ -168,29 +192,60 @@ export class HostedManual {
     return this.searchIndex.documents.some((doc) => doc.slug === slug);
   }
 
-  /** A page's sections; a page that fails to load has none and is asked for again next time. */
-  sectionsOf(slug: string): Promise<ManualSection[]> {
-    let sections = this.pages.get(slug);
-    if (!sections) {
-      sections = this.loadPage(slug).catch(() => {
-        this.pages.delete(slug);
-        return [];
-      });
-      this.pages.set(slug, sections);
-    }
-    return sections;
+  /** A page's sections; `[]` when it failed to load in the last `MANUAL_PAGE_RETRY_MS`. */
+  async sectionsOf(
+    slug: string,
+    signal?: AbortSignal,
+  ): Promise<ManualSection[]> {
+    return (await untilAborted(this.pageOf(slug), signal)) ?? [];
   }
 
-  /** The best `limit` sections of the pages the site index ranks first, by BM25. */
-  async search(query: string, limit: number): Promise<ManualSection[]> {
-    const pages = await Promise.all(
-      rankManualPages(this.searchIndex, query).map((slug) =>
-        this.sectionsOf(slug),
-      ),
+  /**
+   * The best `limit` sections of the pages the site index ranks first, by BM25.
+   * `null` when pages were ranked but none of them could be loaded.
+   */
+  async search(
+    query: string,
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<ManualSection[] | null> {
+    const slugs = rankManualPages(this.searchIndex, query);
+    const pages = await untilAborted(
+      Promise.all(slugs.map((slug) => this.pageOf(slug))),
+      signal,
     );
-    return searchManual(createManualIndex(pages.flat()), query, limit).map(
+    const loaded = pages.filter((page) => page !== null);
+    if (slugs.length > 0 && loaded.length === 0) return null;
+    return searchManual(createManualIndex(loaded.flat()), query, limit).map(
       (hit) => hit.section,
     );
+  }
+
+  /** The shared load of a page; `null` when it failed, and for a while after. */
+  private pageOf(slug: string): Promise<ManualSection[] | null> {
+    const failedAt = this.failedAt.get(slug);
+    if (
+      failedAt !== undefined &&
+      Date.now() - failedAt < MANUAL_PAGE_RETRY_MS
+    ) {
+      return Promise.resolve(null);
+    }
+    let page = this.pages.get(slug);
+    if (!page) {
+      page = this.loadPage(slug).then(
+        (sections) => {
+          this.failedAt.delete(slug);
+          return sections;
+        },
+        () => {
+          this.pages.delete(slug);
+          this.failedAt.set(slug, Date.now());
+          return null;
+        },
+      );
+      this.pages.set(slug, page);
+    }
+    return page;
   }
 
   private async loadPage(slug: string): Promise<ManualSection[]> {

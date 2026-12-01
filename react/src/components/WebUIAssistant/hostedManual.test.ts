@@ -5,6 +5,7 @@
 import {
   HostedManual,
   MANUAL_FETCH_TIMEOUT_MS,
+  MANUAL_PAGE_RETRY_MS,
   loadHostedManual,
   parseDocsSearchIndex,
   rankManualPages,
@@ -191,7 +192,7 @@ describe('HostedManual', () => {
     const fetcher = fetcherFor();
     const manual = await loadHostedManual(BASE, fetcher);
     const hits = await manual.search('How do I mount folders?', 2);
-    expect(hits[0]).toMatchObject({
+    expect(hits?.[0]).toMatchObject({
       page: 'session_page',
       pageTitle: 'Sessions',
       heading: 'Mount folders',
@@ -216,15 +217,29 @@ describe('HostedManual', () => {
     ).toHaveLength(1);
   });
 
-  it('leaves out a page that fails and asks for it again on the next question', async () => {
-    const fetcher = fetcherFor({ session_page: PAGES.session_page });
-    const manual = await loadHostedManual(BASE, fetcher);
-    const hits = await manual.search('folder', 5);
-    expect(hits.every((hit) => hit.page === 'session_page')).toBe(true);
-    await manual.search('folder', 5);
-    expect(
-      fetcher.mock.calls.filter(([url]) => url === `${BASE}vfolder.md`),
-    ).toHaveLength(2);
+  it('answers from the pages that loaded when one of them fails', async () => {
+    const manual = await loadHostedManual(
+      BASE,
+      fetcherFor({ session_page: PAGES.session_page }),
+    );
+    const hits = await manual.search('mount a folder', 5);
+    expect(hits?.length).toBeGreaterThan(0);
+    expect(hits?.every((hit) => hit.page === 'session_page')).toBe(true);
+  });
+
+  it('reports the manual as unreadable when no ranked page loads', async () => {
+    const manual = await loadHostedManual(BASE, fetcherFor({}));
+    expect(await manual.search('mount a folder', 5)).toBeNull();
+  });
+
+  it('keeps an empty result for a query that ranks no page or matches no section', async () => {
+    const manual = await loadHostedManual(
+      BASE,
+      fetcherFor({ ...PAGES, deployment: 'Nothing related here.' }),
+    );
+    expect(await manual.search('kubernetes', 5)).toEqual([]);
+    // `token` ranks the deployment page, which loads but has no matching section here.
+    expect(await manual.search('token', 5)).toEqual([]);
   });
 
   it('takes the page title from the index when the page has none', async () => {
@@ -302,13 +317,94 @@ describe('fetch deadline', () => {
     const searching = manual.search('mount a folder', 5);
     await vi.advanceTimersByTimeAsync(MANUAL_FETCH_TIMEOUT_MS);
     const hits = await searching;
-    expect(hits.length).toBeGreaterThan(0);
-    expect(hits.every((hit) => hit.page === 'session_page')).toBe(true);
+    expect(hits?.length).toBeGreaterThan(0);
+    expect(hits?.every((hit) => hit.page === 'session_page')).toBe(true);
 
     stalled = false;
+    await vi.advanceTimersByTimeAsync(MANUAL_PAGE_RETRY_MS);
     const retried = await manual.sectionsOf('vfolder');
     expect(retried.map((section) => section.heading)).toContain(
       'Create a folder',
+    );
+  });
+});
+
+describe('failed page retry', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('does not ask for a failed page again until the retry delay passes', async () => {
+    let isDown = true;
+    const answers = fetcherFor();
+    const fetcher = vi.fn(async (url: string): Promise<Response> =>
+      isDown && url === `${BASE}vfolder.md`
+        ? response('Bad gateway', 502)
+        : answers(url),
+    );
+    const manual = new HostedManual(
+      BASE,
+      parseDocsSearchIndex(siteIndex),
+      fetcher,
+    );
+    const vfolderCalls = () =>
+      fetcher.mock.calls.filter(([url]) => url === `${BASE}vfolder.md`).length;
+
+    expect(await manual.sectionsOf('vfolder')).toEqual([]);
+    isDown = false;
+    await vi.advanceTimersByTimeAsync(MANUAL_PAGE_RETRY_MS - 1);
+    expect(await manual.sectionsOf('vfolder')).toEqual([]);
+    expect(vfolderCalls()).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await manual.sectionsOf('vfolder')).length).toBeGreaterThan(0);
+    expect(vfolderCalls()).toBe(2);
+  });
+});
+
+describe('abort', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('stops waiting on abort while the shared page load goes on for another question', async () => {
+    let release: (() => void) | undefined;
+    const answers = fetcherFor();
+    const fetcher = vi.fn((url: string): Promise<Response> =>
+      url === `${BASE}vfolder.md`
+        ? new Promise((resolve) => {
+            release = () => resolve(answers(url));
+          })
+        : answers(url),
+    );
+    const manual = new HostedManual(
+      BASE,
+      parseDocsSearchIndex(siteIndex),
+      fetcher,
+    );
+    const stop = new AbortController();
+    const stopped = manual.search('mount a folder', 5, stop.signal);
+    const other = manual.search('mount a folder', 5);
+    const rejected = expect(stopped).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    stop.abort();
+    await rejected;
+
+    release?.();
+    const hits = await other;
+    expect(hits?.some((hit) => hit.page === 'vfolder')).toBe(true);
+    expect(
+      fetcher.mock.calls.filter(([url]) => url === `${BASE}vfolder.md`),
+    ).toHaveLength(1);
+    // The aborted question left nothing behind: the page is cached, not marked failed.
+    expect((await manual.sectionsOf('vfolder')).length).toBeGreaterThan(0);
+  });
+
+  it('rejects at once when the question was already stopped', async () => {
+    const manual = await loadHostedManual(BASE, fetcherFor());
+    const stop = new AbortController();
+    stop.abort();
+    await expect(manual.search('folder', 5, stop.signal)).rejects.toMatchObject(
+      { name: 'AbortError' },
     );
   });
 });

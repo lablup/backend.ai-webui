@@ -13,7 +13,7 @@
 ## Context
 
 - **Previous copy**: Under ADR 0032 every build carried the manual's Markdown under `resources/manual/<lang>/`, about 2.4 MB across four languages. When the Assistant panel opened, `loadManual` fetched all 27 pages of one language and built a BM25 index over every section in the browser.
-- **Site search index**: The docs toolkit (`packages/backend.ai-docs-toolkit`) writes `search-index.json` next to the pages of each version and language. The site's search box ranks pages with it in `templates/assets/search.js`.
+- **Site search index**: The docs toolkit (`packages/backend.ai-docs-toolkit`) writes `search-index.json` next to the pages of each version and language. The site's search box ranks pages with it in `templates/assets/search.js`. The builder (`src/search-index-builder.ts`) counts a token in the page title three times, in a heading twice and in the body once, and indexes only the first 1,000 characters of a page's body.
 - **Markdown on the site**: Issue #11512 makes the docs site publish each page's Markdown source as `<slug>.md` next to `<slug>.html`, and answer `.md`, `.txt` and `.json` requests with `Access-Control-Allow-Origin: *`. This decision needs both.
 - **Measurements**: 18 questions in `en`, `ko`, `ja` and `th`, each asked as a natural question and as keywords, against the `next` channel of the docs site on 2026-12-01. A hit is the expected section among the top three results.
 
@@ -70,7 +70,8 @@ flowchart LR
 - **`HostedManual` surface**: `baseURL`, `searchIndex`, `hasPage(slug)`, `sectionsOf(slug)` and `search(query, limit)`, all in `hostedManual.ts`. The chat keeps one instance per base URL as the query's data.
 - **Fetch**: `HostedManual.sectionsOf` fetches `<base><slug>.md` and splits it into h1–h3 sections with `splitManualMarkdown` (`manualSearch.ts`).
 - **Deadline**: Every request for the search index or a page is aborted after `MANUAL_FETCH_TIMEOUT_MS` (8 seconds), body included, through an `AbortController`, because `AbortSignal.timeout` is newer than the build targets. A timed-out request counts as a failed one.
-- **Page cache**: `HostedManual` keeps each page's sections while the chat's query keeps its data, so the chat downloads a page once. A page that fails to load contributes no section, and the next question fetches it again.
+- **Page cache**: `HostedManual` keeps each page's sections while the chat's query keeps its data, so the chat downloads a page once. A page that fails to load contributes no section. For `MANUAL_PAGE_RETRY_MS` (60 seconds) after the failure no question asks for it again, so a broken network costs one deadline per page, not one per question; a later successful load clears the mark.
+- **Abort**: `search` and `sectionsOf` take the question's `AbortSignal`: the chat request's signal on the prompt-only path, the tool call's `abortSignal` on the tool path. An abort ends that question's wait, not the page load. The load is shared by every question that needs the page and runs to its deadline, so an abort neither marks the page as failed nor rejects another question's wait.
 - **Ranking**: `HostedManual.search` builds a BM25 index with `createManualIndex` over the sections of the three pages only, and returns the best sections with `searchManual`.
 - **Excerpt count**: Both paths ask `search` for `WEBUI_ASSISTANT_EXCERPT_COUNT` (5) sections (`webUIAssistantPrompt.ts`). The tool path returns at most 3 of them, each cut to 1500 characters, as ADR 0041 fixes.
 - **Current page**: The [prompt-only path](0041-webui-assistant-calls-page-webmcp-tools.md) also adds the section the help URL points at (`parseManualTarget` in `webUIAssistantPrompt.ts`): the section with the URL's anchor, or the page's first section. It replaces the fifth excerpt unless it is already among them. When that page is not among the three and the search index lists it, `pickExcerpts` in `WebUIAssistantChat.tsx` fetches it as well.
@@ -79,6 +80,7 @@ flowchart LR
 
 - **Tool path**: `toolSetOf` (`assistantToolChat.ts`) takes an optional `ManualSearchTool` (`{ search, lang }`) and offers `search_manual` only when the chat passes one, which it does once the search index loaded. Without it the chat sends `WEBUI_ASSISTANT_TOOL_PROFILE.systemPromptWithoutManual` (`webUIAssistantProfile.ts`) instead of the prompt that tells the model to call `search_manual`. The page tools stay.
 - **Prompt-only path**: `buildAssistantSystemPrompt` receives `excerpts: null` and writes its line saying the manual is not available.
+- **Unreadable pages**: When the search index ranks pages for a question but none of them loads, `HostedManual.search` returns `null` instead of `[]`. The tool returns `MANUAL_UNREADABLE` (`{ error: { code: 'manual_unavailable', message } }`), and the tool prompt tells the model to say the manual could not be read, never that it lacks the topic. The prompt-only path passes `excerpts: null`. A query that ranks no page, or whose pages load and match no section, stays an empty result.
 - **No warning**: The chat shows no banner when the search index is missing, because on an installation without internet access the banner would never go away.
 - **Retry**: A question asked after a failed load starts the load again. The question itself does not wait for it.
 
@@ -105,7 +107,9 @@ flowchart LR
 - **First panel open**: The Assistant downloads one search index of 24–57 KB gzip instead of a page list and 27 pages.
 - **Per question**: A question downloads only the pages among its three that the chat has not fetched yet.
 - **Hit rate**: Against the bundled copy, natural questions find the expected section 1–3 times fewer out of 18, and keyword queries as often or once more.
-- **No network path to the docs site**: An installation without internet access, behind a Content-Security-Policy whose `connect-src` leaves out `https://webui.docs.backend.ai` (the production policy in `CSP.md` lists only the deployment's own hosts), or on a docs version published before #11512 gets no manual search. The Assistant still answers and still acts through the page tools. `CSP.md` adds `https://webui.docs.backend.ai` to `connect-src` in its recommended policy, with the reason it is not a CSS-exfil sink.
+- **No network path to the docs site**: An installation without internet access, or behind a Content-Security-Policy whose `connect-src` leaves out `https://webui.docs.backend.ai`, gets no manual search. The Assistant still answers and still acts through the page tools. `CSP.md`'s recommended policy includes the host in `connect-src`, with the reason it is not a CSS-exfil sink.
+- **Older docs versions**: On a docs version published before #11512 the search index loads but no `<slug>.md` page does, so every question gets the unreadable result of Decision 4.
+- **Ranking depth**: Text deep in a long page does not influence which pages are picked, because the search index holds only the first 1,000 characters of each page's body.
 - **Manual updates**: A release build reads its own `major.minor` manual from the site, so a manual fix published to that version reaches installed WebUIs without a WebUI release.
 - **Tokenizer copy**: `tokenizeLikeDocsSite` copies the tokenizer in the toolkit's `search.js`. A change to one without the other makes page ranking disagree with the search index.
 
