@@ -346,26 +346,37 @@ every step below is described, not executed. Steps, in order:
    FR-3392, FR-3238 all follow it). Type **Epic**, falling back to Task when
    the org has no Epic type.
 
-   The body stays short. The PRs go in a collapsed `<details>` list with
-   each line in a code span: a bare `#N` (the subject's own `(#N)` scope
-   included) adds a cross-reference to that PR's timeline (the v26.10.0
-   train listed 655), and an open list pushes the sub-issues panel a long
-   scroll down. The repository is public, so the body names the
+   The body stays short: the PRs go in one collapsed `<details>` group per
+   kind (new features, bug fixes, refactoring, the rest), newest first, each
+   line `- #N <subject without its type(scope): prefix>`. An open list of
+   every PR (the v26.10.0 train had 655) pushes the sub-issues panel a long
+   scroll down; folded, the reader opens the group they need. Each `#N`
+   adds a "mentioned" entry to that PR's timeline, which the team accepted
+   for clickable links. The repository is public, so the body names the
    kickoff thread without linking it, and nothing from the Teams subject is
    copied in.
 
    ```bash
+   D=$(mktemp -d)
    N_COMMITS=$(jq '.commits | length' /tmp/release-risk.json)
-   # one line per distinct PR, whole line in a code span so no #N links
-   PR_LINES=$(jq -r '[.commits[] | select(.pr)] | unique_by(.pr)[]
-     | "- `#\(.pr) \(.subject | sub(" \\(#[0-9]+\\)$"; "") | gsub("`"; "'"'"'"))`"' \
-     /tmp/release-risk.json)
-   N_PRS=$(grep -c '^- ' <<<"$PR_LINES")
+   # one <details> per kind; $l holds the four group labels in order
+   cat > "$D/groups.jq" <<'JQ'
+   def group: {feat: $l[0], fix: $l[1], refactor: $l[2]}[.type] // $l[3];
+   [.commits[] | select(.pr)] | unique_by(.pr | tonumber) | reverse as $p
+   | $l[] as $g
+   | [$p[] | select(group == $g)] | select(length > 0)
+   | "<details>\n<summary>\($g) (\(length))</summary>\n\n"
+     + (map("- #\(.pr) \(.subject | sub("^[A-Za-z0-9-]+(\\([^)]*\\))?!?: *"; "") | sub(" \\(#[0-9]+\\)$"; ""))") | join("\n"))
+     + "\n\n</details>\n"
+   JQ
+   PR_GROUPS=$(jq -r -f "$D/groups.jq" /tmp/release-risk.json \
+     --argjson l '["New features","Bug fixes","Refactoring","Docs, tests and chores"]')
+   # the compare link needs a ref GitHub knows: HEAD / origin/main → main
+   case "$TO" in HEAD|origin/main) LINK_TO=main ;; *) LINK_TO=${TO#origin/} ;; esac
    R=https://github.com/lablup/backend.ai-webui
    TYPE=Epic
    gh api orgs/lablup/issue-types --jq '.[].name' | grep -qx Epic || TYPE=Task
 
-   D=$(mktemp -d)
    printf 'Final Train to v%s' "$VERSION" > "$D/en-title"
    cat > "$D/en-body" <<EOF
    Release train for v$VERSION. Bugs found during release testing are
@@ -376,21 +387,16 @@ every step below is described, not executed. Steps, in order:
    Kickoff thread: the v$VERSION Final Train thread in the internal Teams.
    Risk digest at kickoff: see the thread reply posted alongside this issue.
 
-   ## Changes in this train ($FROM → $TO)
-   - Commits: [$FROM...$TO]($R/compare/$FROM...$TO) ($N_COMMITS at kickoff)
+   ## Changes in this train ($FROM → $LINK_TO)
+   - Commits: [$FROM...$LINK_TO]($R/compare/$FROM...$LINK_TO) ($N_COMMITS at kickoff)
 
-   <details>
-   <summary>PRs in this train ($N_PRS)</summary>
-
-   $PR_LINES
-
-   </details>
+   $PR_GROUPS
    EOF
    ```
 
-   `$TO` in the compare link is a branch or tag GitHub knows (`main`, not
-   `HEAD` or `origin/main`). Write the Korean title and body
-   (`$D/ko-title`, `$D/ko-body`) with the same content, then create the
+   Write the Korean title and body (`$D/ko-title`, `$D/ko-body`) with the
+   same content (run the jq again with `["새 기능","버그 수정","리팩터링","문서, 테스트, 기타"]`
+   for the group labels; the PR lines stay English), then create the
    issue through the `fw:issue-i18n` protocol: register both languages
    first, and pass `-F body=@"$D/gh-body"` whose last line is the marker:
 
@@ -402,10 +408,19 @@ every step below is described, not executed. Steps, in order:
 
 3. **Put it in the current iteration** of Project 41 so it shows on the
    board: `gh project item-add 41 --owner lablup --url "$ISSUE_URL"`, then set
-   its iteration field (named `Sprint`) to the current iteration
-   (`gh project field-list 41 --owner lablup` for the field id, its
-   `configuration.iterations` for the iteration id, `gh project item-edit`
-   to set it).
+   its iteration field (named `Sprint`) to the current iteration. `gh
+   project field-list` returns no iteration ids; read them with GraphQL
+   (the iteration whose `startDate` + `duration` days contains today):
+
+   ```bash
+   FIELD=$(gh project field-list 41 --owner lablup --format json \
+     --jq '.fields[] | select(.name=="Sprint") | .id')
+   gh api graphql -f query='query($f:ID!){node(id:$f){... on ProjectV2IterationField{
+     configuration{iterations{id title startDate duration}}}}}' -f f="$FIELD" \
+     --jq '.data.node.configuration.iterations[]'
+   gh project item-edit --project-id <project id> --id <item id> \
+     --field-id "$FIELD" --iteration-id <iteration id>
+   ```
 
    Then link the issue's own Teams thread back to the kickoff thread. n8n
    fills the members-only `Teams thread` issue field with a new thread when
