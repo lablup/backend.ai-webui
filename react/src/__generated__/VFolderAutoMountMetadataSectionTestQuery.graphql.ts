@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e57bec0987de45e34120d0b1d58f4235>>
+ * @generated SignedSource<<8978658b6913fbfc949fa7cd5df47a40>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -253,7 +253,6 @@ return {
                     "name": "node",
                     "plural": false,
                     "selections": [
-                      (v3/*: any*/),
                       (v2/*: any*/),
                       {
                         "alias": null,
@@ -289,7 +288,8 @@ return {
                         "kind": "ScalarField",
                         "name": "mountPermission",
                         "storageKey": null
-                      }
+                      },
+                      (v3/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -306,7 +306,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "2ff467a8f0f5bcab688a84586f2499f3",
+    "cacheID": "09bd8a4de1245cfd2476b2ebd8de1429",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -424,7 +424,7 @@ return {
     },
     "name": "VFolderAutoMountMetadataSectionTestQuery",
     "operationKind": "query",
-    "text": "query VFolderAutoMountMetadataSectionTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...VFolderAutoMountMetadataSectionFragment\n    id\n  }\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  metadata {\n    name\n  }\n  accessControl {\n    ownershipType\n  }\n  ownership {\n    userId\n    projectId\n    creatorId\n    creatorEmail\n    project {\n      basicInfo {\n        type\n      }\n      id\n    }\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  vfolderAutoMounts(limit: 1) {\n    edges {\n      node {\n        id\n        entityId\n        scopeType\n        scopeId\n        mountDestination\n        subpath\n        mountPermission\n        ...VFolderAutoMountSettingModalFragment\n      }\n    }\n  }\n}\n"
+    "text": "query VFolderAutoMountMetadataSectionTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...VFolderAutoMountMetadataSectionFragment\n    id\n  }\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  metadata {\n    name\n  }\n  accessControl {\n    ownershipType\n  }\n  ownership {\n    userId\n    projectId\n    creatorId\n    creatorEmail\n    project {\n      basicInfo {\n        type\n      }\n      id\n    }\n  }\n  vfolderAutoMounts(limit: 1) {\n    edges {\n      node {\n        entityId\n        scopeType\n        scopeId\n        mountDestination\n        subpath\n        mountPermission\n        ...VFolderAutoMountSettingModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n"
   }
 };
 })();

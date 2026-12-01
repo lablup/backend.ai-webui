@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<92a3e8982c2f0f04dc7923cefd4f29be>>
+ * @generated SignedSource<<f3f8f6474cc8bdfe05a6a2420812d8d8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,9 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type MountPermission = "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
 export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type VFolderAutoMountScopeType = "PROJECT" | "USER" | "%future added value";
 export type VFolderOwnershipType = "GROUP" | "USER" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type VFolderAutoMountMetadataSectionFragment$data = {
@@ -31,7 +33,19 @@ export type VFolderAutoMountMetadataSectionFragment$data = {
     readonly projectId: string | null | undefined;
     readonly userId: string | null | undefined;
   };
-  readonly " $fragmentSpreads": FragmentRefs<"VFolderNodesV2AutoMountCellFragment">;
+  readonly vfolderAutoMounts: {
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly entityId: string;
+        readonly mountDestination: string;
+        readonly mountPermission: MountPermission;
+        readonly scopeId: string;
+        readonly scopeType: VFolderAutoMountScopeType;
+        readonly subpath: string;
+        readonly " $fragmentSpreads": FragmentRefs<"VFolderAutoMountSettingModalFragment">;
+      };
+    }>;
+  } | null | undefined;
   readonly " $fragmentType": "VFolderAutoMountMetadataSectionFragment";
 };
 export type VFolderAutoMountMetadataSectionFragment$key = {
@@ -39,19 +53,21 @@ export type VFolderAutoMountMetadataSectionFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"VFolderAutoMountMetadataSectionFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "VFolderAutoMountMetadataSectionFragment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -161,15 +177,91 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "VFolderNodesV2AutoMountCellFragment"
+      "alias": null,
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 1
+        }
+      ],
+      "concreteType": "VFolderAutoMountConnection",
+      "kind": "LinkedField",
+      "name": "vfolderAutoMounts",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "VFolderAutoMountEdge",
+          "kind": "LinkedField",
+          "name": "edges",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "VFolderAutoMount",
+              "kind": "LinkedField",
+              "name": "node",
+              "plural": false,
+              "selections": [
+                (v0/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "scopeType",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "scopeId",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "mountDestination",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "subpath",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "mountPermission",
+                  "storageKey": null
+                },
+                {
+                  "args": null,
+                  "kind": "FragmentSpread",
+                  "name": "VFolderAutoMountSettingModalFragment"
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "vfolderAutoMounts(limit:1)"
     }
   ],
   "type": "VFolder",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "af649adbe646d6afbd277b211aed53cb";
+(node as any).hash = "cf939d48b51775da1bb092e70c241ed2";
 
 export default node;

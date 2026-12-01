@@ -5,9 +5,6 @@
 import type { VFolderAutoMountMetadataSectionDeleteMutation } from '../__generated__/VFolderAutoMountMetadataSectionDeleteMutation.graphql';
 import type { VFolderAutoMountMetadataSectionFragment$key } from '../__generated__/VFolderAutoMountMetadataSectionFragment.graphql';
 import type { VFolderAutoMountMetadataSectionPermissionQuery } from '../__generated__/VFolderAutoMountMetadataSectionPermissionQuery.graphql';
-import VFolderNodesV2AutoMountCellFragment, {
-  type VFolderNodesV2AutoMountCellFragment$key,
-} from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
 import VFolderAutoMountSettingModal, {
@@ -74,17 +71,24 @@ const VFolderAutoMountMetadataSection: React.FC<
             }
           }
         }
-        ...VFolderNodesV2AutoMountCellFragment
+        vfolderAutoMounts(limit: 1) {
+          edges {
+            node {
+              entityId
+              scopeType
+              scopeId
+              mountDestination
+              subpath
+              mountPermission
+              ...VFolderAutoMountSettingModalFragment
+            }
+          }
+        }
       }
     `,
     vfolderFrgmt,
   );
-  const { vfolderAutoMounts } =
-    useFragment<VFolderNodesV2AutoMountCellFragment$key>(
-      VFolderNodesV2AutoMountCellFragment,
-      vfolder,
-    );
-  const autoMount = vfolderAutoMounts?.edges[0]?.node ?? null;
+  const autoMount = vfolder.vfolderAutoMounts?.edges[0]?.node ?? null;
 
   // ADR 0042: a personal project's folder auto-mounts for its user, any other
   // project folder for its project; null when the project cannot be read.
