@@ -5877,6 +5877,7 @@
         "session.ResourceGroup",
         "session.SessionType",
         "session.launcher.AIAccelerator",
+        "session.launcher.Accelerator",
         "session.launcher.AcceleratorDedicatedImages",
         "session.launcher.AcceleratorNotSupportedByImage",
         "session.launcher.AcceleratorTypeNotSupportedByImage",
