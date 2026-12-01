@@ -292,7 +292,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
           <BAIFlex gap="xs" align="center">
             <AutoUpdateFetchKeyButton
               settingId="deployment-detail"
-              defaultAutoUpdateDelay={10_000}
+              defaultAutoUpdateDelay={15_000}
               loading={isPendingRefetch}
               value=""
               onChange={onRefetch}
