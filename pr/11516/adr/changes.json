@@ -1,0 +1,57 @@
+{
+  "base": "main",
+  "head": "feat/gh-11513-assistant-manual-from-docs-site",
+  "baseSha": "871797ad88d74bc226870598ff699e2761f0b7e9",
+  "headSha": "2bea479116234d914513e360921ca8cd34e7e8b0",
+  "adrs": [
+    {
+      "id": "0032",
+      "status": "removed",
+      "title": "User manual Markdown served by the WebUI",
+      "files": {
+        "en": {
+          "path": "adr/0032-user-manual-markdown-served-by-the-webui.md",
+          "status": "removed"
+        },
+        "ko": {
+          "path": "adr/0032-user-manual-markdown-served-by-the-webui.ko.md",
+          "status": "removed"
+        }
+      }
+    },
+    {
+      "id": "0041",
+      "status": "modified",
+      "title": "WebUI Assistant tool calls through the page's WebMCP tools",
+      "files": {
+        "en": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0041-webui-assistant-calls-page-webmcp-tools.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0045",
+      "status": "added",
+      "title": "User manual read from the hosted docs site",
+      "files": {
+        "en": {
+          "path": "adr/0045-user-manual-read-from-the-hosted-docs-site.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0045-user-manual-read-from-the-hosted-docs-site.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
