@@ -314,7 +314,8 @@ is where a wrong parse gets caught — one confirm, not two.
 
 Runs **in addition to** the normal digest flow, sharing its confirm gate. The
 thread URL is **required** here even though `--dry-run` normally waives it —
-the issue embeds it, and version inference reads it — and under `--dry-run`
+version inference reads it (a dry run too, to show the version it would
+use) and the kickoff reply goes there — and under `--dry-run`
 every step below is described, not executed. Steps, in order:
 
 1. **Duplicate scan first.** An existing train for the same version is reused,
@@ -340,33 +341,95 @@ every step below is described, not executed. Steps, in order:
 2. **Create the issue — after explicit user confirmation.** Creating an issue
    is outward-facing: show the exact title, type, and body you are about to
    submit and ask (AskUserQuestion) before every creation — no batch
-   pre-approval, one confirm per issue. Type **Task**, exact title format
+   pre-approval, one confirm per issue. Exact title format
    `Final Train to v$VERSION` — the team greps for this shape (FR-3663,
-   FR-3392, FR-3238 all follow it). The body lists the PRs in the range — one
-   line per distinct `commits[].pr` from the report JSON, `- #N subject` —
-   so the train is readable without the digest:
+   FR-3392, FR-3238 all follow it). Type **Epic**, falling back to Task when
+   the org has no Epic type.
+
+   The body stays short: the PRs go in one collapsed `<details>` group per
+   kind (new features, bug fixes, refactoring, the rest), newest first, each
+   line `- #N <subject without its type(scope): prefix>`. An open list of
+   every PR (the v26.10.0 train had 655) pushes the sub-issues panel a long
+   scroll down; folded, the reader opens the group they need. Each `#N`
+   adds a "mentioned" entry to that PR's timeline, which the team accepted
+   for clickable links. The repository is public, so the body names the
+   kickoff thread without linking it, and nothing from the Teams subject is
+   copied in.
 
    ```bash
-   ISSUE_URL=$(gh api -X POST repos/lablup/backend.ai-webui/issues \
-     -f title="Final Train to v$VERSION" -f type=Task \
-     -f body="Release train for v$VERSION. Bugs found during release testing are
+   D=$(mktemp -d)
+   N_COMMITS=$(jq '.commits | length' /tmp/release-risk.json)
+   # one <details> per kind; $l holds the four group labels in order
+   cat > "$D/groups.jq" <<'JQ'
+   def group: {feat: $l[0], fix: $l[1], refactor: $l[2]}[.type] // $l[3];
+   [.commits[] | select(.pr)] | unique_by(.pr | tonumber) | reverse as $p
+   | $l[] as $g
+   | [$p[] | select(group == $g)] | select(length > 0)
+   | "<details>\n<summary>\($g) (\(length))</summary>\n\n"
+     + (map("- #\(.pr) \(.subject | sub("^[A-Za-z0-9-]+(\\([^)]*\\))?!?: *"; "") | sub(" \\(#[0-9]+\\)$"; ""))") | join("\n"))
+     + "\n\n</details>\n"
+   JQ
+   PR_GROUPS=$(jq -r -f "$D/groups.jq" /tmp/release-risk.json \
+     --argjson l '["New features","Bug fixes","Refactoring","Docs, tests and chores"]')
+   # the compare link needs a ref GitHub knows: HEAD / origin/main → main
+   case "$TO" in HEAD|origin/main) LINK_TO=main ;; *) LINK_TO=${TO#origin/} ;; esac
+   R=https://github.com/lablup/backend.ai-webui
+   TYPE=Epic
+   gh api orgs/lablup/issue-types --jq '.[].name' | grep -qx Epic || TYPE=Task
+
+   printf 'Final Train to v%s' "$VERSION" > "$D/en-title"
+   cat > "$D/en-body" <<EOF
+   Release train for v$VERSION. Bugs found during release testing are
    linked here: **blocked by** (issue dependency) for release blockers, a \`#N\`
    mention for non-blocking findings. The stable tag is cut when no blocking
    issue is open.
 
-   Kickoff thread: $TEAMS_URL
+   Kickoff thread: the v$VERSION Final Train thread in the internal Teams.
    Risk digest at kickoff: see the thread reply posted alongside this issue.
 
-   ## PRs in this train ($FROM → $TO)
-   $PR_LINES" --jq .html_url)
+   ## Changes in this train ($FROM → $LINK_TO)
+   - Commits: [$FROM...$LINK_TO]($R/compare/$FROM...$LINK_TO) ($N_COMMITS at kickoff)
+
+   $PR_GROUPS
+   EOF
+   ```
+
+   Write the Korean title and body (`$D/ko-title`, `$D/ko-body`) with the
+   same content (run the jq again with `["새 기능","버그 수정","리팩터링","문서, 테스트, 기타"]`
+   for the group labels; the PR lines stay English), then create the
+   issue through the `fw:issue-i18n` protocol: register both languages
+   first, and pass `-F body=@"$D/gh-body"` whose last line is the marker:
+
+   ```bash
+   ISSUE_URL=$(gh api -X POST repos/lablup/backend.ai-webui/issues \
+     -f title="$(cat "$D/en-title")" -f type="$TYPE" \
+     -F body=@"$D/gh-body" --jq .html_url)
    ```
 
 3. **Put it in the current iteration** of Project 41 so it shows on the
    board: `gh project item-add 41 --owner lablup --url "$ISSUE_URL"`, then set
-   its `Iteration` field to the current iteration (`gh project field-list 41
-   --owner lablup` for the field and iteration ids, `gh project item-edit` to
-   set it). The Teams thread is already in the body — there is no separate
-   link step.
+   its iteration field (named `Sprint`) to the current iteration. `gh
+   project field-list` returns no iteration ids; read them with GraphQL
+   (the iteration whose `startDate` + `duration` days contains today):
+
+   ```bash
+   FIELD=$(gh project field-list 41 --owner lablup --format json \
+     --jq '.fields[] | select(.name=="Sprint") | .id')
+   gh api graphql -f query='query($f:ID!){node(id:$f){... on ProjectV2IterationField{
+     configuration{iterations{id title startDate duration}}}}}' -f f="$FIELD" \
+     --jq '.data.node.configuration.iterations[]'
+   gh project item-edit --project-id <project id> --id <item id> \
+     --field-id "$FIELD" --iteration-id <iteration id>
+   ```
+
+   Then link the issue's own Teams thread back to the kickoff thread. n8n
+   fills the members-only `Teams thread` issue field with a new thread when
+   the issue opens, so a member coming from GitHub lands there, not in the
+   kickoff thread. Read the field (`fw:github-issue-workflow`, "The Teams
+   thread") and reply on that thread with one line,
+   `<a href="$TEAMS_URL">v$VERSION Final Train kickoff thread</a>` — Teams is
+   internal, so the link may go there. An empty field means n8n has not run
+   yet: say so in the report and skip this reply.
 
 4. **Post the kickoff reply** into the thread: the digest as usual, prefixed
    with the train header:
