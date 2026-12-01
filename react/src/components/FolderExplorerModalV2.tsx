@@ -44,7 +44,6 @@ import VFolderTextFileEditorModal from './VFolderTextFileEditorModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { ResizeHandle, useResizable } from '@lablup/ui-common/Resizable';
 import { VStack } from '@lablup/ui-common/Stack';
-import { ErrorState } from '@lablup/ui-common/components/ErrorState';
 import {
   BAISkeleton,
   BAIFileExplorer,
@@ -67,7 +66,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -774,37 +772,21 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
           },
         }}
         headerContent={
-          <ErrorBoundary
-            key={shownVFolderID}
-            fallbackRender={({ error, resetErrorBoundary }) => (
-              <ErrorState
-                title={t('errorBoundary.Title')}
-                message={
-                  (error as Error)?.message || t('error.UnexpectedError')
-                }
-                primaryAction={{
-                  label: t('button.Retry'),
-                  onClick: resetErrorBoundary,
-                }}
+          <Suspense
+            fallback={
+              <BAISkeleton
+                variant="input"
+                size="small"
+                width="min(100%, 320px)"
               />
-            )}
+            }
           >
-            <Suspense
-              fallback={
-                <BAISkeleton
-                  variant="input"
-                  size="small"
-                  width="min(100%, 320px)"
-                />
-              }
-            >
-              {shownVFolderID ? (
-                <FolderExplorerHeaderContent vfolderID={shownVFolderID} />
-              ) : (
-                <span />
-              )}
-            </Suspense>
-          </ErrorBoundary>
+            {shownVFolderID ? (
+              <FolderExplorerHeaderContent vfolderID={shownVFolderID} />
+            ) : (
+              <span />
+            )}
+          </Suspense>
         }
         closeLabel={t('button.Close')}
         bodyRef={bodyRef}

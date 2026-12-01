@@ -15,7 +15,7 @@
 ## Decision
 
 - **Lint**: `packages/eslint-config-bai/react.js`의 `nullFallbackErrorBoundaryRestrictions`가 `*ErrorBoundary`의 `fallback={null}`과, `null`을 반환하는 `fallbackRender`·`FallbackComponent`를 거부한다. React와 BUI가 모두 사용하고, 이를 끄는 파일은 없다.
-- **Region**: `BAIErrorBoundary`를 쓰고, 기존 `key`·`resetKeys`·`onError`는 그대로 둔다. `EmptyState`가 너무 큰 곳(modal header, popover)에서는 `ErrorBoundary`가 ui-common `ErrorState`를 render하고, `button.Retry` action이 `resetErrorBoundary`를 호출한다.
+- **Region**: `BAIErrorBoundary`를 쓰고, 기존 `key`·`resetKeys`·`onError`는 그대로 둔다. `EmptyState`가 너무 큰 곳(popover)에서는 `ErrorBoundary`가 ui-common `ErrorState`를 render하고, `button.Retry` action이 `resetErrorBoundary`를 호출한다.
 - **Placement**: region은 이웃 없이 혼자 실패할 수 있을 때만 자신의 boundary를 가진다. 데이터를 가져오는 component마다 boundary가 필요하지는 않다.
 - **그 밖의 것**: inline piece(field 하나, button 하나, link 하나), event handler, opener, tour, banner는 자신의 boundary를 갖지 않는다.
 

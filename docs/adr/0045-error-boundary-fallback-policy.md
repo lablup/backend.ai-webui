@@ -15,7 +15,7 @@
 ## Decision
 
 - **Lint**: `nullFallbackErrorBoundaryRestrictions` in `packages/eslint-config-bai/react.js` rejects `fallback={null}` on an `*ErrorBoundary`, and a `fallbackRender` or `FallbackComponent` that returns `null`. React and BUI both use it, and no file disables it.
-- **Region**: `BAIErrorBoundary`, keeping any existing `key`, `resetKeys` and `onError`. Where its `EmptyState` is too large (a modal header, a popover), an `ErrorBoundary` renders ui-common `ErrorState` with a `button.Retry` action that calls `resetErrorBoundary`.
+- **Region**: `BAIErrorBoundary`, keeping any existing `key`, `resetKeys` and `onError`. Where its `EmptyState` is too large (a popover), an `ErrorBoundary` renders ui-common `ErrorState` with a `button.Retry` action that calls `resetErrorBoundary`.
 - **Placement**: A region gets its own boundary only when it can fail without its neighbours. Not every data-fetching component needs one.
 - **Everything else**: An inline piece (one field, one button, one link), an event handler, an opener, a tour or a banner has no boundary of its own.
 
