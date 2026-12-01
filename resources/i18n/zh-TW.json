@@ -4599,7 +4599,6 @@
     "EndpointUnreachable": "無法連線到 {{url}}。",
     "ExampleShareFolder": "如何共用資料夾？",
     "ExampleStartSession": "如何啟動工作階段？",
-    "ManualUnavailable": "無法載入使用者手冊，回答可能不夠準確。",
     "MessageCopied": "已複製",
     "Model": "模型",
     "ModelLoading": "正在連線模型…",

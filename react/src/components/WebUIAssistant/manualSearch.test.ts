@@ -5,14 +5,12 @@
 import {
   createManualIndex,
   splitManualMarkdown,
-  manualSectionURL,
   searchManual,
   tokenize,
-  type AssistantManual,
 } from './manualSearch';
+import { manualSectionURL, type ManualSection } from './manualSection';
 
-const manual: AssistantManual = {
-  lang: 'en',
+const manual: { sections: ManualSection[] } = {
   sections: [
     {
       page: 'vfolder',
@@ -63,7 +61,7 @@ describe('tokenize', () => {
 });
 
 describe('searchManual', () => {
-  const index = createManualIndex(manual);
+  const index = createManualIndex(manual.sections);
 
   it('ranks the section whose heading matches the question first', () => {
     const hits = searchManual(index, 'How do I mount a folder in my session?');

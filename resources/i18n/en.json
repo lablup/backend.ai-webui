@@ -4580,7 +4580,6 @@
     "EndpointUnreachable": "Cannot reach {{url}}.",
     "ExampleShareFolder": "How do I share a folder?",
     "ExampleStartSession": "How do I start a session?",
-    "ManualUnavailable": "The user manual could not be loaded, so answers may be less accurate.",
     "MessageCopied": "Copied",
     "Model": "Model",
     "ModelLoading": "Connecting to the model…",

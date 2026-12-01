@@ -4597,7 +4597,6 @@
     "EndpointUnreachable": "Không thể kết nối tới {{url}}.",
     "ExampleShareFolder": "Làm thế nào để chia sẻ một thư mục?",
     "ExampleStartSession": "Làm thế nào để bắt đầu một phiên?",
-    "ManualUnavailable": "Không thể tải hướng dẫn sử dụng nên câu trả lời có thể kém chính xác hơn.",
     "MessageCopied": "Đã sao chép",
     "Model": "Mô hình",
     "ModelLoading": "Đang kết nối tới mô hình…",

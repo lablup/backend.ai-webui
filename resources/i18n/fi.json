@@ -4596,7 +4596,6 @@
     "EndpointUnreachable": "Kohteeseen {{url}} ei saada yhteyttä.",
     "ExampleShareFolder": "Miten jaan kansion?",
     "ExampleStartSession": "Miten aloitan istunnon?",
-    "ManualUnavailable": "Käyttöopasta ei voitu ladata, joten vastaukset voivat olla epätarkempia.",
     "MessageCopied": "Kopioitu",
     "Model": "Malli",
     "ModelLoading": "Yhdistetään malliin…",
