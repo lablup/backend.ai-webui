@@ -1,6 +1,6 @@
 {
   "name": "backend-ai-webui-react",
-  "version": "26.10.0-alpha.4",
+  "version": "26.11.0-alpha.0",
   "private": true,
   "type": "module",
   "dependencies": {
