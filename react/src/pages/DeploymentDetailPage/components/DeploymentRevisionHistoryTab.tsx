@@ -10,7 +10,6 @@ import {
 } from '../../../__generated__/DeploymentRevisionHistoryTabListQuery.graphql';
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
 import { App } from '../../../app-shim';
-import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import FolderLink from '../../../components/FolderLink';
 import { convertToOrderBy } from '../../../helper';
@@ -992,29 +991,27 @@ const DeploymentRevisionHistoryTab: React.FC<
       />
       {comparedIds.length === 2 ? (
         // A failed pair leaves the URL, so the same pair can be opened again.
-        <BAIErrorBoundary key={comparedIds.join(',')} onError={closeCompare}>
-          <Suspense fallback={null}>
-            <RevisionCompareFromUrl
-              deploymentId={deploymentId}
-              fieldIds={comparedIds}
-              currentRevisionId={currentRevisionId}
-              deployingRevisionId={deployingRevisionId}
-              showsUnchanged={queryParams.showUnchanged}
-              onShowsUnchangedChange={(showUnchanged) =>
-                setQueryParams({ showUnchanged: showUnchanged || null })
+        <Suspense fallback={null}>
+          <RevisionCompareFromUrl
+            deploymentId={deploymentId}
+            fieldIds={comparedIds}
+            currentRevisionId={currentRevisionId}
+            deployingRevisionId={deployingRevisionId}
+            showsUnchanged={queryParams.showUnchanged}
+            onShowsUnchangedChange={(showUnchanged) =>
+              setQueryParams({ showUnchanged: showUnchanged || null })
+            }
+            applyDisabledReasonOf={applyDisabledReasonOf}
+            onApply={async (revision) => {
+              const success = await handleRollback(revision);
+              if (success) {
+                closeCompare();
+                setSelectedRevisions([]);
               }
-              applyDisabledReasonOf={applyDisabledReasonOf}
-              onApply={async (revision) => {
-                const success = await handleRollback(revision);
-                if (success) {
-                  closeCompare();
-                  setSelectedRevisions([]);
-                }
-              }}
-              onClose={closeCompare}
-            />
-          </Suspense>
-        </BAIErrorBoundary>
+            }}
+            onClose={closeCompare}
+          />
+        </Suspense>
       ) : null}
       {/* Local Suspense around the lazily-mounted modal so its lazy form
           selects (preset / vfolder / runtime variant `useLazyLoadQuery`)

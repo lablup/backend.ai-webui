@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
-import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import DatePickerISO from '../../components/DatePickerISO';
 import EnvVarFormList, {
   sanitizeSensitiveEnv,
@@ -1059,9 +1058,7 @@ const SessionLauncherPageContent: React.FC<{
                   title={t('session.launcher.Environments')}
                   hidden={currentStepKey !== 'environment'}
                 >
-                  <BAIErrorBoundary>
-                    <ImageEnvironmentSelectFormItems />
-                  </BAIErrorBoundary>
+                  <ImageEnvironmentSelectFormItems />
                   <Form.Item label={t('session.launcher.EnvironmentVariable')}>
                     <EnvVarFormList
                       name={'envvars'}
