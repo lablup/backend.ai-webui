@@ -78,7 +78,7 @@ flowchart LR
 
 - Measurements of 2026-12-01 on `main` at `8396b2f460`: `build:web --optimize-images` output, and sharp encodings of the English screenshots.
 - Decision date: 2026-12-01.
-- Related: [ADR 0029](0029-user-manual-images-in-git-lfs.md), [ADR 0032](0032-user-manual-markdown-served-by-the-webui.md).
+- Related: [ADR 0029](0029-user-manual-images-in-git-lfs.md), [ADR 0045](0045-user-manual-read-from-the-hosted-docs-site.md).
 
 ## Glossary
 

@@ -78,7 +78,7 @@ flowchart LR
 
 - 2026-12-01에 `main`의 `8396b2f460`에서 측정: `build:web --optimize-images`의 출력, 영어 스크린샷의 sharp 인코딩.
 - 결정일: 2026-12-01.
-- 관련: [ADR 0029](0029-user-manual-images-in-git-lfs.ko.md), [ADR 0032](0032-user-manual-markdown-served-by-the-webui.ko.md).
+- 관련: [ADR 0029](0029-user-manual-images-in-git-lfs.ko.md), [ADR 0045](0045-user-manual-read-from-the-hosted-docs-site.ko.md).
 
 ## 용어
 
