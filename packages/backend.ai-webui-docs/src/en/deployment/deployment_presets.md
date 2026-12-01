@@ -4,7 +4,7 @@
 
 A **Deployment Preset** is a reusable, administrator-curated bundle of deployment settings — image, runtime, resource slots, cluster mode, environment variables, startup command, replica count, visibility, and other defaults — that end users can apply when they create a model deployment from a storage folder. Presets let administrators publish a small set of vetted, known-good deployment shapes (for example, *vLLM-GPU-Large* or *SGLang-CPU-Small*) so that end users can deploy a model without having to choose every advanced field from scratch.
 
-![](../images/deployment_preset_list.png)
+![](../images/deployment_preset_list.webp)
 
 :::info
 This page lives under the **Administration** section because only administrators can create, edit, and delete deployment presets. End users cannot manage presets themselves, but they can **apply** any preset that has been published to their project when they deploy a model. The two halves of this page reflect that split: [Managing Deployment Presets](#managing-deployment-presets) describes the admin workflow, and [Using a Preset When Deploying a Model](#using-a-preset-when-deploying-a-model) describes the end-user workflow. Preset-aware revision creation is also documented on the [Deployments](#model-serving) page.
@@ -40,7 +40,7 @@ Each preset stores the following deployment defaults:
 
 Only administrators can create, edit, or delete deployment presets. Administrators manage them from the **Deployment Presets** tab on the Admin Deployments page, at `/admin/deployments`.
 
-![](../images/admin_deployment_preset_list.png)
+![](../images/admin_deployment_preset_list.webp)
 
 The list view shows each preset with key fields. From this list, administrators can:
 
@@ -106,9 +106,9 @@ Older flat links such as `/admin-deployments/deployment-presets/new` still work 
    - **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** and **Args (JSON)**.
    - **Model Definition** (optional): A switch in the card header turns the model definition on. When it is on, fill in **Model Name** and **Model Path** — both required — and, optionally, expand the **Metadata** section for the served model's title, author, version, license, description, task, category, architecture, framework, and labels.
 
-   ![=800px](../images/deployment_preset_create_modal.png)
+   ![=800px](../images/deployment_preset_create_modal.webp)
 
-   ![=768px](../images/deployment_preset_service_configuration.png)
+   ![=768px](../images/deployment_preset_service_configuration.webp)
 
 3. On the **Review** step, check the summary and click `Create` to save. A success notification confirms the preset has been created.
 
@@ -136,7 +136,7 @@ The remaining cards summarize **Resources** (resource slots, resource options, c
 
    The **Runtime** row appears when you create a preset **and** when you edit one, matching the fact that the runtime is editable on step 1 in both cases. Use it to confirm which runtime the preset will use before you save.
 
-![=800px](../images/deployment_preset_review_step.png)
+![=800px](../images/deployment_preset_review_step.webp)
 
 :::note[Required parameters in presets]
 Administrators can mark individual Runtime Parameters as required. Required parameters display a red asterisk (★) next to the label. The save button stays disabled until all required parameters are filled in. Required parameter validation applies even to parameters on unvisited tabs.
@@ -152,7 +152,7 @@ The **Enable Health Check** toggle also applies to the vLLM/SGLang Advanced Mode
 2. The preset form opens at `/admin/deployments/deployment-presets/{presetId}/edit` with the preset's current values pre-filled. The steps and sections are identical to the create flow, including the **Runtime Parameters** section for vLLM and SGLang runtimes.
 3. Adjust the fields as needed. On the **Review** step, confirm the summary — including the **Runtime** row — and click `Save` to store your changes.
 
-![](../images/deployment_preset_edit_wizard.png)
+![](../images/deployment_preset_edit_wizard.webp)
 
 Editing a preset only changes the defaults for **future** deployments. Existing deployments that were already created from this preset are not modified.
 
@@ -172,7 +172,7 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 
 The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the **Runtime Parameters** tabs that users fill in when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
 
-![](../images/runtime_variant_preset_list.png)
+![](../images/runtime_variant_preset_list.webp)
 
 Above the table sit a property filter (**Name**, **Runtime**), a refresh button, and the **Create Parameter** button. The **Runtime** value is chosen from a dropdown of the runtimes defined on this server instead of being typed as an ID, and the resulting filter tag shows the runtime's name. The following columns are shown by default:
 
@@ -193,7 +193,7 @@ Above the table sit a property filter (**Name**, **Runtime**), a refresh button,
 
 Click **Create Parameter** above the table to open the **Create Parameter** modal, or the edit button on a row to open **Edit Parameter** with the current values pre-filled. The runtime variant of an existing parameter cannot be changed.
 
-![=720px](../images/deployment_create_parameter_modal.png)
+![=720px](../images/deployment_create_parameter_modal.webp)
 
 The modal contains the following fields, in the order they appear:
 
@@ -241,7 +241,7 @@ End users apply a deployment preset through the **VFolder Deploy** modal, which 
    - When health check is enabled in the preset: the card shows **Enabled** along with the configured Path, Interval, Max Retries, Max Wait Time, Expected Status Code, and Startup Grace Period.
    - When health check is disabled: the card shows **Disabled**.
 
-   ![](../images/vfolder_deploy_preset_detail.png)
+   ![](../images/vfolder_deploy_preset_detail.webp)
 
 4. From the detail view, choose how to proceed:
 
@@ -269,7 +269,7 @@ If the auto-selected resource preset is the right one for your workload, leave i
 
 Both the user-facing preset list and the admin preset list support **clickable tag chips** that filter the list to presets sharing the clicked tag.
 
-![](../images/deployment_preset_tag_filter.png)
+![](../images/deployment_preset_tag_filter.webp)
 
 1. Locate a preset row that has the tag you want to filter by.
 2. Click the tag chip on that row.

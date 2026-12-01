@@ -14,14 +14,14 @@ navTitle: 연산 세션
 
 사용자 계정으로 로그인 후 좌측 메뉴의 `세션`을 클릭하여 세션 페이지로 이동합니다. '세션 페이지'는 새로운 연산 세션을 시작하거나 이미 실행 중인 연산 세션을 관리할 때 사용할 수 있습니다.
 
-![](../images/sessions_page.png)
+![](../images/sessions_page.webp)
 
 세션 목록의 구성과 필터링 방법은
 [세션 목록 보기](#session-list-view-and-refresh) 섹션을 참고하세요.
 
 새로운 연산 세션을 시작하려면 `세션 시작` 버튼을 클릭하세요.
 
-![](../images/launch_session_type.png)
+![](../images/launch_session_type.webp)
 
 <a id="session-type"></a>
 
@@ -44,7 +44,7 @@ navTitle: 연산 세션
     - 연산 세션 시작 시점을 지정할 수 있습니다. 다만, 시작 시점에 반드시 연산 세션이 자원을 할당받을 수 있는 것은 아닙니다(자원 부족 등의 이유로 PENDING 상태에 계속 머물 수 있습니다). 시작 시점 이전에는 자원이 있어도 연산 세션을 스케줄링 하지 않는 개념으로 이해하는 것이 정확합니다.
     - 배치 작업 최대 실행 시간: 배치 작업의 최대 실행 시간을 설정합니다. 지정된 시간이 초과되면 세션이 자동으로 종료됩니다.
 
-    ![](../images/session_type_batch.png)
+    ![](../images/session_type_batch.webp)
 
 <a id="session-naming-rule"></a>
 
@@ -52,11 +52,11 @@ navTitle: 연산 세션
 
 다른 사용자를 위한 세션을 생성하려면, 슈퍼 관리자는 사용자 페이지에서 **이 사용자로 이용하기** 작업을 사용합니다.
 
-![](../images/admin_user_act_as_menu.png)
+![](../images/admin_user_act_as_menu.webp)
 
 작업을 확인하면 선택한 사용자의 권한과 화면으로 동작하는 새 탭이 열리므로, 그 탭에서 생성한 세션은 해당 사용자의 세션이 되며 작업 내용은 두 계정 모두로 감사로그에 기록됩니다. **이용 종료**를 클릭하면 원래 계정으로 돌아갑니다.
 
-![](../images/act_as_banner.png)
+![](../images/act_as_banner.webp)
 
 <a id="environments-and-resource-allocation"></a>
 
@@ -65,7 +65,7 @@ navTitle: 연산 세션
 
 다음 페이지로 진행하려면 아래쪽의 `다음` 버튼을 클릭하거나, 우측의 `실행 환경 & 자원 할당` 버튼을 클릭하십시오. 추가 설정 없이 세션을 생성하려면 `검토로 건너뛰기` 버튼을 누르십시오. 이 경우, 다른 페이지의 설정은 모두 기본값을 사용하게 됩니다.
 
-![=708px](../images/launch_session_environments_and_resource.png)
+![=708px](../images/launch_session_environments_and_resource.webp)
 
 ### 실행 환경
 
@@ -77,7 +77,7 @@ navTitle: 연산 세션
 - 환경 이름 (선택사항): 연산 세션에 사용할 이미지의 이름을 지정할 수 있습니다. 환경 설정에 따라 이 설정이 사용 불가능할 수도 있습니다.
 - 환경 변수 설정: 사용자에게 보다 편리한 작업 환경을 제공하기 위해, Backend.AI는 세션 생성 시 환경 변수 설정을 지원합니다. 이 기능을 통해 사용자는 환경 변수 설정 대화 상자에서 변수 이름과 값을 입력하여 `PATH` 등의 환경 변수를 추가할 수 있습니다.
 
-  ![=700px](../images/launch_session_environments.png)
+  ![=700px](../images/launch_session_environments.webp)
 
 ### 자원 할당
 
@@ -85,7 +85,7 @@ navTitle: 연산 세션
 - 자원 그룹: 연산 세션을 생성할 자원 그룹을 지정합니다. 자원 그룹은 각 사용자가 접근할 수 있는 호스트 서버를 묶은 단위이며, 주로 같은 종류의 GPU 자원을 보유하고 있는 서버들을 하나의 자원 그룹으로 설정합니다. 관리자는 서버를 종류별로 구분하여 자원 그룹으로 묶고, 사용자가 사용할 수 있는 자원 그룹의 종류를 지정할 수 있습니다. 사용자는 관리자가 허가한 자원 그룹 서버에만 연산 세션을 생성할 수 있습니다. 자원 그룹이 여러 개인 경우 원하는 그룹을 선택할 수 있지만, 하나만 있는 경우에는 변경할 수 없습니다.
 - 자원 프리셋: 이 템플릿은 연산 세션에 할당할 CPU, 메모리, GPU 등의 자원 세트를 미리 정의해 둔 것입니다. 관리자는 미리 자주 사용하는 자원 설정을 정의할 수 있습니다. 숫자 입력을 조정하거나 슬라이더를 움직이면 원하는 자원량을 할당할 수 있습니다.
 
-  ![=700px](../images/launch_session_resource.png)
+  ![=700px](../images/launch_session_resource.webp)
 
   각 항목의 의미는 다음과 같습니다. `도움 (?)` 버튼을 클릭하면 자세한 정보를 확인할 수 있습니다.
 
@@ -93,7 +93,7 @@ navTitle: 연산 세션
   * 메모리: 컴퓨터 메모리는 임시 저장 영역입니다. 중앙 처리 장치 (CPU)에 필요한 데이터와 명령들을 보관하는 역할을 합니다. 머신 러닝 워크로드를 처리할 때 GPU를 연산 장치로 사용하는 경우, GPU 메모리의 두 배 이상의 메모리를 할당해야 합니다. 그렇지 않으면 GPU의 유휴 시간이 증가하여 성능이 저하됩니다.
   * 공유 메모리: 연산 세션에 할당할 공유 메모리의 용량 (GB). RAM에 설정된 메모리 중 일부를 떼어 공유 메모리로 사용합니다. 따라서, RAM에 지정된 양보다 클 수 없습니다.
   * AI 가속기: AI 가속기 (GPU 및 NPU)는 기계 학습과 관련된 행렬 / 벡터 계산에 적합합니다. AI 가속기는 훈련 및 인퍼런스 알고리즘을 몇 배나 가속화하여 기계 학습 워크로드의 실행 시간을 몇 주에서 며칠로 줄입니다.
-  ![=700px](../images/launch_session_resource_2.png)
+  ![=700px](../images/launch_session_resource_2.webp)
 
 :::note
 일부 AI 가속기는 **통합 메모리**를 사용합니다. 전용 메모리를 별도로 갖지 않고
@@ -121,7 +121,7 @@ navTitle: 연산 세션
     자세한 내용은 [Backend.AI 클러스터 연산 세션 개요](#backendai-cluster-compute-session)를
     참고하세요.
 
-    ![=652px](../images/cluster_mode.png)
+    ![=652px](../images/cluster_mode.webp)
 
 :::note
 에이전트 선택 기능은 서버 환경에 따라 표시되지 않을 수 있습니다.
@@ -131,7 +131,7 @@ navTitle: 연산 세션
 
   Backend.AI는 `nthreads-var` 내부 제어 변수에 대한 설정 UI를 제공합니다. Backend.AI는 기본적으로 이 값을 세션의 CPU 코어 수와 동일하게 설정하며, 이는 일반적인 고성능 컴퓨팅 워크로드를 가속하는 효과가 있습니다. 그러나 일부 멀티 스레드 워크로드에서는 OpenMP를 사용하는 여러 프로세스가 동시에 실행되어 비정상적으로 많은 스레드가 생성되고 성능이 크게 저하될 수 있습니다. 이 문제를 해결하려면 스레드 수를 1 또는 2로 설정하면 됩니다.
 
-![=700px](../images/session_hpc_optimization.png)
+![=700px](../images/session_hpc_optimization.webp)
 
 <a id="data-and-storage"></a>
 <a id="session-mounts"></a>
@@ -143,7 +143,7 @@ navTitle: 연산 세션
 
 연산 세션이 삭제되면 내부 데이터도 기본적으로 함께 삭제됩니다. 그러나 마운트된 폴더에 저장된 데이터는 보존됩니다. 마운트된 폴더의 데이터는 다른 연산 세션을 생성할 때 다시 마운트하여 재사용할 수도 있습니다.
 
-![=700px](../images/launch_session_data.png)
+![=700px](../images/launch_session_data.webp)
 
 폴더 선택기에서 연산 세션에 마운트할 스토리지 폴더를 지정합니다.
 
@@ -154,7 +154,7 @@ navTitle: 연산 세션
 
 행 끝의 제거(`X`) 버튼을 클릭하면 해당 폴더를 마운트 목록에서 제외할 수 있습니다. 폴더 이름을 클릭하면 폴더 탐색기를 사용할 수 있습니다. 자세한 내용은 [폴더 탐색](#explore-folder) 섹션을 참고하세요.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
 자동으로 마운트되는 폴더는 행 아래에 `자동 마운트 폴더`로 표시되며, 별도로 선택할 필요가 없습니다.
 
@@ -171,7 +171,7 @@ navTitle: 연산 세션
 - 사전 개방 포트 설정: 연산 세션에서 사전 개방 포트를 설정할 수 있는 인터페이스를 제공합니다. 자세한 내용은 [세션 생성 전 사전 개방 포트 추가 방법](#set-preopen-ports)을 참고하세요.
 
 
-![=700px](../images/launch_session_network.png)
+![=700px](../images/launch_session_network.webp)
 
 <a id="confirm-and-launch"></a>
 
@@ -182,7 +182,7 @@ navTitle: 연산 세션
 
 마지막 페이지에서는 이전 페이지에서 설정한 연산 세션 환경, 자원 할당량, 마운트 정보, 설정된 환경 변수, 사전 개방 포트 등의 정보를 확인할 수 있습니다. 설정을 검토한 후 `시작` 버튼을 클릭하여 세션을 실행합니다. 각 카드 우측 상단에 있는 `수정` 버튼을 클릭하면 해당 페이지로 이동하여 설정을 변경할 수 있습니다.
 
-![=708px](../images/launch_session_confirm.png)
+![=708px](../images/launch_session_confirm.webp)
 
 동일한 설정으로 여러 세션을 한 번에 시작하려면 `시작` 버튼 옆의 더보기(`...`)
 아이콘을 클릭하여 드롭다운 메뉴를 열고 **복수 세션 동시 시작**을 선택합니다.
@@ -190,9 +190,9 @@ navTitle: 연산 세션
 폼에 표시된 자원으로 독립적으로 생성됩니다. `시작` 버튼을 단순히 클릭하면 기본
 값으로 한 개의 세션만 시작됩니다.
 
-![](../images/session_start_multiple_dropdown.png)
+![](../images/session_start_multiple_dropdown.webp)
 
-![=750px](../images/session_start_dropdown.png)
+![=750px](../images/session_start_dropdown.webp)
 
 :::note
 동시 세션 생성은 시스템 정책에 의해 제한됩니다. 요청한 총 세션 수가 남은 동시 세션
@@ -202,22 +202,22 @@ navTitle: 연산 세션
 
 설정에 문제가 있는 경우, 다음과 같이 오류가 표시됩니다. 설정을 수정하려면 `수정` 버튼을 클릭하십시오.
 
-![=700px](../images/launch_session_error_card.png)
+![=700px](../images/launch_session_error_card.webp)
 
 폴더 마운트 없이 시작 버튼을 클릭하면, 아무 폴더를 마운트하지 않았다는 경고 대화 상자가 나타납니다. 폴더를 마운트할 필요가 없는 경우, 경고 대화 상자의 `시작` 버튼을 클릭하여 세션을 생성합니다.
 
-![=400px](../images/no_folder_notification_dialog.png)
+![=400px](../images/no_folder_notification_dialog.webp)
 
 새로운 연산 세션이 **실행 중** 탭에 추가되면, 화면 우측 하단에 알림이 나타납니다. 알림의 좌측 하단 영역에는 세션 상태가 표시되고, 우측 하단 영역에는 앱 대화 상자 열기, 터미널 실행, 컨테이너 로그 보기, 세션 종료 버튼이 포함되어 있습니다. 헤더의 **알림** 을 클릭하여 이 세션 생성 알림을 다시 볼 수도 있습니다.
 
-![](../images/session_created.png)
+![](../images/session_created.webp)
 
 
-![=384px](../images/session_notification.png)
+![=384px](../images/session_notification.webp)
 
 가장 왼쪽에 있는 앱 대화 상자 버튼을 클릭하면, 사용 가능한 앱 서비스를 확인할 수 있습니다.
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 
 ### 최근 기록
@@ -225,9 +225,9 @@ navTitle: 연산 세션
 
 `세션 런처` 페이지는 세션을 생성하기 위한 다양한 옵션을 제공합니다. `최근 기록` 기능은 이전에 생성한 세션의 정보를 기억합니다.
 
-![](../images/recent_history.png)
+![](../images/recent_history.webp)
 
-![](../images/recent_history_modal.png)
+![](../images/recent_history_modal.webp)
 
 `최근 기록` 모달에는 가장 최근에 생성된 5개의 세션 정보가 저장됩니다. 세션 이름을 클릭하면 세션 생성의 마지막 단계인 `검토 및 시작` 페이지로 이동합니다. 각 항목의 이름을 변경하거나 고정하여 편리하게 접근할 수 있습니다.
 
@@ -258,7 +258,7 @@ navTitle: 연산 세션
 섹션을 참고하세요. 그리드 보기는 테이블과 동일한 타입 탭, **실행 중** / **종료됨**
 전환 버튼, 속성 필터를 사용하므로 목록을 먼저 좁힌 다음 보기 모드를 전환할 수 있습니다.
 
-![](../images/session_resource_grid.png)
+![](../images/session_resource_grid.webp)
 
 그리드에서 각 세션은 작은 셀로 이루어진 판 형태로 표시되며, 셀의 색상은 해당 세션의
 실시간 자원 사용률을 나타냅니다. 사용률이 50% 미만이면 기본 색상, 50% 이상 80% 미만
@@ -303,13 +303,13 @@ navTitle: 연산 세션
 
 '커널' 섹션의 '호스트명' 옆에 있는 `로그` 버튼을 클릭하면 해당 커널의 로그를 직접 확인할 수 있습니다.
 
-![=799px](../images/session_detail.png)
+![=799px](../images/session_detail.webp)
 
 Backend.AI는 `PENDING`, `TERMINATED` 또는 `CANCELLED` 상태의 세션에 대해 추가 정보를 제공합니다. 사용 가능한 경우 `정보` 버튼을 클릭하여 세부 사항을 확인할 수 있습니다.
 
 세션 상세 정보 패널의 세션 상태 태그 옆에 시계 아이콘 버튼이 표시됩니다. 이 아이콘을 클릭하면 세션 스케줄링 기록 모달이 열리며, 해당 세션에 대해 시스템이 내린 모든 스케줄링 결정의 상세 로그를 확인할 수 있습니다. 자세한 내용은 [세션 스케줄링 기록](#session-scheduling-history) 섹션을 참고하세요.
 
-![](../images/session_scheduling_history_button.png)
+![](../images/session_scheduling_history_button.webp)
 
 <a id="preemption-statuses"></a>
 
@@ -339,7 +339,7 @@ Backend.AI는 `PENDING`, `TERMINATED` 또는 `CANCELLED` 상태의 세션에 대
 
 세션 스케줄링 기록 모달은 연산 세션의 내부 스케줄링 과정을 투명하게 보여줍니다. 세션이 거쳐간 모든 스케줄링 단계의 상세 기록을 표시하며, 상태 전환, 결과, 재시도 횟수, 발생한 오류 등의 정보를 포함합니다. 이 기능은 세션이 지연되거나, `PENDING` 상태에 머물러 있거나, 시작에 실패한 원인을 파악하는 데 특히 유용합니다.
 
-![](../images/session_scheduling_history_modal.png)
+![](../images/session_scheduling_history_modal.webp)
 
 #### 필터 바
 
@@ -380,7 +380,7 @@ Backend.AI는 `PENDING`, `TERMINATED` 또는 `CANCELLED` 상태의 세션에 대
 
 일부 기록에는 세부 단계가 포함되어 있습니다. 세부 단계가 있는 경우, 행 왼쪽에 확장 화살표가 표시됩니다. 이를 클릭하면 해당 스케줄링 단계의 개별 세부 단계를 보여주는 중첩 테이블이 나타납니다.
 
-![](../images/session_scheduling_history_substeps.png)
+![](../images/session_scheduling_history_substeps.webp)
 
 세부 단계 테이블에는 다음 컬럼이 포함됩니다:
 
@@ -411,7 +411,7 @@ Backend.AI는 `PENDING`, `TERMINATED` 또는 `CANCELLED` 상태의 세션에 대
 
 **감사로그** 탭은 세션 상세 정보 패널 하단에 **커널** 탭과 나란히 표시됩니다. 상태 변경, 자원 수정, 관리 작업 등 세션에 대해 수행된 모든 작업의 시간순 기록을 제공하며, 각 작업을 수행한 사람과 수행 시각을 함께 표시합니다.
 
-![=799px](../images/session_audit_log.png)
+![=799px](../images/session_audit_log.webp)
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 :::note
@@ -447,7 +447,7 @@ Backend.AI는 `PENDING`, `TERMINATED` 또는 `CANCELLED` 상태의 세션에 대
 
 이미 실행 중인 연산 세션을 어떻게 사용하고 관리하는지 살펴봅시다. 세션 상세 정보 패널 우측 상단의 첫 번째 아이콘을 클릭하여 앱 런처를 열면 해당 세션에서 사용할 수 있는 앱 서비스가 표시됩니다.
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 
 :::note
@@ -463,28 +463,28 @@ Backend.AI는 `PENDING`, `TERMINATED` 또는 `CANCELLED` 상태의 세션에 대
 
 Jupyter Notebook 을 클릭해봅시다.
 
-![](../images/jupyter_app.png)
+![](../images/jupyter_app.webp)
 
 새로운 창이 뜨면서 Jupyter Notebook 이 실행되는 것을 확인할 수 있습니다. 이 Notebook 은 실행 중인 연산 세션 내부에서 생성된 것으로, 별다른 설정 없이 버튼 클릭만으로 손쉽게 사용할 수 있습니다. 또한, 연산 세션이 기본적으로 제공하는 언어 환경 및 라이브러리를 그대로 활용할 수 있어 별도의 패키지 설치 과정이 필요 없습니다. 자세한 Jupyter Notebook 사용법은 공식 문서 등을 참고하시기 바랍니다.
 
 우측 상단의 NEW 버튼을 클릭한 후 Backend.AI 용 Notebook 을 선택하면 새로운 코드를 입력할 수 있는 ipynb 창이 뜹니다.
 
-![=404px](../images/backendai_notebook_menu.png)
+![=404px](../images/backendai_notebook_menu.webp)
 
 이 창에서 세션 환경에 맞는 코드를 입력하고 실행해볼 수 있습니다. 코드는 Backend.AI 서버를 구성하는 노드 중 연산 세션이 실제로 생성된 노드에서 실행이 되며, 로컬 머신에는 별도 환경을 구성할 필요가 없습니다.
 
-![](../images/notebook_code_execution.png)
+![](../images/notebook_code_execution.webp)
 
 창을 닫으면 Notebook 파일 탐색기에서 `Untitled.ipynb` 파일을 확인할 수 있습니다. 여기서 생성된 파일은 세션이 종료되면 함께 삭제됩니다. 세션이 종료된 후에도 파일을 보존하는 방법은 데이터 및 폴더 섹션에서 설명합니다.
 
-![](../images/untitled_ipynb_created.png)
+![](../images/untitled_ipynb_created.webp)
 
 
 ## 웹 터미널 활용
 
 이 섹션에서는 웹 터미널 사용 방법을 설명합니다. 터미널 아이콘(두 번째 버튼)을 클릭하면 컨테이너의 ttyd 앱을 사용할 수 있습니다. 새 창에 터미널이 나타나며, 다음 그림과 같이 쉘 명령을 실행하여 연산 세션에 접근할 수 있습니다. 명령에 익숙하다면 다양한 Linux 명령을 쉽게 실행할 수 있습니다. Jupyter Notebook 에서 확인한 `Untitled.ipynb` 파일이 `ls` 명령으로도 나열되는 것을 볼 수 있습니다. 이는 두 앱이 동일한 컨테이너 환경에서 실행되고 있음을 보여줍니다.
 
-![](../images/session_terminal.png)
+![](../images/session_terminal.webp)
 
 만약 여기서 파일을 만들면 앞서 띄운 Jupyter Notebook 에서 즉시 그 파일을 확인할 수 있습니다. 반대로, Jupyter Notebook 에서 편집한 파일의 변경 사항도 터미널에서 바로 확인할 수 있습니다. 같은 연산 세션을 사용하고 있기 때문입니다.
 
@@ -495,7 +495,7 @@ Jupyter Notebook 을 클릭해봅시다.
 
 세션 상세 정보 패널에서 `컨테이너 로그 보기` 아이콘을 클릭하면 연산 세션의 로그를 조회할 수 있습니다.
 
-![](../images/session_log.png)
+![](../images/session_log.webp)
 
 로그 창의 로그 영역 위에는 다음 컨트롤이 제공됩니다.
 
@@ -511,7 +511,7 @@ Jupyter Notebook 을 클릭해봅시다.
 
 활성 세션의 이름을 변경할 수 있습니다. 세션 상세 정보 패널에서 `수정` 버튼을 클릭하여 세션 이름을 변경하세요. 새 세션 이름도 [세션 이름 작성 규칙](#session-naming-rule)을 따라야 합니다.
 
-![](../images/session_renaming.png)
+![](../images/session_renaming.webp)
 
 
 <a id="delete_session"></a>
@@ -520,7 +520,7 @@ Jupyter Notebook 을 클릭해봅시다.
 
 특정 세션을 종료하려면 빨간색 전원 버튼을 클릭한 후 대화 상자에서 `종료` 버튼을 클릭하십시오. 연산 세션이 종료되면 연산 세션 내부의 폴더에 있는 데이터가 함께 삭제되므로, 데이터를 마운트된 폴더로 옮기거나 처음부터 마운트된 폴더에 업로드하는 것을 권장합니다.
 
-![=520px](../images/session_destroy_dialog.png)
+![=520px](../images/session_destroy_dialog.webp)
 
 <a id="idleness-checks"></a>
 
@@ -532,7 +532,7 @@ Backend.AI는 최대 세션 수명 시간, 네트워크 트래픽 기반 유휴 
 세션을 종료하기까지 남은 시간과 함께 표시됩니다. 이 항목은 세션이 실행 중이고 유휴 상태 검사
 중 하나 이상에 남은 시간이 표시될 때 나타나며 남은 시간이 며칠이든 몇 분이든 관계없습니다.
 
-![=718px](../images/idle_checks_column.png)
+![=718px](../images/idle_checks_column.webp)
 
 각 항목의 의미는 다음과 같습니다. **자원 수거 상태** 레이블 옆의 물음표(`?`) 아이콘을 클릭하면
 각 항목에 대한 자세한 설명이 담긴 대화 상자가 열립니다.
@@ -590,9 +590,9 @@ Backend.AI는 최대 세션 수명 시간, 네트워크 트래픽 기반 유휴 
 반면 시간이 넉넉히 남아 있는 동안에는 배지가 이미 위험 단계를 나타내고 있어도 태그에 색상이
 나타나지 않습니다.
 
-![](../images/session_reclamation_status_column.png)
+![](../images/session_reclamation_status_column.webp)
 
-![=436px](../images/session_reclamation_status_popover.png)
+![=436px](../images/session_reclamation_status_popover.webp)
 
 <a id="how-to-add-environment-variable-before-creating-a-session"></a>
 
@@ -602,7 +602,7 @@ Backend.AI는 최대 세션 수명 시간, 네트워크 트래픽 기반 유휴 
 
 더 많은 환경 변수를 추가하고 싶을 경우, 입력 필드 첫번째 행의 오른쪽에 있는 `+ 환경 변수 추가` 버튼을 클릭하면 됩니다. 또한 환경 변수를 지우고 싶을 경우, 지우고자 하는 행의 `-` 버튼을 클릭하면 됩니다.
 
-![=700px](../images/launch_session_env.png)
+![=700px](../images/launch_session_env.webp)
 
 환경 변수 명과 값을 같은 행의 입력 필드에 입력할 수 있습니다.
 
@@ -614,13 +614,13 @@ Backend.AI는 컨테이너 시작 전 사전 개방 포트를 설정하는 것�
 
 사전 개방 포트를 추가하려면 쉼표(,)나 공백으로 구분하여 여러 값을 입력할 수 있습니다.
 
-![=700px](../images/preopen-ports-config.png)
+![=700px](../images/preopen-ports-config.webp)
 
 해당 다이얼로그에서 사전 개방 포트를 추가하거나, 작성한 사전 개방 포트를 갱신, 삭제할 수 있습니다. 더욱 자세한 설명이 필요한 경우, 다이얼로그 헤더 부분에 있는 `도움말 (?)` 버튼을 클릭해주세요.
 
 입력란에 1024 ~ 65535 사이의 포트값을 입력한 뒤, 엔터 키를 누르세요. 각 포트는 쉼표(,)로 구분되며, 여러 포트를 설정할 수 있습니다. 설정된 사전 개방 포트값은 세션 앱 런처에서 확인할 수 있습니다.
 
-![](../images/session_app_launcher.png)
+![](../images/session_app_launcher.webp)
 
 
 :::note
@@ -634,7 +634,7 @@ Backend.AI는 컨테이너 시작 전 사전 개방 포트를 설정하는 것�
 
 Backend.AI는 "세션을 이미지로 변환" 기능을 지원합니다. `RUNNING` 상태의 세션을 커밋하면 세션의 현재 상태가 새로운 이미지로 저장됩니다. 세션 상세 정보 패널에서 `커밋` 버튼(네 번째 아이콘)을 클릭하면 세션 정보가 표시된 대화 상자가 열립니다. 세션 이름을 입력한 후 세션을 새 이미지로 변환할 수 있습니다. 세션 이름은 4자에서 32자 사이여야 하며, 영숫자, 하이픈(`-`) 또는 밑줄(`_`)만 포함할 수 있습니다.
 
-![](../images/push_session_to_customized_image.png)
+![](../images/push_session_to_customized_image.webp)
 
 입력 필드에 세션 이름을 입력한 후 `PUSH SESSION TO CUSTOMIZED IMAGE` 버튼을 클릭합니다. 이 방법으로 생성된 커스텀 이미지는 향후 세션 생성 시 사용할 수 있습니다. 그러나 이미지 커밋 시 컨테이너에 마운트된 디렉토리는 외부 자원으로 간주되어 최종 이미지에 포함되지 않습니다. `/home/work`는 마운트 폴더(스크래치 디렉토리)이므로 포함되지 않는다는 점을 기억하세요.
 
@@ -652,11 +652,11 @@ Backend.AI는 "세션을 이미지로 변환" 기능을 지원합니다. `RUNNIN
 
 진행 중인 세션을 이미지로 변환하면, 새 세션을 생성할 때 세션 런처의 실행 환경에서 이 이미지를 선택할 수 있습니다. 이 이미지는 다른 사용자에게 노출되지 않으며, 현재 세션 상태를 그대로 계속 사용하려는 경우에 유용합니다. 변환된 이미지에는 `Customized<세션 이름>` 태그가 지정됩니다.
 
-![=674px](../images/select_customized_image.png)
+![=674px](../images/select_customized_image.webp)
 
 향후 세션 생성을 위해 환경 이름을 수동으로 입력하려면, 복사 아이콘을 누릅니다.
 
-![=512px](../images/copy_customized_image.png)
+![=512px](../images/copy_customized_image.webp)
 
 
 ## 웹 터미널 고급 사용법
@@ -697,7 +697,7 @@ tmux는 유용한 기능을 많이 제공하지만, 처음 사용하는 사용�
 
 tmux의 주요 장점은 하나의 터미널 창에서 여러 쉘을 실행하고 사용할 수 있다는 것입니다. `Ctrl-B` 키를 누른 후 `c` 를 누르면 새로운 쉘 환경이 나타납니다. 이전 창은 현재 시점에서는 보이지 않지만 종료된 것은 아닙니다. `Ctrl-B` 를 누른 후 `w` 를 누르면 tmux에서 현재 열려 있는 쉘 목록이 표시됩니다. `0:` 으로 시작하는 쉘이 초기 쉘 환경이고, `1:` 으로 시작하는 쉘이 방금 생성한 쉘입니다. 위/아래 키를 사용하여 쉘 간에 이동할 수 있습니다. 커서를 `0:` 쉘에 놓고 Enter 키를 눌러 선택합니다.
 
-![](../images/tmux_multi_session_pane.png)
+![](../images/tmux_multi_session_pane.webp)
 
 이와 같이 웹 터미널 내에서 여러 쉘 환경을 사용할 수 있습니다. 현재 쉘을 종료하려면 `exit` 명령을 입력하거나 `Ctrl-B x` 키를 누른 후 `y` 를 입력합니다.
 

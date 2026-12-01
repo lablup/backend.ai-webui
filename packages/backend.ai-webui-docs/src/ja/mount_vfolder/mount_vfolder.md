@@ -17,7 +17,7 @@ Backend.AIは、コンピュートセッション作成時にストレージフ�
 このドロップダウンから1つ以上のフォルダを選択すると、選択したフォルダがマウントするフォルダの一覧に追加されます。
 このドキュメントでは、`user1-ml-test` と `user2-vfolder` の2つのフォルダをマウントしてセッションを作成する方法を説明します。
 
-![](../images/create_session_with_folders.png)
+![](../images/create_session_with_folders.webp)
 
 
 :::note
@@ -39,9 +39,9 @@ Backend.AIは、コンピュートセッション作成時にストレージフ�
 作成されたセッションで、セッション名をクリックして詳細情報ドロワーを開きます。そして、「ターミナルアプリを実行」アイコンボタン（右上の右から2番目）をクリックしてターミナルアプリを開きます。または通知からターミナルアプリを開くこともできます。
 `ls` コマンドを実行すると、`user1-ml-test` フォルダと `user2-vfolder` フォルダがホームディレクトリ配下にマウントされていることを確認できます。
 
-![](../images/execute_terminal_app.png)
+![](../images/execute_terminal_app.webp)
 
-![](../images/execute_terminal_app2.png)
+![](../images/execute_terminal_app2.webp)
 
 
 :::note
@@ -62,7 +62,7 @@ Backend.AIは、計算セッションが削除される際にフォルダー内�
 `user2-vfolder` の配下に `test_file` を作成します。
 ファイルの内容は \"file inside user2-vfolder\" とします。
 
-![=682px](../images/mounted_folders_in_terminal.png)
+![=682px](../images/mounted_folders_in_terminal.webp)
 
 `user2-vfolder` に対して `ls` コマンドを実行すると、ファイルが正常に作成されたことを確認できます。
 ファイルの内容は `cat` コマンドで確認できます。
@@ -71,7 +71,7 @@ Backend.AIは、計算セッションが削除される際にフォルダー内�
 `user2-vfolder` フォルダを見つけ、ファイルエクスプローラーを開いて `test_file` が存在することを確認します。
 「名前」列のファイルの行に表示される「ダウンロード」ボタンをクリックしてファイルをローカルマシンにダウンロードし、ファイルを開いて内容が \"file inside user2-vfolder\" であることを確認します。
 
-![](../images/download_file_from_folder.png)
+![](../images/download_file_from_folder.webp)
 
 コンピュートセッションを作成するときにマウントされたフォルダでファイル管理を行うと、ユーザーがコンピュートセッションを終了した後でもデータが保持されることがあります。
 

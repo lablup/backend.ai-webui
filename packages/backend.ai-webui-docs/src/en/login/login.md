@@ -11,7 +11,7 @@ navTitle: Login
 When you launch the WebUI, the login dialog appears. If you haven't signed up
 yet, click the `Sign up` link at the bottom of the dialog.
 
-![](../images/login_dialog.png)
+![](../images/login_dialog.webp)
 
 Enter the required information, read and agree to the Terms of Service /
 Privacy Policy, and click the `Sign up` button. Depending on your system settings,
@@ -20,7 +20,7 @@ be sent to verify that the email is yours. If the verification email is sent, yo
 will need to read the email and click the link inside to pass verification
 before you can log in with your account.
 
-![=400px](../images/signup_dialog.png)
+![=400px](../images/signup_dialog.webp)
 
 :::note
 Depending on the server configuration and plugin settings, signing up by
@@ -40,7 +40,7 @@ character(s).
 
 Enter your email (or username) and password, then click the `Login` button.
 
-![](../images/login_dialog.png)
+![](../images/login_dialog.webp)
 
 :::note
 The login screen displays an animated Diagonal Weave background pattern behind the
@@ -108,7 +108,7 @@ SSO login options are only visible when enabled by your system administrator.
 If two-factor authentication (2FA) is enabled for your account, an additional
 OTP (One-Time Password) field appears after you enter your email and password.
 
-![](../images/ask_otp_when_login.png)
+![](../images/ask_otp_when_login.webp)
 
 Open your authenticator application (such as Google Authenticator, 1Password,
 or Bitwarden) and enter the 6-digit code in the OTP field to complete login.
@@ -153,7 +153,7 @@ the Dashboard.
 By clicking the user icon in the upper-right corner, you will see the user menu.
 You can log out by selecting the `Log Out` menu item.
 
-![=175px](../images/signout_button.png)
+![=175px](../images/signout_button.webp)
 
 :::note
 If your system has a login session timer enabled, you will be automatically
@@ -170,7 +170,7 @@ then the `Change` link on the login panel. A dialog will appear where you can
 enter your email address to receive a password change link. Follow the
 instructions in the email to reset your password.
 
-![=520px](../images/forgot_password_panel.png)
+![=520px](../images/forgot_password_panel.webp)
 
 :::note
 Depending on the server configuration, the password change feature may not be
@@ -205,7 +205,7 @@ Click it to significantly reduce the width of the sidebar, giving you a wider vi
 Clicking it again will return the sidebar to its original width.
 You can also use the shortcut key ( `[` ) to toggle between the narrow and original sidebar widths.
 
-![=268px](../images/menu_collapse.png)
+![=268px](../images/menu_collapse.webp)
 
 <a id="pages-you-cannot-open"></a>
 
@@ -219,7 +219,7 @@ it, and offers a button that takes you to the first page that is available to
 you. The sidebar falls back to the general menu at the same time, so you can keep
 navigating without logging out.
 
-![](../images/unauthorized_access_page.png)
+![](../images/unauthorized_access_page.webp)
 
 :::note
 Seeing this page does not mean something is wrong with your account. It means the

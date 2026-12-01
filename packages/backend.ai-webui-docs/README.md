@@ -192,7 +192,7 @@ packages/backend.ai-webui-docs/
 
 - One `# H1` per file as the page title
 - `## H2` for major sections, `### H3` for subsections
-- Images: `![](images/filename.png)` — place image files in `src/{lang}/images/`. Images under `src/` are in Git LFS: commit them with git-lfs set up (`git lfs install --skip-repo`, see above); `.husky/pre-push` and the `lfs-pointer-check` CI job reject images committed as raw bytes
+- Images: `![](images/filename.webp)` — place image files in `src/{lang}/images/`. Images under `src/` are in Git LFS: commit them with git-lfs set up (`git lfs install --skip-repo`, see above); `.husky/pre-push` and the `lfs-pointer-check` CI job reject images committed as raw bytes
 - Cross-references: `[Link Text](#heading-id)`
 - Inline code for UI elements: `` `Settings` ``, `` `config.toml` ``
 

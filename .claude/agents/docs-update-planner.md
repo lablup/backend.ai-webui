@@ -154,7 +154,7 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 ## Screenshots Required
 | # | Description | Suggested filename | Section |
 |---|-------------|--------------------|---------|
-| 1 | [What to capture] | `images/filename.png` | [Section] |
+| 1 | [What to capture] | `images/filename.webp` | [Section] |
 
 ## Languages to Update
 - [ ] English (`en/`)
@@ -190,7 +190,7 @@ See `packages/backend.ai-webui-docs/DOCUMENTATION-STYLE-GUIDE.md` for the full s
 - Bullet lists (`-`) for features/options, `*` for nested sub-items
 - Numbered lists for step-by-step procedures
 - Admonitions (`:::note`, `:::warning`, ...) for notes/warnings; 3-space indented notes are legacy
-- `![](images/filename.png)` for images, placed after introductory text
+- `![](images/filename.webp)` for images, placed after introductory text
 - Cross-references: `[Display Text](#anchor-id)`
 - Professional, instructional tone, second person, active voice
 - See `TERMINOLOGY.md` for standardized terminology

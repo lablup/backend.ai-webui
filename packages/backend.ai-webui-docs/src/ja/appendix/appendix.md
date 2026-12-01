@@ -14,27 +14,27 @@ Backend.AIは、1つの物理GPUを複数のユーザーで分割して同時に
 
 まず、ホストノードにインストールされている物理GPUの種類とメモリ容量を確認しましょう。本ガイドで使用するGPUノードは、以下の図のように8 GBのメモリを搭載したGPUを備えています。また、管理者の設定により、1 fGPUは0.5物理GPUに相当する量（または1物理GPUは2 fGPU）に設定されています。
 
-![=722px](../images/host_gpu.png)
+![=722px](../images/host_gpu.webp)
 
 それでは、セッションページに移動し、以下のように0.5 fGPUを割り当ててコンピュートセッションを作成してみましょう。
 
-![=740px](../images/session_launch_dialog_with_gpu.png)
+![=740px](../images/session_launch_dialog_with_gpu.webp)
 
 セッション一覧のAIアクセラレータパネルで、0.5 fGPUが割り当てられていることを確認できます。
 
-![](../images/session_list_with_gpu.png)
+![](../images/session_list_with_gpu.webp)
 
 次に、コンテナに直接接続し、割り当てられたGPUメモリが本当に0.5ユニット（約2 GB）に相当するかを確認しましょう。Webターミナルを起動し、ターミナルが表示されたら `nvidia-smi` コマンドを実行します。以下の図のとおり、約2 GBのGPUメモリが割り当てられていることを確認できます。これは、このコンピュートセッションのコンテナ内で物理GPUが実際に4分の1に分割して割り当てられていることを示しており、PCIパススルーのような方法では実現できないものです。
 
-![](../images/nvidia_smi_inside_container.png)
+![](../images/nvidia_smi_inside_container.webp)
 
 Jupyter Notebookを開いて、シンプルなMLトレーニングコードを実行しましょう。
 
-![](../images/mnist_train.png)
+![](../images/mnist_train.webp)
 
 トレーニング実行中に、GPUホストノードのシェルに接続し、`nvidia-smi` コマンドを実行します。プロセスに1つのGPUがアタッチされており、このプロセスが物理GPUのリソースの約25%を占有していることを確認できます。（GPU占有率はトレーニングコードやGPUモデルによって大きく異なる場合があります。）
 
-![=717px](../images/host_nvidia_smi.png)
+![=717px](../images/host_nvidia_smi.webp)
 
 あるいは、Webターミナルから `nvidia-smi` コマンドを実行して、コンテナ内のGPU使用履歴を確認することもできます。
 
@@ -47,15 +47,15 @@ Backend.AIサーバーには、独自開発されたタスクスケジューラ�
 
 ジョブスケジューラの動作は、ユーザーWebUIから簡単に確認することができます。GPUホストが最大2つのfGPUを割り当てることができる場合、それぞれ1つのfGPUの割り当てを要求する3つのコンピュートセッションを同時に作成してみましょう。セッションランチャーの環境 & リソース配分ステップで、AIアクセラレータを1に設定します。続いてレビューと開始ステップで、ローンチボタンの横にあるメニューを開いて複数セッションを起動を選択します。セッション数を3に指定して開始をクリックすると、3つのセッションが同時に要求されます。これは、合計3つのfGPUを要求する3つのセッションが、2つのfGPUしか存在しないときに作成される状況です。
 
-![=560px](../images/session_launch_dialog_2_sessions.png)
+![=560px](../images/session_launch_dialog_2_sessions.webp)
 
 しばらく待つと、3つのコンピュートセッションが一覧表示されるのが見えます。ステータスパネルをよく見ると、3つのコンピュートセッションのうち2つはRUNNING状態ですが、もう1つのコンピュートセッションはPENDING状態のままであることがわかります。このPENDINGセッションはジョブキューに登録されているだけで、不十分なGPUリソースのために実際にはコンテナが割り当てられていません。
 
-![](../images/pending_session_list.png)
+![](../images/pending_session_list.webp)
 
 それでは、RUNNING状態にある2つのセッションのうち1つを削除しましょう。すると、PENDING状態にあるコンピュートセッションがジョブスケジューラによってリソースが割り当てられ、すぐにRUNNING状態に変わることが確認できます。このようにして、ジョブスケジューラはユーザーのコンピュートセッションリクエストを保持するためにジョブキューを利用し、リソースが利用可能になると自動的にリクエストを処理します。
 
-![](../images/pending_to_running.png)
+![](../images/pending_to_running.webp)
 
 
 <a id="multi-version-machine-learning-container-support"></a>
@@ -66,31 +66,31 @@ Backend.AIは、さまざまなプリビルドのMLおよびHPCカーネルイ�
 
 セッションページに移動し、セッション起動ダイアログを開きます。インストール設定によっては、さまざまなカーネルイメージがあるかもしれません。
 
-![=700px](../images/various_kernel_images.png)
+![=700px](../images/various_kernel_images.webp)
 
 ここでは、TensorFlow 2.3 環境を選択してセッションを作成してみましょう。
 
-![=700px](../images/session_launch_dialog_tf23.png)
+![=700px](../images/session_launch_dialog_tf23.webp)
 
 作成したセッションのWebターミナルを開き、以下のPythonコマンドを実行します。TensorFlow 2.3 がインストールされていることを確認できます。
 
-![](../images/tf23_version_print.png)
+![](../images/tf23_version_print.webp)
 
 今度は、TensorFlow 1.15 環境を選択してコンピュートセッションを作成しましょう。リソースが不足している場合は、先に作成したセッションを削除してください。
 
-![=700px](../images/session_launch_dialog_tf115.png)
+![=700px](../images/session_launch_dialog_tf115.webp)
 
 作成したセッションのWebターミナルを開き、先ほどと同じPythonコマンドを実行します。TensorFlow 1.15(.4) がインストールされていることを確認できます。
 
-![](../images/tf115_version_print.png)
+![](../images/tf115_version_print.webp)
 
 最後に、PyTorch 1.9 を使用してコンピュートセッションを作成します。
 
-![=740px](../images/session_launch_dialog_pytorch17.png)
+![=740px](../images/session_launch_dialog_pytorch17.webp)
 
 作成したセッションのWebターミナルを開き、以下のPythonコマンドを実行します。PyTorch 1.9 がインストールされていることを確認できます。
 
-![](../images/pytorch17_version_print.png)
+![](../images/pytorch17_version_print.webp)
 
 このように、TensorFlowやPyTorchなどの主要なライブラリのさまざまなバージョンを、Backend.AIを通じてインストールの手間をかけずに利用することができます。
 
@@ -113,7 +113,7 @@ Pythonパッケージをインストールする際は、[自動マウントフ�
 - 管理者がコンピュートセッションを新しいDockerイメージに変換すると、完全なイメージ名とタグが通知されます。
 - セッション起動ダイアログでイメージ名を手動で入力できます。このイメージはプライベートであり、他のユーザーには表示されません。
 
-  ![=700px](../images/session-creation-by-specifying-image-name.png)
+  ![=700px](../images/session-creation-by-specifying-image-name.webp)
 
 - 新しいDockerイメージを使用して、新しいコンピュートセッションが作成されます。
 
@@ -178,11 +178,11 @@ mlflow ui --host 0.0.0.0
 
 次に、アプリランチャーダイアログで「MLFlow UI」アプリをクリックします。
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 しばらくすると、MLFlow UIの新しいページが表示されます。
 
-![](../images/mlflow_UI.png)
+![](../images/mlflow_UI.webp)
 
 MLFlowを使用すると、実行するたびにメトリクス、パラメータなどの実験を追跡できます。簡単な例から実験追跡を始めましょう。
 
@@ -193,7 +193,7 @@ python train_diabetes.py
 
 Pythonコードを実行した後、MLFlowで実験結果を確認できます。
 
-![](../images/mlflow_first_execution.png)
+![](../images/mlflow_first_execution.webp)
 
 コード実行時に引数を渡してハイパーパラメータを設定することもできます。
 
@@ -203,4 +203,4 @@ python train_diabetes.py 0.2 0.05
 
 いくつかのトレーニングを行った後で、結果とともに訓練されたモデルを比較することができます。
 
-![](../images/mlflow_multiple_execution.png)
+![](../images/mlflow_multiple_execution.webp)

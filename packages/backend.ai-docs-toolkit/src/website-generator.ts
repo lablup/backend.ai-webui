@@ -1802,7 +1802,7 @@ function collectImageDimensions(
       continue;
     }
     if (!stat.isFile()) continue;
-    if (!/\.png$/i.test(file)) continue; // PNG is the only format we parse today
+    if (!/\.(png|webp)$/i.test(file)) continue;
     const dims = readImageDimensions(full);
     if (!dims) continue;
     result.set(`${urlPrefix}${file}`, dims);

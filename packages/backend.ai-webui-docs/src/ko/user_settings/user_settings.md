@@ -13,7 +13,7 @@ navTitle: 사용자 설정
 실험적 기능 등의 환경 설정을 구성할 수 있습니다. 또한 클라이언트 측 로그와
 현재 계정에 로그인되어 있는 로그인 세션, 로그인 기록도 확인할 수 있습니다.
 
-![=183px](../images/preferences.png)
+![=183px](../images/preferences.webp)
 
 이 대화 상자는 왼쪽에 나열된 **일반**, **로그**, **로그인 세션**, **로그인 기록**
 네 개의 범주로 구성되어 있습니다. 화면이 좁으면 목록이 대화 상자를 채우고, 범주를
@@ -23,7 +23,7 @@ navTitle: 사용자 설정
 
 ## 일반
 
-![](../images/user_settings_page.png)
+![](../images/user_settings_page.webp)
 
 일반 범주에는 **설정**, **쉘 스크립트 환경**, **실험적 기능** 그룹으로 구성된
 모든 환경 설정 항목이 포함되어 있습니다. 모든 그룹이 차례로 표시되며, 찾는
@@ -70,7 +70,7 @@ WebUI의 화면 모드를 설정합니다. 다음 중에서 선택할 수 있습
 선택한 테마는 즉시 적용되며, 선택 내용은 계정에 저장됩니다. 설정의 초기화
 버튼을 클릭하면 **Default** 테마로 되돌아갑니다.
 
-![](../images/user_settings_theme.png)
+![](../images/user_settings_theme.webp)
 
 :::note
 **테마** 설정은 관리자가 테마 사용자 정의 기능을 활성화하고 설치 환경에 둘 이상의
@@ -131,7 +131,7 @@ WebUI의 새 버전이 검색될 경우 알림 창을 띄웁니다. 이 기능�
 모든 사용자는 하나 이상의 키페어를 가지고 있습니다. `설정` 버튼을 클릭하면
 액세스 키와 비밀 키를 확인할 수 있습니다. 기본 액세스 키페어는 하나만 존재합니다.
 
-![](../images/my_keypair_management.png)
+![](../images/my_keypair_management.webp)
 
 대화 상자 상단의 **기본 액세스 키** 배너에는 현재 기본 액세스 키가 표시됩니다.
 옆의 복사 아이콘을 클릭하면 키를 클립보드에 복사할 수 있습니다.
@@ -165,7 +165,7 @@ WebUI의 새 버전이 검색될 경우 알림 창을 띄웁니다. 이 기능�
 발급되면 **키페어 자격증명 정보** 대화 상자가 나타나며, 새 자격증명을 단 한
 번만 표시합니다.
 
-![=640px](../images/keypair_credential_info.png)
+![=640px](../images/keypair_credential_info.webp)
 
 대화 상자에는 다음 값이 각각 복사 버튼과 함께 표시됩니다:
 
@@ -189,7 +189,7 @@ WebUI의 새 버전이 검색될 경우 알림 창을 띄웁니다. 이 기능�
   전에 확인 창이 나타납니다. 현재 사용 중인 기본 액세스 키에는 이 작업이 표시되지
   않습니다.
 
-  ![](../images/keypair_set_as_main_confirm.png)
+  ![](../images/keypair_set_as_main_confirm.webp)
 
 - **비활성화**: 키페어를 비활성화하여 더 이상 사용할 수 없게 합니다. 키페어가
   비활성화되기 전에 확인 창이 나타납니다. 기본 액세스 키는 비활성화할 수 없으므로
@@ -218,7 +218,7 @@ WebUI에 **재로그인 필요** 알림과 함께 *"기본 액세스 키가 변�
 **영구 삭제**를 입력해야 합니다.
 :::
 
-![=548px](../images/keypair_delete_confirm.png)
+![=548px](../images/keypair_delete_confirm.webp)
 
 <a id="user-ssh-keypair-management"></a>
 
@@ -229,7 +229,7 @@ WebUI에 **재로그인 필요** 알림과 함께 *"기본 액세스 키가 변�
 나타납니다. **공개 키** 항목에 현재 등록된 SSH 공개 키가 표시되며, 이 값을 바로
 편집할 수 있습니다.
 
-![=520px](../images/ssh_keypair_dialog.png)
+![=520px](../images/ssh_keypair_dialog.webp)
 
 :::note
 Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서는 PPK 기반
@@ -252,7 +252,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 연산 세션 시작 후 한 번만 스크립트를 실행하고자 할 경우, 여기에 그 내용을
 작성해 주십시오.
 
-![=720px](../images/edit_bootstrap_script.png)
+![=720px](../images/edit_bootstrap_script.webp)
 
 :::note
 부트스트랩 스크립트의 실행이 완료될 때까지 연산 세션은 `PREPARING` 상태를
@@ -276,7 +276,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 있습니다. 다이얼로그 좌측의 버튼으로는 스크립트를 삭제하거나 저장하지 않은
 변경사항을 초기화할 수 있습니다.
 
-![=720px](../images/edit_user_config_script.png)
+![=720px](../images/edit_user_config_script.webp)
 
 <a id="experimental-features"></a>
 
@@ -285,7 +285,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 새로운 실험적 기능을 먼저 경험해보세요. 이러한 기능들은 향후 업데이트에서
 변경되거나 제거될 수 있습니다. 각 기능은 **활성화** 체크박스로 켤 수 있습니다.
 
-![](../images/experimental_features.png)
+![](../images/experimental_features.webp)
 
 - **AI 에이전트**: AI 에이전트 기능을 활성화합니다. 이 기능은 WebUI 내에서
   에이전트 기반 AI 기능을 제공합니다. 활성화하면 세션에서 AI 에이전트 기능을
@@ -316,7 +316,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 로그를 검색하거나 에러 메시지를 필터링하고, 로그를 새로고침하거나 우측 상단의
 **로그 삭제** 버튼을 클릭해서 모든 로그를 지울 수 있습니다.
 
-![](../images/user_log.png)
+![](../images/user_log.webp)
 
 :::note
 로그인된 페이지가 하나만 존재할 경우, **새로고침** 버튼을 클릭하면 제대로
@@ -329,7 +329,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 특정 열을 숨기거나 보이게 하려면, 테이블 우측 하단의 기어 아이콘을 클릭하십시오.
 그러면 아래와 같은 다이얼로그가 나타나며, 보고 싶은 열을 선택할 수 있습니다.
 
-![=420px](../images/logs_table_setting.png)
+![=420px](../images/logs_table_setting.webp)
 
 <a id="login-sessions-tab"></a>
 
@@ -339,7 +339,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 로그인되어 있는 각 위치마다 하나의 항목이 표시되므로, 내 계정이 어디에서
 사용되고 있는지 확인하고 더 이상 필요하지 않은 세션을 로그아웃시킬 수 있습니다.
 
-![](../images/login_sessions_tab.png)
+![](../images/login_sessions_tab.webp)
 
 테이블에는 다음 열이 포함됩니다:
 
@@ -386,7 +386,7 @@ Backend.AI는 OpenSSH에 기반한 SSH keypair를 사용합니다. Windows에서
 로그인 실패는 물론 로그아웃이나 만료와 같은 로그인 세션 관련 이벤트도 함께
 표시됩니다. 이 범주는 조회 전용이며 행에 대한 별도의 작업은 없습니다.
 
-![](../images/login_history_tab.png)
+![](../images/login_history_tab.webp)
 
 테이블에는 다음 열이 포함됩니다:
 
