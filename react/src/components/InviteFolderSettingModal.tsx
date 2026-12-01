@@ -811,6 +811,7 @@ const InviteFolderSettingModalBody: React.FC<{
             <StackItem size="static">
               <BAIEntitySharePermissionSelector
                 label={t('data.folders.SharePermission')}
+                labelTooltip={t('data.folders.SharePermissionDesc')}
                 width={170}
                 value={permissionBits}
                 onChange={(bits) => setPermissionBits(bits)}
@@ -820,6 +821,7 @@ const InviteFolderSettingModalBody: React.FC<{
             <StackItem size="static">
               <Field
                 label={t('data.folders.MountPermission')}
+                labelTooltip={t('data.folders.MountPermissionDesc')}
                 inputID={mountLevelInputId}
                 isDisabled={mountsAtDefault}
               >

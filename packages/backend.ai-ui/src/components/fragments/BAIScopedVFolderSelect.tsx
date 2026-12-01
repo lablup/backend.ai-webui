@@ -97,12 +97,12 @@ const toSummary = (node: {
   entityId: string;
   host: string;
   metadata: { name: string };
-  accessControl: { permission: string };
+  mountPermission?: string | null;
 }): ScopedVFolderSummary => ({
   entityId: node.entityId,
   name: node.metadata.name,
   host: node.host,
-  permission: node.accessControl.permission,
+  permission: node.mountPermission ?? 'NONE',
 });
 
 const PERMISSION_LETTERS: Record<
@@ -225,9 +225,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
                   usageMode
                   createdAt
                 }
-                accessControl {
-                  permission
-                }
+                mountPermission
                 ownership {
                   creatorEmail
                 }
@@ -292,9 +290,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
                 metadata {
                   name
                 }
-                accessControl {
-                  permission
-                }
+                mountPermission
               }
             }
           }
@@ -348,7 +344,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
     ),
     description: <VFolderOptionMeta folder={folder} />,
     extra: (
-      <VFolderPermissionTokens permission={folder.accessControl.permission} />
+      <VFolderPermissionTokens permission={folder.mountPermission ?? 'NONE'} />
     ),
   }));
 

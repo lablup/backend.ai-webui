@@ -1,9 +1,9 @@
 import { useFetchKey } from '.';
 import type {
-  useMountableVFoldersAutoMountedQuery,
   VFolderFilter,
   VFolderScope,
-} from '../__generated__/useMountableVFoldersAutoMountedQuery.graphql';
+} from '../__generated__/BAIScopedVFolderSelectQuery.graphql';
+import type { useMountableVFoldersAutoMountedQuery } from '../__generated__/useMountableVFoldersAutoMountedQuery.graphql';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -13,6 +13,8 @@ export type { VFolderFilter, VFolderScope };
 export interface AutoMountedFolder {
   vfolderId: string;
   name: string;
+  /** Set by an auto-mount setting; otherwise the folder takes its default path. */
+  mountDestination?: string;
 }
 
 export interface VFolderMountScope {
@@ -21,9 +23,6 @@ export interface VFolderMountScope {
   /** Hosts granting `mount-in-session`. */
   mountableHosts: ReadonlyArray<string>;
 }
-
-/** A dotfile folder is what a session mounts without being asked. */
-export const isAutoMountFolderName = (name: string) => name.startsWith('.');
 
 /** The caller's own folders plus the current project's, the reach a session mounts from. */
 export const mountableVFolderScope = (
@@ -57,10 +56,33 @@ export const notDeletedVFolderFilter: VFolderFilter = {
   },
 };
 
+/** Leaves out folders auto-mounted on the scope's projects or users, which a session mounts on its own. */
+export const notAutoMountedVFolderFilter = (
+  scope: VFolderScope,
+): VFolderFilter => ({
+  autoMounts: {
+    none: {
+      OR: _.compact([
+        !_.isEmpty(scope.project) && {
+          scopeType: { equals: 'PROJECT' as const },
+          scopeId: { in: _.map(scope.project, 'value') },
+        },
+        !_.isEmpty(scope.user) && {
+          scopeType: { equals: 'USER' as const },
+          scopeId: { in: _.map(scope.user, 'value') },
+        },
+      ]),
+    },
+  },
+});
+
+export type AutoMountedVFoldersLoadError = 'forbidden' | 'failed';
+
 const AUTO_MOUNTED_FOLDER_LIMIT = 100;
 
 /**
- * The ready dotfile folders a session in `scope` mounts on its own.
+ * The ready folders the user's and the project's auto-mount settings mount
+ * into a session in `scope`, without those the caller's mount level is NONE for.
  * Suspends. Callers passing the same scope share one query, so a `refetch`
  * from any of them updates all.
  */
@@ -70,28 +92,29 @@ export const useSuspendedAutoMountedVFolders = ({
 }: VFolderMountScope) => {
   'use memo';
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const { scopedVFoldersV2 } =
+  const { scopedVfolderAutoMounts } =
     useLazyLoadQuery<useMountableVFoldersAutoMountedQuery>(
       graphql`
         query useMountableVFoldersAutoMountedQuery(
-          $scope: VFolderScope!
-          $filter: VFolderFilter
+          $autoMountScope: VFolderAutoMountScope!
           $limit: Int!
         ) {
-          scopedVFoldersV2(
-            scope: $scope
-            filter: $filter
+          scopedVfolderAutoMounts(
+            scope: $autoMountScope
             limit: $limit
-            orderBy: [{ field: NAME, direction: ASC }]
-          ) {
+            orderBy: [{ field: MOUNT_DESTINATION, direction: ASC }]
+          ) @catch(to: RESULT) {
             edges {
               node {
-                entityId
-                accessControl {
-                  permission
-                }
-                metadata {
-                  name
+                vfolderId
+                mountDestination
+                vfolder {
+                  host
+                  status
+                  mountPermission
+                  metadata {
+                    name
+                  }
                 }
               }
             }
@@ -99,25 +122,43 @@ export const useSuspendedAutoMountedVFolders = ({
         }
       `,
       {
-        scope,
-        filter: {
-          AND: [
-            mountableVFolderFilter(mountableHosts),
-            { name: { startsWith: '.' }, status: { equals: 'READY' } },
-          ],
-        },
+        // The auto-mount scope has no domain; a session mounts the user's and the project's.
+        autoMountScope: { project: scope.project, user: scope.user },
         limit: AUTO_MOUNTED_FOLDER_LIMIT,
       },
       { fetchKey, fetchPolicy: 'store-and-network' },
     );
 
-  // A folder whose mount level is NONE is skipped by the server's auto-mount.
+  const loadError: AutoMountedVFoldersLoadError | undefined =
+    scopedVfolderAutoMounts.ok
+      ? undefined
+      : _.some(
+            scopedVfolderAutoMounts.errors,
+            (error) =>
+              _.get(error, 'extensions.code') === 'permission_access_forbidden',
+          )
+        ? 'forbidden'
+        : 'failed';
   const autoMountedFolders: Array<AutoMountedFolder> = _.compact(
-    _.map(scopedVFoldersV2?.edges, ({ node }) =>
-      node.accessControl.permission === 'NONE'
-        ? null
-        : { vfolderId: node.entityId, name: node.metadata.name },
+    _.map(
+      scopedVfolderAutoMounts.ok ? scopedVfolderAutoMounts.value?.edges : [],
+      ({ node }) =>
+        node.vfolder?.status === 'READY' &&
+        !!node.vfolder.mountPermission &&
+        node.vfolder.mountPermission !== 'NONE' &&
+        _.includes(mountableHosts, node.vfolder.host)
+          ? {
+              vfolderId: node.vfolderId,
+              name: node.vfolder.metadata.name,
+              mountDestination: node.mountDestination,
+            }
+          : null,
     ),
   );
-  return { autoMountedFolders, refetch: () => updateFetchKey() };
+  return {
+    autoMountedFolders,
+    /** Set when the read failed, so `autoMountedFolders` is empty rather than known. */
+    loadError,
+    refetch: () => updateFetchKey(),
+  };
 };

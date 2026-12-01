@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Masa {label}",
   "@astryx.dialog.close": "Tutup",
   "@astryx.dropdownMenu.label": "Menu",
+  "@astryx.field.labelTooltip": "Perihal {label}",
   "@astryx.field.optional": "Pilihan",
   "@astryx.field.required": "Wajib",
   "@astryx.fileInput.clearLabel": "Kosongkan {label}",

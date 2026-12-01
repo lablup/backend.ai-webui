@@ -6,12 +6,18 @@ catalog:
   # Astryx pins are exact and move as one set with @lablup/ui-common, which
   # pins the same versions (ADR 0009): a mismatch installs a second core, and
   # scripts/migration-gates/single-astryx-core-gate.mjs fails.
-  "@astryxdesign/cli": 0.7.11
-  "@astryxdesign/core": 0.7.11
-  "@astryxdesign/lab": 0.7.11-canary.d810271
+  "@astryxdesign/cli": 0.7.17
+  "@astryxdesign/core": 0.7.17
+  "@astryxdesign/lab": 0.7.17-canary.g4493a3c
+  # StyleX moves with them: keep it on the version @astryxdesign/cli's
+  # @stylexjs/babel-plugin range resolves to, or core and lab resolve against
+  # two StyleX copies and install twice.
+  "@stylexjs/babel-plugin": 0.19.2
+  "@stylexjs/stylex": 0.19.2
+  "@stylexjs/unplugin": 0.19.2
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
-  "@lablup/ui-common": 0.2.0-alpha.21.canary-20261124060612-1eb7ebf38
-  "@lablup/ui-common-cli": 0.2.0-alpha.21.canary-20261124060612-1eb7ebf38
+  "@lablup/ui-common": 0.2.0-alpha.22.canary-20261201041304-cf85a4d2b
+  "@lablup/ui-common-cli": 0.2.0-alpha.22.canary-20261201041304-cf85a4d2b
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
   "@eslint/js": ^9.39.5
@@ -92,11 +98,7 @@ minimumReleaseAgeExclude:
   # canary adoption with an exact pin; canary releases never age past the
   # quarantine window by design, so the exclusion is permanent while the
   # pin exists. Tarball-verified build (MAPPING.md header).
-  - "@astryxdesign/lab@0.7.11-canary.d810271"
-  # Astryx 0.7.11 was published 2026-11-07; remove these after 2026-11-14.
-  - "@astryxdesign/cli@0.7.11"
-  - "@astryxdesign/core@0.7.11"
-  - "@astryxdesign/theme-neutral@0.7.11"
+  - "@astryxdesign/lab@0.7.17-canary.g4493a3c"
   # lucide-react 1.70.0: the floor ui-common's canaries since 2026-11-10
   # require; published 2026-11-06. Remove after 2026-11-13.
   - "lucide-react@1.70.0"
@@ -119,6 +121,10 @@ minimumReleaseAgeExclude:
   # in 4.7.9 (GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f) that fail the
   # dependency audit gate. Remove after 2026-10-12.
   - handlebars@4.7.10
+  # cross-spawn 7.1.0: published 2026-11-28, inside the 7-day window at
+  # adoption time. First release patching GHSA-ghv9-86vm-4v8m (critical) in
+  # 7.0.6, which fails the dependency audit gate. Remove after 2026-12-05.
+  - cross-spawn@7.1.0
   # pnpm 12.4.0 is this repo's own `packageManager` pin: published 2026-09-08,
   # inside the 7-day window at adoption time. Without these, a contributor
   # still on pnpm 12.3.4 cannot provision the pin at all — 12.3.4 fetches the
@@ -163,7 +169,7 @@ overrides:
   "@typescript/typescript6>@typescript/old": npm:typescript@~6.0.3
   # The lab canary peers on the core canary it was cut from; run it on the
   # pinned stable core instead of a second copy (ui-common upgrade adds this).
-  "@astryxdesign/lab>@astryxdesign/core": "0.7.11"
+  "@astryxdesign/lab>@astryxdesign/core": "0.7.17"
   tar-fs@2: 2.1.4
   # Build-tooling override. `@electron/packager` extracts its downloaded ZIPs
   # via `extract-zip` → `yauzl` (`electron` >= 41 uses its own
@@ -223,6 +229,7 @@ overrides:
   "brace-expansion@^5": ^5.0.12 # same (#417, #515, #518 high, #521)
   "browserslist@^4": ^4.28.7 # prototype write via custom stats (#473 high)
   "compression@^1": ^1.8.2 # memory leak on premature close (#524 high); serve pins 1.8.1
+  "cross-spawn@^7": ^7.1.0 # command injection spawning batch files on Windows (GHSA-ghv9-86vm-4v8m critical)
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps
   # 20.x (it did in #11170). Keep while vitest ranges the peer as `*`.
