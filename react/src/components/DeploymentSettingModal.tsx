@@ -92,6 +92,11 @@ const PublicCheckbox: React.FC<{
   );
 };
 
+/** Router state the detail page reads right after a create. */
+export interface DeploymentCreatedLocationState {
+  offerFirstRevision?: boolean;
+}
+
 const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   deploymentFrgmt,
   project,
@@ -247,9 +252,10 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
               const newId = createModelDeployment.deployment.entityId;
               message.success(t('deployment.DeploymentCreated'));
               onRequestClose(true);
-              navigate(buildProjectPath(`deployments/${newId}`), {
-                state: { offerFirstRevision: true },
-              });
+              const state: DeploymentCreatedLocationState = {
+                offerFirstRevision: true,
+              };
+              navigate(buildProjectPath(`deployments/${newId}`), { state });
             },
             onError: (err) => {
               message.error(

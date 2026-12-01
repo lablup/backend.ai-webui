@@ -10,12 +10,11 @@ test(
   adminDraft,
   async ({ app, agent }) => {
     await app.open("/deployments");
-    await agent.act(
-      'Look at the "Serving", "Paused" and "Terminated" tabs, the "Refresh" and "Create Deployment" buttons and the table columns',
-    );
-    await agent.act(
-      'Hover the help icon on the "Serving" tab, then on the "Paused" tab',
-    );
+    await agent.act('Look at the "Serving", "Paused" and "Terminated" tabs');
+    await agent.act('Look at the "Refresh" and "Create Deployment" buttons');
+    await agent.act("Look at the table columns");
+    await agent.act('Hover the help icon on the "Serving" tab');
+    await agent.act('Hover the help icon on the "Paused" tab');
   },
 );
 
@@ -26,18 +25,17 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
+    await agent.act("Find the new deployment in the list");
+    await agent.act('Press its "delete" icon');
     await agent.act(
-      'Find the new deployment in the list and press its "delete" icon',
+      'Type the deployment name in the "Delete Deployment" dialog',
     );
-    await agent.act(
-      'Type the deployment name in the "Delete Deployment" dialog and press "Delete"',
-    );
+    await agent.act('Press "Delete"');
   },
 );
 
@@ -48,16 +46,16 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
-    await agent.act(
-      'Press "Edit" in "Basic Information", set "Desired Replicas" to 0 and press "Save"',
-    );
-    await agent.act('Open "Deployments" and choose the "Paused" tab');
+    await agent.act('Press "Edit" in "Basic Information"');
+    await agent.act('Set "Desired Replicas" so the deployment is paused');
+    await agent.act('Press "Save"');
+    await agent.act('Open "Deployments"');
+    await agent.act('Choose the "Paused" tab');
     await agent.act("Look at why the new deployment is paused");
   },
 );
@@ -69,21 +67,26 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
-    await agent.act(
-      'Press "Edit" in "Basic Information", set "Desired Replicas" to 0 and press "Save"',
-    );
-    await agent.act('Open "Deployments" and choose the "Paused" tab');
+    await agent.act('Press "Edit" in "Basic Information"');
+    await agent.act('Set "Desired Replicas" so the deployment is paused');
+    await agent.act('Press "Save"');
+    await agent.act('Open "Deployments"');
+    await agent.act('Choose the "Paused" tab');
     await agent.act("Reload the page");
-    await agent.act('Choose the "Serving" tab, then the "Paused" tab again');
+    await agent.act('Choose the "Serving" tab');
+    await agent.act('Choose the "Paused" tab');
     await agent.act(
-      'Delete the new deployment from the "Paused" tab, typing its name to confirm',
+      'Press the new deployment\'s "delete" icon on the "Paused" tab',
     );
+    await agent.act(
+      'Type the deployment name in the "Delete Deployment" dialog',
+    );
+    await agent.act('Press "Delete"');
   },
 );
 
@@ -93,15 +96,14 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Add Revision"',
     );
-    await agent.act(
-      'In "Add Revision", choose a "Preset" and a "Model Folder", then press "Add Revision"',
-    );
+    await agent.act('In "Add Revision", choose a "Preset"');
+    await agent.act('Choose a "Model Folder"');
+    await agent.act('Press "Add Revision"');
   },
 );
 
@@ -112,14 +114,17 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
+    await agent.act('Look at the "No revision is deployed" banner');
     await agent.act(
-      'Look at the "No revision is deployed" banner, the "Basic Information" card, the revision tabs and the "Replicas", "Auto-scaling" and "Access Tokens" sections',
+      'Look at the "Basic Information" card and the revision tabs',
+    );
+    await agent.act(
+      'Look at the "Replicas", "Auto-scaling" and "Access Tokens" sections',
     );
   },
 );
@@ -131,9 +136,8 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
@@ -150,14 +154,14 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
     await agent.act('Press "Add Revision"');
-    await agent.act('Choose "Advanced Mode" and look at its fields');
+    await agent.act('Choose "Advanced Mode"');
+    await agent.act("Look at its fields");
     await agent.act('Press "Cancel"');
   },
 );
@@ -169,16 +173,16 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
     await agent.act('Press "Add Revision"');
-    await agent.act(
-      'Choose a "Preset" and a "Model Folder", keep "Apply immediately after adding" checked, and press "Add Revision"',
-    );
+    await agent.act('Choose a "Preset"');
+    await agent.act('Choose a "Model Folder"');
+    await agent.act('Keep "Apply immediately after adding" checked');
+    await agent.act('Press "Add Revision"');
     await agent.act('Open the "Current Revision" tab');
   },
 );
@@ -190,15 +194,17 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
-    await agent.act('Press "Add Revision" and choose "Advanced Mode"');
-    await agent.act('Choose a "Model Folder" and the "custom" runtime');
-    await agent.act('Fill "Start Command" and press "Add Revision"');
+    await agent.act('Press "Add Revision"');
+    await agent.act('Choose "Advanced Mode"');
+    await agent.act('Choose a "Model Folder"');
+    await agent.act('Choose the "custom" runtime');
+    await agent.act('Fill "Start Command"');
+    await agent.act('Press "Add Revision"');
     await agent.act('Open the "Current Revision" tab');
   },
 );
@@ -210,15 +216,16 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
     await agent.act('Press "Edit" in "Basic Information"');
-    await agent.act('Increase "Desired Replicas" by 1 and press "Save"');
-    await agent.act('Press "Edit" again, then "Cancel"');
+    await agent.act('Increase "Desired Replicas"');
+    await agent.act('Press "Save"');
+    await agent.act('Press "Edit" again');
+    await agent.act('Press "Cancel"');
   },
 );
 
@@ -229,9 +236,8 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
@@ -248,16 +254,15 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
     await agent.act('Press "Add Rules" in "Auto-scaling"');
-    await agent.act(
-      'Choose a "Metric Name", keep "Scale Out" and set a "Max Threshold"',
-    );
+    await agent.act('Choose a "Metric Name"');
+    await agent.act('Keep "Scale Out"');
+    await agent.act('Set a "Max Threshold"');
     await agent.act('Press "OK"');
     await agent.act('Delete the new rule from the "Auto-scaling" table');
   },
@@ -270,9 +275,8 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act('Press "Create Deployment"');
-    await agent.act(
-      'Enter a unique name in "Deployment Name" and press "Create"',
-    );
+    await agent.act('Enter a unique name in "Deployment Name"');
+    await agent.act('Press "Create"');
     await agent.act(
       'In the "Add a revision to start serving" dialog, press "Later"',
     );
@@ -354,7 +358,7 @@ test(
   async ({ app, agent }) => {
     await app.open("/deployments");
     await agent.act(
-      'With "chat" in the menu blocklist, open a ready deployment that has a running replica',
+      "Open a ready deployment that has a running replica while chat is blocked in the menu",
     );
     await agent.act('Look for "Test in Chat" in the ready banner');
   },

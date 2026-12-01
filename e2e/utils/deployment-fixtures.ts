@@ -92,12 +92,19 @@ export async function createDeploymentShell(
   await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({
     timeout: 20000,
   });
-  // The detail page offers the first revision right after creation (#11499).
+  // The detail page offers the first revision right after creation (#11499),
+  // unless the deployment already has one; dismiss it only when it shows.
   const prompt = page.getByRole('dialog', {
     name: 'Add a revision to start serving',
   });
-  await prompt.getByRole('button', { name: 'Later', exact: true }).click();
-  await expect(prompt).toBeHidden();
+  const isPromptShown = await prompt
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (isPromptShown) {
+    await prompt.getByRole('button', { name: 'Later', exact: true }).click();
+    await expect(prompt).toBeHidden();
+  }
 }
 
 /**

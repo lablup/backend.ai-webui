@@ -5,6 +5,7 @@
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
+import type { DeploymentCreatedLocationState } from '../../components/DeploymentSettingModal';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -125,16 +126,21 @@ const DeploymentDetailPage: React.FC = () => {
   // selector's shortcut lands on `#access-tokens`).
   const location = useLocation();
   const { hash } = location;
-  // DeploymentSettingModal sets this on create; drop it from history so a
-  // reload does not show the prompt again.
-  const [isFirstRevisionPromptOpen, setIsFirstRevisionPromptOpen] = useState(
-    () => !!location.state?.offerFirstRevision,
-  );
+  // Set by DeploymentSettingModal on create, for that deployment only; the flag
+  // is dropped from history so a reload does not show the prompt again.
+  const createdState = location.state as DeploymentCreatedLocationState | null;
+  const [firstRevisionPromptFor, setFirstRevisionPromptFor] = useState<
+    string | null
+  >(() => (createdState?.offerFirstRevision ? deploymentId : null));
   useEffect(() => {
-    if (location.state?.offerFirstRevision) {
-      webuiNavigate(location, { replace: true, state: null });
+    if (createdState?.offerFirstRevision) {
+      const { offerFirstRevision: _, ...restState } = createdState;
+      webuiNavigate(location, {
+        replace: true,
+        state: Object.keys(restState).length > 0 ? restState : null,
+      });
     }
-  }, [location, webuiNavigate]);
+  }, [createdState, location, webuiNavigate]);
   const scrollToHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
@@ -284,6 +290,12 @@ const DeploymentDetailPage: React.FC = () => {
   const hasAccessTokens = (deployment.accessTokens?.count ?? 0) > 0;
   const isDeploymentDestroying =
     isDeploymentInStoppedCategory(deploymentStatus);
+  // Shared by the "no revision" banner and the post-create prompt.
+  const canOfferFirstRevision =
+    hasNoRevision && !isProjectMismatch && !isDeploymentDestroying;
+  if (firstRevisionPromptFor && !canOfferFirstRevision) {
+    setFirstRevisionPromptFor(null);
+  }
   const hasNoDesiredReplicas =
     (deployment.replicaState?.desiredReplicaCount ?? 0) === 0;
   const hasNoRunningReplicas =
@@ -430,29 +442,27 @@ const DeploymentDetailPage: React.FC = () => {
           stopping/stopped/terminated: its only call-to-action ("Add Revision")
           is already disabled in that state, so the warning is just noise the
           user cannot act on. */}
-      {hasNoRevision &&
-        !isProjectMismatch &&
-        !isDeploymentInStoppedCategory(deploymentStatus) && (
-          <Banner
-            role="alert"
-            status="warning"
-            title={t('deployment.NoCurrentRevisionDeployed')}
-            endContent={
-              <BAIButton
-                type="primary"
-                icon={<PlusIcon />}
-                // `action` (not `onClick`) wraps the open state update in
-                // `startTransition` so the page stays interactive while
-                // the modal mounts.
-                action={async () => {
-                  openAddRevision();
-                }}
-              >
-                {t('deployment.AddRevision')}
-              </BAIButton>
-            }
-          />
-        )}
+      {canOfferFirstRevision && (
+        <Banner
+          role="alert"
+          status="warning"
+          title={t('deployment.NoCurrentRevisionDeployed')}
+          endContent={
+            <BAIButton
+              type="primary"
+              icon={<PlusIcon />}
+              // `action` (not `onClick`) wraps the open state update in
+              // `startTransition` so the page stays interactive while
+              // the modal mounts.
+              action={async () => {
+                openAddRevision();
+              }}
+            >
+              {t('deployment.AddRevision')}
+            </BAIButton>
+          }
+        />
+      )}
       {isPrivateDeployment && (
         <Banner
           role="status"
@@ -528,17 +538,14 @@ const DeploymentDetailPage: React.FC = () => {
       <BAIUnmountAfterClose>
         <DeploymentFirstRevisionPromptModal
           open={
-            isFirstRevisionPromptOpen &&
-            hasNoRevision &&
-            !isProjectMismatch &&
-            !isDeploymentDestroying
+            firstRevisionPromptFor === deploymentId && canOfferFirstRevision
           }
           deploymentName={deploymentName ?? ''}
           onAddRevision={() => {
-            setIsFirstRevisionPromptOpen(false);
+            setFirstRevisionPromptFor(null);
             openAddRevision();
           }}
-          onCancel={() => setIsFirstRevisionPromptOpen(false)}
+          onCancel={() => setFirstRevisionPromptFor(null)}
         />
       </BAIUnmountAfterClose>
       {/* No page-level Suspense boundary needed: the modal renders its chrome
