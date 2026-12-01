@@ -195,14 +195,15 @@ export {
 } from './useProjectResourceGroups';
 export type { ScalingGroupItem } from './useProjectResourceGroups';
 export {
-  isAutoMountFolderName,
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   mountableVFolderScope,
   notDeletedVFolderFilter,
   useSuspendedAutoMountedVFolders,
 } from './useMountableVFolders';
 export type {
   AutoMountedFolder,
+  AutoMountedVFoldersLoadError,
   VFolderFilter,
   VFolderMountScope,
   VFolderScope,
