@@ -314,7 +314,7 @@ is where a wrong parse gets caught — one confirm, not two.
 
 Runs **in addition to** the normal digest flow, sharing its confirm gate. The
 thread URL is **required** here even though `--dry-run` normally waives it —
-the issue embeds it, and version inference reads it — and under `--dry-run`
+version inference reads it and the kickoff reply goes there — and under `--dry-run`
 every step below is described, not executed. Steps, in order:
 
 1. **Duplicate scan first.** An existing train for the same version is reused,
@@ -340,7 +340,7 @@ every step below is described, not executed. Steps, in order:
 2. **Create the issue — after explicit user confirmation.** Creating an issue
    is outward-facing: show the exact title, type, and body you are about to
    submit and ask (AskUserQuestion) before every creation — no batch
-   pre-approval, one confirm per issue. Type **Task**, exact title format
+   pre-approval, one confirm per issue. Type **Epic**, exact title format
    `Final Train to v$VERSION` — the team greps for this shape (FR-3663,
    FR-3392, FR-3238 all follow it). The body lists the PRs in the range — one
    line per distinct `commits[].pr` from the report JSON, `- #N subject` —
@@ -348,25 +348,30 @@ every step below is described, not executed. Steps, in order:
 
    ```bash
    ISSUE_URL=$(gh api -X POST repos/lablup/backend.ai-webui/issues \
-     -f title="Final Train to v$VERSION" -f type=Task \
+     -f title="Final Train to v$VERSION" -f type=Epic \
      -f body="Release train for v$VERSION. Bugs found during release testing are
    linked here: **blocked by** (issue dependency) for release blockers, a \`#N\`
    mention for non-blocking findings. The stable tag is cut when no blocking
    issue is open.
 
-   Kickoff thread: $TEAMS_URL
+   Kickoff thread: the \"$THREAD_TITLE\" thread in the internal Frontend Teams channel.
    Risk digest at kickoff: see the thread reply posted alongside this issue.
 
    ## PRs in this train ($FROM → $TO)
    $PR_LINES" --jq .html_url)
    ```
 
+   The repository is public, so the body names the thread and never links it:
+   `$THREAD_TITLE` is the root message's `Subject:` line, and no Teams URL
+   goes into the issue. The Korean copy registered through `issue-i18n`
+   follows the same rule.
+
 3. **Put it in the current iteration** of Project 41 so it shows on the
    board: `gh project item-add 41 --owner lablup --url "$ISSUE_URL"`, then set
    its `Iteration` field to the current iteration (`gh project field-list 41
    --owner lablup` for the field and iteration ids, `gh project item-edit` to
-   set it). The Teams thread is already in the body — there is no separate
-   link step.
+   set it). The issue names the thread without a link; the kickoff reply in
+   step 4 is what links the two.
 
 4. **Post the kickoff reply** into the thread: the digest as usual, prefixed
    with the train header:
