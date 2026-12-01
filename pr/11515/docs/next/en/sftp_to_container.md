@@ -55,7 +55,11 @@ compute session and you are welcomed by the container's shell environment. Repla
 host and port in the transcript below with the values shown in your own dialog.
 
 ```shellsession
-$ ssh      -i ~/.ssh/id_ed25519 -p 30722      -o StrictHostKeyChecking=no      -o UserKnownHostsFile=/dev/null      work@127.0.0.1
+$ ssh \
+    -i ~/.ssh/id_ed25519 -p 30722 \
+    -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null \
+    work@127.0.0.1
 Warning: Permanently added '[127.0.0.1]:30722' (RSA) to the list of known hosts.
 f310e8dbce83:~$
 ```
@@ -402,7 +406,12 @@ connection address should be 127.0.0.1 and the port should be 9922. Use the
 user account `work` for the connection.
 
 ```shellsession
-$ ssh  -o StrictHostKeyChecking=no  -o UserKnownHostsFile=/dev/null  -i ~/.ssh/id_ed25519  -p 9922  work@127.0.0.1
+$ ssh \
+-o StrictHostKeyChecking=no \
+-o UserKnownHostsFile=/dev/null \
+-i ~/.ssh/id_ed25519 \
+-p 9922 \
+work@127.0.0.1
 Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
 work@
 ```
@@ -412,7 +421,12 @@ should copy the files to the mounted folder within the compute session to
 preserve them even after the session has been terminated.
 
 ```shellsession
-$ scp  -o StrictHostKeyChecking=no  -o UserKnownHostsFile=/dev/null  -i ~/.ssh/id_ed25519  -P 9922  test_file.xlsx work@127.0.0.1:/home/work/myfolder/
+$ scp \
+-o StrictHostKeyChecking=no \
+-o UserKnownHostsFile=/dev/null \
+-i ~/.ssh/id_ed25519 \
+-P 9922 \
+test_file.xlsx work@127.0.0.1:/home/work/myfolder/
 Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
 test_file.xlsx
 ```

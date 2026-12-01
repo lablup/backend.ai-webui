@@ -770,7 +770,9 @@ Here is a simple command using `curl` to verify that the deployment is respondin
 ```bash
 export API_TOKEN="<token>"
 export MODEL_SERVICE_ENDPOINT="<model-service-endpoint>"
-curl -H "Content-Type: application/json" -X GET    -H "Authorization: BackendAI $API_TOKEN"    "$MODEL_SERVICE_ENDPOINT"
+curl -H "Content-Type: application/json" -X GET \
+  -H "Authorization: BackendAI $API_TOKEN" \
+  "$MODEL_SERVICE_ENDPOINT"
 ```
 
 :::warning
