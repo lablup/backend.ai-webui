@@ -11,8 +11,8 @@ import {
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
 import { App } from '../../../app-shim';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import FolderLink from '../../../components/FolderLink';
+import HeadlessErrorBoundary from '../../../components/HeadlessErrorBoundary';
 import { convertToOrderBy } from '../../../helper';
 import { useCurrentDomain, useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
@@ -992,7 +992,7 @@ const DeploymentRevisionHistoryTab: React.FC<
       />
       {comparedIds.length === 2 ? (
         // A failed pair leaves the URL, so the same pair can be opened again.
-        <ErrorBoundaryWithNullFallback
+        <HeadlessErrorBoundary
           key={comparedIds.join(',')}
           onError={closeCompare}
         >
@@ -1017,7 +1017,7 @@ const DeploymentRevisionHistoryTab: React.FC<
               onClose={closeCompare}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </HeadlessErrorBoundary>
       ) : null}
       {/* Local Suspense around the lazily-mounted modal so its lazy form
           selects (preset / vfolder / runtime variant `useLazyLoadQuery`)

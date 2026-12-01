@@ -33,7 +33,6 @@ import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFileUploadManager } from './FileUploadManager';
 import type { RcFile } from './FileUploadManager';
 import FolderExplorerHeaderV2 from './FolderExplorerHeaderV2';
@@ -45,6 +44,7 @@ import VFolderTextFileEditorModal from './VFolderTextFileEditorModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { ResizeHandle, useResizable } from '@lablup/ui-common/Resizable';
 import { VStack } from '@lablup/ui-common/Stack';
+import { ErrorState } from '@lablup/ui-common/components/ErrorState';
 import {
   BAISkeleton,
   BAIFileExplorer,
@@ -67,6 +67,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -636,11 +637,9 @@ const FolderExplorerBody: React.FC<{
         ) : pageProject !== null &&
           pageProject.id !== vfolderNode?.ownership?.projectId &&
           !!vfolderNode?.ownership?.projectId ? (
-          <ErrorBoundaryWithNullFallback>
-            <Suspense fallback={null}>
-              <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
-            </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          <Suspense fallback={null}>
+            <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
+          </Suspense>
         ) : null}
 
         {isFolderReadable && !hasNoPermissions ? (
@@ -775,7 +774,21 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
           },
         }}
         headerContent={
-          <ErrorBoundaryWithNullFallback key={shownVFolderID}>
+          <ErrorBoundary
+            key={shownVFolderID}
+            fallbackRender={({ error, resetErrorBoundary }) => (
+              <ErrorState
+                title={t('errorBoundary.Title')}
+                message={
+                  (error as Error)?.message || t('error.UnexpectedError')
+                }
+                primaryAction={{
+                  label: t('button.Retry'),
+                  onClick: resetErrorBoundary,
+                }}
+              />
+            )}
+          >
             <Suspense
               fallback={
                 <BAISkeleton
@@ -791,7 +804,7 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
                 <span />
               )}
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         }
         closeLabel={t('button.Close')}
         bodyRef={bodyRef}

@@ -26,7 +26,7 @@ import BAIContentWithDrawerArea from '../BAIContentWithDrawerArea';
 import BAIErrorBoundary from '../BAIErrorBoundary';
 import { SIDER_WIDTH } from '../BAISider';
 import DevApiEndpointMismatchAlert from '../DevApiEndpointMismatchAlert';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
+import HeadlessErrorBoundary from '../HeadlessErrorBoundary';
 import NetworkStatusBanner from '../NetworkStatusBanner';
 import NoResourceGroupAlert from '../NoResourceGroupAlert';
 import PasswordChangeRequestAlert from '../PasswordChangeRequestAlert';
@@ -183,11 +183,11 @@ function MainLayout() {
               banner={
                 <>
                   <ActAsBanner />
-                  <ErrorBoundaryWithNullFallback>
+                  <HeadlessErrorBoundary>
                     <Suspense fallback={null}>
                       <AnnouncementBanner />
                     </Suspense>
-                  </ErrorBoundaryWithNullFallback>
+                  </HeadlessErrorBoundary>
                 </>
               }
               sideNav={
@@ -246,16 +246,16 @@ function MainLayout() {
                       <WebUIHeader />
                     </Suspense>
                     {/* Alert components pinned under the header */}
-                    <ErrorBoundaryWithNullFallback>
+                    <HeadlessErrorBoundary>
                       <Suspense fallback={null}>
                         <NetworkStatusBanner />
                       </Suspense>
-                    </ErrorBoundaryWithNullFallback>
-                    <ErrorBoundaryWithNullFallback>
+                    </HeadlessErrorBoundary>
+                    <HeadlessErrorBoundary>
                       <Suspense fallback={null}>
                         <SessionMonitorWatcher />
                       </Suspense>
-                    </ErrorBoundaryWithNullFallback>
+                    </HeadlessErrorBoundary>
                   </div>
                   {/* Anchors the overlay scrollbar's track to the scroll column. */}
                   <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
@@ -286,34 +286,34 @@ function MainLayout() {
                         VITE_DEFAULT_API_ENDPOINT. Guarded by import.meta.env.DEV
                         so it is dead-code eliminated from production builds. */}
                           {import.meta.env.DEV && (
-                            <ErrorBoundaryWithNullFallback>
+                            <HeadlessErrorBoundary>
                               <DevApiEndpointMismatchAlert />
-                            </ErrorBoundaryWithNullFallback>
+                            </HeadlessErrorBoundary>
                           )}
-                          <ErrorBoundaryWithNullFallback>
+                          <HeadlessErrorBoundary>
                             <ThemePreviewModeAlert />
-                          </ErrorBoundaryWithNullFallback>
-                          <ErrorBoundaryWithNullFallback>
+                          </HeadlessErrorBoundary>
+                          <HeadlessErrorBoundary>
                             <ProjectAdminScopeAlert />
-                          </ErrorBoundaryWithNullFallback>
-                          <ErrorBoundaryWithNullFallback>
+                          </HeadlessErrorBoundary>
+                          <HeadlessErrorBoundary>
                             <NoResourceGroupAlert />
-                          </ErrorBoundaryWithNullFallback>
-                          <ErrorBoundaryWithNullFallback>
+                          </HeadlessErrorBoundary>
+                          <HeadlessErrorBoundary>
                             <PasswordChangeRequestAlert
                               showIcon
                               icon={undefined}
                               banner={false}
                               closable
                             />
-                          </ErrorBoundaryWithNullFallback>
+                          </HeadlessErrorBoundary>
                         </BAIFlex>
                       </Suspense>
                       {/* Owns the breadcrumb AND the Outlet, so it is on screen for
                     the whole lazy-route fetch. With no fallback that window
                     rendered nothing — the shell with an empty body. */}
                       <Suspense fallback={<BAISkeleton rows={4} />}>
-                        <ErrorBoundaryWithNullFallback>
+                        <HeadlessErrorBoundary>
                           <RouteAccessBreadcrumbGate>
                             {isHiddenBreadcrumb ? (
                               <div
@@ -331,7 +331,7 @@ function MainLayout() {
                               />
                             )}
                           </RouteAccessBreadcrumbGate>
-                        </ErrorBoundaryWithNullFallback>
+                        </HeadlessErrorBoundary>
                         {/* Fills the viewport space left below header/alerts/
                       breadcrumb so route-error screens (RouteErrorContent
                       `flex: 1`) center in the Outlet area, identically in
@@ -350,17 +350,17 @@ function MainLayout() {
                           </BAIErrorBoundary>
                         </BAIFlex>
                       </Suspense>
-                      <ErrorBoundaryWithNullFallback>
+                      <HeadlessErrorBoundary>
                         <PluginLoader />
-                      </ErrorBoundaryWithNullFallback>
+                      </HeadlessErrorBoundary>
                     </BAIFlex>
                     <BAIOverlayScrollbar targetRef={contentScrollFlexRef} />
                   </div>
-                  <ErrorBoundaryWithNullFallback>
+                  <HeadlessErrorBoundary>
                     <Suspense fallback={null}>
                       <WebUIAssistant />
                     </Suspense>
-                  </ErrorBoundaryWithNullFallback>
+                  </HeadlessErrorBoundary>
                 </BAIErrorBoundary>
               </BAIContentWithDrawerArea>
             </BAIAppShell>

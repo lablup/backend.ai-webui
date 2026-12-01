@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { TensorParallelFgpuWarningPresetQuery } from '../../../__generated__/TensorParallelFgpuWarningPresetQuery.graphql';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import type { RuntimeVariantPresetDef } from '../../../hooks/useRuntimeParameterSchema';
 import { useRuntimeParameterSchema } from '../../../hooks/useRuntimeParameterSchema';
 import {
@@ -71,13 +70,10 @@ const PresetTensorParallelFgpuWarning: React.FC<
 > = ({ presetId }) => {
   'use memo';
   if (!presetId) return null;
-  // An optional warning message must not blank the page when its queries fail.
   return (
-    <ErrorBoundaryWithNullFallback>
-      <Suspense fallback={null}>
-        <PresetTensorParallelFgpuWarningLoader presetId={presetId} />
-      </Suspense>
-    </ErrorBoundaryWithNullFallback>
+    <Suspense fallback={null}>
+      <PresetTensorParallelFgpuWarningLoader presetId={presetId} />
+    </Suspense>
   );
 };
 

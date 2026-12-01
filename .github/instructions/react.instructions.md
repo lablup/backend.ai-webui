@@ -212,8 +212,12 @@ interfaces, enum members.
   The logger is disabled in production automatically and supports `withContext`.
 - **No empty `catch {}`** — it trips the security scanner. Either log via `logger.error`, or
   make the ignore explicit: `catch { return undefined; }`.
-- Use the pre-defined boundaries: `BAIErrorBoundary` (user-facing fallback) and
-  `ErrorBoundaryWithNullFallback` (silent). Do not write new error boundary components.
+- No error boundary renders `null` (ESLint error, ADR 0045). A region (page, card, tab
+  panel, drawer panel, modal body) gets `BAIErrorBoundary`; an inline piece (a field, a
+  button, a line) has no boundary of its own and lets the error propagate; an error the
+  component expects is handled in the component with a visible state. A headless helper
+  that owns no screen region gets `HeadlessErrorBoundary` (logs and notifies). Detail:
+  `.claude/rules/error-boundary-fallback.md`.
 
 ## File conventions
 

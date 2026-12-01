@@ -4,10 +4,10 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import FolderExplorerOpener, {
   useFolderExplorerOpener,
 } from './FolderExplorerOpener';
+import HeadlessErrorBoundary from './HeadlessErrorBoundary';
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
@@ -76,9 +76,9 @@ const renderOpener = () => {
           <Page />
           {/* The app mounts the opener the same way (routes.tsx). */}
           <Suspense fallback={null}>
-            <ErrorBoundaryWithNullFallback>
+            <HeadlessErrorBoundary>
               <FolderExplorerOpener />
-            </ErrorBoundaryWithNullFallback>
+            </HeadlessErrorBoundary>
           </Suspense>
         </>
       ),
@@ -171,7 +171,7 @@ describe('FolderExplorerOpener', () => {
     await act(async () => settleAction());
   });
 
-  // The null boundary around the opener never resets, so one throw used to
+  // The boundary around the opener never resets, so one throw used to
   // leave every later folder click changing the URL and opening nothing.
   it('opens the next folder after an explorer failed to render', async () => {
     const consoleError = vi

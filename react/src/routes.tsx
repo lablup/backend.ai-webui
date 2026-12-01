@@ -10,7 +10,7 @@ import {
 import DevReviewRouteLabel, {
   isDevReviewOverlayEnabled,
 } from './components/DevReviewRouteLabel';
-import ErrorBoundaryWithNullFallback from './components/ErrorBoundaryWithNullFallback';
+import HeadlessErrorBoundary from './components/HeadlessErrorBoundary';
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
 import AdminScopeLayout from './components/MainLayout/AdminScopeLayout';
@@ -1752,19 +1752,18 @@ export const routes: RouteObject[] = [
             <Suspense>
               <LoginView />
             </Suspense>
-            {/*FYI, MainLayout has ErrorBoundaryWithNullFallback for <Outlet/> */}
             <MainLayout />
-            <ErrorBoundaryWithNullFallback>
+            <HeadlessErrorBoundary>
               <RoutingEventHandler />
-            </ErrorBoundaryWithNullFallback>
-            <ErrorBoundaryWithNullFallback>
+            </HeadlessErrorBoundary>
+            <HeadlessErrorBoundary>
               <RouteDocumentTitle />
-            </ErrorBoundaryWithNullFallback>
+            </HeadlessErrorBoundary>
             {/* Suspends until login; renders nothing unless WebMCP is on. */}
             <Suspense fallback={null}>
-              <ErrorBoundaryWithNullFallback>
+              <HeadlessErrorBoundary>
                 <WebMCPGlobalTools />
-              </ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
             </Suspense>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
@@ -1779,39 +1778,37 @@ export const routes: RouteObject[] = [
                 : import.meta.env.VITE_REVIEW_OVERLAY_BUILD === '1' ||
                   import.meta.env.VITE_REVIEW_OVERLAY_BUILD === 'true'
             ) ? (
-              <ErrorBoundaryWithNullFallback>
+              <HeadlessErrorBoundary>
                 <DevReviewRouteLabel />
-              </ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
             ) : null}
-            <ErrorBoundaryWithNullFallback>
+            <HeadlessErrorBoundary>
               <ProductAnalyticsGate />
-            </ErrorBoundaryWithNullFallback>
+            </HeadlessErrorBoundary>
             <Suspense>
-              <ErrorBoundaryWithNullFallback>
+              <HeadlessErrorBoundary>
                 <AutoDiagnosticsEffect />
-              </ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
             </Suspense>
             <Suspense>
-              <ErrorBoundaryWithNullFallback>
-                <LoginView />
-              </ErrorBoundaryWithNullFallback>
-              <ErrorBoundaryWithNullFallback>
+              <LoginView />
+              <HeadlessErrorBoundary>
                 <FolderExplorerOpener />
-              </ErrorBoundaryWithNullFallback>
-              <ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
+              <HeadlessErrorBoundary>
                 <FolderInvitationResponseModalOpener />
-              </ErrorBoundaryWithNullFallback>
-              <ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
+              <HeadlessErrorBoundary>
                 <FileUploadManager />
-              </ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
             </Suspense>
             {/* Its own boundary: the opener suspends on the client, and
                 sharing the block above would unmount `FileUploadManager`
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
-              <ErrorBoundaryWithNullFallback>
+              <HeadlessErrorBoundary>
                 <UserSettingsModalOpener />
-              </ErrorBoundaryWithNullFallback>
+              </HeadlessErrorBoundary>
             </Suspense>
           </STokenGuard>
         </DefaultProvidersForReactRoot>

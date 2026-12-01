@@ -4,7 +4,6 @@
  */
 import { message } from '../../app-shim';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import ErrorBoundaryWithNullFallback from '../../components/ErrorBoundaryWithNullFallback';
 import { diagnosticText } from '../../diagnostics/diagnosticText';
 import { downloadCSV, escapeCsvValue } from '../../helper/csv-util';
 import { DiagnosticResult } from '../../types/diagnostics';
@@ -154,7 +153,7 @@ const DiagnosticsPage = () => {
       key: 'csp' as SectionKey,
       label: t('diagnostics.ContentSecurityPolicy'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             <CspDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -163,14 +162,14 @@ const DiagnosticsPage = () => {
               onResultsChange={onCspResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       ),
     },
     {
       key: 'storage' as SectionKey,
       label: t('diagnostics.StorageProxy'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             <StorageProxyDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -179,14 +178,14 @@ const DiagnosticsPage = () => {
               onResultsChange={onStorageResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       ),
     },
     {
       key: 'endpoint' as SectionKey,
       label: t('diagnostics.EndpointConnectivity'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             <EndpointDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -195,14 +194,14 @@ const DiagnosticsPage = () => {
               onResultsChange={onEndpointResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       ),
     },
     {
       key: 'config' as SectionKey,
       label: t('diagnostics.WebServerConfig'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             <WebServerConfigDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -211,7 +210,7 @@ const DiagnosticsPage = () => {
               onResultsChange={onConfigResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       ),
     },
     {

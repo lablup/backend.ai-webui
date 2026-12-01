@@ -23,7 +23,7 @@ import {
 import AboutBackendAIModal from './AboutBackendAIModal';
 import AdminViewSwitchTour from './AdminViewSwitchTour';
 import DownloadModal from './DownloadModal';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
+import HeadlessErrorBoundary from './HeadlessErrorBoundary';
 import UserProfileSettingModal from './UserProfileSettingModal';
 import { useUserSettingsModal } from './UserSettingsModalOpener';
 import {
@@ -313,7 +313,18 @@ const UserDropdownMenu: React.FC<{
           `display: contents` + `--color-text-primary` re-establishes the page
           text colour without adding a layout box. */}
       <div style={{ display: 'contents', color: 'var(--color-text-primary)' }}>
-        <ErrorBoundaryWithNullFallback>
+        <HeadlessErrorBoundary
+          resetKeys={[
+            isOpenUserSettingModal,
+            isDownloadModalOpen,
+            isOpenAboutBAIModal,
+          ]}
+          onError={() => {
+            setIsOpenUserSettingModal(false);
+            if (isDownloadModalOpen) toggleDownloadModal();
+            if (isOpenAboutBAIModal) toggleAboutBAIModal();
+          }}
+        >
           <AdminViewSwitchTour />
           {isOpenUserSettingModal && (
             <BAIUnmountAfterClose>
@@ -345,7 +356,7 @@ const UserDropdownMenu: React.FC<{
               onRequestClose={toggleAboutBAIModal}
             />
           </BAIUnmountAfterClose>
-        </ErrorBoundaryWithNullFallback>
+        </HeadlessErrorBoundary>
       </div>
     </>
   );

@@ -14,7 +14,6 @@ import {
   useSessionMonitorData,
   type SessionMonitorScope,
 } from '../../hooks/useSessionMonitor';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
 import SessionMonitorItem from './SessionMonitorItem';
 import SessionMonitorResourceUsage from './SessionMonitorResourceUsage';
 import SessionMonitorSettingsPane from './SessionMonitorSettingsPane';
@@ -199,11 +198,9 @@ const ScopedSessionMonitorPopoverContent: React.FC<
         )}
         {/* The keypair limit is the viewer's; it reads the current project. */}
         {scope.onlyMine && !isProjectAgnosticPage && (
-          <ErrorBoundaryWithNullFallback>
-            <Suspense fallback={null}>
-              <SessionMonitorResourceUsage />
-            </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          <Suspense fallback={null}>
+            <SessionMonitorResourceUsage />
+          </Suspense>
         )}
         {hiddenCount > 0 && (
           <BAIFlex

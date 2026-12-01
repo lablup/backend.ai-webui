@@ -14,7 +14,6 @@ import { VFolderNodeDescriptionV2LabelsRefreshQuery } from '../__generated__/VFo
 import { VFolderNodeDescriptionV2MountPolicyQuery } from '../__generated__/VFolderNodeDescriptionV2MountPolicyQuery.graphql';
 import { useCurrentUserInfo } from '../hooks/backendai';
 import { useVirtualFolderPathV2 } from '../hooks/useVirtualFolderNodePathV2';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { formatBinarySizeInfo } from './VFolderNodesV2';
 import VirtualFolderPathV2 from './VirtualFolderNodeItems/VirtualFolderPathV2';
 import { Badge } from '@lablup/ui-common/Badge';
@@ -234,14 +233,12 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       key: 'mount_permission',
       label: t('data.folders.MountPermission'),
       children: (
-        <ErrorBoundaryWithNullFallback>
-          <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
-            <MyMountPermission
-              vfolderId={vfolderNode.entityId}
-              defaultPermission={vfolderNode.accessControl.permission}
-            />
-          </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+          <MyMountPermission
+            vfolderId={vfolderNode.entityId}
+            defaultPermission={vfolderNode.accessControl.permission}
+          />
+        </Suspense>
       ),
     },
     {

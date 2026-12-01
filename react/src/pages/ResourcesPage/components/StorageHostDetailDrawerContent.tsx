@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { StorageHostDetailDrawerContentFragment$key } from '../../../__generated__/StorageHostDetailDrawerContentFragment.graphql';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ProjectFolderPermissionPanel from './ProjectFolderPermissionPanel';
 import StorageHostResourcePanel from './StorageHostResourcePanel';
 import StorageHostSettingsPanel from './StorageHostSettingsPanel';
@@ -81,26 +81,26 @@ const StorageHostDetailDrawerContent: React.FC<
         <Tab value="capacity" label={t('storageHost.tab.CapacitySetting')} />
       </TabList>
       {activeTabKey === 'projectFolderPermissions' && (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             <ProjectFolderPermissionPanel storageVolumeFrgmt={storageVolume} />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       )}
       {activeTabKey === 'userFolderPermissions' && (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             <UserFolderPermissionPanelV2 storageVolumeFrgmt={storageVolume} />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       )}
       {activeTabKey === 'capacity' &&
         (isQuotaSupportedStorage ? (
-          <ErrorBoundaryWithNullFallback>
+          <BAIErrorBoundary>
             <Suspense fallback={<BAISkeleton />}>
               <StorageHostSettingsPanel storageVolumeFrgmt={storageVolume} />
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </BAIErrorBoundary>
         ) : (
           <BAICard styles={{ body: { paddingTop: 0 } }}>
             <EmptyState

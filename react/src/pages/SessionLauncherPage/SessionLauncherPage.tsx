@@ -3,11 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
+import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import DatePickerISO from '../../components/DatePickerISO';
 import EnvVarFormList, {
   sanitizeSensitiveEnv,
   EnvVarFormListValue,
 } from '../../components/EnvVarFormList';
+import HeadlessErrorBoundary from '../../components/HeadlessErrorBoundary';
 import ImageEnvironmentSelectFormItems, {
   ImageEnvironmentFormInput,
 } from '../../components/ImageEnvironmentSelectFormItems';
@@ -110,7 +112,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
@@ -1059,13 +1060,9 @@ const SessionLauncherPageContent: React.FC<{
                   title={t('session.launcher.Environments')}
                   hidden={currentStepKey !== 'environment'}
                 >
-                  <ErrorBoundary
-                    fallbackRender={() => {
-                      return null;
-                    }}
-                  >
+                  <BAIErrorBoundary>
                     <ImageEnvironmentSelectFormItems />
-                  </ErrorBoundary>
+                  </BAIErrorBoundary>
                   <Form.Item label={t('session.launcher.EnvironmentVariable')}>
                     <EnvVarFormList
                       name={'envvars'}
@@ -1489,7 +1486,7 @@ const SessionLauncherPageContent: React.FC<{
         open={isOpenTemplateModal}
       />
       {currentStep === steps.length - 1 ? (
-        <ErrorBoundary fallback={null}>
+        <HeadlessErrorBoundary>
           <SessionLauncherValidationTour
             open={validationTourOpen}
             onClose={() => {
@@ -1497,7 +1494,7 @@ const SessionLauncherPageContent: React.FC<{
             }}
             scrollIntoViewOptions
           />
-        </ErrorBoundary>
+        </HeadlessErrorBoundary>
       ) : undefined}
     </BAIFlex>
   );

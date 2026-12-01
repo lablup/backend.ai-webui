@@ -5,7 +5,6 @@
 import { ModelCardDrawerFragment$key } from '../__generated__/ModelCardDrawerFragment.graphql';
 import { ModelCardDrawerQuery } from '../__generated__/ModelCardDrawerQuery.graphql';
 import { useBackendAIImageMetaData } from '../hooks';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ModelBrandIcon from './ModelBrandIcon';
 import ModelCardDeployModal from './ModelCardDeployModal';
@@ -266,27 +265,23 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     </MetadataListItem>
                     <MetadataListItem label={t('modelStore.ModelFolder')}>
                       {modelCard.vfolder?.id ? (
-                        <ErrorBoundaryWithNullFallback>
-                          <Suspense
-                            fallback={
-                              <BAISkeleton variant="input" size="small" />
-                            }
+                        <Suspense
+                          fallback={
+                            <BAISkeleton variant="input" size="small" />
+                          }
+                        >
+                          <BAILink
+                            type="hover"
+                            to={generateFolderPath(modelCard.vfolder.entityId)}
                           >
-                            <BAILink
-                              type="hover"
-                              to={generateFolderPath(
-                                modelCard.vfolder.entityId,
-                              )}
-                            >
-                              <BAIFlex gap="xs" align="center">
-                                <VFolderNodeIdenticonV2
-                                  vfolderNodeIdenticonFrgmt={modelCard.vfolder}
-                                />
-                                {modelCard.vfolder.metadata?.name}
-                              </BAIFlex>
-                            </BAILink>
-                          </Suspense>
-                        </ErrorBoundaryWithNullFallback>
+                            <BAIFlex gap="xs" align="center">
+                              <VFolderNodeIdenticonV2
+                                vfolderNodeIdenticonFrgmt={modelCard.vfolder}
+                              />
+                              {modelCard.vfolder.metadata?.name}
+                            </BAIFlex>
+                          </BAILink>
+                        </Suspense>
                       ) : (
                         '-'
                       )}

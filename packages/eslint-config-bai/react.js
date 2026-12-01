@@ -11,6 +11,16 @@ export const bailinkEllipsisRestriction = {
     "`textOverflow` in a BAILink's `style` cannot ellipsize a link rendered as a button (no `to`, or `type=\"disabled\"`) — its text lives in an inner element. Use the `ellipsis` prop instead (FR-3686).",
 };
 
+const nullFallbackMessage =
+  "An error boundary must not render null. Handle an expected error inside the component, let an unexpected one reach a boundary with a visible fallback, or give a component that renders no region a boundary that reports the error (ADR 0045, docs/adr/0045-error-boundary-fallback-policy.md).";
+const fallbackPropFunction =
+  "JSXAttribute[name.name=/^(fallbackRender|FallbackComponent)$/] > JSXExpressionContainer > :matches(ArrowFunctionExpression, FunctionExpression)";
+export const nullFallbackErrorBoundaryRestrictions = [
+  "JSXOpeningElement[name.name=/ErrorBoundary$/] > JSXAttribute[name.name='fallback'] > JSXExpressionContainer > Literal[raw='null']",
+  `${fallbackPropFunction} > Literal[raw='null']`,
+  `${fallbackPropFunction} > BlockStatement > ReturnStatement > Literal[raw='null']`,
+].map((selector) => ({ selector, message: nullFallbackMessage }));
+
 export const react = [
   reactPlugin.configs.flat.recommended,
   reactPlugin.configs.flat["jsx-runtime"],
@@ -61,6 +71,7 @@ export const react = [
             "Inline `all:` resets break Astryx anchor positioning on Chromium >= 151 — the anchor-name CSSOM getter returns the CSS-wide keyword, which poisons addAnchorName's list and detaches the layer to the viewport top-left (FR-3589). Use an explicit reset, or BAIIconWithTooltip for tooltip triggers.",
         },
         bailinkEllipsisRestriction,
+        ...nullFallbackErrorBoundaryRestrictions,
       ],
     },
   },

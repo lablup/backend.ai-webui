@@ -11,7 +11,7 @@ import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import { useBackendAIAppLauncher } from '../../hooks/useBackendAIAppLauncher';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
+import HeadlessErrorBoundary from '../HeadlessErrorBoundary';
 import AppLauncherModal from './AppLauncherModal';
 import ContainerCommitModal from './ContainerCommitModal';
 import ContainerLogModal from './ContainerLogModalLazy';
@@ -377,7 +377,10 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
 
       <Suspense fallback={null}>
         {isVisible('appLauncher') && (
-          <ErrorBoundaryWithNullFallback>
+          <HeadlessErrorBoundary
+            resetKeys={[openAppLauncherModal]}
+            onError={() => setOpenAppLauncherModal(false)}
+          >
             <BAIUnmountAfterClose>
               <AppLauncherModal
                 sessionFrgmt={session}
@@ -387,7 +390,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
                 }}
               />
             </BAIUnmountAfterClose>
-          </ErrorBoundaryWithNullFallback>
+          </HeadlessErrorBoundary>
         )}
         {isVisible('logs') && (
           <BAIUnmountAfterClose>

@@ -17,7 +17,13 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
-import { BAICard, BAIFlex, toGlobalId, useBAILogger } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAISkeleton,
+  toGlobalId,
+  useBAILogger,
+} from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -943,7 +949,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
         // `onError` prop on EduAppSessionRelayLoader still handles the
         // "data resolved but null" case, which does not throw.
         <ErrorBoundary
-          fallback={null}
+          fallback={<BAISkeleton />}
           resetKeys={[stage.sessionRowId]}
           onError={(err) =>
             transition({

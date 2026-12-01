@@ -10,7 +10,7 @@ import {
 import { AutoScalingRuleEditorModalPresetsQuery } from '../../../__generated__/AutoScalingRuleEditorModalPresetsQuery.graphql';
 import { AutoScalingRuleEditorModalUpdateMutation } from '../../../__generated__/AutoScalingRuleEditorModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
@@ -889,7 +889,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       }
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
-      <ErrorBoundaryWithNullFallback>
+      <BAIErrorBoundary>
         <React.Suspense fallback={<BAISkeleton rows={6} />}>
           <AutoScalingRuleEditorModalContent
             autoScalingRule={autoScalingRule ?? null}
@@ -898,7 +898,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
             }
           />
         </React.Suspense>
-      </ErrorBoundaryWithNullFallback>
+      </BAIErrorBoundary>
     </BAIModal>
   );
 };

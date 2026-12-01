@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
@@ -117,7 +117,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
         <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
       )}
       {activeRevisionTab === 'revisionHistory' && deployment && (
-        <ErrorBoundaryWithNullFallback>
+        <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton rows={4} />}>
             <DeploymentRevisionHistoryTab
               deploymentFrgmt={deployment}
@@ -125,7 +125,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
               fetchKey={revisionFetchKey}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </BAIErrorBoundary>
       )}
       {activeRevisionTab === 'auditLog' && deployment && (
         <DeploymentAuditLogTab deploymentId={deployment.entityId} />

@@ -994,7 +994,7 @@ export default defineConfig(({ command, mode }) => {
           // routes.tsx need warmup.
           './src/routes.tsx',
           './src/components/BAIErrorBoundary.tsx',
-          './src/components/ErrorBoundaryWithNullFallback.tsx',
+          './src/components/HeadlessErrorBoundary.tsx',
           './src/components/LocationStateBreadCrumb.tsx',
           './src/components/LoginView.tsx',
           './src/components/MainLayout/MainLayout.tsx',

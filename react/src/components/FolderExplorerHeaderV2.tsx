@@ -11,7 +11,6 @@
 import { FolderExplorerHeaderV2Fragment$key } from '../__generated__/FolderExplorerHeaderV2Fragment.graphql';
 import { ProjectContextOrNull } from '../types/projectContext';
 import EditableVFolderNameV2 from './EditableVFolderNameV2';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import FileBrowserButtonV2 from './FileBrowserButtonV2';
 import SFTPServerButtonV2 from './SFTPServerButtonV2';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
@@ -126,22 +125,18 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
       >
         {vfolderNode && !vfolderNode?.unmanagedPath ? (
           <Suspense fallback={<BAISkeleton variant="button" />}>
-            <ErrorBoundaryWithNullFallback>
-              <FileBrowserButtonV2
-                vfolderNodeFrgmt={vfolderNode}
-                showTitle={lg}
-                project={project}
-                noProjectTooltip={noProjectTooltip}
-              />
-            </ErrorBoundaryWithNullFallback>
-            <ErrorBoundaryWithNullFallback>
-              <SFTPServerButtonV2
-                vfolderNodeFrgmt={vfolderNode}
-                showTitle={lg}
-                project={project}
-                noProjectTooltip={noProjectTooltip}
-              />
-            </ErrorBoundaryWithNullFallback>
+            <FileBrowserButtonV2
+              vfolderNodeFrgmt={vfolderNode}
+              showTitle={lg}
+              project={project}
+              noProjectTooltip={noProjectTooltip}
+            />
+            <SFTPServerButtonV2
+              vfolderNodeFrgmt={vfolderNode}
+              showTitle={lg}
+              project={project}
+              noProjectTooltip={noProjectTooltip}
+            />
           </Suspense>
         ) : null}
       </HStack>

@@ -46,8 +46,8 @@ flowchart TD
 ### 1. Lazy chunk behind the app config
 
 - **Gate**: `ProductAnalyticsGate` in `react/src/routes.tsx` reads `domainConfig.analytics` and renders `React.lazy(() => import('./components/ProductAnalytics'))` only when the values pass section 2, passing them as the `apiKey` and `apiHost` props. Otherwise it renders `null`, and the browser never requests the chunk.
-- **Mount point**: the element of the `/` route mounts the gate inside `ErrorBoundaryWithNullFallback`, and the gate wraps the lazy component in `Suspense fallback={null}`. The app config is empty before sign-in, so screens before sign-in, the login screen included, are not collected.
-- **Failure isolation**: `ProductAnalytics` renders `null`. When the chunk fails to load or init throws, `ErrorBoundaryWithNullFallback` empties only that spot.
+- **Mount point**: the element of the `/` route mounts the gate inside `HeadlessErrorBoundary`, and the gate wraps the lazy component in `Suspense fallback={null}`. The app config is empty before sign-in, so screens before sign-in, the login screen included, are not collected.
+- **Failure isolation**: `ProductAnalytics` renders `null`. When the chunk fails to load or init throws, `HeadlessErrorBoundary` renders nothing in that spot, logs the error, and shows an error notification (ADR 0045).
 
 ### 2. Connection settings
 
