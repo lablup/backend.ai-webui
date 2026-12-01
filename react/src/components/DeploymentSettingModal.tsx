@@ -247,7 +247,9 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
               const newId = createModelDeployment.deployment.entityId;
               message.success(t('deployment.DeploymentCreated'));
               onRequestClose(true);
-              navigate(buildProjectPath(`deployments/${newId}`));
+              navigate(buildProjectPath(`deployments/${newId}`), {
+                state: { offerFirstRevision: true },
+              });
             },
             onError: (err) => {
               message.error(

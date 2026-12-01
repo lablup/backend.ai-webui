@@ -26,6 +26,7 @@ import DeploymentAddRevisionModal, {
 } from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
+import DeploymentFirstRevisionPromptModal from './components/DeploymentFirstRevisionPromptModal';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
@@ -122,7 +123,18 @@ const DeploymentDetailPage: React.FC = () => {
 
   // Deep links scroll a section into view via the URL hash (e.g. the Chat token
   // selector's shortcut lands on `#access-tokens`).
-  const { hash } = useLocation();
+  const location = useLocation();
+  const { hash } = location;
+  // DeploymentSettingModal sets this on create; drop it from history so a
+  // reload does not show the prompt again.
+  const [isFirstRevisionPromptOpen, setIsFirstRevisionPromptOpen] = useState(
+    () => !!location.state?.offerFirstRevision,
+  );
+  useEffect(() => {
+    if (location.state?.offerFirstRevision) {
+      webuiNavigate(location, { replace: true, state: null });
+    }
+  }, [location, webuiNavigate]);
   const scrollToHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
@@ -513,6 +525,22 @@ const DeploymentDetailPage: React.FC = () => {
           scrollSectionIntoView(accessTokensSectionRef.current);
         }}
       />
+      <BAIUnmountAfterClose>
+        <DeploymentFirstRevisionPromptModal
+          open={
+            isFirstRevisionPromptOpen &&
+            hasNoRevision &&
+            !isProjectMismatch &&
+            !isDeploymentDestroying
+          }
+          deploymentName={deploymentName ?? ''}
+          onAddRevision={() => {
+            setIsFirstRevisionPromptOpen(false);
+            openAddRevision();
+          }}
+          onCancel={() => setIsFirstRevisionPromptOpen(false)}
+        />
+      </BAIUnmountAfterClose>
       {/* No page-level Suspense boundary needed: the modal renders its chrome
           from a non-suspending `useFragment` and each lazy `*Select` (model
           folder / preset / runtime variant) catches its own suspense at the
