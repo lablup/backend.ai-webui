@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="チャット" />
   <meta name="twitter:description" content="チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。","dateModified":"2026-11-24T03:48:01.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"チャット","inLanguage":"ja","description":"チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ja/chat.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/chat.html" />
   <link rel="alternate" hreflang="en" href="../en/chat.html" />
   <link rel="alternate" hreflang="ja" href="../ja/chat.html" />
   <link rel="alternate" hreflang="th" href="../th/chat.html" />
   <link rel="alternate" hreflang="x-default" href="../en/chat.html" />
+  <link rel="alternate" type="text/markdown" href="./chat.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="chat"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -211,7 +213,7 @@
 <h1 data-bai-block="0" id="chat-チャットページ">チャットページ<a class="hash-link" href="#chat-チャットページ" aria-label="Direct link to チャットページ">#</a></h1>
 <p data-bai-block="1">チャットページでは、さまざまなLLMモデルを一か所で便利に比較し、対話することができます。
 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/chat_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>図 12.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/chat_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>図 12.1</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="3" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -228,7 +230,7 @@
 <p data-bai-block="6">チャットページの各チャットカードの左上で、デプロイメントとモデルを選択できます。
 <strong>デプロイメント</strong>フィールドをクリックすると、利用可能なデプロイメントの一覧がデプロイメントの総数とともに表示されるドロップダウンが開きます。
 デプロイメントを選択すると、モデルドロップダウンのヘッダーが「{デプロイメント名}のモデル」に更新され、そのデプロイメントに関連付けられたモデルが一覧表示されます。</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/chat_deployment_select.png" alt="" class="doc-image" style="width:195px" loading="lazy" decoding="async" width="390" height="570" /><figcaption>図 12.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/chat_deployment_select.webp" alt="" class="doc-image" style="width:195px" loading="lazy" decoding="async" width="390" height="570" /><figcaption>図 12.2</figcaption></figure>
 </p>
 <p data-bai-block="8"><strong>デプロイメント</strong>フィールドの横にある情報アイコンのボタン（<strong>デプロイの詳細を表示</strong>）をクリックすると、選択したデプロイメントの詳細ページが開きます。デプロイメントが選択されていない間、このボタンは無効です。
 選択したデプロイメントが現在アクティブなプロジェクトとは別のプロジェクトに属している場合は、詳細ページを開く前に <strong>別のプロジェクトに切り替えますか？</strong> という確認ダイアログが表示されます。</p>
@@ -240,15 +242,15 @@
 <p><a id="connect-custom-endpoint"></a></p>
 <h3 data-bai-block="13" id="chat-カスタムエンドポイントの接続">カスタムエンドポイントの接続<a class="hash-link" href="#chat-カスタムエンドポイントの接続" aria-label="Direct link to カスタムエンドポイントの接続">#</a></h3>
 <p data-bai-block="14">Backend.AI にデプロイされていない OpenAI 互換サービスとチャットすることもできます。<strong>デプロイメント</strong>ドロップダウンで<strong>カスタムエンドポイントに接続…</strong> を選択し、そのサービスの <strong>Base URL</strong> と、サービスが必要とする場合は <strong>APIキー</strong> を入力して、<strong>接続</strong>をクリックします。するとチャットカードにそのサービスが提供するモデルが一覧表示され、<strong>カスタムエンドポイントを編集</strong>をクリックするとフォームが再び開き、アドレスやキーを変更できます。</p>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/chat_custom_endpoint_form.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2324" height="804" /><figcaption>図 12.3</figcaption></figure>
+<p><figure data-bai-block="15" class="doc-figure"><img src="./images/chat_custom_endpoint_form.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2324" height="804" /><figcaption>図 12.3</figcaption></figure>
 </p>
 <p><a id="model-connection-settings"></a></p>
 <h3 data-bai-block="16" id="chat-モデル接続設定">モデル接続設定<a class="hash-link" href="#chat-モデル接続設定" aria-label="Direct link to モデル接続設定">#</a></h3>
 <p data-bai-block="17">チャットカードにまだモデル一覧がない場合、メッセージ領域の上に設定パネルが表示されます。これはデプロイメントからモデル一覧を取得している最中と、取得に失敗した後の両方で表示されます。</p>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/custom_model.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 12.4</figcaption></figure>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 12.4</figcaption></figure>
 </p>
 <p data-bai-block="19">デプロイメント、モデル、同期のコントロールを含むチャットカードのヘッダーはモデル一覧を待たずにすぐ表示されるため、取得中でもこのパネルを操作できます。取得中は <strong>モデル情報の更新</strong> ボタンにローディング表示が出て、<strong>ベースパス</strong> と <strong>トークン</strong> の入力欄、およびカード下部のメッセージ入力欄が無効になります。取得が完了すると、いずれも再び使用できます。応答しないデプロイメントは一定時間後にタイムアウトして取得失敗として扱われるため、いつまでも待たされることなく設定を修正して再試行できます。</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/chat_model_loading.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 12.5</figcaption></figure>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/chat_model_loading.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="1318" /><figcaption>図 12.5</figcaption></figure>
 </p>
 <p data-bai-block="21">このパネルには以下の警告が表示される場合があります。</p>
 <ul>
@@ -273,24 +275,24 @@
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/chat_token_select.png" alt="" class="doc-image" style="width:372px" loading="lazy" decoding="async" width="744" height="302" /><figcaption>図 12.6</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/chat_token_select.webp" alt="" class="doc-image" style="width:372px" loading="lazy" decoding="async" width="744" height="302" /><figcaption>図 12.6</figcaption></figure>
 </p>
 <p><a id="add-or-remove-comparison-chat-cards"></a></p>
 <h2 data-bai-block="35" id="chat-比較チャットカードの追加と削除">比較チャットカードの追加と削除<a class="hash-link" href="#chat-比較チャットカードの追加と削除" aria-label="Direct link to 比較チャットカードの追加と削除">#</a></h2>
 <p data-bai-block="36">新しい比較チャットカードを追加するには、右上にある比較アイコンボタンをクリックします。</p>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/add_cards.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.7</figcaption></figure>
+<p><figure data-bai-block="37" class="doc-figure"><img src="./images/add_cards.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.7</figcaption></figure>
 </p>
 <p data-bai-block="38">チャットセッションを削除するには、チャットカードの右上にある<code>more</code>ボタンをクリックしてください。
 ドロップダウンメニューが表示されるので、<code>Delete Chat</code>を選択するとチャットセッションを削除できます。
 入力した内容がすべて削除されるため、ご注意ください。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/delete_chatting_session.png" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.8</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.8</figcaption></figure>
 </p>
 <p><a id="clear-chat-history"></a></p>
 <h2 data-bai-block="40" id="chat-チャット履歴のクリア">チャット履歴のクリア<a class="hash-link" href="#chat-チャット履歴のクリア" aria-label="Direct link to チャット履歴のクリア">#</a></h2>
 <p data-bai-block="41"><code>more</code>ボタンをクリックすると、<code>クリア・チャット</code>オプションが表示されます。
 このオプションを選択すると、カードに紐づくすべてのチャット履歴を削除できます。
 ただし、カードのセッション自体は引き続き有効なまま維持されます。</p>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/delete_chatting_session.png" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.9</figcaption></figure>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/delete_chatting_session.webp" alt="" class="doc-image" style="width:198px" loading="lazy" decoding="async" width="396" height="314" /><figcaption>図 12.9</figcaption></figure>
 </p>
 <p><a id="synchronize-input"></a></p>
 <h2 data-bai-block="43" id="chat-入力を同期する">入力を同期する<a class="hash-link" href="#chat-入力を同期する" aria-label="Direct link to 入力を同期する">#</a></h2>
@@ -298,28 +300,28 @@
 <code>チャット入力同期</code>が有効な状態では、いずれかのカードで<code>Enter</code>を押すか<code>Send</code>ボタンをクリックすると、
 現在操作中のカードの入力が一括して送信されます。
 この機能は、同じ入力データを使用してさまざまなモデルの出力を比較する際に便利です。</p>
-<p><figure data-bai-block="45" class="doc-figure"><img src="./images/synchronized_input.png" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>図 12.10</figcaption></figure>
+<p><figure data-bai-block="45" class="doc-figure"><img src="./images/synchronized_input.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1550" height="958" /><figcaption>図 12.10</figcaption></figure>
 </p>
 <p><a id="parameter-adjustment"></a></p>
 <h2 data-bai-block="46" id="chat-パラメータ調整">パラメータ調整<a class="hash-link" href="#chat-パラメータ調整" aria-label="Direct link to パラメータ調整">#</a></h2>
 <p data-bai-block="47">右上のパラメータボタンをクリックすると、各モデルのパラメータを調整できます。Max Tokens、Temperature、Top P、Top Kなどのさまざまな値を設定できます。
 同期機能を使用すると、同じモデルに対して異なるパラメータを適用し、その結果を比較できます。</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/parameter_settings.png" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>図 12.11</figcaption></figure>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/parameter_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="256" height="478" /><figcaption>図 12.11</figcaption></figure>
 </p>
 <p><a id="chat-history"></a></p>
 <h2 data-bai-block="49" id="chat-チャット履歴">チャット履歴<a class="hash-link" href="#chat-チャット履歴" aria-label="Direct link to チャット履歴">#</a></h2>
 <p data-bai-block="50">新しいチャットを開始するには、右上にある<code>+</code>ボタンをクリックします。</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/new_chat.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.12</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/new_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1680" /><figcaption>図 12.12</figcaption></figure>
 </p>
 <p data-bai-block="52">すべてのチャット履歴はローカルストレージに保存され、右上の履歴ボタンをクリックすると以前のチャットにアクセスできます。</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/history_button.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1800" /><figcaption>図 12.13</figcaption></figure>
+<p><figure data-bai-block="53" class="doc-figure"><img src="./images/history_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2440" height="1800" /><figcaption>図 12.13</figcaption></figure>
 </p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/chat/chat.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年11月24日</span>
+  <span class="last-updated">最終更新日 2026年12月1日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment.html">

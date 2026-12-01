@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="대시보드" />
   <meta name="twitter:description" content="대시보드는 로그인한 다음 처음 열리는 페이지로, 여러 개의 카드로 이루어져 있습니다. 맨 위의 카드들은 처음 자주 하는 작업으로 바로 가는 단축 카드입니다. 카드마다 작업 이름과 한 문장 설명, 그 작업을 시작하는 버튼이 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"대시보드","inLanguage":"ko","description":"대시보드는 로그인한 다음 처음 열리는 페이지로, 여러 개의 카드로 이루어져 있습니다. 맨 위의 카드들은 처음 자주 하는 작업으로 바로 가는 단축 카드입니다. 카드마다 작업 이름과 한 문장 설명, 그 작업을 시작하는 버튼이 있습니다.","dateModified":"2026-11-29T23:26:51.000Z","url":"https://webui.docs.backend.ai/next/ko/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"대시보드","inLanguage":"ko","description":"대시보드는 로그인한 다음 처음 열리는 페이지로, 여러 개의 카드로 이루어져 있습니다. 맨 위의 카드들은 처음 자주 하는 작업으로 바로 가는 단축 카드입니다. 카드마다 작업 이름과 한 문장 설명, 그 작업을 시작하는 버튼이 있습니다.","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ko/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/dashboard.html" />
   <link rel="alternate" hreflang="en" href="../en/dashboard.html" />
   <link rel="alternate" hreflang="ja" href="../ja/dashboard.html" />
   <link rel="alternate" hreflang="th" href="../th/dashboard.html" />
   <link rel="alternate" hreflang="x-default" href="../en/dashboard.html" />
+  <link rel="alternate" type="text/markdown" href="./dashboard.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="dashboard"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -230,7 +232,7 @@
   <strong>지금 시작하기</strong>를 클릭하면 Jupyter 노트북, GitHub 또는 GitLab 저장소, Hugging Face 모델을 URL 로 가져올 수 있습니다. <a href="#start-from-url">URL 로 시작</a>을 참고하세요.</p>
 </li>
 </ul>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/dashboard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 7.1</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 7.1</figcaption></figure>
 </p>
 <p data-bai-block="9">그 아래의 카드는 현재 프로젝트의 세션, 자원 사용량, 최근 활동을 보여 줍니다.</p>
 <ul>
@@ -281,7 +283,7 @@
 <li data-bai-block="26"><strong>카드 크기 조정</strong>: 카드의 우측 하단 모서리를 드래그하여 크기를 조정할 수 있습니다. 각 카드는 콘텐츠의 가독성을 보장하기 위한 최소 크기가 설정되어 있습니다.</li>
 </ul>
 <p data-bai-block="27"><strong>편집</strong> 버튼을 클릭하면 편집 사이드바가 열리고, <strong>닫기</strong>를 클릭하면 다시 숨겨집니다. 사이드바에는 해당 페이지에서 제공하는 모든 카드가 주제별로 나열됩니다. 카드를 선택하면 보드에 추가되고, 선택을 해제하면 보드에서 제거됩니다.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/dashboard_edit_mode.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 7.2</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/dashboard_edit_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 7.2</figcaption></figure>
 </p>
 <p data-bai-block="29">배치는 서버의 내 계정에 저장되므로, 로그인하는 모든 브라우저에서 동일하게 유지됩니다. 배치를 기본 상태로 되돌리려면 편집 사이드바 하단의 <strong>기본 배치로 초기화</strong> 버튼을 클릭한 뒤 확인합니다. 배치를 초기화해도 사용자 정의 패널은 삭제되지 않습니다.</p>
 <div class="admonition admonition-tip">
@@ -306,7 +308,7 @@
 <li data-bai-block="40"><strong>조건</strong>: 패널에 표시할 항목을 좁히는 속성 필터입니다.</li>
 </ul>
 <p data-bai-block="41">입력 항목 아래의 실시간 미리 보기에는 현재 조건과 일치하는 행이 표시됩니다. 미리 보기에서 열을 정렬하면 해당 정렬 순서가 패널에 적용됩니다. <strong>추가</strong> 버튼을 클릭하면 패널이 보드에 추가됩니다.</p>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/dashboard_panel_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>그림 7.3</figcaption></figure>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/dashboard_panel_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>그림 7.3</figcaption></figure>
 </p>
 <p data-bai-block="43"><strong>배포</strong> 패널은 배포 페이지와 동일한 테이블(이름, 상태, 복제본 요약, 모델, 생성일)을 사용해 현재 프로젝트의 모델 배포를 나열합니다. 배포 이름을 클릭하면 해당 배포의 상세 페이지가 열립니다.</p>
 <p data-bai-block="44"><strong>차트</strong>를 선택하면 조건에 일치하는 항목을 차트로 보여 줍니다. <strong>묶음 비교</strong> 차트 형식(도넛, 파이, 막대, 레이더)은 <strong>묶는 기준</strong>으로 고른 속성별로 항목 수를 셉니다. <strong>생성 추이</strong> 차트 형식(선, 영역, 세로 막대)은 선택한 기간을 나눈 구간마다 새로 만들어진 항목 수를 셉니다. <strong>테이블 함께 보기</strong>를 켜면 조건에 일치하는 행이 패널의 차트 아래에 함께 표시됩니다.</p>
@@ -342,7 +344,7 @@
 Hugging Face 가져오기를 활성화하면 <strong>Hugging Face 모델 가져오기</strong> 탭이 추가로
 표시됩니다.</p>
 <h3 data-bai-block="58" id="dashboard-노트북-가져오기">노트북 가져오기<a class="hash-link" href="#dashboard-노트북-가져오기" aria-label="Direct link to 노트북 가져오기">#</a></h3>
-<p><figure data-bai-block="59" class="doc-figure"><img src="./images/start_from_url_notebook.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>그림 7.4</figcaption></figure>
+<p><figure data-bai-block="59" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="848" /><figcaption>그림 7.4</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="60"><p><strong>가져올 노트북 URL</strong> 필드에 Jupyter Notebook URL(<code>.ipynb</code>으로 끝나는)을
@@ -378,7 +380,7 @@ Hugging Face 가져오기를 활성화하면 <strong>Hugging Face 모델 가져�
 Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링크를 삽입할 수
 있습니다.</p>
 <h3 data-bai-block="67" id="dashboard-github-저장소-가져오기">GitHub 저장소 가져오기<a class="hash-link" href="#dashboard-github-저장소-가져오기" aria-label="Direct link to GitHub 저장소 가져오기">#</a></h3>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/start_from_url_github.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>그림 7.5</figcaption></figure>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/start_from_url_github.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>그림 7.5</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="69"><strong>GitHub 주소</strong> 필드에 유효한 GitHub 저장소 URL을 입력합니다</li>
@@ -388,7 +390,7 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
 </ol>
 <p data-bai-block="73">가져온 저장소는 스토리지 폴더로 변환되며, 세션 시작 시 마운트할 수 있습니다.</p>
 <h3 data-bai-block="74" id="dashboard-gitlab-저장소-가져오기">GitLab 저장소 가져오기<a class="hash-link" href="#dashboard-gitlab-저장소-가져오기" aria-label="Direct link to GitLab 저장소 가져오기">#</a></h3>
-<p><figure data-bai-block="75" class="doc-figure"><img src="./images/start_from_url_gitlab.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>그림 7.6</figcaption></figure>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/start_from_url_gitlab.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>그림 7.6</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="76"><strong>GitLab 주소</strong> 필드에 유효한 GitLab 저장소 URL을 입력합니다</li>
@@ -411,7 +413,7 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
 </div></div>
 
 
-<p><figure data-bai-block="85" class="doc-figure"><img src="./images/start_from_url_huggingface.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>그림 7.7</figcaption></figure>
+<p><figure data-bai-block="85" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>그림 7.7</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="86"><p><strong>Hugging Face 모델 URL 또는 ID</strong> 필드에 모델을 입력합니다.
@@ -470,7 +472,7 @@ Markdown 뱃지 코드를 복사하여 프로젝트 문서에 바로 실행 링�
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/dashboard/dashboard.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 11월 29일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 1일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./header.html">

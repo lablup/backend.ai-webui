@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="コンピュートセッションへのSFTP接続" />
   <meta name="twitter:description" content="Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-11-23T13:27:36.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"コンピュートセッションへのSFTP接続","inLanguage":"ja","description":"Backend.AIは、作成したコンピュートセッション（コンテナ）へのSSH/SFTP接続をサポートしています。このセクションでは、その方法を学びます。","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ja/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
   <link rel="alternate" hreflang="th" href="../th/sftp_to_container.html" />
   <link rel="alternate" hreflang="x-default" href="../en/sftp_to_container.html" />
+  <link rel="alternate" type="text/markdown" href="./sftp_to_container.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="sftp_to_container"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -227,11 +229,11 @@
 接続にはご自身のSSHキーペアを使用します。セッションを作成する前に、
 ユーザー設定ページの<a href="./user_settings.html#user-ssh-keypair-management">SSHキーペア管理</a>で公開鍵を登録し、
 対応する秘密鍵をローカルマシンに保管してください。</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/SSH_SFTP_connection.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1652" /><figcaption>図 17.1</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/SSH_SFTP_connection.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1652" /><figcaption>図 17.1</figcaption></figure>
 </p>
 <!-- TODO: Recapture the dialog without the Download SSH Key button -->
 
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/sftp_app.png" alt="" class="doc-image" loading="lazy" decoding="async" width="913" height="1000" /><figcaption>図 17.2</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/sftp_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="913" height="1000" /><figcaption>図 17.2</figcaption></figure>
 </p>
 <p data-bai-block="9">接続先のアドレスは、必ずこのダイアログの<strong>ホスト</strong>と<strong>ポート</strong>の値を使用してください。
 これらの値は、Backend.AIの利用方法によって異なります。
@@ -284,7 +286,7 @@ SSH秘密鍵としてご自身の秘密鍵ファイルを指定するだけで�
 
 <p data-bai-block="18">次のような警告メッセージが表示された場合は、秘密鍵ファイルのパーミッションを600に変更してから再度お試しください。
 （<code>chmod 600 &quot;&lt;秘密鍵のパス&gt;&quot;</code>）</p>
-<p><figure data-bai-block="19" class="doc-figure"><img src="./images/bad_permissions.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2583" height="646" /><figcaption>図 17.3</figcaption></figure>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/bad_permissions.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2583" height="646" /><figcaption>図 17.3</figcaption></figure>
 </p>
 </div></div>
 
@@ -326,23 +328,23 @@ Windows専用またはppk形式の鍵のみをサポートするクライアン�
 PuTTYgenを実行した後、Conversionsメニューの「import key」をクリックします。
 ファイルオープンダイアログで、秘密鍵ファイルを選択します。
 PuTTYgenの「Save private key」ボタンをクリックし、<code>.ppk</code>ファイル（例: <code>my_key.ppk</code>）として保存します。</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/puttygen_conversion.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>図 17.4</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/puttygen_conversion.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>図 17.4</figcaption></figure>
 </p>
 <p data-bai-block="29">FileZillaクライアントを起動した後、「Settings-Connection-SFTP」に移動し、
 変換した<code>.ppk</code>鍵ファイル（OpenSSHをサポートするクライアントの場合は元の秘密鍵ファイル）を登録します。</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/filezilla_setting.png" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>図 17.5</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>図 17.5</figcaption></figure>
 </p>
 <p data-bai-block="31">サイトマネージャーを開き、新しいサイトを作成し、次のように接続情報を入力します。</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/filezilla_site_setting.png" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>図 17.6</figcaption></figure>
+<p><figure data-bai-block="32" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>図 17.6</figcaption></figure>
 </p>
 <p data-bai-block="33">コンテナに初めて接続する際、次のような確認ポップアップが表示される場合があります。
 「OK」ボタンをクリックしてホスト鍵を保存します。</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unknown_host_key.png" alt="" class="doc-image" style="width:501px" loading="lazy" decoding="async" width="1002" height="527" /><figcaption>図 17.7</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unknown_host_key.webp" alt="" class="doc-image" style="width:501px" loading="lazy" decoding="async" width="1002" height="527" /><figcaption>図 17.7</figcaption></figure>
 </p>
 <p data-bai-block="35">しばらくすると、次のように接続が確立されたことが確認できます。
 このSFTP接続を使用して、<code>/home/work/</code>やその他のマウントされたストレージフォルダに
 大容量のファイルを転送できるようになります。</p>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/filezilla_connection_established.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1775" height="1114" /><figcaption>図 17.8</figcaption></figure>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/filezilla_connection_established.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1775" height="1114" /><figcaption>図 17.8</figcaption></figure>
 </p>
 <p><a id="for-visual-studio-code"></a></p>
 <h2 data-bai-block="37" id="sftp_to_container-visual-studio-code-用">Visual Studio Code 用<a class="hash-link" href="#sftp_to_container-visual-studio-code-用" aria-label="Direct link to Visual Studio Code 用">#</a></h2>
@@ -352,13 +354,13 @@ PuTTYgenの「Save private key」ボタンをクリックし、<code>.ppk</code>
 このセクションでは、その方法について学びます。</p>
 <p data-bai-block="39">まず、Visual Studio CodeとRemote Development拡張機能パックをインストールする必要があります。</p>
 <p data-bai-block="40">リンク: <a href="https://aka.ms/vscode-remote/download/extension">https://aka.ms/vscode-remote/download/extension</a></p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/vscode_install_remote_ssh.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1471" height="327" /><figcaption>図 17.9</figcaption></figure>
+<p><figure data-bai-block="41" class="doc-figure"><img src="./images/vscode_install_remote_ssh.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1471" height="327" /><figcaption>図 17.9</figcaption></figure>
 </p>
 <p data-bai-block="42">拡張機能をインストールした後、コンピュートセッションのSSH接続を設定します。
 VSCode Remote Connectionダイアログで、コピーアイコンボタンをクリックして
 Visual Studio Codeのリモート用SSHパスワードをコピーします。
 また、ダイアログに表示されたホストとポート番号も覚えておきます。</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/download_ssh_key.png" alt="" class="doc-image" style="width:418px" loading="lazy" decoding="async" width="836" height="1270" /><figcaption>図 17.10</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/download_ssh_key.webp" alt="" class="doc-image" style="width:418px" loading="lazy" decoding="async" width="836" height="1270" /><figcaption>図 17.10</figcaption></figure>
 </p>
 <p data-bai-block="44">次に、SSH configファイルを設定します。<code>~/.ssh/config</code>ファイル（Linux/Macの場合）または
 <code>C:\Users\[ユーザー名]\.ssh\config</code>（Windowsの場合）を編集し、次のブロックを追加します。
@@ -371,24 +373,24 @@ Visual Studio Codeのリモート用SSHパスワードをコピーします。
 <span class="line">StrictHostKeyChecking no</span>
 <span class="line">UserKnownHostsFile /dev/null</span></code></pre>
 <p data-bai-block="46">次に、Visual Studio Codeで<code>View</code>メニューから<code>Command Palette...</code>を選択します。</p>
-<p><figure data-bai-block="47" class="doc-figure"><img src="./images/vscode_view_commandpalett.png" alt="" class="doc-image" loading="lazy" decoding="async" width="444" height="205" /><figcaption>図 17.11</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/vscode_view_commandpalett.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="444" height="205" /><figcaption>図 17.11</figcaption></figure>
 </p>
 <p data-bai-block="48">Visual Studio Codeは、接続先のホストのタイプを自動的に検出します。
 <code>Remote-SSH: Connect to Host...</code>を選択しましょう。</p>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/vscode_remote_ssh_connect.png" alt="" class="doc-image" loading="lazy" decoding="async" width="611" height="451" /><figcaption>図 17.12</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/vscode_remote_ssh_connect.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="611" height="451" /><figcaption>図 17.12</figcaption></figure>
 </p>
 <p data-bai-block="50"><code>.ssh/config</code>内のホストのリストが表示されます。接続するホストを選択してください。
 ここでは<code>vscode</code>を選択します。</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.png" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>図 17.13</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>図 17.13</figcaption></figure>
 </p>
 <p data-bai-block="52">ホスト名を選択すると、リモートのコンピュートセッションにアクセスします。
 接続が完了すると、空のウィンドウが表示されます。ステータスバーで、
 どのホストに接続しているかをいつでも確認できます。</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/vscode_connect_finish.png" alt="" class="doc-image" style="width:333px" loading="lazy" decoding="async" width="666" height="94" /><figcaption>図 17.14</figcaption></figure>
+<p><figure data-bai-block="53" class="doc-figure"><img src="./images/vscode_connect_finish.webp" alt="" class="doc-image" style="width:333px" loading="lazy" decoding="async" width="666" height="94" /><figcaption>図 17.14</figcaption></figure>
 </p>
 <p data-bai-block="54">その後は、いつものように<code>File &gt; Open...</code>または<code>File &gt; Open Workspace...</code>メニューから、
 リモートホスト上の任意のフォルダやワークスペースを開くことができます。</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vscode_connected_host_file_open.png" alt="" class="doc-image" style="width:614px" loading="lazy" decoding="async" width="1228" height="740" /><figcaption>図 17.15</figcaption></figure>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vscode_connected_host_file_open.webp" alt="" class="doc-image" style="width:614px" loading="lazy" decoding="async" width="1228" height="740" /><figcaption>図 17.15</figcaption></figure>
 </p>
 <p><a id="establish-ssh-connection-with-backendai-client-package"></a></p>
 <h2 data-bai-block="56" id="sftp_to_container-backendai-クライアントパッケージでssh接続を設定する">Backend.AI クライアントパッケージでSSH接続を設定する<a class="hash-link" href="#sftp_to_container-backendai-クライアントパッケージでssh接続を設定する" aria-label="Direct link to Backend.AI クライアントパッケージでSSH接続を設定する">#</a></h2>
@@ -409,7 +411,7 @@ Backend.AIクライアントパッケージを使用すると、このプロセ�
 <span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client:</span><span style="color:#E1E4E8">${VERSION}</span></span></code></pre></div>
 <p data-bai-block="63">Backend.AIサーバーのバージョンは、Web UI右上の人物アイコンをクリックすると表示される
 「About Backend.AI」メニューで確認できます。</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/check_backend_server_version.png" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>図 17.16</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/check_backend_server_version.webp" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>図 17.16</figcaption></figure>
 </p>
 <p data-bai-block="65">次のコマンドでDockerイメージを実行します。</p>
 <div data-bai-block="66" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
@@ -506,7 +508,7 @@ CLIを使用してセッションを作成することも可能ですが、便�
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/sftp_to_container/sftp_to_container.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年11月23日</span>
+  <span class="last-updated">最終更新日 2026年12月1日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./share_vfolder.html">

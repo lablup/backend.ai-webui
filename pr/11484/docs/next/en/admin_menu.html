@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="Admin Features" />
   <meta name="twitter:description" content="Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-11-24T03:31:41.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
   <link rel="alternate" hreflang="th" href="../th/admin_menu.html" />
   <link rel="alternate" hreflang="x-default" href="../en/admin_menu.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_menu.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="admin_menu"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -210,13 +212,13 @@
 <p><a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-admin-features">Admin Features<a class="hash-link" href="#admin_menu-admin-features" aria-label="Direct link to Admin Features">#</a></h1>
 <p data-bai-block="1">Superadmins land on the administration pages right after logging in, and move between them and the user pages with <strong>Switch to Admin Console</strong> and <strong>Switch to User Console</strong> in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the <strong>Users</strong> menu. A super-admin can see all users&#39; information, and create or deactivate users.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.1</figcaption></figure>
 </p>
 <p><a id="admin-dashboard"></a></p>
 <h2 data-bai-block="3" id="admin_menu-dashboard">Dashboard<a class="hash-link" href="#admin_menu-dashboard" aria-label="Direct link to Dashboard">#</a></h2>
 <p data-bai-block="4">Superadmins have a <strong>Dashboard</strong> entry in the administration sidebar, showing a board of system-wide cards: <strong>Session Status</strong>, <strong>Pending Sessions and Reasons</strong>, <strong>Session Launches</strong>, <strong>Agents</strong>, <strong>Agent Statistics</strong>, <strong>Deployments</strong>, <strong>Audit Log: Top Failure Causes</strong>, <strong>Failures by Entity Type</strong>, <strong>Audit Log</strong>, <strong>Total Resources in Resource Group</strong>, <strong>Sessions Created</strong>, and <strong>Folders by Usage Mode</strong>. More cards, such as <strong>Scheduling Failures</strong>, <strong>Resource Policies</strong>, <strong>Failed sign-ins</strong>, <strong>Container Registries</strong>, <strong>Sessions by Status</strong>, and <strong>Resource Allocation by Project</strong>, can be added from the edit sidebar.</p>
 <p data-bai-block="5">Boards, card settings, and the refresh control work the same way as on the user <a href="#admin_menu-dashboard">Dashboard</a>.</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.2</figcaption></figure>
 </p>
 <p><a id="create-and-update-users"></a></p>
 <h2 data-bai-block="7" id="admin_menu-browse-and-manage-users">Browse and manage users<a class="hash-link" href="#admin_menu-browse-and-manage-users" aria-label="Direct link to Browse and manage users">#</a></h2>
@@ -225,22 +227,22 @@ must be longer or equal to 8 characters and at least 1 alphabet/special
 character/number should be included. The maximum length allowed for E-Mail, User Name, and Full Name is 64 characters.</p>
 <p data-bai-block="9">If a user with the same email or username already exists, it is not possible to
 create a user account. Please try other email and username.</p>
-<p><figure data-bai-block="10" class="doc-figure"><img src="./images/create_user_dialog.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>Figure 23.3</figcaption></figure>
+<p><figure data-bai-block="10" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>Figure 23.3</figcaption></figure>
 </p>
 <p data-bai-block="11">Check if the user is created.</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/check_if_user_created.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>Figure 23.4</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/check_if_user_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>Figure 23.4</figcaption></figure>
 </p>
-<!-- TODO: Re-capture check_if_user_created.png framed to the card (currently has no padding). -->
+<!-- TODO: Re-capture check_if_user_created.webp framed to the card (currently has no padding). -->
 
 <p data-bai-block="13">Click the info icon in the user&#39;s <strong>Email</strong> column row for more detailed user
 information. You can also check the domain and project information where the
 user belongs.</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/user_detail_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 23.5</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 23.5</figcaption></figure>
 </p>
 <p data-bai-block="15">Click the <strong>Edit</strong> (pencil) icon in the user&#39;s <strong>Email</strong> column row to change the settings of a user who
 already exists. User&#39;s name, password, activation state, etc. can be changed. User ID (email) cannot be changed.
 Click <strong>Save</strong> to apply your changes.</p>
-<p><figure data-bai-block="16" class="doc-figure"><img src="./images/user_update_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>Figure 23.6</figcaption></figure>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>Figure 23.6</figcaption></figure>
 </p>
 <p data-bai-block="17">The user create/edit dialog contains the following fields:</p>
 <ul>
@@ -264,7 +266,7 @@ effect on actual use.</p>
 in. Before Verification is a status that indicates a user needs an additional
 step to activate the account such as email verification or an approval from an
 admin. Note that the inactive users are listed in the Inactive tab separately.</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/active_user_selection.png" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>Figure 23.7</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/active_user_selection.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>Figure 23.7</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="26"><p><strong>Role</strong>: The user&#39;s role (user, admin, superadmin). Available options depend on the current user&#39;s permissions.</p>
@@ -305,7 +307,7 @@ complete list without widening the column.</p>
 menu in that user&#39;s row, select <strong>Use as this user</strong>, and confirm with <strong>Open in new tab</strong>. Check
 <strong>Debug mode</strong> in the confirmation dialog to show debugging information, such as raw error details,
 in that tab.</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/admin_user_use_as_this_user.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 23.8</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 23.8</figcaption></figure>
 </p>
 <p data-bai-block="40">The new tab runs as that user; click <strong>Exit</strong> in its banner to return the tab to your own
 account. Your other tabs keep your admin view, and the audit log records that your admin
@@ -316,7 +318,7 @@ account performed the actions.</p>
 Users feature. An ellipsis (<code>...</code>) dropdown button appears
 next to the <strong>Create User</strong> button on the Users page. Click this dropdown button and
 select <strong>Bulk Create Users</strong> to open the bulk creation dialog.</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.png" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 23.9</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 23.9</figcaption></figure>
 </p>
 <p data-bai-block="44">The bulk creation dialog contains the following fields. An info banner at the top of the
 dialog explains that emails and usernames will be auto-generated by appending zero-padded
@@ -337,7 +339,7 @@ special character, and number).</li>
 each user will be prompted to change their password on first login.</li>
 <li data-bai-block="50">All other fields (<strong>Status</strong>, <strong>Role</strong>, <strong>Enable sudo session</strong>, <strong>Resource Policy</strong>, <strong>Projects</strong>, <strong>Allowed Client IPs</strong>, etc.) work the same as in single user creation. See the <a href="#create-and-update-users">Browse and manage users</a> section.</li>
 </ul>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/bulk_create_user_dialog.png" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 23.10</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>Figure 23.10</figcaption></figure>
 </p>
 <p data-bai-block="52">Usernames and email addresses are auto-generated based on the prefix and suffix you
 provide. For example, if you set the email prefix to <code>student</code> and the email suffix to
@@ -390,7 +392,7 @@ reason.</p>
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h3 data-bai-block="62" id="admin_menu-bulk-create-users-from-csv">Bulk create users from CSV<a class="hash-link" href="#admin_menu-bulk-create-users-from-csv" aria-label="Direct link to Bulk create users from CSV">#</a></h3>
 <p data-bai-block="63">Instead of bulk-creating users directly, you can also create users by uploading a CSV file. Click the ellipsis (<code>...</code>) dropdown next to the <strong>Create User</strong> button and select <strong>Bulk Create Users from CSV</strong> to open the CSV upload dialog.</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.png" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 23.11</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="237" height="140" /><figcaption>Figure 23.11</figcaption></figure>
 </p>
 <h4 data-bai-block="65" id="admin_menu-preparing-the-csv-file">Preparing the CSV file<a class="hash-link" href="#admin_menu-preparing-the-csv-file" aria-label="Direct link to Preparing the CSV file">#</a></h4>
 <p data-bai-block="66">The CSV file must use UTF-8 encoding. The first row must be a header row. Header names are matched case-insensitively. You can download a ready-to-use template by clicking <strong>Download CSV Template</strong> inside the dialog.</p>
@@ -422,7 +424,7 @@ covers <strong>Project</strong>, <strong>Resource Policy</strong>, <strong>Passw
 <li data-bai-block="84">Rows with formatting or validation errors are highlighted with inline error messages so you can correct the source file before retrying.</li>
 <li data-bai-block="85">A summary at the top of the preview shows the total number of valid and invalid rows.</li>
 </ul>
-<p><figure data-bai-block="86" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 23.12</figcaption></figure>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 23.12</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="87" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -438,7 +440,7 @@ live: the errors clear and the button enables, with no need to re-upload the fil
 <h4 data-bai-block="89" id="admin_menu-creating-the-users">Creating the users<a class="hash-link" href="#admin_menu-creating-the-users" aria-label="Direct link to Creating the users">#</a></h4>
 <p data-bai-block="90">Once you have reviewed the preview and confirmed that all rows are valid, click <strong>Create N user(s)</strong> to submit. If some rows fail on the server side (for example, because an email or username already exists), the dialog remains open and lists the per-row errors so you can identify and resolve the conflicts.</p>
 <p data-bai-block="91">When only some of the rows succeed, a message reports <code>N user(s) created. M user(s) failed.</code>, and a failure list opens on top of the dialog showing every user that could not be created — the email, the username, and the error returned for each. If some accounts were created, the generated keypair list appears first and the failure list follows once you close it. The accounts that were created are kept, so you only need to correct the rows that were reported.</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.png" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 23.13</figcaption></figure>
+<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 23.13</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="93" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
@@ -458,7 +460,7 @@ user in turn.</p>
 <li data-bai-block="98">A selection count appears in the toolbar. Click the edit (pencil) button next to it.</li>
 <li data-bai-block="99">The <strong>Bulk Edit Users</strong> dialog opens.</li>
 </ol>
-<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 23.14</figcaption></figure>
+<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 23.14</figcaption></figure>
 </p>
 <p data-bai-block="101">An alert at the top of the dialog lists every user the change will be applied to, by email address, so
 you can confirm the selection before committing. The alert also warns that setting a UID or GID may
@@ -479,14 +481,14 @@ that could not be changed is reported separately with its own error.</p>
 account loss, the recommended way to stop a user from logging in is to
 <strong>deactivate</strong> the account rather than delete it. Deactivation keeps the user&#39;s
 records intact while blocking sign-in. To deactivate a user, click the deactivate icon in the user&#39;s <strong>Email</strong> column row. A confirmation popover appears; click the <strong>Deactivate</strong> button to deactivate the user.</p>
-<p><figure data-bai-block="110" class="doc-figure"><img src="./images/user_deactivate_confirmation.png" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 23.15</figcaption></figure>
+<p><figure data-bai-block="110" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 23.15</figcaption></figure>
 </p>
-<!-- TODO: Re-capture user_deactivate_confirmation.png in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
+<!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
 <p data-bai-block="111">To reactivate a user, go to the <strong>Inactive</strong> tab on the Users page and click the reactivate (restore) icon in the user&#39;s <strong>Email</strong> column row. A confirmation popover appears; click the <strong>Activate</strong> button to reactivate the user.</p>
-<p><figure data-bai-block="112" class="doc-figure"><img src="./images/user_inactivate_confirmation.png" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>Figure 23.16</figcaption></figure>
+<p><figure data-bai-block="112" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>Figure 23.16</figcaption></figure>
 </p>
-<!-- TODO: Re-capture user_inactivate_confirmation.png in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
+<!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
 
 <div class="admonition admonition-note">
 <div data-bai-block="113" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -519,7 +521,7 @@ keypairs). You can purge users in two ways:</p>
 click the <strong>Permanently Delete Users</strong> button (the trash-bin button that
 appears next to the selection count).</li>
 </ul>
-<p><figure data-bai-block="122" class="doc-figure"><img src="./images/user_purge_inactive_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 23.17</figcaption></figure>
+<p><figure data-bai-block="122" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 23.17</figcaption></figure>
 </p>
 <p data-bai-block="123">Either action opens the <strong>Permanently Delete Users</strong> confirmation modal. Because
 this operation cannot be undone, you must type the confirmation phrase shown in
@@ -533,7 +535,7 @@ left in place.</li>
 the purged users are deleted as well. When unchecked, ownership of those
 deployments is delegated instead of deleting them.</li>
 </ul>
-<p><figure data-bai-block="126" class="doc-figure"><img src="./images/purge_users_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 23.18</figcaption></figure>
+<p><figure data-bai-block="126" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 23.18</figcaption></figure>
 </p>
 <p data-bai-block="127">If some of the selected users cannot be permanently deleted, a failure dialog lists each affected
 user&#39;s email together with the error message, while the remaining users are purged normally.</p>
@@ -561,27 +563,27 @@ not need to create and assign a keypair manually in most cases.</p>
 <p data-bai-block="133">Keypairs can be listed on the Credentials tab of in the Users page. Active
 keypairs are shown immediately, and to see the inactive keypairs, click
 <strong>Inactive</strong> above the table.</p>
-<p><figure data-bai-block="134" class="doc-figure"><img src="./images/credential_list_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.19</figcaption></figure>
+<p><figure data-bai-block="134" class="doc-figure"><img src="./images/credential_list_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.19</figcaption></figure>
 </p>
 <p data-bai-block="135">Like in Users tab, you can use the inline buttons in the keypair&#39;s row to view or
 edit keypair details. Click the info icon button to see specific details of the keypair.
 If necessary, you can copy the secret key by clicking the copy button.</p>
-<p><figure data-bai-block="136" class="doc-figure"><img src="./images/keypair_detail_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="964" /><figcaption>Figure 23.20</figcaption></figure>
+<p><figure data-bai-block="136" class="doc-figure"><img src="./images/keypair_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="964" /><figcaption>Figure 23.20</figcaption></figure>
 </p>
 <p data-bai-block="137">You can change the resource policy and rate limit of the keypair by clicking the <strong>Edit</strong> (pencil) button
 in the keypair&#39;s row. The dialog is titled <strong>Edit Keypair Resource Policy</strong>; click <strong>Save</strong> to apply your
 changes. Please keep in mind that if the <strong>Rate Limit</strong> value is small, API operations such as login may
 be blocked.</p>
-<p><figure data-bai-block="138" class="doc-figure"><img src="./images/keypair_update_dialog.png" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="464" /><figcaption>Figure 23.21</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/keypair_update_dialog.webp" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="464" /><figcaption>Figure 23.21</figcaption></figure>
 </p>
 <p data-bai-block="139">You can also deactivate or reactivate the keypair by clicking the <code>Deactivate</code> button or <code>Activate</code> button in the keypair&#39;s row.
 Unlike the User tab, the Inactive tab allows permanent deletion of keypairs.
 However, you cannot permanently delete a keypair if it is currently being used as a user&#39;s main access key.</p>
-<p><figure data-bai-block="140" class="doc-figure"><img src="./images/keypair_delete_button.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1560" height="380" /><figcaption>Figure 23.22</figcaption></figure>
+<p><figure data-bai-block="140" class="doc-figure"><img src="./images/keypair_delete_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1560" height="380" /><figcaption>Figure 23.22</figcaption></figure>
 </p>
-<p><figure data-bai-block="141" class="doc-figure"><img src="./images/keypair_delete_confirmation.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="532" /><figcaption>Figure 23.23</figcaption></figure>
+<p><figure data-bai-block="141" class="doc-figure"><img src="./images/keypair_delete_confirmation.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="532" /><figcaption>Figure 23.23</figcaption></figure>
 </p>
-<!-- TODO: Re-capture keypair_delete_confirmation.png — shows the old UI. -->
+<!-- TODO: Re-capture keypair_delete_confirmation.webp — shows the old UI. -->
 
 <p><a id="bulk-activate-deactivate-credentials"></a></p>
 <h3 data-bai-block="142" id="admin_menu-activate-or-deactivate-several-credentials-at-once">Activate or deactivate several credentials at once<a class="hash-link" href="#admin_menu-activate-or-deactivate-several-credentials-at-once" aria-label="Direct link to Activate or deactivate several credentials at once">#</a></h3>
@@ -595,7 +597,7 @@ tab, <strong>Activate</strong> on the Inactive tab.</li>
 means for their owners.</li>
 <li data-bai-block="147">Confirm to apply the change.</li>
 </ol>
-<p><figure data-bai-block="148" class="doc-figure"><img src="./images/credential_bulk_deactivate.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1204" /><figcaption>Figure 23.24</figcaption></figure>
+<p><figure data-bai-block="148" class="doc-figure"><img src="./images/credential_bulk_deactivate.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1204" /><figcaption>Figure 23.24</figcaption></figure>
 </p>
 <p data-bai-block="149">If only part of the batch succeeds, the result message reports the number of credentials that were
 changed and the number that failed. The selection is cleared whenever you switch tabs, change the
@@ -604,7 +606,7 @@ filter, sort the table, or move to another page.</p>
 <h3 data-bai-block="150" id="admin_menu-create-a-credential">Create a credential<a class="hash-link" href="#admin_menu-create-a-credential" aria-label="Direct link to Create a credential">#</a></h3>
 <p data-bai-block="151">If you accidentally deleted a keypair, you can create a new one for the user by clicking the
 <strong>Create Credential</strong> button at the upper right corner.</p>
-<p><figure data-bai-block="152" class="doc-figure"><img src="./images/add_keypair_dialog.png" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="636" /><figcaption>Figure 23.25</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/add_keypair_dialog.webp" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="636" /><figcaption>Figure 23.25</figcaption></figure>
 </p>
 <p data-bai-block="153">The dialog contains the following fields:</p>
 <ul>
@@ -645,21 +647,21 @@ selector.
 In the <strong>Target Project</strong> field at the top of the dialog, choose the project that will own the
 folder, then enter the folder name. A new folder is created read-only; its default mount permission is
 changed afterwards from the folder&#39;s <strong>Share Folder</strong> modal, under <strong>Folder Info</strong> → <strong>Edit</strong>.</p>
-<p><figure data-bai-block="162" class="doc-figure"><img src="./images/group_folder_creation.png" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="924" /><figcaption>Figure 23.26</figcaption></figure>
+<p><figure data-bai-block="162" class="doc-figure"><img src="./images/group_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="924" /><figcaption>Figure 23.26</figcaption></figure>
 </p>
 <p data-bai-block="163">After confirming that the folder has been created, log in with the User B&#39;s
 account and check that the project folder just created on the Data &amp; Storage page
 is displayed without any invitation procedure.</p>
-<p><figure data-bai-block="164" class="doc-figure"><img src="./images/group_folder_listed_in_B.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>Figure 23.27</figcaption></figure>
+<p><figure data-bai-block="164" class="doc-figure"><img src="./images/group_folder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>Figure 23.27</figcaption></figure>
 </p>
-<!-- TODO: Re-capture group_folder_listed_in_B.png — shows the old UI. -->
+<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
 
 <p><a id="admin-features"></a></p>
 <h2 data-bai-block="165" id="admin_menu-model-deployment">Model deployment<a class="hash-link" href="#admin_menu-model-deployment" aria-label="Direct link to Model deployment">#</a></h2>
 <p><a id="admin-deployments-page"></a>
 <a id="admin-serving-page"></a></p>
 <h3 data-bai-block="166" id="admin_menu-admin-deployments-page">Admin deployments page<a class="hash-link" href="#admin_menu-admin-deployments-page" aria-label="Direct link to Admin deployments page">#</a></h3>
-<p><figure data-bai-block="167" class="doc-figure"><img src="./images/admin_serving_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.28</figcaption></figure>
+<p><figure data-bai-block="167" class="doc-figure"><img src="./images/admin_serving_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.28</figcaption></figure>
 </p>
 <p data-bai-block="168">The Admin Deployments page has up to four tabs:</p>
 <ul>
@@ -701,7 +703,7 @@ URL changes to this path so that the deployment detail can be linked to or bookm
 <p><a id="admin-model-store-management"></a></p>
 <h3 data-bai-block="191" id="admin_menu-admin-model-store-management">Admin Model Store management<a class="hash-link" href="#admin_menu-admin-model-store-management" aria-label="Direct link to Admin Model Store management">#</a></h3>
 <p data-bai-block="192">Superadmins can manage model cards through the <strong>Model Store Management</strong> tab on the Admin Deployments page. New model cards are added to the Model Store project automatically.</p>
-<p><figure data-bai-block="193" class="doc-figure"><img src="./images/admin_model_card_list_v2.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.29</figcaption></figure>
+<p><figure data-bai-block="193" class="doc-figure"><img src="./images/admin_model_card_list_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.29</figcaption></figure>
 </p>
 <p data-bai-block="194">The list provides the following columns:</p>
 <ul>
@@ -757,13 +759,13 @@ URL changes to this path so that the deployment detail can be linked to or bookm
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="226" class="doc-figure"><img src="./images/model_card_create_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3008" /><figcaption>Figure 23.30</figcaption></figure>
+<p><figure data-bai-block="226" class="doc-figure"><img src="./images/model_card_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3008" /><figcaption>Figure 23.30</figcaption></figure>
 </p>
 <h4 data-bai-block="227" id="admin_menu-editing-a-model-card">Editing a model card<a class="hash-link" href="#admin_menu-editing-a-model-card" aria-label="Direct link to Editing a model card">#</a></h4>
 <p data-bai-block="228">Click the edit icon next to the model card name to modify an existing model card. The edit modal opens with previously entered fields already filled in.</p>
 <h4 data-bai-block="229" id="admin_menu-deleting-model-cards">Deleting model cards<a class="hash-link" href="#admin_menu-deleting-model-cards" aria-label="Direct link to Deleting model cards">#</a></h4>
 <p data-bai-block="230">You can delete an individual model card by clicking the delete icon next to its name, or perform bulk deletion by selecting multiple model cards with the row checkboxes and clicking the red trash-bin button next to the selection count.</p>
-<p><figure data-bai-block="231" class="doc-figure"><img src="./images/model_card_delete_with_folder.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="716" /><figcaption>Figure 23.31</figcaption></figure>
+<p><figure data-bai-block="231" class="doc-figure"><img src="./images/model_card_delete_with_folder.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="716" /><figcaption>Figure 23.31</figcaption></figure>
 </p>
 <p data-bai-block="232">The deletion confirmation dialog includes an <strong>Also delete the associated model folder</strong> option:</p>
 <ul>
@@ -783,7 +785,7 @@ URL changes to this path so that the deployment detail can be linked to or bookm
 </div></div>
 
 
-<p><figure data-bai-block="241" class="doc-figure"><img src="./images/admin_prometheus_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>Figure 23.32</figcaption></figure>
+<p><figure data-bai-block="241" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>Figure 23.32</figcaption></figure>
 </p>
 <p><a id="prometheus-preset-list-and-filter"></a></p>
 <h3 data-bai-block="242" id="admin_menu-list-filter">List &amp; filter<a class="hash-link" href="#admin_menu-list-filter" aria-label="Direct link to List &amp; filter">#</a></h3>
@@ -805,7 +807,7 @@ URL changes to this path so that the deployment detail can be linked to or bookm
 <p><a id="prometheus-preset-create"></a></p>
 <h3 data-bai-block="255" id="admin_menu-create-a-preset">Create a preset<a class="hash-link" href="#admin_menu-create-a-preset" aria-label="Direct link to Create a preset">#</a></h3>
 <p data-bai-block="256">Click <strong>Add Preset</strong> at the top right of the table to open the <strong>Create Preset</strong> modal.</p>
-<p><figure data-bai-block="257" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>Figure 23.33</figcaption></figure>
+<p><figure data-bai-block="257" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>Figure 23.33</figcaption></figure>
 </p>
 <p data-bai-block="258">The modal contains the following fields:</p>
 <ul>
@@ -832,7 +834,7 @@ or <strong>Edit Preset</strong> dialog.</p>
 <p><a id="prometheus-preset-edit"></a></p>
 <h3 data-bai-block="270" id="admin_menu-edit-a-preset">Edit a preset<a class="hash-link" href="#admin_menu-edit-a-preset" aria-label="Direct link to Edit a preset">#</a></h3>
 <p data-bai-block="271">Click the <strong>Edit</strong> action in the <strong>Name</strong> cell of a preset row to open the <strong>Edit Preset</strong> modal. The modal is pre-populated with the preset&#39;s current values and exposes the same fields as the Create dialog, including the live preview area for the Query Template.</p>
-<p><figure data-bai-block="272" class="doc-figure"><img src="./images/admin_prometheus_preset_edit_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2048" /><figcaption>Figure 23.34</figcaption></figure>
+<p><figure data-bai-block="272" class="doc-figure"><img src="./images/admin_prometheus_preset_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2048" /><figcaption>Figure 23.34</figcaption></figure>
 </p>
 <p data-bai-block="273">Click <strong>Save</strong> to apply your changes. Consumers of the preset (for example, auto-scaling rules referencing it) automatically pick up the new query template the next time they evaluate the metric.</p>
 <p><a id="prometheus-preset-delete"></a></p>
@@ -850,7 +852,7 @@ or <strong>Edit Preset</strong> dialog.</p>
 <p><a id="deployment-presets"></a></p>
 <h2 data-bai-block="279" id="admin_menu-deployment-presets">Deployment presets<a class="hash-link" href="#admin_menu-deployment-presets" aria-label="Direct link to Deployment presets">#</a></h2>
 <p data-bai-block="280">A <strong>Deployment Preset</strong> is a reusable, administrator-curated bundle of deployment settings — image, runtime, resource slots, cluster mode, environment variables, startup command, replica count, visibility, and other defaults — that end users can apply when they create a model deployment from a storage folder. Presets let administrators publish a small set of vetted, known-good deployment shapes (for example, <em>vLLM-GPU-Large</em> or <em>SGLang-CPU-Small</em>) so that end users can deploy a model without having to choose every advanced field from scratch.</p>
-<p><figure data-bai-block="281" class="doc-figure"><img src="./images/deployment_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 23.35</figcaption></figure>
+<p><figure data-bai-block="281" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>Figure 23.35</figcaption></figure>
 </p>
 <h3 data-bai-block="282" id="admin_menu-what-is-a-deployment-preset">What is a deployment preset?<a class="hash-link" href="#admin_menu-what-is-a-deployment-preset" aria-label="Direct link to What is a deployment preset?">#</a></h3>
 <p data-bai-block="283">A Deployment Preset captures the defaults of a model deployment so that:</p>
@@ -873,7 +875,7 @@ or <strong>Edit Preset</strong> dialog.</p>
 <p><a id="managing-deployment-presets"></a></p>
 <h3 data-bai-block="296" id="admin_menu-managing-deployment-presets">Managing deployment presets<a class="hash-link" href="#admin_menu-managing-deployment-presets" aria-label="Direct link to Managing deployment presets">#</a></h3>
 <p data-bai-block="297">Only administrators can create, edit, or delete deployment presets. Administrators manage them from the <strong>Deployment Presets</strong> tab on the Admin Deployments page.</p>
-<p><figure data-bai-block="298" class="doc-figure"><img src="./images/admin_deployment_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>Figure 23.36</figcaption></figure>
+<p><figure data-bai-block="298" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>Figure 23.36</figcaption></figure>
 </p>
 <p data-bai-block="299">The list view shows each preset with its key fields. From this list, administrators can:</p>
 <ul>
@@ -914,7 +916,7 @@ or <strong>Edit Preset</strong> dialog.</p>
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="326" class="doc-figure"><img src="./images/deployment_preset_create_modal.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>Figure 23.37</figcaption></figure>
+<p><figure data-bai-block="326" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>Figure 23.37</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="327"><p>Click <strong>Create Preset</strong> to save. A success notification confirms the preset has been created.</p>
@@ -934,7 +936,7 @@ or <strong>Edit Preset</strong> dialog.</p>
 <li data-bai-block="332">The <em>Edit Preset</em> dialog opens with the preset&#39;s current values pre-filled. The available sections are identical to the <em>Create Preset</em> dialog.</li>
 <li data-bai-block="333">Adjust the fields as needed, then click <strong>Edit Preset</strong> to save your changes.</li>
 </ol>
-<p><figure data-bai-block="334" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>Figure 23.38</figcaption></figure>
+<p><figure data-bai-block="334" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>Figure 23.38</figcaption></figure>
 </p>
 <p data-bai-block="335">Editing a preset only changes the defaults for <strong>future</strong> deployments. Existing deployments that were already created from this preset are not modified.</p>
 <h4 data-bai-block="336" id="admin_menu-delete-a-deployment-preset">Delete a deployment preset<a class="hash-link" href="#admin_menu-delete-a-deployment-preset" aria-label="Direct link to Delete a deployment preset">#</a></h4>
@@ -961,7 +963,7 @@ or <strong>Edit Preset</strong> dialog.</p>
 <li data-bai-block="347">To inspect the preset&#39;s configuration before deploying, click the <strong>ⓘ</strong> (Info) button next to the preset selector to open the <strong>Deployment Preset Detail</strong> view.</li>
 <li data-bai-block="348">Click <strong>OK</strong> to create the deployment using the selected preset&#39;s values.</li>
 </ol>
-<p><figure data-bai-block="349" class="doc-figure"><img src="./images/vfolder_deploy_preset_detail.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2400" height="1800" /><figcaption>Figure 23.39</figcaption></figure>
+<p><figure data-bai-block="349" class="doc-figure"><img src="./images/vfolder_deploy_preset_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2400" height="1800" /><figcaption>Figure 23.39</figcaption></figure>
 </p>
 <p data-bai-block="350">The <strong>Deployment Preset Detail</strong> view shows every field that the preset will apply when used — image, runtime, resources, cluster mode, replica count, visibility, and so on. It also includes a <strong>Health Check</strong> card:</p>
 <ul>
@@ -981,12 +983,12 @@ such as user or research requirements, and apply them on an individual basis.</p
 Administrators can review the resource policies established for keypairs, users, and projects directly on this page.
 Let&#39;s begin by examining the resource policies for keypairs. The infinity symbol (∞)
 indicates that no resource restrictions have been applied to those resources.</p>
-<p><figure data-bai-block="358" class="doc-figure"><img src="./images/resource_policy_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.40</figcaption></figure>
+<p><figure data-bai-block="358" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.40</figcaption></figure>
 </p>
 <p data-bai-block="359">The user account being used in this guide is currently assigned to the default
 resource policy. This can be verified in the Credentials tab on the Users page.
 You can also confirm that all resource policies are set to default in the Resource Policies panel.</p>
-<p><figure data-bai-block="360" class="doc-figure"><img src="./images/credentials.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>Figure 23.41</figcaption></figure>
+<p><figure data-bai-block="360" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>Figure 23.41</figcaption></figure>
 </p>
 <p data-bai-block="361">The keypair resource policy table lists the following columns. Two of them describe how the policy is
 applied rather than what it limits:</p>
@@ -1012,7 +1014,7 @@ at the bottom of CPU, RAM, and fGPU, and set the resource limits to the desired
 values. Ensure that the allocated resources are less than the total hardware
 capacity. In this case, set CPU, RAM, and fGPU to 2, 4, and 1 respectively.
 Click <strong>Save</strong> to apply the changed resource policy.</p>
-<p><figure data-bai-block="370" class="doc-figure"><img src="./images/update_resource_policy.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>Figure 23.42</figcaption></figure>
+<p><figure data-bai-block="370" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>Figure 23.42</figcaption></figure>
 </p>
 <p data-bai-block="371">About details of each option in resource policy dialog, see the description below.</p>
 <ul>
@@ -1063,7 +1065,7 @@ can be created/invited. (max value: 100).</li>
 </ul>
 <p data-bai-block="387">In the keypair resource policy list, check that the Resources value of the default
 policy has been updated.</p>
-<p><figure data-bai-block="388" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.png" alt="" class="doc-image" style="width:527px" loading="lazy" decoding="async" width="1054" height="124" /><figcaption>Figure 23.43</figcaption></figure>
+<p><figure data-bai-block="388" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:527px" loading="lazy" decoding="async" width="1054" height="124" /><figcaption>Figure 23.43</figcaption></figure>
 </p>
 <p data-bai-block="389">You can create a new resource policy by clicking the <strong>Create</strong> button at the top right of the table.
 Each setting value is the same as described above.</p>
@@ -1078,7 +1080,7 @@ assignments before choosing a policy.</p>
 <p data-bai-block="392">You can also delete each of resource keypairs by clicking trash can icon
 in the Name column. When you click the icon, a confirmation dialog appears. Type the
 policy name in the confirmation field, then click the <code>Delete</code> button to erase.</p>
-<p><figure data-bai-block="393" class="doc-figure"><img src="./images/resource_policy_delete_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 23.44</figcaption></figure>
+<p><figure data-bai-block="393" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 23.44</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="394" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -1092,7 +1094,7 @@ no users remain under the resource policy.</p>
 
 <p data-bai-block="396">If you want to hide or show specific columns, click the <code>Setting (Gear)</code> at the bottom right of the
 table. This will bring up a dialog where you can select the columns you want to display.</p>
-<p><figure data-bai-block="397" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.png" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>Figure 23.45</figcaption></figure>
+<p><figure data-bai-block="397" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>Figure 23.45</figcaption></figure>
 </p>
 <p><a id="user-resource-policy"></a></p>
 <h4 data-bai-block="398" id="admin_menu-user-resource-policy">User resource policy<a class="hash-link" href="#admin_menu-user-resource-policy" aria-label="Direct link to User resource policy">#</a></h4>
@@ -1101,7 +1103,7 @@ user can have multiple keypairs, a user can only have one user resource policy. 
 resource policy page, users can set restrictions on various settings related to folders such as
 Max Folder Count and Max Folder Size, as well as individual resource limits like Max Session
 Count Per Model Session and Max Customized Image Count.</p>
-<p><figure data-bai-block="400" class="doc-figure"><img src="./images/user_resource_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.46</figcaption></figure>
+<p><figure data-bai-block="400" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.46</figcaption></figure>
 </p>
 <p data-bai-block="401">The table shows the following columns: <strong>ID</strong>, <strong>Name</strong> (with the inline <strong>Edit</strong> and
 <strong>Delete</strong> actions), <strong>Max Folder Count</strong>, <strong>Max Quota Scope Size</strong>,
@@ -1111,7 +1113,7 @@ to hide the columns you do not need; your choice is kept per browser.</p>
 clusters with many policies. Click a column header to change the sort order, and
 use the pager below the table to move through the results.</p>
 <p data-bai-block="403">To create a new user resource policy, click the <strong>Create</strong> button.</p>
-<p><figure data-bai-block="404" class="doc-figure"><img src="./images/create_user_resource_policy.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>Figure 23.47</figcaption></figure>
+<p><figure data-bai-block="404" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>Figure 23.47</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="405">Name: The name of the user resource policy.</li>
@@ -1153,13 +1155,13 @@ clicking the <code>Setting (Gear)</code> button at the bottom right of the table
 resource policies manage storage space (quota) and folder-related limitations for projects.</p>
 <p data-bai-block="417">When clicking the <code>Project</code> tab of the <code>Resource Policies</code> page, you can see the list of project
 resource policy.</p>
-<p><figure data-bai-block="418" class="doc-figure"><img src="./images/project_resource_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.48</figcaption></figure>
+<p><figure data-bai-block="418" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.48</figcaption></figure>
 </p>
 <p data-bai-block="419">In the project resource policy table, you can review the policy list and use the inline <strong>Edit</strong> and
 <strong>Delete</strong> actions for each item. You can also use the table&#39;s property filter, sorting, and pagination
 controls to find policies quickly.</p>
 <p data-bai-block="420">To create a new project resource policy, click the <strong>Create</strong> button at the top right of the table.</p>
-<p><figure data-bai-block="421" class="doc-figure"><img src="./images/create_project_resource_policy.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>Figure 23.49</figcaption></figure>
+<p><figure data-bai-block="421" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1312" /><figcaption>Figure 23.49</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="422"><strong>Name</strong>: The name of the project resource policy.</li>
@@ -1194,7 +1196,7 @@ bottom right of the table.</p>
 <strong>Pending Sessions</strong> provides a unified view of all pending sessions within a
 selected resource group. The index number displayed next to the status indicates the queue position in
 which the session will be created once sufficient resources become available.</p>
-<p><figure data-bai-block="433" class="doc-figure"><img src="./images/scheduler_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.50</figcaption></figure>
+<p><figure data-bai-block="433" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.50</figcaption></figure>
 </p>
 <p data-bai-block="434">Use the <strong>Resource Group</strong> selector above the list to choose which group&#39;s pending queue is shown. It
 is searchable and lists every active resource group in the cluster, sorted by name. Your choice is kept in the page URL as a <code>resourceGroup</code> query
@@ -1250,7 +1252,7 @@ to <code>FAIR_SHARE</code>. To configure the scheduler type for a resource group
 
 <p data-bai-block="447">To access this feature, click the <strong>Scheduler</strong> menu item in the sidebar of the administration pages.
 The page displays a Fair Share Setting tab with a 4-step drill-down interface.</p>
-<p><figure data-bai-block="448" class="doc-figure"><img src="./images/fair_share_resource_group_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>Figure 23.51</figcaption></figure>
+<p><figure data-bai-block="448" class="doc-figure"><img src="./images/fair_share_resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>Figure 23.51</figcaption></figure>
 </p>
 <p data-bai-block="449">The page is organized into four hierarchical steps:</p>
 <ol>
@@ -1262,12 +1264,12 @@ The page displays a Fair Share Setting tab with a 4-step drill-down interface.</
 <p data-bai-block="454">A step indicator bar at the top of the page shows your current position in the hierarchy.
 Completed steps display the name of the selected item. You can click on any completed step
 to navigate back to that level.</p>
-<p><figure data-bai-block="455" class="doc-figure"><img src="./images/fair_share_step_indicator.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2728" height="90" /><figcaption>Figure 23.52</figcaption></figure>
+<p><figure data-bai-block="455" class="doc-figure"><img src="./images/fair_share_step_indicator.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2728" height="90" /><figcaption>Figure 23.52</figcaption></figure>
 </p>
 <p data-bai-block="456">If the selected resource group does not have its scheduler type set to <code>FAIR_SHARE</code>, a
 warning alert is displayed indicating that the Fair Share Scheduler is not enabled for that
 resource group.</p>
-<p><figure data-bai-block="457" class="doc-figure"><img src="./images/fair_share_scheduler_warning.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1102" height="40" /><figcaption>Figure 23.53</figcaption></figure>
+<p><figure data-bai-block="457" class="doc-figure"><img src="./images/fair_share_scheduler_warning.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1102" height="40" /><figcaption>Figure 23.53</figcaption></figure>
 </p>
 <p><a id="fair-share-resource-group-warnings"></a></p>
 <p data-bai-block="458">The page also warns when the entity you are looking at cannot actually use the resource group you drilled
@@ -1294,7 +1296,7 @@ conditions, only <strong>Name</strong> is offered and one condition can be appli
 </ul>
 <h3 data-bai-block="466" id="admin_menu-resource-group">Resource group<a class="hash-link" href="#admin_menu-resource-group" aria-label="Direct link to Resource group">#</a></h3>
 <p data-bai-block="467">The Resource Group step displays a table of all resource groups with their fair share configuration.</p>
-<p><figure data-bai-block="468" class="doc-figure"><img src="./images/fair_share_resource_group_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>Figure 23.54</figcaption></figure>
+<p><figure data-bai-block="468" class="doc-figure"><img src="./images/fair_share_resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>Figure 23.54</figcaption></figure>
 </p>
 <p data-bai-block="469">The table includes the following columns:</p>
 <ul>
@@ -1312,7 +1314,7 @@ conditions, only <strong>Name</strong> is offered and one condition can be appli
 <h3 data-bai-block="480" id="admin_menu-resource-group-fair-share-settings">Resource group fair share settings<a class="hash-link" href="#admin_menu-resource-group-fair-share-settings" aria-label="Direct link to Resource group fair share settings">#</a></h3>
 <p data-bai-block="481">Click the settings (gear) button in the Control column of a resource group to open the
 Fair Share Settings modal.</p>
-<p><figure data-bai-block="482" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1684" /><figcaption>Figure 23.55</figcaption></figure>
+<p><figure data-bai-block="482" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1684" /><figcaption>Figure 23.55</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="483" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
@@ -1334,7 +1336,7 @@ approximately 5 minutes due to the calculation cycle.</p>
 <h3 data-bai-block="491" id="admin_menu-domain">Domain<a class="hash-link" href="#admin_menu-domain" aria-label="Direct link to Domain">#</a></h3>
 <p data-bai-block="492">After selecting a resource group, the Domain step displays a table of domains with their
 fair share weights and usage within that resource group.</p>
-<p><figure data-bai-block="493" class="doc-figure"><img src="./images/fair_share_domain_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>Figure 23.56</figcaption></figure>
+<p><figure data-bai-block="493" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>Figure 23.56</figcaption></figure>
 </p>
 <p data-bai-block="494">The table includes the following columns:</p>
 <ul>
@@ -1356,13 +1358,13 @@ are selected, two additional buttons appear:</p>
 <h3 data-bai-block="506" id="admin_menu-project">Project<a class="hash-link" href="#admin_menu-project" aria-label="Direct link to Project">#</a></h3>
 <p data-bai-block="507">After selecting a domain, the Project step displays a table of projects with the same
 column structure as the Domain step. Click a project name to drill into the User step.</p>
-<p><figure data-bai-block="508" class="doc-figure"><img src="./images/fair_share_project_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2328" height="612" /><figcaption>Figure 23.57</figcaption></figure>
+<p><figure data-bai-block="508" class="doc-figure"><img src="./images/fair_share_project_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2328" height="612" /><figcaption>Figure 23.57</figcaption></figure>
 </p>
 <p data-bai-block="509">The same bulk operations (Usage Graph and Bulk Edit) are available when rows are selected.</p>
 <h3 data-bai-block="510" id="admin_menu-user">User<a class="hash-link" href="#admin_menu-user" aria-label="Direct link to User">#</a></h3>
 <p data-bai-block="511">After selecting a project, the User step displays a table of individual users with their
 fair share weights and usage.</p>
-<p><figure data-bai-block="512" class="doc-figure"><img src="./images/fair_share_user_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="810" /><figcaption>Figure 23.58</figcaption></figure>
+<p><figure data-bai-block="512" class="doc-figure"><img src="./images/fair_share_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="810" /><figcaption>Figure 23.58</figcaption></figure>
 </p>
 <p data-bai-block="513">The table includes the following columns:</p>
 <ul>
@@ -1379,7 +1381,7 @@ fair share weights and usage.</p>
 <h3 data-bai-block="523" id="admin_menu-editing-fair-share-weights">Editing fair share weights<a class="hash-link" href="#admin_menu-editing-fair-share-weights" aria-label="Direct link to Editing fair share weights">#</a></h3>
 <p data-bai-block="524">To edit the fair share weight for a domain, project, or user, click the settings (gear) button
 in the Control column of the desired row. This opens the weight setting modal.</p>
-<p><figure data-bai-block="525" class="doc-figure"><img src="./images/fair_share_weight_setting_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1076" /><figcaption>Figure 23.59</figcaption></figure>
+<p><figure data-bai-block="525" class="doc-figure"><img src="./images/fair_share_weight_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1076" /><figcaption>Figure 23.59</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="526" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
@@ -1397,7 +1399,7 @@ approximately 5 minutes due to the calculation cycle.</p>
 <p data-bai-block="530">To edit weights for multiple items at once, select the desired rows using the checkboxes in the
 table, then click the Bulk Edit (gear icon) button. In bulk-edit mode, the modal displays a
 tag list of all selected entities and a single weight input that will be applied to all of them.</p>
-<p><figure data-bai-block="531" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1076" /><figcaption>Figure 23.60</figcaption></figure>
+<p><figure data-bai-block="531" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1076" /><figcaption>Figure 23.60</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="532" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -1412,9 +1414,9 @@ a warning alert is displayed in the modal.</p>
 <p data-bai-block="535">To view the usage history for domains, projects, or users, select the desired rows using
 the checkboxes in the table, then click the Usage Graph (chart icon) button. This opens
 the Usage History modal.</p>
-<p><figure data-bai-block="536" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>Figure 23.61</figcaption></figure>
+<p><figure data-bai-block="536" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>Figure 23.61</figcaption></figure>
 </p>
-<!-- TODO: Re-capture fair_share_usage_bucket_modal.png once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
+<!-- TODO: Re-capture fair_share_usage_bucket_modal.webp once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
 
 <p data-bai-block="537">The modal displays the following:</p>
 <ul>
@@ -1443,7 +1445,7 @@ under development.</p>
 </div></div>
 
 
-<p><figure data-bai-block="547" class="doc-figure"><img src="./images/image_list_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.62</figcaption></figure>
+<p><figure data-bai-block="547" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.62</figcaption></figure>
 </p>
 <p data-bai-block="548">The image list displays additional columns for more detailed image information:</p>
 <ul>
@@ -1471,14 +1473,14 @@ accessible from the selected project are listed.</li>
 <p data-bai-block="563">Both fields are required, and the dialog&#39;s own button — which reads <strong>Install</strong> — stays disabled until
 you have chosen a project and a resource group. Images in your selection that are already installed
 are excluded from the request.</p>
-<p><figure data-bai-block="564" class="doc-figure"><img src="./images/image_install_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>Figure 23.63</figcaption></figure>
+<p><figure data-bai-block="564" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>Figure 23.63</figcaption></figure>
 </p>
 <p data-bai-block="565">Superadmins can register specific images without rescanning a whole registry. Click <strong>Import Image</strong>
 to open the <strong>Import Image from Registry</strong> dialog, enter one full image reference per line — tag
 included — under <strong>Image references</strong>, choose the <strong>Architecture</strong> to look up, review the
 <strong>Images to import</strong> list, and click <strong>Import Image</strong>. An NVIDIA NGC catalog container URL can be
 pasted in place of a reference.</p>
-<p><figure data-bai-block="566" class="doc-figure"><img src="./images/import_image_modal.png" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>Figure 23.64</figcaption></figure>
+<p><figure data-bai-block="566" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>Figure 23.64</figcaption></figure>
 </p>
 <p data-bai-block="567">Superadmins can also refresh a single image&#39;s metadata from its registry with the <strong>Rescan</strong> action
 in the image&#39;s row.</p>
@@ -1491,7 +1493,7 @@ amount is provided as embedded in the image&#39;s metadata. If an attempt is mad
 create a compute session with a resource that is less than the amount of
 resources specified in each image, the request is automatically adjusted to the
 minimum resource requirements for the image and then generated, not cancelled.</p>
-<p><figure data-bai-block="569" class="doc-figure"><img src="./images/update_image_resource_setting.png" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>Figure 23.65</figcaption></figure>
+<p><figure data-bai-block="569" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>Figure 23.65</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="570" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -1505,7 +1507,7 @@ change the minimum resource amounts, it is recommended to keep the default value
 
 <p data-bai-block="572">Additionally, you can add or modify the supported apps for each image by clicking the <code>Apps</code> icon located in the Controls column.
 Once you click the icon, the name of the app and its corresponding port number will be displayed accordingly.</p>
-<p><figure data-bai-block="573" class="doc-figure"><img src="./images/manage_app_dialog.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>Figure 23.66</figcaption></figure>
+<p><figure data-bai-block="573" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>Figure 23.66</figcaption></figure>
 </p>
 <p data-bai-block="574">In this interface, you can add supported custom applications by clicking the <strong>Add app</strong> button. To delete an application, click the <strong>Remove</strong> button on the row.</p>
 <div class="admonition admonition-note">
@@ -1514,7 +1516,7 @@ Once you click the icon, the name of the app and its corresponding port number w
 
 
 
-<p><figure data-bai-block="576" class="doc-figure"><img src="./images/confirmation_dialog_for_manage_app_change_in_image.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="736" /><figcaption>Figure 23.67</figcaption></figure>
+<p><figure data-bai-block="576" class="doc-figure"><img src="./images/confirmation_dialog_for_manage_app_change_in_image.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="736" /><figcaption>Figure 23.67</figcaption></figure>
 </p>
 </div></div>
 
@@ -1536,7 +1538,7 @@ click the trash icon on the right to delete it.</p>
 <p data-bai-block="581">Click the refresh icon in Controls to update image metadata for Backend.AI from
 the connected registry. Image information which does not have labels for
 Backend.AI among the images stored in the registry is not updated.</p>
-<p><figure data-bai-block="582" class="doc-figure"><img src="./images/image_registries_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.68</figcaption></figure>
+<p><figure data-bai-block="582" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.68</figcaption></figure>
 </p>
 <p data-bai-block="583">You can add your own private docker registry by clicking the <strong>Add Registry</strong>
 button. The registry creation dialog contains the following fields:</p>
@@ -1552,9 +1554,9 @@ button. The registry creation dialog contains the following fields:</p>
 <li data-bai-block="592"><strong>Set as Global Registry</strong>: A toggle that, when enabled, allows access to the registry from all projects.</li>
 <li data-bai-block="593"><strong>Allowed Projects</strong>: When <strong>Set as Global Registry</strong> is turned off, use this field to select the specific projects that are allowed to use the registry.</li>
 </ul>
-<p><figure data-bai-block="594" class="doc-figure"><img src="./images/container_registry_editor_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1200" /><figcaption>Figure 23.69</figcaption></figure>
+<p><figure data-bai-block="594" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1200" /><figcaption>Figure 23.69</figcaption></figure>
 </p>
-<!-- TODO: Re-capture container_registry_editor_modal.png to show the Set as Global Registry toggle and the Allowed Projects field -->
+<!-- TODO: Re-capture container_registry_editor_modal.webp to show the Set as Global Registry toggle and the Allowed Projects field -->
 
 
 
@@ -1604,11 +1606,11 @@ the registry.</p>
 <p data-bai-block="611">The following predefined resource presets are displayed in the Resource
 allocation panel when creating a compute session. Superadmin can manage these
 resource presets.</p>
-<p><figure data-bai-block="612" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>Figure 23.70</figcaption></figure>
+<p><figure data-bai-block="612" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>Figure 23.70</figcaption></figure>
 </p>
 <p data-bai-block="613">Go to the Resource Presets tab on the Environment page. You can check the list
 of currently defined resource presets.</p>
-<p><figure data-bai-block="614" class="doc-figure"><img src="./images/resource_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.71</figcaption></figure>
+<p><figure data-bai-block="614" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.71</figcaption></figure>
 </p>
 <p data-bai-block="615">You can set resources such as CPU, RAM, fGPU, etc. to be provided by the
 resource preset by clicking the <strong>Edit</strong> (pencil) action in the Name column.
@@ -1625,13 +1627,13 @@ would not be shown.</p>
 <li data-bai-block="619"><strong>Resource Preset</strong>: Dynamic fields for each available resource type (CPU, Memory, GPU, etc.). Memory fields support dynamic unit input (<code>MiB</code>, <code>GiB</code>, <code>TiB</code>, <code>PiB</code>).</li>
 <li data-bai-block="620"><strong>Shared Memory</strong>: The amount of shared memory allocated for the preset. This value must be less than the <strong>Memory</strong> value.</li>
 </ul>
-<p><figure data-bai-block="621" class="doc-figure"><img src="./images/modify_resource_preset_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 23.72</figcaption></figure>
+<p><figure data-bai-block="621" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 23.72</figcaption></figure>
 </p>
 <p data-bai-block="622">You can also create a resource preset by clicking the <strong>Create Preset</strong> button in the
 right top of the Resource Presets tab. Resource preset names must still be
 unique. If you enter a name that already exists, the server rejects the request
 when you click <strong>Create</strong> and an error message is displayed.</p>
-<p><figure data-bai-block="623" class="doc-figure"><img src="./images/create_resource_preset_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 23.73</figcaption></figure>
+<p><figure data-bai-block="623" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>Figure 23.73</figcaption></figure>
 </p>
 <p><a id="manage-agent-nodes"></a></p>
 <h2 data-bai-block="624" id="admin_menu-manage-agent-nodes">Manage agent nodes<a class="hash-link" href="#admin_menu-manage-agent-nodes" aria-label="Direct link to Manage agent nodes">#</a></h2>
@@ -1641,12 +1643,12 @@ connecting time, actual resources currently in use, etc. From the agent&#39;s de
 drawer you can also change its schedulable status and control the agent service itself.</p>
 <p><a id="query-agent-nodes"></a></p>
 <h4 data-bai-block="626" id="admin_menu-query-agent-nodes">Query agent nodes<a class="hash-link" href="#admin_menu-query-agent-nodes" aria-label="Direct link to Query agent nodes">#</a></h4>
-<p><figure data-bai-block="627" class="doc-figure"><img src="./images/agent_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.74</figcaption></figure>
+<p><figure data-bai-block="627" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.74</figcaption></figure>
 </p>
 <p data-bai-block="628">Use the <strong>Connected</strong> / <strong>Inactive</strong> selector to switch between agents that are currently connected and
 agents that are not. The Inactive list covers terminated, lost, and restarting agents, each marked with
 its status.</p>
-<p><figure data-bai-block="629" class="doc-figure"><img src="./images/inactive_agent_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.75</figcaption></figure>
+<p><figure data-bai-block="629" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.75</figcaption></figure>
 </p>
 <p data-bai-block="630">You can narrow the list with the property filter, which supports <strong>ID</strong>, <strong>Endpoint</strong>, and
 <strong>Schedulable</strong>.</p>
@@ -1656,7 +1658,7 @@ node. The drawer has two tabs: <strong>Resources</strong>, which breaks the usag
 the node before stopping or restarting it. On the <strong>Sessions</strong> tab, use the <strong>Running</strong> / <strong>Finished</strong>
 selector to switch between sessions that still occupy the node&#39;s resources and sessions that have
 already finished, and click a session name to show that session&#39;s details.</p>
-<p><figure data-bai-block="632" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 23.76</figcaption></figure>
+<p><figure data-bai-block="632" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 23.76</figcaption></figure>
 </p>
 <p data-bai-block="633">When the experimental <strong>Session resource grid view</strong> feature is enabled in User Settings (refer to the
 <a href="./user_settings.html#experimental-features">Experimental features</a> section), the <strong>Sessions</strong> tab also shows a <strong>View
@@ -1664,7 +1666,7 @@ mode</strong> control next to the refresh button that switches between <strong>T
 replaces the session table with one cell per session on this agent, colored by that session&#39;s live
 resource utilization, and follows the current <strong>Running</strong> / <strong>Finished</strong> selection. For a description
 of the grid&#39;s own controls, refer to the <a href="./sessions_all.html#session-list-view-and-refresh">Session List View</a> section.</p>
-<p><figure data-bai-block="634" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 23.77</figcaption></figure>
+<p><figure data-bai-block="634" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 23.77</figcaption></figure>
 </p>
 <p><a id="control-agent-service"></a></p>
 <h4 data-bai-block="635" id="admin_menu-start-stop-or-restart-an-agent">Start, stop, or restart an agent<a class="hash-link" href="#admin_menu-start-stop-or-restart-an-agent" aria-label="Direct link to Start, stop, or restart an agent">#</a></h4>
@@ -1674,7 +1676,7 @@ of the grid&#39;s own controls, refer to the <a href="./sessions_all.html#sessio
 <li data-bai-block="638"><strong>Stop Agent</strong>: Shuts the agent service down. Available only while the agent is <code>ALIVE</code>.</li>
 <li data-bai-block="639"><strong>Restart Agent</strong>: Restarts the agent service.</li>
 </ul>
-<p><figure data-bai-block="640" class="doc-figure"><img src="./images/agent_watcher_actions.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>Figure 23.78</figcaption></figure>
+<p><figure data-bai-block="640" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>Figure 23.78</figcaption></figure>
 </p>
 <p data-bai-block="641">Each action opens a confirmation dialog that names the affected agent and warns that running sessions on
 this agent may be affected. Confirm to send the request; a message reports that the start, stop, or
@@ -1700,7 +1702,7 @@ instead of the success message.</p>
 service without stopping it. In this case, you can disable the Schedulable
 status of the Agent from the <strong>Settings</strong> button in the Agent Info drawer. Then, you can block the
 creation of a new session while preserving the existing sessions on the Agent.</p>
-<p><figure data-bai-block="647" class="doc-figure"><img src="./images/agent_settings.png" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>Figure 23.79</figcaption></figure>
+<p><figure data-bai-block="647" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>Figure 23.79</figcaption></figure>
 </p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="648" id="admin_menu-manage-resource-group">Manage resource group<a class="hash-link" href="#admin_menu-manage-resource-group" aria-label="Direct link to Manage resource group">#</a></h2>
@@ -1713,7 +1715,7 @@ another resource group.</p>
 the WebUI, and it can be done by editing agent config file from the installation
 location and restart the agent daemon. Management of the resource groups is
 possible in Resource Group tab of the Resource page.</p>
-<p><figure data-bai-block="651" class="doc-figure"><img src="./images/resource_group_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.80</figcaption></figure>
+<p><figure data-bai-block="651" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.80</figcaption></figure>
 </p>
 <p data-bai-block="652">The <strong>Active</strong> and <strong>Inactive</strong> buttons above the list choose which resource groups are listed, and the
 property filter next to them narrows the list by <strong>Name</strong>, <strong>Description</strong>, <strong>Public</strong>, or <strong>Default</strong>.
@@ -1732,7 +1734,7 @@ Fairness, and it aims to provide resources as fair as possible for each user.
 <code>FAIR_SHARE</code> allocates compute resources based on historical usage patterns. For
 more details, refer to the <a href="#fair-share-scheduler">Fair Share Scheduler</a> section.
 You can deactivate a resource group by turning off <strong>Active</strong>. Click <strong>Save</strong> to apply your changes.</p>
-<p><figure data-bai-block="656" class="doc-figure"><img src="./images/modify_resource_group.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 23.81</figcaption></figure>
+<p><figure data-bai-block="656" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 23.81</figcaption></figure>
 </p>
 <p data-bai-block="657">The resource group edit dialog contains the following additional fields:</p>
 <ul>
@@ -1764,12 +1766,12 @@ HOL). If no value is specified, the global value in Etcd will be used (<code>num
 <p data-bai-block="665">You can create a new resource group by clicking the <strong>Create Resource Group</strong> button.
 Likewise other creating options, you cannot create a resource group with the name
 that already exists, since name is the key value.</p>
-<p><figure data-bai-block="666" class="doc-figure"><img src="./images/create_resource_group.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 23.82</figcaption></figure>
+<p><figure data-bai-block="666" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>Figure 23.82</figcaption></figure>
 </p>
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="667" id="admin_menu-resource-group-detail-drawer">Resource group detail drawer<a class="hash-link" href="#admin_menu-resource-group-detail-drawer" aria-label="Direct link to Resource group detail drawer">#</a></h3>
 <p data-bai-block="668">The detail drawer shows a resource group&#39;s settings at a glance and is where you edit them.</p>
-<p><figure data-bai-block="669" class="doc-figure"><img src="./images/resource_group_detail_drawer.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>Figure 23.83</figcaption></figure>
+<p><figure data-bai-block="669" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>Figure 23.83</figcaption></figure>
 </p>
 <p data-bai-block="670">The <strong>Default Session Options</strong> and <strong>Default Deployment Options</strong> tabs hold the defaults applied to sessions
 and deployments created in this resource group when the session or deployment does not set the value itself.
@@ -1789,7 +1791,7 @@ including the bootstrap script.</li>
 <li data-bai-block="678">A selection count appears in the toolbar. Click the <strong>Bulk Edit</strong> (gear) button next to it.</li>
 <li data-bai-block="679">The <strong>Bulk Edit Resource Groups</strong> dialog opens.</li>
 </ol>
-<p><figure data-bai-block="680" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 23.84</figcaption></figure>
+<p><figure data-bai-block="680" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>Figure 23.84</figcaption></figure>
 </p>
 <p data-bai-block="681">An alert at the top of the dialog lists every resource group that will be changed. Below it sits the
 <strong>SFTP Storage Proxies</strong> field, pre-filled with the union of the proxies that already serve any of the
@@ -1805,7 +1807,7 @@ dialog asks you to confirm before the change is applied, naming the proxies invo
 <p data-bai-block="686">On STORAGES tab, you can see what kind of mount volumes (usually NFS) exist.
 Backend.AI provides per-user/per-project quota setting on storage that supports quota management.
 By using this feature, admin can easily manage and monitor the exact amount of storage usage for each user and project based folder.</p>
-<p><figure data-bai-block="687" class="doc-figure"><img src="./images/storage_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.85</figcaption></figure>
+<p><figure data-bai-block="687" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.85</figcaption></figure>
 </p>
 <p data-bai-block="688">To manage a storage host, click the storage host name in the Storages list. This opens the <strong>Storage Host
 Detail Drawer</strong>, where capacity (quota) and folder permissions are configured.</p>
@@ -1815,7 +1817,7 @@ Detail Drawer</strong>, where capacity (quota) and folder permissions are config
 storage host. You can open it by clicking the host name in the Storages list. The
 top displays basic information about the host, while the bottom provides tabs for
 configuring folder permissions and capacity (quota).</p>
-<p><figure data-bai-block="691" class="doc-figure"><img src="./images/storage_host_detail_drawer.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>Figure 23.86</figcaption></figure>
+<p><figure data-bai-block="691" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>Figure 23.86</figcaption></figure>
 </p>
 <p data-bai-block="692">The drawer contains the following tabs:</p>
 <ul>
@@ -1830,9 +1832,9 @@ host&#39;s usage and capabilities. This tab is unavailable for storage hosts tha
 <p><a id="project-folder-permission"></a></p>
 <h4 data-bai-block="696" id="admin_menu-project-folder-permissions">Project folder permissions<a class="hash-link" href="#admin_menu-project-folder-permissions" aria-label="Direct link to Project folder permissions">#</a></h4>
 <p data-bai-block="697">The <strong>Project Folder Permissions</strong> tab of the <a href="#storage-host-detail-drawer">Storage Host Detail Drawer</a> lets administrators view and manage the permissions of the project folders created on the selected storage host.</p>
-<p><figure data-bai-block="698" class="doc-figure"><img src="./images/project_folder_permission_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 23.87</figcaption></figure>
+<p><figure data-bai-block="698" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 23.87</figcaption></figure>
 </p>
-<!-- TODO: Capture screenshot of project_folder_permission_tab.png — Project Folder Permissions tab with the tri-state effective-permission indicators -->
+<!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
 <p data-bai-block="699">Project folder permissions consist of permissions for the current domain and permissions for the projects under that domain.</p>
 <p data-bai-block="700">In the Backend.AI structure, a project belongs under a specific domain. Therefore, the storage permissions set on a project inherit the domain&#39;s permissions by default.</p>
@@ -1846,9 +1848,9 @@ address. Only the keypair resource policies assigned to that user&#39;s keypairs
 resulting filter tag displays the user&#39;s email address. The <strong>Assigned Keypairs</strong> column shows the user&#39;s
 main access key; it is only shown while a user is selected. Picking another user replaces the existing
 condition instead of adding a second one.</p>
-<p><figure data-bai-block="704" class="doc-figure"><img src="./images/user_folder_permission_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 23.88</figcaption></figure>
+<p><figure data-bai-block="704" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 23.88</figcaption></figure>
 </p>
-<!-- TODO: Capture screenshot of user_folder_permission_tab.png — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
+<!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
 <p><a id="quota-settings"></a></p>
 <h4 data-bai-block="705" id="admin_menu-quota-settings">Quota settings<a class="hash-link" href="#admin_menu-quota-settings" aria-label="Direct link to Quota settings">#</a></h4>
@@ -1863,23 +1865,23 @@ we would like to show how to check current quota setting per-user and how to con
 First, on the Capacity tab, make sure the active sub-tab of the Quota Settings panel is <code>For User</code>. Then, select user you desire to
 check and edit the quota. You can see the quota id that corresponds to user&#39;s id and the configuration already set
 in the table, if you already set the quota.</p>
-<p><figure data-bai-block="709" class="doc-figure"><img src="./images/per_user_quota.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="546" /><figcaption>Figure 23.89</figcaption></figure>
+<p><figure data-bai-block="709" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="546" /><figcaption>Figure 23.89</figcaption></figure>
 </p>
-<!-- TODO: Re-capture per_user_quota.png — needs update. -->
+<!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 <p data-bai-block="710">Click the Edit button in the Quota Scope ID column to open the modal for configuring the quota.</p>
-<p><figure data-bai-block="711" class="doc-figure"><img src="./images/quota_settings_panel.png" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>Figure 23.90</figcaption></figure>
+<p><figure data-bai-block="711" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>Figure 23.90</figcaption></figure>
 </p>
-<!-- TODO: Re-capture quota_settings_panel.png — needs update. -->
+<!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
 <p><a id="set-project-quota"></a></p>
 <h4 data-bai-block="712" id="admin_menu-set-project-quota">Set project quota<a class="hash-link" href="#admin_menu-set-project-quota" aria-label="Direct link to Set project quota">#</a></h4>
 <p data-bai-block="713">Setting a quota on project-folder is similar to setting a user quota. The only difference is that you
 set the active sub-tab of the Quota Settings panel to <code>For Project</code> and then select the project, as in
 the picture below. The rest are the same.</p>
-<p><figure data-bai-block="714" class="doc-figure"><img src="./images/per_project_quota.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="558" /><figcaption>Figure 23.91</figcaption></figure>
+<p><figure data-bai-block="714" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="558" /><figcaption>Figure 23.91</figcaption></figure>
 </p>
-<!-- TODO: Re-capture per_project_quota.png — needs update. -->
+<!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <p><a id="unset-quota"></a></p>
 <h4 data-bai-block="715" id="admin_menu-unset-quota">Unset quota<a class="hash-link" href="#admin_menu-unset-quota" aria-label="Direct link to Unset quota">#</a></h4>
@@ -1888,9 +1890,9 @@ user or project default quota, which cannot be set in WebUI. If you want to chan
 By Clicking <code>Unset</code> button in the Quota Scope ID column, the small snackbar message will show up and confirm whether you really want to delete the current quota setting.
 If you click <code>OK</code> button in the snackbar message, then it will delete the quota setting and automatically reset the quota follows to corresponding quota,
 which depends on the quota type(user / project).</p>
-<p><figure data-bai-block="717" class="doc-figure"><img src="./images/unset_quota.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="428" /><figcaption>Figure 23.92</figcaption></figure>
+<p><figure data-bai-block="717" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="428" /><figcaption>Figure 23.92</figcaption></figure>
 </p>
-<!-- TODO: Re-capture unset_quota.png — needs update. -->
+<!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 <div class="admonition admonition-note">
 <div data-bai-block="718" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -1911,7 +1913,7 @@ the domain, such as the available sign-in options, session creation options, and
 A value you change is saved right away and applies to every user; <strong>Reset</strong> deletes every value
 saved for the domain, returning each setting to its default. <strong>JSON Config</strong> shows the current
 settings as JSON, and can export them to a file or import one.</p>
-<p><figure data-bai-block="723" class="doc-figure"><img src="./images/system_settings_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.93</figcaption></figure>
+<p><figure data-bai-block="723" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.93</figcaption></figure>
 </p>
 <p data-bai-block="724">On the <strong>Configurations</strong> tab, you can see main settings of Backend.AI server.
 Currently, it provides several controls which can change and list settings.</p>
@@ -1928,7 +1930,7 @@ guarantee the Integrity of the image.</p>
 </div></div>
 
 
-<p><figure data-bai-block="728" class="doc-figure"><img src="./images/system_setting_about_image.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>Figure 23.94</figcaption></figure>
+<p><figure data-bai-block="728" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>Figure 23.94</figcaption></figure>
 </p>
 <p data-bai-block="729">The <strong>Configurations</strong> tab also displays the status of plugins and enterprise features:</p>
 <p data-bai-block="730"><strong>Plugins:</strong></p>
@@ -2006,13 +2008,13 @@ guarantee the Integrity of the image.</p>
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="777" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.95</figcaption></figure>
+<p><figure data-bai-block="777" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.95</figcaption></figure>
 </p>
 <p data-bai-block="778">When a user launches a multi-node cluster session, Backend.AI will dynamically create an overlay network to support
 private inter-node communication. Admins can set the value of the Maximum
 Transmission Unit (MTU) for the overlay network, if it is certain that the value
 will enhance the network speed.</p>
-<p><figure data-bai-block="779" class="doc-figure"><img src="./images/overlay_network_setting_dialog.png" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 23.96</figcaption></figure>
+<p><figure data-bai-block="779" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="464" /><figcaption>Figure 23.96</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="780" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -2033,7 +2035,7 @@ Scheduler options include session creation retries. Session creation retries ref
 of retries to create a session if it fails. If the session cannot be created within the trials,
 the request will be ignored and Backend.AI will process the next request. Currently, changes are
 only possible when the scheduler is FIFO.</p>
-<p><figure data-bai-block="784" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.png" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 23.97</figcaption></figure>
+<p><figure data-bai-block="784" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:360px" loading="lazy" decoding="async" width="720" height="728" /><figcaption>Figure 23.97</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="785" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
@@ -2056,7 +2058,7 @@ then it overrides configured value in system settings.</p>
 <h2 data-bai-block="789" id="admin_menu-server-management">Server management<a class="hash-link" href="#admin_menu-server-management" aria-label="Direct link to Server management">#</a></h2>
 <p data-bai-block="790">Go to the Maintenance page and you will see the server management actions, grouped by purpose. A search
 bar at the top of the page filters the list when you are looking for a specific entry.</p>
-<p><figure data-bai-block="791" class="doc-figure"><img src="./images/maintenance_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.98</figcaption></figure>
+<p><figure data-bai-block="791" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.98</figcaption></figure>
 </p>
 <p data-bai-block="792"><strong>Fix</strong></p>
 <ul>
@@ -2095,7 +2097,7 @@ publish the first one.</li>
 <li data-bai-block="802">From the announcement banner itself, when one is already published. Because the banner sits at the top
 of every page, a superadmin can open the editor from anywhere in the WebUI.</li>
 </ul>
-<p><figure data-bai-block="803" class="doc-figure"><img src="./images/announcement_edit_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2774" height="1452" /><figcaption>Figure 23.99</figcaption></figure>
+<p><figure data-bai-block="803" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2774" height="1452" /><figcaption>Figure 23.99</figcaption></figure>
 </p>
 <p data-bai-block="804">Enter a <strong>Title</strong> for the announcement — a short line of plain text that the banner always shows. The
 message below it is optional; readers see it when they expand the banner. You write it in two panes:</p>
@@ -2120,7 +2122,7 @@ dialog appears first.</li>
 the Maintenance page. Only targets with an enabled policy have data past its retention period cleaned up.
 The available policy targets are Logs, Login History, Reconcile History, Roles &amp; Invitations, Deployments,
 Sessions, Usage Records, and Usage Buckets.</p>
-<p><figure data-bai-block="814" class="doc-figure"><img src="./images/admin_data_retention_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>Figure 23.100</figcaption></figure>
+<p><figure data-bai-block="814" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>Figure 23.100</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="815"><strong>Create Policy</strong>: Click <strong>Create Policy</strong>, choose a <strong>Policy Target</strong>, enter a retention period of at least
@@ -2135,7 +2137,7 @@ enabled setting.</li>
 tab of the Maintenance page. The available policy targets are Default, Login History, and Audit Logs. A
 target without its own policy follows the Default policy, and when there is no Default policy the
 addresses are stored as observed.</p>
-<p><figure data-bai-block="820" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 23.101</figcaption></figure>
+<p><figure data-bai-block="820" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>Figure 23.101</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="821"><strong>Create Policy</strong>: Click <strong>Create Policy</strong>, choose a <strong>Policy Target</strong>, and choose a <strong>Masking Mode</strong>.
@@ -2162,14 +2164,14 @@ for Backend.AI is compatible or not, check the Component panel.</p>
 </div></div>
 
 
-<p><figure data-bai-block="831" class="doc-figure"><img src="./images/information_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.102</figcaption></figure>
+<p><figure data-bai-block="831" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.102</figcaption></figure>
 </p>
 <p><a id="manage-projects"></a></p>
 <h2 data-bai-block="832" id="admin_menu-manage-projects">Manage projects<a class="hash-link" href="#admin_menu-manage-projects" aria-label="Direct link to Manage projects">#</a></h2>
 <p data-bai-block="833">Superadmins can view every project in the cluster on the Projects page and create, edit, deactivate,
 activate, and purge them. Each row also carries a shortcut for granting Project Admin authority.</p>
 <p data-bai-block="834">The list excludes personal projects by default; remove the pre-applied <strong>Type</strong> filter to include them.</p>
-<p><figure data-bai-block="835" class="doc-figure"><img src="./images/projects_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.103</figcaption></figure>
+<p><figure data-bai-block="835" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.103</figcaption></figure>
 </p>
 <p data-bai-block="836">The <strong>Active</strong> and <strong>Inactive</strong> buttons above the list choose which projects are listed, and the property
 filter next to them narrows the list by <strong>Name</strong>, <strong>Resource Policy</strong>, <strong>Project ID</strong>,
@@ -2188,7 +2190,7 @@ administrators directly from the project list.</p>
 projects.</li>
 <li data-bai-block="842">The <strong>Set Project Admin</strong> dialog opens.</li>
 </ol>
-<p><figure data-bai-block="843" class="doc-figure"><img src="./images/set_project_admin_modal.png" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>Figure 23.104</figcaption></figure>
+<p><figure data-bai-block="843" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>Figure 23.104</figcaption></figure>
 </p>
 <p data-bai-block="844">The dialog contains:</p>
 <ul>
@@ -2219,7 +2221,7 @@ Management page, refer to the <a href="./rbac_management.html#grant-project-admi
 <p><a id="diagnostics"></a></p>
 <h2 data-bai-block="855" id="admin_menu-diagnostics">Diagnostics<a class="hash-link" href="#admin_menu-diagnostics" aria-label="Direct link to Diagnostics">#</a></h2>
 <p data-bai-block="856">Superadmins can open the <strong>Diagnostics</strong> page from the admin sidebar to run a set of automated health checks on the WebUI deployment. The page evaluates the browser-to-server configuration and reports any misconfiguration, so that connectivity or security problems can be identified before they affect users.</p>
-<p><figure data-bai-block="857" class="doc-figure"><img src="./images/diagnostics_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1316" /><figcaption>Figure 23.105</figcaption></figure>
+<p><figure data-bai-block="857" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1316" /><figcaption>Figure 23.105</figcaption></figure>
 </p>
 <p data-bai-block="858">The toolbar at the top of the page provides the following controls:</p>
 <ul>
@@ -2245,7 +2247,7 @@ Management page, refer to the <a href="./rbac_management.html#grant-project-admi
 </ul>
 <p data-bai-block="870">When <strong>Show only failed items</strong> is enabled and every check passes, the page does not go blank: it shows a
 placeholder reading <code>No failed items. All diagnostics passed.</code>, so a clean result is unmistakable.</p>
-<p><figure data-bai-block="871" class="doc-figure"><img src="./images/diagnostics_empty_state.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.106</figcaption></figure>
+<p><figure data-bai-block="871" class="doc-figure"><img src="./images/diagnostics_empty_state.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 23.106</figcaption></figure>
 </p>
 <div class="admonition admonition-tip">
 <div data-bai-block="872" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>TIP</div>
@@ -2258,7 +2260,7 @@ placeholder reading <code>No failed items. All diagnostics passed.</code>, so a 
 <p><a id="branding"></a></p>
 <h2 data-bai-block="874" id="admin_menu-branding">Branding<a class="hash-link" href="#admin_menu-branding" aria-label="Direct link to Branding">#</a></h2>
 <p data-bai-block="875">The <strong>Branding</strong> page lets superadmins customize the visual identity of the WebUI — colors, logos, and fonts — to match an organization&#39;s corporate identity. It is available from the admin sidebar.</p>
-<p><figure data-bai-block="876" class="doc-figure"><img src="./images/branding_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>Figure 23.107</figcaption></figure>
+<p><figure data-bai-block="876" class="doc-figure"><img src="./images/branding_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>Figure 23.107</figcaption></figure>
 </p>
 <p data-bai-block="877">Your edits on this page are a draft: use <code>Preview</code> to check them, then click <code>Apply</code> to save the theme and apply it to every user.</p>
 <p data-bai-block="878">The toolbar provides:</p>
@@ -2281,7 +2283,7 @@ placeholder reading <code>No failed items. All diagnostics passed.</code>, so a 
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Nov 24, 2026</span>
+  <span class="last-updated">Last updated on Dec 1, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./statistics.html">

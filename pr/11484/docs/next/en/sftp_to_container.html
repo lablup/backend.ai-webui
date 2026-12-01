@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="SFTP to Container" />
   <meta name="twitter:description" content="Backend.AI supports SSH/SFTP connection to the created compute sessions (containers). In this section, we will learn how to do it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SFTP to Container","inLanguage":"en","description":"Backend.AI supports SSH/SFTP connection to the created compute sessions (containers). In this section, we will learn how to do it.","dateModified":"2026-11-23T13:27:36.000Z","url":"https://webui.docs.backend.ai/next/en/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SFTP to Container","inLanguage":"en","description":"Backend.AI supports SSH/SFTP connection to the created compute sessions (containers). In this section, we will learn how to do it.","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/en/sftp_to_container.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/sftp_to_container.html" />
   <link rel="alternate" hreflang="en" href="../en/sftp_to_container.html" />
   <link rel="alternate" hreflang="ja" href="../ja/sftp_to_container.html" />
   <link rel="alternate" hreflang="th" href="../th/sftp_to_container.html" />
   <link rel="alternate" hreflang="x-default" href="../en/sftp_to_container.html" />
+  <link rel="alternate" type="text/markdown" href="./sftp_to_container.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="sftp_to_container"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -235,11 +237,11 @@ keypair: register its public key in
 <a href="./user_settings.html#user-ssh-keypair-management">SSH Keypair Management</a> of the User Settings
 page before creating the session, and keep the matching private key on your
 local machine.</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/SSH_SFTP_connection.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1652" /><figcaption>Figure 17.1</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/SSH_SFTP_connection.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1652" /><figcaption>Figure 17.1</figcaption></figure>
 </p>
 <!-- TODO: Recapture the dialog without the Download SSH Key button -->
 
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/sftp_app.png" alt="" class="doc-image" loading="lazy" decoding="async" width="913" height="1000" /><figcaption>Figure 17.2</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/sftp_app.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="913" height="1000" /><figcaption>Figure 17.2</figcaption></figure>
 </p>
 <p data-bai-block="9">Always take the connection address from the <strong>Host</strong> and <strong>Port</strong> fields of this
 dialog. The values depend on how you use Backend.AI. If the connection information cannot be
@@ -293,7 +295,7 @@ named <code>.ssh</code> and appending them to an <code>authorized_keys</code> fi
 
 <p data-bai-block="18">If you receive the following warning message, try again after changing the
 permission of your private key file to 600. (<code>chmod 600 &quot;&lt;private key path&gt;&quot;</code>)</p>
-<p><figure data-bai-block="19" class="doc-figure"><img src="./images/bad_permissions.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2583" height="646" /><figcaption>Figure 17.3</figcaption></figure>
+<p><figure data-bai-block="19" class="doc-figure"><img src="./images/bad_permissions.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2583" height="646" /><figcaption>Figure 17.3</figcaption></figure>
 </p>
 </div></div>
 
@@ -338,25 +340,25 @@ convert through the PuTTYgen program installed with PuTTY. After running the
 PuTTYgen, click on the import key in the Conversions menu. Select your private
 key file from the file open dialog. Click the Save private key button of
 PuTTYGen and save the file as a <code>.ppk</code> file (for example, <code>my_key.ppk</code>).</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/puttygen_conversion.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>Figure 17.4</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/puttygen_conversion.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1758" height="898" /><figcaption>Figure 17.4</figcaption></figure>
 </p>
 <p data-bai-block="29">After launching the FileZilla client, go to the Settings-Connection-SFTP
 and register the converted <code>.ppk</code> key file (the original private key file for
 clients supporting OpenSSH).</p>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/filezilla_setting.png" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>Figure 17.5</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/filezilla_setting.webp" alt="" class="doc-image" style="width:628px" loading="lazy" decoding="async" width="1257" height="910" /><figcaption>Figure 17.5</figcaption></figure>
 </p>
 <p data-bai-block="31">Open Site Manager, create a new site, and enter the connection information as
 follows.</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/filezilla_site_setting.png" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>Figure 17.6</figcaption></figure>
+<p><figure data-bai-block="32" class="doc-figure"><img src="./images/filezilla_site_setting.webp" alt="" class="doc-image" style="width:798px" loading="lazy" decoding="async" width="1596" height="901" /><figcaption>Figure 17.6</figcaption></figure>
 </p>
 <p data-bai-block="33">When connecting to a container for the first time, the following confirmation
 popup may appear. Click the OK button to save the host key.</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unknown_host_key.png" alt="" class="doc-image" style="width:501px" loading="lazy" decoding="async" width="1002" height="527" /><figcaption>Figure 17.7</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/unknown_host_key.webp" alt="" class="doc-image" style="width:501px" loading="lazy" decoding="async" width="1002" height="527" /><figcaption>Figure 17.7</figcaption></figure>
 </p>
 <p data-bai-block="35">After a while, you can see that the connection is established as follows. You
 can now transfer large files to <code>/home/work/</code> or other mounted storage folder
 with this SFTP connection.</p>
-<p><figure data-bai-block="36" class="doc-figure"><img src="./images/filezilla_connection_established.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1775" height="1114" /><figcaption>Figure 17.8</figcaption></figure>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/filezilla_connection_established.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1775" height="1114" /><figcaption>Figure 17.8</figcaption></figure>
 </p>
 <p><a id="for-visual-studio-code"></a></p>
 <h2 data-bai-block="37" id="sftp_to_container-for-visual-studio-code">For Visual Studio Code<a class="hash-link" href="#sftp_to_container-for-visual-studio-code" aria-label="Direct link to For Visual Studio Code">#</a></h2>
@@ -367,13 +369,13 @@ do it.</p>
 <p data-bai-block="39">First, you should install Visual Studio Code and the Remote Development
 extension pack.</p>
 <p data-bai-block="40">Link: <a href="https://aka.ms/vscode-remote/download/extension">https://aka.ms/vscode-remote/download/extension</a></p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/vscode_install_remote_ssh.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1471" height="327" /><figcaption>Figure 17.9</figcaption></figure>
+<p><figure data-bai-block="41" class="doc-figure"><img src="./images/vscode_install_remote_ssh.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1471" height="327" /><figcaption>Figure 17.9</figcaption></figure>
 </p>
 <p data-bai-block="42">After installing the extension, you should configure the SSH connection for the
 compute session. In the VSCode Remote Connection dialog, click the copy icon button
 to copy the Visual Studio Code remote SSH password. Also, remember the host and
 the port number shown in the dialog.</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/download_ssh_key.png" alt="" class="doc-image" style="width:418px" loading="lazy" decoding="async" width="836" height="1270" /><figcaption>Figure 17.10</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/download_ssh_key.webp" alt="" class="doc-image" style="width:418px" loading="lazy" decoding="async" width="836" height="1270" /><figcaption>Figure 17.10</figcaption></figure>
 </p>
 <p data-bai-block="44">Then, set the SSH config file. Edit the <code>~/.ssh/config</code> file (for Linux/Mac)
 or <code>C:\Users\[user name]\.ssh\config</code> (for Windows) and add the following block.
@@ -387,23 +389,23 @@ For convenience, we set the hostname to <code>bai-vscode</code>. It can be chang
 <span class="line">StrictHostKeyChecking no</span>
 <span class="line">UserKnownHostsFile /dev/null</span></code></pre>
 <p data-bai-block="46">Now in the Visual Studio Code, select the <code>Command Palette...</code> from <code>View</code> menu.</p>
-<p><figure data-bai-block="47" class="doc-figure"><img src="./images/vscode_view_commandpalett.png" alt="" class="doc-image" loading="lazy" decoding="async" width="444" height="205" /><figcaption>Figure 17.11</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/vscode_view_commandpalett.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="444" height="205" /><figcaption>Figure 17.11</figcaption></figure>
 </p>
 <p data-bai-block="48">Visual Studio Code can automatically detect the type of host you are connecting
 to. Let&#39;s choose <code>Remote-SSH: Connect to Host...</code>.</p>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/vscode_remote_ssh_connect.png" alt="" class="doc-image" loading="lazy" decoding="async" width="611" height="451" /><figcaption>Figure 17.12</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/vscode_remote_ssh_connect.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="611" height="451" /><figcaption>Figure 17.12</figcaption></figure>
 </p>
 <p data-bai-block="50">You will see the list of hosts in <code>.ssh/config</code>. Please select the host to
 connect, in this case, <code>vscode</code>.</p>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.png" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>Figure 17.13</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/vscode_remote_ssh_select_host.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="609" height="211" /><figcaption>Figure 17.13</figcaption></figure>
 </p>
 <p data-bai-block="52">Selecting the host name will lead you to access the remote compute session.
 After you are connected, you will see an empty window. You can always refer to
 the Status bar to see which host you are connected to.</p>
-<p><figure data-bai-block="53" class="doc-figure"><img src="./images/vscode_connect_finish.png" alt="" class="doc-image" style="width:333px" loading="lazy" decoding="async" width="666" height="94" /><figcaption>Figure 17.14</figcaption></figure>
+<p><figure data-bai-block="53" class="doc-figure"><img src="./images/vscode_connect_finish.webp" alt="" class="doc-image" style="width:333px" loading="lazy" decoding="async" width="666" height="94" /><figcaption>Figure 17.14</figcaption></figure>
 </p>
 <p data-bai-block="54">You can then open any folder or workspace on the remote host by accessing <code>File &gt; Open...</code> or <code>File &gt; Open Workspace...</code> menu just as you usually would do!</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vscode_connected_host_file_open.png" alt="" class="doc-image" style="width:614px" loading="lazy" decoding="async" width="1228" height="740" /><figcaption>Figure 17.15</figcaption></figure>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vscode_connected_host_file_open.webp" alt="" class="doc-image" style="width:614px" loading="lazy" decoding="async" width="1228" height="740" /><figcaption>Figure 17.15</figcaption></figure>
 </p>
 <p><a id="establish-ssh-connection-with-backendai-client-package"></a></p>
 <h2 data-bai-block="56" id="sftp_to_container-establish-ssh-connection-with-backendai-client-package">Establish SSH connection with Backend.AI client package<a class="hash-link" href="#sftp_to_container-establish-ssh-connection-with-backendai-client-package" aria-label="Direct link to Establish SSH connection with Backend.AI client package">#</a></h2>
@@ -425,7 +427,7 @@ image from the Docker Hub with the following command:</p>
 <span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> pull</span><span style="color:#9ECBFF"> lablup/backend.ai-client:</span><span style="color:#E1E4E8">${VERSION}</span></span></code></pre></div>
 <p data-bai-block="63">The version of Backend.AI server can be found in &quot;About Backend.AI&quot; menu that
 appears when you click on the person icon on the top right corner of the Web UI.</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/check_backend_server_version.png" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>Figure 17.16</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/check_backend_server_version.webp" alt="" class="doc-image" style="width:350px" loading="lazy" decoding="async" width="700" height="610" /><figcaption>Figure 17.16</figcaption></figure>
 </p>
 <p data-bai-block="65">Run the Docker image with the following command:</p>
 <div data-bai-block="66" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> --rm</span><span style="color:#79B8FF"> -it</span><span style="color:#9ECBFF"> lablup/backend.ai-client</span><span style="color:#9ECBFF"> bash</span></span></code></pre></div>
@@ -536,7 +538,7 @@ cancel the local proxy service.</p>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/sftp_to_container/sftp_to_container.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Nov 23, 2026</span>
+  <span class="last-updated">Last updated on Dec 1, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./share_vfolder.html">

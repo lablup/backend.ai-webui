@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="โฟลเดอร์จัดเก็บ" />
   <meta name="twitter:description" content="Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง…","dateModified":"2026-11-27T03:57:35.000Z","url":"https://webui.docs.backend.ai/next/th/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"โฟลเดอร์จัดเก็บ","inLanguage":"th","description":"Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง…","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/th/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
   <link rel="alternate" hreflang="th" href="../th/vfolder.html" />
   <link rel="alternate" hreflang="x-default" href="../en/vfolder.html" />
+  <link rel="alternate" type="text/markdown" href="./vfolder.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="vfolder"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -210,7 +212,7 @@
 <p><a id="vfolders"></a></p>
 <h1 data-bai-block="0" id="vfolder-การจดการขอมลและโฟลเดอรเกบขอมล">การจัดการข้อมูลและโฟลเดอร์เก็บข้อมูล<a class="hash-link" href="#vfolder-การจดการขอมลและโฟลเดอรเกบขอมล" aria-label="Direct link to การจัดการข้อมูลและโฟลเดอร์เก็บข้อมูล">#</a></h1>
 <p data-bai-block="1">Backend.AI มีพื้นที่จัดเก็บเฉพาะเพื่อเก็บไฟล์ของผู้ใช้ให้คงอยู่ เนื่องจากไฟล์และไดเรกทอรีของเซสชันการคำนวณจะถูกลบเมื่อเซสชันสิ้นสุดลง จึงแนะนำให้บันทึกไว้ในโฟลเดอร์จัดเก็บ คุณสามารถดูรายการโฟลเดอร์จัดเก็บได้โดยเลือกหน้าข้อมูล (Data) ที่แถบด้านข้าง หน้านี้จะแสดงข้อมูลสำคัญ เช่น ชื่อและ ID ของโฟลเดอร์ และชื่อโฮสต์จัดเก็บ (storage host) ที่โฟลเดอร์ตั้งอยู่ (Location)</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/data_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 14.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/data_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 14.1</figcaption></figure>
 </p>
 <p data-bai-block="3">โฟลเดอร์จัดเก็บมีสองประเภท: <code>ผู้ใช้</code> และ <code>โปรเจกต์</code> คุณสามารถแยกความแตกต่างได้ในคอลัมน์ &#39;ประเภท&#39;</p>
 <p data-bai-block="4">หน้าข้อมูลจะแสดงโฟลเดอร์ของโปรเจกต์ที่เลือกด้วยตัวเลือกโปรเจกต์ในแถบด้านบน โดยโปรเจกต์ส่วนตัวของคุณจะแสดงโฟลเดอร์ <code>ผู้ใช้</code> ที่คุณเป็นเจ้าของ ส่วนโปรเจกต์อื่นจะแสดงโฟลเดอร์ของโปรเจกต์นั้นและโฟลเดอร์ที่แบ่งปันให้โปรเจกต์นั้น</p>
@@ -220,7 +222,7 @@
 จำนวนคำเชิญที่ค้างอยู่และยังไม่ได้รับการตอบกลับ คำเชิญที่แสดงจะเป็นไปตามโปรเจกต์ที่เลือกด้วย
 ตัวเลือกโปรเจกต์ในแถบด้านบน โดยโปรเจกต์ส่วนตัวของคุณจะแสดงคำเชิญที่ส่งถึงคุณ
 ส่วนโปรเจกต์อื่นจะแสดงคำเชิญที่ส่งถึงโปรเจกต์นั้น</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/vfolder_invitation_badge.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>รูปที่ 14.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/vfolder_invitation_badge.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>รูปที่ 14.2</figcaption></figure>
 </p>
 <p data-bai-block="8">คลิกที่ลิงก์เพื่อเปิดโมดัล <strong>โฟลเดอร์ที่ได้รับเชิญ</strong> ซึ่งคุณสามารถยอมรับหรือปฏิเสธคำเชิญที่ค้างอยู่แต่ละรายการได้
 โฟลเดอร์ที่ยอมรับแล้วจะปรากฏในรายการโฟลเดอร์ของคุณทันที</p>
@@ -228,7 +230,7 @@
 <a id="create_storage_folder"></a></p>
 <h2 data-bai-block="9" id="vfolder-สรางโฟลเดอรจดเกบ">สร้างโฟลเดอร์จัดเก็บ<a class="hash-link" href="#vfolder-สรางโฟลเดอรจดเกบ" aria-label="Direct link to สร้างโฟลเดอร์จัดเก็บ">#</a></h2>
 <p data-bai-block="10">หากต้องการสร้างโฟลเดอร์ใหม่ ให้คลิก &#39;สร้างโฟลเดอร์&#39; ในหน้าข้อมูล จากนั้นกรอกข้อมูลในกล่องโต้ตอบการสร้างดังนี้:</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/vfolder_create_modal.png" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="844" /><figcaption>รูปที่ 14.3</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="844" /><figcaption>รูปที่ 14.3</figcaption></figure>
 </p>
 <p data-bai-block="12">ความหมายของแต่ละช่องในกล่องโต้ตอบการสร้างมีดังต่อไปนี้</p>
 <ul>
@@ -260,7 +262,7 @@
 <p><a id="explore-folder"></a></p>
 <h2 data-bai-block="24" id="vfolder-สำรวจโฟลเดอร">สำรวจโฟลเดอร์<a class="hash-link" href="#vfolder-สำรวจโฟลเดอร" aria-label="Direct link to สำรวจโฟลเดอร์">#</a></h2>
 <p data-bai-block="25">คลิกที่ชื่อโฟลเดอร์เพื่อเปิดตัวสำรวจไฟล์และดูเนื้อหาภายในโฟลเดอร์</p>
-<p><figure data-bai-block="26" class="doc-figure"><img src="./images/click_folder_name.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2298" height="830" /><figcaption>รูปที่ 14.4</figcaption></figure>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/click_folder_name.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2298" height="830" /><figcaption>รูปที่ 14.4</figcaption></figure>
 </p>
 <p data-bai-block="27">ตัวสำรวจโฟลเดอร์ใช้เลย์เอาต์แบบสองแผง:</p>
 <ul>
@@ -272,9 +274,9 @@
 </li>
 </ul>
 <p data-bai-block="32">บนหน้าจอขนาดกว้าง (xl) ตัวแบ่งที่ลากได้จะแยกสองแผงออกจากกัน เพื่อให้คุณสามารถปรับขนาดได้ตามความต้องการ บนหน้าจอขนาดแคบ แผงจะเรียงซ้อนกันในแนวตั้ง</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/folder_explorer.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>รูปที่ 14.5</figcaption></figure>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>รูปที่ 14.5</figcaption></figure>
 </p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/split_panel_folder_explorer.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1980" height="1952" /><figcaption>รูปที่ 14.6</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/split_panel_folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1980" height="1952" /><figcaption>รูปที่ 14.6</figcaption></figure>
 </p>
 <h3 data-bai-block="35" id="vfolder-การดำเนนการไฟล">การดำเนินการไฟล์<a class="hash-link" href="#vfolder-การดำเนนการไฟล" aria-label="Direct link to การดำเนินการไฟล์">#</a></h3>
 <p data-bai-block="36">ภายในแผงซ้าย คุณสามารถเห็นไดเรกทอรีและไฟล์ทั้งหมดในโฟลเดอร์ คลิกที่ชื่อไดเรกทอรีในคอลัมน์ <strong>ชื่อ</strong> เพื่อนำทางเข้าไปในไดเรกทอรีนั้น ปุ่มการดำเนินการของแต่ละแถวจะอยู่ในคอลัมน์ <strong>ชื่อ</strong> ถัดจากชื่อของรายการ คลิก <strong>ดาวน์โหลด</strong> เพื่อดาวน์โหลดไฟล์หรือไดเรกทอรี คลิก <strong>ลบ</strong> เพื่อลบ หรือคลิกปุ่มรูปดินสอ (<strong>เปลี่ยนชื่อ</strong>) ที่อยู่ข้างชื่อเพื่อเปลี่ยนชื่อได้ทันที เมื่อคอลัมน์แคบเกินกว่าจะแสดงปุ่มได้ทั้งหมด การดำเนินการที่เหลือจะย้ายไปอยู่ในเมนู <strong>การดำเนินการเพิ่มเติม</strong> (⋮) ของแถวเดียวกัน สำหรับการดำเนินการไฟล์ที่ละเอียดมากขึ้น คุณสามารถเมาท์โฟลเดอร์นี้เมื่อสร้างเซสชันการคำนวณ จากนั้นใช้บริการเช่น Terminal หรือ Jupyter Notebook</p>
@@ -296,7 +298,7 @@ storage host นั้น คุณจะสามารถอัปโหลด
 </div></div>
 
 
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/vfolder_upload_disabled.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1268" /><figcaption>รูปที่ 14.7</figcaption></figure>
+<p><figure data-bai-block="41" class="doc-figure"><img src="./images/vfolder_upload_disabled.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1268" /><figcaption>รูปที่ 14.7</figcaption></figure>
 </p>
 <p data-bai-block="42">ความยาวสูงสุดของไฟล์หรือไดเรกทอรีภายในโฟลเดอร์อาจขึ้นอยู่กับระบบไฟล์ของโฮสต์ แต่โดยปกติจะไม่สามารถเกิน 255 ตัวอักษร</p>
 <div class="admonition admonition-note">
@@ -309,10 +311,10 @@ storage host นั้น คุณจะสามารถอัปโหลด
 
 <h3 data-bai-block="45" id="vfolder-แกไขไฟลขอความ">แก้ไขไฟล์ข้อความ<a class="hash-link" href="#vfolder-แกไขไฟลขอความ" aria-label="Direct link to แก้ไขไฟล์ข้อความ">#</a></h3>
 <p data-bai-block="46">คุณสามารถแก้ไขไฟล์ข้อความได้โดยตรงในโฟลเดอร์เอ็กซ์พลอเรอร์ คลิกที่ชื่อโฟลเดอร์เพื่อเปิดไฟล์เอ็กซ์พลอเรอร์ จากนั้นเปิดเมนู <strong>การดำเนินการเพิ่มเติม</strong> (⋮) ในแถวของไฟล์ข้อความนั้นในคอลัมน์ <strong>ชื่อ</strong> แล้วเลือก <strong>แก้ไขไฟล์</strong></p>
-<p><figure data-bai-block="47" class="doc-figure"><img src="./images/folder_explorer_edit_button.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1268" /><figcaption>รูปที่ 14.8</figcaption></figure>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/folder_explorer_edit_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1268" /><figcaption>รูปที่ 14.8</figcaption></figure>
 </p>
 <p data-bai-block="48">โปรแกรมแก้ไขไฟล์ข้อความจะเปิดขึ้นในโมดัลพร้อมอินเทอร์เฟซตัวแก้ไขโค้ด ตัวแก้ไขจะตรวจจับประเภทไฟล์โดยอัตโนมัติตามนามสกุลไฟล์และใช้การเน้นไวยากรณ์ที่เหมาะสม (เช่น Python, JavaScript, Markdown) หัวเรื่องโมดัลจะแสดงชื่อไฟล์และขนาด</p>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/text_file_editor_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>รูปที่ 14.9</figcaption></figure>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/text_file_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>รูปที่ 14.9</figcaption></figure>
 </p>
 <p data-bai-block="50">ตัวแก้ไขรองรับทั้งธีมสว่างและธีมมืดที่ตรงกับการตั้งค่า UI ของคุณ คุณสามารถแก้ไขเนื้อหาไฟล์ จากนั้นคลิก &#39;บันทึก&#39; เพื่ออัปโหลดไฟล์ที่แก้ไข หรือ &#39;ยกเลิก&#39; เพื่อยกเลิกการเปลี่ยนแปลง</p>
 <div class="admonition admonition-note">
@@ -325,7 +327,7 @@ storage host นั้น คุณจะสามารถอัปโหลด
 
 <h3 data-bai-block="53" id="vfolder-แทบ-audit-log">แท็บ Audit Log<a class="hash-link" href="#vfolder-แทบ-audit-log" aria-label="Direct link to แท็บ Audit Log">#</a></h3>
 <p data-bai-block="54">แท็บ <strong>Audit Log</strong> ในแผงขวาจะแสดงรายการลำดับเวลาของการดำเนินการทั้งหมดที่ทำบนโฟลเดอร์จัดเก็บนี้ (เหตุการณ์การสร้าง อัปเดต ลบ และอื่น ๆ)</p>
-<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vfolder_audit_log_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>รูปที่ 14.10</figcaption></figure>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vfolder_audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>รูปที่ 14.10</figcaption></figure>
 </p>
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
@@ -343,17 +345,17 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <p data-bai-block="65">คุณสามารถกรองบันทึกตามเวลา ชื่อการดำเนินการ การดำเนินการ ผลลัพธ์ และผู้กระตุ้นได้</p>
 <h2 data-bai-block="66" id="vfolder-เปลยนชอโฟลเดอร">เปลี่ยนชื่อโฟลเดอร์<a class="hash-link" href="#vfolder-เปลยนชอโฟลเดอร" aria-label="Direct link to เปลี่ยนชื่อโฟลเดอร์">#</a></h2>
 <p data-bai-block="67">หากคุณมีสิทธิ์ในการเปลี่ยนชื่อโฟลเดอร์จัดเก็บ ให้เปิดลิ้นชักรายละเอียดของโฟลเดอร์แล้วคลิกปุ่มแก้ไขข้างชื่อโฟลเดอร์ การเปลี่ยนชื่อจะดำเนินการภายในลิ้นชักรายละเอียดเท่านั้น</p>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/rename_vfolder.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1296" height="795" /><figcaption>รูปที่ 14.11</figcaption></figure>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/rename_vfolder.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1296" height="795" /><figcaption>รูปที่ 14.11</figcaption></figure>
 </p>
 <h2 data-bai-block="69" id="vfolder-ลบโฟลเดอร">ลบโฟลเดอร์<a class="hash-link" href="#vfolder-ลบโฟลเดอร" aria-label="Direct link to ลบโฟลเดอร์">#</a></h2>
 <p data-bai-block="70">หากคุณมีสิทธิ์ในการลบโฟลเดอร์จัดเก็บ คุณสามารถส่งโฟลเดอร์ไปยังแท็บ &#39;ถังขะยะ&#39; ได้โดยคลิกที่ปุ่ม &#39;ถังขยะ&#39; เมื่อคุณย้ายโฟลเดอร์ไปยังแท็บถังขยะ โฟลเดอร์จะถูกทำเครื่องหมายเป็นรอการลบ</p>
-<p><figure data-bai-block="71" class="doc-figure"><img src="./images/move_to_trash.png" alt="" class="doc-image" loading="lazy" decoding="async" width="416" height="138" /><figcaption>รูปที่ 14.12</figcaption></figure>
+<p><figure data-bai-block="71" class="doc-figure"><img src="./images/move_to_trash.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="416" height="138" /><figcaption>รูปที่ 14.12</figcaption></figure>
 </p>
 <h3 data-bai-block="72" id="vfolder-ลบหลายโฟลเดอรพรอมกน">ลบหลายโฟลเดอร์พร้อมกัน<a class="hash-link" href="#vfolder-ลบหลายโฟลเดอรพรอมกน" aria-label="Direct link to ลบหลายโฟลเดอร์พร้อมกัน">#</a></h3>
 <p data-bai-block="73">เลือกช่องทำเครื่องหมายของโฟลเดอร์ที่ต้องการลบ จะมีสรุปการเลือก (<code>{จำนวน} เลือก</code>) และ
 ปุ่มถังขยะปรากฏขึ้นเหนือรายการโฟลเดอร์ คลิกปุ่มถังขยะเพื่อเปิดการยืนยัน
 <strong>ย้ายไปที่ถังขยะ</strong> สำหรับโฟลเดอร์ทั้งหมดที่เลือกไว้</p>
-<p><figure data-bai-block="74" class="doc-figure"><img src="./images/vfolder_bulk_move_to_trash.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="646" /><figcaption>รูปที่ 14.13</figcaption></figure>
+<p><figure data-bai-block="74" class="doc-figure"><img src="./images/vfolder_bulk_move_to_trash.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="646" /><figcaption>รูปที่ 14.13</figcaption></figure>
 </p>
 <p data-bai-block="75">หากรายการที่เลือกมีโฟลเดอร์ที่คุณไม่มีสิทธิ์ลบ โมดัลจะแสดงการแจ้งเตือนหัวข้อ
 <em>&quot;โฟลเดอร์ต่อไปนี้ที่ไม่มีสิทธิ์ลบจะถูกยกเว้น&quot;</em> พร้อมรายชื่อโฟลเดอร์เหล่านั้น
@@ -365,10 +367,10 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <strong>ข้อความแสดงข้อผิดพลาด</strong></p>
 <h3 data-bai-block="77" id="vfolder-กคนหรอลบอยางถาวร">กู้คืนหรือลบอย่างถาวร<a class="hash-link" href="#vfolder-กคนหรอลบอยางถาวร" aria-label="Direct link to กู้คืนหรือลบอย่างถาวร">#</a></h3>
 <p data-bai-block="78">ในสถานะนี้ คุณสามารถกู้คืนโฟลเดอร์โดยคลิกที่ปุ่มกู้คืนในแถวของโฟลเดอร์นั้นในคอลัมน์ <strong>ชื่อ</strong> หากคุณต้องการลบโฟลเดอร์อย่างถาวร กรุณาคลิกที่ปุ่ม &#39;ถังขยะ&#39; ในแถวเดียวกัน เมื่อการลบถาวรเริ่มดำเนินการแล้ว จะไม่สามารถกู้คืนหรือลบโฟลเดอร์นั้นซ้ำได้อีก ปุ่มทั้งสองในแถวดังกล่าวจะถูกปิดใช้งานพร้อมเหตุผล <em>&quot;การลบโฟลเดอร์นี้ได้เริ่มขึ้นแล้ว&quot;</em> นอกจากนี้ปุ่ม &#39;ถังขยะ&#39; ในแถวนั้นจะใช้งานไม่ได้เช่นกันหากคุณไม่มีสิทธิ์ลบโฟลเดอร์นั้น เช่น โฟลเดอร์ที่แชร์หรือโฟลเดอร์ของโปรเจกต์ที่คุณไม่ได้รับอนุญาตให้ลบ โดยจะแสดงเหตุผล <em>&quot;ไม่มีการลบการอนุญาต&quot;</em> แทน</p>
-<p><figure data-bai-block="79" class="doc-figure"><img src="./images/vfolder_trash_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 14.14</figcaption></figure>
+<p><figure data-bai-block="79" class="doc-figure"><img src="./images/vfolder_trash_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 14.14</figcaption></figure>
 </p>
 <p data-bai-block="80">โมดัลยืนยันจะปรากฏขึ้นพร้อมช่องป้อนชื่อโฟลเดอร์ เมื่อพิมพ์ชื่อโฟลเดอร์ถูกต้อง ปุ่ม <strong>ลบถาวร</strong> จะเปิดใช้งาน และคุณสามารถคลิกเพื่อลบโฟลเดอร์อย่างถาวรได้</p>
-<p><figure data-bai-block="81" class="doc-figure"><img src="./images/vfolder_delete_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>รูปที่ 14.15</figcaption></figure>
+<p><figure data-bai-block="81" class="doc-figure"><img src="./images/vfolder_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>รูปที่ 14.15</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="82" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>การลบโมเดลการ์ดแบบลูกโซ่</div>
@@ -382,7 +384,7 @@ storage host นั้น คุณจะสามารถอัปโหลด
 </div></div>
 
 
-<p><figure data-bai-block="84" class="doc-figure"><img src="./images/vfolder_cascading_delete_warning.png" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="414" /><figcaption>รูปที่ 14.16</figcaption></figure>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/vfolder_cascading_delete_warning.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="414" /><figcaption>รูปที่ 14.16</figcaption></figure>
 </p>
 <h2 data-bai-block="85" id="vfolder-การใช-filebrowser">การใช้ FileBrowser<a class="hash-link" href="#vfolder-การใช-filebrowser" aria-label="Direct link to การใช้ FileBrowser">#</a></h2>
 <p data-bai-block="86">Backend.AI รองรับ <a href="https://filebrowser.org">FileBrowser</a> FileBrowser เป็นโปรแกรมที่ช่วยให้คุณจัดการไฟล์บนเซิร์ฟเวอร์ระยะไกลผ่านเว็บเบราว์เซอร์ ซึ่งมีประโยชน์เป็นพิเศษเมื่อต้องการอัปโหลดไดเรกทอรีจากเครื่องของผู้ใช้</p>
@@ -399,25 +401,25 @@ storage host นั้น คุณจะสามารถอัปโหลด
 </ul>
 <h3 data-bai-block="94" id="vfolder-เรยกใช-filebrowser-จากกลองโตตอบตวสำรวจโฟลเดอร">เรียกใช้ FileBrowser จากกล่องโต้ตอบตัวสำรวจโฟลเดอร์<a class="hash-link" href="#vfolder-เรยกใช-filebrowser-จากกลองโตตอบตวสำรวจโฟลเดอร" aria-label="Direct link to เรียกใช้ FileBrowser จากกล่องโต้ตอบตัวสำรวจโฟลเดอร์">#</a></h3>
 <p data-bai-block="95">ไปที่หน้าข้อมูลและเปิดกล่องโต้ตอบตัวสำรวจไฟล์ของโฟลเดอร์จัดเก็บเป้าหมาย คลิกชื่อโฟลเดอร์เพื่อเปิดตัวสำรวจไฟล์</p>
-<p><figure data-bai-block="96" class="doc-figure"><img src="./images/click_folder_name.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2298" height="830" /><figcaption>รูปที่ 14.17</figcaption></figure>
+<p><figure data-bai-block="96" class="doc-figure"><img src="./images/click_folder_name.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2298" height="830" /><figcaption>รูปที่ 14.17</figcaption></figure>
 </p>
 <p data-bai-block="97">คลิกปุ่ม &#39;เรียกใช้เบราว์เซอร์ไฟล์&#39; ที่มุมขวาบนของตัวสำรวจ</p>
-<p><figure data-bai-block="98" class="doc-figure"><img src="./images/folder_explorer.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>รูปที่ 14.18</figcaption></figure>
+<p><figure data-bai-block="98" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>รูปที่ 14.18</figcaption></figure>
 </p>
 <p data-bai-block="99">คุณสามารถเห็นว่า FileBrowser ถูกเปิดในหน้าต่างใหม่ คุณยังสามารถเห็นว่าหมายเหตุข้อมูลที่คุณเปิดหน้าต่างสำรวจกลายเป็นโฟลเดอร์หลัก จากหน้าต่าง FileBrowser คุณสามารถอัปโหลด แก้ไข และลบโฟลเดอร์และไฟล์ใด ๆ ได้อย่างอิสระ</p>
-<p><figure data-bai-block="100" class="doc-figure"><img src="./images/filebrowser_with_new_window.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>รูปที่ 14.19</figcaption></figure>
+<p><figure data-bai-block="100" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>รูปที่ 14.19</figcaption></figure>
 </p>
 <!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
 <p data-bai-block="101">เมื่อผู้ใช้คลิกปุ่ม <code>เรียกใช้เบราว์เซอร์ไฟล์</code> ระบบ Backend.AI จะสร้างเซสชันการคำนวณเฉพาะสำหรับแอปโดยอัตโนมัติ ดังนั้นในหน้าเซสชัน คุณควรเห็นเซสชันการคำนวณ FileBrowser เป็นความรับผิดชอบของผู้ใช้ในการลบเซสชันการคำนวณนี้</p>
-<p><figure data-bai-block="102" class="doc-figure"><img src="./images/filebrowser_in_session_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3459" height="592" /><figcaption>รูปที่ 14.20</figcaption></figure>
+<p><figure data-bai-block="102" class="doc-figure"><img src="./images/filebrowser_in_session_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3459" height="592" /><figcaption>รูปที่ 14.20</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="103" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
 <div class="admonition-content">
 
 <p data-bai-block="104">หากคุณปิดหน้าต่าง FileBrowser โดยไม่ได้ตั้งใจและต้องการเปิดใหม่ เพียงแค่ไปที่หน้าเซสชันและคลิกปุ่มแอปพลิเคชัน FileBrowser ของเซสชันการคำนวณ FileBrowser</p>
-<p><figure data-bai-block="105" class="doc-figure"><img src="./images/app_dialog_with_filebrowser.png" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1266" /><figcaption>รูปที่ 14.21</figcaption></figure>
+<p><figure data-bai-block="105" class="doc-figure"><img src="./images/app_dialog_with_filebrowser.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1266" /><figcaption>รูปที่ 14.21</figcaption></figure>
 </p>
 <p data-bai-block="106">เมื่อคุณคลิกที่ปุ่ม <code>เรียกใช้เบราว์เซอร์ไฟล์</code> อีกครั้งในตัวสำรวจโฟลเดอร์จัดเก็บ จะมีการสร้างเซสชันการคำนวณใหม่และจะมีการแสดงเซสชัน FileBrowser ทั้งหมดสองรายการ</p>
 </div></div>
@@ -446,7 +448,7 @@ storage host นั้น คุณจะสามารถอัปโหลด
 </div></div>
 
 
-<p><figure data-bai-block="117" class="doc-figure"><img src="./images/filebrowser_upload.png" alt="" class="doc-image" loading="lazy" decoding="async" width="612" height="789" /><figcaption>รูปที่ 14.22</figcaption></figure>
+<p><figure data-bai-block="117" class="doc-figure"><img src="./images/filebrowser_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="612" height="789" /><figcaption>รูปที่ 14.22</figcaption></figure>
 </p>
 <p data-bai-block="118">ให้เราอัปโหลดไดเรกทอรีที่มีโครงสร้างดังต่อไปนี้</p>
 <div data-bai-block="119" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">foo</span></span>
@@ -454,7 +456,7 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <span class="line"><span style="color:#F97583">|</span><span style="color:#B392F0">   +--</span><span style="color:#9ECBFF"> test2.txt</span></span>
 <span class="line"><span style="color:#B392F0">+--</span><span style="color:#9ECBFF"> test.txt</span></span></code></pre></div>
 <p data-bai-block="120">หลังจากเลือกไดเรกทอรี <code>foo</code> คุณจะเห็นว่าไดเรกทอรีถูกอัปโหลดสำเร็จแล้ว</p>
-<p><figure data-bai-block="121" class="doc-figure"><img src="./images/filebrowser_upload_finished.png" alt="" class="doc-image" style="width:796px" loading="lazy" decoding="async" width="1593" height="618" /><figcaption>รูปที่ 14.23</figcaption></figure>
+<p><figure data-bai-block="121" class="doc-figure"><img src="./images/filebrowser_upload_finished.webp" alt="" class="doc-image" style="width:796px" loading="lazy" decoding="async" width="1593" height="618" /><figcaption>รูปที่ 14.23</figcaption></figure>
 </p>
 <p data-bai-block="122">คุณยังสามารถอัปโหลดไฟล์และไดเรกทอรีในเครื่องด้วยการลากและวางได้อีกด้วย</p>
 <p data-bai-block="123"><strong>ย้ายไฟล์หรือไดเรกทอรีไปยังไดเรกทอรีอื่น</strong></p>
@@ -462,23 +464,23 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <ol>
 <li data-bai-block="125">เลือกไดเรกทอรีหรือไฟล์จาก FileBrowser</li>
 </ol>
-<p><figure data-bai-block="126" class="doc-figure"><img src="./images/select_folders.png" alt="" class="doc-image" style="width:694px" loading="lazy" decoding="async" width="1389" height="835" /><figcaption>รูปที่ 14.24</figcaption></figure>
+<p><figure data-bai-block="126" class="doc-figure"><img src="./images/select_folders.webp" alt="" class="doc-image" style="width:694px" loading="lazy" decoding="async" width="1389" height="835" /><figcaption>รูปที่ 14.24</figcaption></figure>
 </p>
 <ol start="2">
 <li data-bai-block="127">คลิกปุ่ม &#39;ลูกศร&#39; ที่มุมขวาบนของ FileBrowser</li>
 </ol>
-<p><figure data-bai-block="128" class="doc-figure"><img src="./images/click_arrow_icon.png" alt="" class="doc-image" loading="lazy" decoding="async" width="516" height="82" /><figcaption>รูปที่ 14.25</figcaption></figure>
+<p><figure data-bai-block="128" class="doc-figure"><img src="./images/click_arrow_icon.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="516" height="82" /><figcaption>รูปที่ 14.25</figcaption></figure>
 </p>
 <ol start="3">
 <li data-bai-block="129">เลือกปลายทาง</li>
 </ol>
-<p><figure data-bai-block="130" class="doc-figure"><img src="./images/select_the_destination.png" alt="" class="doc-image" style="width:266px" loading="lazy" decoding="async" width="531" height="428" /><figcaption>รูปที่ 14.26</figcaption></figure>
+<p><figure data-bai-block="130" class="doc-figure"><img src="./images/select_the_destination.webp" alt="" class="doc-image" style="width:266px" loading="lazy" decoding="async" width="531" height="428" /><figcaption>รูปที่ 14.26</figcaption></figure>
 </p>
 <ol start="4">
 <li data-bai-block="131">คลิกปุ่ม &#39;MOVE&#39;</li>
 </ol>
 <p data-bai-block="132">คุณจะเห็นว่าการย้ายเสร็จสมบูรณ์แล้ว</p>
-<p><figure data-bai-block="133" class="doc-figure"><img src="./images/moving_operation_in_filebrowser_finished.png" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1415" height="549" /><figcaption>รูปที่ 14.27</figcaption></figure>
+<p><figure data-bai-block="133" class="doc-figure"><img src="./images/moving_operation_in_filebrowser_finished.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1415" height="549" /><figcaption>รูปที่ 14.27</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="134" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>หมายเหตุ</div>
@@ -503,10 +505,10 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <h3 data-bai-block="140" id="vfolder-เรยกใชเซรฟเวอร-sftp-จากกลองโตตอบตวสำรวจโฟลเดอรในหนาขอมล">เรียกใช้เซิร์ฟเวอร์ SFTP จากกล่องโต้ตอบตัวสำรวจโฟลเดอร์ในหน้าข้อมูล<a class="hash-link" href="#vfolder-เรยกใชเซรฟเวอร-sftp-จากกลองโตตอบตวสำรวจโฟลเดอรในหนาขอมล" aria-label="Direct link to เรียกใช้เซิร์ฟเวอร์ SFTP จากกล่องโต้ตอบตัวสำรวจโฟลเดอร์ในหน้าข้อมูล">#</a></h3>
 <p data-bai-block="141">ไปที่หน้าข้อมูล (Data) และเปิดกล่องโต้ตอบตัวสำรวจไฟล์ของโฟลเดอร์จัดเก็บเป้าหมาย คลิกปุ่มโฟลเดอร์หรือชื่อโฟลเดอร์เพื่อเปิดตัวสำรวจไฟล์</p>
 <p data-bai-block="142">คลิกปุ่ม &#39;เรียกใช้เซิร์ฟเวอร์ SFTP&#39; ที่มุมขวาบนของตัวสำรวจ</p>
-<p><figure data-bai-block="143" class="doc-figure"><img src="./images/folder_explorer.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>รูปที่ 14.28</figcaption></figure>
+<p><figure data-bai-block="143" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>รูปที่ 14.28</figcaption></figure>
 </p>
 <p data-bai-block="144">กล่องโต้ตอบการเชื่อมต่อ SSH / SFTP จะปรากฏขึ้น และเซสชัน SFTP ใหม่จะถูกสร้างขึ้นโดยอัตโนมัติ (เซสชันนี้จะไม่ส่งผลต่อการใช้ทรัพยากร)</p>
-<p><figure data-bai-block="145" class="doc-figure"><img src="./images/SSH_SFTP_connection.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1608" /><figcaption>รูปที่ 14.29</figcaption></figure>
+<p><figure data-bai-block="145" class="doc-figure"><img src="./images/SSH_SFTP_connection.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1608" /><figcaption>รูปที่ 14.29</figcaption></figure>
 </p>
 <p data-bai-block="146">สำหรับการเชื่อมต่อ โปรดจดจำโฮสต์และหมายเลขพอร์ตไว้ และใช้คีย์ส่วนตัวของคีย์แพร์ SSH ที่คุณลงทะเบียนไว้ในการตั้งค่าผู้ใช้ จากนั้นคุณสามารถคัดลอกไฟล์ไปยังเซสชันได้โดยใช้โค้ดตัวอย่างการเชื่อมต่อที่ระบุในกล่องโต้ตอบ หรือดูคู่มือต่อไปนี้: <a href="./sftp_to_container.html#ssh-sftp-container">คู่มือการเชื่อมต่อ SFTP</a> หากต้องการรักษาไฟล์ไว้ คุณต้องโอนไฟล์ไปยังโฟลเดอร์จัดเก็บ นอกจากนี้ เซสชันจะถูกยุติเมื่อไม่มีการถ่ายโอนข้อมูลเป็นระยะเวลาหนึ่ง</p>
 <div class="admonition admonition-note">
@@ -525,20 +527,20 @@ storage host นั้น คุณจะสามารถอัปโหลด
 <p data-bai-block="152">หน้าข้อมูล (Data) มีแท็บโฟลเดอร์เมาท์อัตโนมัติ (Automount Folders) คลิกที่แท็บนี้เพื่อดูรายการโฟลเดอร์ที่มีชื่อขึ้นต้นด้วยจุด (<code>.</code>) เมื่อคุณสร้างโฟลเดอร์โดยระบุชื่อที่ขึ้นต้นด้วยจุด (<code>.</code>) โฟลเดอร์นั้นจะถูกเพิ่มเข้าไปในแท็บโฟลเดอร์เมาท์อัตโนมัติแทนที่จะเป็นแท็บโฟลเดอร์ โฟลเดอร์เมาท์อัตโนมัติเป็นโฟลเดอร์พิเศษที่จะถูกเมาท์ในไดเรกทอรีโฮมของคุณโดยอัตโนมัติ แม้ว่าคุณจะไม่ได้เมาท์ด้วยตนเองตอนสร้างเซสชันการคำนวณก็ตาม การใช้ฟีเจอร์นี้ในการสร้างและใช้โฟลเดอร์จัดเก็บ เช่น <code>.local</code>, <code>.linuxbrew</code>, <code>.pyenv</code> ฯลฯ จะช่วยให้คุณสามารถกำหนดค่าแพ็กเกจหรือสภาพแวดล้อมของผู้ใช้ที่จะไม่เปลี่ยนแปลงไปตามชนิดของเซสชันการคำนวณ</p>
 <p data-bai-block="153">สำหรับข้อมูลเพิ่มเติมเกี่ยวกับการใช้งานโฟลเดอร์เมาท์อัตโนมัติ โปรดดูที่
 <a href="./mount_vfolder.html#using-automount-folder">ตัวอย่างการใช้งานโฟลเดอร์เมาท์อัตโนมัติ</a></p>
-<p><figure data-bai-block="154" class="doc-figure"><img src="./images/vfolder_automount_folders.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="584" /><figcaption>รูปที่ 14.30</figcaption></figure>
+<p><figure data-bai-block="154" class="doc-figure"><img src="./images/vfolder_automount_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="584" /><figcaption>รูปที่ 14.30</figcaption></figure>
 </p>
 <p><a id="models"></a></p>
 <h2 data-bai-block="155" id="vfolder-โฟลเดอรโมเดล">โฟลเดอร์โมเดล<a class="hash-link" href="#vfolder-โฟลเดอรโมเดล" aria-label="Direct link to โฟลเดอร์โมเดล">#</a></h2>
 <p data-bai-block="156">แท็บโมเดลช่วยให้การให้บริการโมเดลเป็นไปอย่างสะดวกและตรงไปตรงมา
 คุณสามารถจัดเก็บข้อมูลที่จำเป็น ซึ่งรวมถึงข้อมูลนำเข้าสำหรับ<a href="./deployment.html#model-serving">การให้บริการโมเดล</a> และข้อมูลสำหรับการฝึกสอน ไว้ในโฟลเดอร์โมเดลได้</p>
-<p><figure data-bai-block="157" class="doc-figure"><img src="./images/models.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="650" /><figcaption>รูปที่ 14.31</figcaption></figure>
+<p><figure data-bai-block="157" class="doc-figure"><img src="./images/models.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="650" /><figcaption>รูปที่ 14.31</figcaption></figure>
 </p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
-  <span class="last-updated">อัปเดตล่าสุด 27 พ.ย. 2569</span>
+  <span class="last-updated">อัปเดตล่าสุด 1 ธ.ค. 2569</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./my_environments.html">

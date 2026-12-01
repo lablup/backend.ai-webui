@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="ダッシュボード" />
   <meta name="twitter:description" content="ダッシュボードは、ログイン後に最初に表示されるページで、複数のカードで構成されています。上部のカードは、最初によく行う操作にすぐ移動できるショートカットです。各カードには操作名と一文の説明、その操作を開始するボタンがあります。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ダッシュボード","inLanguage":"ja","description":"ダッシュボードは、ログイン後に最初に表示されるページで、複数のカードで構成されています。上部のカードは、最初によく行う操作にすぐ移動できるショートカットです。各カードには操作名と一文の説明、その操作を開始するボタンがあります。","dateModified":"2026-11-29T23:26:51.000Z","url":"https://webui.docs.backend.ai/next/ja/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ダッシュボード","inLanguage":"ja","description":"ダッシュボードは、ログイン後に最初に表示されるページで、複数のカードで構成されています。上部のカードは、最初によく行う操作にすぐ移動できるショートカットです。各カードには操作名と一文の説明、その操作を開始するボタンがあります。","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ja/dashboard.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/dashboard.html" />
   <link rel="alternate" hreflang="en" href="../en/dashboard.html" />
   <link rel="alternate" hreflang="ja" href="../ja/dashboard.html" />
   <link rel="alternate" hreflang="th" href="../th/dashboard.html" />
   <link rel="alternate" hreflang="x-default" href="../en/dashboard.html" />
+  <link rel="alternate" type="text/markdown" href="./dashboard.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="dashboard"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -230,7 +232,7 @@
   <strong>今すぐ始めましょう</strong>をクリックすると、Jupyter ノートブック、GitHub または GitLab リポジトリ、Hugging Face モデルを URL から取り込めます。<a href="#start-from-url">URLから開始</a>を参照してください。</p>
 </li>
 </ul>
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/dashboard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.1</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.1</figcaption></figure>
 </p>
 <p data-bai-block="9">その下のカードは、現在のプロジェクトのセッション、リソース使用状況、最近のアクティビティを表示します：</p>
 <ul>
@@ -281,7 +283,7 @@
 <li data-bai-block="26"><strong>カードのサイズ変更</strong>: カードの右下隅をドラッグしてサイズを調整できます。各カードにはコンテンツの可読性を確保するための最小サイズが設定されています。</li>
 </ul>
 <p data-bai-block="27"><strong>編集</strong>ボタンをクリックすると編集サイドバーが開き、<strong>閉じる</strong>をクリックすると再び非表示になります。サイドバーにはそのページで提供されるすべてのカードがテーマ別に一覧表示されます。カードを選択するとボードに追加され、選択を解除するとボードから削除されます。</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/dashboard_edit_mode.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.2</figcaption></figure>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/dashboard_edit_mode.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.2</figcaption></figure>
 </p>
 <p data-bai-block="29">配置はサーバー上の自分のアカウントに保存されるため、ログインするどのブラウザーでも同じ配置が使われます。配置をデフォルトに戻すには、編集サイドバー下部の<strong>レイアウトを初期化</strong>ボタンをクリックして確認します。レイアウトを初期化してもカスタムパネルは削除されません。</p>
 <div class="admonition admonition-tip">
@@ -306,7 +308,7 @@
 <li data-bai-block="40"><strong>条件</strong>: パネルに表示する項目を絞り込むプロパティフィルターです。</li>
 </ul>
 <p data-bai-block="41">入力項目の下のライブプレビューには、現在の条件に一致する行が表示されます。プレビューで列をソートすると、そのソート順がパネルに適用されます。<strong>追加</strong>ボタンをクリックすると、パネルがボードに配置されます。</p>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/dashboard_panel_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>図 7.3</figcaption></figure>
+<p><figure data-bai-block="42" class="doc-figure"><img src="./images/dashboard_panel_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1352" /><figcaption>図 7.3</figcaption></figure>
 </p>
 <p data-bai-block="43"><strong>デプロイ</strong>パネルは、デプロイページと同じテーブル（名前、状態、レプリカ概要、モデル、作成日時）を使用して、プロジェクトのモデルデプロイを一覧表示します。デプロイの名前をクリックすると、その詳細ページが開きます。</p>
 <p data-bai-block="44"><strong>チャート</strong>を選択すると、条件に一致する項目をチャートとして表示します。<strong>グループ比較</strong>のチャートの種類（ドーナツ、円、棒、レーダー）は、<strong>グループ化</strong>で選んだプロパティごとに項目数を数えます。<strong>作成数の推移</strong>のチャートの種類（折れ線、面、縦棒）は、選択した期間を区切った各区間で作成された項目数を数えます。<strong>テーブルも表示</strong>をオンにすると、条件に一致する行がパネルのチャートの下に表示されます。</p>
@@ -342,7 +344,7 @@
 実験的機能であるHugging Faceインポートを有効にすると、
 <strong>Hugging Face モデルをインポート</strong>タブが追加で表示されます。</p>
 <h3 data-bai-block="58" id="dashboard-ノートブック取り込み">ノートブック取り込み<a class="hash-link" href="#dashboard-ノートブック取り込み" aria-label="Direct link to ノートブック取り込み">#</a></h3>
-<p><figure data-bai-block="59" class="doc-figure"><img src="./images/start_from_url_notebook.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 7.4</figcaption></figure>
+<p><figure data-bai-block="59" class="doc-figure"><img src="./images/start_from_url_notebook.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="960" /><figcaption>図 7.4</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="60"><p><strong>ノートブックのURL</strong>フィールドにJupyter Notebook URL（<code>.ipynb</code>で終わる）を
@@ -380,7 +382,7 @@
 Markdownのバッジコードをコピーして、プロジェクトのドキュメントに直接実行リンクを
 埋め込むことができます。</p>
 <h3 data-bai-block="67" id="dashboard-githubリポジトリをインポートする">GitHubリポジトリをインポートする<a class="hash-link" href="#dashboard-githubリポジトリをインポートする" aria-label="Direct link to GitHubリポジトリをインポートする">#</a></h3>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/start_from_url_github.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>図 7.5</figcaption></figure>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/start_from_url_github.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1070" /><figcaption>図 7.5</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="69"><strong>GitHubのURL</strong>フィールドに有効なGitHubリポジトリURLを入力します</li>
@@ -392,7 +394,7 @@ Markdownのバッジコードをコピーして、プロジェクトのドキュ
 <p data-bai-block="73">インポートされたリポジトリはストレージフォルダに変換され、セッション開始時に
 マウントできます。</p>
 <h3 data-bai-block="74" id="dashboard-gitlabリポジトリ取り込み">GitLabリポジトリ取り込み<a class="hash-link" href="#dashboard-gitlabリポジトリ取り込み" aria-label="Direct link to GitLabリポジトリ取り込み">#</a></h3>
-<p><figure data-bai-block="75" class="doc-figure"><img src="./images/start_from_url_gitlab.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>図 7.6</figcaption></figure>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/start_from_url_gitlab.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1242" /><figcaption>図 7.6</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="76"><strong>GitLabアドレス</strong>フィールドに有効なGitLabリポジトリURLを入力します</li>
@@ -416,7 +418,7 @@ Markdownのバッジコードをコピーして、プロジェクトのドキュ
 </div></div>
 
 
-<p><figure data-bai-block="85" class="doc-figure"><img src="./images/start_from_url_huggingface.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>図 7.7</figcaption></figure>
+<p><figure data-bai-block="85" class="doc-figure"><img src="./images/start_from_url_huggingface.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1592" /><figcaption>図 7.7</figcaption></figure>
 </p>
 <ol>
 <li data-bai-block="86"><p><strong>Hugging Face モデルの URL または ID</strong>フィールドにモデルを入力します。
@@ -477,7 +479,7 @@ Markdownのバッジコードをコピーして、プロジェクトのドキュ
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/dashboard/dashboard.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年11月29日</span>
+  <span class="last-updated">最終更新日 2026年12月1日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./header.html">

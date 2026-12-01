@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-11-24T03:31:41.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
   <link rel="alternate" hreflang="th" href="../th/admin_menu.html" />
   <link rel="alternate" hreflang="x-default" href="../en/admin_menu.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_menu.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="admin_menu"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -210,30 +212,30 @@
 <p><a id="admin-menus"></a></p>
 <h1 data-bai-block="0" id="admin_menu-管理者機能">管理者機能<a class="hash-link" href="#admin_menu-管理者機能" aria-label="Direct link to 管理者機能">#</a></h1>
 <p data-bai-block="1">スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの<strong>管理者コンソールに切り替え</strong>と<strong>ユーザーコンソールに切り替え</strong>で管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。Backend.AIに登録されたユーザー情報は、<strong>ユーザー管理</strong>メニューに一覧表示されます。スーパー管理者は、すべてのユーザーの情報を確認し、ユーザーを作成または無効化できます。</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.1</figcaption></figure>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.1</figcaption></figure>
 </p>
 <p><a id="admin-dashboard"></a></p>
 <h2 data-bai-block="3" id="admin_menu-ダッシュボード">ダッシュボード<a class="hash-link" href="#admin_menu-ダッシュボード" aria-label="Direct link to ダッシュボード">#</a></h2>
 <p data-bai-block="4">スーパー管理者は、管理者サイドバーの<strong>ダッシュボード</strong>メニューを利用できます。ボードには、システム全体を示す<strong>セッションの状況</strong>、<strong>保留中のセッションと理由</strong>、<strong>セッション開始結果</strong>、<strong>エージェント</strong>、<strong>エージェントの統計</strong>、<strong>デプロイメント</strong>、<strong>監査ログ: 主な失敗原因</strong>、<strong>エンティティタイプ別の失敗</strong>、<strong>監査ログ</strong>、<strong>リソースグループの総リソース</strong>、<strong>作成されたセッション</strong>、<strong>使用モード別のフォルダー</strong>のカードが表示されます。<strong>スケジューリングの失敗</strong>、<strong>リソースポリシー</strong>、<strong>サインイン失敗</strong>、<strong>コンテナレジストリ</strong>、<strong>状態別のセッション</strong>、<strong>プロジェクト別リソース割り当て</strong>などのカードは、編集サイドバーから追加できます。</p>
 <p data-bai-block="5">ボード、カード設定、更新コントロールは、ユーザーの<a href="./dashboard.html#dashboard">ダッシュボード</a>と同じように動作します。</p>
-<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.2</figcaption></figure>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.2</figcaption></figure>
 </p>
 <p><a id="create-and-update-users"></a></p>
 <h2 data-bai-block="7" id="admin_menu-ユーザー一覧の参照と管理">ユーザー一覧の参照と管理<a class="hash-link" href="#admin_menu-ユーザー一覧の参照と管理" aria-label="Direct link to ユーザー一覧の参照と管理">#</a></h2>
 <p data-bai-block="8">「+ ユーザーを作成」ボタンをクリックしてユーザーを作成できます。パスワードは8文字以上で、アルファベット、特殊文字、数字をそれぞれ1つ以上含む必要があります。メールアドレス、ユーザー名、フルネームの最大長は64文字です。</p>
 <p data-bai-block="9">同じメールアドレスまたはユーザー名のユーザーが既に存在する場合、ユーザーアカウントを作成することはできません。他のメールアドレスとユーザー名を試してください。</p>
-<p><figure data-bai-block="10" class="doc-figure"><img src="./images/create_user_dialog.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>図 23.3</figcaption></figure>
+<p><figure data-bai-block="10" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1440" height="900" /><figcaption>図 23.3</figcaption></figure>
 </p>
 <p data-bai-block="11">ユーザーが作成されたことを確認します。</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/check_if_user_created.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>図 23.4</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/check_if_user_created.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2326" height="596" /><figcaption>図 23.4</figcaption></figure>
 </p>
-<!-- TODO: Re-capture check_if_user_created.png framed to the card (currently has no padding). -->
+<!-- TODO: Re-capture check_if_user_created.webp framed to the card (currently has no padding). -->
 
 <p data-bai-block="13">該当ユーザーの<strong>メール</strong>列の行にある情報アイコンをクリックすると、より詳細なユーザー情報を確認できます。ユーザーが所属するドメインやプロジェクトの情報も確認できます。</p>
-<p><figure data-bai-block="14" class="doc-figure"><img src="./images/user_detail_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>図 23.5</figcaption></figure>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>図 23.5</figcaption></figure>
 </p>
 <p data-bai-block="15">該当ユーザーの<strong>メール</strong>列の行にある<strong>編集</strong>（鉛筆）アイコンをクリックすると、既存のユーザーの設定を変更できます。ユーザー名、パスワード、有効化状態などを変更できます。ユーザーID（メールアドレス）は変更できません。変更を適用するには<strong>保存</strong>をクリックします。</p>
-<p><figure data-bai-block="16" class="doc-figure"><img src="./images/user_update_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>図 23.6</figcaption></figure>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>図 23.6</figcaption></figure>
 </p>
 <p data-bai-block="17">ユーザー作成/編集ダイアログには、以下のフィールドが含まれています。</p>
 <ul>
@@ -250,7 +252,7 @@
 <li data-bai-block="23"><p><strong>説明</strong>: ユーザーに関するオプションの説明です（最大500文字）。</p>
 </li>
 <li data-bai-block="24"><p><strong>ユーザーステータス</strong>: ユーザーの状態を示します。非アクティブユーザーはログインできません。確認前は、メール認証や管理者の承認など、アカウントを有効化するための追加手順が必要な状態を示します。非アクティブユーザーは別途非アクティブタブに表示されます。</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/active_user_selection.png" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>図 23.7</figcaption></figure>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/active_user_selection.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="500" height="213" /><figcaption>図 23.7</figcaption></figure>
 </p>
 </li>
 <li data-bai-block="26"><p><strong>役割</strong>: ユーザーの役割（user、admin、superadmin）。現在のユーザーの権限によって選択可能なオプションが異なります。</p>
@@ -281,7 +283,7 @@
 <p data-bai-block="38">スーパー管理者は、他のユーザーの権限でWebUIを利用できます。対象ユーザーの行にあるその他の操作メニューを
 開き、<strong>このユーザーとして利用</strong>を選択して、<strong>新しいタブで開く</strong>で確定します。確認ダイアログで
 <strong>デバッグモード</strong>を選択すると、そのタブで生のエラー内容などのデバッグ情報が表示されます。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/admin_user_use_as_this_user.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>図 23.8</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>図 23.8</figcaption></figure>
 </p>
 <p data-bai-block="40">新しいタブはそのユーザーとして実行されます。バナーの<strong>利用を終了</strong>をクリックすると、そのタブは自分の
 アカウントに戻ります。他のタブは管理者画面のまま維持され、管理者アカウントが操作を実行したことが監査
@@ -292,7 +294,7 @@
 できます。ユーザー管理ページの<strong>ユーザーを作成</strong>ボタンの横に
 省略記号（<code>...</code>）ドロップダウンボタンが表示されます。このドロップダウンボタンを
 クリックし、<strong>ユーザー一括作成</strong>を選択すると、一括作成ダイアログが開きます。</p>
-<p><figure data-bai-block="43" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.png" alt="" class="doc-image" loading="lazy" decoding="async" width="243" height="140" /><figcaption>図 23.9</figcaption></figure>
+<p><figure data-bai-block="43" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="243" height="140" /><figcaption>図 23.9</figcaption></figure>
 </p>
 <p data-bai-block="44">一括作成ダイアログには以下のフィールドがあります。ダイアログ上部の案内バナーに、
 プレフィックスの後にゼロ埋めの連番が付加され、メールアドレスとユーザー名が自動生成
@@ -313,7 +315,7 @@
 有効にすると、各ユーザーは初回ログイン時にパスワードの変更を求められます。</li>
 <li data-bai-block="50"><strong>ステータス</strong>、<strong>ロール</strong>、<strong>sudoセッション有効化</strong>、<strong>リソースポリシー</strong>、<strong>プロジェクト</strong>、<strong>許可されたクライアントIP</strong>などの残りのフィールドは、単一ユーザー作成と同じです。<a href="#create-and-update-users">ユーザー一覧の参照と管理</a>セクションを参照してください。</li>
 </ul>
-<p><figure data-bai-block="51" class="doc-figure"><img src="./images/bulk_create_user_dialog.png" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>図 23.10</figcaption></figure>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>図 23.10</figcaption></figure>
 </p>
 <p data-bai-block="52">ユーザー名とメールアドレスは、入力したプレフィックスとサフィックスに基づいて自動生成
 されます。例えば、メールプレフィックスを <code>student</code>、メールサフィックスを
@@ -365,7 +367,7 @@
 <p><a id="bulk-create-users-from-csv"></a></p>
 <h3 data-bai-block="62" id="admin_menu-csvからユーザーを一括作成する">CSVからユーザーを一括作成する<a class="hash-link" href="#admin_menu-csvからユーザーを一括作成する" aria-label="Direct link to CSVからユーザーを一括作成する">#</a></h3>
 <p data-bai-block="63">ユーザーを直接一括作成する代わりに、CSVファイルをアップロードしてユーザーを作成することもできます。<strong>ユーザーを作成</strong> ボタン横の省略記号（<code>...</code>）ドロップダウンをクリックし、<strong>CSVからユーザーを一括作成</strong> を選択すると、CSVアップロードダイアログが開きます。</p>
-<p><figure data-bai-block="64" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.png" alt="" class="doc-image" loading="lazy" decoding="async" width="243" height="140" /><figcaption>図 23.11</figcaption></figure>
+<p><figure data-bai-block="64" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="243" height="140" /><figcaption>図 23.11</figcaption></figure>
 </p>
 <h4 data-bai-block="65" id="admin_menu-csv-ファイルの準備">CSV ファイルの準備<a class="hash-link" href="#admin_menu-csv-ファイルの準備" aria-label="Direct link to CSV ファイルの準備">#</a></h4>
 <p data-bai-block="66">CSV ファイルは UTF-8 エンコーディングを使用する必要があります。先頭行はヘッダー行でなければなりません。ヘッダー名は大文字・小文字を区別せずに照合されます。ダイアログ内の <strong>CSV テンプレートをダウンロード</strong> をクリックすると、すぐに使えるテンプレートをダウンロードできます。</p>
@@ -397,7 +399,7 @@
 <li data-bai-block="84">書式または検証エラーのある行は、インラインのエラーメッセージとともに強調表示されます。ソースファイルを修正してから再試行できます。</li>
 <li data-bai-block="85">プレビューの上部に有効な行数と無効な行数の合計が表示されます。</li>
 </ul>
-<p><figure data-bai-block="86" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>図 23.12</figcaption></figure>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>図 23.12</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="87" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -413,7 +415,7 @@
 <h4 data-bai-block="89" id="admin_menu-ユーザーの作成">ユーザーの作成<a class="hash-link" href="#admin_menu-ユーザーの作成" aria-label="Direct link to ユーザーの作成">#</a></h4>
 <p data-bai-block="90">プレビューを確認してすべての行が有効であることを確認したら、<strong>N人のユーザーを作成</strong> をクリックして送信します。サーバー側でいくつかの行が失敗した場合（例えば、メールアドレスやユーザー名がすでに存在する場合）、ダイアログは開いたままになり、行ごとのエラーが表示されるので、競合を特定して解決できます。</p>
 <p data-bai-block="91">一部の行だけが成功した場合は、<code>N名のユーザーを作成しました。M名のユーザーの作成に失敗しました。</code> というメッセージが表示され、ダイアログの上に失敗一覧が開きます。この一覧には、作成できなかったユーザーのメールアドレス、ユーザー名、返されたエラーが表示されます。一部のアカウントが作成された場合は、生成されたキーペアの一覧が先に表示され、それを閉じると失敗一覧が続けて表示されます。作成済みのアカウントはそのまま残るため、報告された行だけを修正すれば十分です。</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.png" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="278" /><figcaption>図 23.13</figcaption></figure>
+<p><figure data-bai-block="92" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="278" /><figcaption>図 23.13</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="93" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
@@ -432,7 +434,7 @@
 <li data-bai-block="98">ツールバーに選択件数が表示されます。その横の編集（鉛筆）ボタンをクリックします。</li>
 <li data-bai-block="99"><strong>ユーザーを一括編集</strong> ダイアログが開きます。</li>
 </ol>
-<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>図 23.14</figcaption></figure>
+<p><figure data-bai-block="100" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>図 23.14</figcaption></figure>
 </p>
 <p data-bai-block="101">ダイアログ上部のアラートには、変更が適用されるすべてのユーザーのメールアドレスが並ぶため、実行前に選択内容を
 確認できます。あわせて、UID または GID を設定すると既存のフォルダマウントの使用が制限される場合があるという
@@ -454,16 +456,16 @@
 ブロックします。ユーザーを無効化するには、対象ユーザーの<strong>メール</strong>列の行にある無効化
 アイコンをクリックします。確認ポップオーバーが表示されるので、<strong>非アクティブ化</strong>ボタンを
 クリックすることでユーザーを無効化できます。</p>
-<p><figure data-bai-block="110" class="doc-figure"><img src="./images/user_deactivate_confirmation.png" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>図 23.15</figcaption></figure>
+<p><figure data-bai-block="110" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>図 23.15</figcaption></figure>
 </p>
-<!-- TODO: Re-capture user_deactivate_confirmation.png in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
+<!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
 <p data-bai-block="111">ユーザーを再度有効化するには、ユーザー管理ページの<strong>非アクティブ</strong>タブに移動し、対象ユーザーの
 <strong>メール</strong>列の行にある再有効化（復元）アイコンをクリックします。確認ポップオーバーが
 表示されるので、<strong>アクティブ化</strong>ボタンをクリックすることでユーザーを再有効化できます。</p>
-<p><figure data-bai-block="112" class="doc-figure"><img src="./images/user_inactivate_confirmation.png" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>図 23.16</figcaption></figure>
+<p><figure data-bai-block="112" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>図 23.16</figcaption></figure>
 </p>
-<!-- TODO: Re-capture user_inactivate_confirmation.png in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
+<!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
 
 <div class="admonition admonition-note">
 <div data-bai-block="113" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -496,7 +498,7 @@
 選択件数の横に表示される<strong>ユーザーを完全に削除</strong>ボタン（ゴミ箱ボタン）を
 クリックします。</li>
 </ul>
-<p><figure data-bai-block="122" class="doc-figure"><img src="./images/user_purge_inactive_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 23.17</figcaption></figure>
+<p><figure data-bai-block="122" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 23.17</figcaption></figure>
 </p>
 <p data-bai-block="123">いずれの操作でも<strong>ユーザーを完全に削除</strong>確認モーダルが開きます。この操作は元に戻せない
 ため、削除ボタンが有効になる前に、モーダルに表示された確認フレーズを入力する必要が
@@ -509,7 +511,7 @@
 作成したデプロイメントも併せて削除されます。チェックしない場合、それらのデプロイメントは
 削除されず、所有権が委任されます。</li>
 </ul>
-<p><figure data-bai-block="126" class="doc-figure"><img src="./images/purge_users_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 23.18</figcaption></figure>
+<p><figure data-bai-block="126" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 23.18</figcaption></figure>
 </p>
 <p data-bai-block="127">選択したユーザーの一部を完全に削除できなかった場合は、対象ユーザーのEメールとエラーメッセージを一覧表示する
 失敗ダイアログが開き、残りのユーザーは通常どおり完全に削除されます。</p>
@@ -537,28 +539,28 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="133">キーペアは、ユーザー管理ページの「資格情報」タブで一覧表示できます。アクティブなキーペアは
 すぐに表示され、非アクティブなキーペアを確認するには、表の上にある「<strong>非アクティブ</strong>」を
 クリックしてください。</p>
-<p><figure data-bai-block="134" class="doc-figure"><img src="./images/credential_list_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.19</figcaption></figure>
+<p><figure data-bai-block="134" class="doc-figure"><img src="./images/credential_list_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.19</figcaption></figure>
 </p>
 <p data-bai-block="135">ユーザー管理タブと同様に、キーペアの行にあるインラインボタンを使用してキーペアの詳細を表示したり
 編集したりできます。情報アイコンボタンをクリックすると、キーペアの詳細情報を
 確認できます。必要に応じて、コピーボタンをクリックしてシークレットキーをコピーできます。</p>
-<p><figure data-bai-block="136" class="doc-figure"><img src="./images/keypair_detail_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="964" /><figcaption>図 23.20</figcaption></figure>
+<p><figure data-bai-block="136" class="doc-figure"><img src="./images/keypair_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="964" /><figcaption>図 23.20</figcaption></figure>
 </p>
 <p data-bai-block="137">キーペアの行にある<strong>編集</strong>（鉛筆）ボタンをクリックすると、キーペアのリソースポリシーおよびレート制限を
 変更できます。ダイアログのタイトルは <strong>キーペアリソースポリシーの更新</strong> で、<strong>保存</strong> をクリックすると変更が
 適用されます。<strong>レート制限</strong> の値が小さいと、ログインなどのAPI操作がブロックされる
 可能性がある点にご注意ください。</p>
-<p><figure data-bai-block="138" class="doc-figure"><img src="./images/keypair_update_dialog.png" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="464" /><figcaption>図 23.21</figcaption></figure>
+<p><figure data-bai-block="138" class="doc-figure"><img src="./images/keypair_update_dialog.webp" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="464" /><figcaption>図 23.21</figcaption></figure>
 </p>
 <p data-bai-block="139">キーペアの行にある「非アクティブ化」ボタンまたは「活性化」ボタンをクリックすると、
 キーペアを無効化または再有効化することもできます。ユーザー管理タブとは異なり、非アクティブタブでは
 キーペアを完全に削除できます。ただし、キーペアがユーザーのメインアクセスキーとして現在
 使用されている場合は、完全に削除することはできません。</p>
-<p><figure data-bai-block="140" class="doc-figure"><img src="./images/keypair_delete_button.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1560" height="380" /><figcaption>図 23.22</figcaption></figure>
+<p><figure data-bai-block="140" class="doc-figure"><img src="./images/keypair_delete_button.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1560" height="380" /><figcaption>図 23.22</figcaption></figure>
 </p>
-<p><figure data-bai-block="141" class="doc-figure"><img src="./images/keypair_delete_confirmation.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="532" /><figcaption>図 23.23</figcaption></figure>
+<p><figure data-bai-block="141" class="doc-figure"><img src="./images/keypair_delete_confirmation.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="532" /><figcaption>図 23.23</figcaption></figure>
 </p>
-<!-- TODO: Re-capture keypair_delete_confirmation.png — shows the old UI. -->
+<!-- TODO: Re-capture keypair_delete_confirmation.webp — shows the old UI. -->
 
 <p><a id="bulk-activate-deactivate-credentials"></a></p>
 <h3 data-bai-block="142" id="admin_menu-複数の資格情報を一括で有効化無効化する">複数の資格情報を一括で有効化・無効化する<a class="hash-link" href="#admin_menu-複数の資格情報を一括で有効化無効化する" aria-label="Direct link to 複数の資格情報を一括で有効化・無効化する">#</a></h3>
@@ -570,7 +572,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <li data-bai-block="146">ボタンをクリックします。確認ダイアログに対象の資格情報の件数と、変更が所有者に与える影響が表示されます。</li>
 <li data-bai-block="147">確認すると変更が適用されます。</li>
 </ol>
-<p><figure data-bai-block="148" class="doc-figure"><img src="./images/credential_bulk_deactivate.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1204" /><figcaption>図 23.24</figcaption></figure>
+<p><figure data-bai-block="148" class="doc-figure"><img src="./images/credential_bulk_deactivate.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1204" /><figcaption>図 23.24</figcaption></figure>
 </p>
 <p data-bai-block="149">一部だけ成功した場合は、変更できた資格情報の件数と失敗した件数が結果メッセージに表示されます。タブの切り替え、
 フィルターの変更、並べ替え、ページ移動を行うと選択は解除されます。</p>
@@ -578,7 +580,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h3 data-bai-block="150" id="admin_menu-資格情報の作成">資格情報の作成<a class="hash-link" href="#admin_menu-資格情報の作成" aria-label="Direct link to 資格情報の作成">#</a></h3>
 <p data-bai-block="151">誤ってキーペアを削除してしまった場合は、右上の<strong>資格情報を作成</strong>ボタンをクリックして、
 ユーザーのキーペアを新たに作成できます。</p>
-<p><figure data-bai-block="152" class="doc-figure"><img src="./images/add_keypair_dialog.png" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="636" /><figcaption>図 23.25</figcaption></figure>
+<p><figure data-bai-block="152" class="doc-figure"><img src="./images/add_keypair_dialog.webp" alt="" class="doc-image" style="width:500px" loading="lazy" decoding="async" width="1000" height="636" /><figcaption>図 23.25</figcaption></figure>
 </p>
 <p data-bai-block="153">ダイアログには次のフィールドがあります。</p>
 <ul>
@@ -619,21 +621,21 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 ダイアログ上部の <strong>対象プロジェクト</strong> でフォルダを所有するプロジェクトを選択し、
 フォルダ名を入力します。新しいフォルダは読み取り専用で作成され、デフォルトのマウント権限は作成後に
 フォルダの <strong>フォルダの共有</strong> ダイアログの <strong>フォルダー情報</strong> → <strong>編集</strong> から変更します。</p>
-<p><figure data-bai-block="162" class="doc-figure"><img src="./images/group_folder_creation.png" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="924" /><figcaption>図 23.26</figcaption></figure>
+<p><figure data-bai-block="162" class="doc-figure"><img src="./images/group_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="924" /><figcaption>図 23.26</figcaption></figure>
 </p>
 <p data-bai-block="163">フォルダが作成されたことを確認した後、ユーザーBのアカウントでログインし、データページに
 招待手続きなしで作成したばかりのプロジェクトフォルダが表示されることを
 確認します。</p>
-<p><figure data-bai-block="164" class="doc-figure"><img src="./images/group_folder_listed_in_B.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>図 23.27</figcaption></figure>
+<p><figure data-bai-block="164" class="doc-figure"><img src="./images/group_folder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>図 23.27</figcaption></figure>
 </p>
-<!-- TODO: Re-capture group_folder_listed_in_B.png — shows the old UI. -->
+<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
 
 <p><a id="admin-features"></a></p>
 <h2 data-bai-block="165" id="admin_menu-モデルデプロイ">モデルデプロイ<a class="hash-link" href="#admin_menu-モデルデプロイ" aria-label="Direct link to モデルデプロイ">#</a></h2>
 <p><a id="admin-deployments-page"></a>
 <a id="admin-serving-page"></a></p>
 <h3 data-bai-block="166" id="admin_menu-管理者デプロイページ">管理者デプロイページ<a class="hash-link" href="#admin_menu-管理者デプロイページ" aria-label="Direct link to 管理者デプロイページ">#</a></h3>
-<p><figure data-bai-block="167" class="doc-figure"><img src="./images/admin_serving_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.28</figcaption></figure>
+<p><figure data-bai-block="167" class="doc-figure"><img src="./images/admin_serving_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.28</figcaption></figure>
 </p>
 <p data-bai-block="168">管理者デプロイページには最大 4 つのタブがあります:</p>
 <ul>
@@ -674,7 +676,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p><a id="admin-model-store-management"></a></p>
 <h3 data-bai-block="191" id="admin_menu-管理者モデルストア管理">管理者モデルストア管理<a class="hash-link" href="#admin_menu-管理者モデルストア管理" aria-label="Direct link to 管理者モデルストア管理">#</a></h3>
 <p data-bai-block="192">スーパー管理者は、管理者デプロイページのモデルストア管理（Model Store Management）タブを通じてモデルカードを管理できます。新しく作成したモデルカードは、モデルストアプロジェクトに自動的に追加されます。</p>
-<p><figure data-bai-block="193" class="doc-figure"><img src="./images/admin_model_card_list_v2.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.29</figcaption></figure>
+<p><figure data-bai-block="193" class="doc-figure"><img src="./images/admin_model_card_list_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.29</figcaption></figure>
 </p>
 <p data-bai-block="194">一覧には次の列が表示されます：</p>
 <ul>
@@ -730,13 +732,13 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="226" class="doc-figure"><img src="./images/model_card_create_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3008" /><figcaption>図 23.30</figcaption></figure>
+<p><figure data-bai-block="226" class="doc-figure"><img src="./images/model_card_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3008" /><figcaption>図 23.30</figcaption></figure>
 </p>
 <h4 data-bai-block="227" id="admin_menu-モデルカードの編集">モデルカードの編集<a class="hash-link" href="#admin_menu-モデルカードの編集" aria-label="Direct link to モデルカードの編集">#</a></h4>
 <p data-bai-block="228">モデルカード名の横にある編集アイコンをクリックして、既存のモデルカードを変更します。以前に入力したフィールドが入力された状態で編集モーダルが開きます。作成時と同様に、<strong>ラベル（Label）</strong> フィールドではカンマ（<code>,</code>）でタグを区切り、<strong>ドメイン（Domain）</strong> フィールドには現在のユーザーのドメインが既定で入力されます。</p>
 <h4 data-bai-block="229" id="admin_menu-モデルカードの削除">モデルカードの削除<a class="hash-link" href="#admin_menu-モデルカードの削除" aria-label="Direct link to モデルカードの削除">#</a></h4>
 <p data-bai-block="230">モデルカード名の横にある削除アイコンをクリックして個別のモデルカードを削除するか、行のチェックボックスで複数のモデルカードを選択したうえで、選択件数の横にある赤色のゴミ箱ボタンをクリックして一括削除を実行できます。</p>
-<p><figure data-bai-block="231" class="doc-figure"><img src="./images/model_card_delete_with_folder.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="668" /><figcaption>図 23.31</figcaption></figure>
+<p><figure data-bai-block="231" class="doc-figure"><img src="./images/model_card_delete_with_folder.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="668" /><figcaption>図 23.31</figcaption></figure>
 </p>
 <p data-bai-block="232">削除確認ダイアログには <strong>関連するモデルフォルダも削除する</strong> オプションが含まれています：</p>
 <ul>
@@ -756,7 +758,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </div></div>
 
 
-<p><figure data-bai-block="241" class="doc-figure"><img src="./images/admin_prometheus_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>図 23.32</figcaption></figure>
+<p><figure data-bai-block="241" class="doc-figure"><img src="./images/admin_prometheus_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1618" /><figcaption>図 23.32</figcaption></figure>
 </p>
 <p><a id="prometheus-preset-list-and-filter"></a></p>
 <h3 data-bai-block="242" id="admin_menu-一覧とフィルタ">一覧とフィルタ<a class="hash-link" href="#admin_menu-一覧とフィルタ" aria-label="Direct link to 一覧とフィルタ">#</a></h3>
@@ -778,7 +780,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p><a id="prometheus-preset-create"></a></p>
 <h3 data-bai-block="255" id="admin_menu-プリセットを作成する">プリセットを作成する<a class="hash-link" href="#admin_menu-プリセットを作成する" aria-label="Direct link to プリセットを作成する">#</a></h3>
 <p data-bai-block="256">テーブル右上の <strong>プリセットを追加</strong> をクリックして <strong>プリセットを作成</strong> モーダルを開きます。</p>
-<p><figure data-bai-block="257" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>図 23.33</figcaption></figure>
+<p><figure data-bai-block="257" class="doc-figure"><img src="./images/admin_prometheus_preset_create_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1940" /><figcaption>図 23.33</figcaption></figure>
 </p>
 <p data-bai-block="258">モーダルには次のフィールドがあります。</p>
 <ul>
@@ -804,7 +806,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p><a id="prometheus-preset-edit"></a></p>
 <h3 data-bai-block="270" id="admin_menu-プリセットを編集する">プリセットを編集する<a class="hash-link" href="#admin_menu-プリセットを編集する" aria-label="Direct link to プリセットを編集する">#</a></h3>
 <p data-bai-block="271">プリセット行の <strong>名前</strong> セルにある <strong>編集</strong> アクションをクリックすると、<strong>プリセットを編集</strong> モーダルが開きます。モーダルにはプリセットの現在の値があらかじめ入力されており、クエリテンプレートのライブプレビュー領域を含めて作成ダイアログと同じフィールドが提供されます。</p>
-<p><figure data-bai-block="272" class="doc-figure"><img src="./images/admin_prometheus_preset_edit_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2048" /><figcaption>図 23.34</figcaption></figure>
+<p><figure data-bai-block="272" class="doc-figure"><img src="./images/admin_prometheus_preset_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2048" /><figcaption>図 23.34</figcaption></figure>
 </p>
 <p data-bai-block="273"><strong>セーブ</strong> をクリックして変更を適用します。プリセットを参照しているコンシューマー（例: オートスケーリングルール）は、次にメトリクスを評価する際に新しいクエリテンプレートを自動的に取り込みます。</p>
 <p><a id="prometheus-preset-delete"></a></p>
@@ -822,7 +824,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p><a id="deployment-presets"></a></p>
 <h2 data-bai-block="279" id="admin_menu-デプロイメントプリセット">デプロイメントプリセット<a class="hash-link" href="#admin_menu-デプロイメントプリセット" aria-label="Direct link to デプロイメントプリセット">#</a></h2>
 <p data-bai-block="280"><strong>デプロイメントプリセット（Deployment Preset）</strong> は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。エンドユーザーはストレージフォルダからモデルをデプロイする際にこのプリセットを適用でき、管理者は <em>vLLM-GPU-Large</em> や <em>SGLang-CPU-Small</em> のように組織が検証済みのデプロイ構成を提供できます。ユーザーは高度なオプションをすべて手動で入力することなく、モデルを素早くデプロイできます。</p>
-<p><figure data-bai-block="281" class="doc-figure"><img src="./images/deployment_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 23.35</figcaption></figure>
+<p><figure data-bai-block="281" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 23.35</figcaption></figure>
 </p>
 <h3 data-bai-block="282" id="admin_menu-デプロイメントプリセットとは">デプロイメントプリセットとは<a class="hash-link" href="#admin_menu-デプロイメントプリセットとは" aria-label="Direct link to デプロイメントプリセットとは">#</a></h3>
 <p data-bai-block="283">デプロイメントプリセットはモデルデプロイの既定値を保存することで、次のような利点をもたらします。</p>
@@ -844,7 +846,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p><a id="managing-deployment-presets"></a></p>
 <h3 data-bai-block="295" id="admin_menu-デプロイメントプリセットの管理">デプロイメントプリセットの管理<a class="hash-link" href="#admin_menu-デプロイメントプリセットの管理" aria-label="Direct link to デプロイメントプリセットの管理">#</a></h3>
 <p data-bai-block="296">デプロイメントプリセットを作成・編集・削除できるのは管理者だけです。管理者は、管理者向けデプロイページの <strong>デプロイメントプリセット</strong> タブからプリセットを管理します。</p>
-<p><figure data-bai-block="297" class="doc-figure"><img src="./images/admin_deployment_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>図 23.36</figcaption></figure>
+<p><figure data-bai-block="297" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>図 23.36</figcaption></figure>
 </p>
 <p data-bai-block="298">リストには各プリセットの主要な項目が表示されます。管理者はこの画面で次の操作を行えます。</p>
 <ul>
@@ -882,7 +884,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="324" class="doc-figure"><img src="./images/deployment_preset_create_modal.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 23.37</figcaption></figure>
+<p><figure data-bai-block="324" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="982" /><figcaption>図 23.37</figcaption></figure>
 </p>
 <p data-bai-block="325">入力が完了したら、<strong>プリセットを作成</strong> ボタンをクリックして保存します。成功通知が表示されます。</p>
 <div class="admonition admonition-tip">
@@ -899,7 +901,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <li data-bai-block="330"><em>プリセットを編集</em> ダイアログが現在の値で事前に入力された状態で開きます。使用可能なセクションは <em>プリセットを作成</em> ダイアログと同じで、vLLM および SGLang ランタイム向けの <strong>ランタイムパラメータ</strong> セクションも含まれます。</li>
 <li data-bai-block="331">必要な値を変更し、<strong>プリセットを編集</strong> ボタンをクリックして保存します。</li>
 </ol>
-<p><figure data-bai-block="332" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>図 23.38</figcaption></figure>
+<p><figure data-bai-block="332" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>図 23.38</figcaption></figure>
 </p>
 <p data-bai-block="333">プリセットを編集すると、<strong>今後</strong> 作成されるデプロイの既定値のみが変更されます。すでにこのプリセットから作成された既存のデプロイには影響しません。</p>
 <h4 data-bai-block="334" id="admin_menu-デプロイメントプリセットを削除する">デプロイメントプリセットを削除する<a class="hash-link" href="#admin_menu-デプロイメントプリセットを削除する" aria-label="Direct link to デプロイメントプリセットを削除する">#</a></h4>
@@ -926,7 +928,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <li data-bai-block="345">デプロイ前にプリセットの構成を確認したい場合は、プリセットセレクターの横にある <strong>ⓘ</strong>（情報）ボタンをクリックして <strong>デプロイメントプリセット詳細</strong> ビューを開きます。</li>
 <li data-bai-block="346"><strong>確認</strong> をクリックすると、選択したプリセットの値を使用してデプロイメントが作成されます。</li>
 </ol>
-<p><figure data-bai-block="347" class="doc-figure"><img src="./images/vfolder_deploy_preset_detail.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2400" height="1800" /><figcaption>図 23.39</figcaption></figure>
+<p><figure data-bai-block="347" class="doc-figure"><img src="./images/vfolder_deploy_preset_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2400" height="1800" /><figcaption>図 23.39</figcaption></figure>
 </p>
 <div class="admonition admonition-tip">
 <div data-bai-block="348" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
@@ -949,12 +951,12 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 ポリシーをこのページで直接確認できます。まずキーペアのリソースポリシーを見ていきます。
 無限大の記号
 （∞）は、該当するリソースに対して制限が適用されていないことを示します。</p>
-<p><figure data-bai-block="354" class="doc-figure"><img src="./images/resource_policy_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.40</figcaption></figure>
+<p><figure data-bai-block="354" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.40</figcaption></figure>
 </p>
 <p data-bai-block="355">本ガイドで使用しているユーザーアカウントは、現在defaultリソースポリシーに割り当てられて
 います。これはユーザー管理ページの資格情報タブで確認できます。また、リソースポリシー
 パネルですべてのリソースポリシーがdefaultに設定されていることも確認できます。</p>
-<p><figure data-bai-block="356" class="doc-figure"><img src="./images/credentials.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>図 23.41</figcaption></figure>
+<p><figure data-bai-block="356" class="doc-figure"><img src="./images/credentials.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1028" /><figcaption>図 23.41</figcaption></figure>
 </p>
 <p data-bai-block="357">キーペアリソースポリシーのテーブルには次の列が表示されます。そのうち2つは、制限値ではなくポリシーの適用方法を
 示します。</p>
@@ -979,7 +981,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 リソース制限を希望する値に設定します。割り当てるリソースが総ハードウェア容量を
 超えないようにしてください。ここでは、CPU、RAM、fGPUをそれぞれ2、4、1に設定します。
 <strong>保存</strong>をクリックして、変更したリソースポリシーを適用します。</p>
-<p><figure data-bai-block="366" class="doc-figure"><img src="./images/update_resource_policy.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>図 23.42</figcaption></figure>
+<p><figure data-bai-block="366" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>図 23.42</figcaption></figure>
 </p>
 <p data-bai-block="367">リソースポリシーダイアログの各オプションの詳細については、以下の説明を参照してください。</p>
 <ul>
@@ -1028,7 +1030,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </ul>
 <p data-bai-block="383">キーペアリソースポリシーリストで、defaultポリシーの「リソース」の値が更新されたことを
 確認します。</p>
-<p><figure data-bai-block="384" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.png" alt="" class="doc-image" style="width:496px" loading="lazy" decoding="async" width="992" height="124" /><figcaption>図 23.43</figcaption></figure>
+<p><figure data-bai-block="384" class="doc-figure"><img src="./images/keypair_resource_policy_update_check.webp" alt="" class="doc-image" style="width:496px" loading="lazy" decoding="async" width="992" height="124" /><figcaption>図 23.43</figcaption></figure>
 </p>
 <p data-bai-block="385">テーブルの右上にある <strong>作成</strong> ボタンをクリックして新しいリソースポリシーを作成できます。各設定値は上記の
 説明と同じです。</p>
@@ -1041,7 +1043,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="388">名前列のゴミ箱アイコンをクリックして、各リソースキーペアを削除することも
 できます。アイコンをクリックすると、確認ダイアログが表示されます。確認用の入力欄にポリシー名を
 入力してから「削除」ボタンをクリックすると削除されます。</p>
-<p><figure data-bai-block="389" class="doc-figure"><img src="./images/resource_policy_delete_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>図 23.44</figcaption></figure>
+<p><figure data-bai-block="389" class="doc-figure"><img src="./images/resource_policy_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>図 23.44</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="390" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -1055,7 +1057,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 
 <p data-bai-block="392">特定のカラムを表示または非表示にしたい場合は、テーブルの右下にある「設定（歯車）」を
 クリックします。表示したいカラムを選択するダイアログが表示されます。</p>
-<p><figure data-bai-block="393" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.png" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>図 23.45</figcaption></figure>
+<p><figure data-bai-block="393" class="doc-figure"><img src="./images/keypair_resource_policy_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1108" /><figcaption>図 23.45</figcaption></figure>
 </p>
 <p><a id="user-resource-policy"></a></p>
 <h4 data-bai-block="394" id="admin_menu-ユーザーリソースポリシー">ユーザーリソースポリシー<a class="hash-link" href="#admin_menu-ユーザーリソースポリシー" aria-label="Direct link to ユーザーリソースポリシー">#</a></h4>
@@ -1064,7 +1066,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 持つことができません。ユーザーリソースポリシーページでは、「最大フォルダ数」や
 「最大フォルダサイズ」などフォルダ関連のさまざまな設定、および「モデルセッションあたりの
 最大セッション数」や「最大カスタマイズイメージ数」などの個別のリソース制限を設定できます。</p>
-<p><figure data-bai-block="396" class="doc-figure"><img src="./images/user_resource_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.46</figcaption></figure>
+<p><figure data-bai-block="396" class="doc-figure"><img src="./images/user_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.46</figcaption></figure>
 </p>
 <p data-bai-block="397">テーブルには <strong>ID</strong>、<strong>名前</strong>（インラインの <strong>編集</strong> と <strong>削除</strong> アクション付き）、<strong>最大フォルダ数</strong>、
 <strong>最大クォータ スコープ サイズ</strong>、<strong>カスタマイズされた画像の最大数</strong>、<strong>作成日</strong> の各列が表示されます。
@@ -1072,7 +1074,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="398">並べ替えとページ送りはすべてサーバー側で処理されるため、ポリシー数の多いクラスターでもタブは
 軽快に動作します。列見出しをクリックして並び順を変更し、テーブル下部のページャで結果を移動できます。</p>
 <p data-bai-block="399">新しいユーザーリソースポリシーを作成するには、<strong>作成</strong> ボタンをクリックします。</p>
-<p><figure data-bai-block="400" class="doc-figure"><img src="./images/create_user_resource_policy.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 23.47</figcaption></figure>
+<p><figure data-bai-block="400" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 23.47</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="401">名前: ユーザーリソースポリシーの名前です。</li>
@@ -1112,13 +1114,13 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h4 data-bai-block="411" id="admin_menu-プロジェクトリソースポリシー">プロジェクトリソースポリシー<a class="hash-link" href="#admin_menu-プロジェクトリソースポリシー" aria-label="Direct link to プロジェクトリソースポリシー">#</a></h4>
 <p data-bai-block="412">Backend.AIはプロジェクトリソースポリシーの管理をサポートしています。プロジェクトリソースポリシーは、プロジェクトのストレージ容量（クォータ）やフォルダ関連の制限を管理します。</p>
 <p data-bai-block="413">「リソースポリシー」ページの「プロジェクト」タブをクリックすると、プロジェクトリソースポリシーのリストが表示されます。</p>
-<p><figure data-bai-block="414" class="doc-figure"><img src="./images/project_resource_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.48</figcaption></figure>
+<p><figure data-bai-block="414" class="doc-figure"><img src="./images/project_resource_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.48</figcaption></figure>
 </p>
 <p data-bai-block="415">プロジェクトリソースポリシーのテーブルでは、ポリシー一覧を確認しながら、各項目のインライン <strong>編集</strong> と
 <strong>削除</strong> アクションを利用できます。さらに、テーブルのプロパティフィルター、並べ替え、ページャで必要な
 ポリシーをすばやく探せます。</p>
 <p data-bai-block="416">新しいプロジェクトリソースポリシーを作成するには、テーブルの右上にある <strong>作成</strong> ボタンをクリックします。</p>
-<p><figure data-bai-block="417" class="doc-figure"><img src="./images/create_project_resource_policy.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 23.49</figcaption></figure>
+<p><figure data-bai-block="417" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 23.49</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="418"><strong>名前</strong>: プロジェクトリソースポリシーの名前。</li>
@@ -1143,7 +1145,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 表示し、<strong>ペンディングセッション</strong> タブでは選択したリソースグループ内のすべてのペンディングセッションを
 一覧で確認できます。ステータスの横に表示されるインデックス番号は、十分なリソースが
 確保された際にセッションが作成されるキューの位置を示しています。</p>
-<p><figure data-bai-block="429" class="doc-figure"><img src="./images/scheduler_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.50</figcaption></figure>
+<p><figure data-bai-block="429" class="doc-figure"><img src="./images/scheduler_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.50</figcaption></figure>
 </p>
 <p data-bai-block="430">一覧の上にある <strong>リソースグループ</strong> セレクターで、どのリソースグループのキューを表示するかを選択します。このセレクターは
 検索に対応しており、クラスター内のすべての有効なリソースグループを名前順に表示します。選択した値はページURLの <code>resourceGroup</code> クエリパラメータとして保持されるため、タブを
@@ -1199,7 +1201,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="443">この機能にアクセスするには、管理者ページのサイドバーにある<strong>Scheduler</strong>メニュー項目を
 クリックします。ページにはフェアシェア設定タブと4段階のドリルダウンインターフェースが
 表示されます。</p>
-<p><figure data-bai-block="444" class="doc-figure"><img src="./images/fair_share_resource_group_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>図 23.51</figcaption></figure>
+<p><figure data-bai-block="444" class="doc-figure"><img src="./images/fair_share_resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>図 23.51</figcaption></figure>
 </p>
 <p data-bai-block="445">ページは以下の4つの階層的なステップで構成されています：</p>
 <ol>
@@ -1211,12 +1213,12 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="450">ページ上部のステップインジケーターバーは、階層構造での現在の位置を表示します。
 完了したステップには選択した項目の名前が表示されます。完了したステップをクリックすると
 そのレベルに戻ることができます。</p>
-<p><figure data-bai-block="451" class="doc-figure"><img src="./images/fair_share_step_indicator.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2728" height="90" /><figcaption>図 23.52</figcaption></figure>
+<p><figure data-bai-block="451" class="doc-figure"><img src="./images/fair_share_step_indicator.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2728" height="90" /><figcaption>図 23.52</figcaption></figure>
 </p>
 <p data-bai-block="452">選択したリソースグループのスケジューラタイプが<code>FAIR_SHARE</code>に設定されていない場合、
 そのリソースグループでフェアシェアスケジューラが有効になっていないことを示す警告
 アラートが表示されます。</p>
-<p><figure data-bai-block="453" class="doc-figure"><img src="./images/fair_share_scheduler_warning.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1102" height="62" /><figcaption>図 23.53</figcaption></figure>
+<p><figure data-bai-block="453" class="doc-figure"><img src="./images/fair_share_scheduler_warning.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1102" height="62" /><figcaption>図 23.53</figcaption></figure>
 </p>
 <p><a id="fair-share-resource-group-warnings"></a></p>
 <p data-bai-block="454">さらに、いま表示している対象がドリルダウンしたリソースグループを実際には利用できない場合にも警告が表示されます。
@@ -1241,7 +1243,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h3 data-bai-block="462" id="admin_menu-リソースグループ">リソースグループ<a class="hash-link" href="#admin_menu-リソースグループ" aria-label="Direct link to リソースグループ">#</a></h3>
 <p data-bai-block="463">リソースグループステップでは、すべてのリソースグループとそのフェアシェア設定がテーブルで
 表示されます。</p>
-<p><figure data-bai-block="464" class="doc-figure"><img src="./images/fair_share_resource_group_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>図 23.54</figcaption></figure>
+<p><figure data-bai-block="464" class="doc-figure"><img src="./images/fair_share_resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2824" height="564" /><figcaption>図 23.54</figcaption></figure>
 </p>
 <p data-bai-block="465">テーブルには以下のカラムが含まれます：</p>
 <ul>
@@ -1259,7 +1261,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h3 data-bai-block="476" id="admin_menu-リソースグループのフェアシェア設定">リソースグループのフェアシェア設定<a class="hash-link" href="#admin_menu-リソースグループのフェアシェア設定" aria-label="Direct link to リソースグループのフェアシェア設定">#</a></h3>
 <p data-bai-block="477">リソースグループの制御カラムにある設定（歯車）ボタンをクリックすると、フェアシェア設定
 モーダルが開きます。</p>
-<p><figure data-bai-block="478" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1596" /><figcaption>図 23.55</figcaption></figure>
+<p><figure data-bai-block="478" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1596" /><figcaption>図 23.55</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="479" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
@@ -1281,7 +1283,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h3 data-bai-block="487" id="admin_menu-ドメイン">ドメイン<a class="hash-link" href="#admin_menu-ドメイン" aria-label="Direct link to ドメイン">#</a></h3>
 <p data-bai-block="488">リソースグループを選択すると、ドメインステップでそのリソースグループ内のドメインの
 フェアシェア重みと使用量がテーブルで表示されます。</p>
-<p><figure data-bai-block="489" class="doc-figure"><img src="./images/fair_share_domain_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>図 23.56</figcaption></figure>
+<p><figure data-bai-block="489" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>図 23.56</figcaption></figure>
 </p>
 <p data-bai-block="490">テーブルには以下のカラムが含まれます：</p>
 <ul>
@@ -1304,13 +1306,13 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="503">ドメインを選択すると、プロジェクトステップでドメインステップと同じカラム構造の
 プロジェクトテーブルが表示されます。プロジェクト名をクリックするとユーザーステップに
 ドリルダウンします。</p>
-<p><figure data-bai-block="504" class="doc-figure"><img src="./images/fair_share_project_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2328" height="612" /><figcaption>図 23.57</figcaption></figure>
+<p><figure data-bai-block="504" class="doc-figure"><img src="./images/fair_share_project_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2328" height="612" /><figcaption>図 23.57</figcaption></figure>
 </p>
 <p data-bai-block="505">行を選択した場合、同じ一括操作（利用グラフおよび一括編集）が利用可能です。</p>
 <h3 data-bai-block="506" id="admin_menu-ユーザー">ユーザー<a class="hash-link" href="#admin_menu-ユーザー" aria-label="Direct link to ユーザー">#</a></h3>
 <p data-bai-block="507">プロジェクトを選択すると、ユーザーステップで個々のユーザーのフェアシェア重みと
 使用量がテーブルで表示されます。</p>
-<p><figure data-bai-block="508" class="doc-figure"><img src="./images/fair_share_user_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="810" /><figcaption>図 23.58</figcaption></figure>
+<p><figure data-bai-block="508" class="doc-figure"><img src="./images/fair_share_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="810" /><figcaption>図 23.58</figcaption></figure>
 </p>
 <p data-bai-block="509">テーブルには以下のカラムが含まれます：</p>
 <ul>
@@ -1327,7 +1329,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <h3 data-bai-block="519" id="admin_menu-フェアシェア重みの編集">フェアシェア重みの編集<a class="hash-link" href="#admin_menu-フェアシェア重みの編集" aria-label="Direct link to フェアシェア重みの編集">#</a></h3>
 <p data-bai-block="520">ドメイン、プロジェクト、またはユーザーのフェアシェア重みを編集するには、対象の行の
 制御カラムにある設定（歯車）ボタンをクリックします。重み設定モーダルが開きます。</p>
-<p><figure data-bai-block="521" class="doc-figure"><img src="./images/fair_share_weight_setting_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1032" /><figcaption>図 23.59</figcaption></figure>
+<p><figure data-bai-block="521" class="doc-figure"><img src="./images/fair_share_weight_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1032" /><figcaption>図 23.59</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="522" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
@@ -1347,7 +1349,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 一括編集（歯車アイコン）ボタンをクリックします。一括編集モードでは、モーダルに選択した
 すべてのエンティティのタグリストと、すべてに適用される単一の重み入力フィールドが
 表示されます。</p>
-<p><figure data-bai-block="527" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1032" /><figcaption>図 23.60</figcaption></figure>
+<p><figure data-bai-block="527" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1032" /><figcaption>図 23.60</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="528" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -1362,9 +1364,9 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="531">ドメイン、プロジェクト、またはユーザーの利用履歴を表示するには、テーブルの
 チェックボックスで対象の行を選択し、利用グラフ（チャートアイコン）ボタンをクリック
 します。利用履歴モーダルが開きます。</p>
-<p><figure data-bai-block="532" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>図 23.61</figcaption></figure>
+<p><figure data-bai-block="532" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>図 23.61</figcaption></figure>
 </p>
-<!-- TODO: Re-capture fair_share_usage_bucket_modal.png once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
+<!-- TODO: Re-capture fair_share_usage_bucket_modal.webp once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
 
 <p data-bai-block="533">モーダルには以下が表示されます：</p>
 <ul>
@@ -1385,7 +1387,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </div></div>
 
 
-<p><figure data-bai-block="543" class="doc-figure"><img src="./images/image_list_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.62</figcaption></figure>
+<p><figure data-bai-block="543" class="doc-figure"><img src="./images/image_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.62</figcaption></figure>
 </p>
 <p data-bai-block="544">イメージリストには、より詳細なイメージ情報のための追加カラムが表示されます：</p>
 <ul>
@@ -1412,10 +1414,10 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 </ul>
 <p data-bai-block="559">どちらの項目も必須で、プロジェクトとリソースグループを選択するまでダイアログの <strong>インストール</strong> ボタンは無効のままです。
 選択したイメージのうち、すでにインストール済みのイメージはリクエストから除外されます。</p>
-<p><figure data-bai-block="560" class="doc-figure"><img src="./images/image_install_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>図 23.63</figcaption></figure>
+<p><figure data-bai-block="560" class="doc-figure"><img src="./images/image_install_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="828" /><figcaption>図 23.63</figcaption></figure>
 </p>
 <p data-bai-block="561">スーパー管理者は、レジストリ全体を再スキャンせずに特定のイメージだけを登録できます。<strong>イメージをインポート</strong> ボタンをクリックすると <strong>レジストリからイメージをインポート</strong> ダイアログが開きます。<strong>イメージ参照</strong> にタグを含む完全なイメージ参照を 1 行に 1 つずつ入力し、照会する <strong>アーキテクチャ</strong> を選択して、<strong>インポートするイメージ</strong> の一覧を確認してから <strong>イメージをインポート</strong> ボタンをクリックします。イメージ参照の代わりに NVIDIA NGC カタログのコンテナーページの URL を貼り付けることもできます。</p>
-<p><figure data-bai-block="562" class="doc-figure"><img src="./images/import_image_modal.png" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>図 23.64</figcaption></figure>
+<p><figure data-bai-block="562" class="doc-figure"><img src="./images/import_image_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1160" /><figcaption>図 23.64</figcaption></figure>
 </p>
 <p data-bai-block="563">スーパー管理者は、イメージの行にある <strong>再スキャン</strong> アクションをクリックして、そのイメージのメタデータをレジストリから読み直すこともできます。</p>
 <p data-bai-block="564">コントロールパネルの <strong>編集</strong>（鉛筆）アクションをクリックすると <strong>最小画像リソース制限を変更します</strong> ダイアログが開き、各イメージの最小リソース要件を
@@ -1425,7 +1427,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 各イメージで指定されたリソース量より少ないリソースでコンピュートセッションを作成しようと
 した場合、リクエストはキャンセルされず、イメージの最小リソース要件に自動的に調整されて
 作成されます。</p>
-<p><figure data-bai-block="565" class="doc-figure"><img src="./images/update_image_resource_setting.png" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>図 23.65</figcaption></figure>
+<p><figure data-bai-block="565" class="doc-figure"><img src="./images/update_image_resource_setting.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="844" /><figcaption>図 23.65</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="566" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -1438,7 +1440,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 <p data-bai-block="568">さらに、「コントロール」列にある「Apps」アイコンをクリックすると、各イメージの
 サポートアプリを追加または変更できます。アイコンをクリックすると、アプリ名とその
 ポート番号が表示されます。</p>
-<p><figure data-bai-block="569" class="doc-figure"><img src="./images/manage_app_dialog.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>図 23.66</figcaption></figure>
+<p><figure data-bai-block="569" class="doc-figure"><img src="./images/manage_app_dialog.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="992" /><figcaption>図 23.66</figcaption></figure>
 </p>
 <p data-bai-block="570">このインターフェースでは、<strong>アプリを追加</strong> ボタンをクリックして、サポートされるカスタム
 アプリケーションを追加できます。アプリケーションを削除するには、その行の <strong>取り除く</strong> ボタンを
@@ -1449,7 +1451,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 
 
 
-<p><figure data-bai-block="572" class="doc-figure"><img src="./images/confirmation_dialog_for_manage_app_change_in_image.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="738" /><figcaption>図 23.67</figcaption></figure>
+<p><figure data-bai-block="572" class="doc-figure"><img src="./images/confirmation_dialog_for_manage_app_change_in_image.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="738" /><figcaption>図 23.67</figcaption></figure>
 </p>
 </div></div>
 
@@ -1471,7 +1473,7 @@ Harborが提供するレジストリです。</p>
 <p data-bai-block="577">「コントロール」列の更新アイコンをクリックすると、接続されたレジストリからBackend.AI用の
 イメージメタデータを更新できます。レジストリに保存されたイメージのうち、Backend.AI用の
 ラベルを持たないイメージ情報は更新されません。</p>
-<p><figure data-bai-block="578" class="doc-figure"><img src="./images/image_registries_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.68</figcaption></figure>
+<p><figure data-bai-block="578" class="doc-figure"><img src="./images/image_registries_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.68</figcaption></figure>
 </p>
 <p data-bai-block="579"><strong>レジストリを追加する</strong> ボタンをクリックして、独自のプライベートDockerレジストリを追加できます。レジストリ作成ダイアログには以下のフィールドが含まれています：</p>
 <ul>
@@ -1486,9 +1488,9 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="588"><strong>グローバルレジストリとして設定（Set as Global Registry）</strong>: 有効にすると、すべてのプロジェクトから当該レジストリへのアクセスを許可するトグルです。</li>
 <li data-bai-block="589"><strong>許可されたプロジェクト（Allowed Projects）</strong>: <strong>グローバルレジストリとして設定</strong>トグルをオフにした場合、このフィールドで当該レジストリを使用できる特定のプロジェクトを選択します。</li>
 </ul>
-<p><figure data-bai-block="590" class="doc-figure"><img src="./images/container_registry_editor_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1200" /><figcaption>図 23.69</figcaption></figure>
+<p><figure data-bai-block="590" class="doc-figure"><img src="./images/container_registry_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1200" /><figcaption>図 23.69</figcaption></figure>
 </p>
-<!-- TODO: Re-capture container_registry_editor_modal.png to show the Set as Global Registry toggle and the Allowed Projects field -->
+<!-- TODO: Re-capture container_registry_editor_modal.webp to show the Set as Global Registry toggle and the Allowed Projects field -->
 
 
 <p><a id="gitlab-container-registry-configuration"></a></p>
@@ -1524,10 +1526,10 @@ Harborが提供するレジストリです。</p>
 <p><a id="manage-resource-preset"></a></p>
 <h2 data-bai-block="606" id="admin_menu-リソースプリセットの管理">リソースプリセットの管理<a class="hash-link" href="#admin_menu-リソースプリセットの管理" aria-label="Direct link to リソースプリセットの管理">#</a></h2>
 <p data-bai-block="607">以下の事前定義されたリソースプリセットは、コンピュートセッション作成時のリソース割り当てパネルに表示されます。スーパー管理者はこれらのリソースプリセットを管理できます。</p>
-<p><figure data-bai-block="608" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>図 23.70</figcaption></figure>
+<p><figure data-bai-block="608" class="doc-figure"><img src="./images/resource_presets_in_resource_monitor.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1500" height="950" /><figcaption>図 23.70</figcaption></figure>
 </p>
 <p data-bai-block="609">環境設定ページのリソースプリセットタブに移動します。現在定義されているリソースプリセットのリストを確認できます。</p>
-<p><figure data-bai-block="610" class="doc-figure"><img src="./images/resource_preset_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.71</figcaption></figure>
+<p><figure data-bai-block="610" class="doc-figure"><img src="./images/resource_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.71</figcaption></figure>
 </p>
 <p data-bai-block="611">名前列にある <strong>編集</strong>（鉛筆）アクションをクリックして、リソースプリセットが提供するCPU、RAM、fGPUなどのリソースを設定できます。<strong>リソースプリセットの作成</strong> / <strong>リソースプリセットの変更</strong> モーダルには、現在利用可能なリソースのフィールドが表示されます。サーバーの設定によっては、特定のリソースが表示されない場合があります。希望の値でリソースを設定した後、<strong>保存</strong> をクリックして、コンピュートセッション作成時に対応するプリセットが表示されるか確認してください。利用可能なリソースがプリセットで定義されたリソース量より少ない場合、対応するプリセットは表示されません。</p>
 <p data-bai-block="612">リソースプリセットダイアログには以下の項目が含まれます：</p>
@@ -1537,22 +1539,22 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="615"><strong>リソースプリセット</strong>: 利用可能な各リソースタイプ（CPU、メモリ、GPUなど）を入力する動的フィールドのまとまりです。メモリフィールドは動的な単位入力（MiB、GiB、TiB、PiB）をサポートしています。</li>
 <li data-bai-block="616"><strong>共有メモリ</strong>: プリセットに割り当てられた共有メモリの量です。この値は<strong>メモリ</strong>の値より少なくなければなりません。</li>
 </ul>
-<p><figure data-bai-block="617" class="doc-figure"><img src="./images/modify_resource_preset_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 23.72</figcaption></figure>
+<p><figure data-bai-block="617" class="doc-figure"><img src="./images/modify_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 23.72</figcaption></figure>
 </p>
 <p data-bai-block="618">「リソースプリセット」タブの右上にある <strong>プリセットの作成</strong> ボタンをクリックしてリソースプリセットを作成することもできます。リソースプリセット名は引き続き一意である必要があります。既に存在する名前を入力すると、<strong>作成</strong> をクリックした際にサーバーがリクエストを拒否し、エラーメッセージが表示されます。</p>
-<p><figure data-bai-block="619" class="doc-figure"><img src="./images/create_resource_preset_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 23.73</figcaption></figure>
+<p><figure data-bai-block="619" class="doc-figure"><img src="./images/create_resource_preset_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1432" /><figcaption>図 23.73</figcaption></figure>
 </p>
 <p><a id="manage-agent-nodes"></a></p>
 <h2 data-bai-block="620" id="admin_menu-エージェントノードの管理">エージェントノードの管理<a class="hash-link" href="#admin_menu-エージェントノードの管理" aria-label="Direct link to エージェントノードの管理">#</a></h2>
 <p data-bai-block="621">スーパー管理者は、リソース管理ページにアクセスして、現在Backend.AIに接続されているエージェントノードのリストを表示できます。エージェントノードのIP、接続時間、現在実際に使用中のリソースなどを確認できます。エージェントの詳細ドロワーからは、スケジュール可能ステータスの変更やエージェントサービス自体の制御も行えます。</p>
 <p><a id="query-agent-nodes"></a></p>
 <h4 data-bai-block="622" id="admin_menu-エージェントノードの照会">エージェントノードの照会<a class="hash-link" href="#admin_menu-エージェントノードの照会" aria-label="Direct link to エージェントノードの照会">#</a></h4>
-<p><figure data-bai-block="623" class="doc-figure"><img src="./images/agent_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.74</figcaption></figure>
+<p><figure data-bai-block="623" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.74</figcaption></figure>
 </p>
 <p data-bai-block="624"><strong>接続済み</strong> / <strong>非アクティブ</strong> のセレクターで、現在接続されているエージェントと接続されていない
 エージェントを切り替えて表示できます。非アクティブの一覧には、終了したエージェント、切断されたエージェント、
 再起動中のエージェントがそれぞれのステータスとともに表示されます。</p>
-<p><figure data-bai-block="625" class="doc-figure"><img src="./images/inactive_agent_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.75</figcaption></figure>
+<p><figure data-bai-block="625" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.75</figcaption></figure>
 </p>
 <p data-bai-block="626">プロパティフィルターでは <strong>ID</strong>、<strong>エンドポイント</strong>、<strong>スケジュール可能</strong> の条件で一覧を絞り込めます。</p>
 <p data-bai-block="627">エージェントのIDをクリックすると、そのノードの正確なリソース使用状況を表示する <strong>エージェント情報</strong> ドロワーが
@@ -1561,7 +1563,7 @@ Harborが提供するレジストリです。</p>
 停止または再起動する前にノードで何が実行されているかを確認できます。<strong>セッション</strong> タブでは、
 <strong>実行中</strong> / <strong>終了セッション</strong> のセレクターで、まだノードのリソースを占有しているセッションと、すでに終了した
 セッションを切り替えて表示でき、セッション名をクリックするとそのセッションの詳細が表示されます。</p>
-<p><figure data-bai-block="628" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 23.76</figcaption></figure>
+<p><figure data-bai-block="628" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 23.76</figcaption></figure>
 </p>
 <p data-bai-block="629">ユーザー設定で実験的機能の <strong>Session resource grid view</strong> を有効にすると（<a href="./user_settings.html#experimental-features">実験的特徴</a>
 セクションを参照）、<strong>セッション</strong> タブの更新ボタンの横に、<strong>Table</strong> と <strong>Grid</strong> を切り替える <strong>View mode</strong>
@@ -1569,7 +1571,7 @@ Harborが提供するレジストリです。</p>
 表示し、各セルはそのセッションのリアルタイムなリソース使用率に応じて色分けされ、現在の
 <strong>実行中</strong> / <strong>終了セッション</strong> の選択に従います。グリッド自体のコントロールについては、
 <a href="./sessions_all.html#session-list-view-and-refresh">セッションリストの表示</a> セクションを参照してください。</p>
-<p><figure data-bai-block="630" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 23.77</figcaption></figure>
+<p><figure data-bai-block="630" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 23.77</figcaption></figure>
 </p>
 <p><a id="control-agent-service"></a></p>
 <h4 data-bai-block="631" id="admin_menu-エージェントの起動停止再起動">エージェントの起動・停止・再起動<a class="hash-link" href="#admin_menu-エージェントの起動停止再起動" aria-label="Direct link to エージェントの起動・停止・再起動">#</a></h4>
@@ -1579,7 +1581,7 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="634"><strong>エージェントを停止</strong>: エージェントサービスを停止します。エージェントが <code>ALIVE</code> のときのみ利用できます。</li>
 <li data-bai-block="635"><strong>エージェントを再起動</strong>: エージェントサービスを再起動します。</li>
 </ul>
-<p><figure data-bai-block="636" class="doc-figure"><img src="./images/agent_watcher_actions.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>図 23.78</figcaption></figure>
+<p><figure data-bai-block="636" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>図 23.78</figcaption></figure>
 </p>
 <p data-bai-block="637">いずれの操作でも、対象のエージェントを明示し、このエージェントで実行中のセッションに影響する場合がある旨を警告する
 確認ダイアログが開きます。確認すると要求が送信され、起動・停止・再起動が要求された旨のメッセージが表示された後、
@@ -1601,13 +1603,13 @@ Harborが提供するレジストリです。</p>
 <p><a id="set-schedulable-status-of-agent-nodes"></a></p>
 <h4 data-bai-block="641" id="admin_menu-エージェントノードのスケジュール可能ステータスの設定">エージェントノードのスケジュール可能ステータスの設定<a class="hash-link" href="#admin_menu-エージェントノードのスケジュール可能ステータスの設定" aria-label="Direct link to エージェントノードのスケジュール可能ステータスの設定">#</a></h4>
 <p data-bai-block="642">エージェントサービスを停止せずに新しいコンピュートセッションがスケジュールされることを防止したい場合があります。その場合、エージェント情報ドロワーの <strong>設定</strong> ボタンからエージェントのSchedulableステータスを無効にできます。これにより、エージェント上の既存のセッションを保持しながら、新しいセッションの作成をブロックできます。</p>
-<p><figure data-bai-block="643" class="doc-figure"><img src="./images/agent_settings.png" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>図 23.79</figcaption></figure>
+<p><figure data-bai-block="643" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>図 23.79</figcaption></figure>
 </p>
 <p><a id="manage-resource-group"></a></p>
 <h2 data-bai-block="644" id="admin_menu-リソースグループの管理">リソースグループの管理<a class="hash-link" href="#admin_menu-リソースグループの管理" aria-label="Direct link to リソースグループの管理">#</a></h2>
 <p data-bai-block="645">エージェントはリソースグループと呼ばれる単位にグループ化できます。例えば、V100 GPUを搭載したエージェント3台とP100 GPUを搭載したエージェント2台がある場合、2種類のGPUをユーザーに別々に公開するには、V100エージェント3台を1つのリソースグループに、残りのP100エージェント2台を別のリソースグループにグループ化できます。</p>
 <p data-bai-block="646">特定のエージェントを特定のリソースグループに追加する操作は、現在WebUIでは処理されていません。インストール場所からエージェントのconfigファイルを編集し、エージェントデーモンを再起動して行えます。リソースグループの管理は、リソース管理ページのリソースグループタブで可能です。</p>
-<p><figure data-bai-block="647" class="doc-figure"><img src="./images/resource_group_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.80</figcaption></figure>
+<p><figure data-bai-block="647" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.80</figcaption></figure>
 </p>
 <p data-bai-block="648">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するリソースグループを切り替えられます。その隣の
 プロパティフィルターでは、<strong>名前</strong>、<strong>説明</strong>、<strong>公開</strong>、<strong>デフォルト</strong> で一覧を絞り込めます。条件の組み合わせに
@@ -1618,7 +1620,7 @@ Harborが提供するレジストリです。</p>
 複数のリソースグループを選択して <strong>ラベルを追加</strong> をクリックすると、まとめてラベルを付けられます。</p>
 <p><a id="scheduling-methods"></a></p>
 <p data-bai-block="651">リソースグループ名をクリックして<a href="#resource-group-detail-drawer">詳細ドロワー</a>を開き、そこにある <strong>リソースグループの変更</strong> アクションで編集ダイアログを開きます。<strong>スケジューラー</strong> フィールドで、コンピュートセッション作成のスケジューリング方法を選択できます。現在、<code>FIFO</code>、<code>LIFO</code>、<code>DRF</code>、<code>FAIR_SHARE</code>の4種類があります。<code>FIFO</code>と<code>LIFO</code>はジョブキューで最初または最後にキューイングされたコンピュートセッションを作成するスケジューリング方法です。<code>DRF</code>はDominant Resource Fairnessの略で、各ユーザーにできるだけ公平にリソースを提供することを目指します。<code>FAIR_SHARE</code>は過去の使用パターンに基づいてコンピュートリソースを割り当てます。詳細については、<a href="#fair-share-scheduler">フェアシェアスケジューラ</a>セクションを参照してください。<strong>アクティブ</strong> をオフにすることでリソースグループを無効化できます。<strong>保存</strong> をクリックすると変更が適用されます。</p>
-<p><figure data-bai-block="652" class="doc-figure"><img src="./images/modify_resource_group.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 23.81</figcaption></figure>
+<p><figure data-bai-block="652" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 23.81</figcaption></figure>
 </p>
 <p data-bai-block="653">リソースグループ編集ダイアログには以下の追加フィールドが含まれています：</p>
 <ul>
@@ -1638,12 +1640,12 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="660"><strong>保留中セッションをスキップする再試行回数</strong>: スケジューラがPENDINGセッションをスキップする前に試行する回数です。</li>
 </ul>
 <p data-bai-block="661"><strong>リソースグループの作成</strong> ボタンをクリックして新しいリソースグループを作成できます。他の作成オプションと同様に、既に存在する名前ではリソースグループを作成できません。名前はキー値です。</p>
-<p><figure data-bai-block="662" class="doc-figure"><img src="./images/create_resource_group.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 23.82</figcaption></figure>
+<p><figure data-bai-block="662" class="doc-figure"><img src="./images/create_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 23.82</figcaption></figure>
 </p>
 <p><a id="resource-group-detail-drawer"></a></p>
 <h3 data-bai-block="663" id="admin_menu-リソースグループ詳細ドロワー">リソースグループ詳細ドロワー<a class="hash-link" href="#admin_menu-リソースグループ詳細ドロワー" aria-label="Direct link to リソースグループ詳細ドロワー">#</a></h3>
 <p data-bai-block="664">詳細ドロワーでは、リソースグループの設定を一覧で確認し、編集できます。</p>
-<p><figure data-bai-block="665" class="doc-figure"><img src="./images/resource_group_detail_drawer.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>図 23.83</figcaption></figure>
+<p><figure data-bai-block="665" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>図 23.83</figcaption></figure>
 </p>
 <p data-bai-block="666"><strong>デフォルトセッションオプション</strong> と <strong>デフォルトデプロイメントオプション</strong> タブには、このリソースグループで
 作成されるセッションやデプロイメントが値を指定しない場合に適用される既定値があります。各セクションには
@@ -1663,7 +1665,7 @@ Harborが提供するレジストリです。</p>
 <li data-bai-block="674">ツールバーに選択件数が表示されます。その横の <strong>一括編集</strong>（歯車）ボタンをクリックします。</li>
 <li data-bai-block="675"><strong>リソースグループを更新</strong> ダイアログが開きます。</li>
 </ol>
-<p><figure data-bai-block="676" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 23.84</figcaption></figure>
+<p><figure data-bai-block="676" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 23.84</figcaption></figure>
 </p>
 <p data-bai-block="677">ダイアログ上部のアラートには、変更対象となるすべてのリソースグループが並びます。その下には
 <strong>SFTPストレージプロキシ</strong> フィールドがあり、選択したリソースグループのいずれかが既に利用しているプロキシが
@@ -1681,7 +1683,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 プロジェクトごとのクォータ設定を提供しています。この機能を使用すると、管理者は
 ユーザーおよびプロジェクト単位のフォルダのストレージ使用量を簡単に管理およびモニター
 できます。</p>
-<p><figure data-bai-block="683" class="doc-figure"><img src="./images/storage_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.85</figcaption></figure>
+<p><figure data-bai-block="683" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.85</figcaption></figure>
 </p>
 <p data-bai-block="684">ストレージホストを管理するには、ストレージ一覧でストレージホスト名をクリックします。
 すると、容量（クォータ）とフォルダ権限を構成する<strong>ストレージホスト詳細Drawer</strong>が
@@ -1691,7 +1693,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p data-bai-block="686">ストレージホスト詳細Drawerは、ストレージホストを確認し管理するための単一の場所です。
 ストレージ一覧でホスト名をクリックすると開きます。上部にはホストの基本情報が表示され、
 下部にはフォルダ権限と容量（クォータ）を構成するためのタブが用意されています。</p>
-<p><figure data-bai-block="687" class="doc-figure"><img src="./images/storage_host_detail_drawer.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>図 23.86</figcaption></figure>
+<p><figure data-bai-block="687" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>図 23.86</figcaption></figure>
 </p>
 <p data-bai-block="688">Drawerには次のタブがあります。</p>
 <ul>
@@ -1707,9 +1709,9 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p><a id="project-folder-permission"></a></p>
 <h4 data-bai-block="692" id="admin_menu-プロジェクトフォルダの権限">プロジェクトフォルダの権限<a class="hash-link" href="#admin_menu-プロジェクトフォルダの権限" aria-label="Direct link to プロジェクトフォルダの権限">#</a></h4>
 <p data-bai-block="693"><a href="#storage-host-detail-drawer">ストレージホスト詳細Drawer</a>の <strong>プロジェクトフォルダの権限</strong> タブで、管理者は選択したストレージホスト上に作成されたプロジェクトフォルダの権限を確認・管理できます。</p>
-<p><figure data-bai-block="694" class="doc-figure"><img src="./images/project_folder_permission_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>図 23.87</figcaption></figure>
+<p><figure data-bai-block="694" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>図 23.87</figcaption></figure>
 </p>
-<!-- TODO: Capture screenshot of project_folder_permission_tab.png — Project Folder Permissions tab with the tri-state effective-permission indicators -->
+<!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
 <p data-bai-block="695">プロジェクトフォルダの権限は、現在のドメインに対する権限と、そのドメインに属するプロジェクトに対する権限で構成されます。</p>
 <p data-bai-block="696">Backend.AIの構造では、プロジェクトは特定のドメインの配下に属します。そのため、プロジェクトに設定されるストレージ権限は、デフォルトでドメインの権限を継承します。</p>
@@ -1717,9 +1719,9 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p><a id="user-folder-permission"></a></p>
 <h4 data-bai-block="698" id="admin_menu-ユーザーフォルダーの権限">ユーザーフォルダーの権限<a class="hash-link" href="#admin_menu-ユーザーフォルダーの権限" aria-label="Direct link to ユーザーフォルダーの権限">#</a></h4>
 <p data-bai-block="699">ユーザーフォルダ権限は、キーペアリソースポリシーに設定される権限です。特定のユーザーに絞り込むには、テーブル上部のフィルターバーに <strong>ユーザー</strong> 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。<strong>割り当てられたキーペア</strong>カラムでそのユーザーのメインアクセスキーを確認でき、この列はユーザーを選択している間のみ表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。</p>
-<p><figure data-bai-block="700" class="doc-figure"><img src="./images/user_folder_permission_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 23.88</figcaption></figure>
+<p><figure data-bai-block="700" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>図 23.88</figcaption></figure>
 </p>
-<!-- TODO: Capture screenshot of user_folder_permission_tab.png — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
+<!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
 <p><a id="quota-settings"></a></p>
 <h4 data-bai-block="701" id="admin_menu-クォータ設定">クォータ設定<a class="hash-link" href="#admin_menu-クォータ設定" aria-label="Direct link to クォータ設定">#</a></h4>
@@ -1735,23 +1737,23 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <code>For User</code>であることを確認してください。次に、クォータを確認および編集したいユーザーを選択します。すでに
 クォータを設定している場合は、ユーザーIDに対応するクォータIDと、すでに設定されている
 構成をテーブルで確認できます。</p>
-<p><figure data-bai-block="705" class="doc-figure"><img src="./images/per_user_quota.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 23.89</figcaption></figure>
+<p><figure data-bai-block="705" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 23.89</figcaption></figure>
 </p>
-<!-- TODO: Re-capture per_user_quota.png — needs update. -->
+<!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 <p data-bai-block="706">可用量範囲ID列の<strong>編集</strong>ボタンをクリックすると、クォータ設定を構成できるモーダルが表示されます。</p>
-<p><figure data-bai-block="707" class="doc-figure"><img src="./images/quota_settings_panel.png" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>図 23.90</figcaption></figure>
+<p><figure data-bai-block="707" class="doc-figure"><img src="./images/quota_settings_panel.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="570" height="308" /><figcaption>図 23.90</figcaption></figure>
 </p>
-<!-- TODO: Re-capture quota_settings_panel.png — needs update. -->
+<!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
 <p><a id="set-project-quota"></a></p>
 <h4 data-bai-block="708" id="admin_menu-プロジェクトクォータの設定">プロジェクトクォータの設定<a class="hash-link" href="#admin_menu-プロジェクトクォータの設定" aria-label="Direct link to プロジェクトクォータの設定">#</a></h4>
 <p data-bai-block="709">プロジェクトフォルダにクォータを設定する方法は、ユーザークォータの設定と似ています。
 唯一の違いは、Quota Settingsパネルのアクティブなサブタブを <code>プロジェクト</code> にしてから、
 下の画像のようにプロジェクトを選択することです。その他は同じです。</p>
-<p><figure data-bai-block="710" class="doc-figure"><img src="./images/per_project_quota.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 23.91</figcaption></figure>
+<p><figure data-bai-block="710" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 23.91</figcaption></figure>
 </p>
-<!-- TODO: Re-capture per_project_quota.png — needs update. -->
+<!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <p><a id="unset-quota"></a></p>
 <h4 data-bai-block="711" id="admin_menu-クォータの解除">クォータの解除<a class="hash-link" href="#admin_menu-クォータの解除" aria-label="Direct link to クォータの解除">#</a></h4>
@@ -1762,9 +1764,9 @@ WebUIでは設定できません。デフォルトクォータ設定を変更し
 現在のクォータ設定を本当に削除するかどうかを確認する小さなスナックバーメッセージが
 表示されます。スナックバーメッセージで<strong>確認</strong>ボタンをクリックすると、クォータ設定が削除され、
 クォータタイプ（ユーザー/プロジェクト）に応じて対応するクォータに自動的にリセットされます。</p>
-<p><figure data-bai-block="713" class="doc-figure"><img src="./images/unset_quota.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 23.92</figcaption></figure>
+<p><figure data-bai-block="713" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 23.92</figcaption></figure>
 </p>
-<!-- TODO: Re-capture unset_quota.png — needs update. -->
+<!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 <div class="admonition admonition-note">
 <div data-bai-block="714" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -1785,7 +1787,7 @@ WebUIでは設定できません。デフォルトクォータ設定を変更し
 WebUI がドメインのすべてのユーザーに提供するオプションを設定します。変更した値はすぐに保存され、すべてのユーザーに適用されます。
 <strong>初期化</strong> はドメインに保存されたすべての値を削除して各設定を既定値に戻します。<strong>JSON 設定</strong> は
 現在の設定を JSON で表示し、ファイルへのエクスポートやファイルからのインポートができます。</p>
-<p><figure data-bai-block="719" class="doc-figure"><img src="./images/system_settings_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.93</figcaption></figure>
+<p><figure data-bai-block="719" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.93</figcaption></figure>
 </p>
 <p data-bai-block="720"><strong>構成</strong> タブでは、Backend.AIサーバーの主要な設定を確認できます。現在、設定を変更および
 一覧表示できる複数のコントロールが提供されています。</p>
@@ -1801,7 +1803,7 @@ WebUI がドメインのすべてのユーザーに提供するオプション�
 </div></div>
 
 
-<p><figure data-bai-block="724" class="doc-figure"><img src="./images/system_setting_about_image.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>図 23.94</figcaption></figure>
+<p><figure data-bai-block="724" class="doc-figure"><img src="./images/system_setting_about_image.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="700" /><figcaption>図 23.94</figcaption></figure>
 </p>
 <p data-bai-block="725"><strong>構成</strong> タブでは、プラグインとエンタープライズ機能のステータスも表示されます：</p>
 <p data-bai-block="726"><strong>プラグイン：</strong></p>
@@ -1879,13 +1881,13 @@ WebUI がドメインのすべてのユーザーに提供するオプション�
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="773" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.95</figcaption></figure>
+<p><figure data-bai-block="773" class="doc-figure"><img src="./images/system_setting_about_scaling_plugins.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.95</figcaption></figure>
 </p>
 <p data-bai-block="774">ユーザーがマルチノードクラスターセッションを起動すると、
 Backend.AIはプライベートなノード間通信をサポートするためにオーバーレイネットワークを
 動的に作成します。管理者は、MTU（Maximum Transmission Unit）の値がネットワーク速度の
 向上に確実に寄与する場合、オーバーレイネットワークのMTU値を設定できます。</p>
-<p><figure data-bai-block="775" class="doc-figure"><img src="./images/overlay_network_setting_dialog.png" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 23.96</figcaption></figure>
+<p><figure data-bai-block="775" class="doc-figure"><img src="./images/overlay_network_setting_dialog.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="488" /><figcaption>図 23.96</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="776" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -1907,7 +1909,7 @@ Backend.AIはプライベートなノード間通信をサポートするため�
 作成に失敗した場合の再試行回数を指します。試行回数内にセッションを作成できない場合、
 リクエストは無視され、Backend.AIは次のリクエストを処理します。現在、変更が可能なのは
 スケジューラがFIFOの場合のみです。</p>
-<p><figure data-bai-block="780" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.png" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 23.97</figcaption></figure>
+<p><figure data-bai-block="780" class="doc-figure"><img src="./images/system_setting_dialog_scheduler_settings.webp" alt="" class="doc-image" style="width:376px" loading="lazy" decoding="async" width="752" height="752" /><figcaption>図 23.97</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="781" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -1930,7 +1932,7 @@ Backend.AIはプライベートなノード間通信をサポートするため�
 <h2 data-bai-block="785" id="admin_menu-サーバー管理">サーバー管理<a class="hash-link" href="#admin_menu-サーバー管理" aria-label="Direct link to サーバー管理">#</a></h2>
 <p data-bai-block="786">補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで
 目的の項目を素早く絞り込めます。</p>
-<p><figure data-bai-block="787" class="doc-figure"><img src="./images/maintenance_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.98</figcaption></figure>
+<p><figure data-bai-block="787" class="doc-figure"><img src="./images/maintenance_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.98</figcaption></figure>
 </p>
 <p data-bai-block="788"><strong>修正</strong></p>
 <ul>
@@ -1966,7 +1968,7 @@ Dockerレジストリからイメージのメタ情報を更新します。Backe
 <li data-bai-block="798">すでに公開済みのお知らせがある場合は、お知らせバナーから直接開きます。バナーはすべてのページの上部に表示されるため、
 スーパー管理者は WebUI のどの画面からでもエディターを開けます。</li>
 </ul>
-<p><figure data-bai-block="799" class="doc-figure"><img src="./images/announcement_edit_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2668" height="1452" /><figcaption>図 23.99</figcaption></figure>
+<p><figure data-bai-block="799" class="doc-figure"><img src="./images/announcement_edit_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2668" height="1452" /><figcaption>図 23.99</figcaption></figure>
 </p>
 <p data-bai-block="800">お知らせの <strong>タイトル</strong> を入力します。タイトルはバナーに常に表示される短いプレーンテキストです。その下の
 メッセージは任意で、ユーザーがバナーを展開すると表示されます。メッセージは次の2つの領域で作成します。</p>
@@ -1990,7 +1992,7 @@ Dockerレジストリからイメージのメタ情報を更新します。Backe
 どのくらいの期間保持するかを設定できます。
 ポリシーが有効な対象のみ、保持期間を過ぎたデータがクリーンアップされます。選択できるポリシー対象は、ログ、
 ログイン履歴、調整履歴、ロールと招待、デプロイメント、セッション、使用量記録、使用量バケットです。</p>
-<p><figure data-bai-block="810" class="doc-figure"><img src="./images/admin_data_retention_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 23.100</figcaption></figure>
+<p><figure data-bai-block="810" class="doc-figure"><img src="./images/admin_data_retention_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1124" /><figcaption>図 23.100</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="811"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>を選択して1日以上の保持期間を入力し、
@@ -2003,7 +2005,7 @@ Dockerレジストリからイメージのメタ情報を更新します。Backe
 <p data-bai-block="815">スーパー管理者は、補修(メンテナンス)ページの<strong>クライアントIPマスキング</strong>タブで、クライアントIPアドレスを保存する
 前にどのようにマスキングするかを設定できます。選択できるポリシー対象は、デフォルト、ログイン履歴、監査ログです。
 独自のポリシーがない対象はデフォルトポリシーに従い、デフォルトポリシーがない場合はアドレスがそのまま保存されます。</p>
-<p><figure data-bai-block="816" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 23.101</figcaption></figure>
+<p><figure data-bai-block="816" class="doc-figure"><img src="./images/admin_client_ip_masking_policy_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="766" /><figcaption>図 23.101</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="817"><strong>ポリシーを作成</strong>: <strong>ポリシーを作成</strong>をクリックし、<strong>ポリシー対象</strong>と<strong>マスキング方式</strong>を選択します。1つの
@@ -2031,14 +2033,14 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 </div></div>
 
 
-<p><figure data-bai-block="827" class="doc-figure"><img src="./images/information_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.102</figcaption></figure>
+<p><figure data-bai-block="827" class="doc-figure"><img src="./images/information_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.102</figcaption></figure>
 </p>
 <p><a id="manage-projects"></a></p>
 <h2 data-bai-block="828" id="admin_menu-プロジェクト管理">プロジェクト管理<a class="hash-link" href="#admin_menu-プロジェクト管理" aria-label="Direct link to プロジェクト管理">#</a></h2>
 <p data-bai-block="829">スーパー管理者はプロジェクトページでクラスター内のすべてのプロジェクトを確認し、作成、編集、無効化、有効化、
 完全削除を行えます。各行には、プロジェクト管理者権限を付与するためのショートカットもあります。</p>
 <p data-bai-block="830">既定では個人プロジェクトは一覧に表示されず、あらかじめ適用されている <strong>タイプ</strong> フィルターを削除すると表示されます。</p>
-<p><figure data-bai-block="831" class="doc-figure"><img src="./images/projects_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.103</figcaption></figure>
+<p><figure data-bai-block="831" class="doc-figure"><img src="./images/projects_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.103</figcaption></figure>
 </p>
 <p data-bai-block="832">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するプロジェクトを切り替えられます。その隣の
 プロパティフィルターでは、<strong>名前</strong>、<strong>リソースポリシー</strong>、<strong>プロジェクトID</strong>、<strong>作成日</strong>、
@@ -2056,7 +2058,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 利用できません。</li>
 <li data-bai-block="838"><strong>プロジェクト管理者を設定</strong> ダイアログが開きます。</li>
 </ol>
-<p><figure data-bai-block="839" class="doc-figure"><img src="./images/set_project_admin_modal.png" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>図 23.104</figcaption></figure>
+<p><figure data-bai-block="839" class="doc-figure"><img src="./images/set_project_admin_modal.webp" alt="" class="doc-image" style="width:600px" loading="lazy" decoding="async" width="1200" height="876" /><figcaption>図 23.104</figcaption></figure>
 </p>
 <p data-bai-block="840">ダイアログは次の要素で構成されます。</p>
 <ul>
@@ -2087,7 +2089,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 <p><a id="diagnostics"></a></p>
 <h2 data-bai-block="851" id="admin_menu-診断">診断<a class="hash-link" href="#admin_menu-診断" aria-label="Direct link to 診断">#</a></h2>
 <p data-bai-block="852">スーパー管理者は、管理者サイドバーから <strong>診断</strong> ページを開いて、WebUI デプロイメントに対する自動状態チェックを実行できます。このページはブラウザーとサーバー間の構成を評価し、誤った設定を報告することで、接続またはセキュリティの問題がユーザーに影響を与える前に把握できるようにします。</p>
-<p><figure data-bai-block="853" class="doc-figure"><img src="./images/diagnostics_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1276" /><figcaption>図 23.105</figcaption></figure>
+<p><figure data-bai-block="853" class="doc-figure"><img src="./images/diagnostics_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1276" /><figcaption>図 23.105</figcaption></figure>
 </p>
 <p data-bai-block="854">ページ上部のツールバーには、次のコントロールがあります。</p>
 <ul>
@@ -2114,7 +2116,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 <p data-bai-block="866"><strong>失敗した項目のみ表示</strong> をオンにした状態ですべてのチェックに合格すると、画面が空白になることはありません。
 <code>失敗した項目はありません。すべての診断に合格しました。</code> というプレースホルダーが表示され、結果が正常であることが
 はっきりわかります。</p>
-<p><figure data-bai-block="867" class="doc-figure"><img src="./images/diagnostics_empty_state.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.106</figcaption></figure>
+<p><figure data-bai-block="867" class="doc-figure"><img src="./images/diagnostics_empty_state.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.106</figcaption></figure>
 </p>
 <div class="admonition admonition-tip">
 <div data-bai-block="868" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>ヒント</div>
@@ -2127,7 +2129,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 <p><a id="branding"></a></p>
 <h2 data-bai-block="870" id="admin_menu-ブランディング">ブランディング<a class="hash-link" href="#admin_menu-ブランディング" aria-label="Direct link to ブランディング">#</a></h2>
 <p data-bai-block="871"><strong>ブランディング</strong> ページでは、スーパー管理者が組織のコーポレートアイデンティティに合わせて、WebUI の視覚的要素（色、ロゴ、フォント）をカスタマイズできます。管理者サイドバーからアクセスできます。</p>
-<p><figure data-bai-block="872" class="doc-figure"><img src="./images/branding_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>図 23.107</figcaption></figure>
+<p><figure data-bai-block="872" class="doc-figure"><img src="./images/branding_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>図 23.107</figcaption></figure>
 </p>
 <p data-bai-block="873">このページでの変更は下書きです。<code>プレビュー</code> で結果を確認してから <code>応募する</code> をクリックすると、テーマが保存され、すべてのユーザーに適用されます。</p>
 <p data-bai-block="874">ツールバーには次の機能があります。</p>
@@ -2150,7 +2152,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年11月24日</span>
+  <span class="last-updated">最終更新日 2026年12月1日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./statistics.html">

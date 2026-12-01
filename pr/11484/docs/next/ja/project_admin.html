@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="プロジェクト管理者機能" />
   <meta name="twitter:description" content="プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。","dateModified":"2026-11-24T06:21:42.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
   <link rel="alternate" hreflang="th" href="../th/project_admin.html" />
   <link rel="alternate" hreflang="x-default" href="../en/project_admin.html" />
+  <link rel="alternate" type="text/markdown" href="./project_admin.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="project_admin"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (0cd3136)">v26.10.0-alpha.3 (0cd3136)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (05f1713)">v26.11.0-alpha.0 (05f1713)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -213,7 +215,7 @@
 <p><a id="identifying-project-admin-projects"></a></p>
 <h2 data-bai-block="2" id="project_admin-プロジェクト管理者権限のあるプロジェクトの識別">プロジェクト管理者権限のあるプロジェクトの識別<a class="hash-link" href="#project_admin-プロジェクト管理者権限のあるプロジェクトの識別" aria-label="Direct link to プロジェクト管理者権限のあるプロジェクトの識別">#</a></h2>
 <p data-bai-block="3">ヘッダーのプロジェクトドロップダウンを開くと、プロジェクト管理者ロールを持つプロジェクトには名前の横に盾の形のバッジが表示されます。バッジにカーソルを合わせると <strong>プロジェクト管理者</strong> ツールチップが表示され、このプロジェクトを選択すると以下で説明するプロジェクト管理者向けサイドバー項目が表示されることが確認できます。</p>
-<p><figure data-bai-block="4" class="doc-figure"><img src="./images/header_project_selector_with_admin_badge.png" alt="" class="doc-image" style="width:262px" loading="lazy" decoding="async" width="524" height="574" /><figcaption>図 19.1</figcaption></figure>
+<p><figure data-bai-block="4" class="doc-figure"><img src="./images/header_project_selector_with_admin_badge.webp" alt="" class="doc-image" style="width:262px" loading="lazy" decoding="async" width="524" height="574" /><figcaption>図 19.1</figcaption></figure>
 </p>
 <p data-bai-block="5">ヘッダーのプロジェクトセレクターで別のプロジェクトに切り替えると、ユーザーのロールが再評価されます。同じユーザーが同一のログインセッション内で、あるプロジェクトではプロジェクト管理者として、別のプロジェクトでは一般ユーザーとして振る舞うことがあります。プロジェクト管理者ロールの付与と取り消しの方法については、RBAC管理章の<a href="./rbac_management.html#grant-project-admin">プロジェクト管理者権限の付与</a>セクションを参照してください。</p>
 <div class="admonition admonition-note">
@@ -224,13 +226,13 @@
 </div></div>
 
 
-<p><figure data-bai-block="8" class="doc-figure"><img src="./images/forbidden_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.2</figcaption></figure>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/forbidden_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.2</figcaption></figure>
 </p>
 <p><a id="set-project-admin"></a></p>
 <h2 data-bai-block="9" id="project_admin-プロジェクト管理者を設定">プロジェクト管理者を設定<a class="hash-link" href="#project_admin-プロジェクト管理者を設定" aria-label="Direct link to プロジェクト管理者を設定">#</a></h2>
 <p data-bai-block="10">スーパー管理者は、<strong>プロジェクト</strong>管理者ページ（<strong>ユーザー → プロジェクト</strong>）から起動する<strong>プロジェクト管理者を設定</strong>モーダルを通じて、1か所で1人以上のユーザーにプロジェクト管理者権限を付与・取り消しできます。</p>
 <p data-bai-block="11">各プロジェクト行で<strong>プロジェクト管理者を設定</strong>ボタンをクリックしてモーダルを開きます。</p>
-<p><figure data-bai-block="12" class="doc-figure"><img src="./images/project_admin_set_admin_action.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1212" height="399" /><figcaption>図 19.3</figcaption></figure>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/project_admin_set_admin_action.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1212" height="399" /><figcaption>図 19.3</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
 <div data-bai-block="13" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
@@ -245,7 +247,7 @@
 <li data-bai-block="16"><strong>ユーザー選択と追加</strong>: 1人以上のユーザーを選択する複数選択と、現在のプロジェクトに対するプロジェクト管理者権限を付与する<strong>追加</strong>ボタンです。</li>
 <li data-bai-block="17"><strong>現在の管理者テーブル</strong>: プロジェクトの現在の管理者の一覧で、各項目にはそのユーザーのプロジェクト管理者権限を削除する<strong>管理者権限を無効化</strong>（X）アクションがあります。</li>
 </ul>
-<p><figure data-bai-block="18" class="doc-figure"><img src="./images/project_admin_set_admin_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="600" height="436" /><figcaption>図 19.4</figcaption></figure>
+<p><figure data-bai-block="18" class="doc-figure"><img src="./images/project_admin_set_admin_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="600" height="436" /><figcaption>図 19.4</figcaption></figure>
 </p>
 <p data-bai-block="19">このモーダルには、割り当てまたは取り消しの前に読むべき2つのアラートが表示されます:</p>
 <ul>
@@ -263,23 +265,23 @@
 <li data-bai-block="28"><strong>セッション</strong> — 現在のプロジェクトのユーザーが所有するコンピュートセッション</li>
 <li data-bai-block="29"><strong>デプロイメント</strong> — 現在のプロジェクトが所有するモデルデプロイメント</li>
 </ul>
-<p><figure data-bai-block="30" class="doc-figure"><img src="./images/project_admin_sidebar.png" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="900" /><figcaption>図 19.5</figcaption></figure>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="900" /><figcaption>図 19.5</figcaption></figure>
 </p>
 <p data-bai-block="31">プロジェクト管理者ページでは、上部のプロジェクトセレクターで選択したプロジェクト配下の項目のみが表示されます。この内容はページ上部のバナーで確認できます。</p>
-<p><figure data-bai-block="32" class="doc-figure"><img src="./images/project_admin_scope_alert.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="92" /><figcaption>図 19.6</figcaption></figure>
+<p><figure data-bai-block="32" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="92" /><figcaption>図 19.6</figcaption></figure>
 </p>
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <p><a id="project-admin-dashboard"></a></p>
 <h2 data-bai-block="33" id="project_admin-ダッシュボード">ダッシュボード<a class="hash-link" href="#project_admin-ダッシュボード" aria-label="Direct link to ダッシュボード">#</a></h2>
 <p data-bai-block="34"><strong>ダッシュボード</strong> 項目を選択すると、選択中のプロジェクトに範囲が限定されたカードのボードが開きます: <strong>セッションの状況</strong>、<strong>保留中のセッションと理由</strong>、<strong>長時間実行中のセッション</strong>、<strong>リソース割り当て</strong>、<strong>デプロイメント</strong>、<strong>作成されたセッション</strong>、<strong>状態別のセッション</strong>、<strong>プロジェクトフォルダ</strong>、<strong>プロジェクトユーザー</strong>、<strong>監査ログ</strong>。<strong>保留中のセッションと理由</strong> で行を選択すると、そのセッションのスケジューリング履歴が開きます。</p>
-<p><figure data-bai-block="35" class="doc-figure"><img src="./images/project_admin_dashboard.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.7</figcaption></figure>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/project_admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.7</figcaption></figure>
 </p>
 <p data-bai-block="36">ボード、カード設定、更新コントロールはユーザーの <a href="./dashboard.html#dashboard">ダッシュボード</a> と同じように動作します。</p>
 <p><a id="users"></a></p>
 <h2 data-bai-block="37" id="project_admin-ユーザー">ユーザー<a class="hash-link" href="#project_admin-ユーザー" aria-label="Direct link to ユーザー">#</a></h2>
 <p data-bai-block="38"><strong>ユーザー</strong> ページには、現在選択されているプロジェクトに所属するすべてのユーザーが表示されます。このページを使用して、プロジェクトのメンバーを一目で確認できます。例えば、プロジェクトのリソースにアクセスできるユーザーを確認したり、非アクティブなアカウントを特定したりできます。</p>
-<p><figure data-bai-block="39" class="doc-figure"><img src="./images/project_admin_users_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.8</figcaption></figure>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.8</figcaption></figure>
 </p>
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
@@ -295,7 +297,7 @@
 <p><a id="sessions"></a></p>
 <h2 data-bai-block="46" id="project_admin-セッション">セッション<a class="hash-link" href="#project_admin-セッション" aria-label="Direct link to セッション">#</a></h2>
 <p data-bai-block="47"><strong>セッション</strong> ページには、現在選択されているプロジェクトのユーザーが所有するコンピュートセッションが表示されます。このページから、アクティブなワークロードの監視、長時間実行されているセッションの特定、不要になったセッションの終了を行えます。</p>
-<p><figure data-bai-block="48" class="doc-figure"><img src="./images/project_admin_sessions_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.9</figcaption></figure>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.9</figcaption></figure>
 </p>
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
@@ -314,7 +316,7 @@
 <li data-bai-block="58">必要に応じて <strong>強制終了</strong> チェックボックスを選択すると、現在のステータスに関係なくセッションを終了またはキャンセルできます。このオプションを有効にすると警告が表示され、確認ボタンのラベルが <strong>終了する</strong> から <strong>強制終了</strong> に変わります。</li>
 <li data-bai-block="59">確認ボタンをクリックしてセッションを終了します。</li>
 </ol>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="468" /><figcaption>図 19.10</figcaption></figure>
+<p><figure data-bai-block="60" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="468" /><figcaption>図 19.10</figcaption></figure>
 </p>
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
@@ -337,7 +339,7 @@
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="65" id="project_admin-デプロイメント">デプロイメント<a class="hash-link" href="#project_admin-デプロイメント" aria-label="Direct link to デプロイメント">#</a></h2>
 <p data-bai-block="66"><strong>デプロイメント</strong> ページには、現在選択されているプロジェクトが所有するモデルデプロイメントが表示されます。このページから、推論エンドポイントの管理、デプロイメント設定の編集、使用しなくなったデプロイメントの削除を行えます。</p>
-<p><figure data-bai-block="67" class="doc-figure"><img src="./images/project_admin_deployments_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.11</figcaption></figure>
+<p><figure data-bai-block="67" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.11</figcaption></figure>
 </p>
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
@@ -357,7 +359,7 @@
 <li data-bai-block="78"><strong>ラベルを編集</strong> アクションで、デプロイメントのキーと値のラベルを追加・変更・削除できます。</li>
 <li data-bai-block="79"><strong>ゴミ箱アイコン</strong>をクリックすると、デプロイメントを削除できます。削除を実行するには、確認モーダルでデプロイメント名を入力する必要があります。</li>
 </ul>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/project_admin_deployment_detail.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.12</figcaption></figure>
+<p><figure data-bai-block="80" class="doc-figure"><img src="./images/project_admin_deployment_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.12</figcaption></figure>
 </p>
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
@@ -367,7 +369,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年11月24日</span>
+  <span class="last-updated">最終更新日 2026年12月1日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">
