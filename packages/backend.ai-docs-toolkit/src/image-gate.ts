@@ -350,12 +350,18 @@ export async function acceptImages(
     const destName = format === "webp" ? `${stemOf(file)}.webp` : file;
     const dest = path.join(to, destName);
     // Two files of one stem would leave the pages pointing at the stale one.
-    const legacy = path.join(to, `${stemOf(file)}.png`);
-    if (format === "webp" && fs.existsSync(legacy)) {
+    const other = path.join(
+      to,
+      `${stemOf(file)}.${format === "webp" ? "png" : "webp"}`,
+    );
+    if (fs.existsSync(other)) {
       throw new ImageGateError(
-        `${legacy} is still a PNG, so ${destName} would sit ` +
-          "next to it. Convert it to WebP and update the pages that link it, " +
-          "or pass --format png.",
+        format === "webp"
+          ? `${other} is still a PNG, so ${destName} would sit next to it. ` +
+              "Convert it to lossless WebP (e.g. `cwebp -lossless`) and " +
+              "update the pages that link it, or pass --format png."
+          : `${other} already exists, so ${destName} would sit next to it ` +
+              "and the pages would keep showing the WebP. Drop --format png.",
       );
     }
     const newBuf = fs.readFileSync(src);
@@ -388,17 +394,16 @@ export async function acceptImages(
   }
 
   if (!options.dryRun) {
+    // Encode the whole batch before writing, so a failed encode writes nothing.
+    const writes: Array<[GateFileResult, Buffer]> = [];
     for (const r of results) {
       if (r.status === "unchanged") continue;
-      const capture = path.join(from, r.file);
-      if (format === "webp" && !/\.webp$/i.test(r.file)) {
-        fs.writeFileSync(
-          path.join(to, r.dest),
-          await encodeLosslessWebp(fs.readFileSync(capture)),
-        );
-      } else {
-        fs.copyFileSync(capture, path.join(to, r.dest));
-      }
+      const buf = fs.readFileSync(path.join(from, r.file));
+      const encode = format === "webp" && !/\.webp$/i.test(r.file);
+      writes.push([r, encode ? await encodeLosslessWebp(buf) : buf]);
+    }
+    for (const [r, buf] of writes) {
+      fs.writeFileSync(path.join(to, r.dest), buf);
       r.copied = true;
     }
   }

@@ -134,6 +134,7 @@ When **replacing an existing screenshot** (same filename), the new image MUST ma
 #    it downloads the object when it is not local)
 p=packages/backend.ai-webui-docs/src/en/images/foo.webp
 (set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.webp
+pnpm --filter backend.ai-docs-toolkit build   # image:size runs from the toolkit's dist/
 pnpm --filter backend.ai-webui-docs exec docs-toolkit image:size /tmp/old.webp   # WIDTHxHEIGHT
 # 2. Open /tmp/old.webp and identify:
 #    - Is it a header strip? (very wide, very short — e.g., 2358x222)
@@ -164,7 +165,7 @@ A re-capture is byte-different from the committed image even when nothing on scr
 pnpm run accept:images --from "<capture dir for one language>" --to "src/<lang>/images"
 ```
 
-It prints `new` / `changed` / `unchanged` per file (`--json` adds the measured difference) and copies only `new` and `changed`. To replace an `unchanged` image anyway, pass `--force <file.png>` and say why in the PR.
+It prints `new` / `changed` / `unchanged` per file (`--json` adds the measured difference) and copies only `new` and `changed`. To replace an `unchanged` image anyway, pass `--force <file.png>` and say why in the PR, naming the stored file (`<file>.webp`, the right side of the gate's `->` line).
 
 The images are in Git LFS, so the gate needs the real files: run `git lfs install --skip-repo` once, then `pnpm run images:pull` before it (the gate refuses to compare a capture with a pointer). Commit and push the accepted images as usual: they are committed as LFS pointers, and `.husky/pre-push` uploads them; it refuses a push that carries an image committed as raw bytes.
 
@@ -220,7 +221,7 @@ toolkit's size hint — half the PNG width:
 Rules:
 
 - Compute the hint **per language** from that language's own image
-  (`pnpm exec docs-toolkit image:size src/ko/images/foo.webp`), since locale captures can differ in width.
+  (`pnpm --filter backend.ai-webui-docs exec docs-toolkit image:size src/ko/images/foo.webp`, after `pnpm --filter backend.ai-docs-toolkit build`), since locale captures can differ in width.
   Write the same hint into every locale's markdown only when the PNGs match.
 - When you **recapture** an image, re-check its width and update the hint in
   all four locales; when you change a 1× image to a 2× capture, add the hint.

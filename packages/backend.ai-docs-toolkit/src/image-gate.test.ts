@@ -318,6 +318,19 @@ test("acceptImages — a PNG of the same stem in --to fails and writes nothing",
   assert.deepEqual(fs.readdirSync(to).sort(), ["edited.png", "same.png"]);
 });
 
+test("acceptImages — --format png next to a stored WebP of the same stem fails and writes nothing", async () => {
+  const { from, to } = await seedBatch();
+  const before = fs.readdirSync(to).sort();
+  await assert.rejects(
+    acceptImages({ from, to, format: "png" }),
+    (err: unknown) =>
+      err instanceof ImageGateError &&
+      /already exists/.test(err.message) &&
+      /Drop --format png/.test(err.message),
+  );
+  assert.deepEqual(fs.readdirSync(to).sort(), before);
+});
+
 test("acceptImages — an unknown --format fails", async () => {
   const { from, to } = await seedBatch();
   await assert.rejects(

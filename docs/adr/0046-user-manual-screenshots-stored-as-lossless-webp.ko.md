@@ -51,7 +51,7 @@ flowchart LR
 
 - **Default**: `image-gate.ts`의 `acceptImages`는 `format`을 받고, `--format png`를 주지 않으면 `"webp"`다. 매뉴얼은 이 옵션을 주지 않는다.
 - **Comparison**: gate는 캡처를 저장된 `<name>.webp`와 디코딩한 픽셀로 비교하고, 임계값은 이전과 같다.
-- **Refusals**: gate는 `<name>.webp`로 저장할 캡처에 대해 `--to`에 `<name>.png`가 남아 있거나, `--from`이 한 이름을 `.png`와 `.webp` 둘 다로 갖고 있으면 `ImageGateError`를 던지고 아무것도 쓰지 않는다.
+- **Refusals**: gate는 `--to`가 캡처의 이름을 다른 포맷으로 이미 갖고 있거나(`<name>.webp`로 저장할 캡처에 대해 `<name>.png`, `--format png`일 때 `<name>.webp`), `--from`이 한 이름을 `.png`와 `.webp` 둘 다로 갖고 있으면 `ImageGateError`를 던지고 아무것도 쓰지 않는다.
 - **Report**: report의 각 항목은 캡처의 이름인 `file`과 저장되는 이름인 `dest`를 갖는다. `--force`는 캡처의 이름을 받는다.
 
 ### 3. toolkit이 WebP의 크기를 읽는다

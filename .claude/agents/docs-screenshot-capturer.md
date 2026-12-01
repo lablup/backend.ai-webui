@@ -156,6 +156,7 @@ The filename of an existing screenshot encodes a contract about what it shows. S
    # it downloads the object when it is not local. A non-LFS blob passes through unchanged.
    p=packages/backend.ai-webui-docs/src/en/images/foo.webp
    (set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.webp
+   pnpm --filter backend.ai-docs-toolkit build   # image:size runs from the toolkit's dist/
    pnpm --filter backend.ai-webui-docs exec docs-toolkit image:size /tmp/old.webp   # WIDTHxHEIGHT
    ```
 2. Open `/tmp/old.webp` and identify its scope:
@@ -194,7 +195,7 @@ Add `--json` to get the measured difference per file. Never point one language's
 
 The gate compares with the file in the working tree. If you run it more than once before the change is committed, report every run's `changed` / `forced` files, not only the last run's.
 
-**Never bypass the gate** — no `cp`, `mv` or other copy into the docs images directory. An `unchanged` result means the capture would only add bytes to the repository. If a skipped image truly must be replaced (e.g. a difference the gate cannot weigh, such as a deliberately updated sample value in a tiny area), rerun the gate for that language with `--force <file.png>` (repeatable) and state in your report which file you forced and why.
+**Never bypass the gate** — no `cp`, `mv` or other copy into the docs images directory. An `unchanged` result means the capture would only add bytes to the repository. If a skipped image truly must be replaced (e.g. a difference the gate cannot weigh, such as a deliberately updated sample value in a tiny area), rerun the gate for that language with `--force <file.png>` (repeatable) and state in your report which stored file you forced (`<name>.webp`, the right side of the gate's `->` line) and why.
 
 If the gate still fails because an existing image is a Git LFS pointer, run `pnpm --filter backend.ai-webui-docs run images:pull` (a plain `git lfs pull` skips the manual's images because of `.lfsconfig`) and rerun it. Do not work around the error.
 
