@@ -80,7 +80,7 @@ flowchart LR
 
 - **Tool path**: `toolSetOf`(`assistantToolChat.ts`)는 선택적인 `ManualSearchTool`(`{ search, lang }`)을 받고, chat이 그것을 넘길 때만 `search_manual`을 준다. chat은 search index를 받은 뒤에만 넘긴다. 넘기지 않을 때 chat은 model에게 `search_manual`을 부르라고 하는 prompt 대신 `WEBUI_ASSISTANT_TOOL_PROFILE.systemPromptWithoutManual`(`webUIAssistantProfile.ts`)을 보낸다. page tool은 그대로 남는다.
 - **Prompt-only path**: `buildAssistantSystemPrompt`는 `excerpts: null`을 받고, 매뉴얼을 쓸 수 없다는 줄을 쓴다.
-- **Unreadable pages**: search index가 질문에 페이지를 골랐지만 하나도 받지 못하면 `HostedManual.search`는 `[]` 대신 `null`을 돌려준다. tool은 `MANUAL_UNREADABLE`(`{ error: { code: 'manual_unavailable', message } }`)을 돌려주고, tool prompt는 model에게 매뉴얼에 그 주제가 없다고 하지 말고 매뉴얼을 읽지 못했다고 말하게 한다. prompt-only 경로는 `excerpts: null`을 넘긴다. 페이지를 하나도 고르지 않은 query나, 페이지를 받았지만 맞는 section이 없는 query는 빈 결과로 남는다.
+- **Unreadable pages**: search index가 질문에 페이지를 골랐지만 하나도 받지 못하면 `HostedManual.search`는 `[]` 대신 `null`을 돌려준다. tool은 `MANUAL_UNREADABLE`(`{ error: { code: 'manual_unavailable', message } }`)을 돌려주고, tool prompt는 model에게 매뉴얼에 그 주제가 없다고 하지 말고 매뉴얼을 읽지 못했다고 말하게 한다. prompt-only 경로는 `excerpts: null`을 넘기거나, 현재 페이지의 section을 받았다면 그 section 하나와 `isSearchUnreadable`을 넘기며, 이때 prompt는 매뉴얼의 나머지를 읽지 못했다는 줄을 더한다. 페이지를 하나도 고르지 않은 query나, 페이지를 받았지만 맞는 section이 없는 query는 빈 결과로 남는다.
 - **No warning**: 인터넷에 닿지 않는 설치에서는 배너가 사라지지 않으므로, chat은 search index가 없어도 배너를 보여주지 않는다.
 - **Retry**: 로드가 실패한 뒤에 들어온 질문은 로드를 다시 시작한다. 질문 자체는 그 로드를 기다리지 않는다.
 
@@ -92,7 +92,7 @@ flowchart LR
 
 ### 6. WebUI 빌드는 매뉴얼을 싣지 않는다
 
-- **Removed files and scripts**: `scripts/copy-manual.mjs`, 루트 `manual` script, `copyresource`와 `scripts/dev.mjs`에서의 호출, `.gitignore`의 `resources/manual/` 항목.
+- **Removed files and scripts**: `scripts/copy-manual.mjs`, 루트 `manual` script, `copyresource`와 `scripts/dev.mjs`에서의 호출. `.gitignore`의 `resources/manual/` 항목은 남겨 두어, 이전 빌드가 남긴 복사본이 untracked로 보이지 않게 한다.
 - **Module boundary**: `manualSection.ts`는 `ManualSection`과 `manualSectionURL`을 담고, 항상 mount되는 Assistant shell은 `webUIAssistantPrompt.ts`를 통해 이 파일을 import한다. `hostedManual.ts`와 `manualSearch.ts`는 lazy `WebUIAssistantChat` chunk만 import한다.
 
 ## 대안과 기각 사유
