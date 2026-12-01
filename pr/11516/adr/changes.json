@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-11513-assistant-manual-from-docs-site",
   "baseSha": "871797ad88d74bc226870598ff699e2761f0b7e9",
-  "headSha": "2bea479116234d914513e360921ca8cd34e7e8b0",
+  "headSha": "e330192197f4751295c196c77680c0f7bedf221f",
   "adrs": [
     {
       "id": "0032",

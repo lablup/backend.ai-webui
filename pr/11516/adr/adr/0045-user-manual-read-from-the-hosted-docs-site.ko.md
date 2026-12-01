@@ -13,7 +13,7 @@
 ## Context
 
 - **Previous copy**: ADR 0032에서는 모든 빌드가 매뉴얼의 Markdown을 `resources/manual/<lang>/` 아래에 실었고, 네 언어 합쳐 약 2.4 MB였다. Assistant 패널이 열리면 `loadManual`이 한 언어의 27개 페이지를 모두 받고, 브라우저에서 모든 section에 대한 BM25 index를 만들었다.
-- **Site search index**: docs toolkit(`packages/backend.ai-docs-toolkit`)은 각 버전과 언어의 페이지 옆에 `search-index.json`을 쓴다. site의 검색창은 `templates/assets/search.js`에서 이 파일로 페이지 순위를 매긴다.
+- **Site search index**: docs toolkit(`packages/backend.ai-docs-toolkit`)은 각 버전과 언어의 페이지 옆에 `search-index.json`을 쓴다. site의 검색창은 `templates/assets/search.js`에서 이 파일로 페이지 순위를 매긴다. builder(`src/search-index-builder.ts`)는 token을 페이지 제목에서 세 번, heading에서 두 번, 본문에서 한 번으로 세고, 페이지 본문은 앞의 1,000자만 index한다.
 - **Markdown on the site**: issue #11512는 docs site가 각 페이지의 Markdown 원문을 `<slug>.html` 옆에 `<slug>.md`로 게시하고, `.md`, `.txt`, `.json` 요청에 `Access-Control-Allow-Origin: *`로 답하게 한다. 이 결정에는 둘 다 필요하다.
 - **Measurements**: 2026-12-01에 docs site의 `next` 채널에 대해 `en`, `ko`, `ja`, `th` 질문 18개를 각각 자연어 질문과 키워드로 물었다. 기대한 section이 결과 상위 세 개 안에 있으면 적중이다.
 
@@ -70,7 +70,8 @@ flowchart LR
 - **`HostedManual` surface**: `baseURL`, `searchIndex`, `hasPage(slug)`, `sectionsOf(slug)`, `search(query, limit)`이며 모두 `hostedManual.ts`에 있다. chat은 base URL마다 instance 하나를 query의 data로 보관한다.
 - **Fetch**: `HostedManual.sectionsOf`는 `<base><slug>.md`를 받아 `splitManualMarkdown`(`manualSearch.ts`)으로 h1–h3 section으로 나눈다.
 - **Deadline**: search index와 페이지 요청은 body까지 포함해 `MANUAL_FETCH_TIMEOUT_MS`(8초)가 지나면 `AbortController`로 중단된다. `AbortSignal.timeout`은 빌드 target보다 새 API이기 때문이다. 시간이 지난 요청은 실패한 요청과 같이 다룬다.
-- **Page cache**: `HostedManual`은 chat의 query가 data를 보관하는 동안 각 페이지의 section을 보관하므로, chat은 한 페이지를 한 번만 받는다. 받지 못한 페이지는 section을 내지 않고, 다음 질문이 다시 받는다.
+- **Page cache**: `HostedManual`은 chat의 query가 data를 보관하는 동안 각 페이지의 section을 보관하므로, chat은 한 페이지를 한 번만 받는다. 받지 못한 페이지는 section을 내지 않는다. 실패 후 `MANUAL_PAGE_RETRY_MS`(60초) 동안은 어떤 질문도 그 페이지를 다시 요청하지 않으므로, 망가진 네트워크는 질문마다가 아니라 페이지마다 deadline 한 번만 쓴다. 나중에 받기에 성공하면 그 표시를 지운다.
+- **Abort**: `search`와 `sectionsOf`는 질문의 `AbortSignal`을 받는다. prompt-only 경로에서는 chat 요청의 signal이고, tool 경로에서는 tool call의 `abortSignal`이다. abort는 그 질문의 기다림을 끝낼 뿐 페이지 로드를 멈추지 않는다. 로드는 그 페이지가 필요한 모든 질문이 공유하고 deadline까지 진행하므로, abort는 페이지를 실패로 표시하지도, 다른 질문의 기다림을 거부하지도 않는다.
 - **Ranking**: `HostedManual.search`는 세 페이지의 section만으로 `createManualIndex`로 BM25 index를 만들고, `searchManual`로 상위 section을 돌려준다.
 - **Excerpt count**: 두 경로 모두 `search`에 `WEBUI_ASSISTANT_EXCERPT_COUNT`(5)개 section을 요청한다(`webUIAssistantPrompt.ts`). tool 경로는 ADR 0041이 정한 대로 그중 최대 3개를 각각 1500자로 잘라 돌려준다.
 - **Current page**: [prompt-only 경로](0041-webui-assistant-calls-page-webmcp-tools.ko.md)는 도움말 URL이 가리키는 section(`webUIAssistantPrompt.ts`의 `parseManualTarget`)도 더한다. URL의 anchor를 가진 section이고, 없으면 페이지의 첫 section이다. 이미 발췌에 있지 않으면 다섯 번째 발췌를 대신한다. 그 페이지가 세 페이지에 없고 search index에 있으면 `WebUIAssistantChat.tsx`의 `pickExcerpts`가 그 페이지도 받는다.
@@ -79,6 +80,7 @@ flowchart LR
 
 - **Tool path**: `toolSetOf`(`assistantToolChat.ts`)는 선택적인 `ManualSearchTool`(`{ search, lang }`)을 받고, chat이 그것을 넘길 때만 `search_manual`을 준다. chat은 search index를 받은 뒤에만 넘긴다. 넘기지 않을 때 chat은 model에게 `search_manual`을 부르라고 하는 prompt 대신 `WEBUI_ASSISTANT_TOOL_PROFILE.systemPromptWithoutManual`(`webUIAssistantProfile.ts`)을 보낸다. page tool은 그대로 남는다.
 - **Prompt-only path**: `buildAssistantSystemPrompt`는 `excerpts: null`을 받고, 매뉴얼을 쓸 수 없다는 줄을 쓴다.
+- **Unreadable pages**: search index가 질문에 페이지를 골랐지만 하나도 받지 못하면 `HostedManual.search`는 `[]` 대신 `null`을 돌려준다. tool은 `MANUAL_UNREADABLE`(`{ error: { code: 'manual_unavailable', message } }`)을 돌려주고, tool prompt는 model에게 매뉴얼에 그 주제가 없다고 하지 말고 매뉴얼을 읽지 못했다고 말하게 한다. prompt-only 경로는 `excerpts: null`을 넘긴다. 페이지를 하나도 고르지 않은 query나, 페이지를 받았지만 맞는 section이 없는 query는 빈 결과로 남는다.
 - **No warning**: 인터넷에 닿지 않는 설치에서는 배너가 사라지지 않으므로, chat은 search index가 없어도 배너를 보여주지 않는다.
 - **Retry**: 로드가 실패한 뒤에 들어온 질문은 로드를 다시 시작한다. 질문 자체는 그 로드를 기다리지 않는다.
 
@@ -105,7 +107,9 @@ flowchart LR
 - **First panel open**: Assistant는 페이지 목록과 27개 페이지 대신 24–57 KB gzip의 search index 하나를 받는다.
 - **Per question**: 질문은 세 페이지 중 chat이 아직 받지 않은 페이지만 받는다.
 - **Hit rate**: 번들 복사본과 비교해 자연어 질문은 18개 중 1–3개 적게, 키워드 query는 같거나 1개 많이 기대한 section을 찾는다.
-- **No network path to the docs site**: 인터넷에 닿지 않는 설치, `connect-src`에 `https://webui.docs.backend.ai`가 없는 Content-Security-Policy 뒤의 설치(`CSP.md`의 production policy는 배포 자체의 host만 나열한다), #11512 이전에 게시된 docs 버전을 쓰는 설치에서는 매뉴얼 검색이 없다. Assistant는 여전히 답하고 page tool로 동작한다. `CSP.md`는 권장 policy의 `connect-src`에 `https://webui.docs.backend.ai`를 더하고, 그 host가 CSS exfil 경로가 아닌 이유를 적는다.
+- **No network path to the docs site**: 인터넷에 닿지 않는 설치나, `connect-src`에 `https://webui.docs.backend.ai`가 없는 Content-Security-Policy 뒤의 설치에서는 매뉴얼 검색이 없다. Assistant는 여전히 답하고 page tool로 동작한다. `CSP.md`의 권장 policy는 `connect-src`에 이 host를 넣고, 그 host가 CSS exfil 경로가 아닌 이유를 적는다.
+- **Older docs versions**: #11512 이전에 게시된 docs 버전에서는 search index는 받지만 `<slug>.md` 페이지는 하나도 받지 못하므로, 모든 질문이 Decision 4의 unreadable 결과를 받는다.
+- **Ranking depth**: search index는 각 페이지 본문의 앞 1,000자만 담으므로, 긴 페이지의 뒷부분 텍스트는 어떤 페이지를 고를지에 영향을 주지 않는다.
 - **Manual updates**: 릴리스 빌드는 site에서 자기 `major.minor` 매뉴얼을 읽으므로, 그 버전에 게시한 매뉴얼 수정은 WebUI 릴리스 없이 설치된 WebUI에 반영된다.
 - **Tokenizer copy**: `tokenizeLikeDocsSite`는 toolkit `search.js`의 tokenizer를 복사한 것이다. 한쪽만 바꾸면 페이지 순위가 search index와 어긋난다.
 
