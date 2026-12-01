@@ -678,6 +678,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                       t('session.launcher.Version'),
                       t('session.launcher.Architecture'),
                       t('session.launcher.Tags'),
+                      t('session.launcher.Accelerator'),
                     ].join(' | ')}
                   >
                     {_.map(
