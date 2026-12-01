@@ -230,6 +230,14 @@ const ImageEnvironmentSelectFormItems: React.FC<
     (item) => item.groupSortKey,
   );
 
+  const dedicatedEnvironmentGroups = _.sortBy(
+    _.filter(
+      _.flatMap(imageGroups, (group) => group.environmentGroups),
+      (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
+    ),
+    (environmentGroup) => environmentGroup.displayName,
+  );
+
   // If not initial value, select first value
   // auto select when relative field is changed
   useEffect(() => {
@@ -331,7 +339,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
     }
 
     if (!nextEnvironment || !nextImage) {
-      nextEnvironment = imageGroups[0]?.environmentGroups[0];
+      // Match the first option the select lists: the dedicated section comes first when shown.
+      nextEnvironment =
+        (showDedicatedFirst ? dedicatedEnvironmentGroups[0] : undefined) ??
+        imageGroups[0]?.environmentGroups[0];
       nextImage = nextEnvironment?.images[0];
     }
 
@@ -394,14 +405,6 @@ const ImageEnvironmentSelectFormItems: React.FC<
         }
       />
     ));
-
-  const dedicatedEnvironmentGroups = _.sortBy(
-    _.filter(
-      _.flatMap(imageGroups, (group) => group.environmentGroups),
-      (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
-    ),
-    (environmentGroup) => environmentGroup.displayName,
-  );
 
   const renderEnvironmentOption = (
     environmentGroup: ImageGroup['environmentGroups'][0],
