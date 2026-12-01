@@ -4,7 +4,7 @@
  */
 import { PREPARE_SESSION_INPUT_SCHEMA } from '../../helper/webmcpPrepareSessionSchema';
 import { getAIErrorMessage, type ChatMessage } from '../Chat/ChatModel';
-import { manualSectionURL, type ManualSection } from './manualSearch';
+import { manualSectionURL, type ManualSection } from './manualSection';
 import {
   waitForTool,
   waitForToolsToSettle,
@@ -51,18 +51,31 @@ const MAX_MANUAL_CHARS = 1500;
 
 /** The manual search as the model calls it; the excerpts carry their URL to cite. */
 export const searchManualResult = (
-  sections: ReadonlyArray<ManualSection> | null,
+  sections: ReadonlyArray<ManualSection>,
   manualBaseURL: string,
-) =>
-  sections === null
-    ? { error: 'The user manual could not be loaded.' }
-    : {
-        results: sections.slice(0, MAX_MANUAL_RESULTS).map((section) => ({
-          title: `${section.pageTitle} › ${section.heading}`,
-          url: manualSectionURL(manualBaseURL, section),
-          text: section.text.slice(0, MAX_MANUAL_CHARS),
-        })),
-      };
+) => ({
+  results: sections.slice(0, MAX_MANUAL_RESULTS).map((section) => ({
+    title: `${section.pageTitle} › ${section.heading}`,
+    url: manualSectionURL(manualBaseURL, section),
+    text: section.text.slice(0, MAX_MANUAL_CHARS),
+  })),
+});
+
+/** The manual search offered as `search_manual`; absent when the docs site's index did not load. */
+export interface ManualSearchTool {
+  search: (query: string) => unknown;
+  /** The manual's language; the query must be in it, because the index is. */
+  lang: string;
+}
+
+/** `ko` -> `Korean`, for the tool description the model reads. */
+export const languageNameOf = (lang: string): string => {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(lang) ?? lang;
+  } catch {
+    return lang;
+  }
+};
 
 /** The registered page tools the assistant offers, in a stable order. */
 export const offeredPageTools = (
@@ -117,23 +130,32 @@ const prepareSessionAnywhere = (registry: PageToolRegistry) =>
     }),
   });
 
-export const toolSetOf = (
-  registry: PageToolRegistry,
-  searchManual: (query: string) => unknown,
-): ToolSet => ({
-  [SEARCH_MANUAL_TOOL]: tool({
-    description:
-      'Search the Backend.AI WebUI user manual. Use it for any question about how to do something in the WebUI, and answer from the results. Returns { results: [{ title, url, text }] }.',
+const manualSearchTool = ({ search, lang }: ManualSearchTool) => {
+  const language = languageNameOf(lang);
+  return tool({
+    description: `Search the Backend.AI WebUI user manual, which is written in ${language}. Use it for any question about how to do something in the WebUI, and answer from the results. Returns { results: [{ title, url, text }] }.`,
     inputSchema: jsonSchema<{ query: string }>({
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'What to look up, in English.' },
+        query: {
+          type: 'string',
+          description: `What to look up, in ${language}.`,
+        },
       },
       required: ['query'],
       additionalProperties: false,
     }),
-    execute: async ({ query }) => searchManual(query),
-  }),
+    execute: async ({ query }) => search(query),
+  });
+};
+
+export const toolSetOf = (
+  registry: PageToolRegistry,
+  manualSearch?: ManualSearchTool,
+): ToolSet => ({
+  ...(manualSearch
+    ? { [SEARCH_MANUAL_TOOL]: manualSearchTool(manualSearch) }
+    : {}),
   ..._.fromPairs(
     offeredPageTools(registry.list()).map((descriptor) => [
       descriptor.name,
@@ -164,7 +186,7 @@ export interface StreamToolChatOptions {
   system: string;
   messages: Array<ModelMessage>;
   registry: PageToolRegistry;
-  searchManual: (query: string) => unknown;
+  manualSearch?: ManualSearchTool;
   /**
    * Tool calls run before the model's first call and put in the history as
    * its own: a small model answers without searching or reading the board first.
@@ -193,7 +215,7 @@ export const streamToolChat = ({
   system,
   messages,
   registry,
-  searchManual,
+  manualSearch,
   prefetch = [],
   abortSignal,
   maxSteps = MAX_TOOL_STEPS,
@@ -214,7 +236,7 @@ export const streamToolChat = ({
       execute: async ({ writer }) => {
         const history = [...messages];
         writer.write({ type: 'start', messageMetadata: startMetadata });
-        const tools = toolSetOf(registry, searchManual);
+        const tools = toolSetOf(registry, manualSearch);
         const calledBefore = new Set<string>();
         for (const { toolName, input } of prefetch) {
           const execute = tools[toolName]?.execute;
@@ -262,7 +284,7 @@ export const streamToolChat = ({
             model,
             system,
             messages: history,
-            ...(withTools ? { tools: toolSetOf(registry, searchManual) } : {}),
+            ...(withTools ? { tools: toolSetOf(registry, manualSearch) } : {}),
             abortSignal,
             ...parameters,
           });

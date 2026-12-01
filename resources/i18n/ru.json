@@ -4595,7 +4595,6 @@
     "EndpointUnreachable": "Не удаётся подключиться к {{url}}.",
     "ExampleShareFolder": "Как поделиться папкой?",
     "ExampleStartSession": "Как запустить сеанс?",
-    "ManualUnavailable": "Не удалось загрузить руководство пользователя, поэтому ответы могут быть менее точными.",
     "MessageCopied": "Скопировано",
     "Model": "Модель",
     "ModelLoading": "Подключение к модели…",

@@ -4598,7 +4598,6 @@
     "EndpointUnreachable": "{{url}}에 연결할 수 없습니다.",
     "ExampleShareFolder": "폴더는 어떻게 공유하나요?",
     "ExampleStartSession": "세션은 어떻게 시작하나요?",
-    "ManualUnavailable": "사용자 매뉴얼을 불러오지 못해 답변이 부정확할 수 있습니다.",
     "MessageCopied": "복사했습니다",
     "Model": "모델",
     "ModelLoading": "모델에 연결하는 중…",

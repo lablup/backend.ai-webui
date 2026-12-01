@@ -3,14 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ModelsFetchError } from '../Chat/openAIModels';
-import { manualSectionURL, type ManualSection } from './manualSearch';
+import { manualSectionURL, type ManualSection } from './manualSection';
 
 /** `userConfig` key holding each user's own connection. */
 export const WEBUI_ASSISTANT_CONFIG_KEY = 'webuiAssistant';
 /** `customEndpointKeyStore` id of the assistant's API key, which stays in memory. */
 export const WEBUI_ASSISTANT_KEY_ID = 'webui-assistant';
-/** Where the user manual's Markdown is served (`scripts/copy-manual.mjs`). */
-export const MANUAL_RESOURCE_BASE = 'resources/manual/';
 
 /** An OpenAI-compatible endpoint, picked from a deployment or typed in; the key is not saved. */
 export interface WebUIAssistantConnection {
@@ -45,7 +43,7 @@ export function buildAssistantSystemPrompt({
 }: {
   basePrompt: string;
   page?: AssistantPageContext;
-  /** `null` when the manual could not be loaded. */
+  /** `null` when the docs site's search index could not be loaded. */
   excerpts: ManualSection[] | null;
   manualBaseURL: string;
 }): string {

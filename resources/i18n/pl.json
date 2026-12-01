@@ -4598,7 +4598,6 @@
     "EndpointUnreachable": "Nie można połączyć się z {{url}}.",
     "ExampleShareFolder": "Jak udostępnić folder?",
     "ExampleStartSession": "Jak uruchomić sesję?",
-    "ManualUnavailable": "Nie udało się wczytać podręcznika użytkownika, więc odpowiedzi mogą być mniej dokładne.",
     "MessageCopied": "Skopiowano",
     "Model": "Model",
     "ModelLoading": "Łączenie z modelem…",

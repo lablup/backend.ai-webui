@@ -1,5 +1,7 @@
 # 0041 — WebUI Assistant tool calls through the page's WebMCP tools
 
+> ADR 0045가 3절의 `search_manual` 항목을 대신한다. 이 tool은 docs site의 search index를 load했을 때만 주고, query는 매뉴얼의 언어로 받는다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
@@ -88,7 +90,7 @@ flowchart LR
 - GitHub: #11377(dashboard tool과 이 연결), #11298(assistant의 dashboard 편집).
 - AI SDK 5의 `streamText`와 UI message stream(`ai` 5.0).
 - 결정일: 2026-11-23.
-- 관련: [ADR 0025](0025-webmcp-tool-surface.ko.md)는 tool surface와 읽기·이동·채우기 경계를 정한다. 이 ADR은 그 1절에 두 번째 등록 대상을 더하고, 2절의 등록 조건과 active check를 넓힌다. [ADR 0032](0032-user-manual-markdown-served-by-the-webui.ko.md)는 검색이 읽는 매뉴얼을 정한다.
+- 관련: [ADR 0025](0025-webmcp-tool-surface.ko.md)는 tool surface와 읽기·이동·채우기 경계를 정한다. 이 ADR은 그 1절에 두 번째 등록 대상을 더하고, 2절의 등록 조건과 active check를 넓힌다. [ADR 0045](0045-user-manual-read-from-the-hosted-docs-site.ko.md)는 검색이 읽는 매뉴얼을 정한다.
 
 ## 용어
 

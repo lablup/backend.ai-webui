@@ -4581,7 +4581,6 @@
     "EndpointUnreachable": "ไม่สามารถเชื่อมต่อ {{url}} ได้",
     "ExampleShareFolder": "ฉันจะแชร์โฟลเดอร์ได้อย่างไร",
     "ExampleStartSession": "ฉันจะเริ่มเซสชันได้อย่างไร",
-    "ManualUnavailable": "ไม่สามารถโหลดคู่มือผู้ใช้ได้ คำตอบอาจไม่แม่นยำ",
     "MessageCopied": "คัดลอกแล้ว",
     "Model": "โมเดล",
     "ModelLoading": "กำลังเชื่อมต่อกับโมเดล…",

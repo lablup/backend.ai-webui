@@ -4597,7 +4597,6 @@
     "EndpointUnreachable": "{{url}} に接続できません。",
     "ExampleShareFolder": "フォルダはどうやって共有しますか？",
     "ExampleStartSession": "セッションはどうやって開始しますか？",
-    "ManualUnavailable": "ユーザーマニュアルを読み込めなかったため、回答の精度が下がる可能性があります。",
     "MessageCopied": "コピーしました",
     "Model": "モデル",
     "ModelLoading": "モデルに接続しています…",

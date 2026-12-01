@@ -4597,7 +4597,6 @@
     "EndpointUnreachable": "{{url}} ist nicht erreichbar.",
     "ExampleShareFolder": "Wie gebe ich einen Ordner frei?",
     "ExampleStartSession": "Wie starte ich eine Sitzung?",
-    "ManualUnavailable": "Das Benutzerhandbuch konnte nicht geladen werden; die Antworten sind daher möglicherweise ungenauer.",
     "MessageCopied": "Kopiert",
     "Model": "Modell",
     "ModelLoading": "Verbindung zum Modell wird hergestellt…",

@@ -4595,7 +4595,6 @@
     "EndpointUnreachable": "No se puede acceder a {{url}}.",
     "ExampleShareFolder": "¿Cómo comparto una carpeta?",
     "ExampleStartSession": "¿Cómo inicio una sesión?",
-    "ManualUnavailable": "No se pudo cargar el manual de usuario, por lo que las respuestas pueden ser menos precisas.",
     "MessageCopied": "Copiado",
     "Model": "Modelo",
     "ModelLoading": "Conectando con el modelo…",

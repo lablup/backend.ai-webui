@@ -1,5 +1,7 @@
 # 0041 — WebUI Assistant tool calls through the page's WebMCP tools
 
+> ADR 0045 supersedes the `search_manual` item of section 3: the tool is offered only when the docs site's search index loads, and its query is in the manual's language.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -88,7 +90,7 @@ flowchart LR
 - GitHub: #11377 (dashboard tools and this connection), #11298 (dashboard editing in the assistant).
 - AI SDK 5 `streamText` and the UI message stream (`ai` 5.0).
 - Decided: 2026-11-23.
-- Related: [ADR 0025](0025-webmcp-tool-surface.md) decides the tool surface and its read / navigate / fill boundary; this ADR adds a second registration target to its section 1 and widens the registration condition and the active check of its section 2. [ADR 0032](0032-user-manual-markdown-served-by-the-webui.md) decides the manual the search reads.
+- Related: [ADR 0025](0025-webmcp-tool-surface.md) decides the tool surface and its read / navigate / fill boundary; this ADR adds a second registration target to its section 1 and widens the registration condition and the active check of its section 2. [ADR 0045](0045-user-manual-read-from-the-hosted-docs-site.md) decides the manual the search reads.
 
 ## Glossary
 

@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
+  languageNameOf,
   modelOutputOf,
   offeredPageTools,
   searchManualResult,
@@ -63,7 +64,6 @@ describe('searchManualResult', () => {
         },
       ],
     });
-    expect(searchManualResult(null, '')).toHaveProperty('error');
   });
 });
 
@@ -71,7 +71,7 @@ describe('toolSetOf', () => {
   it('calls the registration current at call time', async () => {
     const registry = createPageToolRegistry();
     registry.registerTool(descriptor('bai_get_current_page', async () => 1));
-    const tools = toolSetOf(registry, () => null);
+    const tools = toolSetOf(registry);
     registry.registerTool(descriptor('bai_get_current_page', async () => 2));
     await expect(
       tools.bai_get_current_page.execute?.({}, callOptions),
@@ -87,18 +87,42 @@ describe('toolSetOf', () => {
       return { path: '/session/start' };
     });
     registry.registerTool(descriptor('bai_navigate', navigate));
-    const tools = toolSetOf(registry, () => null);
+    const tools = toolSetOf(registry);
     await expect(
       tools.bai_prepare_session.execute?.({ cpu: 2 }, callOptions),
     ).resolves.toEqual({ filled: { cpu: 2 } });
     expect(navigate).toHaveBeenCalledWith({ path: '/session/start' });
   });
 
-  it('always offers the manual search', async () => {
-    const tools = toolSetOf(createPageToolRegistry(), (query) => ({ query }));
+  it('offers the manual search only when the manual loaded', async () => {
+    const tools = toolSetOf(createPageToolRegistry(), {
+      lang: 'en',
+      search: (query) => ({ query }),
+    });
     await expect(
       tools.search_manual.execute?.({ query: 'share' }, callOptions),
     ).resolves.toEqual({ query: 'share' });
+    expect(toolSetOf(createPageToolRegistry())).not.toHaveProperty(
+      'search_manual',
+    );
+  });
+
+  it('asks for the query in the manual language', () => {
+    const queryDescription = (lang: string) =>
+      JSON.stringify(
+        toolSetOf(createPageToolRegistry(), { lang, search: () => null })
+          .search_manual.inputSchema,
+      );
+    expect(queryDescription('ko')).toContain('in Korean.');
+    expect(queryDescription('th')).toContain('in Thai.');
+    expect(queryDescription('en')).toContain('in English.');
+  });
+});
+
+describe('languageNameOf', () => {
+  it('names the docs languages in English and keeps an unknown code', () => {
+    expect(languageNameOf('ja')).toBe('Japanese');
+    expect(languageNameOf('not a language')).toBe('not a language');
   });
 });
 

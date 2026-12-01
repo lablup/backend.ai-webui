@@ -4598,7 +4598,6 @@
     "EndpointUnreachable": "Impossible de joindre {{url}}.",
     "ExampleShareFolder": "Comment partager un dossier ?",
     "ExampleStartSession": "Comment démarrer une session ?",
-    "ManualUnavailable": "Le manuel utilisateur n'a pas pu être chargé ; les réponses peuvent être moins précises.",
     "MessageCopied": "Copié",
     "Model": "Modèle",
     "ModelLoading": "Connexion au modèle…",
