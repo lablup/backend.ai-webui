@@ -8,6 +8,7 @@
  `BAIText copyable`, `BAIModal` (host-quota modal), `BAISkeleton`.
 */
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
+import type { VFolderNodesV2AutoMountCellFragment$key } from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { VFolderNodesV2DeleteMutation } from '../__generated__/VFolderNodesV2DeleteMutation.graphql';
 import {
   VFolderNodesV2Fragment$data,
@@ -37,11 +38,13 @@ import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
+import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
+  BAIBooleanToken,
   BAIIconWithTooltip,
   BAIModal,
   BAINameActionCell,
@@ -62,6 +65,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
+  InfoIcon,
   RocketIcon,
   RotateCcwIcon,
   Share2Icon,
@@ -258,6 +262,77 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
 interface VFolderHostCellProps {
   host?: string | null;
 }
+
+const VFolderAutoMountCell: React.FC<{
+  vfolderFrgmt: VFolderNodesV2AutoMountCellFragment$key;
+}> = ({ vfolderFrgmt }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { vfolderAutoMounts } = useFragment(
+    graphql`
+      fragment VFolderNodesV2AutoMountCellFragment on VFolder {
+        # Duplicate mounts are blocked, so a folder has at most one auto-mount (ADR 0044).
+        vfolderAutoMounts(limit: 1) {
+          edges {
+            node {
+              id
+              entityId
+              scopeType
+              scopeId
+              mountDestination
+              subpath
+              mountPermission
+              ...VFolderAutoMountSettingModalFragment
+            }
+          }
+        }
+      }
+    `,
+    vfolderFrgmt,
+  );
+  const autoMount = vfolderAutoMounts?.edges[0]?.node;
+  return autoMount ? (
+    <Token
+      color="green"
+      label={t('autoMount.Configured')}
+      endContent={
+        <BAIIconWithTooltip
+          icon={
+            <InfoIcon size="1em" style={{ color: 'var(--color-text-green)' }} />
+          }
+          aria-label={t('autoMount.AutoMount')}
+          content={
+            <VStack>
+              <BAIText inheritColor strong>
+                {autoMount.scopeType === 'USER'
+                  ? t('autoMount.ScopeUser')
+                  : t('autoMount.ScopeProject')}
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.MountDestination')}:{' '}
+                <BAIText code>{autoMount.mountDestination}</BAIText>
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.Subpath')}:{' '}
+                <BAIText code>{autoMount.subpath}</BAIText>
+              </BAIText>
+              <BAIText inheritColor>
+                {t('autoMount.MountPermission')}:{' '}
+                {autoMount.mountPermission === 'READ_ONLY'
+                  ? t('data.ReadOnly')
+                  : autoMount.mountPermission === 'READ_WRITE'
+                    ? t('data.ReadWrite')
+                    : t('autoMount.ReadWriteDelete')}
+              </BAIText>
+            </VStack>
+          }
+        />
+      }
+    />
+  ) : (
+    <BAIBooleanToken value={false} falseLabel={t('autoMount.NotConfigured')} />
+  );
+};
 
 // Renders a Host column cell: usage badge (if the backend reports one)
 // plus the host name. The badge's data comes from `vfolder.list_hosts()`,
@@ -559,6 +634,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }
+        ...VFolderNodesV2AutoMountCellFragment
         ...VFolderNodeIdenticonV2Fragment
         ...SharedFolderPermissionInfoModalV2Fragment
         ...InviteFolderSettingModalFragment
@@ -788,6 +864,13 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
               vfolder.accessControl?.ownershipType === 'USER'
                 ? vfolder?.ownership?.user?.basicInfo?.email
                 : vfolder?.ownership?.project?.basicInfo?.name,
+          },
+          {
+            key: 'auto_mount',
+            title: t('autoMount.AutoMount'),
+            render: (__, vfolder) => (
+              <VFolderAutoMountCell vfolderFrgmt={vfolder} />
+            ),
           },
           {
             key: 'usage_mode',
