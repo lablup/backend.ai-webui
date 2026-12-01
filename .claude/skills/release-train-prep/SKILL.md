@@ -314,7 +314,8 @@ is where a wrong parse gets caught — one confirm, not two.
 
 Runs **in addition to** the normal digest flow, sharing its confirm gate. The
 thread URL is **required** here even though `--dry-run` normally waives it —
-version inference reads it and the kickoff reply goes there — and under `--dry-run`
+version inference reads it (a dry run too, to show the version it would
+use) and the kickoff reply goes there — and under `--dry-run`
 every step below is described, not executed. Steps, in order:
 
 1. **Duplicate scan first.** An existing train for the same version is reused,
@@ -340,38 +341,71 @@ every step below is described, not executed. Steps, in order:
 2. **Create the issue — after explicit user confirmation.** Creating an issue
    is outward-facing: show the exact title, type, and body you are about to
    submit and ask (AskUserQuestion) before every creation — no batch
-   pre-approval, one confirm per issue. Type **Epic**, exact title format
+   pre-approval, one confirm per issue. Exact title format
    `Final Train to v$VERSION` — the team greps for this shape (FR-3663,
-   FR-3392, FR-3238 all follow it). The body lists the PRs in the range — one
-   line per distinct `commits[].pr` from the report JSON, `- #N subject` —
-   so the train is readable without the digest:
+   FR-3392, FR-3238 all follow it). Type **Epic**, falling back to Task when
+   the org has no Epic type.
+
+   The body stays short. It links the range instead of listing its PRs:
+   every `#N` in an issue body adds a cross-reference to that PR's timeline
+   (the v26.10.0 train listed 655), and a long body pushes the sub-issues
+   panel a long scroll down. The repository is public, so the body names the
+   kickoff thread without linking it, and nothing from the Teams subject is
+   copied in.
 
    ```bash
-   ISSUE_URL=$(gh api -X POST repos/lablup/backend.ai-webui/issues \
-     -f title="Final Train to v$VERSION" -f type=Epic \
-     -f body="Release train for v$VERSION. Bugs found during release testing are
+   BASE=$(jq -r .base /tmp/release-risk.json)
+   SINCE=$(git log -1 --format=%cs "$BASE")      # merge-base date
+   N_COMMITS=$(jq '.commits | length' /tmp/release-risk.json)
+   N_PRS=$(jq '[.commits[].pr | select(.)] | unique | length' /tmp/release-risk.json)
+   R=https://github.com/lablup/backend.ai-webui
+   TYPE=Epic
+   gh api orgs/lablup/issue-types --jq '.[].name' | grep -qx Epic || TYPE=Task
+
+   D=$(mktemp -d)
+   printf 'Final Train to v%s' "$VERSION" > "$D/en-title"
+   cat > "$D/en-body" <<EOF
+   Release train for v$VERSION. Bugs found during release testing are
    linked here: **blocked by** (issue dependency) for release blockers, a \`#N\`
    mention for non-blocking findings. The stable tag is cut when no blocking
    issue is open.
 
-   Kickoff thread: the \"$THREAD_TITLE\" thread in the internal Frontend Teams channel.
+   Kickoff thread: the v$VERSION Final Train thread in the internal Teams.
    Risk digest at kickoff: see the thread reply posted alongside this issue.
 
-   ## PRs in this train ($FROM → $TO)
-   $PR_LINES" --jq .html_url)
+   ## Changes in this train ($FROM → $TO)
+   - Commits: [$FROM...$TO]($R/compare/$FROM...$TO) ($N_COMMITS at kickoff)
+   - Merged PRs: [merged into main since $SINCE]($R/pulls?q=is%3Apr+is%3Amerged+base%3Amain+merged%3A%3E%3D$SINCE) ($N_PRS at kickoff)
+   EOF
    ```
 
-   The repository is public, so the body names the thread and never links it:
-   `$THREAD_TITLE` is the root message's `Subject:` line, and no Teams URL
-   goes into the issue. The Korean copy registered through `issue-i18n`
-   follows the same rule.
+   `$TO` in the compare link is a branch or tag GitHub knows (`main`, not
+   `HEAD` or `origin/main`). Write the Korean title and body
+   (`$D/ko-title`, `$D/ko-body`) with the same content, then create the
+   issue through the `fw:issue-i18n` protocol: register both languages
+   first, and pass `-F body=@"$D/gh-body"` whose last line is the marker:
+
+   ```bash
+   ISSUE_URL=$(gh api -X POST repos/lablup/backend.ai-webui/issues \
+     -f title="$(cat "$D/en-title")" -f type="$TYPE" \
+     -F body=@"$D/gh-body" --jq .html_url)
+   ```
 
 3. **Put it in the current iteration** of Project 41 so it shows on the
    board: `gh project item-add 41 --owner lablup --url "$ISSUE_URL"`, then set
-   its `Iteration` field to the current iteration (`gh project field-list 41
-   --owner lablup` for the field and iteration ids, `gh project item-edit` to
-   set it). The issue names the thread without a link; the kickoff reply in
-   step 4 is what links the two.
+   its iteration field (named `Sprint`) to the current iteration
+   (`gh project field-list 41 --owner lablup` for the field id, its
+   `configuration.iterations` for the iteration id, `gh project item-edit`
+   to set it).
+
+   Then link the issue's own Teams thread back to the kickoff thread. n8n
+   fills the members-only `Teams thread` issue field with a new thread when
+   the issue opens, so a member coming from GitHub lands there, not in the
+   kickoff thread. Read the field (`fw:github-issue-workflow`, "The Teams
+   thread") and reply on that thread with one line,
+   `<a href="$TEAMS_URL">v$VERSION Final Train kickoff thread</a>` — Teams is
+   internal, so the link may go there. An empty field means n8n has not run
+   yet: say so in the report and skip this reply.
 
 4. **Post the kickoff reply** into the thread: the digest as usual, prefixed
    with the train header:
