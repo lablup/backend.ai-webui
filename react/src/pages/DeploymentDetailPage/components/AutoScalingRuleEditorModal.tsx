@@ -10,7 +10,6 @@ import {
 import { AutoScalingRuleEditorModalPresetsQuery } from '../../../__generated__/AutoScalingRuleEditorModalPresetsQuery.graphql';
 import { AutoScalingRuleEditorModalUpdateMutation } from '../../../__generated__/AutoScalingRuleEditorModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
-import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
@@ -889,16 +888,14 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       }
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
-      <BAIErrorBoundary>
-        <React.Suspense fallback={<BAISkeleton rows={6} />}>
-          <AutoScalingRuleEditorModalContent
-            autoScalingRule={autoScalingRule ?? null}
-            formRef={
-              formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>
-            }
-          />
-        </React.Suspense>
-      </BAIErrorBoundary>
+      <React.Suspense fallback={<BAISkeleton rows={6} />}>
+        <AutoScalingRuleEditorModalContent
+          autoScalingRule={autoScalingRule ?? null}
+          formRef={
+            formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>
+          }
+        />
+      </React.Suspense>
     </BAIModal>
   );
 };
