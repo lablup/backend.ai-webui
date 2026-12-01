@@ -443,6 +443,8 @@ selector.
 In the **Target Project** field at the top of the dialog, choose the project that will own the
 folder, then enter the folder name. A new folder is created read-only; its default mount permission is
 changed afterwards from the folder's **Share Folder** modal, under **Folder Info** → **Edit**.
+The dialog can also set an [auto-mount](#automount-folder) for the new folder, mounting it
+into every session created in that project.
 
 ![=650px](../images/group_folder_creation.webp)
 
@@ -1868,6 +1870,15 @@ Backend.AI supports a wide range of AI accelerators across multiple vendors:
 
 ![](../images/system_setting_about_scaling_plugins.webp)
 
+The **SSO Providers** section configures the manager's SSO plugins. Click **Config** on
+**OpenID Connect** to set up sign-in through an OpenID Connect identity provider such as
+Keycloak, Microsoft Entra ID, or Okta: the provider's discovery URL or its individual
+endpoints, the client credentials, the WebUI address users return to after signing in, the
+token signing secret, and a provider group mapping that assigns signed-in users to a domain
+and project. The sign-in buttons shown on the login page are set separately on the
+**System Settings** tab.
+
+![](../images/openid_connect_setting_modal.webp)
 
 When a user launches a multi-node cluster session, Backend.AI will dynamically create an overlay network to support
 private inter-node communication. Admins can set the value of the Maximum
