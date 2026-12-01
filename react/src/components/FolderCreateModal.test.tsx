@@ -271,7 +271,10 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
         screen.getByText('data.folders.FolderCreationOpenPersonalProject'),
       ).toBeInTheDocument();
       await waitFor(() => {
-        expect(screen.getByTestId('create-folder-button')).toBeDisabled();
+        expect(screen.getByTestId('create-folder-button')).toHaveAttribute(
+          'aria-disabled',
+          'true',
+        );
       });
     } finally {
       clientState.isSuperadmin = true;

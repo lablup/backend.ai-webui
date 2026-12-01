@@ -175,7 +175,7 @@ const confirmAndSubmit = async (user: ReturnType<typeof userEvent.setup>) => {
   const okButton = screen.getByRole('button', {
     name: 'credential.PermanentlyDelete',
   });
-  await waitFor(() => expect(okButton).toBeEnabled());
+  await waitFor(() => expect(okButton).not.toHaveAttribute('aria-disabled'));
   await user.click(okButton);
 };
 

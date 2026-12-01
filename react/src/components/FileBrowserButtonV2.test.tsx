@@ -242,7 +242,8 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     const launchButton = await screen.findByRole('button', {
       name: /ExecuteFileBrowser/,
     });
-    expect(launchButton).toBeDisabled();
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(launchButton).not.toHaveAttribute('aria-busy');
 
     // The reason is the page-provided tooltip — the component itself never
     // knows why the project is absent.
@@ -265,7 +266,9 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     const launchButton = await screen.findByRole('button', {
       name: /ExecuteFileBrowser/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // The storage-host permission lookup is keyed to the passed project id,
     // never the ambient decoy.

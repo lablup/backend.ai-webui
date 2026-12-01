@@ -26,7 +26,11 @@ describe('BAIPopconfirm', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     expect(screen.getByRole('button', { name: 'Keep' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeDisabled();
+    const ok = screen.getByRole('button', { name: 'Deactivate' });
+    expect(ok).toHaveAttribute('aria-disabled', 'true');
+    expect(ok).not.toHaveAttribute('aria-busy');
+    await userEvent.click(ok);
+    expect(onConfirm).not.toHaveBeenCalled();
 
     rerender(
       <BAIPopconfirm

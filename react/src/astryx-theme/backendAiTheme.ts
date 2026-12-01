@@ -899,11 +899,32 @@ const ANTD_DROPDOWN_DENSITY = {
  * previous state that dropped the hue entirely in dark.
  */
 /**
- * theme-neutral 0.7.11 greys `--color-text-secondary` on these four surfaces;
- * keep the theme's pinned secondary text there too (ANTD_NEUTRAL_TEXT).
+ * theme-neutral greys `--color-text-secondary` on these surfaces (the segmented
+ * control item and the coloured cards since 0.7.17); keep the theme's pinned
+ * secondary text there too (ANTD_NEUTRAL_TEXT).
  */
 const NEUTRAL_SECONDARY_TEXT = `light-dark(${ANTD_NEUTRAL_TEXT['--color-text-secondary'][0]}, ${ANTD_NEUTRAL_TEXT['--color-text-secondary'][1]})`;
+const CARD_COLOR_VARIANTS = [
+  'blue',
+  'cyan',
+  'green',
+  'orange',
+  'pink',
+  'purple',
+  'red',
+  'teal',
+  'yellow',
+] as const;
 const SECONDARY_TEXT_PARITY = {
+  'segmented-control-item': {
+    base: { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT },
+  },
+  card: Object.fromEntries(
+    CARD_COLOR_VARIANTS.map((variant) => [
+      `variant:${variant}`,
+      { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT },
+    ]),
+  ),
   item: { selected: { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT } },
   'tree-list-item': {
     selected: { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT },
