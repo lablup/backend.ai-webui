@@ -2,10 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIFlex, BAIModal, type BAIModalProps } from 'backend.ai-ui';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 interface DeploymentFirstRevisionPromptModalProps extends Omit<
   BAIModalProps,
@@ -30,13 +31,16 @@ const DeploymentFirstRevisionPromptModal: React.FC<
       cancelText={t('button.Later')}
       onOk={onAddRevision}
     >
-      <BAIFlex direction="column" align="stretch" gap="sm">
+      <BAIFlex direction="column" align="stretch" gap="xs">
         <Text>
-          {t('deployment.FirstRevisionPromptCreated', { name: deploymentName })}
+          <Trans
+            i18nKey="deployment.FirstRevisionPromptCreated"
+            values={{ name: deploymentName }}
+            components={{ code: <Code>{''}</Code> }}
+          />
         </Text>
-        <Text>{t('deployment.FirstRevisionPromptWhatIsRevision')}</Text>
         <Text color="secondary">
-          {t('deployment.FirstRevisionPromptAddLater')}
+          {t('deployment.FirstRevisionPromptWhatIsRevision')}
         </Text>
       </BAIFlex>
     </BAIModal>
