@@ -211,6 +211,10 @@ export const useWebUISettingLabels = (): {
         title: t('webuiSettings.ManualUrl'),
         description: t('webuiSettings.DescManualUrl'),
       },
+      manualRootUrl: {
+        title: t('webuiSettings.ManualRootUrl'),
+        description: t('webuiSettings.DescManualRootUrl'),
+      },
       allowAppDownloadPanel: {
         title: t('webuiSettings.AllowAppDownloadPanel'),
         description: t('webuiSettings.DescAllowAppDownloadPanel'),

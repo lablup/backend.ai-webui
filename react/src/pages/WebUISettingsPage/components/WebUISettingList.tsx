@@ -25,7 +25,11 @@ import {
 } from '../../../helper/webuiSettings';
 import { useCurrentDomainValue } from '../../../hooks';
 import type { AppConfigUpdate } from '../../../hooks/useAppConfig';
-import { buildHostedManualBaseURL } from '../../../hooks/useHelpURL';
+import {
+  buildHostedManualBaseURL,
+  HOSTED_MANUAL_ROOT,
+  resolveManualRoot,
+} from '../../../hooks/useHelpURL';
 import { setEffectiveWebUISettings } from '../../../hooks/useWebUIConfig';
 import MenuKeySelector from './MenuKeySelector';
 import PluginPathInput from './PluginPathInput';
@@ -119,11 +123,6 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const labels = useWebUISettingLabels();
   const [lang] = useCurrentLanguage();
-  // Shown in the unset User manual URL field: the address help opens by default.
-  const hostedManualBaseURL = buildHostedManualBaseURL(
-    globalThis.packageVersion ?? '',
-    lang,
-  );
   const store = useStore();
 
   const baseState = getDefaultLoginConfig();
@@ -168,6 +167,16 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
     readWebUISettingFromState(baseState, definition);
   const valueOf = (definition: WebUISettingDefinition) =>
     shownValueOf(values, definition);
+
+  // Shown in the unset User manual URL field: the address help opens by default.
+  const manualRootValue = values.manualRootUrl;
+  const hostedManualBaseURL = buildHostedManualBaseURL(
+    globalThis.packageVersion ?? '',
+    lang,
+    resolveManualRoot(
+      typeof manualRootValue === 'string' ? manualRootValue : undefined,
+    ),
+  );
 
   const show = (next: WebUISettingsDocument) => {
     store.set(sessionValuesAtom, next);
@@ -418,6 +427,11 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
                 label={label.title}
                 isLabelHidden
                 data-testid={`webui-setting-${definition.key}-input`}
+                placeholder={
+                  definition.key === 'manualRootUrl'
+                    ? HOSTED_MANUAL_ROOT
+                    : undefined
+                }
                 defaultValue={String(
                   current ??
                     (definition.key === 'manualUrl' ? hostedManualBaseURL : ''),

@@ -51,6 +51,7 @@ export const SETTING_URL_KEYS = [
   'cliDownloadUrl',
   'fasttrackEndpoint',
   'manualUrl',
+  'manualRootUrl',
 ] as const;
 
 export function checkSettingUrls(state: LoginConfigState): DiagnosticResult[] {
@@ -71,8 +72,11 @@ export function checkSettingUrls(state: LoginConfigState): DiagnosticResult[] {
         },
       ];
     }
-    // Every signed-in user reads the manual URL; the value is not echoed back.
-    if (key === 'manualUrl' && hasUrlCredentials(value)) {
+    // Every signed-in user reads the manual URLs; the value is not echoed back.
+    if (
+      (key === 'manualUrl' || key === 'manualRootUrl') &&
+      hasUrlCredentials(value)
+    ) {
       return [
         {
           id: `settings-url-credentials-${key}`,

@@ -113,6 +113,8 @@ export interface LoginConfigState {
   fasttrackEndpoint: string;
   /** Page the help button opens: `null` = the hosted manual page, `''` hides help. */
   manualUrl: string | null;
+  /** Root of a mirror of the hosted manual; `''` = the hosted site. */
+  manualRootUrl: string;
   allowCustomModelDefinitionPath: boolean;
   pluginPages: string[];
   loginPlugin: string;
@@ -185,6 +187,7 @@ export function getDefaultLoginConfig(): LoginConfigState {
     inactiveList: [],
     fasttrackEndpoint: '',
     manualUrl: null,
+    manualRootUrl: '',
     allowCustomModelDefinitionPath: true,
     pluginPages: [],
     loginPlugin: '',
