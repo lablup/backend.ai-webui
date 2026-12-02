@@ -11,10 +11,9 @@ import {
 } from '../helper/userSettingsModal';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useWebUIMenuItems } from '../hooks/useWebUIMenuItems';
-import React, { Suspense, useEffect } from 'react';
+import { LazyUserSettingsModal } from './lazyUserSettingsModal';
+import { Suspense, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-
-const UserSettingsModal = React.lazy(() => import('./UserSettingsModal'));
 
 /**
  * Mounts the user-settings modal app-wide and drives it from `?settings=`, so
@@ -71,7 +70,7 @@ const UserSettingsModalOpener = () => {
 
   return (
     <Suspense fallback={null}>
-      <UserSettingsModal
+      <LazyUserSettingsModal
         category={category}
         onCategoryChange={setCategory}
         onRequestClose={close}

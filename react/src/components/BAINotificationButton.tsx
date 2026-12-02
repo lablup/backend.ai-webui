@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { lazyWithPreload } from '../helper/lazyWithPreload';
 import { useBAINotificationState } from '../hooks/useBAINotification';
 import useKeyboardShortcut from '../hooks/useKeyboardShortcut';
 import { useNotificationDrawerState } from '../hooks/useShellPanels';
@@ -16,10 +17,11 @@ import * as _ from 'lodash-es';
 import { Bell } from 'lucide-react';
 import React, { Suspense, useEffect, useState } from 'react';
 
-const loadDrawer = () => import('./WEBUINotificationDrawer');
 // Fetched once the shell is idle: on a cold first open the content area
 // would make room for the drawer before the drawer could paint.
-const WEBUINotificationDrawer = React.lazy(loadDrawer);
+const [WEBUINotificationDrawer, loadDrawer] = lazyWithPreload(
+  () => import('./WEBUINotificationDrawer'),
+);
 
 // Pure UI: badge + drawer toggle. Notification event handling and toast
 // rendering live in the app-wide <NotificationHost /> (DefaultProviders),

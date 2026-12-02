@@ -4,6 +4,7 @@
  */
 import { UserDropdownMenuQuery } from '../__generated__/UserDropdownMenuQuery.graphql';
 import { maskUserIdentity } from '../helper';
+import { lazyWithPreload } from '../helper/lazyWithPreload';
 import { useWebUINavigate } from '../hooks';
 import {
   useCurrentUserInfo,
@@ -23,6 +24,7 @@ import {
 } from '../hooks/useWebUIMenuItems';
 import AboutBackendAIModal from './AboutBackendAIModal';
 import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
+import { preloadUserSettingsModal } from './lazyUserSettingsModal';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -69,9 +71,14 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // Overlays load on first open; the tour only for superadmins.
 const AdminViewSwitchTour = React.lazy(() => import('./AdminViewSwitchTour'));
 const DownloadModal = React.lazy(() => import('./DownloadModal'));
-const UserProfileSettingModal = React.lazy(
-  () => import('./UserProfileSettingModal'),
-);
+const [UserProfileSettingModal, preloadUserProfileSettingModal] =
+  lazyWithPreload(() => import('./UserProfileSettingModal'));
+// The menu's two modals, fetched when the menu is about to open, so a click
+// on their item finds them loaded.
+const preloadMenuModals = () => {
+  preloadUserProfileSettingModal().catch(() => {});
+  preloadUserSettingsModal().catch(() => {});
+};
 
 const UserDropdownMenu: React.FC<{
   style?: CSSProperties;
@@ -309,8 +316,13 @@ const UserDropdownMenu: React.FC<{
           isIconOnly: !screens.xl,
           label: _.truncate(displayName, { length: 30 }),
           style,
+          onPointerEnter: preloadMenuModals,
+          onFocus: preloadMenuModals,
         }}
         items={items}
+        onOpenChange={(isOpen) => {
+          if (isOpen) preloadMenuModals();
+        }}
       />
       {/* The overlays are page-level surfaces but still DOM descendants of the
           band row, which sets an inherited `color` for its own content;

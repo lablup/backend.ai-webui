@@ -61,17 +61,19 @@ sequenceDiagram
 
 ### 3. 선택적 기능은 각자 별도의 chunk다
 
-| Feature                                    | Lazy in                    | Fetched                            |
-| ------------------------------------------ | -------------------------- | ---------------------------------- |
-| WebUI Assistant                            | `MainLayout`               | `MainLayout`이 render할 때         |
-| `WebMCPGlobalTools`                        | `routes.tsx`               | 로그인 뒤                          |
-| `AutoDiagnosticsRunner`                    | `AutoDiagnosticsEffect`    | 로그인 뒤, superadmin에게만        |
-| Notification drawer                        | `BAINotificationButton`    | 브라우저가 idle일 때, 또는 첫 열기 |
-| `UserSettingsModal`                        | `UserSettingsModalOpener`  | 첫 열기                            |
-| `UserProfileSettingModal`, `DownloadModal` | `UserDropdownMenu`         | 첫 열기                            |
-| `AdminViewSwitchTour`                      | `UserDropdownMenu`         | superadmin에게만 mount             |
-| `BAIMultiStepNotificationItem`             | `BAINotificationStackHost` | 첫 multi-step notification과 함께  |
+| Feature                        | Lazy in                    | Fetched                            |
+| ------------------------------ | -------------------------- | ---------------------------------- |
+| WebUI Assistant                | `MainLayout`               | `MainLayout`이 render할 때         |
+| `WebMCPGlobalTools`            | `routes.tsx`               | 로그인 뒤                          |
+| `AutoDiagnosticsRunner`        | `AutoDiagnosticsEffect`    | 로그인 뒤, superadmin에게만        |
+| Notification drawer            | `BAINotificationButton`    | 브라우저가 idle일 때, 또는 첫 열기 |
+| `UserSettingsModal`            | `lazyUserSettingsModal.ts` | user menu가 열리거나 hover될 때    |
+| `UserProfileSettingModal`      | `UserDropdownMenu`         | user menu가 열리거나 hover될 때    |
+| `DownloadModal`                | `UserDropdownMenu`         | 첫 열기                            |
+| `AdminViewSwitchTour`          | `UserDropdownMenu`         | superadmin에게만 mount             |
+| `BAIMultiStepNotificationItem` | `BAINotificationStackHost` | 첫 multi-step notification과 함께  |
 
+- **Preloaded chunks**: `lazyWithPreload`(`react/src/helper/lazyWithPreload.tsx`)는 `React.lazy` 컴포넌트와 그 `preload()`를 짝지어 준다. preload가 끝난 뒤 mount된 컴포넌트는 모듈을 바로 render한다. `React.lazy`를 거치면 한 번 더 suspend되어 React의 Suspense reveal throttle(약 300 ms)을 기다리기 때문이다.
 - **Drawer preload**: `BAINotificationButton`은 timeout 5 s인 `requestIdleCallback`으로, 브라우저에 그것이 없으면 2 s `setTimeout`으로 drawer를 받는다. preload가 없으면 받지 않은 상태의 첫 열기에서 drawer가 paint되기 전에 content 영역이 drawer 자리를 비운다.
 
 ### 4. 로그인 페이지가 load하지 않는 boot 모듈
@@ -135,7 +137,7 @@ sequenceDiagram
 - **Login page**: cold load가 request 361개(`load` 전 180개) 대신 49개(`load` 전 40개)를 보내고, brotli 1,738 KB 대신 780 KB를 받는다.
 - **Lighthouse**: 각각 다섯 번 실행한 mobile 중앙값 점수는 57 대신 63이고 LCP는 14.1 s 대신 7.0 s다. desktop 중앙값은 80 대신 97이고 LCP는 2.03 s 대신 1.05 s다. 큰 chunk 하나가 더 긴 task 하나로 실행되므로 mobile TBT는 0에서 약 100 ms로 오른다.
 - **Sign-in**: shell의 chunk 41개, raw 0.33 MB는 로그인이 시작된 뒤에 다운로드된다. password manager가 form을 채우고 곧바로 submit하면, 로그인 페이지와 함께 shell을 받던 `main`보다 dashboard가 늦게 나타난다.
-- **First opens**: user settings modal과 profile modal은 처음 열 때 코드를 받으므로, 그 열기가 다운로드만큼 늦어진다.
+- **First opens**: user settings modal과 profile modal은 user menu가 열릴 때 load된다. staging에서 잰 첫 열기는 클릭 뒤 55–180 ms에 paint되어 `main`과 같다.
 - **Lazy code in the `ui` group**: `ui` group의 `$initial` set은 lazy 페이지만 쓰는 BUI hook 약 18 KB를 함께 가져온다. 이 hook들이 BUI의 hooks barrel을 공유하기 때문이다.
 
 ## 출처

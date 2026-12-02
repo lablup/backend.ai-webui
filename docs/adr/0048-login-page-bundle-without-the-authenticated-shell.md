@@ -61,17 +61,19 @@ sequenceDiagram
 
 ### 3. Optional features are chunks of their own
 
-| Feature                                    | Lazy in                    | Fetched                                    |
-| ------------------------------------------ | -------------------------- | ------------------------------------------ |
-| WebUI Assistant                            | `MainLayout`               | when `MainLayout` renders it               |
-| `WebMCPGlobalTools`                        | `routes.tsx`               | after sign-in                              |
-| `AutoDiagnosticsRunner`                    | `AutoDiagnosticsEffect`    | after sign-in, for superadmins only        |
-| Notification drawer                        | `BAINotificationButton`    | when the browser is idle, or on first open |
-| `UserSettingsModal`                        | `UserSettingsModalOpener`  | on first open                              |
-| `UserProfileSettingModal`, `DownloadModal` | `UserDropdownMenu`         | on first open                              |
-| `AdminViewSwitchTour`                      | `UserDropdownMenu`         | mounted for superadmins only               |
-| `BAIMultiStepNotificationItem`             | `BAINotificationStackHost` | with the first multi-step notification     |
+| Feature                        | Lazy in                    | Fetched                                    |
+| ------------------------------ | -------------------------- | ------------------------------------------ |
+| WebUI Assistant                | `MainLayout`               | when `MainLayout` renders it               |
+| `WebMCPGlobalTools`            | `routes.tsx`               | after sign-in                              |
+| `AutoDiagnosticsRunner`        | `AutoDiagnosticsEffect`    | after sign-in, for superadmins only        |
+| Notification drawer            | `BAINotificationButton`    | when the browser is idle, or on first open |
+| `UserSettingsModal`            | `lazyUserSettingsModal.ts` | when the user menu opens or is hovered     |
+| `UserProfileSettingModal`      | `UserDropdownMenu`         | when the user menu opens or is hovered     |
+| `DownloadModal`                | `UserDropdownMenu`         | on first open                              |
+| `AdminViewSwitchTour`          | `UserDropdownMenu`         | mounted for superadmins only               |
+| `BAIMultiStepNotificationItem` | `BAINotificationStackHost` | with the first multi-step notification     |
 
+- **Preloaded chunks**: `lazyWithPreload` (`react/src/helper/lazyWithPreload.tsx`) pairs a `React.lazy` component with its `preload()`. A component mounted after the preload resolved renders the module directly, because through `React.lazy` it would suspend once more and wait out React's Suspense reveal throttle (about 300 ms).
 - **Drawer preload**: `BAINotificationButton` fetches the drawer through `requestIdleCallback` with a 5 s timeout, or `setTimeout` of 2 s where the browser lacks it. Without the preload, a cold first open makes room for the drawer in the content area before the drawer can paint.
 
 ### 4. Boot modules the login page does not load
@@ -135,7 +137,7 @@ sequenceDiagram
 - **Login page**: The cold load sends 49 requests instead of 361 (40 instead of 180 before `load`) and 780 KB brotli instead of 1,738 KB.
 - **Lighthouse**: Over five runs each, the mobile median score is 63 instead of 57, with LCP 7.0 s instead of 14.1 s. The desktop median is 97 instead of 80, with LCP 1.05 s instead of 2.03 s. Mobile TBT rises from 0 to about 100 ms, because each large chunk runs as one longer task.
 - **Sign-in**: The shell's 41 chunks, 0.33 MB raw, download after the sign-in starts. When a password manager fills the form and submits it at once, the dashboard appears later than on `main`, which had fetched the shell with the login page.
-- **First opens**: The user settings modal and the profile modal fetch their code on first open, which delays that open by the download.
+- **First opens**: The user settings modal and the profile modal load when the user menu opens; measured on staging, a first open paints 55–180 ms after the click, as on `main`.
 - **Lazy code in the `ui` group**: The `ui` group's `$initial` set brings about 18 KB of BUI hooks that only lazy pages use, because they share BUI's hooks barrel.
 
 ## Sources
