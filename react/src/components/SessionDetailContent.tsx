@@ -412,7 +412,7 @@ const SessionDetailContent: React.FC<{
               <SessionAccessKey sessionFrgmt={session} copyable />
             </MetadataListItem>
             <MetadataListItem label={t('session.Status')}>
-              <BAIFlex gap="xxs">
+              <BAIFlex gap="xs">
                 <SessionStatusBadge sessionFrgmt={session} />
                 {/* `.bai-action-accent` restores the legacy link tint on this
                     ghost button (see `backend.ai-ui/src/styles/actionAccent.css`). */}
@@ -430,7 +430,7 @@ const SessionDetailContent: React.FC<{
             <MetadataListItem label={t('session.SessionType')}>
               {/* The `<dd>` is `display: block`, so bare siblings align on the text
                   baseline (centres 4px apart); `BAIFlex` centres them (QA-FINDINGS Q-36). */}
-              <BAIFlex>
+              <BAIFlex gap="xs">
                 <BAISessionTypeToken sessionFrgmt={session} />
                 {/* QA-FINDINGS Q-37 — legacy `BAIButton type="link"`, so the
                     accent here is a straight parity restoration. */}
