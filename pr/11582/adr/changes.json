@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11566-login-without-shell",
+  "baseSha": "2daf72630bf822d6d7b4918970261615f25c68b7",
+  "headSha": "48bf6835d93dbbe94d69275de5d52065ef8e49be",
+  "adrs": [
+    {
+      "id": "0048",
+      "status": "added",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
