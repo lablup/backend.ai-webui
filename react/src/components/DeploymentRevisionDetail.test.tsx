@@ -29,7 +29,11 @@ vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
 vi.mock('./FolderLink', () => ({ default: () => null }));
 vi.mock('./SourceCodeView', () => ({ default: () => null }));
 
-const TestRenderer = () => {
+const TestRenderer = ({
+  status,
+}: {
+  status?: 'current' | 'deploying' | 'none';
+}) => {
   const data = useLazyLoadQuery<DeploymentRevisionDetailTestQuery>(
     graphql`
       query DeploymentRevisionDetailTestQuery @relay_test_operation {
@@ -41,11 +45,11 @@ const TestRenderer = () => {
     {},
   );
   return data.revision ? (
-    <DeploymentRevisionDetail revisionFrgmt={data.revision} />
+    <DeploymentRevisionDetail revisionFrgmt={data.revision} status={status} />
   ) : null;
 };
 
-const renderDetail = () => {
+const renderDetail = (status?: 'current' | 'deploying' | 'none') => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
@@ -57,7 +61,7 @@ const renderDetail = () => {
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
-        <TestRenderer />
+        <TestRenderer status={status} />
       </Suspense>
     </RelayEnvironmentProvider>,
   );
@@ -89,5 +93,19 @@ describe('DeploymentRevisionDetail model definition path', () => {
     expect(
       screen.queryByText('custom-definition.yaml'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentRevisionDetail status badge', () => {
+  it('shows the Applying badge while the revision is deploying', async () => {
+    renderDetail('deploying');
+    expect(await screen.findByText('deployment.Applying')).toBeInTheDocument();
+    expect(screen.queryByText('deployment.Current')).not.toBeInTheDocument();
+  });
+
+  it('shows the Current badge for the current revision', async () => {
+    renderDetail('current');
+    expect(await screen.findByText('deployment.Current')).toBeInTheDocument();
+    expect(screen.queryByText('deployment.Applying')).not.toBeInTheDocument();
   });
 });
