@@ -62,7 +62,7 @@ flowchart LR
 - **Document shape**: `settings`의 값은 `WebUISettingsDocument`(`Record<string, unknown>`)다. 안에 섹션이나 그룹 단계를 두지 않는다. 화면의 그룹은 정의표의 `group` 필드로만 표현한다.
 - **Key names**: 키 이름은 `config.toml`에서 쓰던 이름을 그대로 쓴다. 예외는 `menuBlocklist`/`menuInactivelist`(파일의 `menu.blocklist`/`inactivelist`), `fasttrackEndpoint`(파일의 `pipeline.frontendEndpoint`), `pluginLogin`/`pluginPage`(파일의 `plugin.login`/`page`)다. 파일에서 쉼표로 이은 문자열은 문자열 배열이다.
 - **Public scope criterion**: 로그인 화면이 쓰는 키, 로그인 전에 한 번 적용되는 키(부트 때 한 번 로드되는 `pluginPage`), 5절의 superadmin 전용 키만 PUBLIC이다.
-- **Domain lookup**: PUBLIC 문서의 `<domain>`은 `config.toml`의 `general.apiDomainName`이다(`resolvePublicConfigTarget`).
+- **Domain lookup**: PUBLIC 문서의 `<domain>`은 `config.toml`의 `general.apiDomainName`이다(`resolvePublicConfigTarget`). 이 값이 비어 있으면(Electron, direct API 모드) PUBLIC 문서를 읽지 않아 PUBLIC 키는 코드 기본값을 유지하므로, `manualUrl` / `isManualUrlFixed`는 적용되지 않고 도움말은 온라인 매뉴얼을 연다.
 - **Write scope**: 쓰기는 문서 전체가 아니라 `settings` 서브키만 바꾼다. 쓰기 hook(`useUpdateDomainAppConfig`, `useUpdatePublicDomainAppConfig`)은 [read-modify-write](#용어)로 manager의 원본 문서를 다시 읽고 `settings`만 바꾼다.
 
 ### 2. 병합 규칙

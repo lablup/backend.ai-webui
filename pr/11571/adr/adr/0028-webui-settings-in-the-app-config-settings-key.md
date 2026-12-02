@@ -62,7 +62,7 @@ flowchart LR
 - **Document shape**: the value of `settings` is a `WebUISettingsDocument` (`Record<string, unknown>`), with no section or group level inside it. The page groups come only from the definition table's `group` field.
 - **Key names**: a key keeps the name it had in `config.toml`. The exceptions are `menuBlocklist`/`menuInactivelist` (the file's `menu.blocklist`/`inactivelist`), `fasttrackEndpoint` (the file's `pipeline.frontendEndpoint`) and `pluginLogin`/`pluginPage` (the file's `plugin.login`/`page`). A comma-joined string in the file is an array of strings.
 - **Public scope criterion**: only the keys the login page uses, keys applied once before sign-in (`pluginPage`, loaded once at boot), and the superadmin-only keys in section 5, are PUBLIC.
-- **Domain lookup**: the `<domain>` of the PUBLIC document is `general.apiDomainName` in `config.toml` (`resolvePublicConfigTarget`).
+- **Domain lookup**: the `<domain>` of the PUBLIC document is `general.apiDomainName` in `config.toml` (`resolvePublicConfigTarget`). Where it is blank (Electron, direct API mode), no PUBLIC document is read and the PUBLIC keys keep their code defaults, so `manualUrl` / `isManualUrlFixed` do not apply and help opens the online manual.
 - **Write scope**: a save changes the `settings` sub-key only, never the whole document. The write hooks (`useUpdateDomainAppConfig`, `useUpdatePublicDomainAppConfig`) re-read the manager's raw document and change `settings` alone ([read-modify-write](#glossary)).
 
 ### 2. Merge rules
