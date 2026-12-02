@@ -17,6 +17,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAICard,
   BAIFlex,
@@ -35,6 +36,11 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 const renderFallback = () => <Text color="secondary">-</Text>;
+
+const styles = stylex.create({
+  // Astryx Badge shrinks with an ellipsis by default; in the revision row the ID gives way instead.
+  statusBadge: { flexShrink: 0 },
+});
 
 /**
  * MetadataList item descriptor. Mirrors the antd `DescriptionsItemType`
@@ -214,6 +220,27 @@ const DeploymentRevisionDetail: React.FC<{
     );
   const imageV2 = revision.imageV2;
 
+  const statusBadge =
+    status === 'current' ? (
+      <Badge
+        variant="success"
+        label={t('deployment.Current')}
+        xstyle={styles.statusBadge}
+      />
+    ) : status === 'deploying' ? (
+      <Badge
+        variant="warning"
+        icon={
+          <LoaderCircle
+            className="deployment-revision-detail-spin"
+            size="1em"
+          />
+        }
+        label={t('deployment.Applying')}
+        xstyle={styles.statusBadge}
+      />
+    ) : null;
+
   // PILOT-DECISION: antd Descriptions `bordered`, per-item `span`, and the
   // `styles.label/content` word-break objects have no MetadataList
   // destination. `bordered` is dropped (Astryx's flat list is the design),
@@ -232,27 +259,13 @@ const DeploymentRevisionDetail: React.FC<{
                   <BAIText>{`#${revision.revisionNumber}`}</BAIText>
                 ) : null}
                 {revision.id ? (
-                  <BAIFlex gap={0} align="center">
+                  <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
                     {'('}
                     <BAIId globalId={revision.id} />
                     {')'}
                   </BAIFlex>
                 ) : null}
-                {status === 'current' && (
-                  <Badge variant="success" label={t('deployment.Current')} />
-                )}
-                {status === 'deploying' && (
-                  <Badge
-                    variant="warning"
-                    icon={
-                      <LoaderCircle
-                        className="deployment-revision-detail-spin"
-                        size="1em"
-                      />
-                    }
-                    label={t('deployment.Applying')}
-                  />
-                )}
+                {statusBadge}
               </BAIFlex>
             ) : (
               renderFallback()
@@ -274,21 +287,7 @@ const DeploymentRevisionDetail: React.FC<{
       children: revision.id ? (
         <BAIFlex gap="xs" align="center">
           <BAIId globalId={revision.id} style={{ maxWidth: '100%' }} />
-          {status === 'current' && (
-            <Badge variant="success" label={t('deployment.Current')} />
-          )}
-          {status === 'deploying' && (
-            <Badge
-              variant="warning"
-              icon={
-                <LoaderCircle
-                  className="deployment-revision-detail-spin"
-                  size="1em"
-                />
-              }
-              label={t('deployment.Applying')}
-            />
-          )}
+          {statusBadge}
         </BAIFlex>
       ) : (
         renderFallback()
