@@ -106,7 +106,7 @@ sequenceDiagram
 - **No `maxSize`**: A group is one chunk however large. The 5 MiB per-chunk precache limit that `bundle-budget.mjs` enforces is its ceiling.
 - **No group for `react/src`**: The app's own modules stay in Rolldown's automatic chunks.
 - **lodash and icons**: `lodash-es` and `lucide-react` keep one catch-all chunk each, as untagged groups at priority 1, because `codeSplitting` replaces `manualChunks`.
-- **StyleX**: `cssInjectionTarget` names the `ui` group's stylesheet (`assets/ui-*.css`). `check_stylex_injection` in `scripts/verify.sh` checks that exactly one stylesheet holds the StyleX output and that `index.html` links it.
+- **StyleX**: StyleX output is unlayered, so it stays after the app's unlayered CSS. `react/src/index.tsx` imports `stylex-output.css`, which gives the entry chunk its own sheet (`assets/index-*.css`); `index.html` links it after every other eager sheet, and `cssInjectionTarget` names it. `check_stylex_injection` in `scripts/verify.sh` checks that exactly one stylesheet holds the StyleX output and that it is the last one `index.html` links.
 
 ### 6. The login-page budget is the guardrail
 

@@ -256,9 +256,9 @@ check_stylex_injection() {
   # when the predicate stops matching, so: (1) the config must declare it;
   # (2) when a production build is present, the sentinel rule authored in
   # react/src/pages/AstryxStylexProbePage/AstryxStylexProbePage.tsx must land
-  # in exactly one stylesheet, and index.html must link it (ADR 0048: the
-  # entry's sheet is the `ui` chunk group's). Keep STYLEX_SENTINEL in sync with
-  # that `sentinel` style.
+  # in exactly one stylesheet, which index.html links LAST: the output is
+  # unlayered, so it must follow the app's unlayered CSS (ADR 0048). Keep
+  # STYLEX_SENTINEL in sync with that `sentinel` style.
   local STYLEX_SENTINEL='z-index: ?2147480001'
   local config=react/vite.config.ts
 
@@ -296,7 +296,15 @@ check_stylex_injection() {
     echo "StyleX sentinel is in more than one stylesheet: $hits"
     return 1
   fi
-  echo "sentinel found in: $entry_hits"
+  local last
+  last=$(echo "$linked" | tail -1)
+  if [ "react/build/$last" != "$entry_hits" ]; then
+    echo "StyleX output is in ${entry_hits#react/build/}, but index.html links"
+    echo "$last after it. Unlayered StyleX rules must come after the app's"
+    echo "unlayered CSS; point cssInjectionTarget at the last linked sheet."
+    return 1
+  fi
+  echo "sentinel found in: $entry_hits (last linked stylesheet)"
   return 0
 }
 

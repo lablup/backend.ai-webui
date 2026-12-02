@@ -106,7 +106,7 @@ sequenceDiagram
 - **No `maxSize`**: group은 크기와 상관없이 chunk 하나다. `bundle-budget.mjs`가 검사하는 chunk당 5 MiB precache 한도가 그 상한이다.
 - **No group for `react/src`**: 앱 자체의 모듈은 Rolldown의 자동 chunk에 남는다.
 - **lodash and icons**: `codeSplitting`이 `manualChunks`를 대신하므로, `lodash-es`와 `lucide-react`는 tag 없는 priority 1 group으로 각자 catch-all chunk 하나를 유지한다.
-- **StyleX**: `cssInjectionTarget`은 `ui` group의 stylesheet(`assets/ui-*.css`)를 가리킨다. `scripts/verify.sh`의 `check_stylex_injection`은 StyleX 출력이 정확히 한 stylesheet에 있고 `index.html`이 그것을 link하는지 검사한다.
+- **StyleX**: StyleX 출력은 layer 밖에 있으므로 앱의 layer 밖 CSS 뒤에 남는다. `react/src/index.tsx`가 `stylex-output.css`를 import해 entry chunk에 자기 sheet(`assets/index-*.css`)를 주고, `index.html`은 이것을 다른 모든 eager sheet 뒤에 link하며, `cssInjectionTarget`이 이것을 가리킨다. `scripts/verify.sh`의 `check_stylex_injection`은 StyleX 출력이 정확히 한 stylesheet에 있고 그것이 `index.html`이 마지막으로 link하는 sheet인지 검사한다.
 
 ### 6. 로그인 페이지 budget이 guardrail이다
 

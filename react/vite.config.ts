@@ -1120,12 +1120,12 @@ export default defineConfig(({ command, mode }) => {
         // MANDATORY. Without this the plugin appends its CSS to "whichever
         // .css asset rollup emitted first", which in a code-split app can be
         // a lazy route's stylesheet — silently putting every authored style
-        // behind that route boundary. Pin it to the `ui` chunk group's sheet,
-        // which index.html always links (the entry chunk itself has no CSS
-        // under the chunk groups below). scripts/verify.sh guards this with a
-        // sentinel check (see check_stylex_injection there).
+        // behind that route boundary. Pin it to the entry chunk's own sheet
+        // (react/src/stylex-output.css), which index.html links after every
+        // other eager sheet, so this unlayered output follows the app's
+        // unlayered CSS. scripts/verify.sh guards both (check_stylex_injection).
         cssInjectionTarget: (fileName: string) =>
-          /assets\/ui-[^/]*\.css$/.test(fileName),
+          /assets\/index-[^/]*\.css$/.test(fileName),
         // Must differ from Astryx's 'x': content-hashed class names collide
         // across compilers, and this unlayered output then hijacks Astryx's
         // own atomics app-wide in production builds (FR-3534).
