@@ -72,8 +72,10 @@ function eagerChunks(dir, html) {
   return { entry, files: staticClosure(dir, [entry, ...preloads]) };
 }
 
-// Gzip at level 6, what the nginx image serves on the fly (`gzip_comp_level 6`);
-// brotli at quality 11 is reported as the precompressed best case, not budgeted.
+// Gzip at level 6, zlib's default and the usual on-the-fly level (the nginx
+// config in #11569 sets it), so the budget reflects what a deployment that
+// compresses on the fly transfers; level 9 would understate it. Brotli at
+// quality 11 is reported as the precompressed best case, not budgeted.
 function sizes(dir, files) {
   return files.map((file) => {
     const code = readFileSync(join(dir, file));
