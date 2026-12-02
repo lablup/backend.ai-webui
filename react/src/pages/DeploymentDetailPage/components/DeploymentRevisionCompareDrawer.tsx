@@ -137,6 +137,8 @@ type RevisionData = DeploymentRevisionCompareDrawer_revision$data;
 const styles = stylex.create({
   // Values are paths, commands and JSON: break anywhere, keep their line breaks.
   value: { wordBreak: 'break-all', whiteSpace: 'pre-wrap' },
+  // Astryx Badge shrinks with an ellipsis by default; keep the status label whole.
+  statusBadge: { flexShrink: 0 },
 });
 
 export interface DeploymentRevisionCompareDrawerProps extends Omit<
@@ -326,10 +328,18 @@ const DeploymentRevisionCompareDrawer: React.FC<
       <BAIFlex gap="xs" align="center" wrap="nowrap">
         {`#${revision.revisionNumber}`}
         {isCurrent ? (
-          <Badge variant="success" label={t('deployment.Current')} />
+          <Badge
+            variant="success"
+            label={t('deployment.Current')}
+            xstyle={styles.statusBadge}
+          />
         ) : null}
         {isDeploying ? (
-          <Badge variant="warning" label={t('deployment.Applying')} />
+          <Badge
+            variant="warning"
+            label={t('deployment.Applying')}
+            xstyle={styles.statusBadge}
+          />
         ) : null}
       </BAIFlex>
     );

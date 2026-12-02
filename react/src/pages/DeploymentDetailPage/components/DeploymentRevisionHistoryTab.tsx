@@ -26,6 +26,7 @@ import { IconButton } from '@lablup/ui-common/IconButton';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAIScopedImageSelect,
   BAIFetchKeyButton,
@@ -100,6 +101,11 @@ const availableRevisionSorterValues = [
   ...availableRevisionSorterKeys,
   ...availableRevisionSorterKeys.map((key) => `-${key}` as const),
 ] as const;
+
+const styles = stylex.create({
+  // Astryx Badge shrinks with an ellipsis by default; in the revision row the ID gives way instead.
+  statusBadge: { flexShrink: 0 },
+});
 
 export interface DeploymentRevisionHistoryTabProps {
   deploymentFrgmt: DeploymentRevisionHistoryTab_deployment$key;
@@ -551,13 +557,17 @@ const DeploymentRevisionHistoryTab: React.FC<
                     ? `#${record.revisionNumber}`
                     : '-'}
                 </Link>
-                <BAIFlex gap={0} align="center">
+                <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
                   {'('}
                   <BAIId uuid={record.fieldId} />
                   {')'}
                 </BAIFlex>
                 {isCurrent ? (
-                  <Badge variant="success" label={t('deployment.Current')} />
+                  <Badge
+                    variant="success"
+                    label={t('deployment.Current')}
+                    xstyle={styles.statusBadge}
+                  />
                 ) : null}
                 {isDeploying && !isCurrent ? (
                   // Skip the "Deploying" tag when this revision is also
@@ -569,6 +579,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                     variant="warning"
                     icon={<LoaderCircle className="bai-icon-spin" size="1em" />}
                     label={t('deployment.Applying')}
+                    xstyle={styles.statusBadge}
                   />
                 ) : null}
               </BAIFlex>
