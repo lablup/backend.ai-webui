@@ -153,12 +153,12 @@ test.describe(
             .filter({ hasText: 'My Sessions' })
             .first(),
         ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        // hasText would also match the empty text "No active sessions"; match the card title.
         await expect(
           page
             .locator('.uic-board-item')
-            .filter({ hasText: 'Active Sessions' })
-            .first(),
-        ).not.toBeVisible();
+            .getByRole('heading', { name: 'Active Sessions', exact: true }),
+        ).toHaveCount(0);
       });
 
       test('Regular user sees dashboard without admin-only widgets', async ({
