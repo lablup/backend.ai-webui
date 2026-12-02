@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11547-react-router-v7",
+  "baseSha": "a50c19c657f74cd6061252d3bbeed7bd1aacd838",
+  "headSha": "d13f82fae3c69b482205611c634b632b2978b490",
+  "adrs": [
+    {
+      "id": "0047",
+      "status": "added",
+      "title": "Router state updates outside React transitions",
+      "files": {
+        "en": {
+          "path": "adr/0047-router-state-updates-outside-react-transitions.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0047-router-state-updates-outside-react-transitions.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
