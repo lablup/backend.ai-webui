@@ -1,8 +1,8 @@
 {
-  "base": "fix/gh-11544-audit-gate",
+  "base": "main",
   "head": "chore/gh-11547-react-router-v7",
-  "baseSha": "a50c19c657f74cd6061252d3bbeed7bd1aacd838",
-  "headSha": "817fc3551a107595ed26436b9ac1579d21637e00",
+  "baseSha": "c491a0e6d126969cee44fec5dfbc5188711d2a9b",
+  "headSha": "252f5560f35c7cbcce3c8bb7beaba00babbc0ab6",
   "adrs": [
     {
       "id": "0047",
