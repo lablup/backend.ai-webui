@@ -716,6 +716,7 @@ export const baiR31DefaultBrandH10lscusTheme = {
         "--color-icon-disabled": "rgba(255,255,255,0.25)",
         "--color-overlay-hover": "rgba(255,255,255,0.08)",
         "--color-overlay-pressed": "rgba(255,255,255,0.18)",
+        "--color-tint-hover": "white",
         "--color-background-muted": "var(--color-neutral)",
         "--color-border": "var(--color-border-emphasized)"
       }

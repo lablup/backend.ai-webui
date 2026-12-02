@@ -960,13 +960,17 @@ const ANTD_HOVER_PARITY = {
       '--color-text-secondary': 'rgba(255,255,255,0.85)',
       // Content on the bubble (BAIText, its `code` box, icons, ghost buttons)
       // reads the app-surface tokens, dark-on-light in light mode. #11538.
-      '--color-text-primary': '#FFFFFF',
-      '--color-text-disabled': 'rgba(255,255,255,0.25)',
-      '--color-icon-primary': '#FFFFFF',
-      '--color-icon-secondary': 'rgba(255,255,255,0.45)',
-      '--color-icon-disabled': 'rgba(255,255,255,0.25)',
-      '--color-overlay-hover': 'rgba(255,255,255,0.08)',
-      '--color-overlay-pressed': 'rgba(255,255,255,0.18)',
+      '--color-text-primary': ANTD_NEUTRAL_TEXT['--color-text-primary'][1],
+      '--color-text-disabled': ANTD_NEUTRAL_TEXT['--color-text-disabled'][1],
+      '--color-icon-primary': ANTD_NEUTRAL_TEXT['--color-icon-primary'][1],
+      '--color-icon-secondary': ANTD_NEUTRAL_TEXT['--color-icon-secondary'][1],
+      '--color-icon-disabled': ANTD_NEUTRAL_TEXT['--color-icon-disabled'][1],
+      '--color-overlay-hover':
+        ANTD_NEUTRAL_SURFACES['--color-overlay-hover'][1],
+      '--color-overlay-pressed':
+        ANTD_NEUTRAL_SURFACES['--color-overlay-pressed'][1],
+      // Link, Switch, Checkbox, Radio and Slider hover with this tint.
+      '--color-tint-hover': 'white',
       '--color-background-muted': 'var(--color-neutral)',
       '--color-border': 'var(--color-border-emphasized)',
     },
