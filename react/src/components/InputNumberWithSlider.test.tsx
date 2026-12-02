@@ -11,6 +11,7 @@
  live probe is what confirmed the two land on the same pixel.
 */
 import '../../__test__/matchMedia.mock.js';
+import { FormItemInputContext } from '../form-engine';
 import InputNumberWithSlider from './InputNumberWithSlider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -155,5 +156,36 @@ describe('InputNumberWithSlider addons', () => {
     const inputWrapper = screen.getByRole('spinbutton').parentElement;
     // Addons must be InputGroup's own children for it to weld them onto the field.
     expect(after.parentElement).toBe(inputWrapper?.parentElement);
+  });
+});
+
+describe('InputNumberWithSlider status under the input', () => {
+  const renderWithStatus = (hasStatusUnderInput: boolean) =>
+    render(
+      <FormItemInputContext.Provider
+        value={{ status: 'warning', errors: [], warnings: ['size-one-note'] }}
+      >
+        <InputNumberWithSlider
+          min={1}
+          max={7}
+          step={1}
+          value={1}
+          hasStatusUnderInput={hasStatusUnderInput}
+        />
+      </FormItemInputContext.Provider>,
+    );
+
+  it("renders the item's warning in the input column when asked to", () => {
+    renderWithStatus(true);
+    const note = screen.getByText('size-one-note');
+    // The nearest box holding both the note and the input excludes the slider.
+    const inputColumn = note.closest('div:has([role="spinbutton"])');
+    expect(inputColumn).not.toBeNull();
+    expect(inputColumn?.contains(screen.getByRole('slider'))).toBe(false);
+  });
+
+  it('leaves the warning to the parent item by default', () => {
+    renderWithStatus(false);
+    expect(screen.queryByText('size-one-note')).toBeNull();
   });
 });

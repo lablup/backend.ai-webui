@@ -1421,6 +1421,7 @@ const ResourceAllocationFormItems: React.FC<
                     <Form.Item
                       name={'cluster_size'}
                       noStyle
+                      help={false}
                       required
                       dependencies={[
                         ['resource', 'cpu'],
@@ -1472,6 +1473,7 @@ const ResourceAllocationFormItems: React.FC<
                       ]}
                     >
                       <InputNumberWithSlider
+                        hasStatusUnderInput
                         inputContainerMinWidth={190}
                         min={1}
                         step={1}
