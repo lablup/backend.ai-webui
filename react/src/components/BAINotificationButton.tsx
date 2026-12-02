@@ -14,12 +14,12 @@ import { BAIBadgeCount } from 'backend.ai-ui';
 import { t } from 'i18next';
 import * as _ from 'lodash-es';
 import { Bell } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 
-// Loads on first open.
-const WEBUINotificationDrawer = React.lazy(
-  () => import('./WEBUINotificationDrawer'),
-);
+const loadDrawer = () => import('./WEBUINotificationDrawer');
+// Fetched once the shell is idle: on a cold first open the content area
+// would make room for the drawer before the drawer could paint.
+const WEBUINotificationDrawer = React.lazy(loadDrawer);
 
 // Pure UI: badge + drawer toggle. Notification event handling and toast
 // rendering live in the app-wide <NotificationHost /> (DefaultProviders),
@@ -43,6 +43,15 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
   const [isOpenDrawer, setIsOpenDrawer] = useNotificationDrawerState();
   const [hasOpenedDrawer, setHasOpenedDrawer] = useState(isOpenDrawer);
   if (isOpenDrawer && !hasOpenedDrawer) setHasOpenedDrawer(true);
+  useEffect(() => {
+    const preload = () => void loadDrawer().catch(() => {});
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(preload, { timeout: 5000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(preload, 2000);
+    return () => clearTimeout(id);
+  }, []);
 
   useKeyboardShortcut(
     (event) => {
