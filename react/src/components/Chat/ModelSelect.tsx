@@ -9,15 +9,22 @@ import { useTranslation } from 'react-i18next';
 
 interface ModelSelectProps extends BAISelectProps {
   models?: Array<ChatModel>;
+  deploymentName?: string | null;
 }
 
 const ModelSelect: React.FC<ModelSelectProps> = ({
   models,
+  deploymentName,
   ...selectProps
 }) => {
   'use memo';
 
   const { t } = useTranslation();
+
+  const modelOptions = _.map(models, ({ name }) => ({
+    label: name,
+    value: name,
+  }));
 
   return (
     <BAISelect
@@ -26,10 +33,17 @@ const ModelSelect: React.FC<ModelSelectProps> = ({
         fontWeight: 'normal',
       }}
       showSearch
-      options={_.map(models, ({ name }) => ({
-        label: name,
-        value: name,
-      }))}
+      // Grouped so the deployment name shows as the list's section title.
+      options={
+        deploymentName
+          ? [
+              {
+                label: t('chatui.DeploymentModels', { name: deploymentName }),
+                options: modelOptions,
+              },
+            ]
+          : modelOptions
+      }
       popupMatchSelectWidth={false}
       {...selectProps}
     />

@@ -4352,6 +4352,7 @@
         "chatui.DeleteChatHistory",
         "chatui.DeleteChattingSession",
         "chatui.Deployment",
+        "chatui.DeploymentModels",
         "chatui.History",
         "chatui.NewChat",
         "chatui.NoDesiredReplicas",

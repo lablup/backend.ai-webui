@@ -8,7 +8,11 @@ import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import AIAgentSelect from './AIAgentSelect';
-import { type ChatModel, type ChatParameters } from './ChatModel';
+import {
+  getCustomEndpointHost,
+  type ChatModel,
+  type ChatParameters,
+} from './ChatModel';
 import ChatParametersButton from './ChatParametersButton';
 import DeploymentSelect, { DeploymentSelectProps } from './DeploymentSelect';
 import ModelSelect from './ModelSelect';
@@ -125,6 +129,9 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       fragment ChatHeader_Deployment on ModelDeployment {
         id
         entityId
+        metadata {
+          name
+        }
       }
     `,
     deploymentFrgmt,
@@ -231,6 +238,11 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         {!isEmpty(models) && (
           <ModelSelect
             models={models}
+            deploymentName={
+              customEndpointURL
+                ? getCustomEndpointHost(customEndpointURL)
+                : deployment?.metadata.name
+            }
             value={modelId}
             onChange={(modelId) => {
               startTransition(() => {

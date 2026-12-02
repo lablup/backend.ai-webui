@@ -520,6 +520,7 @@
     "DeleteChattingSession": "Xóa trò chuyện",
     "DeleteChattingSessionDescription": "Bạn sắp xóa chủ đề này. \nMột khi đã xóa, nó không thể được phục hồi. \nHãy tiến hành thận trọng.",
     "Deployment": "Triển khai",
+    "DeploymentModels": "Các mô hình của {{name}}",
     "DropFileHere": "Thả tập tin ở đây",
     "History": "Lịch sử",
     "NewChat": "Cuộc trò truyện mới",
