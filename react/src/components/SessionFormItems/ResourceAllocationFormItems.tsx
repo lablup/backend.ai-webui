@@ -592,6 +592,12 @@ const ResourceAllocationFormItems: React.FC<
                     <Form.Item
                       name={['resource', 'cpu']}
                       noStyle
+                      // A noStyle item has no label, so default messages would name the path ("resource,cpu").
+                      messageVariables={{
+                        label:
+                          mergedResourceSlots?.cpu?.human_readable_name ||
+                          'CPU',
+                      }}
                       // Shown under the number input instead (hasStatusUnderInput).
                       help={false}
                       rules={[
@@ -716,6 +722,9 @@ const ResourceAllocationFormItems: React.FC<
                           <Form.Item
                             name={['resource', 'mem']}
                             noStyle
+                            messageVariables={{
+                              label: t('session.launcher.Memory'),
+                            }}
                             // Shown under the number input instead (hasStatusUnderInput).
                             help={false}
                             rules={[
