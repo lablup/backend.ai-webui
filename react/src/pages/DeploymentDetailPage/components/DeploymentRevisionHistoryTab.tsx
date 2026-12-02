@@ -103,7 +103,7 @@ const availableRevisionSorterValues = [
 ] as const;
 
 const styles = stylex.create({
-  // Astryx Badge shrinks with an ellipsis by default; in the revision row the ID gives way instead.
+  // Astryx Badge shrinks with an ellipsis by default; the ID group (BAIFlex, flexShrink 0 unless set) gives way instead.
   statusBadge: { flexShrink: 0 },
 });
 
@@ -540,7 +540,12 @@ const DeploymentRevisionHistoryTab: React.FC<
         return (
           <BAINameActionCell
             title={
-              <BAIFlex gap="xs" align="center" wrap="nowrap">
+              <BAIFlex
+                gap="xs"
+                align="center"
+                wrap="nowrap"
+                style={{ flexShrink: 1 }}
+              >
                 <Link
                   onClick={() =>
                     setDrawerRevision({
@@ -557,7 +562,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                     ? `#${record.revisionNumber}`
                     : '-'}
                 </Link>
-                <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
+                <BAIFlex gap={0} align="center" style={{ flexShrink: 1 }}>
                   {'('}
                   <BAIId uuid={record.fieldId} />
                   {')'}

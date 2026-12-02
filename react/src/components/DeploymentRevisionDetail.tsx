@@ -257,7 +257,7 @@ const DeploymentRevisionDetail: React.FC<{
                   <BAIText>{`#${revision.revisionNumber}`}</BAIText>
                 ) : null}
                 {revision.id ? (
-                  <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
+                  <BAIFlex gap={0} align="center" style={{ flexShrink: 1 }}>
                     {'('}
                     <BAIId uuid={revision.fieldId} />
                     {')'}
