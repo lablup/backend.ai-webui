@@ -1317,7 +1317,7 @@
       "ShareWithUser": "Udostępnij użytkownikowi",
       "SharedFolderAlertDesc": "Jest to folder udostępniony zewnętrznie.",
       "SharedMountPermissionDesc": "Domyślne uprawnienie montowania dla odbiorców tego folderu. Odbiorca bez indywidualnego uprawnienia otrzymuje to uprawnienie. Twórca folderu zawsze otrzymuje odczyt i zapis.",
-      "SharedProjectFolderVisibleToMembers": "Projekt „{{projectName}}“ jest projektem ogólnym (innym niż Twój projekt osobisty), więc jego foldery widzą także pozostali członkowie projektu. Jeśli folder jest tylko dla Ciebie, utwórz go w swoim projekcie osobistym.",
+      "SharedProjectFolderVisibleToMembers": "Foldery w projekcie „{{projectName}}“ widzą także pozostali członkowie projektu. Jeśli folder jest tylko dla Ciebie, utwórz go w swoim projekcie osobistym.",
       "SharedUser": "Udostępniony użytkownik",
       "SharedUserDesc": "Tylko użytkownicy, którzy przyjęli zaproszenie, są wyświetlani na liście.\n\nUżytkownicy, którzy nadal są zapraszani, nie są wyświetlani.",
       "SharedUsersAndInvitationsDesc": "Użytkownicy, którzy przyjęli zaproszenie, oraz zaproszenia wciąż oczekujące na odpowiedź.",

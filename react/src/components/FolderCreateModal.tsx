@@ -526,49 +526,49 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                   layout="horizontal"
                 >
                   <BAIText data-testid="folder-create-target-project">
-                    {project.name}
+                    {project.id === personalProject?.id
+                      ? t('projectSelect.MyProject')
+                      : project.name}
                   </BAIText>
                 </BAIFormItem>
-                <Divider style={{ marginBottom: token('--spacing-6') }} />
+                <Form.Item hidden name={'group'} />
               </>
             ) : (
-              <>
-                <BAIFormItem
-                  label={t('data.folders.TargetProject')}
-                  name={'group'}
-                  layout="horizontal"
-                  required
-                  rules={[
-                    {
-                      required: true,
-                      message: t('data.folders.TargetProjectRequired'),
-                    },
-                  ]}
-                >
-                  {/* The Suspense boundary swallows BAIFormItem's injected
+              <BAIFormItem
+                label={t('data.folders.TargetProject')}
+                name={'group'}
+                layout="horizontal"
+                required
+                rules={[
+                  {
+                    required: true,
+                    message: t('data.folders.TargetProjectRequired'),
+                  },
+                ]}
+              >
+                {/* The Suspense boundary swallows BAIFormItem's injected
                     props, so the field value is written explicitly. */}
-                  <Suspense fallback={<BAISelect loading disabled />}>
-                    <ProjectSelectForAdminPage
-                      data-testid="folder-create-project-select"
-                      domain={baiClient._config.domainName}
-                      onSelectProject={(projectInfo) => {
-                        setSelectedProject({
-                          id: projectInfo.projectId,
-                          name: projectInfo.projectName,
-                        });
-                        formRef.current?.setFieldValue(
-                          'group',
-                          projectInfo.projectId,
-                        );
-                        formRef.current?.validateFields(['group']);
-                      }}
-                    />
-                  </Suspense>
-                </BAIFormItem>
-                {/* Match the 24px bottom margin form items carry (FR-3441). */}
-                <Divider style={{ marginBottom: token('--spacing-6') }} />
-              </>
+                <Suspense fallback={<BAISelect loading disabled />}>
+                  <ProjectSelectForAdminPage
+                    data-testid="folder-create-project-select"
+                    domain={baiClient._config.domainName}
+                    onSelectProject={(projectInfo) => {
+                      setSelectedProject({
+                        id: projectInfo.projectId,
+                        name: projectInfo.projectName,
+                      });
+                      formRef.current?.setFieldValue(
+                        'group',
+                        projectInfo.projectId,
+                      );
+                      formRef.current?.validateFields(['group']);
+                    }}
+                  />
+                </Suspense>
+              </BAIFormItem>
             )}
+            {/* Match the 24px bottom margin form items carry (FR-3441). */}
+            <Divider style={{ marginBottom: 'var(--spacing-6)' }} />
             <BAIFormItem
               label={t('data.Foldername')}
               name={'name'}
@@ -648,7 +648,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                 />
               </Suspense>
             </BAIFormItem>
-            {project !== null && <Form.Item hidden name={'group'} />}
 
             <Form.Item dependencies={['usage_mode']} noStyle>
               {({ getFieldValue }) => {

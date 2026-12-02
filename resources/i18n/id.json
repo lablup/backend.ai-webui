@@ -1317,7 +1317,7 @@
       "ShareWithUser": "Bagikan ke pengguna",
       "SharedFolderAlertDesc": "Ini adalah folder bersama secara eksternal.",
       "SharedMountPermissionDesc": "Izin mount default untuk penerima folder ini. Penerima tanpa izin individual mendapatkan izin ini. Pembuat folder selalu mendapatkan baca & tulis.",
-      "SharedProjectFolderVisibleToMembers": "Proyek \"{{projectName}}\" adalah proyek umum (bukan proyek pribadi Anda), sehingga foldernya juga dapat dilihat oleh anggota lain proyek tersebut. Jika folder hanya untuk Anda, buatlah di proyek pribadi Anda.",
+      "SharedProjectFolderVisibleToMembers": "Folder di proyek \"{{projectName}}\" juga dapat dilihat oleh anggota lain proyek tersebut. Jika folder hanya untuk Anda, buatlah di proyek pribadi Anda.",
       "SharedUser": "Pengguna bersama",
       "SharedUserDesc": "Hanya pengguna yang menerima undangan yang ditampilkan dalam daftar.\n\nPengguna yang masih mengundang tidak ditampilkan.",
       "SharedUsersAndInvitationsDesc": "Pengguna yang telah menerima undangan, dan undangan yang masih menunggu jawaban.",

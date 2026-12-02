@@ -205,6 +205,20 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     expect(operation.request.variables.input.name).toBe('contract-folder');
   });
 
+  it('shows the fixed project as the target', () => {
+    renderModal({ id: 'fixed-project-id', name: 'fixed-project-name' });
+    expect(
+      screen.getByTestId('folder-create-target-project'),
+    ).toHaveTextContent('fixed-project-name');
+  });
+
+  it('labels the personal project as "My Project" in the target row', () => {
+    renderModal({ id: 'personal-project-id', name: 'me' });
+    expect(
+      screen.getByTestId('folder-create-target-project'),
+    ).toHaveTextContent('projectSelect.MyProject');
+  });
+
   it('disables Create and points to the personal project without CREATE on the project', async () => {
     clientState.isSuperadmin = false;
     try {
