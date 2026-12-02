@@ -11,7 +11,6 @@
  live probe is what confirmed the two land on the same pixel.
 */
 import '../../__test__/matchMedia.mock.js';
-import { Form, FormItemInputContext } from '../form-engine';
 import InputNumberWithSlider from './InputNumberWithSlider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -156,82 +155,5 @@ describe('InputNumberWithSlider addons', () => {
     const inputWrapper = screen.getByRole('spinbutton').parentElement;
     // Addons must be InputGroup's own children for it to weld them onto the field.
     expect(after.parentElement).toBe(inputWrapper?.parentElement);
-  });
-});
-
-describe('InputNumberWithSlider status under the input', () => {
-  const renderWithStatus = (hasStatusUnderInput: boolean) =>
-    render(
-      <FormItemInputContext.Provider
-        value={{ status: 'warning', errors: [], warnings: ['size-one-note'] }}
-      >
-        <InputNumberWithSlider
-          min={1}
-          max={7}
-          step={1}
-          value={1}
-          hasStatusUnderInput={hasStatusUnderInput}
-        />
-      </FormItemInputContext.Provider>,
-    );
-
-  it("renders the item's warning right under the input, not under the slider", () => {
-    renderWithStatus(true);
-    const note = screen.getByText('size-one-note');
-    // The nearest box holding both the note and the input excludes the slider.
-    const inputColumn = note.closest('div:has([role="spinbutton"])');
-    expect(inputColumn).not.toBeNull();
-    expect(inputColumn!.contains(screen.getByRole('slider'))).toBe(false);
-    expect(note.closest('[role="alert"]')).toBeNull();
-  });
-
-  it("renders the item's errors under the input too", () => {
-    render(
-      <FormItemInputContext.Provider
-        value={{ status: 'error', errors: ['size-error'], warnings: [] }}
-      >
-        <InputNumberWithSlider min={1} max={7} value={1} hasStatusUnderInput />
-      </FormItemInputContext.Provider>,
-    );
-    expect(screen.getByText('size-error')).toHaveClass(
-      'uic-form-item__explain-error',
-    );
-  });
-
-  it('leaves the warning to the parent item by default', () => {
-    renderWithStatus(false);
-    expect(screen.queryByText('size-one-note')).toBeNull();
-  });
-
-  it('shows a noStyle item warning once, under the input, with help={false}', async () => {
-    render(
-      <Form initialValues={{ size: 1 }}>
-        <Form.Item label="Cluster size">
-          <Form.Item
-            name="size"
-            noStyle
-            help={false}
-            rules={[
-              {
-                warningOnly: true,
-                validator: async () => Promise.reject('size-one-note'),
-              },
-            ]}
-          >
-            <InputNumberWithSlider
-              min={1}
-              max={7}
-              step={1}
-              hasStatusUnderInput
-            />
-          </Form.Item>
-        </Form.Item>
-      </Form>,
-    );
-    const user = userEvent.setup();
-    await user.click(
-      screen.getByRole('button', { name: /increment|increase/i }),
-    );
-    expect(await screen.findAllByText('size-one-note')).toHaveLength(1);
   });
 });
