@@ -13,6 +13,7 @@ import WebUINavigate from './WebUINavigate';
 import React from 'react';
 
 export const DefaultMenuRedirect: React.FC = () => {
+  'use memo';
   const { defaultMenuPath } = useWebUIMenuItems();
   return <WebUINavigate to={defaultMenuPath} replace />;
 };

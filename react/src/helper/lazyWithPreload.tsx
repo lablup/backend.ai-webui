@@ -27,9 +27,11 @@ export function lazyWithPreload<T extends React.ComponentType<any>>(
       },
     ));
   const Lazy = React.lazy(preload);
+  const resolve = (): React.ComponentType<any> => loaded ?? Lazy;
   const Component: React.FC<React.ComponentProps<T>> = (props) => {
+    'use memo';
     // Chosen once per mount, so a remount never swaps the element type.
-    const [Resolved] = useState<React.ComponentType<any>>(() => loaded ?? Lazy);
+    const [Resolved] = useState(resolve);
     return <Resolved {...props} />;
   };
   return [Component, preload];

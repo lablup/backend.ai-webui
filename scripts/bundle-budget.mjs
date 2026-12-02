@@ -15,7 +15,7 @@ import { join, posix, resolve } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 // Measured 2026-12-02 on Vite 8.3.4 (#11566): 24 chunks, 2.18 MB raw,
-// 0.67 MB gzip, 0.56 MB brotli, once the login page stopped loading the
+// 0.68 MB gzip, 0.56 MB brotli, once the login page stopped loading the
 // authenticated shell and its initial chunks were grouped (main before it:
 // 158 chunks, 2.88 MB raw, 0.94 MB gzip). Each budget keeps the ~30% headroom
 // of the earlier ones (2.8 MB over 2.18 MB in 133 chunks on 2026-10-29,
@@ -24,7 +24,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 // react/vite-plugins/chunk-report.ts).
 export const BUDGET_BYTES = 2.8 * 1024 * 1024;
 // HTTP deployments get gzip, not brotli, so the compressed budget is gzip.
-export const GZIP_BUDGET_BYTES = 0.85 * 1024 * 1024;
+export const GZIP_BUDGET_BYTES = 0.88 * 1024 * 1024;
 // Over HTTP/1.1 (six connections per origin) the request count is the delay.
 export const CHUNK_BUDGET = 32;
 // `maximumFileSizeToCacheInBytes` in react/vite.config.ts.
@@ -72,14 +72,15 @@ function eagerChunks(dir, html) {
   return { entry, files: staticClosure(dir, [entry, ...preloads]) };
 }
 
-// Level 9 gzip and quality 11 brotli, as for precompressed assets.
+// Gzip at level 6, what the nginx image serves on the fly (`gzip_comp_level 6`);
+// brotli at quality 11 is reported as the precompressed best case, not budgeted.
 function sizes(dir, files) {
   return files.map((file) => {
     const code = readFileSync(join(dir, file));
     return {
       file,
       bytes: code.length,
-      gzipBytes: gzipSync(code, { level: 9 }).length,
+      gzipBytes: gzipSync(code, { level: 6 }).length,
       brotliBytes: brotliCompressSync(code, {
         params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
       }).length,

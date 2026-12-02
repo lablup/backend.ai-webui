@@ -13,7 +13,7 @@ import DevReviewRouteLabel, {
 import ErrorBoundaryWithNullFallback from './components/ErrorBoundaryWithNullFallback';
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
-import { LazyMainLayout } from './components/MainLayout/lazyMainLayout';
+import MainLayoutLoader from './components/MainLayout/MainLayoutLoader';
 import RouteDocumentTitle from './components/RouteDocumentTitle';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import StorageHostFetchErrorBoundary from './components/StorageHostFetchErrorBoundary';
@@ -1712,7 +1712,15 @@ export const routes: RouteObject[] = [
                 until MainLayout dispatches `main-layout-ready`. */}
             <Suspense fallback={null}>
               <AfterSignIn>
-                <LazyMainLayout />
+                <MainLayoutLoader />
+              </AfterSignIn>
+            </Suspense>
+            {/* Renders nothing unless WebMCP is on; its chunk waits for login. */}
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                <ErrorBoundaryWithNullFallback>
+                  <WebMCPGlobalTools />
+                </ErrorBoundaryWithNullFallback>
               </AfterSignIn>
             </Suspense>
             <ErrorBoundaryWithNullFallback>
@@ -1721,12 +1729,6 @@ export const routes: RouteObject[] = [
             <ErrorBoundaryWithNullFallback>
               <RouteDocumentTitle />
             </ErrorBoundaryWithNullFallback>
-            {/* Suspends until login; renders nothing unless WebMCP is on. */}
-            <Suspense fallback={null}>
-              <ErrorBoundaryWithNullFallback>
-                <WebMCPGlobalTools />
-              </ErrorBoundaryWithNullFallback>
-            </Suspense>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
                 plugin. Built bundles: only where VITE_REVIEW_OVERLAY_BUILD
