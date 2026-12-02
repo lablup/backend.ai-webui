@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Kloonaa kansio",
       "CloneFolder": "Kloonattu kansio",
       "Cloneable": "Kloonattavissa",
-      "ConfirmCreateFolderVisibleToMembers": "Luomasi kansio näkyy muille jäsenille. Haluatko varmasti luoda sen?",
+      "ConfirmCreateFolderVisibleToMembers": "Luomasi kansio näkyy projektin {{projectName}} muille jäsenille. Haluatko varmasti luoda sen tähän projektiin?",
       "Control": "Valvonta",
       "CreateModelFolderOnlyInExclusiveProject": "Malliprojektin kansiot voidaan luoda vain Model Store - Exclusive -projekteihin.",
       "CreatedAt": "Luotu jhk",

@@ -1209,7 +1209,7 @@
       "CloneAFolder": "克隆文件夾",
       "CloneFolder": "克隆文件夹",
       "Cloneable": "可克隆",
-      "ConfirmCreateFolderVisibleToMembers": "建立的資料夾將對其他成員可見。確定要建立嗎？",
+      "ConfirmCreateFolderVisibleToMembers": "建立的資料夾將對 {{projectName}} 專案的其他成員可見。確定要在此專案中建立嗎？",
       "Control": "控制",
       "CreateModelFolderOnlyInExclusiveProject": "模型項目文件夾只能在模型商店的獨家項目中創建。",
       "CreatedAt": "創建在",

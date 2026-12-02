@@ -517,7 +517,19 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             // labels against the control column. Measurements: QA-FINDINGS Q-26.
             labelAlign="left"
           >
-            {project === null && (
+            {project !== null ? (
+              <>
+                <BAIFormItem
+                  label={t('data.folders.TargetProject')}
+                  layout="horizontal"
+                >
+                  <BAIText data-testid="folder-create-target-project">
+                    {project.name}
+                  </BAIText>
+                </BAIFormItem>
+                <Divider style={{ marginBottom: token('--spacing-6') }} />
+              </>
+            ) : (
               <>
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
@@ -807,7 +819,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       >
         <VStack align="stretch" gap={3}>
           <BAIText>
-            {t('data.folders.ConfirmCreateFolderVisibleToMembers')}
+            {t('data.folders.ConfirmCreateFolderVisibleToMembers', {
+              projectName: effectiveProject?.name,
+            })}
           </BAIText>
           <BAICheckboxInput
             value={dontAskAgain}

@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Einen Ordner klonen",
       "CloneFolder": "Ordner klonen",
       "Cloneable": "klonbar",
-      "ConfirmCreateFolderVisibleToMembers": "Der erstellte Ordner ist für andere Mitglieder sichtbar. Möchten Sie ihn wirklich erstellen?",
+      "ConfirmCreateFolderVisibleToMembers": "Der erstellte Ordner ist für andere Mitglieder des Projekts {{projectName}} sichtbar. Möchten Sie ihn wirklich in diesem Projekt erstellen?",
       "Control": "Steuerung",
       "CreateModelFolderOnlyInExclusiveProject": "Modellprojektordner können nur in Model Store -Exclusive -Projekten erstellt werden.",
       "CreatedAt": "Erstellt at",

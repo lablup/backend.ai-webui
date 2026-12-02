@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Klon folder",
       "CloneFolder": "Klon folder",
       "Cloneable": "Boleh diklon",
-      "ConfirmCreateFolderVisibleToMembers": "Folder yang anda cipta akan kelihatan kepada ahli lain. Adakah anda pasti mahu menciptanya?",
+      "ConfirmCreateFolderVisibleToMembers": "Folder yang anda cipta akan kelihatan kepada ahli lain projek {{projectName}}. Adakah anda pasti mahu menciptanya dalam projek ini?",
       "Control": "Kawal",
       "CreateModelFolderOnlyInExclusiveProject": "Folder projek model hanya boleh dibuat dalam projek eksklusif kedai model.",
       "CreatedAt": "Dicipta di",

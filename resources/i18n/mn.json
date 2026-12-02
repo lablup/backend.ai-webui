@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Фолдерыг хуул",
       "CloneFolder": "Фолдерыг хувилах",
       "Cloneable": "Хуулбарлах боломжтой",
-      "ConfirmCreateFolderVisibleToMembers": "Үүсгэсэн хавтас бусад гишүүдэд харагдана. Үнэхээр үүсгэх үү?",
+      "ConfirmCreateFolderVisibleToMembers": "Үүсгэсэн хавтас {{projectName}} төслийн бусад гишүүдэд харагдана. Энэ төсөлд үнэхээр үүсгэх үү?",
       "Control": "Хяналт",
       "CreateModelFolderOnlyInExclusiveProject": "Загвар төслийн фолдеруудыг зөвхөн загвар дэлгүүрийн онцгой төсөлд бий болгож болно.",
       "CreatedAt": "Бүтэмж дээр бүтсэн",

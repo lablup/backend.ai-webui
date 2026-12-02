@@ -1196,7 +1196,7 @@
       "CloneAFolder": "Clone folder",
       "CloneFolder": "Clone folder",
       "Cloneable": "Cloneable",
-      "ConfirmCreateFolderVisibleToMembers": "Other members of this project will also be able to see this folder. Do you want to create it in this project?",
+      "ConfirmCreateFolderVisibleToMembers": "Other members of the {{projectName}} project will also be able to see this folder. Do you want to create it in this project?",
       "Control": "Controls",
       "CreateModelFolderOnlyInExclusiveProject": "Model project folders can only be created in model-store–exclusive projects.",
       "CreatedAt": "Created At",

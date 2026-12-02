@@ -1206,7 +1206,7 @@
       "CloneAFolder": "โคลนโฟลเดอร์",
       "CloneFolder": "โคลนโฟลเดอร์",
       "Cloneable": "สามารถโคลนได้",
-      "ConfirmCreateFolderVisibleToMembers": "โฟลเดอร์ที่คุณสร้างจะมองเห็นได้โดยสมาชิกคนอื่น ต้องการสร้างจริงหรือไม่",
+      "ConfirmCreateFolderVisibleToMembers": "โฟลเดอร์ที่คุณสร้างจะมองเห็นได้โดยสมาชิกคนอื่นในโปรเจกต์ {{projectName}} ต้องการสร้างในโปรเจกต์นี้จริงหรือไม่",
       "Control": "ควบคุม",
       "CreateModelFolderOnlyInExclusiveProject": "โมเดลโฟลเดอร์โครงการสามารถสร้างขึ้นได้ในโครงการโมเดล - โครงการพิเศษเท่านั้น",
       "CreatedAt": "สร้างขึ้นที่",
