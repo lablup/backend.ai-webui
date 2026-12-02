@@ -278,12 +278,6 @@ const ITEMS = ['allocationPreset', ['resource', 'acceleratorType']];
 const itemOf = (element: HTMLElement) =>
   element.closest('[data-uic-field-item]')?.getAttribute('data-uic-field-item');
 
-// The accelerator's messages render under its input, inside the labelled item
-// that wraps its `noStyle` named field, so match that item's label.
-const itemLabelOf = (element: HTMLElement) =>
-  element.closest('.uic-form-item')?.querySelector('.uic-form-item__label')
-    ?.textContent;
-
 // Wait for the data to land, then validate both items explicitly so the
 // assertions follow a completed validation, not a timer.
 const validate = async (form: FormInstance) => {
@@ -299,11 +293,7 @@ const expectOneErrorOn = async (form: FormInstance, item: string) => {
   await waitFor(() => {
     const errors = screen.getAllByText(ERROR_KEY);
     expect(errors).toHaveLength(1);
-    if (item === 'resource_accelerator') {
-      expect(itemLabelOf(errors[0])).toBe('session.launcher.AIAccelerator');
-    } else {
-      expect(itemOf(errors[0])).toBe(item);
-    }
+    expect(itemOf(errors[0])).toBe(item);
   });
 };
 
@@ -416,7 +406,7 @@ describe('caller accelerator rules (extraAcceleratorRules)', () => {
       initialTp: '2',
     });
     const warning = await screen.findByText(WARNING);
-    expect(itemLabelOf(warning)).toBe('session.launcher.AIAccelerator');
+    expect(itemOf(warning)).toBe('resource_accelerator');
   });
 
   it('free mode: reports on the accelerator item and follows a TP-only edit', async () => {
@@ -426,7 +416,7 @@ describe('caller accelerator rules (extraAcceleratorRules)', () => {
 
     await setTp('2');
     const warning = await screen.findByText(WARNING);
-    expect(itemLabelOf(warning)).toBe('session.launcher.AIAccelerator');
+    expect(itemOf(warning)).toBe('resource_accelerator');
 
     await setTp('1');
     await waitFor(() => expect(screen.queryByText(WARNING)).toBeNull());

@@ -60,12 +60,6 @@ export const docs = {
         'Hides the slider column with `visibility: hidden` and zero height, leaving only the number field visible. The column is still in the layout.',
     },
     {
-      name: 'hasStatusUnderInput',
-      type: 'boolean',
-      description:
-        "Renders the surrounding Form.Item's errors and warnings right under the number field, inside its column, in Form.Item's help style. Give the `noStyle` Form.Item `help={false}` so the messages do not also appear under its parent item.",
-    },
-    {
       name: 'warn',
       type: 'string',
       description:

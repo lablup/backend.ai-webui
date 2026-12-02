@@ -160,23 +160,21 @@ describe('InputNumberWithSlider addons', () => {
 });
 
 describe('InputNumberWithSlider status under the input', () => {
-  it('shows a noStyle item warning once, in the input column, with help={false}', async () => {
-    render(
+  it('shows the item warning once, under the input row, and keeps the item status', async () => {
+    const { container } = render(
       <Form initialValues={{ size: 1 }}>
-        <Form.Item label="Cluster size">
-          <Form.Item
-            name="size"
-            noStyle
-            help={false}
-            rules={[
-              {
-                warningOnly: true,
-                validator: async () => Promise.reject('size-one-note'),
-              },
-            ]}
-          >
-            <InputNumberWithSlider min={1} max={7} step={1} />
-          </Form.Item>
+        <Form.Item
+          label="Cluster size"
+          name="size"
+          help=""
+          rules={[
+            {
+              warningOnly: true,
+              validator: async () => Promise.reject('size-one-note'),
+            },
+          ]}
+        >
+          <InputNumberWithSlider min={1} max={7} step={1} />
         </Form.Item>
       </Form>,
     );
@@ -184,9 +182,14 @@ describe('InputNumberWithSlider status under the input', () => {
     await user.click(screen.getByRole('button', { name: /increment/i }));
     const notes = await screen.findAllByText('size-one-note');
     expect(notes).toHaveLength(1);
-    // The nearest box holding both the note and the input excludes the slider.
-    const inputColumn = notes[0].closest('div:has([role="spinbutton"])');
-    expect(inputColumn).not.toBeNull();
-    expect(inputColumn!.contains(screen.getByRole('slider'))).toBe(false);
+    // Outside the input/slider row, so the slider stays centred on the input.
+    const row = screen
+      .getByRole('slider')
+      .closest('div:has([role="spinbutton"])');
+    expect(row).not.toBeNull();
+    expect(row!.contains(notes[0])).toBe(false);
+    expect(
+      container.querySelector('.uic-form-item')?.getAttribute('data-status'),
+    ).toBe('warning');
   });
 });

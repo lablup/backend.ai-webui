@@ -396,37 +396,32 @@ const ParameterControl: React.FC<ParameterControlProps> = ({
       const step = param.slider?.step ?? 1;
       return (
         <Form.Item
+          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
+          // InputNumberWithSlider shows the messages under its input; "" keeps the item's status.
+          help=""
           label={label}
           tooltip={tooltip}
           style={formItemStyle}
           required={isRequired}
+          rules={requiredRules}
+          getValueFromEvent={touchOnChange}
         >
-          <Form.Item
-            name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-            noStyle
-            // InputNumberWithSlider shows the messages under its input.
-            help={false}
-            messageVariables={{ label }}
-            rules={requiredRules}
-            getValueFromEvent={touchOnChange}
-          >
-            <InputNumberWithSlider
-              min={min}
-              max={max}
-              step={step}
-              allowClear={!isRequired}
-              onChange={onTouch}
-              inputContainerMinWidth={190}
-              inputNumberProps={{ placeholder: defaultPlaceholder }}
-              style={{ opacity: controlOpacity, transition: controlTransition }}
-              sliderProps={{
-                marks: {
-                  [min]: min,
-                  [max]: max,
-                },
-              }}
-            />
-          </Form.Item>
+          <InputNumberWithSlider
+            min={min}
+            max={max}
+            step={step}
+            allowClear={!isRequired}
+            onChange={onTouch}
+            inputContainerMinWidth={190}
+            inputNumberProps={{ placeholder: defaultPlaceholder }}
+            style={{ opacity: controlOpacity, transition: controlTransition }}
+            sliderProps={{
+              marks: {
+                [min]: min,
+                [max]: max,
+              },
+            }}
+          />
         </Form.Item>
       );
     }
