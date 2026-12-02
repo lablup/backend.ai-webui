@@ -31,7 +31,6 @@
     `fallbackToAuto` is what resets it.
 */
 import { AgentSelectPaginatedQuery } from '../__generated__/AgentSelectPaginatedQuery.graphql';
-import { useLazyPaginatedQuery } from '../hooks/usePaginatedQuery';
 import {
   BAIComplexSelect,
   BAIFlex,
@@ -42,6 +41,7 @@ import {
   type BAIComplexSelectValue,
   type BAILabeledValue,
   useControllableValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, {
