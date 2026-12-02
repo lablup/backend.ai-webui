@@ -90,9 +90,9 @@ data can be preserved even after users ends the compute session.
 
 <a id="using-automount-folder"></a>
 
-## Configure a compute session environment using an automount folder
+## Configure a compute session environment using an auto-mounted folder
 
-If a new program or library is required that is not pre-installed in a compute session, a Storage folder attribute and [automount folder](#automount-folder),
+If a new program or library is required that is not pre-installed in a compute session, a storage folder with [auto-mount](#automount-folder) configured,
 which is independent of the compute session lifecycle, can be used to install the package.
 Configure a consistent environment regardless of the type of compute session.
 
@@ -101,9 +101,9 @@ Configure a consistent environment regardless of the type of compute session.
 
 ### Install Python packages via pip
 
-Creating a folder named `.local` allows a user to install Python user packages in same folder.
-`pip` by default installs the packages in the `.local` folder under the user's home folder
-(Please note that automount folder is mounted under user's home folder).
+`pip` by default installs user packages in the `.local` folder under the user's home folder.
+To preserve those packages across sessions, create a storage folder, turn on **Auto-mount settings** in the creation dialog,
+and set the **Mount path** to `/home/work/.local`.
 So, to keep a Python package called `tqdm` installed at all times, regardless of the computing environment,
 a command like the following could be issued from the terminal:
 
@@ -111,8 +111,8 @@ a command like the following could be issued from the terminal:
 pip install tqdm
 ```
 
-After that, when a new compute session is created, the `.local` folder where the `tqdm` package
-is installed is automatically mounted, so users can use it without reinstalling the `tqdm` package.
+After that, every new compute session mounts that folder at `/home/work/.local`,
+so users can use the `tqdm` package without reinstalling it.
 
 :::note
 When using multiple Python versions or sessions with different Python versions, packages may have compatibility issues.
@@ -130,8 +130,9 @@ For security reasons, `sudo` and `root` accesses are blocked by default in Backe
 
 Homebrew can be configured as follows:
 
-- Create `.linuxbrew` folder in Data & Storage page.
-- Create a compute session (`.linuxbrew` folder is automatically mounted at
+- Create a storage folder on the Data page with an auto-mount whose **Mount path** is
+  `/home/linuxbrew/.linuxbrew`.
+- Create a compute session (the folder is automatically mounted at
   `/home/linuxbrew/.linuxbrew`).
 - Install Homebrew in the compute session, if not yet installed.
 
@@ -145,5 +146,5 @@ Homebrew can be configured as follows:
    $ hello
    Hello, world!
    ```
-`brew` installs packages under `/home/linuxbrew/.linuxbrew` which is automatically mounted when `.linuxbrew` folder exists.
-So, if an automount folder named ''.linuxbrew'' is created, the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.
+`brew` installs packages under `/home/linuxbrew/.linuxbrew`, which is where the auto-mounted folder appears.
+So the Homebrew packages previously installed can be used again, even if the compute session is deleted and a new compute session is created.
