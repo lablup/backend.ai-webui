@@ -4072,14 +4072,15 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Seçili kaynak grupları bu depolama proxy'lerini artık SFTP için kullanmayacak: <code>{{proxies}}</code>. Devam edilsin mi?",
     "ConfirmRemoveSFTPProxiesTitle": "SFTP Depolama Proxy'si ayarı kaldırılsın mı?",
-    "FailedToLoadSFTPStorageProxies": "SFTP depolama proxy'leri yüklenemedi",
+    "FailedToLoadStorageProxyList": "Depolama proxy listesi yüklenemedi.",
     "FailedToUpdateSFTPResourceGroups": "SFTP kaynak grupları güncellenemedi.",
     "FollowingResourceGroupsWillBeConfigured": "Aşağıdaki kaynak grupları güncellenecektir:",
     "SFTPResourceGroupsUpdated": "SFTP kaynak grupları güncellendi.",
     "SFTPStorageProxies": "SFTP Depolama Proxy'leri",
     "SFTPStorageProxiesDescription": "Bu kaynak grubundaki kullanıcılar SFTP ile klasörlerine dosya aktarırken kullanılan depolama proxy'leri.",
-    "SFTPStorageProxiesNotSaved": "SFTP depolama proxy ayarları yüklenmediği için kaydedilmedi.",
-    "SFTPStorageProxiesNotSavedDesc": "SFTP depolama proxy'leri kaydedilmeyecek. Yeniden yükleyip tekrar kaydedin."
+    "SFTPStorageProxiesLoadFailedHelp": "SFTP depolama proxy'leri yüklenemediği için kaydetmek onları değiştirmez.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP depolama proxy'leri yüklenemedi. Yeniden denemek için listeyi yenileyin.",
+    "SFTPStorageProxiesNotSaved": "SFTP depolama proxy ayarları yüklenmediği için kaydedilmedi."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Etkin",

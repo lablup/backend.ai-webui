@@ -29,6 +29,11 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const testState = vi.hoisted(() => ({
+  isSuperadmin: false,
+  sftpProxyMap: {} as Record<string, unknown>,
+}));
+
 vi.mock('../../../hooks', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../../../hooks')>();
@@ -36,7 +41,7 @@ vi.mock('../../../hooks', async (importOriginal) => {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       _config: { domainName: 'default' },
-      is_superadmin: false,
+      is_superadmin: testState.isSuperadmin,
       isManagerVersionCompatibleWith: () => true,
     }),
   };
@@ -46,9 +51,27 @@ vi.mock('../../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));
 
-vi.mock('../../../hooks/useSFTPResourceGroups', () => ({
-  useSFTPProxyResourceGroupsQuery: () => ({ data: {} }),
-}));
+vi.mock('../../../hooks/useSFTPResourceGroups', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<
+      typeof import('../../../hooks/useSFTPResourceGroups')
+    >();
+  return {
+    ...originalModule,
+    useSFTPProxyResourceGroupsQuery: () => testState.sftpProxyMap,
+  };
+});
+
+beforeEach(() => {
+  testState.isSuperadmin = false;
+  testState.sftpProxyMap = {
+    data: {},
+    error: null,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(() => Promise.resolve()),
+  };
+});
 
 // The drawer reports a saved edit through `onRequestRefetch`; the stub stands
 // in for its setting modal closing with success.
@@ -175,5 +198,67 @@ describe('ResourceGroupList refresh after a change', () => {
       { description: 'new description', isActive: true },
     ]);
     expect(await screen.findByText('new description')).toBeInTheDocument();
+  });
+});
+
+describe('ResourceGroupList SFTP storage proxy column (superadmin)', () => {
+  beforeEach(() => {
+    testState.isSuperadmin = true;
+  });
+
+  it("shows each group's proxies from the map", async () => {
+    testState.sftpProxyMap = {
+      ...testState.sftpProxyMap,
+      data: { local: ['rg-a'], 'nfs-1': ['rg-b'] },
+    };
+    const environment = createMockEnvironment();
+    renderList(environment);
+    await resolveListQuery(environment, [
+      { description: 'group a', isActive: true },
+    ]);
+
+    expect(await screen.findByText('local')).toBeInTheDocument();
+    expect(screen.queryByText('nfs-1')).not.toBeInTheDocument();
+  });
+
+  it('marks the cell with an error icon, not "-", when the map fails', async () => {
+    testState.sftpProxyMap = {
+      ...testState.sftpProxyMap,
+      data: undefined,
+      isError: true,
+      error: { message: 'etcd unavailable' },
+    };
+    const environment = createMockEnvironment();
+    renderList(environment);
+    await resolveListQuery(environment, [
+      { description: 'group a', isActive: true },
+    ]);
+
+    expect(
+      await screen.findByRole('button', {
+        name: /storageProxy\.SFTPStorageProxiesLoadFailedTooltip/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('refetches the map with the list refresh, including the one from the drawer', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    renderList(environment);
+    await resolveListQuery(environment, [
+      { description: 'group a', isActive: true },
+    ]);
+    const refetch = testState.sftpProxyMap.refetch as ReturnType<typeof vi.fn>;
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /BAIFetchKeyButton\.Refresh|^Refresh$/,
+      }),
+    );
+    expect(refetch).toHaveBeenCalledTimes(1);
+
+    await user.click(await screen.findByRole('button', { name: 'rg-a' }));
+    await user.click(await screen.findByText('save-in-drawer'));
+    expect(refetch).toHaveBeenCalledTimes(2);
   });
 });

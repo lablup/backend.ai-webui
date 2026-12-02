@@ -18,11 +18,14 @@ import {
 import {
   computeProxyDelta,
   proxiesServingGroups,
-  useSFTPProxyResourceGroupsQuery,
+  type SFTPProxyMapState,
   useSFTPResourceGroups,
 } from '../../../hooks/useSFTPResourceGroups';
 import { ScalingGroupOpts } from './ResourceGroupList';
-import { ErrorState } from '@lablup/ui-common';
+import {
+  SFTPStorageProxyMapErrorField,
+  SFTPStorageProxySelectField,
+} from './SFTPStorageProxyFields';
 import { Grid } from '@lablup/ui-common/Grid';
 import {
   BAICard,
@@ -31,7 +34,6 @@ import {
   BAIModalProps,
   BAIQuestionIconWithTooltip,
   BAISkeleton,
-  BAIStorageProxySelect,
   omitNullAndUndefinedFields,
   useBAILogger,
   BAIMultiSelector,
@@ -43,7 +45,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useDeferredValue, useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -59,15 +61,17 @@ type FormInputType = {
   // seeds null when the stored value is absent.
   pendingTimeout: number | null;
   retriesToSkip: number | null;
-  // Both are undefined until their Form.Items register (behind the SFTP map
-  // load and the proxy-options Suspense). The baseline registers with the
-  // select, so the save delta starts from the same map the prefill came from.
+  // Undefined when the field never registered (the map or the proxy options
+  // failed to load). The baseline registers with the select, so the save delta
+  // starts from the value the user saw.
   sftpProxies: string[] | undefined;
   sftpProxiesBaseline: string[] | undefined;
 };
 
 interface ResourceGroupCreateModalProps extends BAIModalProps {
   resourceGroupFrgmt?: ResourceGroupSettingModalFragment$key | null | undefined;
+  /** The list's read of the SFTP proxy map; edit mode prefills from it. */
+  sftpProxyMap?: SFTPProxyMapState;
   onRequestClose?: (success: boolean) => void;
 }
 
@@ -80,6 +84,7 @@ const SCHEDULER_OPT_FIELDS = [
 
 const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
   resourceGroupFrgmt,
+  sftpProxyMap,
   onRequestClose,
   ...modalProps
 }) => {
@@ -108,27 +113,26 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
     resourceGroupFrgmt,
   );
 
-  // Superadmin-only SFTP proxy membership, read from etcd without suspending
-  // (gated on a deferred `open`). The field waits for this mount's first fetch,
-  // so the prefill is not a stale cache; later refetches keep it registered.
-  const deferredOpen = useDeferredValue(modalProps.open);
-  const {
-    data: proxyResourceGroups,
-    isFetching: isSftpMapFetching,
-    isFetchedAfterMount: isSftpMapFetchedAfterMount,
-    isError: isSftpMapError,
-    refetch: refetchSftpMap,
-  } = useSFTPProxyResourceGroupsQuery({
-    enabled: baiClient.is_superadmin && !!deferredOpen,
-  });
+  // Edit mode prefills from the list's SFTP map; create mode starts empty.
+  const needsSftpMap = baiClient.is_superadmin && !!resourceGroup;
+  const sftpMap = sftpProxyMap?.data;
+  const isSftpMapError = !sftpProxyMap || sftpProxyMap.isError;
+  const isSftpMapUsable = sftpMap !== undefined && !isSftpMapError;
   const currentSftpProxies = proxiesServingGroups(
-    proxyResourceGroups,
+    sftpMap,
     resourceGroup?.name ? [resourceGroup.name] : [],
   );
-  const hasSftpMap = proxyResourceGroups !== undefined;
-  const isSftpMapLoading =
-    (!hasSftpMap && (!isSftpMapError || isSftpMapFetching)) ||
-    (!isSftpMapFetchedAfterMount && isSftpMapFetching);
+  // Latched: the field registers its prefill once, and a later failed refetch
+  // leaves it editable, since its save baseline is already frozen.
+  const [isSftpFieldReady, setIsSftpFieldReady] = useState(
+    !needsSftpMap || isSftpMapUsable,
+  );
+  if (!isSftpFieldReady && isSftpMapUsable) {
+    setIsSftpFieldReady(true);
+  }
+  // Hold the save while a fetch could still bring the field in.
+  const isSftpMapPending =
+    !isSftpFieldReady && (!isSftpMapError || !!sftpProxyMap?.isFetching);
 
   // TODO(needs-backend): lablup/backend.ai#16372, lablup/backend.ai#16373 the V2 resource group
   // inputs have no `scheduler_opts`; move create/update to `adminCreateResourceGroupV2` / `updateResourceGroup` then.
@@ -209,7 +213,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
           isInFlightCommitAssociateDomain ||
           isInFlightCommitUpdateResourceGroup ||
           // A failed map skips only the proxy sync (with a warning on save).
-          (baiClient.is_superadmin && isSftpMapLoading),
+          isSftpMapPending,
       }}
       onOk={() => {
         formRef.current
@@ -431,42 +435,21 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
             />
           </BAIFormItem>
           {baiClient.is_superadmin ? (
-            !hasSftpMap && isSftpMapError && !isSftpMapFetching ? (
-              <BAIFormItem label={t('storageProxy.SFTPStorageProxies')}>
-                <ErrorState
-                  tone="warning"
-                  title={t('storageProxy.FailedToLoadSFTPStorageProxies')}
-                  message={t('storageProxy.SFTPStorageProxiesNotSavedDesc')}
-                  primaryAction={{
-                    label: t('button.Retry'),
-                    onClick: () => {
-                      refetchSftpMap();
-                    },
-                  }}
-                />
-              </BAIFormItem>
-            ) : !hasSftpMap || isSftpMapLoading ? (
+            isSftpFieldReady ? (
+              <SFTPStorageProxySelectField
+                name="sftpProxies"
+                baselineName="sftpProxiesBaseline"
+                initialValue={currentSftpProxies}
+              />
+            ) : isSftpMapError ? (
+              <SFTPStorageProxyMapErrorField
+                proxies={currentSftpProxies}
+                onRefresh={sftpProxyMap?.refetch}
+              />
+            ) : (
               <BAIFormItem label={t('storageProxy.SFTPStorageProxies')}>
                 <BAISkeleton variant="input" />
               </BAIFormItem>
-            ) : (
-              // Suspense wraps the Form.Items (not the select, which would break
-              // the value binding): BAIStorageProxySelect's options query suspends.
-              <Suspense fallback={<BAISkeleton variant="input" />}>
-                <BAIFormItem
-                  hidden
-                  name="sftpProxiesBaseline"
-                  initialValue={currentSftpProxies}
-                />
-                <BAIFormItem
-                  label={t('storageProxy.SFTPStorageProxies')}
-                  name="sftpProxies"
-                  initialValue={currentSftpProxies}
-                  tooltip={t('storageProxy.SFTPStorageProxiesDescription')}
-                >
-                  <BAIStorageProxySelect mode="multiple" allowClear />
-                </BAIFormItem>
-              </Suspense>
             )
           ) : null}
           {/* antd Row + Col span={12}×2 → Grid columns={2} (MAPPING §3.9 R2:

@@ -4059,14 +4059,15 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "The selected resource groups will no longer use these storage proxies for SFTP: <code>{{proxies}}</code>. Continue?",
     "ConfirmRemoveSFTPProxiesTitle": "Remove SFTP storage proxy setting?",
-    "FailedToLoadSFTPStorageProxies": "Couldn't load the SFTP storage proxies",
+    "FailedToLoadStorageProxyList": "Couldn't load the storage proxy list.",
     "FailedToUpdateSFTPResourceGroups": "Failed to update SFTP resource groups.",
     "FollowingResourceGroupsWillBeConfigured": "The following resource groups will be edited:",
     "SFTPResourceGroupsUpdated": "SFTP resource groups updated.",
     "SFTPStorageProxies": "SFTP Storage Proxies",
     "SFTPStorageProxiesDescription": "Storage proxies used when users in this resource group transfer files to their folders over SFTP.",
-    "SFTPStorageProxiesNotSaved": "SFTP storage proxy settings were not loaded, so they were not saved.",
-    "SFTPStorageProxiesNotSavedDesc": "SFTP storage proxies won't be saved until they load. Retry, then save."
+    "SFTPStorageProxiesLoadFailedHelp": "Couldn't load the SFTP storage proxies, so saving won't change them.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Couldn't load the SFTP storage proxies. Refresh the list to try again.",
+    "SFTPStorageProxiesNotSaved": "SFTP storage proxy settings were not loaded, so they were not saved."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Enabled",
