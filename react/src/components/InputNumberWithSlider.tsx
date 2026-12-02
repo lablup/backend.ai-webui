@@ -10,12 +10,13 @@
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
 */
+import { FormItemInputContext } from '../form-engine';
 import useControllableState_deprecated from '../hooks/useControllableState';
 import './InputNumberWithSlider.css';
 import { InputGroup } from '@lablup/ui-common/InputGroup';
 import { BAIFlex, BAINumberInput, BAISlider } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -81,6 +82,11 @@ interface InputNumberWithSliderBaseProps {
    * surfaced here so a call site can name the field it sits under.
    */
   label?: string;
+  /**
+   * Show the field's errors and warnings right under the number input. Give the
+   * `noStyle` Form.Item `help={false}` so they do not also bubble to its parent.
+   */
+  hasStatusUnderInput?: boolean;
 }
 
 type InputNumberWithSliderProps = InputNumberWithSliderBaseProps &
@@ -139,10 +145,14 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   style,
   label,
   allowClear,
+  hasStatusUnderInput,
   ...otherProps
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { errors = [], warnings = [] } = useContext(FormItemInputContext);
+  const hasStatusMessages =
+    hasStatusUnderInput && (errors.length > 0 || warnings.length > 0);
   const [value, setValue] = useControllableState_deprecated(otherProps);
 
   // `'empty'` renders the control as disabled with no value, handle, or marks.
@@ -267,6 +277,21 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           />
           {inputNumberProps?.addonAfter}
         </InputGroup>
+        {hasStatusMessages && (
+          // Form.Item's help style, without the role="alert" of Form.ErrorList.
+          <div className="uic-form-item__explain">
+            {_.map(errors, (message, i) => (
+              <div key={`e-${i}`} className="uic-form-item__explain-error">
+                {message}
+              </div>
+            ))}
+            {_.map(warnings, (message, i) => (
+              <div key={`w-${i}`} className="uic-form-item__explain-warning">
+                {message}
+              </div>
+            ))}
+          </div>
+        )}
       </BAIFlex>
       <BAIFlex direction="column" align="stretch" style={{ flex: 3 }}>
         {/* The positioning context the marks overlay is measured against. The

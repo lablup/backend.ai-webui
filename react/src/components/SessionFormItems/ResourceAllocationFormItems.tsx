@@ -1420,8 +1420,9 @@ const ResourceAllocationFormItems: React.FC<
                   return (
                     <Form.Item
                       name={'cluster_size'}
-                      // Its own item (not noStyle), so its warning-only messages render right under this control.
-                      style={{ marginBottom: 0 }}
+                      noStyle
+                      // Shown under the number input instead (hasStatusUnderInput).
+                      help={false}
                       required
                       dependencies={[
                         ['resource', 'cpu'],
@@ -1473,6 +1474,7 @@ const ResourceAllocationFormItems: React.FC<
                       ]}
                     >
                       <InputNumberWithSlider
+                        hasStatusUnderInput
                         inputContainerMinWidth={190}
                         min={1}
                         step={1}
