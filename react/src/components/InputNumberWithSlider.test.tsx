@@ -190,6 +190,19 @@ describe('InputNumberWithSlider status under the input', () => {
     expect(note.closest('[role="alert"]')).toBeNull();
   });
 
+  it("renders the item's errors under the input too", () => {
+    render(
+      <FormItemInputContext.Provider
+        value={{ status: 'error', errors: ['size-error'], warnings: [] }}
+      >
+        <InputNumberWithSlider min={1} max={7} value={1} hasStatusUnderInput />
+      </FormItemInputContext.Provider>,
+    );
+    expect(screen.getByText('size-error')).toHaveClass(
+      'uic-form-item__explain-error',
+    );
+  });
+
   it('leaves the warning to the parent item by default', () => {
     renderWithStatus(false);
     expect(screen.queryByText('size-one-note')).toBeNull();
