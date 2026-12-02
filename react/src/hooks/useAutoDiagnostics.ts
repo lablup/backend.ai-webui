@@ -3,29 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DiagnosticResult } from '../types/diagnostics';
+import {
+  type BadgeSeverity,
+  diagnosticsBadgeSeverityAtom,
+} from './diagnosticsBadgeSeverity';
 import { useCspDiagnostics } from './useCspDiagnostics';
 import { useEndpointDiagnostics } from './useEndpointDiagnostics';
 import { useStorageProxyDiagnostics } from './useStorageProxyDiagnostics';
 import { useWebServerConfigDiagnostics } from './useWebServerConfigDiagnostics';
-import { atom, useAtomValue, useSetAtom } from 'jotai';
+import { useSetAtom } from 'jotai';
 import { useEffect } from 'react';
-
-type BadgeSeverity = 'critical' | 'warning' | null;
-
-/**
- * Atom that holds the highest severity level from auto-diagnostics results.
- * - `null` means no issues detected or diagnostics haven't run yet.
- * - `'warning'` means at least one warning was found.
- * - `'critical'` means at least one critical issue was found.
- */
-export const diagnosticsBadgeSeverityAtom = atom<BadgeSeverity>(null);
-
-/**
- * Hook to read the current diagnostics badge severity from the sidebar.
- */
-export function useDiagnosticsBadgeSeverity(): BadgeSeverity {
-  return useAtomValue(diagnosticsBadgeSeverityAtom);
-}
 
 /**
  * Hook that runs the critical diagnostic checks after login and exposes the

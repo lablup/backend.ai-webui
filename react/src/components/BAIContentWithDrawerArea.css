@@ -43,7 +43,7 @@
   margin-right: var(--bai-drawer-area-width, 256px);
 }
 
-/* Mirrors DRAWER_WIDTH in WEBUINotificationDrawer.tsx, for what sits outside this element. */
+/* Mirrors DRAWER_WIDTH in WEBUINotificationDrawer.constants.ts, for what sits outside this element. */
 :root {
   --webui-notification-drawer-width: 280px;
 }

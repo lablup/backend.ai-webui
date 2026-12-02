@@ -18,16 +18,12 @@ import RouteDocumentTitle from './components/RouteDocumentTitle';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import StorageHostFetchErrorBoundary from './components/StorageHostFetchErrorBoundary';
 import UserSettingsRouteRedirect from './components/UserSettingsRouteRedirect';
-import WebMCPGlobalTools from './components/WebMCPGlobalTools';
 import WebUINavigate from './components/WebUINavigate';
 import { getActAsTarget } from './helper/actAs';
 import { persistPostLoginState } from './helper/loginSessionAuth';
 import { useSuspendedBackendaiClient } from './hooks';
+import { diagnosticsBadgeSeverityAtom } from './hooks/diagnosticsBadgeSeverity';
 import { useMyAppConfig } from './hooks/useAppConfig';
-import {
-  diagnosticsBadgeSeverityAtom,
-  useAutoDiagnostics,
-} from './hooks/useAutoDiagnostics';
 import { useBAISettingUserState } from './hooks/useBAISetting';
 import { useCurrentProjectValue } from './hooks/useCurrentProject';
 import { LogoutEventHandler } from './hooks/useLogout';
@@ -129,6 +125,13 @@ const STokenLoginBoundary = React.lazy(() =>
   })),
 );
 
+const WebMCPGlobalTools = React.lazy(
+  () => import('./components/WebMCPGlobalTools'),
+);
+// Superadmin only; runs after the shell is up.
+const AutoDiagnosticsRunner = React.lazy(
+  () => import('./components/AutoDiagnosticsRunner'),
+);
 const UserSettingsModalOpener = React.lazy(
   () => import('./components/UserSettingsModalOpener'),
 );
@@ -1460,12 +1463,6 @@ const ProductAnalyticsGate = () => {
       <ProductAnalytics apiKey={apiKey} apiHost={apiHost} />
     </Suspense>
   );
-};
-
-const AutoDiagnosticsRunner = () => {
-  'use memo';
-  useAutoDiagnostics();
-  return null;
 };
 
 /** Suspends until sign-in, so lazy children are not fetched for the login page. */

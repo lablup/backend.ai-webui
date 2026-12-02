@@ -4,7 +4,6 @@
  */
 import { useWebUINavigate } from '.';
 import { BAINodeNotificationItemFragment$key } from '../__generated__/BAINodeNotificationItemFragment.graphql';
-import BAIMultiStepNotificationItem from '../components/BAIMultiStepNotificationItem';
 import BAINodeNotificationItem from '../components/BAINodeNotificationItem';
 import { SSEEventHandlerTypes, listenToBackgroundTask } from '../helper';
 import { useBAISettingUserState } from './useBAISetting';
@@ -17,6 +16,7 @@ import * as _ from 'lodash-es';
 import React, {
   Key,
   ReactNode,
+  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -24,6 +24,11 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { To, createPath } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
+
+// Only multi-step background tasks use it, so it loads with the first one.
+const BAIMultiStepNotificationItem = React.lazy(
+  () => import('../components/BAIMultiStepNotificationItem'),
+);
 
 /**
  * Keys that have already been announced. Its only remaining job is the
@@ -220,11 +225,13 @@ export const BAINotificationStackHost: React.FC = () => {
           nodeFrgmt={notification.node}
         />
       ) : notification.multiStep ? (
-        <BAIMultiStepNotificationItem
-          notification={notification}
-          onRetry={notification.onRetry ?? undefined}
-          onCancel={notification.onCancel ?? undefined}
-        />
+        <Suspense fallback={null}>
+          <BAIMultiStepNotificationItem
+            notification={notification}
+            onRetry={notification.onRetry ?? undefined}
+            onCancel={notification.onCancel ?? undefined}
+          />
+        </Suspense>
       ) : null,
     // Only the general notice needs the disclosure wired here — the two
     // renderers above draw their own `extraDescription`.

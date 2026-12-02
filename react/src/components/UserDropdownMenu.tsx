@@ -15,17 +15,14 @@ import { useEffectiveAdminRole } from '../hooks/useCurrentUserProjectRoles';
 import { useOpenHelp } from '../hooks/useHelpURL';
 import { useActiveProjectName, useRouteScope } from '../hooks/useRouteScope';
 import { useThemeMode } from '../hooks/useThemeMode';
+import { useUserSettingsModal } from '../hooks/useUserSettingsModal';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import {
   getPathFromMenuKey,
   useWebUIMenuItems,
 } from '../hooks/useWebUIMenuItems';
 import AboutBackendAIModal from './AboutBackendAIModal';
-import AdminViewSwitchTour from './AdminViewSwitchTour';
-import DownloadModal from './DownloadModal';
 import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
-import UserProfileSettingModal from './UserProfileSettingModal';
-import { useUserSettingsModal } from './UserSettingsModalOpener';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -52,7 +49,7 @@ import {
   CircleHelp,
   ArrowLeftRight,
 } from 'lucide-react';
-import React, { CSSProperties, useTransition } from 'react';
+import React, { CSSProperties, Suspense, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -69,6 +66,13 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // (`getByText('My Account')`, `getByText('Log Out')`) and only anchors on
 // `user-dropdown-button`, which rides on `DropdownMenu`'s own `data-testid`
 // prop — see the call site for why it cannot go inside `button`.
+// Overlays load on first open; the tour only for superadmins.
+const AdminViewSwitchTour = React.lazy(() => import('./AdminViewSwitchTour'));
+const DownloadModal = React.lazy(() => import('./DownloadModal'));
+const UserProfileSettingModal = React.lazy(
+  () => import('./UserProfileSettingModal'),
+);
+
 const UserDropdownMenu: React.FC<{
   style?: CSSProperties;
   /** Adds the theme toggle and help, which the header hides on mobile. */
@@ -314,37 +318,39 @@ const UserDropdownMenu: React.FC<{
           text colour without adding a layout box. */}
       <div style={{ display: 'contents', color: 'var(--color-text-primary)' }}>
         <ErrorBoundaryWithNullFallback>
-          <AdminViewSwitchTour />
-          {isOpenUserSettingModal && (
+          <Suspense fallback={null}>
+            {effectiveAdminRole === 'superadmin' && <AdminViewSwitchTour />}
+            {isOpenUserSettingModal && (
+              <BAIUnmountAfterClose>
+                <UserProfileSettingModal
+                  totpSupported={isTOTPSupported}
+                  userFrgmt={user}
+                  currentClientIp={currentClientIp}
+                  open={isOpenUserSettingModal}
+                  onRequestClose={() => {
+                    setIsOpenUserSettingModal(false);
+                  }}
+                  onRequestRefresh={() => {
+                    startRefetchTransition(() => {
+                      updateFetchKey();
+                    });
+                  }}
+                />
+              </BAIUnmountAfterClose>
+            )}
             <BAIUnmountAfterClose>
-              <UserProfileSettingModal
-                totpSupported={isTOTPSupported}
-                userFrgmt={user}
-                currentClientIp={currentClientIp}
-                open={isOpenUserSettingModal}
-                onRequestClose={() => {
-                  setIsOpenUserSettingModal(false);
-                }}
-                onRequestRefresh={() => {
-                  startRefetchTransition(() => {
-                    updateFetchKey();
-                  });
-                }}
+              <DownloadModal
+                open={isDownloadModalOpen}
+                onRequestClose={() => toggleDownloadModal()}
               />
             </BAIUnmountAfterClose>
-          )}
-          <BAIUnmountAfterClose>
-            <DownloadModal
-              open={isDownloadModalOpen}
-              onRequestClose={() => toggleDownloadModal()}
-            />
-          </BAIUnmountAfterClose>
-          <BAIUnmountAfterClose>
-            <AboutBackendAIModal
-              open={isOpenAboutBAIModal}
-              onRequestClose={toggleAboutBAIModal}
-            />
-          </BAIUnmountAfterClose>
+            <BAIUnmountAfterClose>
+              <AboutBackendAIModal
+                open={isOpenAboutBAIModal}
+                onRequestClose={toggleAboutBAIModal}
+              />
+            </BAIUnmountAfterClose>
+          </Suspense>
         </ErrorBoundaryWithNullFallback>
       </div>
     </>
