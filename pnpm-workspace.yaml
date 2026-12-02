@@ -70,7 +70,8 @@ catalog:
   react-dom: ^19.3.1
   react-i18next: ^16.6.6
   react-relay: ^20.1.1
-  react-router-dom: ^6.30.6
+  react-router: ^7.18.7
+  react-router-dom: ^7.18.7
   relay-compiler: ^20.1.1
   relay-runtime: ^20.1.1
   relay-test-utils: ^20.1.1
@@ -230,6 +231,7 @@ overrides:
   "browserslist@^4": ^4.28.7 # prototype write via custom stats (#473 high)
   "compression@^1": ^1.8.2 # memory leak on premature close (#524 high); serve pins 1.8.1
   "cross-spawn@^7": ^7.1.0 # command injection spawning batch files on Windows (GHSA-ghv9-86vm-4v8m critical)
+  "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps
   # 20.x (it did in #11170). Keep while vitest ranges the peer as `*`.

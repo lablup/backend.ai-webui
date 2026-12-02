@@ -9,7 +9,7 @@
 import InteractiveLoginPage from './InteractiveLoginPage';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -75,7 +75,7 @@ const renderLogin = (search: string) => {
   });
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
 };
