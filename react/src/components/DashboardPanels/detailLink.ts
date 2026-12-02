@@ -14,6 +14,8 @@ export interface PanelDetailLink {
   query?: Readonly<Record<string, string>>;
   /** The destination menu's label key, named in the button's tooltip. */
   labelKey: string;
+  /** A scope other than the page's, when that scope has no such page. */
+  scope?: RouteScope;
 }
 
 export interface PanelDetailLinkContext {
@@ -43,7 +45,7 @@ export const resolveDetailLink = (
   if (!link) return null;
   const search = new URLSearchParams(link.query ?? {}).toString();
   return {
-    scope: PAGE_ROUTE_SCOPE[context.page],
+    scope: link.scope ?? PAGE_ROUTE_SCOPE[context.page],
     feature: link.feature,
     search: search ? `?${search}` : '',
     labelKey: link.labelKey,
