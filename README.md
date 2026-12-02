@@ -427,7 +427,7 @@ $ scripts/fetch-docs-bundle.sh 26.9.2 [APP PATH]/manual
     }
 ```
 
-A WebUI that lets you set the manual's root URL should point it at that directory (`https://[SERVER URL]/manual`).
+A WebUI that lets you set the manual's root URL should point it at that directory (`https://[SERVER URL]/manual`). Serve the bundle from the same origin as the WebUI: from a different origin it must send `Access-Control-Allow-Origin` for the WebUI's origin, or the WebUI Assistant's manual search (which fetches `search-index.json` and the `.md` pages) fails while help links still work.
 
 ### Building docker image using docker-compose
 
