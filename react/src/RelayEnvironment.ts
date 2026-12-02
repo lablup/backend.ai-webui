@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { manipulateGraphQLQueryWithClientDirectives } from './helper/graphql-transformer';
+import { transformQueryWithClientDirectives } from './helper/graphqlClientDirectives';
 import type { BackendAIClient } from './hooks';
 import type { GraphQLFormattedError } from 'graphql';
 import type { Client as SSEClient } from 'graphql-sse';
@@ -82,7 +82,7 @@ export function createFetchFn(
     const client = await getClient();
     if (!client) return {};
 
-    const transformedQuery = manipulateGraphQLQueryWithClientDirectives(
+    const transformedQuery = await transformQueryWithClientDirectives(
       request.text || '',
       variables,
       (version) => isNotCompatibleWith(client, version),
@@ -183,16 +183,17 @@ function fetchForSubscribe(
     if (!operation.text) {
       return sink.error(new Error('Operation text cannot be empty'));
     }
-    const transformedOperation = manipulateGraphQLQueryWithClientDirectives(
-      operation.text || '',
-      variables,
-      isNotCompatibleWithVersion,
-    );
-
     let isDisposed = false;
     let unsubscribe: (() => void) | undefined;
-    getSubscriptionsClient().then(
-      (client) => {
+    Promise.all([
+      transformQueryWithClientDirectives(
+        operation.text,
+        variables,
+        isNotCompatibleWithVersion,
+      ),
+      getSubscriptionsClient(),
+    ]).then(
+      ([transformedOperation, client]) => {
         if (isDisposed) return;
         unsubscribe = client.subscribe(
           {
