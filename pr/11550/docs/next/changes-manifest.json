@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-02T06:19:08.683Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 6,
+        "changes": 28,
+        "added": 5,
+        "modified": 19,
+        "removed": 4,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "appendix",
+          "title": "Appendix",
+          "status": "modified",
+          "url": "next/en/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/appendix/appendix.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "ed625a2d0fba"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "Mount Storage Folders",
+          "status": "modified",
+          "url": "next/en/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 6,
+            "removed": 1,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "7eb0a7d152cc",
+            "7082f29443b5",
+            "d416d0757371",
+            "b64d49b13d11",
+            "98be686985b9",
+            "0488b9df8808",
+            "779f8b3fb3ee",
+            "3d5de483bb50"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "Compute Sessions",
+          "status": "modified",
+          "url": "next/en/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "e45a852df35a",
+            "a33b5f8de4a3"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "Troubleshooting",
+          "status": "modified",
+          "url": "next/en/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "9000d183f1d7",
+            "617cd1c48a01",
+            "840dd3014683",
+            "44bd27d5b293"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "User Settings",
+          "status": "modified",
+          "url": "next/en/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/user_settings/user_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "04d2698fb523"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 4,
+            "modified": 5,
+            "removed": 3,
+            "images": 3,
+            "total": 12
+          },
+          "fingerprints": [
+            "7be400fce7a4",
+            "d2c584b477ec",
+            "469161f1f43f",
+            "f228098aaa25",
+            "f3aa8ed4cff2",
+            "a77c3f698ea3",
+            "32c9ca8a4f24",
+            "4a69b278afb4",
+            "06eca8be6285",
+            "c1bb3f56a6ec",
+            "b85642760614",
+            "5520a9bb572d"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 6,
+        "changes": 19,
+        "added": 2,
+        "modified": 16,
+        "removed": 1,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "appendix",
+          "title": "付録",
+          "status": "modified",
+          "url": "next/ja/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/appendix/appendix.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "2202ce61f2b7"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "ストレージフォルダのマウント",
+          "status": "modified",
+          "url": "next/ja/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 6,
+            "removed": 0,
+            "images": 0,
+            "total": 6
+          },
+          "fingerprints": [
+            "f08753800408",
+            "93b667a44b23",
+            "ed2f91753746",
+            "a4e015964b00",
+            "d211528f3eb4",
+            "7f18ad6edd3d"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "コンピュートセッション",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "b1fae0549c71"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ＆トラブルシューティング",
+          "status": "modified",
+          "url": "next/ja/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "47414b3eae28",
+            "0eb1c931223a"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ユーザー設定",
+          "status": "modified",
+          "url": "next/ja/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/user_settings/user_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "594604db2b32"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 2,
+            "modified": 5,
+            "removed": 1,
+            "images": 3,
+            "total": 8
+          },
+          "fingerprints": [
+            "2af7f6bf985a",
+            "c74e4cba202a",
+            "9c30b6715575",
+            "13e9e868ab64",
+            "e8f6e5210202",
+            "26b6df1f60cf",
+            "1da761f3dc87",
+            "8ee752d8211d"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 6,
+        "changes": 21,
+        "added": 4,
+        "modified": 14,
+        "removed": 3,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "appendix",
+          "title": "부록",
+          "status": "modified",
+          "url": "next/ko/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/appendix/appendix.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "5f8c93e6f56d"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "스토리지 폴더 마운트",
+          "status": "modified",
+          "url": "next/ko/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 5,
+            "removed": 1,
+            "images": 0,
+            "total": 7
+          },
+          "fingerprints": [
+            "66db57a91d19",
+            "76139d0dba64",
+            "6b0afaa72bc3",
+            "d40776aef74e",
+            "c79238b7b154",
+            "d7e59d5cbc98",
+            "30535899483d"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "연산 세션",
+          "status": "modified",
+          "url": "next/ko/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "49d4c7791a98"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ 및 문제 해결",
+          "status": "modified",
+          "url": "next/ko/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "3d56e8e4260b",
+            "7154cc479922"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "사용자 설정",
+          "status": "modified",
+          "url": "next/ko/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/user_settings/user_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "176171047033"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 3,
+            "modified": 4,
+            "removed": 2,
+            "images": 3,
+            "total": 9
+          },
+          "fingerprints": [
+            "0002a92aaf09",
+            "7e3f28e2ce23",
+            "b4d1e6c03449",
+            "fdc7b0050d7c",
+            "44303d11b02c",
+            "ea46b9fae231",
+            "304b34ed8a07",
+            "a4ffda19c8a6",
+            "ce282618e7b4"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 6,
+        "changes": 23,
+        "added": 3,
+        "modified": 18,
+        "removed": 2,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "appendix",
+          "title": "ภาคผนวก",
+          "status": "modified",
+          "url": "next/th/appendix.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/appendix/appendix.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "998b7e785b97"
+          ]
+        },
+        {
+          "slug": "mount_vfolder",
+          "title": "การเมาท์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 6,
+            "removed": 1,
+            "images": 0,
+            "total": 8
+          },
+          "fingerprints": [
+            "4abbb91d5ad8",
+            "45c959d52e29",
+            "7c912c921fc7",
+            "c06f22af899d",
+            "32a8c548e3fa",
+            "991f286c325c",
+            "39ba943f6afd",
+            "8bcce8cef3f5"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เซสชันการคำนวณ",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "c176519d34cf"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ และการแก้ไขปัญหา",
+          "status": "modified",
+          "url": "next/th/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "d1c16d37847d",
+            "0666454de641"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "ตั้งค่าผู้ใช้",
+          "status": "modified",
+          "url": "next/th/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/user_settings/user_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "3f82152b494d"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 2,
+            "modified": 7,
+            "removed": 1,
+            "images": 3,
+            "total": 10
+          },
+          "fingerprints": [
+            "780519b26b75",
+            "8ebe69b3503d",
+            "3ad963276370",
+            "f613ba6168d0",
+            "fbec6f597767",
+            "444bcb79bbe8",
+            "d030d59133db",
+            "6e6fd2a3973a",
+            "b30ad62e041c",
+            "9c1449e6de8f"
+          ]
+        }
+      ]
+    }
+  }
+}
