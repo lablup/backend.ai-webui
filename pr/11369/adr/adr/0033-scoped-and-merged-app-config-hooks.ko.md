@@ -68,7 +68,7 @@ flowchart LR
 - **Sign-in read**: `loginSessionAuthMyUserQuery`가 세 이름의 `myAppConfigs`를 `@catch(to: NULL)`로 선택하고, `connectViaGQL`이 `applyConfigToClient`가 client를 ready로 만들기 전에 응답을 `setMyAppConfigs`에 넘긴다. `useSuspendedBackendaiClient` 뒤의 화면은 atom이 응답을 담기 전에 렌더하지 않는다.
 - **Reload**: `loadMyAppConfig(store, environment?)`는 일반 함수다. 같은 세 이름을 `fetchQuery`와 `network-only`로 읽고 `setMyAppConfigs`로 응답을 저장한다. 읽기가 진행 중일 때 들어온 호출은 그 뒤에 시작하는 읽기 하나를 함께 쓰므로, 쓰기가 몰려도 읽기는 많아야 두 번이다. atom에서 바꿨지만 아직 보내지 않은 `userConfig` 변경은 응답 위에 다시 적용하므로, 다시 읽어도 사라지지 않는다.
 - **Failed read**: 첫 읽기가 실패하면 `setMyAppConfigs`가 `status: 'failed'`로 둔다. 이후 읽기가 실패하면 이전 응답과 `loaded` 상태를 유지한다. 그 응답이 여전히 다음 쓰기의 기준이 될 수 있기 때문이다.
-- **Failed-read readers**: 값이 없음을 "계정에 값이 없다"로 해석하는 reader는 먼저 `useMyAppConfig`가 돌려준 `status`를 확인한다. `status`가 `loaded`가 아니면 `DismissSplashOnMount`는 mirror에 있는 테마 family를 유지하고, `useSessionHistoryStore`는 로컬 기록을 옮기지 않는다.
+- **Failed-read readers**: 값이 없음을 "계정에 값이 없다"로 해석하는 reader는 먼저 `useMyAppConfig`가 돌려준 `status`를 확인한다. `status`가 `loaded`가 아니면 `AccountThemeFamilyGate`는 mirror에 있는 테마 family를 유지하고(ADR 0043), `useSessionHistoryStore`는 로컬 기록을 옮기지 않는다.
 - **Server switch**: `loadConfigFromWebServer`가 `clearMyAppConfigs`를 불러서 이전 서버의 문서가 계속 적용되지 않게 한다.
 - **Outside changes**: CLI, 다른 관리자, 다른 탭이 바꾼 값은 다음 읽기 뒤에 보인다. 다음 읽기는 페이지 새로고침, `reset`, 이 탭이 PUBLIC이나 로그인한 domain에 한 쓰기(§3)다.
 

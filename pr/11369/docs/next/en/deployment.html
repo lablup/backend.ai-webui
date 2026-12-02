@@ -22,12 +22,14 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="Backend.AI lets you deploy AI models as inference services through the Deployments feature." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-11-23T05:21:43.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
   <link rel="alternate" hreflang="th" href="../th/deployment.html" />
   <link rel="alternate" hreflang="x-default" href="../en/deployment.html" />
+  <link rel="alternate" type="text/markdown" href="./deployment.md" />
+  <link rel="describedby" href="./llms.txt" />
   <link rel="stylesheet" href="../../assets/pr-preview.css" />
   <script defer src="../../assets/pr-preview.js" data-page="deployment"></script>
 </head>
@@ -39,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.10.0-alpha.3 (ea4fa50)">v26.10.0-alpha.3 (ea4fa50)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8098c99)">v26.11.0-alpha.0 (8098c99)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -211,12 +213,12 @@
 <h1 data-bai-block="0" id="deployment-deployments">Deployments<a class="hash-link" href="#deployment-deployments" aria-label="Direct link to Deployments">#</a></h1>
 <h2 data-bai-block="1" id="deployment-deployment-overview">Deployment overview<a class="hash-link" href="#deployment-deployment-overview" aria-label="Direct link to Deployment overview">#</a></h2>
 <p data-bai-block="2">Backend.AI lets you deploy AI models as inference services through the <strong>Deployments</strong> feature. A deployment exposes a model behind a stable endpoint URL that end-user applications (mobile apps, web service backends, internal tools, and so on) can call to run inference.</p>
-<p><figure data-bai-block="3" class="doc-figure"><img src="./images/model-serving-diagram.png" alt="" class="doc-image" loading="lazy" decoding="async" width="3113" height="1500" /><figcaption>Figure 11.1</figcaption></figure>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/model-serving-diagram.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3113" height="1500" /><figcaption>Figure 11.1</figcaption></figure>
 </p>
 <p data-bai-block="4">A deployment extends a regular compute session with automated maintenance, replica scaling, and a permanent endpoint address that does not change as replicas come and go. You only specify the scaling parameters you want; Backend.AI creates, monitors, and terminates the underlying inference sessions automatically so you do not have to manage them by hand.</p>
 <h2 data-bai-block="5" id="deployment-deployments-page">Deployments page<a class="hash-link" href="#deployment-deployments-page" aria-label="Direct link to Deployments page">#</a></h2>
 <p data-bai-block="6">The Deployments page displays a list of all deployments in the current project. You can access it by clicking <strong>Deployments</strong> in the sidebar menu.</p>
-<p><figure data-bai-block="7" class="doc-figure"><img src="./images/serving_list_page.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.2</figcaption></figure>
+<p><figure data-bai-block="7" class="doc-figure"><img src="./images/serving_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.2</figcaption></figure>
 </p>
 <p data-bai-block="8">At the top of the page, you can filter deployments by lifecycle stage:</p>
 <ul>
@@ -235,7 +237,7 @@
 <p data-bai-block="17">Each deployment can hold many revisions. Only one revision is <em>current</em> (serving traffic) at a time, and you can switch between revisions from the Revisions tab on the Deployment Detail Page.</p>
 <h3 data-bai-block="18" id="deployment-create-deployment-modal">Create deployment modal<a class="hash-link" href="#deployment-create-deployment-modal" aria-label="Direct link to Create deployment modal">#</a></h3>
 <p data-bai-block="19">On the Deployments page, click the <code>Create Deployment</code> button to open the <strong>Create Deployment</strong> modal. The modal collects only deployment-level metadata; no revision is created at this point.</p>
-<p><figure data-bai-block="20" class="doc-figure"><img src="./images/model_serving_create_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.3</figcaption></figure>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/model_serving_create_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.3</figcaption></figure>
 </p>
 <p data-bai-block="21">The modal contains the following fields:</p>
 <ul>
@@ -259,7 +261,7 @@
 <p><a id="add-revision"></a></p>
 <h3 data-bai-block="32" id="deployment-add-revision">Add revision<a class="hash-link" href="#deployment-add-revision" aria-label="Direct link to Add revision">#</a></h3>
 <p data-bai-block="33">A revision captures every setting needed to run the inference server — image, start command, resources, model mounts, and environment variables. From the Deployment Detail Page, click <code>Add Revision</code> to open the modal.</p>
-<p><figure data-bai-block="34" class="doc-figure"><img src="./images/model_serving_add_revision_modal.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>Figure 11.4</figcaption></figure>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/model_serving_add_revision_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="940" /><figcaption>Figure 11.4</figcaption></figure>
 </p>
 <p data-bai-block="35">Use the <strong>Preset Mode</strong> / <strong>Advanced Mode</strong> switcher in the modal title to select how to configure the revision.</p>
 <p data-bai-block="36">When the deployment already has a current revision, a <strong>Load current revision</strong> banner appears above the form in both modes. Click <strong>Load current revision</strong> to pre-fill the form with the current revision&#39;s configuration as a starting point; the modal switches to Advanced Mode automatically if needed. The banner is not shown when the deployment has no current revision yet, and it disappears once you load the configuration.</p>
@@ -288,7 +290,7 @@
 <p data-bai-block="55">The subsections below describe revision-level fields in detail. They apply both when adding a revision manually in <strong>Advanced Mode</strong> and when you want to understand what each field controls.</p>
 <h4 data-bai-block="56" id="deployment-model-folder-mount">Model folder mount<a class="hash-link" href="#deployment-model-folder-mount" aria-label="Direct link to Model folder mount">#</a></h4>
 <p data-bai-block="57">Every revision mounts one model storage folder into each replica. The fields directly below the folder selector control where that folder appears inside the container.</p>
-<p><figure data-bai-block="58" class="doc-figure"><img src="./images/add_revision_model_folder_mount.png" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>Figure 11.5</figcaption></figure>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/add_revision_model_folder_mount.webp" alt="" class="doc-image" style="width:780px" loading="lazy" decoding="async" width="1560" height="396" /><figcaption>Figure 11.5</figcaption></figure>
 </p>
 <ul>
 <li data-bai-block="59"><strong>Model Folder</strong>: The model storage folder to mount on each replica.</li>
@@ -357,7 +359,7 @@
 <p data-bai-block="92"><strong>Enable Health Check</strong></p>
 <p data-bai-block="93">The <strong>Enable Health Check</strong> and <strong>Pre-Start Actions</strong> fields sit below the Runtime Parameters section and work exactly as described in <a href="#health-check-and-pre-start-actions">Health check and pre-start actions</a> — they are shown for <code>vLLM</code> and <code>SGLang</code> just as they are for the <code>Custom</code> variant.</p>
 <p data-bai-block="94"><strong>vLLM Runtime Parameters</strong></p>
-<p><figure data-bai-block="95" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.png" alt="" class="doc-image" loading="lazy" decoding="async" width="648" height="611" /><figcaption>Figure 11.6</figcaption></figure>
+<p><figure data-bai-block="95" class="doc-figure"><img src="./images/service_launcher_runtime_params_vllm.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="752" height="615" /><figcaption>Figure 11.6</figcaption></figure>
 </p>
 <p data-bai-block="96">vLLM provides the following tabs: <strong>Model Loading</strong>, <strong>Resource Memory</strong>, <strong>Serving Performance</strong>, <strong>Multimodal</strong>, <strong>Tool Reasoning</strong>, and others.</p>
 <p data-bai-block="97">Key fields in the <strong>Model Loading</strong> tab:</p>
@@ -370,7 +372,7 @@
 <li data-bai-block="103"><strong>Trust Remote Code</strong>: Allows execution of custom model code from the model repository.</li>
 </ul>
 <p data-bai-block="104"><strong>SGLang Runtime Parameters</strong></p>
-<p><figure data-bai-block="105" class="doc-figure"><img src="./images/service_launcher_runtime_params_sglang.png" alt="" class="doc-image" style="width:648px" loading="lazy" decoding="async" width="1296" height="1222" /><figcaption>Figure 11.7</figcaption></figure>
+<p><figure data-bai-block="105" class="doc-figure"><img src="./images/service_launcher_runtime_params_sglang.webp" alt="" class="doc-image" style="width:752px" loading="lazy" decoding="async" width="1504" height="1230" /><figcaption>Figure 11.7</figcaption></figure>
 </p>
 <p data-bai-block="106">SGLang provides the following tabs: <strong>Model Loading</strong>, <strong>Resource Memory</strong>, <strong>Serving Performance</strong>, <strong>Tool Reasoning</strong>, and others.</p>
 <p data-bai-block="107">Key fields in the <strong>Model Loading</strong> tab:</p>
@@ -580,16 +582,16 @@ model type folder, you need to create a virtual folder. When creating
 the virtual folder, select the <code>model</code> type instead of the default
 <code>general</code> type. Refer to the section on <a href="./vfolder.html#create-storage-folder">creating a storage folder</a> in the Data page for
 instructions on how to create a folder.</p>
-<p><figure data-bai-block="189" class="doc-figure"><img src="./images/model_type_folder_creation.png" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="892" /><figcaption>Figure 11.10</figcaption></figure>
+<p><figure data-bai-block="189" class="doc-figure"><img src="./images/model_type_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="892" /><figcaption>Figure 11.10</figcaption></figure>
 </p>
 <p data-bai-block="190">After creating the folder, select the <code>MODELS</code> tab in the Data
 page, click on the recently created model type folder icon to open the
 folder explorer, and upload the model definition file.
 For more information on how to use the folder explorer,
 please refer to the <a href="./vfolder.html#explore-folder">Explore Folder</a> section.</p>
-<p><figure data-bai-block="191" class="doc-figure"><img src="./images/model_type_folder_list.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="650" /><figcaption>Figure 11.11</figcaption></figure>
+<p><figure data-bai-block="191" class="doc-figure"><img src="./images/model_type_folder_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="650" /><figcaption>Figure 11.11</figcaption></figure>
 </p>
-<p><figure data-bai-block="192" class="doc-figure"><img src="./images/model_definition_file_upload.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>Figure 11.12</figcaption></figure>
+<p><figure data-bai-block="192" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>Figure 11.12</figcaption></figure>
 </p>
 <p><a id="service-definition-file"></a></p>
 <h4 data-bai-block="193" id="deployment-pre-configuring-a-deployment-deployment-configyaml">Pre-configuring a deployment (<code>deployment-config.yaml</code>)<a class="hash-link" href="#deployment-pre-configuring-a-deployment-deployment-configyaml" aria-label="Direct link to Pre-configuring a deployment (deployment-config.yaml)">#</a></h4>
@@ -695,16 +697,16 @@ please refer to the <a href="./vfolder.html#explore-folder">Explore Folder</a> s
 <li data-bai-block="241"><strong>Image</strong>: The container image used for the service.</li>
 <li data-bai-block="242"><strong>Labels</strong>: The key-value labels attached to the deployment.</li>
 </ul>
-<p><figure data-bai-block="243" class="doc-figure"><img src="./images/endpoint_detail_visibility.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="798" /><figcaption>Figure 11.13</figcaption></figure>
+<p><figure data-bai-block="243" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="798" /><figcaption>Figure 11.13</figcaption></figure>
 </p>
 <h4 data-bai-block="244" id="deployment-more-menu-edit-and-delete">More menu (edit and delete)<a class="hash-link" href="#deployment-more-menu-edit-and-delete" aria-label="Direct link to More menu (edit and delete)">#</a></h4>
 <p data-bai-block="245">The Service Info card&#39;s header exposes an <strong>Edit</strong> button alongside a <strong>More</strong> menu. The <strong>Edit</strong> button opens the <strong>Edit Deployment</strong> modal described in <a href="#create-deployment">Create deployment modal</a>. The More menu contains <strong>Edit labels</strong> and <strong>Delete Deployment</strong>.</p>
-<p><figure data-bai-block="246" class="doc-figure"><img src="./images/endpoint_detail_more_menu.png" alt="" class="doc-image" style="width:196px" loading="lazy" decoding="async" width="392" height="246" /><figcaption>Figure 11.14</figcaption></figure>
+<p><figure data-bai-block="246" class="doc-figure"><img src="./images/endpoint_detail_more_menu.webp" alt="" class="doc-image" style="width:196px" loading="lazy" decoding="async" width="392" height="246" /><figcaption>Figure 11.14</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
 <h4 data-bai-block="247" id="deployment-scheduling-history">Scheduling history<a class="hash-link" href="#deployment-scheduling-history" aria-label="Direct link to Scheduling history">#</a></h4>
 <p data-bai-block="248">Click the <strong>Scheduling History</strong> link button next to the status tag to open the <strong>Deployment Scheduling History</strong> modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.</p>
-<p><figure data-bai-block="249" class="doc-figure"><img src="./images/deployment_scheduling_history.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.15</figcaption></figure>
+<p><figure data-bai-block="249" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.15</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
 <p data-bai-block="250">An event that recorded sub-steps has an expand arrow on the left of its row. Click it to reveal a compact inline table of that phase&#39;s sub-steps, one row per step, with the following columns:</p>
@@ -722,7 +724,7 @@ please refer to the <a href="./vfolder.html#explore-folder">Explore Folder</a> s
 <p data-bai-block="259">The <strong>Revisions</strong> card on the deployment detail page has three tabs: <strong>Current Revision</strong>, <strong>Revision History</strong>, and <strong>Audit Log</strong>. The <code>Add Revision</code> button at the top of the card is available from all tabs and opens the Add Revision modal (see <a href="#add-revision">Add Revision</a>).</p>
 <h4 data-bai-block="260" id="deployment-current-revision-tab">Current revision tab<a class="hash-link" href="#deployment-current-revision-tab" aria-label="Direct link to Current revision tab">#</a></h4>
 <p data-bai-block="261">The <strong>Current Revision</strong> tab shows the full configuration of the revision that is currently active and serving traffic.</p>
-<p><figure data-bai-block="262" class="doc-figure"><img src="./images/current_revision_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 11.16</figcaption></figure>
+<p><figure data-bai-block="262" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 11.16</figcaption></figure>
 </p>
 <p data-bai-block="263">The following fields are displayed:</p>
 <ul>
@@ -751,7 +753,7 @@ please refer to the <a href="./vfolder.html#explore-folder">Explore Folder</a> s
 <p data-bai-block="283">If no revision has been deployed yet, the tab shows: <em>&quot;No revision is deployed - add a revision to activate this service.&quot;</em></p>
 <h4 data-bai-block="284" id="deployment-revision-history-tab">Revision history tab<a class="hash-link" href="#deployment-revision-history-tab" aria-label="Direct link to Revision history tab">#</a></h4>
 <p data-bai-block="285">The <strong>Revision History</strong> tab lists all revisions added to the deployment, sorted from newest to oldest by default.</p>
-<p><figure data-bai-block="286" class="doc-figure"><img src="./images/revision_history_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 11.17</figcaption></figure>
+<p><figure data-bai-block="286" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 11.17</figcaption></figure>
 </p>
 <p data-bai-block="287">Above the table sit a property filter bar and a refresh button. You can narrow the list by <strong>Revision Number</strong>, <strong>Created At</strong>, <strong>Cluster Mode</strong>, <strong>Image</strong>, and <strong>Model Folder</strong>. The <strong>Image</strong> and <strong>Model Folder</strong> values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The <strong>Model Folder</strong> dropdown is scoped to the deployment&#39;s own project and lists only model-usage folders, excluding deleted ones — the same scope as the folder picker in the Add Revision modal.</p>
 <p data-bai-block="288">The table includes the following columns:</p>
@@ -768,286 +770,286 @@ please refer to the <a href="./vfolder.html#explore-folder">Explore Folder</a> s
 <p data-bai-block="295"><strong>Applying a revision and other actions</strong></p>
 <p data-bai-block="296">Each row has an <strong>Apply</strong> button and a <strong>More</strong> menu.</p>
 <ul>
-<li data-bai-block="297"><p><strong>Apply</strong>: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.</p>
-</li>
-<li data-bai-block="298"><p><strong>New revision based on this</strong>: Available from the <strong>More</strong> menu. It opens the Add Revision modal pre-filled with that revision&#39;s settings, so you can quickly modify and redeploy it.</p>
-</li>
-<li data-bai-block="299"><p>A green <strong>Current</strong> tag marks the revision that is currently active.</p>
-</li>
-<li data-bai-block="300"><p>A yellow <strong>Applying</strong> tag (with a loading spinner) marks a revision that is being applied.</p>
-</li>
-<li data-bai-block="301"><p>The <strong>Apply</strong> button is disabled for the currently active revision and any revision that is being applied. It is also unavailable while the deployment is stopped, and while an apply or rollback is already in progress.</p>
-</li>
+<li data-bai-block="297"><strong>Apply</strong>: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.</li>
+<li data-bai-block="298"><strong>New revision based on this</strong>: Available from the <strong>More</strong> menu. It opens the Add Revision modal pre-filled with that revision&#39;s settings, so you can quickly modify and redeploy it.</li>
 </ul>
-<p data-bai-block="302">Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an <strong>Apply</strong> button and a <strong>New revision based on this</strong> button; the <strong>Apply</strong> button is disabled under the same conditions as in the table.</p>
+<p data-bai-block="299">To see what changed between two revisions, select two rows with their checkboxes and click <strong>Compare</strong>, or choose <strong>Compare with current</strong> from a row&#39;s <strong>More</strong> menu. The <strong>Compare Revisions</strong> drawer lists the settings that differ between them, grouped by area; turn on <strong>Show unchanged</strong> to list every setting, and <strong>Apply #N</strong> applies the revision that is compared against the current one.</p>
+<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+
+<ul>
+<li data-bai-block="300">A green <strong>Current</strong> tag marks the revision that is currently active.</li>
+<li data-bai-block="301">A yellow <strong>Applying</strong> tag (with a loading spinner) marks a revision that is being applied.</li>
+<li data-bai-block="302">The <strong>Apply</strong> button is disabled for the currently active revision and any revision that is being applied. It is also unavailable while the deployment is stopped, and while an apply or rollback is already in progress.</li>
+</ul>
+<p data-bai-block="303">Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an <strong>Apply</strong> button and a <strong>New revision based on this</strong> button; the <strong>Apply</strong> button is disabled under the same conditions as in the table.</p>
 <div class="admonition admonition-note">
-<div data-bai-block="303" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div data-bai-block="304" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
 <div class="admonition-content">
 
-<p data-bai-block="304">The <strong>Runtime Parameters</strong> field also appears in the revision detail drawer for <code>vLLM</code> and <code>SGLang</code> revisions, showing the same preset parameter values as the Current Revision tab.</p>
+<p data-bai-block="305">The <strong>Runtime Parameters</strong> field also appears in the revision detail drawer for <code>vLLM</code> and <code>SGLang</code> revisions, showing the same preset parameter values as the Current Revision tab.</p>
 </div></div>
 
 
-<h4 data-bai-block="305" id="deployment-audit-log-tab">Audit log tab<a class="hash-link" href="#deployment-audit-log-tab" aria-label="Direct link to Audit log tab">#</a></h4>
-<p data-bai-block="306">The <strong>Audit Log</strong> tab shows a chronological record of all actions taken on this deployment. Use it to track who changed the deployment and when.</p>
-<p><figure data-bai-block="307" class="doc-figure"><img src="./images/audit_log_tab.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>Figure 11.18</figcaption></figure>
+<h4 data-bai-block="306" id="deployment-audit-log-tab">Audit log tab<a class="hash-link" href="#deployment-audit-log-tab" aria-label="Direct link to Audit log tab">#</a></h4>
+<p data-bai-block="307">The <strong>Audit Log</strong> tab shows a chronological record of all actions taken on this deployment. Use it to track who changed the deployment and when.</p>
+<p><figure data-bai-block="308" class="doc-figure"><img src="./images/audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>Figure 11.18</figcaption></figure>
 </p>
-<h3 data-bai-block="308" id="deployment-replicas">Replicas<a class="hash-link" href="#deployment-replicas" aria-label="Direct link to Replicas">#</a></h3>
-<p data-bai-block="309">The Replicas tab shows the routing nodes that make up the deployment. Replica entries are filtered by a <strong>Running / Terminated</strong> radio control at the top of the tab.</p>
-<p><figure data-bai-block="310" class="doc-figure"><img src="./images/replica_status_filter.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 11.19</figcaption></figure>
+<h3 data-bai-block="309" id="deployment-replicas">Replicas<a class="hash-link" href="#deployment-replicas" aria-label="Direct link to Replicas">#</a></h3>
+<p data-bai-block="310">The Replicas tab shows the routing nodes that make up the deployment. Replica entries are filtered by a <strong>Running / Terminated</strong> radio control at the top of the tab.</p>
+<p><figure data-bai-block="311" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 11.19</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="311"><strong>Running</strong>: Shows replicas that are currently provisioning, running, or otherwise active.</li>
-<li data-bai-block="312"><strong>Terminated</strong>: Shows replicas that have completed their lifecycle.</li>
+<li data-bai-block="312"><strong>Running</strong>: Shows replicas that are currently provisioning, running, or otherwise active.</li>
+<li data-bai-block="313"><strong>Terminated</strong>: Shows replicas that have completed their lifecycle.</li>
 </ul>
-<p data-bai-block="313">Each replica row carries three <strong>independent</strong> status fields. They describe different axes and should be read together — a replica can be <em>Running</em> in its lifecycle while its health is still <em>Not Checked</em>, for example.</p>
+<p data-bai-block="314">Each replica row carries three <strong>independent</strong> status fields. They describe different axes and should be read together — a replica can be <em>Running</em> in its lifecycle while its health is still <em>Not Checked</em>, for example.</p>
 <ul>
-<li data-bai-block="314"><strong>Lifecycle Status</strong>: Where the replica is in its lifecycle — for example, <em>Provisioning</em>, <em>Warming Up</em>, <em>Running</em>, <em>Terminating</em>, or <em>Terminated</em>. During <strong>Warming Up</strong>, the replica is inside its startup grace period: it is starting up and waiting for the first successful health check. Failed checks are tolerated during this window; the replica moves to <em>Running</em> on the first success, and is terminated if it never succeeds before the window ends. The column header reads <strong>Lifecycle</strong>.</li>
-<li data-bai-block="315"><strong>Health Status</strong>: The current health of the replica process — <em>Healthy</em>, <em>Unhealthy</em>, <em>Degraded</em>, or <em>Not Checked</em>.<ul>
-<li data-bai-block="316"><strong>Not Checked</strong> means the first health check has not completed yet — the replica is typically still in its <strong>Warming Up</strong> grace period. By itself it does not indicate a problem; read the <strong>Lifecycle Status</strong> to see where the replica is.</li>
+<li data-bai-block="315"><strong>Lifecycle Status</strong>: Where the replica is in its lifecycle — for example, <em>Provisioning</em>, <em>Warming Up</em>, <em>Running</em>, <em>Terminating</em>, or <em>Terminated</em>. During <strong>Warming Up</strong>, the replica is inside its startup grace period: it is starting up and waiting for the first successful health check. Failed checks are tolerated during this window; the replica moves to <em>Running</em> on the first success, and is terminated if it never succeeds before the window ends. The column header reads <strong>Lifecycle</strong>.</li>
+<li data-bai-block="316"><strong>Health Status</strong>: The current health of the replica process — <em>Healthy</em>, <em>Unhealthy</em>, <em>Degraded</em>, or <em>Not Checked</em>.<ul>
+<li data-bai-block="317"><strong>Not Checked</strong> means the first health check has not completed yet — the replica is typically still in its <strong>Warming Up</strong> grace period. By itself it does not indicate a problem; read the <strong>Lifecycle Status</strong> to see where the replica is.</li>
 </ul>
 </li>
-<li data-bai-block="317"><strong>Traffic Status</strong>: Whether the replica is currently serving requests. A replica can be removed from traffic independently of its health (for example, when it is manually deactivated), which is why traffic is shown as its own status rather than being merged into Health Status.</li>
+<li data-bai-block="318"><strong>Traffic Status</strong>: Whether the replica is currently serving requests. A replica can be removed from traffic independently of its health (for example, when it is manually deactivated), which is why traffic is shown as its own status rather than being merged into Health Status.</li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="318" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div data-bai-block="319" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
 <div class="admonition-content">
 
-<p data-bai-block="319">The three statuses are independent axes. During the <strong>Warming Up</strong> lifecycle phase a replica is within its startup grace period, and its <strong>Health Status</strong> typically reads <em>Not Checked</em> until the first check completes — by itself that does not indicate a problem.</p>
+<p data-bai-block="320">The three statuses are independent axes. During the <strong>Warming Up</strong> lifecycle phase a replica is within its startup grace period, and its <strong>Health Status</strong> typically reads <em>Not Checked</em> until the first check completes — by itself that does not indicate a problem.</p>
 </div></div>
 
 
-<p data-bai-block="320">Click the session name in the <strong>Session</strong> column to open the session detail drawer. Click the revision number in the <strong>Revision (ID)</strong> column to open the revision detail drawer.</p>
+<p data-bai-block="321">Click the session name in the <strong>Session</strong> column to open the session detail drawer. Click the revision number in the <strong>Revision (ID)</strong> column to open the revision detail drawer.</p>
 <p><a id="replicas-tab-history"></a></p>
-<p data-bai-block="321">Next to the status tag in the <strong>Lifecycle</strong> column is a history icon button. Click it to open the <strong>Replica Scheduling History</strong> modal for that replica, where you can review the replica&#39;s scheduling events filtered by date range, status, and other criteria.</p>
-<p><figure data-bai-block="322" class="doc-figure"><img src="./images/replica_scheduling_history.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.20</figcaption></figure>
+<p data-bai-block="322">Next to the status tag in the <strong>Lifecycle</strong> column is a history icon button. Click it to open the <strong>Replica Scheduling History</strong> modal for that replica, where you can review the replica&#39;s scheduling events filtered by date range, status, and other criteria.</p>
+<p><figure data-bai-block="323" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.20</figcaption></figure>
 </p>
-<p data-bai-block="323">If a replica has encountered an error, clicking the error indicator on the row opens a JSON viewer modal that displays the raw error data. This is useful for diagnosing issues with individual replicas.</p>
-<p><figure data-bai-block="324" class="doc-figure"><img src="./images/route_error_json_viewer.png" alt="" class="doc-image" style="width:492px" loading="lazy" decoding="async" width="985" height="427" /><figcaption>Figure 11.21</figcaption></figure>
+<p data-bai-block="324">If a replica has encountered an error, clicking the error indicator on the row opens a JSON viewer modal that displays the raw error data. This is useful for diagnosing issues with individual replicas.</p>
+<p><figure data-bai-block="325" class="doc-figure"><img src="./images/route_error_json_viewer.webp" alt="" class="doc-image" style="width:492px" loading="lazy" decoding="async" width="985" height="427" /><figcaption>Figure 11.21</figcaption></figure>
 </p>
-<h3 data-bai-block="325" id="deployment-auto-scaling-rules">Auto scaling rules<a class="hash-link" href="#deployment-auto-scaling-rules" aria-label="Direct link to Auto scaling rules">#</a></h3>
-<p data-bai-block="326">Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.</p>
-<p><figure data-bai-block="327" class="doc-figure"><img src="./images/auto_scaling_rules.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="588" /><figcaption>Figure 11.22</figcaption></figure>
+<h3 data-bai-block="326" id="deployment-auto-scaling-rules">Auto scaling rules<a class="hash-link" href="#deployment-auto-scaling-rules" aria-label="Direct link to Auto scaling rules">#</a></h3>
+<p data-bai-block="327">Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.</p>
+<p><figure data-bai-block="328" class="doc-figure"><img src="./images/auto_scaling_rules.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="588" /><figcaption>Figure 11.22</figcaption></figure>
 </p>
-<p data-bai-block="328">The rule list provides:</p>
+<p data-bai-block="329">The rule list provides:</p>
 <ul>
-<li data-bai-block="329">A property filter bar to filter rules by <strong>Created At</strong> and <strong>Last Triggered</strong> datetime ranges.</li>
-<li data-bai-block="330">Server-side pagination.</li>
-<li data-bai-block="331">The following columns: <strong>Metric Source</strong>, <strong>Condition</strong>, <strong>Cooldown (s)</strong>, <strong>Step Size</strong>, <strong>Min / Max Replicas</strong>, <strong>Created At</strong>, and <strong>Last Triggered</strong>. The <strong>Step Size</strong> column automatically shows <code>+</code>, <code>−</code>, or <code>±</code> based on the direction derived from the thresholds you have set.</li>
-<li data-bai-block="332">Per-row edit and delete icons shown next to the condition summary in each row.</li>
+<li data-bai-block="330">A property filter bar to filter rules by <strong>Created At</strong> and <strong>Last Triggered</strong> datetime ranges.</li>
+<li data-bai-block="331">Server-side pagination.</li>
+<li data-bai-block="332">The following columns: <strong>Metric Source</strong>, <strong>Condition</strong>, <strong>Cooldown (s)</strong>, <strong>Step Size</strong>, <strong>Min / Max Replicas</strong>, <strong>Created At</strong>, and <strong>Last Triggered</strong>. The <strong>Step Size</strong> column automatically shows <code>+</code>, <code>−</code>, or <code>±</code> based on the direction derived from the thresholds you have set.</li>
+<li data-bai-block="333">Per-row edit and delete icons shown next to the condition summary in each row.</li>
 </ul>
-<p data-bai-block="333">Click the <code>Add Rules</code> button to open the <strong>Add Auto Scaling Rule</strong> editor.</p>
-<p data-bai-block="334">To modify an existing rule, click the edit icon on its row; the <strong>Edit Auto Scaling Rule</strong> editor opens with the rule&#39;s values pre-filled. The editor contains the following fields in order:</p>
+<p data-bai-block="334">Click the <code>Add Rules</code> button to open the <strong>Add Auto Scaling Rule</strong> editor.</p>
+<p data-bai-block="335">To modify an existing rule, click the edit icon on its row; the <strong>Edit Auto Scaling Rule</strong> editor opens with the rule&#39;s values pre-filled. The editor contains the following fields in order:</p>
 <ul>
-<li data-bai-block="335"><p><strong>Metric Source</strong>: Select <code>Kernel</code> or <code>Prometheus</code>.</p>
+<li data-bai-block="336"><p><strong>Metric Source</strong>: Select <code>Kernel</code> or <code>Prometheus</code>.</p>
 </li>
-<li data-bai-block="336"><p><strong>Metric Name</strong>: For <code>Kernel</code>, enter a metric name. Common metrics such as <code>cpu_util</code>, <code>mem</code>, <code>net_rx</code>, and <code>net_tx</code> are offered as autocomplete suggestions, and you can also type a custom name freely.</p>
+<li data-bai-block="337"><p><strong>Metric Name</strong>: For <code>Kernel</code>, enter a metric name. Common metrics such as <code>cpu_util</code>, <code>mem</code>, <code>net_rx</code>, and <code>net_tx</code> are offered as autocomplete suggestions, and you can also type a custom name freely.</p>
 </li>
-<li data-bai-block="337"><p><strong>Metric Name (Prometheus Preset)</strong>: Shown only when <strong>Metric Source</strong> is <code>Prometheus</code>. Select a preset from the dropdown; the preset&#39;s metric name, query template, and (when defined) <strong>Cooldown (s)</strong> are filled in automatically.</p>
+<li data-bai-block="338"><p><strong>Metric Name (Prometheus Preset)</strong>: Shown only when <strong>Metric Source</strong> is <code>Prometheus</code>. Select a preset from the dropdown; the preset&#39;s metric name, query template, and (when defined) <strong>Cooldown (s)</strong> are filled in automatically.</p>
 </li>
-<li data-bai-block="338"><p><strong>Condition</strong>: A segmented control for choosing the scaling direction. It provides three options.</p>
+<li data-bai-block="339"><p><strong>Condition</strong>: A segmented control for choosing the scaling direction. It provides three options.</p>
 <ul>
-<li data-bai-block="339"><strong>Scale In</strong>: Decreases replicas when the metric falls below a threshold. Sets <code>Metric &lt; [threshold]</code>.</li>
-<li data-bai-block="340"><strong>Scale Out</strong>: Increases replicas when the metric rises above a threshold. Sets <code>Metric &gt; [threshold]</code>.</li>
-<li data-bai-block="341"><strong>Scale In &amp; Out</strong>: Automatically scales in or out depending on which side of the configured range the metric crosses. Sets <code>Metric &lt; Min Threshold</code> or <code>Metric &gt; Max Threshold</code>.</li>
+<li data-bai-block="340"><strong>Scale In</strong>: Decreases replicas when the metric falls below a threshold. Sets <code>Metric &lt; [threshold]</code>.</li>
+<li data-bai-block="341"><strong>Scale Out</strong>: Increases replicas when the metric rises above a threshold. Sets <code>Metric &gt; [threshold]</code>.</li>
+<li data-bai-block="342"><strong>Scale In &amp; Out</strong>: Automatically scales in or out depending on which side of the configured range the metric crosses. Sets <code>Metric &lt; Min Threshold</code> or <code>Metric &gt; Max Threshold</code>.</li>
 </ul>
 </li>
 </ul>
-<p><figure data-bai-block="342" class="doc-figure"><img src="./images/auto_scaling_condition_selector.png" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>Figure 11.23</figcaption></figure>
+<p><figure data-bai-block="343" class="doc-figure"><img src="./images/auto_scaling_condition_selector.webp" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>Figure 11.23</figcaption></figure>
 </p>
 <ul>
-<li data-bai-block="343"><p><strong>Step Size</strong>: A positive integer specifying how many replicas to add or remove per scaling event. The <code>-</code>, <code>+</code>, or <code>±</code> sign is shown automatically based on the selected condition (Scale In / Scale Out / Scale In &amp; Out).</p>
+<li data-bai-block="344"><p><strong>Step Size</strong>: A positive integer specifying how many replicas to add or remove per scaling event. The <code>-</code>, <code>+</code>, or <code>±</code> sign is shown automatically based on the selected condition (Scale In / Scale Out / Scale In &amp; Out).</p>
 <ul>
-<li data-bai-block="344">Only a minimum threshold is set: <code>[metric] &lt; [minThreshold]</code> triggers <strong>Scale In</strong> (replicas decrease when the metric falls below the threshold).</li>
-<li data-bai-block="345">Only a maximum threshold is set: <code>[metric] &gt; [maxThreshold]</code> triggers <strong>Scale Out</strong> (replicas increase when the metric rises above the threshold).</li>
-<li data-bai-block="346">Both thresholds are set: if <code>[metric] &lt; [minThreshold]</code>, replicas <strong>scale in</strong>; if <code>[metric] &gt; [maxThreshold]</code>, replicas <strong>scale out</strong>.</li>
+<li data-bai-block="345">Only a minimum threshold is set: <code>[metric] &lt; [minThreshold]</code> triggers <strong>Scale In</strong> (replicas decrease when the metric falls below the threshold).</li>
+<li data-bai-block="346">Only a maximum threshold is set: <code>[metric] &gt; [maxThreshold]</code> triggers <strong>Scale Out</strong> (replicas increase when the metric rises above the threshold).</li>
+<li data-bai-block="347">Both thresholds are set: if <code>[metric] &lt; [minThreshold]</code>, replicas <strong>scale in</strong>; if <code>[metric] &gt; [maxThreshold]</code>, replicas <strong>scale out</strong>.</li>
 </ul>
 </li>
-<li data-bai-block="347"><p><strong>Cooldown (s)</strong>: The time, in seconds, to wait after a scaling event before the next evaluation.</p>
+<li data-bai-block="348"><p><strong>Cooldown (s)</strong>: The time, in seconds, to wait after a scaling event before the next evaluation.</p>
 </li>
-<li data-bai-block="348"><p><strong>Min Replicas</strong> and <strong>Max Replicas</strong>: The lower and upper bounds that auto-scaling enforces on the replica count. Auto-scaling will not reduce the number of replicas below <strong>Min Replicas</strong> or increase it above <strong>Max Replicas</strong>.</p>
+<li data-bai-block="349"><p><strong>Min Replicas</strong> and <strong>Max Replicas</strong>: The lower and upper bounds that auto-scaling enforces on the replica count. Auto-scaling will not reduce the number of replicas below <strong>Min Replicas</strong> or increase it above <strong>Max Replicas</strong>.</p>
 </li>
 </ul>
-<p><figure data-bai-block="349" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>Figure 11.24</figcaption></figure>
+<p><figure data-bai-block="350" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>Figure 11.24</figcaption></figure>
 </p>
 <p><a id="generating-tokens"></a></p>
-<h3 data-bai-block="350" id="deployment-generating-tokens">Generating tokens<a class="hash-link" href="#deployment-generating-tokens" aria-label="Direct link to Generating tokens">#</a></h3>
-<p data-bai-block="351">Once the deployment is <code>HEALTHY</code>, you can click on its name in the Deployments list to open the Deployment Detail Page. The <strong>Service Endpoint</strong> URL is shown in the Service Info card. If <strong>Open to Public</strong> is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.</p>
-<p data-bai-block="352">Access tokens are managed in the <strong>Access Tokens</strong> card at the bottom of the Deployment Detail Page. Hover the ⓘ icon next to the card title for a summary: <em>&quot;Manage access tokens for authenticating API requests to this deployment&#39;s endpoint.&quot;</em></p>
-<p><figure data-bai-block="353" class="doc-figure"><img src="./images/generate_token.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="410" /><figcaption>Figure 11.25</figcaption></figure>
+<h3 data-bai-block="351" id="deployment-generating-tokens">Generating tokens<a class="hash-link" href="#deployment-generating-tokens" aria-label="Direct link to Generating tokens">#</a></h3>
+<p data-bai-block="352">Once the deployment is <code>HEALTHY</code>, you can click on its name in the Deployments list to open the Deployment Detail Page. The <strong>Service Endpoint</strong> URL is shown in the Service Info card. If <strong>Open to Public</strong> is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.</p>
+<p data-bai-block="353">Access tokens are managed in the <strong>Access Tokens</strong> card at the bottom of the Deployment Detail Page. Hover the ⓘ icon next to the card title for a summary: <em>&quot;Manage access tokens for authenticating API requests to this deployment&#39;s endpoint.&quot;</em></p>
+<p><figure data-bai-block="354" class="doc-figure"><img src="./images/generate_token.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="410" /><figcaption>Figure 11.25</figcaption></figure>
 </p>
-<h4 data-bai-block="354" id="deployment-creating-an-access-token">Creating an access token<a class="hash-link" href="#deployment-creating-an-access-token" aria-label="Direct link to Creating an access token">#</a></h4>
+<h4 data-bai-block="355" id="deployment-creating-an-access-token">Creating an access token<a class="hash-link" href="#deployment-creating-an-access-token" aria-label="Direct link to Creating an access token">#</a></h4>
 <ol>
-<li data-bai-block="355">Click the <code>Create Access Token</code> button in the card header. You can also click <strong>Add Access Token</strong> in the <strong>Private deployment</strong> banner at the top of the page — it opens the same dialog.</li>
-<li data-bai-block="356">Choose an <strong>Expiration</strong> for the token:<ul>
-<li data-bai-block="357"><code>7 Days</code>, <code>30 Days</code>, or <code>90 Days</code>: The token expires that many days from now. <code>7 Days</code> is the default.</li>
-<li data-bai-block="358"><strong>Custom Expiration</strong>: Reveals a date-and-time picker so you can set the exact expiry. The chosen moment must be in the future.</li>
-<li data-bai-block="359"><strong>No Expiration</strong>: Sets the expiration to a far-future date (<code>December 31, 2099</code>), so the token effectively never expires. This date — not a literal <em>No Expiration</em> label — is what appears afterward in the token dialog, the access token list, and the Chat token selector.</li>
+<li data-bai-block="356">Click the <code>Create Access Token</code> button in the card header. You can also click <strong>Add Access Token</strong> in the <strong>Private deployment</strong> banner at the top of the page — it opens the same dialog.</li>
+<li data-bai-block="357">Choose an <strong>Expiration</strong> for the token:<ul>
+<li data-bai-block="358"><code>7 Days</code>, <code>30 Days</code>, or <code>90 Days</code>: The token expires that many days from now. <code>7 Days</code> is the default.</li>
+<li data-bai-block="359"><strong>Custom Expiration</strong>: Reveals a date-and-time picker so you can set the exact expiry. The chosen moment must be in the future.</li>
+<li data-bai-block="360"><strong>No Expiration</strong>: Sets the expiration to a far-future date (<code>December 31, 2099</code>), so the token effectively never expires. This date — not a literal <em>No Expiration</em> label — is what appears afterward in the token dialog, the access token list, and the Chat token selector.</li>
 </ul>
 </li>
-<li data-bai-block="360">Click <code>Create Access Token</code> to issue it.</li>
+<li data-bai-block="361">Click <code>Create Access Token</code> to issue it.</li>
 </ol>
-<p><figure data-bai-block="361" class="doc-figure"><img src="./images/token_generation_dialog.png" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>Figure 11.26</figcaption></figure>
+<p><figure data-bai-block="362" class="doc-figure"><img src="./images/token_generation_dialog.webp" alt="" class="doc-image" style="width:460px" loading="lazy" decoding="async" width="920" height="704" /><figcaption>Figure 11.26</figcaption></figure>
 </p>
 <blockquote>
-<p data-bai-block="362">The <code>Create Access Token</code> button is disabled until the manager has issued a network endpoint for the deployment; while it is disabled, its tooltip reads <em>&quot;The network endpoint has not been issued yet.&quot;</em> It is also disabled for a deployment you do not own (<em>&quot;Only the deployment owner can manage access tokens.&quot;</em>) and for a deployment that is stopping or no longer active (<em>&quot;The deployment is stopping or no longer active.&quot;</em>). Those last two conditions disable deleting a token as well.</p>
+<p data-bai-block="363">The <code>Create Access Token</code> button is disabled until the manager has issued a network endpoint for the deployment; while it is disabled, its tooltip reads <em>&quot;The network endpoint has not been issued yet.&quot;</em> It is also disabled for a deployment you do not own (<em>&quot;Only the deployment owner can manage access tokens.&quot;</em>) and for a deployment that is stopping or no longer active (<em>&quot;The deployment is stopping or no longer active.&quot;</em>). Those last two conditions disable deleting a token as well.</p>
 </blockquote>
-<p data-bai-block="363">After the token is issued, a <strong>Token</strong> dialog shows the token value once, together with a copy button and the expiration date you chose. Copy the token from this dialog, or from the table afterwards.</p>
-<h4 data-bai-block="364" id="deployment-access-token-list">Access token list<a class="hash-link" href="#deployment-access-token-list" aria-label="Direct link to Access token list">#</a></h4>
-<p data-bai-block="365">The card lists every access token issued for this deployment, newest first:</p>
+<p data-bai-block="364">After the token is issued, a <strong>Token</strong> dialog shows the token value once, together with a copy button and the expiration date you chose. Copy the token from this dialog, or from the table afterwards.</p>
+<h4 data-bai-block="365" id="deployment-access-token-list">Access token list<a class="hash-link" href="#deployment-access-token-list" aria-label="Direct link to Access token list">#</a></h4>
+<p data-bai-block="366">The card lists every access token issued for this deployment, newest first:</p>
 <ul>
-<li data-bai-block="366"><strong>Token</strong>: The token value, shown truncated with a copy button. A delete icon in the same cell removes the token.</li>
-<li data-bai-block="367"><strong>Created At</strong>: When the token was issued.</li>
-<li data-bai-block="368"><strong>Expiration</strong>: When the token expires. Tokens created with <strong>No Expiration</strong> show <code>December 31, 2099</code>.</li>
+<li data-bai-block="367"><strong>Token</strong>: The token value, shown truncated with a copy button. A delete icon in the same cell removes the token.</li>
+<li data-bai-block="368"><strong>Created At</strong>: When the token was issued.</li>
+<li data-bai-block="369"><strong>Expiration</strong>: When the token expires. Tokens created with <strong>No Expiration</strong> show <code>December 31, 2099</code>.</li>
 </ul>
-<p><figure data-bai-block="369" class="doc-figure"><img src="./images/generated_token_copy.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>Figure 11.27</figcaption></figure>
+<p><figure data-bai-block="370" class="doc-figure"><img src="./images/generated_token_copy.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="384" /><figcaption>Figure 11.27</figcaption></figure>
 </p>
-<p data-bai-block="370">Send the token in the <code>Authorization</code> request header:</p>
+<p data-bai-block="371">Send the token in the <code>Authorization</code> request header:</p>
 <table>
 <thead>
-<tr data-bai-block="371">
+<tr data-bai-block="372">
 <th>Key</th>
 <th>Value</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="372">
+<tbody><tr data-bai-block="373">
 <td>Content-Type</td>
 <td>application/json</td>
 </tr>
-<tr data-bai-block="373">
+<tr data-bai-block="374">
 <td>Authorization</td>
 <td>BackendAI <code>&lt;token&gt;</code></td>
 </tr>
 </tbody></table>
-<h4 data-bai-block="374" id="deployment-deleting-an-access-token">Deleting an access token<a class="hash-link" href="#deployment-deleting-an-access-token" aria-label="Direct link to Deleting an access token">#</a></h4>
-<p data-bai-block="375">Click the delete icon in a token&#39;s row. The <strong>Delete Access Token</strong> dialog asks you to type <code>delete</code> to confirm; the OK button stays disabled until the typed text matches.</p>
+<h4 data-bai-block="375" id="deployment-deleting-an-access-token">Deleting an access token<a class="hash-link" href="#deployment-deleting-an-access-token" aria-label="Direct link to Deleting an access token">#</a></h4>
+<p data-bai-block="376">Click the delete icon in a token&#39;s row. The <strong>Delete Access Token</strong> dialog asks you to type <code>delete</code> to confirm; the OK button stays disabled until the typed text matches.</p>
 <div class="admonition admonition-danger">
-<div data-bai-block="376" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div data-bai-block="377" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="377">Deleting an access token is <strong>irreversible</strong> and takes effect immediately. Any client still sending that token will start receiving authentication failures.</p>
+<p data-bai-block="378">Deleting an access token is <strong>irreversible</strong> and takes effect immediately. Any client still sending that token will start receiving authentication failures.</p>
 </div></div>
 
 
-<h3 data-bai-block="378" id="deployment-terminating-a-deployment">Terminating a deployment<a class="hash-link" href="#deployment-terminating-a-deployment" aria-label="Direct link to Terminating a deployment">#</a></h3>
-<p data-bai-block="379">When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the <strong>More</strong> menu on the Service Info card and select <strong>Delete Deployment</strong>. A typed-confirmation modal appears — type the deployment name to enable the <strong>Permanently Delete</strong> button. The terminated deployment then appears in the <strong>Destroyed</strong> filter view.</p>
-<p><figure data-bai-block="380" class="doc-figure"><img src="./images/terminate_model_service_dialog.png" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 11.28</figcaption></figure>
+<h3 data-bai-block="379" id="deployment-terminating-a-deployment">Terminating a deployment<a class="hash-link" href="#deployment-terminating-a-deployment" aria-label="Direct link to Terminating a deployment">#</a></h3>
+<p data-bai-block="380">When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the <strong>More</strong> menu on the Service Info card and select <strong>Delete Deployment</strong>. A typed-confirmation modal appears — type the deployment name to enable the <strong>Permanently Delete</strong> button. The terminated deployment then appears in the <strong>Destroyed</strong> filter view.</p>
+<p><figure data-bai-block="381" class="doc-figure"><img src="./images/terminate_model_service_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 11.28</figcaption></figure>
 </p>
-<h2 data-bai-block="381" id="deployment-accessing-your-deployment">Accessing your deployment<a class="hash-link" href="#deployment-accessing-your-deployment" aria-label="Direct link to Accessing your deployment">#</a></h2>
-<h3 data-bai-block="382" id="deployment-making-api-requests">Making API requests<a class="hash-link" href="#deployment-making-api-requests" aria-label="Direct link to Making API requests">#</a></h3>
-<p data-bai-block="383">To allow end users to call your deployment, share the deployment URL with them. If the <strong>Open to Public</strong> option is enabled, you can share the <strong>Service Endpoint</strong> URL from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.</p>
-<p data-bai-block="384">Here is a simple command using <code>curl</code> to verify that the deployment is responding:</p>
-<div data-bai-block="385" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
+<h2 data-bai-block="382" id="deployment-accessing-your-deployment">Accessing your deployment<a class="hash-link" href="#deployment-accessing-your-deployment" aria-label="Direct link to Accessing your deployment">#</a></h2>
+<h3 data-bai-block="383" id="deployment-making-api-requests">Making API requests<a class="hash-link" href="#deployment-making-api-requests" aria-label="Direct link to Making API requests">#</a></h3>
+<p data-bai-block="384">To allow end users to call your deployment, share the deployment URL with them. If the <strong>Open to Public</strong> option is enabled, you can share the <strong>Service Endpoint</strong> URL from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.</p>
+<p data-bai-block="385">Here is a simple command using <code>curl</code> to verify that the deployment is responding:</p>
+<div data-bai-block="386" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> API_TOKEN</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;token>"</span></span>
 <span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> MODEL_SERVICE_ENDPOINT</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"&#x3C;model-service-endpoint>"</span></span>
 <span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> GET</span><span style="color:#79B8FF">    -H</span><span style="color:#9ECBFF"> "Authorization: BackendAI </span><span style="color:#E1E4E8">$API_TOKEN</span><span style="color:#9ECBFF">"</span><span style="color:#9ECBFF">    "</span><span style="color:#E1E4E8">$MODEL_SERVICE_ENDPOINT</span><span style="color:#9ECBFF">"</span></span></code></pre></div>
 <div class="admonition admonition-warning">
-<div data-bai-block="386" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div data-bai-block="387" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="387">By default, end users must be on a network that can reach the deployment URL. If the deployment was created in a closed network, only end users with access to that network can reach the service.</p>
+<p data-bai-block="388">By default, end users must be on a network that can reach the deployment URL. If the deployment was created in a closed network, only end users with access to that network can reach the service.</p>
 </div></div>
 
 
-<h3 data-bai-block="388" id="deployment-llm-chat-test">LLM chat test<a class="hash-link" href="#deployment-llm-chat-test" aria-label="Direct link to LLM chat test">#</a></h3>
-<p data-bai-block="389">If you have created a Large Language Model (LLM) service, you can test the LLM in real-time.
+<h3 data-bai-block="389" id="deployment-llm-chat-test">LLM chat test<a class="hash-link" href="#deployment-llm-chat-test" aria-label="Direct link to LLM chat test">#</a></h3>
+<p data-bai-block="390">If you have created a Large Language Model (LLM) service, you can test the LLM in real-time.
 When the deployment is ready, a <code>Test in Chat</code> button appears in the <strong>Deployment is ready</strong> banner at the top of the Deployment Detail Page. Click it to start the test.</p>
-<p><figure data-bai-block="390" class="doc-figure"><img src="./images/LLM_chat_test.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>Figure 11.29</figcaption></figure>
+<p><figure data-bai-block="391" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>Figure 11.29</figcaption></figure>
 </p>
-<p data-bai-block="391">You will be redirected to the Chat page, where the model you created is automatically selected.
+<p data-bai-block="392">You will be redirected to the Chat page, where the model you created is automatically selected.
 Using the chat interface provided on the Chat page, you can test the LLM model.
 For more information about the chat feature, please refer to the <a href="./chat.html#chat-page">Chat page</a>.</p>
-<p><figure data-bai-block="392" class="doc-figure"><img src="./images/LLM_chat.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>Figure 11.30</figcaption></figure>
+<p><figure data-bai-block="393" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>Figure 11.30</figcaption></figure>
 </p>
-<h4 data-bai-block="393" id="deployment-choosing-a-token-on-the-chat-page">Choosing a token on the Chat page<a class="hash-link" href="#deployment-choosing-a-token-on-the-chat-page" aria-label="Direct link to Choosing a token on the Chat page">#</a></h4>
-<p data-bai-block="394">When the Chat page is talking to a Backend.AI deployment, the token field is a selector listing that deployment&#39;s access tokens rather than a plain text box:</p>
+<h4 data-bai-block="394" id="deployment-choosing-a-token-on-the-chat-page">Choosing a token on the Chat page<a class="hash-link" href="#deployment-choosing-a-token-on-the-chat-page" aria-label="Direct link to Choosing a token on the Chat page">#</a></h4>
+<p data-bai-block="395">When the Chat page is talking to a Backend.AI deployment, the token field is a selector listing that deployment&#39;s access tokens rather than a plain text box:</p>
 <ul>
-<li data-bai-block="395">Every option shows the <strong>last six characters</strong> of the token as a code chip, plus its expiry date (for example <code>~ Aug 26, 2026</code>, or <code>~ Dec 31, 2099</code> for tokens created with <strong>No Expiration</strong>). All tokens begin with the same JWT header, so the tail is the part that actually tells them apart. Hover an option to see the full issued → expiry timestamps.</li>
-<li data-bai-block="396"><strong>Expired tokens are hidden.</strong> Only tokens that are still valid appear in the list.</li>
-<li data-bai-block="397">When the field is empty, the <strong>most recently created valid token</strong> is selected for you. If you clear the selection deliberately, it is not re-applied.</li>
-<li data-bai-block="398">The gear icon next to the field (<strong>Access Token Settings</strong>) opens the deployment&#39;s Access Tokens section, so you can issue a new token without losing your place. The list reloads when you come back, so a token you just created is immediately selectable.</li>
+<li data-bai-block="396">Every option shows the <strong>last six characters</strong> of the token as a code chip, plus its expiry date (for example <code>~ Aug 26, 2026</code>, or <code>~ Dec 31, 2099</code> for tokens created with <strong>No Expiration</strong>). All tokens begin with the same JWT header, so the tail is the part that actually tells them apart. Hover an option to see the full issued → expiry timestamps.</li>
+<li data-bai-block="397"><strong>Expired tokens are hidden.</strong> Only tokens that are still valid appear in the list.</li>
+<li data-bai-block="398">When the field is empty, the <strong>most recently created valid token</strong> is selected for you. If you clear the selection deliberately, it is not re-applied.</li>
+<li data-bai-block="399">The gear icon next to the field (<strong>Access Token Settings</strong>) opens the deployment&#39;s Access Tokens section, so you can issue a new token without losing your place. The list reloads when you come back, so a token you just created is immediately selectable.</li>
 </ul>
-<p data-bai-block="399">If the deployment has no valid token, the selector is empty; create one first as described in <a href="#generating-tokens">Access Tokens</a>.</p>
-<p><figure data-bai-block="400" class="doc-figure"><img src="./images/chat_deployment_token_select.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>Figure 11.31</figcaption></figure>
+<p data-bai-block="400">If the deployment has no valid token, the selector is empty; create one first as described in <a href="#generating-tokens">Access Tokens</a>.</p>
+<p><figure data-bai-block="401" class="doc-figure"><img src="./images/chat_deployment_token_select.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2184" height="454" /><figcaption>Figure 11.31</figcaption></figure>
 </p>
-<p data-bai-block="401">If you encounter issues connecting to the API, the Chat page will display options that allow you to manually configure the model settings.
+<p data-bai-block="402">If you encounter issues connecting to the API, the Chat page will display options that allow you to manually configure the model settings.
 To use the model, you will need the following information:</p>
 <ul>
-<li data-bai-block="402"><strong>baseURL</strong> (optional): Base URL of the server where the model is located.
+<li data-bai-block="403"><strong>baseURL</strong> (optional): Base URL of the server where the model is located.
 Make sure to include the version information.
 For instance, when utilizing the OpenAI API, you should enter <a href="https://api.openai.com/v1">https://api.openai.com/v1</a>.</li>
-<li data-bai-block="403"><strong>Token</strong> (optional): An authentication key to access the model service. Tokens can be
+<li data-bai-block="404"><strong>Token</strong> (optional): An authentication key to access the model service. Tokens can be
 generated from various services, not just Backend.AI. The format and generation process
 may vary depending on the service. Always refer to the specific service&#39;s guide for details.
 For instance, when using the service generated by Backend.AI, please refer to the
 <a href="#generating-tokens">Generating Tokens</a> section for instructions on how to generate tokens.</li>
 </ul>
-<p><figure data-bai-block="404" class="doc-figure"><img src="./images/LLM_chat_custom_model.png" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>Figure 11.32</figcaption></figure>
+<p><figure data-bai-block="405" class="doc-figure"><img src="./images/LLM_chat_custom_model.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>Figure 11.32</figcaption></figure>
 </p>
 <p><a id="model-store"></a></p>
-<h2 data-bai-block="405" id="deployment-model-store">Model Store<a class="hash-link" href="#deployment-model-store" aria-label="Direct link to Model Store">#</a></h2>
-<p data-bai-block="406">The Model Store provides a card-based gallery of pre-configured models that you can browse, search, and deploy. You can access the Model Store from the sidebar menu.</p>
-<p><figure data-bai-block="407" class="doc-figure"><img src="./images/model_store_page_v2.png" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.33</figcaption></figure>
+<h2 data-bai-block="406" id="deployment-model-store">Model Store<a class="hash-link" href="#deployment-model-store" aria-label="Direct link to Model Store">#</a></h2>
+<p data-bai-block="407">The Model Store provides a card-based gallery of pre-configured models that you can browse, search, and deploy. You can access the Model Store from the sidebar menu.</p>
+<p><figure data-bai-block="408" class="doc-figure"><img src="./images/model_store_page_v2.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 11.33</figcaption></figure>
 </p>
-<h3 data-bai-block="408" id="deployment-browsing-and-searching-models">Browsing and searching models<a class="hash-link" href="#deployment-browsing-and-searching-models" aria-label="Direct link to Browsing and searching models">#</a></h3>
-<p data-bai-block="409">The page uses a filter and sort layout at the top:</p>
+<h3 data-bai-block="409" id="deployment-browsing-and-searching-models">Browsing and searching models<a class="hash-link" href="#deployment-browsing-and-searching-models" aria-label="Direct link to Browsing and searching models">#</a></h3>
+<p data-bai-block="410">The page uses a filter and sort layout at the top:</p>
 <ul>
-<li data-bai-block="410"><p><strong>Property filter bar</strong>: Add one or more conditions to narrow the card list. Two properties are available:</p>
+<li data-bai-block="411"><p><strong>Property filter bar</strong>: Add one or more conditions to narrow the card list. Two properties are available:</p>
 <ul>
-<li data-bai-block="411"><strong>Model Name</strong>: Match model cards by name.</li>
-<li data-bai-block="412"><strong>Storage Host</strong>: Match cards by the storage host that holds the model folder. Instead of typing a host name, pick one from the dropdown of storage hosts registered on the server; the value is committed as a filter condition as soon as you select it. Use the <code>equals</code> operator to keep only that host, or <code>not equals</code> to exclude it.</li>
+<li data-bai-block="412"><strong>Model Name</strong>: Match model cards by name.</li>
+<li data-bai-block="413"><strong>Storage Host</strong>: Match cards by the storage host that holds the model folder. Instead of typing a host name, pick one from the dropdown of storage hosts registered on the server; the value is committed as a filter condition as soon as you select it. Use the <code>equals</code> operator to keep only that host, or <code>not equals</code> to exclude it.</li>
 </ul>
 </li>
-<li data-bai-block="413"><p><strong>Sort</strong>: Choose how results are ordered. The available options are <code>Name (A→Z)</code>, <code>Name (Z→A)</code>, <code>Oldest first</code>, and <code>Newest first</code>.</p>
+<li data-bai-block="414"><p><strong>Sort</strong>: Choose how results are ordered. The available options are <code>Name (A→Z)</code>, <code>Name (Z→A)</code>, <code>Oldest first</code>, and <code>Newest first</code>.</p>
 </li>
-<li data-bai-block="414"><p><strong>Refresh</strong>: Click the refresh button to reload the card list.</p>
+<li data-bai-block="415"><p><strong>Refresh</strong>: Click the refresh button to reload the card list.</p>
 <p> Because you pick the host from a list rather than typing it, a mistyped host name cannot silently produce an empty result set. Conditions stack with <code>AND</code>, so you can combine a name condition with a storage-host condition.</p>
 </li>
 </ul>
 <div class="admonition admonition-note">
-<div data-bai-block="415" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div data-bai-block="416" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
 <div class="admonition-content">
 
-<p data-bai-block="416">The model list is automatically scoped to the current domain&#39;s MODEL_STORE project. There is no separate domain filter — all cards visible on this page already belong to your domain.</p>
+<p data-bai-block="417">The model list is automatically scoped to the current domain&#39;s MODEL_STORE project. There is no separate domain filter — all cards visible on this page already belong to your domain.</p>
 </div></div>
 
 
-<p data-bai-block="417">Each card displays the model brand icon, title (or name when no title is set), task tag, relative creation time, and the author with an icon. Cards that have <strong>no compatible presets</strong> for the current project are shown at 50% opacity. You can still open such a card to view its details, but its <strong>Deploy</strong> button is disabled and an error alert is shown in the drawer: <strong>No compatible presets available. This model cannot be deployed.</strong></p>
-<p data-bai-block="418">If the <code>MODEL_STORE</code> project is not set up on the server, the page shows a <em>Model Store project not found</em> message with instructions to contact an administrator. If no model cards match your filters, the page displays <em>No models found</em>.</p>
-<p data-bai-block="419">The list is paginated at the bottom. You can change the page size between <code>10</code>, <code>20</code>, and <code>50</code> entries.</p>
-<h3 data-bai-block="420" id="deployment-model-card-details">Model card details<a class="hash-link" href="#deployment-model-card-details" aria-label="Direct link to Model card details">#</a></h3>
-<p data-bai-block="421">Click a card to open the model card drawer on the right side of the page. The drawer shows the model title and description at the top, followed by the task, category, labels, and license tags, and then a details list with the following items:</p>
+<p data-bai-block="418">Each card displays the model brand icon, title (or name when no title is set), task tag, relative creation time, and the author with an icon. Cards that have <strong>no compatible presets</strong> for the current project are shown at 50% opacity. You can still open such a card to view its details, but its <strong>Deploy</strong> button is disabled and an error alert is shown in the drawer: <strong>No compatible presets available. This model cannot be deployed.</strong></p>
+<p data-bai-block="419">If the <code>MODEL_STORE</code> project is not set up on the server, the page shows a <em>Model Store project not found</em> message with instructions to contact an administrator. If no model cards match your filters, the page displays <em>No models found</em>.</p>
+<p data-bai-block="420">The list is paginated at the bottom. You can change the page size between <code>10</code>, <code>20</code>, and <code>50</code> entries.</p>
+<h3 data-bai-block="421" id="deployment-model-card-details">Model card details<a class="hash-link" href="#deployment-model-card-details" aria-label="Direct link to Model card details">#</a></h3>
+<p data-bai-block="422">Click a card to open the model card drawer on the right side of the page. The drawer shows the model title and description at the top, followed by the task, category, labels, and license tags, and then a details list with the following items:</p>
 <ul>
-<li data-bai-block="422"><strong>Author</strong></li>
-<li data-bai-block="423"><strong>Architecture</strong></li>
-<li data-bai-block="424"><strong>Framework</strong> (each framework is shown with an icon)</li>
-<li data-bai-block="425"><strong>Version</strong></li>
-<li data-bai-block="426"><strong>Created</strong> and <strong>Last Modified</strong> timestamps</li>
-<li data-bai-block="427"><strong>Model Folder</strong>: A clickable link that opens the folder explorer for the model storage folder</li>
-<li data-bai-block="428"><strong>Min Resource</strong>: The minimum resource requirements (CPU, memory, GPU)</li>
+<li data-bai-block="423"><strong>Author</strong></li>
+<li data-bai-block="424"><strong>Architecture</strong></li>
+<li data-bai-block="425"><strong>Framework</strong> (each framework is shown with an icon)</li>
+<li data-bai-block="426"><strong>Version</strong></li>
+<li data-bai-block="427"><strong>Created</strong> and <strong>Last Modified</strong> timestamps</li>
+<li data-bai-block="428"><strong>Model Folder</strong>: A clickable link that opens the folder explorer for the model storage folder</li>
+<li data-bai-block="429"><strong>Min Resource</strong>: The minimum resource requirements (CPU, memory, GPU)</li>
 </ul>
-<p data-bai-block="429">If the model card includes a README, it is rendered as a <code>README.md</code> card at the bottom of the drawer.</p>
-<p><figure data-bai-block="430" class="doc-figure"><img src="./images/model_card_detail_drawer.png" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 11.34</figcaption></figure>
+<p data-bai-block="430">If the model card includes a README, it is rendered as a <code>README.md</code> card at the bottom of the drawer.</p>
+<p><figure data-bai-block="431" class="doc-figure"><img src="./images/model_card_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>Figure 11.34</figcaption></figure>
 </p>
-<h3 data-bai-block="431" id="deployment-deploying-a-model">Deploying a model<a class="hash-link" href="#deployment-deploying-a-model" aria-label="Direct link to Deploying a model">#</a></h3>
-<p data-bai-block="432">Click the <strong>Deploy</strong> button in the drawer header to deploy the model as a service. The deploy flow behaves in one of two ways:</p>
+<h3 data-bai-block="432" id="deployment-deploying-a-model">Deploying a model<a class="hash-link" href="#deployment-deploying-a-model" aria-label="Direct link to Deploying a model">#</a></h3>
+<p data-bai-block="433">Click the <strong>Deploy</strong> button in the drawer header to deploy the model as a service. The deploy flow behaves in one of two ways:</p>
 <ul>
-<li data-bai-block="433"><p><strong>Auto-deploy</strong>: If the model has exactly one available preset and the current project has exactly one accessible resource group, the deployment is created silently without showing a modal. You are then navigated to the Deployment Detail Page.</p>
+<li data-bai-block="434"><p><strong>Auto-deploy</strong>: If the model has exactly one available preset and the current project has exactly one accessible resource group, the deployment is created silently without showing a modal. You are then navigated to the Deployment Detail Page.</p>
 </li>
-<li data-bai-block="434"><p><strong>Deploy Model modal</strong>: Otherwise, a <strong>Deploy Model</strong> modal opens with the following required fields:</p>
+<li data-bai-block="435"><p><strong>Deploy Model modal</strong>: Otherwise, a <strong>Deploy Model</strong> modal opens with the following required fields:</p>
 <ul>
-<li data-bai-block="435"><strong>Preset</strong>: A grouped dropdown of available resource presets. When presets span multiple runtime variants, options are grouped by runtime variant name; otherwise the options are shown as a flat list.</li>
-<li data-bai-block="436"><strong>Resource Group</strong>: The resource group where the service will run.</li>
+<li data-bai-block="436"><strong>Preset</strong>: A grouped dropdown of available resource presets. When presets span multiple runtime variants, options are grouped by runtime variant name; otherwise the options are shown as a flat list.</li>
+<li data-bai-block="437"><strong>Resource Group</strong>: The resource group where the service will run.</li>
 </ul>
 <p> Click the <strong>Deploy</strong> button in the modal to start the deployment. A success toast confirms that the model has been deployed, and you are navigated to the Deployment Detail Page.</p>
 </li>
 </ul>
-<p><figure data-bai-block="437" class="doc-figure"><img src="./images/model_card_deploy_modal.png" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>Figure 11.35</figcaption></figure>
+<p><figure data-bai-block="438" class="doc-figure"><img src="./images/model_card_deploy_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="480" height="314" /><figcaption>Figure 11.35</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
-<div data-bai-block="438" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<div data-bai-block="439" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
 <div class="admonition-content">
 
-<p data-bai-block="439">If the selected model has no compatible presets for the current project, the drawer&#39;s
+<p data-bai-block="440">If the selected model has no compatible presets for the current project, the drawer&#39;s
 <strong>Deploy</strong> button is disabled and deployment is blocked until a compatible preset is available.</p>
 </div></div>
 
@@ -1056,7 +1058,7 @@ For instance, when using the service generated by Backend.AI, please refer to th
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/deployment/deployment.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Nov 23, 2026</span>
+  <span class="last-updated">Last updated on Dec 1, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./cluster_session.html">

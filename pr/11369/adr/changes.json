@@ -1,20 +1,20 @@
 {
   "base": "main",
   "head": "chore/gh-11316-bundle-size-compare",
-  "baseSha": "c9d610c314bc5c99e141c4dc5db649c618405b83",
-  "headSha": "ea4fa50f087fe3e99b9a74fd5e0e947ef7e2c4ec",
+  "baseSha": "5b2b2db938a64c7fe234d4b67b10d4b644f5c5bc",
+  "headSha": "8098c99e814a04a5e623310eb7f25d78c1b426f6",
   "adrs": [
     {
-      "id": "0042",
+      "id": "0047",
       "status": "added",
       "title": "Per-PR bundle size comparison",
       "files": {
         "en": {
-          "path": "adr/0042-per-pr-bundle-size-comparison.md",
+          "path": "adr/0047-per-pr-bundle-size-comparison.md",
           "status": "added"
         },
         "ko": {
-          "path": "adr/0042-per-pr-bundle-size-comparison.ko.md",
+          "path": "adr/0047-per-pr-bundle-size-comparison.ko.md",
           "status": "added"
         }
       }

@@ -1,5 +1,7 @@
 # 0041 — WebUI Assistant tool calls through the page's WebMCP tools
 
+> ADR 0045가 3절의 `search_manual` 항목을 대신한다. 이 tool은 docs site의 search index를 load했을 때만 주고, query는 매뉴얼의 언어로 받는다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
@@ -61,7 +63,7 @@ flowchart LR
 - **Probe**: `probeToolCalling`(`assistantToolChat.ts`)은 `tools` 하나와 `tool_choice: "auto"`를 담은 `max_tokens: 1` completion을 보낸다. `WebUIAssistantChat`은 그 답을 base URL, key, model마다 cache한다. 지원한다는 답은 계속 두고, 거부는 1분 동안만 두었다가 다음 message에서 다시 묻는다. 2xx가 아니거나 network error면 chat은 prompt 전용 경로에 남고, page registry가 비어 있을 때(`[general] enableWebMCP = false`)도 그렇다. probe가 답하기 전에 보낸 message는 probe를 기다린다.
 - **Loop**: `streamToolChat`(`assistantToolChat.ts`)은 model을 최대 `MAX_TOOL_STEPS`(8)번 부르고, tool call 없이 끝난 첫 호출에서 멈춘다. 한 호출의 tool call이 모두 앞서 한 호출(prefetch 포함)을 되풀이하거나 상한에 닿으면, tool 없이 한 번 더 불러 답을 쓰게 한다. 호출마다 `registry.list()`로 다시 만든 `toolSetOf(registry)`를 주고, tool 실행은 실행 시점에 `registry.get(name)`을 부른다. 더는 등록되어 있지 않은 tool은 `{ error: { code: 'tool_unavailable' } }`를 돌려준다. `bai_navigate`를 부른 뒤에는 다음 호출 전에 `waitForToolsToSettle`을 기다린다. 모든 호출은 UI message 하나로 stream된다.
 - **Offered tools**: `ASSISTANT_PAGE_TOOLS`는 작은 model의 context에 들어가는 page tool을 나열한다. `bai_whoami`, `bai_get_current_page`, `bai_navigate`, `bai_get_current_dashboard`, `bai_prepare_dashboard`, `bai_prepare_session`이다. `bai_prepare_session`은 등록되어 있지 않고 `bai_navigate`는 등록되어 있으면, launcher의 입력 schema를 가진 wrapper가 그 이름을 쓴다. wrapper는 `bai_navigate`로 `/session/start`를 열고, tool 등록이 멈추기를 기다린 뒤 launcher의 tool을 부른다.
-- **`search_manual`**: 항상 준다. 입력은 `{ query: string }`이고, 출력은 결과 최대 3개, 각 최대 1500자의 `{ results: [{ title, url, text }] }`이거나, 매뉴얼이 load되지 않았으면 `{ error }`다(`searchManualResult`).
+- **`search_manual`**: docs site의 search index를 load했을 때만 준다(ADR 0045). 입력은 매뉴얼의 언어로 쓴 `{ query: string }`이고, 출력은 결과 최대 3개, 각 최대 1500자의 `{ results: [{ title, url, text }] }`이거나, 질문에 고른 매뉴얼 페이지를 하나도 읽지 못했으면 `{ error }`다(`searchManualResult`).
 - **Prefetch**: assistant는 첫 model 호출 전에 tool 하나를 직접 실행하고, 그 호출과 결과를 model이 부른 tool call처럼 history에 넣는다(`streamToolChat`의 `prefetch`). `looksLikeQuestion`(`DashboardPanels/dashboardChat.ts`)이 질문으로 읽는 요청이면 `search_manual`을, 아니면 `bai_get_current_dashboard`가 등록되어 있고 요청이 card나 panel 제목, 또는 카드, 패널, 보드, 대시보드를 말할 때 그것을 실행한다.
 - **History**: 이전 turn은 text만 model에 보낸다. 그 turn의 tool call과 결과는 context에 넣지 않는다.
 
@@ -88,7 +90,7 @@ flowchart LR
 - GitHub: #11377(dashboard tool과 이 연결), #11298(assistant의 dashboard 편집).
 - AI SDK 5의 `streamText`와 UI message stream(`ai` 5.0).
 - 결정일: 2026-11-23.
-- 관련: [ADR 0025](0025-webmcp-tool-surface.ko.md)는 tool surface와 읽기·이동·채우기 경계를 정한다. 이 ADR은 그 1절에 두 번째 등록 대상을 더하고, 2절의 등록 조건과 active check를 넓힌다. [ADR 0032](0032-user-manual-markdown-served-by-the-webui.ko.md)는 검색이 읽는 매뉴얼을 정한다.
+- 관련: [ADR 0025](0025-webmcp-tool-surface.ko.md)는 tool surface와 읽기·이동·채우기 경계를 정한다. 이 ADR은 그 1절에 두 번째 등록 대상을 더하고, 2절의 등록 조건과 active check를 넓힌다. [ADR 0045](0045-user-manual-read-from-the-hosted-docs-site.ko.md)는 검색이 읽는 매뉴얼을 정한다.
 
 ## 용어
 

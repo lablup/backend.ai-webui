@@ -1,5 +1,7 @@
 # 0041 — WebUI Assistant tool calls through the page's WebMCP tools
 
+> ADR 0045 supersedes the `search_manual` item of section 3: the tool is offered only when the docs site's search index loads, and its query is in the manual's language.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -61,7 +63,7 @@ flowchart LR
 - **Probe**: `probeToolCalling` (`assistantToolChat.ts`) sends one `max_tokens: 1` completion with a `tools` entry and `tool_choice: "auto"`. `WebUIAssistantChat` caches its answer per base URL, key, and model: a yes for good, a refusal for a minute, after which the next message asks again. A non-2xx answer or a network error keeps the chat on the prompt-only path, and so does an empty page registry (`[general] enableWebMCP = false`). A message sent before the probe answers waits for it.
 - **Loop**: `streamToolChat` (`assistantToolChat.ts`) calls the model up to `MAX_TOOL_STEPS` (8) times and stops at the first call that ends without tool calls. When a call's tool calls all repeat earlier ones (prefetched calls included), or the cap is reached, one more call without tools writes the answer. Each call gets `toolSetOf(registry)`, rebuilt from `registry.list()`, and its tool executions call `registry.get(name)` at call time; a tool no longer registered returns `{ error: { code: 'tool_unavailable' } }`. After a `bai_navigate` call the loop waits for `waitForToolsToSettle` before the next call. All calls stream into one UI message.
 - **Offered tools**: `ASSISTANT_PAGE_TOOLS` lists the page tools a small model's context can hold: `bai_whoami`, `bai_get_current_page`, `bai_navigate`, `bai_get_current_dashboard`, `bai_prepare_dashboard`, `bai_prepare_session`. When `bai_prepare_session` is not registered but `bai_navigate` is, a wrapper with the launcher's input schema takes its name: it calls `bai_navigate` to `/session/start`, waits for the tools to settle, and calls the launcher's own tool.
-- **`search_manual`**: always offered. Input `{ query: string }`; output `{ results: [{ title, url, text }] }` with at most 3 results of at most 1500 characters each, or `{ error }` when the manual is not loaded (`searchManualResult`).
+- **`search_manual`**: offered only when the docs site's search index loaded (ADR 0045). Input `{ query: string }`, in the manual's language; output `{ results: [{ title, url, text }] }` with at most 3 results of at most 1500 characters each, or `{ error }` when none of the manual pages picked for the question could be read (`searchManualResult`).
 - **Prefetch**: before the first model call the assistant runs one tool itself and puts the call and its result in the history, as a tool call the model made (`prefetch` of `streamToolChat`): `search_manual` for a request `looksLikeQuestion` (`DashboardPanels/dashboardChat.ts`) reads as a question, otherwise `bai_get_current_dashboard` when it is registered and the request names a card or panel title or says card, panel, board or dashboard.
 - **History**: earlier turns go to the model as text only; their tool calls and results stay out of the context.
 
@@ -88,7 +90,7 @@ flowchart LR
 - GitHub: #11377 (dashboard tools and this connection), #11298 (dashboard editing in the assistant).
 - AI SDK 5 `streamText` and the UI message stream (`ai` 5.0).
 - Decided: 2026-11-23.
-- Related: [ADR 0025](0025-webmcp-tool-surface.md) decides the tool surface and its read / navigate / fill boundary; this ADR adds a second registration target to its section 1 and widens the registration condition and the active check of its section 2. [ADR 0032](0032-user-manual-markdown-served-by-the-webui.md) decides the manual the search reads.
+- Related: [ADR 0025](0025-webmcp-tool-surface.md) decides the tool surface and its read / navigate / fill boundary; this ADR adds a second registration target to its section 1 and widens the registration condition and the active check of its section 2. [ADR 0045](0045-user-manual-read-from-the-hosted-docs-site.md) decides the manual the search reads.
 
 ## Glossary
 
