@@ -175,12 +175,7 @@ describe('InputNumberWithSlider status under the input', () => {
               },
             ]}
           >
-            <InputNumberWithSlider
-              min={1}
-              max={7}
-              step={1}
-              hasStatusUnderInput
-            />
+            <InputNumberWithSlider min={1} max={7} step={1} />
           </Form.Item>
         </Form.Item>
       </Form>,

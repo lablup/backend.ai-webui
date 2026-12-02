@@ -9,6 +9,10 @@
  Astryx's `NumberInput` REJECTS an out-of-range entry (`parseNumberInput`
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
+
+ It renders its Form.Item's errors and warnings right under the number input.
+ Wrap it in a `noStyle` Form.Item with `help={false}` (and the label on a parent
+ item), or the item shows the same messages again under the whole row.
 */
 import { FormItemInputContext } from '../form-engine';
 import useControllableState_deprecated from '../hooks/useControllableState';
@@ -82,11 +86,6 @@ interface InputNumberWithSliderBaseProps {
    * surfaced here so a call site can name the field it sits under.
    */
   label?: string;
-  /**
-   * Show the field's errors and warnings right under the number input. Give the
-   * `noStyle` Form.Item `help={false}` so they do not also bubble to its parent.
-   */
-  hasStatusUnderInput?: boolean;
 }
 
 type InputNumberWithSliderProps = InputNumberWithSliderBaseProps &
@@ -145,14 +144,12 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   style,
   label,
   allowClear,
-  hasStatusUnderInput,
   ...otherProps
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { errors = [], warnings = [] } = useContext(FormItemInputContext);
-  const hasStatusMessages =
-    hasStatusUnderInput && (errors.length > 0 || warnings.length > 0);
+  const hasStatusMessages = errors.length > 0 || warnings.length > 0;
   const [value, setValue] = useControllableState_deprecated(otherProps);
 
   // `'empty'` renders the control as disabled with no value, handle, or marks.

@@ -598,7 +598,7 @@ const ResourceAllocationFormItems: React.FC<
                           mergedResourceSlots?.cpu?.human_readable_name ||
                           'CPU',
                       }}
-                      // Shown under the number input instead (hasStatusUnderInput).
+                      // InputNumberWithSlider shows the messages under its input.
                       help={false}
                       rules={[
                         {
@@ -648,7 +648,6 @@ const ResourceAllocationFormItems: React.FC<
                       ]}
                     >
                       <InputNumberWithSlider
-                        hasStatusUnderInput
                         inputNumberProps={{
                           suffix:
                             mergedResourceSlots?.cpu?.display_unit ||
@@ -954,7 +953,6 @@ const ResourceAllocationFormItems: React.FC<
 
                     return (
                       <Form.Item
-                        name={['resource', 'accelerator']}
                         label={t(`session.launcher.AIAccelerator`)}
                         tooltip={{
                           placement: 'right',
@@ -974,320 +972,332 @@ const ResourceAllocationFormItems: React.FC<
                               )
                             : undefined
                         }
-                        dependencies={[
-                          ['resource', 'acceleratorType'],
-                          'cluster_size',
-                          ['resource', 'mem'],
-                          ...(extraAcceleratorDependencies ?? []),
-                        ]}
-                        // Unified-memory slots clear the accelerator field
-                        // (it stays empty, not mirrored) and disable direct
-                        // edits, so none of the discrete accelerator
-                        // constraints (required, min/max, step,
-                        // remaining/unique warnings, caller-provided rules)
-                        // apply. Skip all validation in that mode.
-                        rules={
-                          isUnifiedType
-                            ? []
-                            : [
-                                {
-                                  required:
-                                    currentImageAcceleratorLimits &&
-                                    currentImageAcceleratorLimits.length > 0,
-                                },
-                                {
-                                  type: 'number',
-                                  min:
-                                    resourceLimits.accelerators[
-                                      currentAcceleratorType
-                                    ]?.min || 0,
-                                  // Unique type should only allow 0 or 1
-                                  max: isUniqueType
-                                    ? 1
-                                    : resourceLimits.accelerators[
+                      >
+                        <Form.Item
+                          name={['resource', 'accelerator']}
+                          noStyle
+                          // InputNumberWithSlider shows the messages under its input.
+                          help={false}
+                          messageVariables={{
+                            label: t(`session.launcher.AIAccelerator`),
+                          }}
+                          dependencies={[
+                            ['resource', 'acceleratorType'],
+                            'cluster_size',
+                            ['resource', 'mem'],
+                            ...(extraAcceleratorDependencies ?? []),
+                          ]}
+                          // Unified-memory slots clear the accelerator field
+                          // (it stays empty, not mirrored) and disable direct
+                          // edits, so none of the discrete accelerator
+                          // constraints (required, min/max, step,
+                          // remaining/unique warnings, caller-provided rules)
+                          // apply. Skip all validation in that mode.
+                          rules={
+                            isUnifiedType
+                              ? []
+                              : [
+                                  {
+                                    required:
+                                      currentImageAcceleratorLimits &&
+                                      currentImageAcceleratorLimits.length > 0,
+                                  },
+                                  {
+                                    type: 'number',
+                                    min:
+                                      resourceLimits.accelerators[
                                         currentAcceleratorType
-                                      ]?.max,
-                                },
-                                {
-                                  validator: async (
-                                    _rule: any,
-                                    value: number,
-                                  ) => {
-                                    if (
-                                      _.endsWith(
-                                        currentAcceleratorType,
-                                        'shares',
-                                      ) &&
-                                      form.getFieldValue('cluster_size') >= 2 &&
-                                      value % 1 !== 0
-                                    ) {
-                                      return Promise.reject(
-                                        t(
-                                          'session.launcher.OnlyAllowsDiscreteNumberByClusterSize',
-                                        ),
-                                      );
-                                    } else {
-                                      return Promise.resolve();
-                                    }
-                                  },
-                                },
-                                {
-                                  validator: async (
-                                    _rule: any,
-                                    value: number,
-                                  ) => {
-                                    if (
-                                      _.isNumber(currentAcceleratorStep) &&
-                                      ![0, currentAcceleratorStep].includes(
-                                        _.round(
-                                          value % currentAcceleratorStep,
-                                          5,
-                                        ),
-                                      )
-                                    ) {
-                                      return Promise.reject(
-                                        t(
-                                          'session.launcher.OnlyAllowsDiscreteNumberByQuantumSize',
-                                          {
-                                            stepSize: currentAcceleratorStep,
-                                          },
-                                        ),
-                                      );
-                                    } else {
-                                      return Promise.resolve();
-                                    }
-                                  },
-                                },
-                                {
-                                  warningOnly: true,
-                                  validator: async (
-                                    _rule: any,
-                                    value: number,
-                                  ) => {
-                                    if (
-                                      _.isNumber(
-                                        resourceLimits.accelerators[
-                                          currentAcceleratorType
-                                        ]?.min,
-                                      ) &&
-                                      _.isNumber(
-                                        resourceLimits.accelerators[
+                                      ]?.min || 0,
+                                    // Unique type should only allow 0 or 1
+                                    max: isUniqueType
+                                      ? 1
+                                      : resourceLimits.accelerators[
                                           currentAcceleratorType
                                         ]?.max,
-                                      ) &&
-                                      isMinOversMaxValue(
-                                        resourceLimits.accelerators[
-                                          currentAcceleratorType
-                                        ]?.min,
-                                        resourceLimits.accelerators[
-                                          currentAcceleratorType
-                                        ]?.max,
-                                      )
-                                    ) {
-                                      return Promise.reject(
-                                        t(
-                                          'session.launcher.InsufficientAllocationOfResourcesWarning',
-                                        ),
-                                      );
-                                    }
-                                    if (showRemainingWarning) {
+                                  },
+                                  {
+                                    validator: async (
+                                      _rule: any,
+                                      value: number,
+                                    ) => {
                                       if (
-                                        _.isNumber(
-                                          remaining.accelerators[
-                                            currentAcceleratorType
-                                          ],
+                                        _.endsWith(
+                                          currentAcceleratorType,
+                                          'shares',
                                         ) &&
-                                        value >
-                                          remaining.accelerators[
-                                            currentAcceleratorType
-                                          ]
+                                        form.getFieldValue('cluster_size') >=
+                                          2 &&
+                                        value % 1 !== 0
                                       ) {
                                         return Promise.reject(
                                           t(
-                                            'session.launcher.EnqueueComputeSessionWarning',
+                                            'session.launcher.OnlyAllowsDiscreteNumberByClusterSize',
+                                          ),
+                                        );
+                                      } else {
+                                        return Promise.resolve();
+                                      }
+                                    },
+                                  },
+                                  {
+                                    validator: async (
+                                      _rule: any,
+                                      value: number,
+                                    ) => {
+                                      if (
+                                        _.isNumber(currentAcceleratorStep) &&
+                                        ![0, currentAcceleratorStep].includes(
+                                          _.round(
+                                            value % currentAcceleratorStep,
+                                            5,
+                                          ),
+                                        )
+                                      ) {
+                                        return Promise.reject(
+                                          t(
+                                            'session.launcher.OnlyAllowsDiscreteNumberByQuantumSize',
+                                            {
+                                              stepSize: currentAcceleratorStep,
+                                            },
+                                          ),
+                                        );
+                                      } else {
+                                        return Promise.resolve();
+                                      }
+                                    },
+                                  },
+                                  {
+                                    warningOnly: true,
+                                    validator: async (
+                                      _rule: any,
+                                      value: number,
+                                    ) => {
+                                      if (
+                                        _.isNumber(
+                                          resourceLimits.accelerators[
+                                            currentAcceleratorType
+                                          ]?.min,
+                                        ) &&
+                                        _.isNumber(
+                                          resourceLimits.accelerators[
+                                            currentAcceleratorType
+                                          ]?.max,
+                                        ) &&
+                                        isMinOversMaxValue(
+                                          resourceLimits.accelerators[
+                                            currentAcceleratorType
+                                          ]?.min,
+                                          resourceLimits.accelerators[
+                                            currentAcceleratorType
+                                          ]?.max,
+                                        )
+                                      ) {
+                                        return Promise.reject(
+                                          t(
+                                            'session.launcher.InsufficientAllocationOfResourcesWarning',
                                           ),
                                         );
                                       }
-                                    }
-                                    return Promise.resolve();
-                                  },
-                                },
-                                {
-                                  warningOnly: true,
-                                  validator: async (_rule, _value) => {
-                                    if (isUniqueType) {
-                                      return Promise.reject(
-                                        t(
-                                          'session.launcher.CurrentAcceleratorTypeAllowsMaxOne',
-                                          {
-                                            accelerator: currentAcceleratorType,
-                                          },
-                                        ),
-                                      );
-                                    }
-                                    return Promise.resolve();
-                                  },
-                                },
-                                ...(extraAcceleratorRulesTarget ===
-                                'accelerator'
-                                  ? (extraAcceleratorRules ?? [])
-                                  : []),
-                              ]
-                        }
-                      >
-                        <InputNumberWithSlider
-                          inputContainerMinWidth={190}
-                          sliderProps={{
-                            marks: {
-                              0: 0,
-                              // remaining mark code should be located before max mark code to prevent overlapping when it is same value
-                              ...(adjustedRemainingMarkValue &&
-                              showRemainingWarning
-                                ? {
-                                    [adjustedRemainingMarkValue]: null,
-                                  }
-                                : {}),
-                              ...(_.isNumber(
-                                resourceLimits.accelerators[
-                                  currentAcceleratorType
-                                ]?.max,
-                              )
-                                ? {
-                                    // @ts-ignore
-                                    [resourceLimits.accelerators[
-                                      currentAcceleratorType
-                                    ]?.max]:
-                                      resourceLimits.accelerators[
-                                        currentAcceleratorType
-                                      ]?.max,
-                                  }
-                                : {}),
-                              ...(isUniqueType ? { 1: 1 } : {}),
-                            },
-                            tooltip: {
-                              formatter: (value = 0) => {
-                                return `${value} ${mergedResourceSlots?.[currentAcceleratorType]?.display_unit || ''}`;
-                              },
-                              open:
-                                supportedAcceleratorTypesInRGByImage?.length ===
-                                0
-                                  ? false
-                                  : undefined,
-                            },
-                          }}
-                          disabled={
-                            supportedAcceleratorTypesInRGByImage?.length === 0
-                          }
-                          disableMode={isUnifiedType ? 'empty' : 'normal'}
-                          min={0}
-                          max={
-                            // Unique type should only allow 0 or 1
-                            isUniqueType
-                              ? 1
-                              : resourceLimits.accelerators[
-                                  currentAcceleratorType
-                                ]?.max
-                          }
-                          step={currentAcceleratorStep}
-                          onChange={(value) => {
-                            runRule({
-                              type: 'user.setResource',
-                              field: 'accelerator',
-                              value,
-                            });
-                          }}
-                          inputNumberProps={{
-                            addonAfter:
-                              (supportedAcceleratorTypesInRGByImage?.length ??
-                                0) > 0 ? (
-                                <Form.Item
-                                  noStyle
-                                  name={['resource', 'acceleratorType']}
-                                  initialValue={_.first(
-                                    _.keys(acceleratorSlotsInRG),
-                                  )}
-                                  // Several supported types leave the choice to
-                                  // the user; the data effect re-runs this.
-                                  rules={[
-                                    {
-                                      validator: async (
-                                        _rule,
-                                        value: string,
-                                      ) => {
+                                      if (showRemainingWarning) {
                                         if (
-                                          acceleratorTypeErrorTarget(
-                                            value,
-                                            currentAllocationPreset,
-                                            ruleContext,
-                                            supportedAcceleratorTypesInRGByImage,
-                                          ) === 'type'
+                                          _.isNumber(
+                                            remaining.accelerators[
+                                              currentAcceleratorType
+                                            ],
+                                          ) &&
+                                          value >
+                                            remaining.accelerators[
+                                              currentAcceleratorType
+                                            ]
                                         ) {
                                           return Promise.reject(
                                             t(
-                                              'session.launcher.AcceleratorTypeNotSupportedByImage',
-                                              {
-                                                type:
-                                                  mergedResourceSlots?.[value]
-                                                    ?.human_readable_name ||
-                                                  value,
-                                              },
+                                              'session.launcher.EnqueueComputeSessionWarning',
                                             ),
                                           );
                                         }
-                                      },
+                                      }
+                                      return Promise.resolve();
                                     },
-                                  ]}
-                                >
-                                  <BAISelect
-                                    // In an InputGroup the trigger resolves to
-                                    // width:100%; size it to content, bounded,
-                                    // so the number field keeps the row.
-                                    style={{
-                                      flex: '0 0 auto',
-                                      width: 'auto',
-                                      maxWidth: 100,
-                                    }}
-                                    autoSelectOption
-                                    tabIndex={-1}
-                                    suffixIcon={
-                                      _.size(acceleratorSlotsInRG) > 1
-                                        ? undefined
-                                        : null
+                                  },
+                                  {
+                                    warningOnly: true,
+                                    validator: async (_rule, _value) => {
+                                      if (isUniqueType) {
+                                        return Promise.reject(
+                                          t(
+                                            'session.launcher.CurrentAcceleratorTypeAllowsMaxOne',
+                                            {
+                                              accelerator:
+                                                currentAcceleratorType,
+                                            },
+                                          ),
+                                        );
+                                      }
+                                      return Promise.resolve();
+                                    },
+                                  },
+                                  ...(extraAcceleratorRulesTarget ===
+                                  'accelerator'
+                                    ? (extraAcceleratorRules ?? [])
+                                    : []),
+                                ]
+                          }
+                        >
+                          <InputNumberWithSlider
+                            inputContainerMinWidth={190}
+                            sliderProps={{
+                              marks: {
+                                0: 0,
+                                // remaining mark code should be located before max mark code to prevent overlapping when it is same value
+                                ...(adjustedRemainingMarkValue &&
+                                showRemainingWarning
+                                  ? {
+                                      [adjustedRemainingMarkValue]: null,
                                     }
-                                    popupMatchSelectWidth={false}
-                                    options={_.map(
-                                      acceleratorSlotsInRG,
-                                      (_value, name) => {
-                                        return {
-                                          value: name,
-                                          label:
-                                            mergedResourceSlots?.[name]
-                                              ?.display_unit || 'UNIT',
-                                          disabled: _.includes(
-                                            supportedAcceleratorTypesInRGByImage,
-                                            name,
-                                          )
-                                            ? false
-                                            : {
-                                                reason: t(
-                                                  'session.launcher.AcceleratorNotSupportedByImage',
-                                                ),
-                                              },
-                                        };
-                                      },
+                                  : {}),
+                                ...(_.isNumber(
+                                  resourceLimits.accelerators[
+                                    currentAcceleratorType
+                                  ]?.max,
+                                )
+                                  ? {
+                                      // @ts-ignore
+                                      [resourceLimits.accelerators[
+                                        currentAcceleratorType
+                                      ]?.max]:
+                                        resourceLimits.accelerators[
+                                          currentAcceleratorType
+                                        ]?.max,
+                                    }
+                                  : {}),
+                                ...(isUniqueType ? { 1: 1 } : {}),
+                              },
+                              tooltip: {
+                                formatter: (value = 0) => {
+                                  return `${value} ${mergedResourceSlots?.[currentAcceleratorType]?.display_unit || ''}`;
+                                },
+                                open:
+                                  supportedAcceleratorTypesInRGByImage?.length ===
+                                  0
+                                    ? false
+                                    : undefined,
+                              },
+                            }}
+                            disabled={
+                              supportedAcceleratorTypesInRGByImage?.length === 0
+                            }
+                            disableMode={isUnifiedType ? 'empty' : 'normal'}
+                            min={0}
+                            max={
+                              // Unique type should only allow 0 or 1
+                              isUniqueType
+                                ? 1
+                                : resourceLimits.accelerators[
+                                    currentAcceleratorType
+                                  ]?.max
+                            }
+                            step={currentAcceleratorStep}
+                            onChange={(value) => {
+                              runRule({
+                                type: 'user.setResource',
+                                field: 'accelerator',
+                                value,
+                              });
+                            }}
+                            inputNumberProps={{
+                              addonAfter:
+                                (supportedAcceleratorTypesInRGByImage?.length ??
+                                  0) > 0 ? (
+                                  <Form.Item
+                                    noStyle
+                                    name={['resource', 'acceleratorType']}
+                                    initialValue={_.first(
+                                      _.keys(acceleratorSlotsInRG),
                                     )}
-                                    onChange={(nextType: string) => {
-                                      runRule({
-                                        type: 'user.setAcceleratorType',
-                                        next: nextType,
-                                        prev: currentAcceleratorType,
-                                      });
-                                    }}
-                                  />
-                                </Form.Item>
-                              ) : undefined,
-                          }}
-                        />
+                                    // Several supported types leave the choice to
+                                    // the user; the data effect re-runs this.
+                                    rules={[
+                                      {
+                                        validator: async (
+                                          _rule,
+                                          value: string,
+                                        ) => {
+                                          if (
+                                            acceleratorTypeErrorTarget(
+                                              value,
+                                              currentAllocationPreset,
+                                              ruleContext,
+                                              supportedAcceleratorTypesInRGByImage,
+                                            ) === 'type'
+                                          ) {
+                                            return Promise.reject(
+                                              t(
+                                                'session.launcher.AcceleratorTypeNotSupportedByImage',
+                                                {
+                                                  type:
+                                                    mergedResourceSlots?.[value]
+                                                      ?.human_readable_name ||
+                                                    value,
+                                                },
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      },
+                                    ]}
+                                  >
+                                    <BAISelect
+                                      // In an InputGroup the trigger resolves to
+                                      // width:100%; size it to content, bounded,
+                                      // so the number field keeps the row.
+                                      style={{
+                                        flex: '0 0 auto',
+                                        width: 'auto',
+                                        maxWidth: 100,
+                                      }}
+                                      autoSelectOption
+                                      tabIndex={-1}
+                                      suffixIcon={
+                                        _.size(acceleratorSlotsInRG) > 1
+                                          ? undefined
+                                          : null
+                                      }
+                                      popupMatchSelectWidth={false}
+                                      options={_.map(
+                                        acceleratorSlotsInRG,
+                                        (_value, name) => {
+                                          return {
+                                            value: name,
+                                            label:
+                                              mergedResourceSlots?.[name]
+                                                ?.display_unit || 'UNIT',
+                                            disabled: _.includes(
+                                              supportedAcceleratorTypesInRGByImage,
+                                              name,
+                                            )
+                                              ? false
+                                              : {
+                                                  reason: t(
+                                                    'session.launcher.AcceleratorNotSupportedByImage',
+                                                  ),
+                                                },
+                                          };
+                                        },
+                                      )}
+                                      onChange={(nextType: string) => {
+                                        runRule({
+                                          type: 'user.setAcceleratorType',
+                                          next: nextType,
+                                          prev: currentAcceleratorType,
+                                        });
+                                      }}
+                                    />
+                                  </Form.Item>
+                                ) : undefined,
+                            }}
+                          />
+                        </Form.Item>
                       </Form.Item>
                     );
                   }}
@@ -1439,7 +1449,7 @@ const ResourceAllocationFormItems: React.FC<
                     <Form.Item
                       name={'cluster_size'}
                       noStyle
-                      // Shown under the number input instead (hasStatusUnderInput).
+                      // InputNumberWithSlider shows the messages under its input.
                       help={false}
                       required
                       dependencies={[
@@ -1492,7 +1502,6 @@ const ResourceAllocationFormItems: React.FC<
                       ]}
                     >
                       <InputNumberWithSlider
-                        hasStatusUnderInput
                         inputContainerMinWidth={190}
                         min={1}
                         step={1}
