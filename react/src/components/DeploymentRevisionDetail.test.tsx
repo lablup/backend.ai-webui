@@ -7,7 +7,7 @@ import type { DeploymentRevisionDetailTestQuery } from '../__generated__/Deploym
 import DeploymentRevisionDetail from './DeploymentRevisionDetail';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import { Suspense } from 'react';
+import { Suspense, type ComponentProps } from 'react';
 import {
   graphql,
   RelayEnvironmentProvider,
@@ -29,11 +29,9 @@ vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
 vi.mock('./FolderLink', () => ({ default: () => null }));
 vi.mock('./SourceCodeView', () => ({ default: () => null }));
 
-const TestRenderer = ({
-  status,
-}: {
-  status?: 'current' | 'deploying' | 'none';
-}) => {
+type RevisionStatus = ComponentProps<typeof DeploymentRevisionDetail>['status'];
+
+const TestRenderer = ({ status }: { status?: RevisionStatus }) => {
   const data = useLazyLoadQuery<DeploymentRevisionDetailTestQuery>(
     graphql`
       query DeploymentRevisionDetailTestQuery @relay_test_operation {
@@ -49,7 +47,7 @@ const TestRenderer = ({
   ) : null;
 };
 
-const renderDetail = (status?: 'current' | 'deploying' | 'none') => {
+const renderDetail = (status?: RevisionStatus) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {

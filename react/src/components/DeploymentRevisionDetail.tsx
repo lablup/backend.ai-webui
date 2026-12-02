@@ -212,10 +212,10 @@ const DeploymentRevisionDetail: React.FC<{
     );
   const imageV2 = revision.imageV2;
 
-  // BAIFlex does not shrink, so the badge keeps its label and the ID truncates.
+  // Keeps its width in the revision row so the ID, not the label, gets truncated.
   const statusBadge =
     status === 'current' || status === 'deploying' ? (
-      <BAIFlex>
+      <BAIFlex style={{ flexShrink: 0 }}>
         {status === 'current' ? (
           <Badge variant="success" label={t('deployment.Current')} />
         ) : (
