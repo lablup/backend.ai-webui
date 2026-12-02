@@ -695,6 +695,56 @@ function monacoStaticPlugin(): Plugin {
   };
 }
 
+const nodeModules = (packages: string) =>
+  new RegExp(`[\\\\/]node_modules[\\\\/](?:${packages})[\\\\/]`);
+const initialGroup = (name: string, test: RegExp, priority: number) => ({
+  name,
+  test,
+  priority,
+  tags: ['$initial' as const],
+});
+const initialChunkGroups = [
+  initialGroup('framework', nodeModules('react|react-dom|scheduler'), 30),
+  initialGroup(
+    'relay',
+    nodeModules('react-relay|relay-runtime|graphql|graphql-sse|fbjs|invariant'),
+    29,
+  ),
+  initialGroup('astryx', nodeModules('@astryxdesign|@stylexjs'), 27),
+  initialGroup(
+    'router',
+    nodeModules(
+      'react-router|react-router-dom|@remix-run|@tanstack|jotai|jotai-family|nuqs',
+    ),
+    28,
+  ),
+  initialGroup(
+    'i18n',
+    nodeModules(
+      'i18next|react-i18next|intl-messageformat|@formatjs|html-parse-stringify',
+    ),
+    26,
+  ),
+  initialGroup(
+    'misc',
+    nodeModules(
+      'dayjs|crypto-es|smol-toml|uuid|classnames|copy-to-clipboard|toggle-selection|react-error-boundary|@babel',
+    ),
+    24,
+  ),
+  initialGroup(
+    'ui',
+    /[\\/](?:packages[\\/]backend\.ai-ui|@lablup[\\/]ui-common)[\\/]/,
+    15,
+  ),
+  // Per-function packages shared by many lazy pages otherwise become one
+  // ~1 KB chunk per function (29 lodash-es + 13 lucide chunks on the login
+  // page, measured 2026-10-22); both are mostly in the boot path already, so
+  // one chunk each costs no extra bytes.
+  { name: 'lodash', test: nodeModules('lodash-es'), priority: 1 },
+  { name: 'icons', test: nodeModules('lucide-react'), priority: 1 },
+];
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, projectRoot, '');
   Object.assign(process.env, env);
@@ -1070,11 +1120,12 @@ export default defineConfig(({ command, mode }) => {
         // MANDATORY. Without this the plugin appends its CSS to "whichever
         // .css asset rollup emitted first", which in a code-split app can be
         // a lazy route's stylesheet — silently putting every authored style
-        // behind that route boundary. Pin it to the entry stylesheet.
-        // scripts/verify.sh guards this with a sentinel check on the emitted
-        // entry CSS (see check_stylex_injection there).
+        // behind that route boundary. Pin it to the `ui` chunk group's sheet,
+        // which index.html always links (the entry chunk itself has no CSS
+        // under the chunk groups below). scripts/verify.sh guards this with a
+        // sentinel check (see check_stylex_injection there).
         cssInjectionTarget: (fileName: string) =>
-          /assets\/index-[^/]*\.css$/.test(fileName),
+          /assets\/ui-[^/]*\.css$/.test(fileName),
         // Must differ from Astryx's 'x': content-hashed class names collide
         // across compilers, and this unlayered output then hijacks Astryx's
         // own atomics app-wide in production builds (FR-3534).
@@ -1218,15 +1269,10 @@ export default defineConfig(({ command, mode }) => {
       rolldownOptions: {
         output: {
           comments: { legal: true },
-          // Per-function packages shared by many lazy pages otherwise become
-          // one ~1 KB chunk per function (29 lodash-es + 13 lucide chunks on
-          // the login page, measured 2026-10-22); both are mostly in the boot
-          // path already, so one chunk each costs no extra bytes.
-          manualChunks(id) {
-            if (/\/node_modules\/lodash-es\//.test(id)) return 'lodash';
-            if (/\/node_modules\/lucide-react\//.test(id)) return 'icons';
-            return undefined;
-          },
+          // ADR 0048: the login page's modules go into a few `$initial`
+          // groups (159 requests -> ~30). No `maxSize`: every split tried ran
+          // modules out of order at runtime.
+          codeSplitting: { groups: initialChunkGroups },
         },
       },
     },
