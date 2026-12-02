@@ -6,7 +6,7 @@ import type { RouteScope } from '../../helper/pathBuilder';
 import type { PanelDefinition, PanelPage, PanelSettings } from './types';
 import { createContext } from 'react';
 
-/** The list page a card's header button opens, in the route scope of the dashboard page. */
+/** The list page a card's header button opens, in the dashboard page's route scope unless `scope` names another. */
 export interface PanelDetailLink {
   /** The destination's scope-relative feature key, e.g. `session`. */
   feature: string;
