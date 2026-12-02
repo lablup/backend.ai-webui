@@ -208,11 +208,13 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
       ]
     : [];
 
-  const controls = (
+  return (
     <BAIFlex
       direction="row"
       gap={'md'}
-      style={hasStatusUnderInput ? undefined : style}
+      // Top-aligned so a message under the input does not move the slider.
+      align={hasStatusUnderInput ? 'start' : 'center'}
+      style={style}
     >
       <BAIFlex
         style={{ flex: 2, minWidth: inputContainerMinWidth }}
@@ -294,6 +296,10 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           />
           {inputNumberProps?.addonAfter}
         </InputGroup>
+        {statusMessages.length > 0 && (
+          // Form.Item's help style, without the role="alert" of Form.ErrorList.
+          <div className="uic-form-item__explain">{statusMessages}</div>
+        )}
       </BAIFlex>
       <BAIFlex direction="column" align="stretch" style={{ flex: 3 }}>
         {/* The positioning context the marks overlay is measured against. The
@@ -349,29 +355,6 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           ) : null}
         </div>
       </BAIFlex>
-    </BAIFlex>
-  );
-
-  // Keyed on the prop, not on the messages, so the input is not remounted
-  // (and loses focus) when a message appears.
-  if (!hasStatusUnderInput) return controls;
-
-  // A second row with the same column widths keeps the slider level with the
-  // input; `uic-form-item__explain` is Form.Item's help style, without its role="alert".
-  return (
-    <BAIFlex direction="column" align="stretch" style={style}>
-      {controls}
-      {statusMessages.length > 0 && (
-        <BAIFlex direction="row" gap={'md'} align="start">
-          <div
-            className="uic-form-item__explain"
-            style={{ flex: 2, minWidth: inputContainerMinWidth }}
-          >
-            {statusMessages}
-          </div>
-          <div style={{ flex: 3 }} />
-        </BAIFlex>
-      )}
     </BAIFlex>
   );
 };

@@ -175,18 +175,13 @@ describe('InputNumberWithSlider status under the input', () => {
       </FormItemInputContext.Provider>,
     );
 
-  it("renders the item's warning below the input, outside the input/slider row", () => {
+  it("renders the item's warning right under the input, not under the slider", () => {
     renderWithStatus(true);
     const note = screen.getByText('size-one-note');
-    const controlsRow = screen
-      .getByRole('spinbutton')
-      .closest('div:has(.bai-slider)');
-    expect(controlsRow).not.toBeNull();
-    expect(controlsRow!.contains(note)).toBe(false);
-    expect(
-      controlsRow!.compareDocumentPosition(note) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    // The nearest box holding both the note and the input excludes the slider.
+    const inputColumn = note.closest('div:has([role="spinbutton"])');
+    expect(inputColumn).not.toBeNull();
+    expect(inputColumn!.contains(screen.getByRole('slider'))).toBe(false);
     expect(note.closest('[role="alert"]')).toBeNull();
   });
 
