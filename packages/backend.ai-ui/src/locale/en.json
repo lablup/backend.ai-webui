@@ -1504,6 +1504,7 @@
     "SelectStorageHost": "Select Storage Host"
   },
   "comp:BAIStorageProxySelect": {
+    "NoStorageProxies": "No storage proxies registered",
     "SelectStorageProxy": "Select Storage Proxy"
   },
   "comp:BAISubStepNodes": {

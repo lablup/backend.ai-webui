@@ -1504,6 +1504,7 @@
     "SelectStorageHost": "Pilih Host Penyimpanan"
   },
   "comp:BAIStorageProxySelect": {
+    "NoStorageProxies": "Tidak ada proksi penyimpanan yang terdaftar",
     "SelectStorageProxy": "Pilih Proksi Penyimpanan"
   },
   "comp:BAISubStepNodes": {

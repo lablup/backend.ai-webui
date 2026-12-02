@@ -1504,6 +1504,7 @@
     "SelectStorageHost": "Chọn máy chủ lưu trữ"
   },
   "comp:BAIStorageProxySelect": {
+    "NoStorageProxies": "Không có proxy lưu trữ nào được đăng ký",
     "SelectStorageProxy": "Chọn proxy lưu trữ"
   },
   "comp:BAISubStepNodes": {

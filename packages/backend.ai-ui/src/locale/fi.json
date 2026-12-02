@@ -1504,6 +1504,7 @@
     "SelectStorageHost": "Valitse tallennuspalvelin"
   },
   "comp:BAIStorageProxySelect": {
+    "NoStorageProxies": "Tallennusvälityspalvelimia ei ole rekisteröity",
     "SelectStorageProxy": "Valitse tallennusvälityspalvelin"
   },
   "comp:BAISubStepNodes": {

@@ -57,8 +57,16 @@ export const docs = {
       name: 'placeholder',
       type: 'ReactNode',
       description:
-        'Trigger text while nothing is selected. Applied before the prop spread, so a call site can override the translated default.',
-      default: "t('comp:BAIStorageProxySelect.SelectStorageProxy')",
+        'Trigger text while nothing is selected. Applied before the prop spread, so a call site can override the translated default. When no storage proxy exists the default says so instead.',
+      default:
+        "t('comp:BAIStorageProxySelect.SelectStorageProxy'), or t('comp:BAIStorageProxySelect.NoStorageProxies') when there are no proxies",
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      description:
+        'Disables the control. Forced on when no storage proxy exists, since there is nothing to pick.',
+      default: 'false',
     },
   ],
   examples: [

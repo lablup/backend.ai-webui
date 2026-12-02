@@ -1504,6 +1504,7 @@
     "SelectStorageHost": "Выберите хост хранилища"
   },
   "comp:BAIStorageProxySelect": {
+    "NoStorageProxies": "Нет зарегистрированных прокси хранилища",
     "SelectStorageProxy": "Выберите прокси хранилища"
   },
   "comp:BAISubStepNodes": {

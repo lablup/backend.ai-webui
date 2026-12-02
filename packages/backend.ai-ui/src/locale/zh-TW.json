@@ -1504,6 +1504,7 @@
     "SelectStorageHost": "選擇儲存主機"
   },
   "comp:BAIStorageProxySelect": {
+    "NoStorageProxies": "沒有已註冊的儲存代理",
     "SelectStorageProxy": "選擇儲存代理"
   },
   "comp:BAISubStepNodes": {
