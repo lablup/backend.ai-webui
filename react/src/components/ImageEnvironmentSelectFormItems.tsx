@@ -16,10 +16,12 @@ import {
   removeArchitectureFromImageFullName,
 } from '../helper';
 import { useBackendAIImageMetaData } from '../hooks';
+import { useResourceSlotsDetails } from '../hooks/backendai';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { ImageMetaDivider, ImageTagTokens } from './ImageTags';
+import { NON_ACCELERATOR_SLOTS } from './SessionFormItems/resourceAllocationRules';
 import { Divider } from '@lablup/ui-common/Divider';
 import {
   DropdownMenu,
@@ -44,7 +46,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -111,6 +113,13 @@ const ImageEnvironmentSelectFormItems: React.FC<
     useBAISettingUserState('show_accelerator_dedicated_images_first');
   // On until the user explicitly turns it off.
   const showDedicatedFirst = showDedicatedFirstSetting ?? true;
+  const resourceGroup: string | undefined = Form.useWatch(['resourceGroup'], {
+    form,
+    preserve: true,
+  });
+  const { resourceSlotsInRG } = useResourceSlotsDetails(
+    resourceGroup || undefined,
+  );
 
   const imageEnvironmentSelectFormItemsVariables =
     loginConfig.showNonInstalledImages ? {} : { installed: true };
@@ -238,9 +247,39 @@ const ImageEnvironmentSelectFormItems: React.FC<
     (environmentGroup) => environmentGroup.displayName,
   );
 
+  // Undefined until the resource group's slots load.
+  const acceleratorSlotNamesInRG = resourceSlotsInRG
+    ? _.difference(_.keys(resourceSlotsInRG), NON_ACCELERATOR_SLOTS)
+    : undefined;
+  // Same prefix match as `getSupportedAcceleratorTypes` (resourceAllocationRules.ts).
+  const isUsableInResourceGroup = (
+    environmentGroup: ImageGroup['environmentGroups'][0],
+  ) =>
+    _.some(environmentGroup.dedicatedAccelerators, (prefix) =>
+      _.some(acceleratorSlotNamesInRG, (slotName) =>
+        slotName.split('.')[0].startsWith(prefix),
+      ),
+    );
+  // The first listed option the resource group can run: a dedicated one when that section
+  // comes first, skipping those whose accelerator the group lacks.
+  const getDefaultEnvironment = () =>
+    (showDedicatedFirst
+      ? _.find(dedicatedEnvironmentGroups, isUsableInResourceGroup)
+      : undefined) ?? imageGroups[0]?.environmentGroups[0];
+
+  const getCustomizedTag = (image: Image | undefined) =>
+    _.find(
+      image?.labels,
+      (item) =>
+        item !== null && item?.key === 'ai.backend.customized-image.name',
+    )?.value ?? undefined;
+
+  // The version the fallback below picked, while the field still holds it.
+  const autoSelectedVersionRef = useRef<string | undefined>(undefined);
+
   // If not initial value, select first value
   // auto select when relative field is changed
-  useEffect(() => {
+  const syncEnvironments = useEffectEvent(() => {
     if (!_.isEmpty(environments?.manual)) {
       // set undefined fields related to environments when manual is set
       if (environments.environment || environments.version) {
@@ -338,19 +377,14 @@ const ImageEnvironmentSelectFormItems: React.FC<
       });
     }
 
+    let isDefaultPick = false;
     if (!nextEnvironment || !nextImage) {
-      // Match the first option the select lists: the dedicated section comes first when shown.
-      nextEnvironment =
-        (showDedicatedFirst ? dedicatedEnvironmentGroups[0] : undefined) ??
-        imageGroups[0]?.environmentGroups[0];
+      nextEnvironment = getDefaultEnvironment();
       nextImage = nextEnvironment?.images[0];
+      isDefaultPick = true;
     }
 
-    const customizedImageTag = _.find(
-      nextImage?.labels,
-      (item) =>
-        item !== null && item?.key === 'ai.backend.customized-image.name',
-    )?.value;
+    const customizedImageTag = getCustomizedTag(nextImage);
 
     if (nextImage) {
       if (
@@ -358,22 +392,30 @@ const ImageEnvironmentSelectFormItems: React.FC<
         loginConfig.allow_manual_image_name_for_session &&
         version
       ) {
+        autoSelectedVersionRef.current = undefined;
         form.setFieldsValue({
           environments: {
             environment: undefined,
             version: undefined,
             image: undefined,
             manual: version,
-            customizedTag: customizedImageTag ?? undefined,
+            customizedTag: customizedImageTag,
           },
         });
       } else {
+        const nextVersion = getImageFullName(nextImage);
+        // Writing the version re-runs this; keep the mark while it still holds the default.
+        if (isDefaultPick) {
+          autoSelectedVersionRef.current = nextVersion;
+        } else if (nextVersion !== autoSelectedVersionRef.current) {
+          autoSelectedVersionRef.current = undefined;
+        }
         form.setFieldsValue({
           environments: {
             environment: nextEnvironment.environmentName,
-            version: getImageFullName(nextImage),
+            version: nextVersion,
             image: nextImage,
-            customizedTag: customizedImageTag ?? undefined,
+            customizedTag: customizedImageTag,
           },
         });
       }
@@ -381,9 +423,45 @@ const ImageEnvironmentSelectFormItems: React.FC<
       // if no image is available, only set manual if it's allowed
       form.setFieldValue(['environments', 'manual'], version);
     }
+  });
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [environments?.version, environments?.manual]); // environments?.environment,
+  useEffect(() => {
+    syncEnvironments();
+  }, [environments?.version, environments?.manual]);
+
+  // Re-pick the default when what decides it changes (the group's slots load or change, the
+  // dedicated-first toggle), but only while the field still holds the earlier default.
+  const reselectDefaultEnvironment = useEffectEvent(() => {
+    const autoSelectedVersion = autoSelectedVersionRef.current;
+    if (
+      !autoSelectedVersion ||
+      form.getFieldValue(['environments', 'version']) !== autoSelectedVersion
+    ) {
+      return;
+    }
+    const nextEnvironment = getDefaultEnvironment();
+    const nextImage = nextEnvironment?.images[0];
+    const nextVersion = getImageFullName(nextImage);
+    if (!nextEnvironment || !nextImage || nextVersion === autoSelectedVersion) {
+      return;
+    }
+    autoSelectedVersionRef.current = nextVersion;
+    form.setFieldsValue({
+      environments: {
+        environment: nextEnvironment.environmentName,
+        version: nextVersion,
+        image: nextImage,
+        customizedTag: getCustomizedTag(nextImage),
+      },
+    });
+  });
+
+  const acceleratorSlotNamesKey = JSON.stringify(
+    acceleratorSlotNamesInRG ?? null,
+  );
+  useEffect(() => {
+    reselectDefaultEnvironment();
+  }, [acceleratorSlotNamesKey, showDedicatedFirst]);
 
   const renderAcceleratorTokens = (
     accelerators: string[],
