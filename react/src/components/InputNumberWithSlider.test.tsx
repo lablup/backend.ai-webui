@@ -160,7 +160,7 @@ describe('InputNumberWithSlider addons', () => {
 });
 
 describe('InputNumberWithSlider status under the input', () => {
-  it('copies the item warning under the input row and leaves the item its list and status', async () => {
+  it('copies the item warning under the input and leaves the item its list and status', async () => {
     const { container } = render(
       <Form initialValues={{ size: 1 }}>
         <Form.Item
@@ -183,11 +183,9 @@ describe('InputNumberWithSlider status under the input', () => {
     const copy = container.querySelector('.bai-input-slider__explain');
     expect(copy).toHaveTextContent('size-one-note');
     expect(copy).toHaveAttribute('aria-hidden', 'true');
-    // Outside the input/slider row, so the slider stays centred on the input.
-    const row = screen
-      .getByRole('slider')
-      .closest('div:has([role="spinbutton"])');
-    expect(row!.contains(copy)).toBe(false);
+    // In the input's column, not the slider's.
+    const inputColumn = copy!.closest('div:has([role="spinbutton"])');
+    expect(inputColumn!.contains(screen.getByRole('slider'))).toBe(false);
     // The item keeps its own list (hidden by CSS, read by assistive tech).
     const item = container.querySelector('.uic-form-item');
     expect(

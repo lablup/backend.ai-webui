@@ -10,10 +10,9 @@
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
 
- It shows its Form.Item's errors and warnings under the number input, below the
- input/slider row so the slider stays centred on the input. That copy is
- aria-hidden; the CSS hides the item's own list visually and leaves it to
- assistive tech.
+ It shows its Form.Item's errors and warnings right under the number input. That
+ copy is aria-hidden; the CSS hides the item's own list visually and leaves it
+ to assistive tech.
 */
 import { FormItemInputContext } from '../form-engine';
 import useControllableState_deprecated from '../hooks/useControllableState';
@@ -194,154 +193,91 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const formatter = sliderProps?.tooltip?.formatter;
 
   return (
-    <BAIFlex direction="column" align="stretch" style={style}>
-      <BAIFlex direction="row" gap={'md'}>
-        <BAIFlex
-          style={{ flex: 2, minWidth: inputContainerMinWidth }}
-          align="stretch"
-          direction="column"
+    <BAIFlex direction="row" gap={'md'} align="start" style={style}>
+      <BAIFlex
+        style={{ flex: 2, minWidth: inputContainerMinWidth }}
+        align="stretch"
+        direction="column"
+      >
+        <InputGroup
+          label={accessibleLabel}
+          isLabelHidden
+          isDisabled={isDisabled}
         >
-          <InputGroup
-            label={accessibleLabel}
-            isLabelHidden
-            isDisabled={isDisabled}
-          >
-            <BAINumberInput
-              aria-label={accessibleLabel}
-              max={max}
-              min={min}
-              step={step ?? undefined}
-              hasNumberSteppers
-              // Without allowClear an emptied field keeps its number, so a clear button would do nothing.
-              hasClear={!!allowClear}
-              disabled={isDisabled}
-              value={displayValue ?? null}
-              placeholder={inputNumberProps?.placeholder}
-              // Typed `ReactNode`, but every call site passes a plain string.
-              units={
-                _.isString(inputNumberProps?.suffix)
-                  ? inputNumberProps.suffix
-                  : undefined
-              }
-              onChange={(next) => {
-                if (_.isNil(next)) {
-                  if (allowClear && !_.isNil(value)) setValue(null);
-                  return;
-                }
-                setValue(next);
-              }}
-              onBlur={(event) => {
-                // Astryx rejects an out-of-range entry instead of clamping it,
-                // so the raw field text is the only surviving trace. (React 19
-                // does not pool events, so reading `target.value` here is safe.)
-                const rawText = (event.target as HTMLInputElement).value;
-                if (allowClear && rawText.trim() === '') {
-                  if (!_.isNil(value)) setValue(null);
-                  return;
-                }
-                const typed = rawText.trim() === '' ? NaN : Number(rawText);
-                let current = value;
-                if (
-                  Number.isFinite(typed) &&
-                  typed !== value &&
-                  (_.isNumber(min) || _.isNumber(max))
-                ) {
-                  const clamped = _.clamp(
-                    typed,
-                    _.isNumber(min) ? min : -Infinity,
-                    _.isNumber(max) ? max : Infinity,
-                  );
-                  if (clamped !== value) {
-                    current = clamped;
-                    setValue(clamped);
-                  }
-                }
-                if (_.isNumber(step) && step > 0 && _.isNumber(current)) {
-                  if (_.isNumber(max) && max < current) {
-                    return; // do not update value if it is greater than max
-                  }
-                  const decimalCount =
-                    step.toString().split('.')[1]?.length || 0;
-                  setValue(
-                    _.max([
-                      _.toNumber(
-                        (Math.round(current / step) * step).toFixed(
-                          decimalCount,
-                        ),
-                      ),
-                      min,
-                    ]),
-                  );
-                }
-              }}
-              width="100%"
-              controlStyle={inputNumberProps?.style}
-            />
-            {inputNumberProps?.addonAfter}
-          </InputGroup>
-        </BAIFlex>
-        <BAIFlex direction="column" align="stretch" style={{ flex: 3 }}>
-          {/* The positioning context the marks overlay is measured against. The
-            Astryx slider's track container fills it edge to edge, which is
-            what makes `percent%` land on the same pixel as Astryx's own
-            ticks. */}
-          <div
-            className={
-              isEmptyMode ? 'bai-slider bai-slider--empty' : 'bai-slider'
+          <BAINumberInput
+            aria-label={accessibleLabel}
+            max={max}
+            min={min}
+            step={step ?? undefined}
+            hasNumberSteppers
+            // Without allowClear an emptied field keeps its number, so a clear button would do nothing.
+            hasClear={!!allowClear}
+            disabled={isDisabled}
+            value={displayValue ?? null}
+            placeholder={inputNumberProps?.placeholder}
+            // Typed `ReactNode`, but every call site passes a plain string.
+            units={
+              _.isString(inputNumberProps?.suffix)
+                ? inputNumberProps.suffix
+                : undefined
             }
-          >
-            <BAISlider
-              aria-label={accessibleLabel}
-              width="100%"
-              max={sliderMax}
-              min={sliderMin}
-              step={step ?? undefined}
-              disabled={isDisabled}
-              value={displayValue ?? sliderMin}
-              valueDisplay={
-                isEmptyMode || sliderProps?.tooltip?.open === false
-                  ? 'none'
-                  : 'tooltip'
+            onChange={(next) => {
+              if (_.isNil(next)) {
+                if (allowClear && !_.isNil(value)) setValue(null);
+                return;
               }
-              formatValue={
-                formatter
-                  ? (sliderValue) => String(formatter(sliderValue) ?? '')
-                  : undefined
+              setValue(next);
+            }}
+            onBlur={(event) => {
+              // Astryx rejects an out-of-range entry instead of clamping it,
+              // so the raw field text is the only surviving trace. (React 19
+              // does not pool events, so reading `target.value` here is safe.)
+              const rawText = (event.target as HTMLInputElement).value;
+              if (allowClear && rawText.trim() === '') {
+                if (!_.isNil(value)) setValue(null);
+                return;
               }
-              marks={astryxMarks.length ? astryxMarks : undefined}
-              onChange={(next: number) => {
-                if (min !== undefined && next < min) {
-                  return;
+              const typed = rawText.trim() === '' ? NaN : Number(rawText);
+              let current = value;
+              if (
+                Number.isFinite(typed) &&
+                typed !== value &&
+                (_.isNumber(min) || _.isNumber(max))
+              ) {
+                const clamped = _.clamp(
+                  typed,
+                  _.isNumber(min) ? min : -Infinity,
+                  _.isNumber(max) ? max : Infinity,
+                );
+                if (clamped !== value) {
+                  current = clamped;
+                  setValue(clamped);
                 }
-                setValue(next);
-              }}
-            />
-            {nodeMarks.length ? (
-              <div className="bai-slider__node-marks" aria-hidden="true">
-                {_.map(nodeMarks, (mark) => (
-                  <span
-                    key={mark.value}
-                    className="bai-slider__node-mark"
-                    style={{
-                      insetInlineStart: `${percentOf(mark.value, sliderMin, sliderMax)}%`,
-                      ...mark.style,
-                    }}
-                  >
-                    {mark.label}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </BAIFlex>
-      </BAIFlex>
-      {hasStatusMessages && (
-        // Same 2:3 split as the row above, so the messages sit under the input.
-        <BAIFlex direction="row" gap={'md'} align="start">
+              }
+              if (_.isNumber(step) && step > 0 && _.isNumber(current)) {
+                if (_.isNumber(max) && max < current) {
+                  return; // do not update value if it is greater than max
+                }
+                const decimalCount = step.toString().split('.')[1]?.length || 0;
+                setValue(
+                  _.max([
+                    _.toNumber(
+                      (Math.round(current / step) * step).toFixed(decimalCount),
+                    ),
+                    min,
+                  ]),
+                );
+              }
+            }}
+            width="100%"
+            controlStyle={inputNumberProps?.style}
+          />
+          {inputNumberProps?.addonAfter}
+        </InputGroup>
+        {hasStatusMessages && (
           <div
             className="uic-form-item__explain bai-input-slider__explain"
             aria-hidden="true"
-            style={{ flex: 2, minWidth: inputContainerMinWidth }}
           >
             {_.map(errors, (message, i) => (
               <div key={`e-${i}`} className="uic-form-item__explain-error">
@@ -354,9 +290,70 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
               </div>
             ))}
           </div>
-          <div style={{ flex: 3 }} />
-        </BAIFlex>
-      )}
+        )}
+      </BAIFlex>
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        // Centres the 20px slider thumb on the input, whatever sits below either.
+        style={{
+          flex: 3,
+          paddingTop: 'calc((var(--size-element-md) - 20px) / 2)',
+        }}
+      >
+        {/* The positioning context the marks overlay is measured against. The
+            Astryx slider's track container fills it edge to edge, which is
+            what makes `percent%` land on the same pixel as Astryx's own
+            ticks. */}
+        <div
+          className={
+            isEmptyMode ? 'bai-slider bai-slider--empty' : 'bai-slider'
+          }
+        >
+          <BAISlider
+            aria-label={accessibleLabel}
+            width="100%"
+            max={sliderMax}
+            min={sliderMin}
+            step={step ?? undefined}
+            disabled={isDisabled}
+            value={displayValue ?? sliderMin}
+            valueDisplay={
+              isEmptyMode || sliderProps?.tooltip?.open === false
+                ? 'none'
+                : 'tooltip'
+            }
+            formatValue={
+              formatter
+                ? (sliderValue) => String(formatter(sliderValue) ?? '')
+                : undefined
+            }
+            marks={astryxMarks.length ? astryxMarks : undefined}
+            onChange={(next: number) => {
+              if (min !== undefined && next < min) {
+                return;
+              }
+              setValue(next);
+            }}
+          />
+          {nodeMarks.length ? (
+            <div className="bai-slider__node-marks" aria-hidden="true">
+              {_.map(nodeMarks, (mark) => (
+                <span
+                  key={mark.value}
+                  className="bai-slider__node-mark"
+                  style={{
+                    insetInlineStart: `${percentOf(mark.value, sliderMin, sliderMax)}%`,
+                    ...mark.style,
+                  }}
+                >
+                  {mark.label}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </BAIFlex>
     </BAIFlex>
   );
 };
