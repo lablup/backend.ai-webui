@@ -67,15 +67,20 @@ The Hangul face is the upstream variable `dynamic-subset` build of
 [Pretendard](https://github.com/orioncactus/pretendard) (`pretendard@1.3.9`,
 `dist/web/variable/pretendardvariable-dynamic-subset.css`): one variable font (weight axis
 45–920) split into 92 `unicode-range` slices, so the browser downloads only the slices whose
-characters the page shows, and every weight comes from the same slice. The only change from
-upstream is the family name, `'Pretendard Variable'` → `'Pretendard'`, the name the theme uses.
-Keep `'Ubuntu', Roboto` **before** it in `fontFamily`: Latin then stays in Ubuntu and only the
-code points Ubuntu/Roboto lack (Hangul) fall through to Pretendard.
+characters the page shows, and every weight comes from the same slice. The family is renamed
+from `'Pretendard Variable'` to `'Pretendard'`, the name the theme uses.
+
+The slices cover less than the static fonts do (no Cyrillic, most of Latin Extended,
+Vietnamese, Greek). One more `@font-face` serves exactly those code points from the package's
+full variable font, `woff2/PretendardVariable.woff2`, so a page downloads it only when it shows one
+of them (the `ru`, `mn`, `pl`, `tr`, `vi` locales). Keep `'Ubuntu', Roboto` **before** Pretendard
+in `fontFamily`: Latin then stays in Ubuntu, and only what Ubuntu/Roboto lack falls through.
 
 ```
 resources/fonts/pretendard/
-├── pretendard.css            ← entry CSS (one @font-face per slice, with unicode-range)
+├── pretendard.css            ← entry CSS (fallback face + one @font-face per slice, each with unicode-range)
 ├── woff2-dynamic-subset/     ← PretendardVariable.subset.{0..91}.woff2
+├── woff2/PretendardVariable.woff2  ← full font, for the code points the slices lack
 └── LICENSE.txt               ← SIL Open Font License 1.1
 ```
 
@@ -248,4 +253,4 @@ After placing font files and CSS, add the font name to `fontFamily` in `resource
 |-----------------|----------------------|--------------------------------|
 | `roboto/`       | `roboto.css`         | woff2/woff, CSS included       |
 | `ubuntu/`       | `ubuntu.css`         | woff2/woff, CSS included       |
-| `pretendard/`   | `pretendard.css`     | upstream variable dynamic-subset build (woff2, `unicode-range` slices); Hangul face after Ubuntu/Roboto |
+| `pretendard/`   | `pretendard.css`     | upstream variable dynamic-subset build plus a full-font fallback face; after Ubuntu/Roboto |
