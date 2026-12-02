@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { BrandIconType } from '../../../components/brandIcons/createBrandIcon';
-import React, { Suspense, use } from 'react';
+import React, { use } from 'react';
 
 /**
  * Mapping of model card author (organization) names to vendored Mono brand icons
@@ -171,27 +171,6 @@ const ResolvedIcon: React.FC<{
   );
 };
 
-const SuspendingIcon: React.FC<AuthorIconProps> = ({
-  author,
-  size = 14,
-  style,
-  className,
-}) => {
-  'use memo';
-  const resolvedIcon = use(getIconPromise(author));
-
-  if (!resolvedIcon) return null;
-
-  return (
-    <ResolvedIcon
-      icon={resolvedIcon}
-      size={size}
-      style={style}
-      className={className}
-    />
-  );
-};
-
 /**
  * Displays an organization/author Mono brand icon from `brandIcons/generated`.
  * Renders nothing if no matching icon is found for the author name.
@@ -205,15 +184,17 @@ const AuthorIcon: React.FC<AuthorIconProps> = ({
   'use memo';
   if (!findAuthorIconLoader(author)) return null;
 
+  const resolvedIcon = use(getIconPromise(author));
+
+  if (!resolvedIcon) return null;
+
   return (
-    <Suspense fallback={null}>
-      <SuspendingIcon
-        author={author}
-        size={size}
-        style={style}
-        className={className}
-      />
-    </Suspense>
+    <ResolvedIcon
+      icon={resolvedIcon}
+      size={size}
+      style={style}
+      className={className}
+    />
   );
 };
 

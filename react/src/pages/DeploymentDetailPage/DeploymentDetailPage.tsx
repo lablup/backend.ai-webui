@@ -49,6 +49,7 @@ import {
 import type { GraphQLFormattedError } from 'graphql';
 import { BotMessageSquareIcon, PlusIcon, TriangleAlert } from 'lucide-react';
 import React, {
+  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -379,10 +380,12 @@ const DeploymentDetailPage: React.FC = () => {
           status="warning"
           title={t('deployment.NotInProject')}
           endContent={
-            <SwitchToProjectButton
-              projectId={deploymentProjectId}
-              projectName={deploymentProjectName}
-            />
+            <Suspense fallback={<BAIButton type="link" size="small" loading />}>
+              <SwitchToProjectButton
+                projectId={deploymentProjectId}
+                projectName={deploymentProjectName}
+              />
+            </Suspense>
           }
         />
       )}

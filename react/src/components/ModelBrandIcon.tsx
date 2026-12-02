@@ -6,7 +6,7 @@ import { findBrandIconLoader } from '../helper/modelBrandIcons';
 import type { BrandIconType } from './brandIcons/createBrandIcon';
 import { useTheme } from '@lablup/ui-common/theme';
 import { Bot } from 'lucide-react';
-import React, { Suspense, use } from 'react';
+import React, { use } from 'react';
 
 export interface ModelBrandIconProps {
   modelName: string;
@@ -33,11 +33,11 @@ function getIconPromise(modelName: string): Promise<BrandIconType | null> {
   return promise;
 }
 
-const DefaultIcon: React.FC<{
-  size: number;
+export const DefaultModelBrandIcon: React.FC<{
+  size?: number;
   style?: React.CSSProperties;
   className?: string;
-}> = ({ size, style, className }) => {
+}> = ({ size = 14, style, className }) => {
   'use memo';
   const { token } = useTheme();
   return (
@@ -75,21 +75,22 @@ const ResolvedIcon: React.FC<{
 };
 
 /**
- * Inner component that uses `use()` to resolve the icon.
- * Separated so that Suspense is contained within ModelBrandIcon
- * and does not propagate to the parent tree.
+ * Displays a brand SVG icon for a known model via `brandIcons/generated`,
+ * or a generic robot icon as fallback.
  */
-const SuspendingIcon: React.FC<{
-  modelName: string;
-  size: number;
-  style?: React.CSSProperties;
-  className?: string;
-}> = ({ modelName, size, style, className }) => {
+const ModelBrandIcon: React.FC<ModelBrandIconProps> = ({
+  modelName,
+  size = 14,
+  style,
+  className,
+}) => {
   'use memo';
   const resolvedIcon = use(getIconPromise(modelName));
 
   if (!resolvedIcon) {
-    return <DefaultIcon size={size} style={style} className={className} />;
+    return (
+      <DefaultModelBrandIcon size={size} style={style} className={className} />
+    );
   }
 
   return (
@@ -99,32 +100,6 @@ const SuspendingIcon: React.FC<{
       style={style}
       className={className}
     />
-  );
-};
-
-/**
- * Displays a brand SVG icon for a known model via `brandIcons/generated`,
- * or a generic robot icon as fallback.
- * Uses internal Suspense boundary so loading never propagates to parent.
- */
-const ModelBrandIcon: React.FC<ModelBrandIconProps> = ({
-  modelName,
-  size = 14,
-  style,
-  className,
-}) => {
-  'use memo';
-  return (
-    <Suspense
-      fallback={<DefaultIcon size={size} style={style} className={className} />}
-    >
-      <SuspendingIcon
-        modelName={modelName}
-        size={size}
-        style={style}
-        className={className}
-      />
-    </Suspense>
   );
 };
 

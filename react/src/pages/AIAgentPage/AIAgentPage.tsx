@@ -21,7 +21,6 @@ import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIDeleteConfirmModal,
   BAIFlex,
-  BAISkeleton,
   BAIUnmountAfterClose,
   tokenColorForTagColor,
 } from 'backend.ai-ui';
@@ -33,7 +32,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // `.ant-*` selectors dropped (P6) — the hover-reveal rule now targets the
@@ -210,116 +209,114 @@ const AIAgentPage: React.FC = () => {
   };
 
   return (
-    <Suspense fallback={<BAISkeleton rows={4} />}>
-      <BAIFlex direction="column" align="stretch" justify="center" gap="sm">
-        <BAIFlex direction="row" justify="end" align="center">
-          <Button
-            icon={<PlusIcon />}
-            label={t('button.Add')}
-            onClick={() => {
-              setEditingAgent(undefined);
-              setIsEditorOpen(true);
-            }}
-          />
-        </BAIFlex>
-        {/* PILOT-DECISION (ADR 0020 R1): antd `Row/Col
+    <BAIFlex direction="column" align="stretch" justify="center" gap="sm">
+      <BAIFlex direction="row" justify="end" align="center">
+        <Button
+          icon={<PlusIcon />}
+          label={t('button.Add')}
+          onClick={() => {
+            setEditingAgent(undefined);
+            setIsEditorOpen(true);
+          }}
+        />
+      </BAIFlex>
+      {/* PILOT-DECISION (ADR 0020 R1): antd `Row/Col
             xs={24} sm={24} md={24} lg={12} xl={12} xxl={8} xxxl={6}` — a
             uniform card grid that first goes 2-up at `lg` (992px) — becomes
             `Grid columns={{minWidth: 496, max: 4}}` (992/2 ≈ 496; max 4 from
             `xxxl={6}` = 24/6). Same recipe as ModelStoreListPageV2 (both
             flagged in the census as the repo's two `xxxl` sites). */}
-        <Grid columns={{ minWidth: 496, max: 4 }} gap={4}>
-          {agents.map((agent) => {
-            const isOverridden = !agent.isCustom
-              ? false
-              : builtInIds.has(agent.id);
-            return (
-              <div
-                key={agent.id}
-                style={{ display: 'flex' }}
-                onClick={() => {
-                  const searchParams: Record<string, string> = {
-                    agentId: agent.id,
-                  };
-                  const binding = getEndpointBinding(agent.id);
-                  if (binding?.endpoint_id) {
-                    searchParams.endpointId = binding.endpoint_id;
-                  }
-                  webuiNavigate({
-                    pathname: buildProjectPath('chat'),
-                    search: new URLSearchParams(searchParams).toString(),
-                  });
-                }}
-              >
-                <AIAgentCard
-                  agent={agent}
-                  endpointLabel={
-                    getEndpointBinding(agent.id)?.endpoint ?? undefined
-                  }
-                  isOverridden={isOverridden}
-                  onEdit={handleEdit}
-                  onDelete={
-                    agent.isCustom && !isOverridden ? handleDelete : undefined
-                  }
-                  onReset={isOverridden ? handleReset : undefined}
-                />
-              </div>
-            );
-          })}
-        </Grid>
-        <BAIUnmountAfterClose>
-          <AgentEditorModal
-            open={isEditorOpen}
-            agent={editingAgent}
-            onRequestClose={() => {
-              setIsEditorOpen(false);
-              setEditingAgent(undefined);
-            }}
-          />
-        </BAIUnmountAfterClose>
-        <BAIDeleteConfirmModal
-          open={!!deletingAgent}
-          title={t('aiAgent.DeleteConfirmTitle')}
-          target={t('general.AIAgent')}
-          items={
-            deletingAgent
-              ? [{ key: deletingAgent.id, label: deletingAgent.name }]
-              : []
-          }
-          confirmText={deletingAgent?.name ?? ''}
-          requireConfirmInput
-          inputProps={{ placeholder: deletingAgent?.name ?? '' }}
-          onOk={() => {
-            if (deletingAgent) {
-              deleteAgent(deletingAgent.id);
-            }
-            setDeletingAgent(null);
+      <Grid columns={{ minWidth: 496, max: 4 }} gap={4}>
+        {agents.map((agent) => {
+          const isOverridden = !agent.isCustom
+            ? false
+            : builtInIds.has(agent.id);
+          return (
+            <div
+              key={agent.id}
+              style={{ display: 'flex' }}
+              onClick={() => {
+                const searchParams: Record<string, string> = {
+                  agentId: agent.id,
+                };
+                const binding = getEndpointBinding(agent.id);
+                if (binding?.endpoint_id) {
+                  searchParams.endpointId = binding.endpoint_id;
+                }
+                webuiNavigate({
+                  pathname: buildProjectPath('chat'),
+                  search: new URLSearchParams(searchParams).toString(),
+                });
+              }}
+            >
+              <AIAgentCard
+                agent={agent}
+                endpointLabel={
+                  getEndpointBinding(agent.id)?.endpoint ?? undefined
+                }
+                isOverridden={isOverridden}
+                onEdit={handleEdit}
+                onDelete={
+                  agent.isCustom && !isOverridden ? handleDelete : undefined
+                }
+                onReset={isOverridden ? handleReset : undefined}
+              />
+            </div>
+          );
+        })}
+      </Grid>
+      <BAIUnmountAfterClose>
+        <AgentEditorModal
+          open={isEditorOpen}
+          agent={editingAgent}
+          onRequestClose={() => {
+            setIsEditorOpen(false);
+            setEditingAgent(undefined);
           }}
-          onCancel={() => setDeletingAgent(null)}
         />
-        <BAIDeleteConfirmModal
-          open={!!resettingAgent}
-          title={t('aiAgent.ResetConfirmTitle')}
-          target={t('general.AIAgent')}
-          items={
-            resettingAgent
-              ? [{ key: resettingAgent.id, label: resettingAgent.name }]
-              : []
+      </BAIUnmountAfterClose>
+      <BAIDeleteConfirmModal
+        open={!!deletingAgent}
+        title={t('aiAgent.DeleteConfirmTitle')}
+        target={t('general.AIAgent')}
+        items={
+          deletingAgent
+            ? [{ key: deletingAgent.id, label: deletingAgent.name }]
+            : []
+        }
+        confirmText={deletingAgent?.name ?? ''}
+        requireConfirmInput
+        inputProps={{ placeholder: deletingAgent?.name ?? '' }}
+        onOk={() => {
+          if (deletingAgent) {
+            deleteAgent(deletingAgent.id);
           }
-          confirmText={resettingAgent?.name ?? ''}
-          requireConfirmInput
-          inputProps={{ placeholder: resettingAgent?.name ?? '' }}
-          okText={t('button.Reset')}
-          onOk={() => {
-            if (resettingAgent) {
-              deleteAgent(resettingAgent.id);
-            }
-            setResettingAgent(null);
-          }}
-          onCancel={() => setResettingAgent(null)}
-        />
-      </BAIFlex>
-    </Suspense>
+          setDeletingAgent(null);
+        }}
+        onCancel={() => setDeletingAgent(null)}
+      />
+      <BAIDeleteConfirmModal
+        open={!!resettingAgent}
+        title={t('aiAgent.ResetConfirmTitle')}
+        target={t('general.AIAgent')}
+        items={
+          resettingAgent
+            ? [{ key: resettingAgent.id, label: resettingAgent.name }]
+            : []
+        }
+        confirmText={resettingAgent?.name ?? ''}
+        requireConfirmInput
+        inputProps={{ placeholder: resettingAgent?.name ?? '' }}
+        okText={t('button.Reset')}
+        onOk={() => {
+          if (resettingAgent) {
+            deleteAgent(resettingAgent.id);
+          }
+          setResettingAgent(null);
+        }}
+        onCancel={() => setResettingAgent(null)}
+      />
+    </BAIFlex>
   );
 };
 

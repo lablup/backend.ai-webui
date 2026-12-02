@@ -15,6 +15,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIModal,
   BAIUnmountAfterClose,
   useSessionStorageState,
   useToggle,
@@ -167,7 +168,19 @@ const AnnouncementBanner: React.FC = () => {
         }
       />
       {isSuperAdmin && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <BAIModal
+              width="90%"
+              style={{ maxWidth: 1900 }}
+              title={t('summary.EditAnnouncement')}
+              onCancel={toggleEditModal}
+              footer={null}
+              loading
+              open={isEditOpen}
+            />
+          }
+        >
           <BAIUnmountAfterClose>
             <AnnouncementEditModal
               open={isEditOpen}

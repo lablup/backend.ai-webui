@@ -7,7 +7,7 @@ import { ModelCardDrawerQuery } from '../__generated__/ModelCardDrawerQuery.grap
 import { useBackendAIImageMetaData } from '../hooks';
 import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import ModelBrandIcon from './ModelBrandIcon';
+import ModelBrandIcon, { DefaultModelBrandIcon } from './ModelBrandIcon';
 import ModelCardDeployModal from './ModelCardDeployModal';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
 import { Button } from '@lablup/ui-common/Button';
@@ -143,7 +143,9 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
         }}
         title={
           <HStack gap={2} align="center" wrap="nowrap">
-            <ModelBrandIcon modelName={modelCard?.name ?? ''} />
+            <Suspense fallback={<DefaultModelBrandIcon />}>
+              <ModelBrandIcon modelName={modelCard?.name ?? ''} />
+            </Suspense>
             <span
               style={{
                 overflow: 'hidden',

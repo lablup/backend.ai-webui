@@ -699,10 +699,14 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
               onClick={() => setHelpPanel(null)}
             />
           </BAIFlex>
-          <SanitizedHtml
-            style={{ fontSize: 13, lineHeight: 1.6 }}
-            html={effectiveHelpPanel.content}
-          />
+          <Suspense
+            fallback={<div style={{ fontSize: 13, lineHeight: 1.6 }} />}
+          >
+            <SanitizedHtml
+              style={{ fontSize: 13, lineHeight: 1.6 }}
+              html={effectiveHelpPanel.content}
+            />
+          </Suspense>
         </div>
       )}
 

@@ -223,10 +223,12 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
           </Button>
         </Tooltip>
       </Popover>
-      <SessionMonitorDetailDrawer
-        sessionId={detailSessionId}
-        onClose={() => setDetailSessionId(null)}
-      />
+      <Suspense fallback={null}>
+        <SessionMonitorDetailDrawer
+          sessionId={detailSessionId}
+          onClose={() => setDetailSessionId(null)}
+        />
+      </Suspense>
     </>
   );
 };

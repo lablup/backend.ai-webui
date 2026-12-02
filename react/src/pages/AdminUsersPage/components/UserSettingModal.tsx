@@ -1290,18 +1290,20 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           )}
         </Form>
         {!!isTOTPSupported && !bulkCreate && (
-          <TOTPActivateModal
-            userFrgmt={user}
-            open={isOpenTOTPActivateModal}
-            onRequestClose={(success) => {
-              if (success) {
-                updateFetchKey();
-              } else {
-                formRef.current?.setFieldValue('totp_activated', false);
-              }
-              toggleTOTPActivateModal();
-            }}
-          />
+          <Suspense fallback={null}>
+            <TOTPActivateModal
+              userFrgmt={user}
+              open={isOpenTOTPActivateModal}
+              onRequestClose={(success) => {
+                if (success) {
+                  updateFetchKey();
+                } else {
+                  formRef.current?.setFieldValue('totp_activated', false);
+                }
+                toggleTOTPActivateModal();
+              }}
+            />
+          </Suspense>
         )}
         <BAIUnmountAfterClose>
           <GeneratedKeypairListModal

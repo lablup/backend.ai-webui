@@ -10,7 +10,7 @@ import {
   toGlobalId,
   toLocalId,
 } from 'backend.ai-ui';
-import React, { Suspense, useTransition } from 'react';
+import React, { useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -90,11 +90,7 @@ const SwitchToProjectButton: React.FC<SwitchToProjectButtonProps> = ({
   if (projectName) {
     return <SwitchToProjectButtonView projectName={projectName} {...props} />;
   }
-  return (
-    <Suspense fallback={<BAIButton type="link" size="small" loading />}>
-      <SwitchToProjectButtonWithQuery {...props} />
-    </Suspense>
-  );
+  return <SwitchToProjectButtonWithQuery {...props} />;
 };
 
 export default SwitchToProjectButton;

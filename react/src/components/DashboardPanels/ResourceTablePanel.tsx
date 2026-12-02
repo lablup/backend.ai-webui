@@ -61,11 +61,13 @@ const ResourceTablePanel: React.FC<ResourceTablePanelProps> = ({
       onEdit={onEdit}
       onRemove={onRemove}
     >
-      <ResourceTableBody
-        descriptor={descriptor}
-        fetchKey={fetchKey}
-        panelId={panelId}
-      />
+      <Suspense fallback={<BAISkeleton />}>
+        <ResourceTableBody
+          descriptor={descriptor}
+          fetchKey={fetchKey}
+          panelId={panelId}
+        />
+      </Suspense>
     </PanelFrame>
   );
 };
@@ -89,43 +91,38 @@ export const ResourceTableBody: React.FC<
       [sortKey]: { saved: descriptor.order, order: next ?? null },
     }));
 
-  return (
-    <Suspense fallback={<BAISkeleton />}>
-      {/* Keyed by the query-shaping config so a descriptor edit (filter/order)
-            resets pagination AND retries out of a stuck error state. */}
-      {resourceRegistry[viewDescriptor.resourceType]?.kind ===
-      'deploymentNodes' ? (
-        <DeploymentNodesPanelContent
-          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
-          descriptor={viewDescriptor}
-          onChangeOrder={onChangeOrder}
-          fetchKey={fetchKey}
-        />
-      ) : resourceRegistry[viewDescriptor.resourceType]?.kind ===
-        'auditLogNodes' ? (
-        <AuditLogNodesPanelContent
-          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
-          descriptor={viewDescriptor}
-          onChangeOrder={onChangeOrder}
-          fetchKey={fetchKey}
-        />
-      ) : resourceRegistry[viewDescriptor.resourceType]?.kind ===
-        'sessionNodes' ? (
-        <SessionNodesPanelContent
-          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
-          descriptor={viewDescriptor}
-          onChangeOrder={onChangeOrder}
-          fetchKey={fetchKey}
-        />
-      ) : (
-        <ResourceTableContent
-          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
-          descriptor={viewDescriptor}
-          onChangeOrder={onChangeOrder}
-          fetchKey={fetchKey}
-        />
-      )}
-    </Suspense>
+  // Keyed by the query-shaping config so a descriptor edit (filter/order)
+  // resets pagination AND retries out of a stuck error state.
+  return resourceRegistry[viewDescriptor.resourceType]?.kind ===
+    'deploymentNodes' ? (
+    <DeploymentNodesPanelContent
+      key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
+      descriptor={viewDescriptor}
+      onChangeOrder={onChangeOrder}
+      fetchKey={fetchKey}
+    />
+  ) : resourceRegistry[viewDescriptor.resourceType]?.kind ===
+    'auditLogNodes' ? (
+    <AuditLogNodesPanelContent
+      key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
+      descriptor={viewDescriptor}
+      onChangeOrder={onChangeOrder}
+      fetchKey={fetchKey}
+    />
+  ) : resourceRegistry[viewDescriptor.resourceType]?.kind === 'sessionNodes' ? (
+    <SessionNodesPanelContent
+      key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
+      descriptor={viewDescriptor}
+      onChangeOrder={onChangeOrder}
+      fetchKey={fetchKey}
+    />
+  ) : (
+    <ResourceTableContent
+      key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
+      descriptor={viewDescriptor}
+      onChangeOrder={onChangeOrder}
+      fetchKey={fetchKey}
+    />
   );
 };
 

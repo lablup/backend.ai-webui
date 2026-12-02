@@ -7,7 +7,7 @@ import { ProjectContextOrNull } from '../types/projectContext';
 import ContainerLogModalWithLazyQueryLoader from './ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader';
 import SessionDetailDrawer from './SessionDetailDrawer';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
-import { useState, useEffect, useTransition } from 'react';
+import { Suspense, useState, useEffect, useTransition } from 'react';
 import { useLocation } from 'react-router-dom';
 
 interface SessionDetailAndContainerLogOpenerLegacyProps {
@@ -72,14 +72,16 @@ const SessionDetailAndContainerLogOpenerLegacy: React.FC<
           }}
         />
       </BAIUnmountAfterClose>
-      <ContainerLogModalWithLazyQueryLoader
-        open={!!containerLogModalSessionId || isPendingLogModalOpen}
-        loading={isPendingLogModalOpen}
-        sessionId={containerLogModalSessionId}
-        onRequestClose={() => {
-          setContainerLogModalSessionId(undefined);
-        }}
-      />
+      <Suspense fallback={null}>
+        <ContainerLogModalWithLazyQueryLoader
+          open={!!containerLogModalSessionId || isPendingLogModalOpen}
+          loading={isPendingLogModalOpen}
+          sessionId={containerLogModalSessionId}
+          onRequestClose={() => {
+            setContainerLogModalSessionId(undefined);
+          }}
+        />
+      </Suspense>
     </>
   );
 };

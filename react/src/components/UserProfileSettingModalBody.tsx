@@ -23,7 +23,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import { CircleAlert } from 'lucide-react';
-import React, { useEffect, useEffectEvent, useRef } from 'react';
+import React, { Suspense, useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -391,18 +391,20 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
         )}
       </Form>
       {!!totpSupported && (
-        <TOTPActivateModal
-          userFrgmt={user}
-          open={isOpenTOTPActivateModal}
-          onRequestClose={(success) => {
-            if (success) {
-              onRequestRefresh();
-            } else {
-              formRef.current?.setFieldValue('totp_activated', false);
-            }
-            toggleTOTPActivateModal();
-          }}
-        />
+        <Suspense fallback={null}>
+          <TOTPActivateModal
+            userFrgmt={user}
+            open={isOpenTOTPActivateModal}
+            onRequestClose={(success) => {
+              if (success) {
+                onRequestRefresh();
+              } else {
+                formRef.current?.setFieldValue('totp_activated', false);
+              }
+              toggleTOTPActivateModal();
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

@@ -8,7 +8,29 @@ export const bailinkEllipsisRestriction = {
   selector:
     "JSXOpeningElement[name.name='BAILink']:matches(:not(:has(JSXAttribute[name.name='to'])), :has(JSXAttribute[name.name='type'][value.value='disabled'])) > JSXAttribute[name.name='style'] Property[key.name='textOverflow']",
   message:
-    "`textOverflow` in a BAILink's `style` cannot ellipsize a link rendered as a button (no `to`, or `type=\"disabled\"`) — its text lives in an inner element. Use the `ellipsis` prop instead (FR-3686).",
+    '`textOverflow` in a BAILink\'s `style` cannot ellipsize a link rendered as a button (no `to`, or `type="disabled"`) — its text lives in an inner element. Use the `ellipsis` prop instead (FR-3686).',
+};
+
+const suspenseRoot = "JSXElement[openingElement.name.name='Suspense']";
+const componentArrows = [
+  "Program > VariableDeclaration",
+  "Program > ExportNamedDeclaration > VariableDeclaration",
+].map((d) => `${d} > VariableDeclarator > ArrowFunctionExpression`);
+const componentBodies = [
+  ...componentArrows,
+  "Program > FunctionDeclaration",
+  "Program > ExportNamedDeclaration > FunctionDeclaration",
+  "Program > ExportDefaultDeclaration > FunctionDeclaration",
+];
+export const suspenseRootRestriction = {
+  selector: [
+    ...componentBodies.map(
+      (fn) => `${fn} > BlockStatement > ReturnStatement > ${suspenseRoot}`,
+    ),
+    ...componentArrows.map((fn) => `${fn} > ${suspenseRoot}`),
+  ].join(", "),
+  message:
+    "A component must not wrap its whole output in <Suspense>. Export the component itself and let the caller place the boundary (#11528).",
 };
 
 export const react = [
@@ -61,6 +83,7 @@ export const react = [
             "Inline `all:` resets break Astryx anchor positioning on Chromium >= 151 — the anchor-name CSSOM getter returns the CSS-wide keyword, which poisons addAnchorName's list and detaches the layer to the viewport top-left (FR-3589). Use an explicit reset, or BAIIconWithTooltip for tooltip triggers.",
         },
         bailinkEllipsisRestriction,
+        suspenseRootRestriction,
       ],
     },
   },

@@ -390,15 +390,17 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           </ErrorBoundaryWithNullFallback>
         )}
         {isVisible('logs') && (
-          <BAIUnmountAfterClose>
-            <ContainerLogModal
-              sessionFrgmt={session}
-              open={openLogModal}
-              onCancel={() => {
-                setOpenLogModal(false);
-              }}
-            />
-          </BAIUnmountAfterClose>
+          <Suspense fallback={null}>
+            <BAIUnmountAfterClose>
+              <ContainerLogModal
+                sessionFrgmt={session}
+                open={openLogModal}
+                onCancel={() => {
+                  setOpenLogModal(false);
+                }}
+              />
+            </BAIUnmountAfterClose>
+          </Suspense>
         )}
         {isVisible('containerCommit') && (
           <ContainerCommitModal

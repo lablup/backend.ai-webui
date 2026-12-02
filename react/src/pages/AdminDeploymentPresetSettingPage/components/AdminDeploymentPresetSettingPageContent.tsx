@@ -126,43 +126,6 @@ export interface AdminDeploymentPresetSettingPageContentProps {
 }
 
 // ---------------------------------------------------------------------------
-// ImageSelectField — thin Suspense wrapper around BAIScopedImageSelect
-// ---------------------------------------------------------------------------
-
-const ImageSelectField: React.FC<{
-  value?: string;
-  // Widened to the Astryx sibling's emit type (`multiple` is off here, so the
-  // array arm never occurs in practice) — `Form.Item` injects this untyped.
-  onChange?: (value: string | Array<string> | undefined) => void;
-}> = ({ value, onChange }) => {
-  'use memo';
-  const { t } = useTranslation();
-  const { id: currentDomainId } = useCurrentDomain();
-  return (
-    <Suspense
-      fallback={
-        <BAISelect
-          aria-label={t('general.Loading')}
-          disabled
-          options={[]}
-          placeholder={t('general.Loading')}
-          style={{ width: '100%' }}
-          showSearch={false}
-        />
-      }
-    >
-      <BAIScopedImageSelect
-        scope={{ domain: [{ value: currentDomainId }], public: true }}
-        label={t('adminDeploymentPreset.Image')}
-        isLabelHidden
-        value={value}
-        onChange={onChange}
-      />
-    </Suspense>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // URL state sanitization
 // ---------------------------------------------------------------------------
 
@@ -245,6 +208,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const { token } = useTheme();
   const screens = useBAIBreakpoint();
   const baiClient = useSuspendedBackendaiClient();
+  const { id: currentDomainId } = useCurrentDomain();
   // BA-7210 / FR-3481: newer managers resolve an omitted model name/modelPath,
   // so the form can stop requiring them.
   const supportsNullableModelDefinition =
@@ -959,14 +923,37 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
             {supportsNullableModelDefinition &&
               renderHealthCheckAndPreStartActionsFormItems()}
 
-            <BAIFormItem
-              name="imageId"
-              label={t('adminDeploymentPreset.Image')}
-              rules={[{ required: true }]}
-              style={{ marginTop: token('--spacing-5') }}
+            <Suspense
+              fallback={
+                <BAIFormItem
+                  label={t('adminDeploymentPreset.Image')}
+                  required
+                  style={{ marginTop: token('--spacing-5') }}
+                >
+                  <BAISelect
+                    aria-label={t('general.Loading')}
+                    disabled
+                    options={[]}
+                    placeholder={t('general.Loading')}
+                    style={{ width: '100%' }}
+                    showSearch={false}
+                  />
+                </BAIFormItem>
+              }
             >
-              <ImageSelectField />
-            </BAIFormItem>
+              <BAIFormItem
+                name="imageId"
+                label={t('adminDeploymentPreset.Image')}
+                rules={[{ required: true }]}
+                style={{ marginTop: token('--spacing-5') }}
+              >
+                <BAIScopedImageSelect
+                  scope={{ domain: [{ value: currentDomainId }], public: true }}
+                  label={t('adminDeploymentPreset.Image')}
+                  isLabelHidden
+                />
+              </BAIFormItem>
+            </Suspense>
           </BAICard>
 
           {/* ----------------------------------------------------------------

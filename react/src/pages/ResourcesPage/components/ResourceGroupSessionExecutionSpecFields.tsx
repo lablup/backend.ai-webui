@@ -206,28 +206,15 @@ const ImageSelectField: React.FC<{
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
-    <Suspense
-      fallback={
-        <BAISelect
-          showSearch={false}
-          aria-label={t('general.Loading')}
-          disabled
-          options={[]}
-          placeholder={t('general.Loading')}
-          style={{ width: '100%' }}
-        />
-      }
-    >
-      <BAIScopedImageSelect
-        scope={{ domain: [{ value: currentDomainId }], public: true }}
-        label={t('general.Image')}
-        isLabelHidden
-        placeholder={t('adminDeploymentPreset.SelectImage')}
-        value={value ?? undefined}
-        onChange={(next) => onChange?.(next ?? undefined)}
-        allowClear
-      />
-    </Suspense>
+    <BAIScopedImageSelect
+      scope={{ domain: [{ value: currentDomainId }], public: true }}
+      label={t('general.Image')}
+      isLabelHidden
+      placeholder={t('adminDeploymentPreset.SelectImage')}
+      value={value ?? undefined}
+      onChange={(next) => onChange?.(next ?? undefined)}
+      allowClear
+    />
   );
 };
 
@@ -350,25 +337,42 @@ export const SessionExecutionSpecFormFields: React.FC<{
       title={t('resourceGroup.SessionExecutionOptions')}
       defaultIsOpen={defaultIsOpen}
     >
-      <BAIFormItem
-        label={t('general.Image')}
-        name={[name, 'imageId']}
-        rules={[
-          {
-            validator: (_rule, imageId: string | null | undefined) =>
-              _.isEmpty(imageId) &&
-              specHasValueBesidesImage(form.getFieldValue(name))
-                ? Promise.reject(
-                    new Error(
-                      t('general.ValueRequired', { name: t('general.Image') }),
-                    ),
-                  )
-                : Promise.resolve(),
-          },
-        ]}
+      <Suspense
+        fallback={
+          <BAIFormItem label={t('general.Image')}>
+            <BAISelect
+              showSearch={false}
+              aria-label={t('general.Loading')}
+              disabled
+              options={[]}
+              placeholder={t('general.Loading')}
+              style={{ width: '100%' }}
+            />
+          </BAIFormItem>
+        }
       >
-        <ImageSelectField />
-      </BAIFormItem>
+        <BAIFormItem
+          label={t('general.Image')}
+          name={[name, 'imageId']}
+          rules={[
+            {
+              validator: (_rule, imageId: string | null | undefined) =>
+                _.isEmpty(imageId) &&
+                specHasValueBesidesImage(form.getFieldValue(name))
+                  ? Promise.reject(
+                      new Error(
+                        t('general.ValueRequired', {
+                          name: t('general.Image'),
+                        }),
+                      ),
+                    )
+                  : Promise.resolve(),
+            },
+          ]}
+        >
+          <ImageSelectField />
+        </BAIFormItem>
+      </Suspense>
       <BAIFormItem label={t('adminDeploymentPreset.ResourceSlots')}>
         <BAIFlex direction="column" gap="xs" align="stretch">
           <FixedNameRow
