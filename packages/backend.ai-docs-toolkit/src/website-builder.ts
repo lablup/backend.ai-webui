@@ -2383,7 +2383,7 @@ export interface RootRedirectIndexPageOptions {
    * Fire the redirect from any directory index, not only the site root:
    * a standalone build is served under whatever sub-path the operator
    * picks. Requires `latestVersion`; a path already holding
-   * `/<latestVersion>/` never redirects, so a fallback cannot loop.
+   * `/<latestVersion>/<segment>/` never redirects, so a fallback cannot loop.
    */
   anyMountPoint?: boolean;
 }
@@ -2497,7 +2497,7 @@ export function buildRootRedirectIndexPage(
     );
   }
   const guardSource = opts.anyMountPoint
-    ? `^(?!.*\\/${escapeRegExp(latestVersion as string)}\\/).*\\/(?:index\\.html)?$`
+    ? `^(?!.*\\/${escapeRegExp(latestVersion as string)}\\/[^/]+\\/).*\\/(?:index\\.html)?$`
     : basePath
       ? `^\\/${escapeRegExp(basePath)}\\/?(?:index\\.html)?$`
       : `^\\/?(?:index\\.html)?$`;

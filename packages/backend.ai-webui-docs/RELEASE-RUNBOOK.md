@@ -100,7 +100,7 @@ or `next` for a prerelease) plus a root `index.html` that opens it, and links
 to no other version or to the public site.
 
 The bundle step runs after the PDF upload, so a bundle failure leaves the
-PDFs attached and fails the job. Fix the cause and rerun the job; the
+PDFs attached and fails the job; a PDF failure does not skip the bundle. Fix the cause and rerun the job; the
 `webui-docs-bundle` workflow artifact keeps the zip of every run, dry runs
 included.
 

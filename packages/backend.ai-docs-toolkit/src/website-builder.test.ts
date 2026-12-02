@@ -1738,14 +1738,25 @@ describe("buildRootRedirectIndexPage — FR-2753 root redirect index", () => {
         latestVersion: "26.9",
         anyMountPoint: true,
       });
-      for (const pathname of ["/", "/manual/", "/a/b/index.html"]) {
+      for (const pathname of [
+        "/",
+        "/manual/",
+        "/a/b/index.html",
+        "/manual/26.9/",
+        "/manual/26.9/index.html",
+      ]) {
         assert.equal(
           runRedirectScript({ html, pathname }),
           "./26.9/en/index.html",
           pathname,
         );
       }
-      for (const pathname of ["/manual", "/manual/26.9/", "/m/26.9/en/x/"]) {
+      for (const pathname of [
+        "/manual",
+        "/manual/26.9/26.9/",
+        "/m/26.9/en/",
+        "/m/26.9/en/x/",
+      ]) {
         assert.equal(runRedirectScript({ html, pathname }), null, pathname);
       }
       assert.throws(() =>

@@ -422,6 +422,9 @@ $ scripts/fetch-docs-bundle.sh 26.9.2 [APP PATH]/manual
 (or download the zip from the release page and unzip it there). Opening `/manual/` lands on `/manual/<label>/<lang>/`, where `<label>` is `MAJOR.MINOR` for a stable release and `next` for a prerelease, the same path the hosted site uses. With the SPA fallback above, add a location so directory requests reach the manual instead of the WebUI:
 
 ```nginx
+    location = /manual {
+        return 301 /manual/;
+    }
     location /manual/ {
         try_files $uri $uri/ =404;
     }

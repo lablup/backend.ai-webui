@@ -383,7 +383,10 @@ jobs:
       # manual alone, as `<label>/<lang>/...` plus the shared root files.
       # It runs after the PDF upload so a failure here cannot cost the release
       # its PDFs, and it has no `continue-on-error`, so the job still fails.
+      # `!cancelled()`: a failed PDF render must not cost the release the bundle.
       - name: Build offline manual bundle
+        id: docs_bundle
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
@@ -396,7 +399,7 @@ jobs:
           ls -lh ./docs-bundle
 
       - name: Upload offline manual bundle release asset
-        if: inputs.dry_run != true
+        if: ${{ !cancelled() && steps.docs_bundle.outcome == 'success' && inputs.dry_run != true }}
         run: node upload-release.js docs-bundle
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
