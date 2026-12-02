@@ -63,7 +63,7 @@ import {
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 30;
+export const THEME_NAME_REV = 31;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -938,9 +938,8 @@ const SECONDARY_TEXT_PARITY = {
 };
 
 const ANTD_HOVER_PARITY = {
-  // antd `colorBgSpotlight` — the tooltip bubble is DARK in both schemes, with
-  // `colorTextLightSolid` (#fff) copy. Astryx instead inverts against the app
-  // surface, which is what turned the dark-mode bubble white.
+  // A dark bubble in both page modes, a step lighter on a dark page so it
+  // stands off the surface; ui-common renders its content on the dark side.
   tooltip: {
     base: {
       backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
@@ -953,11 +952,13 @@ const ANTD_HOVER_PARITY = {
       // truncating trigger's `nowrap` reaches the bubble and its 300px content
       // cap can no longer wrap — the text paints outside the surface. FR-3573.
       whiteSpace: 'normal',
-      // A `Kbd` inside the bubble paints with these; the dark palette's
-      // `--color-neutral` (#262626) equals the composited bubble. FR-3726.
+      // Chips on the bubble (`Kbd`, a `code` box) get their own fill and
+      // border, distinct from the page's dark-mode chips. FR-3726, #11538.
       '--color-neutral': 'rgba(255,255,255,0.16)',
       '--color-border-emphasized': 'rgba(255,255,255,0.35)',
       '--color-text-secondary': 'rgba(255,255,255,0.85)',
+      '--color-background-muted': 'var(--color-neutral)',
+      '--color-border': 'var(--color-border-emphasized)',
     },
   },
   // antd's `.ant-tabs-tab:hover` recolours the LABEL and paints no background.

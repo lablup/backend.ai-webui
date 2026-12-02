@@ -162,6 +162,13 @@ describe('backendAiTheme', () => {
     );
   });
 
+  it('gives chips on the tooltip bubble their own fill and border (#11538)', () => {
+    const base = brandTheme.components?.tooltip?.base as
+      Record<string, string> | undefined;
+    expect(base?.['--color-background-muted']).toBe('var(--color-neutral)');
+    expect(base?.['--color-border']).toBe('var(--color-border-emphasized)');
+  });
+
   describe('theme name numbering', () => {
     it('is deterministic and encodes rev/family/role', () => {
       const name = computeThemeName(shippedOptions);
