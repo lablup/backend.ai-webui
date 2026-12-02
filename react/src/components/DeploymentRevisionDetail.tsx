@@ -17,6 +17,7 @@ import { Badge } from '@lablup/ui-common/Badge';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAICard,
   BAIFlex,
@@ -36,6 +37,11 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 const renderFallback = () => <Text color="secondary">-</Text>;
+
+const styles = stylex.create({
+  // Astryx Badge shrinks with an ellipsis by default; in the revision row the ID gives way instead.
+  statusBadge: { flexShrink: 0 },
+});
 
 /**
  * MetadataList item descriptor. Mirrors the antd `DescriptionsItemType`
@@ -212,25 +218,25 @@ const DeploymentRevisionDetail: React.FC<{
     );
   const imageV2 = revision.imageV2;
 
-  // Keeps its width in the revision row so the ID, not the label, gets truncated.
   const statusBadge =
-    status === 'current' || status === 'deploying' ? (
-      <BAIFlex style={{ flexShrink: 0 }}>
-        {status === 'current' ? (
-          <Badge variant="success" label={t('deployment.Current')} />
-        ) : (
-          <Badge
-            variant="warning"
-            icon={
-              <LoaderCircle
-                className="deployment-revision-detail-spin"
-                size="1em"
-              />
-            }
-            label={t('deployment.Applying')}
+    status === 'current' ? (
+      <Badge
+        variant="success"
+        label={t('deployment.Current')}
+        xstyle={styles.statusBadge}
+      />
+    ) : status === 'deploying' ? (
+      <Badge
+        variant="warning"
+        icon={
+          <LoaderCircle
+            className="deployment-revision-detail-spin"
+            size="1em"
           />
-        )}
-      </BAIFlex>
+        }
+        label={t('deployment.Applying')}
+        xstyle={styles.statusBadge}
+      />
     ) : null;
 
   // PILOT-DECISION: antd Descriptions `bordered`, per-item `span`, and the
@@ -251,7 +257,7 @@ const DeploymentRevisionDetail: React.FC<{
                   <BAIText>{`#${revision.revisionNumber}`}</BAIText>
                 ) : null}
                 {revision.id ? (
-                  <BAIFlex gap={0} align="center" style={{ flexShrink: 1 }}>
+                  <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
                     {'('}
                     <BAIId uuid={revision.fieldId} />
                     {')'}
