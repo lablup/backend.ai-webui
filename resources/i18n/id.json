@@ -4666,7 +4666,7 @@
     "DescFileUploadChunkSize": "Ukuran setiap potongan yang dikirim saat mengunggah berkas ke folder. Jika diatur ke Otomatis, ukurannya dipilih otomatis antara 15 dan 200 MiB sesuai ukuran berkas.",
     "DescHideAgents": "Menyembunyikan menu Ringkasan Agen dan detail agen dari pengguna yang bukan superadmin.",
     "DescIsDirectorySizeVisible": "Menampilkan ukuran setiap direktori di penjelajah folder.",
-    "DescManualRootUrl": "URL root salinan seluruh panduan pengguna yang di-host sendiri, untuk server yang tidak dapat menjangkau panduan online. Tombol bantuan dan WebUI Assistant akan membaca panduan dari salinan ini, tetap sesuai halaman dan bahasa saat ini. Biarkan kosong untuk menggunakan panduan online. Jika URL panduan pengguna diatur, URL itu tetap menentukan apa yang dibuka tombol bantuan.",
+    "DescManualRootUrl": "URL root salinan seluruh panduan pengguna yang di-host sendiri, untuk server yang tidak dapat menjangkau panduan online. Tombol bantuan dan Asisten WebUI akan membaca panduan dari salinan ini, tetap sesuai halaman dan bahasa saat ini. Biarkan kosong untuk menggunakan panduan online. Jika URL panduan pengguna diatur, URL itu tetap menentukan apa yang dibuka tombol bantuan.",
     "DescManualUrl": "Mengatur URL halaman yang dibuka oleh tombol bantuan di header atas. Biarkan kosong untuk menyembunyikan tombol bantuan.",
     "DescMaskUserInfo": "Menyamarkan email dan nama akun pengguna saat ditampilkan.",
     "DescMaxATOMDevicesPerContainer": "Jumlah maksimum perangkat ATOM yang dapat dialokasikan ke sebuah sesi.",

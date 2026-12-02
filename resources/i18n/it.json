@@ -4662,7 +4662,7 @@
     "DescFileUploadChunkSize": "Dimensione di ciascun blocco inviato durante il caricamento di un file in una cartella. Se impostata su Automatico, viene scelta automaticamente tra 15 e 200 MiB in base alla dimensione del file.",
     "DescHideAgents": "Nasconde il menu Riepilogo agenti e i dettagli degli agenti agli utenti che non sono superadmin.",
     "DescIsDirectorySizeVisible": "Mostra la dimensione di ogni directory nell'esplora cartelle.",
-    "DescManualRootUrl": "URL radice di una copia auto-ospitata dell'intero manuale utente, per i server che non raggiungono il manuale online. Il pulsante di aiuto e WebUI Assistant leggono quindi il manuale da questa copia, seguendo la pagina e la lingua correnti. Lascia vuoto per usare il manuale online. Se l'URL del manuale utente è impostato, decide comunque cosa apre il pulsante di aiuto.",
+    "DescManualRootUrl": "URL radice di una copia auto-ospitata dell'intero manuale utente, per i server che non raggiungono il manuale online. Il pulsante di aiuto e l'Assistente WebUI leggono quindi il manuale da questa copia, seguendo la pagina e la lingua correnti. Lascia vuoto per usare il manuale online. Se l'URL del manuale utente è impostato, decide comunque cosa apre il pulsante di aiuto.",
     "DescManualUrl": "Imposta l'URL della pagina aperta dal pulsante di aiuto nell'intestazione superiore. Lascia vuoto per nascondere il pulsante di aiuto.",
     "DescMaskUserInfo": "Maschera l'e-mail e il nome dell'account utente quando vengono mostrati.",
     "DescMaxATOMDevicesPerContainer": "Numero massimo di dispositivi ATOM che possono essere allocati a una sessione.",

@@ -4662,7 +4662,7 @@
     "DescFileUploadChunkSize": "Bir klasöre dosya yüklerken gönderilen her parçanın boyutu. Otomatik olarak ayarlandığında, dosya boyutuna göre 15 ile 200 MiB arasında otomatik olarak seçilir.",
     "DescHideAgents": "Süper yönetici olmayan kullanıcılardan Temsilci Özeti menüsünü ve temsilci ayrıntılarını gizler.",
     "DescIsDirectorySizeVisible": "Klasör gezgininde her dizinin boyutunu gösterir.",
-    "DescManualRootUrl": "Çevrimiçi kılavuza erişemeyen sunucular için, kullanım kılavuzunun tamamının kendi barındırdığınız kopyasının kök URL'si. Yardım düğmesi ve WebUI Assistant kılavuzu, geçerli sayfa ve dile göre bu kopyadan okur. Çevrimiçi kılavuzu kullanmak için boş bırakın. Kullanım kılavuzu URL'si ayarlıysa yardım düğmesinin ne açacağını yine o belirler.",
+    "DescManualRootUrl": "Çevrimiçi kılavuza erişemeyen sunucular için, kullanım kılavuzunun tamamının kendi barındırdığınız kopyasının kök URL'si. Yardım düğmesi ve WebUI Asistanı kılavuzu, geçerli sayfa ve dile göre bu kopyadan okur. Çevrimiçi kılavuzu kullanmak için boş bırakın. Kullanım kılavuzu URL'si ayarlıysa yardım düğmesinin ne açacağını yine o belirler.",
     "DescManualUrl": "Üst başlıktaki yardım düğmesinin açacağı sayfanın URL'sini ayarlar. Yardım düğmesini gizlemek için boş bırakın.",
     "DescMaskUserInfo": "Görüntülenirken kullanıcı hesabının e-postasını ve adını maskeler.",
     "DescMaxATOMDevicesPerContainer": "Bir oturuma ayrılabilecek en fazla ATOM cihazı sayısı.",
