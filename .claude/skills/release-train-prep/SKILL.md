@@ -40,6 +40,9 @@ HTML, and posts.
 
 ## Token economics — read this first
 
+These rules cover the digest (steps 1–5); step 6 hands off to `create-release`,
+which follows its own.
+
 - **Data gathering is ONE Bash call**: the script emits the whole report as JSON.
   Never loop `gh pr view` over the findings — everything needed is already there.
 - **No repository exploration.** Do not open source files, run `git log`, or grep
@@ -291,40 +294,55 @@ and print the path instead.
 
 ### 6. Ask whether to cut a release
 
-Runs last: after the digest is posted, and with `--train` after the kickoff
-reply too. Skip it under `--auto` or when the session cannot ask (no
-`AskUserQuestion`); under `--dry-run`, print the recommended version and stop.
+Runs last, and only after step 5 posted the digest (with `--train`, after the
+kickoff reply too). Skip it when the post was declined at step 4 or failed at
+step 5, under `--auto`, or when the session cannot ask (no `AskUserQuestion`).
+Under `--dry-run`, print the candidates and stop.
 
-**Compute the recommendation** — never hard-code it:
+**Candidates come from `create-release`, not from here.** Read the "If
+Arguments Not Provided" section of `.claude/skills/create-release/SKILL.md`
+and apply it as written: main's line plus every frozen line still in
+progress, the alpha-tag-exists case, and patches only when asked. This skill
+keeps no copy of those rules. Shell state does not survive between Bash
+calls, so gather what it needs in one call:
 
 ```bash
 git fetch origin main --tags --quiet
-# the train version, else main's version; X.Y is its line
-LINE=$(echo "${VERSION:-$(git show origin/main:package.json | jq -r .version)}" | cut -d. -f1-2)
-git tag -l "v$LINE.*"
+git show origin/main:package.json | jq -r .version
+git -c versionsort.suffix=- tag -l 'v[0-9]*' --sort=-version:refname | head -40
 ```
 
-| Line state | Recommended | Also offered |
-| --- | --- | --- |
-| not frozen (no beta / rc / stable tag) | `--train`: `$LINE.0-rc.0`; otherwise main's `$LINE.0-alpha.N` | the other of the two |
-| rc in progress (`$LINE.0-rc.N`, no `$LINE.0`) | `$LINE.0-rc.N+1` | stable `$LINE.0` |
-| stable `$LINE.Z` exists | patch `$LINE.Z+1` | — |
+Read every number from that version-sorted list; plain `git tag -l` sorts
+`rc.10` before `rc.2`.
 
-Drop a candidate whose tag already exists, and any alpha on a frozen line
-(`create-release` refuses both).
+**Pick the recommendation** among those candidates, the release this run was
+about:
 
-**Ask** with `AskUserQuestion`, "지금 새 릴리즈를 찍을까요?": the recommended
-version first, labelled `(Recommended)` with a one-line reason (e.g. "rc.0
-이후 백포트 3건"), then the other candidates, then `릴리즈하지 않음`. **Other**
-takes a hand-typed version; accept only `X.Y.Z` or `X.Y.Z-{alpha|beta|rc}.N`
-and ask again on anything else.
+- `--train`: the train version's line. Write the version parsed from the
+  thread title (Train kickoff) literally into the command; no shell variable
+  carries it into this step.
+- otherwise, when `--to` is a release tag or `origin/X.Y`: that line;
+- otherwise: what `create-release` itself recommends.
+
+Give it a one-line reason from the tag list only (e.g. "26.10 라인 최신 태그
+v26.10.0-rc.0, 정식 미출시"). When no candidate is left, say so and skip the
+question.
+
+**Ask** with `AskUserQuestion`, "지금 새 릴리즈를 찍을까요?": the
+recommendation first, labelled `(Recommended)`, then the other candidates,
+then `릴리즈하지 않음`. Each option says what the pick does (tag on `main`,
+cut branch `X.Y`, or a release commit on `X.Y`). This card is the release
+confirm: given a version, `create-release` tags and pushes without asking
+again. **Other** takes a hand-typed version; drop a leading `v`, accept only
+`X.Y.Z` or `X.Y.Z-{alpha|beta|rc}.N`, and ask again on anything else.
 
 - **A version is picked** → `create-release` sets `disable-model-invocation`,
   so the Skill tool cannot call it. Read `.claude/skills/create-release/SKILL.md`
-  and follow its Process with the picked version as `$ARGUMENTS`, the same way
-  `create-release` follows `bump-alpha-version`. Its own confirms still apply.
-- **`릴리즈하지 않음`, or no answer** → stop. End the reply with the
-  recommended version as the next command: `/create-release <version>`.
+  and follow its whole Process with the picked version as `$ARGUMENTS`, the
+  same way `create-release` follows `bump-alpha-version`. The token rules at
+  the top of this skill do not apply to it.
+- **`릴리즈하지 않음`, or no answer** → stop, and end the reply with
+  `/create-release <recommended version>` as the next command.
 
 ## Train kickoff (`--train [version]`)
 
