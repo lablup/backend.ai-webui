@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-11570-manual-root-url",
-  "baseSha": "e9c0f88f7f73885ec8422a79f61d0f92bb046d0b",
-  "headSha": "3fba1892742a32f2c4b3e46e73edff7df230abb2",
+  "baseSha": "2daf72630bf822d6d7b4918970261615f25c68b7",
+  "headSha": "d7bd675002a6c05d782308703cea07512843d673",
   "adrs": [
     {
       "id": "0028",
@@ -15,6 +15,21 @@
         },
         "ko": {
           "path": "adr/0028-webui-settings-in-the-app-config-settings-key.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0045",
+      "status": "modified",
+      "title": "User manual read from the hosted docs site",
+      "files": {
+        "en": {
+          "path": "adr/0045-user-manual-read-from-the-hosted-docs-site.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0045-user-manual-read-from-the-hosted-docs-site.ko.md",
           "status": "modified"
         }
       }

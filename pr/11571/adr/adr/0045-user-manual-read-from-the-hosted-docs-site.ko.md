@@ -50,7 +50,7 @@ flowchart LR
 
 - **Base URL**: `react/src/hooks/useHelpURL.ts`의 `useManualBaseURL`은 `https://webui.docs.backend.ai/<version>/<lang>/`를 돌려준다. `<version>`은 prerelease 빌드에서 `next`, 릴리스에서 `major.minor`이고, `<lang>`은 `DOCS_LANGUAGES` 중 하나이며 없으면 `en`이다.
 - **One base for everything**: Assistant는 search index와 페이지를 그 base에서 받고, Assistant가 쓰는 참고 링크도 같은 base 아래의 `<slug>.html#<anchor>`를 가리킨다.
-- **Out of scope**: 매뉴얼을 직접 호스팅하는 설치를 위한 docs root 설정.
+- **Self-hosted copy (#11570)**: System Settings 키 `manualUrl`에 http(s) URL이 있으면 그 URL이 `https://webui.docs.backend.ai` 대신 root가 된다. `isManualUrlFixed`를 켜면 그 URL은 단일 페이지이므로 base는 `null`이고, Assistant는 매뉴얼을 읽지 않고 excerpt 없이 답하며, 프롬프트는 그 URL을 링크할 매뉴얼로 알려 준다.
 
 ### 2. site의 search index가 페이지 세 개를 고른다
 
