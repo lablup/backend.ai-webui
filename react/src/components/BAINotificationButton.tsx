@@ -58,9 +58,7 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
   // of the trigger, not through a portal, so a `MediaTheme` wrapper around the
   // trigger reaches their panels too. The band context therefore sits on the
   // trigger BUTTON only, via `data-astryx-media` (QA-FINDINGS Q-10). The
-  // tooltip's `Kbd` is coloured by the tooltip block of `ANTD_HOVER_PARITY`,
-  // not by a `MediaTheme` wrapper — the dark palette's `--color-neutral`
-  // equals the bubble (FR-3726).
+  // tooltip's content gets its own media context from ui-common's `Tooltip`.
   const bandMediaMode = isDarkMode ? 'light' : 'dark';
 
   return (
