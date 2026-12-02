@@ -72,8 +72,10 @@ from `'Pretendard Variable'` to `'Pretendard'`, the name the theme uses.
 
 The slices cover less than the static fonts do (no Cyrillic, most of Latin Extended,
 Vietnamese, Greek). One more `@font-face` serves exactly those code points from the package's
-full variable font, `woff2/PretendardVariable.woff2`, so a page downloads it only when it shows one
-of them (the `ru`, `mn`, `pl`, `tr`, `vi` locales). Keep `'Ubuntu', Roboto` **before** Pretendard
+full variable font, `woff2/PretendardVariable.woff2`. A page downloads it only when it renders a
+character outside the slices (Cyrillic, Greek, Vietnamese, most Latin Extended, a few symbols):
+throughout the `ru`, `mn`, `el`, `vi`, `pl`, `tr` locales, and occasionally elsewhere (for example
+the language names in the Language selector). Keep `'Ubuntu', Roboto` **before** Pretendard
 in `fontFamily`: Latin then stays in Ubuntu, and only what Ubuntu/Roboto lack falls through.
 
 ```
