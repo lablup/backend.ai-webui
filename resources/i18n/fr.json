@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Cloner un dossier",
       "CloneFolder": "Cloner un dossier",
       "Cloneable": "Clonable",
-      "ConfirmCreateFolderVisibleToMembers": "Le dossier que vous créez sera visible par les autres membres du projet {{projectName}}. Voulez-vous vraiment le créer dans ce projet ?",
+      "ConfirmCreateFolderVisibleToMembers": "Le dossier que vous créez sera visible par les autres membres du projet \"{{projectName}}\". Voulez-vous vraiment le créer dans ce projet ?",
       "Control": "Contrôler",
       "CreateModelFolderOnlyInExclusiveProject": "Les dossiers de projets modèles ne peuvent être créés que dans des projets exclusifs en magasin de modèles.",
       "CreatedAt": "Créé à",

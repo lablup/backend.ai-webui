@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Clonar uma pasta",
       "CloneFolder": "Clonar pasta",
       "Cloneable": "Clonável",
-      "ConfirmCreateFolderVisibleToMembers": "A pasta que você criar ficará visível para outros membros do projeto {{projectName}}. Deseja mesmo criá-la neste projeto?",
+      "ConfirmCreateFolderVisibleToMembers": "A pasta que você criar ficará visível para outros membros do projeto \"{{projectName}}\". Deseja mesmo criá-la neste projeto?",
       "Control": "Ao controle",
       "CreateModelFolderOnlyInExclusiveProject": "As pastas de projeto modelo só podem ser criadas em projetos exclusivos da loja de modelos.",
       "CreatedAt": "Criado em",

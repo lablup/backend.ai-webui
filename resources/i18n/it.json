@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Clonare una cartella",
       "CloneFolder": "Clona la cartella",
       "Cloneable": "Clonabile",
-      "ConfirmCreateFolderVisibleToMembers": "La cartella creata sarà visibile agli altri membri del progetto {{projectName}}. Vuoi davvero crearla in questo progetto?",
+      "ConfirmCreateFolderVisibleToMembers": "La cartella creata sarà visibile agli altri membri del progetto \"{{projectName}}\". Vuoi davvero crearla in questo progetto?",
       "Control": "Controllo",
       "CreateModelFolderOnlyInExclusiveProject": "Le cartelle del progetto di modello possono essere create solo in progetti esclusivi del negozio di modelli.",
       "CreatedAt": "Creato a",

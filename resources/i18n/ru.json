@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Клонировать папку",
       "CloneFolder": "Клонировать папку",
       "Cloneable": "Клонируемый",
-      "ConfirmCreateFolderVisibleToMembers": "Созданная папка будет видна другим участникам проекта {{projectName}}. Вы действительно хотите создать её в этом проекте?",
+      "ConfirmCreateFolderVisibleToMembers": "Созданная папка будет видна другим участникам проекта «{{projectName}}». Вы действительно хотите создать её в этом проекте?",
       "Control": "Контроль",
       "CreateModelFolderOnlyInExclusiveProject": "Папки моделей проектов могут быть созданы только в эксклюзивных проектах Model Store.",
       "CreatedAt": "Создан в",

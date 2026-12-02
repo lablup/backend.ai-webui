@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Klasörü klonla",
       "CloneFolder": "Klasör klonlama",
       "Cloneable": "klonlanabilir",
-      "ConfirmCreateFolderVisibleToMembers": "Oluşturduğunuz klasör {{projectName}} projesinin diğer üyeleri tarafından görülebilir. Bu projede oluşturmak istediğinizden emin misiniz?",
+      "ConfirmCreateFolderVisibleToMembers": "Oluşturduğunuz klasör \"{{projectName}}\" projesinin diğer üyeleri tarafından görülebilir. Bu projede oluşturmak istediğinizden emin misiniz?",
       "Control": "Kontrol",
       "CreateModelFolderOnlyInExclusiveProject": "Model proje klasörleri yalnızca model mağaza özel projelerinde oluşturulabilir.",
       "CreatedAt": "Yaratılmış",

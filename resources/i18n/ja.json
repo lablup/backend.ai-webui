@@ -1209,7 +1209,7 @@
       "CloneAFolder": "フォルダのクローンを作成する",
       "CloneFolder": "フォルダクローン",
       "Cloneable": "クローン可能",
-      "ConfirmCreateFolderVisibleToMembers": "作成したフォルダーは {{projectName}} プロジェクトの他のメンバーにも表示されます。このプロジェクトに作成してもよろしいですか？",
+      "ConfirmCreateFolderVisibleToMembers": "作成したフォルダーは「{{projectName}}」プロジェクトの他のメンバーにも表示されます。このプロジェクトに作成してもよろしいですか？",
       "Control": "コントロール",
       "CreateModelFolderOnlyInExclusiveProject": "モデルプロジェクトフォルダーは、モデルストアと独占プロジェクトでのみ作成できます。",
       "CreatedAt": "で作成されました",

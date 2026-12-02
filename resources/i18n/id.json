@@ -1209,7 +1209,7 @@
       "CloneAFolder": "Klon folder",
       "CloneFolder": "Folder klon",
       "Cloneable": "Dapat diklon",
-      "ConfirmCreateFolderVisibleToMembers": "Folder yang Anda buat akan terlihat oleh anggota lain proyek {{projectName}}. Yakin ingin membuatnya di proyek ini?",
+      "ConfirmCreateFolderVisibleToMembers": "Folder yang Anda buat akan terlihat oleh anggota lain proyek \"{{projectName}}\". Yakin ingin membuatnya di proyek ini?",
       "Control": "Kontrol",
       "CreateModelFolderOnlyInExclusiveProject": "Folder Proyek Model hanya dapat dibuat di proyek Model Store -Eksklusif.",
       "CreatedAt": "Dibuat di",

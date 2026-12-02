@@ -206,7 +206,7 @@ test.describe(
         const confirmModal = page.getByTestId('shared-folder-confirm-modal');
         await expect(confirmModal).toBeVisible();
         await expect(confirmModal).toContainText(
-          `Other members of the ${currentProject} project will also be able to see this folder.`,
+          `Other members of the "${currentProject}" project will also be able to see this folder.`,
         );
         await expect(
           confirmModal.getByRole('checkbox', { name: "Don't ask again" }),
