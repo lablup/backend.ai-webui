@@ -412,7 +412,7 @@ const SessionDetailContent: React.FC<{
               <SessionAccessKey sessionFrgmt={session} copyable />
             </MetadataListItem>
             <MetadataListItem label={t('session.Status')}>
-              <BAIFlex>
+              <BAIFlex gap="xxs">
                 <SessionStatusBadge sessionFrgmt={session} />
                 {/* `.bai-action-accent` restores the legacy link tint on this
                     ghost button (see `backend.ai-ui/src/styles/actionAccent.css`). */}
