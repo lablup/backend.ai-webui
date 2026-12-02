@@ -39,5 +39,12 @@
       "reason": "Bundled by pkg into the backend.ai-local-proxy release binaries (src/wsproxy)."
     }
   ],
-  "entries": []
+  "entries": [
+    {
+      "id": "GHSA-x8j4-g9rr-8j87",
+      "package": "react-router",
+      "reason": "No patched 6.x release (vulnerable >=6.0.0 <7.18.3; fixed only in 7.18.3). The react-router-dom 6 to 7 migration is out of scope for the audit-gate fix, and this entry tracks it. The ReDoS is in client-side matchPath/matchRoutes: the WebUI is a static SPA with no server-side rendering, so the matched path is the visitor's own URL in their own browser and the worst case is that visitor's tab hanging. Drop this entry once react-router is 7.18.3+ (#11544).",
+      "expires": "2027-02-28"
+    }
+  ]
 }
