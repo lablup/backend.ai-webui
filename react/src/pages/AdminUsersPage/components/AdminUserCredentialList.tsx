@@ -616,7 +616,7 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
             sorter: true,
             render: (_value, record) => {
               return (
-                <BAIText monospace copyable>
+                <BAIText monospace copyable={!!record.access_key}>
                   {record.access_key}
                 </BAIText>
               );
