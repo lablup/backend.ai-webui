@@ -7,14 +7,14 @@
  */
 
 /**
- * bai-r31-default-brand-h10lscus theme — built by `astryx theme build`
+ * bai-r30-default-brand-h10lscus theme — built by `astryx theme build`
  * Import the CSS file alongside this module:
  *
- *   import { baiR31DefaultBrandH10lscusTheme } from './bai-r31-default-brand-h10lscus';
+ *   import { baiR30DefaultBrandH10lscusTheme } from './bai-r30-default-brand-h10lscus';
  *   import './backendai-default-built.css';
  */
-export const baiR31DefaultBrandH10lscusTheme = {
-  name: 'bai-r31-default-brand-h10lscus',
+export const baiR30DefaultBrandH10lscusTheme = {
+  name: 'bai-r30-default-brand-h10lscus',
   __built: true,
   tokens: {
     "--font-size-4xs": "0.375rem",
@@ -245,7 +245,7 @@ export const baiR31DefaultBrandH10lscusTheme = {
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral"
   },
-  __localTokenLineage: ["neutral","bai-r31-default-brand-h10lscus"],
+  __localTokenLineage: ["neutral","bai-r30-default-brand-h10lscus"],
   components: {
     "heading": {
       "level:1": {
@@ -703,22 +703,12 @@ export const baiR31DefaultBrandH10lscusTheme = {
     "tooltip": {
       "base": {
         "backgroundColor": "light-dark(rgba(0,0,0,0.85), #424242)",
-        "color": "var(--color-text-primary)",
+        "color": "#FFFFFF",
         "textAlign": "start",
         "whiteSpace": "normal",
         "--color-neutral": "rgba(255,255,255,0.16)",
         "--color-border-emphasized": "rgba(255,255,255,0.35)",
-        "--color-text-secondary": "rgba(255,255,255,0.85)",
-        "--color-text-primary": "#FFFFFF",
-        "--color-text-disabled": "rgba(255,255,255,0.25)",
-        "--color-icon-primary": "#FFFFFF",
-        "--color-icon-secondary": "rgba(255,255,255,0.45)",
-        "--color-icon-disabled": "rgba(255,255,255,0.25)",
-        "--color-overlay-hover": "rgba(255,255,255,0.08)",
-        "--color-overlay-pressed": "rgba(255,255,255,0.18)",
-        "--color-tint-hover": "white",
-        "--color-background-muted": "var(--color-neutral)",
-        "--color-border": "var(--color-border-emphasized)"
+        "--color-text-secondary": "rgba(255,255,255,0.85)"
       }
     },
     "tab": {

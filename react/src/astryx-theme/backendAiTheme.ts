@@ -63,7 +63,7 @@ import {
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 31;
+export const THEME_NAME_REV = 30;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -944,7 +944,7 @@ const ANTD_HOVER_PARITY = {
   tooltip: {
     base: {
       backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
-      color: 'var(--color-text-primary)',
+      color: '#FFFFFF',
       // Pin the alignment so the bubble never inherits `text-align` from its
       // trigger's context — a `<button>` trigger (SegmentedControl) leaks its
       // UA-default `center` down to the popover text. FR-3537.
@@ -958,21 +958,6 @@ const ANTD_HOVER_PARITY = {
       '--color-neutral': 'rgba(255,255,255,0.16)',
       '--color-border-emphasized': 'rgba(255,255,255,0.35)',
       '--color-text-secondary': 'rgba(255,255,255,0.85)',
-      // Content on the bubble (BAIText, its `code` box, icons, ghost buttons)
-      // reads the app-surface tokens, dark-on-light in light mode. #11538.
-      '--color-text-primary': ANTD_NEUTRAL_TEXT['--color-text-primary'][1],
-      '--color-text-disabled': ANTD_NEUTRAL_TEXT['--color-text-disabled'][1],
-      '--color-icon-primary': ANTD_NEUTRAL_TEXT['--color-icon-primary'][1],
-      '--color-icon-secondary': ANTD_NEUTRAL_TEXT['--color-icon-secondary'][1],
-      '--color-icon-disabled': ANTD_NEUTRAL_TEXT['--color-icon-disabled'][1],
-      '--color-overlay-hover':
-        ANTD_NEUTRAL_SURFACES['--color-overlay-hover'][1],
-      '--color-overlay-pressed':
-        ANTD_NEUTRAL_SURFACES['--color-overlay-pressed'][1],
-      // Link, Switch, Checkbox, Radio and Slider hover with this tint.
-      '--color-tint-hover': 'white',
-      '--color-background-muted': 'var(--color-neutral)',
-      '--color-border': 'var(--color-border-emphasized)',
     },
   },
   // antd's `.ant-tabs-tab:hover` recolours the LABEL and paints no background.
