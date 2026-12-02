@@ -579,9 +579,7 @@ const ResourceAllocationFormItems: React.FC<
               <>
                 {resourceSlotsInRG?.cpu && (
                   <Form.Item
-                    name={['resource', 'cpu']}
                     hidden={!loginConfig.allowCustomResourceAllocation}
-                    // initialValue={0}
                     label={
                       mergedResourceSlots?.cpu?.human_readable_name || 'CPU'
                     }
@@ -590,93 +588,101 @@ const ResourceAllocationFormItems: React.FC<
                       title: <Trans i18nKey={'session.launcher.DescCPU'} />,
                     }}
                     required
-                    rules={[
-                      {
-                        required: true,
-                      },
-                      {
-                        type: 'number',
-                        min: resourceLimits.cpu?.min,
-                        // TODO: set message
-                      },
-                      {
-                        type: 'number',
-                        max: resourceLimits.cpu?.max,
-                      },
-                      {
-                        warningOnly: true,
-                        validator: async (_rule, value: number) => {
-                          if (
-                            _.isNumber(resourceLimits.cpu?.min) &&
-                            _.isNumber(resourceLimits.cpu?.max) &&
-                            isMinOversMaxValue(
-                              resourceLimits.cpu?.min,
-                              resourceLimits.cpu?.max,
-                            )
-                          ) {
-                            return Promise.reject(
-                              t(
-                                'session.launcher.InsufficientAllocationOfResourcesWarning',
-                              ),
-                            );
-                          }
-                          if (showRemainingWarning) {
+                  >
+                    <Form.Item
+                      name={['resource', 'cpu']}
+                      noStyle
+                      // Shown under the number input instead (hasStatusUnderInput).
+                      help={false}
+                      rules={[
+                        {
+                          required: true,
+                        },
+                        {
+                          type: 'number',
+                          min: resourceLimits.cpu?.min,
+                          // TODO: set message
+                        },
+                        {
+                          type: 'number',
+                          max: resourceLimits.cpu?.max,
+                        },
+                        {
+                          warningOnly: true,
+                          validator: async (_rule, value: number) => {
                             if (
-                              _.isNumber(remaining.cpu) &&
-                              value > remaining.cpu
+                              _.isNumber(resourceLimits.cpu?.min) &&
+                              _.isNumber(resourceLimits.cpu?.max) &&
+                              isMinOversMaxValue(
+                                resourceLimits.cpu?.min,
+                                resourceLimits.cpu?.max,
+                              )
                             ) {
                               return Promise.reject(
                                 t(
-                                  'session.launcher.EnqueueComputeSessionWarning',
+                                  'session.launcher.InsufficientAllocationOfResourcesWarning',
                                 ),
                               );
                             }
-                          }
-                          return Promise.resolve();
+                            if (showRemainingWarning) {
+                              if (
+                                _.isNumber(remaining.cpu) &&
+                                value > remaining.cpu
+                              ) {
+                                return Promise.reject(
+                                  t(
+                                    'session.launcher.EnqueueComputeSessionWarning',
+                                  ),
+                                );
+                              }
+                            }
+                            return Promise.resolve();
+                          },
                         },
-                      },
-                    ]}
-                  >
-                    <InputNumberWithSlider
-                      inputNumberProps={{
-                        suffix:
-                          mergedResourceSlots?.cpu?.display_unit ||
-                          t('session.launcher.Core'),
-                      }}
-                      inputContainerMinWidth={190}
-                      sliderProps={{
-                        marks: {
-                          // remaining mark code should be located before max mark code to prevent overlapping when it is same value
-                          ...(remaining.cpu && showRemainingWarning
-                            ? {
-                                [remaining.cpu]: null,
-                              }
-                            : {}),
-                          ...(resourceLimits.cpu?.min
-                            ? {
-                                [resourceLimits.cpu?.min]:
-                                  resourceLimits.cpu?.min,
-                              }
-                            : {}),
-                          ...(resourceLimits.cpu?.max
-                            ? {
-                                [resourceLimits.cpu?.max]:
-                                  resourceLimits.cpu?.max,
-                              }
-                            : {}),
-                        },
-                      }}
-                      min={resourceLimits.cpu?.min}
-                      max={resourceLimits.cpu?.max}
-                      step={1}
-                      onChange={(value) => {
-                        runRule({
-                          type: 'user.setResource',
-                          field: 'cpu',
-                          value,
-                        });
-                      }}
-                    />
+                      ]}
+                    >
+                      <InputNumberWithSlider
+                        hasStatusUnderInput
+                        inputNumberProps={{
+                          suffix:
+                            mergedResourceSlots?.cpu?.display_unit ||
+                            t('session.launcher.Core'),
+                        }}
+                        inputContainerMinWidth={190}
+                        sliderProps={{
+                          marks: {
+                            // remaining mark code should be located before max mark code to prevent overlapping when it is same value
+                            ...(remaining.cpu && showRemainingWarning
+                              ? {
+                                  [remaining.cpu]: null,
+                                }
+                              : {}),
+                            ...(resourceLimits.cpu?.min
+                              ? {
+                                  [resourceLimits.cpu?.min]:
+                                    resourceLimits.cpu?.min,
+                                }
+                              : {}),
+                            ...(resourceLimits.cpu?.max
+                              ? {
+                                  [resourceLimits.cpu?.max]:
+                                    resourceLimits.cpu?.max,
+                                }
+                              : {}),
+                          },
+                        }}
+                        min={resourceLimits.cpu?.min}
+                        max={resourceLimits.cpu?.max}
+                        step={1}
+                        onChange={(value) => {
+                          runRule({
+                            type: 'user.setResource',
+                            field: 'cpu',
+                            value,
+                          });
+                        }}
+                      />
+                    </Form.Item>
                   </Form.Item>
                 )}
                 {resourceSlotsInRG?.mem && (
