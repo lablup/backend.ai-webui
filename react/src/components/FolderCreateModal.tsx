@@ -521,9 +521,12 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
           >
             {project !== null ? (
               <>
+                {/* `required` only drops the app-wide "(Optional)" suffix: the
+                  row has no name, so nothing is validated. */}
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
                   layout="horizontal"
+                  required
                 >
                   <BAIText data-testid="folder-create-target-project">
                     {project.id === personalProject?.id
