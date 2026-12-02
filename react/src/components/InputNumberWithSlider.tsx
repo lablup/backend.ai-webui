@@ -10,7 +10,7 @@
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
 */
-import { ErrorList, FormItemInputContext } from '../form-engine';
+import { FormItemInputContext } from '../form-engine';
 import useControllableState_deprecated from '../hooks/useControllableState';
 import './InputNumberWithSlider.css';
 import { InputGroup } from '@lablup/ui-common/InputGroup';
@@ -193,8 +193,27 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
 
   const formatter = sliderProps?.tooltip?.formatter;
 
-  return (
-    <BAIFlex direction="row" gap={'md'} style={style}>
+  const statusMessages = hasStatusUnderInput
+    ? [
+        ..._.map(errors, (message, i) => (
+          <div key={`e-${i}`} className="uic-form-item__explain-error">
+            {message}
+          </div>
+        )),
+        ..._.map(warnings, (message, i) => (
+          <div key={`w-${i}`} className="uic-form-item__explain-warning">
+            {message}
+          </div>
+        )),
+      ]
+    : [];
+
+  const controls = (
+    <BAIFlex
+      direction="row"
+      gap={'md'}
+      style={hasStatusUnderInput ? undefined : style}
+    >
       <BAIFlex
         style={{ flex: 2, minWidth: inputContainerMinWidth }}
         align="stretch"
@@ -275,9 +294,6 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           />
           {inputNumberProps?.addonAfter}
         </InputGroup>
-        {hasStatusUnderInput && (errors?.length || warnings?.length) ? (
-          <ErrorList errors={errors} warnings={warnings} />
-        ) : null}
       </BAIFlex>
       <BAIFlex direction="column" align="stretch" style={{ flex: 3 }}>
         {/* The positioning context the marks overlay is measured against. The
@@ -333,6 +349,29 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           ) : null}
         </div>
       </BAIFlex>
+    </BAIFlex>
+  );
+
+  // Keyed on the prop, not on the messages, so the input is not remounted
+  // (and loses focus) when a message appears.
+  if (!hasStatusUnderInput) return controls;
+
+  // A second row with the same column widths keeps the slider level with the
+  // input; `uic-form-item__explain` is Form.Item's help style, without its role="alert".
+  return (
+    <BAIFlex direction="column" align="stretch" style={style}>
+      {controls}
+      {statusMessages.length > 0 && (
+        <BAIFlex direction="row" gap={'md'} align="start">
+          <div
+            className="uic-form-item__explain"
+            style={{ flex: 2, minWidth: inputContainerMinWidth }}
+          >
+            {statusMessages}
+          </div>
+          <div style={{ flex: 3 }} />
+        </BAIFlex>
+      )}
     </BAIFlex>
   );
 };

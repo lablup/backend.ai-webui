@@ -11,7 +11,7 @@
  live probe is what confirmed the two land on the same pixel.
 */
 import '../../__test__/matchMedia.mock.js';
-import { FormItemInputContext } from '../form-engine';
+import { Form, FormItemInputContext } from '../form-engine';
 import InputNumberWithSlider from './InputNumberWithSlider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -175,17 +175,55 @@ describe('InputNumberWithSlider status under the input', () => {
       </FormItemInputContext.Provider>,
     );
 
-  it("renders the item's warning in the input column when asked to", () => {
+  it("renders the item's warning below the input, outside the input/slider row", () => {
     renderWithStatus(true);
     const note = screen.getByText('size-one-note');
-    // The nearest box holding both the note and the input excludes the slider.
-    const inputColumn = note.closest('div:has([role="spinbutton"])');
-    expect(inputColumn).not.toBeNull();
-    expect(inputColumn?.contains(screen.getByRole('slider'))).toBe(false);
+    const controlsRow = screen
+      .getByRole('spinbutton')
+      .closest('div:has(.bai-slider)');
+    expect(controlsRow).not.toBeNull();
+    expect(controlsRow!.contains(note)).toBe(false);
+    expect(
+      controlsRow!.compareDocumentPosition(note) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(note.closest('[role="alert"]')).toBeNull();
   });
 
   it('leaves the warning to the parent item by default', () => {
     renderWithStatus(false);
     expect(screen.queryByText('size-one-note')).toBeNull();
+  });
+
+  it('shows a noStyle item warning once, under the input, with help={false}', async () => {
+    render(
+      <Form initialValues={{ size: 1 }}>
+        <Form.Item label="Cluster size">
+          <Form.Item
+            name="size"
+            noStyle
+            help={false}
+            rules={[
+              {
+                warningOnly: true,
+                validator: async () => Promise.reject('size-one-note'),
+              },
+            ]}
+          >
+            <InputNumberWithSlider
+              min={1}
+              max={7}
+              step={1}
+              hasStatusUnderInput
+            />
+          </Form.Item>
+        </Form.Item>
+      </Form>,
+    );
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: /increment|increase/i }),
+    );
+    expect(await screen.findAllByText('size-one-note')).toHaveLength(1);
   });
 });
