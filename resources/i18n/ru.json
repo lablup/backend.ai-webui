@@ -520,7 +520,6 @@
     "DeleteChattingSession": "Удалить чат",
     "DeleteChattingSessionDescription": "Вы собираетесь удалить эту тему. \nПосле удаления его невозможно восстановить. \nПожалуйста, действуйте осторожно.",
     "Deployment": "Развёртывание",
-    "DeploymentModels": "Модели {{name}}",
     "DropFileHere": "Перетащите файл сюда",
     "History": "История",
     "NewChat": "Новый чат",

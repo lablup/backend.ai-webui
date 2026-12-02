@@ -9,12 +9,10 @@ import { useTranslation } from 'react-i18next';
 
 interface ModelSelectProps extends BAISelectProps {
   models?: Array<ChatModel>;
-  deploymentName?: string | null;
 }
 
 const ModelSelect: React.FC<ModelSelectProps> = ({
   models,
-  deploymentName,
   ...selectProps
 }) => {
   'use memo';
@@ -33,11 +31,6 @@ const ModelSelect: React.FC<ModelSelectProps> = ({
         value: name,
       }))}
       popupMatchSelectWidth={false}
-      header={
-        deploymentName
-          ? t('chatui.DeploymentModels', { name: deploymentName })
-          : undefined
-      }
       {...selectProps}
     />
   );

@@ -507,7 +507,6 @@
     "DeleteChattingSession": "Delete Chat",
     "DeleteChattingSessionDescription": "You are about to delete this topic. Once deleted, it cannot be recovered. Please proceed with caution.",
     "Deployment": "Deployment",
-    "DeploymentModels": "{{name}}'s Models",
     "DropFileHere": "Drop file here",
     "History": "History",
     "NewChat": "New Chat",
