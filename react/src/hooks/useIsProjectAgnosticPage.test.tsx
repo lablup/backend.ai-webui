@@ -24,7 +24,7 @@ const renderAt = (
   routes: Parameters<typeof createMemoryRouter>[0],
 ) => {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 describe('useIsProjectAgnosticPage (FR-3413, widened in FR-3414 and FR-3415)', () => {

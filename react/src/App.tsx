@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { routes } from './routes';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import {
   IndexRouteObject,
   RouterProvider,
@@ -30,7 +30,7 @@ const App: React.FC = () => {
         shallow: false,
       }}
     >
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>
   );
 };

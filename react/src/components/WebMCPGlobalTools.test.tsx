@@ -132,7 +132,7 @@ const renderShell = (enabled: boolean) => {
     { initialEntries: ['/project/default/session?type=all'] },
   );
   lastRouter = router;
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 const toolNamed = (name: string) =>
