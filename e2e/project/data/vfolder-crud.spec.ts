@@ -197,9 +197,6 @@ test.describe(
             hasText: "can be seen by the project's other members",
           }),
         ).toBeVisible();
-        await expect(
-          creationDialog.getByTestId('folder-create-target-project'),
-        ).toHaveText(currentProject);
         await folderCreationModal.fillFolderName(creationFolderName);
         await (await folderCreationModal.getCreateButton()).click();
 

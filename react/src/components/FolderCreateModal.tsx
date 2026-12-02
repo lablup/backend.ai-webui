@@ -519,59 +519,44 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             // labels against the control column. Measurements: QA-FINDINGS Q-26.
             labelAlign="left"
           >
-            {project !== null ? (
+            {project === null && (
               <>
-                {/* `required` only drops the app-wide "(Optional)" suffix: the
-                  row has no name, so nothing is validated. */}
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
+                  name={'group'}
                   layout="horizontal"
                   required
+                  rules={[
+                    {
+                      required: true,
+                      message: t('data.folders.TargetProjectRequired'),
+                    },
+                  ]}
                 >
-                  <BAIText data-testid="folder-create-target-project">
-                    {project.id === personalProject?.id
-                      ? t('projectSelect.MyProject')
-                      : project.name}
-                  </BAIText>
-                </BAIFormItem>
-                <Form.Item hidden name={'group'} />
-              </>
-            ) : (
-              <BAIFormItem
-                label={t('data.folders.TargetProject')}
-                name={'group'}
-                layout="horizontal"
-                required
-                rules={[
-                  {
-                    required: true,
-                    message: t('data.folders.TargetProjectRequired'),
-                  },
-                ]}
-              >
-                {/* The Suspense boundary swallows BAIFormItem's injected
+                  {/* The Suspense boundary swallows BAIFormItem's injected
                     props, so the field value is written explicitly. */}
-                <Suspense fallback={<BAISelect loading disabled />}>
-                  <ProjectSelectForAdminPage
-                    data-testid="folder-create-project-select"
-                    domain={baiClient._config.domainName}
-                    onSelectProject={(projectInfo) => {
-                      setSelectedProject({
-                        id: projectInfo.projectId,
-                        name: projectInfo.projectName,
-                      });
-                      formRef.current?.setFieldValue(
-                        'group',
-                        projectInfo.projectId,
-                      );
-                      formRef.current?.validateFields(['group']);
-                    }}
-                  />
-                </Suspense>
-              </BAIFormItem>
+                  <Suspense fallback={<BAISelect loading disabled />}>
+                    <ProjectSelectForAdminPage
+                      data-testid="folder-create-project-select"
+                      domain={baiClient._config.domainName}
+                      onSelectProject={(projectInfo) => {
+                        setSelectedProject({
+                          id: projectInfo.projectId,
+                          name: projectInfo.projectName,
+                        });
+                        formRef.current?.setFieldValue(
+                          'group',
+                          projectInfo.projectId,
+                        );
+                        formRef.current?.validateFields(['group']);
+                      }}
+                    />
+                  </Suspense>
+                </BAIFormItem>
+                {/* Match the 24px bottom margin form items carry (FR-3441). */}
+                <Divider style={{ marginBottom: token('--spacing-6') }} />
+              </>
             )}
-            {/* Match the 24px bottom margin form items carry (FR-3441). */}
-            <Divider style={{ marginBottom: 'var(--spacing-6)' }} />
             <BAIFormItem
               label={t('data.Foldername')}
               name={'name'}
@@ -651,6 +636,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                 />
               </Suspense>
             </BAIFormItem>
+            {project !== null && <Form.Item hidden name={'group'} />}
 
             <Form.Item dependencies={['usage_mode']} noStyle>
               {({ getFieldValue }) => {
