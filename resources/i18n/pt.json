@@ -520,6 +520,7 @@
     "DeleteChattingSession": "Eliminar Chat",
     "DeleteChattingSessionDescription": "Você está prestes a excluir este tópico. \nUma vez excluído, ele não pode ser recuperado. \nPor favor, proceda com cautela.",
     "Deployment": "Implementação",
+    "DeploymentModels": "Modelos de {{name}}",
     "DropFileHere": "Solte o arquivo aqui",
     "History": "História",
     "NewChat": "Novo chat",
