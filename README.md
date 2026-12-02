@@ -401,8 +401,20 @@ server {
     root [APP PATH];
     index index.html;
 
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css text/plain application/javascript application/json image/svg+xml;
+
     location / {
         try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Only /assets/ is content-hashed; everything else must revalidate.
+    location ^~ /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
     }
     keepalive_timeout 120;
 

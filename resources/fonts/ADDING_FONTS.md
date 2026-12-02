@@ -61,20 +61,21 @@ This applies to fonts that already include a CSS file (e.g. Google Fonts downloa
    src: url(./woff2/MyCustomFont-Regular.woff2) format('woff2');
    ```
 
-### Example: Pretendard (upstream web package, copied as-is)
+### Example: Pretendard (upstream dynamic-subset build)
 
-The Hangul face is the upstream `dist/web/static` folder of
-[Pretendard](https://github.com/orioncactus/pretendard) copied without changes — its entry
-CSS is already named `pretendard.css`, so the auto-loader resolves it once `Pretendard` is
-listed in `fontFamily`. Keep `'Ubuntu', Roboto` **before** it: Latin then stays in Ubuntu and
-only the code points Ubuntu/Roboto lack (Hangul) fall through to Pretendard.
+The Hangul face is the upstream `dynamic-subset` build of
+[Pretendard](https://github.com/orioncactus/pretendard) (`pretendard@1.3.9`,
+`dist/web/static/pretendard-dynamic-subset.css`): each weight is split into 92 `unicode-range`
+slices, so the browser downloads only the slices whose characters the page shows. The entry CSS
+keeps the weights the app uses (400, 500, 600, 700) and the woff2 sources only. Keep
+`'Ubuntu', Roboto` **before** it in `fontFamily`: Latin then stays in Ubuntu and only the code
+points Ubuntu/Roboto lack (Hangul) fall through to Pretendard.
 
 ```
 resources/fonts/pretendard/
-├── pretendard.css            ← entry CSS (loads woff2/ + woff/)
-├── pretendard-subset.css     ← same faces, Korean-subset files (not loaded by default)
-├── woff2/ · woff/            ← 9 weights each
-└── woff2-subset/ · woff-subset/
+├── pretendard.css            ← entry CSS (@font-face per weight and slice, with unicode-range)
+├── woff2-dynamic-subset/     ← Pretendard-{Regular,Medium,SemiBold,Bold}.subset.{0..91}.woff2
+└── LICENSE.txt               ← SIL Open Font License 1.1
 ```
 
 ### Example: Roboto (distributed with woff2/woff)
@@ -246,4 +247,4 @@ After placing font files and CSS, add the font name to `fontFamily` in `resource
 |-----------------|----------------------|--------------------------------|
 | `roboto/`       | `roboto.css`         | woff2/woff, CSS included       |
 | `ubuntu/`       | `ubuntu.css`         | woff2/woff, CSS included       |
-| `pretendard/`   | `pretendard.css`     | upstream `dist/web/static` as-is (woff2/woff + `-subset` variants); Hangul face after Ubuntu/Roboto |
+| `pretendard/`   | `pretendard.css`     | upstream dynamic-subset build (woff2, `unicode-range` slices, weights 400–700); Hangul face after Ubuntu/Roboto |
