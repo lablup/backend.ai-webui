@@ -885,7 +885,7 @@ export default defineConfig(({ command, mode }) => {
       //   (index.tsx → App → DefaultProviders → routes → MainLayout / LoginView).
       // - Subpath imports whose specifier is the actual entry the app uses —
       //   e.g. `react-dom/client` (for `createRoot`) and
-      //   `nuqs/adapters/react-router/v6` (the only nuqs entry that ships the
+      //   `nuqs/adapters/react-router/v7` (the only nuqs entry that ships the
       //   adapter). Listing these saves the optimizer a discover-and-reload
       //   cycle the first time the source scan reaches them. Pure deep-import
       //   conveniences with no separate entry are NOT listed — the entries
@@ -904,7 +904,7 @@ export default defineConfig(({ command, mode }) => {
         'relay-runtime',
         '@tanstack/react-query',
         'nuqs',
-        'nuqs/adapters/react-router/v6',
+        'nuqs/adapters/react-router/v7',
         'dayjs',
         'lodash',
       ],

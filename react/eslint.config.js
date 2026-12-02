@@ -122,6 +122,12 @@ const restrictedImportPaths = [
     message:
       "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
   },
+  {
+    name: 'react-router',
+    importNames: ['useNavigate', 'Navigate'],
+    message:
+      "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
+  },
   ...formControlImportBans,
 ];
 
@@ -246,6 +252,12 @@ export default [
             },
             {
               name: 'react-router-dom',
+              importNames: ['useNavigate', 'Navigate'],
+              message:
+                "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
+            },
+            {
+              name: 'react-router',
               importNames: ['useNavigate', 'Navigate'],
               message:
                 "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
