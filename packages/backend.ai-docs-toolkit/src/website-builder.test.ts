@@ -1729,6 +1729,36 @@ describe("buildRootRedirectIndexPage — FR-2753 root redirect index", () => {
       }
     });
 
+    it("anyMountPoint fires from any directory index except inside the version", () => {
+      const html = buildRootRedirectIndexPage({
+        title: "Docs",
+        productName: "Docs",
+        languages: baseLanguages,
+        fallback: "en",
+        latestVersion: "26.9",
+        anyMountPoint: true,
+      });
+      for (const pathname of ["/", "/manual/", "/a/b/index.html"]) {
+        assert.equal(
+          runRedirectScript({ html, pathname }),
+          "./26.9/en/index.html",
+          pathname,
+        );
+      }
+      for (const pathname of ["/manual", "/manual/26.9/", "/m/26.9/en/x/"]) {
+        assert.equal(runRedirectScript({ html, pathname }), null, pathname);
+      }
+      assert.throws(() =>
+        buildRootRedirectIndexPage({
+          title: "Docs",
+          productName: "Docs",
+          languages: baseLanguages,
+          fallback: "en",
+          anyMountPoint: true,
+        }),
+      );
+    });
+
     it("does not change behavior when basePath is omitted", () => {
       const html = buildRootRedirectIndexPage({
         title: "Docs",
@@ -2153,5 +2183,36 @@ describe("buildWebPage / buildHomePage — llms.txt discovery links", () => {
   it("emits neither link when llmsLinks is omitted", () => {
     const html = buildWebPage(makeContext());
     assert.doesNotMatch(html, /type="text\/markdown"|rel="describedby"/);
+  });
+});
+
+describe("buildWebPage — standalone single-version build", () => {
+  function makeSingleVersionContext(): WebPageContext {
+    const ctx = makeContext();
+    ctx.config = { ...ctx.config, legacyDocsUrl: "https://example.test/old" };
+    ctx.versionContext = {
+      current: "26.9",
+      allLabels: ["26.9"],
+      latest: "26.9",
+      slugAvailability: { "26.9": true },
+      slug: "dashboard",
+      rootDepth: 3,
+      singleVersion: true,
+    };
+    return ctx;
+  }
+
+  it("renders no version switcher, legacy option, notice or banner", () => {
+    const html = buildWebPage(makeSingleVersionContext());
+    assert.doesNotMatch(html, /id="version-switcher"/);
+    assert.doesNotMatch(html, /class="doc-sidebar-version"/);
+    assert.doesNotMatch(html, /__legacy__|example\.test\/old/);
+    assert.doesNotMatch(html, /docs-notice--not-in-version/);
+    assert.doesNotMatch(html, /docs-banner--view-latest/);
+  });
+
+  it("keeps the version-depth asset prefix", () => {
+    const html = buildWebPage(makeSingleVersionContext());
+    assert.match(html, /href="\.\.\/\.\.\/assets\/styles\.abcd\.css"/);
   });
 });

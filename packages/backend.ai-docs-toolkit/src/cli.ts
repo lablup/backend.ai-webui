@@ -80,6 +80,14 @@ Options:
                               <picture> wrappers in HTML (off by default;
                               requires \`sharp\` to be installed)
     --optimize-images-avif    Also generate .avif variants (slower, smaller)
+    --standalone              Build only the workspace source as one offline
+                              version: <out>-standalone/<label>/<lang>/, no
+                              version switcher, sitemap, robots.txt, canonical
+                              or og:url to og.baseUrl, GitHub links or remote
+                              fonts
+    --version-label <label>   Label for --standalone (MAJOR.MINOR or next;
+                              default: derived from the version, prerelease
+                              -> next)
 
   serve:web:
     --lang <en|ko|...>        Language (default: en)
@@ -126,6 +134,7 @@ Examples:
   docs-toolkit preview:html --lang en
   docs-toolkit build:web --lang all
   docs-toolkit build:web --lang en
+  docs-toolkit build:web --lang all --standalone
   docs-toolkit serve:web --lang en
   docs-toolkit serve:web --lang ko --port 3459
   docs-toolkit diff:web --base dist/base --head dist/web --lang en,ko
@@ -580,11 +589,28 @@ async function main(): Promise<void> {
       // preview wall-clock unchanged. CI / release builds opt in.
       const optimizeImages = hasFlag(argv, "--optimize-images");
       const optimizeImagesAvif = hasFlag(argv, "--optimize-images-avif");
+      const versionLabel = getFlagValue(argv, "--version-label");
+      let standalone: { label: string } | undefined;
+      if (hasFlag(argv, "--standalone")) {
+        const { standaloneLabelFor } = await import("./versions.js");
+        const { getDocVersion } = await import("./version.js");
+        standalone = {
+          label:
+            versionLabel ??
+            standaloneLabelFor(
+              getDocVersion(config.versionSource, config.version).display,
+            ),
+        };
+      } else if (versionLabel) {
+        console.error("Error: --version-label requires --standalone.");
+        process.exit(1);
+      }
       await generateWebsite(config, {
         lang: langIdx >= 0 ? argv[langIdx + 1] : "all",
         strict,
         optimizeImages,
         optimizeImagesAvif,
+        standalone,
       });
       break;
     }

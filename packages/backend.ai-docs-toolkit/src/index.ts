@@ -46,6 +46,8 @@ export {
   resolveVersionSource,
   canonicalPathFor,
   VersionPageRegistry,
+  standaloneLabelFor,
+  standaloneVersions,
 } from "./versions.js";
 
 // ── Theme ───────────────────────────────────────────────────────

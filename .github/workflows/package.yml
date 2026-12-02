@@ -7,6 +7,7 @@
 #                        ├──> build_desktop (ubuntu) → Win/Linux ZIP x64/arm64 + local proxy
 #                        └──> upload web bundle
 #   resolve_versions (ubuntu) ──> build_docs (Playwright container) → User Guide PDFs (en/ko/ja/th)
+#                                                                   → offline manual bundle (zip)
 #
 # Key optimizations over the previous single-job approach:
 #   1. Parallel jobs: macOS + win/linux + docs builds run concurrently (~10 min saved)
@@ -268,7 +269,8 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
   # ──────────────────────────────────────────────────────────────────────
-  # Job 4b: Build per-language User Guide PDFs (target ~5-7 min)
+  # Job 4b: Build per-language User Guide PDFs (target ~5-7 min), then the
+  #         offline manual bundle `backend.ai-webui-docs-<version>.zip`
   #
   # Runs INSIDE the official Playwright container so Chromium and its OS deps
   # are already baked into the image — there is NO cdn.playwright.dev download
@@ -377,6 +379,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Offline manual bundle for air-gapped sites (#11572): this release's
+      # manual alone, as `<label>/<lang>/...` plus the shared root files.
+      # It runs after the PDF upload so a failure here cannot cost the release
+      # its PDFs, and it has no `continue-on-error`, so the job still fails.
+      - name: Build offline manual bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zip > /dev/null || { apt-get update && apt-get install -y --no-install-recommends zip; }
+          version=$(node -p "require('./package.json').version")
+          pnpm --filter backend.ai-webui-docs run build:bundle
+          mkdir -p ./docs-bundle
+          (cd packages/backend.ai-webui-docs/dist/web-standalone \
+            && zip -q -r -6 "$GITHUB_WORKSPACE/docs-bundle/backend.ai-webui-docs-${version}.zip" .)
+          ls -lh ./docs-bundle
+
+      - name: Upload offline manual bundle release asset
+        if: inputs.dry_run != true
+        run: node upload-release.js docs-bundle
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       # Always retain the built PDFs as a workflow artifact for inspection
       # (handy during dry runs and when debugging the release path).
       - name: Upload PDFs as workflow artifact
@@ -387,3 +411,13 @@ jobs:
           path: packages/backend.ai-webui-docs/dist/*.pdf
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Upload offline manual bundle as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: webui-docs-bundle
+          path: docs-bundle/*.zip
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0

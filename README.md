@@ -411,6 +411,24 @@ server {
 }
 ```
 
+### Serving the user manual offline
+
+Sites that cannot reach https://webui.docs.backend.ai can serve the manual themselves. Every release carries `backend.ai-webui-docs-<version>.zip`, a static build of that release's manual in all languages that makes no request outside its own directory. Extract it anywhere under a web root, for example next to the WebUI:
+
+```console
+$ scripts/fetch-docs-bundle.sh 26.9.2 [APP PATH]/manual
+```
+
+(or download the zip from the release page and unzip it there). Opening `/manual/` lands on `/manual/<label>/<lang>/`, where `<label>` is `MAJOR.MINOR` for a stable release and `next` for a prerelease, the same path the hosted site uses. With the SPA fallback above, add a location so directory requests reach the manual instead of the WebUI:
+
+```nginx
+    location /manual/ {
+        try_files $uri $uri/ =404;
+    }
+```
+
+A WebUI that lets you set the manual's root URL should point it at that directory (`https://[SERVER URL]/manual`).
+
 ### Building docker image using docker-compose
 
 Make sure that you compile the Web UI.
