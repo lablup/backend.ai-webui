@@ -106,7 +106,7 @@ Backend.AI는 다양한 사전 빌드된 ML 및 HPC 커널 이미지를 제공�
 :::note
 OS 패키지를 설치하려면(예: `apt` 명령을 통해) 일반적으로 `sudo` 권한이 필요합니다. 기관의 보안 정책에 따라 컨테이너 내에서 `sudo`를 사용할 수 없을 수도 있습니다.
 
-Python 패키지를 설치할 때는 [자동 마운트 폴더](mount_vfolder.md#using-automount-folder)를 사용하여 [pip를 통해 설치](trouble_shooting.md#install_pip_pkg)하는 것을 권장합니다. 그러나 새로운 이미지에 Python 패키지를 포함시키려면, `sudo pip install <패키지명>` 명령을 사용하여 홈 디렉터리가 아닌 시스템 디렉터리에 설치해야 합니다. 홈 디렉터리(보통 `/home/work/`)의 내용은 연산 세션을 Docker 이미지로 변환할 때 저장되지 않습니다.
+Python 패키지를 설치할 때는 [자동 마운트가 설정된 폴더](mount_vfolder.md#using-automount-folder)를 사용하여 [pip를 통해 설치](trouble_shooting.md#install_pip_pkg)하는 것을 권장합니다. 그러나 새로운 이미지에 Python 패키지를 포함시키려면, `sudo pip install <패키지명>` 명령을 사용하여 홈 디렉터리가 아닌 시스템 디렉터리에 설치해야 합니다. 홈 디렉터리(보통 `/home/work/`)의 내용은 연산 세션을 Docker 이미지로 변환할 때 저장되지 않습니다.
 :::
 
 - 연산 세션 준비가 완료되면, 관리자에게 해당 세션을 새로운 Docker 이미지로 변환해 달라고 요청합니다. 이때 세션 이름 또는 ID와 플랫폼에 등록된 이메일 주소를 알려주어야 합니다.

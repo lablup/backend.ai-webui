@@ -170,9 +170,10 @@ usually requires the `sudo` privilege. Depending on the security policy
 of the institute, you may not be allowed to use `sudo` inside a
 container.
 
-It is recommended to use [automount folder](mount_vfolder.md#using-automount-folder) to
-install [Python packages via pip](trouble_shooting.md#install_pip_pkg). However, if you
-want to add Python packages in a new image, you should install them with
+It is recommended to use a
+[folder with auto-mount configured](mount_vfolder.md#using-automount-folder) to install
+[Python packages via pip](trouble_shooting.md#install_pip_pkg). However, if you want to add
+Python packages in a new image, you should install them with
 `sudo pip install <package-name>` to save them not in your home but in
 the system directory. The contents in your home directory, usually
 `/home/work`, are not saved in converting a compute session to a new

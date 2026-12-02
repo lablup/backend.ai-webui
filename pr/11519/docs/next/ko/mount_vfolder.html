@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="스토리지 폴더 마운트" />
   <meta name="twitter:description" content="Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다.","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더 마운트","inLanguage":"ko","description":"Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할 수 있는 기능을 제공합니다. 새로운 연산 세션을 시작하면 사용자는 /home/work/ 디렉터리에 접근할 수 있습니다.","dateModified":"2026-12-02T05:22:12.000Z","url":"https://webui.docs.backend.ai/next/ko/mount_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/mount_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/mount_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/mount_vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c2e3a3b)">v26.11.0-alpha.0 (c2e3a3b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (eb21c47)">v26.11.0-alpha.0 (eb21c47)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -299,16 +299,16 @@
 <p data-bai-block="23">연산 세션을 생성할 때 폴더를 마운트한 후, 마운트된 폴더에서 파일 작업을 수행하면 연산 세션이 종료된 이후에도 데이터를 보존할 수 있습니다.</p>
 <p><a id="using-automount-folder"></a></p>
 <h2 data-bai-block="24" id="mount_vfolder-자동-마운트-폴더를-이용하여-연산-세션-환경-구성하기">자동 마운트 폴더를 이용하여 연산 세션 환경 구성하기<a class="hash-link" href="#mount_vfolder-자동-마운트-폴더를-이용하여-연산-세션-환경-구성하기" aria-label="Direct link to 자동 마운트 폴더를 이용하여 연산 세션 환경 구성하기">#</a></h2>
-<p data-bai-block="25">연산 세션에 사전 설치되어 있지 않은 새 프로그램이나 라이브러리가 필요한 경우, 연산 세션의 생명 주기와 독립적인 스토리지 폴더 속성과 <a href="./vfolder.html#automount-folder">자동 마운트 폴더</a>를 활용하여 패키지를 설치할 수 있습니다.
+<p data-bai-block="25">연산 세션에 사전 설치되어 있지 않은 새 프로그램이나 라이브러리가 필요한 경우, 연산 세션의 생명 주기와 독립적인 스토리지 폴더에 <a href="./vfolder.html#automount-folder">자동 마운트</a>를 설정하여 패키지를 설치할 수 있습니다.
 이를 통해 연산 세션의 종류에 관계없이 일관된 환경을 구성할 수 있습니다.</p>
 <p><a id="using-pip-with-automountfolder"></a></p>
 <h3 data-bai-block="26" id="mount_vfolder-pip를-통한-파이썬-패키지-설치">pip를 통한 파이썬 패키지 설치<a class="hash-link" href="#mount_vfolder-pip를-통한-파이썬-패키지-설치" aria-label="Direct link to pip를 통한 파이썬 패키지 설치">#</a></h3>
-<p data-bai-block="27"><code>.local</code>이라는 이름의 폴더를 생성하면 동일한 폴더에 Python 사용자 패키지를 설치할 수 있습니다.
-<code>pip</code>는 기본적으로 사용자의 홈 폴더 아래 <code>.local</code> 폴더에 패키지를 설치합니다
-(자동 마운트 폴더는 사용자의 홈 폴더 아래에 마운트됩니다).
+<p data-bai-block="27"><code>pip</code>는 기본적으로 사용자의 홈 폴더 아래 <code>.local</code> 폴더에 사용자 패키지를 설치합니다.
+세션이 바뀌어도 이 패키지를 유지하려면 스토리지 폴더를 생성할 때 생성 대화 상자에서 <strong>자동 마운트 설정</strong>을 켜고,
+<strong>마운트 경로</strong>를 <code>/home/work/.local</code>로 지정합니다.
 따라서 컴퓨팅 환경에 관계없이 <code>tqdm</code>이라는 Python 패키지를 항상 설치된 상태로 유지하려면 터미널에서 다음과 같은 명령을 실행합니다.</p>
 <div data-bai-block="28" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> tqdm</span></span></code></pre></div>
-<p data-bai-block="29">이후 새로운 연산 세션을 생성하면 <code>tqdm</code> 패키지가 설치된 <code>.local</code> 폴더가 자동으로 마운트되므로, <code>tqdm</code> 패키지를 다시 설치하지 않아도 바로 사용할 수 있습니다.</p>
+<p data-bai-block="29">이후 새로운 연산 세션을 생성하면 해당 폴더가 <code>/home/work/.local</code>에 자동으로 마운트되므로, <code>tqdm</code> 패키지를 다시 설치하지 않아도 바로 사용할 수 있습니다.</p>
 <div class="admonition admonition-note">
 <div data-bai-block="30" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>참고</div>
 <div class="admonition-content">
@@ -326,9 +326,10 @@
 보안상의 이유로 Backend.AI의 연산 세션에서는 기본적으로 <code>sudo</code> 및 <code>root</code> 접근이 차단되어 있으므로(설정에 따라 허용될 수 있음), <code>sudo</code>가 필요하지 않은 <a href="https://docs.brew.sh/Homebrew-on-Linux">Homebrew on Linux</a>를 사용하는 것을 권장합니다.</p>
 <p data-bai-block="34">Homebrew는 다음과 같이 구성할 수 있습니다.</p>
 <ul>
-<li data-bai-block="35"><p>데이터 &amp; 폴더 페이지에서 <code>.linuxbrew</code> 폴더를 생성합니다.</p>
+<li data-bai-block="35"><p>데이터 페이지에서 스토리지 폴더를 생성하고, 자동 마운트의 <strong>마운트 경로</strong>를
+<code>/home/linuxbrew/.linuxbrew</code>로 지정합니다.</p>
 </li>
-<li data-bai-block="36"><p>연산 세션을 생성합니다 (<code>.linuxbrew</code> 폴더가 <code>/home/linuxbrew/.linuxbrew</code>에 자동으로 마운트됩니다).</p>
+<li data-bai-block="36"><p>연산 세션을 생성합니다 (해당 폴더가 <code>/home/linuxbrew/.linuxbrew</code>에 자동으로 마운트됩니다).</p>
 </li>
 <li data-bai-block="37"><p>연산 세션에서 Homebrew가 아직 설치되지 않은 경우 설치합니다.</p>
 <div data-bai-block="38" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">$</span><span style="color:#9ECBFF"> /bin/bash</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> "$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -fsSL</span><span style="color:#9ECBFF"> https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span></span></code></pre></div>
@@ -339,14 +340,14 @@
 <span class="line"><span style="color:#B392F0">Hello,</span><span style="color:#9ECBFF"> world!</span></span></code></pre></div>
 </li>
 </ul>
-<p data-bai-block="41"><code>brew</code>는 <code>/home/linuxbrew/.linuxbrew</code> 아래에 패키지를 설치하며, <code>.linuxbrew</code> 폴더가 존재하면 자동으로 마운트됩니다.
-따라서 <code>.linuxbrew</code>라는 자동 마운트 폴더를 생성해 두면, 연산 세션을 삭제하고 새로운 연산 세션을 생성하더라도 이전에 설치한 Homebrew 패키지를 다시 사용할 수 있습니다.</p>
+<p data-bai-block="41"><code>brew</code>는 <code>/home/linuxbrew/.linuxbrew</code> 아래에 패키지를 설치하며, 이 경로에 자동 마운트된 폴더가 연결됩니다.
+따라서 연산 세션을 삭제하고 새로운 연산 세션을 생성하더라도 이전에 설치한 Homebrew 패키지를 다시 사용할 수 있습니다.</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 1일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 2일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./vfolder.html">

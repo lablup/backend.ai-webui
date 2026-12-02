@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="FAQ＆トラブルシューティング" />
   <meta name="twitter:description" content="断続的なネットワークの問題やその他の様々な理由により、セッションリストが正しく表示されない場合があります。ほとんどの場合、この問題はブラウザをリフレッシュするだけで解消されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ＆トラブルシューティング","inLanguage":"ja","description":"断続的なネットワークの問題やその他の様々な理由により、セッションリストが正しく表示されない場合があります。ほとんどの場合、この問題はブラウザをリフレッシュするだけで解消されます。","dateModified":"2026-11-25T05:54:08.000Z","url":"https://webui.docs.backend.ai/next/ja/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ＆トラブルシューティング","inLanguage":"ja","description":"断続的なネットワークの問題やその他の様々な理由により、セッションリストが正しく表示されない場合があります。ほとんどの場合、この問題はブラウザをリフレッシュするだけで解消されます。","dateModified":"2026-12-02T05:24:57.000Z","url":"https://webui.docs.backend.ai/next/ja/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c2e3a3b)">v26.11.0-alpha.0 (c2e3a3b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (eb21c47)">v26.11.0-alpha.0 (eb21c47)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -242,17 +242,19 @@
 <p><a id="install_pip_pkg"></a></p>
 <h3 data-bai-block="19" id="trouble_shooting-pipでパッケージをインストールする方法">pipでパッケージをインストールする方法<a class="hash-link" href="#trouble_shooting-pipでパッケージをインストールする方法" aria-label="Direct link to pipでパッケージをインストールする方法">#</a></h3>
 <p data-bai-block="20">pipパッケージをインストールすると、デフォルトで<code>~/.local</code>配下にインストールされます。
-そのため、<code>.local</code>という名前の自動マウントストレージフォルダを作成すれば、
-コンピュートセッションが削除された後もインストールしたパッケージを保持し、
-次のコンピュートセッションで再利用できます。次のようにpipでパッケージをインストールしてください：</p>
+そのため、ストレージフォルダを作成し、<strong>マウントパス</strong>を<code>/home/work/.local</code>とする
+自動マウントを設定すれば、コンピュートセッションが削除された後もインストールした
+パッケージを保持し、次のコンピュートセッションで再利用できます。次のようにpipで
+パッケージをインストールしてください：</p>
 <div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
 <p data-bai-block="22">詳細については、<a href="./mount_vfolder.html#using-pip-with-automountfolder">自動マウントフォルダでPythonパッケージをインストールするガイド</a>を参照してください。</p>
 <h3 data-bai-block="23" id="trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません">コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません<a class="hash-link" href="#trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません" aria-label="Direct link to コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません">#</a></h3>
 <p data-bai-block="24">pipを使用してJupyterパッケージを手動でインストールした場合、コンピュートセッションが
 デフォルトで提供するJupyterパッケージと競合する可能性があります。特に、
 <code>~/.local</code>ディレクトリを作成している場合、手動でインストールしたJupyterパッケージが
-すべてのコンピュートセッションで保持されます。この場合は、<code>.local</code>自動マウント
-フォルダを削除してから、再度Jupyter Notebookの起動を試みてください。</p>
+すべてのコンピュートセッションで保持されます。この場合は、<code>/home/work/.local</code>への
+自動マウント（またはそのフォルダ自体）を削除してから、再度Jupyter Notebookの起動を
+試みてください。</p>
 <h3 data-bai-block="25" id="trouble_shooting-ページのレイアウトが崩れている">ページのレイアウトが崩れている<a class="hash-link" href="#trouble_shooting-ページのレイアウトが崩れている" aria-label="Direct link to ページのレイアウトが崩れている">#</a></h3>
 <p data-bai-block="26">Backend.AI WebUIは、最新のモダンJavaScriptおよび/またはブラウザ機能を利用しています。最新のモダンブラウザ（Chromeなど）を使用してください。</p>
 <p><a id="sftp-disconnection"></a></p>
@@ -297,7 +299,7 @@ App Proxyサービスの開始・停止・再起動ガイドを参照して、�
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/trouble_shooting/trouble_shooting.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年11月25日</span>
+  <span class="last-updated">最終更新日 2026年12月2日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_menu.html">

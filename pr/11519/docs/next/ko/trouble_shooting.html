@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="FAQ 및 문제 해결" />
   <meta name="twitter:description" content="간헐적인 네트워크 문제나 기타 다양한 원인으로 인해 연산 세션 리스트가 정상적으로 표시되지 않을 수 있습니다. 대부분의 경우, 브라우저를 갱신하면 연산 세션이 정상적으로 보입니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ 및 문제 해결","inLanguage":"ko","description":"간헐적인 네트워크 문제나 기타 다양한 원인으로 인해 연산 세션 리스트가 정상적으로 표시되지 않을 수 있습니다. 대부분의 경우, 브라우저를 갱신하면 연산 세션이 정상적으로 보입니다.","dateModified":"2026-11-25T05:54:08.000Z","url":"https://webui.docs.backend.ai/next/ko/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ 및 문제 해결","inLanguage":"ko","description":"간헐적인 네트워크 문제나 기타 다양한 원인으로 인해 연산 세션 리스트가 정상적으로 표시되지 않을 수 있습니다. 대부분의 경우, 브라우저를 갱신하면 연산 세션이 정상적으로 보입니다.","dateModified":"2026-12-02T05:24:57.000Z","url":"https://webui.docs.backend.ai/next/ko/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c2e3a3b)">v26.11.0-alpha.0 (c2e3a3b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (eb21c47)">v26.11.0-alpha.0 (eb21c47)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -237,11 +237,11 @@
 <p data-bai-block="18">또는 Homebrew를 이용하여 OS 패키지를 설치할 수 있습니다. 자세한 내용은 <a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">자동 마운트 폴더에서 Homebrew 사용 가이드</a>를 참고하십시오.</p>
 <p><a id="install_pip_pkg"></a></p>
 <h3 data-bai-block="19" id="trouble_shooting-pip-패키지를-설치하고-싶어요">pip 패키지를 설치하고 싶어요<a class="hash-link" href="#trouble_shooting-pip-패키지를-설치하고-싶어요" aria-label="Direct link to pip 패키지를 설치하고 싶어요">#</a></h3>
-<p data-bai-block="20">pip 패키지를 설치하면 기본적으로 <code>~/.local</code> 경로에 설치됩니다. <code>.local</code>이라는 이름의 자동 마운트 스토리지 폴더를 생성해 두면 연산 세션이 종료된 후에도 설치된 패키지가 보존되어 다음 연산 세션에서 재사용할 수 있습니다. 다음과 같이 pip를 사용하여 패키지를 설치하면 됩니다.</p>
+<p data-bai-block="20">pip 패키지를 설치하면 기본적으로 <code>~/.local</code> 경로에 설치됩니다. 스토리지 폴더를 생성한 뒤 <strong>마운트 경로</strong>가 <code>/home/work/.local</code>인 자동 마운트를 설정해 두면 연산 세션이 종료된 후에도 설치된 패키지가 보존되어 다음 연산 세션에서 재사용할 수 있습니다. 다음과 같이 pip를 사용하여 패키지를 설치하면 됩니다.</p>
 <div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
 <p data-bai-block="22">자세한 내용은 <a href="./mount_vfolder.html#using-pip-with-automountfolder">자동 마운트 폴더에서 Python 패키지 설치 가이드</a>를 참고하십시오.</p>
 <h3 data-bai-block="23" id="trouble_shooting-연산-세션을-생성했지만-jupyter-notebook을-실행할-수-없습니다">연산 세션을 생성했지만 Jupyter Notebook을 실행할 수 없습니다<a class="hash-link" href="#trouble_shooting-연산-세션을-생성했지만-jupyter-notebook을-실행할-수-없습니다" aria-label="Direct link to 연산 세션을 생성했지만 Jupyter Notebook을 실행할 수 없습니다">#</a></h3>
-<p data-bai-block="24">pip를 통해 Jupyter 패키지를 직접 설치한 경우, 연산 세션이 기본으로 제공하는 Jupyter 패키지와 충돌할 수 있습니다. 특히 <code>~/.local</code> 디렉터리를 생성한 경우에는 직접 설치한 Jupyter 패키지가 모든 연산 세션에서 유지됩니다. 이 경우에는 <code>.local</code> 자동 마운트 폴더를 삭제한 후 Jupyter Notebook을 다시 실행해 보십시오.</p>
+<p data-bai-block="24">pip를 통해 Jupyter 패키지를 직접 설치한 경우, 연산 세션이 기본으로 제공하는 Jupyter 패키지와 충돌할 수 있습니다. 특히 <code>~/.local</code> 디렉터리를 생성한 경우에는 직접 설치한 Jupyter 패키지가 모든 연산 세션에서 유지됩니다. 이 경우에는 <code>/home/work/.local</code>에 대한 자동 마운트(또는 해당 폴더)를 제거한 후 Jupyter Notebook을 다시 실행해 보십시오.</p>
 <h3 data-bai-block="25" id="trouble_shooting-페이지가-이상하게-표시됩니다">페이지가 이상하게 표시됩니다<a class="hash-link" href="#trouble_shooting-페이지가-이상하게-표시됩니다" aria-label="Direct link to 페이지가 이상하게 표시됩니다">#</a></h3>
 <p data-bai-block="26">Backend.AI WebUI는 최신 JavaScript 와 브라우저의 기능을 적극 활용하고 있습니다. 가급적 최신 브라우저를 사용하십시오. 특히 Chrome 에서 가장 안정적인 레이아웃을 보입니다.</p>
 <p><a id="sftp-disconnection"></a></p>
@@ -285,7 +285,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 11월 25일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 2일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_menu.html">

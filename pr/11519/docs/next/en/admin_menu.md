@@ -426,31 +426,35 @@ The dialog contains the following fields:
 
 <a id="share-project-storage-folders-with-project-members"></a>
 
-## Share project storage folders with project members
+## Share storage folders with project members
 
-Backend.AI provides storage folders for projects, in addition to user's own
-storage folder. A project storage folder is a folder belonging to a specific
-project, not a specific user, and can be accessed by all users in that project.
+Every folder belongs to a project, and the members of that project can access it
+without an invitation. A folder created in **My Project** is visible only to you,
+while a folder created in a project you share with others is shared with all of
+its members.
 
 :::note
-Project folder functionality may be restricted based on user permissions.
+Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-First, log in with an admin account and create a project folder. After moving to
-the admin Data page, click `Create Folder` to open the folder creation dialog.
-Because the admin Data page can create only project folders, the dialog does not show a folder type
-selector.
-In the **Target Project** field at the top of the dialog, choose the project that will own the
-folder, then enter the folder name. A new folder is created read-only; its default mount permission is
-changed afterwards from the folder's **Share Folder** modal, under **Folder Info** → **Edit**.
-The dialog can also set an [auto-mount](vfolder.md#automount-folder) for the new folder, mounting it
-into every session created in that project.
+An administrator can create a folder for any project from the admin Data page.
+Click `Create Folder` to open the folder creation dialog, choose the project that
+will own the folder in the **Target Project** field, then enter the folder name.
+A new folder is created read-only; its default mount permission is changed
+afterwards from the folder's **Share Folder** modal, under **Folder Info** →
+**Edit**. The dialog can also set an [auto-mount](vfolder.md#automount-folder) for the new
+folder, mounting it into every session created in that project.
 
 ![=650px](images/group_folder_creation.webp)
 
-After confirming that the folder has been created, log in with the User B's
-account and check that the project folder just created on the Data & Storage page
-is displayed without any invitation procedure.
+Users can do the same without an administrator: a folder created on the Data page
+belongs to the project selected in the header, so selecting a shared project there
+and creating a folder shares it with that project's members (see
+[Create storage folder](vfolder.md#create-storage-folder)).
+
+After confirming that the folder has been created, log in with another project
+member's account and check that the folder just created is displayed on their
+Data page without any invitation procedure.
 
 ![](images/group_folder_listed_in_B.webp)
 <!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->

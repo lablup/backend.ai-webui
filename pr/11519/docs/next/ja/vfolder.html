@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ストレージフォルダ" />
   <meta name="twitter:description" content="Backend.AIは、ユーザーのファイルを安全に保管するための専用ストレージを提供しています。コンピュートセッションのファイルやディレクトリはセッション終了時に削除されるため、ストレージフォルダに保存することを推奨します。ストレージフォルダの一覧は、サイドバーのデータページを選択すると確認できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダ","inLanguage":"ja","description":"Backend.AIは、ユーザーのファイルを安全に保管するための専用ストレージを提供しています。コンピュートセッションのファイルやディレクトリはセッション終了時に削除されるため、ストレージフォルダに保存することを推奨します。ストレージフォルダの一覧は、サイドバーのデータページを選択すると確認できます。","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダ","inLanguage":"ja","description":"Backend.AIは、ユーザーのファイルを安全に保管するための専用ストレージを提供しています。コンピュートセッションのファイルやディレクトリはセッション終了時に削除されるため、ストレージフォルダに保存することを推奨します。ストレージフォルダの一覧は、サイドバーのデータページを選択すると確認できます。","dateModified":"2026-12-02T05:26:34.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c2e3a3b)">v26.11.0-alpha.0 (c2e3a3b)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (eb21c47)">v26.11.0-alpha.0 (eb21c47)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -230,22 +230,23 @@
 <a id="create_storage_folder"></a></p>
 <h2 data-bai-block="9" id="vfolder-ストレージフォルダを作成">ストレージフォルダを作成<a class="hash-link" href="#vfolder-ストレージフォルダを作成" aria-label="Direct link to ストレージフォルダを作成">#</a></h2>
 <p data-bai-block="10">新しいフォルダを作成するには、データページで「フォルダ作成」をクリックします。作成ダイアログのフィールドは以下のように入力します。</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="844" /><figcaption>図 14.3</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1352" /><figcaption>図 14.3</figcaption></figure>
 </p>
 <p data-bai-block="12">作成ダイアログの各フィールドの意味は以下のとおりです。</p>
 <ul>
-<li data-bai-block="13"><p><strong>フォルダ名</strong>: フォルダの名前（最大64文字）。</p>
+<li data-bai-block="13"><p><strong>フォルダ名</strong>: フォルダの名前（最大64文字）。ドット（<code>.</code>）で始めることはできません。</p>
 </li>
 <li data-bai-block="14"><p><strong>使用モード</strong>: フォルダの用途を設定します。</p>
 <ul>
 <li data-bai-block="15">一般: 多目的にさまざまなデータを保存するためのフォルダを定義します。</li>
 <li data-bai-block="16">モデル: モデルサービングおよび管理に特化したフォルダを定義します。このモードを選択すると、フォルダのコピー可否を切り替えることもできます。</li>
-<li data-bai-block="17">オートマウント: セッション作成時に自動的にマウントされるフォルダです。選択した場合、フォルダ名はドット（&#39;.&#39;）で始まる必要があります。この使用モードは個人プロジェクトでのみ選択できます。</li>
 </ul>
 </li>
-<li data-bai-block="18"><p><strong>ロケーション</strong>: フォルダを作成するストレージホストを選択します。複数のホストがある場合は、いずれか1つを選択してください。利用可能な容量が十分かどうかをインジケータで確認できます。</p>
+<li data-bai-block="17"><p><strong>ロケーション</strong>: フォルダを作成するストレージホストを選択します。複数のホストがある場合は、いずれか1つを選択してください。利用可能な容量が十分かどうかをインジケータで確認できます。</p>
 </li>
-<li data-bai-block="19"><p><strong>クローン可能</strong>: 使用モードで「モデル」を選択した場合のみ表示されます。作成するバーチャルフォルダ（vfolder）をクローン可能にするかどうかを選択します。</p>
+<li data-bai-block="18"><p><strong>クローン可能</strong>: 使用モードで「モデル」を選択した場合のみ表示されます。作成するバーチャルフォルダ（vfolder）をクローン可能にするかどうかを選択します。</p>
+</li>
+<li data-bai-block="19"><p><strong>自動マウント設定</strong>: オンにすると、そのプロジェクトで作成されるすべてのセッションにフォルダがマウントされます。個人プロジェクトのフォルダの場合は、どのプロジェクトでも自分が作成するすべてのセッションにマウントされます。フォルダがセッションコンテナ内でマウントされる<strong>マウントパス</strong>（例: <code>/home/work/datasets</code>）、マウントするフォルダ内の<strong>サブパス</strong>、<strong>マウント権限</strong>を設定します。</p>
 </li>
 </ul>
 <p data-bai-block="20">新しく作成したフォルダの<strong>デフォルトのマウント権限</strong>は<strong>読み取り専用</strong>です。変更するには、フォルダの共有モーダルの<strong>フォルダー情報</strong>セクションで<strong>編集</strong>をクリックします（<a href="./share_vfolder.html#adjust-permission-for-shared-folders">共有フォルダの権限を調整する</a>を参照）。</p>
@@ -522,21 +523,22 @@
 <p data-bai-block="150">このタブには、FastTrackでパイプラインを実行する際に自動的に作成されるフォルダの一覧が表示されます。パイプラインが作成されると、作業の各インスタンス（コンピュートセッション）ごとに新しいフォルダが作成され、<code>/pipeline</code> 配下にマウントされます。</p>
 <p><a id="automount-folder"></a></p>
 <h2 data-bai-block="151" id="vfolder-自動マウントフォルダ">自動マウントフォルダ<a class="hash-link" href="#vfolder-自動マウントフォルダ" aria-label="Direct link to 自動マウントフォルダ">#</a></h2>
-<p data-bai-block="152">データページには自動マウントフォルダタブがあります。このタブをクリックすると、名前がドット（<code>.</code>）で始まるフォルダの一覧が表示されます。フォルダを作成する際にドット（<code>.</code>）で始まる名前を指定すると、フォルダタブではなく自動マウントフォルダタブに追加されます。自動マウントフォルダは、コンピュートセッション作成時に手動でマウントしなくても、自動的にホームディレクトリにマウントされる特別なフォルダです。この機能を利用して、<code>.local</code>、<code>.linuxbrew</code>、<code>.pyenv</code> などのストレージフォルダを作成・使用することで、異なる種類のコンピュートセッションでも変わらないユーザーパッケージや環境を構成できます。</p>
-<p data-bai-block="153">自動マウントフォルダの使用方法の詳細については、<a href="./mount_vfolder.html#using-automount-folder">自動マウントフォルダの使用例</a>を参照してください。</p>
-<p><figure data-bai-block="154" class="doc-figure"><img src="./images/vfolder_automount_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="584" /><figcaption>図 14.30</figcaption></figure>
+<p data-bai-block="152">自動マウントが設定されたフォルダは、コンピュートセッションの作成時に選択しなくてもセッションにマウントされます。この機能を利用すると、<code>pip</code> のインストール先や Homebrew、<code>pyenv</code> など、異なる種類のコンピュートセッションでも変わらないユーザーパッケージや環境を構成できます。</p>
+<p data-bai-block="153">自動マウントはプロジェクト単位またはユーザー単位で設定します。プロジェクトに設定した場合はそのプロジェクトで作成されるすべてのセッションに、ユーザーに設定した場合はそのユーザーが作成するすべてのセッションにフォルダがマウントされます。設定の有無はフォルダ一覧の<strong>自動マウント</strong>列で確認でき、追加・編集・削除はフォルダを開いて<strong>メタデータ</strong>パネルの<strong>自動マウント</strong>セクションで行います。</p>
+<p data-bai-block="154">自動マウントフォルダの使用方法の詳細については、<a href="./mount_vfolder.html#using-automount-folder">自動マウントフォルダの使用例</a>を参照してください。</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>図 14.30</figcaption></figure>
 </p>
 <p><a id="models"></a></p>
-<h2 data-bai-block="155" id="vfolder-モデル">モデル<a class="hash-link" href="#vfolder-モデル" aria-label="Direct link to モデル">#</a></h2>
-<p data-bai-block="156">モデルタブは、シンプルなモデルサービングを実現します。<a href="./deployment.html#model-serving">モデルサービング</a>用の入力データやトレーニングデータなど、必要なデータをモデルフォルダに保存できます。</p>
-<p><figure data-bai-block="157" class="doc-figure"><img src="./images/models.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="650" /><figcaption>図 14.31</figcaption></figure>
+<h2 data-bai-block="156" id="vfolder-モデル">モデル<a class="hash-link" href="#vfolder-モデル" aria-label="Direct link to モデル">#</a></h2>
+<p data-bai-block="157">モデルタブは、シンプルなモデルサービングを実現します。<a href="./deployment.html#model-serving">モデルサービング</a>用の入力データやトレーニングデータなど、必要なデータをモデルフォルダに保存できます。</p>
+<p><figure data-bai-block="158" class="doc-figure"><img src="./images/models.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="650" /><figcaption>図 14.31</figcaption></figure>
 </p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月1日</span>
+  <span class="last-updated">最終更新日 2026年12月2日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./my_environments.html">
