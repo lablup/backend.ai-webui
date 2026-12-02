@@ -2892,6 +2892,7 @@
   "registry": {
     "AddRegistry": "Adicionar registro",
     "AllowedProjects": "Projetos Permitidos",
+    "AllowedProjectsTooltip": "Para utilizar este registo como registo de commit de imagens de um projeto, adicione esse projeto a Projetos Permitidos.",
     "ConfirmNoUserName": "Utilizador e palavra-passe não especificados, pretende guardar?",
     "DescExtraJsonFormat": "Insira JSON formatado de forma válida",
     "DescHostnameIsEmpty": "O nome do host está vazio",
@@ -2903,8 +2904,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Projeto Porto",
     "Hostname": "nome de anfitrião",
-    "IsGlobal": "Definir como registro global",
-    "IsGlobalDescription": "Permitir acesso a partir de todos os projetos",
     "ModifyRegistry": "Modificar o registo",
     "NoRegistryToDisplay": "Não há registos a apresentar",
     "Password": "Senha",

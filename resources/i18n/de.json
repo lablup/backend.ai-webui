@@ -2892,6 +2892,7 @@
   "registry": {
     "AddRegistry": "Registrierung hinzufügen",
     "AllowedProjects": "Zugelassene Projekte",
+    "AllowedProjectsTooltip": "Um diese Registry als Registry für Image-Commits eines Projekts zu verwenden, fügen Sie das Projekt zu den zugelassenen Projekten hinzu.",
     "ConfirmNoUserName": "Benutzer und Passwort nicht angegeben, möchten Sie speichern?",
     "DescExtraJsonFormat": "Bitte geben Sie gültig formatiertes JSON ein",
     "DescHostnameIsEmpty": "Hostname ist leer",
@@ -2903,8 +2904,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Hafenprojekt",
     "Hostname": "Hostname",
-    "IsGlobal": "Als globales Registry festlegen",
-    "IsGlobalDescription": "Zugriff von allen Projekten erlauben",
     "ModifyRegistry": "Registry ändern",
     "NoRegistryToDisplay": "Keine Registrierungen anzeigen",
     "Password": "Passwort",

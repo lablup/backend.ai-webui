@@ -2891,6 +2891,7 @@
   "registry": {
     "AddRegistry": "Бүртгэл нэмэх",
     "AllowedProjects": "Зөвшөөрөгдсөн төслүүд",
+    "AllowedProjectsTooltip": "Энэ бүртгэлийг төслийн зургийн commit бүртгэл болгон ашиглахын тулд тухайн төслийг зөвшөөрөгдсөн төслүүдэд нэмнэ үү.",
     "ConfirmNoUserName": "Хэрэглэгч болон нууц үгийг заагаагүй тул хадгалах уу?",
     "DescExtraJsonFormat": "Зөв форматтай JSON оруулна уу",
     "DescHostnameIsEmpty": "Хостын нэр хоосон байна",
@@ -2902,8 +2903,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Боомтын төсөл",
     "Hostname": "Хостын нэр",
-    "IsGlobal": "Глобал регистр болгох",
-    "IsGlobalDescription": "Бүх төслөөс хандахыг зөвшөөрөх",
     "ModifyRegistry": "Бүртгэлийг өөрчлөх",
     "NoRegistryToDisplay": "Харуулах бүртгэл байхгүй",
     "Password": "Нууц үг",

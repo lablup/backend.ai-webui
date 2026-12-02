@@ -2890,6 +2890,7 @@
   "registry": {
     "AddRegistry": "Kayıt Ekle",
     "AllowedProjects": "İzin Verilen Projeler",
+    "AllowedProjectsTooltip": "Bu kayıt defterini bir projenin imaj commit kayıt defteri olarak kullanmak için o projeyi İzin Verilen Projeler'e ekleyin.",
     "ConfirmNoUserName": "Kullanıcı ve şifre belirtilmemiş, kaydetmek ister misiniz?",
     "DescExtraJsonFormat": "Lütfen geçerli olarak biçimlendirilmiş JSON girin",
     "DescHostnameIsEmpty": "Ana bilgisayar adı boş",
@@ -2901,8 +2902,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Liman Projesi",
     "Hostname": "Ana bilgisayar adı",
-    "IsGlobal": "Küresel kayıt deposu olarak ayarla",
-    "IsGlobalDescription": "Tüm projelerden erişime izin ver",
     "ModifyRegistry": "Kayıt Defterini Değiştir",
     "NoRegistryToDisplay": "Görüntülenecek Kayıt Yok",
     "Password": "Parola",

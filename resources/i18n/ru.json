@@ -2890,6 +2890,7 @@
   "registry": {
     "AddRegistry": "Добавить реестр",
     "AllowedProjects": "Разрешённые проекты",
+    "AllowedProjectsTooltip": "Чтобы использовать этот реестр для коммита образов проекта, добавьте проект в разрешённые проекты.",
     "ConfirmNoUserName": "Пользователь и пароль не указаны, хотите сохранить?",
     "DescExtraJsonFormat": "Пожалуйста, введите JSON в правильном формате.",
     "DescHostnameIsEmpty": "Имя хоста пусто",
@@ -2901,8 +2902,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Проект Harbor",
     "Hostname": "Имя хоста",
-    "IsGlobal": "Установить как глобальный реестр",
-    "IsGlobalDescription": "Разрешить доступ всем проектам",
     "ModifyRegistry": "Изменение реестра",
     "NoRegistryToDisplay": "Отсутствие отображаемых реестров",
     "Password": "Пароль",

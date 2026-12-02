@@ -2877,6 +2877,7 @@
   "registry": {
     "AddRegistry": "Add Registry",
     "AllowedProjects": "Allowed Projects",
+    "AllowedProjectsTooltip": "To use this registry as a project's image commit registry, add that project to Allowed Projects.",
     "ConfirmNoUserName": "User and password not specified, would you like to save?",
     "DescExtraJsonFormat": "Please enter validly formatted JSON",
     "DescHostnameIsEmpty": "Hostname is empty",
@@ -2888,8 +2889,6 @@
     "Global": "Global",
     "HarborProject": "Harbor Project",
     "Hostname": "Hostname",
-    "IsGlobal": "Set as Global Registry",
-    "IsGlobalDescription": "Allow access from all projects",
     "ModifyRegistry": "Edit Registry",
     "NoRegistryToDisplay": "No Registries to display",
     "Password": "Password",

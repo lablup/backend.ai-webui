@@ -2890,6 +2890,7 @@
   "registry": {
     "AddRegistry": "Añadir registro",
     "AllowedProjects": "Proyectos permitidos",
+    "AllowedProjectsTooltip": "Para usar este registro como registro de confirmación de imágenes de un proyecto, añada ese proyecto a Proyectos permitidos.",
     "ConfirmNoUserName": "Usuario y contraseña no especificados, ¿desea guardar?",
     "DescExtraJsonFormat": "Por favor ingrese JSON con formato válido",
     "DescHostnameIsEmpty": "El nombre de host está vacío",
@@ -2901,8 +2902,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Proyecto de puerto",
     "Hostname": "Nombre de host",
-    "IsGlobal": "Establecer como registro global",
-    "IsGlobalDescription": "Permitir el acceso desde todos los proyectos",
     "ModifyRegistry": "Modificar el Registro",
     "NoRegistryToDisplay": "No hay registros que mostrar",
     "Password": "Contraseña",

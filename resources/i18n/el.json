@@ -2890,6 +2890,7 @@
   "registry": {
     "AddRegistry": "Προσθήκη μητρώου",
     "AllowedProjects": "Επιτρεπόμενα Έργα",
+    "AllowedProjectsTooltip": "Για να χρησιμοποιήσετε αυτό το μητρώο ως μητρώο υποβολής εικόνων ενός έργου, προσθέστε το έργο στα Επιτρεπόμενα Έργα.",
     "ConfirmNoUserName": "Ο χρήστης και ο κωδικός πρόσβασης δεν έχουν καθοριστεί, θέλετε να αποθηκεύσετε;",
     "DescExtraJsonFormat": "Εισαγάγετε JSON με έγκυρη μορφή",
     "DescHostnameIsEmpty": "Το όνομα κεντρικού υπολογιστή είναι κενό",
@@ -2901,8 +2902,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Πρόγραμμα Harbour",
     "Hostname": "Όνομα κεντρικού υπολογιστή",
-    "IsGlobal": "Ορισμός ως παγκόσμιο μητρώο",
-    "IsGlobalDescription": "Να επιτρέπεται η πρόσβαση από όλα τα έργα",
     "ModifyRegistry": "Τροποποίηση μητρώου",
     "NoRegistryToDisplay": "Δεν εμφανίζονται μητρώα",
     "Password": "Κωδικός πρόσβασης",

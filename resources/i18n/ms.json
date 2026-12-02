@@ -2890,6 +2890,7 @@
   "registry": {
     "AddRegistry": "Tambah Pendaftaran",
     "AllowedProjects": "Projek Dibenarkan",
+    "AllowedProjectsTooltip": "Untuk menggunakan registri ini sebagai registri commit imej projek, tambah projek itu ke Projek Dibenarkan.",
     "ConfirmNoUserName": "Pengguna dan kata laluan tidak dinyatakan, adakah anda ingin menyimpan?",
     "DescExtraJsonFormat": "Sila masukkan JSON yang diformatkan dengan sah",
     "DescHostnameIsEmpty": "Nama hos kosong",
@@ -2901,8 +2902,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Projek Pelabuhan",
     "Hostname": "Nama Hos",
-    "IsGlobal": "Tetapkan sebagai Registry Global",
-    "IsGlobalDescription": "Benarkan akses daripada semua projek",
     "ModifyRegistry": "Ubah suai Pendaftaran",
     "NoRegistryToDisplay": "Tiada Pendaftaran untuk dipaparkan",
     "Password": "Kata Laluan",

@@ -2892,6 +2892,7 @@
   "registry": {
     "AddRegistry": "レジストリを追加する",
     "AllowedProjects": "許可されたプロジェクト",
+    "AllowedProjectsTooltip": "プロジェクトのイメージコミット用レジストリとして登録するには、許可されたプロジェクトにそのプロジェクトを追加する必要があります。",
     "ConfirmNoUserName": "ユーザーとパスワードが指定されていません。",
     "DescExtraJsonFormat": "有効な形式の JSON を入力してください",
     "DescHostnameIsEmpty": "ホスト名が空です",
@@ -2903,8 +2904,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "ハーバープロジェクト",
     "Hostname": "ホスト名",
-    "IsGlobal": "グローバルレジストリとして設定",
-    "IsGlobalDescription": "すべてのプロジェクトからのアクセスを許可",
     "ModifyRegistry": "レジストリの修正",
     "NoRegistryToDisplay": "レジストリ情報がありません。",
     "Password": "パスワード",

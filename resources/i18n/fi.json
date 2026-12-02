@@ -2890,6 +2890,7 @@
   "registry": {
     "AddRegistry": "Lisää rekisteri",
     "AllowedProjects": "Sallitut projektit",
+    "AllowedProjectsTooltip": "Jotta rekisteriä voi käyttää projektin levykuvien tallennusrekisterinä, lisää projekti sallittuihin projekteihin.",
     "ConfirmNoUserName": "Käyttäjää ja salasanaa ei ole määritetty, haluatko tallentaa?",
     "DescExtraJsonFormat": "Anna kelvollisesti muotoiltu JSON",
     "DescHostnameIsEmpty": "Isäntänimi on tyhjä",
@@ -2901,8 +2902,6 @@
     "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Satamahanke",
     "Hostname": "Isäntänimi",
-    "IsGlobal": "Aseta globaaliksi rekisteriksi",
-    "IsGlobalDescription": "Salli pääsy kaikista projekteista",
     "ModifyRegistry": "Muokkaa rekisteriä",
     "NoRegistryToDisplay": "Ei rekistereitä näytettäväksi",
     "Password": "Salasana",
