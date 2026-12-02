@@ -15,6 +15,7 @@ import {
   loadBuiLocale,
   preloadBuiLocale,
 } from '../helper/bui-language';
+import { createI18nFetchBackend } from '../helper/i18nFetchBackend';
 import { resolveStoredLanguage } from '../helper/storedLanguage';
 import {
   backendaiClientPromise,
@@ -46,7 +47,6 @@ import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import weekday from 'dayjs/plugin/weekday';
 import i18n from 'i18next';
-import Backend from 'i18next-http-backend';
 import { createStore } from 'jotai';
 import React, {
   ReactNode,
@@ -88,7 +88,16 @@ if (typeof window !== 'undefined') {
 
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
-  .use(Backend)
+  .use(
+    createI18nFetchBackend(
+      '/resources/i18n/{{lng}}.json',
+      // In dev, bypass HTTP cache so `i18n.reloadResources(lng)` issued by
+      // the HMR listener below always sees the freshly-saved JSON.
+      process.env.NODE_ENV === 'development'
+        ? { cache: 'no-store' }
+        : undefined,
+    ),
+  )
   .use({
     type: 'postProcessor',
     name: 'copyableI18nKey',
@@ -108,16 +117,6 @@ i18n
     },
   })
   .init({
-    backend: {
-      loadPath: '/resources/i18n/{{lng}}.json',
-      // In dev, bypass HTTP cache so `i18n.reloadResources(lng)` issued by
-      // the HMR listener below always sees the freshly-saved JSON. The
-      // option is forwarded by `i18next-http-backend` to `fetch`.
-      requestOptions:
-        process.env.NODE_ENV === 'development'
-          ? { cache: 'no-store' }
-          : undefined,
-    },
     postProcess:
       process.env.NODE_ENV === 'development' ? ['copyableI18nKey'] : [],
     // Resolve the initial language so first-paint screens (notably the login

@@ -4,8 +4,8 @@
  */
 import { manipulateGraphQLQueryWithClientDirectives } from './helper/graphql-transformer';
 import type { BackendAIClient } from './hooks';
-import { GraphQLFormattedError } from 'graphql';
-import { createClient } from 'graphql-sse';
+import type { GraphQLFormattedError } from 'graphql';
+import type { Client as SSEClient } from 'graphql-sse';
 import {
   Environment,
   Network,
@@ -146,24 +146,34 @@ export function createFetchFn(
 
 const fetchFn = createFetchFn(waitForBAIClient);
 
-const subscriptionsClient = createClient({
-  url: getSubscriptionEndpoint,
-  headers: () => {
-    const sessionId: string | undefined =
-      // @ts-ignore
-      globalThis.backendaiclient?._loginSessionId;
-    const headers: Record<string, string> = {};
-    if (sessionId) {
-      headers['X-BackendAI-SessionID'] = sessionId;
-    }
-    return headers;
-  },
-  retryAttempts: 3,
-  retry: async () => {
-    // Wait and retry on connection failure
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  },
-});
+// Created on the first subscription; the login page never needs it.
+let subscriptionsClient: Promise<SSEClient> | undefined;
+const getSubscriptionsClient = () =>
+  (subscriptionsClient ??= import('graphql-sse')
+    .then(({ createClient }) =>
+      createClient({
+        url: getSubscriptionEndpoint,
+        headers: () => {
+          const sessionId: string | undefined =
+            // @ts-ignore
+            globalThis.backendaiclient?._loginSessionId;
+          const headers: Record<string, string> = {};
+          if (sessionId) {
+            headers['X-BackendAI-SessionID'] = sessionId;
+          }
+          return headers;
+        },
+        retryAttempts: 3,
+        retry: async () => {
+          // Wait and retry on connection failure
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        },
+      }),
+    )
+    .catch((error: unknown) => {
+      subscriptionsClient = undefined;
+      throw error;
+    }));
 
 function fetchForSubscribe(
   operation: RequestParameters,
@@ -179,14 +189,28 @@ function fetchForSubscribe(
       isNotCompatibleWithVersion,
     );
 
-    return subscriptionsClient.subscribe(
-      {
-        operationName: operation.name,
-        query: transformedOperation,
-        variables,
+    let isDisposed = false;
+    let unsubscribe: (() => void) | undefined;
+    getSubscriptionsClient().then(
+      (client) => {
+        if (isDisposed) return;
+        unsubscribe = client.subscribe(
+          {
+            operationName: operation.name,
+            query: transformedOperation,
+            variables,
+          },
+          sink as Parameters<SSEClient['subscribe']>[1],
+        );
       },
-      sink as Parameters<typeof subscriptionsClient.subscribe>[1],
+      (error: unknown) => {
+        if (!isDisposed) sink.error(error as Error);
+      },
     );
+    return () => {
+      isDisposed = true;
+      unsubscribe?.();
+    };
   });
 }
 

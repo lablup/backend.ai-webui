@@ -312,7 +312,7 @@ const MIME: Record<string, string> = {
  * changes on disk. Mirrors the `fs.watch` / `fs.watchFile` setup in the
  * craco devServer config (craco.config.cjs:80-147).
  *
- * Why this is needed: `i18next-http-backend` fetches `resources/i18n/*.json`
+ * Why this is needed: the host i18n backend fetches `resources/i18n/*.json`
  * at runtime — those JSONs are NOT part of the Vite module graph, so Vite
  * will never HMR them on its own. `config.toml`, `resources/theme.json`,
  * and the project-root `index.html` are in the same category.
@@ -324,7 +324,7 @@ const MIME: Record<string, string> = {
  * (open modals, forms, Relay cache) on copy edits.
  *
  * BUI's locale JSONs (packages/backend.ai-ui/src/locale/*.json) are NOT
- * watched here — they are statically imported by BUI's `locale/index.ts`
+ * watched here — they are imported (lazily) by BUI's `locale/index.ts`
  * so Vite already tracks them in the module graph. BUI's bootstrap
  * registers its own `import.meta.hot.accept` boundary to update its
  * (separate) i18n instance.
@@ -677,10 +677,7 @@ function monacoStaticPlugin(): Plugin {
         const url = req.url.split('?')[0];
         if (!url.startsWith(URL_PREFIX)) return next();
 
-        const filePath = resolveUnder(
-          monacoRoot,
-          url.slice(URL_PREFIX.length),
-        );
+        const filePath = resolveUnder(monacoRoot, url.slice(URL_PREFIX.length));
         if (!filePath) {
           res.statusCode = 403;
           res.end();
@@ -820,6 +817,11 @@ export default defineConfig(({ command, mode }) => {
         // imports that start with `src/`, not ones like `backend.ai-ui/src/`.
         { find: /^src\//, replacement: reactSrc + '/' },
 
+        // `react-relay`'s CJS index also carries the legacy container APIs,
+        // which a bundler cannot drop from CJS; every name the app and BUI
+        // import is on the hooks entry. vitest.config.ts mirrors this.
+        { find: /^react-relay$/, replacement: 'react-relay/hooks' },
+
         // backend.ai-client workspace package, dev-aliased to source so HMR
         // tracks the SDK without rebuilding tsup output.
         {
@@ -900,7 +902,8 @@ export default defineConfig(({ command, mode }) => {
         'react-dom/client',
         'react-router-dom',
         'jotai',
-        'react-relay',
+        // What the `react-relay` alias above resolves to.
+        'react-relay/hooks',
         'relay-runtime',
         '@tanstack/react-query',
         'nuqs',
@@ -1124,9 +1127,9 @@ export default defineConfig(({ command, mode }) => {
           // Why this is safe to do here:
           //   No app code under `react/src` or `packages/backend.ai-ui/src`
           //   references the Buffer global. The only Buffer.* call that
-          //   survives into the prod bundle is `Buffer.byteLength` inside
-          //   `cross-fetch/dist/browser-ponyfill.js` (pulled transitively
-          //   by `i18next-http-backend`), and that lives on a Node-only
+          //   can reach the prod bundle is `Buffer.byteLength` inside
+          //   `cross-fetch/dist/browser-ponyfill.js` (a transitive
+          //   dependency of `fbjs`), and that lives on a Node-only
           //   code path the browser ponyfill never enters. The polyfill
           //   itself could likely be removed entirely; see follow-up.
           Buffer: 'build',
@@ -1200,7 +1203,13 @@ export default defineConfig(({ command, mode }) => {
     build: {
       outDir: resolve(__dirname, 'build'),
       target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
-      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+      cssTarget: [
+        'chrome111',
+        'edge111',
+        'firefox114',
+        'safari16.4',
+        'ios16.4',
+      ],
       emptyOutDir: true,
       sourcemap: true,
       // Suppress the warning about chunk size; the app is large and this

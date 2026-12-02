@@ -49,9 +49,7 @@ import {
   BAIFlex,
   useBAILogger,
   BAIUnmountAfterClose,
-  BAISegmentedControl,
   BAIPasswordInput,
-  BAISegmentedControlItem,
   BAITextInput,
 } from 'backend.ai-ui';
 import {
@@ -63,6 +61,11 @@ import {
 } from 'lucide-react';
 import React, { ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+// Shown only with `change_signin_support`; the control's motion code is large.
+const LoginModeSegmentedControl = React.lazy(
+  () => import('./LoginModeSegmentedControl'),
+);
 
 // Signup pulls Typeahead/Tokenizer form controls; load it when it opens.
 const SignupModal = React.lazy(() => import('./SignupModal'));
@@ -283,29 +286,13 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
         {endpointStep}
         {!endpointStep && loginConfig.change_signin_support && (
           <div style={{ marginBottom: token('--spacing-5') }}>
-            {/* `disabledMessage` is the whole control's, not a segment's:
-                Astryx has no per-item reason, and a disabled control swallows
-                the hover an external Tooltip would need. */}
-            <BAISegmentedControl
-              value={connectionMode}
-              onChange={(value) =>
-                onConnectionModeChange(value as ConnectionMode)
-              }
-              layout="fill"
-              aria-label={t('login.Login', { postProcess: [] })}
-              disabled={!!signinModeDisabled}
-              disabledMessage={
-                typeof signinModeDisabled === 'object'
-                  ? signinModeDisabled.reason
-                  : undefined
-              }
-            >
-              <BAISegmentedControlItem
-                value="SESSION"
-                label={t('login.SessionMode')}
+            <Suspense fallback={null}>
+              <LoginModeSegmentedControl
+                connectionMode={connectionMode}
+                onConnectionModeChange={onConnectionModeChange}
+                signinModeDisabled={signinModeDisabled}
               />
-              <BAISegmentedControlItem value="API" label={t('login.APIMode')} />
-            </BAISegmentedControl>
+            </Suspense>
           </div>
         )}
 

@@ -66,9 +66,14 @@ const BAIConfigProvider = ({
     }
   }, [locale?.lang]);
 
-  // Only `en` is bundled; suspend until this language's catalog is in.
-  if (locale?.lang && !i18n.hasResourceBundle(locale.lang, 'backend.ai-ui')) {
-    use(loadBAILanguage(locale.lang));
+  // Every catalog is a lazy chunk; suspend until this language's (and the
+  // `en` fallback's) is in.
+  const lang = locale?.lang ?? 'en';
+  if (
+    !i18n.hasResourceBundle(lang, 'backend.ai-ui') ||
+    !i18n.hasResourceBundle('en', 'backend.ai-ui')
+  ) {
+    use(loadBAILanguage(lang));
   }
 
   // Astryx's resolver also follows `lang` (strings and IntlMessageFormat
