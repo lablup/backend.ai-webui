@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL ditetapkan kepada {{proxyUrl}}.",
     "Refresh": "Jalankan Semula Diagnostik",
     "SettingUrlWithCredentials": "URL tetapan mengandungi kelayakan",
-    "SettingUrlWithCredentialsDesc": "{{setting}} mengandungi nama pengguna atau kata laluan. Setiap pengguna yang log masuk boleh membaca nilai Tetapan sistem, jadi butang bantuan membuka manual yang dihoskan sebagai gantinya.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} mengandungi nama pengguna atau kata laluan. Pengguna lain boleh membaca nilai Tetapan sistem, sebahagiannya sebelum log masuk lagi, jadi butang bantuan membuka manual yang dihoskan sebagai gantinya.",
     "SettingUrlWithCredentialsFix": "Dalam Tetapan sistem, di bawah {{group}}, buang nama pengguna dan kata laluan daripada {{setting}}. Jika pelayan memerlukan log masuk, pelayar akan memintanya.",
     "SettingUrlsValid": "URL tetapan sah",
     "SettingUrlsValidDesc": "URL yang ditetapkan dalam Tetapan sistem adalah sah.",

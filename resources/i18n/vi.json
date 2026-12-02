@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL được đặt thành {{proxyUrl}}.",
     "Refresh": "Chạy lại chẩn đoán",
     "SettingUrlWithCredentials": "URL cài đặt chứa thông tin đăng nhập",
-    "SettingUrlWithCredentialsDesc": "{{setting}} chứa tên người dùng hoặc mật khẩu. Mọi người dùng đã đăng nhập đều đọc được giá trị Cài đặt hệ thống, nên nút trợ giúp sẽ mở tài liệu hướng dẫn được lưu trữ thay thế.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} chứa tên người dùng hoặc mật khẩu. Người dùng khác đọc được giá trị Cài đặt hệ thống, một số thậm chí trước khi đăng nhập, nên nút trợ giúp sẽ mở tài liệu hướng dẫn được lưu trữ thay thế.",
     "SettingUrlWithCredentialsFix": "Trong Cài đặt hệ thống, tại {{group}}, hãy xóa tên người dùng và mật khẩu khỏi {{setting}}. Nếu máy chủ yêu cầu đăng nhập, trình duyệt sẽ tự hỏi.",
     "SettingUrlsValid": "URL cài đặt hợp lệ",
     "SettingUrlsValidDesc": "Các URL được đặt trong Cài đặt hệ thống đều hợp lệ.",

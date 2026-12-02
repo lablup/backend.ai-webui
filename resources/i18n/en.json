@@ -1759,7 +1759,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL is set to {{proxyUrl}}.",
     "Refresh": "Re-run Diagnostics",
     "SettingUrlWithCredentials": "Setting URL Contains Credentials",
-    "SettingUrlWithCredentialsDesc": "{{setting}} includes a user name or password. Every signed-in user can read System Settings values, so the help button opens the hosted manual instead.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} includes a user name or password. Other users can read System Settings values, some of them before signing in, so the help button opens the hosted manual instead.",
     "SettingUrlWithCredentialsFix": "In System Settings, remove the user name and password from {{setting}} under {{group}}. If the server requires sign-in, the browser asks for it.",
     "SettingUrlsValid": "Setting URLs Valid",
     "SettingUrlsValidDesc": "The URLs set in System Settings are valid.",

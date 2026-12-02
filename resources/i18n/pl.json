@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL jest ustawione na {{proxyUrl}}.",
     "Refresh": "Uruchom ponownie diagnostykę",
     "SettingUrlWithCredentials": "URL ustawienia zawiera dane logowania",
-    "SettingUrlWithCredentialsDesc": "{{setting}} zawiera nazwę użytkownika lub hasło. Każdy zalogowany użytkownik może odczytać wartości Ustawień systemowych, dlatego przycisk pomocy otwiera zamiast tego hostowany podręcznik.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} zawiera nazwę użytkownika lub hasło. Inni użytkownicy mogą odczytać wartości Ustawień systemowych, niektóre nawet przed zalogowaniem, dlatego przycisk pomocy otwiera zamiast tego hostowany podręcznik.",
     "SettingUrlWithCredentialsFix": "W Ustawienia systemowe, w grupie {{group}}, usuń nazwę użytkownika i hasło z {{setting}}. Jeśli serwer wymaga logowania, przeglądarka o nie zapyta.",
     "SettingUrlsValid": "Adresy URL ustawień prawidłowe",
     "SettingUrlsValidDesc": "Adresy URL ustawione w Ustawienia systemowe są prawidłowe.",

@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL ist auf {{proxyUrl}} gesetzt.",
     "Refresh": "Diagnose wiederholen",
     "SettingUrlWithCredentials": "Einstellungs-URL enthält Zugangsdaten",
-    "SettingUrlWithCredentialsDesc": "{{setting}} enthält einen Benutzernamen oder ein Passwort. Jeder angemeldete Benutzer kann die Werte der Systemeinstellungen lesen, daher öffnet die Hilfeschaltfläche stattdessen das gehostete Handbuch.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} enthält einen Benutzernamen oder ein Passwort. Andere Benutzer können die Werte der Systemeinstellungen lesen, einige davon schon vor der Anmeldung, daher öffnet die Hilfeschaltfläche stattdessen das gehostete Handbuch.",
     "SettingUrlWithCredentialsFix": "Entfernen Sie in Systemeinstellungen unter {{group}} Benutzername und Passwort aus {{setting}}. Wenn der Server eine Anmeldung verlangt, fragt der Browser danach.",
     "SettingUrlsValid": "Einstellungs-URLs gültig",
     "SettingUrlsValidDesc": "Die in Systemeinstellungen festgelegten URLs sind gültig.",

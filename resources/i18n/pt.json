@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL está definido como {{proxyUrl}}.",
     "Refresh": "Executar diagnósticos novamente",
     "SettingUrlWithCredentials": "O URL de definição contém credenciais",
-    "SettingUrlWithCredentialsDesc": "{{setting}} inclui um nome de utilizador ou uma palavra-passe. Todos os utilizadores com sessão iniciada podem ler os valores das Definições do sistema, por isso o botão de ajuda abre o manual alojado em vez disso.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} inclui um nome de utilizador ou uma palavra-passe. Outros utilizadores podem ler os valores das Definições do sistema, alguns mesmo antes de iniciarem sessão, por isso o botão de ajuda abre o manual alojado em vez disso.",
     "SettingUrlWithCredentialsFix": "Em Definições do sistema, em {{group}}, remova o nome de utilizador e a palavra-passe de {{setting}}. Se o servidor exigir início de sessão, o navegador pede-os.",
     "SettingUrlsValid": "URLs das definições válidos",
     "SettingUrlsValidDesc": "Os URLs definidos em Definições do sistema são válidos.",

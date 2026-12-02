@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL, {{proxyUrl}} olarak ayarlandı.",
     "Refresh": "Tanılamayı Yeniden Çalıştır",
     "SettingUrlWithCredentials": "Ayar URL’si kimlik bilgileri içeriyor",
-    "SettingUrlWithCredentialsDesc": "{{setting}} bir kullanıcı adı veya parola içeriyor. Oturum açmış her kullanıcı Sistem ayarları değerlerini okuyabilir, bu yüzden yardım düğmesi bunun yerine barındırılan kılavuzu açar.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} bir kullanıcı adı veya parola içeriyor. Diğer kullanıcılar Sistem ayarları değerlerini okuyabilir, bazılarını oturum açmadan önce bile, bu yüzden yardım düğmesi bunun yerine barındırılan kılavuzu açar.",
     "SettingUrlWithCredentialsFix": "Sistem ayarları içinde {{group}} altında {{setting}} ayarından kullanıcı adını ve parolayı kaldırın. Sunucu oturum açmayı gerektirirse tarayıcı bunları ister.",
     "SettingUrlsValid": "Ayar URL'leri geçerli",
     "SettingUrlsValidDesc": "Sistem ayarları içinde ayarlanan URL'ler geçerli.",

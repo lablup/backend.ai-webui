@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL on asetettu arvoon {{proxyUrl}}.",
     "Refresh": "Suorita diagnostiikka uudelleen",
     "SettingUrlWithCredentials": "Asetuksen URL sisältää tunnistetiedot",
-    "SettingUrlWithCredentialsDesc": "{{setting}} sisältää käyttäjänimen tai salasanan. Jokainen kirjautunut käyttäjä voi lukea Järjestelmäasetusten arvot, joten ohjepainike avaa sen sijaan verkossa olevan käyttöoppaan.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} sisältää käyttäjänimen tai salasanan. Muut käyttäjät voivat lukea Järjestelmäasetusten arvot, osan jo ennen kirjautumista, joten ohjepainike avaa sen sijaan verkossa olevan käyttöoppaan.",
     "SettingUrlWithCredentialsFix": "Poista kohteessa Järjestelmäasetukset ryhmässä {{group}} käyttäjänimi ja salasana asetuksesta {{setting}}. Jos palvelin vaatii kirjautumisen, selain kysyy ne.",
     "SettingUrlsValid": "Asetusten URL-osoitteet kelvollisia",
     "SettingUrlsValidDesc": "Kohteessa Järjestelmäasetukset asetetut URL-osoitteet ovat kelvollisia.",

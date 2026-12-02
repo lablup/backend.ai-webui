@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL est défini sur {{proxyUrl}}.",
     "Refresh": "Relancer les diagnostics",
     "SettingUrlWithCredentials": "L’URL de paramètre contient des identifiants",
-    "SettingUrlWithCredentialsDesc": "{{setting}} contient un nom d’utilisateur ou un mot de passe. Tout utilisateur connecté peut lire les valeurs des Paramètres système ; le bouton d’aide ouvre donc le manuel hébergé à la place.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} contient un nom d’utilisateur ou un mot de passe. D’autres utilisateurs peuvent lire les valeurs des Paramètres système, certaines même avant de se connecter ; le bouton d’aide ouvre donc le manuel hébergé à la place.",
     "SettingUrlWithCredentialsFix": "Dans Paramètres système, sous {{group}}, retirez le nom d’utilisateur et le mot de passe de {{setting}}. Si le serveur exige une connexion, le navigateur les demandera.",
     "SettingUrlsValid": "URL des paramètres valides",
     "SettingUrlsValidDesc": "Les URL définies dans Paramètres système sont valides.",

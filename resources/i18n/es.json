@@ -1772,7 +1772,7 @@
     "ProxyUrlConfiguredDesc": "wsproxy.proxyURL está configurado en {{proxyUrl}}.",
     "Refresh": "Volver a ejecutar diagnósticos",
     "SettingUrlWithCredentials": "La URL de ajuste contiene credenciales",
-    "SettingUrlWithCredentialsDesc": "{{setting}} incluye un nombre de usuario o una contraseña. Todos los usuarios con sesión iniciada pueden leer los valores de Configuración del sistema, así que el botón de ayuda abre el manual alojado en su lugar.",
+    "SettingUrlWithCredentialsDesc": "{{setting}} incluye un nombre de usuario o una contraseña. Otros usuarios pueden leer los valores de Configuración del sistema, algunos incluso antes de iniciar sesión, así que el botón de ayuda abre el manual alojado en su lugar.",
     "SettingUrlWithCredentialsFix": "En Configuración del sistema, en {{group}}, quite el nombre de usuario y la contraseña de {{setting}}. Si el servidor requiere iniciar sesión, el navegador los pedirá.",
     "SettingUrlsValid": "URL de ajustes válidas",
     "SettingUrlsValidDesc": "Las URL configuradas en Configuración del sistema son válidas.",
