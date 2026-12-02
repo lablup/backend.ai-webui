@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-11570-manual-root-url",
+  "baseSha": "e9c0f88f7f73885ec8422a79f61d0f92bb046d0b",
+  "headSha": "3fba1892742a32f2c4b3e46e73edff7df230abb2",
+  "adrs": [
+    {
+      "id": "0028",
+      "status": "modified",
+      "title": "WebUI settings in the app config settings key",
+      "files": {
+        "en": {
+          "path": "adr/0028-webui-settings-in-the-app-config-settings-key.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0028-webui-settings-in-the-app-config-settings-key.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
