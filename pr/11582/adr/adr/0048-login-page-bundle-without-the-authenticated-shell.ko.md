@@ -8,7 +8,7 @@
 - `preloadAfterSignIn`(`react/src/preload.ts`)은 로그인이 시작될 때 shell과 dashboard 다운로드를 시작한다. 시작 시점은 credential form의 키 입력, submit, 살아 있는 session을 찾은 조용한 재로그인, URL의 sToken이다.
 - WebUI Assistant, WebMCP global tools, diagnostics runner, notification drawer, user menu의 modal은 각자 별도의 lazy chunk다. shell은 각 chunk를 render할 때, 브라우저가 idle일 때, 또는 사용자가 열 때 받는다.
 - Rolldown은 로그인 페이지의 라이브러리 모듈을 `maxSize` 없는 [initial chunk group](#용어) 일곱 개로 모은다. 그래서 로그인 페이지는 chunk 158개 대신 24개를 load한다.
-- `scripts/bundle-budget.mjs`는 로그인 페이지의 JavaScript가 chunk 32개, raw 2.8 MB, gzip 0.85 MB 중 하나라도 넘으면 `Bundle size` check를 실패시킨다.
+- `scripts/bundle-budget.mjs`는 로그인 페이지의 JavaScript가 chunk 32개, raw 2.8 MB, gzip 0.88 MB 중 하나라도 넘으면 `Bundle size` check를 실패시킨다.
 - **Out of scope**: build target, service worker, font와 nginx 압축(#11565).
 
 ## Context
@@ -30,7 +30,7 @@ sequenceDiagram
   L->>P: 키 입력, submit, 살아 있는 session 또는 sToken
   P-->>B: MainLayout, route layout, DashboardPage import
   L->>G: backend.ai client 준비됨
-  G->>B: preload된 chunk로 LazyMainLayout을 render
+  G->>B: preload된 chunk로 MainLayoutLoader를 render
   B-->>L: main-layout-ready event, LoginView가 닫힘
   B-->>B: render, idle 또는 첫 열기 때 Assistant, WebMCP tools, drawer, modal
 ```
@@ -39,9 +39,9 @@ sequenceDiagram
 
 ### 1. 로그인 경로는 shell 모듈을 정적으로 import하지 않는다
 
-- **Lazy route elements**: `routes.tsx`는 `LazyMainLayout`, `ProjectScopeLayout`, `AdminScopeLayout`, `RouteAccessGuard`, 그리고 `MenuRedirects`와 `legacyRedirects`의 export를 `React.lazy`로 render한다.
-- **Gate invariant**: lazy shell element는 `useSuspendedBackendaiClient()`를 호출하는 컴포넌트 아래에서만 render된다. 그래서 React는 client가 준비되기 전에 그 import를 시작하지 않는다. `LazyMainLayout`과 opener에게는 `routes.tsx`의 `AfterSignIn`이 그 컴포넌트다. route layout은 `MainLayout`의 `Outlet`을 통해 render되고, `WebMCPGlobalTools`와 `AutoDiagnosticsEffect`는 hook을 직접 호출한다.
-- **Shell loader**: `react/src/components/MainLayout/lazyMainLayout.ts`의 `preloadMainLayout`은 `MainLayout`과 route tree의 layout에 대한 memoise된 `Promise.all` 하나이고, import가 실패하면 초기화된다. `LazyMainLayout`은 `React.lazy(preloadMainLayout)`이다.
+- **Lazy route elements**: `routes.tsx`는 shell을 `MainLayoutLoader`를 통해 render하고, `ProjectScopeLayout`, `AdminScopeLayout`, `RouteAccessGuard`, 그리고 `MenuRedirects`와 `legacyRedirects`의 export를 `React.lazy`로 render한다.
+- **Gate invariant**: lazy shell element는 `useSuspendedBackendaiClient()`를 호출하는 컴포넌트 아래에서만 render된다. 그래서 React는 client가 준비되기 전에 그 import를 시작하지 않는다. `MainLayoutLoader`, `WebMCPGlobalTools`, opener에게는 `routes.tsx`의 `AfterSignIn`이 그 컴포넌트다. route layout은 `MainLayout`의 `Outlet`을 통해 render되고, `AutoDiagnosticsEffect`는 hook을 직접 호출한다.
+- **Shell loader**: `react/src/components/MainLayout/lazyMainLayout.ts`의 `preloadMainLayout`은 `MainLayout`과 route tree의 layout에 대한 memoise된 `Promise.all` 하나이고, import가 실패하면 초기화된다. `MainLayoutLoader`는 `React.lazy(preloadMainLayout)`을 render한다. import가 실패하면 로그인 backdrop 위에 Retry와 Reload가 있는 dialog를 연다. React는 실패한 `React.lazy`를 그대로 유지하므로, Retry는 새 `React.lazy`를 render한다.
 - **sToken boundary**: `STokenLoginBoundary`도 lazy다. 이것은 shell에 속하지 않는다. 로그인 전에, URL에 sToken이 있을 때만 render된다.
 - **Rule for new code**: 로그인 페이지가 load하는 모듈(`index.tsx`, `DefaultProviders`, `LoginView`와 이들이 import하는 것)은 shell 모듈을 정적으로 import하지 않는다. 공유 코드는 `hooks/useUserSettingsModal.ts`와 `hooks/diagnosticsBadgeSeverity.ts`처럼 양쪽이 import할 수 있는 모듈에 둔다. 정적 import가 shell을 다시 끌어오면 6절의 chunk budget이 실패한다.
 - **Shell report list**: `scripts/bundle-budget.mjs`의 `SHELL_ROOTS`는 `preloadMainLayout`과 같은 모듈을 나열한다. 한쪽에 layout을 추가하면 다른 쪽에도 추가한다.
@@ -103,11 +103,11 @@ sequenceDiagram
 | `ui`        | `packages/backend.ai-ui`, `@lablup/ui-common`                                                                                      | 15       |
 
 - **Group config**: `react/vite.config.ts`의 `initialChunkGroups`가 `build.rolldownOptions.output.codeSplitting.groups`로 전달된다. 일곱 group은 모두 `tags: ['$initial']`을 가지므로 entry가 정적으로 load하는 모듈만 받는다. 표에 있는 package라도 로그인 페이지가 동적으로 import하면, `graphql-sse`처럼 lazy chunk에 남는다.
-- **Priority**: 두 group에 맞는 모듈은 priority가 높은 group으로 간다. 라이브러리 group이 `ui`보다 높으므로, BUI가 import하는 라이브러리는 자기 라이브러리 group에 남는다.
+- **Placement**: 표는 각 group이 무엇에 맞는지를 나열할 뿐, 모든 모듈이 어디에 들어가는지를 나타내지 않는다. group은 자기가 맞는 모듈의 dependency도 함께 가져가고, priority는 group이 모듈을 가져가는 순서만 정한다. 그래서 공유 package는 그것에 먼저 닿은 group에 들어갈 수 있다. 이 결정 시점의 측정: `lodash-es`는 `ui-*.js`와 `lodash-*.js`에, `lucide-react`는 `icons-*.js`, `astryx-*.js`, `ui-*.js`에 나뉘고, `@formatjs`와 `intl-messageformat`은 `astryx-*.js`에, `@babel/runtime`은 `relay-*.js`에 있다. 이 chunk는 모두 initial이므로, 어느 group이 가지든 로그인 페이지는 각 package를 같은 24개 request 안에서 한 번씩 load한다. 그래서 받아들인다.
 - **New boot dependency**: 로그인 페이지가 정적으로 import하는 package는 같은 종류의 group에 들어간다. 어느 group에도 맞지 않는 package는 자동 chunk에 남아 chunk 수를 늘린다.
 - **No `maxSize`**: group은 크기와 상관없이 chunk 하나다. `bundle-budget.mjs`가 검사하는 chunk당 5 MiB precache 한도가 그 상한이다.
 - **No group for `react/src`**: 앱 자체의 모듈은 Rolldown의 자동 chunk에 남는다.
-- **lodash and icons**: `codeSplitting`이 `manualChunks`를 대신하므로, `lodash-es`와 `lucide-react`는 tag 없는 priority 1 group으로 각자 catch-all chunk 하나를 유지한다.
+- **lodash and icons**: `codeSplitting`이 `manualChunks`를 대신하므로, `lodash-es`와 `lucide-react`는 tag 없는 priority 1 group을 가진다. 이 group은 initial group이 먼저 가져가지 않은 것만 받으므로, 어느 chunk도 package 전체를 갖지 않는다.
 - **StyleX**: StyleX 출력은 layer 밖에 있으므로 앱의 layer 밖 CSS 뒤에 남는다. `react/src/index.tsx`가 `stylex-output.css`를 import해 entry chunk에 자기 sheet(`assets/index-*.css`)를 주고, `index.html`은 이것을 다른 모든 eager sheet 뒤에 link하며, `cssInjectionTarget`이 이것을 가리킨다. `scripts/verify.sh`의 `check_stylex_injection`은 StyleX 출력이 정확히 한 stylesheet에 있고 그것이 `index.html`이 마지막으로 link하는 sheet인지 검사한다.
 
 ### 6. 로그인 페이지 budget이 guardrail이다
@@ -116,10 +116,10 @@ sequenceDiagram
 | -------------- | ------- | ------------------- |
 | Initial chunks | 32      | 24                  |
 | Raw bytes      | 2.8 MB  | 2.18 MB             |
-| Gzip bytes     | 0.85 MB | 0.67 MB             |
+| Gzip bytes     | 0.88 MB | 0.68 MB             |
 
 - **Measured set**: `scripts/bundle-budget.mjs`는 `index.html`의 module script, 그것이 정적으로 import하는 모든 chunk, 모든 `modulepreload` link를 잰다. `.github/workflows/bundle-size.yml`의 `Login-page budget` step이 모든 PR에서 이를 실행한다.
-- **Gzip, not brotli**: 브라우저는 HTTPS에서만 `Accept-Encoding: br`을 보내므로, HTTP deployment가 보내는 것은 gzip이다. script는 brotli를 옆에 함께 보고한다.
+- **Gzip, not brotli**: 브라우저는 HTTPS에서만 `Accept-Encoding: br`을 보내므로, HTTP deployment가 보내는 것은 gzip이다. script는 nginx image가 실시간으로 압축하는 level 6(`gzip_comp_level 6`)으로 gzip을 재고, quality 11 brotli는 budget 없이 옆에 함께 보고한다.
 - **Shell report**: script는 로그인 set 밖에 있는 shell의 chunk를 출력하고 budget은 걸지 않는다.
 - **Raising a budget**: budget을 올리는 PR은 증가를 설명하는 chunk report(`VITE_CHUNK_REPORT=<file> vite build`)를 보인다.
 
@@ -136,7 +136,7 @@ sequenceDiagram
 
 - **Login page**: cold load가 request 361개(`load` 전 180개) 대신 49개(`load` 전 40개)를 보내고, brotli 1,738 KB 대신 780 KB를 받는다.
 - **Lighthouse**: 각각 다섯 번 실행한 mobile 중앙값 점수는 57 대신 63이고 LCP는 14.1 s 대신 7.0 s다. desktop 중앙값은 80 대신 97이고 LCP는 2.03 s 대신 1.05 s다. 큰 chunk 하나가 더 긴 task 하나로 실행되므로 mobile TBT는 0에서 약 100 ms로 오른다.
-- **Sign-in**: shell의 chunk 41개, raw 0.33 MB는 로그인이 시작된 뒤에 다운로드된다. password manager가 form을 채우고 곧바로 submit하면, 로그인 페이지와 함께 shell을 받던 `main`보다 dashboard가 늦게 나타난다.
+- **Sign-in**: shell의 chunk 42개, raw 0.33 MB는 로그인이 시작된 뒤에 다운로드된다. password manager가 form을 채우고 곧바로 submit하면, 로그인 페이지와 함께 shell을 받던 `main`보다 dashboard가 늦게 나타난다.
 - **First opens**: user settings modal과 profile modal은 user menu가 열릴 때 load된다. staging에서 잰 첫 열기는 클릭 뒤 55–180 ms에 paint되어 `main`과 같다.
 - **Lazy code in the `ui` group**: `ui` group의 `$initial` set은 lazy 페이지만 쓰는 BUI hook 약 18 KB를 함께 가져온다. 이 hook들이 BUI의 hooks barrel을 공유하기 때문이다.
 
