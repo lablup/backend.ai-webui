@@ -1317,7 +1317,7 @@
       "ShareWithUser": "Kullanıcıyla paylaş",
       "SharedFolderAlertDesc": "Bu harici olarak paylaşılan bir klasördür.",
       "SharedMountPermissionDesc": "Bu klasörün alıcıları için varsayılan montaj izni. Bireysel izni olmayan alıcı bu izni alır. Klasörü oluşturan her zaman okuma ve yazma izni alır.",
-      "SharedProjectFolderVisibleToMembers": "Genel bir projedeki (kişisel projeniz olmayan) klasörleri projenin diğer üyeleri de görebilir. Klasör yalnızca sizin içinse lütfen kişisel projenizde oluşturun.",
+      "SharedProjectFolderVisibleToMembers": "\"{{projectName}}\" projesi genel bir projedir (kişisel projeniz değildir), bu nedenle klasörlerini projenin diğer üyeleri de görebilir. Klasör yalnızca sizin içinse lütfen kişisel projenizde oluşturun.",
       "SharedUser": "Paylaşılan kullanıcı",
       "SharedUserDesc": "Listede yalnızca davetiyeyi kabul eden kullanıcılar görüntülenir.\n\nHala davet eden kullanıcılar görüntülenmiyor.",
       "SharedUsersAndInvitationsDesc": "Daveti kabul eden kullanıcılar ve hâlâ yanıt bekleyen davetler.",

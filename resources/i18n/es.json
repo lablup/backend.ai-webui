@@ -1317,7 +1317,7 @@
       "ShareWithUser": "Compartir con usuario",
       "SharedFolderAlertDesc": "Esta es una carpeta compartida externamente.",
       "SharedMountPermissionDesc": "El permiso de montaje predeterminado para los destinatarios de esta carpeta. Un destinatario sin permiso individual recibe este permiso. El creador de la carpeta siempre recibe lectura y escritura.",
-      "SharedProjectFolderVisibleToMembers": "Las carpetas de un proyecto general (que no es su proyecto personal) también pueden verlas los demás miembros del proyecto. Si la carpeta es solo para usted, créela en su proyecto personal.",
+      "SharedProjectFolderVisibleToMembers": "El proyecto \"{{projectName}}\" es un proyecto general (no su proyecto personal), por lo que los demás miembros del proyecto también pueden ver sus carpetas. Si la carpeta es solo para usted, créela en su proyecto personal.",
       "SharedUser": "Usuario compartido",
       "SharedUserDesc": "Solo los usuarios que aceptaron la invitación se muestran en la lista.\n\nLos usuarios que todavía están invitando no se muestran.",
       "SharedUsersAndInvitationsDesc": "Usuarios que aceptaron la invitación e invitaciones aún pendientes de respuesta.",

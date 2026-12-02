@@ -1317,7 +1317,7 @@
       "ShareWithUser": "Jaa käyttäjälle",
       "SharedFolderAlertDesc": "Tämä on ulkoisesti jaettu kansio.",
       "SharedMountPermissionDesc": "Oletuskiinnityslupa tämän kansion vastaanottajille. Vastaanottaja ilman yksilöllistä lupaa saa tämän luvan. Kansion luoja saa aina luku- ja kirjoitusoikeuden.",
-      "SharedProjectFolderVisibleToMembers": "Yleisen projektin (ei henkilökohtaisen projektisi) kansiot näkyvät myös projektin muille jäsenille. Jos kansio on vain sinua varten, luo se henkilökohtaisessa projektissasi.",
+      "SharedProjectFolderVisibleToMembers": "Projekti \"{{projectName}}\" on yleinen projekti (ei henkilökohtainen projektisi), joten sen kansiot näkyvät myös projektin muille jäsenille. Jos kansio on vain sinua varten, luo se henkilökohtaisessa projektissasi.",
       "SharedUser": "Jaettu käyttäjä",
       "SharedUserDesc": "Vain kutsun hyväksyneet käyttäjät näytetään luettelossa.\n\nVielä kutsuvia käyttäjiä ei näytetä.",
       "SharedUsersAndInvitationsDesc": "Kutsun hyväksyneet käyttäjät ja vielä vastausta odottavat kutsut.",

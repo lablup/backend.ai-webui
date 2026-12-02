@@ -1317,7 +1317,7 @@
       "ShareWithUser": "Mit Benutzer teilen",
       "SharedFolderAlertDesc": "Dies ist ein extern geteilter Ordner.",
       "SharedMountPermissionDesc": "Die Standard-Mount-Berechtigung für Empfänger dieses Ordners. Ein Empfänger ohne individuelle Berechtigung erhält diese Berechtigung. Der Ersteller des Ordners erhält immer Lesen & Schreiben.",
-      "SharedProjectFolderVisibleToMembers": "Ordner in einem allgemeinen Projekt (nicht Ihrem persönlichen Projekt) sind auch für die anderen Mitglieder des Projekts sichtbar. Wenn der Ordner nur für Sie ist, erstellen Sie ihn bitte in Ihrem persönlichen Projekt.",
+      "SharedProjectFolderVisibleToMembers": "Das Projekt „{{projectName}}“ ist ein allgemeines Projekt (nicht Ihr persönliches Projekt), daher sind seine Ordner auch für die anderen Mitglieder des Projekts sichtbar. Wenn der Ordner nur für Sie ist, erstellen Sie ihn bitte in Ihrem persönlichen Projekt.",
       "SharedUser": "Freigegebener Benutzer",
       "SharedUserDesc": "Nur Benutzer, die die Einladung angenommen haben, werden in der Liste angezeigt.\n\nBenutzer, die noch einladend sind, werden nicht angezeigt.",
       "SharedUsersAndInvitationsDesc": "Benutzer, die die Einladung angenommen haben, und noch unbeantwortete Einladungen.",

@@ -467,7 +467,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
               status={canCreateInSharedProject ? 'info' : 'warning'}
               title={
                 canCreateInSharedProject
-                  ? t('data.folders.SharedProjectFolderVisibleToMembers')
+                  ? t('data.folders.SharedProjectFolderVisibleToMembers', {
+                      projectName: effectiveProject?.name,
+                    })
                   : t('data.folders.NoPermissionToCreateFolderInProject')
               }
               container="section"
