@@ -39,6 +39,19 @@ async function skipUnlessSizeOneWarningAvailable(page: Page): Promise<void> {
   );
 }
 
+/**
+ * The size-1 warning as shown under the cluster size input. Since #11543 the
+ * Form.Item also keeps a visually hidden copy for assistive tech, so a bare
+ * getByText resolves to two elements.
+ */
+function sizeOneWarning(page: Page) {
+  return page
+    .locator('.bai-input-slider__explain')
+    .getByText(
+      'Multi-node with size 1 will be created as a single-node session.',
+    );
+}
+
 test.describe(
   'Session Launcher Cluster Mode',
   { tag: ['@regression', '@session', '@functional'] },
@@ -81,9 +94,7 @@ test.describe(
 
         // Verify the warning message is displayed beneath the cluster size control.
         // This warning is shown by the cluster-mode items in ResourceAllocationFormItems (introduced in FR-2381).
-        const warningMessage = page.getByText(
-          'Multi-node with size 1 will be created as a single-node session.',
-        );
+        const warningMessage = sizeOneWarning(page);
         await skipUnlessSizeOneWarningAvailable(page);
         await expect(warningMessage).toBeVisible();
       },
@@ -105,9 +116,7 @@ test.describe(
         .locator('.uic-form-item')
         .filter({ hasText: 'Cluster mode' })
         .getByRole('spinbutton');
-      const warningMessage = page.getByText(
-        'Multi-node with size 1 will be created as a single-node session.',
-      );
+      const warningMessage = sizeOneWarning(page);
 
       // Set cluster size to 2 — warning should disappear
       await clusterSizeInput.fill('2');
@@ -143,9 +152,7 @@ test.describe(
         .getByRole('spinbutton');
       await expect(clusterSizeInput).toHaveValue('1');
 
-      const warningMessage = page.getByText(
-        'Multi-node with size 1 will be created as a single-node session.',
-      );
+      const warningMessage = sizeOneWarning(page);
       await expect(warningMessage).toBeVisible({ timeout: 5000 });
 
       // Set cluster size to 2 via direct input
@@ -170,9 +177,7 @@ test.describe(
         const multiNodeRadio = page.getByRole('radio', { name: 'Multi Node' });
         await multiNodeRadio.click();
 
-        const warningMessage = page.getByText(
-          'Multi-node with size 1 will be created as a single-node session.',
-        );
+        const warningMessage = sizeOneWarning(page);
         await skipUnlessSizeOneWarningAvailable(page);
 
         // Switch to Single Node by clicking the Single Node radio
@@ -197,9 +202,7 @@ test.describe(
         const singleNodeRadio = page.getByRole('radio', {
           name: 'Single Node',
         });
-        const warningMessage = page.getByText(
-          'Multi-node with size 1 will be created as a single-node session.',
-        );
+        const warningMessage = sizeOneWarning(page);
 
         // Select Multi Node — check if warning feature is available
         await multiNodeRadio.click();
@@ -254,9 +257,7 @@ test.describe(
         await expect(clusterSizeInput).toHaveValue('1');
 
         // Warning should NOT appear — Single Node is unaffected by this rule
-        const warningMessage = page.getByText(
-          'Multi-node with size 1 will be created as a single-node session.',
-        );
+        const warningMessage = sizeOneWarning(page);
         await expect(warningMessage).toBeHidden({ timeout: 5000 });
       },
     );
@@ -283,9 +284,7 @@ test.describe(
       await expect(clusterSizeInput).toHaveValue('2');
 
       // Warning should NOT appear — the condition cluster_size === 1 is not met
-      const warningMessage = page.getByText(
-        'Multi-node with size 1 will be created as a single-node session.',
-      );
+      const warningMessage = sizeOneWarning(page);
       await expect(warningMessage).toBeHidden({ timeout: 5000 });
     });
 
@@ -306,9 +305,7 @@ test.describe(
         // The cluster size remains at 1 and cannot be changed in this mode.
 
         // Warning should NOT appear — Single Node mode is unaffected regardless of size
-        const warningMessage = page.getByText(
-          'Multi-node with size 1 will be created as a single-node session.',
-        );
+        const warningMessage = sizeOneWarning(page);
         await expect(warningMessage).toBeHidden({ timeout: 5000 });
       },
     );
