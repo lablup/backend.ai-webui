@@ -69,7 +69,7 @@ is not allowed to install packages with `apt` or `yum` since they require
 permission.
 
 Alternatively, users may use Homebrew to install OS packages. Please refer to
-the [guide on using Homebrew with automount folder](#using-linuxbrew-with-automountfolder).
+the [guide on using Homebrew with an auto-mounted folder](#using-linuxbrew-with-automountfolder).
 
 
 <a id="install_pip_pkg"></a>
@@ -77,23 +77,25 @@ the [guide on using Homebrew with automount folder](#using-linuxbrew-with-automo
 ### How to install packages with pip?
 
 By default, when you install a pip package, it will be installed under
-`~/.local`. So, if you create an automount storage folder named `.local`, you
-can keep the installed packages after a compute session is destroyed, and then
-reuse them for the next compute session. Just install the packages with pip like:
+`~/.local`. So, if you create a storage folder and configure an auto-mount whose
+**Mount path** is `/home/work/.local`, you can keep the installed packages after
+a compute session is destroyed, and then reuse them for the next compute session.
+Just install the packages with pip like:
 
 ```bash
 pip install aiohttp
 ```
 For more information, please refer to the [guide on installing Python
-packages with automount folder](#using-pip-with-automountfolder).
+packages with an auto-mounted folder](#using-pip-with-automountfolder).
 
 ### I have created a compute session, but cannot launch Jupyter Notebook
 
 If you installed a Jupyter package with pip by yourself, it may be conflict with
 the Jupyter package that a compute session provides by default. Especially, if you
 have created `~/.local` directory, the manually installed Jupyter packages
-persists for every compute session. In this case, try to remove the `.local`
-automount folder and then try to launch Jupyter Notebook again.
+persists for every compute session. In this case, try to remove the auto-mount
+on `/home/work/.local` (or the folder itself) and then try to launch Jupyter
+Notebook again.
 
 ### Page layout is broken
 
