@@ -596,7 +596,6 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
               return (
                 <BAINameActionCell
                   title={record.user_id}
-                  copyable
                   showActions="always"
                   actions={
                     isSuperAdmin
@@ -615,11 +614,7 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
             sortKey: 'access_key',
             sorter: true,
             render: (_value, record) => {
-              return (
-                <BAIText monospace copyable={!!record.access_key}>
-                  {record.access_key}
-                </BAIText>
-              );
+              return <BAIText monospace>{record.access_key}</BAIText>;
             },
           },
           {
