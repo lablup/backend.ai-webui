@@ -63,7 +63,7 @@ import {
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 30;
+export const THEME_NAME_REV = 31;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -958,6 +958,11 @@ const ANTD_HOVER_PARITY = {
       '--color-neutral': 'rgba(255,255,255,0.16)',
       '--color-border-emphasized': 'rgba(255,255,255,0.35)',
       '--color-text-secondary': 'rgba(255,255,255,0.85)',
+      // Content on the bubble (BAIText, its `code` box) reads the app-surface
+      // tokens, which are dark-on-light in light mode. #11538.
+      '--color-text-primary': '#FFFFFF',
+      '--color-background-muted': 'rgba(255,255,255,0.16)',
+      '--color-border': 'rgba(255,255,255,0.35)',
     },
   },
   // antd's `.ant-tabs-tab:hover` recolours the LABEL and paints no background.
