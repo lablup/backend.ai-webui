@@ -1980,7 +1980,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </BAISegmentedControl>
         </BAIFlex>
       }
-      width={800}
+      // Custom (advanced) mode carries many more fields than Preset mode.
+      width={effectiveMode === 'custom' ? 1100 : 800}
+      maxHeight={
+        effectiveMode === 'custom'
+          ? 'calc(100dvh - var(--spacing-12) * 2)'
+          : undefined
+      }
       footer={
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
           {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange
