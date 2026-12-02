@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a43e91d68bcbf0268df3e291f4328b0>>
+ * @generated SignedSource<<cdabee5a19fe46207013352a3bae227b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,6 @@ import { FragmentRefs } from "relay-runtime";
 export type ChatHeader_Deployment$data = {
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly name: string;
-  };
   readonly " $fragmentType": "ChatHeader_Deployment";
 };
 export type ChatHeader_Deployment$key = {
@@ -42,30 +39,12 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "entityId",
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ModelDeploymentMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
     }
   ],
   "type": "ModelDeployment",
   "abstractKey": null
 };
 
-(node as any).hash = "1daf3f550ff7bd1d3ab0fb8efa329280";
+(node as any).hash = "398b016029502a40d6b27af932c4678b";
 
 export default node;

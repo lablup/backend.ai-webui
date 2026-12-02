@@ -520,7 +520,6 @@
     "DeleteChattingSession": "删除聊天",
     "DeleteChattingSessionDescription": "您即将删除该主题。\n一旦删除，就无法恢复。\n请谨慎行事。",
     "Deployment": "部署",
-    "DeploymentModels": "{{name}}的模型",
     "DropFileHere": "将文件拖放到此处",
     "History": "历史",
     "NewChat": "新聊天",

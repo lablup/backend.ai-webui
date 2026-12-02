@@ -520,7 +520,6 @@
     "DeleteChattingSession": "ลบแชท",
     "DeleteChattingSessionDescription": "คุณกำลังจะลบหัวข้อนี้ เมื่อลบแล้วจะไม่สามารถกู้คืนได้ กรุณาดำเนินการด้วยความระมัดระวัง",
     "Deployment": "การปรับใช้",
-    "DeploymentModels": "โมเดลของ {{name}}",
     "DropFileHere": "วางไฟล์ที่นี่",
     "History": "ประวัติศาสตร์",
     "NewChat": "แชทใหม่",
