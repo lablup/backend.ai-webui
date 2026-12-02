@@ -247,25 +247,40 @@ const ImageEnvironmentSelectFormItems: React.FC<
     (environmentGroup) => environmentGroup.displayName,
   );
 
-  // Undefined until the resource group's slots load.
-  const acceleratorSlotNamesInRG = resourceSlotsInRG
-    ? _.difference(_.keys(resourceSlotsInRG), NON_ACCELERATOR_SLOTS)
-    : undefined;
-  // Same prefix match as `getSupportedAcceleratorTypes` (resourceAllocationRules.ts).
-  const isUsableInResourceGroup = (
-    environmentGroup: ImageGroup['environmentGroups'][0],
-  ) =>
-    _.some(environmentGroup.dedicatedAccelerators, (prefix) =>
-      _.some(acceleratorSlotNamesInRG, (slotName) =>
-        slotName.split('.')[0].startsWith(prefix),
-      ),
+  // Undefined until a resource group is chosen and its slots load: an empty group would
+  // fetch every group's slots.
+  const acceleratorSlotNamesInRG =
+    resourceGroup && resourceSlotsInRG
+      ? _.difference(_.keys(resourceSlotsInRG), NON_ACCELERATOR_SLOTS)
+      : undefined;
+  // A generic image runs anywhere; a dedicated one only where the group has its accelerator
+  // (same prefix match as `getSupportedAcceleratorTypes` in resourceAllocationRules.ts).
+  const canRunInResourceGroup = (image: Image | undefined) => {
+    const dedicatedAccelerators = getDedicatedAccelerators(image);
+    return (
+      _.isEmpty(dedicatedAccelerators) ||
+      _.some(dedicatedAccelerators, (prefix) =>
+        _.some(acceleratorSlotNamesInRG, (slotName) =>
+          slotName.split('.')[0].startsWith(prefix),
+        ),
+      )
     );
-  // The first listed option the resource group can run: a dedicated one when that section
-  // comes first, skipping those whose accelerator the group lacks.
-  const getDefaultEnvironment = () =>
-    (showDedicatedFirst
-      ? _.find(dedicatedEnvironmentGroups, isUsableInResourceGroup)
-      : undefined) ?? imageGroups[0]?.environmentGroups[0];
+  };
+  // The first listed option the resource group can run, in the select's own order.
+  const getDefaultPick = () => {
+    const listedEnvironmentGroups = [
+      ...(showDedicatedFirst ? dedicatedEnvironmentGroups : []),
+      ..._.flatMap(imageGroups, (group) => group.environmentGroups),
+    ];
+    for (const environmentGroup of listedEnvironmentGroups) {
+      const image = _.find(environmentGroup.images, canRunInResourceGroup);
+      if (image) return { environmentGroup, image };
+    }
+    const environmentGroup = imageGroups[0]?.environmentGroups[0];
+    return environmentGroup
+      ? { environmentGroup, image: environmentGroup.images[0] }
+      : undefined;
+  };
 
   const getCustomizedTag = (image: Image | undefined) =>
     _.find(
@@ -274,8 +289,21 @@ const ImageEnvironmentSelectFormItems: React.FC<
         item !== null && item?.key === 'ai.backend.customized-image.name',
     )?.value ?? undefined;
 
-  // The version the fallback below picked, while the field still holds it.
+  // The version the default pick wrote, while the field still holds it; a user's pick clears it.
   const autoSelectedVersionRef = useRef<string | undefined>(undefined);
+  const applyDefaultPick = (pick: ReturnType<typeof getDefaultPick>) => {
+    if (!pick?.image) return;
+    const version = getImageFullName(pick.image);
+    autoSelectedVersionRef.current = version;
+    form.setFieldsValue({
+      environments: {
+        environment: pick.environmentGroup.environmentName,
+        version,
+        image: pick.image,
+        customizedTag: getCustomizedTag(pick.image),
+      },
+    });
+  };
 
   // If not initial value, select first value
   // auto select when relative field is changed
@@ -377,11 +405,11 @@ const ImageEnvironmentSelectFormItems: React.FC<
       });
     }
 
-    let isDefaultPick = false;
+    let defaultPick: ReturnType<typeof getDefaultPick>;
     if (!nextEnvironment || !nextImage) {
-      nextEnvironment = getDefaultEnvironment();
-      nextImage = nextEnvironment?.images[0];
-      isDefaultPick = true;
+      defaultPick = getDefaultPick();
+      nextEnvironment = defaultPick?.environmentGroup;
+      nextImage = defaultPick?.image;
     }
 
     const customizedImageTag = getCustomizedTag(nextImage);
@@ -402,17 +430,17 @@ const ImageEnvironmentSelectFormItems: React.FC<
             customizedTag: customizedImageTag,
           },
         });
+      } else if (defaultPick) {
+        applyDefaultPick(defaultPick);
       } else {
         const nextVersion = getImageFullName(nextImage);
         // Writing the version re-runs this; keep the mark while it still holds the default.
-        if (isDefaultPick) {
-          autoSelectedVersionRef.current = nextVersion;
-        } else if (nextVersion !== autoSelectedVersionRef.current) {
+        if (nextVersion !== autoSelectedVersionRef.current) {
           autoSelectedVersionRef.current = undefined;
         }
         form.setFieldsValue({
           environments: {
-            environment: nextEnvironment.environmentName,
+            environment: nextEnvironment?.environmentName,
             version: nextVersion,
             image: nextImage,
             customizedTag: customizedImageTag,
@@ -429,39 +457,34 @@ const ImageEnvironmentSelectFormItems: React.FC<
     syncEnvironments();
   }, [environments?.version, environments?.manual]);
 
-  // Re-pick the default when what decides it changes (the group's slots load or change, the
-  // dedicated-first toggle), but only while the field still holds the earlier default.
+  // Re-pick the default when it changes (the group's slots, the toggle, the image list), only
+  // while the field still holds the earlier default. A group still loading keeps it as is.
   const reselectDefaultEnvironment = useEffectEvent(() => {
     const autoSelectedVersion = autoSelectedVersionRef.current;
     if (
       !autoSelectedVersion ||
+      (resourceGroup && !acceleratorSlotNamesInRG) ||
       form.getFieldValue(['environments', 'version']) !== autoSelectedVersion
     ) {
       return;
     }
-    const nextEnvironment = getDefaultEnvironment();
-    const nextImage = nextEnvironment?.images[0];
-    const nextVersion = getImageFullName(nextImage);
-    if (!nextEnvironment || !nextImage || nextVersion === autoSelectedVersion) {
-      return;
+    const pick = getDefaultPick();
+    if (pick?.image && getImageFullName(pick.image) !== autoSelectedVersion) {
+      applyDefaultPick(pick);
     }
-    autoSelectedVersionRef.current = nextVersion;
-    form.setFieldsValue({
-      environments: {
-        environment: nextEnvironment.environmentName,
-        version: nextVersion,
-        image: nextImage,
-        customizedTag: getCustomizedTag(nextImage),
-      },
-    });
   });
 
-  const acceleratorSlotNamesKey = JSON.stringify(
-    acceleratorSlotNamesInRG ?? null,
-  );
+  const defaultPickImage = getDefaultPick()?.image;
+  // `null` while the group's slots load, so the loaded pick always counts as a change.
+  const defaultPickKey =
+    resourceGroup && !acceleratorSlotNamesInRG
+      ? null
+      : defaultPickImage
+        ? getImageFullName(defaultPickImage)
+        : undefined;
   useEffect(() => {
     reselectDefaultEnvironment();
-  }, [acceleratorSlotNamesKey, showDedicatedFirst]);
+  }, [defaultPickKey]);
 
   const renderAcceleratorTokens = (
     accelerators: string[],
@@ -643,6 +666,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
             popupMatchSelectWidth={false}
             defaultActiveFirstOption={true}
             onChange={(selectedValue) => {
+              autoSelectedVersionRef.current = undefined;
               const value =
                 _.isString(selectedValue) &&
                 selectedValue.startsWith(DEDICATED_OPTION_VALUE_PREFIX)
@@ -735,6 +759,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                   optionLabelProp="children"
                   popupMatchSelectWidth={false}
                   onChange={(value) => {
+                    autoSelectedVersionRef.current = undefined;
                     const selectedImage = _.find(images, (image) => {
                       return getImageFullName(image) === value;
                     });
