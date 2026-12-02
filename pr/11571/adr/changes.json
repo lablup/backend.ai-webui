@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-11570-manual-root-url",
   "baseSha": "2daf72630bf822d6d7b4918970261615f25c68b7",
-  "headSha": "d7bd675002a6c05d782308703cea07512843d673",
+  "headSha": "ff4271a421902721a6a6ecdf861ad79976199bef",
   "adrs": [
     {
       "id": "0028",
