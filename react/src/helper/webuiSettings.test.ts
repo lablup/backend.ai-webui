@@ -93,6 +93,7 @@ describe('applyWebUISettings', () => {
       autoLogout: true,
       pluginLogin: 'signup-cloud',
       pluginPage: ['test-plugin1', 'test-plugin2'],
+      manualRootUrl: 'https://intra.example.com/manual',
     };
     expect(applyWebUISettings(state, doc, 'domain')).toEqual(state);
     const next = applyWebUISettings(state, doc, 'public');
@@ -103,6 +104,7 @@ describe('applyWebUISettings', () => {
     expect(next.autoLogout).toBe(true);
     expect(next.loginPlugin).toBe('signup-cloud');
     expect(next.pluginPages).toEqual(['test-plugin1', 'test-plugin2']);
+    expect(next.manualRootUrl).toBe('https://intra.example.com/manual');
   });
 
   it('keeps only the known SSO vendors', () => {
