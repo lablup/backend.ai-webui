@@ -39,17 +39,17 @@ async function skipUnlessSizeOneWarningAvailable(page: Page): Promise<void> {
   );
 }
 
-/**
- * The size-1 warning as shown under the cluster size input. Since #11543 the
- * Form.Item also keeps a visually hidden copy for assistive tech, so a bare
- * getByText resolves to two elements.
- */
+const SIZE_ONE_WARNING =
+  'Multi-node with size 1 will be created as a single-node session.';
+
+/** The visible copy under the cluster size input; the Form.Item keeps a second, screen-reader copy. */
 function sizeOneWarning(page: Page) {
-  return page
-    .locator('.bai-input-slider__explain')
-    .getByText(
-      'Multi-node with size 1 will be created as a single-node session.',
-    );
+  return page.locator('.bai-input-slider__explain').getByText(SIZE_ONE_WARNING);
+}
+
+/** Every copy of the warning on the page, for asserting it is absent. */
+function anySizeOneWarning(page: Page) {
+  return page.getByText(SIZE_ONE_WARNING);
 }
 
 test.describe(
@@ -117,11 +117,12 @@ test.describe(
         .filter({ hasText: 'Cluster mode' })
         .getByRole('spinbutton');
       const warningMessage = sizeOneWarning(page);
+      const anyWarning = anySizeOneWarning(page);
 
       // Set cluster size to 2 — warning should disappear
       await clusterSizeInput.fill('2');
       await clusterSizeInput.press('Tab');
-      await expect(warningMessage).toBeHidden({ timeout: 5000 });
+      await expect(anyWarning).toBeHidden({ timeout: 5000 });
 
       // Set cluster size back to 1 — warning should reappear
       await clusterSizeInput.fill('1');
@@ -153,6 +154,7 @@ test.describe(
       await expect(clusterSizeInput).toHaveValue('1');
 
       const warningMessage = sizeOneWarning(page);
+      const anyWarning = anySizeOneWarning(page);
       await expect(warningMessage).toBeVisible({ timeout: 5000 });
 
       // Set cluster size to 2 via direct input
@@ -160,7 +162,7 @@ test.describe(
       await clusterSizeInput.press('Tab');
 
       // Warning should disappear after cluster size becomes > 1
-      await expect(warningMessage).toBeHidden({ timeout: 5000 });
+      await expect(anyWarning).toBeHidden({ timeout: 5000 });
     });
 
     // -------------------------------------------------------------------------
@@ -177,7 +179,7 @@ test.describe(
         const multiNodeRadio = page.getByRole('radio', { name: 'Multi Node' });
         await multiNodeRadio.click();
 
-        const warningMessage = sizeOneWarning(page);
+        const warningMessage = anySizeOneWarning(page);
         await skipUnlessSizeOneWarningAvailable(page);
 
         // Switch to Single Node by clicking the Single Node radio
@@ -203,6 +205,7 @@ test.describe(
           name: 'Single Node',
         });
         const warningMessage = sizeOneWarning(page);
+        const anyWarning = anySizeOneWarning(page);
 
         // Select Multi Node — check if warning feature is available
         await multiNodeRadio.click();
@@ -210,7 +213,7 @@ test.describe(
 
         // Switch to Single Node — warning should disappear
         await singleNodeRadio.click();
-        await expect(warningMessage).toBeHidden({ timeout: 5000 });
+        await expect(anyWarning).toBeHidden({ timeout: 5000 });
 
         // Switch back to Multi Node
         await multiNodeRadio.click();
@@ -257,7 +260,7 @@ test.describe(
         await expect(clusterSizeInput).toHaveValue('1');
 
         // Warning should NOT appear — Single Node is unaffected by this rule
-        const warningMessage = sizeOneWarning(page);
+        const warningMessage = anySizeOneWarning(page);
         await expect(warningMessage).toBeHidden({ timeout: 5000 });
       },
     );
@@ -284,7 +287,7 @@ test.describe(
       await expect(clusterSizeInput).toHaveValue('2');
 
       // Warning should NOT appear — the condition cluster_size === 1 is not met
-      const warningMessage = sizeOneWarning(page);
+      const warningMessage = anySizeOneWarning(page);
       await expect(warningMessage).toBeHidden({ timeout: 5000 });
     });
 
@@ -305,7 +308,7 @@ test.describe(
         // The cluster size remains at 1 and cannot be changed in this mode.
 
         // Warning should NOT appear — Single Node mode is unaffected regardless of size
-        const warningMessage = sizeOneWarning(page);
+        const warningMessage = anySizeOneWarning(page);
         await expect(warningMessage).toBeHidden({ timeout: 5000 });
       },
     );
