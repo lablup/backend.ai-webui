@@ -9,6 +9,7 @@
  PILOT-DECISION — Astryx `Slider` has no slot or per-mark styling, so a mark's
  `style` and the `warn` track tint are accepted and ignored.
 */
+import { FormItemInputContext } from '../form-engine';
 import {
   convertToBinaryUnit,
   toFixedFloorWithoutTrailingZeros,
@@ -23,7 +24,7 @@ import BAIDynamicUnitInputNumber, {
 import BAIFlex from './BAIFlex';
 import BAISlider from './BAISlider';
 import * as _ from 'lodash-es';
-import React, { useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 
 /**
  * antd's `SliderMarks`, restated locally (the antd type import is what kept
@@ -58,6 +59,11 @@ export interface BAIDynamicUnitInputNumberWithSliderProps extends BAIDynamicUnit
   inputMinWidth?: number;
   addonPrefix?: React.ReactNode;
   addonSuffix?: React.ReactNode;
+  /**
+   * Show the field's errors and warnings right under the number input. Give the
+   * `noStyle` Form.Item `help={false}` so they do not also bubble to its parent.
+   */
+  hasStatusUnderInput?: boolean;
 }
 const BAIDynamicUnitInputNumberWithSlider: React.FC<
   BAIDynamicUnitInputNumberWithSliderProps
@@ -72,8 +78,12 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
   addonPrefix,
   addonSuffix,
   defaultUnit,
+  hasStatusUnderInput,
   ...otherProps
 }) => {
+  const { errors = [], warnings = [] } = useContext(FormItemInputContext);
+  const hasStatusMessages =
+    hasStatusUnderInput && (errors.length > 0 || warnings.length > 0);
   const [value, setValue] = useControllableValue<string | undefined | null>(
     otherProps,
     {
@@ -143,6 +153,21 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
           addonPrefix={addonPrefix}
           addonSuffix={addonSuffix}
         />
+        {hasStatusMessages && (
+          // Form.Item's help style, without the role="alert" of Form.ErrorList.
+          <div className="uic-form-item__explain">
+            {_.map(errors, (message, i) => (
+              <div key={`e-${i}`} className="uic-form-item__explain-error">
+                {message}
+              </div>
+            ))}
+            {_.map(warnings, (message, i) => (
+              <div key={`w-${i}`} className="uic-form-item__explain-warning">
+                {message}
+              </div>
+            ))}
+          </div>
+        )}
       </BAIFlex>
       <BAIFlex
         direction="column"

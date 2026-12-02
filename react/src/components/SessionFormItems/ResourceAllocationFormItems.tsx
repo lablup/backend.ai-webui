@@ -710,6 +710,8 @@ const ResourceAllocationFormItems: React.FC<
                           <Form.Item
                             name={['resource', 'mem']}
                             noStyle
+                            // Shown under the number input instead (hasStatusUnderInput).
+                            help={false}
                             rules={[
                               {
                                 required: true,
@@ -817,6 +819,7 @@ const ResourceAllocationFormItems: React.FC<
                             ]}
                           >
                             <BAIDynamicUnitInputNumberWithSlider
+                              hasStatusUnderInput
                               defaultUnit="g"
                               max={resourceLimits.mem?.max}
                               min={resourceLimits.mem?.min}
