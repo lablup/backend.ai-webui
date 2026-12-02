@@ -294,10 +294,11 @@ and print the path instead.
 
 ### 6. Ask whether to cut a release
 
-Runs last, and only after step 5 posted the digest (with `--train`, after the
-kickoff reply too). Skip it when the post was declined at step 4 or failed at
-step 5, under `--auto`, or when the session cannot ask (no `AskUserQuestion`).
-Under `--dry-run`, print the candidates and stop.
+Runs last, after step 5 posted the digest (with `--train`, after the kickoff
+reply too) or, under `--dry-run`, wrote the preview; a dry run prints the
+candidates and the recommendation and stops there. Skip it when the post was
+declined at step 4 or failed at step 5, under `--auto`, or when the session
+cannot ask (no `AskUserQuestion`).
 
 **Candidates come from `create-release`, not from here.** Read the "If
 Arguments Not Provided" section of `.claude/skills/create-release/SKILL.md`
@@ -318,10 +319,14 @@ Read every number from that version-sorted list; plain `git tag -l` sorts
 **Pick the recommendation** among those candidates, the release this run was
 about:
 
-- `--train`: the train version's line. Write the version parsed from the
-  thread title (Train kickoff) literally into the command; no shell variable
-  carries it into this step.
-- otherwise, when `--to` is a release tag or `origin/X.Y`: that line;
+- `--train`: the train version's line (the version parsed from the thread
+  title in Train kickoff; no shell variable carries it into this step).
+  Before its freeze, recommend `X.Y.0-rc.0`, not `create-release`'s alpha: a
+  train exists to freeze. After it, the line's next rc.
+- otherwise, when `--to` is a release tag or `origin/X.Y`: that line's next
+  release. A line that already has a stable release takes the patch
+  `X.Y.Z+1`; naming the line this way is the "when asked" `create-release`
+  requires for a patch.
 - otherwise: what `create-release` itself recommends.
 
 Give it a one-line reason from the tag list only (e.g. "26.10 라인 최신 태그
