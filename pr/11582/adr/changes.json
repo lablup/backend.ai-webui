@@ -2,7 +2,7 @@
   "base": "main",
   "head": "refactor/gh-11566-login-without-shell",
   "baseSha": "2daf72630bf822d6d7b4918970261615f25c68b7",
-  "headSha": "8ac9df7d9bffaad44bf1cc644d4f5479465f8341",
+  "headSha": "79df5adf7510f778da7000fb8a7e2da11a56328d",
   "adrs": [
     {
       "id": "0048",

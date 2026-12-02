@@ -119,7 +119,7 @@ sequenceDiagram
 | Gzip bytes     | 0.88 MB | 0.68 MB             |
 
 - **Measured set**: `scripts/bundle-budget.mjs`는 `index.html`의 module script, 그것이 정적으로 import하는 모든 chunk, 모든 `modulepreload` link를 잰다. `.github/workflows/bundle-size.yml`의 `Login-page budget` step이 모든 PR에서 이를 실행한다.
-- **Gzip, not brotli**: 브라우저는 HTTPS에서만 `Accept-Encoding: br`을 보내므로, HTTP deployment가 보내는 것은 gzip이다. script는 nginx image가 실시간으로 압축하는 level 6(`gzip_comp_level 6`)으로 gzip을 재고, quality 11 brotli는 budget 없이 옆에 함께 보고한다.
+- **Gzip, not brotli**: 브라우저는 HTTPS에서만 `Accept-Encoding: br`을 보내므로, HTTP deployment가 보내는 것은 gzip이다. script는 gzip을 level 6으로 잰다. level 6은 zlib의 기본값이자 실시간 압축에서 흔히 쓰는 level이고(#11569의 nginx 설정이 이 값을 쓴다), 그래서 budget은 실시간으로 압축하는 deployment가 실제로 전송하는 양을 반영한다. level 9로 재면 이 양을 실제보다 작게 잡는다. quality 11 brotli는 budget 없이 옆에 함께 보고한다.
 - **Shell report**: script는 로그인 set 밖에 있는 shell의 chunk를 출력하고 budget은 걸지 않는다.
 - **Raising a budget**: budget을 올리는 PR은 증가를 설명하는 chunk report(`VITE_CHUNK_REPORT=<file> vite build`)를 보인다.
 

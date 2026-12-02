@@ -119,7 +119,7 @@ sequenceDiagram
 | Gzip bytes     | 0.88 MB | 0.68 MB             |
 
 - **Measured set**: `scripts/bundle-budget.mjs` takes the module script in `index.html`, every chunk it imports statically, and every `modulepreload` link. The `Login-page budget` step of `.github/workflows/bundle-size.yml` runs it on every PR.
-- **Gzip, not brotli**: Browsers send `Accept-Encoding: br` only over HTTPS, so gzip is what an HTTP deployment sends. The script measures it at level 6, what the nginx image serves on the fly (`gzip_comp_level 6`), and reports brotli at quality 11 beside it without a budget.
+- **Gzip, not brotli**: Browsers send `Accept-Encoding: br` only over HTTPS, so gzip is what an HTTP deployment sends. The script measures it at level 6, zlib's default and the usual level for compressing on the fly (the nginx configuration in #11569 sets it), so the budget reflects what such a deployment transfers; level 9 would understate it. It reports brotli at quality 11 beside it without a budget.
 - **Shell report**: The script prints the shell's chunks beyond the login set and does not budget them.
 - **Raising a budget**: A PR that raises one shows a chunk report (`VITE_CHUNK_REPORT=<file> vite build`) that explains the growth.
 
