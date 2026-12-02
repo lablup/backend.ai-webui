@@ -53,6 +53,17 @@ const PANE_NO_CONTAINER_BLEED = {
   '--container-padding-inline-start': '0px',
   '--container-padding-inline-end': '0px',
 } as CSSProperties;
+// The row bleeds over the body's inline-end padding so the pane's scrollbar sits
+// on the dialog edge; the pane takes that padding back inside its scrollport.
+// The width is captured here because the pane zeroes the variable it comes from.
+const ROW_BLEED_INLINE_END = {
+  '--user-settings-pane-inset-end': 'var(--container-padding-inline-end, 0px)',
+  marginInlineEnd: 'calc(-1 * var(--container-padding-inline-end, 0px))',
+} as CSSProperties;
+const PANE_STYLE: CSSProperties = {
+  ...PANE_NO_CONTAINER_BLEED,
+  paddingInlineEnd: 'var(--user-settings-pane-inset-end)',
+};
 
 const NAV_PANEL_WIDTH = 240;
 
@@ -182,7 +193,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
     >
       {/* `BAIModal` already owns the dialog's one `Layout`, so the rail is a
           stack beside the pane rather than a second `LayoutPanel`. */}
-      <HStack height="100%" align="stretch">
+      <HStack height="100%" align="stretch" style={ROW_BLEED_INLINE_END}>
         {isNarrow ? null : (
           <>
             <VStack
@@ -201,7 +212,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
           isScrollable
           paddingInlineStart={isNarrow ? 0 : 4}
           paddingBlockEnd={2}
-          style={PANE_NO_CONTAINER_BLEED}
+          style={PANE_STYLE}
         >
           {showNavOnly ? categoryNav : null}
           {/* Hidden rather than unmounted below `md` while the rail shows: the
