@@ -53,9 +53,7 @@ const PANE_NO_CONTAINER_BLEED = {
   '--container-padding-inline-start': '0px',
   '--container-padding-inline-end': '0px',
 } as CSSProperties;
-// The row bleeds over the body's inline-end padding so the pane's scrollbar sits
-// on the dialog edge; the pane takes that padding back inside its scrollport.
-// The width is captured here because the pane zeroes the variable it comes from.
+// Captured on the row because the pane zeroes `--container-padding-inline-end`.
 const ROW_BLEED_INLINE_END = {
   '--user-settings-pane-inset-end': 'var(--container-padding-inline-end, 0px)',
   marginInlineEnd: 'calc(-1 * var(--container-padding-inline-end, 0px))',
