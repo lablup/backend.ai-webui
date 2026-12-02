@@ -944,7 +944,7 @@ const ANTD_HOVER_PARITY = {
   tooltip: {
     base: {
       backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
-      color: '#FFFFFF',
+      color: 'var(--color-text-primary)',
       // Pin the alignment so the bubble never inherits `text-align` from its
       // trigger's context — a `<button>` trigger (SegmentedControl) leaks its
       // UA-default `center` down to the popover text. FR-3537.
@@ -958,11 +958,17 @@ const ANTD_HOVER_PARITY = {
       '--color-neutral': 'rgba(255,255,255,0.16)',
       '--color-border-emphasized': 'rgba(255,255,255,0.35)',
       '--color-text-secondary': 'rgba(255,255,255,0.85)',
-      // Content on the bubble (BAIText, its `code` box) reads the app-surface
-      // tokens, which are dark-on-light in light mode. #11538.
+      // Content on the bubble (BAIText, its `code` box, icons, ghost buttons)
+      // reads the app-surface tokens, dark-on-light in light mode. #11538.
       '--color-text-primary': '#FFFFFF',
-      '--color-background-muted': 'rgba(255,255,255,0.16)',
-      '--color-border': 'rgba(255,255,255,0.35)',
+      '--color-text-disabled': 'rgba(255,255,255,0.25)',
+      '--color-icon-primary': '#FFFFFF',
+      '--color-icon-secondary': 'rgba(255,255,255,0.45)',
+      '--color-icon-disabled': 'rgba(255,255,255,0.25)',
+      '--color-overlay-hover': 'rgba(255,255,255,0.08)',
+      '--color-overlay-pressed': 'rgba(255,255,255,0.18)',
+      '--color-background-muted': 'var(--color-neutral)',
+      '--color-border': 'var(--color-border-emphasized)',
     },
   },
   // antd's `.ant-tabs-tab:hover` recolours the LABEL and paints no background.

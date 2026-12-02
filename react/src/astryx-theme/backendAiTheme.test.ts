@@ -162,6 +162,32 @@ describe('backendAiTheme', () => {
     );
   });
 
+  describe('tooltip content reads the inverted bubble (#11538, FR-3726)', () => {
+    // The bubble is dark in both schemes, so every neutral token content on it
+    // reads must be the light-on-dark value; a lost override only renames the
+    // theme, which regenerating the artifacts makes green again.
+    const base = brandTheme.components?.tooltip?.base as
+      Record<string, string> | undefined;
+
+    it.each([
+      ['--color-text-primary', '#FFFFFF'],
+      ['--color-text-secondary', 'rgba(255,255,255,0.85)'],
+      ['--color-text-disabled', 'rgba(255,255,255,0.25)'],
+      ['--color-icon-primary', '#FFFFFF'],
+      ['--color-icon-secondary', 'rgba(255,255,255,0.45)'],
+      ['--color-icon-disabled', 'rgba(255,255,255,0.25)'],
+      ['--color-overlay-hover', 'rgba(255,255,255,0.08)'],
+      ['--color-overlay-pressed', 'rgba(255,255,255,0.18)'],
+      ['--color-neutral', 'rgba(255,255,255,0.16)'],
+      ['--color-border-emphasized', 'rgba(255,255,255,0.35)'],
+      ['--color-background-muted', 'var(--color-neutral)'],
+      ['--color-border', 'var(--color-border-emphasized)'],
+      ['color', 'var(--color-text-primary)'],
+    ] as const)('pins %s', (prop, value) => {
+      expect(base?.[prop]).toBe(value);
+    });
+  });
+
   describe('theme name numbering', () => {
     it('is deterministic and encodes rev/family/role', () => {
       const name = computeThemeName(shippedOptions);
