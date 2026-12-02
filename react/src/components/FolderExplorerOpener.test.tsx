@@ -10,7 +10,7 @@ import FolderExplorerOpener, {
 } from './FolderExplorerOpener';
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense, startTransition } from 'react';
 import {
   Link,
@@ -86,7 +86,7 @@ const renderOpener = () => {
   ]);
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
 };
