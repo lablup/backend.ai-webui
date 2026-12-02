@@ -10,10 +10,10 @@
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
 
- It renders its Form.Item's errors and warnings right under the number input,
- below the input/slider row so the slider stays centred on the input. Give the
- item (or the labelled parent of a `noStyle` item) `help=""` so they do not show
- twice; `""` hides the item's own list but keeps its error status.
+ It shows its Form.Item's errors and warnings under the number input, below the
+ input/slider row so the slider stays centred on the input. That copy is
+ aria-hidden; the CSS hides the item's own list visually and leaves it to
+ assistive tech.
 */
 import { FormItemInputContext } from '../form-engine';
 import useControllableState_deprecated from '../hooks/useControllableState';
@@ -339,8 +339,8 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
         // Same 2:3 split as the row above, so the messages sit under the input.
         <BAIFlex direction="row" gap={'md'} align="start">
           <div
-            // Form.Item's help style, without the role="alert" of Form.ErrorList.
-            className="uic-form-item__explain"
+            className="uic-form-item__explain bai-input-slider__explain"
+            aria-hidden="true"
             style={{ flex: 2, minWidth: inputContainerMinWidth }}
           >
             {_.map(errors, (message, i) => (

@@ -160,13 +160,12 @@ describe('InputNumberWithSlider addons', () => {
 });
 
 describe('InputNumberWithSlider status under the input', () => {
-  it('shows the item warning once, under the input row, and keeps the item status', async () => {
+  it('copies the item warning under the input row and leaves the item its list and status', async () => {
     const { container } = render(
       <Form initialValues={{ size: 1 }}>
         <Form.Item
           label="Cluster size"
           name="size"
-          help=""
           rules={[
             {
               warningOnly: true,
@@ -180,16 +179,22 @@ describe('InputNumberWithSlider status under the input', () => {
     );
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /increment/i }));
-    const notes = await screen.findAllByText('size-one-note');
-    expect(notes).toHaveLength(1);
+    await screen.findAllByText('size-one-note');
+    const copy = container.querySelector('.bai-input-slider__explain');
+    expect(copy).toHaveTextContent('size-one-note');
+    expect(copy).toHaveAttribute('aria-hidden', 'true');
     // Outside the input/slider row, so the slider stays centred on the input.
     const row = screen
       .getByRole('slider')
       .closest('div:has([role="spinbutton"])');
-    expect(row).not.toBeNull();
-    expect(row!.contains(notes[0])).toBe(false);
+    expect(row!.contains(copy)).toBe(false);
+    // The item keeps its own list (hidden by CSS, read by assistive tech).
+    const item = container.querySelector('.uic-form-item');
     expect(
-      container.querySelector('.uic-form-item')?.getAttribute('data-status'),
-    ).toBe('warning');
+      item?.querySelector(
+        '.uic-form-item__additional > .uic-form-item__explain',
+      ),
+    ).toHaveTextContent('size-one-note');
+    expect(item).toHaveAttribute('data-status', 'warning');
   });
 });

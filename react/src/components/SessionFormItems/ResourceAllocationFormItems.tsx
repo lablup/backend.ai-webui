@@ -580,8 +580,6 @@ const ResourceAllocationFormItems: React.FC<
                 {resourceSlotsInRG?.cpu && (
                   <Form.Item
                     name={['resource', 'cpu']}
-                    // InputNumberWithSlider shows the messages under its input; "" keeps the item's status.
-                    help=""
                     hidden={!loginConfig.allowCustomResourceAllocation}
                     // initialValue={0}
                     label={
@@ -943,8 +941,6 @@ const ResourceAllocationFormItems: React.FC<
                     return (
                       <Form.Item
                         name={['resource', 'accelerator']}
-                        // InputNumberWithSlider shows the messages under its input; "" keeps the item's status.
-                        help=""
                         label={t(`session.launcher.AIAccelerator`)}
                         tooltip={{
                           placement: 'right',
@@ -1325,12 +1321,7 @@ const ResourceAllocationFormItems: React.FC<
         </Form.Item>
       )}
       {!hideClusterFormItems && (
-        <Form.Item
-          label={t('session.launcher.ClusterMode')}
-          required
-          // The cluster size field shows its messages under its own input.
-          help=""
-        >
+        <Form.Item label={t('session.launcher.ClusterMode')} required>
           <VStack gap={5} align="stretch">
             <Form.Item name={'cluster_mode'} required noStyle>
               <ClusterModeSegmented

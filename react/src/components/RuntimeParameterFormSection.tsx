@@ -397,8 +397,6 @@ const ParameterControl: React.FC<ParameterControlProps> = ({
       return (
         <Form.Item
           name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-          // InputNumberWithSlider shows the messages under its input; "" keeps the item's status.
-          help=""
           label={label}
           tooltip={tooltip}
           style={formItemStyle}
