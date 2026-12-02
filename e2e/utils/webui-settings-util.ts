@@ -188,8 +188,8 @@ export const WEBUI_SETTING_ROWS: ReadonlyArray<WebUISettingRow> = [
     'pipeline',
     'frontendEndpoint',
   ]),
-  row('manualUrl', 'domain', 'string', 'menu', null),
-  row('manualRootUrl', 'public', 'string', 'menu', null),
+  row('manualUrl', 'public', 'string', 'menu', null),
+  row('isManualUrlFixed', 'public', 'boolean', 'menu'),
 
   // Downloads.
   row('allowAppDownloadPanel', 'domain', 'boolean', 'downloads'),

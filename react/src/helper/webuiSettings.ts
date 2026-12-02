@@ -317,9 +317,9 @@ export const WEBUI_SETTING_DEFINITIONS: ReadonlyArray<WebUISettingDefinition> =
     def('showAgentNetworkStats', 'domain', 'boolean', 'menu'),
     def('enableReservoir', 'domain', 'boolean', 'menu'),
     def('fasttrackEndpoint', 'domain', 'string', 'menu'),
-    def('manualUrl', 'domain', 'string', 'menu'),
-    // The Assistant reads this origin's pages into its prompt, so only superadmins write it.
-    def('manualRootUrl', 'public', 'string', 'menu'),
+    // The Assistant reads the manual from `manualUrl` into its prompt, so only superadmins write it.
+    def('manualUrl', 'public', 'string', 'menu'),
+    def('isManualUrlFixed', 'public', 'boolean', 'menu'),
 
     // Downloads.
     def('allowAppDownloadPanel', 'domain', 'boolean', 'downloads'),

@@ -5,6 +5,7 @@
 import {
   linkManualReferences,
   buildAssistantSystemPrompt,
+  buildToolSystemPrompt,
   mergeExcerpts,
   parseManualTarget,
   tidyReferenceLinks,
@@ -56,6 +57,22 @@ describe('buildAssistantSystemPrompt', () => {
     });
     expect(prompt).toContain('The manual is not available right now.');
     expect(prompt).not.toContain('No manual section matched');
+  });
+
+  it('gives a fixed manual address to link instead of excerpts', () => {
+    const fixed = 'https://intra.example.com/manual.pdf';
+    const prompt = buildAssistantSystemPrompt({
+      basePrompt: 'p',
+      page: { path: '/data', manualURL: fixed, isManualFixed: true },
+      excerpts: null,
+      manualBaseURL: '',
+    });
+    expect(prompt).toContain(`Manual: ${fixed} (`);
+    expect(prompt).not.toContain('Manual page:');
+    expect(prompt).toContain(
+      'This installation provides no searchable manual.',
+    );
+    expect(prompt).not.toContain('not available right now');
   });
 
   it('truncates long excerpts', () => {
@@ -218,5 +235,27 @@ describe('manual excerpt states in the prompt', () => {
     const prompt = build(null, undefined);
     expect(prompt).toContain('The manual is not available right now.');
     expect(prompt).not.toContain('### [1]');
+  });
+});
+
+describe('buildToolSystemPrompt', () => {
+  it('names the manual page of the route', () => {
+    expect(
+      buildToolSystemPrompt('p', {
+        path: '/data',
+        manualURL: `${base}vfolder.html`,
+      }),
+    ).toContain(`Manual page: ${base}vfolder.html`);
+  });
+
+  it('names a fixed manual address as one that cannot be searched', () => {
+    const prompt = buildToolSystemPrompt('p', {
+      path: '/data',
+      manualURL: 'https://intra.example.com/manual.pdf',
+      isManualFixed: true,
+    });
+    expect(prompt).toContain(
+      'Manual: https://intra.example.com/manual.pdf (the user manual of this installation; it cannot be searched',
+    );
   });
 });

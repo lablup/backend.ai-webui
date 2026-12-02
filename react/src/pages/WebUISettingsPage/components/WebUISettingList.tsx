@@ -4,7 +4,6 @@
  */
 import { App } from '../../../app-shim';
 import AnnouncementEditModal from '../../../components/AnnouncementEditModal';
-import { useCurrentLanguage } from '../../../components/DefaultProviders';
 import type { SettingItemProps } from '../../../components/SettingItem';
 import SettingList, {
   type SettingGroup,
@@ -25,11 +24,7 @@ import {
 } from '../../../helper/webuiSettings';
 import { useCurrentDomainValue } from '../../../hooks';
 import type { AppConfigUpdate } from '../../../hooks/useAppConfig';
-import {
-  buildHostedManualBaseURL,
-  HOSTED_MANUAL_ROOT,
-  resolveManualRoot,
-} from '../../../hooks/useHelpURL';
+import { HOSTED_MANUAL_ROOT } from '../../../hooks/useHelpURL';
 import { setEffectiveWebUISettings } from '../../../hooks/useWebUIConfig';
 import MenuKeySelector from './MenuKeySelector';
 import PluginPathInput from './PluginPathInput';
@@ -122,7 +117,6 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
   const { modal, message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const labels = useWebUISettingLabels();
-  const [lang] = useCurrentLanguage();
   const store = useStore();
 
   const baseState = getDefaultLoginConfig();
@@ -167,16 +161,6 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
     readWebUISettingFromState(baseState, definition);
   const valueOf = (definition: WebUISettingDefinition) =>
     shownValueOf(values, definition);
-
-  // Shown in the unset User manual URL field: the address help opens by default.
-  const manualRootValue = values.manualRootUrl;
-  const hostedManualBaseURL = buildHostedManualBaseURL(
-    globalThis.packageVersion ?? '',
-    lang,
-    resolveManualRoot(
-      typeof manualRootValue === 'string' ? manualRootValue : undefined,
-    ),
-  );
 
   const show = (next: WebUISettingsDocument) => {
     store.set(sessionValuesAtom, next);
@@ -369,6 +353,17 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
       case 'boolean':
         return {
           ...base,
+          description:
+            current === true && label.notice ? (
+              <>
+                {label.description}
+                <Text display="block" color="secondary">
+                  {label.notice}
+                </Text>
+              </>
+            ) : (
+              label.description
+            ),
           type: 'checkbox',
           defaultValue: rowDefault as boolean,
           value: current as boolean,
@@ -427,14 +422,10 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
                 label={label.title}
                 isLabelHidden
                 data-testid={`webui-setting-${definition.key}-input`}
-                placeholder={
-                  definition.key === 'manualRootUrl'
-                    ? HOSTED_MANUAL_ROOT
-                    : undefined
-                }
+                // An empty manual URL hides help, so the unset field shows the hosted root instead.
                 defaultValue={String(
                   current ??
-                    (definition.key === 'manualUrl' ? hostedManualBaseURL : ''),
+                    (definition.key === 'manualUrl' ? HOSTED_MANUAL_ROOT : ''),
                 )}
                 onCommit={(raw) => {
                   const value = raw.trim();
@@ -442,7 +433,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
                   if (
                     definition.key === 'manualUrl' &&
                     current === null &&
-                    value === hostedManualBaseURL
+                    value === HOSTED_MANUAL_ROOT
                   ) {
                     return;
                   }

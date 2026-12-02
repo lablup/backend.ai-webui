@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 export interface WebUISettingLabel {
   title: string;
   description: string;
+  /** Shown under the description while a checkbox is on. */
+  notice?: string;
 }
 
 /** Literal `t()` calls so the search index can find every setting. */
@@ -211,9 +213,12 @@ export const useWebUISettingLabels = (): {
         title: t('webuiSettings.ManualUrl'),
         description: t('webuiSettings.DescManualUrl'),
       },
-      manualRootUrl: {
-        title: t('webuiSettings.ManualRootUrl'),
-        description: t('webuiSettings.DescManualRootUrl'),
+      isManualUrlFixed: {
+        title: t('webuiSettings.IsManualUrlFixed'),
+        description: t('webuiSettings.DescIsManualUrlFixed'),
+        notice: t('webuiSettings.ManualUrlFixedAssistantNotice', {
+          assistant: t('userSettings.WebUIAssistant'),
+        }),
       },
       allowAppDownloadPanel: {
         title: t('webuiSettings.AllowAppDownloadPanel'),

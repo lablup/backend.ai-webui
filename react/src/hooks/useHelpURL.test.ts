@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const effective = vi.hoisted(() => ({
   manualUrl: null as string | null,
-  manualRootUrl: '',
+  isManualUrlFixed: false,
 }));
 const route = vi.hoisted(() => ({
   menuKey: '',
@@ -56,26 +56,33 @@ describe('buildHostedManualBaseURL', () => {
 describe('resolveManualRoot', () => {
   it('uses the hosted site when unset or empty', () => {
     for (const value of [undefined, null, '', '   ']) {
-      expect(resolveManualRoot(value)).toBe(HOSTED_MANUAL_ROOT);
+      expect(resolveManualRoot(value, false)).toBe(HOSTED_MANUAL_ROOT);
+      expect(resolveManualRoot(value, true)).toBe(HOSTED_MANUAL_ROOT);
     }
   });
 
-  it('uses a mirror root with or without a trailing slash', () => {
-    expect(resolveManualRoot('https://intra.example.com/manual')).toBe(
+  it('uses the URL as the root with or without a trailing slash', () => {
+    expect(resolveManualRoot('https://intra.example.com/manual', false)).toBe(
       'https://intra.example.com/manual',
     );
-    expect(resolveManualRoot(' http://10.0.0.5:8080/manual/// ')).toBe(
+    expect(resolveManualRoot(' http://10.0.0.5:8080/manual/// ', false)).toBe(
       'http://10.0.0.5:8080/manual',
     );
-    expect(resolveManualRoot('https://intra.example.com/')).toBe(
+    expect(resolveManualRoot('https://intra.example.com/', false)).toBe(
       'https://intra.example.com',
     );
   });
 
-  it('drops the query and fragment of a mirror root', () => {
-    expect(resolveManualRoot('https://intra.example.com/manual/?a=1#b')).toBe(
-      'https://intra.example.com/manual',
-    );
+  it('drops the query and fragment of the root', () => {
+    expect(
+      resolveManualRoot('https://intra.example.com/manual/?a=1#b', false),
+    ).toBe('https://intra.example.com/manual');
+  });
+
+  it('has no root when the URL is a fixed page', () => {
+    expect(
+      resolveManualRoot('https://intra.example.com/manual.pdf', true),
+    ).toBe(null);
   });
 
   it('keeps the hosted site for exactly the values System Settings diagnostics flag', () => {
@@ -87,48 +94,64 @@ describe('resolveManualRoot', () => {
       'https://user@intra.example.com/manual',
       'https://intra.example.com/manual',
     ]) {
-      const usesValue = resolveManualRoot(value) !== HOSTED_MANUAL_ROOT;
       const flagged =
-        checkSettingUrls({ ...getDefaultLoginConfig(), manualRootUrl: value })
+        checkSettingUrls({ ...getDefaultLoginConfig(), manualUrl: value })
           .length > 0;
-      expect(usesValue, value).toBe(!flagged);
+      for (const isFixed of [false, true]) {
+        const usesValue =
+          resolveManualRoot(value, isFixed) !== HOSTED_MANUAL_ROOT;
+        expect(usesValue, value).toBe(!flagged);
+      }
     }
   });
 });
 
 describe('resolveHelpURL', () => {
-  const hosted = `${HOSTED_MANUAL_ROOT}/26.10/en/session_page.html`;
+  const page = `${HOSTED_MANUAL_ROOT}/26.10/en/session_page.html`;
 
-  it('opens the hosted page when no manual URL is set', () => {
-    expect(resolveHelpURL(null, hosted)).toBe(hosted);
+  it('opens the manual page when no manual URL is set, fixed or not', () => {
+    expect(resolveHelpURL(null, false, page)).toBe(page);
+    expect(resolveHelpURL(null, true, page)).toBe(page);
   });
 
-  it('hides help when the manual URL is empty', () => {
-    expect(resolveHelpURL('', hosted)).toBeNull();
-    expect(resolveHelpURL('   ', hosted)).toBeNull();
+  it('hides help when the manual URL is empty, fixed or not', () => {
+    for (const isFixed of [false, true]) {
+      expect(resolveHelpURL('', isFixed, page)).toBeNull();
+      expect(resolveHelpURL('   ', isFixed, page)).toBeNull();
+    }
   });
 
-  it('opens a configured URL as is', () => {
+  it('opens the manual page under a root URL', () => {
+    expect(resolveHelpURL('https://docs.example.com/manual', false, page)).toBe(
+      page,
+    );
+  });
+
+  it('opens a fixed URL as is', () => {
     expect(
-      resolveHelpURL(' https://docs.example.com/manual?lang=ko#top ', hosted),
+      resolveHelpURL(
+        ' https://docs.example.com/manual?lang=ko#top ',
+        true,
+        page,
+      ),
     ).toBe('https://docs.example.com/manual?lang=ko#top');
   });
 
-  it('keeps the hosted page for a value that is not an http(s) URL', () => {
-    expect(resolveHelpURL('docs.example.com', hosted)).toBe(hosted);
-    expect(resolveHelpURL('javascript:alert(1)', hosted)).toBe(hosted);
+  it('keeps the manual page for a fixed value that is not an http(s) URL', () => {
+    expect(resolveHelpURL('docs.example.com', true, page)).toBe(page);
+    expect(resolveHelpURL('javascript:alert(1)', true, page)).toBe(page);
   });
 
-  it('keeps the hosted page for a URL that carries a user name or password', () => {
+  it('keeps the manual page for a fixed URL that carries a user name or password', () => {
     for (const value of [
       'https://user:secret@docs.example.com',
       'https://user@docs.example.com/manual',
     ]) {
-      expect(resolveHelpURL(value, hosted), value).toBe(hosted);
+      expect(resolveHelpURL(value, true, page), value).toBe(page);
     }
   });
 
-  it('accepts exactly the values System Settings diagnostics accept', () => {
+  it('accepts exactly the fixed values System Settings diagnostics accept', () => {
     for (const value of [
       'https:docs.example.com',
       'http://a b',
@@ -137,7 +160,7 @@ describe('resolveHelpURL', () => {
       'https://user:secret@docs.example.com',
       'https://docs.example.com/manual',
     ]) {
-      const usesValue = resolveHelpURL(value, hosted) !== hosted;
+      const usesValue = resolveHelpURL(value, true, page) !== page;
       const flagged =
         checkSettingUrls({ ...getDefaultLoginConfig(), manualUrl: value })
           .length > 0;
@@ -151,7 +174,7 @@ describe('useHelpURL', () => {
   afterEach(() => {
     globalThis.packageVersion = originalVersion;
     effective.manualUrl = null;
-    effective.manualRootUrl = '';
+    effective.isManualUrlFixed = false;
     route.menuKey = '';
     route.scope = 'project';
   });
@@ -175,15 +198,9 @@ describe('useHelpURL', () => {
     expect(result.current).toBe(`${HOSTED_MANUAL_ROOT}/26.10/ko/${path}`);
   });
 
-  it('reads manualUrl from the effective login config', () => {
-    effective.manualUrl = 'https://docs.example.com/manual';
-    const { result } = renderHook(() => useHelpURL());
-    expect(result.current).toBe('https://docs.example.com/manual');
-  });
-
-  it('opens the route page under the mirror root, with version and language', () => {
+  it('opens the route page under the manual URL, with version and language', () => {
     globalThis.packageVersion = '26.10.1';
-    effective.manualRootUrl = 'https://intra.example.com/manual/';
+    effective.manualUrl = 'https://intra.example.com/manual/';
     route.menuKey = 'admin-dashboard';
     route.scope = 'admin';
     const { result } = renderHook(() => useHelpURL());
@@ -192,23 +209,26 @@ describe('useHelpURL', () => {
     );
   });
 
-  it('keeps the hosted manual for a mirror root that is not an http(s) URL', () => {
+  it('opens a fixed manual URL on every route', () => {
+    effective.manualUrl = 'https://docs.example.com/fixed';
+    effective.isManualUrlFixed = true;
+    expect(renderHook(() => useHelpURL()).result.current).toBe(
+      'https://docs.example.com/fixed',
+    );
+    route.menuKey = 'admin-dashboard';
+    route.scope = 'admin';
+    expect(renderHook(() => useHelpURL()).result.current).toBe(
+      'https://docs.example.com/fixed',
+    );
+  });
+
+  it('keeps the hosted manual for a manual URL that is not an http(s) URL', () => {
     globalThis.packageVersion = '26.10.1';
-    effective.manualRootUrl = 'intra.example.com/manual';
+    effective.manualUrl = 'intra.example.com/manual';
     const { result } = renderHook(() => useHelpURL());
     expect(result.current?.startsWith(`${HOSTED_MANUAL_ROOT}/26.10/ko/`)).toBe(
       true,
     );
-  });
-
-  it('lets manualUrl decide over the mirror root', () => {
-    effective.manualRootUrl = 'https://intra.example.com/manual';
-    effective.manualUrl = 'https://docs.example.com/fixed';
-    expect(renderHook(() => useHelpURL()).result.current).toBe(
-      'https://docs.example.com/fixed',
-    );
-    effective.manualUrl = '';
-    expect(renderHook(() => useHelpURL()).result.current).toBeNull();
   });
 
   it('gives no opener when the manual URL is empty', () => {
@@ -223,7 +243,7 @@ describe('useManualBaseURL', () => {
   afterEach(() => {
     globalThis.packageVersion = originalVersion;
     effective.manualUrl = null;
-    effective.manualRootUrl = '';
+    effective.isManualUrlFixed = false;
   });
 
   it('points the WebUI Assistant at the hosted manual by default', () => {
@@ -235,13 +255,19 @@ describe('useManualBaseURL', () => {
     });
   });
 
-  it('follows the mirror root, whatever manualUrl says', () => {
+  it('follows the manual URL as the root', () => {
     globalThis.packageVersion = '26.11.0-rc.1';
-    effective.manualRootUrl = 'https://intra.example.com/manual';
-    effective.manualUrl = '';
+    effective.manualUrl = 'https://intra.example.com/manual';
     const { result } = renderHook(() => useManualBaseURL());
     expect(result.current.baseURL).toBe(
       'https://intra.example.com/manual/next/ko/',
     );
+  });
+
+  it('has no manual to read when the manual URL is fixed', () => {
+    effective.manualUrl = 'https://intra.example.com/manual.pdf';
+    effective.isManualUrlFixed = true;
+    const { result } = renderHook(() => useManualBaseURL());
+    expect(result.current.baseURL).toBeNull();
   });
 });

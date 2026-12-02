@@ -82,14 +82,12 @@ describe('checkSettingUrls', () => {
         appDownloadUrl: 'ftp://x',
         fasttrackEndpoint: 'nope',
         manualUrl: 'docs.example.com',
-        manualRootUrl: 'docs.example.com/manual',
       }),
     );
     expect(results.map((r) => r.id)).toEqual([
       'settings-invalid-url-appDownloadUrl',
       'settings-invalid-url-fasttrackEndpoint',
       'settings-invalid-url-manualUrl',
-      'settings-invalid-url-manualRootUrl',
     ]);
     expect(results[1].interpolationValues).toEqual({ value: 'nope' });
   });
@@ -101,16 +99,6 @@ describe('checkSettingUrls', () => {
     expect(results).toHaveLength(1);
     expect(results[0].id).toBe('settings-url-credentials-manualUrl');
     expect(results[0].titleKey).toBe('diagnostics.SettingUrlWithCredentials');
-    expect(results[0].interpolationValues).toBeUndefined();
-  });
-
-  it('flags a manual mirror root with a user name or password', () => {
-    const results = checkSettingUrls(
-      state({ manualRootUrl: 'https://user:secret@intra.example.com/manual' }),
-    );
-    expect(results.map((r) => r.id)).toEqual([
-      'settings-url-credentials-manualRootUrl',
-    ]);
     expect(results[0].interpolationValues).toBeUndefined();
   });
 

@@ -50,7 +50,7 @@ flowchart LR
 
 - **Base URL**: `useManualBaseURL` in `react/src/hooks/useHelpURL.ts` returns `https://webui.docs.backend.ai/<version>/<lang>/`. `<version>` is `next` for a prerelease build and `major.minor` for a release, and `<lang>` is one of `DOCS_LANGUAGES` with `en` as the fallback.
 - **One base for everything**: The Assistant fetches the search index and the pages from that base, and the reference links it writes point at `<slug>.html#<anchor>` under the same base.
-- **Out of scope**: A configurable docs root for installations that host the manual themselves.
+- **Self-hosted copy (#11570)**: When the System Settings key `manualUrl` holds an http(s) URL, it replaces `https://webui.docs.backend.ai` as the root. With `isManualUrlFixed` on, the URL is a single page instead: the base is `null`, the Assistant loads no manual and answers without excerpts, and the prompt names that URL as the manual to link.
 
 ### 2. The site's search index picks three pages
 

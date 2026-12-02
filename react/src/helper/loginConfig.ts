@@ -111,10 +111,10 @@ export interface LoginConfigState {
   blockList: string[];
   inactiveList: string[];
   fasttrackEndpoint: string;
-  /** Page the help button opens: `null` = the hosted manual page, `''` hides help. */
+  /** Root of a copy of the manual (`null` = the hosted site, `''` hides help). */
   manualUrl: string | null;
-  /** Root of a mirror of the hosted manual; `''` = the hosted site. */
-  manualRootUrl: string;
+  /** `manualUrl` opens as is on every page, and the Assistant reads no manual. */
+  isManualUrlFixed: boolean;
   allowCustomModelDefinitionPath: boolean;
   pluginPages: string[];
   loginPlugin: string;
@@ -187,7 +187,7 @@ export function getDefaultLoginConfig(): LoginConfigState {
     inactiveList: [],
     fasttrackEndpoint: '',
     manualUrl: null,
-    manualRootUrl: '',
+    isManualUrlFixed: false,
     allowCustomModelDefinitionPath: true,
     pluginPages: [],
     loginPlugin: '',
