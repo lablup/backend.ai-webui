@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Storage Folders" />
   <meta name="twitter:description" content="Backend.AI supports dedicated storage to preserve user's files." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storage Folders","inLanguage":"en","description":"Backend.AI supports dedicated storage to preserve user's files.","dateModified":"2026-12-01T13:04:21.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storage Folders","inLanguage":"en","description":"Backend.AI supports dedicated storage to preserve user's files.","dateModified":"2026-12-02T05:26:34.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (61db805)">v26.11.0-alpha.0 (61db805)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3532483)">v26.11.0-alpha.0 (3532483)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -243,22 +243,23 @@ folder list.</p>
 <h2 data-bai-block="9" id="vfolder-create-storage-folder">Create storage folder<a class="hash-link" href="#vfolder-create-storage-folder" aria-label="Direct link to Create storage folder">#</a></h2>
 <p data-bai-block="10">To create a new folder, click <code>Create Folder</code> on the Data page. Fill in the fields in
 the creation dialog as follows:</p>
-<p><figure data-bai-block="11" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="888" /><figcaption>Figure 14.3</figcaption></figure>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1352" /><figcaption>Figure 14.3</figcaption></figure>
 </p>
 <p data-bai-block="12">The meaning of each field in the creation dialog is as follows.</p>
 <ul>
-<li data-bai-block="13"><p><strong>Folder name</strong>: The name of the folder (up to 64 characters).</p>
+<li data-bai-block="13"><p><strong>Folder name</strong>: The name of the folder (up to 64 characters). It cannot start with a dot (<code>.</code>).</p>
 </li>
 <li data-bai-block="14"><p><strong>Usage Mode</strong>: Set the purpose of the folder.</p>
 <ul>
 <li data-bai-block="15">General: Defines a folder for storing various data in a general-purpose manner.</li>
 <li data-bai-block="16">Models: Defines a folder specialized for model serving and management. If this mode is selected, it is also possible to toggle the folder&#39;s copy availability.</li>
-<li data-bai-block="17">Auto Mount: Folders automatically mounted when a session is created. If selected, the folder name must start with a dot (&#39;.&#39;). This mode is offered only in your personal project.</li>
 </ul>
 </li>
-<li data-bai-block="18"><p><strong>Location</strong>: Select the storage host where the folder will be created. If there are multiple hosts, choose one. An indicator will show if there is enough available space.</p>
+<li data-bai-block="17"><p><strong>Location</strong>: Select the storage host where the folder will be created. If there are multiple hosts, choose one. An indicator will show if there is enough available space.</p>
 </li>
-<li data-bai-block="19"><p><strong>Cloneable</strong>: Shown only when you select usage mode to &quot;Model&quot;. Select whether the vfolder you are creating should be cloneable.</p>
+<li data-bai-block="18"><p><strong>Cloneable</strong>: Shown only when you select usage mode to &quot;Model&quot;. Select whether the vfolder you are creating should be cloneable.</p>
+</li>
+<li data-bai-block="19"><p><strong>Auto-mount settings</strong>: Turn this on to mount the folder into every session created in the project — or, for a folder in your personal project, into every session you create in any project. Set the <strong>Mount path</strong> where the folder is mounted in the session container (for example <code>/home/work/datasets</code>), the <strong>Subpath</strong> inside the folder to mount, and the <strong>Mount permission</strong>.</p>
 </li>
 </ul>
 <p data-bai-block="20">A new folder&#39;s <strong>Default mount permission</strong> is <strong>Read only</strong>. To change it, click <strong>Edit</strong> in the <strong>Folder Info</strong> section of the folder&#39;s Share Folder modal (see <a href="./share_vfolder.html#adjust-permission-for-shared-folders">Adjust permission for shared folders</a>).</p>
@@ -588,32 +589,32 @@ refer to <a href="./user_settings.html#user-ssh-keypair-management">managing use
 pipeline in FastTrack. When a pipeline is created, a new folder is created and mounted
 under <code>/pipeline</code> for each instance of work (computing session).</p>
 <p><a id="automount-folder"></a></p>
-<h2 data-bai-block="151" id="vfolder-automount-folders">Automount folders<a class="hash-link" href="#vfolder-automount-folders" aria-label="Direct link to Automount folders">#</a></h2>
-<p data-bai-block="152">Data page has an Automount Folders tab. Click this tab to see a
-list of folders whose names prefixed with a dot (<code>.</code>). When you create a folder,
-if you specify a name that starts with a dot (<code>.</code>), it is added to the Automount
-Folders tab, not the Folders tab. Automount Folders are special folders that are
-automatically mounted in your home directory even if you do not mount them
-manually when creating a compute session. By using this feature, creating and
-using Storage folders such as <code>.local</code>, <code>.linuxbrew</code>, <code>.pyenv</code>, etc.,
-you can configure a certain user packages or environments that do not change
-with different kinds of compute session.</p>
-<p data-bai-block="153">For more detailed information on the usage of Automount folders, refer to
-<a href="./mount_vfolder.html#using-automount-folder">examples of using automount folders</a>.</p>
-<p><figure data-bai-block="154" class="doc-figure"><img src="./images/vfolder_automount_folders.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="584" /><figcaption>Figure 14.30</figcaption></figure>
+<h2 data-bai-block="151" id="vfolder-auto-mounted-folders">Auto-mounted folders<a class="hash-link" href="#vfolder-auto-mounted-folders" aria-label="Direct link to Auto-mounted folders">#</a></h2>
+<p data-bai-block="152">A folder with an auto-mount configured is mounted into compute sessions on its
+own, without being selected when the session is created. Use it to configure
+user packages or environments — a <code>pip</code> prefix, Homebrew, <code>pyenv</code> — that stay
+the same across different kinds of compute session.</p>
+<p data-bai-block="153">An auto-mount is set either on a project, so the folder is mounted in every
+session created in that project, or on a user, so it is mounted in every session
+that user creates. The folder list&#39;s <strong>Auto-mount</strong> column shows whether a folder
+has one; to add, change or remove it, open the folder and use the <strong>Auto-mount</strong>
+section of the <strong>Metadata</strong> panel.</p>
+<p data-bai-block="154">For more detailed information on the usage of auto-mounted folders, refer to
+<a href="./mount_vfolder.html#using-automount-folder">examples of using auto-mounted folders</a>.</p>
+<p><figure data-bai-block="155" class="doc-figure"><img src="./images/vfolder_automount_metadata_section.webp" alt="" class="doc-image" style="width:697px" loading="lazy" decoding="async" width="1394" height="320" /><figcaption>Figure 14.30</figcaption></figure>
 </p>
 <p><a id="models"></a></p>
-<h2 data-bai-block="155" id="vfolder-models">Models<a class="hash-link" href="#vfolder-models" aria-label="Direct link to Models">#</a></h2>
-<p data-bai-block="156">The Models tab facilitates straightforward model serving.
+<h2 data-bai-block="156" id="vfolder-models">Models<a class="hash-link" href="#vfolder-models" aria-label="Direct link to Models">#</a></h2>
+<p data-bai-block="157">The Models tab facilitates straightforward model serving.
 You can store the necessary data, including input data for <a href="./deployment.html#model-serving">model serving</a> and training data, in the model folder.</p>
-<p><figure data-bai-block="157" class="doc-figure"><img src="./images/models.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="650" /><figcaption>Figure 14.31</figcaption></figure>
+<p><figure data-bai-block="158" class="doc-figure"><img src="./images/models.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2304" height="650" /><figcaption>Figure 14.31</figcaption></figure>
 </p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 1, 2026</span>
+  <span class="last-updated">Last updated on Dec 2, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./my_environments.html">
@@ -650,7 +651,7 @@ You can store the necessary data, including input data for <a href="./deployment
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-using-sftp-server" data-toc-target="vfolder-using-sftp-server">Using SFTP server</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-execute-sftp-server-from-folder-explorer-dialog-in-data-page" data-toc-target="vfolder-execute-sftp-server-from-folder-explorer-dialog-in-data-page">Execute SFTP server from folder explorer dialog in Data page</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-pipeline-folders" data-toc-target="vfolder-pipeline-folders">Pipeline folders</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-automount-folders" data-toc-target="vfolder-automount-folders">Automount folders</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-auto-mounted-folders" data-toc-target="vfolder-auto-mounted-folders">Auto-mounted folders</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-models" data-toc-target="vfolder-models">Models</a></li>
   </ul>
   <div class="doc-toc__divider"></div>

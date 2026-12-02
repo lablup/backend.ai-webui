@@ -224,7 +224,7 @@ Each selected folder is listed as a row with two path fields:
    is mounted. Leave it empty to mount the folder on `/home/work/<folder name>`,
    enter an absolute path to mount it on that path, or enter a relative path to
    mount it under `/home/work/`. A path that overlaps another mounted folder or an
-   automount folder is reported as an error, and the session cannot be launched
+   auto-mounted folder is reported as an error, and the session cannot be launched
    until the overlap is resolved.
 
 Click the remove (`X`) button at the end of a row to drop that folder from the
@@ -233,8 +233,8 @@ information, please refer [Explore Folder](vfolder.md#explore-folder) section.
 
 ![](images/folder_explorer.webp)
 
-Folders that are mounted automatically are listed as `Automount Folders` below
-the rows. They do not need to be selected.
+Folders with an [auto-mount setting](vfolder.md#automount-folder) are listed as
+`Automount Folders` below the rows. They do not need to be selected.
 
 :::note
 If a folder in the selection can no longer be mounted, for example when its

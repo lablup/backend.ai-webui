@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="FAQ และการแก้ไขปัญหา" />
   <meta name="twitter:description" content="เนื่องจากปัญหาเครือข่ายที่เกิดขึ้นเป็นระยะเวลาและ/หรือเหตุผลต่างๆ รายชื่อเซสชันอาจไม่แสดงอย่างถูกต้อง ในส่วนใหญ่ของเวลา…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ และการแก้ไขปัญหา","inLanguage":"th","description":"เนื่องจากปัญหาเครือข่ายที่เกิดขึ้นเป็นระยะเวลาและ/หรือเหตุผลต่างๆ รายชื่อเซสชันอาจไม่แสดงอย่างถูกต้อง ในส่วนใหญ่ของเวลา…","dateModified":"2026-11-25T05:54:08.000Z","url":"https://webui.docs.backend.ai/next/th/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FAQ และการแก้ไขปัญหา","inLanguage":"th","description":"เนื่องจากปัญหาเครือข่ายที่เกิดขึ้นเป็นระยะเวลาและ/หรือเหตุผลต่างๆ รายชื่อเซสชันอาจไม่แสดงอย่างถูกต้อง ในส่วนใหญ่ของเวลา…","dateModified":"2026-12-02T05:24:57.000Z","url":"https://webui.docs.backend.ai/next/th/trouble_shooting.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/trouble_shooting.html" />
   <link rel="alternate" hreflang="en" href="../en/trouble_shooting.html" />
   <link rel="alternate" hreflang="ja" href="../ja/trouble_shooting.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (61db805)">v26.11.0-alpha.0 (61db805)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3532483)">v26.11.0-alpha.0 (3532483)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -242,9 +242,10 @@
 <p><a id="install_pip_pkg"></a></p>
 <h3 data-bai-block="19" id="trouble_shooting-วธตดตงแพคเกจดวย-pip-คออะไร">วิธีติดตั้งแพ็คเกจด้วย pip คืออะไร?<a class="hash-link" href="#trouble_shooting-วธตดตงแพคเกจดวย-pip-คออะไร" aria-label="Direct link to วิธีติดตั้งแพ็คเกจด้วย pip คืออะไร?">#</a></h3>
 <p data-bai-block="20">โดยค่าเริ่มต้น เมื่อคุณติดตั้งแพ็กเกจ pip จะถูกติดตั้งภายใต้
-<code>~/.local</code> ดังนั้น หากคุณสร้างโฟลเดอร์จัดเก็บแบบเมาท์อัตโนมัติชื่อ <code>.local</code> คุณ
-สามารถเก็บแพ็กเกจที่ติดตั้งไว้ได้แม้หลังจากที่เซสชันการคำนวณถูกทำลาย และนำมา
-ใช้ใหม่ในเซสชันการคำนวณครั้งต่อไปได้ เพียงติดตั้งแพ็กเกจด้วย pip ดังนี้:</p>
+<code>~/.local</code> ดังนั้น หากคุณสร้างโฟลเดอร์จัดเก็บและตั้งค่าการเมาท์อัตโนมัติโดยให้
+<strong>พาธที่เมาท์</strong> เป็น <code>/home/work/.local</code> คุณสามารถเก็บแพ็กเกจที่ติดตั้งไว้ได้แม้
+หลังจากที่เซสชันการคำนวณถูกทำลาย และนำมาใช้ใหม่ในเซสชันการคำนวณครั้งต่อไปได้
+เพียงติดตั้งแพ็กเกจด้วย pip ดังนี้:</p>
 <div data-bai-block="21" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
 <p data-bai-block="22">สำหรับข้อมูลเพิ่มเติม โปรดดู<a href="./mount_vfolder.html#using-pip-with-automountfolder">คู่มือการติดตั้งแพ็กเกจ Python
 ด้วยโฟลเดอร์เมาท์อัตโนมัติ</a></p>
@@ -252,8 +253,9 @@
 <p data-bai-block="24">หากคุณได้ติดตั้งแพ็กเกจ Jupyter ด้วย pip ด้วยตนเอง อาจเกิดข้อขัดแย้งกับ
 แพ็กเกจ Jupyter ที่เซสชันการคำนวณจัดเตรียมให้โดยค่าเริ่มต้น โดยเฉพาะหากคุณ
 ได้สร้างไดเรกทอรี <code>~/.local</code> ไว้ แพ็กเกจ Jupyter ที่ติดตั้งด้วยตนเอง
-จะคงอยู่ในทุกเซสชันการคำนวณ ในกรณีนี้ โปรดลองลบโฟลเดอร์เมาท์อัตโนมัติ
-<code>.local</code> ออก แล้วลองเปิดใช้งาน Jupyter Notebook อีกครั้ง</p>
+จะคงอยู่ในทุกเซสชันการคำนวณ ในกรณีนี้ โปรดลองลบการเมาท์อัตโนมัติที่
+<code>/home/work/.local</code> (หรือตัวโฟลเดอร์เอง) ออก แล้วลองเปิดใช้งาน Jupyter Notebook
+อีกครั้ง</p>
 <h3 data-bai-block="25" id="trouble_shooting-เลยเอาตของหนาเสยหาย">เลย์เอาต์ของหน้าเสียหาย<a class="hash-link" href="#trouble_shooting-เลยเอาตของหนาเสยหาย" aria-label="Direct link to เลย์เอาต์ของหน้าเสียหาย">#</a></h3>
 <p data-bai-block="26">Backend.AI WebUI ใช้ฟีเจอร์ JavaScript และ/หรือเบราว์เซอร์สมัยใหม่ล่าสุด กรุณาใช้เวอร์ชันล่าสุดของเบราว์เซอร์สมัยใหม่ (เช่น Chrome)</p>
 <p><a id="sftp-disconnection"></a></p>
@@ -298,7 +300,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/trouble_shooting/trouble_shooting.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
-  <span class="last-updated">อัปเดตล่าสุด 25 พ.ย. 2569</span>
+  <span class="last-updated">อัปเดตล่าสุด 2 ธ.ค. 2569</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_menu.html">

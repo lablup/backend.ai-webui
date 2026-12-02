@@ -1,7 +1,10 @@
 # Backend.AI WebUI User Guide
 
-> วิธีใช้ Backend.AI WebUI เพื่อรันเซสชันการคำนวณ จัดการโฟลเดอร์จัดเก็บ และดูแลระบบคลัสเตอร์ Backend.AI
+> How to use the Backend.AI WebUI to run compute sessions, manage storage folders, and administer a Backend.AI cluster.
 
 ## 26.9
 
+- [한국어](26.9/ko/llms.txt)
+- [English](26.9/en/llms.txt)
+- [日本語](26.9/ja/llms.txt)
 - [ภาษาไทย](26.9/th/llms.txt)
