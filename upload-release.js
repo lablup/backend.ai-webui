@@ -7,6 +7,7 @@ const path = require('path')
  * Environment variables
  * GITHUB_TOKEN (Required): GitHub authentication token
  * REPOSITORY: Target repository to upload release asset. defaults to lablup/backend.ai-webui
+ * UPLOAD_TIMEOUT_MINUTES: Per-asset upload time limit, octokit's retries included. Defaults to 10.
  * RELEASE_TAG: Release tag. When unset, falls back to GITHUB_REF_NAME if the run is
  *              on a tag ref (GITHUB_REF_TYPE === 'tag'), and otherwise — e.g. a
  *              workflow_dispatch on a branch — to the latest tag via `git describe`.
@@ -89,6 +90,7 @@ const main = async () => {
 }
 
 const CONCURRENCY = 4
+const UPLOAD_TIMEOUT_MS = (Number(process.env.UPLOAD_TIMEOUT_MINUTES) || 10) * 60 * 1000
 
 const describeError = (e) => {
     const status = e && e.status ? `HTTP ${e.status} ` : ''
@@ -107,19 +109,29 @@ const isAlreadyExists = (e) =>
  * Transient errors are retried by octokit's own retry and throttling plugins.
  * An `already_exists` asset (a re-run) counts as done only when the release
  * lists it by that name in state `uploaded`; one in state `starter` is deleted
- * and uploaded once more.
+ * and uploaded once more. Each POST is aborted after `timeoutMs`.
  */
-const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder, assets, log = console }) => {
+const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder, assets, log = console, timeoutMs = UPLOAD_TIMEOUT_MS }) => {
     const failed = []
     const uploadFile = async (filename) => {
         const buf = await fs.promises.readFile(path.join(folder, filename))
-        const post = () => octokit.request({
-            method: 'POST',
-            url: uploadUrl,
-            headers: { 'content-type': 'application/octet-stream' },
-            data: buf,
-            name: filename,
-        })
+        const post = async () => {
+            // One signal per POST: octokit's retries reuse it, so after a timeout they fail at once.
+            const signal = AbortSignal.timeout(timeoutMs)
+            try {
+                return await octokit.request({
+                    method: 'POST',
+                    url: uploadUrl,
+                    headers: { 'content-type': 'application/octet-stream' },
+                    data: buf,
+                    name: filename,
+                    request: { signal },
+                })
+            } catch (e) {
+                if (signal.aborted) throw new Error(`timed out after ${timeoutMs / 1000} s`)
+                throw e
+            }
+        }
         try {
             await post()
             log.log(`completed uploading file: ${filename}`)

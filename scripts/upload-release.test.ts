@@ -6,7 +6,7 @@ import uploadRelease from "../upload-release.js";
 
 const { uploadAssets } = uploadRelease;
 
-type Outcome = "ok" | { status?: number; errors?: unknown[] };
+type Outcome = "ok" | "hang" | { status?: number; errors?: unknown[] };
 
 const httpError = (status: number | undefined, errors?: unknown[]) =>
   Object.assign(new Error(status ? `HTTP ${status}` : "socket hang up"), {
@@ -22,9 +22,11 @@ const fakeOctokit = (
 ) => {
   const calls: string[] = [];
   const deleted: number[] = [];
+  const signals: AbortSignal[] = [];
   return {
     calls,
     deleted,
+    signals,
     rest: {
       repos: {
         listReleaseAssets: () => undefined,
@@ -37,10 +39,17 @@ const fakeOctokit = (
       },
     },
     paginate: async () => existing,
-    request: async ({ name }: { name: string }) => {
+    request: async ({ name, request }: { name: string; request: { signal: AbortSignal } }) => {
       calls.push(name);
+      signals.push(request.signal);
       const next = plan[name].shift() ?? "ok";
       if (next === "ok") return { status: 201 };
+      // Like fetch under octokit: a stalled request settles only when its signal aborts.
+      if (next === "hang") {
+        return new Promise((_, reject) =>
+          request.signal.addEventListener("abort", () => reject(httpError(500))),
+        );
+      }
       throw httpError(next.status, next.errors);
     },
   };
@@ -58,8 +67,9 @@ describe("uploadAssets", () => {
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  const run = (octokit: ReturnType<typeof fakeOctokit>, assets: string[]) =>
+  const run = (octokit: ReturnType<typeof fakeOctokit>, assets: string[], timeoutMs?: number) =>
     uploadAssets({
+      timeoutMs,
       octokit,
       owner: "o",
       repo: "r",
@@ -170,5 +180,22 @@ describe("uploadAssets", () => {
     const failed = await run(octokit, ["a.zip"]);
     expect(failed[0].error).toMatch(/state "open"; delete it and re-run/);
     expect(octokit.deleted).toEqual([]);
+  });
+
+  it("fails a stalled upload once it times out and still uploads the others", async () => {
+    const octokit = fakeOctokit({ "a.zip": ["hang"], "b.pdf": ["ok"] });
+    const failed = await run(octokit, ["a.zip", "b.pdf"], 20);
+    expect(failed).toEqual([{ filename: "a.zip", error: "timed out after 0.02 s" }]);
+    expect(octokit.calls).toContain("b.pdf");
+  });
+
+  it("recovers the `starter` leftover of a timed-out upload on the re-run, with a fresh time limit", async () => {
+    const octokit = fakeOctokit({ "a.zip": [alreadyExists, "ok"] }, [
+      { id: 42, name: "a.zip", state: "starter" },
+    ]);
+    expect(await run(octokit, ["a.zip"], 60_000)).toEqual([]);
+    expect(octokit.deleted).toEqual([42]);
+    expect(octokit.signals).toHaveLength(2);
+    expect(octokit.signals[0]).not.toBe(octokit.signals[1]);
   });
 });
