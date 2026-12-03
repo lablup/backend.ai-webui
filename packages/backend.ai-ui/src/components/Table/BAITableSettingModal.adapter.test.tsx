@@ -68,6 +68,11 @@ describe('BAITableSettingModal adapter', () => {
     expect(renderModal().modal.isReorderable).toBe(true);
   });
 
+  it('passes the props it does not map through unchanged', () => {
+    const { modal } = renderModal({ title: 'Image columns' });
+    expect(modal.title).toBe('Image columns');
+  });
+
   it('reports Apply with the result', () => {
     const { modal, onRequestClose } = renderModal();
     const result = { selectedColumnKeys: ['name'], columnOrder: ['name'] };
