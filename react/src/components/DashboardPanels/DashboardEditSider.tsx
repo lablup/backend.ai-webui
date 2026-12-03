@@ -33,7 +33,7 @@ import {
   SquarePenIcon,
   Trash2,
 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export interface DashboardEditSiderProps {
@@ -61,34 +61,38 @@ export interface DashboardEditSiderProps {
   boardSection?: React.ReactNode;
 }
 
-/**
- * Caps the sticky sider at the part of the scroll column it can be seen in.
- * Before it sticks it starts lower than its sticky `top`, so a fixed height
- * hides its end below the fold and a wheel gesture latched to its own scroll
- * stops there, one gesture short of the last item (#11618).
- */
+// Below this the page scrolls the sider into view instead of shrinking it.
+const SIDER_MIN_HEIGHT = 240;
+
+// Caps the sticky sider at its visible part of the scroll column, so its own
+// scroll never ends below the fold (a fixed height did before it stuck).
 const useFitToScrollport = (ref: React.RefObject<HTMLDivElement | null>) => {
   'use memo';
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     const scroller = el?.closest<HTMLElement>('.main-layout-content-scroll');
     if (!el || !scroller) return;
+    const gap = parseFloat(getComputedStyle(el).top) || 0;
     let frame = 0;
+    let applied = '';
     const fit = () => {
       frame = 0;
-      const gap = parseFloat(getComputedStyle(el).top) || 0;
       const portTop = scroller.getBoundingClientRect().top;
       const portBottom = portTop + scroller.clientHeight;
       const top = Math.max(el.getBoundingClientRect().top, portTop + gap);
-      el.style.maxHeight = `${Math.max(portBottom - gap - top, 0)}px`;
+      const next = `${Math.max(portBottom - gap - top, SIDER_MIN_HEIGHT)}px`;
+      if (next !== applied) el.style.maxHeight = applied = next;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(fit);
     };
     fit();
     scroller.addEventListener('scroll', schedule, { passive: true });
+    // The column's children too: an alert above the board moves the sider
+    // without resizing the column.
     const observer = new ResizeObserver(schedule);
     observer.observe(scroller);
+    for (const child of Array.from(scroller.children)) observer.observe(child);
     return () => {
       scroller.removeEventListener('scroll', schedule);
       observer.disconnect();

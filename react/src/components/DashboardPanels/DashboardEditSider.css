@@ -3,9 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 /* Sticks inside `.main-layout-content-scroll` (the header sits outside it) and
-   scrolls its own checklist while the board scrolls underneath. The max-height
-   is the first-paint fallback; useFitToScrollport replaces it with the visible
-   height. */
+   scrolls its own checklist while the board scrolls underneath. The JS
+   useFitToScrollport overrides this max-height. */
 .dashboard-edit-sider {
   top: var(--spacing-4);
   align-self: flex-start;
