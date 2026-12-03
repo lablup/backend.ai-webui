@@ -73,6 +73,7 @@ import {
   pickDisplayVersion,
   pickReleaseTag,
   resolveVersionSource,
+  standaloneVersions,
   VersionPageRegistry,
   type LoadedVersions,
   type Version,
@@ -103,6 +104,42 @@ export interface GenerateWebsiteOptions {
    * and the marginal size win over WebP is small for typical screenshots.
    */
   optimizeImagesAvif?: boolean;
+  /**
+   * Build one self-contained version for offline hosting (`--standalone`):
+   * the workspace source only, under `<label>/<lang>/`, written to
+   * `<distDir>/<website.outDir>-standalone/`. Configured `versions`,
+   * `legacyDocsUrl`, `og.baseUrl` and the GitHub links are ignored, and no
+   * sitemap, robots.txt, redirect stubs or remote font import are emitted.
+   */
+  standalone?: { label: string };
+}
+
+/**
+ * The config a standalone build renders with: everything that links to
+ * another version, the public site or GitHub is dropped.
+ */
+export function toStandaloneConfig(
+  config: ResolvedDocConfig,
+): ResolvedDocConfig {
+  const outDir = `${config.website?.outDir ?? "web"}-standalone`;
+  return {
+    ...config,
+    versions: undefined,
+    legacyDocsUrl: null,
+    og: config.og ? { ...config.og, baseUrl: undefined } : undefined,
+    website: {
+      ...config.website,
+      outDir,
+      editBaseUrl: undefined,
+      repoUrl: undefined,
+      releaseNotesUrl: undefined,
+    },
+  };
+}
+
+/** Drop `@import url('https://…')` lines so an offline page does not wait on them. */
+export function stripRemoteCssImports(css: string): string {
+  return css.replace(/^@import url\(['"]?https?:\/\/[^\n]*\n/gm, "");
 }
 
 /** Source paths for site-root brand assets. Resolved relative to the toolkit
@@ -246,6 +283,8 @@ export async function generateWebsite(
   config: ResolvedDocConfig,
   options?: Partial<GenerateWebsiteOptions>,
 ): Promise<GenerateWebsiteResult> {
+  const standalone = options?.standalone;
+  if (standalone) config = toStandaloneConfig(config);
   // Single-line `title` is used for `<title>`, sidebar headers, and console
   // output. `book.config.yaml`'s `title: |` block scalar is collapsed at
   // load time so embedded newlines never reach the rendered HTML.
@@ -279,7 +318,9 @@ export async function generateWebsite(
 
   const productName = config.productName;
   // Resolve versioned-docs config. `enabled === false` means flat layout.
-  const loadedVersions = loadVersions(config);
+  const loadedVersions = standalone
+    ? standaloneVersions(standalone.label)
+    : loadVersions(config);
 
   // Pointer files would ship as broken images; `--no-strict` does not relax this.
   const imageSourceRoots = [config.srcDir];
@@ -306,7 +347,9 @@ export async function generateWebsite(
       `Image optimization: on (PNG > 50 KB → WebP${optimizeImagesAvif ? " + AVIF" : ""})`,
     );
   }
-  if (loadedVersions.enabled) {
+  if (standalone) {
+    console.log(`Standalone: ${standalone.label} only, no external links`);
+  } else if (loadedVersions.enabled) {
     console.log(
       `Versions: ${loadedVersions.entries.map((v) => v.label + (v.isLatest ? " (latest)" : "")).join(", ")}`,
     );
@@ -320,6 +363,8 @@ export async function generateWebsite(
   // the same hashed file is referenced by every version × every language
   // (cheap deploy, single CDN cache key per asset).
   const distBase = path.join(config.distDir, websiteOutDir);
+  // The standalone tree is zipped as is, so leftovers of an earlier run must not ride along.
+  if (standalone) fs.rmSync(distBase, { recursive: true, force: true });
   const assetsDir = path.join(distBase, "assets");
   fs.mkdirSync(assetsDir, { recursive: true });
 
@@ -329,12 +374,16 @@ export async function generateWebsite(
   // FR-2726 Phase 1: forward consumer branding (primary color + hover /
   // active / soft variants) to the stylesheet generator. Logo paths and
   // sub-label flow through HTML in later phases, not CSS.
-  const cssContent = generateWebsiteStyles({
+  const websiteCss = generateWebsiteStyles({
     primaryColor: config.branding.primaryColor,
     primaryColorHover: config.branding.primaryColorHover,
     primaryColorActive: config.branding.primaryColorActive,
     primaryColorSoft: config.branding.primaryColorSoft,
   });
+  // Offline readers get the font stack's local fallbacks instead.
+  const cssContent = standalone
+    ? stripRemoteCssImports(websiteCss)
+    : websiteCss;
   const stylesName = writeHashedAsset(
     assetsDir,
     "styles.css",
@@ -428,7 +477,7 @@ export async function generateWebsite(
   // "not in selected version" notice. Only emitted in versioned mode
   // — in flat mode there is no versioning UX to drive, so we skip the
   // asset entirely (zero bytes shipped, zero behavior change).
-  if (loadedVersions.enabled) {
+  if (loadedVersions.enabled && !loadedVersions.singleVersion) {
     const versionBannerPath = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
       "..",
@@ -559,7 +608,7 @@ export async function generateWebsite(
   // ── F2: SEO context skeleton (per-page details filled later) ──
   const ogConfig = config.og ?? {};
   const baseUrl = normalizeBaseUrl(ogConfig.baseUrl);
-  if (!baseUrl) {
+  if (!baseUrl && !standalone) {
     console.warn(
       "[seo] og.baseUrl not set in docs-toolkit.config.yaml. " +
         "sitemap.xml will be skipped, canonical URLs will be relative, " +
@@ -793,16 +842,19 @@ export async function generateWebsite(
     console.log(
       `Written: sitemap.xml (${pageRegistry.enumerateAll().length} URLs)`,
     );
-  } else {
+  } else if (!standalone) {
     console.log("Skipped: sitemap.xml (og.baseUrl not configured)");
   }
 
-  const sitemapAbs = baseUrl
-    ? `${baseUrl.replace(/\/$/, "")}/sitemap.xml`
-    : undefined;
-  const robotsTxt = buildRobotsTxt({ sitemapUrl: sitemapAbs });
-  fs.writeFileSync(path.join(distBase, "robots.txt"), robotsTxt, "utf-8");
-  console.log(`Written: robots.txt`);
+  // A standalone copy is served under someone else's origin; its robots policy is theirs.
+  if (!standalone) {
+    const sitemapAbs = baseUrl
+      ? `${baseUrl.replace(/\/$/, "")}/sitemap.xml`
+      : undefined;
+    const robotsTxt = buildRobotsTxt({ sitemapUrl: sitemapAbs });
+    fs.writeFileSync(path.join(distBase, "robots.txt"), robotsTxt, "utf-8");
+    console.log(`Written: robots.txt`);
+  }
 
   // Image-attribute coverage report (loading/decoding are 100% via post-
   // processing; width/height depends on parsed PNG headers).
@@ -880,6 +932,7 @@ export async function generateWebsite(
       fallback: redirectLanguages.includes("en") ? "en" : redirectLanguages[0],
       latestVersion: loadedVersions.latest?.label,
       seo: redirectSeoFor(""),
+      ...(standalone ? { anyMountPoint: true } : {}),
     });
     fs.writeFileSync(path.join(distBase, "index.html"), redirectHtml, "utf-8");
     console.log(
@@ -928,6 +981,7 @@ export async function generateWebsite(
   // `languages`. The root block already warned-and-skipped for this
   // case, so skip silently here to stay consistent.
   if (
+    !standalone &&
     loadedVersions.enabled &&
     loadedVersions.latest &&
     redirectLanguages.length > 0
@@ -1687,6 +1741,7 @@ function buildPageVersionContext(args: {
     ...(currentEntry?.pdfTag !== undefined
       ? { pdfTag: currentEntry.pdfTag }
       : {}),
+    ...(loadedVersions.singleVersion ? { singleVersion: true } : {}),
   };
 }
 
