@@ -7,6 +7,7 @@ import type { MemoryInUseNoteQuery } from '../../../__generated__/MemoryInUseNot
 import { Text } from '@lablup/ui-common/Text';
 import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -160,12 +161,16 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
 
 /**
  * The share of a slot's allocated memory the viewer's sessions are using, as
- * a line under that slot's statistic. Nothing with nothing allocated.
+ * a line under that slot's statistic. Nothing with nothing allocated; a failed
+ * query shows nothing until the next refresh.
  */
 const MemoryInUseNote: React.FC<MemoryInUseNoteProps> = (props) => (
-  <Suspense fallback={null}>
-    <MemoryInUseNoteContent {...props} />
-  </Suspense>
+  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+  <ErrorBoundary fallbackRender={() => null} resetKeys={[props.fetchKey]}>
+    <Suspense fallback={null}>
+      <MemoryInUseNoteContent {...props} />
+    </Suspense>
+  </ErrorBoundary>
 );
 
 export default MemoryInUseNote;

@@ -52,6 +52,7 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import React, { CSSProperties, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -312,37 +313,42 @@ const UserDropdownMenu: React.FC<{
           `display: contents` + `--color-text-primary` re-establishes the page
           text colour without adding a layout box. */}
       <div style={{ display: 'contents', color: 'var(--color-text-primary)' }}>
-        <AdminViewSwitchTour />
-        {isOpenUserSettingModal && (
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          fallback={null}
+        >
+          <AdminViewSwitchTour />
+          {isOpenUserSettingModal && (
+            <BAIUnmountAfterClose>
+              <UserProfileSettingModal
+                totpSupported={isTOTPSupported}
+                userFrgmt={user}
+                currentClientIp={currentClientIp}
+                open={isOpenUserSettingModal}
+                onRequestClose={() => {
+                  setIsOpenUserSettingModal(false);
+                }}
+                onRequestRefresh={() => {
+                  startRefetchTransition(() => {
+                    updateFetchKey();
+                  });
+                }}
+              />
+            </BAIUnmountAfterClose>
+          )}
           <BAIUnmountAfterClose>
-            <UserProfileSettingModal
-              totpSupported={isTOTPSupported}
-              userFrgmt={user}
-              currentClientIp={currentClientIp}
-              open={isOpenUserSettingModal}
-              onRequestClose={() => {
-                setIsOpenUserSettingModal(false);
-              }}
-              onRequestRefresh={() => {
-                startRefetchTransition(() => {
-                  updateFetchKey();
-                });
-              }}
+            <DownloadModal
+              open={isDownloadModalOpen}
+              onRequestClose={() => toggleDownloadModal()}
             />
           </BAIUnmountAfterClose>
-        )}
-        <BAIUnmountAfterClose>
-          <DownloadModal
-            open={isDownloadModalOpen}
-            onRequestClose={() => toggleDownloadModal()}
-          />
-        </BAIUnmountAfterClose>
-        <BAIUnmountAfterClose>
-          <AboutBackendAIModal
-            open={isOpenAboutBAIModal}
-            onRequestClose={toggleAboutBAIModal}
-          />
-        </BAIUnmountAfterClose>
+          <BAIUnmountAfterClose>
+            <AboutBackendAIModal
+              open={isOpenAboutBAIModal}
+              onRequestClose={toggleAboutBAIModal}
+            />
+          </BAIUnmountAfterClose>
+        </ErrorBoundary>
       </div>
     </>
   );

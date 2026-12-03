@@ -69,6 +69,7 @@ import {
   useQueryStates,
 } from 'nuqs';
 import React, { Suspense, useEffect, useState, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -990,27 +991,35 @@ const DeploymentRevisionHistoryTab: React.FC<
         }}
       />
       {comparedIds.length === 2 ? (
-        <Suspense fallback={null}>
-          <RevisionCompareFromUrl
-            deploymentId={deploymentId}
-            fieldIds={comparedIds}
-            currentRevisionId={currentRevisionId}
-            deployingRevisionId={deployingRevisionId}
-            showsUnchanged={queryParams.showUnchanged}
-            onShowsUnchangedChange={(showUnchanged) =>
-              setQueryParams({ showUnchanged: showUnchanged || null })
-            }
-            applyDisabledReasonOf={applyDisabledReasonOf}
-            onApply={async (revision) => {
-              const success = await handleRollback(revision);
-              if (success) {
-                closeCompare();
-                setSelectedRevisions([]);
+        // A failed pair leaves the URL, so the same pair can be opened again.
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          fallback={null}
+          key={comparedIds.join(',')}
+          onError={closeCompare}
+        >
+          <Suspense fallback={null}>
+            <RevisionCompareFromUrl
+              deploymentId={deploymentId}
+              fieldIds={comparedIds}
+              currentRevisionId={currentRevisionId}
+              deployingRevisionId={deployingRevisionId}
+              showsUnchanged={queryParams.showUnchanged}
+              onShowsUnchangedChange={(showUnchanged) =>
+                setQueryParams({ showUnchanged: showUnchanged || null })
               }
-            }}
-            onClose={closeCompare}
-          />
-        </Suspense>
+              applyDisabledReasonOf={applyDisabledReasonOf}
+              onApply={async (revision) => {
+                const success = await handleRollback(revision);
+                if (success) {
+                  closeCompare();
+                  setSelectedRevisions([]);
+                }
+              }}
+              onClose={closeCompare}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
       {/* Local Suspense around the lazily-mounted modal so its lazy form
           selects (preset / vfolder / runtime variant `useLazyLoadQuery`)

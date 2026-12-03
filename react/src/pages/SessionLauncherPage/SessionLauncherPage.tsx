@@ -110,6 +110,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
@@ -1058,7 +1059,14 @@ const SessionLauncherPageContent: React.FC<{
                   title={t('session.launcher.Environments')}
                   hidden={currentStepKey !== 'environment'}
                 >
-                  <ImageEnvironmentSelectFormItems />
+                  <ErrorBoundary
+                    fallbackRender={() => {
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                      return null;
+                    }}
+                  >
+                    <ImageEnvironmentSelectFormItems />
+                  </ErrorBoundary>
                   <Form.Item label={t('session.launcher.EnvironmentVariable')}>
                     <EnvVarFormList
                       name={'envvars'}
@@ -1482,13 +1490,18 @@ const SessionLauncherPageContent: React.FC<{
         open={isOpenTemplateModal}
       />
       {currentStep === steps.length - 1 ? (
-        <SessionLauncherValidationTour
-          open={validationTourOpen}
-          onClose={() => {
-            setValidationTourOpen(false);
-          }}
-          scrollIntoViewOptions
-        />
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          fallback={null}
+        >
+          <SessionLauncherValidationTour
+            open={validationTourOpen}
+            onClose={() => {
+              setValidationTourOpen(false);
+            }}
+            scrollIntoViewOptions
+          />
+        </ErrorBoundary>
       ) : undefined}
     </BAIFlex>
   );

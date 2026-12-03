@@ -21,6 +21,7 @@ import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { Hourglass } from 'lucide-react';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 // The popover body (session list, settings pane) loads when first opened.
@@ -130,21 +131,26 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
         onOpenChange={setIsOpen}
         content={
           isOpen ? (
-            <Suspense
-              fallback={
-                <div style={{ width: 560, padding: 16 }}>
-                  <BAISkeleton />
-                </div>
-              }
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              fallback={null}
             >
-              <SessionMonitorPopoverContent
-                onNavigate={() => setIsOpen(false)}
-                onOpenSessionDetail={(id) => {
-                  setIsOpen(false);
-                  setDetailSessionId(id);
-                }}
-              />
-            </Suspense>
+              <Suspense
+                fallback={
+                  <div style={{ width: 560, padding: 16 }}>
+                    <BAISkeleton />
+                  </div>
+                }
+              >
+                <SessionMonitorPopoverContent
+                  onNavigate={() => setIsOpen(false)}
+                  onOpenSessionDetail={(id) => {
+                    setIsOpen(false);
+                    setDetailSessionId(id);
+                  }}
+                />
+              </Suspense>
+            </ErrorBoundary>
           ) : (
             <span />
           )
@@ -189,12 +195,17 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
                 </ChipItem>
               )}
               {summary?.allocated && (
-                <Suspense fallback={null}>
-                  <SessionMonitorAllocationSummary
-                    allocated={summary.allocated}
-                    separator={<Separator />}
-                  />
-                </Suspense>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                  fallback={null}
+                >
+                  <Suspense fallback={null}>
+                    <SessionMonitorAllocationSummary
+                      allocated={summary.allocated}
+                      separator={<Separator />}
+                    />
+                  </Suspense>
+                </ErrorBoundary>
               )}
               {showsIdle && tick && (
                 <ChipItem>

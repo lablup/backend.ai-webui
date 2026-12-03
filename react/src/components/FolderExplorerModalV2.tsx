@@ -66,6 +66,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -635,9 +636,14 @@ const FolderExplorerBody: React.FC<{
         ) : pageProject !== null &&
           pageProject.id !== vfolderNode?.ownership?.projectId &&
           !!vfolderNode?.ownership?.projectId ? (
-          <Suspense fallback={null}>
-            <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
-          </Suspense>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            fallback={null}
+          >
+            <Suspense fallback={null}>
+              <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
+            </Suspense>
+          </ErrorBoundary>
         ) : null}
 
         {isFolderReadable && !hasNoPermissions ? (
@@ -754,7 +760,8 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
   }
 
   // Nothing here may suspend: the shell has to paint on the click, and every
-  // data read lives under the two Suspense boundaries below.
+  // data read lives under the two boundaries below (keyed so another folder
+  // starts from the fallback instead of holding the previous one).
   // Unmounted after close so explorer state (e.g. the side panel tab) starts
   // fresh per session; uploads live in the global `FileUploadManager`.
   return (
@@ -771,21 +778,27 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
           },
         }}
         headerContent={
-          <Suspense
-            fallback={
-              <BAISkeleton
-                variant="input"
-                size="small"
-                width="min(100%, 320px)"
-              />
-            }
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            fallback={null}
+            key={shownVFolderID}
           >
-            {shownVFolderID ? (
-              <FolderExplorerHeaderContent vfolderID={shownVFolderID} />
-            ) : (
-              <span />
-            )}
-          </Suspense>
+            <Suspense
+              fallback={
+                <BAISkeleton
+                  variant="input"
+                  size="small"
+                  width="min(100%, 320px)"
+                />
+              }
+            >
+              {shownVFolderID ? (
+                <FolderExplorerHeaderContent vfolderID={shownVFolderID} />
+              ) : (
+                <span />
+              )}
+            </Suspense>
+          </ErrorBoundary>
         }
         closeLabel={t('button.Close')}
         bodyRef={bodyRef}

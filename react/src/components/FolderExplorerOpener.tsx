@@ -2,15 +2,22 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App } from '../app-shim';
 import { useWebUINavigate } from '../hooks';
+import { useBAILogger } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
 const FolderExplorerModal = React.lazy(() => import('./FolderExplorerModalV2'));
 
 const FolderExplorerOpener = () => {
   'use memo';
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const { logger } = useBAILogger();
   const navigate = useWebUINavigate();
   // Read from the router, not nuqs: nuqs applies a link's URL change in a
   // transition, which React holds back while any async action is pending.
@@ -29,18 +36,31 @@ const FolderExplorerOpener = () => {
     );
   };
 
-  // Rendered while closed too, so the lazy chunk is resolved before the first
-  // click; the modal unmounts its own content after each close (FR-4005). Its
-  // own Suspense, so the chunk never holds back the login view it shares a
-  // boundary with in routes.tsx.
   return (
-    <Suspense fallback={null}>
-      <FolderExplorerModal
-        vfolderID={normalizedFolderId || ''}
-        open={!!normalizedFolderId}
-        onRequestClose={close}
-      />
-    </Suspense>
+    // The boundary around this opener in routes.tsx never resets; this one
+    // retries on the next folder, and says so instead of opening nothing.
+    <ErrorBoundary
+      resetKeys={[normalizedFolderId]}
+      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+      fallbackRender={() => null}
+      onError={(error) => {
+        logger.error('Failed to open the folder explorer:', error);
+        message.error(t('error.UnexpectedError'));
+        close();
+      }}
+    >
+      {/* Rendered while closed too, so the lazy chunk is resolved before the
+          first click; the modal unmounts its own content after each close
+          (FR-4005). Its own Suspense, so the chunk never holds back the login
+          view it shares a boundary with in routes.tsx. */}
+      <Suspense fallback={null}>
+        <FolderExplorerModal
+          vfolderID={normalizedFolderId || ''}
+          open={!!normalizedFolderId}
+          onRequestClose={close}
+        />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 

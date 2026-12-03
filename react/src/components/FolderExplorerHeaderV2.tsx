@@ -17,6 +17,7 @@ import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
 import { HStack } from '@lablup/ui-common/Stack';
 import { BAISkeleton, useBAIBreakpoint } from 'backend.ai-ui';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { graphql, useFragment } from 'react-relay';
 
 interface FolderExplorerHeaderV2Props {
@@ -125,18 +126,28 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
       >
         {vfolderNode && !vfolderNode?.unmanagedPath ? (
           <Suspense fallback={<BAISkeleton variant="button" />}>
-            <FileBrowserButtonV2
-              vfolderNodeFrgmt={vfolderNode}
-              showTitle={lg}
-              project={project}
-              noProjectTooltip={noProjectTooltip}
-            />
-            <SFTPServerButtonV2
-              vfolderNodeFrgmt={vfolderNode}
-              showTitle={lg}
-              project={project}
-              noProjectTooltip={noProjectTooltip}
-            />
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              fallback={null}
+            >
+              <FileBrowserButtonV2
+                vfolderNodeFrgmt={vfolderNode}
+                showTitle={lg}
+                project={project}
+                noProjectTooltip={noProjectTooltip}
+              />
+            </ErrorBoundary>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              fallback={null}
+            >
+              <SFTPServerButtonV2
+                vfolderNodeFrgmt={vfolderNode}
+                showTitle={lg}
+                project={project}
+                noProjectTooltip={noProjectTooltip}
+              />
+            </ErrorBoundary>
           </Suspense>
         ) : null}
       </HStack>

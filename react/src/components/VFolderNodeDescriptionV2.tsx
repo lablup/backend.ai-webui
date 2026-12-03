@@ -39,6 +39,7 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -233,12 +234,17 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       key: 'mount_permission',
       label: t('data.folders.MountPermission'),
       children: (
-        <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
-          <MyMountPermission
-            vfolderId={vfolderNode.entityId}
-            defaultPermission={vfolderNode.accessControl.permission}
-          />
-        </Suspense>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          fallback={null}
+        >
+          <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+            <MyMountPermission
+              vfolderId={vfolderNode.entityId}
+              defaultPermission={vfolderNode.accessControl.permission}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ),
     },
     {

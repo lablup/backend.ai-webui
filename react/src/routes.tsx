@@ -1753,11 +1753,26 @@ export const routes: RouteObject[] = [
               <LoginView />
             </Suspense>
             <MainLayout />
-            <RoutingEventHandler />
-            <RouteDocumentTitle />
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              fallback={null}
+            >
+              <RoutingEventHandler />
+            </ErrorBoundary>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              fallback={null}
+            >
+              <RouteDocumentTitle />
+            </ErrorBoundary>
             {/* Suspends until login; renders nothing unless WebMCP is on. */}
             <Suspense fallback={null}>
-              <WebMCPGlobalTools />
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <WebMCPGlobalTools />
+              </ErrorBoundary>
             </Suspense>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
@@ -1772,26 +1787,63 @@ export const routes: RouteObject[] = [
                 : import.meta.env.VITE_REVIEW_OVERLAY_BUILD === '1' ||
                   import.meta.env.VITE_REVIEW_OVERLAY_BUILD === 'true'
             ) ? (
-              <DevReviewRouteLabel />
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <DevReviewRouteLabel />
+              </ErrorBoundary>
             ) : null}
-            <ProductAnalyticsGate />
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              fallback={null}
+            >
+              <ProductAnalyticsGate />
+            </ErrorBoundary>
             <Suspense>
-              {/* eslint-disable-next-line no-restricted-syntax -- auto diagnostics has nothing to show on failure (ADR 0045) */}
-              <ErrorBoundary fallback={null}>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
                 <AutoDiagnosticsEffect />
               </ErrorBoundary>
             </Suspense>
             <Suspense>
-              <LoginView />
-              <FolderExplorerOpener />
-              <FolderInvitationResponseModalOpener />
-              <FileUploadManager />
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <LoginView />
+              </ErrorBoundary>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <FolderExplorerOpener />
+              </ErrorBoundary>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <FolderInvitationResponseModalOpener />
+              </ErrorBoundary>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <FileUploadManager />
+              </ErrorBoundary>
             </Suspense>
             {/* Its own boundary: the opener suspends on the client, and
                 sharing the block above would unmount `FileUploadManager`
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
-              <UserSettingsModalOpener />
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                fallback={null}
+              >
+                <UserSettingsModalOpener />
+              </ErrorBoundary>
             </Suspense>
           </STokenGuard>
         </DefaultProvidersForReactRoot>

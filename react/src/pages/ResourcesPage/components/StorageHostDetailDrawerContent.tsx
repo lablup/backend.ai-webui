@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { StorageHostDetailDrawerContentFragment$key } from '../../../__generated__/StorageHostDetailDrawerContentFragment.graphql';
-import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ProjectFolderPermissionPanel from './ProjectFolderPermissionPanel';
 import StorageHostResourcePanel from './StorageHostResourcePanel';
 import StorageHostSettingsPanel from './StorageHostSettingsPanel';
@@ -14,6 +13,7 @@ import { Tab, TabList } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
 import { BAISkeleton, BAICard, BAIFlex } from 'backend.ai-ui';
 import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -81,26 +81,35 @@ const StorageHostDetailDrawerContent: React.FC<
         <Tab value="capacity" label={t('storageHost.tab.CapacitySetting')} />
       </TabList>
       {activeTabKey === 'projectFolderPermissions' && (
-        <BAIErrorBoundary>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton />}>
             <ProjectFolderPermissionPanel storageVolumeFrgmt={storageVolume} />
           </Suspense>
-        </BAIErrorBoundary>
+        </ErrorBoundary>
       )}
       {activeTabKey === 'userFolderPermissions' && (
-        <BAIErrorBoundary>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton />}>
             <UserFolderPermissionPanelV2 storageVolumeFrgmt={storageVolume} />
           </Suspense>
-        </BAIErrorBoundary>
+        </ErrorBoundary>
       )}
       {activeTabKey === 'capacity' &&
         (isQuotaSupportedStorage ? (
-          <BAIErrorBoundary>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            fallback={null}
+          >
             <Suspense fallback={<BAISkeleton />}>
               <StorageHostSettingsPanel storageVolumeFrgmt={storageVolume} />
             </Suspense>
-          </BAIErrorBoundary>
+          </ErrorBoundary>
         ) : (
           <BAICard styles={{ body: { paddingTop: 0 } }}>
             <EmptyState

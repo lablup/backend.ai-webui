@@ -33,6 +33,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -376,15 +377,20 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
 
       <Suspense fallback={null}>
         {isVisible('appLauncher') && (
-          <BAIUnmountAfterClose>
-            <AppLauncherModal
-              sessionFrgmt={session}
-              open={openAppLauncherModal}
-              onRequestClose={() => {
-                setOpenAppLauncherModal(false);
-              }}
-            />
-          </BAIUnmountAfterClose>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            fallback={null}
+          >
+            <BAIUnmountAfterClose>
+              <AppLauncherModal
+                sessionFrgmt={session}
+                open={openAppLauncherModal}
+                onRequestClose={() => {
+                  setOpenAppLauncherModal(false);
+                }}
+              />
+            </BAIUnmountAfterClose>
+          </ErrorBoundary>
         )}
         {isVisible('logs') && (
           <BAIUnmountAfterClose>

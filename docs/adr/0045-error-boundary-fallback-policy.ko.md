@@ -16,11 +16,12 @@
 - **Lint**: `packages/eslint-config-bai/react.js`의 `nullFallbackErrorBoundaryRestrictions`가 `*ErrorBoundary`의 `fallback={null}`과, `null`을 반환하는 `fallbackRender`·`FallbackComponent`를 거부한다. React와 BUI가 모두 사용한다.
 - **card 또는 tab panel**: 내용을 `BAIErrorBoundary`로 감싸서, card나 tab 하나가 실패해도 페이지의 나머지는 쓸 수 있게 한다.
 - **그 밖의 것**: modal, drawer, popover, inline piece(field 하나, button 하나, link 하나), 아무것도 render하지 않는 helper, banner는 자신의 boundary를 갖지 않는다.
-- **예외**: 실패해도 보여 줄 것이 없는 곳(`routes.tsx`의 `AutoDiagnosticsEffect`)이나 `onError`가 이미 실패를 보여 주는 곳(`EduAppLauncher`의 session 조회는 error stage로 넘어간다)에서만, 이 ADR을 적은 `eslint-disable-next-line` 주석과 함께 `null` fallback을 쓴다.
+- **기존 사용처**: 이 결정 이전에 `null`을 render하던 boundary는 모두 그대로 `null` fallback을 유지하고, 이 ADR을 적은 `eslint-disable-next-line` 주석이 붙은 inline `ErrorBoundary`로 둔다. 규칙은 새 코드에 적용되고, 기존 사용처는 다른 이유로 그 component를 고칠 때 정책에 맞춘다.
 
 ## Consequences
 
-- 실패한 modal, drawer, inline piece는 자신을 감싼 card, tab, 페이지를 함께 가져가고, 실패한 shell helper나 banner는 `/` route boundary 또는 `MainLayout` boundary를 통해 shell을 함께 가져간다.
+- 새 코드에서 실패한 modal, drawer, inline piece는 자신을 감싼 card, tab, 페이지를 함께 가져가고, 실패한 shell helper나 banner는 `/` route boundary 또는 `MainLayout` boundary를 통해 shell을 함께 가져간다.
+- 기존 사용처 약 50곳은 고쳐지기 전까지 실패를 계속 숨긴다.
 - `BAIErrorBoundary`가 error 상태인 동안 `WebUILink`는 full page load를 사용한다.
 
 ## 출처

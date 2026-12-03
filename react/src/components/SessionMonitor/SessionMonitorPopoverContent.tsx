@@ -29,6 +29,7 @@ import React, {
   useState,
   useTransition,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 interface SessionMonitorPopoverContentProps {
@@ -198,9 +199,14 @@ const ScopedSessionMonitorPopoverContent: React.FC<
         )}
         {/* The keypair limit is the viewer's; it reads the current project. */}
         {scope.onlyMine && !isProjectAgnosticPage && (
-          <Suspense fallback={null}>
-            <SessionMonitorResourceUsage />
-          </Suspense>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            fallback={null}
+          >
+            <Suspense fallback={null}>
+              <SessionMonitorResourceUsage />
+            </Suspense>
+          </ErrorBoundary>
         )}
         {hiddenCount > 0 && (
           <BAIFlex

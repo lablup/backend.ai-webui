@@ -24,10 +24,10 @@ that shows it. The decision is ADR 0045
    manager does not support, absent data) → the component renders it.
 5. A failed permission query propagates; it never hides a value or silently disables
    an action.
-6. **Exception:** a `null` fallback with an
-   `eslint-disable-next-line no-restricted-syntax` comment naming ADR 0045, only where
-   the failure has nothing to show (`AutoDiagnosticsEffect`) or `onError` already
-   shows it (`EduAppLauncher`'s session lookup).
+6. **Existing sites** keep their `null` fallback behind an
+   `eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045`
+   comment. Never add one to new code; when you change such a component for another
+   reason, apply rules 2–4 and drop the comment.
 
 ## Pattern
 

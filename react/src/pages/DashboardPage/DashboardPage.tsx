@@ -11,6 +11,7 @@ import StartFromURLDeepLinkOpener from '../../components/StartFromURLDeepLinkOpe
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 
 /** The member dashboard: every card owns its query and follows the filter bar. */
 const DashboardPage: React.FC = () => {
@@ -33,9 +34,14 @@ const DashboardPage: React.FC = () => {
       {/* The session cards and the custom session panels open the drawer through `sessionDetail`. */}
       <SessionDetailAndContainerLogOpenerLegacy project={project} />
       <StartFromURLDeepLinkOpener />
-      <Suspense fallback={null}>
-        <FolderInvitationNotifier project={project} />
-      </Suspense>
+      <ErrorBoundary
+        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+        fallback={null}
+      >
+        <Suspense fallback={null}>
+          <FolderInvitationNotifier project={project} />
+        </Suspense>
+      </ErrorBoundary>
     </DashboardRefreshProvider>
   );
 };

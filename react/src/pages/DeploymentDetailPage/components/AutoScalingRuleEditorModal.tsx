@@ -32,6 +32,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -888,14 +889,19 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       }
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
-      <React.Suspense fallback={<BAISkeleton rows={6} />}>
-        <AutoScalingRuleEditorModalContent
-          autoScalingRule={autoScalingRule ?? null}
-          formRef={
-            formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>
-          }
-        />
-      </React.Suspense>
+      <ErrorBoundary
+        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+        fallback={null}
+      >
+        <React.Suspense fallback={<BAISkeleton rows={6} />}>
+          <AutoScalingRuleEditorModalContent
+            autoScalingRule={autoScalingRule ?? null}
+            formRef={
+              formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>
+            }
+          />
+        </React.Suspense>
+      </ErrorBoundary>
     </BAIModal>
   );
 };

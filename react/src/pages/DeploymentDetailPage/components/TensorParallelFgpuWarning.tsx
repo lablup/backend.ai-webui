@@ -14,6 +14,7 @@ import {
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -70,10 +71,16 @@ const PresetTensorParallelFgpuWarning: React.FC<
 > = ({ presetId }) => {
   'use memo';
   if (!presetId) return null;
+  // An optional warning message must not blank the page when its queries fail.
   return (
-    <Suspense fallback={null}>
-      <PresetTensorParallelFgpuWarningLoader presetId={presetId} />
-    </Suspense>
+    <ErrorBoundary
+      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+      fallback={null}
+    >
+      <Suspense fallback={null}>
+        <PresetTensorParallelFgpuWarningLoader presetId={presetId} />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 
