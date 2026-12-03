@@ -437,7 +437,6 @@ its members.
 Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-An administrator can create a folder for any project from the admin Data page.
 Click `Create Folder` to open the folder creation dialog, choose the project that
 will own the folder in the **Target Project** field, then enter the folder name.
 A new folder is created read-only; its default mount permission is changed
@@ -446,11 +445,6 @@ afterwards from the folder's **Share Folder** modal, under **Folder Info** →
 folder, mounting it into every session created in that project.
 
 ![=650px](../images/group_folder_creation.webp)
-
-Users can do the same without an administrator: a folder created on the Data page
-belongs to the project selected in the header, so selecting a shared project there
-and creating a folder shares it with that project's members (see
-[Create storage folder](#create-storage-folder)).
 
 After confirming that the folder has been created, log in with another project
 member's account and check that the folder just created is displayed on their
