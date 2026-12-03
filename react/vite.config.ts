@@ -1123,7 +1123,8 @@ export default defineConfig(({ command, mode }) => {
         // behind that route boundary. Pin it to the entry chunk's own sheet
         // (react/src/stylex-output.css), which index.html links after every
         // other eager sheet, so this unlayered output follows the app's
-        // unlayered CSS. scripts/verify.sh guards both (check_stylex_injection).
+        // unlayered CSS. scripts/verify.sh checks it is declared;
+        // scripts/check-stylex-sheet.sh checks where the output lands.
         cssInjectionTarget: (fileName: string) =>
           /assets\/index-[^/]*\.css$/.test(fileName),
         // Must differ from Astryx's 'x': content-hashed class names collide
