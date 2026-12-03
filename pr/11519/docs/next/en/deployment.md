@@ -193,7 +193,7 @@ Key fields in the **Model Loading** tab:
 
 **SGLang Runtime Parameters**
 
-![=752px](images/service_launcher_runtime_params_sglang.webp)
+![](images/service_launcher_runtime_params_sglang.webp)
 
 SGLang provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning**, and others.
 

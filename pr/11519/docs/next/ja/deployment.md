@@ -193,7 +193,7 @@ vLLM は次のパラメータタブを提供します: **Model Loading**、**Res
 
 **SGLang ランタイムパラメータ**
 
-![=752px](images/service_launcher_runtime_params_sglang.webp)
+![](images/service_launcher_runtime_params_sglang.webp)
 
 SGLang は次のパラメータタブを提供します: **Model Loading**、**Resource Memory**、**Serving Performance**、**Tool Reasoning** など。
 

@@ -18,6 +18,6 @@ Backend.AI WebUI를 사용하는 빠른 시작 가이드입니다. 이 튜토리
 
 ### 파트 2. Backend.AI 고급 사용 가이드
 - [여러 개의 쉘 띄우기 (tmux)](sessions_all.md#tmux_guide)
-- [자동 마운트 폴더를 이용한 pip 패키지 설치](trouble_shooting.md#install_pip_pkg)
+- [자동 마운트된 폴더를 이용한 pip 패키지 설치](trouble_shooting.md#install_pip_pkg)
 - [연산 세션에 SSH/SFTP 접속하기](sftp_to_container.md#ssh-sftp-container)
 - [apt 패키지 설치 방법](trouble_shooting.md#installing_apt_pkg)

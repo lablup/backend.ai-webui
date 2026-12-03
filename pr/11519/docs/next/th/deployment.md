@@ -193,7 +193,7 @@ vLLM มีแท็บพารามิเตอร์ดังต่อไป
 
 **พารามิเตอร์ Runtime ของ SGLang**
 
-![=752px](images/service_launcher_runtime_params_sglang.webp)
+![](images/service_launcher_runtime_params_sglang.webp)
 
 SGLang มีแท็บพารามิเตอร์ดังต่อไปนี้: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** และอื่น ๆ
 
