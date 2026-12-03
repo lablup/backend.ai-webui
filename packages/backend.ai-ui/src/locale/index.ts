@@ -1,4 +1,3 @@
-import en from './en.json';
 import {
   createInstance,
   type BackendModule,
@@ -10,11 +9,13 @@ const NAMESPACE = 'backend.ai-ui';
 
 type Catalog = { default: Record<string, unknown> };
 
-// Only `en` is bundled; every other language is its own lazy chunk.
+// Every language, `en` included, is its own lazy chunk; `init()` below starts
+// `en` (the fallback) right away.
 // Specifiers must stay literal so Vite/Rollup can split them.
 const catalogLoaders: Record<string, () => Promise<Catalog>> = {
   de: () => import('./de.json'),
   el: () => import('./el.json'),
+  en: () => import('./en.json'),
   es: () => import('./es.json'),
   fi: () => import('./fi.json'),
   fr: () => import('./fr.json'),
@@ -58,9 +59,6 @@ export const i18n: I18nInstance = createInstance({
   // `ns` is what the backend loads; it defaults to `translation`.
   ns: [NAMESPACE],
   defaultNS: NAMESPACE,
-  resources: { en: { [NAMESPACE]: en } },
-  // Keep the bundled `en`; every other language goes through the backend.
-  partialBundledLanguages: true,
   interpolation: {
     escapeValue: false,
     prefix: '{{',
@@ -84,7 +82,8 @@ const languageLoads = new Map<string, Promise<void>>();
 export const loadBAILanguage = (lng: string): Promise<void> => {
   let pending = languageLoads.get(lng);
   if (!pending) {
-    pending = i18n.loadLanguages(lng);
+    // `en` is the fallback, so a missing key never shows as its raw name.
+    pending = i18n.loadLanguages(lng === 'en' ? lng : [lng, 'en']);
     languageLoads.set(lng, pending);
   }
   return pending;

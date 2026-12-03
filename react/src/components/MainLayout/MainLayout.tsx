@@ -34,8 +34,7 @@ import PluginLoader from '../PluginLoader';
 import ProjectAdminScopeAlert from '../ProjectAdminScopeAlert';
 import SessionMonitorWatcher from '../SessionMonitor/SessionMonitorWatcher';
 import ThemePreviewModeAlert from '../ThemePreviewModeAlert';
-import { DRAWER_WIDTH } from '../WEBUINotificationDrawer';
-import WebUIAssistant from '../WebUIAssistant/WebUIAssistant';
+import { DRAWER_WIDTH } from '../WEBUINotificationDrawer.constants';
 import WebUIBreadcrumb from '../WebUIBreadcrumb';
 import AccountThemeFamilyGate from './AccountThemeFamilyGate';
 import './MainLayout.css';
@@ -66,6 +65,10 @@ import React, {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useMatches, useLocation } from 'react-router-dom';
+
+const WebUIAssistant = React.lazy(
+  () => import('../WebUIAssistant/WebUIAssistant'),
+);
 
 export const mainContentDivRefState = atom<React.RefObject<HTMLElement | null>>(
   {

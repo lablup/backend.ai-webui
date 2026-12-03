@@ -27,6 +27,8 @@ export default defineConfig({
       // Matches the alias in BUI's vite.config.ts so relay imports
       // (`./__generated__/*.graphql`) resolve to `src/__generated__/*.graphql.ts`.
       { find: './__generated__', replacement: generatedDir },
+      // The app build (react/vite.config.ts) resolves `react-relay` this way.
+      { find: /^react-relay$/, replacement: 'react-relay/hooks' },
     ],
   },
 

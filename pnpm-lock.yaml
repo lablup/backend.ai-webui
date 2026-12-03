@@ -1098,9 +1098,6 @@ importers:
       i18next:
         specifier: 'catalog:'
         version: 25.10.10(@typescript/typescript6@6.0.2)
-      i18next-http-backend:
-        specifier: ^4.0.5
-        version: 4.0.5
       jotai:
         specifier: ^2.20.2
         version: 2.20.2(@babel/core@7.29.7(supports-color@8.1.1))(@babel/template@7.29.7)(@types/react@19.3.0)(react@19.3.1)
@@ -7703,10 +7700,6 @@ packages:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
     engines: {node: '>=18'}
     hasBin: true
-
-  i18next-http-backend@4.0.5:
-    resolution: {integrity: sha512-0uXq24ZAVFwbA0MGija0AZYBcs8iA+wbC//UiDyZwPC3/wZfyD20LgGxvjMOqf9o3/pDJ05ZLIlB4U3+AdA9AQ==}
-    engines: {node: '>=18'}
 
   i18next-scanner@4.6.0:
     resolution: {integrity: sha512-I/xKcwKfii3L3is3bUvfaIU0QA/wYhpZnjppfrzyb61QQddxkcpspASEtmfnxSYvE6yIaAxDlIxg0EHV7mxssg==}
@@ -18605,8 +18598,6 @@ snapshots:
 
   husky@9.1.7: {}
 
-  i18next-http-backend@4.0.5: {}
-
   i18next-scanner@4.6.0(@typescript/typescript6@6.0.2):
     dependencies:
       acorn: 8.18.0
@@ -23321,7 +23312,6 @@ time:
   handlebars@4.7.10: '2026-10-05T22:37:37.837Z'
   https-proxy-agent@7.0.6: '2024-12-07T03:32:09.302Z'
   husky@9.1.7: '2024-11-18T15:28:26.026Z'
-  i18next-http-backend@4.0.5: '2026-10-23T20:07:21.197Z'
   i18next-scanner@4.6.0: '2024-10-14T15:28:16.940Z'
   i18next@25.10.10: '2026-03-26T13:00:50.625Z'
   jotai-effect@2.4.1: '2026-07-20T23:14:54.605Z'
