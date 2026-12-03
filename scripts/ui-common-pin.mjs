@@ -7,16 +7,17 @@
  *   node scripts/ui-common-pin.mjs --check             # exit 1 on a preview or local pin
  *   node scripts/ui-common-pin.mjs --check --allow-preview  # exit 1 on a local pin only
  *   node scripts/ui-common-pin.mjs --check --release [pnpm-workspace.yaml]
- *                                                     # exit 1 on a canary too
+ *                                                     # exit 1 unless plain X.Y.Z
  *
  * A pin installs, runs `ui-common upgrade --from <old>` when the version moved
  * forward, and regenerates both UI-COMMON agent blocks. A `pr-<n>` preview or a
  * local pin is for verifying an unmerged ui-common change and must not reach
  * main; `--check` (CI, verify.sh) enforces that. A stable webui tag pins a
- * ui-common release, not a canary; `--check --release` (create-release, which
- * passes a release branch's workspace file) enforces that. A check that cannot
- * read the pins exits 2, not 1. pnpm refuses `file:` in a catalog, so a local pin is an
- * `overrides` block a registry pin removes.
+ * plain X.Y.Z ui-common release, not a canary or a prerelease;
+ * `--check --release` (create-release, which passes a release branch's
+ * workspace file) enforces that. A check that cannot read the pins exits 2,
+ * not 1. pnpm refuses `file:` in a catalog, so a local pin is an `overrides`
+ * block a registry pin removes.
  * Flow: .claude/skills/ui-common-change/SKILL.md.
  */
 import { execFileSync } from "node:child_process";
@@ -152,6 +153,9 @@ export function releaseProblem(spec) {
   if (canary) {
     return `${spec} is a canary of lablup/ui-common@${canary[1]}, not a release`;
   }
+  if (!/^\d+\.\d+\.\d+$/.test(spec)) {
+    return `${spec} is a prerelease, not a plain X.Y.Z release`;
+  }
   return null;
 }
 
@@ -253,7 +257,8 @@ function packLocal(dir) {
 
 /**
  * `mode`: "allow-preview" reports a preview pin instead of failing it
- * (verify.sh, before the PR merges); "release" fails a canary too (a stable tag).
+ * (verify.sh, before the PR merges); "release" fails anything but a plain X.Y.Z
+ * (a stable tag).
  */
 function check(mode, workspace = WORKSPACE) {
   const text = readFileSync(workspace, "utf8");
@@ -276,8 +281,8 @@ function check(mode, workspace = WORKSPACE) {
       console.error(`${name}: ${problem}.`);
     }
     console.error(
-      "A stable webui release pins a ui-common release; for a canary, one whose tag " +
-        "contains that commit, released first if none does " +
+      "A stable webui release pins a plain X.Y.Z ui-common release: the lowest one " +
+        "whose tag contains the pinned commit, released first if none does " +
         '(lablup/ui-common CONTRIBUTING "Releasing"). Pin it with ' +
         "`pnpm run ui-common:pin <version>` (which also drops a local override), then tag.",
     );

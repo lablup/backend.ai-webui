@@ -30,7 +30,7 @@ hang off the next patch (`0.2.0` → `0.2.1-canary-…`, which sorts before
 newest release is `next` (`latest` still names an old alpha), and `next`
 stops moving after it.
 `main` and webui prereleases may pin a canary; a stable webui tag
-(`vX.Y.Z`, no suffix) pins a release, which `create-release` checks with
+(`vX.Y.Z`, no suffix) pins a plain `X.Y.Z` release (no prerelease), which `create-release` checks with
 `node scripts/ui-common-pin.mjs --check --release`.
 
 `pnpm run ui-common:pin <target>` (`scripts/ui-common-pin.mjs`) is the only way

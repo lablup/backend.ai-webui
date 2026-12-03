@@ -92,10 +92,11 @@ describe("pinProblem", () => {
 });
 
 describe("releaseProblem", () => {
-  it("lets only releases ship in a stable webui tag", () => {
+  it("lets only plain X.Y.Z releases ship in a stable webui tag", () => {
     expect(releaseProblem("0.2.0")).toBeNull();
     expect(releaseProblem("0.2.1")).toBeNull();
-    expect(releaseProblem("0.2.0-alpha.22")).toBeNull();
+    expect(releaseProblem("0.2.0-alpha.22")).toMatch(/prerelease/);
+    expect(releaseProblem("0.3.0-beta.1")).toMatch(/prerelease/);
   });
 
   it("refuses a canary on a prerelease or a plain base", () => {
@@ -162,10 +163,16 @@ describe("--check on a workspace file", () => {
     expect(run("0.2.1", "--release").status).toBe(0);
   });
 
+  it("exits 1 on a prerelease", () => {
+    const alpha = run("0.2.0-alpha.22", "--release");
+    expect(alpha.status).toBe(1);
+    expect(alpha.stderr).toMatch(/not a plain X\.Y\.Z release/);
+  });
+
   it("gives a preview the release advice, not main's", () => {
     const preview = run("0.2.1-pr-78-20261019100754-612c52626", "--release");
     expect(preview.status).toBe(1);
-    expect(preview.stderr).toMatch(/pins a ui-common release/);
+    expect(preview.stderr).toMatch(/pins a plain X\.Y\.Z ui-common release/);
     expect(preview.stderr).not.toMatch(/ui-common:pin canary/);
   });
 

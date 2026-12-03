@@ -136,8 +136,9 @@ Do not merge `main`. Missing fixes are backported with
 ### 3. Release Commit (2b / 2c), in `$WT`
 
 0. **Stable only** (`{VERSION}` has no `-` suffix): the ui-common pin must be
-   a ui-common release. `main` and webui prereleases may pin a canary; a stable
-   tag may not, nor a `pr-<N>` preview or a local build. A line from before
+   a plain `X.Y.Z` ui-common release. `main` and webui prereleases may pin a
+   canary; a stable tag may not, nor a ui-common prerelease
+   (`0.2.0-alpha.22`), a `pr-<N>` preview or a local build. A line from before
    ui-common (no `"@lablup/ui-common"` line in `pnpm-workspace.yaml`) skips
    this step. From `$WT`, run `main`'s checker (a release branch's copy may
    predate `--release`; it imports only node builtins, so a lone copy runs)
@@ -154,18 +155,20 @@ Do not merge `main`. Missing fixes are backported with
    report its error. Exit 1 → the pin does not reach the tag; the pin is
    released and moved first:
    1. A preview or local pin → stop and report it; it is a mistake, not
-      something this step repairs. A canary (`…canary-<time>-<sha>`) is
-      carried by the **lowest** release on its own `0.x` line whose tag
-      contains `<sha>`. The candidates are the versions
-      `npm view @lablup/ui-common versions --json` lists, minus the `canary-`
-      and `pr-` builds (they have no tag); a candidate carries it when
-      `gh api repos/lablup/ui-common/compare/<sha>...v<version> -q .status`
+      something this step repairs. A canary (`…canary-<time>-<sha>`, the
+      commit is `<sha>`) or a prerelease (the commit is its tag `v<pin>`) is
+      carried by the **lowest plain `X.Y.Z` release** on its own `0.x` line
+      whose tag contains that commit. The candidates are the plain `X.Y.Z`
+      versions `npm view @lablup/ui-common versions --json` lists; a
+      candidate carries it when
+      `gh api repos/lablup/ui-common/compare/<commit>...v<version> -q .status`
       prints `ahead` or `identical`. Do not compare versions: a canary cut
       from a release's bump commit sorts after that release.
    2. None → `cd` back, `git worktree remove --force "$WT"`, and stop; under
-      **Blocked on me**: release ui-common from a commit containing `<sha>`
-      (lablup/ui-common CONTRIBUTING "Releasing"; an older line releases from
-      its `release/<line>` branch), then rerun this skill.
+      **Blocked on me**: release a plain `X.Y.Z` ui-common from a commit
+      containing `<commit>` (lablup/ui-common CONTRIBUTING "Releasing"; an
+      older line releases from its `release/<line>` branch), then rerun this
+      skill.
    3. Found → the pin lands through a PR, so CI builds it before a tag sits
       on it. Its base is `X.Y` for a later release (2c) and `main` for a first
       freeze (2b), whose release branch the rerun cuts or merges from `main`.
@@ -178,7 +181,7 @@ Do not merge `main`. Missing fixes are backported with
       `git commit -m "chore: pin @lablup/ui-common to <version>"`, push, and
       open it the way step 5 opens the bump PR, with `--base <base>`. Stop;
       under **Blocked on me**: merge that PR (and decide whether the ui-common
-      commits after `<sha>` need an rc first), then rerun this skill.
+      commits after `<commit>` need an rc first), then rerun this skill.
 
 1. Set `version` in root `package.json` to `{VERSION}` with the Edit tool.
 2. `make versiontag`.
