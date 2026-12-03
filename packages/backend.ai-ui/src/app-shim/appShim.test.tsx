@@ -15,7 +15,7 @@ import {
 } from './bridge';
 import { BAIAppProvider, useApp } from './index';
 import { message } from './message';
-import { AppShimModalHost, modal } from './modal';
+import { AppShimModalHost, modal, type ModalShimReturn } from './modal';
 import { MODAL_LIVE_ATTRIBUTE } from '@lablup/ui-common/Modal';
 import type { ShowToastFn, ToastOptions } from '@lablup/ui-common/Toast';
 import { Theme, defineTheme } from '@lablup/ui-common/theme';
@@ -250,14 +250,23 @@ describe('app-shim modal', () => {
 describe('app-shim modal theme', () => {
   const brandTheme = defineTheme({ name: 'app-shim-brand' });
   const adminTheme = defineTheme({ name: 'app-shim-admin' });
+  let openHandle: ModalShimReturn | undefined;
 
-  const ConfirmTrigger = () => {
+  afterEach(() => {
+    openHandle?.destroy();
+    openHandle = undefined;
+  });
+
+  const ConfirmTrigger = ({ useBareModal }: { useBareModal?: boolean }) => {
     'use memo';
     const { modal: themedModal } = useApp();
+    const api = useBareModal ? modal : themedModal;
     return (
       <button
         type="button"
-        onClick={() => themedModal.confirm({ title: 'T', content: 'C' })}
+        onClick={() => {
+          openHandle = api.confirm({ title: 'T', content: 'C' });
+        }}
       >
         open
       </button>
@@ -286,7 +295,6 @@ describe('app-shim modal theme', () => {
     );
     await user.click(screen.getByRole('button', { name: 'open' }));
     expect(dialogThemeName()).toBe(adminTheme.name);
-    await user.keyboard('{Escape}');
   });
 
   it('keeps the host theme when the caller shares it', async () => {
@@ -294,7 +302,17 @@ describe('app-shim modal theme', () => {
     renderApp(<ConfirmTrigger />);
     await user.click(screen.getByRole('button', { name: 'open' }));
     expect(dialogThemeName()).toBe(brandTheme.name);
-    await user.keyboard('{Escape}');
+  });
+
+  it('keeps the host theme for the bare modal export', async () => {
+    const user = userEvent.setup();
+    renderApp(
+      <Theme theme={adminTheme} mode="light">
+        <ConfirmTrigger useBareModal />
+      </Theme>,
+    );
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    expect(dialogThemeName()).toBe(brandTheme.name);
   });
 });
 

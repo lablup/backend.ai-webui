@@ -2,26 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- to-astryx ticket 04 — drop-in for antd's `App.useApp()` /
- `import { message } from 'antd'`, backed by Astryx.
-
- Call-site contract preserved (the ticket-11 mass migration is a pure import
- swap for ~95% of the 134 `App.useApp()` call sites — answers/07 §5):
-
-     -import { App } from 'antd';
-     +import { App } from '../app-shim';
-
-     const { message, modal } = App.useApp();
-     message.success('...');                          // toast, close handle, thenable
-     modal.confirm({ title, content, onOk });         // AlertDialog/Dialog, thenable
-
- `notification` is deliberately NOT part of this contract: it is already
- fully isolated behind the jotai store in `useBAINotification.tsx` and
- migrates independently (answers/07 §2).
-
- Mount `<BAIAppProvider>` once at the app root (DefaultProviders). It owns
- Astryx's `LayerProvider` (toast viewport + layer stacking), the toast bridge
- registration, and the imperative-modal host.
+ Drop-in for antd's `App.useApp()` (`message`, `modal`) backed by Astryx.
+ Mount `<BAIAppProvider>` once at the app root: it owns `LayerProvider`, the
+ toast bridge and the imperative-modal host.
 */
 import {
   registerBridge,
@@ -75,7 +58,9 @@ const APP_API: AppShimApi = { message, modal };
  */
 export function useApp(): AppShimApi {
   'use memo';
-  const themedModal = getThemedModalApi(useContext(ThemeContext));
+  const themedModal = getThemedModalApi(
+    useContext(ThemeContext)?.theme ?? null,
+  );
   return themedModal === modal ? APP_API : { message, modal: themedModal };
 }
 
