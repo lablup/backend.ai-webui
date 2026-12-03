@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
   compareVersions,
   isCanary,
@@ -133,5 +137,40 @@ describe("compareVersions", () => {
     const canary = "0.2.1-canary-20261203030622-22151b641";
     expect(compareVersions(canary, "0.2.0")).toBeGreaterThan(0);
     expect(compareVersions("0.2.1", canary)).toBeGreaterThan(0);
+  });
+});
+
+describe("--check on a workspace file", () => {
+  const SCRIPT = resolve(__dirname, "ui-common-pin.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "ui-common-pin-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const run = (spec: string | null, ...args: string[]) => {
+    const file = join(dir, "pnpm-workspace.yaml");
+    if (spec) writeFileSync(file, WORKSPACE.replaceAll("0.2.0-alpha.19", spec));
+    return spawnSync(
+      process.execPath,
+      [SCRIPT, "--check", ...args, spec ? file : join(dir, "missing.yaml")],
+      { encoding: "utf8" },
+    );
+  };
+
+  it("exits 1 on a canary, naming its commit, and 0 on a release", () => {
+    const canary = run("0.2.1-canary-20261203030622-22151b641", "--release");
+    expect(canary.status).toBe(1);
+    expect(canary.stderr).toMatch(/lablup\/ui-common@22151b641/);
+    expect(run("0.2.1", "--release").status).toBe(0);
+  });
+
+  it("gives a preview the release advice, not main's", () => {
+    const preview = run("0.2.1-pr-78-20261019100754-612c52626", "--release");
+    expect(preview.status).toBe(1);
+    expect(preview.stderr).toMatch(/pins a ui-common release/);
+    expect(preview.stderr).not.toMatch(/ui-common:pin canary/);
+  });
+
+  it("exits 2 when it cannot read the pins, and on a file without --release", () => {
+    expect(run(null, "--release").status).toBe(2);
+    expect(run("0.2.1", "--allow-preview").status).toBe(2);
   });
 });

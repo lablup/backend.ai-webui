@@ -2,7 +2,7 @@
 /**
  * Move the `@lablup/ui-common` / `@lablup/ui-common-cli` catalog pins together.
  *
- *   node scripts/ui-common-pin.mjs <dist-tag|version>  # canary, latest, pr-78, 0.2.0
+ *   node scripts/ui-common-pin.mjs <dist-tag|version>  # canary, next, pr-78, 0.2.0
  *   node scripts/ui-common-pin.mjs local [dir]         # tarballs packed from a checkout
  *   node scripts/ui-common-pin.mjs --check             # exit 1 on a preview or local pin
  *   node scripts/ui-common-pin.mjs --check --allow-preview  # exit 1 on a local pin only
@@ -271,14 +271,15 @@ function check(mode, workspace = WORKSPACE) {
     );
     return 0;
   }
-  if (mode === "release" && !local && specs.every(isCanary)) {
+  if (mode === "release") {
     for (const [name, problem] of problems) {
       console.error(`${name}: ${problem}.`);
     }
     console.error(
-      "A stable webui release pins a ui-common release: one whose tag contains " +
-        'that commit, released first if none does (lablup/ui-common CONTRIBUTING "Releasing"). ' +
-        "Pin it on the release branch with `pnpm run ui-common:pin <version>`, then tag.",
+      "A stable webui release pins a ui-common release; for a canary, one whose tag " +
+        "contains that commit, released first if none does " +
+        '(lablup/ui-common CONTRIBUTING "Releasing"). Pin it with ' +
+        "`pnpm run ui-common:pin <version>` (which also drops a local override), then tag.",
     );
     return 1;
   }

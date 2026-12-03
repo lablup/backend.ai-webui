@@ -144,6 +144,7 @@ exact version) and drop the webui side that depended on it.
 
 ## Pinning without a ui-common change
 
-`pnpm run ui-common:pin canary` (latest merged), `latest` (newest release;
-`next` until ui-common 0.2.0 is published), or an exact version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`, both
+`pnpm run ui-common:pin canary` (latest merged), `next` (newest release until
+ui-common 0.2.0 is published; `latest` after, never before), or an exact
+version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`, both
 `AGENTS.md` files and any codemod edits together.

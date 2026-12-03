@@ -138,40 +138,45 @@ Do not merge `main`. Missing fixes are backported with
 0. **Stable only** (`{VERSION}` has no `-` suffix): the ui-common pin must be
    a ui-common release. `main` and webui prereleases may pin a canary; a stable
    tag may not, nor a `pr-<N>` preview or a local build. A line from before
-   ui-common (no `"@lablup/ui-common"` line in `$WT/pnpm-workspace.yaml`)
-   skips this step. Run `main`'s checker, since a release branch's copy may
-   predate `--release`, against the release worktree, in one call:
+   ui-common (no `"@lablup/ui-common"` line in `pnpm-workspace.yaml`) skips
+   this step. From `$WT`, run `main`'s checker (a release branch's copy may
+   predate `--release`; it imports only node builtins, so a lone copy runs)
+   against this tree, in one call:
 
    ```bash
    CHECK=$(mktemp --suffix=.mjs)
    git show origin/main:scripts/ui-common-pin.mjs > "$CHECK"
-   node "$CHECK" --check --release "$WT/pnpm-workspace.yaml"; echo "exit $?"
+   node "$CHECK" --check --release pnpm-workspace.yaml; echo "exit $?"
+   rm -f "$CHECK"
    ```
 
    Exit 0 → continue with 1. Exit 2 → the check could not run: stop and
    report its error. Exit 1 → the pin does not reach the tag; the pin is
-   released and moved on `X.Y` first:
-   1. A preview or local pin on `X.Y` → stop and report it; it is a mistake,
-      not something this step repairs. A canary
-      (`…canary-<time>-<sha>`) is carried by the **lowest** version on its own
-      `0.x` line (`npm view @lablup/ui-common versions --json`) whose tag
-      contains `<sha>`:
+   released and moved first:
+   1. A preview or local pin → stop and report it; it is a mistake, not
+      something this step repairs. A canary (`…canary-<time>-<sha>`) is
+      carried by the **lowest** release on its own `0.x` line whose tag
+      contains `<sha>`. The candidates are the versions
+      `npm view @lablup/ui-common versions --json` lists, minus the `canary-`
+      and `pr-` builds (they have no tag); a candidate carries it when
       `gh api repos/lablup/ui-common/compare/<sha>...v<version> -q .status`
       prints `ahead` or `identical`. Do not compare versions: a canary cut
       from a release's bump commit sorts after that release.
-   2. None → `git worktree remove --force "$WT"` and stop; under **Blocked on
-      me**: release ui-common from a commit containing `<sha>`
+   2. None → `cd` back, `git worktree remove --force "$WT"`, and stop; under
+      **Blocked on me**: release ui-common from a commit containing `<sha>`
       (lablup/ui-common CONTRIBUTING "Releasing"; an older line releases from
       its `release/<line>` branch), then rerun this skill.
-   3. Found → the pin reaches `X.Y` through a PR, so CI builds it before a
-      tag sits on it. Remove `$WT`, then
-      `git worktree add -b chore/ui-common-<version>-X.Y .claude/worktrees/ui-common-<version> origin/X.Y`,
+   3. Found → the pin lands through a PR, so CI builds it before a tag sits
+      on it. Its base is `X.Y` for a later release (2c) and `main` for a first
+      freeze (2b), whose release branch the rerun cuts or merges from `main`.
+      `cd` back, `git worktree remove --force "$WT"`, then
+      `git worktree add -b chore/ui-common-<version>-X.Y .claude/worktrees/ui-common-<version> origin/<base>`,
       and in it: `pnpm run ui-common:pin <version>` (it installs, runs
       `ui-common upgrade` and regenerates both `AGENTS.md` blocks; read and
       delete `react/ui-common-upgrade-report.md` if it appears),
       `bash scripts/verify.sh` (`=== ALL PASS ===`), `git add -u`,
       `git commit -m "chore: pin @lablup/ui-common to <version>"`, push, and
-      open it the way step 5 opens the bump PR, with `--base X.Y`. Stop;
+      open it the way step 5 opens the bump PR, with `--base <base>`. Stop;
       under **Blocked on me**: merge that PR (and decide whether the ui-common
       commits after `<sha>` need an rc first), then rerun this skill.
 
