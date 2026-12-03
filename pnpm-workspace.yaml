@@ -126,6 +126,10 @@ minimumReleaseAgeExclude:
   # adoption time. First release patching GHSA-ghv9-86vm-4v8m (critical) in
   # 7.0.6, which fails the dependency audit gate. Remove after 2026-12-05.
   - cross-spawn@7.1.0
+  # tar 8.0.5: published 2026-12-02, inside the 7-day window at adoption time.
+  # 8.0.0 patches GHSA-25mm-r35j-6hgm (high), but 8.0.2 is the minimum safe
+  # version (GHSA-7c32-79xj-j3jp, high, < 8.0.2). Remove after 2026-12-09.
+  - tar@8.0.5
   # pnpm 12.4.0 is this repo's own `packageManager` pin: published 2026-09-08,
   # inside the 7-day window at adoption time. Without these, a contributor
   # still on pnpm 12.3.4 cannot provision the pin at all — 12.3.4 fetches the
@@ -224,7 +228,9 @@ overrides:
   lodash: ^4.18.0 # _.template RCE + _.unset prototype pollution (#321, #322 high)
   # #11151.
   "shell-quote@^1": ^1.9.0 # quote() newline injection (#391 critical), quadratic parse() (#421 high)
-  "tar@^7": ^7.5.21 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical)
+  # Scoped to pkg, the only tar consumer: tar 8 changed the stream API, and pkg
+  # loads it on every run but only calls extract({ file }), which 8.x keeps.
+  "@yao-pkg/pkg>tar": ^8.0.5 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical); sync extraction stall (#553)
   "brace-expansion@^1": ^1.1.21 # exponential / recursive expansion DoS (#523)
   "brace-expansion@^2": ^2.1.7 # same (#420, #516, #519 high, #522)
   "brace-expansion@^5": ^5.0.12 # same (#417, #515, #518 high, #521)
