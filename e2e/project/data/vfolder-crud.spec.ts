@@ -194,7 +194,7 @@ test.describe(
           .filter({ has: page.getByTestId('create-folder-button') });
         await expect(
           creationDialog.getByRole('status').filter({
-            hasText: "can be seen by the project's other members",
+            hasText: 'can be seen by other members of this project',
           }),
         ).toBeVisible();
         await folderCreationModal.fillFolderName(creationFolderName);
@@ -203,7 +203,7 @@ test.describe(
         const confirmModal = page.getByTestId('shared-folder-confirm-modal');
         await expect(confirmModal).toBeVisible();
         await expect(confirmModal).toContainText(
-          `Other members of the "${currentProject}" project will also be able to see this folder.`,
+          `Other members of this project (${currentProject}) will also be able to see this folder.`,
         );
         await expect(
           confirmModal.getByRole('checkbox', { name: "Don't ask again" }),
