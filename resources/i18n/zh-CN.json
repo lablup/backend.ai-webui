@@ -4080,8 +4080,9 @@
     "SFTPResourceGroupsUpdated": "SFTP 资源组已更新。",
     "SFTPStorageProxies": "SFTP 存储代理",
     "SFTPStorageProxiesDescription": "此资源组中的用户通过 SFTP 将文件传输到其文件夹时使用的存储代理。",
+    "SFTPStorageProxiesLoadFailedAlert": "无法加载 SFTP 存储代理。",
     "SFTPStorageProxiesLoadFailedHelp": "无法加载 SFTP 存储代理，因此保存不会更改它们。",
-    "SFTPStorageProxiesLoadFailedTooltip": "无法加载 SFTP 存储代理。请刷新列表后重试。",
+    "SFTPStorageProxiesLoadFailedTooltip": "无法加载 SFTP 存储代理。",
     "SFTPStorageProxiesNotSaved": "未能加载 SFTP 存储代理设置，因此未保存。"
   },
   "summary": {

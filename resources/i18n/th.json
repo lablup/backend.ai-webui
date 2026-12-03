@@ -4064,8 +4064,9 @@
     "SFTPResourceGroupsUpdated": "อัปเดตกลุ่มทรัพยากร SFTP เรียบร้อยแล้ว",
     "SFTPStorageProxies": "พร็อกซีที่เก็บข้อมูล SFTP",
     "SFTPStorageProxiesDescription": "พร็อกซีที่เก็บข้อมูลที่ใช้เมื่อผู้ใช้ในกลุ่มทรัพยากรนี้ถ่ายโอนไฟล์ไปยังโฟลเดอร์ของตนผ่าน SFTP",
+    "SFTPStorageProxiesLoadFailedAlert": "ไม่สามารถโหลดพร็อกซีที่เก็บข้อมูล SFTP ได้",
     "SFTPStorageProxiesLoadFailedHelp": "ไม่สามารถโหลดพร็อกซีที่เก็บข้อมูล SFTP ได้ การบันทึกจึงไม่เปลี่ยนแปลงค่านี้",
-    "SFTPStorageProxiesLoadFailedTooltip": "ไม่สามารถโหลดพร็อกซีที่เก็บข้อมูล SFTP ได้ รีเฟรชรายการเพื่อลองอีกครั้ง",
+    "SFTPStorageProxiesLoadFailedTooltip": "ไม่สามารถโหลดพร็อกซีที่เก็บข้อมูล SFTP ได้",
     "SFTPStorageProxiesNotSaved": "ไม่ได้โหลดการตั้งค่าพร็อกซีที่เก็บข้อมูล SFTP จึงไม่ได้บันทึก"
   },
   "summary": {

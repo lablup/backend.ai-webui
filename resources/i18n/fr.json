@@ -4081,8 +4081,9 @@
     "SFTPResourceGroupsUpdated": "Groupes de ressources SFTP mis à jour.",
     "SFTPStorageProxies": "Proxies de stockage SFTP",
     "SFTPStorageProxiesDescription": "Proxies de stockage utilisés lorsque les utilisateurs de ce groupe de ressources transfèrent des fichiers vers leurs dossiers via SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Impossible de charger les proxys de stockage SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Impossible de charger les proxys de stockage SFTP, l'enregistrement ne les modifiera donc pas.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Impossible de charger les proxys de stockage SFTP. Actualisez la liste pour réessayer.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Impossible de charger les proxys de stockage SFTP.",
     "SFTPStorageProxiesNotSaved": "Les paramètres des proxys de stockage SFTP n'ont pas été chargés et n'ont donc pas été enregistrés."
   },
   "summary": {

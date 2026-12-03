@@ -4082,8 +4082,9 @@
     "SFTPResourceGroupsUpdated": "SFTP 資源群組已更新。",
     "SFTPStorageProxies": "SFTP 儲存代理",
     "SFTPStorageProxiesDescription": "此資源群組中的使用者透過 SFTP 將檔案傳輸至其資料夾時使用的儲存代理。",
+    "SFTPStorageProxiesLoadFailedAlert": "無法載入 SFTP 儲存代理。",
     "SFTPStorageProxiesLoadFailedHelp": "無法載入 SFTP 儲存代理，因此儲存不會變更它們。",
-    "SFTPStorageProxiesLoadFailedTooltip": "無法載入 SFTP 儲存代理。請重新整理列表後再試一次。",
+    "SFTPStorageProxiesLoadFailedTooltip": "無法載入 SFTP 儲存代理。",
     "SFTPStorageProxiesNotSaved": "未能載入 SFTP 儲存代理設定，因此未儲存。"
   },
   "summary": {

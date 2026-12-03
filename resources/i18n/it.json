@@ -4078,8 +4078,9 @@
     "SFTPResourceGroupsUpdated": "Gruppi di risorse SFTP aggiornati.",
     "SFTPStorageProxies": "Proxy di archiviazione SFTP",
     "SFTPStorageProxiesDescription": "Proxy di archiviazione usati quando gli utenti di questo gruppo di risorse trasferiscono file nelle loro cartelle tramite SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Impossibile caricare i proxy di archiviazione SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Impossibile caricare i proxy di archiviazione SFTP, quindi il salvataggio non li modificherà.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Impossibile caricare i proxy di archiviazione SFTP. Aggiorna l'elenco per riprovare.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Impossibile caricare i proxy di archiviazione SFTP.",
     "SFTPStorageProxiesNotSaved": "Le impostazioni dei proxy di archiviazione SFTP non sono state caricate, quindi non sono state salvate."
   },
   "summary": {

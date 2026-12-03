@@ -4078,8 +4078,9 @@
     "SFTPResourceGroupsUpdated": "SFTP-resurssiryhmät päivitetty.",
     "SFTPStorageProxies": "SFTP-tallennusvälityspalvelimet",
     "SFTPStorageProxiesDescription": "Tallennusvälityspalvelimet, joita käytetään, kun tämän resurssiryhmän käyttäjät siirtävät tiedostoja kansioihinsa SFTP:n kautta.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP-tallennusvälityspalvelimia ei voitu ladata.",
     "SFTPStorageProxiesLoadFailedHelp": "SFTP-tallennusvälityspalvelimia ei voitu ladata, joten tallentaminen ei muuta niitä.",
-    "SFTPStorageProxiesLoadFailedTooltip": "SFTP-tallennusvälityspalvelimia ei voitu ladata. Päivitä luettelo ja yritä uudelleen.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP-tallennusvälityspalvelimia ei voitu ladata.",
     "SFTPStorageProxiesNotSaved": "SFTP-tallennusvälityspalvelimien asetuksia ei ladattu, joten niitä ei tallennettu."
   },
   "summary": {

@@ -4080,8 +4080,9 @@
     "SFTPResourceGroupsUpdated": "SFTP-Ressourcengruppen wurden aktualisiert.",
     "SFTPStorageProxies": "SFTP-Speicher-Proxys",
     "SFTPStorageProxiesDescription": "Speicher-Proxys, die genutzt werden, wenn Benutzer dieser Ressourcengruppe Dateien per SFTP in ihre Ordner übertragen.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP-Speicherproxys konnten nicht geladen werden.",
     "SFTPStorageProxiesLoadFailedHelp": "SFTP-Speicherproxys konnten nicht geladen werden, daher ändert das Speichern sie nicht.",
-    "SFTPStorageProxiesLoadFailedTooltip": "SFTP-Speicherproxys konnten nicht geladen werden. Aktualisieren Sie die Liste, um es erneut zu versuchen.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP-Speicherproxys konnten nicht geladen werden.",
     "SFTPStorageProxiesNotSaved": "Die SFTP-Speicherproxy-Einstellungen wurden nicht geladen und daher nicht gespeichert."
   },
   "summary": {

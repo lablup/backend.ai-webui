@@ -4081,8 +4081,9 @@
     "SFTPResourceGroupsUpdated": "SFTP 자원 그룹이 업데이트되었습니다.",
     "SFTPStorageProxies": "SFTP 스토리지 프록시",
     "SFTPStorageProxiesDescription": "이 자원 그룹의 사용자가 SFTP로 폴더에 파일을 전송할 때 사용하는 스토리지 프록시입니다.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP 스토리지 프록시를 불러오지 못했습니다.",
     "SFTPStorageProxiesLoadFailedHelp": "SFTP 스토리지 프록시를 불러오지 못해, 저장해도 바뀌지 않습니다.",
-    "SFTPStorageProxiesLoadFailedTooltip": "SFTP 스토리지 프록시를 불러오지 못했습니다. 목록을 새로고침해 다시 시도하세요.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP 스토리지 프록시를 불러오지 못했습니다.",
     "SFTPStorageProxiesNotSaved": "SFTP 스토리지 프록시 설정을 불러오지 못해 저장하지 않았습니다."
   },
   "summary": {

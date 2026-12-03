@@ -4080,8 +4080,9 @@
     "SFTPResourceGroupsUpdated": "SFTPリソースグループが更新されました。",
     "SFTPStorageProxies": "SFTPストレージプロキシ",
     "SFTPStorageProxiesDescription": "このリソースグループのユーザーがSFTPでフォルダーにファイルを転送するときに使用するストレージプロキシです。",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTPストレージプロキシを読み込めませんでした。",
     "SFTPStorageProxiesLoadFailedHelp": "SFTPストレージプロキシを読み込めなかったため、保存しても変更されません。",
-    "SFTPStorageProxiesLoadFailedTooltip": "SFTPストレージプロキシを読み込めませんでした。一覧を更新して再試行してください。",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTPストレージプロキシを読み込めませんでした。",
     "SFTPStorageProxiesNotSaved": "SFTPストレージプロキシの設定を読み込めなかったため、保存されませんでした。"
   },
   "summary": {

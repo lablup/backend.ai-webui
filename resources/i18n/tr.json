@@ -4078,8 +4078,9 @@
     "SFTPResourceGroupsUpdated": "SFTP kaynak grupları güncellendi.",
     "SFTPStorageProxies": "SFTP Depolama Proxy'leri",
     "SFTPStorageProxiesDescription": "Bu kaynak grubundaki kullanıcılar SFTP ile klasörlerine dosya aktarırken kullanılan depolama proxy'leri.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP depolama proxy'leri yüklenemedi.",
     "SFTPStorageProxiesLoadFailedHelp": "SFTP depolama proxy'leri yüklenemediği için kaydetmek onları değiştirmez.",
-    "SFTPStorageProxiesLoadFailedTooltip": "SFTP depolama proxy'leri yüklenemedi. Yeniden denemek için listeyi yenileyin.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP depolama proxy'leri yüklenemedi.",
     "SFTPStorageProxiesNotSaved": "SFTP depolama proxy ayarları yüklenmediği için kaydedilmedi."
   },
   "summary": {

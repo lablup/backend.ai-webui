@@ -4078,8 +4078,9 @@
     "SFTPResourceGroupsUpdated": "Группы ресурсов SFTP обновлены.",
     "SFTPStorageProxies": "Прокси хранилища SFTP",
     "SFTPStorageProxiesDescription": "Прокси хранилища, используемые, когда пользователи этой группы ресурсов передают файлы в свои папки по SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Не удалось загрузить прокси хранилища SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Не удалось загрузить прокси хранилища SFTP, поэтому сохранение их не изменит.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Не удалось загрузить прокси хранилища SFTP. Обновите список, чтобы повторить попытку.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Не удалось загрузить прокси хранилища SFTP.",
     "SFTPStorageProxiesNotSaved": "Настройки прокси хранилища SFTP не были загружены, поэтому не сохранены."
   },
   "summary": {

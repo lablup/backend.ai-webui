@@ -4065,8 +4065,9 @@
     "SFTPResourceGroupsUpdated": "SFTP resource groups updated.",
     "SFTPStorageProxies": "SFTP Storage Proxies",
     "SFTPStorageProxiesDescription": "Storage proxies used when users in this resource group transfer files to their folders over SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Couldn't load the SFTP storage proxies.",
     "SFTPStorageProxiesLoadFailedHelp": "Couldn't load the SFTP storage proxies, so saving won't change them.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Couldn't load the SFTP storage proxies. Refresh the list to try again.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Couldn't load the SFTP storage proxies.",
     "SFTPStorageProxiesNotSaved": "SFTP storage proxy settings were not loaded, so they were not saved."
   },
   "summary": {

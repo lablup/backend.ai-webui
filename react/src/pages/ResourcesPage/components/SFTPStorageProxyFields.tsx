@@ -9,13 +9,13 @@ import {
 } from '../../../hooks/useSFTPResourceGroups';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIAlert,
   BAIButton,
   BAIFlex,
   BAIIconWithTooltip,
   BAISelect,
   BAISkeleton,
   BAIStorageProxySelect,
-  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleAlert, RotateCw } from 'lucide-react';
@@ -30,7 +30,6 @@ export const SFTPStorageProxyTokens: React.FC<{
 }> = ({ sftpProxyMap, groupName }) => {
   'use memo';
   const { t } = useTranslation();
-  const { getErrorMessage } = useErrorMessageResolver();
 
   if (sftpProxyMap.isError) {
     return (
@@ -38,13 +37,7 @@ export const SFTPStorageProxyTokens: React.FC<{
         icon={
           <CircleAlert size="1em" style={{ color: 'var(--color-error)' }} />
         }
-        content={
-          <>
-            {t('storageProxy.SFTPStorageProxiesLoadFailedTooltip')}
-            <br />
-            {getErrorMessage(sftpProxyMap.error)}
-          </>
-        }
+        content={t('storageProxy.SFTPStorageProxiesLoadFailedTooltip')}
       />
     );
   }
@@ -117,6 +110,33 @@ export const SFTPStorageProxyMapErrorField: React.FC<{
             </BAIButton>
           ) : null}
         </BAIFlex>
+      }
+    />
+  );
+};
+
+/** The modal body when the SFTP proxy map failed, with a retry inside it. */
+export const SFTPStorageProxyMapErrorAlert: React.FC<{
+  onRefresh?: () => Promise<unknown>;
+}> = ({ onRefresh }) => {
+  'use memo';
+  const { t } = useTranslation();
+  return (
+    <BAIAlert
+      type="error"
+      title={t('storageProxy.SFTPStorageProxiesLoadFailedAlert')}
+      action={
+        onRefresh ? (
+          <BAIButton
+            type="link"
+            icon={<RotateCw />}
+            action={async () => {
+              await onRefresh();
+            }}
+          >
+            {t('button.Refresh')}
+          </BAIButton>
+        ) : null
       }
     />
   );

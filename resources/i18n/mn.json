@@ -4080,8 +4080,9 @@
     "SFTPResourceGroupsUpdated": "SFTP нөөцийн бүлгүүд шинэчлэгдлээ.",
     "SFTPStorageProxies": "SFTP хадгалалтын прокси",
     "SFTPStorageProxiesDescription": "Энэ нөөцийн бүлгийн хэрэглэгчид SFTP-ээр хавтас руугаа файл дамжуулахад ашигладаг хадгалалтын прокси.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP хадгалалтын проксиг ачаалж чадсангүй.",
     "SFTPStorageProxiesLoadFailedHelp": "SFTP хадгалалтын проксиг ачаалж чадаагүй тул хадгалахад өөрчлөгдөхгүй.",
-    "SFTPStorageProxiesLoadFailedTooltip": "SFTP хадгалалтын проксиг ачаалж чадсангүй. Дахин оролдохын тулд жагсаалтыг сэргээнэ үү.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP хадгалалтын проксиг ачаалж чадсангүй.",
     "SFTPStorageProxiesNotSaved": "SFTP хадгалалтын проксигийн тохиргоо ачаалагдаагүй тул хадгалагдсангүй."
   },
   "summary": {

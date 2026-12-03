@@ -4080,8 +4080,9 @@
     "SFTPResourceGroupsUpdated": "Grupos de recursos SFTP atualizados.",
     "SFTPStorageProxies": "Proxies de armazenamento SFTP",
     "SFTPStorageProxiesDescription": "Proxies de armazenamento usados quando os utilizadores deste grupo de recursos transferem ficheiros para as suas pastas via SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Não foi possível carregar os proxies de armazenamento SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Não foi possível carregar os proxies de armazenamento SFTP, por isso guardar não os altera.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Não foi possível carregar os proxies de armazenamento SFTP. Atualize a lista para tentar novamente.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Não foi possível carregar os proxies de armazenamento SFTP.",
     "SFTPStorageProxiesNotSaved": "As definições de proxies de armazenamento SFTP não foram carregadas, por isso não foram guardadas."
   },
   "summary": {

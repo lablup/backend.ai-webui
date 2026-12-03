@@ -4080,8 +4080,9 @@
     "SFTPResourceGroupsUpdated": "Đã cập nhật nhóm tài nguyên SFTP.",
     "SFTPStorageProxies": "Proxy lưu trữ SFTP",
     "SFTPStorageProxiesDescription": "Các proxy lưu trữ được dùng khi người dùng trong nhóm tài nguyên này truyền tệp đến thư mục của họ qua SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Không thể tải proxy lưu trữ SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Không thể tải proxy lưu trữ SFTP nên việc lưu sẽ không thay đổi chúng.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Không thể tải proxy lưu trữ SFTP. Hãy làm mới danh sách để thử lại.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Không thể tải proxy lưu trữ SFTP.",
     "SFTPStorageProxiesNotSaved": "Cài đặt proxy lưu trữ SFTP chưa được tải nên không được lưu."
   },
   "summary": {

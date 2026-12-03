@@ -4082,8 +4082,9 @@
     "SFTPResourceGroupsUpdated": "Grup sumber daya SFTP telah diperbarui.",
     "SFTPStorageProxies": "Proksi Penyimpanan SFTP",
     "SFTPStorageProxiesDescription": "Proksi penyimpanan yang digunakan saat pengguna dalam grup sumber daya ini mentransfer berkas ke folder mereka melalui SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Tidak dapat memuat proksi penyimpanan SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Tidak dapat memuat proksi penyimpanan SFTP, sehingga menyimpan tidak akan mengubahnya.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Tidak dapat memuat proksi penyimpanan SFTP. Segarkan daftar untuk mencoba lagi.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Tidak dapat memuat proksi penyimpanan SFTP.",
     "SFTPStorageProxiesNotSaved": "Pengaturan proksi penyimpanan SFTP tidak dimuat, sehingga tidak disimpan."
   },
   "summary": {

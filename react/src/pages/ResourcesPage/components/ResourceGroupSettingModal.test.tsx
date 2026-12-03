@@ -325,7 +325,7 @@ describe('ResourceGroupSettingModal SFTP storage proxies (superadmin)', () => {
     );
   });
 
-  it('shows a failed map read with a refresh, and saves the group without the SFTP sync', async () => {
+  it('shows the failed map read in a modal alert with a refresh, and cannot save', async () => {
     const user = userEvent.setup();
     const refetch = vi.fn(() => Promise.resolve());
     const { seenOperations } = renderEditModal({
@@ -337,36 +337,52 @@ describe('ResourceGroupSettingModal SFTP storage proxies (superadmin)', () => {
     });
 
     expect(
-      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedHelp'),
+      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
     ).toBeInTheDocument();
+    // No form while the alert stands in for it.
+    expect(
+      screen.queryByLabelText('resourceGroup.Description'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /button.Save/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
     await user.click(screen.getByRole('button', { name: /button.Refresh/ }));
     expect(refetch).toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: /button.Save/ }));
-    await waitFor(() =>
-      expect(findUpdateMutation(seenOperations)).toBeDefined(),
-    );
-    expect(
-      await screen.findByText('storageProxy.SFTPStorageProxiesNotSaved'),
-    ).toBeInTheDocument();
+    expect(findUpdateMutation(seenOperations)).toBeUndefined();
     expect(applyGroupProxyDelta).not.toHaveBeenCalled();
   });
 
-  it('keeps showing the last known proxies, disabled, after a failed refetch', async () => {
-    renderEditModal({
-      sftpProxyMap: sftpMapState({
+  it('keeps the field editable when a refetch fails after it loaded', async () => {
+    const user = userEvent.setup();
+    const { rerenderWithMap } = renderEditModal({
+      sftpProxyMap: sftpMapState({ data: { local: ['rg-a'] } }),
+    });
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    rerenderWithMap(
+      sftpMapState({
         data: { local: ['rg-a'] },
         isError: true,
         error: new Error('etcd down'),
       }),
-    });
-
+    );
+    // The field stays, with the proxies it was prefilled with.
     expect(
-      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedHelp'),
-    ).toBeInTheDocument();
+      screen.queryByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
+    ).not.toBeInTheDocument();
     expect(await findProxyOption('local')).toHaveAttribute(
       'aria-selected',
       'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+    await waitFor(() =>
+      expect(applyGroupProxyDelta).toHaveBeenCalledWith(['rg-a'], [], []),
     );
   });
 
@@ -379,7 +395,7 @@ describe('ResourceGroupSettingModal SFTP storage proxies (superadmin)', () => {
       }),
     });
     expect(
-      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedHelp'),
+      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
     ).toBeInTheDocument();
 
     rerenderWithMap(sftpMapState({ data: { 'nfs-1': ['rg-a'] } }));
@@ -392,7 +408,7 @@ describe('ResourceGroupSettingModal SFTP storage proxies (superadmin)', () => {
       'false',
     );
     expect(
-      screen.queryByText('storageProxy.SFTPStorageProxiesLoadFailedHelp'),
+      screen.queryByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /button.Save/ }));

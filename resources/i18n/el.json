@@ -4078,8 +4078,9 @@
     "SFTPResourceGroupsUpdated": "Οι ομάδες πόρων SFTP ενημερώθηκαν.",
     "SFTPStorageProxies": "Proxy αποθήκευσης SFTP",
     "SFTPStorageProxiesDescription": "Διακομιστές μεσολάβησης αποθήκευσης που χρησιμοποιούνται όταν οι χρήστες αυτής της ομάδας πόρων μεταφέρουν αρχεία στους φακέλους τους μέσω SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Δεν ήταν δυνατή η φόρτωση των διακομιστών μεσολάβησης αποθήκευσης SFTP.",
     "SFTPStorageProxiesLoadFailedHelp": "Δεν ήταν δυνατή η φόρτωση των διακομιστών μεσολάβησης αποθήκευσης SFTP, οπότε η αποθήκευση δεν θα τους αλλάξει.",
-    "SFTPStorageProxiesLoadFailedTooltip": "Δεν ήταν δυνατή η φόρτωση των διακομιστών μεσολάβησης αποθήκευσης SFTP. Ανανεώστε τη λίστα για να δοκιμάσετε ξανά.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Δεν ήταν δυνατή η φόρτωση των διακομιστών μεσολάβησης αποθήκευσης SFTP.",
     "SFTPStorageProxiesNotSaved": "Οι ρυθμίσεις διακομιστών μεσολάβησης αποθήκευσης SFTP δεν φορτώθηκαν, οπότε δεν αποθηκεύτηκαν."
   },
   "summary": {
