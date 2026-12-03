@@ -75,12 +75,10 @@ i18n.use(lazyCatalogBackend).use(initReactI18next).init();
 
 const languageLoads = new Map<string, Promise<void>>();
 
-/**
- * Writes the `status`/`value` React sets on a thenable it tracks. Untagged, a loaded
- * locale's `use()` commits the Suspense fallback once outside a transition (#11627).
- */
-export const markFulfilled = <T>(promise: Promise<T>, value: T) =>
-  Object.assign(promise, { status: 'fulfilled' as const, value });
+// A promise tagged as settled is one React's `use()` reads without suspending,
+// so a loaded catalog keeps rendering synchronously under the unconditional use().
+const markLoaded = (promise: Promise<void>) =>
+  Object.assign(promise, { status: 'fulfilled' as const });
 
 /**
  * Loads BUI's catalog for `lng` without switching to it. One promise per
@@ -93,13 +91,13 @@ export const loadBAILanguage = (lng: string): Promise<void> => {
       i18n.hasResourceBundle(lng, NAMESPACE) &&
       i18n.hasResourceBundle('en', NAMESPACE)
     ) {
-      pending = markFulfilled(Promise.resolve(), undefined);
+      pending = markLoaded(Promise.resolve());
     } else {
       // `en` is the fallback, so a missing key never shows as its raw name.
       const load = i18n
         .loadLanguages(lng === 'en' ? lng : [lng, 'en'])
         .then(() => {
-          markFulfilled(load, undefined);
+          markLoaded(load);
         });
       pending = load;
     }
