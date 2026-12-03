@@ -708,9 +708,7 @@ export const baiR31DefaultBrandH10lscusTheme = {
         "whiteSpace": "normal",
         "--color-neutral": "rgba(255,255,255,0.16)",
         "--color-border-emphasized": "rgba(255,255,255,0.35)",
-        "--color-text-secondary": "rgba(255,255,255,0.85)",
-        "--color-background-muted": "var(--color-neutral)",
-        "--color-border": "var(--color-border-emphasized)"
+        "--color-text-secondary": "rgba(255,255,255,0.85)"
       }
     },
     "tab": {
@@ -724,7 +722,9 @@ export const baiR31DefaultBrandH10lscusTheme = {
       "color-scheme": "dark",
       "--color-text-primary": "var(--color-on-dark)",
       "--color-icon-primary": "var(--color-on-dark)",
-      "--color-accent": "var(--color-on-dark)"
+      "--color-accent": "var(--color-on-dark)",
+      "--color-background-muted": "rgba(255,255,255,0.16)",
+      "--color-border": "rgba(255,255,255,0.35)"
     }
   },
   __onLight: {

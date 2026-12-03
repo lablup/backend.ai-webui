@@ -162,11 +162,13 @@ describe('backendAiTheme', () => {
     );
   });
 
-  it('gives chips on the tooltip bubble their own fill and border (#11538)', () => {
-    const base = brandTheme.components?.tooltip?.base as
-      Record<string, string> | undefined;
-    expect(base?.['--color-background-muted']).toBe('var(--color-neutral)');
-    expect(base?.['--color-border']).toBe('var(--color-border-emphasized)');
+  it('gives chips on a dark media surface their own fill and border (#11538)', () => {
+    expect(brandTheme.__onDark?.tokens['--color-background-muted']).toBe(
+      'rgba(255,255,255,0.16)',
+    );
+    expect(brandTheme.__onDark?.tokens['--color-border']).toBe(
+      'rgba(255,255,255,0.35)',
+    );
   });
 
   describe('theme name numbering', () => {

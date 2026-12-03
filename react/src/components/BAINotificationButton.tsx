@@ -63,8 +63,6 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
 
   return (
     <>
-      {/* antd `Tooltip title` -> `content`; `placement="left"` -> `"start"`
-          (Astryx uses logical placements — MAPPING §4). */}
       <Tooltip
         content={
           <>
@@ -73,12 +71,6 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
         }
         placement="start"
       >
-        {/* antd icon-only `Button type="text"` -> `IconButton
-            variant="ghost"`, which requires the accessible name antd let
-            this button ship without (P8). The `Badge dot` overlay is
-            MAPPING §3.8's NONE branch, already self-built once as
-            `BAIBadgeCount`; antd `color="red"` becomes
-            `variant="error"` (the closed-enum equivalent). */}
         <IconButton
           // `data-astryx-media` IS `MediaTheme`'s whole mechanism, applied at
           // element scope so the sibling tooltip panel cannot inherit it.

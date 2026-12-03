@@ -952,13 +952,11 @@ const ANTD_HOVER_PARITY = {
       // truncating trigger's `nowrap` reaches the bubble and its 300px content
       // cap can no longer wrap — the text paints outside the surface. FR-3573.
       whiteSpace: 'normal',
-      // Chips on the bubble (`Kbd`, a `code` box) get their own fill and
-      // border, distinct from the page's dark-mode chips. FR-3726, #11538.
+      // A `Kbd` inside the bubble paints with these; the dark palette's
+      // `--color-neutral` (#262626) equals the composited bubble. FR-3726.
       '--color-neutral': 'rgba(255,255,255,0.16)',
       '--color-border-emphasized': 'rgba(255,255,255,0.35)',
       '--color-text-secondary': 'rgba(255,255,255,0.85)',
-      '--color-background-muted': 'var(--color-neutral)',
-      '--color-border': 'var(--color-border-emphasized)',
     },
   },
   // antd's `.ant-tabs-tab:hover` recolours the LABEL and paints no background.
@@ -1300,6 +1298,14 @@ export function buildBackendAITheme(
       // …and one family further still: the text/icon ramp, which the first
       // two passes deferred. See ANTD_NEUTRAL_TEXT above.
       ...ANTD_NEUTRAL_TEXT,
+    },
+    // Content on a dark media surface (tooltip bubbles, the header band in
+    // light mode): a `code` chip gets its own fill and border there. #11538.
+    onDark: {
+      tokens: {
+        '--color-background-muted': 'rgba(255,255,255,0.16)',
+        '--color-border': 'rgba(255,255,255,0.35)',
+      },
     },
     // Component-level theme defaults (see SIDE_NAV_DENSITY above). This is
     // the sanctioned place for "our look differs from the Astryx default" —
