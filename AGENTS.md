@@ -166,7 +166,7 @@ When reviewing PRs (especially agent-generated ones), check:
 - No hardcoded strings, magic numbers, or debug artifacts left behind
 
 <!-- UI-COMMON:START -->
-@lablup/ui-common v0.2.0-alpha.22.pr-188-20261203091214-4ca1f8462 · Astryx v0.7.17 · 174 components
+@lablup/ui-common v0.2.0-alpha.22.canary-20261203100155-71ad1fde9 · Astryx v0.7.17 · 174 components
 CLI: run every command as `pnpm exec ui-common <cmd>` (shown below as `ui-common ...`).
 
 SETUP (once, first in your entry stylesheet) — without these, components render unstyled:
@@ -200,7 +200,7 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `ui-common init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 
-UI-COMMON (@lablup/ui-common v0.2.0-alpha.22.pr-188-20261203091214-4ca1f8462 wraps Astryx v0.7.17):
+UI-COMMON (@lablup/ui-common v0.2.0-alpha.22.canary-20261203100155-71ad1fde9 wraps Astryx v0.7.17):
 - Import only from @lablup/ui-common: the root, or the same subpath Astryx uses (@lablup/ui-common/Button, /theme/tokens.stylex, /lab). Never import @astryxdesign/* directly.
 - Layers: declare `@layer reset, theme, base, astryx-base, astryx-theme, ui-common, components, utilities;` once, first, in the entry stylesheet. ui-common's styles sit in `ui-common`; yours go in `components` / `utilities`.
 - Use AlertModal (@lablup/ui-common/AlertModal), not AlertDialog: ui-common hides AlertDialog.
