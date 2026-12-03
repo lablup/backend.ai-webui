@@ -339,7 +339,7 @@ test.describe(
         await expect(widget.getByText('Batch')).toBeVisible();
       });
 
-      test('User can open own sessions of a status from the My Sessions card', async ({
+      test('Admin can open own sessions by status and by session type from the My Sessions card', async ({
         page,
       }) => {
         // 1. Locate the "My Sessions" widget by its title
