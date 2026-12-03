@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11584-stylex-gate-ci",
+  "baseSha": "426759cc0b1dcecc311749d9794d94e03b5f757f",
+  "headSha": "3bd8f80407c6c4c7ba8ceaa5b158e1a42b6145c7",
+  "adrs": [
+    {
+      "id": "0048",
+      "status": "modified",
+      "title": "Login page bundle without the authenticated shell",
+      "files": {
+        "en": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0048-login-page-bundle-without-the-authenticated-shell.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
