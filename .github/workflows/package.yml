@@ -39,6 +39,8 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    # Backstop for a hang; upload-release.js bounds each upload at 10 min.
+    timeout-minutes: 30
     steps:
       # Full history: `make versiontag` derives BUILD_NUMBER from
       # `git rev-list --count`, which returns 1 on the default shallow
@@ -99,6 +101,8 @@ jobs:
     # gates access to signing secrets). Dry runs use a separate unprotected
     # name because GitHub Actions rejects an empty environment value.
     environment: ${{ inputs.dry_run != true && 'app-packaging' || 'app-packaging-dryrun' }}
+    # Runs take 5-12 min; the margin covers slow notarization.
+    timeout-minutes: 90
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v7
@@ -168,6 +172,8 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    # Local-proxy compiles have taken up to 92 min; uploads add at most 10 min per batch of 4.
+    timeout-minutes: 180
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v7
