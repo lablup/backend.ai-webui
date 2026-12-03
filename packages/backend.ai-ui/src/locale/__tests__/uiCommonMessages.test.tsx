@@ -7,9 +7,21 @@ import {
 } from '../uiCommonMessages';
 import { SelectionLabel } from '@lablup/ui-common/components/SelectionLabel';
 import { useTranslator } from '@lablup/ui-common/i18n';
-import { uiCommonMessages } from '@lablup/ui-common/i18n-catalog';
+import {
+  loadUiCommonMessages,
+  uiCommonMessages,
+} from '@lablup/ui-common/i18n-catalog';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@lablup/ui-common/i18n-catalog', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@lablup/ui-common/i18n-catalog')>();
+  return {
+    ...actual,
+    loadUiCommonMessages: vi.fn(actual.loadUiCommonMessages),
+  };
+});
 
 describe('withUiCommonMessages', () => {
   const messages = {
@@ -94,10 +106,17 @@ describe('ui-common strings through loadBAILocale', () => {
     expect(th.astryxLocale?.['uic.common.confirm']).toBe('ยืนยัน');
   });
 
-  it('starts ui-common’s chunk without waiting for the locale module', async () => {
-    void loadBAILocale('ms', () => new Promise(() => {}));
-    expect((await loadUiCommonLocale('ms')).ms).toEqual(
-      uiCommonMessages['ms-MY'],
+  it('asks for ui-common’s chunk before the locale module resolves', async () => {
+    // `fr-FR` is a code no other test loads, so nothing is cached for it.
+    let resolveModule!: (module: { default: BAILocale }) => void;
+    const pending = loadBAILocale(
+      'fr-FR',
+      () => new Promise((resolve) => (resolveModule = resolve)),
+    );
+    expect(loadUiCommonMessages).toHaveBeenCalledWith('fr-FR');
+    resolveModule({ default: { lang: 'fr-FR' } });
+    expect((await pending).astryxLocale?.['uic.common.confirm']).toBe(
+      uiCommonMessages['fr-FR']['uic.common.confirm'].defaultMessage,
     );
   });
 

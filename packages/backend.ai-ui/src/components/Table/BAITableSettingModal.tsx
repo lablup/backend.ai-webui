@@ -8,11 +8,13 @@
  from ui-common's catalog.
 */
 import { lazyWithPreload } from '../../helper/lazyWithPreload';
+import useBAILogger from '../../hooks/useBAILogger';
 import type {
   DataGridSettingsModalProps,
   DataGridSettingsResult,
 } from '@lablup/ui-common/components/DataGrid';
 import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 
 // The dialog carries dnd-kit, so it loads on first open, not with the page.
 const [DataGridSettingsModal, preloadDataGridSettingsModal] = lazyWithPreload(
@@ -62,27 +64,39 @@ const BAITableSettingModal: React.FC<BAITableSettingModalProps> = ({
   ...modalProps
 }) => {
   'use memo';
+  const { logger } = useBAILogger();
   const [hasOpened, setHasOpened] = useState(open);
   if (open && !hasOpened) setHasOpened(true);
   if (!hasOpened) return null;
   return (
-    <Suspense fallback={null}>
-      <DataGridSettingsModal
-        {...modalProps}
-        isOpen={open}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) onRequestClose(undefined);
-        }}
-        columns={columns.map((column) => ({
-          key: column.key,
-          label: column.label,
-          isAlwaysVisible: column.required,
-        }))}
-        visibleColumnKeys={visibleColumnKeys}
-        isReorderable={!disableReorder}
-        onApply={(result) => onRequestClose(result)}
-      />
-    </Suspense>
+    // A failed load closes the dialog and unmounts the boundary, so the next
+    // open mounts a fresh one and tries the import again.
+    <ErrorBoundary
+      fallbackRender={() => null}
+      onError={(error) => {
+        logger.error('BAITableSettingModal: the dialog failed to load', error);
+        setHasOpened(false);
+        onRequestClose(undefined);
+      }}
+    >
+      <Suspense fallback={null}>
+        <DataGridSettingsModal
+          {...modalProps}
+          isOpen={open}
+          onOpenChange={(isOpen) => {
+            if (!isOpen) onRequestClose(undefined);
+          }}
+          columns={columns.map((column) => ({
+            key: column.key,
+            label: column.label,
+            isAlwaysVisible: column.required,
+          }))}
+          visibleColumnKeys={visibleColumnKeys}
+          isReorderable={!disableReorder}
+          onApply={(result) => onRequestClose(result)}
+        />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 

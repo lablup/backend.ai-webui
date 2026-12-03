@@ -22,11 +22,13 @@ export function lazyWithPreload<T extends React.ComponentType<any>>(
         return module;
       },
       (error: unknown) => {
+        // React.lazy keeps a rejection; the next mount gets a fresh one.
         pending = undefined;
+        Lazy = React.lazy(preload);
         throw error;
       },
     ));
-  const Lazy = React.lazy(preload);
+  let Lazy = React.lazy(preload);
   const resolve = (): React.ComponentType<any> => loaded ?? Lazy;
   const Component: React.FC<React.ComponentProps<T>> = (props) => {
     'use memo';
