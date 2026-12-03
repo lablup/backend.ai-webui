@@ -33,7 +33,7 @@ import {
   SquarePenIcon,
   Trash2,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export interface DashboardEditSiderProps {
@@ -60,6 +60,42 @@ export interface DashboardEditSiderProps {
   /** The board block above the cards, on the pages that keep several boards. */
   boardSection?: React.ReactNode;
 }
+
+/**
+ * Caps the sticky sider at the part of the scroll column it can be seen in.
+ * Before it sticks it starts lower than its sticky `top`, so a fixed height
+ * hides its end below the fold and a wheel gesture latched to its own scroll
+ * stops there, one gesture short of the last item (#11618).
+ */
+const useFitToScrollport = (ref: React.RefObject<HTMLDivElement | null>) => {
+  'use memo';
+  useEffect(() => {
+    const el = ref.current;
+    const scroller = el?.closest<HTMLElement>('.main-layout-content-scroll');
+    if (!el || !scroller) return;
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      const gap = parseFloat(getComputedStyle(el).top) || 0;
+      const portTop = scroller.getBoundingClientRect().top;
+      const portBottom = portTop + scroller.clientHeight;
+      const top = Math.max(el.getBoundingClientRect().top, portTop + gap);
+      el.style.maxHeight = `${Math.max(portBottom - gap - top, 0)}px`;
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    fit();
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    const observer = new ResizeObserver(schedule);
+    observer.observe(scroller);
+    return () => {
+      scroller.removeEventListener('scroll', schedule);
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+};
 
 const GROUP_LABEL_KEYS: Record<PanelGroup, string> = {
   start: 'dashboard.catalog.group.Start',
@@ -96,6 +132,8 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
   const { token } = useTheme();
   const role = useCurrentUserRole();
   const [search, setSearch] = useState('');
+  const siderRef = useRef<HTMLDivElement>(null);
+  useFitToScrollport(siderRef);
 
   const normalizedSearch = search.trim().toLowerCase();
   const labeledEntries = catalogEntries.map((entry) => ({
@@ -176,6 +214,7 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
 
   return (
     <BAIFlex
+      ref={siderRef}
       direction="column"
       align="stretch"
       gap="md"
