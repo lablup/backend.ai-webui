@@ -8,6 +8,7 @@ import type { SupportedLanguage } from './resolveInitialLanguage';
 import { resolveStoredLanguage } from './storedLanguage';
 import type { BAILocale } from 'backend.ai-ui';
 import en_US from 'backend.ai-ui/locale/en_US';
+import type { ReactPromise } from 'react';
 
 type LocaleModule = { default: BAILocale };
 
@@ -42,30 +43,37 @@ const isLoadableLanguage = (
 ): lang is keyof typeof buiLocaleLoaders =>
   Object.prototype.hasOwnProperty.call(buiLocaleLoaders, lang);
 
-const loadedLocales = new Map<string, BAILocale>([['en', en_US]]);
-const pendingLocales = new Map<string, Promise<BAILocale>>([
-  ['en', Promise.resolve(en_US)],
-]);
+type TrackedLocalePromise = Promise<BAILocale> & ReactPromise<BAILocale>;
 
-/** The locale for `lang` if it has already loaded; `en` always has. */
-export const getLoadedBuiLocale = (lang: string): BAILocale | undefined =>
-  loadedLocales.get(lang);
+const markFulfilled = (
+  promise: TrackedLocalePromise,
+  locale: BAILocale,
+): void => {
+  Object.assign(promise, { status: 'fulfilled', value: locale });
+};
+
+const enPromise: TrackedLocalePromise = Promise.resolve(en_US);
+markFulfilled(enPromise, en_US);
+
+const pendingLocales = new Map<string, TrackedLocalePromise>([
+  ['en', enPromise],
+]);
 
 /**
  * Loads the locale for `lang`, falling back to `en` for an unsupported code or
  * a failed chunk. One promise per language, so React's `use()` can suspend on it.
  */
-export const loadBuiLocale = (lang: string): Promise<BAILocale> => {
+export const loadBuiLocale = (lang: string): TrackedLocalePromise => {
   const cached = pendingLocales.get(lang);
   if (cached) return cached;
-  const pending = (
+  const pending: TrackedLocalePromise = (
     isLoadableLanguage(lang)
       ? buiLocaleLoaders[lang]().then((mod) => mod.default)
       : Promise.resolve(en_US)
   )
     .catch(() => en_US)
     .then((locale) => {
-      loadedLocales.set(lang, locale);
+      markFulfilled(pending, locale);
       return locale;
     });
   pendingLocales.set(lang, pending);
