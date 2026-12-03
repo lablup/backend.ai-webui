@@ -315,9 +315,9 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'dashboard.card.MyActivity',
     kind: 'custom',
     Component: AuditLogPanel,
-    // A time axis: full width, last on the board.
-    defaultSize: size(6, 5),
-    minSize: size(2, 2),
+    // A time axis: full width, last on the board. Same size as the admin boards' Audit Log.
+    defaultSize: size(6, 4),
+    minSize: size(2, 3),
     settings: ['range'],
   },
 ];
@@ -445,8 +445,8 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     titleKey: 'auditLog.AuditLog',
     kind: 'custom',
     Component: AuditLogPanel,
-    // The counts and a five-row page with its pager need five board rows.
-    defaultSize: size(6, 5),
+    // The counts and a four-row page with its pager fit four board rows (96px each).
+    defaultSize: size(6, 4),
     minSize: size(2, 3),
     settings: ['range'],
   },
