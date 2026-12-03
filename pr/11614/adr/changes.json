@@ -2,7 +2,7 @@
   "base": "main",
   "head": "chore/gh-11612-electron-public-domain",
   "baseSha": "c56b9795c4008fe5c356d232e23d1040cf65141b",
-  "headSha": "bfdcb9edcc3eb571901395d3824f535f4f9cff10",
+  "headSha": "1bb8fe201ebe44d9aa5f562c42f864437aea1345",
   "adrs": [
     {
       "id": "0028",
