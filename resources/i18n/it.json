@@ -1322,7 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Utenti che hanno accettato l'invito e inviti ancora in attesa di risposta.",
       "Status": "Stato",
       "TargetProject": "Progetto di destinazione",
-      "TargetProjectFixedToDeployment": "La cartella viene creata nel progetto a cui appartiene questo deployment, quindi il progetto non può essere modificato.",
+      "TargetProjectFixedToDeployment": "La cartella viene creata nel progetto a cui appartiene questa distribuzione, quindi il progetto non può essere modificato.",
       "TargetProjectRequired": "Seleziona un progetto in cui creare la cartella.",
       "TrashBin": "Rifiuti",
       "Type": "genere",

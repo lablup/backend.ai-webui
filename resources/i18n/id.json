@@ -1322,7 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Pengguna yang telah menerima undangan, dan undangan yang masih menunggu jawaban.",
       "Status": "Status",
       "TargetProject": "Proyek Tujuan",
-      "TargetProjectFixedToDeployment": "Folder dibuat di proyek tempat deployment ini berada, sehingga proyek tidak dapat diubah.",
+      "TargetProjectFixedToDeployment": "Folder dibuat di proyek tempat penerapan ini berada, sehingga proyek tidak dapat diubah.",
       "TargetProjectRequired": "Silakan pilih proyek tempat folder akan dibuat.",
       "TrashBin": "Sampah",
       "Type": "Tipe",

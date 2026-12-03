@@ -100,8 +100,8 @@ export interface FolderCreateModalProps extends Omit<
   project: ProjectContextOrNull;
   /**
    * With a non-null `project`, show it in a disabled project selector with
-   * this text as the reason it cannot change. Super-admin pages pass it so
-   * their folder creation always shows a project selector.
+   * this text as the reason it cannot change (e.g. the admin console's
+   * revision flow, which creates folders in the deployment's project).
    */
   lockedProjectReason?: React.ReactNode;
   initialValidate?: boolean;
