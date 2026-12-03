@@ -109,7 +109,11 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             disabled={loading}
             deploymentId={deploymentId}
             style={{
-              width: shrinkControlSize ? '100%' : '200px',
+              width: deploymentId
+                ? 'fit-content'
+                : shrinkControlSize
+                  ? '100%'
+                  : '200px',
             }}
           />
         </BAIFormItem>

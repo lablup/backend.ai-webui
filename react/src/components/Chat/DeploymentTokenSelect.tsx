@@ -28,10 +28,6 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// PILOT-DECISION: the antd `SelectProps` extension is gone — this component
-// never used more than `value`/`onChange`/`style`/`disabled` from it (grepped
-// call sites: CustomModelForm, DeploymentSettingModal). Astryx `Selector`'s
-// own contract (required string `value`, `onChange(value)`) replaces it.
 interface DeploymentTokenSelectProps {
   deploymentId?: string | null;
   value?: string;
@@ -166,10 +162,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
         showSearch={false}
         aria-label={t('chatui.SelectToken')}
         placeholder={t('chatui.SelectToken')}
-        // Fixed width so the token field looks the same across panel sizes
-        // instead of following CustomModelForm's responsive 100%/200px width,
-        // while still shrinking to fit narrow screens (maxWidth + minWidth 0).
-        style={{ ...style, width: 220, minWidth: 0 }}
+        style={style}
         options={selectOptions}
         optionRender={({ data }) => renderTokenOption(data)}
         value={controllableValue || undefined}
