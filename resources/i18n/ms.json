@@ -1323,6 +1323,7 @@
       "Status": "Status",
       "TargetProject": "Projek Sasaran",
       "TargetProjectFixedToDeployment": "Folder dicipta dalam projek yang memiliki penggunaan ini, jadi projek tidak boleh ditukar.",
+      "TargetProjectFixedToModelStore": "Kad Model tergolong dalam projek Kedai Model, jadi folder dicipta di sana dan projek tidak boleh ditukar.",
       "TargetProjectRequired": "Sila pilih projek untuk mencipta folder itu.",
       "TrashBin": "Sampah",
       "Type": "Jenis",

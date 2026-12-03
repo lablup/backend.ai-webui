@@ -73,6 +73,7 @@ vi.mock('../../../components/FolderCreateModal', async () => {
           'data-testid': 'mock-folder-created',
           type: 'button',
           'data-project-id': props.project?.id ?? '',
+          'data-locked-project-reason': props.lockedProjectReason ?? '',
           onClick: () =>
             props.onRequestClose?.({
               id: CREATED_VFOLDER_GLOBAL_ID,
@@ -98,6 +99,20 @@ const renderModal = () => {
 };
 
 describe('AdminModelCardSettingModal model-storage folder picker', () => {
+  it('locks in-modal folder creation to the model-store project with a reason', async () => {
+    renderModal();
+
+    const folderCreate = await screen.findByTestId('mock-folder-created');
+    expect(folderCreate).toHaveAttribute(
+      'data-project-id',
+      MODEL_STORE_PROJECT.id,
+    );
+    expect(folderCreate).toHaveAttribute(
+      'data-locked-project-reason',
+      'data.folders.TargetProjectFixedToModelStore',
+    );
+  });
+
   it('scopes the folder picker to the model-store project', async () => {
     renderModal();
 

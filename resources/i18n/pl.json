@@ -1323,6 +1323,7 @@
       "Status": "Status",
       "TargetProject": "Projekt docelowy",
       "TargetProjectFixedToDeployment": "Folder zostanie utworzony w projekcie, do którego należy to wdrożenie, dlatego nie można zmienić projektu.",
+      "TargetProjectFixedToModelStore": "Karty modeli należą do projektu Sklep modelarski, dlatego folder zostanie utworzony w nim i nie można zmienić projektu.",
       "TargetProjectRequired": "Wybierz projekt, w którym ma zostać utworzony folder.",
       "TrashBin": "Śmieci",
       "Type": "Rodzaj",

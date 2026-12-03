@@ -1323,6 +1323,7 @@
       "Status": "Status",
       "TargetProject": "Zielprojekt",
       "TargetProjectFixedToDeployment": "Der Ordner wird in dem Projekt erstellt, zu dem diese Bereitstellung gehört, daher kann das Projekt nicht geändert werden.",
+      "TargetProjectFixedToModelStore": "Modellkarten gehören zum Modellladen-Projekt, daher wird der Ordner dort erstellt und das Projekt kann nicht geändert werden.",
       "TargetProjectRequired": "Bitte wählen Sie ein Projekt aus, in dem der Ordner erstellt werden soll.",
       "TrashBin": "Papierkorb",
       "Type": "Art",

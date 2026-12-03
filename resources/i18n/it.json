@@ -1323,6 +1323,7 @@
       "Status": "Stato",
       "TargetProject": "Progetto di destinazione",
       "TargetProjectFixedToDeployment": "La cartella viene creata nel progetto a cui appartiene questa distribuzione, quindi il progetto non può essere modificato.",
+      "TargetProjectFixedToModelStore": "Le schede modello appartengono al progetto Negozio di modelli, quindi la cartella viene creata lì e il progetto non può essere modificato.",
       "TargetProjectRequired": "Seleziona un progetto in cui creare la cartella.",
       "TrashBin": "Rifiuti",
       "Type": "genere",
