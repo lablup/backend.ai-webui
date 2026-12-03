@@ -60,8 +60,12 @@ Subagent prompt (English), at minimum:
   `CONTRIBUTING.md` first and follow them, not webui's rules.
 - The change: what webui needs and why, the API shape you expect.
 - Add a `CHANGELOG.md` `[Unreleased]` entry. If the change needs an upgrade
-  codemod, register it under the version ui-common's `CONTRIBUTING.md` names:
-  `ui-common upgrade` runs a step only for versions up to the pin.
+  codemod, key it at the release that will carry it (`0.2.1`) and leave
+  `package.json` alone. `ui-common upgrade` runs a step only for versions up to
+  the pin, and `0.2.1-pr-…` / `0.2.1-canary-…` sort below `0.2.1`, so the
+  pin script skips that step on the preview and the canary. Run it by hand in
+  webui with `--to` set to the release
+  (`pnpm --prefix ./react exec ui-common upgrade --from <old> --to 0.2.1 src ../packages/backend.ai-ui/src`).
 - `pnpm install && pnpm run verify` must pass. Commit, push, and open a **draft**
   PR on lablup/ui-common (ui-common's title convention, no Claude attribution).
 - Return: the PR number, the branch, and the verify result.
