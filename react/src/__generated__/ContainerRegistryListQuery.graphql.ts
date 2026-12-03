@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d6785849e761f7a87cd9f8ab09faabe1>>
+ * @generated SignedSource<<4e2c340541846bc9283ebd50c36e7a49>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -77,7 +77,6 @@ export type ContainerRegistryListQuery$data = {
         } | null | undefined;
         readonly entityId: string;
         readonly id: string;
-        readonly isGlobal: boolean | null | undefined;
         readonly password: string | null | undefined;
         readonly project: string | null | undefined;
         readonly projects: {
@@ -247,13 +246,6 @@ v8 = [
                 "storageKey": null
               },
               {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "isGlobal",
-                "storageKey": null
-              },
-              {
                 "alias": "currentDomain",
                 "args": [
                   {
@@ -384,16 +376,16 @@ return {
     "selections": (v8/*: any*/)
   },
   "params": {
-    "cacheID": "648e6c019b0f1206308ed94db76375bf",
+    "cacheID": "6b9f6d81784c79d51dd0b0651fa8fdc1",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistryListQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistryListQuery(\n  $domain: String!\n  $filter: ContainerRegistryV2Filter\n  $orderBy: [ContainerRegistryV2OrderBy!]\n  $limit: Int\n  $offset: Int\n  $allowedProjectPreviewCount: Int\n) {\n  adminContainerRegistriesV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        registryName\n        url\n        type\n        project\n        username\n        password\n        isGlobal\n        currentDomain: domains(filter: {name: {equals: $domain}}) {\n          count\n        }\n        projects(first: $allowedProjectPreviewCount) {\n          count\n          edges {\n            node {\n              id\n              basicInfo {\n                name\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ContainerRegistryListQuery(\n  $domain: String!\n  $filter: ContainerRegistryV2Filter\n  $orderBy: [ContainerRegistryV2OrderBy!]\n  $limit: Int\n  $offset: Int\n  $allowedProjectPreviewCount: Int\n) {\n  adminContainerRegistriesV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        registryName\n        url\n        type\n        project\n        username\n        password\n        currentDomain: domains(filter: {name: {equals: $domain}}) {\n          count\n        }\n        projects(first: $allowedProjectPreviewCount) {\n          count\n          edges {\n            node {\n              id\n              basicInfo {\n                name\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d97d3b95023e6b0a1e64aaa2ac296440";
+(node as any).hash = "b72448aba5c05b6595034ee68b68c5f4";
 
 export default node;

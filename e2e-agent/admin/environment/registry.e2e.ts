@@ -118,7 +118,7 @@ test(
 
 // ported from: e2e/environment/registry.spec.ts › Admin can see the Is Global checkbox is checked by default for new registries
 test(
-  "Admin can see the Is Global checkbox is checked by default for new registries",
+  "Admin can see Allowed Projects instead of an Is Global checkbox when adding a registry",
   draft,
   async ({ app, agent }) => {
     await app.open("/start");
@@ -126,7 +126,7 @@ test(
     await agent.act('Choose "Switch to Admin Console"');
     await agent.act('Open "Environments" from the side menu');
     await agent.act('Open the "Registries" tab');
-    await agent.act('Press "Add Registry" and look at "Is Global"');
+    await agent.act('Press "Add Registry" and use the "Allowed Projects" field');
   },
 );
 

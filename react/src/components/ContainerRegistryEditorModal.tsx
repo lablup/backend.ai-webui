@@ -187,7 +187,6 @@ const ContainerRegistryEditorModal: React.FC<
             password
             ssl_verify
             extra
-            is_global
             allowed_groups(first: 100) {
               edges {
                 node {

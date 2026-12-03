@@ -2899,7 +2899,6 @@
     "DescURLStartString": "URL-адрес начинается с http: // или https: //",
     "ExtraInformation": "Дополнительная информация",
     "ForHarborOnly": "Только для Harbor!",
-    "Global": "__NOT_TRANSLATED__",
     "HarborProject": "Проект Harbor",
     "Hostname": "Имя хоста",
     "ModifyRegistry": "Изменение реестра",

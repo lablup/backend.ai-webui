@@ -33,7 +33,6 @@ import {
   BAINameActionCell,
   BAIGraphQLPropertyFilter,
   BAITable,
-  BAIBooleanToken,
   INITIAL_FETCH_KEY,
   filterOutNullAndUndefined,
   toGlobalId,
@@ -62,9 +61,6 @@ import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 /** How many allowed projects a row shows before the "and N more" indicator; also the `first:` on `projects`. */
 const ALLOWED_PROJECT_PREVIEW_COUNT = 3;
-
-/** Columns that restate what another column already says: off until asked for. */
-const DEFAULT_HIDDEN_REGISTRY_COLUMN_KEYS = ['is_global'];
 
 export type ContainerRegistry = NonNullable<
   NonNullable<
@@ -178,7 +174,6 @@ const ContainerRegistryList: React.FC<{
                 project
                 username
                 password
-                isGlobal
                 # Enabled = related to the current domain.
                 currentDomain: domains(filter: { name: { equals: $domain } }) {
                   count
@@ -502,19 +497,9 @@ const ContainerRegistryList: React.FC<{
       dataIndex: 'password',
     },
     {
-      key: 'is_global',
-      title: t('registry.Global'),
-      dataIndex: 'isGlobal',
-      render: (value) => <BAIBooleanToken value={value} />,
-    },
-    {
       key: 'allowed_groups',
       title: t('registry.AllowedProjects'),
       render: (_value, record) => {
-        // A global registry is open to every project and has no relation rows.
-        if (record.isGlobal) {
-          return t('environment.AllProjects');
-        }
         const projects = filterOutNullAndUndefined(
           _.map(record.projects?.edges, (edge) => edge?.node),
         );
@@ -535,10 +520,7 @@ const ContainerRegistryList: React.FC<{
 
   const [storedHiddenColumnKeys, setHiddenColumnKeys] =
     useHiddenColumnKeysSetting('ContainerRegistryList');
-  // The setting is only seeded once the user opens the column settings, so an
-  // untouched account gets the defaults rather than every column at once.
-  const hiddenColumnKeys =
-    storedHiddenColumnKeys ?? DEFAULT_HIDDEN_REGISTRY_COLUMN_KEYS;
+  const hiddenColumnKeys = storedHiddenColumnKeys ?? [];
 
   return (
     <BAIFlex

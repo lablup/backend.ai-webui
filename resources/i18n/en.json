@@ -2886,7 +2886,6 @@
     "DescURLStartString": "URL Starts with http:// or https://",
     "ExtraInformation": "Extra Information",
     "ForHarborOnly": "For harbor only!",
-    "Global": "Global",
     "HarborProject": "Harbor Project",
     "Hostname": "Hostname",
     "ModifyRegistry": "Edit Registry",
