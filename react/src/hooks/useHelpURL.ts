@@ -20,10 +20,35 @@ import { useEffectiveLoginConfig } from './useWebUIConfig';
 const DOCS_LANGUAGES = ['en', 'ko', 'ja', 'th'];
 export const HOSTED_MANUAL_ROOT = 'https://webui.docs.backend.ai';
 
-/** `https://webui.docs.backend.ai/<version>/<lang>/` for this build and language. */
+/** `manualUrl` (System Settings) when it is an http(s) URL without a user name or password. */
+const usableManualUrl = (
+  manualUrl: string | null | undefined,
+): string | null => {
+  const value = manualUrl?.trim() ?? '';
+  return isValidUrl(value) && !hasUrlCredentials(value) ? value : null;
+};
+
+/**
+ * Where the manual is served: a usable `manualUrl` is the root of a copy laid
+ * out like the hosted site (its query and fragment dropped), else the hosted
+ * site. `null` when `isManualUrlFixed` makes that URL a single page instead.
+ */
+export const resolveManualRoot = (
+  manualUrl: string | null | undefined,
+  isManualUrlFixed: boolean,
+): string | null => {
+  const value = usableManualUrl(manualUrl);
+  if (value === null) return HOSTED_MANUAL_ROOT;
+  if (isManualUrlFixed) return null;
+  const url = new URL(value);
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
+};
+
+/** `<root>/<version>/<lang>/` for this build and language; `root` is the hosted site by default. */
 export const buildHostedManualBaseURL = (
   packageVersion: string,
   lang: string,
+  root: string = HOSTED_MANUAL_ROOT,
 ): string => {
   const docsLang = DOCS_LANGUAGES.includes(lang) ? lang : 'en';
   // The manual is a versioned static site (FR-2729): a prerelease build has no
@@ -32,34 +57,43 @@ export const buildHostedManualBaseURL = (
   const docsVersion = packageVersion.includes('-')
     ? 'next'
     : packageVersion.split('.').slice(0, 2).filter(Boolean).join('.') || 'next';
-  return `${HOSTED_MANUAL_ROOT}/${docsVersion}/${docsLang}/`;
+  return `${root}/${docsVersion}/${docsLang}/`;
 };
 
-/** The hosted manual's root for this build and language (the WebUI Assistant links into it). */
-export const useManualBaseURL = (): { baseURL: string; docsLang: string } => {
+/**
+ * The manual's base URL for this build and language (the WebUI Assistant reads
+ * and links into it); `null` when `manualUrl` is a fixed page with no manual to read.
+ */
+export const useManualBaseURL = (): {
+  baseURL: string | null;
+  docsLang: string;
+} => {
   'use memo';
   const [lang] = useCurrentLanguage();
+  const { manualUrl, isManualUrlFixed } = useEffectiveLoginConfig();
+  const root = resolveManualRoot(manualUrl, isManualUrlFixed);
   return {
-    baseURL: buildHostedManualBaseURL(globalThis.packageVersion ?? '', lang),
+    baseURL:
+      root === null
+        ? null
+        : buildHostedManualBaseURL(globalThis.packageVersion ?? '', lang, root),
     docsLang: DOCS_LANGUAGES.includes(lang) ? lang : 'en',
   };
 };
 
 /**
- * The page the help button opens, `null` when help is hidden. An unset
- * `manualUrl` (System Settings) opens the hosted page for the route, an empty
- * one hides help, and an http(s) URL opens as is. A value the diagnostics
- * reject (not http(s), or with a user name or password) keeps the hosted page.
+ * The page the help button opens, `null` when help is hidden: an empty
+ * `manualUrl` hides help, a usable one with `isManualUrlFixed` opens as is, and
+ * anything else opens `manualPageURL`, the route's page under the manual root.
  */
 export const resolveHelpURL = (
   manualUrl: string | null,
-  hostedPageURL: string,
+  isManualUrlFixed: boolean,
+  manualPageURL: string,
 ): string | null => {
-  if (manualUrl === null) return hostedPageURL;
-  const value = manualUrl.trim();
-  if (value === '') return null;
-  if (!isValidUrl(value) || hasUrlCredentials(value)) return hostedPageURL;
-  return value;
+  if (manualUrl?.trim() === '') return null;
+  const value = usableManualUrl(manualUrl);
+  return value !== null && isManualUrlFixed ? value : manualPageURL;
 };
 
 /** The user manual page for the current route (and `?tab=` when it has one). */
@@ -68,11 +102,12 @@ export const useHelpURL = (): string | null => {
 
   const [lang] = useCurrentLanguage();
   const location = useWebUILocation();
-  const { manualUrl } = useEffectiveLoginConfig();
+  const { manualUrl, isManualUrlFixed } = useEffectiveLoginConfig();
 
-  const hostedBaseURL = buildHostedManualBaseURL(
+  const manualBaseURL = buildHostedManualBaseURL(
     globalThis.packageVersion ?? '',
     lang,
+    resolveManualRoot(manualUrl, isManualUrlFixed) ?? HOSTED_MANUAL_ROOT,
   );
 
   // Scope-aware menu key (route handle): under `/admin/<feature>` and
@@ -91,7 +126,8 @@ export const useHelpURL = (): string | null => {
 
   return resolveHelpURL(
     manualUrl,
-    hostedBaseURL +
+    isManualUrlFixed,
+    manualBaseURL +
       resolveHelpDocPath(
         matchingKey,
         activeTab,

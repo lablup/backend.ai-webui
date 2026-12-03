@@ -33,7 +33,20 @@ export interface AssistantPageContext {
   path: string;
   /** Manual page the help button opens for this route; absent when help is hidden. */
   manualURL?: string;
+  /** `manualURL` is a fixed address set by the administrator, with no manual to read. */
+  isManualFixed?: boolean;
 }
+
+const currentPageSection = (page: AssistantPageContext) =>
+  `## Current page\nWebUI path: ${page.path}` +
+  (!page.manualURL
+    ? ''
+    : page.isManualFixed
+      ? `\nManual: ${page.manualURL} (the user manual of this installation; it cannot be searched, so link it when the user needs more than you can answer)`
+      : `\nManual page: ${page.manualURL}`);
+
+const FIXED_MANUAL_NOTE =
+  '## Manual excerpts\n(This installation provides no searchable manual. Answer without manual references, never invent menus, buttons or settings, and do not claim the manual lacks the topic.)';
 
 const SEARCH_UNREADABLE_NOTE =
   '(Only the current page could be read; the rest of the manual is not available right now. Do not claim the manual lacks the topic.)';
@@ -54,28 +67,25 @@ export function buildAssistantSystemPrompt({
   manualBaseURL: string;
 }): string {
   const parts = [basePrompt.trim()];
-  if (page) {
-    parts.push(
-      `## Current page\nWebUI path: ${page.path}` +
-        (page.manualURL ? `\nManual page: ${page.manualURL}` : ''),
-    );
-  }
+  if (page) parts.push(currentPageSection(page));
   parts.push(
-    excerpts === null
-      ? '## Manual excerpts\n(The manual is not available right now. Answer without manual references and do not claim the manual lacks the topic.)'
-      : excerpts.length === 0
-        ? '## Manual excerpts\n(No manual section matched this question.)'
-        : [
-            '## Manual excerpts',
-            ...(isSearchUnreadable ? [SEARCH_UNREADABLE_NOTE] : []),
-            ...excerpts.map((section, i) => {
-              const text =
-                section.text.length > MAX_EXCERPT_CHARS
-                  ? `${section.text.slice(0, MAX_EXCERPT_CHARS)}…`
-                  : section.text;
-              return `### [${i + 1}] ${section.pageTitle} › ${section.heading}\nURL: ${manualSectionURL(manualBaseURL, section)}\n\n${text}`;
-            }),
-          ].join('\n\n'),
+    page?.isManualFixed
+      ? FIXED_MANUAL_NOTE
+      : excerpts === null
+        ? '## Manual excerpts\n(The manual is not available right now. Answer without manual references and do not claim the manual lacks the topic.)'
+        : excerpts.length === 0
+          ? '## Manual excerpts\n(No manual section matched this question.)'
+          : [
+              '## Manual excerpts',
+              ...(isSearchUnreadable ? [SEARCH_UNREADABLE_NOTE] : []),
+              ...excerpts.map((section, i) => {
+                const text =
+                  section.text.length > MAX_EXCERPT_CHARS
+                    ? `${section.text.slice(0, MAX_EXCERPT_CHARS)}…`
+                    : section.text;
+                return `### [${i + 1}] ${section.pageTitle} › ${section.heading}\nURL: ${manualSectionURL(manualBaseURL, section)}\n\n${text}`;
+              }),
+            ].join('\n\n'),
   );
   return parts.join('\n\n');
 }
@@ -203,6 +213,4 @@ export function parseManualTarget(
 export const buildToolSystemPrompt = (
   basePrompt: string,
   page: AssistantPageContext,
-): string =>
-  `${basePrompt.trim()}\n\n## Current page\nWebUI path: ${page.path}` +
-  (page.manualURL ? `\nManual page: ${page.manualURL}` : '');
+): string => `${basePrompt.trim()}\n\n${currentPageSection(page)}`;
