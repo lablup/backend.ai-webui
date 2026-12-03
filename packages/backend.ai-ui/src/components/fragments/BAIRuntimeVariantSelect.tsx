@@ -278,6 +278,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
       {...selectProps}
       isLoading={
         isLoading ||
+        (!!controllableOpen && !deferredOpen) ||
         controllableValue !== deferredControllableValue ||
         searchStr !== debouncedDeferredValue ||
         isPendingRefetch
