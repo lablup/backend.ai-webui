@@ -8,14 +8,13 @@ import DescriptionLabel from './components/DescriptionLabel';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Icon } from '@lablup/ui-common/Icon';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Overlay } from '@lablup/ui-common/Overlay';
-import { Spinner } from '@lablup/ui-common/Spinner';
 import { Token } from '@lablup/ui-common/Token';
 import {
   BAICard,
   BAIDoubleToken,
   BAIFlex,
   BAIMetadataList,
+  BAISkeleton,
 } from 'backend.ai-ui';
 import { Check, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -160,75 +159,80 @@ const InformationPage: React.FC<InformationPageProps> = () => {
         </BAIMetadataList>
       </BAICard>
       <BAICard>
-        <Overlay
-          isOpen={isLoadingLicenseInfo}
-          scrim="light"
-          content={<Spinner label={t('general.Loading')} />}
-        >
-          <BAIMetadataList title={t('information.License')}>
-            <MetadataListItem
-              label={t('information.IsLicenseValid')}
-              icon={
-                <DescriptionLabel
-                  subtitle={t('information.DescIsLicenseValid')}
-                />
-              }
-            >
-              {licenseInfo.valid ? (
-                <Icon
-                  icon={Check}
-                  label={t('information.IsLicenseValid')}
-                  size="sm"
-                />
-              ) : (
-                <Icon
-                  icon={TriangleAlert}
-                  label={t('information.IsLicenseValid')}
-                  color="warning"
-                  size="sm"
-                />
-              )}
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.LicenseType')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescLicenseType')} />
-              }
-            >
-              <Token
-                label={
-                  licenseInfo.type === 'fixed'
-                    ? t('information.FixedLicense')
-                    : t('information.DynamicLicense')
+        <BAIMetadataList title={t('information.License')}>
+          {!isLoadingLicenseInfo && (
+            <>
+              <MetadataListItem
+                label={t('information.IsLicenseValid')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescIsLicenseValid')}
+                  />
                 }
-              />
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.Licensee')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescLicensee')} />
-              }
-            >
-              <Token label={licenseInfo.licensee} />
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.LicenseKey')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescLicenseKey')} />
-              }
-            >
-              <Token label={licenseInfo.key} />
-            </MetadataListItem>
-            <MetadataListItem
-              label={t('information.Expiration')}
-              icon={
-                <DescriptionLabel subtitle={t('information.DescExpiration')} />
-              }
-            >
-              <Token label={licenseInfo.expiration} />
-            </MetadataListItem>
-          </BAIMetadataList>
-        </Overlay>
+              >
+                {licenseInfo.valid ? (
+                  <Icon
+                    icon={Check}
+                    label={t('information.IsLicenseValid')}
+                    size="sm"
+                  />
+                ) : (
+                  <Icon
+                    icon={TriangleAlert}
+                    label={t('information.IsLicenseValid')}
+                    color="warning"
+                    size="sm"
+                  />
+                )}
+              </MetadataListItem>
+              <MetadataListItem
+                label={t('information.LicenseType')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescLicenseType')}
+                  />
+                }
+              >
+                <Token
+                  label={
+                    licenseInfo.type === 'fixed'
+                      ? t('information.FixedLicense')
+                      : t('information.DynamicLicense')
+                  }
+                />
+              </MetadataListItem>
+              <MetadataListItem
+                label={t('information.Licensee')}
+                icon={
+                  <DescriptionLabel subtitle={t('information.DescLicensee')} />
+                }
+              >
+                <Token label={licenseInfo.licensee} />
+              </MetadataListItem>
+              <MetadataListItem
+                label={t('information.LicenseKey')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescLicenseKey')}
+                  />
+                }
+              >
+                <Token label={licenseInfo.key} />
+              </MetadataListItem>
+              <MetadataListItem
+                label={t('information.Expiration')}
+                icon={
+                  <DescriptionLabel
+                    subtitle={t('information.DescExpiration')}
+                  />
+                }
+              >
+                <Token label={licenseInfo.expiration} />
+              </MetadataListItem>
+            </>
+          )}
+        </BAIMetadataList>
+        {isLoadingLicenseInfo && <BAISkeleton rows={5} hasTitle={false} />}
       </BAICard>
     </BAIFlex>
   );
