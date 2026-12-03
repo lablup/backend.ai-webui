@@ -73,7 +73,7 @@ sequenceDiagram
 | `AdminViewSwitchTour`          | `UserDropdownMenu`         | mounted for superadmins only               |
 | `BAIMultiStepNotificationItem` | `BAINotificationStackHost` | with the first multi-step notification     |
 
-- **Preloaded chunks**: `lazyWithPreload` (`react/src/helper/lazyWithPreload.tsx`) pairs a `React.lazy` component with its `preload()`. A component mounted after the preload resolved renders the module directly, because through `React.lazy` it would suspend once more and wait out React's Suspense reveal throttle (about 300 ms).
+- **Preloaded chunks**: `lazyWithPreload` (`packages/backend.ai-ui/src/helper/lazyWithPreload.tsx`) pairs a `React.lazy` component with its `preload()`. A component mounted after the preload resolved renders the module directly, because through `React.lazy` it would suspend once more and wait out React's Suspense reveal throttle (about 300 ms).
 - **Drawer preload**: `BAINotificationButton` fetches the drawer through `requestIdleCallback` with a 5 s timeout, or `setTimeout` of 2 s where the browser lacks it. Without the preload, a cold first open makes room for the drawer in the content area before the drawer can paint.
 
 ### 4. Boot modules the login page does not load
