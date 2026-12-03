@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-11603-ui-common-locale-loader",
-  "baseSha": "7a3f1df188f83442b3adf76a7305acaf788a3857",
-  "headSha": "482acea4c177cba36feca35df5db94afd2c0082d",
+  "baseSha": "c56b9795c4008fe5c356d232e23d1040cf65141b",
+  "headSha": "14b1aeada2eb826ecfd06a3582f741b070ebc52c",
   "adrs": [
     {
       "id": "0009",

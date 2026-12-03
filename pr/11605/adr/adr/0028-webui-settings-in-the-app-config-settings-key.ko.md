@@ -54,15 +54,15 @@ flowchart LR
 
 ### 1. 스코프별 평탄 `settings` 키
 
-| 스코프 | 문서 경로                                | 읽는 시점   | 키                                                                                                                                                                                                                 |
-| ------ | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| PUBLIC | `publicConfigByDomain.<domain>.settings` | 로그인 전   | `autoLogout`, `allowChangeSigninMode`, `allowAnonymousChangePassword`, `allowSignupWithoutConfirmation`, `enableInteractiveLoginAccountSwitch`, `singleSignOnVendors`, `ssoRealmName`, `pluginLogin`, `pluginPage` |
-| DOMAIN | `domainConfig.settings`                  | 로그인할 때 | 정의표의 나머지 43개                                                                                                                                                                                               |
+| 스코프 | 문서 경로                                | 읽는 시점   | 키                                                                                                                                                                                                                                                  |
+| ------ | ---------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PUBLIC | `publicConfigByDomain.<domain>.settings` | 로그인 전   | `autoLogout`, `allowChangeSigninMode`, `allowAnonymousChangePassword`, `allowSignupWithoutConfirmation`, `enableInteractiveLoginAccountSwitch`, `singleSignOnVendors`, `ssoRealmName`, `pluginLogin`, `pluginPage`, `manualUrl`, `isManualUrlFixed` |
+| DOMAIN | `domainConfig.settings`                  | 로그인할 때 | 정의표의 나머지 43개                                                                                                                                                                                                                                |
 
 - **Document shape**: `settings`의 값은 `WebUISettingsDocument`(`Record<string, unknown>`)다. 안에 섹션이나 그룹 단계를 두지 않는다. 화면의 그룹은 정의표의 `group` 필드로만 표현한다.
 - **Key names**: 키 이름은 `config.toml`에서 쓰던 이름을 그대로 쓴다. 예외는 `menuBlocklist`/`menuInactivelist`(파일의 `menu.blocklist`/`inactivelist`), `fasttrackEndpoint`(파일의 `pipeline.frontendEndpoint`), `pluginLogin`/`pluginPage`(파일의 `plugin.login`/`page`)다. 파일에서 쉼표로 이은 문자열은 문자열 배열이다.
-- **Public scope criterion**: 로그인 화면이 쓰는 키와, 로그인 전에 한 번 적용되는 키(부트 때 한 번 로드되는 `pluginPage`)만 PUBLIC이다.
-- **Domain lookup**: PUBLIC 문서의 `<domain>`은 `config.toml`의 `general.apiDomainName`이다(`resolvePublicConfigTarget`).
+- **Public scope criterion**: 로그인 화면이 쓰는 키, 로그인 전에 한 번 적용되는 키(부트 때 한 번 로드되는 `pluginPage`), 5절의 superadmin 전용 키만 PUBLIC이다.
+- **Domain lookup**: PUBLIC 문서의 `<domain>`은 `config.toml`의 `general.apiDomainName`이다(`resolvePublicConfigTarget`). 이 값이 비어 있으면(Electron, direct API 모드) PUBLIC 문서를 읽지 않아 PUBLIC 키는 코드 기본값을 유지하므로, `manualUrl` / `isManualUrlFixed`는 적용되지 않고 도움말은 온라인 매뉴얼을 연다.
 - **Write scope**: 쓰기는 문서 전체가 아니라 `settings` 서브키만 바꾼다. 쓰기 hook(`useUpdateDomainAppConfig`, `useUpdatePublicDomainAppConfig`)은 [read-modify-write](#용어)로 manager의 원본 문서를 다시 읽고 `settings`만 바꾼다.
 
 ### 2. 병합 규칙
@@ -97,6 +97,7 @@ flowchart LR
 
 - **Who sees what**: 페이지와 메뉴는 superadmin 전용이다(`access: 'superadmin'`). superadmin은 두 스코프를 모두 보고 저장한다. 도메인 관리자 화면은 이 결정의 범위 밖이다.
 - **Who may write**: 저장 가능 여부는 manager의 RBAC가 정한다. PUBLIC 문서는 superadmin만 쓸 수 있다. 저장이 거부되면 저장되지 않은 설정을 목록으로 알린다.
+- **Superadmin-only keys**: 로그인 전에 읽지 않아도 superadmin만 정할 수 있어야 하는 키는 PUBLIC에 둔다. `manualUrl`과 `isManualUrlFixed`(#11570)가 그렇다. URL을 고정하지 않으면 WebUI Assistant가 `manualUrl` 아래의 매뉴얼 페이지를 프롬프트로 읽으므로 `pluginLogin` / `pluginPage`와 함께 두며, 그 값도 이들처럼 로그인 전에 읽힌다.
 - **Reset**: 툴바의 Reset은 보이는 스코프의 `settings`에서 정의표의 키를 지운다. 되돌릴 수 없으므로 `BAIDeleteConfirmModal`에 버튼 이름(`button.Reset`)을 입력해야 실행된다.
 - **Self-hiding**: `menuBlocklist`/`menuInactivelist`의 `system-settings`는 무시한다(`useWebUIMenuItems`). 이 페이지를 숨기면 같은 화면에서 되돌릴 수 없다.
 

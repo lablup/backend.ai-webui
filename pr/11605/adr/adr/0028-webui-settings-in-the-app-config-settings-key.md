@@ -54,15 +54,15 @@ flowchart LR
 
 ### 1. One flat `settings` key per scope
 
-| Scope  | Document path                            | Read         | Keys                                                                                                                                                                                                               |
-| ------ | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| PUBLIC | `publicConfigByDomain.<domain>.settings` | before login | `autoLogout`, `allowChangeSigninMode`, `allowAnonymousChangePassword`, `allowSignupWithoutConfirmation`, `enableInteractiveLoginAccountSwitch`, `singleSignOnVendors`, `ssoRealmName`, `pluginLogin`, `pluginPage` |
-| DOMAIN | `domainConfig.settings`                  | at sign-in   | the other 43 keys of the definition table                                                                                                                                                                          |
+| Scope  | Document path                            | Read         | Keys                                                                                                                                                                                                                                                |
+| ------ | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PUBLIC | `publicConfigByDomain.<domain>.settings` | before login | `autoLogout`, `allowChangeSigninMode`, `allowAnonymousChangePassword`, `allowSignupWithoutConfirmation`, `enableInteractiveLoginAccountSwitch`, `singleSignOnVendors`, `ssoRealmName`, `pluginLogin`, `pluginPage`, `manualUrl`, `isManualUrlFixed` |
+| DOMAIN | `domainConfig.settings`                  | at sign-in   | the other 43 keys of the definition table                                                                                                                                                                                                           |
 
 - **Document shape**: the value of `settings` is a `WebUISettingsDocument` (`Record<string, unknown>`), with no section or group level inside it. The page groups come only from the definition table's `group` field.
 - **Key names**: a key keeps the name it had in `config.toml`. The exceptions are `menuBlocklist`/`menuInactivelist` (the file's `menu.blocklist`/`inactivelist`), `fasttrackEndpoint` (the file's `pipeline.frontendEndpoint`) and `pluginLogin`/`pluginPage` (the file's `plugin.login`/`page`). A comma-joined string in the file is an array of strings.
-- **Public scope criterion**: only the keys the login page uses, and keys applied once before sign-in (`pluginPage`, loaded once at boot), are PUBLIC.
-- **Domain lookup**: the `<domain>` of the PUBLIC document is `general.apiDomainName` in `config.toml` (`resolvePublicConfigTarget`).
+- **Public scope criterion**: only the keys the login page uses, keys applied once before sign-in (`pluginPage`, loaded once at boot), and the superadmin-only keys in section 5, are PUBLIC.
+- **Domain lookup**: the `<domain>` of the PUBLIC document is `general.apiDomainName` in `config.toml` (`resolvePublicConfigTarget`). Where it is blank (Electron, direct API mode), no PUBLIC document is read and the PUBLIC keys keep their code defaults, so `manualUrl` / `isManualUrlFixed` do not apply and help opens the online manual.
 - **Write scope**: a save changes the `settings` sub-key only, never the whole document. The write hooks (`useUpdateDomainAppConfig`, `useUpdatePublicDomainAppConfig`) re-read the manager's raw document and change `settings` alone ([read-modify-write](#glossary)).
 
 ### 2. Merge rules
@@ -97,6 +97,7 @@ flowchart LR
 
 - **Who sees what**: the page and its menu item are superadmin-only (`access: 'superadmin'`). A superadmin sees and saves both scopes. A domain admin page is outside this decision.
 - **Who may write**: whether a save succeeds is the manager's RBAC call; only a superadmin may write the PUBLIC document. A refused save lists the settings that were not saved.
+- **Superadmin-only keys**: a key also goes to PUBLIC when only a superadmin may set it, even though nothing reads it before sign-in. `manualUrl` and `isManualUrlFixed` (#11570) are such keys: unless the URL is fixed, the WebUI Assistant reads the manual pages under `manualUrl` into its prompt, so they sit with `pluginLogin` / `pluginPage`, and their values are readable before sign-in like theirs.
 - **Reset**: the toolbar's Reset removes the table's keys from `settings` in the scopes on screen. It cannot be undone, so it runs only after the button's name (`button.Reset`) is typed into a `BAIDeleteConfirmModal`.
 - **Self-hiding**: `system-settings` in `menuBlocklist`/`menuInactivelist` is ignored (`useWebUIMenuItems`); hiding this page would leave no screen to undo it from.
 
