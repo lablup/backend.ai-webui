@@ -22,16 +22,14 @@ catalog pin in `pnpm-workspace.yaml` (ADR 0009). lablup/ui-common publishes:
 | ------------------------- | -------- | --------------------------- | ---------------------------------- |
 | push to a same-repo PR    | `pr-<N>` | `0.2.1-pr-<N>-<time>-<sha>` | **no** — CI fails it               |
 | merge to ui-common `main` | `canary` | `0.2.1-canary-<time>-<sha>` | yes, but not in a stable webui tag |
-| hand-cut release          | `latest` | `0.2.1`                     | yes                                |
+| release                   | `latest` | `0.2.1`                     | yes                                |
 
-ui-common releases plain 0.x semver from 0.2.0 on. Its canaries and previews
-hang off the next patch (`0.2.0` → `0.2.1-canary-…`, which sorts before
-`0.2.1`). Releases publish under `latest` once 0.2.0 is out; until then the
-newest release is `next` (`latest` still names an old alpha), and `next`
-stops moving after it.
-`main` and webui prereleases may pin a canary; a stable webui tag
-(`vX.Y.Z`, no suffix) pins a plain `X.Y.Z` release (no prerelease), which `create-release` checks with
-`node scripts/ui-common-pin.mjs --check --release`.
+Since 0.2.0, ui-common uses plain `0.x` semver: a breaking change bumps the
+minor, everything else the patch. A preview or canary is built on the patch
+after the last released version, so it sorts above that release and below the
+next one. `main` and webui prereleases may pin a canary; a stable webui tag
+(`vX.Y.Z`, no suffix) pins a plain `X.Y.Z` release, which `create-release`
+checks with `node scripts/ui-common-pin.mjs --check --release`.
 
 `pnpm run ui-common:pin <target>` (`scripts/ui-common-pin.mjs`) is the only way
 to move the pin: it resolves the target to one exact version, moves both lines,
@@ -64,9 +62,11 @@ Subagent prompt (English), at minimum:
   `CONTRIBUTING.md` first and follow them, not webui's rules.
 - The change: what webui needs and why, the API shape you expect.
 - Add a `CHANGELOG.md` `[Unreleased]` entry. If the change needs an upgrade
-  codemod, also bump both `package.json` versions to the release that will carry
-  it ("prepare 0.2.1"): `ui-common upgrade` runs a step only for versions up
-  to the pin, and the preview of `0.2.1` (`0.2.2-pr-…`) sorts after `0.2.1`.
+  codemod, key it at the release that will carry it (`0.2.1`) and leave
+  `package.json` alone. When the pin is a canary or preview, `ui-common upgrade`
+  runs every registered step above `--from`, so the pin script applies it; the
+  step runs again when the release is pinned, so it must leave already-fixed
+  code unchanged (ui-common `CONTRIBUTING.md`, "Canaries").
 - `pnpm install && pnpm run verify` must pass. Commit, push, and open a **draft**
   PR on lablup/ui-common (ui-common's title convention, no Claude attribution).
 - Return: the PR number, the branch, and the verify result.
@@ -138,13 +138,12 @@ Push, update the PR body's `Depends on` line to say it merged, and let the
 pin check go green. Only then can the webui PR leave draft through
 `fw:pr-ready-gate`.
 
-The ui-common PR merges first, always. If it is abandoned, repin to a merged
-version (`pnpm run ui-common:pin canary`, the newest release or the previous
-exact version) and drop the webui side that depended on it.
+The ui-common PR merges first, always. If it is abandoned, repin to a released
+version (`pnpm run ui-common:pin latest` or the previous exact version) and drop
+the webui side that depended on it.
 
 ## Pinning without a ui-common change
 
-`pnpm run ui-common:pin canary` (latest merged), `next` (newest release until
-ui-common 0.2.0 is published; `latest` after, never before), or an exact
-version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`, both
+`pnpm run ui-common:pin canary` (latest merged), `latest` (latest release), or
+an exact version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`, both
 `AGENTS.md` files and any codemod edits together.
