@@ -254,12 +254,8 @@ check_stylex_injection() {
   # without `cssInjectionTarget` (react/vite.config.ts) it picks whichever
   # stylesheet rollup emitted first — possibly a lazy route's. Nothing warns
   # when the predicate stops matching, so: (1) the config must declare it;
-  # (2) when a production build is present, the sentinel rule authored in
-  # react/src/pages/AstryxStylexProbePage/AstryxStylexProbePage.tsx must land
-  # in exactly one stylesheet, which index.html links LAST: the output is
-  # unlayered, so it must follow the app's unlayered CSS (ADR 0048). Keep
-  # STYLEX_SENTINEL in sync with that `sentinel` style.
-  local STYLEX_SENTINEL='z-index: ?2147480001'
+  # (2) when a production build is present, scripts/check-stylex-sheet.sh
+  # (also run by bundle-size.yml) checks where the output landed (ADR 0048).
   local config=react/vite.config.ts
 
   if ! grep -q 'cssInjectionTarget' "$config"; then
@@ -270,42 +266,12 @@ check_stylex_injection() {
     return 1
   fi
 
-  local assets=react/build/assets
-  if [ ! -d "$assets" ]; then
+  if [ ! -d react/build/assets ]; then
     note "no production build present — config gate only; run" \
       "\`pnpm run build:react-only\` for the full sentinel check"
     return 0
   fi
-
-  local hits linked entry_hits
-  hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/*.css 2>/dev/null || true)
-  linked=$(grep -oE 'href="/?assets/[^"]+\.css"' react/build/index.html \
-    | sed -E 's#^href="/?##; s#"$##')
-  entry_hits=$(for f in $hits; do
-    echo "$linked" | grep -qxF "${f#react/build/}" && echo "$f"
-  done)
-
-  if [ -z "$entry_hits" ]; then
-    echo "StyleX sentinel not found in a stylesheet index.html links."
-    echo "cssInjectionTarget no longer matches the entry CSS asset — authored"
-    echo "xstyle/StyleX output is landing somewhere else (or nowhere)."
-    [ -n "$hits" ] && echo "Found instead in: $hits"
-    return 1
-  fi
-  if [ "$(echo "$hits" | wc -l)" -gt 1 ]; then
-    echo "StyleX sentinel is in more than one stylesheet: $hits"
-    return 1
-  fi
-  local last
-  last=$(echo "$linked" | tail -1)
-  if [ "react/build/$last" != "$entry_hits" ]; then
-    echo "StyleX output is in ${entry_hits#react/build/}, but index.html links"
-    echo "$last after it. Unlayered StyleX rules must come after the app's"
-    echo "unlayered CSS; point cssInjectionTarget at the last linked sheet."
-    return 1
-  fi
-  echo "sentinel found in: $entry_hits (last linked stylesheet)"
-  return 0
+  scripts/check-stylex-sheet.sh react/build
 }
 
 check_astryx_theme_built() {

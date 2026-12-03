@@ -13,9 +13,9 @@
  *  - `stylex.props()` works on plain (non-Astryx) elements.
  *
  * The `sentinel` style carries a unique z-index literal that
- * scripts/verify.sh greps for in the built entry stylesheet to assert the
- * StyleX plugin's `cssInjectionTarget` still points at the entry CSS asset
- * (see check_stylex_injection there). Keep the value in sync with verify.sh.
+ * scripts/check-stylex-sheet.sh greps for in the built stylesheets to assert
+ * the StyleX plugin's `cssInjectionTarget` still points at the entry CSS asset.
+ * Keep the value in sync with STYLEX_SENTINEL there.
  *
  * Not a product surface — remove once real Astryx pages exist and carry
  * their own authored styles.
@@ -34,7 +34,7 @@ import { useState } from 'react';
 
 const styles = stylex.create({
   // cssInjectionTarget sentinel — value must match STYLEX_SENTINEL in
-  // scripts/verify.sh. Harmless on this stacking context (probe page only).
+  // scripts/check-stylex-sheet.sh. Harmless on this stacking context (probe page only).
   sentinel: {
     zIndex: 2147480001,
   },
