@@ -993,7 +993,7 @@ const DeploymentRevisionHistoryTab: React.FC<
       {comparedIds.length === 2 ? (
         // A failed pair leaves the URL, so the same pair can be opened again.
         <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
           key={comparedIds.join(',')}
           onError={closeCompare}

@@ -200,7 +200,7 @@ const ScopedSessionMonitorPopoverContent: React.FC<
         {/* The keypair limit is the viewer's; it reads the current project. */}
         {scope.onlyMine && !isProjectAgnosticPage && (
           <ErrorBoundary
-            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
             fallback={null}
           >
             <Suspense fallback={null}>

@@ -9,7 +9,7 @@ import {
   resolveMenuKeyScopeFeature,
 } from '../helper/pathBuilder';
 import { useCurrentUserRole } from './backendai';
-import { useDiagnosticsBadgeSeverity } from './useAutoDiagnostics';
+import { useDiagnosticsBadgeSeverity } from './diagnosticsBadgeSeverity';
 import { useBAISettingUserState } from './useBAISetting';
 import {
   useEffectiveAdminRole,

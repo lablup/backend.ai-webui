@@ -1,6 +1,6 @@
-# Production build of the React app plus the boot-path budget
-# (scripts/bundle-budget.mjs). No other PR check builds the app, so the
-# 5 MiB service-worker precache limit used to surface only on release
+# Production build of the React app plus the login-page budget
+# (scripts/bundle-budget.mjs: initial chunk count, raw and gzip bytes; ADR 0048).
+# No other PR check builds the app, so the 5 MiB service-worker precache limit used to surface only on release
 # (observed on main, 2026-10-22). An over-budget build fails the run, and ci-gate blocks the merge.
 name: Bundle size
 
@@ -40,7 +40,7 @@ jobs:
       - uses: ./.github/actions/setup-node-pnpm
       - name: Build the React app
         run: pnpm run build:react-only
-      - name: Boot-path budget
+      - name: Login-page budget
         run: |
           set -o pipefail
           node scripts/bundle-budget.mjs --build react/build | tee -a "$GITHUB_STEP_SUMMARY"

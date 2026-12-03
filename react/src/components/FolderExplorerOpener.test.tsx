@@ -9,7 +9,7 @@ import FolderExplorerOpener, {
 } from './FolderExplorerOpener';
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense, startTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import {
@@ -77,7 +77,7 @@ const renderOpener = () => {
           {/* The app mounts the opener the same way (routes.tsx). */}
           <Suspense fallback={null}>
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <FolderExplorerOpener />
@@ -89,7 +89,7 @@ const renderOpener = () => {
   ]);
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
 };

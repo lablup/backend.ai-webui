@@ -1061,7 +1061,7 @@ const SessionLauncherPageContent: React.FC<{
                 >
                   <ErrorBoundary
                     fallbackRender={() => {
-                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                       return null;
                     }}
                   >
@@ -1491,7 +1491,7 @@ const SessionLauncherPageContent: React.FC<{
       />
       {currentStep === steps.length - 1 ? (
         <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
         >
           <SessionLauncherValidationTour

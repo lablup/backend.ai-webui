@@ -10,7 +10,7 @@ navTitle: 채팅
 채팅 페이지에서는 다양한 LLM 모델을 한 곳에서 편리하게 비교하고 상호작용할 수 있습니다.
 이를 통해 사용자는 Backend.AI가 제공하는 서비스와 다양한 대규모 언어 모델(LLM)을 경험할 수 있습니다.
 
-![](../images/chat_page.png)
+![](../images/chat_page.webp)
 
 :::note
 채팅 페이지에 처음 방문하면 페이지 상단에 안내 배너가 표시됩니다:
@@ -26,7 +26,7 @@ navTitle: 채팅
 **배포** 선택란을 클릭하면 사용 가능한 배포 목록이 전체 배포 개수와 함께 표시됩니다.
 배포를 선택하면 모델 드롭다운 헤더가 "{배포 이름}의 모델"로 업데이트되어 해당 배포와 연결된 모델 목록이 표시됩니다.
 
-![=195px](../images/chat_deployment_select.png)
+![=195px](../images/chat_deployment_select.webp)
 
 **배포** 선택란 옆의 정보 아이콘 버튼(**배포 자세히 보기**)을 클릭하면 선택한 배포의 상세 페이지가 열립니다. 배포가 선택되어 있지 않은 동안에는 이 버튼이 비활성화됩니다.
 선택한 배포가 현재 활성화된 프로젝트가 아닌 다른 프로젝트에 속해 있는 경우에는 상세 페이지를 열기 전에 **다른 프로젝트로 전환할까요?** 라는 확인 대화상자가 먼저 표시됩니다.
@@ -47,7 +47,7 @@ navTitle: 채팅
 
 Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할 수 있습니다. **배포** 드롭다운에서 **커스텀 엔드포인트 연결…** 을 선택한 뒤, 해당 서비스의 **Base URL**과 서비스가 요구하는 경우 **API 키**를 입력하고 **연결**을 클릭합니다. 그러면 채팅 카드에 해당 서비스가 제공하는 모델이 표시되며, **커스텀 엔드포인트 수정**을 클릭하면 폼이 다시 열려 주소나 키를 변경할 수 있습니다.
 
-![](../images/chat_custom_endpoint_form.png)
+![](../images/chat_custom_endpoint_form.webp)
 
 <a id="model-connection-settings"></a>
 
@@ -55,11 +55,11 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 채팅 카드에 모델 목록이 아직 없는 경우, 메시지 영역 위에 설정 패널이 표시됩니다. 이는 배포에서 모델 목록을 가져오는 중일 때와 가져오기에 실패한 후 모두 해당됩니다.
 
-![](../images/custom_model.png)
+![](../images/custom_model.webp)
 
 배포, 모델, 동기화 컨트롤이 있는 채팅 카드 헤더는 모델 목록을 기다리지 않고 곧바로 표시되므로, 가져오기가 진행 중인 동안에도 이 패널을 사용할 수 있습니다. 가져오는 동안에는 **모델 정보 새로고침** 버튼에 로딩 표시가 나타나고, **기본 경로**와 **토큰** 입력란 및 카드 하단의 메시지 입력란이 비활성화됩니다. 가져오기가 끝나면 모두 다시 사용할 수 있습니다. 응답하지 않는 배포는 일정 시간이 지나면 시간 초과되어 가져오기 실패로 처리되므로, 무한정 기다리지 않고 설정을 수정한 뒤 다시 시도할 수 있습니다.
 
-![](../images/chat_model_loading.png)
+![](../images/chat_model_loading.webp)
 
 이 패널에는 다음 경고가 표시될 수 있습니다.
 
@@ -82,7 +82,7 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
    * 이미 만료된 토큰은 목록에 표시되지 않습니다. 값이 비어 있는 경우 가장 최근에 생성된 유효한 토큰이 자동으로 선택됩니다.
    * 입력란 옆의 톱니바퀴 아이콘(**액세스 토큰 설정**)을 클릭하면 배포 상세 페이지의 액세스 토큰 섹션이 열리며, 여기에서 새 토큰을 발급할 수 있습니다. 돌아오면 목록을 다시 읽어오므로 방금 만든 토큰을 바로 선택할 수 있습니다. 자세한 방법은 [토큰 생성](#generating-tokens) 섹션을 참조하세요.
 
-![=340px](../images/chat_token_select.png)
+![=340px](../images/chat_token_select.webp)
 
 <a id="add-or-remove-comparison-chat-cards"></a>
 
@@ -90,11 +90,11 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 우측 상단의 `비교` 아이콘 버튼을 클릭하여 새로운 비교 채팅 카드를 추가할 수 있습니다.
 
-![](../images/add_cards.png)
+![](../images/add_cards.webp)
 
 각 채팅 세션을 삭제하려면 카드 우측 상단에 있는 `더보기` 버튼을 클릭하세요. 버튼을 클릭하면 드롭다운 메뉴가 표시되며, `채팅 삭제` 버튼을 통해 해당 채팅 세션을 삭제할 수 있습니다. 입력한 내용이 존재하는 경우에는 모두 삭제되므로 주의해 주세요.
 
-![=168px](../images/delete_chatting_session.png)
+![=168px](../images/delete_chatting_session.webp)
 
 <a id="clear-chat-history"></a>
 
@@ -102,7 +102,7 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 `더보기` 버튼을 클릭하면 `채팅 기록 삭제` 옵션이 나타납니다. 이 옵션을 선택하면 카드에 있는 모든 채팅 기록이 삭제되지만, 카드의 세션은 종료되지 않습니다.
 
-![=168px](../images/delete_chatting_session.png)
+![=168px](../images/delete_chatting_session.webp)
 
 <a id="synchronize-input"></a>
 
@@ -110,7 +110,7 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 채팅 카드의 우측 상단에 있는 `채팅 입력 동기화` 버튼을 사용하면 '채팅 입력 동기화'가 활성화된 모든 채팅 카드의 입력을 동기화할 수 있습니다. '채팅 입력 동기화'가 활성화된 상태에서 `Enter`를 누르거나 어떤 카드의 `전송` 버튼을 클릭하면 현재 입력 중인 카드의 입력이 일괄 적용됩니다. 이 기능은 하나의 입력값을 통해 다양한 모델의 응답 결과를 비교하고 싶을 때 유용하게 사용할 수 있습니다.
 
-![=775px](../images/synchronized_input.png)
+![=775px](../images/synchronized_input.webp)
 
 <a id="parameter-adjustment"></a>
 
@@ -118,7 +118,7 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 우측 상단의 파라미터 버튼을 클릭하여 각 모델에 대한 파라미터를 조정할 수 있습니다. 사용자는 Max Tokens, Temperature, Top P, Top K와 같은 다양한 값을 설정할 수 있습니다. 동기화 기능을 사용하여 같은 모델에 대해 다른 파라미터를 적용한 후 결과를 비교할 수 있습니다.
 
-![](../images/parameter_settings.png)
+![](../images/parameter_settings.webp)
 
 <a id="chat-history"></a>
 
@@ -126,8 +126,8 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 우측 상단의 `+` 버튼을 클릭하여 새로운 채팅을 시작할 수 있습니다.
 
-![](../images/new_chat.png)
+![](../images/new_chat.webp)
 
 모든 채팅 기록은 로컬 스토리지에 저장됩니다. 우측 상단의 `히스토리` 버튼을 클릭하여 이전 채팅 기록에 접근할 수 있습니다.
 
-![](../images/history_button.png)
+![](../images/history_button.webp)

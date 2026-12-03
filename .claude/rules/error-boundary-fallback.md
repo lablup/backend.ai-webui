@@ -9,8 +9,8 @@ paths:
 
 **No error boundary renders `null`.** An error the component expects is handled in
 the component with a visible state; an unexpected error propagates to a boundary
-that shows it. The decision is ADR 0045
-(`docs/adr/0045-error-boundary-fallback-policy.md`).
+that shows it. The decision is ADR 0049
+(`docs/adr/0049-error-boundary-fallback-policy.md`).
 
 ## Rules
 
@@ -25,7 +25,7 @@ that shows it. The decision is ADR 0045
 5. A failed permission query propagates; it never hides a value or silently disables
    an action.
 6. **Existing sites** keep their `null` fallback behind an
-   `eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045`
+   `eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049`
    comment. Never add one to new code; when you change such a component for another
    reason, apply rules 2–4 and drop the comment.
 

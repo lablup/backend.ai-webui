@@ -19,7 +19,7 @@ Every documentation page follows this general flow:
 
 Brief introduction explaining the feature and its purpose (1-3 paragraphs).
 
-![](images/feature_overview.png)
+![](images/feature_overview.webp)
 
 ## Major Section
 
@@ -103,7 +103,7 @@ Use numbered lists for ordered procedures:
 2. Fill in the required fields in the creation dialog
 3. Click **Create** to confirm
 
-![](images/vfolder_create_modal.png)
+![](images/vfolder_create_modal.webp)
 ```
 
 For single actions, use narrative prose:
@@ -249,12 +249,12 @@ Multi-line and nested blockquotes are supported:
 
 ### Images
 
-Format: `![](images/filename.png)`
+Format: `![](images/filename.webp)`
 
 ```markdown
 Introductory sentence explaining the context.
 
-![](images/feature_screenshot.png)
+![](images/feature_screenshot.webp)
 
 Explanation or next steps after the image.
 ```
@@ -262,12 +262,12 @@ Explanation or next steps after the image.
 Rules:
 - Place images **after** the introductory text, not before
 - Leave blank lines before and after the image reference
-- No alt text (current convention), except a width hint for 2× component captures: `![=520px](images/foo_modal.png)` (half the PNG width — see `SCREENSHOT-GUIDELINES.md` → "Display Width for Component Captures")
-- Use relative paths: `images/filename.png`
+- No alt text (current convention), except a width hint for 2× component captures: `![=520px](images/foo_modal.webp)` (half the PNG width — see `SCREENSHOT-GUIDELINES.md` → "Display Width for Component Captures")
+- Use relative paths: `images/filename.webp`
 - Image paths are resolved relative to the markdown file's directory during build
 - If a screenshot doesn't exist yet, add a TODO comment:
   ```markdown
-  ![](images/new_feature.png)
+  ![](images/new_feature.webp)
   <!-- TODO: Capture screenshot of the new feature -->
   ```
 
@@ -606,7 +606,7 @@ Backend.AI supports model serving to deploy trained models as API endpoints.
 Model serving allows you to create inference endpoints that can be accessed
 via HTTP requests. This feature is available from version 23.09 onwards.
 
-![](images/model_serving_page.png)
+![](images/model_serving_page.webp)
 ```
 
 ### Admin vs User Content
@@ -618,11 +618,11 @@ When documenting admin-specific features:
 
 Description of what regular users see...
 
-![](images/dashboard.png)
+![](images/dashboard.webp)
 
 For superadmins, additional panels are available:
 
-![](images/admin_dashboard.png)
+![](images/admin_dashboard.webp)
 
 - **Active Sessions**: Shows the total number of active sessions across all projects...
 ```

@@ -9,7 +9,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
 import { processMarkdownFilesForWeb } from "./markdown-processor-web.js";
-import type { LinkDiagnostic } from "./markdown-processor-web.js";
+import type {
+  AnchorRegistry,
+  LinkDiagnostic,
+} from "./markdown-processor-web.js";
 import {
   RESERVED_HOME_SLUG,
   resolveMarkdownPath,
@@ -32,6 +35,11 @@ import type {
 } from "./website-builder.js";
 import { buildSitemapXml } from "./sitemap.js";
 import { buildRobotsTxt } from "./robots-txt.js";
+import { buildLlmsTxt, llmsSectionsFromNav } from "./llms-txt.js";
+import {
+  anchorPageResolver,
+  rewriteMarkdownForPublish,
+} from "./markdown-publish.js";
 import {
   copyUserOgImage,
   renderDefaultOgImage,
@@ -42,6 +50,7 @@ import { generateWebsiteStyles } from "./styles-web.js";
 import { getDocVersion } from "./version.js";
 import {
   loadBookConfig,
+  resolveBookSummary,
   resolveBookTitle,
   type NavGroup,
   type NormalizedBookConfig,
@@ -876,6 +885,28 @@ export async function generateWebsite(
     console.log(
       `Written: index.html (root redirect${loadedVersions.latest ? ` → ${loadedVersions.latest.label}` : ""})`,
     );
+
+    // Points at the same version and languages as the root redirect.
+    const rootLlmsLang = redirectLanguages.includes("en")
+      ? "en"
+      : redirectLanguages[0];
+    const rootLlmsTxt = buildLlmsTxt({
+      title,
+      summary: resolveBookSummary(bookConfig, rootLlmsLang),
+      sections: [
+        {
+          title: loadedVersions.latest?.label ?? title,
+          links: redirectLanguages.map((l) => ({
+            title: config.languageLabels[l] ?? l,
+            url: loadedVersions.latest
+              ? `${loadedVersions.latest.label}/${l}/llms.txt`
+              : `${l}/llms.txt`,
+          })),
+        },
+      ],
+    });
+    fs.writeFileSync(path.join(distBase, "llms.txt"), rootLlmsTxt, "utf-8");
+    console.log("Written: llms.txt (site root)");
   }
 
   // Per-language redirect stubs (FR-3247). Versioned mode only: emit
@@ -1063,13 +1094,18 @@ async function buildLanguage(args: {
   // Process markdown files (multi-page mode)
   console.log(`${labelPrefix} Processing ${navigation.length} chapters...`);
   const langDiagnostics: LinkDiagnostic[] = [];
+  let anchorRegistry: AnchorRegistry | undefined;
   const chapters = await processMarkdownFilesForWeb(
     lang,
     navigation,
     config.srcDir,
     version,
     config,
-    { multiPage: true, diagnosticsSink: langDiagnostics },
+    {
+      multiPage: true,
+      diagnosticsSink: langDiagnostics,
+      onAnchorRegistry: (r) => (anchorRegistry = r),
+    },
   );
   for (const d of langDiagnostics) allDiagnostics.push(d);
 
@@ -1311,6 +1347,8 @@ async function buildLanguage(args: {
 
   // Generate individual HTML pages
   console.log(`${labelPrefix} Generating ${chapters.length} pages...`);
+  const publishedTitleBySlug = new Map<string, string>();
+  let crossPageMarkdownLinks = 0;
   for (let i = 0; i < chapters.length; i++) {
     const navEntry = navigation.find(
       (n) => slugFromNavPath(n.path) === chapters[i].slug,
@@ -1389,6 +1427,43 @@ async function buildLanguage(args: {
     // breadcrumb renders without a middle segment in that case.
     const category = navEntry ? (categoryByPath.get(navEntry.path) ?? "") : "";
 
+    let markdownHref: string | undefined;
+    if (navEntry) {
+      try {
+        const sourcePath = resolveMarkdownPath(
+          lang,
+          navEntry.path,
+          config.srcDir,
+          config.pathFallbacks ?? {},
+        );
+        const published = rewriteMarkdownForPublish(
+          fs.readFileSync(sourcePath, "utf-8"),
+          {
+            sourcePath: path
+              .relative(path.join(config.srcDir, lang), sourcePath)
+              .split(path.sep)
+              .join("/"),
+            version,
+            resolveAnchorPage: anchorRegistry
+              ? anchorPageResolver(anchorRegistry, chapters[i].slug)
+              : () => undefined,
+          },
+        );
+        fs.writeFileSync(
+          path.join(langDir, `${chapters[i].slug}.md`),
+          published.markdown,
+          "utf-8",
+        );
+        crossPageMarkdownLinks += published.crossPageLinks;
+        markdownHref = `./${chapters[i].slug}.md`;
+        publishedTitleBySlug.set(chapters[i].slug, chapters[i].title);
+      } catch {
+        console.warn(
+          `${labelPrefix} No Markdown source for "${chapters[i].slug}", skipping its .md`,
+        );
+      }
+    }
+
     let pageHtml = buildWebPage({
       chapter: chapters[i],
       allChapters: chapters,
@@ -1403,6 +1478,7 @@ async function buildLanguage(args: {
       category,
       versionContext,
       seo,
+      llmsLinks: { markdown: markdownHref, llmsTxt: "./llms.txt" },
     });
 
     // Fix image paths for static site (./images/foo.png).
@@ -1490,6 +1566,7 @@ async function buildLanguage(args: {
       peers: homePeers,
       versionContext: homeVersionContext,
       seo: homeSeo,
+      llmsLinks: { llmsTxt: "./llms.txt" },
     });
     // Mirror the chapter-page post-processing pipeline for image tags
     // (lazy-load attrs + WebP/AVIF rewrite). The home page does not
@@ -1502,6 +1579,23 @@ async function buildLanguage(args: {
     }
   }
   fs.writeFileSync(path.join(langDir, "index.html"), indexHtml, "utf-8");
+
+  if (chapters.length > 0) {
+    const llmsTxt = buildLlmsTxt({
+      title,
+      summary: resolveBookSummary(bookConfig, lang),
+      sections: llmsSectionsFromNav(
+        navGroups,
+        publishedTitleBySlug,
+        slugFromNavPath,
+        title,
+      ),
+    });
+    fs.writeFileSync(path.join(langDir, "llms.txt"), llmsTxt, "utf-8");
+    console.log(
+      `${labelPrefix} llms.txt + ${publishedTitleBySlug.size} Markdown pages (${crossPageMarkdownLinks} cross-page links)`,
+    );
+  }
 
   // Build search index — partitioned per (version × lang) so search
   // results never leak across versions.
@@ -1708,7 +1802,7 @@ function collectImageDimensions(
       continue;
     }
     if (!stat.isFile()) continue;
-    if (!/\.png$/i.test(file)) continue; // PNG is the only format we parse today
+    if (!/\.(png|webp)$/i.test(file)) continue;
     const dims = readImageDimensions(full);
     if (!dims) continue;
     result.set(`${urlPrefix}${file}`, dims);

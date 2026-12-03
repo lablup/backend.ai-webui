@@ -637,7 +637,7 @@ const FolderExplorerBody: React.FC<{
           pageProject.id !== vfolderNode?.ownership?.projectId &&
           !!vfolderNode?.ownership?.projectId ? (
           <ErrorBoundary
-            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
             fallback={null}
           >
             <Suspense fallback={null}>
@@ -779,7 +779,7 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
         }}
         headerContent={
           <ErrorBoundary
-            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
             fallback={null}
             key={shownVFolderID}
           >

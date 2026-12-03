@@ -156,6 +156,7 @@ export type mutationOptions<T> = {
 };
 
 export const useCurrentUserInfo = () => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
 

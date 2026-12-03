@@ -3,7 +3,6 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import './src/__test__/matchMedia.mock.cjs';
-import '@testing-library/jest-dom';
 // Expose `vi` under the global name `jest` so `@testing-library/dom`'s
 // `waitFor` detects "Jest fake timers are active" and switches to its
 // timer-aware polling path. Without this, tests that combine
@@ -11,7 +10,9 @@ import '@testing-library/jest-dom';
 // polling uses `setTimeout`, which never fires under faked timers.
 // (None of our test code references `jest.*` directly anymore; this is
 // purely a `@testing-library/dom` integration hook.)
-import { vi } from 'vitest';
+import { loadBAILanguage } from './src/locale';
+import '@testing-library/jest-dom';
+import { beforeAll, vi } from 'vitest';
 
 // The `@rc-component/motion` transitionend auto-completer that used to live
 // here is gone (to-astryx final switch).
@@ -139,3 +140,7 @@ globalThis.fetch = (input: RequestInfo | URL) =>
       `Unit tests must not send real requests: stub fetch with vi.stubGlobal (ADR 0036). Called with ${String(input)}`,
     ),
   );
+
+// BUI's catalogs are lazy chunks, `en` included; tests render without the
+// provider that loads them.
+beforeAll(() => loadBAILanguage('en'));

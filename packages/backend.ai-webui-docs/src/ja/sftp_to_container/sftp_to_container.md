@@ -25,10 +25,10 @@ SSH/SFTP接続は、SSH/SFTPアイコンをクリックするまで、セッシ�
 ユーザー設定ページの[SSHキーペア管理](#user-ssh-keypair-management)で公開鍵を登録し、
 対応する秘密鍵をローカルマシンに保管してください。
 
-![=800px](../images/SSH_SFTP_connection.png)
+![=800px](../images/SSH_SFTP_connection.webp)
 <!-- TODO: Recapture the dialog without the Download SSH Key button -->
 
-![](../images/sftp_app.png)
+![](../images/sftp_app.webp)
 
 接続先のアドレスは、必ずこのダイアログの**ホスト**と**ポート**の値を使用してください。
 これらの値は、Backend.AIの利用方法によって異なります。
@@ -81,7 +81,7 @@ SSH/SFTP接続ポート番号は、セッションが作成されるたびにラ
 次のような警告メッセージが表示された場合は、秘密鍵ファイルのパーミッションを600に変更してから再度お試しください。
 （`chmod 600 "<秘密鍵のパス>"`）
 
-![](../images/bad_permissions.png)
+![](../images/bad_permissions.webp)
 :::
 
 <a id="connection-errors"></a>
@@ -127,27 +127,27 @@ PuTTYgenを実行した後、Conversionsメニューの「import key」をクリ
 ファイルオープンダイアログで、秘密鍵ファイルを選択します。
 PuTTYgenの「Save private key」ボタンをクリックし、`.ppk`ファイル（例: `my_key.ppk`）として保存します。
 
-![](../images/puttygen_conversion.png)
+![](../images/puttygen_conversion.webp)
 
 FileZillaクライアントを起動した後、「Settings-Connection-SFTP」に移動し、
 変換した`.ppk`鍵ファイル（OpenSSHをサポートするクライアントの場合は元の秘密鍵ファイル）を登録します。
 
-![=628px](../images/filezilla_setting.png)
+![=628px](../images/filezilla_setting.webp)
 
 サイトマネージャーを開き、新しいサイトを作成し、次のように接続情報を入力します。
 
-![=798px](../images/filezilla_site_setting.png)
+![=798px](../images/filezilla_site_setting.webp)
 
 コンテナに初めて接続する際、次のような確認ポップアップが表示される場合があります。
 「OK」ボタンをクリックしてホスト鍵を保存します。
 
-![=501px](../images/unknown_host_key.png)
+![=501px](../images/unknown_host_key.webp)
 
 しばらくすると、次のように接続が確立されたことが確認できます。
 このSFTP接続を使用して、`/home/work/`やその他のマウントされたストレージフォルダに
 大容量のファイルを転送できるようになります。
 
-![](../images/filezilla_connection_established.png)
+![](../images/filezilla_connection_established.webp)
 
 <a id="for-visual-studio-code"></a>
 
@@ -162,14 +162,14 @@ Backend.AIは、コンピュートセッションへのSSH/SFTP接続を通じ�
 
 リンク: https://aka.ms/vscode-remote/download/extension
 
-![](../images/vscode_install_remote_ssh.png)
+![](../images/vscode_install_remote_ssh.webp)
 
 拡張機能をインストールした後、コンピュートセッションのSSH接続を設定します。
 VSCode Remote Connectionダイアログで、コピーアイコンボタンをクリックして
 Visual Studio Codeのリモート用SSHパスワードをコピーします。
 また、ダイアログに表示されたホストとポート番号も覚えておきます。
 
-![=418px](../images/download_ssh_key.png)
+![=418px](../images/download_ssh_key.webp)
 
 次に、SSH configファイルを設定します。`~/.ssh/config`ファイル（Linux/Macの場合）または
 `C:\Users\[ユーザー名]\.ssh\config`（Windowsの場合）を編集し、次のブロックを追加します。
@@ -188,28 +188,28 @@ UserKnownHostsFile /dev/null
 
 次に、Visual Studio Codeで`View`メニューから`Command Palette...`を選択します。
 
-![](../images/vscode_view_commandpalett.png)
+![](../images/vscode_view_commandpalett.webp)
 
 Visual Studio Codeは、接続先のホストのタイプを自動的に検出します。
 `Remote-SSH: Connect to Host...`を選択しましょう。
 
-![](../images/vscode_remote_ssh_connect.png)
+![](../images/vscode_remote_ssh_connect.webp)
 
 `.ssh/config`内のホストのリストが表示されます。接続するホストを選択してください。
 ここでは`vscode`を選択します。
 
-![](../images/vscode_remote_ssh_select_host.png)
+![](../images/vscode_remote_ssh_select_host.webp)
 
 ホスト名を選択すると、リモートのコンピュートセッションにアクセスします。
 接続が完了すると、空のウィンドウが表示されます。ステータスバーで、
 どのホストに接続しているかをいつでも確認できます。
 
-![=333px](../images/vscode_connect_finish.png)
+![=333px](../images/vscode_connect_finish.webp)
 
 その後は、いつものように`File > Open...`または`File > Open Workspace...`メニューから、
 リモートホスト上の任意のフォルダやワークスペースを開くことができます。
 
-![=614px](../images/vscode_connected_host_file_open.png)
+![=614px](../images/vscode_connected_host_file_open.webp)
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>
 
@@ -244,7 +244,7 @@ docker pull lablup/backend.ai-client:${VERSION}
 Backend.AIサーバーのバージョンは、Web UI右上の人物アイコンをクリックすると表示される
 「About Backend.AI」メニューで確認できます。
 
-![=350px](../images/check_backend_server_version.png)
+![=350px](../images/check_backend_server_version.webp)
 
 次のコマンドでDockerイメージを実行します。
 

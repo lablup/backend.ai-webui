@@ -943,7 +943,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
         // `onError` prop on EduAppSessionRelayLoader still handles the
         // "data resolved but null" case, which does not throw.
         <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
           resetKeys={[stage.sessionRowId]}
           onError={(err) =>

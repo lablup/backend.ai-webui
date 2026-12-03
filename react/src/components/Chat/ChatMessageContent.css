@@ -103,7 +103,7 @@
 .chat-markdown-ul li,
 .chat-markdown-ol li {
   margin-bottom: var(--spacing-1);
-  color: var(--color-text-primary);
+  color: inherit;
   display: list-item;
 }
 
@@ -144,4 +144,17 @@
 .chat-markdown-code-block div[dir='ltr'] {
   display: table;
   min-width: 100%;
+}
+
+/* Blocks of a bubble sit in a gap-spaced flex column: the gap alone spaces
+   them, so their own vertical margins must not stack on it or on the padding. */
+/* :is() raises specificity above KaTeX's .katex-display margin, which loads later. */
+:is(.chat-bubble, .chat-reasoning) > :is(*, .katex-display) {
+  margin-block: 0;
+}
+
+.chat-reasoning {
+  color: var(--color-text-secondary);
+  border-left: calc(var(--border-width) * 2) solid var(--color-border);
+  padding-left: var(--spacing-3);
 }

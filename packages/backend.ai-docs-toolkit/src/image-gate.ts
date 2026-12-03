@@ -6,6 +6,10 @@
  * new blob for every file. This module decodes both versions to RGBA, compares
  * pixels, and copies a capture only when it differs visibly.
  *
+ * An accepted capture is stored as lossless WebP (`foo.png` -> `foo.webp`),
+ * about a third of the PNG's bytes with identical pixels; `format: "png"`
+ * copies the capture as it is.
+ *
  * A pixel counts as different when any channel moves by more than
  * `tolerance`. A capture is `changed` when the differing pixels exceed
  * `threshold` of the image OR any `tileSize`×`tileSize` tile holds at least
@@ -57,8 +61,13 @@ export interface CompareResult {
 
 export type GateStatus = "new" | "changed" | "unchanged" | "forced";
 
+export type GateFormat = "webp" | "png";
+
 export interface GateFileResult extends Partial<CompareResult> {
+  /** The capture's file name in `from`. */
   file: string;
+  /** The file name it is stored under in `to`. */
+  dest: string;
   status: GateStatus;
   copied: boolean;
 }
@@ -67,6 +76,7 @@ export interface GateReport {
   from: string;
   to: string;
   dryRun: boolean;
+  format: GateFormat;
   options: Required<CompareOptions>;
   files: GateFileResult[];
   summary: Record<GateStatus, number>;
@@ -78,6 +88,8 @@ export interface AcceptImagesOptions extends CompareOptions {
   dryRun?: boolean;
   /** File names (basename, relative to `from`) to copy even if unchanged. */
   force?: string[];
+  /** How an accepted capture is stored in `to`. Default: `webp` (lossless). */
+  format?: GateFormat;
 }
 
 /** Raised for problems the user must fix; the CLI prints `message` and exits 1. */
@@ -91,7 +103,7 @@ async function loadSharp(): Promise<SharpModule> {
     return (mod.default ?? mod) as SharpModule;
   } catch (err) {
     throw new ImageGateError(
-      "accept:images needs `sharp` to decode PNGs, and it could not be loaded " +
+      "accept:images needs `sharp` to decode and encode images, and it could not be loaded " +
         `(${(err as Error).message}). In the backend.ai-webui checkout run ` +
         "`pnpm install` at the repository root; elsewhere `pnpm add -D sharp`.",
     );
@@ -281,9 +293,15 @@ export async function compareImages(
   };
 }
 
+/** Encode a capture as lossless WebP: same pixels, fewer bytes. */
+export async function encodeLosslessWebp(buf: Buffer): Promise<Buffer> {
+  const sharp = await loadSharp();
+  return sharp(buf).webp({ lossless: true, effort: 6 }).toBuffer();
+}
+
 /**
- * Copy each PNG in `from` into `to` unless an existing file there looks the
- * same. Throws `ImageGateError` before copying anything when an input is
+ * Store each capture (PNG or WebP) in `from` into `to` unless an existing file there looks the
+ * same. Throws `ImageGateError` before writing anything when an input is
  * unusable, so a failed run never leaves a half-applied batch.
  */
 export async function acceptImages(
@@ -292,6 +310,10 @@ export async function acceptImages(
   const opts = resolveOptions(options);
   const from = path.resolve(options.from);
   const to = path.resolve(options.to);
+  const format = options.format ?? "webp";
+  if (format !== "webp" && format !== "png") {
+    throw new ImageGateError(`--format must be webp or png, got ${format}.`);
+  }
   if (!fs.existsSync(from) || !fs.statSync(from).isDirectory()) {
     throw new ImageGateError(`--from is not a directory: ${from}`);
   }
@@ -301,13 +323,23 @@ export async function acceptImages(
 
   const names = fs
     .readdirSync(from)
-    .filter((f) => f.toLowerCase().endsWith(".png"))
+    .filter((f) => /\.(png|webp)$/i.test(f))
     .sort();
+  const stemOf = (f: string) => f.slice(0, f.lastIndexOf("."));
+  const stems = new Set<string>();
+  for (const f of names) {
+    if (stems.has(stemOf(f))) {
+      throw new ImageGateError(
+        `${from} holds ${stemOf(f)} as both .png and .webp. Keep one capture per name.`,
+      );
+    }
+    stems.add(stemOf(f));
+  }
   const force = new Set((options.force ?? []).map((f) => path.basename(f)));
   for (const f of force) {
     if (!names.includes(f)) {
       throw new ImageGateError(
-        `--force ${f}: no such capture in ${from}. Pass the PNG's file name.`,
+        `--force ${f}: no such capture in ${from}. Pass the capture's file name.`,
       );
     }
   }
@@ -315,21 +347,37 @@ export async function acceptImages(
   const results: GateFileResult[] = [];
   for (const file of names) {
     const src = path.join(from, file);
-    const dest = path.join(to, file);
+    const destName = format === "webp" ? `${stemOf(file)}.webp` : file;
+    const dest = path.join(to, destName);
+    // Two files of one stem would leave the pages pointing at the stale one.
+    const other = path.join(
+      to,
+      `${stemOf(file)}.${format === "webp" ? "png" : "webp"}`,
+    );
+    if (fs.existsSync(other)) {
+      throw new ImageGateError(
+        format === "webp"
+          ? `${other} is still a PNG, so ${destName} would sit next to it. ` +
+              "Convert it to lossless WebP (e.g. `cwebp -lossless`) and " +
+              "update the pages that link it, or pass --format png."
+          : `${other} already exists, so ${destName} would sit next to it ` +
+              "and the pages would keep showing the WebP. Drop --format png.",
+      );
+    }
     const newBuf = fs.readFileSync(src);
     if (isLfsPointer(newBuf)) {
       throw new ImageGateError(
-        `${src} is a Git LFS pointer, not a PNG. ${LFS_PULL_HINT} Then rerun.`,
+        `${src} is a Git LFS pointer, not an image. ${LFS_PULL_HINT} Then rerun.`,
       );
     }
     if (!fs.existsSync(dest)) {
-      results.push({ file, status: "new", copied: false });
+      results.push({ file, dest: destName, status: "new", copied: false });
       continue;
     }
     const oldBuf = fs.readFileSync(dest);
     if (isLfsPointer(oldBuf)) {
       throw new ImageGateError(
-        `${dest} is a Git LFS pointer, not a PNG, so the capture cannot be ` +
+        `${dest} is a Git LFS pointer, not an image, so the capture cannot be ` +
           `compared with it. ${LFS_PULL_HINT} Then rerun.`,
       );
     }
@@ -342,13 +390,20 @@ export async function acceptImages(
       : force.has(file)
         ? "forced"
         : "unchanged";
-    results.push({ file, status, copied: false, ...cmp });
+    results.push({ file, dest: destName, status, copied: false, ...cmp });
   }
 
   if (!options.dryRun) {
+    // Encode the whole batch before writing, so a failed encode writes nothing.
+    const writes: Array<[GateFileResult, Buffer]> = [];
     for (const r of results) {
       if (r.status === "unchanged") continue;
-      fs.copyFileSync(path.join(from, r.file), path.join(to, r.file));
+      const buf = fs.readFileSync(path.join(from, r.file));
+      const encode = format === "webp" && !/\.webp$/i.test(r.file);
+      writes.push([r, encode ? await encodeLosslessWebp(buf) : buf]);
+    }
+    for (const [r, buf] of writes) {
+      fs.writeFileSync(path.join(to, r.dest), buf);
       r.copied = true;
     }
   }
@@ -364,6 +419,7 @@ export async function acceptImages(
     from,
     to,
     dryRun: !!options.dryRun,
+    format,
     options: opts,
     files: results,
     summary,
@@ -376,12 +432,13 @@ function pct(f: number): string {
 
 export function formatGateLine(r: GateFileResult): string {
   const label = r.status.padEnd(9);
-  if (r.status === "new") return `  ${label} ${r.file}`;
+  const name = r.dest === r.file ? r.file : `${r.file} -> ${r.dest}`;
+  if (r.status === "new") return `  ${label} ${name}`;
   if (r.reason === "dimensions") {
-    return `  ${label} ${r.file}  (dimensions ${r.oldSize?.join("x")} -> ${r.newSize?.join("x")})`;
+    return `  ${label} ${name}  (dimensions ${r.oldSize?.join("x")} -> ${r.newSize?.join("x")})`;
   }
   return (
-    `  ${label} ${r.file}  (diff ${pct(r.diffFraction ?? 0)}, ` +
+    `  ${label} ${name}  (diff ${pct(r.diffFraction ?? 0)}, ` +
     `${r.diffPixels} px, max tile ${r.maxTileDiffPixels} px, ` +
     `faint ${pct(r.faintFraction ?? 0)})`
   );

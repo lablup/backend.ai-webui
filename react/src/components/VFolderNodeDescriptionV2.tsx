@@ -235,7 +235,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       label: t('data.folders.MountPermission'),
       children: (
         <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
         >
           <Suspense fallback={<BAISkeleton variant="input" size="small" />}>

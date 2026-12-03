@@ -74,7 +74,7 @@ const PresetTensorParallelFgpuWarning: React.FC<
   // An optional warning message must not blank the page when its queries fail.
   return (
     <ErrorBoundary
-      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
       fallback={null}
     >
       <Suspense fallback={null}>

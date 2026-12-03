@@ -92,7 +92,7 @@ Follow `DOCUMENTATION-STYLE-GUIDE.md` for the full style guide. Key rules:
 
 Brief introduction explaining the feature/page and its purpose.
 
-![](images/feature_screenshot.png)
+![](images/feature_screenshot.webp)
 
 ## Major Section
 
@@ -109,7 +109,7 @@ Detailed instructions:
 2. Step two description
 3. Step three description
 
-![](images/step_screenshot.png)
+![](images/step_screenshot.webp)
 
 :::note
 Important notes, cautions, and system-dependent information go in an admonition
@@ -144,13 +144,13 @@ If a documentation update plan asks for any of the above, skip that item and not
 
 #### Image References
 
-- Format: `![](images/filename.png)`
-- 2× captures of a modal, dropdown, menu, card or other component narrower than 1640px get a width hint of half the PNG width, per locale: `![=520px](images/filename.png)` (see `SCREENSHOT-GUIDELINES.md` → "Display Width for Component Captures"). Without it the web manual shows the component at double size.
-- Naming: `snake_case.png`, descriptive names
+- Format: `![](images/filename.webp)`
+- 2× captures of a modal, dropdown, menu, card or other component narrower than 1640px get a width hint of half the PNG width, per locale: `![=520px](images/filename.webp)` (see `SCREENSHOT-GUIDELINES.md` → "Display Width for Component Captures"). Without it the web manual shows the component at double size.
+- Naming: `snake_case.webp`, descriptive names
 - Placement: After introductory text for the section
 - If a screenshot doesn't exist yet, add the reference with a comment:
   ```markdown
-  ![](images/new_feature_dialog.png)
+  ![](images/new_feature_dialog.webp)
   <!-- TODO: Capture screenshot of the new feature dialog -->
   ```
 
@@ -214,7 +214,7 @@ After writing, verify:
 
 Brief description of what this feature does and when users would use it.
 
-![](images/feature_overview.png)
+![](images/feature_overview.webp)
 
 ## Getting Started
 
@@ -232,7 +232,7 @@ Description of the sub-feature.
    - **Field 2**: Description of options available
 3. Click [action button] to confirm
 
-![](images/feature_dialog.png)
+![](images/feature_dialog.webp)
 
    Note: [Important information about limitations or prerequisites]
 

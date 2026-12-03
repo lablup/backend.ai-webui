@@ -46,6 +46,7 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
   tokens cannot express goes in a **co-located `.css` file** the component imports, written
   with `var(--…)` Astryx custom properties. No raw hex / px.
 - Use `BAIFlex` for layout (`direction="row" | "column"`, `gap`), not a hand-rolled flex div.
+- Draw icons with `lucide-react` (`size="1em"`) and keyboard keys with `Kbd` / `BAIText keyboard`, never a symbol character such as `⏎ ✓ ⚠ ⌘` the text fonts do not cover (`.claude/rules/icons-not-font-glyphs.md`).
 
 ### Shims — same call shape, different import
 
@@ -212,7 +213,7 @@ interfaces, enum members.
   The logger is disabled in production automatically and supports `withContext`.
 - **No empty `catch {}`** — it trips the security scanner. Either log via `logger.error`, or
   make the ignore explicit: `catch { return undefined; }`.
-- No error boundary renders `null` (ESLint error, ADR 0045). A card or tab panel gets
+- No error boundary renders `null` (ESLint error, ADR 0049). A card or tab panel gets
   `BAIErrorBoundary`; modals, drawers, inline pieces, helpers and banners have no
   boundary of their own and let the error propagate; an error the component expects
   is handled in the component with a visible state. Detail:

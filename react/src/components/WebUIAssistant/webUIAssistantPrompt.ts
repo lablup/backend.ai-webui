@@ -3,14 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ModelsFetchError } from '../Chat/openAIModels';
-import { manualSectionURL, type ManualSection } from './manualSearch';
+import { manualSectionURL, type ManualSection } from './manualSection';
 
 /** `userConfig` key holding each user's own connection. */
 export const WEBUI_ASSISTANT_CONFIG_KEY = 'webuiAssistant';
 /** `customEndpointKeyStore` id of the assistant's API key, which stays in memory. */
 export const WEBUI_ASSISTANT_KEY_ID = 'webui-assistant';
-/** Where the user manual's Markdown is served (`scripts/copy-manual.mjs`). */
-export const MANUAL_RESOURCE_BASE = 'resources/manual/';
 
 /** An OpenAI-compatible endpoint, picked from a deployment or typed in; the key is not saved. */
 export interface WebUIAssistantConnection {
@@ -37,16 +35,22 @@ export interface AssistantPageContext {
   manualURL?: string;
 }
 
+const SEARCH_UNREADABLE_NOTE =
+  '(Only the current page could be read; the rest of the manual is not available right now. Do not claim the manual lacks the topic.)';
+
 export function buildAssistantSystemPrompt({
   basePrompt,
   page,
   excerpts,
+  isSearchUnreadable = false,
   manualBaseURL,
 }: {
   basePrompt: string;
   page?: AssistantPageContext;
-  /** `null` when the manual could not be loaded. */
+  /** `null` when the search index or every page picked for the question could not be read. */
   excerpts: ManualSection[] | null;
+  /** The search found no readable page, so `excerpts` holds at most the current page's section. */
+  isSearchUnreadable?: boolean;
   manualBaseURL: string;
 }): string {
   const parts = [basePrompt.trim()];
@@ -63,6 +67,7 @@ export function buildAssistantSystemPrompt({
         ? '## Manual excerpts\n(No manual section matched this question.)'
         : [
             '## Manual excerpts',
+            ...(isSearchUnreadable ? [SEARCH_UNREADABLE_NOTE] : []),
             ...excerpts.map((section, i) => {
               const text =
                 section.text.length > MAX_EXCERPT_CHARS
@@ -73,6 +78,20 @@ export function buildAssistantSystemPrompt({
           ].join('\n\n'),
   );
   return parts.join('\n\n');
+}
+
+/**
+ * The search hits plus the current page's section in the last place; `null`
+ * only when the pages were unreadable and there is no page section either.
+ */
+export function mergeExcerpts(
+  hits: ManualSection[] | null,
+  pageSection: ManualSection | undefined,
+): ManualSection[] | null {
+  if (hits === null) return pageSection ? [pageSection] : null;
+  return pageSection && !hits.includes(pageSection)
+    ? [...hits.slice(0, WEBUI_ASSISTANT_EXCERPT_COUNT - 1), pageSection]
+    : hits;
 }
 
 /** A manual excerpt as the answer cites it: `[n]` is its 1-based position in the prompt. */

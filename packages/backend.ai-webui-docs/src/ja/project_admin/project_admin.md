@@ -14,7 +14,7 @@ navTitle: プロジェクト管理者機能
 
 ヘッダーのプロジェクトドロップダウンを開くと、プロジェクト管理者ロールを持つプロジェクトには名前の横に盾の形のバッジが表示されます。バッジにカーソルを合わせると **プロジェクト管理者** ツールチップが表示され、このプロジェクトを選択すると以下で説明するプロジェクト管理者向けサイドバー項目が表示されることが確認できます。
 
-![=262px](../images/header_project_selector_with_admin_badge.png)
+![=262px](../images/header_project_selector_with_admin_badge.webp)
 
 ヘッダーのプロジェクトセレクターで別のプロジェクトに切り替えると、ユーザーのロールが再評価されます。同じユーザーが同一のログインセッション内で、あるプロジェクトではプロジェクト管理者として、別のプロジェクトでは一般ユーザーとして振る舞うことがあります。プロジェクト管理者ロールの付与と取り消しの方法については、RBAC管理章の[プロジェクト管理者権限の付与](#grant-project-admin)セクションを参照してください。
 
@@ -22,7 +22,7 @@ navTitle: プロジェクト管理者機能
 プロジェクト管理者権限は選択したプロジェクトごとに再評価されるため、利用できるページはプロジェクトによって異なる場合があります。権限のないURLを開いたり、権限のないプロジェクトを選択したりすると、**不正アクセス**ページが表示され、最初に利用できるページに戻るボタンが併せて提供されます。
 :::
 
-![](../images/forbidden_page.png)
+![](../images/forbidden_page.webp)
 
 <a id="set-project-admin"></a>
 
@@ -32,7 +32,7 @@ navTitle: プロジェクト管理者機能
 
 各プロジェクト行で**プロジェクト管理者を設定**ボタンをクリックしてモーダルを開きます。
 
-![](../images/project_admin_set_admin_action.png)
+![](../images/project_admin_set_admin_action.webp)
 
 :::note
 **プロジェクト管理者を設定**アクションは、**マネージャー26.8.0以降**のスーパー管理者が利用できます。それより古いマネージャーでは表示されず、モデルストアプロジェクトでは無効になります。
@@ -43,7 +43,7 @@ navTitle: プロジェクト管理者機能
 - **ユーザー選択と追加**: 1人以上のユーザーを選択する複数選択と、現在のプロジェクトに対するプロジェクト管理者権限を付与する**追加**ボタンです。
 - **現在の管理者テーブル**: プロジェクトの現在の管理者の一覧で、各項目にはそのユーザーのプロジェクト管理者権限を削除する**管理者権限を無効化**（X）アクションがあります。
 
-![](../images/project_admin_set_admin_modal.png)
+![](../images/project_admin_set_admin_modal.webp)
 
 このモーダルには、割り当てまたは取り消しの前に読むべき2つのアラートが表示されます:
 
@@ -65,11 +65,11 @@ navTitle: プロジェクト管理者機能
 - **セッション** — 現在のプロジェクトのユーザーが所有するコンピュートセッション
 - **デプロイメント** — 現在のプロジェクトが所有するモデルデプロイメント
 
-![=240px](../images/project_admin_sidebar.png)
+![=240px](../images/project_admin_sidebar.webp)
 
 プロジェクト管理者ページでは、上部のプロジェクトセレクターで選択したプロジェクト配下の項目のみが表示されます。この内容はページ上部のバナーで確認できます。
 
-![](../images/project_admin_scope_alert.png)
+![](../images/project_admin_scope_alert.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
@@ -78,7 +78,7 @@ navTitle: プロジェクト管理者機能
 
 **ダッシュボード** 項目を選択すると、選択中のプロジェクトに範囲が限定されたカードのボードが開きます: **セッションの状況**、**保留中のセッションと理由**、**長時間実行中のセッション**、**リソース割り当て**、**デプロイメント**、**作成されたセッション**、**状態別のセッション**、**プロジェクトフォルダ**、**プロジェクトユーザー**、**監査ログ**。**保留中のセッションと理由** で行を選択すると、そのセッションのスケジューリング履歴が開きます。
 
-![](../images/project_admin_dashboard.png)
+![](../images/project_admin_dashboard.webp)
 
 ボード、カード設定、更新コントロールはユーザーの [ダッシュボード](#dashboard) と同じように動作します。
 
@@ -88,7 +88,7 @@ navTitle: プロジェクト管理者機能
 
 **ユーザー** ページには、現在選択されているプロジェクトに所属するすべてのユーザーが表示されます。このページを使用して、プロジェクトのメンバーを一目で確認できます。例えば、プロジェクトのリソースにアクセスできるユーザーを確認したり、非アクティブなアカウントを特定したりできます。
 
-![](../images/project_admin_users_page.png)
+![](../images/project_admin_users_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 このページには以下のコントロールが用意されています:
@@ -110,7 +110,7 @@ navTitle: プロジェクト管理者機能
 
 **セッション** ページには、現在選択されているプロジェクトのユーザーが所有するコンピュートセッションが表示されます。このページから、アクティブなワークロードの監視、長時間実行されているセッションの特定、不要になったセッションの終了を行えます。
 
-![](../images/project_admin_sessions_page.png)
+![](../images/project_admin_sessions_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 このページには以下のコントロールが用意されています:
@@ -130,7 +130,7 @@ navTitle: プロジェクト管理者機能
 4. 必要に応じて **強制終了** チェックボックスを選択すると、現在のステータスに関係なくセッションを終了またはキャンセルできます。このオプションを有効にすると警告が表示され、確認ボタンのラベルが **終了する** から **強制終了** に変わります。
 5. 確認ボタンをクリックしてセッションを終了します。
 
-![=520px](../images/project_admin_terminate_session_modal.png)
+![=520px](../images/project_admin_terminate_session_modal.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
@@ -147,7 +147,7 @@ navTitle: プロジェクト管理者機能
 
 **デプロイメント** ページには、現在選択されているプロジェクトが所有するモデルデプロイメントが表示されます。このページから、推論エンドポイントの管理、デプロイメント設定の編集、使用しなくなったデプロイメントの削除を行えます。
 
-![](../images/project_admin_deployments_page.png)
+![](../images/project_admin_deployments_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 このページには以下のコントロールが用意されています:
@@ -169,7 +169,7 @@ navTitle: プロジェクト管理者機能
 - **ラベルを編集** アクションで、デプロイメントのキーと値のラベルを追加・変更・削除できます。
 - **ゴミ箱アイコン**をクリックすると、デプロイメントを削除できます。削除を実行するには、確認モーダルでデプロイメント名を入力する必要があります。
 
-![](../images/project_admin_deployment_detail.png)
+![](../images/project_admin_deployment_detail.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 デプロイメントのリビジョン、レプリカ、トラフィックルーティングの詳細については、[デプロイ](#model-serving)章を参照してください。

@@ -12,43 +12,25 @@ import DevReviewRouteLabel, {
 } from './components/DevReviewRouteLabel';
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
-import AdminScopeLayout from './components/MainLayout/AdminScopeLayout';
-import MainLayout from './components/MainLayout/MainLayout';
-import ProjectScopeLayout from './components/MainLayout/ProjectScopeLayout';
-import RouteAccessGuard from './components/RouteAccessGuard';
+import MainLayoutLoader from './components/MainLayout/MainLayoutLoader';
 import RouteDocumentTitle from './components/RouteDocumentTitle';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
-import { STokenLoginBoundary } from './components/STokenLoginBoundary';
 import StorageHostFetchErrorBoundary from './components/StorageHostFetchErrorBoundary';
 import UserSettingsRouteRedirect from './components/UserSettingsRouteRedirect';
-import WebMCPGlobalTools from './components/WebMCPGlobalTools';
 import WebUINavigate from './components/WebUINavigate';
 import { getActAsTarget } from './helper/actAs';
 import { persistPostLoginState } from './helper/loginSessionAuth';
 import { useSuspendedBackendaiClient } from './hooks';
+import { diagnosticsBadgeSeverityAtom } from './hooks/diagnosticsBadgeSeverity';
 import { useMyAppConfig } from './hooks/useAppConfig';
-import {
-  diagnosticsBadgeSeverityAtom,
-  useAutoDiagnostics,
-} from './hooks/useAutoDiagnostics';
 import { useBAISettingUserState } from './hooks/useBAISetting';
 import { useCurrentProjectValue } from './hooks/useCurrentProject';
-import { useEffectiveAdminRole } from './hooks/useCurrentUserProjectRoles';
 import { LogoutEventHandler } from './hooks/useLogout';
-import { useActiveProjectName } from './hooks/useRouteScope';
 import { useSToken } from './hooks/useSToken';
-import {
-  useWebUIMenuItems,
-  getPathFromMenuKey,
-} from './hooks/useWebUIMenuItems';
 import { pluginApiEndpointState } from './hooks/useWebUIPluginState';
-import {
-  AdminRedirect,
-  ProjectScopedRedirect,
-  ProjectStartRedirect,
-} from './legacyRedirects';
 import Page404 from './pages/Page404/Page404';
 import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
+import { preloadAfterSignIn } from './preload';
 import { toProjectContext } from './types/projectContext';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
@@ -102,6 +84,53 @@ const FolderInvitationResponseModalOpener = React.lazy(
 );
 const FileUploadManager = React.lazy(
   () => import('./components/FileUploadManager'),
+);
+// The route tree's own elements, preloaded with the shell (lazyMainLayout).
+const AdminScopeLayout = React.lazy(
+  () => import('./components/MainLayout/AdminScopeLayout'),
+);
+const ProjectScopeLayout = React.lazy(
+  () => import('./components/MainLayout/ProjectScopeLayout'),
+);
+const RouteAccessGuard = React.lazy(
+  () => import('./components/RouteAccessGuard'),
+);
+const loadMenuRedirects = () => import('./components/MenuRedirects');
+const loadLegacyRedirects = () => import('./legacyRedirects');
+const DefaultMenuRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.DefaultMenuRedirect })),
+);
+const RootRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.RootRedirect })),
+);
+const ScopeIndexRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.ScopeIndexRedirect })),
+);
+const AdminDashboardRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.AdminDashboardRedirect })),
+);
+const AdminRedirect = React.lazy(() =>
+  loadLegacyRedirects().then((m) => ({ default: m.AdminRedirect })),
+);
+const ProjectScopedRedirect = React.lazy(() =>
+  loadLegacyRedirects().then((m) => ({ default: m.ProjectScopedRedirect })),
+);
+const ProjectStartRedirect = React.lazy(() =>
+  loadLegacyRedirects().then((m) => ({ default: m.ProjectStartRedirect })),
+);
+// Only an sToken URL renders it.
+const STokenLoginBoundary = React.lazy(() =>
+  import('./components/STokenLoginBoundary').then((m) => ({
+    default: m.STokenLoginBoundary,
+  })),
+);
+
+const WebMCPGlobalTools = React.lazy(
+  () => import('./components/WebMCPGlobalTools'),
+);
+// Superadmin only; runs after the shell is up.
+const AutoDiagnosticsRunner = React.lazy(
+  () => import('./components/AutoDiagnosticsRunner'),
 );
 const UserSettingsModalOpener = React.lazy(
   () => import('./components/UserSettingsModalOpener'),
@@ -201,87 +230,6 @@ const EduAppLauncherPage = React.lazy(
 const ModelStoreListPageV2 = React.lazy(
   () => import('./pages/ModelStoreListPageV2/ModelStoreListPageV2'),
 );
-
-const DefaultMenuRedirect: React.FC = () => {
-  const { defaultMenuPath } = useWebUIMenuItems();
-  return <WebUINavigate to={defaultMenuPath} replace />;
-};
-
-/** The app root: a superadmin lands on the system admin pages. */
-const RootRedirect: React.FC = () => {
-  'use memo';
-  const { defaultMenuPath, firstAvailableAdminMenuItem } = useWebUIMenuItems();
-  const isSuperAdmin = useEffectiveAdminRole() === 'superadmin';
-  return (
-    <WebUINavigate
-      to={(isSuperAdmin && firstAvailableAdminMenuItem?.to) || defaultMenuPath}
-      replace
-    />
-  );
-};
-
-/**
- * Index redirect for the bare scope roots `/admin` and
- * `/project/:name/admin`: send the user to the first menu item valid in that
- * scope, mirroring what `DefaultMenuRedirect` does for `/` (and for
- * `/project/:name`, which reuses `DefaultMenuRedirect` directly since its
- * target is the first *general* menu item).
- */
-const ScopeIndexRedirect: React.FC<{ scope: 'admin' | 'projectAdmin' }> = ({
-  scope,
-}) => {
-  'use memo';
-  const {
-    firstAvailableAdminMenuItem,
-    firstAvailableProjectAdminMenuKey,
-    defaultMenuPath,
-  } = useWebUIMenuItems();
-  const activeProjectName = useActiveProjectName();
-
-  if (scope === 'projectAdmin') {
-    // First project-admin page in sider order, already narrowed by the
-    // config blocklist / inactive-list (so a hidden Users page falls through
-    // to Data, etc.). Only superadmins and project admins of the
-    // URL project reach this element (RouteAccessGuard enforces
-    // `access: 'projectAdmin'`). When the config hides every project-admin
-    // page, fall back to the user's general default page.
-    return (
-      <WebUINavigate
-        to={
-          firstAvailableProjectAdminMenuKey
-            ? getPathFromMenuKey(
-                firstAvailableProjectAdminMenuKey,
-                activeProjectName,
-                'currentProjectAdmin',
-              )
-            : defaultMenuPath
-        }
-        replace
-      />
-    );
-  }
-
-  // `/admin`: first admin menu item. Only superadmins reach this
-  // element (RouteAccessGuard enforces the subtree's 'admin' requirement),
-  // so an admin menu item always exists; defaultMenuPath is a defensive
-  // fallback only.
-  return (
-    <WebUINavigate
-      to={firstAvailableAdminMenuItem?.to ?? defaultMenuPath}
-      replace
-    />
-  );
-};
-
-/** Legacy `/admin-dashboard`: superadmins go to `/admin/dashboard`, others to the project admin one. */
-const AdminDashboardRedirect: React.FC = () => {
-  'use memo';
-  return useEffectiveAdminRole() === 'superadmin' ? (
-    <AdminRedirect featureKey="dashboard" />
-  ) : (
-    <ProjectScopedRedirect scope="projectAdmin" featureKey="dashboard" />
-  );
-};
 
 /**
  * MainLayout children routes - these are the actual page routes
@@ -1517,10 +1465,11 @@ const ProductAnalyticsGate = () => {
   );
 };
 
-const AutoDiagnosticsRunner = () => {
+/** Suspends until sign-in, so lazy children are not fetched for the login page. */
+const AfterSignIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   'use memo';
-  useAutoDiagnostics();
-  return null;
+  useSuspendedBackendaiClient();
+  return <>{children}</>;
 };
 
 /**
@@ -1534,10 +1483,17 @@ const AutoDiagnosticsRunner = () => {
  * from the URL via the nuqs setter so the token doesn't leak into browser
  * history or referer headers.
  */
-const STokenGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const STokenGuard: React.FC<{
+  children: React.ReactNode;
+  /** Starts the shell download alongside the token login. */
+  preloadShell?: boolean;
+}> = ({ children, preloadShell = false }) => {
   'use memo';
   const [sToken, clearSToken] = useSToken();
   const setPluginApiEndpoint = useSetAtom(pluginApiEndpointState);
+  useEffect(() => {
+    if (sToken && preloadShell) preloadAfterSignIn();
+  }, [sToken, preloadShell]);
   if (!sToken) {
     return <>{children}</>;
   }
@@ -1748,32 +1704,40 @@ export const routes: RouteObject[] = [
     element: (
       <BAIErrorBoundary>
         <DefaultProvidersForReactRoot>
-          <STokenGuard>
+          <STokenGuard preloadShell>
             <Suspense>
               <LoginView />
             </Suspense>
-            <MainLayout />
+            {/* Signed-out visitors never load the shell; LoginView stays up
+                until MainLayout dispatches `main-layout-ready`. */}
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                <MainLayoutLoader />
+              </AfterSignIn>
+            </Suspense>
+            {/* Renders nothing unless WebMCP is on; its chunk waits for login. */}
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <WebMCPGlobalTools />
+                </ErrorBoundary>
+              </AfterSignIn>
+            </Suspense>
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <RoutingEventHandler />
             </ErrorBoundary>
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <RouteDocumentTitle />
             </ErrorBoundary>
-            {/* Suspends until login; renders nothing unless WebMCP is on. */}
-            <Suspense fallback={null}>
-              <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
-                fallback={null}
-              >
-                <WebMCPGlobalTools />
-              </ErrorBoundary>
-            </Suspense>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
                 plugin. Built bundles: only where VITE_REVIEW_OVERLAY_BUILD
@@ -1788,62 +1752,68 @@ export const routes: RouteObject[] = [
                   import.meta.env.VITE_REVIEW_OVERLAY_BUILD === 'true'
             ) ? (
               <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                 fallback={null}
               >
                 <DevReviewRouteLabel />
               </ErrorBoundary>
             ) : null}
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <ProductAnalyticsGate />
             </ErrorBoundary>
             <Suspense>
               <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                 fallback={null}
               >
                 <AutoDiagnosticsEffect />
               </ErrorBoundary>
             </Suspense>
-            <Suspense>
-              <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
-                fallback={null}
-              >
-                <LoginView />
-              </ErrorBoundary>
-              <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
-                fallback={null}
-              >
-                <FolderExplorerOpener />
-              </ErrorBoundary>
-              <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
-                fallback={null}
-              >
-                <FolderInvitationResponseModalOpener />
-              </ErrorBoundary>
-              <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
-                fallback={null}
-              >
-                <FileUploadManager />
-              </ErrorBoundary>
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                {/* Mounted only after sign-in, as when it shared a boundary
+                    with the client-suspending openers below. */}
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <LoginView />
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <FolderExplorerOpener />
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <FolderInvitationResponseModalOpener />
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <FileUploadManager />
+                </ErrorBoundary>
+              </AfterSignIn>
             </Suspense>
             {/* Its own boundary: the opener suspends on the client, and
                 sharing the block above would unmount `FileUploadManager`
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
-              <ErrorBoundary
-                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
-                fallback={null}
-              >
-                <UserSettingsModalOpener />
-              </ErrorBoundary>
+              <AfterSignIn>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <UserSettingsModalOpener />
+                </ErrorBoundary>
+              </AfterSignIn>
             </Suspense>
           </STokenGuard>
         </DefaultProvidersForReactRoot>

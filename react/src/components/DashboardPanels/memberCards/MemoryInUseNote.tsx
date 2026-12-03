@@ -165,7 +165,7 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
  * query shows nothing until the next refresh.
  */
 const MemoryInUseNote: React.FC<MemoryInUseNoteProps> = (props) => (
-  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
   <ErrorBoundary fallbackRender={() => null} resetKeys={[props.fetchKey]}>
     <Suspense fallback={null}>
       <MemoryInUseNoteContent {...props} />

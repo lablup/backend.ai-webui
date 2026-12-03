@@ -41,7 +41,7 @@ const FolderExplorerOpener = () => {
     // retries on the next folder, and says so instead of opening nothing.
     <ErrorBoundary
       resetKeys={[normalizedFolderId]}
-      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
       fallbackRender={() => null}
       onError={(error) => {
         logger.error('Failed to open the folder explorer:', error);

@@ -127,7 +127,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
         {vfolderNode && !vfolderNode?.unmanagedPath ? (
           <Suspense fallback={<BAISkeleton variant="button" />}>
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <FileBrowserButtonV2
@@ -138,7 +138,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
               />
             </ErrorBoundary>
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <SFTPServerButtonV2

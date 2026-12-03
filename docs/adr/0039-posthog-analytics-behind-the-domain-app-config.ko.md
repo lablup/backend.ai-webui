@@ -46,7 +46,7 @@ flowchart TD
 ### 1. Lazy chunk behind the app config
 
 - **Gate**: `react/src/routes.tsx`의 `ProductAnalyticsGate`가 `domainConfig.analytics`를 읽고, 값이 2절을 통과할 때만 `React.lazy(() => import('./components/ProductAnalytics'))`를 그리며 그 값을 `apiKey`·`apiHost` prop으로 넘긴다. 아니면 `null`을 그리고, browser는 chunk를 요청하지 않는다.
-- **Mount point**: path `/` route의 element가 gate를 `null` fallback을 가진 `ErrorBoundary`(ADR 0045에 따라 유지한 기존 사용처) 안에 mount하고, gate는 lazy component를 `Suspense fallback={null}`로 감싼다. 로그인 전에는 app config가 비어 있으므로 로그인 화면을 포함해 로그인 전 화면은 수집하지 않는다.
+- **Mount point**: path `/` route의 element가 gate를 `null` fallback을 가진 `ErrorBoundary`(ADR 0049에 따라 유지한 기존 사용처) 안에 mount하고, gate는 lazy component를 `Suspense fallback={null}`로 감싼다. 로그인 전에는 app config가 비어 있으므로 로그인 화면을 포함해 로그인 전 화면은 수집하지 않는다.
 - **Failure isolation**: `ProductAnalytics`는 `null`을 render한다. chunk load나 init이 실패하면 그 boundary가 그 자리만 비운다.
 
 ### 2. Connection settings

@@ -1,6 +1,7 @@
 import {
   base,
   bailinkEllipsisRestriction,
+  iconGlyphRestrictions,
   nullFallbackErrorBoundaryRestrictions,
   react,
 } from 'eslint-config-bai';
@@ -127,7 +128,25 @@ const restrictedImportPaths = [
     message:
       "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
   },
+  {
+    name: 'react-router',
+    importNames: ['useNavigate', 'Navigate'],
+    message:
+      "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
+  },
   ...formControlImportBans,
+];
+
+const restrictedSyntax = [
+  {
+    selector: "JSXOpeningElement[name.name='style']",
+    message:
+      'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
+  },
+  ...astryxDynamicImportBan,
+  ...posthogDynamicImportBan,
+  bailinkEllipsisRestriction,
+  ...nullFallbackErrorBoundaryRestrictions,
 ];
 
 export default [
@@ -175,17 +194,27 @@ export default [
       // at. Values that must vary at runtime go through CSS custom properties
       // set inline or via `element.style.setProperty` (CSSOM writes are not
       // intercepted by CSP).
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
+    },
+  },
+
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/astryx-theme/built/**',
+      '**/*.test.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/*.stories.*',
+      '**/*.doc.ts',
+    ],
+    rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "JSXOpeningElement[name.name='style']",
-          message:
-            'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
-        },
-        ...astryxDynamicImportBan,
-        ...posthogDynamicImportBan,
-        bailinkEllipsisRestriction,
-        ...nullFallbackErrorBoundaryRestrictions,
+        ...restrictedSyntax,
+        ...iconGlyphRestrictions,
       ],
     },
   },
@@ -252,6 +281,12 @@ export default [
             },
             {
               name: 'react-router-dom',
+              importNames: ['useNavigate', 'Navigate'],
+              message:
+                "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
+            },
+            {
+              name: 'react-router',
               importNames: ['useNavigate', 'Navigate'],
               message:
                 "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",

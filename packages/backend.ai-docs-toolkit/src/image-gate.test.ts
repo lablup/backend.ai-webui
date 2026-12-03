@@ -14,6 +14,7 @@ import sharp from "sharp";
 import {
   acceptImages,
   compareImages,
+  encodeLosslessWebp,
   isLfsPointer,
   ImageGateError,
 } from "./image-gate.js";
@@ -209,33 +210,46 @@ test("compareImages — different dimensions are changed", async () => {
 
 // ── acceptImages ──────────────────────────────────────────────
 
-async function seedBatch(): Promise<{ from: string; to: string }> {
+/** `to` holds the docs' images in `stored` format; `from` holds PNG captures. */
+async function seedBatch(
+  stored: "webp" | "png" = "webp",
+): Promise<{ from: string; to: string }> {
   const dirs = tmpDirs();
   const pixels = basePixels();
-  // same.png: identical pixels, different bytes
-  fs.writeFileSync(path.join(dirs.to, "same.png"), await png(pixels, W, H, 9));
+  const store = async (name: string, buf: Buffer) =>
+    fs.writeFileSync(
+      path.join(dirs.to, `${name}.${stored}`),
+      stored === "webp" ? await encodeLosslessWebp(buf) : buf,
+    );
+  // same: identical pixels, different bytes
+  await store("same", await png(pixels, W, H, 9));
   fs.writeFileSync(
     path.join(dirs.from, "same.png"),
     await png(pixels, W, H, 1),
   );
-  // edited.png: localized change
-  fs.writeFileSync(path.join(dirs.to, "edited.png"), await png(pixels));
+  // edited: localized change
+  await store("edited", await png(pixels));
   fs.writeFileSync(
     path.join(dirs.from, "edited.png"),
     await png(paintBlock(pixels, 100, 100, 10)),
   );
-  // fresh.png: no existing file
+  // fresh: no existing file
   fs.writeFileSync(path.join(dirs.from, "fresh.png"), await png(pixels));
   // a non-PNG in --from is ignored
   fs.writeFileSync(path.join(dirs.from, "notes.txt"), "ignored");
   return dirs;
 }
 
-test("acceptImages — copies new and changed captures, skips unchanged ones", async () => {
+async function rgba(file: string): Promise<Buffer> {
+  return sharp(fs.readFileSync(file)).ensureAlpha().raw().toBuffer();
+}
+
+test("acceptImages — stores new and changed captures as lossless WebP, skips unchanged ones", async () => {
   const { from, to } = await seedBatch();
-  const before = fs.readFileSync(path.join(to, "same.png"));
+  const before = fs.readFileSync(path.join(to, "same.webp"));
   const report = await acceptImages({ from, to });
 
+  assert.equal(report.format, "webp");
   assert.deepEqual(report.summary, {
     new: 1,
     changed: 1,
@@ -244,6 +258,7 @@ test("acceptImages — copies new and changed captures, skips unchanged ones", a
   });
   const byFile = Object.fromEntries(report.files.map((f) => [f.file, f]));
   assert.equal(byFile["fresh.png"].status, "new");
+  assert.equal(byFile["fresh.png"].dest, "fresh.webp");
   assert.equal(byFile["fresh.png"].copied, true);
   assert.equal(byFile["edited.png"].status, "changed");
   assert.equal(byFile["edited.png"].copied, true);
@@ -251,12 +266,78 @@ test("acceptImages — copies new and changed captures, skips unchanged ones", a
   assert.equal(byFile["same.png"].copied, false);
   assert.equal(byFile["notes.txt"], undefined);
 
+  assert.deepEqual(fs.readFileSync(path.join(to, "same.webp")), before);
+  assert.deepEqual(fs.readdirSync(to).sort(), [
+    "edited.webp",
+    "fresh.webp",
+    "same.webp",
+  ]);
+  for (const name of ["edited", "fresh"]) {
+    const stored = fs.readFileSync(path.join(to, `${name}.webp`));
+    assert.equal(stored.toString("ascii", 12, 16), "VP8L");
+    assert.deepEqual(
+      await rgba(path.join(to, `${name}.webp`)),
+      await rgba(path.join(from, `${name}.png`)),
+    );
+  }
+});
+
+test("acceptImages — --format png copies the capture as it is", async () => {
+  const { from, to } = await seedBatch("png");
+  const before = fs.readFileSync(path.join(to, "same.png"));
+  const report = await acceptImages({ from, to, format: "png" });
+
+  assert.equal(report.format, "png");
+  assert.deepEqual(report.summary, {
+    new: 1,
+    changed: 1,
+    unchanged: 1,
+    forced: 0,
+  });
   assert.deepEqual(fs.readFileSync(path.join(to, "same.png")), before);
   assert.deepEqual(
     fs.readFileSync(path.join(to, "edited.png")),
     fs.readFileSync(path.join(from, "edited.png")),
   );
-  assert.ok(fs.existsSync(path.join(to, "fresh.png")));
+  assert.deepEqual(fs.readdirSync(to).sort(), [
+    "edited.png",
+    "fresh.png",
+    "same.png",
+  ]);
+});
+
+test("acceptImages — a PNG of the same stem in --to fails and writes nothing", async () => {
+  const { from, to } = await seedBatch("png");
+  await assert.rejects(
+    acceptImages({ from, to }),
+    (err: unknown) =>
+      err instanceof ImageGateError &&
+      /still a PNG/.test(err.message) &&
+      /--format png/.test(err.message),
+  );
+  assert.deepEqual(fs.readdirSync(to).sort(), ["edited.png", "same.png"]);
+});
+
+test("acceptImages — --format png next to a stored WebP of the same stem fails and writes nothing", async () => {
+  const { from, to } = await seedBatch();
+  const before = fs.readdirSync(to).sort();
+  await assert.rejects(
+    acceptImages({ from, to, format: "png" }),
+    (err: unknown) =>
+      err instanceof ImageGateError &&
+      /already exists/.test(err.message) &&
+      /Drop --format png/.test(err.message),
+  );
+  assert.deepEqual(fs.readdirSync(to).sort(), before);
+});
+
+test("acceptImages — an unknown --format fails", async () => {
+  const { from, to } = await seedBatch();
+  await assert.rejects(
+    acceptImages({ from, to, format: "avif" as "webp" }),
+    (err: unknown) =>
+      err instanceof ImageGateError && /--format/.test(err.message),
+  );
 });
 
 test("acceptImages — --dry-run reports the same statuses and writes nothing", async () => {
@@ -278,9 +359,14 @@ test("acceptImages — --dry-run reports the same statuses and writes nothing", 
   assert.deepEqual(snapshot(), before);
 });
 
-test("acceptImages — --force copies an unchanged capture and marks it forced", async () => {
-  const { from, to } = await seedBatch();
-  const report = await acceptImages({ from, to, force: ["same.png"] });
+test("acceptImages — --force stores an unchanged capture and marks it forced", async () => {
+  const { from, to } = await seedBatch("png");
+  const report = await acceptImages({
+    from,
+    to,
+    force: ["same.png"],
+    format: "png",
+  });
   const same = report.files.find((f) => f.file === "same.png");
   assert.equal(same?.status, "forced");
   assert.equal(same?.copied, true);
@@ -305,7 +391,7 @@ test("acceptImages — a Git LFS pointer in --to fails with the images:pull hint
     "version https://git-lfs.github.com/spec/v1\n" +
     "oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\n" +
     "size 12345\n";
-  fs.writeFileSync(path.join(to, "same.png"), pointer);
+  fs.writeFileSync(path.join(to, "same.webp"), pointer);
   assert.equal(isLfsPointer(Buffer.from(pointer)), true);
 
   await assert.rejects(acceptImages({ from, to }), (err: unknown) => {
@@ -314,7 +400,7 @@ test("acceptImages — a Git LFS pointer in --to fails with the images:pull hint
     assert.match(err.message, /images:pull/);
     return true;
   });
-  assert.equal(fs.existsSync(path.join(to, "fresh.png")), false);
+  assert.equal(fs.existsSync(path.join(to, "fresh.webp")), false);
 });
 
 test("acceptImages — a Git LFS pointer in --from fails with the images:pull hint", async () => {
@@ -332,22 +418,45 @@ test("acceptImages — a Git LFS pointer in --from fails with the images:pull hi
 
 test("acceptImages — an undecodable existing file fails instead of being overwritten", async () => {
   const { from, to } = await seedBatch();
-  fs.writeFileSync(path.join(to, "same.png"), "not a png");
+  fs.writeFileSync(path.join(to, "same.webp"), "not an image");
   await assert.rejects(
     acceptImages({ from, to }),
     (err: unknown) =>
       err instanceof ImageGateError && /Cannot decode/.test(err.message),
   );
   assert.equal(
-    fs.readFileSync(path.join(to, "same.png"), "utf-8"),
-    "not a png",
+    fs.readFileSync(path.join(to, "same.webp"), "utf-8"),
+    "not an image",
   );
 });
 
-test("acceptImages — a missing directory fails", async () => {
-  const { from } = tmpDirs();
+test("acceptImages — a WebP in --from is compared and stored as it is", async () => {
+  const { from, to } = tmpDirs();
+  const pixels = basePixels();
+  const stored = await encodeLosslessWebp(await png(pixels));
+  fs.writeFileSync(path.join(to, "same.webp"), stored);
+  fs.writeFileSync(path.join(from, "same.webp"), stored);
+  const edited = await encodeLosslessWebp(
+    await png(paintBlock(pixels, 100, 100, 10)),
+  );
+  fs.writeFileSync(path.join(to, "edited.webp"), stored);
+  fs.writeFileSync(path.join(from, "edited.webp"), edited);
+
+  const report = await acceptImages({ from, to });
+  const byFile = Object.fromEntries(report.files.map((f) => [f.file, f]));
+  assert.equal(byFile["same.webp"].status, "unchanged");
+  assert.equal(byFile["edited.webp"].status, "changed");
+  assert.deepEqual(fs.readFileSync(path.join(to, "edited.webp")), edited);
+});
+
+test("acceptImages — one name captured as both .png and .webp fails", async () => {
+  const { from, to } = tmpDirs();
+  const buf = await png(basePixels());
+  fs.writeFileSync(path.join(from, "dup.png"), buf);
+  fs.writeFileSync(path.join(from, "dup.webp"), await encodeLosslessWebp(buf));
   await assert.rejects(
-    acceptImages({ from, to: path.join(from, "nope") }),
-    ImageGateError,
+    acceptImages({ from, to }),
+    (err: unknown) =>
+      err instanceof ImageGateError && /both \.png and \.webp/.test(err.message),
   );
 });

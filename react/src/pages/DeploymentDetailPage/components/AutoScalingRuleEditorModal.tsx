@@ -890,7 +890,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
       <ErrorBoundary
-        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
         fallback={null}
       >
         <React.Suspense fallback={<BAISkeleton rows={6} />}>

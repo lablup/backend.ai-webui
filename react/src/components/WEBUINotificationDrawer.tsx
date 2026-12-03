@@ -7,6 +7,7 @@ import { useBAINotificationState } from '../hooks/useBAINotification';
 import BAIGeneralNotificationItem from './BAIGeneralNotificationItem';
 import BAIMultiStepNotificationItem from './BAIMultiStepNotificationItem';
 import BAINodeNotificationItem from './BAINodeNotificationItem';
+import { DRAWER_WIDTH } from './WEBUINotificationDrawer.constants';
 import './WEBUINotificationDrawer.css';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -34,7 +35,7 @@ interface Props {
   onClose?: () => void;
 }
 
-export const DRAWER_WIDTH = 280;
+export { DRAWER_WIDTH };
 const WEBUINotificationDrawer: React.FC<Props> = ({
   open = false,
   onClose,

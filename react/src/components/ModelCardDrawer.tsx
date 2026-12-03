@@ -267,7 +267,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     <MetadataListItem label={t('modelStore.ModelFolder')}>
                       {modelCard.vfolder?.id ? (
                         <ErrorBoundary
-                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                           fallback={null}
                         >
                           <Suspense

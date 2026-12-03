@@ -378,7 +378,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
       <Suspense fallback={null}>
         {isVisible('appLauncher') && (
           <ErrorBoundary
-            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
             fallback={null}
           >
             <BAIUnmountAfterClose>

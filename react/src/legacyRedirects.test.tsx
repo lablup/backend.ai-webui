@@ -49,7 +49,7 @@ const renderAt = (initialEntry: string) => {
     ],
     { initialEntries: [initialEntry] },
   );
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 const importQuery = `?${new URLSearchParams({

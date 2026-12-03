@@ -10,6 +10,7 @@
  *   docs-toolkit init
  *   docs-toolkit agents [--force]
  *   docs-toolkit accept:images --from <dir> --to <dir> [--dry-run] [--json]
+ *   docs-toolkit image:size <file>...
  */
 
 import fs from "fs";
@@ -28,6 +29,7 @@ const COMMANDS = [
   "init",
   "agents",
   "accept:images",
+  "image:size",
   "help",
 ] as const;
 type Command = (typeof COMMANDS)[number];
@@ -48,7 +50,8 @@ Commands:
   diff:web       Mark a head website build against a base build (PR preview)
   init           Initialize a new documentation project
   agents         Generate Claude AI agent files from templates
-  accept:images  Copy re-captured screenshots only where they visibly changed
+  accept:images  Store re-captured screenshots only where they visibly changed
+  image:size     Print the pixel size of PNG / WebP files
   help           Show this help message
 
 Options:
@@ -99,6 +102,8 @@ Options:
     --to <dir>                Docs images directory to update (required)
     --force <file>            Copy this capture even if it looks unchanged
                               (repeatable or comma-separated file names)
+    --format <webp|png>       How an accepted capture is stored (default: webp,
+                              lossless: foo.png -> foo.webp, same pixels)
     --tolerance <0-254>       Per-channel difference ignored as noise (default: 16);
                               broad faint changes are judged by --faint-* below
     --threshold <fraction>    Differing-pixel fraction that counts as changed
@@ -128,6 +133,7 @@ Examples:
   docs-toolkit agents
   docs-toolkit agents --force
   docs-toolkit accept:images --from captures/en/images --to src/en/images --dry-run
+  docs-toolkit image:size src/en/images/header.webp
 `);
 }
 
@@ -446,6 +452,7 @@ async function runAcceptImages(argv: string[]): Promise<void> {
       to,
       dryRun: hasFlag(argv, "--dry-run"),
       force: getFlagValues(argv, "--force"),
+      format: getFlagValue(argv, "--format") as "webp" | "png" | undefined,
       tolerance: getNumberFlag(argv, "--tolerance"),
       threshold: getNumberFlag(argv, "--threshold"),
       tileSize: getNumberFlag(argv, "--tile-size"),
@@ -469,6 +476,27 @@ async function runAcceptImages(argv: string[]): Promise<void> {
   }
 }
 
+// ── Image Size Command ──────────────────────────────────────────
+
+async function runImageSize(argv: string[]): Promise<void> {
+  const { readImageDimensions } = await import("./image-meta.js");
+  const files = argv.slice(1).filter((a) => !a.startsWith("--"));
+  if (files.length === 0) {
+    console.error("Error: image:size requires at least one file.");
+    process.exit(1);
+  }
+  let failed = false;
+  for (const file of files) {
+    const dims = readImageDimensions(file);
+    if (dims) console.log(`${dims.width}x${dims.height}  ${file}`);
+    else {
+      console.error(`Error: cannot read a PNG or WebP size from ${file}`);
+      failed = true;
+    }
+  }
+  if (failed) process.exit(1);
+}
+
 // ── Main ────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
@@ -489,6 +517,11 @@ async function main(): Promise<void> {
   // accept:images compares two directories and needs no config either
   if (command === "accept:images") {
     await runAcceptImages(argv);
+    return;
+  }
+
+  if (command === "image:size") {
+    await runImageSize(argv);
     return;
   }
 

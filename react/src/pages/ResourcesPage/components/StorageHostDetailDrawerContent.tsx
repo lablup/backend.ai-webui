@@ -82,7 +82,7 @@ const StorageHostDetailDrawerContent: React.FC<
       </TabList>
       {activeTabKey === 'projectFolderPermissions' && (
         <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
         >
           <Suspense fallback={<BAISkeleton />}>
@@ -92,7 +92,7 @@ const StorageHostDetailDrawerContent: React.FC<
       )}
       {activeTabKey === 'userFolderPermissions' && (
         <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
         >
           <Suspense fallback={<BAISkeleton />}>
@@ -103,7 +103,7 @@ const StorageHostDetailDrawerContent: React.FC<
       {activeTabKey === 'capacity' &&
         (isQuotaSupportedStorage ? (
           <ErrorBoundary
-            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
             fallback={null}
           >
             <Suspense fallback={<BAISkeleton />}>

@@ -67,7 +67,7 @@ import {
   loginConfigState,
 } from '../hooks/useWebUIConfig';
 import { pluginApiEndpointState } from '../hooks/useWebUIPluginState';
-import { preloadPostLoginChunks } from '../preload';
+import { preloadAfterSignIn } from '../preload';
 import { jotaiStore } from './DefaultProviders';
 import LoginEndpointStep from './LoginEndpointStep';
 import LoginFormPanel, { type EndpointHistoryEntry } from './LoginFormPanel';
@@ -134,13 +134,6 @@ const LoginView: React.FC<{
   const { t } = useTranslation();
   const { modal } = App.useApp();
   const { logger } = useBAILogger();
-
-  // Preload commonly needed lazy chunks while the user is on the login screen.
-  // This runs during browser idle time so the JS bundles are already cached
-  // by the time login completes and MainLayout renders.
-  useEffect(() => {
-    preloadPostLoginChunks();
-  }, []);
 
   // Initialize config from config.toml (replaces Lit shell's _parseConfig + loadConfig)
   const {
@@ -892,12 +885,16 @@ const LoginView: React.FC<{
         open();
         return;
       }
+      // The shell and first page download during the sign-in round trips; a
+      // silent attempt starts them only once a live session is found below.
+      if (showError && waitForMainLayout) preloadAfterSignIn();
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
 
       const probed = probedSessionRef.current;
       probedSessionRef.current = null;
       if (!showError && probed?.endpoint === ep) {
+        if (waitForMainLayout) preloadAfterSignIn();
         clientRef.current = probed.client;
         try {
           await doGQLConnect(probed.client, probed.bootstrap, attempt);
@@ -945,6 +942,7 @@ const LoginView: React.FC<{
         return;
       }
       if (bootstrap) {
+        if (waitForMainLayout) preloadAfterSignIn();
         try {
           await doGQLConnect(client, bootstrap, attempt);
         } catch (err: unknown) {
@@ -1007,7 +1005,17 @@ const LoginView: React.FC<{
       setIsLoading(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [apiEndpoint, form, endpoints, doGQLConnect, block, open, notification, t],
+    [
+      apiEndpoint,
+      form,
+      endpoints,
+      doGQLConnect,
+      block,
+      open,
+      notification,
+      t,
+      waitForMainLayout,
+    ],
   );
   // The concurrent-session modal's onOk (in handleLoginError) calls this ref.
   useEffect(
@@ -1023,6 +1031,9 @@ const LoginView: React.FC<{
       const apiKey = form.getFieldValue('api_key') || '';
       const secretKey = form.getFieldValue('secret_key') || '';
 
+      if (waitForMainLayout && (_showError || (apiKey && secretKey))) {
+        preloadAfterSignIn();
+      }
       const { client } = createBackendAIClient(apiKey, secretKey, ep, 'API');
       clientRef.current = client;
       client.ready = false;
@@ -1039,7 +1050,7 @@ const LoginView: React.FC<{
         setIsLoading(false);
       }
     },
-    [apiEndpoint, form, doGQLConnect, notification, t],
+    [apiEndpoint, form, doGQLConnect, notification, t, waitForMainLayout],
   );
 
   const handleLogin = useCallback(async () => {
@@ -1311,11 +1322,13 @@ const LoginView: React.FC<{
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      // Typing credentials is intent enough; the download overlaps the typing.
+      if (waitForMainLayout) preloadAfterSignIn();
       if (e.key === 'Enter') {
         handleLogin();
       }
     },
-    [handleLogin],
+    [handleLogin, waitForMainLayout],
   );
 
   const handleSAMLLogin = useCallback(() => {

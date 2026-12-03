@@ -1,0 +1,7 @@
+/* The entry chunk's own stylesheet: index.html links it after every other
+   eager sheet, and StyleX appends its unlayered output here
+   (`cssInjectionTarget` in react/vite.config.ts), so authored styles follow
+   the app's unlayered CSS as they did before the chunk groups (ADR 0048).
+   The statement only keeps the file non-empty; react/src/index.css owns the
+   layer order. */
+@layer utilities;

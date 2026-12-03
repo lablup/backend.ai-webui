@@ -56,7 +56,7 @@ Read these before writing or editing documentation:
 - Use terminology from `TERMINOLOGY.md` consistently
 - Follow `DOCUMENTATION-STYLE-GUIDE.md` for all formatting
 - Check `resources/i18n/{lang}.json` in the main project for actual UI label translations
-- Images use the same filename in every language (`![](images/filename.png)`), but each language directory holds its own capture
+- Images use the same filename in every language (`![](images/filename.webp)`), but each language directory holds its own capture
 - Keep all 4 language versions structurally identical
 
 ### Code blocks (cheat sheet)

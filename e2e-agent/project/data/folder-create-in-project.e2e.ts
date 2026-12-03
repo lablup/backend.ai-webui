@@ -22,7 +22,7 @@ test(
       .filter({ hasText: "Folder name" });
     const notice = screen
       .getByRole("status")
-      .filter({ hasText: "can be seen by the project's other members" });
+      .filter({ hasText: "can be seen by other members of this project" });
 
     await app.open("/data");
     await expect(

@@ -132,7 +132,7 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
         content={
           isOpen ? (
             <ErrorBoundary
-              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
               fallback={null}
             >
               <Suspense
@@ -196,7 +196,7 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
               )}
               {summary?.allocated && (
                 <ErrorBoundary
-                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0045
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                   fallback={null}
                 >
                   <Suspense fallback={null}>
