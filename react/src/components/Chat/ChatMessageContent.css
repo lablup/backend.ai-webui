@@ -103,7 +103,7 @@
 .chat-markdown-ul li,
 .chat-markdown-ol li {
   margin-bottom: var(--spacing-1);
-  color: var(--color-text-primary);
+  color: inherit;
   display: list-item;
 }
 
