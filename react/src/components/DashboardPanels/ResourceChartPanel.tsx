@@ -418,7 +418,7 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
     ...descriptor,
     tableWindow: chartWindow(chart, descriptor.range, now),
   };
-  // The legend row whose rows are listed in the modal; its filter already holds the chart's window.
+  // The legend row whose rows are listed in the modal; its filter has no window, which follows the refresh as the table's does.
   const [selected, setSelected] = useState<{
     label: string;
     filter: ChartCount['filter'];
@@ -437,8 +437,8 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
           descriptor={descriptor}
           fetchKey={fetchKey}
           now={now}
-          onSelectCount={(count, label) => {
-            setSelected({ label, filter: count.filter });
+          onSelectGroup={(filter, label) => {
+            setSelected({ label, filter });
             setIsListOpen(true);
           }}
         />
@@ -464,13 +464,11 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
           {selected ? (
             <ResourceTableBody
               descriptor={{
-                resourceType: descriptor.resourceType,
+                ...tableDescriptor,
                 filter: combineFilters(descriptor.filter, selected.filter),
-                order: descriptor.order,
-                resourceGroups: descriptor.resourceGroups,
               }}
               fetchKey={fetchKey}
-              panelId={panelId ? `${panelId}:group` : undefined}
+              panelId={panelId}
             />
           ) : null}
         </BAIModal>
@@ -937,9 +935,9 @@ export const ResourceChartContent: React.FC<{
   fetchKey?: string;
   /** The time a line's buckets end at. */
   now: number;
-  /** Makes a donut's legend rows buttons that report their group; left out in the panel modal's preview. */
-  onSelectCount?: (count: ChartCount, label: string) => void;
-}> = ({ descriptor, fetchKey, now, onSelectCount }) => {
+  /** Makes a donut's legend rows buttons that report their group's filter (without the chart's window); left out in the panel modal's preview. */
+  onSelectGroup?: (filter: ChartCount['filter'], label: string) => void;
+}> = ({ descriptor, fetchKey, now, onSelectGroup }) => {
   'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
@@ -1048,10 +1046,21 @@ export const ResourceChartContent: React.FC<{
           )}
           isPie={chart.type === 'pie'}
           onRowClick={
-            onSelectCount
+            onSelectGroup
               ? (key) => {
                   const point = points.find(({ count }) => count.key === key);
-                  if (point) onSelectCount(point.count, point.count.label(t));
+                  // The groups chartCounts drew, before it added the window.
+                  const group = (
+                    (groupsByData
+                      ? auditEntityTypeGroups(frequentTypes)
+                      : undefined) ??
+                    grouping?.groups ??
+                    []
+                  ).find((item) => item.key === key);
+                  // A denied count would list nothing but the same denial.
+                  if (point && group && point.value !== null) {
+                    onSelectGroup?.(group.filter, point.count.label(t));
+                  }
                 }
               : undefined
           }
