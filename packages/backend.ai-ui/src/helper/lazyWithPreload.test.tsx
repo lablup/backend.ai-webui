@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { LazyLoadError, lazyWithPreload } from './lazyWithPreload';
+import { lazyWithPreload } from './lazyWithPreload';
 import { act, render, screen } from '@testing-library/react';
 import React, { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -51,21 +51,16 @@ describe('lazyWithPreload', () => {
     expect(factory).toHaveBeenCalledTimes(2);
   });
 
-  it('fails a mount once, without retrying the import, until asked to', async () => {
-    const factory = vi.fn(() =>
-      Promise.reject<{ default: typeof Hello }>(new Error('offline')),
-    );
-    const [Lazy, , reset] = lazyWithPreload(factory);
+  it('fails later mounts without retrying the import, until the next preload', async () => {
+    const factory = vi
+      .fn<() => Promise<{ default: typeof Hello }>>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ default: Hello });
+    const [Lazy, preload] = lazyWithPreload(factory);
     const renderInBoundary = (name: string) =>
       act(async () => {
         render(
-          <ErrorBoundary
-            fallbackRender={({ error }) => (
-              <p>
-                {error instanceof LazyLoadError ? 'load error' : 'other'} {name}
-              </p>
-            )}
-          >
+          <ErrorBoundary fallbackRender={() => <p>error {name}</p>}>
             <Suspense fallback={null}>
               <Lazy name={name} />
             </Suspense>
@@ -75,16 +70,16 @@ describe('lazyWithPreload', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await renderInBoundary('a');
-    expect(await screen.findByText('load error a')).toBeInTheDocument();
-    expect(factory).toHaveBeenCalledTimes(1);
-
+    expect(await screen.findByText('error a')).toBeInTheDocument();
     await renderInBoundary('b');
-    expect(await screen.findByText('load error b')).toBeInTheDocument();
+    expect(await screen.findByText('error b')).toBeInTheDocument();
     expect(factory).toHaveBeenCalledTimes(1);
 
-    reset();
+    await act(async () => {
+      await preload();
+    });
     await renderInBoundary('c');
-    expect(await screen.findByText('load error c')).toBeInTheDocument();
+    expect(await screen.findByText('hello c')).toBeInTheDocument();
     expect(factory).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();
   });

@@ -4,47 +4,21 @@
  */
 import React, { useState } from 'react';
 
-/** A lazy component's module failed to load; `cause` is the import error. */
-export class LazyLoadError extends Error {
-  constructor(cause: unknown) {
-    super('Failed to load a lazy component', { cause });
-    this.name = 'LazyLoadError';
-  }
-}
-
 /**
  * `React.lazy` plus a `preload()` that starts the same download. A component
  * that mounts after `preload()` resolved renders the loaded module directly:
  * through `React.lazy` it would suspend once more and, in React 19, wait out
  * the Suspense reveal throttle (~300 ms) before painting.
  *
- * A failed import reaches the render as a `LazyLoadError`, and every later
- * mount fails the same way until `reset()` or the next `preload()` call starts
- * over. Starting over on its own would loop: React re-runs a never-mounted
- * component's state initializer on each retry.
+ * A failed import fails every later mount the same way, so a boundary never
+ * retries it in a loop; the next `preload()` starts over.
  */
 export function lazyWithPreload<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
-): [
-  React.FC<React.ComponentProps<T>>,
-  () => Promise<{ default: T }>,
-  () => void,
-] {
+): [React.FC<React.ComponentProps<T>>, () => Promise<{ default: T }>] {
   let loaded: T | undefined;
   let pending: Promise<{ default: T }> | undefined;
   let failed = false;
-  const lazy = () =>
-    React.lazy(() =>
-      load().catch((error: unknown) => {
-        throw new LazyLoadError(error);
-      }),
-    );
-  let Lazy = lazy();
-  const reset = () => {
-    if (!failed) return;
-    failed = false;
-    Lazy = lazy();
-  };
   const load = () =>
     (pending ??= factory().then(
       (module) => {
@@ -57,8 +31,12 @@ export function lazyWithPreload<T extends React.ComponentType<any>>(
         throw error;
       },
     ));
+  let Lazy = React.lazy(load);
   const preload = () => {
-    reset();
+    if (failed) {
+      failed = false;
+      Lazy = React.lazy(load);
+    }
     return load();
   };
   const resolve = (): React.ComponentType<any> => loaded ?? Lazy;
@@ -68,5 +46,5 @@ export function lazyWithPreload<T extends React.ComponentType<any>>(
     const [Resolved] = useState(resolve);
     return <Resolved {...props} />;
   };
-  return [Component, preload, reset];
+  return [Component, preload];
 }
