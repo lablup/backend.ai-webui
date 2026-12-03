@@ -456,12 +456,9 @@ const ImageEnvironmentSelectFormItems: React.FC<
       />
     ));
 
-  const dedicatedEnvironmentGroups = _.sortBy(
-    _.filter(
-      _.flatMap(imageGroups, (group) => group.environmentGroups),
-      (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
-    ),
-    (environmentGroup) => environmentGroup.displayName,
+  const dedicatedEnvironmentGroups = _.filter(
+    _.flatMap(imageGroups, (group) => group.environmentGroups),
+    (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
   );
 
   const renderEnvironmentOption = (
