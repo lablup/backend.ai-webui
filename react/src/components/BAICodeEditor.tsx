@@ -5,6 +5,7 @@
 import { loadMonacoEditor } from '../helper/monacoEditor';
 import useControllableState_deprecated from '../hooks/useControllableState';
 import { useThemeMode } from '../hooks/useThemeMode';
+import { VStack } from '@lablup/ui-common/Stack';
 import { useTheme } from '@lablup/ui-common/theme';
 import type { EditorProps } from '@monaco-editor/react';
 import { BAISkeleton } from 'backend.ai-ui';
@@ -65,16 +66,19 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     onChange,
   });
 
+  // Padding goes on the wrapper: BAISkeleton spreads `style` onto every bar.
+  // The fixed height keeps the area from jumping when Monaco mounts.
   const loadingFallback = (
-    // antd `Skeleton active` (title bar + 3 lines) -> `BAISkeleton`,
-    // which composes that shape out of Astryx's single-box `Skeleton`.
-    // `active` is dropped: Astryx skeletons are always animated.
-    <BAISkeleton
-      style={{
-        paddingInline: token('--spacing-4'),
-        paddingBlock: token('--spacing-3'),
-      }}
-    />
+    <VStack
+      width="100%"
+      height={height}
+      paddingInline={4}
+      paddingBlock={3}
+      vAlign="start"
+      style={{ boxSizing: 'border-box' }}
+    >
+      <BAISkeleton />
+    </VStack>
   );
 
   return (
