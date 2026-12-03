@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11492-no-null-fallback-boundary",
+  "baseSha": "7a3f1df188f83442b3adf76a7305acaf788a3857",
+  "headSha": "b06c678013a13db17faed0d1eb2579b24b80e814",
+  "adrs": [
+    {
+      "id": "0039",
+      "status": "modified",
+      "title": "PostHog analytics behind the domain app config",
+      "files": {
+        "en": {
+          "path": "adr/0039-posthog-analytics-behind-the-domain-app-config.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0039-posthog-analytics-behind-the-domain-app-config.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0049",
+      "status": "added",
+      "title": "Error boundary fallback policy",
+      "files": {
+        "en": {
+          "path": "adr/0049-error-boundary-fallback-policy.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0049-error-boundary-fallback-policy.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
