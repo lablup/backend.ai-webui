@@ -137,24 +137,43 @@ Do not merge `main`. Missing fixes are backported with
 
 0. **Stable only** (`{VERSION}` has no `-` suffix): the ui-common pin must be
    a ui-common release. `main` and webui prereleases may pin a canary; a stable
-   tag may not, nor a `pr-<N>` preview or a local build.
+   tag may not, nor a `pr-<N>` preview or a local build. A line from before
+   ui-common (no `"@lablup/ui-common"` line in `$WT/pnpm-workspace.yaml`)
+   skips this step. Run `main`'s checker, since a release branch's copy may
+   predate `--release`, against the release worktree, in one call:
 
    ```bash
-   node scripts/ui-common-pin.mjs --check --release
+   CHECK=$(mktemp --suffix=.mjs)
+   git show origin/main:scripts/ui-common-pin.mjs > "$CHECK"
+   node "$CHECK" --check --release "$WT/pnpm-workspace.yaml"; echo "exit $?"
    ```
 
-   Exit 1 → ui-common is released first, then pinned here, then tagged:
-   1. A release that sorts after the current pin carries every change in it
-      (`npm view @lablup/ui-common dist-tags.latest`). None yet → stop; under
-      **Blocked on me**: cut a ui-common release from its `main`
-      (lablup/ui-common CONTRIBUTING "Releasing"), then rerun this skill.
-   2. With one, in `$WT`: `pnpm run ui-common:pin <version>`. It installs,
-      runs `ui-common upgrade` and regenerates both `AGENTS.md` blocks; read
-      and delete `react/ui-common-upgrade-report.md` if it appears. Run
-      `bash scripts/verify.sh` (`=== ALL PASS ===`), then
-      `git add -u && git commit -m "chore: pin @lablup/ui-common to <version>"`.
-      The atomic push below carries it with the release commit.
-   3. Rerun the check; it must print `ui-common pins are a release`.
+   Exit 0 → continue with 1. Exit 2 → the check could not run: stop and
+   report its error. Exit 1 → the pin does not reach the tag; the pin is
+   released and moved on `X.Y` first:
+   1. A preview or local pin on `X.Y` → stop and report it; it is a mistake,
+      not something this step repairs. A canary
+      (`…canary-<time>-<sha>`) is carried by the **lowest** version on its own
+      `0.x` line (`npm view @lablup/ui-common versions --json`) whose tag
+      contains `<sha>`:
+      `gh api repos/lablup/ui-common/compare/<sha>...v<version> -q .status`
+      prints `ahead` or `identical`. Do not compare versions: a canary cut
+      from a release's bump commit sorts after that release.
+   2. None → `git worktree remove --force "$WT"` and stop; under **Blocked on
+      me**: release ui-common from a commit containing `<sha>`
+      (lablup/ui-common CONTRIBUTING "Releasing"; an older line releases from
+      its `release/<line>` branch), then rerun this skill.
+   3. Found → the pin reaches `X.Y` through a PR, so CI builds it before a
+      tag sits on it. Remove `$WT`, then
+      `git worktree add -b chore/ui-common-<version>-X.Y .claude/worktrees/ui-common-<version> origin/X.Y`,
+      and in it: `pnpm run ui-common:pin <version>` (it installs, runs
+      `ui-common upgrade` and regenerates both `AGENTS.md` blocks; read and
+      delete `react/ui-common-upgrade-report.md` if it appears),
+      `bash scripts/verify.sh` (`=== ALL PASS ===`), `git add -u`,
+      `git commit -m "chore: pin @lablup/ui-common to <version>"`, push, and
+      open it the way step 5 opens the bump PR, with `--base X.Y`. Stop;
+      under **Blocked on me**: merge that PR (and decide whether the ui-common
+      commits after `<sha>` need an rc first), then rerun this skill.
 
 1. Set `version` in root `package.json` to `{VERSION}` with the Edit tool.
 2. `make versiontag`.
@@ -298,8 +317,8 @@ In this order:
   → /fw:release-note
 
 /create-release 26.4.0             (26.4 frozen, fixes already cherry-picked)
-  detached worktree at origin/26.4 → ui-common release check (pin a release if it
-  is a canary) → release commit → atomic push
+  detached worktree at origin/26.4 → ui-common release check (a canary pin stops
+  the run: pin PR to 26.4 first) → release commit → atomic push
   → release (base: previous stable, target 26.4) → /fw:release-note
 ```
 

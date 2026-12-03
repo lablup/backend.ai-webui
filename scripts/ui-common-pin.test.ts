@@ -101,7 +101,9 @@ describe("releaseProblem", () => {
     ]) {
       expect(isCanary(spec)).toBe(true);
       expect(pinProblem(spec)).toBeNull();
-      expect(releaseProblem(spec)).toMatch(/canary of ui-common's main/);
+      expect(releaseProblem(spec)).toMatch(
+        /canary of lablup\/ui-common@22151b641, not a release/,
+      );
     }
     expect(isCanary("0.2.1-pr-78-20261019100754-612c52626")).toBe(false);
   });

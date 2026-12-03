@@ -6,14 +6,16 @@
  *   node scripts/ui-common-pin.mjs local [dir]         # tarballs packed from a checkout
  *   node scripts/ui-common-pin.mjs --check             # exit 1 on a preview or local pin
  *   node scripts/ui-common-pin.mjs --check --allow-preview  # exit 1 on a local pin only
- *   node scripts/ui-common-pin.mjs --check --release   # exit 1 on a canary too
+ *   node scripts/ui-common-pin.mjs --check --release [pnpm-workspace.yaml]
+ *                                                     # exit 1 on a canary too
  *
  * A pin installs, runs `ui-common upgrade --from <old>` when the version moved
  * forward, and regenerates both UI-COMMON agent blocks. A `pr-<n>` preview or a
  * local pin is for verifying an unmerged ui-common change and must not reach
  * main; `--check` (CI, verify.sh) enforces that. A stable webui tag pins a
- * ui-common release, not a canary; `--check --release` (create-release)
- * enforces that. pnpm refuses `file:` in a catalog, so a local pin is an
+ * ui-common release, not a canary; `--check --release` (create-release, which
+ * passes a release branch's workspace file) enforces that. A check that cannot
+ * read the pins exits 2, not 1. pnpm refuses `file:` in a catalog, so a local pin is an
  * `overrides` block a registry pin removes.
  * Flow: .claude/skills/ui-common-change/SKILL.md.
  */
@@ -113,7 +115,7 @@ export function writeLocal(text, specs) {
 
 // `0.2.0-alpha.19.pr-78-…` on a prerelease base, `0.2.1-pr-78-…` on a plain one.
 const PREVIEW = /[.-]pr-(\d+)-\d{14}-[0-9a-f]+$/;
-const CANARY = /[.-]canary-\d{14}-[0-9a-f]+$/;
+const CANARY = /[.-]canary-\d{14}-([0-9a-f]+)$/;
 
 export function isExactVersion(spec) {
   return /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(spec);
@@ -146,8 +148,9 @@ export function pinProblem(spec) {
 export function releaseProblem(spec) {
   const problem = pinProblem(spec);
   if (problem) return problem;
-  if (isCanary(spec)) {
-    return `${spec} is a canary of ui-common's main, not a release`;
+  const canary = CANARY.exec(spec);
+  if (canary) {
+    return `${spec} is a canary of lablup/ui-common@${canary[1]}, not a release`;
   }
   return null;
 }
@@ -252,8 +255,8 @@ function packLocal(dir) {
  * `mode`: "allow-preview" reports a preview pin instead of failing it
  * (verify.sh, before the PR merges); "release" fails a canary too (a stable tag).
  */
-function check(mode) {
-  const text = readFileSync(WORKSPACE, "utf8");
+function check(mode, workspace = WORKSPACE) {
+  const text = readFileSync(workspace, "utf8");
   const specs = readPins(text);
   const local = readLocal(text);
   const problemOf = mode === "release" ? releaseProblem : pinProblem;
@@ -268,15 +271,14 @@ function check(mode) {
     );
     return 0;
   }
-  if (mode === "release") {
+  if (mode === "release" && !local && specs.every(isCanary)) {
     for (const [name, problem] of problems) {
       console.error(`${name}: ${problem}.`);
     }
     console.error(
-      "A stable webui release pins a ui-common release. Release ui-common first " +
-        '(lablup/ui-common CONTRIBUTING "Releasing"; a release cut after this pin ' +
-        "sorts after it and carries its changes), then run " +
-        "`pnpm run ui-common:pin <version>` on the release branch and tag.",
+      "A stable webui release pins a ui-common release: one whose tag contains " +
+        'that commit, released first if none does (lablup/ui-common CONTRIBUTING "Releasing"). ' +
+        "Pin it on the release branch with `pnpm run ui-common:pin <version>`, then tag.",
     );
     return 1;
   }
@@ -308,6 +310,11 @@ function pin(target, dir) {
     const specs = resolveRegistry(target);
     writeFileSync(WORKSPACE, writeLocal(writePins(before, specs), null));
     console.log(`ui-common: ${oldSpec} → ${specs[0]}`);
+    if (isExactVersion(oldSpec) && compareVersions(specs[0], oldSpec) < 0) {
+      console.log(
+        `Note: ${specs[0]} sorts before ${oldSpec}; make sure it carries every change the old pin had.`,
+      );
+    }
     run("pnpm", ["install"]);
     if (isExactVersion(oldSpec) && compareVersions(specs[0], oldSpec) > 0) {
       // backend.ai-ui imports ui-common too; one run covers both sources.
@@ -345,22 +352,30 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const [target, dir] = process.argv.slice(2);
+  const [target, dir, workspace] = process.argv.slice(2);
   const checkModes = [undefined, "--allow-preview", "--release"];
-  if (!target || (target === "--check" && !checkModes.includes(dir))) {
+  if (
+    !target ||
+    (target === "--check" &&
+      (!checkModes.includes(dir) || (workspace && dir !== "--release")))
+  ) {
     console.error(
-      "Usage: node scripts/ui-common-pin.mjs <dist-tag|version> | local [dir] | --check [--allow-preview | --release]",
+      "Usage: node scripts/ui-common-pin.mjs <dist-tag|version> | local [dir] | " +
+        "--check [--allow-preview | --release [pnpm-workspace.yaml]]",
     );
     process.exit(2);
   }
   try {
     process.exit(
-      target === "--check" ? check(dir?.replace(/^--/, "")) : pin(target, dir),
+      target === "--check"
+        ? check(dir?.replace(/^--/, ""), workspace)
+        : pin(target, dir),
     );
   } catch (error) {
     console.error(
       `ui-common-pin: ${error instanceof Error ? error.message : error}`,
     );
-    process.exit(1);
+    // A check that could not run is not a verdict on the pin.
+    process.exit(target === "--check" ? 2 : 1);
   }
 }
