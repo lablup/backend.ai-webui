@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-11584-stylex-gate-ci",
-  "baseSha": "426759cc0b1dcecc311749d9794d94e03b5f757f",
-  "headSha": "3bd8f80407c6c4c7ba8ceaa5b158e1a42b6145c7",
+  "baseSha": "b580d907e9c94b115470c9be76f10d17d39ff569",
+  "headSha": "ac0a4a18cc1548e39a8495bc0e5b20f89d6f275c",
   "adrs": [
     {
       "id": "0048",
