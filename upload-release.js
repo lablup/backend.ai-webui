@@ -88,7 +88,6 @@ const main = async () => {
     }
 }
 
-const MAX_ATTEMPTS = 3
 const CONCURRENCY = 4
 
 const describeError = (e) => {
@@ -98,9 +97,6 @@ const describeError = (e) => {
     return `${status}${detail || (e && e.message) || String(e)}`
 }
 
-// No response (network error), rate limiting or a 5xx may pass on retry; any other 4xx will not.
-const isTransient = (e) => !e || !e.status || e.status === 429 || e.status >= 500
-
 const isAlreadyExists = (e) =>
     !!e && e.status === 422 &&
     !!(e.response && e.response.data && Array.isArray(e.response.data.errors)) &&
@@ -108,42 +104,42 @@ const isAlreadyExists = (e) =>
 
 /**
  * Upload every asset, then return the ones that failed as `{ filename, error }`.
- * An asset already on the release in state `uploaded` (a re-run) counts as done.
+ * Transient errors are retried by octokit's own retry and throttling plugins.
+ * An `already_exists` asset (a re-run) counts as done unless the release lists
+ * it in a state other than `uploaded`.
  */
-const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder, assets, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console }) => {
+const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder, assets, log = console }) => {
     const failed = []
     const uploadFile = async (filename) => {
         const buf = await fs.promises.readFile(path.join(folder, filename))
-        for (let attempt = 1; ; attempt++) {
-            try {
-                await octokit.request({
-                    method: 'POST',
-                    url: uploadUrl,
-                    headers: { 'content-type': 'application/octet-stream' },
-                    data: buf,
-                    name: filename,
-                })
-                log.log(`completed uploading file: ${filename}`)
-                return
-            } catch (e) {
-                if (isAlreadyExists(e)) {
-                    const existing = await octokit.paginate(octokit.rest.repos.listReleaseAssets, { owner, repo, release_id: releaseId, per_page: 100 })
-                    const asset = existing.find((a) => a.name === filename)
-                    if (asset && asset.state === 'uploaded') {
-                        log.log(`skipped ${filename}: already on the release`)
-                        return
-                    }
-                    failed.push({ filename, error: `already exists on the release in state "${asset ? asset.state : 'unknown'}"; delete it and re-run` })
-                    return
-                }
-                if (attempt < MAX_ATTEMPTS && isTransient(e)) {
-                    log.error(`attempt ${attempt} of ${MAX_ATTEMPTS} failed for ${filename} (${describeError(e)}); retrying`)
-                    await sleep(5000 * attempt)
-                    continue
-                }
+        try {
+            await octokit.request({
+                method: 'POST',
+                url: uploadUrl,
+                headers: { 'content-type': 'application/octet-stream' },
+                data: buf,
+                name: filename,
+            })
+            log.log(`completed uploading file: ${filename}`)
+        } catch (e) {
+            if (!isAlreadyExists(e)) {
                 failed.push({ filename, error: describeError(e) })
                 return
             }
+            let existing
+            try {
+                existing = await octokit.paginate(octokit.rest.repos.listReleaseAssets, { owner, repo, release_id: releaseId, per_page: 100 })
+            } catch (listError) {
+                failed.push({ filename, error: `already exists on the release, and listing the release assets failed: ${describeError(listError)}` })
+                return
+            }
+            // GitHub may store a renamed copy, so a name it does not list is not treated as broken.
+            const asset = existing.find((a) => a.name === filename)
+            if (asset && asset.state !== 'uploaded') {
+                failed.push({ filename, error: `already exists on the release in state "${asset.state}"; delete it and re-run` })
+                return
+            }
+            log.log(`skipped ${filename}: already on the release`)
         }
     }
 

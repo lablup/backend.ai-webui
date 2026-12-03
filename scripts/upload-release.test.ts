@@ -1,11 +1,10 @@
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import uploadRelease from "../upload-release.js";
 
-const require = createRequire(import.meta.url);
-const { uploadAssets } = require("../upload-release.js");
+const { uploadAssets } = uploadRelease;
 
 type Outcome = "ok" | { status?: number; errors?: unknown[] };
 
@@ -55,7 +54,6 @@ describe("uploadAssets", () => {
       uploadUrl: "https://uploads.example/assets",
       folder: dir,
       assets,
-      sleep: async () => {},
       log: silent,
     });
 
@@ -81,22 +79,10 @@ describe("uploadAssets", () => {
     expect(octokit.calls).toContain("b.pdf");
   });
 
-  it("retries a transient error, up to three attempts", async () => {
-    const recovers = fakeOctokit({ "a.zip": [{ status: 502 }, {}, "ok"] });
-    expect(await run(recovers, ["a.zip"])).toEqual([]);
-    expect(recovers.calls).toHaveLength(3);
-
-    const keepsFailing = fakeOctokit({
-      "a.zip": [{ status: 503 }, { status: 503 }, { status: 503 }, "ok"],
-    });
-    const failed = await run(keepsFailing, ["a.zip"]);
-    expect(keepsFailing.calls).toHaveLength(3);
-    expect(failed[0].error).toMatch(/HTTP 503/);
-  });
-
-  it("does not retry a client error", async () => {
-    const octokit = fakeOctokit({ "a.zip": [{ status: 401 }, "ok"] });
-    expect(await run(octokit, ["a.zip"])).toHaveLength(1);
+  it("reports a network error that octokit's retries did not recover", async () => {
+    const octokit = fakeOctokit({ "a.zip": [{}] });
+    const failed = await run(octokit, ["a.zip"]);
+    expect(failed[0].error).toMatch(/socket hang up/);
     expect(octokit.calls).toHaveLength(1);
   });
 
@@ -106,6 +92,27 @@ describe("uploadAssets", () => {
       [{ name: "a.zip", state: "uploaded" }],
     );
     expect(await run(octokit, ["a.zip"])).toEqual([]);
+  });
+
+  it("treats an existing asset stored under a renamed name as done", async () => {
+    const octokit = fakeOctokit(
+      { "a.zip": [{ status: 422, errors: [{ code: "already_exists" }] }] },
+      [{ name: "a-renamed.zip", state: "uploaded" }],
+    );
+    expect(await run(octokit, ["a.zip"])).toEqual([]);
+  });
+
+  it("names the listing, not the upload, when listing the assets fails", async () => {
+    const octokit = {
+      ...fakeOctokit({
+        "a.zip": [{ status: 422, errors: [{ code: "already_exists" }] }],
+      }),
+      paginate: async () => {
+        throw httpError(502);
+      },
+    };
+    const failed = await run(octokit, ["a.zip"]);
+    expect(failed[0].error).toMatch(/listing the release assets failed: HTTP 502/);
   });
 
   it("fails an existing asset left half-uploaded by an earlier attempt", async () => {
