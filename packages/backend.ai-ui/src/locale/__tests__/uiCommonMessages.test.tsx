@@ -1,6 +1,10 @@
 import type { BAILocale } from '..';
 import { BAIConfigProvider } from '../../components/provider/BAIConfigProvider';
-import { withUiCommonMessages } from '../uiCommonMessages';
+import {
+  loadBAILocale,
+  loadUiCommonLocale,
+  withUiCommonMessages,
+} from '../uiCommonMessages';
 import { SelectionLabel } from '@lablup/ui-common/components/SelectionLabel';
 import { useTranslator } from '@lablup/ui-common/i18n';
 import { uiCommonMessages } from '@lablup/ui-common/i18n-catalog';
@@ -29,36 +33,79 @@ describe('withUiCommonMessages', () => {
     });
   });
 
-  it('adds nothing for a locale ui-common does not translate', () => {
+  it('adds nothing for a locale missing from the messages', () => {
     expect(withUiCommonMessages('xx-XX', { a: 'b' }, messages)).toEqual({
       a: 'b',
     });
   });
 });
 
-describe('ui-common strings through the BUI locale modules', () => {
+describe('loadUiCommonLocale', () => {
+  it.each([
+    ['ko', 'ko-KR'],
+    ['ja', 'ja-JP'],
+    ['pt-BR', 'pt-BR'],
+    ['pt', 'pt-PT'],
+    ['zh-CN', 'zh-CN'],
+    ['zh-TW', 'zh-TW'],
+  ])(
+    'loads ui-common’s catalog for %s from %s, keyed by the BUI language',
+    async (lang, uiCommonLocale) => {
+      const messages = await loadUiCommonLocale(lang);
+      expect(Object.keys(messages)).toEqual([lang]);
+      expect(messages[lang]).toEqual(uiCommonMessages[uiCommonLocale]);
+    },
+  );
+
+  it('loads nothing for English or a language ui-common does not translate', async () => {
+    expect(await loadUiCommonLocale('en')).toEqual({});
+    expect(await loadUiCommonLocale('sw')).toEqual({});
+  });
+
+  it('returns one promise per language', () => {
+    expect(loadUiCommonLocale('th')).toBe(loadUiCommonLocale('th'));
+  });
+});
+
+describe('ui-common strings through loadBAILocale', () => {
   const modules = import.meta.glob<{ default: BAILocale }>(
     '../[a-z][a-z]_*.ts',
   );
 
-  it('every locale module carries ui-common’s translation for its language', async () => {
+  it('every locale carries ui-common’s translation for its language', async () => {
     expect(Object.keys(modules)).toHaveLength(21);
     for (const [file, load] of Object.entries(modules)) {
-      const { default: locale } = await load();
+      const { default: module } = await load();
+      const locale = await loadBAILocale(module.lang, load);
       // `en` ships no catalog: Astryx and ui-common fall back to English.
       if (locale.lang === 'en') {
         expect(locale.astryxLocale, file).toBeUndefined();
         continue;
       }
-      const confirm = locale.astryxLocale?.['uic.common.confirm'];
-      expect(confirm, file).toEqual(expect.any(String));
-      // Astryx's own strings are still there.
-      expect(Object.keys(locale.astryxLocale ?? {}).length).toBeGreaterThan(
-        Object.keys(uiCommonMessages.en).length,
+      expect(locale.astryxLocale?.['uic.common.confirm'], file).toEqual(
+        expect.any(String),
+      );
+      // The module's own Astryx strings are all still there.
+      expect(locale.astryxLocale, file).toMatchObject(
+        module.astryxLocale ?? {},
       );
     }
-    const { default: th } = await import('../th_TH');
+    const th = await loadBAILocale('th', () => import('../th_TH'));
     expect(th.astryxLocale?.['uic.common.confirm']).toBe('ยืนยัน');
+  });
+
+  it('starts ui-common’s chunk without waiting for the locale module', async () => {
+    void loadBAILocale('ms', () => new Promise(() => {}));
+    expect((await loadUiCommonLocale('ms')).ms).toEqual(
+      uiCommonMessages['ms-MY'],
+    );
+  });
+
+  it('keeps the module’s locale for a language ui-common does not translate', async () => {
+    const module: BAILocale = { lang: 'sw', astryxLocale: { a: 'b' } };
+    expect(await loadBAILocale('sw', async () => ({ default: module }))).toBe(
+      module,
+    );
   });
 
   it('reaches ui-common components through BAIConfigProvider', async () => {
@@ -66,7 +113,7 @@ describe('ui-common strings through the BUI locale modules', () => {
       const translate = useTranslator();
       return <span>{translate('uic.SelectionLabel.clear')}</span>;
     };
-    const { default: ko } = await import('../ko_KR');
+    const ko = await loadBAILocale('ko', () => import('../ko_KR'));
     render(
       <BAIConfigProvider locale={ko}>
         <Probe />
@@ -76,7 +123,7 @@ describe('ui-common strings through the BUI locale modules', () => {
   });
 
   it('renders ui-common English defaults for the catalog-less en locale', async () => {
-    const { default: en } = await import('../en_US');
+    const en = await loadBAILocale('en', () => import('../en_US'));
     render(
       <BAIConfigProvider locale={en}>
         <SelectionLabel count={2} onClear={() => {}} />

@@ -3,6 +3,7 @@ import BAIText from '../src/components/BAIText';
 import BAIConfigProvider from '../src/components/provider/BAIConfigProvider/BAIConfigProvider';
 import { FormConfigProvider } from '../src/form-engine';
 import { i18n, type BAILocale } from '../src/locale';
+import { loadBAILocale } from '../src/locale/uiCommonMessages';
 import { themePresets, type ThemeStyle } from './themeConfig';
 import { Skeleton } from '@lablup/ui-common/Skeleton';
 import {
@@ -39,7 +40,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import weekday from 'dayjs/plugin/weekday';
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, use, useEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
 dayjs.extend(weekday);
@@ -60,6 +61,16 @@ const localeModules = Object.fromEntries(
     }),
   ).map((module) => [module.lang, module]),
 );
+const storyLocales = new Map<string, Promise<BAILocale>>();
+const loadStoryLocale = (lang: string): Promise<BAILocale> => {
+  let pending = storyLocales.get(lang);
+  if (!pending) {
+    const module = localeModules[lang] ?? { lang };
+    pending = loadBAILocale(lang, async () => ({ default: module }));
+    storyLocales.set(lang, pending);
+  }
+  return pending;
+};
 
 interface StorybookProviderProps {
   locale: string;
@@ -106,7 +117,7 @@ const GlobalConfigProvider: React.FC<StorybookProviderProps> = ({
       {/* The real production wrapper with the app's locale module: BUI's
           i18next, dayjs and Astryx's resolver (Astryx and ui-common strings)
           all follow the story's locale. */}
-      <BAIConfigProvider locale={localeModules[locale] ?? { lang: locale }}>
+      <BAIConfigProvider locale={use(loadStoryLocale(locale))}>
         {/* The `form.requiredMark` inversion — no asterisk on required
               fields, "(Optional)" appended to the rest — mirrors what
               `react/src/components/DefaultProviders.tsx` does in the app.
