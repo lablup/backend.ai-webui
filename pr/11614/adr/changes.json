@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11612-electron-public-domain",
+  "baseSha": "c56b9795c4008fe5c356d232e23d1040cf65141b",
+  "headSha": "bfdcb9edcc3eb571901395d3824f535f4f9cff10",
+  "adrs": [
+    {
+      "id": "0028",
+      "status": "modified",
+      "title": "WebUI settings in the app config settings key",
+      "files": {
+        "en": {
+          "path": "adr/0028-webui-settings-in-the-app-config-settings-key.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0028-webui-settings-in-the-app-config-settings-key.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
