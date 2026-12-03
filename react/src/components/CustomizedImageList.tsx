@@ -25,13 +25,12 @@ import {
   filterOutNullAndUndefined,
   type BAIColumnType,
   type BAIColumnsType,
-  useToggle,
   useUpdatableState,
   BAITextHighlighter,
   BAITextInput,
   toLocalId,
   useErrorMessageResolver,
-  preloadBAITableSettingModal,
+  useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
@@ -48,8 +47,7 @@ const CustomizedImageList: React.FC = () => {
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
 
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
   const [isRefetchPending, startRefetchTransition] = useTransition();
   const [customizedImageListFetchKey, updateCustomizedImageListFetchKey] =
     useUpdatableState('initial-fetch');
@@ -344,19 +342,15 @@ const CustomizedImageList: React.FC = () => {
               <IconButton
                 variant="ghost"
                 icon={<Settings size="1em" />}
-                onPointerEnter={preloadBAITableSettingModal}
-                onFocus={preloadBAITableSettingModal}
                 label={t('table.SettingTable')}
-                onClick={() => {
-                  toggleColumnSettingModal();
-                }}
+                {...columnSetting.triggerProps}
               />
             ),
           }}
         />
       </BAIFlex>
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -365,7 +359,7 @@ const CustomizedImageList: React.FC = () => {
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={columns}
         hiddenColumnKeys={hiddenColumnKeys}

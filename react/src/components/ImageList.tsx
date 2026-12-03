@@ -46,8 +46,7 @@ import {
   filterOutNullAndUndefined,
   type BAIColumnType,
   useFetchKey,
-  useToggle,
-  preloadBAITableSettingModal,
+  useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -252,8 +251,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   const [installingImages, setInstallingImages] = useState<string[]>([]);
   const { message } = App.useApp();
   const [imageFilter, setImageFilter] = useState('');
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const scanImage = useScanImage();
   const describeScanError = useDescribeScanImageError();
@@ -828,12 +826,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               <IconButton
                 variant="ghost"
                 icon={<Settings size="1em" />}
-                onPointerEnter={preloadBAITableSettingModal}
-                onFocus={preloadBAITableSettingModal}
                 label={t('table.SettingTable')}
-                onClick={() => {
-                  toggleColumnSettingModal();
-                }}
+                {...columnSetting.triggerProps}
               />
             ),
           }}
@@ -927,7 +921,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         />
       </BAIUnmountAfterClose>
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -936,7 +930,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={columns}
         hiddenColumnKeys={hiddenColumnKeys}

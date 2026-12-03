@@ -19,8 +19,7 @@ import {
   BAITableProps,
   tokenColorForTagColor,
   useIsLabelableEntityType,
-  useToggle,
-  preloadBAITableSettingModal,
+  useBAITableSettingModal,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import _ from 'lodash';
@@ -73,8 +72,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
   const isLabelable = useIsLabelableEntityType('role_preset');
   const [hiddenColumnKeys, setHiddenColumnKeys] =
     useHiddenColumnKeysSetting('RolePresetList');
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
 
   const rolePresets = useFragment(
     graphql`
@@ -190,10 +188,8 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
                   <IconButton
                     variant="ghost"
                     icon={<Settings size="1em" />}
-                    onPointerEnter={preloadBAITableSettingModal}
-                    onFocus={preloadBAITableSettingModal}
                     label={t('table.SettingTable')}
-                    onClick={() => toggleColumnSettingModal()}
+                    {...columnSetting.triggerProps}
                   />
                 ),
               }
@@ -206,7 +202,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
         }}
       />
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -215,7 +211,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={allColumns}
         hiddenColumnKeys={hiddenColumnKeys}

@@ -18,11 +18,13 @@ export { default as BAITable } from './BAITable';
 export {
   default as BAITableSettingModal,
   preloadBAITableSettingModal,
+  useBAITableSettingModal,
 } from './BAITableSettingModal';
 export type {
   BAITableSettingColumn,
   BAITableSettingResult,
   BAITableSettingModalProps,
+  UseBAITableSettingModalResult,
 } from './BAITableSettingModal';
 export {
   default as BAINameActionCell,
