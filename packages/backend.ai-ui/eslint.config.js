@@ -1,4 +1,4 @@
-import { base, react } from "eslint-config-bai";
+import { base, iconGlyphRestrictions, react } from "eslint-config-bai";
 import jsonSchemaValidator from "eslint-plugin-json-schema-validator";
 import storybookPlugin from "eslint-plugin-storybook";
 import jsoncParser from "jsonc-eslint-parser";
@@ -136,6 +136,27 @@ export default [
   {
     files: [
       "src/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      ".storybook/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+    ],
+    ignores: astryxImportBanExempt,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...baseRestrictedSyntax,
+        ...astryxDynamicImportBan,
+        ...iconGlyphRestrictions,
+      ],
+    },
+  },
+
+  // Tests, stories and docs may show any glyph; the rule config replaces, so the rest is repeated.
+  {
+    files: [
+      "src/**/*.test.*",
+      "src/**/__test__/**",
+      "src/**/__tests__/**",
+      "src/**/*.stories.*",
+      "src/**/*.doc.ts",
       ".storybook/**/*.{ts,tsx,js,jsx,mjs,cjs}",
     ],
     ignores: astryxImportBanExempt,
