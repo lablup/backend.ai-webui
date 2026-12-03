@@ -45,6 +45,7 @@ import {
   BAISwitch,
   useErrorMessageResolver,
   BAIUnmountAfterClose,
+  preloadBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -610,6 +611,8 @@ const ContainerRegistryList: React.FC<{
             <IconButton
               variant="ghost"
               icon={<Settings size="1em" />}
+              onPointerEnter={preloadBAITableSettingModal}
+              onFocus={preloadBAITableSettingModal}
               label={t('table.SettingTable')}
               onClick={() => {
                 toggleColumnSettingModal();

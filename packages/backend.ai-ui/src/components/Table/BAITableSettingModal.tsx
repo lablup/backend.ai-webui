@@ -7,12 +7,22 @@
  and one `onRequestClose(result?)` for both Apply and cancel. The strings come
  from ui-common's catalog.
 */
-import {
-  DataGridSettingsModal,
-  type DataGridSettingsModalProps,
-  type DataGridSettingsResult,
+import { lazyWithPreload } from '../../helper/lazyWithPreload';
+import type {
+  DataGridSettingsModalProps,
+  DataGridSettingsResult,
 } from '@lablup/ui-common/components/DataGrid';
-import React from 'react';
+import React, { Suspense, useState } from 'react';
+
+// The dialog carries dnd-kit, so it loads on first open, not with the page.
+const [DataGridSettingsModal, preloadDataGridSettingsModal] = lazyWithPreload(
+  () => import('./lazyDataGridSettingsModal'),
+);
+
+/** Starts loading the dialog; call it on the trigger's pointer-enter and focus. */
+export const preloadBAITableSettingModal = (): void => {
+  void preloadDataGridSettingsModal().catch(() => {});
+};
 
 export interface BAITableSettingColumn {
   key: string;
@@ -50,22 +60,27 @@ const BAITableSettingModal: React.FC<BAITableSettingModalProps> = ({
   ...modalProps
 }) => {
   'use memo';
+  const [hasOpened, setHasOpened] = useState(open);
+  if (open && !hasOpened) setHasOpened(true);
+  if (!hasOpened) return null;
   return (
-    <DataGridSettingsModal
-      {...modalProps}
-      isOpen={open}
-      onOpenChange={(isOpen) => {
-        if (!isOpen) onRequestClose(undefined);
-      }}
-      columns={columns.map((column) => ({
-        key: column.key,
-        label: column.label,
-        isAlwaysVisible: column.required,
-      }))}
-      visibleColumnKeys={visibleColumnKeys}
-      isReorderable={!disableReorder}
-      onApply={(result) => onRequestClose(result)}
-    />
+    <Suspense fallback={null}>
+      <DataGridSettingsModal
+        {...modalProps}
+        isOpen={open}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) onRequestClose(undefined);
+        }}
+        columns={columns.map((column) => ({
+          key: column.key,
+          label: column.label,
+          isAlwaysVisible: column.required,
+        }))}
+        visibleColumnKeys={visibleColumnKeys}
+        isReorderable={!disableReorder}
+        onApply={(result) => onRequestClose(result)}
+      />
+    </Suspense>
   );
 };
 

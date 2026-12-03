@@ -31,6 +31,7 @@ import {
   BAITextInput,
   toLocalId,
   useErrorMessageResolver,
+  preloadBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
@@ -343,6 +344,8 @@ const CustomizedImageList: React.FC = () => {
               <IconButton
                 variant="ghost"
                 icon={<Settings size="1em" />}
+                onPointerEnter={preloadBAITableSettingModal}
+                onFocus={preloadBAITableSettingModal}
                 label={t('table.SettingTable')}
                 onClick={() => {
                   toggleColumnSettingModal();

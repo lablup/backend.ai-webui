@@ -47,6 +47,7 @@ import {
   type BAIColumnType,
   useFetchKey,
   useToggle,
+  preloadBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -827,6 +828,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               <IconButton
                 variant="ghost"
                 icon={<Settings size="1em" />}
+                onPointerEnter={preloadBAITableSettingModal}
+                onFocus={preloadBAITableSettingModal}
                 label={t('table.SettingTable')}
                 onClick={() => {
                   toggleColumnSettingModal();

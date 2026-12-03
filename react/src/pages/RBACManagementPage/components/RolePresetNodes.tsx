@@ -20,6 +20,7 @@ import {
   tokenColorForTagColor,
   useIsLabelableEntityType,
   useToggle,
+  preloadBAITableSettingModal,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import _ from 'lodash';
@@ -189,6 +190,8 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
                   <IconButton
                     variant="ghost"
                     icon={<Settings size="1em" />}
+                    onPointerEnter={preloadBAITableSettingModal}
+                    onFocus={preloadBAITableSettingModal}
                     label={t('table.SettingTable')}
                     onClick={() => toggleColumnSettingModal()}
                   />

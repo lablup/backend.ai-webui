@@ -26,6 +26,7 @@ import {
   useToggle,
   tokenColorForTagColor,
   tokenColorForStatus,
+  preloadBAITableSettingModal,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import _ from 'lodash';
@@ -288,6 +289,8 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
                   <IconButton
                     variant="ghost"
                     icon={<Settings size="1em" />}
+                    onPointerEnter={preloadBAITableSettingModal}
+                    onFocus={preloadBAITableSettingModal}
                     label={t('table.SettingTable')}
                     onClick={() => toggleColumnSettingModal()}
                   />

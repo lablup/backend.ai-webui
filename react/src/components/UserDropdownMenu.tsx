@@ -4,7 +4,6 @@
  */
 import { UserDropdownMenuQuery } from '../__generated__/UserDropdownMenuQuery.graphql';
 import { maskUserIdentity } from '../helper';
-import { lazyWithPreload } from '../helper/lazyWithPreload';
 import { useWebUINavigate } from '../hooks';
 import {
   useCurrentUserInfo,
@@ -32,6 +31,7 @@ import {
 import {
   BAIUnmountAfterClose,
   filterOutEmpty,
+  lazyWithPreload,
   useFetchKey,
   useToggle,
   useBAIBreakpoint,
