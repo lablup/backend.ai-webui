@@ -20,9 +20,9 @@ let baseOptions = {
   asar: true,
   junk: true,
   overwrite: true,
+  // Packager matches each entry as an unanchored regex and already ignores /.git.
   ignore: [
-    '.git',
-    '.git(ignore|modules)',
+    '/\\.git(ignore|modules)$',
     'node_modules/@electron/packager'
   ],
   platform: 'darwin',
