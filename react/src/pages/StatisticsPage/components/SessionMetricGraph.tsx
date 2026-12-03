@@ -6,6 +6,7 @@ import {
   SessionMetricGraphQuery,
   SessionMetricGraphQuery$data,
 } from '../../../__generated__/SessionMetricGraphQuery.graphql';
+import PanelFrame from '../../../components/DashboardPanels/PanelFrame';
 import {
   convertToBinaryUnit,
   convertToDecimalUnit,
@@ -14,14 +15,8 @@ import {
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
-import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
-import {
-  BAIFlex,
-  BAIQuestionIconWithTooltip,
-  BAISkeleton,
-  cssLengthToPx,
-} from 'backend.ai-ui';
+import { BAIFlex, BAISkeleton, cssLengthToPx } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Suspense, useMemo } from 'react';
@@ -55,17 +50,14 @@ interface PrometheusMetricGraphProps {
   tooltip?: string | React.ReactNode;
 }
 
-// Split in two (FR-3682): the board item has no card chrome of its own, so
-// the title lives inside this component — and this component is also the one
-// that suspends. A boundary above it therefore unmounts the header on every
-// fetch. The shell below never suspends; only the body does.
+// The dashboard's card frame, so the title sits in the board header beside the
+// drag handle. Only the body suspends, keeping the title up during a fetch.
 const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   'use memo';
   const {
     queryProps: { metricName },
     tooltip,
   } = props;
-  const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
   const resourceSlotKey = useMemo(() => {
@@ -98,35 +90,11 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   };
 
   return (
-    <BAIFlex
-      direction="column"
-      align="stretch"
-      gap="sm"
-      style={{
-        height: '100%',
-        overflow: 'hidden',
-      }}
-    >
-      <BAIFlex align="center" style={{ height: 56, marginLeft: 52 }} gap="xs">
-        <Heading level={5}>{getMetricTitle()}</Heading>
-        {tooltip ? <BAIQuestionIconWithTooltip title={tooltip} /> : null}
-      </BAIFlex>
-      <Suspense
-        fallback={
-          // BAISkeleton spreads `style` onto every line box in paragraph
-          // mode, so the inset has to ride on a wrapper.
-          <BAIFlex
-            direction="column"
-            align="stretch"
-            style={{ padding: token('--spacing-5') }}
-          >
-            <BAISkeleton />
-          </BAIFlex>
-        }
-      >
+    <PanelFrame title={getMetricTitle()} tooltip={tooltip}>
+      <Suspense fallback={<BAISkeleton />}>
         <SessionMetricGraphBody {...props} />
       </Suspense>
-    </BAIFlex>
+    </PanelFrame>
   );
 };
 
@@ -225,51 +193,58 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
       _.isEmpty(current_metric?.metrics) ? (
         <EmptyState isCompact title={t('autoScalingRule.NoDataAvailable')} />
       ) : (
-        <ResponsiveContainer style={{ paddingRight: token('--spacing-8') }}>
-          <LineChart
-            data={metricData}
-            className="session-metric-graph-recharts"
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis
-              dataKey="timestamp"
-              minTickGap={cssLengthToPx(token('--spacing-5'))}
-            />
-            <YAxis domain={[0, 'dataMax']} />
-            <ChartTooltip
-              formatter={(value) => {
-                return `${value}${convertMetricUnit(undefined, metricName).numberUnit}`;
-              }}
-            />
-            <Legend />
-            <ReferenceLine
-              y={
-                convertMetricUnit(
-                  current_metric?.metrics?.[0]?.avg_value,
-                  current_metric?.metrics?.[0]?.metric_name,
-                ).number
-              }
-              label="Avg Used"
-              stroke={'#f5222d'}
-              strokeWidth={0.6}
-              strokeDasharray="6 6"
-            />
-            <Line
-              type="monotone"
-              dataKey="capacity"
-              stroke={token('--color-success')}
-              dot={{ r: 0 }}
-              strokeWidth={2}
-            />
-            <Line
-              type="monotone"
-              dataKey="used"
-              stroke={token('--color-error')}
-              strokeWidth={2}
-              dot={{ r: 0 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        // The frame's body is a flex column: the chart takes its remaining height.
+        <BAIFlex
+          direction="column"
+          align="stretch"
+          style={{ flex: 1, minHeight: 0 }}
+        >
+          <ResponsiveContainer>
+            <LineChart
+              data={metricData}
+              className="session-metric-graph-recharts"
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis
+                dataKey="timestamp"
+                minTickGap={cssLengthToPx(token('--spacing-5'))}
+              />
+              <YAxis domain={[0, 'dataMax']} />
+              <ChartTooltip
+                formatter={(value) => {
+                  return `${value}${convertMetricUnit(undefined, metricName).numberUnit}`;
+                }}
+              />
+              <Legend />
+              <ReferenceLine
+                y={
+                  convertMetricUnit(
+                    current_metric?.metrics?.[0]?.avg_value,
+                    current_metric?.metrics?.[0]?.metric_name,
+                  ).number
+                }
+                label="Avg Used"
+                stroke={'#f5222d'}
+                strokeWidth={0.6}
+                strokeDasharray="6 6"
+              />
+              <Line
+                type="monotone"
+                dataKey="capacity"
+                stroke={token('--color-success')}
+                dot={{ r: 0 }}
+                strokeWidth={2}
+              />
+              <Line
+                type="monotone"
+                dataKey="used"
+                stroke={token('--color-error')}
+                strokeWidth={2}
+                dot={{ r: 0 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </BAIFlex>
       )}
     </>
   );
