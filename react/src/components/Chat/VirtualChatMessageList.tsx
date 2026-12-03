@@ -40,7 +40,8 @@ const VirtualChatMessageList: React.FC<VirtualizedListProps> = ({
         <RenderChatMessage
           key={message.id}
           message={message}
-          isStreaming={isStreaming ?? false}
+          // Only the last message can be the one streaming.
+          isStreaming={(isStreaming ?? false) && index === messages.length - 1}
           placement={{
             top: index === 0,
             bottom: index === messages.length - 1,

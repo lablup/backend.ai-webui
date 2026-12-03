@@ -44,6 +44,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   isStreaming,
   avatar,
 }) => {
+  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
@@ -62,11 +63,8 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   // Filter file parts from the message parts array
   const fileParts = _.filter(message.parts, (part) => part.type === 'file');
 
-  // The bubble has no vertical padding; the rendered markdown paragraphs of
-  // `content` supply it. When only reasoning is present (e.g. while the model
-  // is still thinking), there is no paragraph to provide the bottom gap, so the
-  // Collapse has to add it itself.
   const hasContent = !_.isEmpty(_.trim(content));
+  const hasReasoning = !_.isEmpty(_.trim(reasoningText));
 
   return (
     <ChatMessageContainer
@@ -121,40 +119,45 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
       <BAIFlex
         align="stretch"
         direction="column"
+        gap="sm"
+        className="chat-bubble"
         style={{
           borderRadius: token('--radius-inner'),
           borderColor: token('--color-border'),
           borderWidth: token('--border-width'),
-          padding: '1em',
-          paddingTop: 0,
-          paddingBottom: 0,
+          // The reset zeroes paragraph margins, so the bubble pads itself; an
+          // empty bubble (image-only, before the first token) keeps no height.
+          padding:
+            hasContent || hasReasoning ? 'var(--spacing-3) 1em' : '0 1em',
           backgroundColor: token('--color-background-popover'),
           maxWidth: '100%',
-          width: _.trim(reasoningText) ? '100%' : 'auto',
+          width: hasReasoning ? '100%' : 'auto',
         }}
       >
-        {_.trim(reasoningText) && (
+        {hasReasoning && (
           <Collapsible
             defaultIsOpen={false}
-            style={{
-              marginTop: token('--spacing-4'),
-              marginBottom: hasContent ? 0 : token('--spacing-4'),
-              width: '100%',
-            }}
             trigger={
-              !hasContent ? (
+              !hasContent && isStreaming ? (
                 <BAIFlex gap="xs">
-                  <Text>{t('chatui.Thinking')}</Text>
                   <Spinner size="sm" />
+                  <Text color="secondary">{t('chatui.Thinking')}</Text>
                 </BAIFlex>
               ) : (
-                <Text>{t('chatui.ViewReasoning')}</Text>
+                <Text color="secondary">{t('chatui.ViewReasoning')}</Text>
               )
             }
           >
-            <ChatMessageContent isStreaming={isStreaming}>
-              {reasoningText}
-            </ChatMessageContent>
+            <BAIFlex
+              direction="column"
+              align="stretch"
+              gap="sm"
+              className="chat-reasoning"
+            >
+              <ChatMessageContent isStreaming={isStreaming}>
+                {reasoningText}
+              </ChatMessageContent>
+            </BAIFlex>
           </Collapsible>
         )}
         <ChatMessageContent isStreaming={isStreaming}>
