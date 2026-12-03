@@ -58,6 +58,15 @@ const PANE_NO_CONTAINER_BLEED = {
   '--container-padding-inline-start': '0px',
   '--container-padding-inline-end': '0px',
 } as CSSProperties;
+// Captured on the row because the pane zeroes `--container-padding-inline-end`.
+const ROW_BLEED_INLINE_END = {
+  '--user-settings-pane-inset-end': 'var(--container-padding-inline-end, 0px)',
+  marginInlineEnd: 'calc(-1 * var(--container-padding-inline-end, 0px))',
+} as CSSProperties;
+const PANE_STYLE: CSSProperties = {
+  ...PANE_NO_CONTAINER_BLEED,
+  paddingInlineEnd: 'var(--user-settings-pane-inset-end)',
+};
 
 // 1100 matches `MyKeypairManagementModal`, the widest dialog opened from here,
 // so a child never overhangs its parent. Minus the rail it still leaves the
@@ -248,7 +257,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
     >
       {/* `BAIModal` already owns the dialog's one `Layout`, so the rail is a
           stack beside the pane rather than a second `LayoutPanel`. */}
-      <HStack height="100%" align="stretch">
+      <HStack height="100%" align="stretch" style={ROW_BLEED_INLINE_END}>
         {isNarrow ? null : (
           <>
             <VStack
@@ -267,7 +276,7 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
           isScrollable
           paddingInlineStart={isNarrow ? 0 : 4}
           paddingBlockEnd={2}
-          style={PANE_NO_CONTAINER_BLEED}
+          style={PANE_STYLE}
         >
           {showNavOnly ? (
             categoryNav
