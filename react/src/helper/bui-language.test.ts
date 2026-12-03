@@ -2,11 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  buiLocaleLoaders,
-  getLoadedBuiLocale,
-  loadBuiLocale,
-} from './bui-language';
+import { buiLocaleLoaders, loadBuiLocale } from './bui-language';
 import { SUPPORTED_LANGUAGES } from './resolveInitialLanguage';
 import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
@@ -33,15 +29,18 @@ describe('buiLocaleLoaders', () => {
 });
 
 describe('loadBuiLocale', () => {
-  it('has English synchronously, without a load', () => {
-    expect(getLoadedBuiLocale('en')?.lang).toBe('en');
+  it('has English fulfilled synchronously, without a load', () => {
+    expect(loadBuiLocale('en')).toMatchObject({
+      status: 'fulfilled',
+      value: { lang: 'en' },
+    });
   });
 
-  it('returns one promise per language and caches the result', async () => {
+  it('returns one promise per language and marks it fulfilled', async () => {
     const first = loadBuiLocale('ja');
     expect(loadBuiLocale('ja')).toBe(first);
     const locale = await first;
-    expect(getLoadedBuiLocale('ja')).toBe(locale);
+    expect(first).toMatchObject({ status: 'fulfilled', value: locale });
   });
 
   it('falls back to English for an unsupported code', async () => {
