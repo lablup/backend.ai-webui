@@ -18,11 +18,16 @@ description: >
 The webui consumes `@lablup/ui-common` and `@lablup/ui-common-cli` as one exact
 catalog pin in `pnpm-workspace.yaml` (ADR 0009). lablup/ui-common publishes:
 
-| When                      | dist-tag | Version                              | May merge in webui?  |
-| ------------------------- | -------- | ------------------------------------ | -------------------- |
-| push to a same-repo PR    | `pr-<N>` | `0.2.0-alpha.19.pr-<N>-<time>-<sha>` | **no** — CI fails it |
-| merge to ui-common `main` | `canary` | `0.2.0-alpha.19.canary-<time>-<sha>` | yes                  |
-| hand-cut release          | `next`   | `0.2.0-alpha.20`                     | yes                  |
+| When                      | dist-tag | Version                       | May merge in webui?  |
+| ------------------------- | -------- | ----------------------------- | -------------------- |
+| push to a same-repo PR    | `pr-<N>` | `0.2.1-pr-<N>-<time>-<sha>`   | **no** — CI fails it |
+| merge to ui-common `main` | `canary` | `0.2.1-canary-<time>-<sha>`   | yes                  |
+| release                   | `latest` | `0.2.1`                       | yes                  |
+
+Since 0.2.0, ui-common uses plain `0.x` semver: a breaking change bumps the
+minor, everything else the patch. A preview or canary is built on the patch
+after `main`'s released version, so it sorts above that release and below the
+next one.
 
 `pnpm run ui-common:pin <target>` (`scripts/ui-common-pin.mjs`) is the only way
 to move the pin: it resolves the target to one exact version, moves both lines,
@@ -55,9 +60,8 @@ Subagent prompt (English), at minimum:
   `CONTRIBUTING.md` first and follow them, not webui's rules.
 - The change: what webui needs and why, the API shape you expect.
 - Add a `CHANGELOG.md` `[Unreleased]` entry. If the change needs an upgrade
-  codemod, also bump both `package.json` versions to the release that will carry
-  it ("prepare 0.2.0-alpha.N"): `ui-common upgrade` runs a step only for
-  versions up to the pin, and the preview of `alpha.N` sorts after `alpha.N`.
+  codemod, register it under the version ui-common's `CONTRIBUTING.md` names:
+  `ui-common upgrade` runs a step only for versions up to the pin.
 - `pnpm install && pnpm run verify` must pass. Commit, push, and open a **draft**
   PR on lablup/ui-common (ui-common's title convention, no Claude attribution).
 - Return: the PR number, the branch, and the verify result.
@@ -130,11 +134,11 @@ pin check go green. Only then can the webui PR leave draft through
 `fw:pr-ready-gate`.
 
 The ui-common PR merges first, always. If it is abandoned, repin to a released
-version (`pnpm run ui-common:pin next` or the previous exact version) and drop
+version (`pnpm run ui-common:pin latest` or the previous exact version) and drop
 the webui side that depended on it.
 
 ## Pinning without a ui-common change
 
-`pnpm run ui-common:pin canary` (latest merged), `next` (latest prerelease), or
+`pnpm run ui-common:pin canary` (latest merged), `latest` (latest release), or
 an exact version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`, both
 `AGENTS.md` files and any codemod edits together.

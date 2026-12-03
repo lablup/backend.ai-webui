@@ -2,7 +2,7 @@
 /**
  * Move the `@lablup/ui-common` / `@lablup/ui-common-cli` catalog pins together.
  *
- *   node scripts/ui-common-pin.mjs <dist-tag|version>  # canary, next, pr-78, 0.2.0-alpha.20
+ *   node scripts/ui-common-pin.mjs <dist-tag|version>  # canary, latest, pr-78, 0.2.0
  *   node scripts/ui-common-pin.mjs local [dir]         # tarballs packed from a checkout
  *   node scripts/ui-common-pin.mjs --check             # exit 1 on a preview or local pin
  *   node scripts/ui-common-pin.mjs --check --allow-preview  # exit 1 on a local pin only
