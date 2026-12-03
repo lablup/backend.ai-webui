@@ -6,7 +6,6 @@ import {
   SessionMetricGraphQuery,
   SessionMetricGraphQuery$data,
 } from '../../../__generated__/SessionMetricGraphQuery.graphql';
-import PanelFrame from '../../../components/DashboardPanels/PanelFrame';
 import {
   convertToBinaryUnit,
   convertToDecimalUnit,
@@ -16,7 +15,12 @@ import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAISkeleton, cssLengthToPx } from 'backend.ai-ui';
+import {
+  BAIBoardItemTitle,
+  BAIFlex,
+  BAISkeleton,
+  cssLengthToPx,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Suspense, useMemo } from 'react';
@@ -50,8 +54,8 @@ interface PrometheusMetricGraphProps {
   tooltip?: string | React.ReactNode;
 }
 
-// The dashboard's card frame, so the title sits in the board header beside the
-// drag handle. Only the body suspends, keeping the title up during a fetch.
+// The title renders in the board header beside the drag handle, as on the
+// dashboard cards. Only the body suspends, keeping the title up during a fetch.
 const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   'use memo';
   const {
@@ -90,11 +94,22 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   };
 
   return (
-    <PanelFrame title={getMetricTitle()} tooltip={tooltip}>
-      <Suspense fallback={<BAISkeleton />}>
-        <SessionMetricGraphBody {...props} />
-      </Suspense>
-    </PanelFrame>
+    <BAIFlex
+      direction="column"
+      align="stretch"
+      style={{ height: '100%', overflow: 'hidden' }}
+    >
+      <BAIBoardItemTitle title={getMetricTitle()} tooltip={tooltip} />
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
+      >
+        <Suspense fallback={<BAISkeleton />}>
+          <SessionMetricGraphBody {...props} />
+        </Suspense>
+      </BAIFlex>
+    </BAIFlex>
   );
 };
 
@@ -193,13 +208,13 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
       _.isEmpty(current_metric?.metrics) ? (
         <EmptyState isCompact title={t('autoScalingRule.NoDataAvailable')} />
       ) : (
-        // The frame's body is a flex column: the chart takes its remaining height.
+        // Fills the body below the title; the right inset keeps the last tick label clear.
         <BAIFlex
           direction="column"
           align="stretch"
           style={{ flex: 1, minHeight: 0 }}
         >
-          <ResponsiveContainer>
+          <ResponsiveContainer style={{ paddingRight: token('--spacing-8') }}>
             <LineChart
               data={metricData}
               className="session-metric-graph-recharts"
