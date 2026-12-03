@@ -11,16 +11,16 @@ http://scripts.sil.org/OFL
 Upstream pretendard@1.3.9 dist/web/variable/pretendardvariable-dynamic-subset.css,
 with the family renamed from 'Pretendard Variable' to 'Pretendard', the name the theme uses.
 */
-/* Full font for what the slices lack (Cyrillic, Latin Extended, Vietnamese, Greek, symbols):
-   pretendard@1.3.9 static cmap minus the slices' unicode-range, computed with fontTools. Kept first so
-   later rules (the slices) win any overlap; there is none. */
+/* Full font for letters of scripts the slices lack (Cyrillic, Greek, Vietnamese, Latin Extended, ...):
+   the letters and marks of pretendard@1.3.9's static cmap minus the slices. Symbols outside the slices
+   are left to the system font on purpose, so they never pull in this 2 MB file. */
 @font-face {
 	font-family: 'Pretendard';
 	font-style: normal;
 	font-display: swap;
 	font-weight: 45 920;
 	src: url(./woff2/PretendardVariable.woff2) format('woff2-variations');
-	unicode-range: U+a6, U+af, U+b5, U+c1, U+c3-c5, U+cc-cd, U+d1-d3, U+d5-d6, U+da, U+dd, U+e1, U+e3-e5, U+ec-ed, U+f1-f3, U+f5-f6, U+fa, U+fd, U+100-110, U+112-125, U+128-130, U+134-137, U+139-13e, U+143-148, U+14c-151, U+154-165, U+168-1c3, U+1c5-2bb, U+2bd-2c6, U+2c8-2cf, U+2d1-2d7, U+2de-31e, U+321-377, U+37a-37f, U+384-38a, U+38c, U+38e-390, U+3aa-3b0, U+3c2, U+3ca-3e1, U+3f0-49d, U+4a0-4ff, U+52f, U+e3f, U+1d43, U+1d47-1d49, U+1d4d, U+1d4f-1d50, U+1d52, U+1d56-1d58, U+1d5b, U+1d62-1d65, U+1d9c, U+1da0, U+1dbb, U+1dbf-1df5, U+1dfc-1f15, U+1f18-1f1d, U+1f20-1f45, U+1f48-1f4d, U+1f50-1f57, U+1f59, U+1f5b, U+1f5d, U+1f5f-1f7d, U+1f80-1fb4, U+1fb6-1fc4, U+1fc6-1fd3, U+1fd6-1fdb, U+1fdd-1fef, U+1ff2-1ff4, U+1ff6-1ffe, U+2000-200d, U+2011-2012, U+2017, U+201a, U+201e, U+2023-2024, U+2027, U+202f, U+2031, U+2037-2038, U+203d, U+203f-2041, U+2043-2060, U+2070-2071, U+2075-2079, U+2080, U+2085-208e, U+2090-209c, U+20a0-20a8, U+20aa-20ab, U+20ad-20bf, U+20db-20de, U+20e8, U+20f0, U+2100-2101, U+2105-2106, U+2117, U+211e-2120, U+2123, U+212a, U+212e, U+2132, U+213b, U+214d, U+214f, U+215a, U+215f, U+216a-216f, U+217a-2188, U+21a9-21aa, U+21b5, U+21ba-21bb, U+21de-21df, U+21e4-21e5, U+21ea, U+2205, U+2212, U+2303, U+2305, U+2318, U+2325-2327, U+2329-232b, U+2380, U+2387, U+238b, U+23ce-23cf, U+2423, U+24ea, U+24ff, U+25a2, U+25aa, U+25ba-25bb, U+25c4-25c5, U+2600, U+263c, U+26a0, U+2713, U+2717, U+2780-2789, U+27ef, U+27f5-27fa, U+2985-2986, U+2b06, U+2b12-2b13, U+2b1c, U+2c7c, U+2c7f, U+2dff, U+2e18, U+301a-301b, U+301d, U+3094, U+3099-309e, U+30f7-30fa, U+30fd-30fe, U+a69f, U+a7ff, U+a92e, U+e000, U+e002-e05e, U+e06a-e080, U+e093-e096, U+e0a5-e0e6, U+e0f3-e11c, U+e11e-e12a, U+e131-e147, U+e14e-e164, U+ee01-ee05, U+f000-f057, U+f6c3, U+fe20-fe2d, U+feff, U+ff5f-ff60, U+ffa1-ffbe, U+ffc2-ffc7, U+ffca-ffcf, U+ffd2-ffd7, U+ffda-ffdc, U+1f10b, U+1f12f-1f149, U+1f150-1f16b, U+1f170-1f189, U+1f850, U+1f852, U+f0000-f0002;
+	unicode-range: U+b5, U+c1, U+c3-c5, U+cc-cd, U+d1-d3, U+d5-d6, U+da, U+dd, U+e1, U+e3-e5, U+ec-ed, U+f1-f3, U+f5-f6, U+fa, U+fd, U+100-110, U+112-125, U+128-130, U+134-137, U+139-13e, U+143-148, U+14c-151, U+154-165, U+168-1c3, U+1c5-2bb, U+2bd-2c1, U+2c6, U+2c8-2cf, U+2d1, U+2e0-2e4, U+2ec, U+2ee, U+300-31e, U+321-374, U+376-377, U+37a-37d, U+37f, U+386, U+388-38a, U+38c, U+38e-390, U+3aa-3b0, U+3c2, U+3ca-3e1, U+3f0-3f5, U+3f7-481, U+483-49d, U+4a0-4ff, U+52f, U+1d43, U+1d47-1d49, U+1d4d, U+1d4f-1d50, U+1d52, U+1d56-1d58, U+1d5b, U+1d62-1d65, U+1d9c, U+1da0, U+1dbb, U+1dbf-1df5, U+1dfc-1f15, U+1f18-1f1d, U+1f20-1f45, U+1f48-1f4d, U+1f50-1f57, U+1f59, U+1f5b, U+1f5d, U+1f5f-1f7d, U+1f80-1fb4, U+1fb6-1fbc, U+1fbe, U+1fc2-1fc4, U+1fc6-1fcc, U+1fd0-1fd3, U+1fd6-1fdb, U+1fe0-1fec, U+1ff2-1ff4, U+1ff6-1ffc, U+2071, U+2090-209c, U+20db-20de, U+20e8, U+20f0, U+212a, U+2132, U+2183-2184, U+2c7c, U+2c7f, U+2dff, U+3094, U+3099-309a, U+309d-309e, U+30f7-30fa, U+30fd-30fe, U+a69f, U+a7ff, U+fe20-fe2d, U+ffa1-ffbe, U+ffc2-ffc7, U+ffca-ffcf, U+ffd2-ffd7, U+ffda-ffdc;
 }
 
 /* [0] */
