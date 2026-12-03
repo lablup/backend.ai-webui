@@ -135,6 +135,27 @@ Do not merge `main`. Missing fixes are backported with
 
 ### 3. Release Commit (2b / 2c), in `$WT`
 
+0. **Stable only** (`{VERSION}` has no `-` suffix): the ui-common pin must be
+   a ui-common release. `main` and webui prereleases may pin a canary; a stable
+   tag may not, nor a `pr-<N>` preview or a local build.
+
+   ```bash
+   node scripts/ui-common-pin.mjs --check --release
+   ```
+
+   Exit 1 → ui-common is released first, then pinned here, then tagged:
+   1. A release that sorts after the current pin carries every change in it
+      (`npm view @lablup/ui-common dist-tags.latest`). None yet → stop; under
+      **Blocked on me**: cut a ui-common release from its `main`
+      (lablup/ui-common CONTRIBUTING "Releasing"), then rerun this skill.
+   2. With one, in `$WT`: `pnpm run ui-common:pin <version>`. It installs,
+      runs `ui-common upgrade` and regenerates both `AGENTS.md` blocks; read
+      and delete `react/ui-common-upgrade-report.md` if it appears. Run
+      `bash scripts/verify.sh` (`=== ALL PASS ===`), then
+      `git add -u && git commit -m "chore: pin @lablup/ui-common to <version>"`.
+      The atomic push below carries it with the release commit.
+   3. Rerun the check; it must print `ui-common pins are a release`.
+
 1. Set `version` in root `package.json` to `{VERSION}` with the Edit tool.
 2. `make versiontag`.
 3. Commit, tag, and push branch and tag in **one atomic push**, so a rejected
@@ -277,7 +298,8 @@ In this order:
   → /fw:release-note
 
 /create-release 26.4.0             (26.4 frozen, fixes already cherry-picked)
-  detached worktree at origin/26.4 → release commit → atomic push
+  detached worktree at origin/26.4 → ui-common release check (pin a release if it
+  is a canary) → release commit → atomic push
   → release (base: previous stable, target 26.4) → /fw:release-note
 ```
 

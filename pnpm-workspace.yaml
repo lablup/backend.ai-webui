@@ -16,6 +16,8 @@ catalog:
   "@stylexjs/stylex": 0.19.2
   "@stylexjs/unplugin": 0.19.2
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
+  # main may pin a canary; a stable webui tag pins a release
+  # (`scripts/ui-common-pin.mjs --check --release`, create-release).
   "@lablup/ui-common": 0.2.0-alpha.22.canary-20261203030622-22151b641
   "@lablup/ui-common-cli": 0.2.0-alpha.22.canary-20261203030622-22151b641
   "@babel/core": ^7.29.7

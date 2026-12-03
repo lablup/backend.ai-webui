@@ -1,10 +1,12 @@
 import {
   compareVersions,
+  isCanary,
   isExactVersion,
   isPreview,
   pinProblem,
   readLocal,
   readPins,
+  releaseProblem,
   writeLocal,
   writePins,
 } from "./ui-common-pin.mjs";
@@ -85,6 +87,34 @@ describe("pinProblem", () => {
   });
 });
 
+describe("releaseProblem", () => {
+  it("lets only releases ship in a stable webui tag", () => {
+    expect(releaseProblem("0.2.0")).toBeNull();
+    expect(releaseProblem("0.2.1")).toBeNull();
+    expect(releaseProblem("0.2.0-alpha.22")).toBeNull();
+  });
+
+  it("refuses a canary on a prerelease or a plain base", () => {
+    for (const spec of [
+      "0.2.0-alpha.22.canary-20261203030622-22151b641",
+      "0.2.1-canary-20261203030622-22151b641",
+    ]) {
+      expect(isCanary(spec)).toBe(true);
+      expect(pinProblem(spec)).toBeNull();
+      expect(releaseProblem(spec)).toMatch(/canary of ui-common's main/);
+    }
+    expect(isCanary("0.2.1-pr-78-20261019100754-612c52626")).toBe(false);
+  });
+
+  it("refuses what --check refuses", () => {
+    expect(releaseProblem("0.2.1-pr-78-20261019100754-612c52626")).toMatch(
+      /lablup\/ui-common#78/,
+    );
+    expect(releaseProblem("file:/tmp/a.tgz")).toMatch(/local/);
+    expect(releaseProblem("^0.2.0")).toMatch(/not an exact version/);
+  });
+});
+
 describe("compareVersions", () => {
   it("orders canaries and previews between releases", () => {
     const canary = "0.2.0-alpha.19.canary-20261019094312-2ba8853ab";
@@ -95,5 +125,11 @@ describe("compareVersions", () => {
     );
     expect(compareVersions("0.2.0", "0.2.0-alpha.20")).toBeGreaterThan(0);
     expect(compareVersions("0.2.0-alpha.19", "0.2.0-alpha.19")).toBe(0);
+  });
+
+  it("puts a plain base's canary after that release and before the next", () => {
+    const canary = "0.2.1-canary-20261203030622-22151b641";
+    expect(compareVersions(canary, "0.2.0")).toBeGreaterThan(0);
+    expect(compareVersions("0.2.1", canary)).toBeGreaterThan(0);
   });
 });
