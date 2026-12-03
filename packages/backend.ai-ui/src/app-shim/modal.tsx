@@ -44,7 +44,12 @@ import { Button } from '@lablup/ui-common/Button';
 import { Layout, LayoutContent, LayoutFooter } from '@lablup/ui-common/Layout';
 import { Modal, ModalHeader } from '@lablup/ui-common/Modal';
 import { HStack } from '@lablup/ui-common/Stack';
-import React, { isValidElement, useSyncExternalStore } from 'react';
+import {
+  Theme,
+  ThemeContext,
+  type ThemeContextValue,
+} from '@lablup/ui-common/theme';
+import React, { isValidElement, useContext, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
 export type ModalKind = 'confirm' | 'info' | 'success' | 'error' | 'warning';
@@ -108,6 +113,8 @@ interface ModalTask {
   options: ModalShimFuncProps;
   isLoading: boolean;
   resolve: (confirmed: boolean) => void;
+  /** The nearest Astryx theme where `App.useApp()` was called, if any. */
+  themeContext: ThemeContextValue | null;
 }
 
 let tasks: readonly ModalTask[] = [];
@@ -176,13 +183,17 @@ function runCancel(task: ModalTask): void {
 function openModal(
   kind: ModalKind,
   options: ModalShimFuncProps,
+  themeContext: ThemeContextValue | null,
 ): ModalShimReturn {
   let resolve: (confirmed: boolean) => void = () => {};
   const settled = new Promise<boolean>((r) => {
     resolve = r;
   });
   const id = nextTaskId++;
-  tasks = [...tasks, { id, kind, options, isLoading: false, resolve }];
+  tasks = [
+    ...tasks,
+    { id, kind, options, isLoading: false, resolve, themeContext },
+  ];
   emit();
   return {
     destroy: () => {
@@ -203,15 +214,51 @@ function openModal(
   };
 }
 
-export const modal = {
-  confirm: (options: ModalShimFuncProps) => openModal('confirm', options),
-  info: (options: ModalShimFuncProps) => openModal('info', options),
-  success: (options: ModalShimFuncProps) => openModal('success', options),
-  error: (options: ModalShimFuncProps) => openModal('error', options),
-  warning: (options: ModalShimFuncProps) => openModal('warning', options),
-};
+function createModalApi(getThemeContext: () => ThemeContextValue | null) {
+  const open = (kind: ModalKind) => (options: ModalShimFuncProps) =>
+    openModal(kind, options, getThemeContext());
+  return {
+    confirm: open('confirm'),
+    info: open('info'),
+    success: open('success'),
+    error: open('error'),
+    warning: open('warning'),
+  };
+}
+
+/** Renders in the host's theme (the app root's). */
+export const modal = createModalApi(() => null);
 
 export type ModalApi = typeof modal;
+
+const scopedModalApis = new Map<string, ModalApi>();
+
+/**
+ * A modal API whose dialogs render in `themeContext` (e.g. the admin accent),
+ * since the host sits above every nested Theme. One stable API per theme name
+ * and mode: a theme's name already identifies its CSS.
+ */
+export function getThemedModalApi(
+  themeContext: ThemeContextValue | null,
+): ModalApi {
+  if (!themeContext) {
+    return modal;
+  }
+  const key = `${themeContext.theme.name}|${themeContext.mode}`;
+  let api = scopedModalApis.get(key);
+  if (!api) {
+    api = createModalApi(() => themeContext);
+    scopedModalApis.set(key, api);
+  }
+  return api;
+}
+
+function isSameTheme(
+  a: ThemeContextValue | null,
+  b: ThemeContextValue | null,
+): boolean {
+  return a?.theme.name === b?.theme.name && a?.mode === b?.mode;
+}
 
 /* -------------------------------------------------------------------- host */
 
@@ -348,11 +395,23 @@ const AppShimModalTask: React.FC<{ task: ModalTask }> = ({ task }) => {
 export const AppShimModalHost: React.FC = () => {
   'use memo';
   const currentTasks = useSyncExternalStore(subscribe, getSnapshot);
+  const hostThemeContext = useContext(ThemeContext);
   return (
     <>
-      {currentTasks.map((task) => (
-        <AppShimModalTask key={task.id} task={task} />
-      ))}
+      {currentTasks.map((task) =>
+        task.themeContext &&
+        !isSameTheme(task.themeContext, hostThemeContext) ? (
+          <Theme
+            key={task.id}
+            theme={task.themeContext.theme}
+            mode={task.themeContext.mode}
+          >
+            <AppShimModalTask task={task} />
+          </Theme>
+        ) : (
+          <AppShimModalTask key={task.id} task={task} />
+        ),
+      )}
     </>
   );
 };
