@@ -17,12 +17,25 @@ const httpError = (status: number | undefined, errors?: unknown[]) =>
 // A fake Octokit whose POST answers come from a per-file queue of outcomes.
 const fakeOctokit = (
   plan: Record<string, Outcome[]>,
-  existing: { name: string; state: string }[] = [],
+  existing: { id?: number; name: string; state: string }[] = [],
+  deleteOutcome: Outcome = "ok",
 ) => {
   const calls: string[] = [];
+  const deleted: number[] = [];
   return {
     calls,
-    rest: { repos: { listReleaseAssets: () => undefined } },
+    deleted,
+    rest: {
+      repos: {
+        listReleaseAssets: () => undefined,
+        deleteReleaseAsset: async ({ asset_id }: { asset_id: number }) => {
+          deleted.push(asset_id);
+          if (deleteOutcome !== "ok") {
+            throw httpError(deleteOutcome.status, deleteOutcome.errors);
+          }
+        },
+      },
+    },
     paginate: async () => existing,
     request: async ({ name }: { name: string }) => {
       calls.push(name);
@@ -89,9 +102,11 @@ describe("uploadAssets", () => {
   it("treats an asset already uploaded on the release as done (re-run)", async () => {
     const octokit = fakeOctokit(
       { "a.zip": [{ status: 422, errors: [{ code: "already_exists" }] }] },
-      [{ name: "a.zip", state: "uploaded" }],
+      [{ id: 7, name: "a.zip", state: "uploaded" }],
     );
     expect(await run(octokit, ["a.zip"])).toEqual([]);
+    expect(octokit.deleted).toEqual([]);
+    expect(octokit.calls).toHaveLength(1);
   });
 
   it("fails an existing asset the release does not list by that name", async () => {
@@ -116,12 +131,44 @@ describe("uploadAssets", () => {
     expect(failed[0].error).toMatch(/listing the release assets failed: HTTP 502/);
   });
 
-  it("fails an existing asset left half-uploaded by an earlier attempt", async () => {
+  const alreadyExists = { status: 422, errors: [{ code: "already_exists" }] };
+
+  it("deletes a `starter` leftover by id and uploads once more", async () => {
+    const octokit = fakeOctokit({ "a.zip": [alreadyExists, "ok"] }, [
+      { id: 42, name: "a.zip", state: "starter" },
+    ]);
+    expect(await run(octokit, ["a.zip"])).toEqual([]);
+    expect(octokit.deleted).toEqual([42]);
+    expect(octokit.calls).toHaveLength(2);
+  });
+
+  it("fails when deleting the `starter` leftover fails, without retrying", async () => {
     const octokit = fakeOctokit(
-      { "a.zip": [{ status: 422, errors: [{ code: "already_exists" }] }] },
-      [{ name: "a.zip", state: "starter" }],
+      { "a.zip": [alreadyExists, "ok"] },
+      [{ id: 42, name: "a.zip", state: "starter" }],
+      { status: 403, errors: [{ message: "forbidden" }] },
     );
     const failed = await run(octokit, ["a.zip"]);
-    expect(failed[0].error).toMatch(/state "starter"/);
+    expect(failed[0].error).toMatch(/deleting the "starter" asset 42 failed: HTTP 403/);
+    expect(octokit.calls).toHaveLength(1);
+  });
+
+  it("fails when the upload after deleting the leftover fails, and retries only once", async () => {
+    const octokit = fakeOctokit({ "a.zip": [alreadyExists, alreadyExists, "ok"] }, [
+      { id: 42, name: "a.zip", state: "starter" },
+    ]);
+    const failed = await run(octokit, ["a.zip"]);
+    expect(failed[0].error).toMatch(/retry after deleting the "starter" asset failed: HTTP 422/);
+    expect(octokit.deleted).toEqual([42]);
+    expect(octokit.calls).toHaveLength(2);
+  });
+
+  it("fails an existing asset in any other state, without deleting it", async () => {
+    const octokit = fakeOctokit({ "a.zip": [alreadyExists] }, [
+      { id: 42, name: "a.zip", state: "open" },
+    ]);
+    const failed = await run(octokit, ["a.zip"]);
+    expect(failed[0].error).toMatch(/state "open"; delete it and re-run/);
+    expect(octokit.deleted).toEqual([]);
   });
 });

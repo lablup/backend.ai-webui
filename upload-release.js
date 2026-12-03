@@ -106,20 +106,22 @@ const isAlreadyExists = (e) =>
  * Upload every asset, then return the ones that failed as `{ filename, error }`.
  * Transient errors are retried by octokit's own retry and throttling plugins.
  * An `already_exists` asset (a re-run) counts as done only when the release
- * lists it by that name in state `uploaded`.
+ * lists it by that name in state `uploaded`; one in state `starter` is deleted
+ * and uploaded once more.
  */
 const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder, assets, log = console }) => {
     const failed = []
     const uploadFile = async (filename) => {
         const buf = await fs.promises.readFile(path.join(folder, filename))
+        const post = () => octokit.request({
+            method: 'POST',
+            url: uploadUrl,
+            headers: { 'content-type': 'application/octet-stream' },
+            data: buf,
+            name: filename,
+        })
         try {
-            await octokit.request({
-                method: 'POST',
-                url: uploadUrl,
-                headers: { 'content-type': 'application/octet-stream' },
-                data: buf,
-                name: filename,
-            })
+            await post()
             log.log(`completed uploading file: ${filename}`)
         } catch (e) {
             if (!isAlreadyExists(e)) {
@@ -136,6 +138,23 @@ const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder
             const asset = existing.find((a) => a.name === filename)
             if (!asset) {
                 failed.push({ filename, error: 'already exists, but the release lists no asset by that name (GitHub may have renamed it); check the release' })
+                return
+            }
+            // A `starter` asset is the empty leftover of a failed upload: delete it and POST once more.
+            if (asset.state === 'starter') {
+                log.log(`deleting ${filename} (asset id ${asset.id}, state "starter") left by a failed upload, then retrying once`)
+                try {
+                    await octokit.rest.repos.deleteReleaseAsset({ owner, repo, asset_id: asset.id })
+                } catch (deleteError) {
+                    failed.push({ filename, error: `deleting the "starter" asset ${asset.id} failed: ${describeError(deleteError)}` })
+                    return
+                }
+                try {
+                    await post()
+                    log.log(`completed uploading file: ${filename}`)
+                } catch (retryError) {
+                    failed.push({ filename, error: `retry after deleting the "starter" asset failed: ${describeError(retryError)}` })
+                }
                 return
             }
             if (asset.state !== 'uploaded') {
