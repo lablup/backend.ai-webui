@@ -387,10 +387,7 @@ const SessionStatusPanel: React.FC<PanelComponentProps> = ({
           title: t('session.MySessions'),
           tooltip: t('dashboard.card.MySessionsTooltip'),
         },
-        project: {
-          title: t('dashboard.card.SessionStatus'),
-          tooltip: t('dashboard.card.SessionStatusTooltip'),
-        },
+        project: { title: t('dashboard.card.SessionStatus') },
       }}
     >
       {(cardScope, key) => <SessionCounts scope={cardScope} fetchKey={key} />}

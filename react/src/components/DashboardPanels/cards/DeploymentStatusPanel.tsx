@@ -307,10 +307,7 @@ const DeploymentStatusPanel: React.FC<PanelComponentProps> = ({
       fetchKey={fetchKey}
       heading={{
         mine: { title: t('dashboard.card.MyDeployments') },
-        project: {
-          title: t('dashboard.card.DeploymentStatus'),
-          tooltip: t('dashboard.card.DeploymentStatusTooltip'),
-        },
+        project: { title: t('dashboard.card.DeploymentStatus') },
         domain: {
           title: t('dashboard.card.DeploymentStatus'),
           tooltip: t('dashboard.card.DomainDeploymentStatusTooltip'),
