@@ -79,7 +79,7 @@ describe("uploadAssets", () => {
     expect(octokit.calls).toContain("b.pdf");
   });
 
-  it("reports a network error that octokit's retries did not recover", async () => {
+  it("reports an upload error that reaches the script as that asset's failure", async () => {
     const octokit = fakeOctokit({ "a.zip": [{}] });
     const failed = await run(octokit, ["a.zip"]);
     expect(failed[0].error).toMatch(/socket hang up/);
@@ -94,12 +94,13 @@ describe("uploadAssets", () => {
     expect(await run(octokit, ["a.zip"])).toEqual([]);
   });
 
-  it("treats an existing asset stored under a renamed name as done", async () => {
+  it("fails an existing asset the release does not list by that name", async () => {
     const octokit = fakeOctokit(
       { "a.zip": [{ status: 422, errors: [{ code: "already_exists" }] }] },
       [{ name: "a-renamed.zip", state: "uploaded" }],
     );
-    expect(await run(octokit, ["a.zip"])).toEqual([]);
+    const failed = await run(octokit, ["a.zip"]);
+    expect(failed[0].error).toMatch(/lists no asset by that name/);
   });
 
   it("names the listing, not the upload, when listing the assets fails", async () => {

@@ -105,8 +105,8 @@ const isAlreadyExists = (e) =>
 /**
  * Upload every asset, then return the ones that failed as `{ filename, error }`.
  * Transient errors are retried by octokit's own retry and throttling plugins.
- * An `already_exists` asset (a re-run) counts as done unless the release lists
- * it in a state other than `uploaded`.
+ * An `already_exists` asset (a re-run) counts as done only when the release
+ * lists it by that name in state `uploaded`.
  */
 const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder, assets, log = console }) => {
     const failed = []
@@ -133,9 +133,12 @@ const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder
                 failed.push({ filename, error: `already exists on the release, and listing the release assets failed: ${describeError(listError)}` })
                 return
             }
-            // GitHub may store a renamed copy, so a name it does not list is not treated as broken.
             const asset = existing.find((a) => a.name === filename)
-            if (asset && asset.state !== 'uploaded') {
+            if (!asset) {
+                failed.push({ filename, error: 'already exists, but the release lists no asset by that name (GitHub may have renamed it); check the release' })
+                return
+            }
+            if (asset.state !== 'uploaded') {
                 failed.push({ filename, error: `already exists on the release in state "${asset.state}"; delete it and re-run` })
                 return
             }
