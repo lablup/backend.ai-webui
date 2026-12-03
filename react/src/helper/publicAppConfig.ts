@@ -24,8 +24,8 @@ export const PUBLIC_CONFIG_FETCH_TIMEOUT_MS = 10_000;
 /**
  * Where to read from, out of the parsed `config.toml`: `general.apiDomainName`
  * (webserver-hosted deployments are 1:1 with a domain, BA-7405/BA-7406) and
- * `general.apiEndpoint`, else the stored login endpoint. `undefined` only when
- * that config.toml has no `apiDomainName`; Electron passes the joined server's.
+ * `general.apiEndpoint`, else the stored login endpoint. `undefined` when there
+ * is no `apiDomainName` or no endpoint; Electron passes the joined server's.
  */
 export const resolvePublicConfigTarget = (
   config: Record<string, any> | null | undefined,
