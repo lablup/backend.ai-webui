@@ -105,10 +105,6 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
  * canonical name via the user-scoped `imageV2` query. Returns `undefined`
  * when no `imageId` is supplied; otherwise returns the canonical name or
  * falls back to the `imageId` itself when the image cannot be resolved.
- *
- * The hook always runs the query (hooks cannot be conditional), so when
- * `imageId` is empty it issues one no-op request with an empty id and
- * ignores the result.
  */
 export const useImageCanonicalName = (
   imageId: string | null | undefined,
@@ -125,7 +121,7 @@ export const useImageCanonicalName = (
       }
     `,
     { id: imageId ?? '' },
-    options,
+    imageId ? options : { ...options, fetchPolicy: 'store-only' },
   );
   if (!imageId) return undefined;
   return data.imageV2?.identity.canonicalName ?? imageId;
@@ -167,7 +163,7 @@ export const useScopedImageReference = (
       }
     `,
     { id: imageId ?? '', scope: { ...domainScope, public: true } },
-    options,
+    imageId ? options : { ...options, fetchPolicy: 'store-only' },
   );
   if (!imageId) return undefined;
   const identity = data.scopedImagesV2?.edges?.[0]?.node?.identity;
