@@ -33,7 +33,7 @@ import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
-import { CARD_TABLE_PAGE_SIZE, FIT_CARD_WIDTH } from './cardTable';
+import { FIT_CARD_WIDTH } from './cardTable';
 import {
   BAIAuditLogNodes,
   BAIFlex,
@@ -50,6 +50,8 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const CLIENT_IP_MAX_WIDTH = 120;
 // Seven columns at this width fit a 6-column card on a 1024px window.
 const CARD_COLUMN_MIN_WIDTH = 80;
+// With the counts above it and the pager below, a page this long fits the card's default four board rows.
+const CARD_PAGE_SIZE = 4;
 
 export const auditOutcomeFilter = (
   outcome: Outcome,
@@ -592,8 +594,8 @@ export const AuditLogRows: React.FC<{
   copyableDescription?: boolean;
   /** In a card, fits the table to the card's width; omitted, it scrolls sideways. */
   fitCardWidth?: boolean;
-  /** Keeps the page size fixed, so the card's height holds a page. */
-  hideSizeChanger?: boolean;
+  /** Off in a card, so the page size stays one the card's height holds. */
+  showSizeChanger?: boolean;
 }> = ({
   data,
   hideTriggeredBy,
@@ -603,7 +605,7 @@ export const AuditLogRows: React.FC<{
   onChangePage,
   copyableDescription,
   fitCardWidth,
-  hideSizeChanger,
+  showSizeChanger = true,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -685,7 +687,7 @@ export const AuditLogRows: React.FC<{
       }
       pagination={{
         pageSize,
-        showSizeChanger: !hideSizeChanger,
+        showSizeChanger,
         current,
         total: logs?.count ?? 0,
         hideOnSinglePage: false,
@@ -727,7 +729,7 @@ const AuditLogTable: React.FC<{
     setTablePaginationOption,
   } = useBAIPaginationOptionState({
     current: 1,
-    pageSize: CARD_TABLE_PAGE_SIZE,
+    pageSize: CARD_PAGE_SIZE,
   });
   // A new range, filter or scope starts on the first page.
   const resetKey = JSON.stringify([range, failuresOnly, scope]);
@@ -792,7 +794,7 @@ const AuditLogTable: React.FC<{
       data={data}
       hideTriggeredBy={hideTriggeredBy}
       fitCardWidth
-      hideSizeChanger
+      showSizeChanger={false}
       loading={deferredList !== listVariables}
       current={tablePaginationOption.current}
       pageSize={tablePaginationOption.pageSize}
