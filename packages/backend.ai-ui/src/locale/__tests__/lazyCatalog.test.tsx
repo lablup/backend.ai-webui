@@ -4,8 +4,9 @@ import { useBAIi18n } from '../../hooks/useBAIi18n';
 import pl from '../pl.json';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const NS = 'backend.ai-ui';
 const reactGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -82,6 +83,57 @@ describe('BUI lazy locale catalogs', () => {
     } finally {
       root.unmount();
       reactGlobal.IS_REACT_ACT_ENVIRONMENT = actEnvironment;
+    }
+  });
+
+  // A plain child: with `CopyLabel` inside, React's development check did not
+  // fire for the conditional use() this guards against.
+  it('BAIConfigProvider calls use() on the retry render too', async () => {
+    expect(i18n.hasResourceBundle('mn', NS)).toBe(false);
+    const errorSpy = vi.spyOn(console, 'error');
+    const actEnvironment = reactGlobal.IS_REACT_ACT_ENVIRONMENT;
+    reactGlobal.IS_REACT_ACT_ENVIRONMENT = false;
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    try {
+      flushSync(() =>
+        root.render(
+          <Suspense fallback={<span>loading</span>}>
+            <BAIConfigProvider locale={{ lang: 'mn' }}>
+              <span>done</span>
+            </BAIConfigProvider>
+          </Suspense>,
+        ),
+      );
+      expect(container).toHaveTextContent('loading');
+      await waitFor(() => expect(container).toHaveTextContent('done'));
+      expect(
+        errorSpy.mock.calls.filter((args) => /use\(\)/.test(String(args[0]))),
+      ).toEqual([]);
+    } finally {
+      flushSync(() => root.unmount());
+      reactGlobal.IS_REACT_ACT_ENVIRONMENT = actEnvironment;
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('BAIConfigProvider renders a loaded catalog without suspending', async () => {
+    await loadBAILanguage('de');
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    try {
+      flushSync(() =>
+        root.render(
+          <Suspense fallback={<span>loading</span>}>
+            <BAIConfigProvider locale={{ lang: 'de' }}>
+              <span>done</span>
+            </BAIConfigProvider>
+          </Suspense>,
+        ),
+      );
+      expect(container).toHaveTextContent('done');
+    } finally {
+      flushSync(() => root.unmount());
     }
   });
 });

@@ -73,7 +73,14 @@ export const i18n: I18nInstance = createInstance({
 
 i18n.use(lazyCatalogBackend).use(initReactI18next).init();
 
-const languageLoads = new Map<string, Promise<void>>();
+// `use()` reads a settled promise's `status` without suspending.
+type LanguageLoad = Promise<void> & { status?: 'fulfilled' };
+
+const languageLoads = new Map<string, LanguageLoad>();
+
+const isCatalogLoaded = (lng: string) =>
+  i18n.hasResourceBundle(lng, NAMESPACE) &&
+  i18n.hasResourceBundle('en', NAMESPACE);
 
 /**
  * Loads BUI's catalog for `lng` without switching to it. One promise per
@@ -82,8 +89,19 @@ const languageLoads = new Map<string, Promise<void>>();
 export const loadBAILanguage = (lng: string): Promise<void> => {
   let pending = languageLoads.get(lng);
   if (!pending) {
-    // `en` is the fallback, so a missing key never shows as its raw name.
-    pending = i18n.loadLanguages(lng === 'en' ? lng : [lng, 'en']);
+    if (isCatalogLoaded(lng)) {
+      pending = Object.assign(Promise.resolve(), {
+        status: 'fulfilled' as const,
+      });
+    } else {
+      // `en` is the fallback, so a missing key never shows as its raw name.
+      const load: LanguageLoad = i18n
+        .loadLanguages(lng === 'en' ? lng : [lng, 'en'])
+        .then(() => {
+          load.status = 'fulfilled';
+        });
+      pending = load;
+    }
     languageLoads.set(lng, pending);
   }
   return pending;

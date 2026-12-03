@@ -10,11 +10,7 @@ import { BAIAppProvider } from '../app-shim';
 import AstryxBrandTheme from '../astryx-theme/AstryxBrandTheme';
 import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
-import {
-  getLoadedBuiLocale,
-  loadBuiLocale,
-  preloadBuiLocale,
-} from '../helper/bui-language';
+import { preloadBuiLocale, useBuiLocale } from '../helper/bui-language';
 import { createI18nFetchBackend } from '../helper/i18nFetchBackend';
 import { resolveStoredLanguage } from '../helper/storedLanguage';
 import {
@@ -52,7 +48,6 @@ import React, {
   ReactNode,
   Suspense,
   startTransition,
-  use,
   useEffect,
   useLayoutEffect,
   useState,
@@ -277,9 +272,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
     'experimental_webui_assistant',
   );
 
-  // Non-`en` locales are lazy chunks; `loadBuiLocale` caches one promise per
-  // language, so `use` suspends on the same object across renders.
-  const currentLocale = getLoadedBuiLocale(lang) ?? use(loadBuiLocale(lang));
+  const currentLocale = useBuiLocale(lang);
 
   return (
     <>
