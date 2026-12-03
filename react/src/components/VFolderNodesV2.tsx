@@ -404,7 +404,7 @@ interface HostQuotaTriggerProps {
   onOpen: () => void;
 }
 
-const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
+const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
   'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
@@ -436,12 +436,6 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
     />
   );
 };
-
-const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
-  <Suspense fallback={null}>
-    <HostQuotaTriggerInner {...props} />
-  </Suspense>
-);
 
 const HostQuotaModalContent: React.FC = () => {
   'use memo';
@@ -825,9 +819,11 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             title: (
               <HStack gap={2} align="center">
                 {t('data.Host')}
-                <HostQuotaTrigger
-                  onOpen={() => setIsHostQuotaModalOpen(true)}
-                />
+                <Suspense fallback={null}>
+                  <HostQuotaTrigger
+                    onOpen={() => setIsHostQuotaModalOpen(true)}
+                  />
+                </Suspense>
               </HStack>
             ),
             dataIndex: 'host',

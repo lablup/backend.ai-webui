@@ -39,6 +39,7 @@ import {
   BAIButton,
   BAIDeleteConfirmModal,
   BAIFlex,
+  BAIModal,
   BAIMultiSelector,
   BAINumberInput,
   BAIUncontrolledInput,
@@ -48,7 +49,7 @@ import {
 import { atom, useAtomValue, useStore } from 'jotai';
 import * as _ from 'lodash-es';
 import { Braces, Redo2, SquarePenIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface WebUISettingListProps {
@@ -602,12 +603,26 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
         }}
         onCancel={() => setIsJsonOpen(false)}
       />
-      <BAIUnmountAfterClose>
-        <AnnouncementEditModal
-          open={isAnnouncementModalOpen}
-          onRequestClose={() => setIsAnnouncementModalOpen(false)}
-        />
-      </BAIUnmountAfterClose>
+      <Suspense
+        fallback={
+          <BAIModal
+            width="90%"
+            style={{ maxWidth: 1900 }}
+            title={t('summary.EditAnnouncement')}
+            onCancel={() => setIsAnnouncementModalOpen(false)}
+            footer={null}
+            loading
+            open={isAnnouncementModalOpen}
+          />
+        }
+      >
+        <BAIUnmountAfterClose>
+          <AnnouncementEditModal
+            open={isAnnouncementModalOpen}
+            onRequestClose={() => setIsAnnouncementModalOpen(false)}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
     </>
   );
 };

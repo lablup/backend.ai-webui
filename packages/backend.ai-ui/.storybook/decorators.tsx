@@ -156,6 +156,7 @@ const StorybookProvider: React.FC<StorybookProviderProps> = ({
   }, [locale]);
 
   return (
+    // eslint-disable-next-line no-restricted-syntax -- the story harness root owns the boundary
     <Suspense fallback={<Skeleton />}>
       <I18nextProvider i18n={i18n}>
         <GlobalConfigProvider

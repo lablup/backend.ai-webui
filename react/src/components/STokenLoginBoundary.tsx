@@ -34,7 +34,6 @@ import { Text } from '@lablup/ui-common/Text';
 import { BAICard, BAIFlex, BAITextInput, useBAILogger } from 'backend.ai-ui';
 import { useAtomValue, useStore } from 'jotai';
 import {
-  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -186,12 +185,6 @@ export interface STokenLoginBoundaryProps {
    */
   onError?: (error: STokenLoginError) => void;
   /**
-   * Rendered while the authentication sequence is in progress (endpoint
-   * resolve → ping → token_login → GQL connect). Defaults to a simple
-   * connection indicator card.
-   */
-  fallback?: ReactNode;
-  /**
    * When provided, replaces the built-in error card for every error kind
    * (Q4 — errorFallback wins). Receives the current error and a `retry`
    * callback that restarts the sequence from the idle state.
@@ -229,24 +222,12 @@ type PendingStep = 'connecting' | 'authenticating';
  * target an API endpoint on a different origin may invoke it from
  * `onSuccess`.
  */
-export const STokenLoginBoundary: React.FC<STokenLoginBoundaryProps> = (
-  props,
-) => {
-  'use memo';
-  return (
-    <Suspense fallback={props.fallback ?? <DefaultFallback />}>
-      <STokenLoginBoundaryInner {...props} />
-    </Suspense>
-  );
-};
-
-const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
+export const STokenLoginBoundary: React.FC<STokenLoginBoundaryProps> = ({
   sToken,
   children,
   extraParams,
   onSuccess,
   onError,
-  fallback,
   errorFallback,
 }) => {
   'use memo';
@@ -485,10 +466,7 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
     return <>{children}</>;
   }
 
-  // pending — show fallback while the sequence runs. Caller-supplied
-  // `fallback` is rendered as-is; the built-in `DefaultFallback` gets the
-  // current sub-phase so its description line reflects progress.
-  return <>{fallback ?? <DefaultFallback step={pendingStep} />}</>;
+  return <STokenLoginBoundaryFallback step={pendingStep} />;
 };
 
 /**
@@ -511,11 +489,11 @@ const kindToI18nKey = (kind: STokenLoginError['kind']): string =>
  * `step` drives the description line so the user can see which phase is
  * currently running — mostly relevant on slower networks where
  * `probeServer` and `token_login` together take a few seconds.
- * The outer Suspense boundary (during endpoint resolution) renders this
+ * The caller's Suspense boundary (during endpoint resolution) renders this
  * without a `step` prop, which defaults to `connecting` — the same label
- * the inner component starts with on mount.
+ * the boundary starts with on mount.
  */
-const DefaultFallback: React.FC<{ step?: PendingStep }> = ({
+export const STokenLoginBoundaryFallback: React.FC<{ step?: PendingStep }> = ({
   step = 'connecting',
 }) => {
   'use memo';

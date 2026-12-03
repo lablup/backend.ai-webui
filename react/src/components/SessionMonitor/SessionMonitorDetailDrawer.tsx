@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
-import React, { Suspense } from 'react';
+import React from 'react';
 
 // Session detail and its action buttons load only when a session is opened.
 const SessionDetailDrawer = React.lazy(() => import('../SessionDetailDrawer'));
@@ -23,16 +23,14 @@ const SessionMonitorDetailDrawer: React.FC<SessionMonitorDetailDrawerProps> = ({
 }) => {
   'use memo';
   return (
-    <Suspense fallback={null}>
-      <BAIUnmountAfterClose>
-        <SessionDetailDrawer
-          open={!!sessionId}
-          sessionId={sessionId ?? undefined}
-          project={null}
-          onClose={onClose}
-        />
-      </BAIUnmountAfterClose>
-    </Suspense>
+    <BAIUnmountAfterClose>
+      <SessionDetailDrawer
+        open={!!sessionId}
+        sessionId={sessionId ?? undefined}
+        project={null}
+        onClose={onClose}
+      />
+    </BAIUnmountAfterClose>
   );
 };
 

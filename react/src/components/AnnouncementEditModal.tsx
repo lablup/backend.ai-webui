@@ -45,7 +45,7 @@ import {
   ListOrdered,
   Strikethrough,
 } from 'lucide-react';
-import { Suspense, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type MonacoEditorInstance = Parameters<OnMount>[0];
@@ -68,38 +68,9 @@ type AnnouncementFormValues = { title: string };
 /**
  * Edits the domain's system announcement in the domain app config
  * (`domainConfig.settings.announcement`, #10713). The content reads the saved
- * announcement through Relay and suspends; the fallback keeps the modal
- * chrome on screen with a skeleton body while it loads.
+ * announcement through Relay and suspends.
  */
 const AnnouncementEditModal: React.FC<AnnouncementEditModalProps> = ({
-  onRequestClose,
-  ...modalProps
-}) => {
-  'use memo';
-  const { t } = useTranslation();
-  return (
-    <Suspense
-      fallback={
-        <BAIModal
-          width="90%"
-          style={{ maxWidth: 1900 }}
-          title={t('summary.EditAnnouncement')}
-          onCancel={() => onRequestClose()}
-          footer={null}
-          loading
-          {...modalProps}
-        />
-      }
-    >
-      <AnnouncementEditModalContent
-        onRequestClose={onRequestClose}
-        {...modalProps}
-      />
-    </Suspense>
-  );
-};
-
-const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {

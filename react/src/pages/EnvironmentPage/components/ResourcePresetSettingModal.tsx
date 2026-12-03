@@ -19,7 +19,6 @@ import {
   BAIModal,
   BAIModalProps,
   BAIResourceGroupSelect,
-  BAIResourceGroupSelectProps,
   BAISelect,
   BAINumberInput,
   BAITextInput,
@@ -29,26 +28,6 @@ import React, { Fragment, Suspense, useRef } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
-
-/**
- * Resource groups a preset may be bound to, listed at ADMIN scope — no project
- * involved. A resource preset has no project dimension in the manager
- * (`resource_presets` has no group column; its only relation is to one
- * `ScalingGroupRow`, and a null `scaling_group_name` means the preset is
- * global), so the options must not be narrowed by any project.
- * `BAIResourceGroupSelect` lists `adminResourceGroups` unfiltered, which is
- * exactly that list. Spreading `props` keeps the value/onChange pair
- * `BAIFormItem` injects into its direct child from being swallowed by the
- * Suspense boundary.
- */
-const ResourceGroupSelect: React.FC<BAIResourceGroupSelectProps> = (props) => {
-  'use memo';
-  return (
-    <Suspense fallback={<BAISelect {...props} loading disabled />}>
-      <BAIResourceGroupSelect {...props} />
-    </Suspense>
-  );
-};
 
 interface ResourcePresetSettingModalProps extends BAIModalProps {
   resourcePresetFrgmt?: ResourcePresetSettingModalFragment$key | null;
@@ -243,12 +222,31 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
         >
           {/* Optional by design: a preset with no resource group is the
               manager's "global" preset, so the field stays clearable. */}
-          <BAIFormItem
-            label={t('general.ResourceGroup')}
-            name="scaling_group_name"
+          <Suspense
+            fallback={
+              <BAIFormItem
+                label={t('general.ResourceGroup')}
+                name="scaling_group_name"
+              >
+                <BAISelect
+                  allowClear
+                  popupMatchSelectWidth={false}
+                  loading
+                  disabled
+                />
+              </BAIFormItem>
+            }
           >
-            <ResourceGroupSelect allowClear popupMatchSelectWidth={false} />
-          </BAIFormItem>
+            <BAIFormItem
+              label={t('general.ResourceGroup')}
+              name="scaling_group_name"
+            >
+              <BAIResourceGroupSelect
+                allowClear
+                popupMatchSelectWidth={false}
+              />
+            </BAIFormItem>
+          </Suspense>
         </ErrorBoundary>
         <BAIFormItem
           label={t('resourcePreset.ResourcePreset')}

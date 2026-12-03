@@ -429,11 +429,13 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
         />
       </Suspense>
       {chart.showTable ? (
-        <ResourceTableBody
-          descriptor={tableDescriptor}
-          fetchKey={fetchKey}
-          panelId={panelId}
-        />
+        <Suspense fallback={<BAISkeleton />}>
+          <ResourceTableBody
+            descriptor={tableDescriptor}
+            fetchKey={fetchKey}
+            panelId={panelId}
+          />
+        </Suspense>
       ) : null}
     </PanelFrame>
   );

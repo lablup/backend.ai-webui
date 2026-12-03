@@ -7,7 +7,9 @@ import {
   ModelStoreListPageV2Query,
 } from '../../__generated__/ModelStoreListPageV2Query.graphql';
 import { ModelStoreListPageV2_ModelCardV2Fragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardV2Fragment.graphql';
-import ModelBrandIcon from '../../components/ModelBrandIcon';
+import ModelBrandIcon, {
+  DefaultModelBrandIcon,
+} from '../../components/ModelBrandIcon';
 import ModelCardDrawer from '../../components/ModelCardDrawer';
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
@@ -41,7 +43,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import React, { useDeferredValue, useEffectEvent } from 'react';
+import React, { Suspense, useDeferredValue, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -142,7 +144,9 @@ const ModelCardV2Card: React.FC<{
     >
       <BAIFlex direction="column" align="stretch" gap="xs">
         <BAIFlex direction="row" align="center" gap="xs">
-          <ModelBrandIcon modelName={modelCard.name} />
+          <Suspense fallback={<DefaultModelBrandIcon />}>
+            <ModelBrandIcon modelName={modelCard.name} />
+          </Suspense>
           <Text weight="semibold" maxLines={1} style={{ flex: 1 }}>
             <BAITextHighlighter keyword={searchKeyword}>
               {modelCard.metadata?.title || modelCard.name}
@@ -177,10 +181,12 @@ const ModelCardV2Card: React.FC<{
                 gap: 4,
               }}
             >
-              <AuthorIcon
-                author={modelCard.metadata.author}
-                size={token('--font-size-sm')}
-              />
+              <Suspense fallback={null}>
+                <AuthorIcon
+                  author={modelCard.metadata.author}
+                  size={token('--font-size-sm')}
+                />
+              </Suspense>
               {modelCard.metadata.author}
             </Text>
           )}

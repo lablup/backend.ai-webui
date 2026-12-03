@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DOMPurify } from 'dompurify';
-import React, { Suspense, use } from 'react';
+import React, { use } from 'react';
 
 export interface SanitizedHtmlProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
@@ -17,10 +17,8 @@ let purifyPromise: Promise<DOMPurify> | undefined;
 const loadPurify = () =>
   (purifyPromise ??= import('dompurify').then((m) => m.default));
 
-const SanitizedHtmlContent: React.FC<SanitizedHtmlProps> = ({
-  html,
-  ...props
-}) => {
+/** A `<div>` holding `html` after `DOMPurify.sanitize` (default config). */
+const SanitizedHtml: React.FC<SanitizedHtmlProps> = ({ html, ...props }) => {
   'use memo';
   const purify = use(loadPurify());
   return (
@@ -28,16 +26,6 @@ const SanitizedHtmlContent: React.FC<SanitizedHtmlProps> = ({
       {...props}
       dangerouslySetInnerHTML={{ __html: purify.sanitize(html) }}
     />
-  );
-};
-
-/** A `<div>` holding `html` after `DOMPurify.sanitize` (default config). */
-const SanitizedHtml: React.FC<SanitizedHtmlProps> = ({ html, ...props }) => {
-  'use memo';
-  return (
-    <Suspense fallback={<div {...props} />}>
-      <SanitizedHtmlContent html={html} {...props} />
-    </Suspense>
   );
 };
 

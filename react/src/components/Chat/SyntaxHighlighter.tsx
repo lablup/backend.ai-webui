@@ -4,7 +4,7 @@
  */
 import { useHighlight } from '../../hooks/useHighlight';
 import SanitizedHtml from '../SanitizedHtml';
-import { HTMLAttributes, memo } from 'react';
+import { HTMLAttributes, Suspense, memo } from 'react';
 
 export interface SyntaxHighlighterProps extends HTMLAttributes<HTMLDivElement> {
   children: string;
@@ -22,7 +22,9 @@ export const SyntaxHighlighter = memo<SyntaxHighlighterProps>(
             <code style={{ whiteSpace: 'pre-wrap' }}>{children}</code>
           </pre>
         ) : (
-          <SanitizedHtml html={data} dir="ltr" {...props} />
+          <Suspense fallback={<div dir="ltr" {...props} />}>
+            <SanitizedHtml html={data} dir="ltr" {...props} />
+          </Suspense>
         )}
       </>
     );

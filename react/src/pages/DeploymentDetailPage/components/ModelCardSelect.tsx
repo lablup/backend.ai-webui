@@ -13,7 +13,9 @@ import {
   ModelCardSelectQuery$data,
 } from '../../../__generated__/ModelCardSelectQuery.graphql';
 import { ModelCardSelectValueQuery } from '../../../__generated__/ModelCardSelectValueQuery.graphql';
-import ModelBrandIcon from '../../../components/ModelBrandIcon';
+import ModelBrandIcon, {
+  DefaultModelBrandIcon,
+} from '../../../components/ModelBrandIcon';
 import { useModelStoreProject } from '../../../hooks/useModelStoreProject';
 import { useLazyPaginatedQuery } from '../../../hooks/usePaginatedQuery';
 import {
@@ -24,7 +26,7 @@ import {
   type BAIComplexSelectValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useDeferredValue, useState } from 'react';
+import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -201,7 +203,11 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
         disabled: hasNoPresets
           ? { reason: t('modelStore.NoCompatiblePreset') }
           : false,
-        extra: item.name ? <ModelBrandIcon modelName={item.name} /> : undefined,
+        extra: item.name ? (
+          <Suspense fallback={<DefaultModelBrandIcon />}>
+            <ModelBrandIcon modelName={item.name} />
+          </Suspense>
+        ) : undefined,
       };
     }),
   );

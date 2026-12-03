@@ -27,7 +27,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ScrollTextIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -171,16 +171,18 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
         dataSource={sortedKernels} // TODO: implement pagination when compute_session_node query supports pagination
       />
 
-      <BAIUnmountAfterClose>
-        <ContainerLogModal
-          open={!!kernelIdForLogModal}
-          sessionFrgmt={sessionFrgmtForLogModal || null}
-          defaultKernelId={kernelIdForLogModal}
-          onCancel={() => {
-            setKernelIdForLogModal(undefined);
-          }}
-        />
-      </BAIUnmountAfterClose>
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
+          <ContainerLogModal
+            open={!!kernelIdForLogModal}
+            sessionFrgmt={sessionFrgmtForLogModal || null}
+            defaultKernelId={kernelIdForLogModal}
+            onCancel={() => {
+              setKernelIdForLogModal(undefined);
+            }}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
     </>
   );
 };

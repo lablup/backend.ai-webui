@@ -1,4 +1,9 @@
-import { base, bailinkEllipsisRestriction, react } from 'eslint-config-bai';
+import {
+  base,
+  bailinkEllipsisRestriction,
+  react,
+  suspenseRootRestriction,
+} from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
@@ -186,6 +191,7 @@ export default [
         ...astryxDynamicImportBan,
         ...posthogDynamicImportBan,
         bailinkEllipsisRestriction,
+        suspenseRootRestriction,
       ],
     },
   },

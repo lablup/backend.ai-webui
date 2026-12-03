@@ -19,7 +19,10 @@ import ProjectScopeLayout from './components/MainLayout/ProjectScopeLayout';
 import RouteAccessGuard from './components/RouteAccessGuard';
 import RouteDocumentTitle from './components/RouteDocumentTitle';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
-import { STokenLoginBoundary } from './components/STokenLoginBoundary';
+import {
+  STokenLoginBoundary,
+  STokenLoginBoundaryFallback,
+} from './components/STokenLoginBoundary';
 import StorageHostFetchErrorBoundary from './components/StorageHostFetchErrorBoundary';
 import UserSettingsRouteRedirect from './components/UserSettingsRouteRedirect';
 import WebMCPGlobalTools from './components/WebMCPGlobalTools';
@@ -1510,11 +1513,7 @@ const ProductAnalyticsGate = () => {
   ) {
     return null;
   }
-  return (
-    <Suspense fallback={null}>
-      <ProductAnalytics apiKey={apiKey} apiHost={apiHost} />
-    </Suspense>
-  );
+  return <ProductAnalytics apiKey={apiKey} apiHost={apiHost} />;
 };
 
 const AutoDiagnosticsRunner = () => {
@@ -1538,28 +1537,29 @@ const STokenGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   'use memo';
   const [sToken, clearSToken] = useSToken();
   const setPluginApiEndpoint = useSetAtom(pluginApiEndpointState);
-  if (!sToken) {
-    return <>{children}</>;
-  }
+  if (!sToken) return children;
   return (
-    <STokenLoginBoundary
-      sToken={sToken}
-      onSuccess={(client) => {
-        persistPostLoginState(client);
-        // Mirror LoginView's postConnectSetup so `PluginLoader` (which gates
-        // on this atom) loads plugins on the sToken entry paths too. Without
-        // this set, Electron and plugin-enabled deployments would leave
-        // plugins permanently unloaded on any sToken-based login.
-        const endpoint = (client as { _config?: { endpoint?: unknown } })
-          ?._config?.endpoint;
-        if (typeof endpoint === 'string' && endpoint) {
-          setPluginApiEndpoint(endpoint);
-        }
-        clearSToken(null);
-      }}
-    >
-      {children}
-    </STokenLoginBoundary>
+    // eslint-disable-next-line no-restricted-syntax -- caller-side boundary for STokenLoginBoundary
+    <Suspense fallback={<STokenLoginBoundaryFallback />}>
+      <STokenLoginBoundary
+        sToken={sToken}
+        onSuccess={(client) => {
+          persistPostLoginState(client);
+          // Mirror LoginView's postConnectSetup so `PluginLoader` (which gates
+          // on this atom) loads plugins on the sToken entry paths too. Without
+          // this set, Electron and plugin-enabled deployments would leave
+          // plugins permanently unloaded on any sToken-based login.
+          const endpoint = (client as { _config?: { endpoint?: unknown } })
+            ?._config?.endpoint;
+          if (typeof endpoint === 'string' && endpoint) {
+            setPluginApiEndpoint(endpoint);
+          }
+          clearSToken(null);
+        }}
+      >
+        {children}
+      </STokenLoginBoundary>
+    </Suspense>
   );
 };
 
@@ -1682,22 +1682,27 @@ export const routes: RouteObject[] = [
       return (
         <BAIErrorBoundary>
           <DefaultProvidersForReactRoot>
-            <STokenLoginBoundary
-              sToken={sToken ?? ''}
-              extraParams={extraParams}
-              // URL is intentionally NOT stripped on success here —
-              // EduAppLauncher's `_createEduSession` still reads
-              // `sToken` (for the customer-specific
-              // `eduApp.get_user_credential` call) and other URL params
-              // drive the launch sequence. The edu token URL is issued
-              // by the integrating LMS, so leaking it into browser
-              // history is considered acceptable in this flow.
-              onSuccess={persistPostLoginState}
-            >
-              <Suspense fallback={<BAISkeleton rows={4} />}>
-                <EduAppLauncherPage sToken={sToken} extraParams={extraParams} />
-              </Suspense>
-            </STokenLoginBoundary>
+            <Suspense fallback={<STokenLoginBoundaryFallback />}>
+              <STokenLoginBoundary
+                sToken={sToken ?? ''}
+                extraParams={extraParams}
+                // URL is intentionally NOT stripped on success here —
+                // EduAppLauncher's `_createEduSession` still reads
+                // `sToken` (for the customer-specific
+                // `eduApp.get_user_credential` call) and other URL params
+                // drive the launch sequence. The edu token URL is issued
+                // by the integrating LMS, so leaking it into browser
+                // history is considered acceptable in this flow.
+                onSuccess={persistPostLoginState}
+              >
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <EduAppLauncherPage
+                    sToken={sToken}
+                    extraParams={extraParams}
+                  />
+                </Suspense>
+              </STokenLoginBoundary>
+            </Suspense>
           </DefaultProvidersForReactRoot>
         </BAIErrorBoundary>
       );
@@ -1727,16 +1732,21 @@ export const routes: RouteObject[] = [
       return (
         <BAIErrorBoundary>
           <DefaultProvidersForReactRoot>
-            <STokenLoginBoundary
-              sToken={sToken ?? ''}
-              extraParams={extraParams}
-              // URL retained — see comment on `/edu-applauncher`.
-              onSuccess={persistPostLoginState}
-            >
-              <Suspense fallback={<BAISkeleton rows={4} />}>
-                <EduAppLauncherPage sToken={sToken} extraParams={extraParams} />
-              </Suspense>
-            </STokenLoginBoundary>
+            <Suspense fallback={<STokenLoginBoundaryFallback />}>
+              <STokenLoginBoundary
+                sToken={sToken ?? ''}
+                extraParams={extraParams}
+                // URL retained — see comment on `/edu-applauncher`.
+                onSuccess={persistPostLoginState}
+              >
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <EduAppLauncherPage
+                    sToken={sToken}
+                    extraParams={extraParams}
+                  />
+                </Suspense>
+              </STokenLoginBoundary>
+            </Suspense>
           </DefaultProvidersForReactRoot>
         </BAIErrorBoundary>
       );
@@ -1784,7 +1794,9 @@ export const routes: RouteObject[] = [
               </ErrorBoundaryWithNullFallback>
             ) : null}
             <ErrorBoundaryWithNullFallback>
-              <ProductAnalyticsGate />
+              <Suspense fallback={null}>
+                <ProductAnalyticsGate />
+              </Suspense>
             </ErrorBoundaryWithNullFallback>
             <Suspense>
               <ErrorBoundaryWithNullFallback>
