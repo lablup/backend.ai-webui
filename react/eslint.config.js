@@ -195,23 +195,28 @@ export default [
       'no-restricted-syntax': [
         'error',
         ...restrictedSyntax,
-        ...iconGlyphRestrictions,
       ],
     },
   },
 
-  // Tests, stories, docs and the dev-only review overlay may show any glyph; the rule config
-  // replaces, so the rest is repeated.
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
   {
-    files: [
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/astryx-theme/built/**',
       '**/*.test.*',
+      '**/__test__/**',
       '**/__tests__/**',
       '**/*.stories.*',
       '**/*.doc.ts',
-      'vite-plugins/**',
     ],
     rules: {
-      'no-restricted-syntax': ['error', ...restrictedSyntax],
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax,
+        ...iconGlyphRestrictions,
+      ],
     },
   },
 

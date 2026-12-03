@@ -144,27 +144,27 @@ export default [
         "error",
         ...baseRestrictedSyntax,
         ...astryxDynamicImportBan,
-        ...iconGlyphRestrictions,
       ],
     },
   },
 
-  // Tests, stories and docs may show any glyph; the rule config replaces, so the rest is repeated.
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
   {
-    files: [
-      "src/**/*.test.*",
-      "src/**/__test__/**",
-      "src/**/__tests__/**",
-      "src/**/*.stories.*",
-      "src/**/*.doc.ts",
-      ".storybook/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+    files: ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ignores: [
+      ...astryxImportBanExempt,
+      "**/*.test.*",
+      "**/__test__/**",
+      "**/__tests__/**",
+      "**/*.stories.*",
     ],
-    ignores: astryxImportBanExempt,
     rules: {
       "no-restricted-syntax": [
         "error",
         ...baseRestrictedSyntax,
         ...astryxDynamicImportBan,
+        ...iconGlyphRestrictions,
       ],
     },
   },
