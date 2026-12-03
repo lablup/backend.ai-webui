@@ -75,7 +75,6 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
       paddingInline={4}
       paddingBlock={3}
       vAlign="start"
-      style={{ boxSizing: 'border-box' }}
     >
       <BAISkeleton />
     </VStack>
