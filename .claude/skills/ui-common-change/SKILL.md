@@ -18,16 +18,18 @@ description: >
 The webui consumes `@lablup/ui-common` and `@lablup/ui-common-cli` as one exact
 catalog pin in `pnpm-workspace.yaml` (ADR 0009). lablup/ui-common publishes:
 
-| When                      | dist-tag | Version                       | May merge in webui?  |
-| ------------------------- | -------- | ----------------------------- | -------------------- |
-| push to a same-repo PR    | `pr-<N>` | `0.2.1-pr-<N>-<time>-<sha>`   | **no** — CI fails it |
-| merge to ui-common `main` | `canary` | `0.2.1-canary-<time>-<sha>`   | yes                  |
-| release                   | `latest` | `0.2.1`                       | yes                  |
+| When                      | dist-tag | Version                     | May merge in webui?                |
+| ------------------------- | -------- | --------------------------- | ---------------------------------- |
+| push to a same-repo PR    | `pr-<N>` | `0.2.1-pr-<N>-<time>-<sha>` | **no** — CI fails it               |
+| merge to ui-common `main` | `canary` | `0.2.1-canary-<time>-<sha>` | yes, but not in a stable webui tag |
+| release                   | `latest` | `0.2.1`                     | yes                                |
 
 Since 0.2.0, ui-common uses plain `0.x` semver: a breaking change bumps the
 minor, everything else the patch. A preview or canary is built on the patch
-after `main`'s released version, so it sorts above that release and below the
-next one.
+after the last released version, so it sorts above that release and below the
+next one. `main` and webui prereleases may pin a canary; a stable webui tag
+(`vX.Y.Z`, no suffix) pins a plain `X.Y.Z` release, which `create-release`
+checks with `node scripts/ui-common-pin.mjs --check --release`.
 
 `pnpm run ui-common:pin <target>` (`scripts/ui-common-pin.mjs`) is the only way
 to move the pin: it resolves the target to one exact version, moves both lines,
@@ -61,11 +63,10 @@ Subagent prompt (English), at minimum:
 - The change: what webui needs and why, the API shape you expect.
 - Add a `CHANGELOG.md` `[Unreleased]` entry. If the change needs an upgrade
   codemod, key it at the release that will carry it (`0.2.1`) and leave
-  `package.json` alone. `ui-common upgrade` runs a step only for versions up to
-  the pin, and `0.2.1-pr-…` / `0.2.1-canary-…` sort below `0.2.1`, so the
-  pin script skips that step on the preview and the canary. Run it by hand in
-  webui with `--to` set to the release
-  (`pnpm --prefix ./react exec ui-common upgrade --from <old> --to 0.2.1 src ../packages/backend.ai-ui/src`).
+  `package.json` alone. When the pin is a canary or preview, `ui-common upgrade`
+  runs every registered step above `--from`, so the pin script applies it; the
+  step runs again when the release is pinned, so it must leave already-fixed
+  code unchanged (ui-common `CONTRIBUTING.md`, "Canaries").
 - `pnpm install && pnpm run verify` must pass. Commit, push, and open a **draft**
   PR on lablup/ui-common (ui-common's title convention, no Claude attribution).
 - Return: the PR number, the branch, and the verify result.
