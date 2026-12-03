@@ -244,7 +244,7 @@ const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
             style={{
               padding: `${token('--spacing-2')} ${token('--spacing-3')}`,
               borderRight: `${token('--border-width')} solid ${token('--color-border')}`,
-              color: token('--color-text-primary'),
+              color: 'inherit',
               fontSize: token('--font-size-sm'),
               verticalAlign: 'top',
             }}

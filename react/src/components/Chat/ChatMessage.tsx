@@ -44,6 +44,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   isStreaming,
   avatar,
 }) => {
+  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
@@ -63,6 +64,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   const fileParts = _.filter(message.parts, (part) => part.type === 'file');
 
   const hasContent = !_.isEmpty(_.trim(content));
+  const hasReasoning = !_.isEmpty(_.trim(reasoningText));
 
   return (
     <ChatMessageContainer
@@ -122,17 +124,18 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
           borderRadius: token('--radius-inner'),
           borderColor: token('--color-border'),
           borderWidth: token('--border-width'),
-          // The reset zeroes paragraph margins, so the bubble pads itself.
-          padding: `${token('--spacing-3')} 1em`,
+          // The reset zeroes paragraph margins, so the bubble pads itself; an
+          // empty bubble (image-only, before the first token) keeps no height.
+          padding:
+            hasContent || hasReasoning ? 'var(--spacing-3) 1em' : '0 1em',
           backgroundColor: token('--color-background-popover'),
           maxWidth: '100%',
-          width: _.trim(reasoningText) ? '100%' : 'auto',
+          width: hasReasoning ? '100%' : 'auto',
         }}
       >
-        {_.trim(reasoningText) && (
+        {hasReasoning && (
           <Collapsible
             defaultIsOpen={false}
-            style={{ width: '100%' }}
             trigger={
               !hasContent ? (
                 <BAIFlex gap="xs">
@@ -148,11 +151,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
               direction="column"
               align="stretch"
               gap="sm"
-              style={{
-                color: 'var(--color-text-secondary)',
-                borderLeft: `calc(var(--border-width) * 2) solid var(--color-border)`,
-                paddingLeft: token('--spacing-3'),
-              }}
+              className="chat-reasoning"
             >
               <ChatMessageContent isStreaming={isStreaming}>
                 {reasoningText}
