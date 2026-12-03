@@ -67,14 +67,9 @@ const BAIConfigProvider = ({
   }, [locale?.lang]);
 
   // Every catalog is a lazy chunk; suspend until this language's (and the
-  // `en` fallback's) is in.
+  // `en` fallback's) is in. Unconditional: a loaded catalog does not suspend.
   const lang = locale?.lang ?? 'en';
-  if (
-    !i18n.hasResourceBundle(lang, 'backend.ai-ui') ||
-    !i18n.hasResourceBundle('en', 'backend.ai-ui')
-  ) {
-    use(loadBAILanguage(lang));
-  }
+  use(loadBAILanguage(lang));
 
   // Astryx's resolver also follows `lang` (strings and IntlMessageFormat
   // plurals/numbers/dates). `dir` reaches Astryx's context only; the host owns `<html dir>`.
