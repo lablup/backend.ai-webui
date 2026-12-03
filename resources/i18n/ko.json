@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "초대를 수락한 사용자와 아직 응답이 없는 초대입니다.",
       "Status": "상태",
       "TargetProject": "대상 프로젝트",
+      "TargetProjectFixedToDeployment": "폴더는 이 배포가 속한 프로젝트에 생성되므로 프로젝트를 변경할 수 없습니다.",
       "TargetProjectRequired": "폴더를 생성할 프로젝트를 선택해 주세요.",
       "TrashBin": "휴지통",
       "Type": "종류",

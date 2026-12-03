@@ -67,6 +67,7 @@ import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useRouteScope } from '../../../hooks/useRouteScope';
 import {
   buildRuntimeVariantPresetValues,
   type RuntimeParameterGroup,
@@ -644,6 +645,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           name: deployment.metadata.projectV2.basicInfo.name,
         }
       : null;
+  // The admin console's folder creation always shows a project selector.
+  const isSystemAdminScope = useRouteScope() === 'admin';
   const { logger } = useBAILogger();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
@@ -2765,6 +2768,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         // would write back a folder this revision cannot mount.
         open={isModelFolderCreateModalOpen && !!deploymentProject}
         project={deploymentProject}
+        lockedProjectReason={
+          isSystemAdminScope
+            ? t('data.folders.TargetProjectFixedToDeployment')
+            : undefined
+        }
         // ADR 0044: a personal project's deployment auto-mounts on its owner.
         autoMountScopeType={
           deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL'

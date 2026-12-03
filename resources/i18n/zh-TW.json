@@ -1323,6 +1323,7 @@
       "SharedUsersAndInvitationsDesc": "已接受邀請的使用者，以及尚未回覆的邀請。",
       "Status": "现状",
       "TargetProject": "目標項目",
+      "TargetProjectFixedToDeployment": "資料夾將建立在此部署所屬的項目中，因此無法變更項目。",
       "TargetProjectRequired": "請選擇要在其中建立資料夾的項目。",
       "TrashBin": "垃圾",
       "Type": "類型",

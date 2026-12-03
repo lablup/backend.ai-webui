@@ -91,13 +91,19 @@ export interface FolderCreateModalProps extends Omit<
    *
    * Every folder is created as a project folder of this project.
    *
-   * - Non-null: no in-modal selector is rendered and the folder is created
-   *   in exactly this project.
+   * - Non-null: the folder is created in exactly this project; no editable
+   *   selector is rendered (see `lockedProjectReason`).
    * - `null` ("no ambient project context", e.g. super-admin pages): a
    *   required in-modal project selector is rendered and the mutation
    *   targets the project chosen there.
    */
   project: ProjectContextOrNull;
+  /**
+   * With a non-null `project`, show it in a disabled project selector with
+   * this text as the reason it cannot change. Super-admin pages pass it so
+   * their folder creation always shows a project selector.
+   */
+  lockedProjectReason?: React.ReactNode;
   initialValidate?: boolean;
   initialValues?: Partial<FolderCreateFormItemsType>;
   /**
@@ -119,6 +125,7 @@ export interface FolderCreateModalProps extends Omit<
 const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   onRequestClose,
   project,
+  lockedProjectReason,
   initialValidate = false,
   initialValues: initialValuesFromProps = {},
   folderType,
@@ -557,6 +564,25 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                 <Divider style={{ marginBottom: token('--spacing-6') }} />
               </>
             )}
+            {project && lockedProjectReason ? (
+              <>
+                <BAIFormItem
+                  label={t('data.folders.TargetProject')}
+                  layout="horizontal"
+                  required
+                  extra={lockedProjectReason}
+                >
+                  <BAISelect
+                    data-testid="folder-create-locked-project-select"
+                    aria-label={t('data.folders.TargetProject')}
+                    disabled
+                    value={project.id}
+                    options={[{ value: project.id, label: project.name }]}
+                  />
+                </BAIFormItem>
+                <Divider style={{ marginBottom: token('--spacing-6') }} />
+              </>
+            ) : null}
             <BAIFormItem
               label={t('data.Foldername')}
               name={'name'}

@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Daveti kabul eden kullanıcılar ve hâlâ yanıt bekleyen davetler.",
       "Status": "Durum",
       "TargetProject": "Hedef Proje",
+      "TargetProjectFixedToDeployment": "Klasör, bu dağıtımın ait olduğu projede oluşturulur; bu nedenle proje değiştirilemez.",
       "TargetProjectRequired": "Klasörün oluşturulacağı projeyi seçin.",
       "TrashBin": "Çöp",
       "Type": "Tür",

@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Урилгыг хүлээн авсан хэрэглэгчид болон хариу хүлээгдэж буй урилгууд.",
       "Status": "Статус",
       "TargetProject": "Зорилтот төсөл",
+      "TargetProjectFixedToDeployment": "Хавтас нь энэ байршуулалтын харьяалагдах төсөлд үүсгэгдэх тул төслийг өөрчлөх боломжгүй.",
       "TargetProjectRequired": "Хавтас үүсгэх төслөө сонгоно уу.",
       "TrashBin": "Хог",
       "Type": "Төрөл",

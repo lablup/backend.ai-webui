@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Benutzer, die die Einladung angenommen haben, und noch unbeantwortete Einladungen.",
       "Status": "Status",
       "TargetProject": "Zielprojekt",
+      "TargetProjectFixedToDeployment": "Der Ordner wird in dem Projekt erstellt, zu dem diese Bereitstellung gehört, daher kann das Projekt nicht geändert werden.",
       "TargetProjectRequired": "Bitte wählen Sie ein Projekt aus, in dem der Ordner erstellt werden soll.",
       "TrashBin": "Papierkorb",
       "Type": "Art",

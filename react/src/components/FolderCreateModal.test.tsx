@@ -205,6 +205,35 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     expect(operation.request.variables.input.name).toBe('contract-folder');
   });
 
+  it('shows the fixed project in a disabled selector with the reason when `lockedProjectReason` is set', async () => {
+    const user = userEvent.setup();
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <FolderCreateModal
+          open
+          project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+          lockedProjectReason="locked-reason"
+          onRequestClose={vi.fn()}
+        />
+      </RelayEnvironmentProvider>,
+    );
+
+    expect(screen.queryByTestId('mock-project-select')).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId('folder-create-locked-project-select'),
+    ).toHaveTextContent('fixed-project-name');
+    expect(screen.getByText('locked-reason')).toBeInTheDocument();
+
+    await fillFolderNameAndSubmit(user, 'locked-folder');
+    await waitFor(() => {
+      expect(folderOperations(environment)).toHaveLength(1);
+    });
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.projectId,
+    ).toBe('fixed-project-id');
+  });
+
   it('disables Create and points to the personal project without CREATE on the project', async () => {
     clientState.isSuperadmin = false;
     try {

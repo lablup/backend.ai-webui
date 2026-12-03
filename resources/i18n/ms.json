@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Pengguna yang telah menerima jemputan, dan jemputan yang masih menunggu jawapan.",
       "Status": "Status",
       "TargetProject": "Projek Sasaran",
+      "TargetProjectFixedToDeployment": "Folder dicipta dalam projek yang memiliki penggunaan ini, jadi projek tidak boleh ditukar.",
       "TargetProjectRequired": "Sila pilih projek untuk mencipta folder itu.",
       "TrashBin": "Sampah",
       "Type": "Jenis",

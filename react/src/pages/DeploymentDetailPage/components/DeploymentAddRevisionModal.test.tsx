@@ -124,6 +124,12 @@ vi.mock(
   },
 );
 
+let mockRouteScope: 'project' | 'projectAdmin' | 'admin' = 'project';
+vi.mock('../../../hooks/useRouteScope', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouteScope: () => mockRouteScope,
+}));
+
 // In-modal folder creation must target the deployment's project as well.
 vi.mock('../../../components/FolderCreateModal', async () => {
   const React = await import('react');
@@ -132,6 +138,7 @@ vi.mock('../../../components/FolderCreateModal', async () => {
       React.createElement('div', {
         'data-testid': 'mock-folder-create-modal',
         'data-project-id': props.project?.id ?? '',
+        'data-locked-project-reason': props.lockedProjectReason ?? '',
       }),
   };
 });
@@ -303,6 +310,26 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
       'data-project-id',
       'deployment-project-id',
     );
+    expect(screen.getByTestId('mock-folder-create-modal')).toHaveAttribute(
+      'data-locked-project-reason',
+      '',
+    );
+  });
+
+  it('locks the in-modal folder creation to the deployment project with a reason in the admin console', async () => {
+    mockMode = 'custom';
+    mockRouteScope = 'admin';
+    try {
+      renderModal(DEPLOYMENT_METADATA);
+      expect(
+        await screen.findByTestId('mock-folder-create-modal'),
+      ).toHaveAttribute(
+        'data-locked-project-reason',
+        'data.folders.TargetProjectFixedToDeployment',
+      );
+    } finally {
+      mockRouteScope = 'project';
+    }
   });
 
   it('visibly disables submission instead of falling back to ambient when the project cannot be resolved', async () => {

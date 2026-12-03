@@ -1318,6 +1318,7 @@
       "SharedUsersAndInvitationsDesc": "ผู้ใช้ที่ตอบรับคำเชิญแล้ว และคำเชิญที่ยังรอการตอบกลับ",
       "Status": "สถานะ",
       "TargetProject": "โครงการปลายทาง",
+      "TargetProjectFixedToDeployment": "โฟลเดอร์จะถูกสร้างในโครงการที่การปรับใช้นี้สังกัดอยู่ จึงไม่สามารถเปลี่ยนโครงการได้",
       "TargetProjectRequired": "โปรดเลือกโครงการที่จะสร้างโฟลเดอร์",
       "TrashBin": "ขยะ",
       "Type": "ประเภท",

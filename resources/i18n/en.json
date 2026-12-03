@@ -1309,6 +1309,7 @@
       "SharedUsersAndInvitationsDesc": "Users who accepted the invitation, and invitations still waiting for an answer.",
       "Status": "Status",
       "TargetProject": "Target Project",
+      "TargetProjectFixedToDeployment": "The folder is created in the project this deployment belongs to, so the project cannot be changed.",
       "TargetProjectRequired": "Please select a project to create the folder in.",
       "TrashBin": "Trash",
       "Type": "Type",

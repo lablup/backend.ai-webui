@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Người dùng đã chấp nhận lời mời và các lời mời vẫn đang chờ trả lời.",
       "Status": "Trạng thái",
       "TargetProject": "Dự án đích",
+      "TargetProjectFixedToDeployment": "Thư mục được tạo trong dự án mà bản triển khai này thuộc về, vì vậy không thể thay đổi dự án.",
       "TargetProjectRequired": "Vui lòng chọn dự án để tạo thư mục.",
       "TrashBin": "Rác",
       "Type": "Kiểu",

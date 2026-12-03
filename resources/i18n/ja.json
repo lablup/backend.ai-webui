@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "招待を承諾したユーザーと、まだ回答のない招待です。",
       "Status": "状態",
       "TargetProject": "対象プロジェクト",
+      "TargetProjectFixedToDeployment": "フォルダーはこのデプロイメントが属するプロジェクトに作成されるため、プロジェクトは変更できません。",
       "TargetProjectRequired": "フォルダーを作成するプロジェクトを選択してください。",
       "TrashBin": "ゴミ箱",
       "Type": "タイプ",

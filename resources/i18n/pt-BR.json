@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Usuários que aceitaram o convite e convites ainda sem resposta.",
       "Status": "Estado",
       "TargetProject": "Projeto de destino",
+      "TargetProjectFixedToDeployment": "A pasta é criada no projeto ao qual esta implantação pertence, portanto o projeto não pode ser alterado.",
       "TargetProjectRequired": "Selecione um projeto no qual criar a pasta.",
       "TrashBin": "Lixo",
       "Type": "Modelo",

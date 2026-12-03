@@ -1322,6 +1322,7 @@
       "SharedUsersAndInvitationsDesc": "Utilisateurs ayant accepté l'invitation, et invitations encore en attente de réponse.",
       "Status": "Statut",
       "TargetProject": "Projet cible",
+      "TargetProjectFixedToDeployment": "Le dossier est créé dans le projet auquel appartient ce déploiement ; le projet ne peut donc pas être modifié.",
       "TargetProjectRequired": "Veuillez sélectionner un projet dans lequel créer le dossier.",
       "TrashBin": "Poubelle",
       "Type": "Taper",
