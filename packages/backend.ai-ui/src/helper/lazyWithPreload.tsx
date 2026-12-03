@@ -4,11 +4,20 @@
  */
 import React, { useState } from 'react';
 
+/** A lazy component's module failed to load; `cause` is the import error. */
+export class LazyLoadError extends Error {
+  constructor(cause: unknown) {
+    super('Failed to load a lazy component', { cause });
+    this.name = 'LazyLoadError';
+  }
+}
+
 /**
  * `React.lazy` plus a `preload()` that starts the same download. A component
  * that mounts after `preload()` resolved renders the loaded module directly:
  * through `React.lazy` it would suspend once more and, in React 19, wait out
- * the Suspense reveal throttle (~300 ms) before painting.
+ * the Suspense reveal throttle (~300 ms) before painting. A failed import
+ * reaches the render as a `LazyLoadError`.
  */
 export function lazyWithPreload<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
@@ -24,11 +33,17 @@ export function lazyWithPreload<T extends React.ComponentType<any>>(
       (error: unknown) => {
         // React.lazy keeps a rejection; the next mount gets a fresh one.
         pending = undefined;
-        Lazy = React.lazy(preload);
+        Lazy = lazy();
         throw error;
       },
     ));
-  let Lazy = React.lazy(preload);
+  const lazy = () =>
+    React.lazy(() =>
+      preload().catch((error: unknown) => {
+        throw new LazyLoadError(error);
+      }),
+    );
+  let Lazy = lazy();
   const resolve = (): React.ComponentType<any> => loaded ?? Lazy;
   const Component: React.FC<React.ComponentProps<T>> = (props) => {
     'use memo';

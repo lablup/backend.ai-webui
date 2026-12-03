@@ -7,7 +7,7 @@
  and one `onRequestClose(result?)` for both Apply and cancel. The strings come
  from ui-common's catalog.
 */
-import { lazyWithPreload } from '../../helper/lazyWithPreload';
+import { LazyLoadError, lazyWithPreload } from '../../helper/lazyWithPreload';
 import useBAILogger from '../../hooks/useBAILogger';
 import type {
   DataGridSettingsModalProps,
@@ -66,16 +66,30 @@ const BAITableSettingModal: React.FC<BAITableSettingModalProps> = ({
   'use memo';
   const { logger } = useBAILogger();
   const [hasOpened, setHasOpened] = useState(open);
+  // Set when the dialog's chunk fails to load; cleared by the next open.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setLoadFailed(false);
+  }
   if (open && !hasOpened) setHasOpened(true);
-  if (!hasOpened) return null;
+  if (!hasOpened || loadFailed) return null;
   return (
-    // A failed load closes the dialog and unmounts the boundary, so the next
-    // open mounts a fresh one and tries the import again.
+    // Only a failed chunk load closes quietly; the next open retries it.
+    // Any other error goes on to the enclosing boundary.
     <ErrorBoundary
-      fallbackRender={() => null}
+      fallbackRender={({ error }) => {
+        if (!(error instanceof LazyLoadError)) throw error;
+        return null;
+      }}
+      // Runs only once the fallback rendered, i.e. for a LazyLoadError.
       onError={(error) => {
-        logger.error('BAITableSettingModal: the dialog failed to load', error);
-        setHasOpened(false);
+        logger.error(
+          'BAITableSettingModal: the dialog failed to load',
+          (error as LazyLoadError).cause,
+        );
+        setLoadFailed(true);
         onRequestClose(undefined);
       }}
     >
