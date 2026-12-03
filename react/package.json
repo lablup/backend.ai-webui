@@ -58,6 +58,7 @@
     "react-i18next": "catalog:",
     "react-markdown": "^10.1.0",
     "react-relay": "catalog:",
+    "react-router": "catalog:",
     "react-router-dom": "catalog:",
     "react-virtuoso": "^4.18.11",
     "recharts": "^2.15.4",

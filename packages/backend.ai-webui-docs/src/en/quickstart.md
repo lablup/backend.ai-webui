@@ -20,6 +20,6 @@ knowledge base.
 
 ### Part 2. Advanced guide to using Backend.AI
 - [How to use terminal application with tmux](#tmux_guide)
-- [How to install extra pip package using automount folder](#install_pip_pkg)
+- [How to install extra pip packages using an auto-mounted folder](#install_pip_pkg)
 - [How to use SSH/SFTP](#ssh-sftp-container)
 - [How to install apt packages](#installing_apt_pkg)
