@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3371936dc2a68d2033b5099e8f4fd8d0>>
+ * @generated SignedSource<<9fe4d4d72fc66359d872a3559541eb1d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -155,13 +155,6 @@ return {
           },
           {
             "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "is_global",
-            "storageKey": null
-          },
-          {
-            "alias": null,
             "args": [
               {
                 "kind": "Literal",
@@ -223,12 +216,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6b93f1c8fcf16494661f067354c371dc",
+    "cacheID": "7184d065d24201a6c08e0e455ea27719",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistryListEditingRegistryQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistryListEditingRegistryQuery(\n  $id: String!\n) {\n  container_registry_node(id: $id) {\n    ...ContainerRegistryEditorModalFragment\n    id\n  }\n}\n\nfragment ContainerRegistryEditorModalFragment on ContainerRegistryNode {\n  id\n  row_id\n  name\n  registry_name\n  url\n  type\n  project\n  username\n  ssl_verify\n  extra\n  is_global\n  allowed_groups(first: 100) {\n    edges {\n      node {\n        id\n        row_id\n        name\n        type\n        is_active\n        domain_name\n      }\n    }\n  }\n}\n"
+    "text": "query ContainerRegistryListEditingRegistryQuery(\n  $id: String!\n) {\n  container_registry_node(id: $id) {\n    ...ContainerRegistryEditorModalFragment\n    id\n  }\n}\n\nfragment ContainerRegistryEditorModalFragment on ContainerRegistryNode {\n  id\n  row_id\n  name\n  registry_name\n  url\n  type\n  project\n  username\n  ssl_verify\n  extra\n  allowed_groups(first: 100) {\n    edges {\n      node {\n        id\n        row_id\n        name\n        type\n        is_active\n        domain_name\n      }\n    }\n  }\n}\n"
   }
 };
 })();
