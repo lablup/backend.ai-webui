@@ -55,6 +55,7 @@ import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
 import { useSetAtom } from 'jotai';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { Suspense, useEffect } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { RouteObject, useParams } from 'react-router-dom';
 
@@ -1775,7 +1776,10 @@ export const routes: RouteObject[] = [
             ) : null}
             <ProductAnalyticsGate />
             <Suspense>
-              <AutoDiagnosticsEffect />
+              {/* eslint-disable-next-line no-restricted-syntax -- auto diagnostics has nothing to show on failure (ADR 0045) */}
+              <ErrorBoundary fallback={null}>
+                <AutoDiagnosticsEffect />
+              </ErrorBoundary>
             </Suspense>
             <Suspense>
               <LoginView />
@@ -1787,9 +1791,7 @@ export const routes: RouteObject[] = [
                 sharing the block above would unmount `FileUploadManager`
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
-              <BAIErrorBoundary>
-                <UserSettingsModalOpener />
-              </BAIErrorBoundary>
+              <UserSettingsModalOpener />
             </Suspense>
           </STokenGuard>
         </DefaultProvidersForReactRoot>

@@ -990,7 +990,6 @@ const DeploymentRevisionHistoryTab: React.FC<
         }}
       />
       {comparedIds.length === 2 ? (
-        // A failed pair leaves the URL, so the same pair can be opened again.
         <Suspense fallback={null}>
           <RevisionCompareFromUrl
             deploymentId={deploymentId}

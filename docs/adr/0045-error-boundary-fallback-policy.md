@@ -4,8 +4,7 @@
 
 - No error boundary in `react/` or `packages/backend.ai-ui/` renders `null` as its fallback. ESLint rejects it, and `ErrorBoundaryWithNullFallback` is deleted.
 - A component handles an error it expects (validation, a 4xx it can explain, a feature the manager does not support, absent data) with a visible state of its own.
-- A region that can fail on its own, such as a tab panel, a drawer panel, a modal body or a section, gets `BAIErrorBoundary` or an `ErrorState` fallback with Retry.
-- Everything else has no boundary of its own, and an unexpected error propagates to the nearest boundary around it.
+- A card or a tab panel gets `BAIErrorBoundary`. Everything else has no boundary of its own, and an unexpected error propagates to the nearest boundary around it.
 
 ## Context
 
@@ -14,14 +13,14 @@
 
 ## Decision
 
-- **Lint**: `nullFallbackErrorBoundaryRestrictions` in `packages/eslint-config-bai/react.js` rejects `fallback={null}` on an `*ErrorBoundary`, and a `fallbackRender` or `FallbackComponent` that returns `null`. React and BUI both use it, and no file disables it.
-- **Region**: `BAIErrorBoundary`, keeping any existing `key`, `resetKeys` and `onError`. Where its `EmptyState` is too large (a popover), an `ErrorBoundary` renders ui-common `ErrorState` with a `button.Retry` action that calls `resetErrorBoundary`.
-- **Placement**: A region gets its own boundary only when it can fail without its neighbours. Not every data-fetching component needs one.
-- **Everything else**: An inline piece (one field, one button, one link), an event handler, an opener, a tour or a banner has no boundary of its own.
+- **Lint**: `nullFallbackErrorBoundaryRestrictions` in `packages/eslint-config-bai/react.js` rejects `fallback={null}` on an `*ErrorBoundary`, and a `fallbackRender` or `FallbackComponent` that returns `null`. React and BUI both use it.
+- **Card or tab panel**: `BAIErrorBoundary` around its content, so one failing card or tab leaves the rest of the page usable.
+- **Everything else**: modals, drawers, popovers, inline pieces (one field, one button, one link), helpers that render nothing and banners have no boundary of their own.
+- **Exception**: a `null` fallback with an `eslint-disable-next-line` comment naming this ADR, only where the failure has nothing to show (`AutoDiagnosticsEffect` in `routes.tsx`) or `onError` already shows it (`EduAppLauncher`'s session lookup moves to its error stage).
 
 ## Consequences
 
-- A failing inline piece takes its region with it, and a failing shell helper or banner takes the shell with it, through the `/` route boundary or the `MainLayout` boundary.
+- A failing modal, drawer or inline piece takes its card, tab or page with it, and a failing shell helper or banner takes the shell with it, through the `/` route boundary or the `MainLayout` boundary.
 - While a `BAIErrorBoundary` is in its error state, `WebUILink` uses a full page load.
 
 ## Sources

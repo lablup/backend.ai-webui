@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
@@ -116,13 +117,15 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
         <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
       )}
       {activeRevisionTab === 'revisionHistory' && deployment && (
-        <Suspense fallback={<BAISkeleton rows={4} />}>
-          <DeploymentRevisionHistoryTab
-            deploymentFrgmt={deployment}
-            deploymentId={deployment.id}
-            fetchKey={revisionFetchKey}
-          />
-        </Suspense>
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <DeploymentRevisionHistoryTab
+              deploymentFrgmt={deployment}
+              deploymentId={deployment.id}
+              fetchKey={revisionFetchKey}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       )}
       {activeRevisionTab === 'auditLog' && deployment && (
         <DeploymentAuditLogTab deploymentId={deployment.entityId} />

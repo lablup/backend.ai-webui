@@ -153,56 +153,64 @@ const DiagnosticsPage = () => {
       key: 'csp' as SectionKey,
       label: t('diagnostics.ContentSecurityPolicy'),
       children: (
-        <Suspense fallback={<BAISkeleton />}>
-          <CspDiagnosticsSection
-            hidePassed={showOnlyFailed}
-            fetchKey={fetchKey}
-            onHasIssues={createHasIssuesCallback('csp')}
-            onResultsChange={onCspResultsChange}
-          />
-        </Suspense>
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <CspDiagnosticsSection
+              hidePassed={showOnlyFailed}
+              fetchKey={fetchKey}
+              onHasIssues={createHasIssuesCallback('csp')}
+              onResultsChange={onCspResultsChange}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       ),
     },
     {
       key: 'storage' as SectionKey,
       label: t('diagnostics.StorageProxy'),
       children: (
-        <Suspense fallback={<BAISkeleton />}>
-          <StorageProxyDiagnosticsSection
-            hidePassed={showOnlyFailed}
-            fetchKey={fetchKey}
-            onHasIssues={createHasIssuesCallback('storage')}
-            onResultsChange={onStorageResultsChange}
-          />
-        </Suspense>
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <StorageProxyDiagnosticsSection
+              hidePassed={showOnlyFailed}
+              fetchKey={fetchKey}
+              onHasIssues={createHasIssuesCallback('storage')}
+              onResultsChange={onStorageResultsChange}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       ),
     },
     {
       key: 'endpoint' as SectionKey,
       label: t('diagnostics.EndpointConnectivity'),
       children: (
-        <Suspense fallback={<BAISkeleton />}>
-          <EndpointDiagnosticsSection
-            hidePassed={showOnlyFailed}
-            fetchKey={fetchKey}
-            onHasIssues={createHasIssuesCallback('endpoint')}
-            onResultsChange={onEndpointResultsChange}
-          />
-        </Suspense>
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <EndpointDiagnosticsSection
+              hidePassed={showOnlyFailed}
+              fetchKey={fetchKey}
+              onHasIssues={createHasIssuesCallback('endpoint')}
+              onResultsChange={onEndpointResultsChange}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       ),
     },
     {
       key: 'config' as SectionKey,
       label: t('diagnostics.WebServerConfig'),
       children: (
-        <Suspense fallback={<BAISkeleton />}>
-          <WebServerConfigDiagnosticsSection
-            hidePassed={showOnlyFailed}
-            fetchKey={fetchKey}
-            onHasIssues={createHasIssuesCallback('config')}
-            onResultsChange={onConfigResultsChange}
-          />
-        </Suspense>
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <WebServerConfigDiagnosticsSection
+              hidePassed={showOnlyFailed}
+              fetchKey={fetchKey}
+              onHasIssues={createHasIssuesCallback('config')}
+              onResultsChange={onConfigResultsChange}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       ),
     },
     {

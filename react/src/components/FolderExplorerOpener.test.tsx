@@ -30,9 +30,6 @@ vi.mock('./FolderExplorerModalV2', () => {
     onRequestClose: () => void;
     open?: boolean;
   }) => {
-    if (vfolderID === 'folderbroken') {
-      throw new Error('explorer failed to render');
-    }
     return (
       <div data-testid="explorer" data-open={String(!!open)}>
         <span data-testid="explorer-folder">{vfolderID}</span>
@@ -53,7 +50,6 @@ const Page = () => {
       <button onClick={() => open('folder-b')}>open-b</button>
       {/* The folder name in a table row is a router link, not a nuqs setter. */}
       <Link to={generateFolderPath('folder-a')}>link-a</Link>
-      <Link to={generateFolderPath('folder-broken')}>link-broken</Link>
     </>
   );
 };
@@ -157,30 +153,5 @@ describe('FolderExplorerOpener', () => {
 
     await expectOpen(true);
     await act(async () => settleAction());
-  });
-
-  // A boundary that never resets left every later folder click changing the
-  // URL and opening nothing.
-  it('opens the next folder after an explorer failed to render', async () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
-    renderOpener();
-    await screen.findByTestId('explorer');
-
-    fireEvent.click(screen.getByText('link-broken'));
-
-    // The URL stops claiming a folder is open.
-    await vi.waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent(
-        /^\/data\?order=name$/,
-      );
-    });
-
-    fireEvent.click(screen.getByText('link-a'));
-
-    await expectOpen(true);
-    expect(screen.getByTestId('explorer-folder')).toHaveTextContent('foldera');
-    consoleError.mockRestore();
   });
 });

@@ -54,10 +54,10 @@ form engine (`@lablup/ui-common/Form` via the `form-engine` alias). Adjust
 the `../` depth to the file; the same specifiers exist on both sides of the workspace
 (`react/src/*` re-exports the implementation in `packages/backend.ai-ui/src/*`).
 
-| Was | Now (host `react/src/**` and BUI `packages/backend.ai-ui/src/**`) |
-|---|---|
-| `import { App } from 'antd'` | `import { App } from '../app-shim'` |
-| `import { Form } from 'antd'` | `import { Form } from '../form-engine'` |
+| Was                           | Now (host `react/src/**` and BUI `packages/backend.ai-ui/src/**`) |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `import { App } from 'antd'`  | `import { App } from '../app-shim'`                               |
+| `import { Form } from 'antd'` | `import { Form } from '../form-engine'`                           |
 
 - `App.useApp()` gives `{ message, modal }` with antd's exact call shape — `modal.confirm()`
   for throwaway confirmations, `message.*` for toasts. There is **no `notification`** on the
@@ -136,13 +136,13 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 
 ## Naming
 
-| Kind | Convention |
-|---|---|
-| Shared component under `packages/backend.ai-ui/` | `BAI*` (`BAIButton`, `BAIFlex`, `BAIUserNodes`) |
-| Relay-backed table bound to a GraphQL type | `*Nodes` (`SessionNodes`, `VFolderNodes`) — colocates a `@relay(plural: true)` fragment |
-| Top-level route component | `react/src/pages/<Name>Page/<Name>Page.tsx` (tests in `<Name>Page.test.tsx`, no `index.tsx` barrel; importers name the file); the folder carries the route component's name (`SchedulerPage/`), its page-only code sits in `components/` / `hooks/` / `helper/` beside it, and its `CLAUDE.md` describes the page (ADR 0024) |
-| Modal / drawer shell | `*Modal` / `*Drawer` |
-| Reusable group of `Form.Item`s | `*FormItems` (`ResourceAllocationFormItems`) |
+| Kind                                             | Convention                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared component under `packages/backend.ai-ui/` | `BAI*` (`BAIButton`, `BAIFlex`, `BAIUserNodes`)                                                                                                                                                                                                                                                                              |
+| Relay-backed table bound to a GraphQL type       | `*Nodes` (`SessionNodes`, `VFolderNodes`) — colocates a `@relay(plural: true)` fragment                                                                                                                                                                                                                                      |
+| Top-level route component                        | `react/src/pages/<Name>Page/<Name>Page.tsx` (tests in `<Name>Page.test.tsx`, no `index.tsx` barrel; importers name the file); the folder carries the route component's name (`SchedulerPage/`), its page-only code sits in `components/` / `hooks/` / `helper/` beside it, and its `CLAUDE.md` describes the page (ADR 0024) |
+| Modal / drawer shell                             | `*Modal` / `*Drawer`                                                                                                                                                                                                                                                                                                         |
+| Reusable group of `Form.Item`s                   | `*FormItems` (`ResourceAllocationFormItems`)                                                                                                                                                                                                                                                                                 |
 
 Callback props: `onChange` (never `setValue` — migrated away in FR-1720), `onChangeOrder`,
 `onRequestClose`, `customizeColumns`. Boolean props are descriptive, not `isXxx`
@@ -212,11 +212,10 @@ interfaces, enum members.
   The logger is disabled in production automatically and supports `withContext`.
 - **No empty `catch {}`** — it trips the security scanner. Either log via `logger.error`, or
   make the ignore explicit: `catch { return undefined; }`.
-- No error boundary renders `null` (ESLint error, ADR 0045). A region (page, card, tab
-  panel, drawer panel, modal body) gets `BAIErrorBoundary`; an inline piece (a field, a
-  button, a line) and a component that renders no region (an event handler, opener,
-  tour, banner) have no boundary of their own and let the error propagate; an error the
-  component expects is handled in the component with a visible state. Detail:
+- No error boundary renders `null` (ESLint error, ADR 0045). A card or tab panel gets
+  `BAIErrorBoundary`; modals, drawers, inline pieces, helpers and banners have no
+  boundary of their own and let the error propagate; an error the component expects
+  is handled in the component with a visible state. Detail:
   `.claude/rules/error-boundary-fallback.md`.
 
 ## File conventions

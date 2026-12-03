@@ -16,13 +16,11 @@ import { Button } from '@lablup/ui-common/Button';
 import { Popover } from '@lablup/ui-common/Popover';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import { ErrorState } from '@lablup/ui-common/components/ErrorState';
 import { BAIFlex, BAISkeleton, useIntervalValue } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { Hourglass } from 'lucide-react';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 // The popover body (session list, settings pane) loads when first opened.
@@ -132,36 +130,21 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
         onOpenChange={setIsOpen}
         content={
           isOpen ? (
-            <ErrorBoundary
-              fallbackRender={({ error, resetErrorBoundary }) => (
-                <ErrorState
-                  title={t('errorBoundary.Title')}
-                  message={
-                    (error as Error)?.message || t('error.UnexpectedError')
-                  }
-                  primaryAction={{
-                    label: t('button.Retry'),
-                    onClick: resetErrorBoundary,
-                  }}
-                />
-              )}
+            <Suspense
+              fallback={
+                <div style={{ width: 560, padding: 16 }}>
+                  <BAISkeleton />
+                </div>
+              }
             >
-              <Suspense
-                fallback={
-                  <div style={{ width: 560, padding: 16 }}>
-                    <BAISkeleton />
-                  </div>
-                }
-              >
-                <SessionMonitorPopoverContent
-                  onNavigate={() => setIsOpen(false)}
-                  onOpenSessionDetail={(id) => {
-                    setIsOpen(false);
-                    setDetailSessionId(id);
-                  }}
-                />
-              </Suspense>
-            </ErrorBoundary>
+              <SessionMonitorPopoverContent
+                onNavigate={() => setIsOpen(false)}
+                onOpenSessionDetail={(id) => {
+                  setIsOpen(false);
+                  setDetailSessionId(id);
+                }}
+              />
+            </Suspense>
           ) : (
             <span />
           )

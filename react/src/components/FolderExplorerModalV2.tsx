@@ -754,8 +754,7 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
   }
 
   // Nothing here may suspend: the shell has to paint on the click, and every
-  // data read lives under the two boundaries below (keyed so another folder
-  // starts from the fallback instead of holding the previous one).
+  // data read lives under the two Suspense boundaries below.
   // Unmounted after close so explorer state (e.g. the side panel tab) starts
   // fresh per session; uploads live in the global `FileUploadManager`.
   return (

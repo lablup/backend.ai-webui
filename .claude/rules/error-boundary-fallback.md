@@ -1,5 +1,5 @@
 ---
-description: No error boundary renders null; a region gets BAIErrorBoundary, everything else propagates, an expected error is handled in the component
+description: No error boundary renders null; a card or tab panel gets BAIErrorBoundary, everything else propagates, an expected error is handled in the component
 paths:
   - "react/**/*.{tsx,ts}"
   - "packages/backend.ai-ui/**/*.{tsx,ts}"
@@ -9,38 +9,25 @@ paths:
 
 **No error boundary renders `null`.** An error the component expects is handled in
 the component with a visible state; an unexpected error propagates to a boundary
-that shows a message and a way to recover. The decision is ADR 0045
+that shows it. The decision is ADR 0045
 (`docs/adr/0045-error-boundary-fallback-policy.md`).
-
-## Why
-
-A boundary that renders nothing hides the failure: a permission that failed to load
-looks like a permission the user does not have, and a tab that failed looks empty.
-`ErrorBoundaryWithNullFallback` spread from the app shell into data-showing
-components this way and was deleted.
 
 ## Rules
 
 1. **Never** `fallback={null}`, `fallbackRender={() => null}`, or a `FallbackComponent`
    that returns `null`. ESLint reports each as an error (`no-restricted-syntax`).
-2. **Region** (page, card, tab panel, drawer panel, modal body, popover body) that can
-   fail on its own → `BAIErrorBoundary`. When its `EmptyState` is too large for the
-   region, a `react-error-boundary` `ErrorBoundary` whose `fallbackRender` renders
-   ui-common `ErrorState` with a `button.Retry` action calling `resetErrorBoundary`.
-3. **Everything else** → no boundary. An inline piece (one field, button, link, or
-   summary line) and a component that renders no region (an event handler, opener,
-   notifier, tour, plugin loader, or an optional banner strip) let the error reach the
-   nearest boundary around them.
+2. **Card or tab panel** → `BAIErrorBoundary` around its content.
+3. **Everything else** → no boundary: modals, drawers, popovers, inline pieces (one
+   field, button, link or line), helpers that render nothing, banners. The error
+   reaches the nearest boundary around them.
 4. **Expected error** (validation, a 4xx the component can explain, a feature the
-   manager does not support, absent data) → the component renders it: an alert, a
-   disabled control with a tooltip, a short message.
-5. **Modal opened from the URL or a button** → its body is a region, so
-   `BAIErrorBoundary` with `resetKeys` (or a `key`) on what opens it and an `onError`
-   that closes it, so the next open retries.
-6. **Not every fetching component needs a boundary.** Place one where a fallback and a
-   retry make sense on their own.
-7. A failed permission query propagates; it never hides a value or silently disables
+   manager does not support, absent data) → the component renders it.
+5. A failed permission query propagates; it never hides a value or silently disables
    an action.
+6. **Exception:** a `null` fallback with an
+   `eslint-disable-next-line no-restricted-syntax` comment naming ADR 0045, only where
+   the failure has nothing to show (`AutoDiagnosticsEffect`) or `onError` already
+   shows it (`EduAppLauncher`'s session lookup).
 
 ## Pattern
 
@@ -50,32 +37,13 @@ components this way and was deleted.
   <MyMountPermission vfolderId={id} />
 </ErrorBoundary>
 
-// ✅ Inline piece: no boundary
+// ✅ Inline piece, modal, helper: no boundary
 <MyMountPermission vfolderId={id} />
 
-// ✅ Region
+// ✅ Tab panel
 <BAIErrorBoundary>
   <Suspense fallback={<BAISkeleton />}>
     <UserFolderPermissionPanelV2 storageVolumeFrgmt={storageVolume} />
   </Suspense>
 </BAIErrorBoundary>
-
-// ✅ Modal opened from the URL
-<BAIErrorBoundary resetKeys={[folderId]} onError={close}>
-  <FolderExplorerModal vfolderID={folderId} open={!!folderId} />
-</BAIErrorBoundary>
-
-// ✅ Component without a region: no boundary
-<RoutingEventHandler />
 ```
-
-## Verification
-
-- `bash scripts/verify.sh` passes; the lint lane fails on any null fallback.
-- No `eslint-disable` for `no-restricted-syntax` on a null fallback.
-
-## Related
-
-- ADR 0045 — `docs/adr/0045-error-boundary-fallback-policy.md`
-- `BAIErrorBoundary` — `react/src/components/BAIErrorBoundary.tsx`
-- Lint selectors — `nullFallbackErrorBoundaryRestrictions` in `packages/eslint-config-bai/react.js`

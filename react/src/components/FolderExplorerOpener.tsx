@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useWebUINavigate } from '../hooks';
-import BAIErrorBoundary from './BAIErrorBoundary';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -30,20 +29,18 @@ const FolderExplorerOpener = () => {
     );
   };
 
+  // Rendered while closed too, so the lazy chunk is resolved before the first
+  // click; the modal unmounts its own content after each close (FR-4005). Its
+  // own Suspense, so the chunk never holds back the login view it shares a
+  // boundary with in routes.tsx.
   return (
-    <BAIErrorBoundary resetKeys={[normalizedFolderId]} onError={close}>
-      {/* Rendered while closed too, so the lazy chunk is resolved before the
-          first click; the modal unmounts its own content after each close
-          (FR-4005). Its own Suspense, so the chunk never holds back the login
-          view it shares a boundary with in routes.tsx. */}
-      <Suspense fallback={null}>
-        <FolderExplorerModal
-          vfolderID={normalizedFolderId || ''}
-          open={!!normalizedFolderId}
-          onRequestClose={close}
-        />
-      </Suspense>
-    </BAIErrorBoundary>
+    <Suspense fallback={null}>
+      <FolderExplorerModal
+        vfolderID={normalizedFolderId || ''}
+        open={!!normalizedFolderId}
+        onRequestClose={close}
+      />
+    </Suspense>
   );
 };
 
