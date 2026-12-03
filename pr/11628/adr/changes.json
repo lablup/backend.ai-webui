@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-11620-ui-common-lazy-settings-modal",
-  "baseSha": "aa1a42d9368369080fb801c293ff39af16561848",
-  "headSha": "f92178c87bcb142a73ca83fe8830e9ad73b6d7c2",
+  "baseSha": "147e5f5997b5d87b105c614e62909a76df3c693d",
+  "headSha": "ddd272879f2635d21dd6243b71c03d6e759cfc57",
   "adrs": [
     {
       "id": "0009",
