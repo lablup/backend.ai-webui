@@ -46,6 +46,7 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
   tokens cannot express goes in a **co-located `.css` file** the component imports, written
   with `var(--…)` Astryx custom properties. No raw hex / px.
 - Use `BAIFlex` for layout (`direction="row" | "column"`, `gap`), not a hand-rolled flex div.
+- Draw icons with `lucide-react` (`size="1em"`), never a symbol character such as `⏎ ✓ ⚠ ⌘` the text fonts do not cover (`.claude/rules/icons-not-font-glyphs.md`).
 
 ### Shims — same call shape, different import
 
