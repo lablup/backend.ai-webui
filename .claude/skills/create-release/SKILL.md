@@ -135,6 +135,54 @@ Do not merge `main`. Missing fixes are backported with
 
 ### 3. Release Commit (2b / 2c), in `$WT`
 
+0. **Stable only** (`{VERSION}` has no `-` suffix): the ui-common pin must be
+   a plain `X.Y.Z` ui-common release. `main` and webui prereleases may pin a
+   canary; a stable tag may not, nor a ui-common prerelease
+   (`0.2.0-alpha.22`), a `pr-<N>` preview or a local build. A line from before
+   ui-common (no `"@lablup/ui-common"` line in `pnpm-workspace.yaml`) skips
+   this step. From `$WT`, run `main`'s checker (a release branch's copy may
+   predate `--release`; it imports only node builtins, so a lone copy runs)
+   against this tree, in one call:
+
+   ```bash
+   CHECK=$(mktemp --suffix=.mjs)
+   git show origin/main:scripts/ui-common-pin.mjs > "$CHECK"
+   node "$CHECK" --check --release pnpm-workspace.yaml; echo "exit $?"
+   rm -f "$CHECK"
+   ```
+
+   Exit 0 → continue with 1. Exit 2 → the check could not run: stop and
+   report its error. Exit 1 → the pin does not reach the tag; the pin is
+   released and moved first:
+   1. A preview or local pin → stop and report it; it is a mistake, not
+      something this step repairs. A canary (`…canary-<time>-<sha>`, the
+      commit is `<sha>`) or a prerelease (the commit is its tag `v<pin>`) is
+      carried by the **lowest plain `X.Y.Z` release** on its own `0.x` line
+      whose tag contains that commit. The candidates are the plain `X.Y.Z`
+      versions `npm view @lablup/ui-common versions --json` lists; a
+      candidate carries it when
+      `gh api repos/lablup/ui-common/compare/<commit>...v<version> -q .status`
+      prints `ahead` or `identical`. Do not compare versions: a canary cut
+      from a release's bump commit sorts after that release.
+   2. None → `cd` back, `git worktree remove --force "$WT"`, and stop; under
+      **Blocked on me**: release a plain `X.Y.Z` ui-common from a commit
+      containing `<commit>` (lablup/ui-common CONTRIBUTING "Releasing"; an
+      older line releases from its `release/<line>` branch), then rerun this
+      skill.
+   3. Found → the pin lands through a PR, so CI builds it before a tag sits
+      on it. Its base is `X.Y` for a later release (2c) and `main` for a first
+      freeze (2b), whose release branch the rerun cuts or merges from `main`.
+      `cd` back, `git worktree remove --force "$WT"`, then
+      `git worktree add -b chore/ui-common-<version>-X.Y .claude/worktrees/ui-common-<version> origin/<base>`,
+      and in it: `pnpm run ui-common:pin <version>` (it installs, runs
+      `ui-common upgrade` and regenerates both `AGENTS.md` blocks; read and
+      delete `react/ui-common-upgrade-report.md` if it appears),
+      `bash scripts/verify.sh` (`=== ALL PASS ===`), `git add -u`,
+      `git commit -m "chore: pin @lablup/ui-common to <version>"`, push, and
+      open it the way step 5 opens the bump PR, with `--base <base>`. Stop;
+      under **Blocked on me**: merge that PR (and decide whether the ui-common
+      commits after `<commit>` need an rc first), then rerun this skill.
+
 1. Set `version` in root `package.json` to `{VERSION}` with the Edit tool.
 2. `make versiontag`.
 3. Commit, tag, and push branch and tag in **one atomic push**, so a rejected
@@ -277,7 +325,8 @@ In this order:
   → /fw:release-note
 
 /create-release 26.4.0             (26.4 frozen, fixes already cherry-picked)
-  detached worktree at origin/26.4 → release commit → atomic push
+  detached worktree at origin/26.4 → ui-common release check (a canary pin stops
+  the run: pin PR to 26.4 first) → release commit → atomic push
   → release (base: previous stable, target 26.4) → /fw:release-note
 ```
 
