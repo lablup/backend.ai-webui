@@ -110,6 +110,7 @@ export const useImageCanonicalName = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
 ): string | null => {
+  'use memo';
   const data = useLazyLoadQuery<hooksUsingRelay_ImageCanonicalNameQuery>(
     graphql`
       query hooksUsingRelay_ImageCanonicalNameQuery($id: ID!) {
@@ -137,6 +138,7 @@ export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
 ): string | null => {
+  'use memo';
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(
