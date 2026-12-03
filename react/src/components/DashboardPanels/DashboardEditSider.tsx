@@ -33,7 +33,7 @@ import {
   SquarePenIcon,
   Trash2,
 } from 'lucide-react';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export interface DashboardEditSiderProps {
@@ -60,46 +60,6 @@ export interface DashboardEditSiderProps {
   /** The board block above the cards, on the pages that keep several boards. */
   boardSection?: React.ReactNode;
 }
-
-// Below this the page scrolls the sider into view instead of shrinking it.
-const SIDER_MIN_HEIGHT = 240;
-
-// Caps the sticky sider at its visible part of the scroll column, so its own
-// scroll never ends below the fold (a fixed height did before it stuck).
-const useFitToScrollport = (ref: React.RefObject<HTMLDivElement | null>) => {
-  'use memo';
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const scroller = el?.closest<HTMLElement>('.main-layout-content-scroll');
-    if (!el || !scroller) return;
-    const gap = parseFloat(getComputedStyle(el).top) || 0;
-    let frame = 0;
-    let applied = '';
-    const fit = () => {
-      frame = 0;
-      const portTop = scroller.getBoundingClientRect().top;
-      const portBottom = portTop + scroller.clientHeight;
-      const top = Math.max(el.getBoundingClientRect().top, portTop + gap);
-      const next = `${Math.max(portBottom - gap - top, SIDER_MIN_HEIGHT)}px`;
-      if (next !== applied) el.style.maxHeight = applied = next;
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(fit);
-    };
-    fit();
-    scroller.addEventListener('scroll', schedule, { passive: true });
-    // The column's children too: an alert above the board moves the sider
-    // without resizing the column.
-    const observer = new ResizeObserver(schedule);
-    observer.observe(scroller);
-    for (const child of Array.from(scroller.children)) observer.observe(child);
-    return () => {
-      scroller.removeEventListener('scroll', schedule);
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [ref]);
-};
 
 const GROUP_LABEL_KEYS: Record<PanelGroup, string> = {
   start: 'dashboard.catalog.group.Start',
@@ -136,8 +96,6 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
   const { token } = useTheme();
   const role = useCurrentUserRole();
   const [search, setSearch] = useState('');
-  const siderRef = useRef<HTMLDivElement>(null);
-  useFitToScrollport(siderRef);
 
   const normalizedSearch = search.trim().toLowerCase();
   const labeledEntries = catalogEntries.map((entry) => ({
@@ -218,14 +176,11 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
 
   return (
     <BAIFlex
-      ref={siderRef}
       direction="column"
       align="stretch"
       gap="md"
       className="dashboard-edit-sider"
       style={{
-        // Inline, because BAIFlex sets `position: relative` inline.
-        position: 'sticky',
         width: 320,
         flexShrink: 0,
         paddingLeft: token('--spacing-6'),
