@@ -146,20 +146,11 @@
   min-width: 100%;
 }
 
-/* Blocks sit in a gap-spaced flex column, so their own margins must not add
-   to the bubble's padding at its edges. */
-.chat-markdown-ul:first-child,
-.chat-markdown-ol:first-child,
-.chat-markdown-blockquote:first-child,
-.chat-markdown-hr:first-child {
-  margin-top: 0;
-}
-
-.chat-markdown-ul:last-child,
-.chat-markdown-ol:last-child,
-.chat-markdown-blockquote:last-child,
-.chat-markdown-hr:last-child {
-  margin-bottom: 0;
+/* Blocks of a bubble sit in a gap-spaced flex column: the gap alone spaces
+   them, so their own vertical margins must not stack on it or on the padding. */
+.chat-bubble > *,
+.chat-reasoning > * {
+  margin-block: 0;
 }
 
 .chat-reasoning {

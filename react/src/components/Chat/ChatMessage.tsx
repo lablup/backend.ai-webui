@@ -120,6 +120,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
         align="stretch"
         direction="column"
         gap="sm"
+        className="chat-bubble"
         style={{
           borderRadius: token('--radius-inner'),
           borderColor: token('--color-border'),
@@ -137,7 +138,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
           <Collapsible
             defaultIsOpen={false}
             trigger={
-              !hasContent ? (
+              !hasContent && isStreaming ? (
                 <BAIFlex gap="xs">
                   <Spinner size="sm" />
                   <Text color="secondary">{t('chatui.Thinking')}</Text>
