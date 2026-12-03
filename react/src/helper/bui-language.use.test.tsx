@@ -101,20 +101,12 @@ describe('useBuiLocale', () => {
     expect(reactErrors()).toEqual([]);
   });
 
-  // The app has no Suspense boundary above the provider; with one directly
-  // above, React commits its fallback once for an already-settled promise.
   it.each(['en', 'ja'])(
-    'mounts a loaded %s locale at the root in one commit',
+    'mounts a loaded %s locale without committing the fallback',
     async (lang) => {
       await mod.loadBuiLocale(lang);
-      root.render(
-        <Profiler id="root" onRender={() => (commits += 1)}>
-          <Probe lang={lang} />
-        </Profiler>,
-      );
-      await waitFor(() =>
-        expect(screen.getByText(`locale:${lang}`)).toBeInTheDocument(),
-      );
+      await mount(<App lang={lang} />, `locale:${lang}`);
+      expect(fallbacks).toBe(0);
       expect(commits).toBe(1);
     },
   );
@@ -122,7 +114,6 @@ describe('useBuiLocale', () => {
   it('switches to loaded and previously used languages without the fallback', async () => {
     await Promise.all(['ko', 'ja'].map(mod.loadBuiLocale));
     await mount(<Switcher initial="en" />, 'locale:en');
-    fallbacks = 0;
     commits = 0;
     for (const lang of ['ko', 'ja', 'en', 'ko', 'ja']) await switchTo(lang);
     expect(fallbacks).toBe(0);
@@ -132,7 +123,6 @@ describe('useBuiLocale', () => {
 
   it('keeps the current locale on screen through rapid transition switches', async () => {
     await mount(<Switcher initial="en" />, 'locale:en');
-    fallbacks = 0;
     startTransition(() => switcher.setLang('ko'));
     startTransition(() => switcher.setLang('ja'));
     expect(screen.getByText('locale:en')).toBeInTheDocument();

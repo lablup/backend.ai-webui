@@ -9,6 +9,7 @@ import type { SupportedLanguage } from './resolveInitialLanguage';
 import { resolveStoredLanguage } from './storedLanguage';
 import type { BAILocale } from 'backend.ai-ui';
 import en_US from 'backend.ai-ui/locale/en_US';
+import { markFulfilled } from 'backend.ai-ui/locale/index';
 import { loadBAILocale } from 'backend.ai-ui/locale/uiCommonMessages';
 import { use } from 'react';
 
@@ -46,7 +47,7 @@ const isLoadableLanguage = (
   Object.prototype.hasOwnProperty.call(buiLocaleLoaders, lang);
 
 const pendingLocales = new Map<string, Promise<BAILocale>>([
-  ['en', Promise.resolve(en_US)],
+  ['en', markFulfilled(Promise.resolve(en_US), en_US)],
 ]);
 
 /**
@@ -56,11 +57,16 @@ const pendingLocales = new Map<string, Promise<BAILocale>>([
 export const loadBuiLocale = (lang: string): Promise<BAILocale> => {
   const cached = pendingLocales.get(lang);
   if (cached) return cached;
-  const pending = (
+  const pending: Promise<BAILocale> = (
     isLoadableLanguage(lang)
       ? loadBAILocale(lang, buiLocaleLoaders[lang])
       : Promise.resolve(en_US)
-  ).catch(() => en_US);
+  )
+    .catch(() => en_US)
+    .then((locale) => {
+      markFulfilled(pending, locale);
+      return locale;
+    });
   pendingLocales.set(lang, pending);
   return pending;
 };
