@@ -14,7 +14,7 @@ with the family renamed from 'Pretendard Variable' to 'Pretendard', the name the
 /* Full font for letters of scripts the slices lack (Cyrillic, Greek, Vietnamese, Latin Extended, ...):
    its letters and marks the slices lack, plus all of the Greek and Cyrillic blocks. Other symbols
    outside the slices are left to the system font on purpose, so they never pull in this 2 MB file.
-   Regenerate the range with `uvx --from fonttools --with brotli python scripts/pretendard-ranges.py --write`. */
+   Regenerate the range with `uvx --python 3.13 --from fonttools --with brotli python scripts/pretendard-ranges.py --write`. */
 @font-face {
 	font-family: 'Pretendard';
 	font-style: normal;

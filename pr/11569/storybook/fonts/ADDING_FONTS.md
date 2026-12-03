@@ -78,15 +78,16 @@ and occasionally elsewhere (for example the language names in the Language selec
 `unicode-range` also holds the whole Greek and Cyrillic blocks, punctuation included, since only text
 whose letters load the file uses them. Other symbols and punctuation the slices lack are deliberately
 left out, so they come from the system font and never pull the file in. The range, and the ESLint
-class of symbols no text font draws (`.claude/rules/icons-not-font-glyphs.md`), are derived from the
-font files: after changing them, run `uvx --from fonttools --with brotli python scripts/pretendard-ranges.py --write`. Keep `'Ubuntu', Roboto` **before** Pretendard
+class of icon-like symbols (arrows, technical, geometric, dingbats, … and Pretendard's private-use
+glyphs) that no self-hosted face draws (`.claude/rules/icons-not-font-glyphs.md`), are derived from
+the font files: after changing them, run `uvx --python 3.13 --from fonttools --with brotli python scripts/pretendard-ranges.py --write`. Keep `'Ubuntu', Roboto` **before** Pretendard
 in `fontFamily`: Latin then stays in Ubuntu, and only what Ubuntu/Roboto lack falls through.
 
 ```
 resources/fonts/pretendard/
 ├── pretendard.css            ← entry CSS (fallback face + one @font-face per slice, each with unicode-range)
 ├── woff2-dynamic-subset/     ← PretendardVariable.subset.{0..91}.woff2
-├── woff2/PretendardVariable.woff2  ← full font, for the code points the slices lack
+├── woff2/PretendardVariable.woff2  ← full font, for letters and marks the slices lack (plus Greek/Cyrillic punctuation)
 └── LICENSE.txt               ← SIL Open Font License 1.1
 ```
 
