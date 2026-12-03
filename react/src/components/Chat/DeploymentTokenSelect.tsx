@@ -52,10 +52,7 @@ function getValidTokenOptions(
         token: item.token ?? '',
         createdAt: item.createdAt,
         issued: dayjs(item.createdAt),
-        // A null `expiresAt` means the token never expires — this mirrors the
-        // deployment's Access Tokens table (which shows "No expiration"). Read
-        // the same Strawberry `accessTokens` connection as that page so both
-        // surfaces agree on each token's expiry (FR-3341).
+        // A null `expiresAt` means the token never expires (FR-3341).
         expires: item.expiresAt ? dayjs(item.expiresAt) : null,
       }))
       // Hide only tokens that have already expired. Never-expiring tokens
@@ -96,26 +93,15 @@ const DeploymentTokenSelectWithQuery: React.FC<
       }
     `,
     {
-      // `deploymentId` is the ModelDeployment's local UUID; the Strawberry
-      // `deployment(id:)` field takes the global Relay ID. This component only
-      // mounts with a non-empty deploymentId (the outer DeploymentTokenSelect
-      // renders a plain Input otherwise), so no client-skip guard is needed.
+      // `deployment(id:)` takes the global ID; this component mounts only with a deploymentId.
       deploymentId: toGlobalId('ModelDeployment', deploymentId),
       limit: CATALOG_FETCH_LIMIT,
     },
-    // Refetch on mount so returning from token creation (e.g. via the Access
-    // Token Settings shortcut) does not render a stale cached list. This reads
-    // the same `accessTokens` connection the create-token flow writes to, so a
-    // freshly created token shows up here too.
+    // Refetch on mount so a token created through the settings link shows up.
     { fetchPolicy: 'store-and-network' },
   );
 
-  // Expired tokens are hidden (there are often many). Label each valid option
-  // with a short token-tail chip — the differing end of the JWT, so the user can
-  // match it against a token they hold; raw strings are otherwise
-  // indistinguishable after truncation since they share the eyJhbGci… header —
-  // plus its expiry date. The full issued → expiry timestamps show on hover as a
-  // native tooltip (FR-3341).
+  // Tokens share the eyJhbGci… header, so options show the differing tail.
   const validTokens = getValidTokenOptions(deployment);
   const noExpirationLabel = t('deployment.accessToken.NoExpiration');
   // `label` stays the plain searchable text; the rich row is `optionRender`.
@@ -140,9 +126,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
     );
   };
 
-  // Default to the most recent valid token (latest created_at) when the field
-  // is still empty. Applied once when tokens load; if the user clears the
-  // selection it is not re-applied.
+  // Default once to the newest valid token; a cleared selection is not refilled.
   const latestValidToken = maxBy(validTokens, 'createdAt')?.token;
   const applyDefaultToken = useEffectEvent(() => {
     if (!controllableValue && latestValidToken) {
@@ -153,9 +137,6 @@ const DeploymentTokenSelectWithQuery: React.FC<
     applyDefaultToken();
   }, [latestValidToken]);
 
-  // Always render the Select (empty placeholder when there is no valid token)
-  // with a compact link beside it to create a token in the deployment's Access
-  // Tokens — a convenient shortcut shown regardless of whether tokens exist.
   return (
     <BAIFlex gap="xs" align="center">
       <BAISelect
