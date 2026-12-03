@@ -1,4 +1,9 @@
-import { base, bailinkEllipsisRestriction, react } from 'eslint-config-bai';
+import {
+  base,
+  bailinkEllipsisRestriction,
+  iconGlyphRestrictions,
+  react,
+} from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
@@ -131,6 +136,17 @@ const restrictedImportPaths = [
   ...formControlImportBans,
 ];
 
+const restrictedSyntax = [
+  {
+    selector: "JSXOpeningElement[name.name='style']",
+    message:
+      'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
+  },
+  ...astryxDynamicImportBan,
+  ...posthogDynamicImportBan,
+  bailinkEllipsisRestriction,
+];
+
 export default [
   ...base,
   ...react,
@@ -178,14 +194,28 @@ export default [
       // intercepted by CSP).
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "JSXOpeningElement[name.name='style']",
-          message:
-            'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
-        },
-        ...astryxDynamicImportBan,
-        ...posthogDynamicImportBan,
-        bailinkEllipsisRestriction,
+        ...restrictedSyntax,
+      ],
+    },
+  },
+
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/astryx-theme/built/**',
+      '**/*.test.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/*.stories.*',
+      '**/*.doc.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax,
+        ...iconGlyphRestrictions,
       ],
     },
   },
