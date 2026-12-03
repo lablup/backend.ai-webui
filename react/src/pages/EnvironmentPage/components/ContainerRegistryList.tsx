@@ -41,10 +41,10 @@ import {
   type BAIColumnsType,
   useBAILogger,
   useFetchKey,
-  useToggle,
   BAISwitch,
   useErrorMessageResolver,
   BAIUnmountAfterClose,
+  useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -115,8 +115,7 @@ const ContainerRegistryList: React.FC<{
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
 
   const [queryParams, setQueryParams] = useQueryStates(
     {
@@ -611,9 +610,7 @@ const ContainerRegistryList: React.FC<{
               variant="ghost"
               icon={<Settings size="1em" />}
               label={t('table.SettingTable')}
-              onClick={() => {
-                toggleColumnSettingModal();
-              }}
+              {...columnSetting.triggerProps}
             />
           ),
         }}
@@ -701,7 +698,7 @@ const ContainerRegistryList: React.FC<{
         }}
       />
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -710,7 +707,7 @@ const ContainerRegistryList: React.FC<{
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={columns}
         hiddenColumnKeys={hiddenColumnKeys}

@@ -10,7 +10,7 @@
 - **Guardrail**: 두 source tree에서 ESLint `no-restricted-imports`가 `@astryxdesign/*` import를 막는다. Astryx CLI가 만들거나 읽는 파일 몇 개만 예외다.
 - **Dependency form**: `react/`와 BUI는 registry의 `@lablup/ui-common`을 exact version으로 설치하고, ui-common checkout을 link하지 않는다. `ui-common` CLI는 같은 version으로 함께 release되는 별도 package `@lablup/ui-common-cli`이고, `react/`의 devDependency다. `@astryxdesign/core`와 `@astryxdesign/cli`는 exact-pinned devDependency로 남아 core가 한 벌만 설치되게 한다.
 - **BAI adapters**: BUI에서 ui-common으로 옮긴 component는 ui-common에서 Astryx 모양의 props를 갖는다. BUI는 같은 이름의 `BAI*` component를 frozen antd-v6 prop vocabulary를 ui-common props로 옮기는 얇은 [adapter](#용어)로 남기고, call site는 바뀌지 않는다.
-- **Strings**: ui-common component의 문자열은 Astryx `useTranslator()`가 찾는다. BUI의 locale module이 ui-common 번역을 `BAILocale.astryxLocale`에 합치고, `BAIConfigProvider`가 그것을 Astryx `InternationalizationProvider`에 한 번 넘긴다.
+- **Strings**: ui-common component의 문자열은 Astryx `useTranslator()`가 찾는다. BUI의 `loadBAILocale`이 ui-common 번역을 `BAILocale.astryxLocale`에 합치고, `BAIConfigProvider`가 그것을 Astryx `InternationalizationProvider`에 한 번 넘긴다.
 - **Layers and agent docs**: cascade layer 순서에는 `astryx-theme` 다음에 `ui-common`이 들어간다. agent 지침의 `ASTRYX` block은 `ui-common agents`가 만드는 `UI-COMMON` block으로 바뀐다.
 - **Out of scope**: [`theme-shim`](#용어) 교체 track, component별 이동 순서(FR-4087), ui-common 내부 설계(theme, CLI, admission rule)는 범위 밖이다. ui-common 쪽 결정은 ui-common의 `CONTRIBUTING.md`와 `docs/astryx.md`에 있다.
 
@@ -62,13 +62,13 @@ flowchart TB
   adapter["BUI BAIModal<br/>adapter, frozen antd-v6 vocabulary"]
   modal["ui-common Modal<br/>Astryx-shaped props"]
   translator["Astryx useTranslator<br/>keys uic.Component.key"]
-  localeModule["BUI locale module ko_KR.ts etc.<br/>BAILocale.astryxLocale"]
+  localeModule["BUI loadBAILocale with locale module ko_KR.ts etc.<br/>BAILocale.astryxLocale"]
   files["core and ui-common translation files<br/>plus BUI overrides"]
   provider["BAIConfigProvider<br/>InternationalizationProvider"]
   site -- "antd-v6 props" --> adapter
   adapter -- "mapped ui-common props" --> modal
   modal -- "string key and English defaultMessage" --> translator
-  files -- "imported and flattened" --> localeModule
+  files -- "loaded and flattened" --> localeModule
   localeModule -- "locale prop from the host" --> provider
   provider -- "overrides for the current lang" --> translator
 ```
@@ -151,7 +151,7 @@ flowchart TB
 
 - **Key format**: ui-common component는 기본 문자열을 Astryx `useTranslator()`로 찾는다. key는 `uic.<Component>.<key>`이고, 영어 `defaultMessage`는 ui-common code에 있다.
 - **Explicit prop wins**: call site가 문자열 prop을 넘기면 그 값이 catalog보다 우선한다.
-- **Locale modules**: `packages/backend.ai-ui/src/locale/<lang>_<REGION>.ts`는 지금 `BAILocale.astryxLocale`에 Astryx key의 번역을 평평한 문자열로 담는다. 각 module은 여기에 ui-common이 싣는 같은 언어의 `uic.*` 번역과 BUI의 override를 합친다. 병합은 `packages/backend.ai-ui/src/locale/uiCommonMessages.ts`의 `withUiCommonMessages(<Astryx locale 이름>, overrides)`가 한다. 이 함수는 `uiCommonMessages[<이름>]`을 평평한 문자열로 바꾸고 BUI override를 그 위에 얹는다. `BAILocale.lang`(`ko`, `pt-BR` 등)과 Astryx locale 이름(`ko-KR`, `pt-PT` 등)의 대응은 각 module이 넘기는 이름으로 정해진다. ui-common 번역이 없는 언어(`id`, `mn`, `ms`, `th` 등)는 영어 `defaultMessage`로 그려진다.
+- **Locale modules**: `packages/backend.ai-ui/src/locale/<lang>_<REGION>.ts`는 `BAILocale.astryxLocale`에 BUI 자체의 Astryx key 번역(과 override)을 평평한 문자열로 담는다. host는 `packages/backend.ai-ui/src/locale/uiCommonMessages.ts`의 `loadBAILocale(lang, loadModule)`로 module을 불러온다. 이 함수는 module과 함께 같은 언어의 ui-common `loadUiCommonMessages`를 시작하고, 그 한 locale의 `uic.*` 번역을 평평한 문자열로 바꾼 뒤 module의 문자열을 그 위에 얹는다. locale module을 직접 import하면 BUI 자체 문자열만 얻는다. `BAILocale.lang`과 ui-common locale의 대응은 `resolveUiCommonLocale`이 정하며, `pt`만 `pt-PT`로 넘긴다. ui-common 번역이 없는 언어는 아무것도 불러오지 않고 영어 `defaultMessage`로 그려진다.
 - **One mount**: `packages/backend.ai-ui/src/components/provider/BAIConfigProvider/BAIConfigProvider.tsx`는 지금처럼 `overrides={{ [lang]: locale.astryxLocale }}`를 `InternationalizationProvider`에 넘긴다. component마다 번역을 감싸는 wrapper는 없고, ui-common에 자체 context도 없다.
 - **Moved keys**: 옮긴 component가 쓰던 BUI locale key는 그 component가 옮겨 갈 때 번역과 함께 ui-common key가 된다.
 

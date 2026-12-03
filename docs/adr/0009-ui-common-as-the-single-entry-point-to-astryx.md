@@ -10,7 +10,7 @@
 - **Guardrail**: In both source trees, ESLint `no-restricted-imports` blocks `@astryxdesign/*` imports. Only a few files that the Astryx CLI generates or reads are exempt.
 - **Dependency form**: `react/` and BUI install `@lablup/ui-common` from the registry at an exact version, and they do not link a ui-common checkout. The `ui-common` CLI is a separate package, `@lablup/ui-common-cli`, which is released together at the same version and is a devDependency of `react/`. `@astryxdesign/core` and `@astryxdesign/cli` stay as exact-pinned devDependencies so that pnpm installs only one copy of core.
 - **BAI adapters**: A component that moved from BUI to ui-common has Astryx-shaped props in ui-common. BUI keeps a `BAI*` component of the same name as a thin [adapter](#glossary) that maps the frozen antd-v6 prop vocabulary onto the ui-common props, and the call sites do not change.
-- **Strings**: Astryx `useTranslator()` looks up the strings of ui-common components. BUI's locale modules merge the ui-common translations into `BAILocale.astryxLocale`, and `BAIConfigProvider` passes that value once to Astryx `InternationalizationProvider`.
+- **Strings**: Astryx `useTranslator()` looks up the strings of ui-common components. BUI's `loadBAILocale` merges the ui-common translations into `BAILocale.astryxLocale`, and `BAIConfigProvider` passes that value once to Astryx `InternationalizationProvider`.
 - **Layers and agent docs**: The cascade layer order gains `ui-common` after `astryx-theme`. In the agent instructions, the `ASTRYX` block is replaced by the `UI-COMMON` block that `ui-common agents` generates.
 - **Out of scope**: The [`theme-shim`](#glossary) replacement track, the per-component move order (FR-4087), and ui-common's internal design (theme, CLI, admission rule) are out of scope. The ui-common side's decisions are in ui-common's `CONTRIBUTING.md` and `docs/astryx.md`.
 
@@ -62,13 +62,13 @@ flowchart TB
   adapter["BUI BAIModal<br/>adapter, frozen antd-v6 vocabulary"]
   modal["ui-common Modal<br/>Astryx-shaped props"]
   translator["Astryx useTranslator<br/>keys uic.Component.key"]
-  localeModule["BUI locale module ko_KR.ts etc.<br/>BAILocale.astryxLocale"]
+  localeModule["BUI loadBAILocale with locale module ko_KR.ts etc.<br/>BAILocale.astryxLocale"]
   files["core and ui-common translation files<br/>plus BUI overrides"]
   provider["BAIConfigProvider<br/>InternationalizationProvider"]
   site -- "antd-v6 props" --> adapter
   adapter -- "mapped ui-common props" --> modal
   modal -- "string key and English defaultMessage" --> translator
-  files -- "imported and flattened" --> localeModule
+  files -- "loaded and flattened" --> localeModule
   localeModule -- "locale prop from the host" --> provider
   provider -- "overrides for the current lang" --> translator
 ```
@@ -151,7 +151,7 @@ The Astryx imports in `react/src/**`, `packages/backend.ai-ui/src/**`, and `pack
 
 - **Key format**: ui-common components look up their default strings with Astryx `useTranslator()`. The key is `uic.<Component>.<key>`, and the English `defaultMessage` is in the ui-common code.
 - **Explicit prop wins**: When a call site passes a string prop, that value takes precedence over the catalog.
-- **Locale modules**: `packages/backend.ai-ui/src/locale/<lang>_<REGION>.ts` currently holds the translations of the Astryx keys as flat strings in `BAILocale.astryxLocale`. Each module merges into it the same language's `uic.*` translations that ui-common ships, plus BUI's overrides. `withUiCommonMessages(<Astryx locale name>, overrides)` in `packages/backend.ai-ui/src/locale/uiCommonMessages.ts` performs the merge. This function flattens `uiCommonMessages[<name>]` into strings and puts the BUI overrides on top. The name that each module passes decides the mapping between `BAILocale.lang` (`ko`, `pt-BR`, and others) and the Astryx locale name (`ko-KR`, `pt-PT`, and others). A language with no ui-common translation (`id`, `mn`, `ms`, `th`, and others) renders with the English `defaultMessage`.
+- **Locale modules**: `packages/backend.ai-ui/src/locale/<lang>_<REGION>.ts` holds BUI's own translations of the Astryx keys (and its overrides) as flat strings in `BAILocale.astryxLocale`. A host loads one through `loadBAILocale(lang, loadModule)` in `packages/backend.ai-ui/src/locale/uiCommonMessages.ts`, which starts ui-common's `loadUiCommonMessages` for the same language alongside the module, flattens that one locale's `uic.*` translations, and puts the module's strings on top. Importing a locale module directly gives BUI's own strings only. `loadBAILocale` maps `BAILocale.lang` to the ui-common locale through `resolveUiCommonLocale`, except `pt`, which it passes as `pt-PT`. A language ui-common does not translate loads nothing and renders with the English `defaultMessage`.
 - **One mount**: `packages/backend.ai-ui/src/components/provider/BAIConfigProvider/BAIConfigProvider.tsx` passes `overrides={{ [lang]: locale.astryxLocale }}` to `InternationalizationProvider`, as it does today. No wrapper wraps translations per component, and ui-common has no context of its own.
 - **Moved keys**: When a component moves, the BUI locale keys it used become ui-common keys together with their translations.
 

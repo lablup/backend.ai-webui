@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { lazyWithPreload } from '../helper/lazyWithPreload';
 import { useBAINotificationState } from '../hooks/useBAINotification';
 import useKeyboardShortcut from '../hooks/useKeyboardShortcut';
 import { useNotificationDrawerState } from '../hooks/useShellPanels';
@@ -11,7 +10,7 @@ import './BAINotificationButton.css';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Kbd } from '@lablup/ui-common/Kbd';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import { BAIBadgeCount } from 'backend.ai-ui';
+import { BAIBadgeCount, lazyWithPreload } from 'backend.ai-ui';
 import { t } from 'i18next';
 import * as _ from 'lodash-es';
 import { Bell } from 'lucide-react';

@@ -170,8 +170,9 @@ if (import.meta.hot) {
  *
  * `astryxLocale` is the flat `@astryx.*` / `uic.*` → string override catalog
  * for the language. The per-language modules under this directory (`ko_KR.ts`,
- * …, the `backend.ai-ui/locale/*` package export) each build one; hosts load
- * the one they need and pass it whole.
+ * …, the `backend.ai-ui/locale/*` package export) carry the `@astryx.*` part;
+ * hosts load one through `loadBAILocale` (`locale/uiCommonMessages`), which
+ * adds ui-common's `uic.*` strings, and pass the result whole.
  */
 export interface BAILocale {
   lang: string;
