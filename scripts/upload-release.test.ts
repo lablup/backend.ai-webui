@@ -47,7 +47,9 @@ const fakeOctokit = (
       // Like fetch under octokit: a stalled request settles only when its signal aborts.
       if (next === "hang") {
         return new Promise((_, reject) =>
-          request.signal.addEventListener("abort", () => reject(httpError(500))),
+          request.signal.addEventListener("abort", () =>
+            reject(Object.assign(httpError(500), { cause: request.signal.reason })),
+          ),
         );
       }
       throw httpError(next.status, next.errors);
@@ -187,6 +189,19 @@ describe("uploadAssets", () => {
     const failed = await run(octokit, ["a.zip", "b.pdf"], 20);
     expect(failed).toEqual([{ filename: "a.zip", error: "timed out after 0.02 s" }]);
     expect(octokit.calls).toContain("b.pdf");
+  });
+
+  it("keeps the cause when the deadline passes during something other than the stalled request", async () => {
+    const octokit = fakeOctokit({ "a.zip": [{ status: 503 }] });
+    const slow = {
+      ...octokit,
+      request: async (opts: Parameters<typeof octokit.request>[0]) => {
+        await new Promise((r) => setTimeout(r, 40));
+        return octokit.request(opts);
+      },
+    };
+    const failed = await run(slow, ["a.zip"], 20);
+    expect(failed[0].error).toBe("timed out after 0.02 s (HTTP 503 HTTP 503)");
   });
 
   it("recovers the `starter` leftover of a timed-out upload on the re-run, with a fresh time limit", async () => {

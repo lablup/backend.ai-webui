@@ -7,7 +7,8 @@ const path = require('path')
  * Environment variables
  * GITHUB_TOKEN (Required): GitHub authentication token
  * REPOSITORY: Target repository to upload release asset. defaults to lablup/backend.ai-webui
- * UPLOAD_TIMEOUT_MINUTES: Per-asset upload time limit, octokit's retries included. Defaults to 10.
+ * UPLOAD_TIMEOUT_MINUTES: Per-asset upload time limit, octokit's retries and rate-limit waits included.
+ *                         Defaults to 10 (also when unset, non-numeric or not positive).
  * RELEASE_TAG: Release tag. When unset, falls back to GITHUB_REF_NAME if the run is
  *              on a tag ref (GITHUB_REF_TYPE === 'tag'), and otherwise — e.g. a
  *              workflow_dispatch on a branch — to the latest tag via `git describe`.
@@ -90,7 +91,8 @@ const main = async () => {
 }
 
 const CONCURRENCY = 4
-const UPLOAD_TIMEOUT_MS = (Number(process.env.UPLOAD_TIMEOUT_MINUTES) || 10) * 60 * 1000
+const timeoutMinutes = Number(process.env.UPLOAD_TIMEOUT_MINUTES)
+const UPLOAD_TIMEOUT_MS = Math.round((timeoutMinutes > 0 && Number.isFinite(timeoutMinutes) ? timeoutMinutes : 10) * 60 * 1000)
 
 const describeError = (e) => {
     const status = e && e.status ? `HTTP ${e.status} ` : ''
@@ -128,8 +130,10 @@ const uploadAssets = async ({ octokit, owner, repo, releaseId, uploadUrl, folder
                     request: { signal },
                 })
             } catch (e) {
-                if (signal.aborted) throw new Error(`timed out after ${timeoutMs / 1000} s`)
-                throw e
+                if (!signal.aborted) throw e
+                // Keep the cause when the deadline passed during something else, e.g. a rate-limit wait.
+                const cause = e && e.cause && e.cause.name === 'TimeoutError' ? '' : ` (${describeError(e)})`
+                throw new Error(`timed out after ${timeoutMs / 1000} s${cause}`)
             }
         }
         try {
