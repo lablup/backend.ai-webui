@@ -924,7 +924,7 @@
       "Healthy": "정상",
       "Insufficient": "자원 부족",
       "LatestSchedulingReason": "최근 스케줄링 사유",
-      "LatestSchedulingReasonTooltip": "스케줄러의 마지막 응답 메세지입니다.",
+      "LatestSchedulingReasonTooltip": "스케줄러의 마지막 응답 메시지입니다.",
       "LaunchCancelled": "취소",
       "LaunchStarted": "시작됨",
       "LongRunningSessions": "장시간 실행 중인 세션",

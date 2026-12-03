@@ -933,7 +933,7 @@
       "Pending": "Pending",
       "PendingCount": "{{count}} pending",
       "PendingSessionNameTooltip": "Click the name to see its scheduling history.",
-      "PendingSessions": "Pending Session",
+      "PendingSessions": "Pending Sessions",
       "PreviousRange": "Previous range",
       "ProjectAuditLogTooltip": "Audit log of the project and of the sessions, folders and deployments in it, in the card's time range.",
       "ProjectFolders": "Project Folders",

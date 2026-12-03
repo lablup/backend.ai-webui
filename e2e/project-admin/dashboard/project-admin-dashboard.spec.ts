@@ -61,7 +61,7 @@ test.describe(
         // 1. Every default card of the project admin board is shown
         for (const title of [
           'Session Status',
-          'Pending Session',
+          'Pending Sessions',
           'Resource Allocation',
           'Deployments',
           'Project Folders',
