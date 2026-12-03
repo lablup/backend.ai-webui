@@ -74,9 +74,12 @@ The slices cover less than the static fonts do (no Cyrillic, most of Latin Exten
 Vietnamese, Greek). One more `@font-face` serves the letters (and combining marks) of those
 scripts from the package's full variable font, `woff2/PretendardVariable.woff2`. A page downloads
 it only when it renders such a letter: throughout the `ru`, `mn`, `el`, `vi`, `pl`, `tr` locales,
-and occasionally elsewhere (for example the language names in the Language selector). Symbols and
-punctuation the slices lack are deliberately left out of its `unicode-range`, so they come from the
-system font and never pull the file in. Keep `'Ubuntu', Roboto` **before** Pretendard
+and occasionally elsewhere (for example the language names in the Language selector). Its
+`unicode-range` also holds the whole Greek and Cyrillic blocks, punctuation included, since only text
+whose letters load the file uses them. Other symbols and punctuation the slices lack are deliberately
+left out, so they come from the system font and never pull the file in. The range, and the ESLint
+class of symbols no text font draws (`.claude/rules/icons-not-font-glyphs.md`), are derived from the
+font files: after changing them, run `uvx --from fonttools --with brotli python scripts/pretendard-ranges.py --write`. Keep `'Ubuntu', Roboto` **before** Pretendard
 in `fontFamily`: Latin then stays in Ubuntu, and only what Ubuntu/Roboto lack falls through.
 
 ```
