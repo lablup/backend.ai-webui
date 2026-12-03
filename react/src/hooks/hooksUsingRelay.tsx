@@ -102,14 +102,14 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
 
 /**
  * Resolve an image id (raw UUID stored on `execution.imageId`) to its
- * canonical name via the user-scoped `imageV2` query. Returns `undefined`
- * when no `imageId` is supplied; otherwise returns the canonical name or
- * falls back to the `imageId` itself when the image cannot be resolved.
+ * canonical name via the user-scoped `imageV2` query. Returns `null` when no
+ * `imageId` is passed; otherwise returns the canonical name or falls back to
+ * the `imageId` itself when the image cannot be resolved.
  */
 export const useImageCanonicalName = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | undefined => {
+): string | null => {
   const data = useLazyLoadQuery<hooksUsingRelay_ImageCanonicalNameQuery>(
     graphql`
       query hooksUsingRelay_ImageCanonicalNameQuery($id: ID!) {
@@ -123,21 +123,20 @@ export const useImageCanonicalName = (
     { id: imageId ?? '' },
     imageId ? options : { ...options, fetchPolicy: 'store-only' },
   );
-  if (!imageId) return undefined;
+  if (!imageId) return null;
   return data.imageV2?.identity.canonicalName ?? imageId;
 };
 
 /**
  * Resolves an image id to its full reference `<canonicalName>@<architecture>`
  * through `scopedImagesV2` over the current domain and public registries
- * (ADR 0012), for admin pages. Falls back
- * to the canonical name alone, then the raw id. See `useImageCanonicalName` for
- * null-handling semantics.
+ * (ADR 0012), for admin pages. Returns `null` when no `imageId` is passed;
+ * otherwise falls back to the canonical name alone, then the raw id.
  */
 export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | undefined => {
+): string | null => {
   const { id: currentDomainId } = useCurrentDomain();
   const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(
@@ -165,7 +164,7 @@ export const useScopedImageReference = (
     { id: imageId ?? '', scope: { ...domainScope, public: true } },
     imageId ? options : { ...options, fetchPolicy: 'store-only' },
   );
-  if (!imageId) return undefined;
+  if (!imageId) return null;
   const identity = data.scopedImagesV2?.edges?.[0]?.node?.identity;
   if (!identity?.canonicalName) return imageId;
   return identity.architecture
