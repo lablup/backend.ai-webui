@@ -969,6 +969,7 @@
       "ResourcePresets": "리소스 프리셋",
       "ResourcePresetsTooltip": "각 프리셋을 지금 이 자원 그룹에서 바로 시작할 수 있는지 보여줍니다.",
       "Resources": "자원",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "실행 중",
       "SchedulingFailures": "스케줄링 실패",
       "SchedulingFailuresTooltip": "카드에 설정한 기간 동안 클러스터 전체에서 세션을 배치하지 못한 스케줄링 시도를 결과별로, 최근 순서로 보여 줍니다. 스케줄러 기록은 도메인별로 나뉘지 않습니다.",

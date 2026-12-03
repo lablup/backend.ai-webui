@@ -969,6 +969,7 @@
       "ResourcePresets": "Preset Sumber Daya",
       "ResourcePresetsTooltip": "Menampilkan apakah setiap preset dapat dimulai sekarang di grup sumber daya ini.",
       "Resources": "Sumber daya",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Berjalan",
       "SchedulingFailures": "Kegagalan penjadwalan",
       "SchedulingFailuresTooltip": "Upaya penjadwalan di seluruh kluster yang tidak menempatkan sesi dalam rentang waktu kartu, menurut hasil, terbaru lebih dulu. Riwayat penjadwal tidak dipisah per domain.",

@@ -969,6 +969,7 @@
       "ResourcePresets": "Kaynak ön ayarları",
       "ResourcePresetsTooltip": "Her ön ayarın bu kaynak grubunda şimdi başlatılıp başlatılamayacağını gösterir.",
       "Resources": "Kaynaklar",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Çalışıyor",
       "SchedulingFailures": "Zamanlama hataları",
       "SchedulingFailuresTooltip": "Kartın zaman aralığında tüm kümede oturum yerleştiremeyen zamanlama denemeleri, sonuca göre, en yeni önce. Zamanlayıcı geçmişi etki alanına göre ayrılmaz.",

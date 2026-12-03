@@ -969,6 +969,7 @@
       "ResourcePresets": "Pratetap Sumber",
       "ResourcePresetsTooltip": "Memaparkan sama ada setiap pratetap boleh bermula sekarang dalam kumpulan sumber ini.",
       "Resources": "Sumber",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Sedang berjalan",
       "SchedulingFailures": "Kegagalan penjadualan",
       "SchedulingFailuresTooltip": "Percubaan penjadualan dalam seluruh kluster yang tidak meletakkan sesi dalam julat masa kad, mengikut keputusan, terbaru dahulu. Sejarah penjadual tidak dibahagi mengikut domain.",

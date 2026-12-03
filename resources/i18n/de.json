@@ -969,6 +969,7 @@
       "ResourcePresets": "Ressourcen-Presets",
       "ResourcePresetsTooltip": "Zeigt, ob jede Vorlage jetzt in dieser Ressourcengruppe starten kann.",
       "Resources": "Ressourcen",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Läuft",
       "SchedulingFailures": "Planungsfehler",
       "SchedulingFailuresTooltip": "Planungsversuche im gesamten Cluster, die im Zeitraum der Karte keine Sitzung platziert haben, nach Ergebnis, neueste zuerst. Der Verlauf des Schedulers ist nicht nach Domäne getrennt.",

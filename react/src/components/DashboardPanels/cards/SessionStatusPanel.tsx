@@ -11,6 +11,10 @@ import type {
   SessionV2Type,
 } from '../../../__generated__/SessionStatusPanelProjectQuery.graphql';
 import { getSessionV2StatusBuckets } from '../../../helper/sessionStatusBuckets';
+import SessionListModal, {
+  sessionMinilangIn,
+  type SessionListSelection,
+} from '../SessionListModal';
 import type { CardScope } from '../cardScope';
 import DonutChart from '../charts/DonutChart';
 import StatRow from '../charts/StatRow';
@@ -19,7 +23,7 @@ import { toDonutRows } from '../memberCards/memberCardData';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
 import { BAIFlex, useSessionTypeLabel } from 'backend.ai-ui';
-import React, { useDeferredValue } from 'react';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -80,12 +84,24 @@ export const sessionCountFilters = (
   };
 };
 
-/** The statuses as the stat row, the active sessions by type as a donut. */
-const SessionStatusView: React.FC<{ data: StatusCounts }> = ({ data }) => {
+/** The statuses as the stat row, the active sessions by type as a donut; each opens its sessions in a modal. */
+const SessionStatusView: React.FC<{
+  data: StatusCounts;
+  isMine: boolean;
+  fetchKey: string;
+}> = ({ data, isMine, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const sessionTypeLabel = useSessionTypeLabel();
   const counts = readCounts(data, COUNT_KEYS);
+  const [selection, setSelection] = useState<SessionListSelection | null>(null);
+  const [isListOpen, setIsListOpen] = useState(false);
+  // A denied count would list nothing but the same denial.
+  const openList = (key: CountKey, next: SessionListSelection) => {
+    if (counts[key] === null) return;
+    setSelection(next);
+    setIsListOpen(true);
+  };
   const statusLabels: Record<(typeof STATUS_GROUPS)[number]['key'], string> = {
     pending: t('dashboard.card.Pending'),
     starting: t('dashboard.card.Starting'),
@@ -114,6 +130,17 @@ const SessionStatusView: React.FC<{ data: StatusCounts }> = ({ data }) => {
           label: statusLabels[key],
           value: countText(counts[key]),
           size: 'sm',
+          onClick: () =>
+            openList(key, {
+              title: t('dashboard.card.RowsOfGroup', {
+                title: t('session.Status'),
+                group: statusLabels[key],
+              }),
+              filter: sessionMinilangIn(
+                'status',
+                STATUS_GROUPS.find((group) => group.key === key)!.statuses,
+              ),
+            }),
         }))}
       />
       <DonutChart
@@ -125,6 +152,24 @@ const SessionStatusView: React.FC<{ data: StatusCounts }> = ({ data }) => {
           percent: t('dashboard.card.Share'),
         }}
         rows={typeRows}
+        onRowClick={(rowType) => {
+          const type = SESSION_TYPES.find((item) => item.type === rowType);
+          if (!type) return;
+          openList(type.key, {
+            title: t('dashboard.card.RowsOfGroup', {
+              title: t('dashboard.card.ActiveByType'),
+              group: sessionTypeLabel(type.type),
+            }),
+            filter: `(${sessionMinilangIn('status', ACTIVE_STATUSES)}) & (${sessionMinilangIn('type', [type.key])})`,
+          });
+        }}
+      />
+      <SessionListModal
+        selection={selection}
+        isOpen={isListOpen}
+        isMine={isMine}
+        fetchKey={fetchKey}
+        onClose={() => setIsListOpen(false)}
       />
     </BAIFlex>
   );
@@ -182,7 +227,7 @@ const MineSessionCounts: React.FC<{ projectId: string; fetchKey: string }> = ({
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  return <SessionStatusView data={data} />;
+  return <SessionStatusView data={data} isMine fetchKey={fetchKey} />;
 };
 
 const ProjectSessionCounts: React.FC<{
@@ -265,7 +310,7 @@ const ProjectSessionCounts: React.FC<{
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  return <SessionStatusView data={data} />;
+  return <SessionStatusView data={data} isMine={false} fetchKey={fetchKey} />;
 };
 
 const DomainSessionCounts: React.FC<{ domainId: string; fetchKey: string }> = ({
@@ -348,7 +393,7 @@ const DomainSessionCounts: React.FC<{ domainId: string; fetchKey: string }> = ({
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  return <SessionStatusView data={data} />;
+  return <SessionStatusView data={data} isMine={false} fetchKey={fetchKey} />;
 };
 
 const SessionCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({

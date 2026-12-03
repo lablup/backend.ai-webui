@@ -969,6 +969,7 @@
       "ResourcePresets": "資源預設",
       "ResourcePresetsTooltip": "顯示每個預設目前能否在此資源群組中立即啟動。",
       "Resources": "資源",
+      "RowsOfGroup": "{{title}}：{{group}}",
       "Running": "執行中",
       "SchedulingFailures": "排程失敗",
       "SchedulingFailuresTooltip": "卡片時間範圍內整個叢集中未能放置工作階段的排程嘗試，依結果顯示，最新的在前。排程器歷程不依網域區分。",

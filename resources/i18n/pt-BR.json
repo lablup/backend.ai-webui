@@ -969,6 +969,7 @@
       "ResourcePresets": "Predefinições de recursos",
       "ResourcePresetsTooltip": "Mostra se cada predefinição pode iniciar agora neste grupo de recursos.",
       "Resources": "Recursos",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Em execução",
       "SchedulingFailures": "Falhas de agendamento",
       "SchedulingFailuresTooltip": "Tentativas de agendamento em todo o cluster que não alocaram uma sessão no período do cartão, por resultado, as mais recentes primeiro. O histórico do agendador não é dividido por domínio.",
