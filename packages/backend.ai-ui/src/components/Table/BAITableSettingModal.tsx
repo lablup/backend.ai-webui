@@ -20,9 +20,11 @@ const [DataGridSettingsModal, preloadDataGridSettingsModal] = lazyWithPreload(
 );
 
 /** Starts loading the dialog; call it on the trigger's pointer-enter and focus. */
-export const preloadBAITableSettingModal = (): void => {
-  void preloadDataGridSettingsModal().catch(() => {});
-};
+export const preloadBAITableSettingModal = (): Promise<void> =>
+  preloadDataGridSettingsModal().then(
+    () => {},
+    () => {},
+  );
 
 export interface BAITableSettingColumn {
   key: string;

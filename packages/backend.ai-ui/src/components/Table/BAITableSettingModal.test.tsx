@@ -25,8 +25,8 @@ describe('BAITableSettingModal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('opens the lazily loaded dialog and reports Apply', async () => {
-    preloadBAITableSettingModal();
+  it('opens the preloaded dialog and reports Apply', async () => {
+    await preloadBAITableSettingModal();
     const onRequestClose = vi.fn();
     const { rerender } = render(
       <BAITableSettingModal
