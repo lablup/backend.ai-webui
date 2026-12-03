@@ -73,7 +73,7 @@ sequenceDiagram
 | `AdminViewSwitchTour`          | `UserDropdownMenu`         | superadmin에게만 mount             |
 | `BAIMultiStepNotificationItem` | `BAINotificationStackHost` | 첫 multi-step notification과 함께  |
 
-- **Preloaded chunks**: `lazyWithPreload`(`react/src/helper/lazyWithPreload.tsx`)는 `React.lazy` 컴포넌트와 그 `preload()`를 짝지어 준다. preload가 끝난 뒤 mount된 컴포넌트는 모듈을 바로 render한다. `React.lazy`를 거치면 한 번 더 suspend되어 React의 Suspense reveal throttle(약 300 ms)을 기다리기 때문이다.
+- **Preloaded chunks**: `lazyWithPreload`(`packages/backend.ai-ui/src/helper/lazyWithPreload.tsx`)는 `React.lazy` 컴포넌트와 그 `preload()`를 짝지어 준다. preload가 끝난 뒤 mount된 컴포넌트는 모듈을 바로 render한다. `React.lazy`를 거치면 한 번 더 suspend되어 React의 Suspense reveal throttle(약 300 ms)을 기다리기 때문이다.
 - **Drawer preload**: `BAINotificationButton`은 timeout 5 s인 `requestIdleCallback`으로, 브라우저에 그것이 없으면 2 s `setTimeout`으로 drawer를 받는다. preload가 없으면 받지 않은 상태의 첫 열기에서 drawer가 paint되기 전에 content 영역이 drawer 자리를 비운다.
 
 ### 4. 로그인 페이지가 load하지 않는 boot 모듈
