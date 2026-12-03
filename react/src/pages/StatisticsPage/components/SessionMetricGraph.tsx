@@ -103,7 +103,7 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
       <BAIFlex
         direction="column"
         align="stretch"
-        style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}
+        style={{ flex: 1, minHeight: 0 }}
       >
         <Suspense fallback={<BAISkeleton />}>
           <SessionMetricGraphBody {...props} />
@@ -208,16 +208,23 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
       _.isEmpty(current_metric?.metrics) ? (
         <EmptyState isCompact title={t('autoScalingRule.NoDataAvailable')} />
       ) : (
-        // Fills the body below the title; the right inset keeps the last tick label clear.
+        // Fills the body below the title; the right margin keeps the last tick label inside the SVG.
         <BAIFlex
           direction="column"
           align="stretch"
           style={{ flex: 1, minHeight: 0 }}
         >
-          <ResponsiveContainer style={{ paddingRight: token('--spacing-8') }}>
+          <ResponsiveContainer>
             <LineChart
               data={metricData}
               className="session-metric-graph-recharts"
+              // recharts' default 5px on the other sides; a partial margin zeroes them.
+              margin={{
+                top: 5,
+                bottom: 5,
+                left: 5,
+                right: cssLengthToPx(token('--spacing-8')),
+              }}
             >
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis
