@@ -5,7 +5,7 @@
 import { addNumberWithUnits } from '../helper';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { usePainKiller } from '../hooks/usePainKiller';
-import { useStartSession } from '../hooks/useStartSession';
+import type { useStartSession } from '../hooks/useStartSession';
 import type { SessionResources } from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { ProjectContextOrNull } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
@@ -30,6 +30,9 @@ interface ImageInstallModalInterface extends BAIModalProps {
   onRequestClose: () => void;
   selectedRows: EnvironmentImage[];
   setInstallingImages: Dispatch<SetStateAction<string[]>>;
+  upsertSessionNotification: ReturnType<
+    typeof useStartSession
+  >['upsertSessionNotification'];
 }
 
 /**
@@ -69,13 +72,13 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
   onRequestClose,
   selectedRows,
   setInstallingImages,
+  upsertSessionNotification,
   ...modalProps
 }) => {
   'use memo';
 
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-  const { upsertSessionNotification } = useStartSession();
   const painKiller = usePainKiller();
   // antd List `pagination` -> standalone Astryx Pagination (MAPPING.md §4
   // List: built-in pagination has no destination); page size 5 as before.

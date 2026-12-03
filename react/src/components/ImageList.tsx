@@ -16,6 +16,7 @@ import {
 import { useBAIPaginationOptionStateOnSearchParam } from '../hooks/reactPaginationQueryOptions';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
 import { useDescribeScanImageError, useScanImage } from '../hooks/useScanImage';
+import { useStartSession } from '../hooks/useStartSession';
 import { ProjectContextOrNull } from '../types/projectContext';
 import AliasedImageTagTokens from './AliasedImageTagTokens';
 import ImageInstallModal from './ImageInstallModal';
@@ -255,6 +256,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const scanImage = useScanImage();
   const describeScanError = useDescribeScanImageError();
+  const { upsertSessionNotification } = useStartSession();
 
   // Selected rows belong to one scope. Reset during render rather than
   // remounting on a `key`, which would discard the deferred scope transition
@@ -918,6 +920,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           }}
           setInstallingImages={setInstallingImages}
           selectedRows={selectedRows}
+          upsertSessionNotification={upsertSessionNotification}
         />
       </BAIUnmountAfterClose>
       <TableColumnsSettingModal

@@ -126,17 +126,6 @@ vi.mock('../hooks/useBAINotification', async (importOriginal) => {
   };
 });
 
-// Boundary for the standard session-creation notification (FR-3415). The
-// modal must feed installed sessions into `upsertSessionNotification` instead
-// of the removed bespoke toast; `useStartSession`'s own Relay/GraphQL wiring
-// is out of scope here; the module boundary mirrors the other hook mocks
-// above.
-vi.mock('../hooks/useStartSession', () => ({
-  useStartSession: () => ({
-    upsertSessionNotification: mockUpsertSessionNotification,
-  }),
-}));
-
 vi.mock('../hooks/usePainKiller', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/usePainKiller')>();
@@ -303,6 +292,7 @@ const renderModal = (
         open
         selectedRows={images}
         setInstallingImages={setInstallingImages}
+        upsertSessionNotification={mockUpsertSessionNotification}
         onRequestClose={onRequestClose}
       />
     </>,
@@ -701,6 +691,7 @@ describe('ImageInstallModal exit animation + state reset (FR-3415)', () => {
             open={open}
             selectedRows={[IMAGE]}
             setInstallingImages={setInstallingImages}
+            upsertSessionNotification={mockUpsertSessionNotification}
             onRequestClose={() => setOpen(false)}
           />
         </BAIUnmountAfterClose>
