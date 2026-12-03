@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-03T16:00:44.061Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 0,
+        "modified": 4,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "Admin Features",
+          "status": "modified",
+          "url": "next/en/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 1,
+            "images": 2,
+            "total": 5
+          },
+          "fingerprints": [
+            "c54172b0c71e",
+            "924dfc146b8d",
+            "b87c52327d35",
+            "dcfc0432b867",
+            "313623608777"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 0,
+        "modified": 4,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "管理者機能",
+          "status": "modified",
+          "url": "next/ja/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 1,
+            "images": 2,
+            "total": 5
+          },
+          "fingerprints": [
+            "2cd1166a76d5",
+            "4e9d68ec7c11",
+            "e6e5958fe4e0",
+            "78902c7752ae",
+            "ae5f560c6fb8"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 0,
+        "modified": 4,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "관리자 기능",
+          "status": "modified",
+          "url": "next/ko/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 1,
+            "images": 2,
+            "total": 5
+          },
+          "fingerprints": [
+            "f15a5ad98af6",
+            "ff6fb0c5a2a0",
+            "b8e6b3e1cda1",
+            "8e0e0f8b6719",
+            "87b3ff6e7606"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 0,
+        "modified": 4,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "ฟีเจอร์ผู้ดูแลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 4,
+            "removed": 1,
+            "images": 2,
+            "total": 5
+          },
+          "fingerprints": [
+            "b1b331934a2d",
+            "71b3b87b54a8",
+            "ce37a57bfa76",
+            "4ae135cb99da",
+            "7f187f290a6c"
+          ]
+        }
+      ]
+    }
+  }
+}
