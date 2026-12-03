@@ -58,7 +58,12 @@ import {
 } from '@lablup/ui-common/lab';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import { BAIFlex, BAISkeleton } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAIModal,
+  BAISkeleton,
+  BAIUnmountAfterClose,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
@@ -413,6 +418,12 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
     ...descriptor,
     tableWindow: chartWindow(chart, descriptor.range, now),
   };
+  // The legend row whose rows are listed in the modal; its filter already holds the chart's window.
+  const [selected, setSelected] = useState<{
+    label: string;
+    filter: ChartCount['filter'];
+  } | null>(null);
+  const [isListOpen, setIsListOpen] = useState(false);
 
   return (
     <PanelFrame
@@ -426,6 +437,10 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
           descriptor={descriptor}
           fetchKey={fetchKey}
           now={now}
+          onSelectCount={(count, label) => {
+            setSelected({ label, filter: count.filter });
+            setIsListOpen(true);
+          }}
         />
       </Suspense>
       {chart.showTable ? (
@@ -435,6 +450,31 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
           panelId={panelId}
         />
       ) : null}
+      <BAIUnmountAfterClose>
+        <BAIModal
+          open={isListOpen}
+          title={t('dashboard.card.RowsOfGroup', {
+            title: resolvePanelTitle(descriptor, t),
+            group: selected?.label ?? '',
+          })}
+          width={1400}
+          footer={null}
+          onCancel={() => setIsListOpen(false)}
+        >
+          {selected ? (
+            <ResourceTableBody
+              descriptor={{
+                resourceType: descriptor.resourceType,
+                filter: combineFilters(descriptor.filter, selected.filter),
+                order: descriptor.order,
+                resourceGroups: descriptor.resourceGroups,
+              }}
+              fetchKey={fetchKey}
+              panelId={panelId ? `${panelId}:group` : undefined}
+            />
+          ) : null}
+        </BAIModal>
+      </BAIUnmountAfterClose>
     </PanelFrame>
   );
 };
@@ -897,7 +937,9 @@ export const ResourceChartContent: React.FC<{
   fetchKey?: string;
   /** The time a line's buckets end at. */
   now: number;
-}> = ({ descriptor, fetchKey, now }) => {
+  /** Makes a donut's legend rows buttons that report their group; left out in the panel modal's preview. */
+  onSelectCount?: (count: ChartCount, label: string) => void;
+}> = ({ descriptor, fetchKey, now, onSelectCount }) => {
   'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
@@ -1005,6 +1047,14 @@ export const ResourceChartContent: React.FC<{
             })),
           )}
           isPie={chart.type === 'pie'}
+          onRowClick={
+            onSelectCount
+              ? (key) => {
+                  const point = points.find(({ count }) => count.key === key);
+                  if (point) onSelectCount(point.count, point.count.label(t));
+                }
+              : undefined
+          }
         />
       </ChartBox>
     ) : chart.type === 'radar' ? (

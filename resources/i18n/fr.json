@@ -969,6 +969,7 @@
       "ResourcePresets": "Préréglages de ressources",
       "ResourcePresetsTooltip": "Indique si chaque préréglage peut démarrer maintenant dans ce groupe de ressources.",
       "Resources": "Ressources",
+      "RowsOfGroup": "{{title}} : {{group}}",
       "Running": "En cours",
       "SchedulingFailures": "Échecs de planification",
       "SchedulingFailuresTooltip": "Tentatives de planification dans tout le cluster qui n'ont pas placé de session sur la période de la carte, par résultat, les plus récentes en premier. L'historique du planificateur n'est pas séparé par domaine.",

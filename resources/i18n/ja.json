@@ -969,6 +969,7 @@
       "ResourcePresets": "リソースプリセット",
       "ResourcePresetsTooltip": "各プリセットをこのリソースグループで今すぐ開始できるかを表示します。",
       "Resources": "リソース",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "実行中",
       "SchedulingFailures": "スケジューリングの失敗",
       "SchedulingFailuresTooltip": "カードの期間中にクラスター全体でセッションを配置できなかったスケジューリング試行を、結果別に新しい順で表示します。スケジューラーの履歴はドメイン別に分かれていません。",

@@ -956,6 +956,7 @@
       "ResourcePresets": "Resource Presets",
       "ResourcePresetsTooltip": "Shows whether each preset can start right now in this resource group.",
       "Resources": "Resources",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Running",
       "SchedulingFailures": "Scheduling Failures",
       "SchedulingFailuresTooltip": "Scheduling attempts in the whole cluster that did not place a session in the card's time range, by result, newest first. The scheduler's history is not split by domain.",

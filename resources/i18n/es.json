@@ -969,6 +969,7 @@
       "ResourcePresets": "Ajustes predefinidos de recursos",
       "ResourcePresetsTooltip": "Muestra si cada preajuste puede iniciarse ahora en este grupo de recursos.",
       "Resources": "Recursos",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "En ejecución",
       "SchedulingFailures": "Fallos de programación",
       "SchedulingFailuresTooltip": "Intentos de programación en todo el clúster que no colocaron una sesión en el periodo de la tarjeta, por resultado, los más recientes primero. El historial del planificador no se divide por dominio.",

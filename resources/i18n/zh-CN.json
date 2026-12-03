@@ -969,6 +969,7 @@
       "ResourcePresets": "资源预设",
       "ResourcePresetsTooltip": "显示每个预设当前能否在此资源组中立即启动。",
       "Resources": "资源",
+      "RowsOfGroup": "{{title}}：{{group}}",
       "Running": "运行中",
       "SchedulingFailures": "调度失败",
       "SchedulingFailuresTooltip": "卡片时间范围内整个集群中未能放置会话的调度尝试，按结果显示，最新的在前。调度器历史不按域区分。",

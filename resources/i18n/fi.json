@@ -969,6 +969,7 @@
       "ResourcePresets": "Resurssiesiasetukset",
       "ResourcePresetsTooltip": "Näyttää, voiko kunkin esiasetuksen käynnistää nyt tässä resurssiryhmässä.",
       "Resources": "Resurssit",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Käynnissä",
       "SchedulingFailures": "Ajoitusvirheet",
       "SchedulingFailuresTooltip": "Koko klusterin ajoitusyritykset, jotka eivät sijoittaneet istuntoa kortin aikavälillä, tuloksen mukaan, uusimmat ensin. Ajoittajan historiaa ei jaeta toimialueittain.",

@@ -969,6 +969,7 @@
       "ResourcePresets": "Preset di risorse",
       "ResourcePresetsTooltip": "Indica se ogni preset può avviarsi ora in questo gruppo di risorse.",
       "Resources": "Risorse",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "In esecuzione",
       "SchedulingFailures": "Errori di pianificazione",
       "SchedulingFailuresTooltip": "Tentativi di pianificazione nell'intero cluster che non hanno collocato una sessione nel periodo della scheda, per risultato, i più recenti prima. La cronologia dello scheduler non è divisa per dominio.",

@@ -969,6 +969,7 @@
       "ResourcePresets": "Cấu hình tài nguyên đặt sẵn",
       "ResourcePresetsTooltip": "Cho biết mỗi preset có thể khởi động ngay trong nhóm tài nguyên này hay không.",
       "Resources": "Tài nguyên",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Đang chạy",
       "SchedulingFailures": "Lỗi lập lịch",
       "SchedulingFailuresTooltip": "Các lần thử lập lịch trên toàn cụm không đặt được phiên trong khoảng thời gian của thẻ, theo kết quả, mới nhất trước. Lịch sử bộ lập lịch không chia theo miền.",

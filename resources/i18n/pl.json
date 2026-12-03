@@ -969,6 +969,7 @@
       "ResourcePresets": "Ustawienia zasobów",
       "ResourcePresetsTooltip": "Pokazuje, czy każdy szablon może teraz wystartować w tej grupie zasobów.",
       "Resources": "Zasoby",
+      "RowsOfGroup": "{{title}}: {{group}}",
       "Running": "Uruchomione",
       "SchedulingFailures": "Błędy planowania",
       "SchedulingFailuresTooltip": "Próby planowania w całym klastrze, które nie umieściły sesji w zakresie czasu karty, według wyniku, najnowsze najpierw. Historia planisty nie jest dzielona według domen.",
