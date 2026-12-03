@@ -45,17 +45,8 @@ const isLoadableLanguage = (
 ): lang is keyof typeof buiLocaleLoaders =>
   Object.prototype.hasOwnProperty.call(buiLocaleLoaders, lang);
 
-// `use()` reads a settled promise's `status` / `value` without suspending.
-type TrackedLocale = Promise<BAILocale> & {
-  status?: 'fulfilled';
-  value?: BAILocale;
-};
-
-const settle = (promise: TrackedLocale, locale: BAILocale) =>
-  Object.assign(promise, { status: 'fulfilled' as const, value: locale });
-
-const pendingLocales = new Map<string, TrackedLocale>([
-  ['en', settle(Promise.resolve(en_US), en_US)],
+const pendingLocales = new Map<string, Promise<BAILocale>>([
+  ['en', Promise.resolve(en_US)],
 ]);
 
 /**
@@ -65,21 +56,16 @@ const pendingLocales = new Map<string, TrackedLocale>([
 export const loadBuiLocale = (lang: string): Promise<BAILocale> => {
   const cached = pendingLocales.get(lang);
   if (cached) return cached;
-  const pending: TrackedLocale = (
+  const pending = (
     isLoadableLanguage(lang)
       ? loadBAILocale(lang, buiLocaleLoaders[lang])
       : Promise.resolve(en_US)
-  )
-    .catch(() => en_US)
-    .then((locale) => {
-      settle(pending, locale);
-      return locale;
-    });
+  ).catch(() => en_US);
   pendingLocales.set(lang, pending);
   return pending;
 };
 
-/** The BUI locale for `lang`; suspends only while its chunk is still loading. */
+/** The BUI locale for `lang`, read through `use()` on every render. */
 export const useBuiLocale = (lang: string): BAILocale =>
   use(loadBuiLocale(lang));
 

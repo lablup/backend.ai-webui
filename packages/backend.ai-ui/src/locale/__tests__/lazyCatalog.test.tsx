@@ -3,7 +3,7 @@ import { BAIConfigProvider } from '../../components/provider/BAIConfigProvider';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import pl from '../pl.json';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { Suspense } from 'react';
+import { Suspense, startTransition, useLayoutEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -117,23 +117,39 @@ describe('BUI lazy locale catalogs', () => {
     }
   });
 
-  it('BAIConfigProvider renders a loaded catalog without suspending', async () => {
-    await loadBAILanguage('de');
+  it('BAIConfigProvider mounts and switches loaded catalogs without the fallback', async () => {
+    await Promise.all(['de', 'fr'].map(loadBAILanguage));
+    const actEnvironment = reactGlobal.IS_REACT_ACT_ENVIRONMENT;
+    reactGlobal.IS_REACT_ACT_ENVIRONMENT = false;
     const container = document.createElement('div');
     const root = createRoot(container);
+    let fallbacks = 0;
+    const Fallback = () => {
+      useLayoutEffect(() => {
+        fallbacks += 1;
+      }, []);
+      return <span>loading</span>;
+    };
+    const tree = (lang: string) => (
+      <Suspense fallback={<Fallback />}>
+        <BAIConfigProvider locale={{ lang }}>
+          <span>{`done:${lang}`}</span>
+        </BAIConfigProvider>
+      </Suspense>
+    );
     try {
-      flushSync(() =>
-        root.render(
-          <Suspense fallback={<span>loading</span>}>
-            <BAIConfigProvider locale={{ lang: 'de' }}>
-              <span>done</span>
-            </BAIConfigProvider>
-          </Suspense>,
-        ),
-      );
-      expect(container).toHaveTextContent('done');
+      root.render(tree('en'));
+      await waitFor(() => expect(container).toHaveTextContent('done:en'));
+      for (const lang of ['de', 'fr', 'en', 'de']) {
+        startTransition(() => root.render(tree(lang)));
+        await waitFor(() =>
+          expect(container).toHaveTextContent(`done:${lang}`),
+        );
+      }
+      expect(fallbacks).toBe(0);
     } finally {
       flushSync(() => root.unmount());
+      reactGlobal.IS_REACT_ACT_ENVIRONMENT = actEnvironment;
     }
   });
 });

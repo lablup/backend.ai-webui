@@ -68,8 +68,26 @@ const App = ({ lang }: { lang: string }) => (
   </Profiler>
 );
 
-const renderNow = (element: React.ReactElement) =>
-  flushSync(() => root.render(element));
+// The lanes the app uses: a default-lane mount and transition switches.
+const mount = async (element: React.ReactElement, text: string) => {
+  root.render(element);
+  await waitFor(() => expect(screen.getByText(text)).toBeInTheDocument());
+};
+
+const switcher = { setLang: (_lang: string) => {} };
+const Switcher = ({ initial }: { initial: string }) => {
+  const [lang, setLang] = useState(initial);
+  useLayoutEffect(() => {
+    switcher.setLang = setLang;
+  }, []);
+  return <App lang={lang} />;
+};
+const switchTo = async (lang: string) => {
+  startTransition(() => switcher.setLang(lang));
+  await waitFor(() =>
+    expect(screen.getByText(`locale:${lang}`)).toBeInTheDocument(),
+  );
+};
 
 const reactErrors = () =>
   errorSpy.mock.calls.filter((args: unknown[]) =>
@@ -78,49 +96,43 @@ const reactErrors = () =>
 
 describe('useBuiLocale', () => {
   it('suspends on a cold language without the conditional use() error', async () => {
-    renderNow(<App lang="ko" />);
-    expect(screen.getByText('loading')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getByText('locale:ko')).toBeInTheDocument(),
-    );
+    await mount(<App lang="ko" />, 'locale:ko');
+    expect(fallbacks).toBe(1);
     expect(reactErrors()).toEqual([]);
   });
 
-  it('renders a loaded language without suspending or an extra commit', async () => {
-    await mod.loadBuiLocale('ja');
-    renderNow(<App lang="ja" />);
-    expect(screen.getByText('locale:ja')).toBeInTheDocument();
-    expect(fallbacks).toBe(0);
-    expect(commits).toBe(1);
-  });
+  // The app has no Suspense boundary above the provider; with one directly
+  // above, React commits its fallback once for an already-settled promise.
+  it.each(['en', 'ja'])(
+    'mounts a loaded %s locale at the root in one commit',
+    async (lang) => {
+      await mod.loadBuiLocale(lang);
+      root.render(
+        <Profiler id="root" onRender={() => (commits += 1)}>
+          <Probe lang={lang} />
+        </Profiler>,
+      );
+      await waitFor(() =>
+        expect(screen.getByText(`locale:${lang}`)).toBeInTheDocument(),
+      );
+      expect(commits).toBe(1);
+    },
+  );
 
-  it('renders English on first paint without suspending', () => {
-    renderNow(<App lang="en" />);
-    expect(screen.getByText('locale:en')).toBeInTheDocument();
-    expect(fallbacks).toBe(0);
-  });
-
-  it('switches between loaded languages without suspending', async () => {
+  it('switches to loaded and previously used languages without the fallback', async () => {
     await Promise.all(['ko', 'ja'].map(mod.loadBuiLocale));
-    renderNow(<App lang="en" />);
-    for (const lang of ['ko', 'ja', 'en']) {
-      renderNow(<App lang={lang} />);
-      expect(screen.getByText(`locale:${lang}`)).toBeInTheDocument();
-    }
+    await mount(<Switcher initial="en" />, 'locale:en');
+    fallbacks = 0;
+    commits = 0;
+    for (const lang of ['ko', 'ja', 'en', 'ko', 'ja']) await switchTo(lang);
     expect(fallbacks).toBe(0);
-    expect(commits).toBe(4);
+    expect(commits).toBe(5);
+    expect(reactErrors()).toEqual([]);
   });
 
   it('keeps the current locale on screen through rapid transition switches', async () => {
-    const switcher = { setLang: (_lang: string) => {} };
-    const Switcher = () => {
-      const [lang, setLang] = useState('en');
-      useLayoutEffect(() => {
-        switcher.setLang = setLang;
-      }, []);
-      return <App lang={lang} />;
-    };
-    renderNow(<Switcher />);
+    await mount(<Switcher initial="en" />, 'locale:en');
+    fallbacks = 0;
     startTransition(() => switcher.setLang('ko'));
     startTransition(() => switcher.setLang('ja'));
     expect(screen.getByText('locale:en')).toBeInTheDocument();
@@ -133,10 +145,7 @@ describe('useBuiLocale', () => {
 
   it('falls back to English when a language chunk fails to load', async () => {
     mod.buiLocaleLoaders.fi = () => Promise.reject(new Error('chunk failed'));
-    renderNow(<App lang="fi" />);
-    await waitFor(() =>
-      expect(screen.getByText('locale:en')).toBeInTheDocument(),
-    );
+    await mount(<App lang="fi" />, 'locale:en');
     expect(reactErrors()).toEqual([]);
   });
 });

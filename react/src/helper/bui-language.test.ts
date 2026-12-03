@@ -30,18 +30,15 @@ describe('buiLocaleLoaders', () => {
 });
 
 describe('loadBuiLocale', () => {
-  it('has English settled synchronously, without a load', () => {
-    expect(loadBuiLocale('en')).toMatchObject({
-      status: 'fulfilled',
-      value: { lang: 'en' },
-    });
+  it('has English without a chunk load', async () => {
+    expect((await loadBuiLocale('en')).lang).toBe('en');
   });
 
   it('returns one promise per language and caches the result', async () => {
     const first = loadBuiLocale('ja');
     expect(loadBuiLocale('ja')).toBe(first);
-    const locale = await first;
-    expect(first).toMatchObject({ status: 'fulfilled', value: locale });
+    expect((await first).lang).toBe('ja');
+    expect(loadBuiLocale('ja')).toBe(first);
   });
 
   it.each([

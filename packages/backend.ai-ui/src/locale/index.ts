@@ -73,14 +73,12 @@ export const i18n: I18nInstance = createInstance({
 
 i18n.use(lazyCatalogBackend).use(initReactI18next).init();
 
-// `use()` reads a settled promise's `status` without suspending.
-type LanguageLoad = Promise<void> & { status?: 'fulfilled' };
+const languageLoads = new Map<string, Promise<void>>();
 
-const languageLoads = new Map<string, LanguageLoad>();
-
-const isCatalogLoaded = (lng: string) =>
-  i18n.hasResourceBundle(lng, NAMESPACE) &&
-  i18n.hasResourceBundle('en', NAMESPACE);
+// A promise tagged as settled is one React's `use()` reads without suspending,
+// so a loaded catalog keeps rendering synchronously under the unconditional use().
+const markLoaded = (promise: Promise<void>) =>
+  Object.assign(promise, { status: 'fulfilled' as const });
 
 /**
  * Loads BUI's catalog for `lng` without switching to it. One promise per
@@ -89,16 +87,17 @@ const isCatalogLoaded = (lng: string) =>
 export const loadBAILanguage = (lng: string): Promise<void> => {
   let pending = languageLoads.get(lng);
   if (!pending) {
-    if (isCatalogLoaded(lng)) {
-      pending = Object.assign(Promise.resolve(), {
-        status: 'fulfilled' as const,
-      });
+    if (
+      i18n.hasResourceBundle(lng, NAMESPACE) &&
+      i18n.hasResourceBundle('en', NAMESPACE)
+    ) {
+      pending = markLoaded(Promise.resolve());
     } else {
       // `en` is the fallback, so a missing key never shows as its raw name.
-      const load: LanguageLoad = i18n
+      const load = i18n
         .loadLanguages(lng === 'en' ? lng : [lng, 'en'])
         .then(() => {
-          load.status = 'fulfilled';
+          markLoaded(load);
         });
       pending = load;
     }
