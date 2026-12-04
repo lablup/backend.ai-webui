@@ -14,7 +14,6 @@ import {
 } from '../__generated__/ModelCardSelectQuery.graphql';
 import { ModelCardSelectValueQuery } from '../__generated__/ModelCardSelectValueQuery.graphql';
 import { useModelStoreProject } from '../hooks/useModelStoreProject';
-import { useLazyPaginatedQuery } from '../hooks/usePaginatedQuery';
 import ModelBrandIcon from './ModelBrandIcon';
 import {
   BAIComplexSelect,
@@ -23,6 +22,7 @@ import {
   type BAIComplexSelectOption,
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';

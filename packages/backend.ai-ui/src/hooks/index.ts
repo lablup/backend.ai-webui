@@ -126,6 +126,7 @@ export {
 } from './useBAILogger';
 export type { LoggerPlugin, LogContext, BAILogger } from './useBAILogger';
 export { useEventNotStable } from './useEventNotStable';
+export { useLazyPaginatedQuery } from './usePaginatedQuery';
 export {
   default as useBAIInteractiveLogin,
   BAI_INTERACTIVE_LOGIN_DEFAULT_TIMEOUT_MS,
