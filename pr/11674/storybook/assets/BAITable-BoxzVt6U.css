@@ -1,0 +1,1 @@
+@layer components{.bai-table-column-drag{-webkit-user-select:none;user-select:none}th[data-bai-column-dragging]{opacity:.5}th[data-bai-column-drop=before]{box-shadow:inset 2px 0 0 var(--color-accent)}th[data-bai-column-drop=after]{box-shadow:inset -2px 0 0 var(--color-accent)}html[data-bai-column-drag-active],html[data-bai-column-drag-active] *{cursor:grabbing!important}}
