@@ -32,6 +32,7 @@ import {
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import {
   EMPTY_MODEL_SEED,
+  mergeURLFormValues,
   modelDefinitionToFormValue,
   resourceSlotsToFormValue,
   restoreBlankedEnvironValues,
@@ -406,7 +407,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           }
         }
         imageV2 {
-          id
+          entityId
         }
         deployment {
           metadata {
@@ -652,15 +653,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       // Create mode: merge URL-synced values on top of defaults so a
       // half-filled form survives a reload.
       form.resetFields();
-      // A list in the URL replaces the default one instead of merging by index,
-      // so an entry removed from a revision-seeded list stays removed.
-      const merged = _.mergeWith(
-        {},
-        initialValues,
-        formValuesFromURL,
-        (_objValue: unknown, srcValue: unknown) =>
-          Array.isArray(srcValue) ? srcValue : undefined,
-      );
+      const merged = mergeURLFormValues(initialValues, formValuesFromURL);
       form.setFieldsValue({
         ...merged,
         environ: restoreBlankedEnvironValues(

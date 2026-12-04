@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5cf568ca53b89f3da38ec9655fd549be>>
+ * @generated SignedSource<<9c22ba9b06549e2146ee26ab12fd5a95>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -603,6 +603,13 @@ return {
                 "name": "imageV2",
                 "plural": false,
                 "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "entityId",
+                    "storageKey": null
+                  },
                   (v2/*: any*/)
                 ],
                 "storageKey": null
@@ -615,12 +622,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b60a5e40f4fb7013288bc8d2fd55b1eb",
+    "cacheID": "129a0fcfb3044d47ce8fbf193d4dcb85",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSourceRevisionQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: ID!\n  $skip: Boolean!\n) {\n  revision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      metadata {\n        name\n      }\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {\n  revisionNumber\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command @since(version: \"26.7.0\")\n        startCommand\n        shell @since(version: \"26.7.0\")\n        port\n        healthCheck {\n          enable\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n      }\n    }\n  }\n  imageV2 {\n    id\n  }\n  deployment {\n    metadata {\n      name\n    }\n    networkAccess {\n      openToPublic\n    }\n    replicaState {\n      replicaCount @since(version: \"26.10.0\")\n      desiredReplicaCount\n    }\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: ID!\n  $skip: Boolean!\n) {\n  revision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      metadata {\n        name\n      }\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {\n  revisionNumber\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command @since(version: \"26.7.0\")\n        startCommand\n        shell @since(version: \"26.7.0\")\n        port\n        healthCheck {\n          enable\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n      }\n    }\n  }\n  imageV2 {\n    entityId\n    id\n  }\n  deployment {\n    metadata {\n      name\n    }\n    networkAccess {\n      openToPublic\n    }\n    replicaState {\n      replicaCount @since(version: \"26.10.0\")\n      desiredReplicaCount\n    }\n    id\n  }\n}\n"
   }
 };
 })();

@@ -30,6 +30,7 @@ import {
   BAIAlert,
   BAIFlex,
   convertToUUID,
+  isValidUUID,
   toGlobalId,
   useBAILogger,
   useMutationWithPromise,
@@ -246,6 +247,9 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     parseAsString,
   );
   const sourceRevisionId = presetId ? null : sourceRevisionIdParam;
+  // `toGlobalId` (btoa) throws on non-Latin1 input; a malformed id is "not found".
+  const sourceRevisionUUID =
+    sourceRevisionId && isValidUUID(sourceRevisionId) ? sourceRevisionId : null;
   const { revision: sourceRevision } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageSourceRevisionQuery>(
       graphql`
@@ -267,12 +271,12 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       `,
       {
         // The URL carries the revision UUID; `revision(id:)` takes a global ID.
-        id: sourceRevisionId
-          ? toGlobalId('ModelRevision', sourceRevisionId)
+        id: sourceRevisionUUID
+          ? toGlobalId('ModelRevision', sourceRevisionUUID)
           : '',
-        skip: !sourceRevisionId,
+        skip: !sourceRevisionUUID,
       },
-      { fetchPolicy: sourceRevisionId ? 'store-and-network' : 'store-only' },
+      { fetchPolicy: sourceRevisionUUID ? 'store-and-network' : 'store-only' },
     );
 
   const { runtimeVariants } =

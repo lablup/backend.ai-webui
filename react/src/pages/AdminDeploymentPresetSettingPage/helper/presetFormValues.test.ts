@@ -3,6 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
+  EMPTY_MODEL_SEED,
+  mergeURLFormValues,
   modelDefinitionToFormValue,
   resourceSlotsToFormValue,
   restoreBlankedEnvironValues,
@@ -14,7 +16,7 @@ const IMAGE_UUID = '11111111-2222-3333-4444-555555555555';
 
 const revision: RevisionPresetSource = {
   revisionNumber: 3,
-  imageV2: { id: btoa(`ImageV2:${IMAGE_UUID}`) },
+  imageV2: { entityId: IMAGE_UUID },
   clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
   resourceConfig: {
     resourceOpts: { entries: [{ name: 'shmem', value: '1g' }] },
@@ -146,6 +148,14 @@ describe('revisionToPresetFormValues', () => {
     ).toBe(5);
   });
 
+  it('does not seed a replica count below the field minimum', () => {
+    expect(
+      revisionToPresetFormValues({
+        deployment: { replicaState: { replicaCount: 0 } },
+      }).replicaCount,
+    ).toBe(undefined);
+  });
+
   it('leaves the name empty when the deployment is not resolvable', () => {
     expect(revisionToPresetFormValues({ revisionNumber: 1 }).name).toBe(
       undefined,
@@ -171,5 +181,59 @@ describe('restoreBlankedEnvironValues', () => {
       { variable: 'OTHER', value: '' },
     ];
     expect(restoreBlankedEnvironValues(environ, source)).toEqual(environ);
+  });
+});
+
+describe('mergeURLFormValues', () => {
+  it('replaces a list with the one from the URL', () => {
+    expect(
+      mergeURLFormValues(
+        {
+          environ: [
+            { variable: 'A', value: '1' },
+            { variable: 'B', value: '2' },
+          ],
+        },
+        { environ: [{ variable: 'B', value: '' }] },
+      ).environ,
+    ).toEqual([{ variable: 'B', value: '' }]);
+  });
+
+  it('keeps seeded model fields the URL copy lacks', () => {
+    const merged = mergeURLFormValues(
+      { modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] } },
+      { modelDefinition: { models: [{ service: { preStartActions: [] } }] } },
+    );
+    expect(merged.modelDefinition.models[0].service).toEqual({
+      ...EMPTY_MODEL_SEED.service,
+      preStartActions: [],
+    });
+  });
+
+  it('replaces a list nested in the model', () => {
+    const merged = mergeURLFormValues(
+      {
+        modelDefinition: {
+          models: [
+            {
+              service: {
+                preStartActions: [
+                  { action: 'a', args: '{}' },
+                  { action: 'b', args: '{}' },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      {
+        modelDefinition: {
+          models: [{ service: { preStartActions: [{ action: 'b' }] } }],
+        },
+      },
+    );
+    expect(merged.modelDefinition.models[0].service.preStartActions).toEqual([
+      { action: 'b' },
+    ]);
   });
 });

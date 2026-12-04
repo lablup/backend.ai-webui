@@ -11,7 +11,7 @@ import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
-import { toLocalId } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
 
@@ -58,7 +58,7 @@ export interface ModelConfigSource {
 
 export interface RevisionPresetSource {
   readonly revisionNumber?: Maybe<number>;
-  readonly imageV2?: Maybe<{ readonly id: string }>;
+  readonly imageV2?: Maybe<{ readonly entityId: string }>;
   readonly clusterConfig?: Maybe<{
     readonly mode: string;
     readonly size: number;
@@ -218,14 +218,15 @@ export const revisionToPresetFormValues = (
     revision.revisionNumber != null ? `-rev${revision.revisionNumber}` : '';
   const clusterMode = revision.clusterConfig?.mode;
   const replicaState = revision.deployment?.replicaState;
+  const replicaCount =
+    replicaState?.replicaCount ?? replicaState?.desiredReplicaCount;
   return {
     // Preset names reject whitespace.
     name: deploymentName
       ? `${deploymentName.trim().replace(/\s+/g, '-')}${suffix}`
       : undefined,
     runtimeVariantId: revision.modelRuntimeConfig?.runtimeVariantId,
-    // The image select holds the image UUID; `ImageV2.entityId` is 26.9.0+.
-    imageId: revision.imageV2?.id ? toLocalId(revision.imageV2.id) : undefined,
+    imageId: revision.imageV2?.entityId ?? undefined,
     clusterMode:
       clusterMode === 'SINGLE_NODE' || clusterMode === 'MULTI_NODE'
         ? clusterMode
@@ -243,10 +244,9 @@ export const revisionToPresetFormValues = (
         value: o.value,
       })) ?? [],
     openToPublic: revision.deployment?.networkAccess?.openToPublic ?? undefined,
+    // A deployment can be scaled to 0; the preset's Replicas field starts at 1.
     replicaCount:
-      replicaState?.replicaCount ??
-      replicaState?.desiredReplicaCount ??
-      undefined,
+      replicaCount != null && replicaCount >= 1 ? replicaCount : undefined,
     modelDefinition: modelDefinitionToFormValue(
       revision.modelDefinition?.models,
     ),
@@ -270,3 +270,21 @@ export const restoreBlankedEnvironValues = (
       : e,
   );
 };
+
+/**
+ * Create-mode URL restore. A list from the URL replaces the default one, so an
+ * entry removed from a seeded list stays removed. `modelDefinition.models` is a
+ * fixed single-model tuple whose URL copy holds only the mounted fields, so it
+ * merges by index and keeps the seeded fields the URL lacks.
+ */
+export const mergeURLFormValues = <TInitial extends object, TFromURL>(
+  initialValues: TInitial,
+  formValuesFromURL: TFromURL,
+): TInitial & TFromURL =>
+  _.mergeWith(
+    {},
+    initialValues,
+    formValuesFromURL,
+    (_objValue: unknown, srcValue: unknown, key: string) =>
+      Array.isArray(srcValue) && key !== 'models' ? srcValue : undefined,
+  );

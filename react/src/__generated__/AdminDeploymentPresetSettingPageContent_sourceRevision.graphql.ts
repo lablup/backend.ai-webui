@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<72e3a9ca1fb70aa8203e6b651984b775>>
+ * @generated SignedSource<<a6927ab05e715b1e0c3014224707da66>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -29,7 +29,7 @@ export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
     };
   } | null | undefined;
   readonly imageV2: {
-    readonly id: string;
+    readonly entityId: string;
   } | null | undefined;
   readonly modelDefinition: {
     readonly models: ReadonlyArray<{
@@ -520,7 +520,7 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "id",
+          "name": "entityId",
           "storageKey": null
         }
       ],
@@ -598,6 +598,6 @@ return {
 };
 })();
 
-(node as any).hash = "6051ec2e5ecba57ae1d353d5200e76b3";
+(node as any).hash = "656db1ff72d2fd1de9d73d2f0bde63ef";
 
 export default node;
