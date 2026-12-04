@@ -103,7 +103,7 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             deploymentId={deploymentId}
             style={
               deploymentId
-                ? { width: 'fit-content', minWidth: 140 }
+                ? { width: 'fit-content' }
                 : { width: shrinkControlSize ? '100%' : '200px' }
             }
           />
