@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ProjectStartRedirect } from './legacyRedirects';
+import { ProjectScopedRedirect, ProjectStartRedirect } from './legacyRedirects';
 import { render, screen } from '@testing-library/react';
 import {
   Outlet,
@@ -21,10 +21,20 @@ vi.mock('./hooks', async (importOriginal) => {
   };
 });
 
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('./hooks/useRouteScope', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./hooks/useRouteScope')>()),
+  useActiveProjectName: () => 'team-nlp',
+}));
+
 const LocationProbe = () => {
   const location = useLocation();
   return (
-    <div data-testid="location">{`${location.pathname}${location.search}`}</div>
+    <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>
   );
 };
 
@@ -42,6 +52,16 @@ const renderAt = (initialEntry: string) => {
           {
             path: '/project/:projectName/start',
             element: <ProjectStartRedirect />,
+          },
+          {
+            path: '/deployments/:deploymentId',
+            element: (
+              <ProjectScopedRedirect
+                scope="project"
+                featureKey="deployments"
+                options={{ param: 'deploymentId' }}
+              />
+            ),
           },
           { path: '*', element: null },
         ],
@@ -69,6 +89,15 @@ describe('the retired Start page redirects', () => {
     renderAt('/project/team-nlp/start?owner/repo/nb.ipynb');
     expect(await screen.findByTestId('location')).toHaveTextContent(
       '/project/team-nlp/dashboard?owner/repo/nb.ipynb',
+    );
+  });
+});
+
+describe('project-scoped legacy redirects', () => {
+  it('keeps the section hash of a deployment deep link', async () => {
+    renderAt('/deployments/dep-1#access-tokens');
+    expect(await screen.findByTestId('location')).toHaveTextContent(
+      '/project/team-nlp/deployments/dep-1#access-tokens',
     );
   });
 });
