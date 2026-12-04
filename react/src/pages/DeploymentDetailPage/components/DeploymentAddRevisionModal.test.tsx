@@ -138,7 +138,8 @@ vi.mock('../../../components/FolderCreateModal', async () => {
       React.createElement('div', {
         'data-testid': 'mock-folder-create-modal',
         'data-project-id': props.project?.id ?? '',
-        'data-locked-project-reason': props.lockedProjectReason ?? '',
+        'data-show-project-select': String(!!props.showProjectSelect),
+        'data-project-select-tooltip': props.projectSelectTooltip ?? '',
       }),
   };
 });
@@ -311,8 +312,8 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
       'deployment-project-id',
     );
     expect(screen.getByTestId('mock-folder-create-modal')).toHaveAttribute(
-      'data-locked-project-reason',
-      '',
+      'data-show-project-select',
+      'false',
     );
   });
 
@@ -321,10 +322,12 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
     mockRouteScope = 'admin';
     try {
       renderModal(DEPLOYMENT_METADATA);
-      expect(
-        await screen.findByTestId('mock-folder-create-modal'),
-      ).toHaveAttribute(
-        'data-locked-project-reason',
+      const folderCreate = await screen.findByTestId(
+        'mock-folder-create-modal',
+      );
+      expect(folderCreate).toHaveAttribute('data-show-project-select', 'true');
+      expect(folderCreate).toHaveAttribute(
+        'data-project-select-tooltip',
         'data.folders.TargetProjectFixedToDeployment',
       );
     } finally {

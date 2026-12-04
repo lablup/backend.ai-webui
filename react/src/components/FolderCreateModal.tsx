@@ -91,19 +91,17 @@ export interface FolderCreateModalProps extends Omit<
    *
    * Every folder is created as a project folder of this project.
    *
-   * - Non-null: the folder is created in exactly this project; no editable
-   *   selector is rendered (see `lockedProjectReason`).
+   * - Non-null: the folder is created in exactly this project; the selector
+   *   is hidden unless `showProjectSelect` is set, and is never editable.
    * - `null` ("no ambient project context", e.g. super-admin pages): a
    *   required in-modal project selector is rendered and the mutation
    *   targets the project chosen there.
    */
   project: ProjectContextOrNull;
-  /**
-   * With a non-null `project`, show it in a disabled project selector with
-   * this text as the reason it cannot change (e.g. the admin console's
-   * revision flow, which creates folders in the deployment's project).
-   */
-  lockedProjectReason?: React.ReactNode;
+  /** With a non-null `project`, show it in a disabled project selector. */
+  showProjectSelect?: boolean;
+  /** Help text on the project selector's label; ignored while it is hidden. */
+  projectSelectTooltip?: React.ReactNode;
   initialValidate?: boolean;
   initialValues?: Partial<FolderCreateFormItemsType>;
   /**
@@ -125,7 +123,8 @@ export interface FolderCreateModalProps extends Omit<
 const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   onRequestClose,
   project,
-  lockedProjectReason,
+  showProjectSelect = false,
+  projectSelectTooltip,
   initialValidate = false,
   initialValues: initialValuesFromProps = {},
   folderType,
@@ -149,6 +148,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     null,
   );
   const effectiveProject = project ?? selectedProject;
+  const isProjectSelectVisible = project === null || showProjectSelect;
 
   const { personalProject } = useAccessibleProjects();
   // A general project's folders are visible to its members; the model-store
@@ -526,63 +526,67 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             // labels against the control column. Measurements: QA-FINDINGS Q-26.
             labelAlign="left"
           >
-            {project === null && (
+            {isProjectSelectVisible && (
               <>
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
-                  name={'group'}
+                  // A fixed project keeps the hidden `group` item below.
+                  name={project === null ? 'group' : undefined}
                   layout="horizontal"
                   required
-                  rules={[
-                    {
-                      required: true,
-                      message: t('data.folders.TargetProjectRequired'),
-                    },
-                  ]}
+                  tooltip={projectSelectTooltip}
+                  rules={
+                    project === null
+                      ? [
+                          {
+                            required: true,
+                            message: t('data.folders.TargetProjectRequired'),
+                          },
+                        ]
+                      : undefined
+                  }
                 >
-                  {/* The Suspense boundary swallows BAIFormItem's injected
-                    props, so the field value is written explicitly. */}
-                  <Suspense fallback={<BAISelect loading disabled />}>
-                    <ProjectSelectForAdminPage
-                      data-testid="folder-create-project-select"
-                      domain={baiClient._config.domainName}
-                      onSelectProject={(projectInfo) => {
-                        setSelectedProject({
-                          id: projectInfo.projectId,
-                          name: projectInfo.projectName,
-                        });
-                        formRef.current?.setFieldValue(
-                          'group',
-                          projectInfo.projectId,
-                        );
-                        formRef.current?.validateFields(['group']);
-                      }}
+                  {project ? (
+                    // A static option: the domain's project list has no
+                    // personal or other-domain project to resolve the name.
+                    <BAISelect
+                      data-testid="folder-create-locked-project-select"
+                      aria-label={t('data.folders.TargetProject')}
+                      disabled
+                      disabledMessage={
+                        typeof projectSelectTooltip === 'string'
+                          ? projectSelectTooltip
+                          : undefined
+                      }
+                      value={project.id}
+                      options={[{ value: project.id, label: project.name }]}
                     />
-                  </Suspense>
+                  ) : (
+                    // The Suspense boundary swallows BAIFormItem's injected
+                    // props, so the field value is written explicitly.
+                    <Suspense fallback={<BAISelect loading disabled />}>
+                      <ProjectSelectForAdminPage
+                        data-testid="folder-create-project-select"
+                        domain={baiClient._config.domainName}
+                        onSelectProject={(projectInfo) => {
+                          setSelectedProject({
+                            id: projectInfo.projectId,
+                            name: projectInfo.projectName,
+                          });
+                          formRef.current?.setFieldValue(
+                            'group',
+                            projectInfo.projectId,
+                          );
+                          formRef.current?.validateFields(['group']);
+                        }}
+                      />
+                    </Suspense>
+                  )}
                 </BAIFormItem>
                 {/* Match the 24px bottom margin form items carry (FR-3441). */}
                 <Divider style={{ marginBottom: token('--spacing-6') }} />
               </>
             )}
-            {project && lockedProjectReason ? (
-              <>
-                <BAIFormItem
-                  label={t('data.folders.TargetProject')}
-                  layout="horizontal"
-                  required
-                  extra={lockedProjectReason}
-                >
-                  <BAISelect
-                    data-testid="folder-create-locked-project-select"
-                    aria-label={t('data.folders.TargetProject')}
-                    disabled
-                    value={project.id}
-                    options={[{ value: project.id, label: project.name }]}
-                  />
-                </BAIFormItem>
-                <Divider style={{ marginBottom: token('--spacing-6') }} />
-              </>
-            ) : null}
             <BAIFormItem
               label={t('data.Foldername')}
               name={'name'}

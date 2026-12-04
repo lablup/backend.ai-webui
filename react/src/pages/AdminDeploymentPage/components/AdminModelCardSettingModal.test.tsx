@@ -73,7 +73,8 @@ vi.mock('../../../components/FolderCreateModal', async () => {
           'data-testid': 'mock-folder-created',
           type: 'button',
           'data-project-id': props.project?.id ?? '',
-          'data-locked-project-reason': props.lockedProjectReason ?? '',
+          'data-show-project-select': String(!!props.showProjectSelect),
+          'data-project-select-tooltip': props.projectSelectTooltip ?? '',
           onClick: () =>
             props.onRequestClose?.({
               id: CREATED_VFOLDER_GLOBAL_ID,
@@ -107,8 +108,9 @@ describe('AdminModelCardSettingModal model-storage folder picker', () => {
       'data-project-id',
       MODEL_STORE_PROJECT.id,
     );
+    expect(folderCreate).toHaveAttribute('data-show-project-select', 'true');
     expect(folderCreate).toHaveAttribute(
-      'data-locked-project-reason',
+      'data-project-select-tooltip',
       'data.folders.TargetProjectFixedToModelStore',
     );
   });

@@ -205,7 +205,25 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     expect(operation.request.variables.input.name).toBe('contract-folder');
   });
 
-  it('shows the fixed project in a disabled selector with the reason when `lockedProjectReason` is set', async () => {
+  it('keeps the selector hidden for a fixed project when only `projectSelectTooltip` is set', () => {
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <FolderCreateModal
+          open
+          project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+          projectSelectTooltip="locked-reason"
+          onRequestClose={vi.fn()}
+        />
+      </RelayEnvironmentProvider>,
+    );
+
+    expect(
+      screen.queryByTestId('folder-create-locked-project-select'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the fixed project in a disabled selector with a label tooltip when `showProjectSelect` is set', async () => {
     const user = userEvent.setup();
     const environment: RelayMockEnvironment = createMockEnvironment();
     render(
@@ -213,7 +231,8 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
         <FolderCreateModal
           open
           project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
-          lockedProjectReason="locked-reason"
+          showProjectSelect
+          projectSelectTooltip="locked-reason"
           onRequestClose={vi.fn()}
         />
       </RelayEnvironmentProvider>,
@@ -223,7 +242,14 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     expect(
       screen.getByTestId('folder-create-locked-project-select'),
     ).toHaveTextContent('fixed-project-name');
-    expect(screen.getByText('locked-reason')).toBeInTheDocument();
+    // The reason is a tooltip now, not helper text under the selector.
+    expect(
+      document.querySelector('.uic-form-item__extra'),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('.uic-form-item__tooltip'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('locked-reason').length).toBeGreaterThan(0);
 
     await fillFolderNameAndSubmit(user, 'locked-folder');
     await waitFor(() => {

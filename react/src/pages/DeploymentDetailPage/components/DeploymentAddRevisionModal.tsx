@@ -2768,11 +2768,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         // would write back a folder this revision cannot mount.
         open={isModelFolderCreateModalOpen && !!deploymentProject}
         project={deploymentProject}
-        lockedProjectReason={
-          isSystemAdminScope
-            ? t('data.folders.TargetProjectFixedToDeployment')
-            : undefined
-        }
+        showProjectSelect={isSystemAdminScope}
+        projectSelectTooltip={t('data.folders.TargetProjectFixedToDeployment')}
         // ADR 0044: a personal project's deployment auto-mounts on its owner.
         autoMountScopeType={
           deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL'
