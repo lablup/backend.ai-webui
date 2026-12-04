@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 interface InformationPageProps {}
 const InformationPage: React.FC<InformationPageProps> = () => {
+  'use memo';
   const { t } = useTranslation();
 
   const baiClient = useSuspendedBackendaiClient();
@@ -51,11 +52,6 @@ const InformationPage: React.FC<InformationPageProps> = () => {
 
   return (
     <BAIFlex direction="column" align="stretch" gap="lg">
-      {/* PILOT-DECISION: antd's per-Descriptions `column` breakpoint map
-          (xxl/xl/lg/md/sm/xs) has no Astryx destination (MAPPING §3.9 —
-          Astryx has no breakpoint system). MetadataList's default single-
-          column flow is adopted everywhere in this area instead (same
-          decision as tickets 16/18: "drop the column map"). */}
       <Grid columns={{ minWidth: 360, max: 2 }} gap={4}>
         <BAICard>
           <BAIMetadataList title={t('information.Core')}>
