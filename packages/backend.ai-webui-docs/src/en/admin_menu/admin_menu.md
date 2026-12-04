@@ -16,7 +16,7 @@ Superadmins land on the administration pages right after logging in, and move be
 
 ## Dashboard
 
-Superadmins have a **Dashboard** entry in the administration sidebar, showing a board of system-wide cards: **Session Status**, **Pending Sessions and Reasons**, **Session Launches**, **Agents**, **Agent Statistics**, **Deployments**, **Audit Log: Top Failure Causes**, **Failures by Entity Type**, **Audit Log**, **Total Resources in Resource Group**, **Sessions Created**, and **Folders by Usage Mode**. More cards, such as **Scheduling Failures**, **Resource Policies**, **Failed sign-ins**, **Container Registries**, **Sessions by Status**, and **Resource Allocation by Project**, can be added from the edit sidebar.
+Superadmins can view the system-wide status at a glance from **Dashboard** in the administration sidebar and freely configure which cards to display in the edit sidebar.
 
 Boards, card settings, and the refresh control work the same way as on the user [Dashboard](#dashboard).
 
@@ -1376,11 +1376,9 @@ button. The registry creation dialog contains the following fields:
 - **Project Name**: The project or namespace in the registry (required). Use the full path including namespace and project name for GitLab registries.
 - **Extra Information**: A JSON string for additional configuration needed for each registry type.
 - **SSL Verification**: Toggles whether Backend.AI verifies the registry's SSL certificate when connecting. **Enabled by default**, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.
-- **Set as Global Registry**: A toggle that, when enabled, allows access to the registry from all projects.
-- **Allowed Projects**: When **Set as Global Registry** is turned off, use this field to select the specific projects that are allowed to use the registry.
+- **Allowed Projects**: Select the projects allowed to use the registry.
 
-![](../images/container_registry_editor_modal.webp)
-<!-- TODO: Re-capture container_registry_editor_modal.webp to show the Set as Global Registry toggle and the Allowed Projects field -->
+![=520px](../images/container_registry_editor_modal.webp)
 
 
 
