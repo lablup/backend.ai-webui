@@ -215,6 +215,7 @@ describe('catalogFor on the real catalog', () => {
   it('hides superadmin-only cards and the vfolder preset from a regular user', () => {
     const keys = keysFor({ page: 'project', role: 'user', config: {} });
     expect(keys).not.toContain('agentStats');
+    expect(keys).not.toContain('nodeGpuUtilization');
     expect(keys).not.toContain('activeAgents');
     expect(keys).not.toContain('resource.vfolder');
     expect(keys).toEqual(
@@ -233,8 +234,15 @@ describe('catalogFor on the real catalog', () => {
       expect.arrayContaining([
         'agentStats',
         'activeAgents',
+        'nodeGpuUtilization',
         'resource.vfolder',
       ]),
+    );
+  });
+
+  it('keeps the node GPU utilization card from an admin who is not a superadmin', () => {
+    expect(keysFor({ page: 'admin', role: 'admin', config: {} })).not.toContain(
+      'nodeGpuUtilization',
     );
   });
 
@@ -261,6 +269,7 @@ describe('catalogFor on the real catalog', () => {
       'resourcePolicies',
       'failedLogins',
       'containerRegistries',
+      'nodeGpuUtilization',
     ];
     expect(board.knownKeys).toEqual(expect.arrayContaining(catalogOnly));
     const placed = board.panels.map((panel) => panel.id);

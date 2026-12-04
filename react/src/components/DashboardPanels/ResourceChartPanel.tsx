@@ -367,7 +367,7 @@ const styles = stylex.create({
  * remaining height (at least `CHART_MIN_HEIGHT`), measured and handed to the
  * chart, whose height is a number.
  */
-const ChartBox: React.FC<{
+export const ChartBox: React.FC<{
   fixedHeight?: number;
   children: React.ReactNode | ((height: number) => React.ReactNode);
 }> = ({ fixedHeight, children }) => {

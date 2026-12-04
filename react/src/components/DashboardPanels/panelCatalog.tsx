@@ -35,6 +35,7 @@ import AgentsPanel from './superadminCards/AgentsPanel';
 import ContainerRegistriesPanel from './superadminCards/ContainerRegistriesPanel';
 import FailedLoginsPanel from './superadminCards/FailedLoginsPanel';
 import FailuresByEntityTypePanel from './superadminCards/FailuresByEntityTypePanel';
+import NodeGpuUtilizationPanel from './superadminCards/NodeGpuUtilizationPanel';
 import ProjectAllocationsPanel from './superadminCards/ProjectAllocationsPanel';
 import ResourcePoliciesPanel from './superadminCards/ResourcePoliciesPanel';
 import SchedulingFailuresPanel from './superadminCards/SchedulingFailuresPanel';
@@ -589,6 +590,20 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: listLink('agent', { admin: 'webui.menu.Resources' }),
     defaultSize: size(2, 3),
     minSize: size(2, 2),
+  },
+  {
+    key: 'nodeGpuUtilization',
+    page: ['admin'],
+    group: 'resource',
+    titleKey: 'dashboard.card.NodeGpuUtilization',
+    requires: SUPERADMIN_ONLY,
+    kind: 'custom',
+    Component: NodeGpuUtilizationPanel,
+    defaultSize: size(4, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
+    // Needs a dcgm-exporter preset many sites lack, so it is added from the sider.
+    defaultHidden: true,
   },
   {
     key: 'failuresByEntityType',
