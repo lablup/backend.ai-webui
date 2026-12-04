@@ -73,6 +73,9 @@ const PanelFrame: React.FC<PanelFrameProps> = ({
       }}
     >
       <BAIBoardItemTitle
+        // A one-line title must shrink in place: on a wrapping row, a title wider than the card
+        // pushes the (often empty) controls onto a second line, and the row gap moves the body down.
+        style={icon && !hasHeaderSettings ? { flexWrap: 'nowrap' } : undefined}
         title={
           hasHeaderSettings ? (
             // The card's own controls follow the title and its help glyph; the row's end keeps the actions.
