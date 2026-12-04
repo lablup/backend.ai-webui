@@ -27,6 +27,10 @@
  `expandedRowRender` rows span the table; `loading` dims without a spinner.
  Row virtualization is deferred by a product decision (2026-08-07).
 */
+import BAITableColumnDragHandle, {
+  reorderColumnOverrides,
+  type BAIColumnDropPlacement,
+} from './BAITableColumnDragHandle';
 import {
   flattenColumns,
   sortKeyOf,
@@ -37,6 +41,7 @@ import {
   type BAIColumnType,
   type BAIColumnsType,
   type BAIExportSettings,
+  type BAITableColumnOverrideRecord,
   type BAITableSettings,
 } from './tableTypes';
 import {
@@ -46,7 +51,7 @@ import {
   type DataGridSort,
 } from '@lablup/ui-common/components/DataGrid';
 import * as _ from 'lodash-es';
-import React, { type ReactNode } from 'react';
+import React, { useState, type ReactNode } from 'react';
 
 // DataGrid's own default page-size choices.
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -225,10 +230,62 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
 
   const flatColumns = flattenColumns<RecordType>(columns);
 
-  const gridColumns = toDataGridColumns(flatColumns, {
+  // BAITable owns uncontrolled overrides so a header drag can write them.
+  const isOverridesControlled = hasOwn(tableSettings, 'columnOverrides');
+  const [ownOverrides, setOwnOverrides] =
+    useState<BAITableColumnOverrideRecord>({});
+  const userOverrides = isOverridesControlled
+    ? (tableSettings?.columnOverrides ?? {})
+    : ownOverrides;
+  const changeOverrides = (next: BAITableColumnOverrideRecord) => {
+    if (!isOverridesControlled) setOwnOverrides(next);
+    tableSettings?.onColumnOverridesChange?.(next);
+  };
+
+  const plainColumns = toDataGridColumns(flatColumns, {
     isClientSorted: !isOrderControlled,
     isPinning: sticky,
   });
+
+  const handleColumnDrop = (
+    dragKey: string,
+    targetKey: string,
+    placement: BAIColumnDropPlacement,
+  ) => {
+    const next = reorderColumnOverrides({
+      columnKeys: _.map(plainColumns, 'key'),
+      overrides: userOverrides,
+      effectiveOverrides: {
+        ...tableSettings?.defaultColumnOverrides,
+        ...userOverrides,
+      },
+      dragKey,
+      targetKey,
+      placement,
+    });
+    if (next) changeOverrides(next);
+  };
+
+  // Pinned columns stay put: the grid pins only the run at each edge.
+  const isHeaderDraggable =
+    !!tableSettings && !tableSettings.disableColumnReorder && showHeader;
+  const gridColumns = isHeaderDraggable
+    ? _.map(plainColumns, (column) =>
+        column.pin
+          ? column
+          : {
+              ...column,
+              header: (
+                <BAITableColumnDragHandle
+                  columnKey={column.key}
+                  onDrop={handleColumnDrop}
+                >
+                  {column.header}
+                </BAITableColumnDragHandle>
+              ),
+            },
+      )
+    : plainColumns;
 
   // Client-sorted tables seed their sort from the first `defaultSortOrder`.
   const seed = _.find(flatColumns, ({ column }) => !!column.defaultSortOrder);
@@ -317,11 +374,9 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
       columnSettings={
         tableSettings
           ? {
-              overrides: hasOwn(tableSettings, 'columnOverrides')
-                ? (tableSettings.columnOverrides ?? {})
-                : undefined,
+              overrides: userOverrides,
               defaultOverrides: tableSettings.defaultColumnOverrides,
-              onOverridesChange: tableSettings.onColumnOverridesChange,
+              onOverridesChange: changeOverrides,
               isReorderable: !tableSettings.disableColumnReorder,
             }
           : undefined
