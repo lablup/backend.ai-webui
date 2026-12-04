@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "초대를 수락한 사용자와 아직 응답이 없는 초대입니다.",
       "Status": "상태",
       "TargetProject": "대상 프로젝트",
+      "TargetProjectFixedToDeployment": "폴더는 이 배포가 속한 프로젝트에 생성되므로 프로젝트를 변경할 수 없습니다.",
+      "TargetProjectFixedToModelStore": "모델 카드는 모델 스토어 프로젝트에 속하므로 폴더는 이 프로젝트에 생성되며 프로젝트를 변경할 수 없습니다.",
       "TargetProjectRequired": "폴더를 생성할 프로젝트를 선택해 주세요.",
       "TrashBin": "휴지통",
       "Type": "종류",
@@ -4078,11 +4080,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "선택한 자원 그룹이 다음 스토리지 프록시에서 SFTP용으로 더 이상 사용되지 않습니다: <code>{{proxies}}</code>. 계속하시겠습니까?",
     "ConfirmRemoveSFTPProxiesTitle": "SFTP 스토리지 프록시 설정을 해제할까요?",
+    "FailedToLoadStorageProxyList": "스토리지 프록시 목록을 불러오지 못했습니다.",
     "FailedToUpdateSFTPResourceGroups": "SFTP 자원 그룹 업데이트에 실패했습니다.",
     "FollowingResourceGroupsWillBeConfigured": "다음 자원 그룹을 수정합니다:",
     "SFTPResourceGroupsUpdated": "SFTP 자원 그룹이 업데이트되었습니다.",
     "SFTPStorageProxies": "SFTP 스토리지 프록시",
-    "SFTPStorageProxiesDescription": "이 자원 그룹의 사용자가 SFTP로 폴더에 파일을 전송할 때 사용하는 스토리지 프록시입니다."
+    "SFTPStorageProxiesDescription": "이 자원 그룹의 사용자가 SFTP로 폴더에 파일을 전송할 때 사용하는 스토리지 프록시입니다.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP 스토리지 프록시를 불러오지 못했습니다.",
+    "SFTPStorageProxiesLoadFailedHelp": "SFTP 스토리지 프록시를 불러오지 못해, 저장해도 바뀌지 않습니다.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP 스토리지 프록시를 불러오지 못했습니다.",
+    "SFTPStorageProxiesNotSaved": "SFTP 스토리지 프록시 설정을 불러오지 못해 저장하지 않았습니다."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU 사용 중",

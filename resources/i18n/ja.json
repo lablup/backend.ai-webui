@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "招待を承諾したユーザーと、まだ回答のない招待です。",
       "Status": "状態",
       "TargetProject": "対象プロジェクト",
+      "TargetProjectFixedToDeployment": "フォルダーはこのデプロイが属するプロジェクトに作成されるため、プロジェクトは変更できません。",
+      "TargetProjectFixedToModelStore": "モデルカードはモデルストアプロジェクトに属するため、フォルダーはそのプロジェクトに作成され、プロジェクトは変更できません。",
       "TargetProjectRequired": "フォルダーを作成するプロジェクトを選択してください。",
       "TrashBin": "ゴミ箱",
       "Type": "タイプ",
@@ -4077,11 +4079,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "選択したリソースグループは、これらのストレージプロキシをSFTP用として使用しなくなります: <code>{{proxies}}</code>。続行しますか？",
     "ConfirmRemoveSFTPProxiesTitle": "SFTPストレージプロキシの設定を解除しますか？",
+    "FailedToLoadStorageProxyList": "ストレージプロキシの一覧を読み込めませんでした。",
     "FailedToUpdateSFTPResourceGroups": "SFTPリソースグループの更新に失敗しました。",
     "FollowingResourceGroupsWillBeConfigured": "以下のリソースグループを更新します:",
     "SFTPResourceGroupsUpdated": "SFTPリソースグループが更新されました。",
     "SFTPStorageProxies": "SFTPストレージプロキシ",
-    "SFTPStorageProxiesDescription": "このリソースグループのユーザーがSFTPでフォルダーにファイルを転送するときに使用するストレージプロキシです。"
+    "SFTPStorageProxiesDescription": "このリソースグループのユーザーがSFTPでフォルダーにファイルを転送するときに使用するストレージプロキシです。",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTPストレージプロキシを読み込めませんでした。",
+    "SFTPStorageProxiesLoadFailedHelp": "SFTPストレージプロキシを読み込めなかったため、保存しても変更されません。",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTPストレージプロキシを読み込めませんでした。",
+    "SFTPStorageProxiesNotSaved": "SFTPストレージプロキシの設定を読み込めなかったため、保存されませんでした。"
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU使用中",

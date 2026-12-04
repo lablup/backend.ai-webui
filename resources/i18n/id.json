@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "Pengguna yang telah menerima undangan, dan undangan yang masih menunggu jawaban.",
       "Status": "Status",
       "TargetProject": "Proyek Tujuan",
+      "TargetProjectFixedToDeployment": "Folder dibuat di proyek tempat penerapan ini berada, sehingga proyek tidak dapat diubah.",
+      "TargetProjectFixedToModelStore": "Kartu Model termasuk dalam proyek Toko Model, sehingga folder dibuat di sana dan proyek tidak dapat diubah.",
       "TargetProjectRequired": "Silakan pilih proyek tempat folder akan dibuat.",
       "TrashBin": "Sampah",
       "Type": "Tipe",
@@ -4079,11 +4081,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Grup sumber daya yang dipilih tidak akan lagi menggunakan proksi penyimpanan ini untuk SFTP: <code>{{proxies}}</code>. Lanjutkan?",
     "ConfirmRemoveSFTPProxiesTitle": "Hapus pengaturan Proksi Penyimpanan SFTP?",
+    "FailedToLoadStorageProxyList": "Tidak dapat memuat daftar proksi penyimpanan.",
     "FailedToUpdateSFTPResourceGroups": "Gagal memperbarui grup sumber daya SFTP.",
     "FollowingResourceGroupsWillBeConfigured": "Grup sumber daya berikut akan diperbarui:",
     "SFTPResourceGroupsUpdated": "Grup sumber daya SFTP telah diperbarui.",
     "SFTPStorageProxies": "Proksi Penyimpanan SFTP",
-    "SFTPStorageProxiesDescription": "Proksi penyimpanan yang digunakan saat pengguna dalam grup sumber daya ini mentransfer berkas ke folder mereka melalui SFTP."
+    "SFTPStorageProxiesDescription": "Proksi penyimpanan yang digunakan saat pengguna dalam grup sumber daya ini mentransfer berkas ke folder mereka melalui SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Tidak dapat memuat proksi penyimpanan SFTP.",
+    "SFTPStorageProxiesLoadFailedHelp": "Tidak dapat memuat proksi penyimpanan SFTP, sehingga menyimpan tidak akan mengubahnya.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Tidak dapat memuat proksi penyimpanan SFTP.",
+    "SFTPStorageProxiesNotSaved": "Pengaturan proksi penyimpanan SFTP tidak dimuat, sehingga tidak disimpan."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Diaktifkan",

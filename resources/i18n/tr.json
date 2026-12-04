@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "Daveti kabul eden kullanıcılar ve hâlâ yanıt bekleyen davetler.",
       "Status": "Durum",
       "TargetProject": "Hedef Proje",
+      "TargetProjectFixedToDeployment": "Klasör, bu dağıtımın ait olduğu projede oluşturulur; bu nedenle proje değiştirilemez.",
+      "TargetProjectFixedToModelStore": "Model kartları Model Mağazası projesine aittir; bu nedenle klasör orada oluşturulur ve proje değiştirilemez.",
       "TargetProjectRequired": "Klasörün oluşturulacağı projeyi seçin.",
       "TrashBin": "Çöp",
       "Type": "Tür",
@@ -4075,11 +4077,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Seçili kaynak grupları bu depolama proxy'lerini artık SFTP için kullanmayacak: <code>{{proxies}}</code>. Devam edilsin mi?",
     "ConfirmRemoveSFTPProxiesTitle": "SFTP Depolama Proxy'si ayarı kaldırılsın mı?",
+    "FailedToLoadStorageProxyList": "Depolama proxy listesi yüklenemedi.",
     "FailedToUpdateSFTPResourceGroups": "SFTP kaynak grupları güncellenemedi.",
     "FollowingResourceGroupsWillBeConfigured": "Aşağıdaki kaynak grupları güncellenecektir:",
     "SFTPResourceGroupsUpdated": "SFTP kaynak grupları güncellendi.",
     "SFTPStorageProxies": "SFTP Depolama Proxy'leri",
-    "SFTPStorageProxiesDescription": "Bu kaynak grubundaki kullanıcılar SFTP ile klasörlerine dosya aktarırken kullanılan depolama proxy'leri."
+    "SFTPStorageProxiesDescription": "Bu kaynak grubundaki kullanıcılar SFTP ile klasörlerine dosya aktarırken kullanılan depolama proxy'leri.",
+    "SFTPStorageProxiesLoadFailedAlert": "SFTP depolama proxy'leri yüklenemedi.",
+    "SFTPStorageProxiesLoadFailedHelp": "SFTP depolama proxy'leri yüklenemediği için kaydetmek onları değiştirmez.",
+    "SFTPStorageProxiesLoadFailedTooltip": "SFTP depolama proxy'leri yüklenemedi.",
+    "SFTPStorageProxiesNotSaved": "SFTP depolama proxy ayarları yüklenmediği için kaydedilmedi."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Etkin",

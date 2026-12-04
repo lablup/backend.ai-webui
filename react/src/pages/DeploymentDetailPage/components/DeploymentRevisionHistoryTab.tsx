@@ -11,7 +11,6 @@ import {
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
 import { App } from '../../../app-shim';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import FolderLink from '../../../components/FolderLink';
 import { convertToOrderBy } from '../../../helper';
 import { useCurrentDomain, useSuspendedBackendaiClient } from '../../../hooks';
@@ -70,6 +69,7 @@ import {
   useQueryStates,
 } from 'nuqs';
 import React, { Suspense, useEffect, useState, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -992,7 +992,9 @@ const DeploymentRevisionHistoryTab: React.FC<
       />
       {comparedIds.length === 2 ? (
         // A failed pair leaves the URL, so the same pair can be opened again.
-        <ErrorBoundaryWithNullFallback
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
           key={comparedIds.join(',')}
           onError={closeCompare}
         >
@@ -1017,7 +1019,7 @@ const DeploymentRevisionHistoryTab: React.FC<
               onClose={closeCompare}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       ) : null}
       {/* Local Suspense around the lazily-mounted modal so its lazy form
           selects (preset / vfolder / runtime variant `useLazyLoadQuery`)

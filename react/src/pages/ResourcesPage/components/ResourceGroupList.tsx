@@ -18,9 +18,9 @@ import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useSFTPProxyResourceGroupsQuery } from '../../../hooks/useSFTPResourceGroups';
 import ResourceGroupDetailDrawer from './ResourceGroupDetailDrawer';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
+import { SFTPStorageProxyTokens } from './SFTPStorageProxyFields';
 import UpdateResourceGroupsModal from './UpdateResourceGroupsModal';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
@@ -113,23 +113,20 @@ const ResourceGroupList: React.FC = () => {
     'table_column_overrides.ResourceGroupList',
   );
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
-  // Read the `proxy -> resource group names` map from etcd (superadmin-only),
-  // non-blocking (the table renders without waiting on it) and invalidated on
-  // every SFTP write so it stays fresh. Inverted to `group name -> proxies`
-  // to show, per row, which storage proxies handle that group's SFTP.
-  const { data: proxyResourceGroups } = useSFTPProxyResourceGroupsQuery({
+  // The page's only read of the SFTP proxy map (superadmin-only raw etcd); the
+  // drawer and the modals get it as a prop. Every SFTP write invalidates it.
+  const sftpProxyMap = useSFTPProxyResourceGroupsQuery({
     enabled: baiClient.is_superadmin,
   });
-  const proxiesByGroupName = _.mapValues(
-    _.groupBy(
-      _.flatMap(_.entries(proxyResourceGroups ?? {}), ([proxy, groupNames]) =>
-        _.map(groupNames, (groupName) => ({ proxy, groupName })),
-      ),
-      'groupName',
-    ),
-    (pairs) => _.map(pairs, 'proxy'),
-  );
   const [isPendingRefetch, startRefetchTransition] = useTransition();
+  const refreshList = () => {
+    startRefetchTransition(() => {
+      updateFetchKey();
+    });
+    if (baiClient.is_superadmin) {
+      sftpProxyMap.refetch();
+    }
+  };
 
   const {
     baiPaginationOption,
@@ -399,20 +396,12 @@ const ResourceGroupList: React.FC = () => {
       ),
       // Reading the assignment needs superadmin (raw etcd), so only they see it.
       hidden: !baiClient.is_superadmin,
-      render: (_value, record) => {
-        const proxies = record.name
-          ? (proxiesByGroupName[record.name] ?? [])
-          : [];
-        return proxies.length > 0 ? (
-          <BAIFlex gap="xxs" wrap="wrap">
-            {_.map(proxies, (proxy) => (
-              <Token key={proxy} color="blue" label={proxy} />
-            ))}
-          </BAIFlex>
-        ) : (
-          '-'
-        );
-      },
+      render: (_value, record) => (
+        <SFTPStorageProxyTokens
+          sftpProxyMap={sftpProxyMap}
+          groupName={record.name}
+        />
+      ),
     },
     {
       key: 'scheduler',
@@ -549,13 +538,13 @@ const ResourceGroupList: React.FC = () => {
             </BAIFlex>
           )}
           <BAIFetchKeyButton
-            loading={isPendingRefetch || isRefetching}
+            loading={
+              isPendingRefetch ||
+              isRefetching ||
+              (baiClient.is_superadmin && sftpProxyMap.isFetching)
+            }
             value={fetchKey}
-            onChange={() => {
-              startRefetchTransition(() => {
-                updateFetchKey();
-              });
-            }}
+            onChange={refreshList}
           />
           <BAIButton
             type="primary"
@@ -683,6 +672,7 @@ const ResourceGroupList: React.FC = () => {
         <ResourceGroupDetailDrawer
           open={isDrawerOpen}
           resourceGroupFrgmt={drawerResourceGroup ?? shownResourceGroup}
+          sftpProxyMap={baiClient.is_superadmin ? sftpProxyMap : undefined}
           onRequestClose={() => setIsDrawerOpen(false)}
           onEditLabels={
             drawerResourceGroup
@@ -695,17 +685,14 @@ const ResourceGroupList: React.FC = () => {
             setTablePaginationOption({ current: 1 });
             setSelectedRowKeys([]);
           }}
-          onRequestRefetch={() => {
-            startRefetchTransition(() => {
-              updateFetchKey();
-            });
-          }}
+          onRequestRefetch={refreshList}
         />
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <UpdateResourceGroupsModal
           open={openSFTPModal}
           resourceGroupNames={selectedRowKeys as string[]}
+          sftpProxyMap={sftpProxyMap}
           onRequestClose={(success) => {
             setOpenSFTPModal(false);
             if (success) {

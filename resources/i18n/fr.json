@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "Utilisateurs ayant accepté l'invitation, et invitations encore en attente de réponse.",
       "Status": "Statut",
       "TargetProject": "Projet cible",
+      "TargetProjectFixedToDeployment": "Le dossier est créé dans le projet auquel appartient ce déploiement ; le projet ne peut donc pas être modifié.",
+      "TargetProjectFixedToModelStore": "Les fiches modèle appartiennent au projet Magasin de modèles ; le dossier y est donc créé et le projet ne peut pas être modifié.",
       "TargetProjectRequired": "Veuillez sélectionner un projet dans lequel créer le dossier.",
       "TrashBin": "Poubelle",
       "Type": "Taper",
@@ -4078,11 +4080,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Les groupes de ressources sélectionnés n'utiliseront plus ces proxies de stockage pour le SFTP : <code>{{proxies}}</code>. Continuer ?",
     "ConfirmRemoveSFTPProxiesTitle": "Supprimer le paramètre de proxy de stockage SFTP ?",
+    "FailedToLoadStorageProxyList": "Impossible de charger la liste des proxys de stockage.",
     "FailedToUpdateSFTPResourceGroups": "Échec de la mise à jour des groupes de ressources SFTP.",
     "FollowingResourceGroupsWillBeConfigured": "Les groupes de ressources suivants seront mis à jour :",
     "SFTPResourceGroupsUpdated": "Groupes de ressources SFTP mis à jour.",
     "SFTPStorageProxies": "Proxies de stockage SFTP",
-    "SFTPStorageProxiesDescription": "Proxies de stockage utilisés lorsque les utilisateurs de ce groupe de ressources transfèrent des fichiers vers leurs dossiers via SFTP."
+    "SFTPStorageProxiesDescription": "Proxies de stockage utilisés lorsque les utilisateurs de ce groupe de ressources transfèrent des fichiers vers leurs dossiers via SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Impossible de charger les proxys de stockage SFTP.",
+    "SFTPStorageProxiesLoadFailedHelp": "Impossible de charger les proxys de stockage SFTP, l'enregistrement ne les modifiera donc pas.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Impossible de charger les proxys de stockage SFTP.",
+    "SFTPStorageProxiesNotSaved": "Les paramètres des proxys de stockage SFTP n'ont pas été chargés et n'ont donc pas été enregistrés."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Activé",

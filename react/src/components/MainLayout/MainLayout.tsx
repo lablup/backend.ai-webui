@@ -26,7 +26,6 @@ import BAIContentWithDrawerArea from '../BAIContentWithDrawerArea';
 import BAIErrorBoundary from '../BAIErrorBoundary';
 import { SIDER_WIDTH } from '../BAISider';
 import DevApiEndpointMismatchAlert from '../DevApiEndpointMismatchAlert';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
 import NetworkStatusBanner from '../NetworkStatusBanner';
 import NoResourceGroupAlert from '../NoResourceGroupAlert';
 import PasswordChangeRequestAlert from '../PasswordChangeRequestAlert';
@@ -63,6 +62,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useMatches, useLocation } from 'react-router-dom';
 
@@ -186,11 +186,14 @@ function MainLayout() {
               banner={
                 <>
                   <ActAsBanner />
-                  <ErrorBoundaryWithNullFallback>
+                  <ErrorBoundary
+                    // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                    fallback={null}
+                  >
                     <Suspense fallback={null}>
                       <AnnouncementBanner />
                     </Suspense>
-                  </ErrorBoundaryWithNullFallback>
+                  </ErrorBoundary>
                 </>
               }
               sideNav={
@@ -249,16 +252,22 @@ function MainLayout() {
                       <WebUIHeader />
                     </Suspense>
                     {/* Alert components pinned under the header */}
-                    <ErrorBoundaryWithNullFallback>
+                    <ErrorBoundary
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                      fallback={null}
+                    >
                       <Suspense fallback={null}>
                         <NetworkStatusBanner />
                       </Suspense>
-                    </ErrorBoundaryWithNullFallback>
-                    <ErrorBoundaryWithNullFallback>
+                    </ErrorBoundary>
+                    <ErrorBoundary
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                      fallback={null}
+                    >
                       <Suspense fallback={null}>
                         <SessionMonitorWatcher />
                       </Suspense>
-                    </ErrorBoundaryWithNullFallback>
+                    </ErrorBoundary>
                   </div>
                   {/* Anchors the overlay scrollbar's track to the scroll column. */}
                   <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
@@ -289,34 +298,52 @@ function MainLayout() {
                         VITE_DEFAULT_API_ENDPOINT. Guarded by import.meta.env.DEV
                         so it is dead-code eliminated from production builds. */}
                           {import.meta.env.DEV && (
-                            <ErrorBoundaryWithNullFallback>
+                            <ErrorBoundary
+                              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                              fallback={null}
+                            >
                               <DevApiEndpointMismatchAlert />
-                            </ErrorBoundaryWithNullFallback>
+                            </ErrorBoundary>
                           )}
-                          <ErrorBoundaryWithNullFallback>
+                          <ErrorBoundary
+                            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                            fallback={null}
+                          >
                             <ThemePreviewModeAlert />
-                          </ErrorBoundaryWithNullFallback>
-                          <ErrorBoundaryWithNullFallback>
+                          </ErrorBoundary>
+                          <ErrorBoundary
+                            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                            fallback={null}
+                          >
                             <ProjectAdminScopeAlert />
-                          </ErrorBoundaryWithNullFallback>
-                          <ErrorBoundaryWithNullFallback>
+                          </ErrorBoundary>
+                          <ErrorBoundary
+                            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                            fallback={null}
+                          >
                             <NoResourceGroupAlert />
-                          </ErrorBoundaryWithNullFallback>
-                          <ErrorBoundaryWithNullFallback>
+                          </ErrorBoundary>
+                          <ErrorBoundary
+                            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                            fallback={null}
+                          >
                             <PasswordChangeRequestAlert
                               showIcon
                               icon={undefined}
                               banner={false}
                               closable
                             />
-                          </ErrorBoundaryWithNullFallback>
+                          </ErrorBoundary>
                         </BAIFlex>
                       </Suspense>
                       {/* Owns the breadcrumb AND the Outlet, so it is on screen for
                     the whole lazy-route fetch. With no fallback that window
                     rendered nothing — the shell with an empty body. */}
                       <Suspense fallback={<BAISkeleton rows={4} />}>
-                        <ErrorBoundaryWithNullFallback>
+                        <ErrorBoundary
+                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                          fallback={null}
+                        >
                           <RouteAccessBreadcrumbGate>
                             {isHiddenBreadcrumb ? (
                               <div
@@ -334,7 +361,7 @@ function MainLayout() {
                               />
                             )}
                           </RouteAccessBreadcrumbGate>
-                        </ErrorBoundaryWithNullFallback>
+                        </ErrorBoundary>
                         {/* Fills the viewport space left below header/alerts/
                       breadcrumb so route-error screens (RouteErrorContent
                       `flex: 1`) center in the Outlet area, identically in
@@ -353,17 +380,23 @@ function MainLayout() {
                           </BAIErrorBoundary>
                         </BAIFlex>
                       </Suspense>
-                      <ErrorBoundaryWithNullFallback>
+                      <ErrorBoundary
+                        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                        fallback={null}
+                      >
                         <PluginLoader />
-                      </ErrorBoundaryWithNullFallback>
+                      </ErrorBoundary>
                     </BAIFlex>
                     <BAIOverlayScrollbar targetRef={contentScrollFlexRef} />
                   </div>
-                  <ErrorBoundaryWithNullFallback>
+                  <ErrorBoundary
+                    // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                    fallback={null}
+                  >
                     <Suspense fallback={null}>
                       <WebUIAssistant />
                     </Suspense>
-                  </ErrorBoundaryWithNullFallback>
+                  </ErrorBoundary>
                 </BAIErrorBoundary>
               </BAIContentWithDrawerArea>
             </BAIAppShell>

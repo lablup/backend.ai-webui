@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "Người dùng đã chấp nhận lời mời và các lời mời vẫn đang chờ trả lời.",
       "Status": "Trạng thái",
       "TargetProject": "Dự án đích",
+      "TargetProjectFixedToDeployment": "Thư mục được tạo trong dự án mà bản triển khai này thuộc về, vì vậy không thể thay đổi dự án.",
+      "TargetProjectFixedToModelStore": "Thẻ mô hình thuộc dự án Cửa hàng mô hình, vì vậy thư mục được tạo trong dự án đó và không thể thay đổi dự án.",
       "TargetProjectRequired": "Vui lòng chọn dự án để tạo thư mục.",
       "TrashBin": "Rác",
       "Type": "Kiểu",
@@ -4077,11 +4079,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Các nhóm tài nguyên đã chọn sẽ không còn sử dụng các proxy lưu trữ này cho SFTP: <code>{{proxies}}</code>. Tiếp tục?",
     "ConfirmRemoveSFTPProxiesTitle": "Xóa cài đặt proxy lưu trữ SFTP?",
+    "FailedToLoadStorageProxyList": "Không thể tải danh sách proxy lưu trữ.",
     "FailedToUpdateSFTPResourceGroups": "Không thể cập nhật nhóm tài nguyên SFTP.",
     "FollowingResourceGroupsWillBeConfigured": "Các nhóm tài nguyên sau sẽ được cập nhật:",
     "SFTPResourceGroupsUpdated": "Đã cập nhật nhóm tài nguyên SFTP.",
     "SFTPStorageProxies": "Proxy lưu trữ SFTP",
-    "SFTPStorageProxiesDescription": "Các proxy lưu trữ được dùng khi người dùng trong nhóm tài nguyên này truyền tệp đến thư mục của họ qua SFTP."
+    "SFTPStorageProxiesDescription": "Các proxy lưu trữ được dùng khi người dùng trong nhóm tài nguyên này truyền tệp đến thư mục của họ qua SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Không thể tải proxy lưu trữ SFTP.",
+    "SFTPStorageProxiesLoadFailedHelp": "Không thể tải proxy lưu trữ SFTP nên việc lưu sẽ không thay đổi chúng.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Không thể tải proxy lưu trữ SFTP.",
+    "SFTPStorageProxiesNotSaved": "Cài đặt proxy lưu trữ SFTP chưa được tải nên không được lưu."
   },
   "summary": {
     "ATOMEnabled": "Đã bật NPU ATOM",

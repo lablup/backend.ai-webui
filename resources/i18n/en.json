@@ -1314,6 +1314,8 @@
       "SharedUsersAndInvitationsDesc": "Users who accepted the invitation, and invitations still waiting for an answer.",
       "Status": "Status",
       "TargetProject": "Target Project",
+      "TargetProjectFixedToDeployment": "The folder is created in the project this deployment belongs to, so the project cannot be changed.",
+      "TargetProjectFixedToModelStore": "Model cards belong to the Model Store project, so the folder is created there and the project cannot be changed.",
       "TargetProjectRequired": "Please select a project to create the folder in.",
       "TrashBin": "Trash",
       "Type": "Type",
@@ -4062,11 +4064,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "The selected resource groups will no longer use these storage proxies for SFTP: <code>{{proxies}}</code>. Continue?",
     "ConfirmRemoveSFTPProxiesTitle": "Remove SFTP storage proxy setting?",
+    "FailedToLoadStorageProxyList": "Couldn't load the storage proxy list.",
     "FailedToUpdateSFTPResourceGroups": "Failed to update SFTP resource groups.",
     "FollowingResourceGroupsWillBeConfigured": "The following resource groups will be edited:",
     "SFTPResourceGroupsUpdated": "SFTP resource groups updated.",
     "SFTPStorageProxies": "SFTP Storage Proxies",
-    "SFTPStorageProxiesDescription": "Storage proxies used when users in this resource group transfer files to their folders over SFTP."
+    "SFTPStorageProxiesDescription": "Storage proxies used when users in this resource group transfer files to their folders over SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Couldn't load the SFTP storage proxies.",
+    "SFTPStorageProxiesLoadFailedHelp": "Couldn't load the SFTP storage proxies, so saving won't change them.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Couldn't load the SFTP storage proxies.",
+    "SFTPStorageProxiesNotSaved": "SFTP storage proxy settings were not loaded, so they were not saved."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Enabled",

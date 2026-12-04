@@ -1327,6 +1327,8 @@
       "SharedUsersAndInvitationsDesc": "Usuários que aceitaram o convite e convites ainda sem resposta.",
       "Status": "Estado",
       "TargetProject": "Projeto de destino",
+      "TargetProjectFixedToDeployment": "A pasta é criada no projeto ao qual esta implantação pertence, portanto o projeto não pode ser alterado.",
+      "TargetProjectFixedToModelStore": "Os cartões de modelo pertencem ao projeto Loja de modelos, portanto a pasta é criada nele e o projeto não pode ser alterado.",
       "TargetProjectRequired": "Selecione um projeto no qual criar a pasta.",
       "TrashBin": "Lixo",
       "Type": "Modelo",
@@ -4075,11 +4077,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Os grupos de recursos selecionados deixarão de usar esses proxies de armazenamento para SFTP: <code>{{proxies}}</code>. Continuar?",
     "ConfirmRemoveSFTPProxiesTitle": "Remover a configuração de proxy de armazenamento SFTP?",
+    "FailedToLoadStorageProxyList": "Não foi possível carregar a lista de proxies de armazenamento.",
     "FailedToUpdateSFTPResourceGroups": "Falha ao atualizar os grupos de recursos SFTP.",
     "FollowingResourceGroupsWillBeConfigured": "Os seguintes grupos de recursos serão atualizados:",
     "SFTPResourceGroupsUpdated": "Grupos de recursos SFTP atualizados.",
     "SFTPStorageProxies": "Proxies de armazenamento SFTP",
-    "SFTPStorageProxiesDescription": "Proxies de armazenamento usados quando os usuários deste grupo de recursos transferem arquivos para suas pastas via SFTP."
+    "SFTPStorageProxiesDescription": "Proxies de armazenamento usados quando os usuários deste grupo de recursos transferem arquivos para suas pastas via SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Não foi possível carregar os proxies de armazenamento SFTP.",
+    "SFTPStorageProxiesLoadFailedHelp": "Não foi possível carregar os proxies de armazenamento SFTP, então salvar não os alterará.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Não foi possível carregar os proxies de armazenamento SFTP.",
+    "SFTPStorageProxiesNotSaved": "As configurações de proxies de armazenamento SFTP não foram carregadas, então não foram salvas."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Ativado",

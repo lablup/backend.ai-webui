@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { TensorParallelFgpuWarningPresetQuery } from '../../../__generated__/TensorParallelFgpuWarningPresetQuery.graphql';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import type { RuntimeVariantPresetDef } from '../../../hooks/useRuntimeParameterSchema';
 import { useRuntimeParameterSchema } from '../../../hooks/useRuntimeParameterSchema';
 import {
@@ -15,6 +14,7 @@ import {
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -73,11 +73,14 @@ const PresetTensorParallelFgpuWarning: React.FC<
   if (!presetId) return null;
   // An optional warning message must not blank the page when its queries fail.
   return (
-    <ErrorBoundaryWithNullFallback>
+    <ErrorBoundary
+      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+      fallback={null}
+    >
       <Suspense fallback={null}>
         <PresetTensorParallelFgpuWarningLoader presetId={presetId} />
       </Suspense>
-    </ErrorBoundaryWithNullFallback>
+    </ErrorBoundary>
   );
 };
 
