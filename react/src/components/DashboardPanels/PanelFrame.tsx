@@ -50,10 +50,12 @@ const PanelFrame: React.FC<PanelFrameProps> = ({
   const isInBoard = useIsInBAIBoardItem();
   const hasHeaderSettings = !!use(PanelHeaderSettingsContext);
   const heading = icon ? (
-    // Shrinks too, so a long title wraps even beside header controls.
+    // One line with an ellipsis (full title on hover), so sibling cards keep their body at the same height.
     <BAIFlex align="center" gap="xs" style={{ flexShrink: 1, minWidth: 0 }}>
       {icon}
-      <Heading level={5}>{title}</Heading>
+      <Heading level={5} maxLines={1} style={{ minWidth: 0 }}>
+        {title}
+      </Heading>
     </BAIFlex>
   ) : hasHeaderSettings ? (
     <Heading level={5}>{title}</Heading>
