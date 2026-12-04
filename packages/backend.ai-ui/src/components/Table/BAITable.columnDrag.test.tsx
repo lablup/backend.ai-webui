@@ -84,6 +84,31 @@ describe('BAITable header drag reorder', () => {
     });
   });
 
+  it('ignores a header hidden under another cell at the pointer', () => {
+    const onChange = vi.fn();
+    render(
+      <BAITable<Row>
+        rowKey="id"
+        dataSource={ROWS}
+        columns={COLUMNS}
+        tableSettings={{
+          columnOverrides: {},
+          onColumnOverridesChange: onChange,
+        }}
+      />,
+    );
+    stubHeaderRects();
+    const covering = document.querySelectorAll('thead th')[2];
+    document.elementFromPoint = () => covering;
+    try {
+      dragHeader('Beta', 150, 20);
+    } finally {
+      // @ts-expect-error jsdom has no elementFromPoint; restore that.
+      delete document.elementFromPoint;
+    }
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('does not sort when a sortable header is dragged', () => {
     const onChangeOrder = vi.fn();
     render(

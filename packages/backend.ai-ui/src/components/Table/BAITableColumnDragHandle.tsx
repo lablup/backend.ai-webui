@@ -73,11 +73,14 @@ interface DropTarget {
 const findDropTarget = (
   row: HTMLTableRowElement,
   clientX: number,
-  clientY: number,
   dragKey: string,
 ): DropTarget | null => {
   // A header scrolled under a sticky pinned cell is not a target.
-  const hitCell = document.elementFromPoint?.(clientX, clientY)?.closest('th');
+  // Probe at the header row's middle: the pointer may have drifted into the body.
+  const rowRect = row.getBoundingClientRect();
+  const hitCell = document
+    .elementFromPoint?.(clientX, rowRect.top + rowRect.height / 2)
+    ?.closest('th');
   for (const handle of Array.from(
     row.querySelectorAll<HTMLElement>(`[${KEY_ATTR}]`),
   )) {
@@ -155,9 +158,7 @@ const BAITableColumnDragHandle: React.FC<BAITableColumnDragHandleProps> = ({
         sourceCell.setAttribute(DRAGGING_ATTR, '');
         document.documentElement.setAttribute(ACTIVE_ATTR, '');
       }
-      setDrop(
-        findDropTarget(row, moveEvent.clientX, moveEvent.clientY, columnKey),
-      );
+      setDrop(findDropTarget(row, moveEvent.clientX, columnKey));
     };
     const finish = (shouldCommit: boolean) => {
       window.removeEventListener('pointermove', handleMove);
@@ -171,7 +172,16 @@ const BAITableColumnDragHandle: React.FC<BAITableColumnDragHandleProps> = ({
       if (!isDragging) return;
       if (isPointerDown) {
         // Cancelled mid-press: swallow the click of the release still to come.
-        window.addEventListener('pointerup', swallowNextClick, { once: true });
+        const disarm = () => {
+          window.removeEventListener('pointerup', armOnRelease);
+          window.removeEventListener('pointercancel', disarm);
+        };
+        const armOnRelease = () => {
+          disarm();
+          swallowNextClick();
+        };
+        window.addEventListener('pointerup', armOnRelease);
+        window.addEventListener('pointercancel', disarm);
       } else {
         swallowNextClick();
       }
