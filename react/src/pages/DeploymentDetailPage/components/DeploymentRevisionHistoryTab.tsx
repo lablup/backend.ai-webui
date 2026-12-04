@@ -499,11 +499,6 @@ const DeploymentRevisionHistoryTab: React.FC<
         ? t('deployment.ApplyDisabledWhileRollingBack')
         : undefined))
     : undefined;
-  // A disabled primary keeps its fill, so the drawer's controls go secondary
-  // together while Apply is blocked.
-  const drawerControlVariant = drawerApplyDisabledReason
-    ? 'secondary'
-    : 'primary';
 
   const currentRevision = listData?.currentRevision;
 
@@ -848,7 +843,10 @@ const DeploymentRevisionHistoryTab: React.FC<
                   {(triggerProps) => (
                     <Button
                       {...triggerProps}
-                      variant={drawerControlVariant}
+                      // A disabled primary keeps its orange fill; a disabled secondary does not.
+                      variant={
+                        drawerApplyDisabledReason ? 'secondary' : 'primary'
+                      }
                       icon={<CirclePlay size="1em" />}
                       label={t('deployment.Apply')}
                       isDisabled={!!drawerApplyDisabledReason}
@@ -864,7 +862,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                     label: t('button.More'),
                     icon: <EllipsisVertical size="1em" />,
                     isIconOnly: true,
-                    variant: drawerControlVariant,
+                    variant: 'primary',
                     isDisabled: isDeploymentInStoppedCategory(deploymentStatus),
                   }}
                   hasChevron={false}
