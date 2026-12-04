@@ -20,7 +20,7 @@ import {
   seriesKey,
   toNodeGpuRows,
   toNodeGpuSeries,
-} from './superadminCardData';
+} from './nodeGpuUtilizationData';
 import { Text } from '@lablup/ui-common/Text';
 import {
   Chart,

@@ -9,6 +9,7 @@ import { chartCard } from './cards/ChartCard';
 import DeploymentStatusPanel from './cards/DeploymentStatusPanel';
 import FoldersPanel from './cards/FoldersPanel';
 import LongRunningSessionsPanel from './cards/LongRunningSessionsPanel';
+import NodeGpuUtilizationPanel from './cards/NodeGpuUtilizationPanel';
 import PendingSessionsPanel from './cards/PendingSessionsPanel';
 import RecentSessionsPanel from './cards/RecentSessionsPanel';
 import ResourceAllocationPanel from './cards/ResourceAllocationPanel';
@@ -35,7 +36,6 @@ import AgentsPanel from './superadminCards/AgentsPanel';
 import ContainerRegistriesPanel from './superadminCards/ContainerRegistriesPanel';
 import FailedLoginsPanel from './superadminCards/FailedLoginsPanel';
 import FailuresByEntityTypePanel from './superadminCards/FailuresByEntityTypePanel';
-import NodeGpuUtilizationPanel from './superadminCards/NodeGpuUtilizationPanel';
 import ProjectAllocationsPanel from './superadminCards/ProjectAllocationsPanel';
 import ResourcePoliciesPanel from './superadminCards/ResourcePoliciesPanel';
 import SchedulingFailuresPanel from './superadminCards/SchedulingFailuresPanel';
@@ -282,23 +282,6 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     }),
     defaultSize: size(3, 2),
     minSize: size(2, 2),
-  },
-  {
-    key: 'nodeGpuUtilization',
-    page: ALL_PAGES,
-    group: 'resource',
-    titleKey: 'dashboard.card.NodeGpuUtilization',
-    requires: {
-      // Node data: under hideAgents only a superadmin sees it, as with Agent Stats.
-      hidden: (config, role) => !!config.hideAgents && role !== 'superadmin',
-    },
-    kind: 'custom',
-    Component: NodeGpuUtilizationPanel,
-    defaultSize: size(4, 3),
-    minSize: size(2, 3),
-    settings: ['range'],
-    // Needs a dcgm-exporter preset many sites lack, so it is added from the sider.
-    defaultHidden: true,
   },
   // TODO(needs-backend): BA-8719 - re-add `folderStatus` (FoldersPanel) once
   // the folders a user owns can be counted apart from those shared with them.
@@ -607,6 +590,30 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: listLink('agent', { admin: 'webui.menu.Resources' }),
     defaultSize: size(2, 3),
     minSize: size(2, 2),
+  },
+  {
+    key: 'nodeGpuUtilization',
+    page: ALL_PAGES,
+    group: 'resource',
+    titleKey: 'dashboard.card.NodeGpuUtilization',
+    requires: {
+      // Cluster-wide node data on every page (ADR 0027): only the Agent Summary switches gate
+      // it for non-superadmins, since the manager does not restrict the preset query by role.
+      hidden: (config, role) =>
+        role !== 'superadmin' &&
+        (!!config.hideAgents ||
+          [
+            ...(config.blockList ?? []),
+            ...(config.inactiveList ?? []),
+          ].includes('agent-summary')),
+    },
+    kind: 'custom',
+    Component: NodeGpuUtilizationPanel,
+    defaultSize: size(4, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
+    // Needs a dcgm-exporter preset many sites lack, so it is added from the sider.
+    defaultHidden: true,
   },
   {
     key: 'failuresByEntityType',
