@@ -490,16 +490,20 @@ const DeploymentRevisionHistoryTab: React.FC<
           : undefined;
 
   // The drawer also blocks Apply while any rollback runs, not only this revision's.
-  const drawerApplyDisabledReason = !drawerRevision
-    ? undefined
-    : drawerRevision.status === 'current' ||
-        drawerRevision.status === 'deploying'
-      ? t('deployment.ApplyDisabled')
-      : isDeploymentInStoppedCategory(deploymentStatus)
-        ? t('deployment.ApplyDisabledDeploymentStopped')
-        : rollingBackRevisionId
-          ? t('deployment.ApplyDisabledWhileRollingBack')
-          : undefined;
+  const drawerApplyDisabledReason = drawerRevision
+    ? (applyDisabledReasonOf(
+        drawerRevision.frgmt.fieldId,
+        drawerRevision.frgmt.id,
+      ) ??
+      (rollingBackRevisionId
+        ? t('deployment.ApplyDisabledWhileRollingBack')
+        : undefined))
+    : undefined;
+  // A disabled primary keeps its fill, so the drawer's controls go secondary
+  // together while Apply is blocked.
+  const drawerControlVariant = drawerApplyDisabledReason
+    ? 'secondary'
+    : 'primary';
 
   const currentRevision = listData?.currentRevision;
 
@@ -826,50 +830,32 @@ const DeploymentRevisionHistoryTab: React.FC<
           extra={
             drawerRevision ? (
               <ButtonGroup label={t('general.Control')}>
-                {/* QA2-B-2: the RENDER-PROP form of the popconfirm, not the
-                    element form. Astryx welds a ButtonGroup's members with
-                    `:first-child` / `IS_LAST_ITEM` CSS on the button element,
-                    so a member must be a DIRECT child of the group — and
-                    `Popover`'s element form wraps its trigger in an
-                    `inline-flex` anchor div, which made Apply `:first-child`
-                    of the WRAPPER and left it with a full pill next to the
-                    menu's `0 8px 8px 0`. The render prop hands the trigger
-                    wiring to the button itself and emits no wrapper. */}
-                {drawerApplyDisabledReason ? (
-                  // Disabled Apply drops the primary fill and says why on hover.
-                  <Button
-                    variant="secondary"
-                    icon={<CirclePlay size="1em" />}
-                    label={t('deployment.Apply')}
-                    isDisabled
-                    tooltip={drawerApplyDisabledReason}
-                  />
-                ) : (
-                  <BAIPopconfirm
-                    title={t('deployment.ApplyRevision')}
-                    description={t('deployment.ApplyConfirm', {
-                      revisionNumber: drawerRevision.frgmt.revisionNumber,
-                    })}
-                    okText={t('deployment.Apply')}
-                    cancelText={t('button.Cancel')}
-                    isDanger
-                    onConfirm={async () => {
-                      const success = await handleRollback(
-                        drawerRevision.frgmt,
-                      );
-                      if (success) setDrawerRevision(null);
-                    }}
-                  >
-                    {(triggerProps) => (
-                      <Button
-                        {...triggerProps}
-                        variant="primary"
-                        icon={<CirclePlay size="1em" />}
-                        label={t('deployment.Apply')}
-                      />
-                    )}
-                  </BAIPopconfirm>
-                )}
+                {/* Render-prop form: a ButtonGroup member must be the button
+                    itself, and the element form wraps it in an anchor div. */}
+                <BAIPopconfirm
+                  title={t('deployment.ApplyRevision')}
+                  description={t('deployment.ApplyConfirm', {
+                    revisionNumber: drawerRevision.frgmt.revisionNumber,
+                  })}
+                  okText={t('deployment.Apply')}
+                  cancelText={t('button.Cancel')}
+                  isDanger
+                  onConfirm={async () => {
+                    const success = await handleRollback(drawerRevision.frgmt);
+                    if (success) setDrawerRevision(null);
+                  }}
+                >
+                  {(triggerProps) => (
+                    <Button
+                      {...triggerProps}
+                      variant={drawerControlVariant}
+                      icon={<CirclePlay size="1em" />}
+                      label={t('deployment.Apply')}
+                      isDisabled={!!drawerApplyDisabledReason}
+                      tooltip={drawerApplyDisabledReason}
+                    />
+                  )}
+                </BAIPopconfirm>
                 {/* TODO: "AddNewRevisionFromThis" is the only menu item.
                     Disable the entire button when stopped. When more items
                     are added, disable per-item instead. */}
@@ -878,7 +864,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                     label: t('button.More'),
                     icon: <EllipsisVertical size="1em" />,
                     isIconOnly: true,
-                    variant: 'primary',
+                    variant: drawerControlVariant,
                     isDisabled: isDeploymentInStoppedCategory(deploymentStatus),
                   }}
                   hasChevron={false}
