@@ -860,9 +860,22 @@ const DeploymentRevisionHistoryTab: React.FC<
                 <DropdownMenu
                   button={{
                     label: t('button.More'),
-                    icon: <EllipsisVertical size="1em" />,
+                    // Next to a blocked Apply: default background, accent icon.
+                    icon: (
+                      <EllipsisVertical
+                        size="1em"
+                        color={
+                          drawerApplyDisabledReason &&
+                          !isDeploymentInStoppedCategory(deploymentStatus)
+                            ? 'var(--color-accent)'
+                            : undefined
+                        }
+                      />
+                    ),
                     isIconOnly: true,
-                    variant: 'primary',
+                    variant: drawerApplyDisabledReason
+                      ? 'secondary'
+                      : 'primary',
                     isDisabled: isDeploymentInStoppedCategory(deploymentStatus),
                   }}
                   hasChevron={false}
