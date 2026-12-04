@@ -126,6 +126,12 @@ vi.mock('../hooks/useBAINotification', async (importOriginal) => {
   };
 });
 
+vi.mock('../hooks/useStartSession', () => ({
+  useSessionCreationNotification: () => ({
+    upsertSessionNotification: mockUpsertSessionNotification,
+  }),
+}));
+
 vi.mock('../hooks/usePainKiller', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/usePainKiller')>();
@@ -292,7 +298,6 @@ const renderModal = (
         open
         selectedRows={images}
         setInstallingImages={setInstallingImages}
-        upsertSessionNotification={mockUpsertSessionNotification}
         onRequestClose={onRequestClose}
       />
     </>,
@@ -691,7 +696,6 @@ describe('ImageInstallModal exit animation + state reset (FR-3415)', () => {
             open={open}
             selectedRows={[IMAGE]}
             setInstallingImages={setInstallingImages}
-            upsertSessionNotification={mockUpsertSessionNotification}
             onRequestClose={() => setOpen(false)}
           />
         </BAIUnmountAfterClose>

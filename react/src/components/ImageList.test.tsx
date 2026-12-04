@@ -123,9 +123,6 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
 vi.mock('./ManageImageResourceLimitModal', () => ({ default: () => null }));
 vi.mock('./ManageAppsModal', () => ({ default: () => null }));
 vi.mock('./ImageInstallModal', () => ({ default: () => null }));
-vi.mock('../hooks/useStartSession', () => ({
-  useStartSession: () => ({ upsertSessionNotification: vi.fn() }),
-}));
 vi.mock('./ImportImageModal', () => ({ default: () => null }));
 vi.mock('./TableColumnsSettingModal', () => ({ default: () => null }));
 
