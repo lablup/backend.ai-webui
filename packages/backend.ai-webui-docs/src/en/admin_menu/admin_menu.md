@@ -16,7 +16,7 @@ Superadmins land on the administration pages right after logging in, and move be
 
 ## Dashboard
 
-Superadmins have a **Dashboard** entry in the administration sidebar, showing a board of system-wide cards: **Session Status**, **Pending Sessions**, **Session Launches**, **Agents**, **Agent Statistics**, **Deployments**, **Audit Log: Top Failure Causes**, **Failures by Entity Type**, **Audit Log**, **Total Resources in Resource Group**, **Sessions Created**, and **Folders by Usage Mode**. More cards, such as **Scheduling Failures**, **Resource Policies**, **Failed sign-ins**, **Container Registries**, **Sessions by Status**, and **Resource Allocation by Project**, can be added from the edit sidebar.
+Superadmins can view the system-wide status at a glance from **Dashboard** in the administration sidebar and freely configure which cards to display in the edit sidebar.
 
 Boards, card settings, and the refresh control work the same way as on the user [Dashboard](#dashboard).
 
