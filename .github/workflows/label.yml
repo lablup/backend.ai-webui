@@ -1,17 +1,15 @@
-# All PR triage in one run: path labels (.github/labeler.yml config), size
-# label, linked-issue label/milestone copy, author assign. Previously three
-# separate pull_request_target workflows racing on every push.
-#
-# No checkout — none of these actions needs one; keep it that way on
-# pull_request_target (checking out PR code here would run it with secrets).
+# All PR triage in one run: path labels, size label, linked-issue labels, author
+# assign. Every step is an inline `gh`/`jq` script, not a third-party action: this
+# workflow holds a write token, so all the code it runs lives here and is reviewed.
 #
 # pull_request_target is allowed only by the repo Actions policy "Allow pull_request_target
 # for PR triage" (Settings > Actions > Policies), which lists this file by path: update it
-# on a rename. Never check out or run pull request code here.
+# on a rename. Never check out or run pull request code here, and pass pull request text
+# to scripts only through `env:`, never as `${{ }}` inside `run:`.
 name: Labeler
 on:
   pull_request_target:
-    # `labeled`/`unlabeled` deliberately absent: auto-label-in-issue reads the
+    # `labeled`/`unlabeled` deliberately absent: the linked-issue step reads the
     # linked ISSUE's labels, never the PR's. `edited` covers body edits that
     # change closing refs.
     types: [opened, synchronize, reopened, edited]
@@ -26,31 +24,100 @@ jobs:
       cancel-in-progress: true
     permissions:
       contents: read
+      issues: read
       pull-requests: write
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+      - name: Path labels
         continue-on-error: true
-        with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
-      # Dependabot bumps only actions/*; the lablup/* and toshimaru/* pins are bumped by hand.
-      - name: size-label
-        uses: lablup/size-label-action@511f2180988e833a0ccda81930a9912d1e1f51ca # master
+        run: |
+          set -euo pipefail
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')
+          # label → extended regex over the changed file paths
+          rules=(
+            'area:ux=^(resources/fonts/.+|resources/icons/[^/]+|resources/[^/]+\.css|src/plastics/.+|resources/i18n/[^/]+)$'
+            'area:lib=^src/wsproxy/.+$'
+            'area:i18n=^resources/i18n/[^/]+$'
+          )
+          labels=()
+          for rule in "${rules[@]}"; do
+            if grep -qE "${rule#*=}" <<<"$files"; then labels+=("${rule%%=*}"); fi
+          done
+          if [ "${#labels[@]}" -eq 0 ]; then echo "No path label matches."; exit 0; fi
+          jq -n '{labels: $ARGS.positional}' --args "${labels[@]}" \
+            | gh api -X POST "repos/$REPO/issues/$PR_NUMBER/labels" --input - --silent
+          echo "Added: ${labels[*]}"
+
+      - name: Size label
+        if: github.event.action != 'edited'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          changed=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].changes' \
+            | awk '{ s += $1 } END { print s + 0 }')
+          size=XS
+          [ "$changed" -ge 10 ] && size=S
+          [ "$changed" -ge 30 ] && size=M
+          [ "$changed" -ge 100 ] && size=L
+          [ "$changed" -ge 500 ] && size=XL
+          want="size:$size"
+          echo "Changed lines: $changed → $want"
+          have=$(gh api "repos/$REPO/issues/$PR_NUMBER/labels" --jq '.[].name | select(startswith("size:"))')
+          if ! grep -qxF "$want" <<<"$have"; then
+            jq -n '{labels: [$l]}' --arg l "$want" \
+              | gh api -X POST "repos/$REPO/issues/$PR_NUMBER/labels" --input - --silent
+          fi
+          while IFS= read -r old; do
+            [ -z "$old" ] || [ "$old" = "$want" ] && continue
+            gh api -X DELETE "repos/$REPO/issues/$PR_NUMBER/labels/$(jq -rn --arg s "$old" '$s|@uri')" --silent || true
+          done <<<"$have"
+
+      - name: Linked issue labels
         continue-on-error: true
         env:
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-      - uses: lablup/auto-label-in-issue@4c077a94e8156556930ef13f04dfcf721ac87358 # 1.4.0
-        continue-on-error: true
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016  # $url is a GraphQL variable, not a shell one
+          numbers=$(gh api graphql -f url="$PR_URL" -f query='
+            query($url: URI!) {
+              resource(url: $url) {
+                ... on PullRequest {
+                  closingIssuesReferences(first: 50) {
+                    nodes { number repository { nameWithOwner } }
+                  }
+                }
+              }
+            }' --jq ".data.resource.closingIssuesReferences.nodes[]? | select(.repository.nameWithOwner == \"$REPO\") | .number")
+          if [ -z "$numbers" ]; then echo "No linked issues."; exit 0; fi
+          for n in $numbers; do
+            labels=$(gh api "repos/$REPO/issues/$n/labels" --jq '[.[].name]')
+            if [ "$labels" = "[]" ]; then continue; fi
+            jq -n --argjson l "$labels" '{labels: $l}' \
+              | gh api -X POST "repos/$REPO/issues/$PR_NUMBER/labels" --input - --silent
+            echo "Copied labels of #$n: $labels"
+          done
 
-  # Separate, non-cancellable job: this is the one action later events cannot
-  # replay, so a synchronize arriving right after `opened` must not cancel it.
-  # Fires only on opened/reopened, so the common synchronize push still
-  # allocates a single job.
+  # Separate, non-cancellable job: later events cannot replay the assignment,
+  # so a synchronize arriving right after `opened` must not cancel it.
   assign-author:
-    if: github.event.action == 'opened' || github.event.action == 'reopened'
+    if: >-
+      (github.event.action == 'opened' || github.event.action == 'reopened')
+      && github.event.pull_request.user.type != 'Bot'
+      && toJSON(github.event.pull_request.assignees) == '[]'
     permissions:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: toshimaru/auto-author-assign@2daaeb2988aef24bf37e636fe733f365c046aba0 # v1.6.2
+      - name: Assign the author
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: gh api -X POST "repos/$REPO/issues/$PR_NUMBER/assignees" -f "assignees[]=$AUTHOR" --silent
