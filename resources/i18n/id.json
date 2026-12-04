@@ -1322,6 +1322,8 @@
       "SharedUsersAndInvitationsDesc": "Pengguna yang telah menerima undangan, dan undangan yang masih menunggu jawaban.",
       "Status": "Status",
       "TargetProject": "Proyek Tujuan",
+      "TargetProjectFixedToDeployment": "Folder dibuat di proyek tempat penerapan ini berada, sehingga proyek tidak dapat diubah.",
+      "TargetProjectFixedToModelStore": "Kartu Model termasuk dalam proyek Toko Model, sehingga folder dibuat di sana dan proyek tidak dapat diubah.",
       "TargetProjectRequired": "Silakan pilih proyek tempat folder akan dibuat.",
       "TrashBin": "Sampah",
       "Type": "Tipe",

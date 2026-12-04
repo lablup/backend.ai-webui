@@ -1322,6 +1322,8 @@
       "SharedUsersAndInvitationsDesc": "Kutsun hyväksyneet käyttäjät ja vielä vastausta odottavat kutsut.",
       "Status": "Tila",
       "TargetProject": "Kohdeprojekti",
+      "TargetProjectFixedToDeployment": "Kansio luodaan projektiin, johon tämä käyttöönotto kuuluu, joten projektia ei voi vaihtaa.",
+      "TargetProjectFixedToModelStore": "Mallikortit kuuluvat Mallikauppa-projektiin, joten kansio luodaan sinne eikä projektia voi vaihtaa.",
       "TargetProjectRequired": "Valitse projekti, johon kansio luodaan.",
       "TrashBin": "Roskat",
       "Type": "Tyyppi",

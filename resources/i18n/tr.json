@@ -1322,6 +1322,8 @@
       "SharedUsersAndInvitationsDesc": "Daveti kabul eden kullanıcılar ve hâlâ yanıt bekleyen davetler.",
       "Status": "Durum",
       "TargetProject": "Hedef Proje",
+      "TargetProjectFixedToDeployment": "Klasör, bu dağıtımın ait olduğu projede oluşturulur; bu nedenle proje değiştirilemez.",
+      "TargetProjectFixedToModelStore": "Model kartları Model Mağazası projesine aittir; bu nedenle klasör orada oluşturulur ve proje değiştirilemez.",
       "TargetProjectRequired": "Klasörün oluşturulacağı projeyi seçin.",
       "TrashBin": "Çöp",
       "Type": "Tür",

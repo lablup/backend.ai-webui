@@ -519,6 +519,8 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
         open={isOpenCreateFolderModal}
         autoMountScopeType="PROJECT"
         project={modelStoreProjectContext}
+        showProjectSelect
+        projectSelectTooltip={t('data.folders.TargetProjectFixedToModelStore')}
         initialValidate={true}
         folderType="model_project"
         onRequestClose={(result) => {

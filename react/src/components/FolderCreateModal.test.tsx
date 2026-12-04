@@ -205,6 +205,61 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     expect(operation.request.variables.input.name).toBe('contract-folder');
   });
 
+  it('keeps the selector hidden for a fixed project when only `projectSelectTooltip` is set', () => {
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <FolderCreateModal
+          open
+          project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+          projectSelectTooltip="locked-reason"
+          onRequestClose={vi.fn()}
+        />
+      </RelayEnvironmentProvider>,
+    );
+
+    expect(
+      screen.queryByTestId('folder-create-locked-project-select'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the fixed project in a disabled selector with a label tooltip when `showProjectSelect` is set', async () => {
+    const user = userEvent.setup();
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <FolderCreateModal
+          open
+          project={{ id: 'fixed-project-id', name: 'fixed-project-name' }}
+          showProjectSelect
+          projectSelectTooltip="locked-reason"
+          onRequestClose={vi.fn()}
+        />
+      </RelayEnvironmentProvider>,
+    );
+
+    expect(screen.queryByTestId('mock-project-select')).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId('folder-create-locked-project-select'),
+    ).toHaveTextContent('fixed-project-name');
+    // The reason is a tooltip now, not helper text under the selector.
+    expect(
+      document.querySelector('.uic-form-item__extra'),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('.uic-form-item__tooltip'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('locked-reason').length).toBeGreaterThan(0);
+
+    await fillFolderNameAndSubmit(user, 'locked-folder');
+    await waitFor(() => {
+      expect(folderOperations(environment)).toHaveLength(1);
+    });
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.projectId,
+    ).toBe('fixed-project-id');
+  });
+
   it('disables Create and points to the personal project without CREATE on the project', async () => {
     clientState.isSuperadmin = false;
     try {
