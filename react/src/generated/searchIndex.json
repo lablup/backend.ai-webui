@@ -298,11 +298,16 @@
         "storageHost.tab.UserFolderPermissions",
         "storageProxy.ConfirmRemoveSFTPProxiesContent",
         "storageProxy.ConfirmRemoveSFTPProxiesTitle",
+        "storageProxy.FailedToLoadStorageProxyList",
         "storageProxy.FailedToUpdateSFTPResourceGroups",
         "storageProxy.FollowingResourceGroupsWillBeConfigured",
         "storageProxy.SFTPResourceGroupsUpdated",
         "storageProxy.SFTPStorageProxies",
         "storageProxy.SFTPStorageProxiesDescription",
+        "storageProxy.SFTPStorageProxiesLoadFailedAlert",
+        "storageProxy.SFTPStorageProxiesLoadFailedHelp",
+        "storageProxy.SFTPStorageProxiesLoadFailedTooltip",
+        "storageProxy.SFTPStorageProxiesNotSaved",
         "webui.menu.Sessions"
       ]
     },

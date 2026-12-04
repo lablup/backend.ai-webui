@@ -4070,11 +4070,16 @@
   "storageProxy": {
     "ConfirmRemoveSFTPProxiesContent": "Kumpulan sumber yang dipilih tidak akan lagi menggunakan proksi storan ini untuk SFTP: <code>{{proxies}}</code>. Teruskan?",
     "ConfirmRemoveSFTPProxiesTitle": "Buang tetapan Proksi Storan SFTP?",
+    "FailedToLoadStorageProxyList": "Tidak dapat memuatkan senarai proksi storan.",
     "FailedToUpdateSFTPResourceGroups": "Gagal mengemas kini kumpulan sumber SFTP.",
     "FollowingResourceGroupsWillBeConfigured": "Kumpulan sumber berikut akan dikemas kini:",
     "SFTPResourceGroupsUpdated": "Kumpulan sumber SFTP telah dikemas kini.",
     "SFTPStorageProxies": "Proksi Storan SFTP",
-    "SFTPStorageProxiesDescription": "Proksi storan yang digunakan apabila pengguna dalam kumpulan sumber ini memindahkan fail ke folder mereka melalui SFTP."
+    "SFTPStorageProxiesDescription": "Proksi storan yang digunakan apabila pengguna dalam kumpulan sumber ini memindahkan fail ke folder mereka melalui SFTP.",
+    "SFTPStorageProxiesLoadFailedAlert": "Tidak dapat memuatkan proksi storan SFTP.",
+    "SFTPStorageProxiesLoadFailedHelp": "Tidak dapat memuatkan proksi storan SFTP, jadi menyimpan tidak akan mengubahnya.",
+    "SFTPStorageProxiesLoadFailedTooltip": "Tidak dapat memuatkan proksi storan SFTP.",
+    "SFTPStorageProxiesNotSaved": "Tetapan proksi storan SFTP tidak dimuatkan, jadi ia tidak disimpan."
   },
   "summary": {
     "ATOMEnabled": "ATOM NPU Didayakan",
