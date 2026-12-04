@@ -4,6 +4,7 @@
  */
 import {
   GPU_UTIL_METRIC,
+  GPU_UTIL_PRESET_PREFILL,
   gpuUtilGroupOptions,
   gpuUtilStep,
   pickGpuUtilPreset,
@@ -11,6 +12,24 @@ import {
   toNodeGpuRows,
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
+
+describe('GPU_UTIL_PRESET_PREFILL', () => {
+  it('averages the dcgm metric per Hostname and is the preset the card picks', () => {
+    expect(GPU_UTIL_PRESET_PREFILL).toMatchObject({
+      metricName: 'DCGM_FI_DEV_GPU_UTIL',
+      queryTemplate:
+        'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})',
+      filterLabels: ['Hostname'],
+      groupLabels: ['Hostname'],
+    });
+    expect(
+      pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_PREFILL, rank: 0 }]),
+    ).not.toBeNull();
+    expect(gpuUtilGroupOptions(GPU_UTIL_PRESET_PREFILL.groupLabels)).toEqual({
+      groupLabels: ['Hostname'],
+    });
+  });
+});
 
 describe('pickGpuUtilPreset', () => {
   it('picks the lowest-ranked preset over the dcgm GPU utilization metric', () => {

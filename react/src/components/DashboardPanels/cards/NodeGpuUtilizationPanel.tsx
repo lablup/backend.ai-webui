@@ -7,6 +7,7 @@ import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useProjectPath } from '../../../hooks/useRouteScope';
+import PrometheusQueryPresetEditorModal from '../../PrometheusQueryPresetEditorModal';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
 import { readPrimary } from '../panelPermission';
@@ -14,6 +15,7 @@ import type { DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import {
   GPU_UTIL_METRIC,
+  GPU_UTIL_PRESET_PREFILL,
   gpuUtilGroupOptions,
   gpuUtilStep,
   pickGpuUtilPreset,
@@ -21,6 +23,7 @@ import {
   toNodeGpuRows,
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
+import { Button } from '@lablup/ui-common/Button';
 import { Text } from '@lablup/ui-common/Text';
 import {
   Chart,
@@ -29,11 +32,17 @@ import {
   ChartTooltip,
   useChartColors,
 } from '@lablup/ui-common/lab';
-import { BAIFlex, BAILink, filterOutNullAndUndefined } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAILink,
+  BAIUnmountAfterClose,
+  filterOutNullAndUndefined,
+  useFetchKey,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Circle } from 'lucide-react';
-import React, { useDeferredValue } from 'react';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { Result } from 'relay-runtime';
@@ -208,6 +217,9 @@ const NodeGpuUtilization: React.FC<{
   const { t } = useTranslation();
   const buildPath = useProjectPath();
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
+  const [isCreatingPreset, setIsCreatingPreset] = useState(false);
+  // A created preset is a new list member the store cannot know about, so the list refetches.
+  const [presetsFetchKey, updatePresetsFetchKey] = useFetchKey();
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelPresetsQuery>(
     graphql`
       query NodeGpuUtilizationPanelPresetsQuery($limit: Int!) {
@@ -226,7 +238,10 @@ const NodeGpuUtilization: React.FC<{
       }
     `,
     { limit: CATALOG_FETCH_LIMIT },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    {
+      fetchPolicy: 'store-and-network',
+      fetchKey: `${fetchKey}-${presetsFetchKey}`,
+    },
   );
   const preset = pickGpuUtilPreset(
     filterOutNullAndUndefined(
@@ -245,11 +260,28 @@ const NodeGpuUtilization: React.FC<{
             metric: GPU_UTIL_METRIC,
           })}
         </Text>
-        <BAILink
-          to={`${buildPath('deployments', { scope: 'admin' })}?tab=prometheus-preset`}
-        >
-          {t('webui.menu.PrometheusPreset')}
-        </BAILink>
+        <BAIFlex gap="sm" align="center" wrap="wrap">
+          <Button
+            variant="primary"
+            label={t('prometheusQueryPreset.CreatePreset')}
+            onClick={() => setIsCreatingPreset(true)}
+          />
+          <BAILink
+            to={`${buildPath('deployments', { scope: 'admin' })}?tab=prometheus-preset`}
+          >
+            {t('webui.menu.PrometheusPreset')}
+          </BAILink>
+        </BAIFlex>
+        <BAIUnmountAfterClose>
+          <PrometheusQueryPresetEditorModal
+            open={isCreatingPreset}
+            initialValues={GPU_UTIL_PRESET_PREFILL}
+            onRequestClose={(success) => {
+              setIsCreatingPreset(false);
+              if (success) updatePresetsFetchKey();
+            }}
+          />
+        </BAIUnmountAfterClose>
       </BAIFlex>
     ) : (
       <Text type="supporting">

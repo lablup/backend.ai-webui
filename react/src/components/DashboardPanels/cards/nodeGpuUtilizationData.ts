@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { PrometheusQueryPresetFormValues } from '../../PrometheusQueryPresetEditorModal';
 import type { DateTimeWindow } from '../timeRange';
 import * as _ from 'lodash-es';
 
@@ -10,6 +11,16 @@ export const GPU_UTIL_METRIC = 'DCGM_FI_DEV_GPU_UTIL';
 
 /** The label dcgm-exporter names a node by. */
 const HOSTNAME_LABEL = 'Hostname';
+
+/** A working preset over {@link GPU_UTIL_METRIC}, per node, for the create modal to prefill. */
+export const GPU_UTIL_PRESET_PREFILL = {
+  name: 'dcgm-gpu-utilization-by-node',
+  description: 'GPU utilization per node from dcgm-exporter',
+  metricName: GPU_UTIL_METRIC,
+  queryTemplate: `avg by (\${{group_by}})(${GPU_UTIL_METRIC}{\${{labels}}})`,
+  filterLabels: [HOSTNAME_LABEL],
+  groupLabels: [HOSTNAME_LABEL],
+} satisfies PrometheusQueryPresetFormValues;
 
 /** dcgm-exporter scrapes every 30 seconds, so a finer step repeats samples. */
 const MIN_GPU_UTIL_STEP_SECONDS = 30;
