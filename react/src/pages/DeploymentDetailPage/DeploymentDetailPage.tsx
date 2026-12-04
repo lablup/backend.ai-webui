@@ -27,20 +27,22 @@ import DeploymentAddRevisionModal, {
 } from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
-import DeploymentFirstRevisionPromptModal from './components/DeploymentFirstRevisionPromptModal';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
+import { Code } from '@lablup/ui-common/Code';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
+import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
   BAIDeploymentStatus,
   BAIDeploymentStatusBadge,
   BAIFlex,
+  BAIModal,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
   isDeploymentInStoppedCategory,
@@ -57,7 +59,7 @@ import React, {
   useState,
   useTransition,
 } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
 
@@ -536,17 +538,33 @@ const DeploymentDetailPage: React.FC = () => {
         }}
       />
       <BAIUnmountAfterClose>
-        <DeploymentFirstRevisionPromptModal
+        <BAIModal
+          width={520}
           open={
             firstRevisionPromptFor === deploymentId && canOfferFirstRevision
           }
-          deploymentName={deploymentName ?? ''}
-          onAddRevision={() => {
+          title={t('deployment.FirstRevisionPromptTitle')}
+          okText={t('deployment.AddRevision')}
+          cancelText={t('button.Later')}
+          onOk={() => {
             setFirstRevisionPromptFor(null);
             openAddRevision();
           }}
           onCancel={() => setFirstRevisionPromptFor(null)}
-        />
+        >
+          <BAIFlex direction="column" align="stretch" gap="xs">
+            <Text>
+              <Trans
+                i18nKey="deployment.FirstRevisionPromptCreated"
+                values={{ name: deploymentName ?? '' }}
+                components={{ code: <Code>{''}</Code> }}
+              />
+            </Text>
+            <Text color="secondary">
+              {t('deployment.FirstRevisionPromptWhatIsRevision')}
+            </Text>
+          </BAIFlex>
+        </BAIModal>
       </BAIUnmountAfterClose>
       {/* No page-level Suspense boundary needed: the modal renders its chrome
           from a non-suspending `useFragment` and each lazy `*Select` (model
