@@ -489,6 +489,18 @@ const DeploymentRevisionHistoryTab: React.FC<
           ? t('deployment.ApplyDisabledWhileRollingBack')
           : undefined;
 
+  // The drawer also blocks Apply while any rollback runs, not only this revision's.
+  const drawerApplyDisabledReason = !drawerRevision
+    ? undefined
+    : drawerRevision.status === 'current' ||
+        drawerRevision.status === 'deploying'
+      ? t('deployment.ApplyDisabled')
+      : isDeploymentInStoppedCategory(deploymentStatus)
+        ? t('deployment.ApplyDisabledDeploymentStopped')
+        : rollingBackRevisionId
+          ? t('deployment.ApplyDisabledWhileRollingBack')
+          : undefined;
+
   const currentRevision = listData?.currentRevision;
 
   // The compared pair lives in the URL (rvCompare=<left>,<right>), so a link reopens it.
@@ -823,34 +835,41 @@ const DeploymentRevisionHistoryTab: React.FC<
                     of the WRAPPER and left it with a full pill next to the
                     menu's `0 8px 8px 0`. The render prop hands the trigger
                     wiring to the button itself and emits no wrapper. */}
-                <BAIPopconfirm
-                  title={t('deployment.ApplyRevision')}
-                  description={t('deployment.ApplyConfirm', {
-                    revisionNumber: drawerRevision.frgmt.revisionNumber,
-                  })}
-                  okText={t('deployment.Apply')}
-                  cancelText={t('button.Cancel')}
-                  isDanger
-                  onConfirm={async () => {
-                    const success = await handleRollback(drawerRevision.frgmt);
-                    if (success) setDrawerRevision(null);
-                  }}
-                >
-                  {(triggerProps) => (
-                    <Button
-                      {...triggerProps}
-                      variant="primary"
-                      icon={<CirclePlay size="1em" />}
-                      label={t('deployment.Apply')}
-                      isDisabled={
-                        drawerRevision.status === 'current' ||
-                        drawerRevision.status === 'deploying' ||
-                        isDeploymentInStoppedCategory(deploymentStatus) ||
-                        !!rollingBackRevisionId
-                      }
-                    />
-                  )}
-                </BAIPopconfirm>
+                {drawerApplyDisabledReason ? (
+                  // Disabled Apply drops the primary fill and says why on hover.
+                  <Button
+                    variant="secondary"
+                    icon={<CirclePlay size="1em" />}
+                    label={t('deployment.Apply')}
+                    isDisabled
+                    tooltip={drawerApplyDisabledReason}
+                  />
+                ) : (
+                  <BAIPopconfirm
+                    title={t('deployment.ApplyRevision')}
+                    description={t('deployment.ApplyConfirm', {
+                      revisionNumber: drawerRevision.frgmt.revisionNumber,
+                    })}
+                    okText={t('deployment.Apply')}
+                    cancelText={t('button.Cancel')}
+                    isDanger
+                    onConfirm={async () => {
+                      const success = await handleRollback(
+                        drawerRevision.frgmt,
+                      );
+                      if (success) setDrawerRevision(null);
+                    }}
+                  >
+                    {(triggerProps) => (
+                      <Button
+                        {...triggerProps}
+                        variant="primary"
+                        icon={<CirclePlay size="1em" />}
+                        label={t('deployment.Apply')}
+                      />
+                    )}
+                  </BAIPopconfirm>
+                )}
                 {/* TODO: "AddNewRevisionFromThis" is the only menu item.
                     Disable the entire button when stopped. When more items
                     are added, disable per-item instead. */}
