@@ -14,6 +14,10 @@ name: "Assign Linked Issue to PR Author"
 #
 # Uses `pull_request_target` so fork PRs get a writable token; no PR code is
 # checked out or executed.
+#
+# pull_request_target is allowed only by the repo Actions policy "Allow pull_request_target
+# for PR triage" (Settings > Actions > Policies), which lists this file by path: update it
+# on a rename. Never check out or run pull request code here.
 
 on:
   pull_request_target:
