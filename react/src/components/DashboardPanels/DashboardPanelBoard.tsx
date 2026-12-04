@@ -505,8 +505,9 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
             }
           />
         ) : null}
-        <BAIUnmountAfterClose>
-          <WithResourceGroups scope={filters.scope} fallback={null}>
+        {/* BAIUnmountAfterClose reads `open` off its direct child, so it wraps the modal itself. */}
+        <WithResourceGroups scope={filters.scope} fallback={null}>
+          <BAIUnmountAfterClose>
             <PanelSettingsModal
               open={isSettingsOpen && !!settingsTarget}
               title={settingsTarget?.title ?? ''}
@@ -519,8 +520,8 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
               onRequestClose={() => setIsSettingsOpen(false)}
               afterClose={() => setSettingsPanelId(null)}
             />
-          </WithResourceGroups>
-        </BAIUnmountAfterClose>
+          </BAIUnmountAfterClose>
+        </WithResourceGroups>
         {/* Unmounted after the close animation, so each open starts fresh: two
           consecutive Adds would otherwise share the preview-driven state. */}
         <BAIUnmountAfterClose>
