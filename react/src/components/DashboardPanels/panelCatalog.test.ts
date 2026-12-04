@@ -215,7 +215,6 @@ describe('catalogFor on the real catalog', () => {
   it('hides superadmin-only cards and the vfolder preset from a regular user', () => {
     const keys = keysFor({ page: 'project', role: 'user', config: {} });
     expect(keys).not.toContain('agentStats');
-    expect(keys).not.toContain('nodeGpuUtilization');
     expect(keys).not.toContain('activeAgents');
     expect(keys).not.toContain('resource.vfolder');
     expect(keys).toEqual(
@@ -240,11 +239,28 @@ describe('catalogFor on the real catalog', () => {
     );
   });
 
-  it('keeps the node GPU utilization card from an admin who is not a superadmin', () => {
-    expect(keysFor({ page: 'admin', role: 'admin', config: {} })).not.toContain(
-      'nodeGpuUtilization',
-    );
-  });
+  it.each<[PanelPage, 'user' | 'admin' | 'superadmin', boolean]>([
+    ['project', 'user', false],
+    ['project', 'admin', false],
+    ['project', 'superadmin', true],
+    ['projectAdmin', 'user', false],
+    ['projectAdmin', 'admin', false],
+    ['projectAdmin', 'superadmin', true],
+    ['admin', 'admin', false],
+    ['admin', 'superadmin', true],
+  ])(
+    'offers the node GPU utilization card on the %s page to a %s (under hideAgents: %s)',
+    (page, role, shownUnderHideAgents) => {
+      expect(keysFor({ page, role, config: {} })).toContain(
+        'nodeGpuUtilization',
+      );
+      expect(
+        keysFor({ page, role, config: { hideAgents: true } }).includes(
+          'nodeGpuUtilization',
+        ),
+      ).toBe(shownUnderHideAgents);
+    },
+  );
 
   it('places the resource group capacity card on the project admin board', () => {
     expect(

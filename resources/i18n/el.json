@@ -940,6 +940,7 @@
       "NoFailures": "Καμία αποτυχία",
       "NoGpuUtilizationData": "Δεν υπάρχουν δεδομένα χρήσης GPU για την επιλεγμένη περίοδο.",
       "NoGpuUtilizationPreset": "Προσθέστε μια προεπιλογή ερωτήματος Prometheus για το {{metric}} για να δείτε τη χρήση GPU.",
+      "NoGpuUtilizationPresetAskAdmin": "Η χρήση GPU δεν έχει ρυθμιστεί. Ζητήστε από τον διαχειριστή σας να προσθέσει μια προεπιλογή ερωτήματος Prometheus για το {{metric}}.",
       "NoProject": "Επιλέξτε ένα έργο για να δείτε αυτή την κάρτα.",
       "NoResourceGroup": "Δεν έχει επιλεγεί ομάδα πόρων.",
       "NoSchedulingFailures": "Καμία αποτυχία προγραμματισμού",

@@ -283,6 +283,23 @@ const MEMBER_PANELS: ReadonlyArray<PanelDefinition> = [
     defaultSize: size(3, 2),
     minSize: size(2, 2),
   },
+  {
+    key: 'nodeGpuUtilization',
+    page: ALL_PAGES,
+    group: 'resource',
+    titleKey: 'dashboard.card.NodeGpuUtilization',
+    requires: {
+      // Node data: under hideAgents only a superadmin sees it, as with Agent Stats.
+      hidden: (config, role) => !!config.hideAgents && role !== 'superadmin',
+    },
+    kind: 'custom',
+    Component: NodeGpuUtilizationPanel,
+    defaultSize: size(4, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
+    // Needs a dcgm-exporter preset many sites lack, so it is added from the sider.
+    defaultHidden: true,
+  },
   // TODO(needs-backend): BA-8719 - re-add `folderStatus` (FoldersPanel) once
   // the folders a user owns can be counted apart from those shared with them.
   {
@@ -590,20 +607,6 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: listLink('agent', { admin: 'webui.menu.Resources' }),
     defaultSize: size(2, 3),
     minSize: size(2, 2),
-  },
-  {
-    key: 'nodeGpuUtilization',
-    page: ['admin'],
-    group: 'resource',
-    titleKey: 'dashboard.card.NodeGpuUtilization',
-    requires: SUPERADMIN_ONLY,
-    kind: 'custom',
-    Component: NodeGpuUtilizationPanel,
-    defaultSize: size(4, 3),
-    minSize: size(2, 3),
-    settings: ['range'],
-    // Needs a dcgm-exporter preset many sites lack, so it is added from the sider.
-    defaultHidden: true,
   },
   {
     key: 'failuresByEntityType',

@@ -5,6 +5,7 @@
 import type { NodeGpuUtilizationPanelPresetsQuery } from '../../../__generated__/NodeGpuUtilizationPanelPresetsQuery.graphql';
 import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
+import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
@@ -206,6 +207,7 @@ const NodeGpuUtilization: React.FC<{
   'use memo';
   const { t } = useTranslation();
   const buildPath = useProjectPath();
+  const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelPresetsQuery>(
     graphql`
       query NodeGpuUtilizationPanelPresetsQuery($limit: Int!) {
@@ -235,7 +237,8 @@ const NodeGpuUtilization: React.FC<{
     ),
   );
   if (!preset) {
-    return (
+    // Only a superadmin can open the Prometheus Preset page.
+    return isSuperAdmin ? (
       <BAIFlex direction="column" align="start" gap="xs">
         <Text type="supporting">
           {t('dashboard.card.NoGpuUtilizationPreset', {
@@ -248,6 +251,12 @@ const NodeGpuUtilization: React.FC<{
           {t('webui.menu.PrometheusPreset')}
         </BAILink>
       </BAIFlex>
+    ) : (
+      <Text type="supporting">
+        {t('dashboard.card.NoGpuUtilizationPresetAskAdmin', {
+          metric: GPU_UTIL_METRIC,
+        })}
+      </Text>
     );
   }
   return (

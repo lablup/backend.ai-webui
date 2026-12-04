@@ -940,6 +940,7 @@
       "NoFailures": "Ei virheitä",
       "NoGpuUtilizationData": "Valitulta jaksolta ei ole GPU-käyttöastetietoja.",
       "NoGpuUtilizationPreset": "Lisää Prometheus-esiasetus mittarille {{metric}}, niin näet GPU-käyttöasteen.",
+      "NoGpuUtilizationPresetAskAdmin": "GPU-käyttöastetta ei ole määritetty. Pyydä järjestelmänvalvojaa lisäämään Prometheus-esiasetus mittarille {{metric}}.",
       "NoProject": "Valitse projekti nähdäksesi tämän kortin.",
       "NoResourceGroup": "Resurssiryhmää ei ole valittu.",
       "NoSchedulingFailures": "Ei ajoitusvirheitä",

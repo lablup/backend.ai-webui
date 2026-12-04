@@ -940,6 +940,7 @@
       "NoFailures": "Không có lỗi",
       "NoGpuUtilizationData": "Không có dữ liệu sử dụng GPU cho khoảng thời gian đã chọn.",
       "NoGpuUtilizationPreset": "Thêm cài đặt sẵn truy vấn Prometheus cho {{metric}} để xem mức sử dụng GPU.",
+      "NoGpuUtilizationPresetAskAdmin": "Mức sử dụng GPU chưa được thiết lập. Hãy yêu cầu quản trị viên thêm cài đặt sẵn truy vấn Prometheus cho {{metric}}.",
       "NoProject": "Chọn một dự án để xem thẻ này.",
       "NoResourceGroup": "Chưa chọn nhóm tài nguyên.",
       "NoSchedulingFailures": "Không có lỗi lập lịch",
