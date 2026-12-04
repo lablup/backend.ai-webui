@@ -72,9 +72,9 @@ const scrollSectionIntoView = (el: HTMLElement | null) => {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-const SECTION_ARRIVAL_CLASS = 'deployment-section-arrival';
-// Covers the CSS delay and both pulses (0.3s + 2 x 1s).
-const SECTION_ARRIVAL_MS = 2300;
+// An attribute, not a class: React rewrites `class` on re-render but leaves
+// attributes it does not render alone. The CSS owns the timing.
+const SECTION_ARRIVAL_ATTR = 'data-deployment-arrival';
 
 const DeploymentDetailPage: React.FC = () => {
   'use memo';
@@ -136,20 +136,23 @@ const DeploymentDetailPage: React.FC = () => {
         '#access-tokens': accessTokensSectionRef,
       };
     const section = sectionRefByHash[hash]?.current ?? null;
+    // Set before scrolling so its `scroll-margin-top` keeps the ring in view.
+    section?.setAttribute(SECTION_ARRIVAL_ATTR, '');
     scrollSectionIntoView(section);
-    section?.classList.add(SECTION_ARRIVAL_CLASS);
     return section;
   });
   useEffect(() => {
     const section = scrollToHashSection();
     if (!section) return;
-    const timer = setTimeout(
-      () => section.classList.remove(SECTION_ARRIVAL_CLASS),
-      SECTION_ARRIVAL_MS,
-    );
+    const clearArrival = () => section.removeAttribute(SECTION_ARRIVAL_ATTR);
+    // `animationend` bubbles from the card's children (spinners, skeletons).
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === section) clearArrival();
+    };
+    section.addEventListener('animationend', onAnimationEnd);
     return () => {
-      clearTimeout(timer);
-      section.classList.remove(SECTION_ARRIVAL_CLASS);
+      section.removeEventListener('animationend', onAnimationEnd);
+      clearArrival();
     };
   }, [hash]);
 
