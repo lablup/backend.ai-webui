@@ -8,7 +8,7 @@
  */
 import { useCreateActionArrival } from './useCreateActionArrival';
 import { act, render, screen } from '@testing-library/react';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { startTransition } from 'react';
 import {
   RouterProvider,
@@ -33,7 +33,7 @@ const renderPage = (initialUrl: string) => {
   const router = createBrowserRouter([{ path: '*', element: <Page /> }]);
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
   return { router };

@@ -7,15 +7,20 @@ import useKeyboardShortcut from '../hooks/useKeyboardShortcut';
 import { useNotificationDrawerState } from '../hooks/useShellPanels';
 import { useThemeMode } from '../hooks/useThemeMode';
 import './BAINotificationButton.css';
-import WEBUINotificationDrawer from './WEBUINotificationDrawer';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Kbd } from '@lablup/ui-common/Kbd';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import { BAIBadgeCount } from 'backend.ai-ui';
+import { BAIBadgeCount, lazyWithPreload } from 'backend.ai-ui';
 import { t } from 'i18next';
 import * as _ from 'lodash-es';
 import { Bell } from 'lucide-react';
-import React from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
+
+// Fetched once the shell is idle: on a cold first open the content area
+// would make room for the drawer before the drawer could paint.
+const [WEBUINotificationDrawer, loadDrawer] = lazyWithPreload(
+  () => import('./WEBUINotificationDrawer'),
+);
 
 // Pure UI: badge + drawer toggle. Notification event handling and toast
 // rendering live in the app-wide <NotificationHost /> (DefaultProviders),
@@ -37,6 +42,17 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
   const { isDarkMode } = useThemeMode();
 
   const [isOpenDrawer, setIsOpenDrawer] = useNotificationDrawerState();
+  const [hasOpenedDrawer, setHasOpenedDrawer] = useState(isOpenDrawer);
+  if (isOpenDrawer && !hasOpenedDrawer) setHasOpenedDrawer(true);
+  useEffect(() => {
+    const preload = () => void loadDrawer().catch(() => {});
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(preload, { timeout: 5000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(preload, 2000);
+    return () => clearTimeout(id);
+  }, []);
 
   useKeyboardShortcut(
     (event) => {
@@ -96,10 +112,14 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
           style={{ color: 'var(--color-icon-primary)', ...props.style }}
         />
       </Tooltip>
-      <WEBUINotificationDrawer
-        open={isOpenDrawer}
-        onClose={() => setIsOpenDrawer((v) => !v)}
-      />
+      {hasOpenedDrawer ? (
+        <Suspense fallback={null}>
+          <WEBUINotificationDrawer
+            open={isOpenDrawer}
+            onClose={() => setIsOpenDrawer((v) => !v)}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 };

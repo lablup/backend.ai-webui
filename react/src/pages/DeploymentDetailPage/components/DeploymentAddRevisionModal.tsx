@@ -174,6 +174,10 @@ export type FormValues = ImageEnvironmentFormInput &
     runtimeParams?: RuntimeParameterValues;
   };
 
+const PRESET_MODE_MODAL_WIDTH = 800;
+const CUSTOM_MODE_MODAL_WIDTH = 1100;
+const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
+
 export type PresetModelSource = 'folder' | 'card';
 
 export type PresetFormValues = {
@@ -1980,7 +1984,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </BAISegmentedControl>
         </BAIFlex>
       }
-      width={800}
+      // Custom (advanced) mode carries many more fields than Preset mode.
+      width={
+        effectiveMode === 'custom'
+          ? CUSTOM_MODE_MODAL_WIDTH
+          : PRESET_MODE_MODAL_WIDTH
+      }
+      maxHeight={
+        effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
+      }
       footer={
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
           {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange

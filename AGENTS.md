@@ -122,7 +122,7 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 - **ADR**: `adr-writing` skill (file conventions, section skeleton, writing rules, landing checks; when a change needs one is `.claude/rules/adr.md`)
 - **Backend.AI live data, field meanings, GraphQL**: `bai-agent` skill (preflight/login, the `search` -> `docs show`/`schema show`/`explain` -> `query` loop, and pointing the user at the `webui_url` the query result already carries). It ships with the CLI (`packages/backend.ai-agent-cli/skill/`), not as a repository skill: install it per user with `pnpm run bai-agent init --skill --no-login`. Its workflow contract is the generated `BAI-AGENT` block at the bottom of this file.
 - **Relay mutations**: `relay-mutation-store-updates` skill (when a mutation can skip the refetch — update mutations must return their changed fields so Relay patches the normalized store; refetch only when list membership changes)
-- **Changing ui-common, or moving its pin**: `ui-common-change` skill (ui-common edited in its own worktree through a subagent, its PR's `pr-<N>` preview pinned with `pnpm run ui-common:pin`, verified in the webui PR, repinned to the canary after it merges; never edit the catalog pins by hand)
+- **Changing ui-common, or moving its pin**: `ui-common-change` skill (ui-common edited in its own worktree through a subagent, its PR's `pr-<N>` preview pinned with `pnpm run ui-common:pin`, verified in the webui PR, repinned to the canary after it merges; a stable webui tag pins a plain `X.Y.Z` ui-common release, checked by `create-release`; never edit the catalog pins by hand)
 - **WebUI theme from a brand**: `theme-builder` skill (brand extraction from a URL / hex colours, the v2 appearance document field map, contrast-checked light/dark seeds, schema validation, and the dev-server / Branding-page preview steps)
 
 Component-authoring patterns (Relay tables, selects, modals, forms, layout) have no
@@ -166,7 +166,7 @@ When reviewing PRs (especially agent-generated ones), check:
 - No hardcoded strings, magic numbers, or debug artifacts left behind
 
 <!-- UI-COMMON:START -->
-@lablup/ui-common v0.2.0-alpha.22.pr-185-20261203055505-cb20a9b69 · Astryx v0.7.17 · 174 components
+@lablup/ui-common v0.2.0 · Astryx v0.7.17 · 174 components
 CLI: run every command as `pnpm exec ui-common <cmd>` (shown below as `ui-common ...`).
 
 SETUP (once, first in your entry stylesheet) — without these, components render unstyled:
@@ -200,7 +200,7 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `ui-common init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 
-UI-COMMON (@lablup/ui-common v0.2.0-alpha.22.pr-185-20261203055505-cb20a9b69 wraps Astryx v0.7.17):
+UI-COMMON (@lablup/ui-common v0.2.0 wraps Astryx v0.7.17):
 - Import only from @lablup/ui-common: the root, or the same subpath Astryx uses (@lablup/ui-common/Button, /theme/tokens.stylex, /lab). Never import @astryxdesign/* directly.
 - Layers: declare `@layer reset, theme, base, astryx-base, astryx-theme, ui-common, components, utilities;` once, first, in the entry stylesheet. ui-common's styles sit in `ui-common`; yours go in `components` / `utilities`.
 - Use AlertModal (@lablup/ui-common/AlertModal), not AlertDialog: ui-common hides AlertDialog.
@@ -209,7 +209,6 @@ UI-COMMON (@lablup/ui-common v0.2.0-alpha.22.pr-185-20261203055505-cb20a9b69 wra
 - ComplexSelector (@lablup/ui-common/ComplexSelector) comes from ui-common: its own copy of Astryx's, same API and import path. Adds hasClear and onClear, a clear button as Selector has (facebook/astryx#6362).
 - Drawer (@lablup/ui-common/Drawer) comes from ui-common: its own copy of Astryx's, same API and import path. A scrimless drawer stays out of the top layer (show() and a z-index), so ui-common's Modal and notification stack paint above it; a Modal inside a scrimmed drawer opens above it; aria-modal passes through. DrawerHeader is Astryx's, re-exported unchanged.
 - Popover (@lablup/ui-common/Popover) comes from ui-common: Astryx's, wrapped, same API and import path. Its content is not part of the Form.Item it opens from, as antd's: a control inside takes none of the item's status or label. The API is Astryx's.
-- Tooltip (@lablup/ui-common/Tooltip) comes from ui-common: Astryx's, wrapped, same API and import path. The bubble is always a dark surface (a theme's components.tooltip background still wins and follows the page) and its content renders in MediaTheme mode="dark", so a code box, icon, ghost button or link in it reads on the bubble; a theme styles tooltip content through onDark. Tooltips Astryx components open themselves (IconButton's tooltip, truncation tips, the disabledMessage of controls and of the Switch, FileInput and ComplexSelector forks) keep Astryx's own bubble. The API is Astryx's.
 - Stat (@lablup/ui-common/lab) comes from ui-common: its own copy of Astryx's, same API and import path. Adds deltaTooltip, a tooltip that explains the delta, anchored to it and reachable by keyboard, with media outside it.
 - Tour (@lablup/ui-common/lab) comes from ui-common: its own copy of Astryx's, same API and import path. A step's highlight is promoted into the top layer once, so under StrictMode the spotlight dim no longer covers the callout.
 - Form controls (CheckboxInput, CheckboxList, DateInput, DateRangeInput, DateTimeInput, FileInput, MultiSelector, NumberInput, RadioList, SegmentedControl, Selector, Slider, Switch, TextArea, TextInput, TimeInput, Tokenizer, Typeahead) are ui-common's Form.Item wrappers at Astryx's import paths: no label, description, isRequired or status message props. Use them inside Form.Item, which owns label, extra, rules and help; `status` is "error" | "warning" for the border only.
@@ -217,7 +216,7 @@ UI-COMMON (@lablup/ui-common v0.2.0-alpha.22.pr-185-20261203055505-cb20a9b69 wra
 - Strings: every built-in string is a prop; defaults come from ui-common's catalog. Pass `await loadUiCommonMessages(locale)` from @lablup/ui-common/i18n-catalog to Astryx's InternationalizationProvider (uiCommonMessages bundles every locale). Never a product i18n runtime.
 - ui-common's own components: AlertModal, Board, BoardItemTitle, BooleanToken, BulkEditFormItem, BulkErrorModal, ColorPicker, ConfirmPopover, CountBadge, CountdownBorder, DataGrid, DateTimeRangeInput, TimeRangeInput, DeleteConfirmModal, DigitPopIn, DividedRow, DoubleBadge, DoubleToken, ErrorState, Form, IconWithTooltip, ImageWithFallback, ListBanner, Modal, NotificationItem, NotificationStack, OverlayScrollbar, PageHeader, PageLayout, PagedSelector, PasswordInput, ProgressWithLabel, SelectionLabel, SkeletonCard, SkeletonChart, SkeletonRow, SkeletonText, SmoothHeight, StatCard, Statistic, StepNumberInput, TagsInput, TextHighlighter, TokenList, TokenRow, UncontrolledInput, UnitGrid. `pnpm exec ui-common docs ui-common` explains them.
 - Templates are ui-common's own: create-modal, dashboard-board, detail-drawer, info-modal, list-page, list-toolbar, settings-page, tabbed-page. They import only @lablup/ui-common, react and lucide-react. Astryx's templates are not offered (they import @astryxdesign/* directly).
-- The `ui-common` bin is @lablup/ui-common-cli, a devDependency pinned to the same version as @lablup/ui-common; bump both together. Without it installed, `pnpm dlx @lablup/ui-common-cli@next <cmd>` (or `npx @lablup/ui-common-cli@next <cmd>`); drop `@next` once 0.2.0 is published.
+- The `ui-common` bin is @lablup/ui-common-cli, a devDependency pinned to the same version as @lablup/ui-common; bump both together. Without it installed, `pnpm dlx @lablup/ui-common-cli <cmd>` (or `npx @lablup/ui-common-cli <cmd>`).
 - After bumping @lablup/ui-common and @lablup/ui-common-cli: `pnpm exec ui-common upgrade --from <old version>`, then read ui-common-upgrade-report.md.
 <!-- UI-COMMON:END -->
 PROJECT LINES (this repo; outside the generated markers so `ui-common agents --write` keeps them, and they win where they disagree with the block):

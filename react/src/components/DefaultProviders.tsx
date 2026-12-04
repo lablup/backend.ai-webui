@@ -10,11 +10,8 @@ import { BAIAppProvider } from '../app-shim';
 import AstryxBrandTheme from '../astryx-theme/AstryxBrandTheme';
 import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
-import {
-  getLoadedBuiLocale,
-  loadBuiLocale,
-  preloadBuiLocale,
-} from '../helper/bui-language';
+import { preloadBuiLocale, useBuiLocale } from '../helper/bui-language';
+import { createI18nFetchBackend } from '../helper/i18nFetchBackend';
 import { resolveStoredLanguage } from '../helper/storedLanguage';
 import {
   backendaiClientPromise,
@@ -46,13 +43,11 @@ import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import weekday from 'dayjs/plugin/weekday';
 import i18n from 'i18next';
-import Backend from 'i18next-http-backend';
 import { createStore } from 'jotai';
 import React, {
   ReactNode,
   Suspense,
   startTransition,
-  use,
   useEffect,
   useLayoutEffect,
   useState,
@@ -88,7 +83,16 @@ if (typeof window !== 'undefined') {
 
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
-  .use(Backend)
+  .use(
+    createI18nFetchBackend(
+      '/resources/i18n/{{lng}}.json',
+      // In dev, bypass HTTP cache so `i18n.reloadResources(lng)` issued by
+      // the HMR listener below always sees the freshly-saved JSON.
+      process.env.NODE_ENV === 'development'
+        ? { cache: 'no-store' }
+        : undefined,
+    ),
+  )
   .use({
     type: 'postProcessor',
     name: 'copyableI18nKey',
@@ -108,16 +112,6 @@ i18n
     },
   })
   .init({
-    backend: {
-      loadPath: '/resources/i18n/{{lng}}.json',
-      // In dev, bypass HTTP cache so `i18n.reloadResources(lng)` issued by
-      // the HMR listener below always sees the freshly-saved JSON. The
-      // option is forwarded by `i18next-http-backend` to `fetch`.
-      requestOptions:
-        process.env.NODE_ENV === 'development'
-          ? { cache: 'no-store' }
-          : undefined,
-    },
     postProcess:
       process.env.NODE_ENV === 'development' ? ['copyableI18nKey'] : [],
     // Resolve the initial language so first-paint screens (notably the login
@@ -278,9 +272,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
     'experimental_webui_assistant',
   );
 
-  // Non-`en` locales are lazy chunks; `loadBuiLocale` caches one promise per
-  // language, so `use` suspends on the same object across renders.
-  const currentLocale = getLoadedBuiLocale(lang) ?? use(loadBuiLocale(lang));
+  const currentLocale = useBuiLocale(lang);
 
   return (
     <>

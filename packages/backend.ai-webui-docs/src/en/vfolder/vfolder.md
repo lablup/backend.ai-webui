@@ -54,15 +54,15 @@ the creation dialog as follows:
 
 The meaning of each field in the creation dialog is as follows.
 
-- **Folder name**: The name of the folder (up to 64 characters).
+- **Folder name**: The name of the folder (up to 64 characters). It cannot start with a dot (`.`).
 - **Usage Mode**: Set the purpose of the folder.
 
    * General: Defines a folder for storing various data in a general-purpose manner.
    * Models: Defines a folder specialized for model serving and management. If this mode is selected, it is also possible to toggle the folder's copy availability.
-   * Auto Mount: Folders automatically mounted when a session is created. If selected, the folder name must start with a dot ('.'). This mode is offered only in your personal project.
 
 - **Location**: Select the storage host where the folder will be created. If there are multiple hosts, choose one. An indicator will show if there is enough available space.
 - **Cloneable**: Shown only when you select usage mode to "Model". Select whether the vfolder you are creating should be cloneable.
+- **Auto-mount settings**: Turn this on to mount the folder into every session created in the project — or, for a folder in your personal project, into every session you create in any project. Set the **Mount path** where the folder is mounted in the session container (for example `/home/work/datasets`), the **Subpath** inside the folder to mount, and the **Mount permission**.
 
 A new folder's **Default mount permission** is **Read only**. To change it, click **Edit** in the **Folder Info** section of the folder's Share Folder modal (see [Adjust permission for shared folders](#adjust-permission-for-shared-folders)).
 
@@ -414,23 +414,24 @@ under `/pipeline` for each instance of work (computing session).
 
 <a id="automount-folder"></a>
 
-## Automount folders
+## Auto-mounted folders
 
 
-Data page has an Automount Folders tab. Click this tab to see a
-list of folders whose names prefixed with a dot (`.`). When you create a folder,
-if you specify a name that starts with a dot (`.`), it is added to the Automount
-Folders tab, not the Folders tab. Automount Folders are special folders that are
-automatically mounted in your home directory even if you do not mount them
-manually when creating a compute session. By using this feature, creating and
-using Storage folders such as `.local`, `.linuxbrew`, `.pyenv`, etc.,
-you can configure a certain user packages or environments that do not change
-with different kinds of compute session.
+A folder with an auto-mount configured is mounted into compute sessions on its
+own, without being selected when the session is created. Use it to configure
+user packages or environments — a `pip` prefix, Homebrew, `pyenv` — that stay
+the same across different kinds of compute session.
 
-For more detailed information on the usage of Automount folders, refer to
-[examples of using automount folders](#using-automount-folder).
+An auto-mount is set either on a project, so the folder is mounted in every
+session created in that project, or on a user, so it is mounted in every session
+that user creates. The folder list's **Auto-mount** column shows whether a folder
+has one; to add, change or remove it, open the folder and use the **Auto-mount**
+section of the **Metadata** panel.
 
-![](../images/vfolder_automount_folders.webp)
+For more detailed information on the usage of auto-mounted folders, refer to
+[examples of using auto-mounted folders](#using-automount-folder).
+
+![=697px](../images/vfolder_automount_metadata_section.webp)
 
 <a id="models"></a>
 

@@ -162,7 +162,7 @@ Ported craco's custom dev-server `fs.watch` / `fs.watchFile` behaviour (craco.co
 
 - `config.toml`
 - `index.html` (project-root template)
-- `resources/i18n/` (translation JSON files fetched by `i18next-http-backend`)
+- `resources/i18n/` (translation JSON files fetched at runtime by `react/src/helper/i18nFetchBackend.ts`)
 - `resources/theme.json`
 
 Why a full reload and not HMR: these files are fetched at runtime, not bundled into the module graph, so HMR has no handle on them. The host app reads them on initial load; reload is the only way to pick up edits.

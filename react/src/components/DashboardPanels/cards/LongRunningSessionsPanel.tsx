@@ -118,10 +118,7 @@ const LongRunningSessionsPanel: React.FC<PanelComponentProps> = ({
       scope={scope}
       fetchKey={fetchKey}
       heading={{
-        project: {
-          title: t('dashboard.card.LongRunningSessions'),
-          tooltip: t('dashboard.card.LongRunningSessionsTooltip'),
-        },
+        project: { title: t('dashboard.card.LongRunningSessions') },
         domain: {
           title: t('dashboard.card.LongRunningSessions'),
           tooltip: t('dashboard.card.DomainLongRunningSessionsTooltip'),

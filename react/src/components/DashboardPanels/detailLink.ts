@@ -6,7 +6,7 @@ import type { RouteScope } from '../../helper/pathBuilder';
 import type { PanelDefinition, PanelPage, PanelSettings } from './types';
 import { createContext } from 'react';
 
-/** The list page a card's header button opens, in the route scope of the dashboard page. */
+/** The list page a card's header button opens, in the dashboard page's route scope unless `scope` names another. */
 export interface PanelDetailLink {
   /** The destination's scope-relative feature key, e.g. `session`. */
   feature: string;
@@ -14,6 +14,8 @@ export interface PanelDetailLink {
   query?: Readonly<Record<string, string>>;
   /** The destination menu's label key, named in the button's tooltip. */
   labelKey: string;
+  /** A scope other than the page's, when that scope has no such page. */
+  scope?: RouteScope;
 }
 
 export interface PanelDetailLinkContext {
@@ -43,7 +45,7 @@ export const resolveDetailLink = (
   if (!link) return null;
   const search = new URLSearchParams(link.query ?? {}).toString();
   return {
-    scope: PAGE_ROUTE_SCOPE[context.page],
+    scope: link.scope ?? PAGE_ROUTE_SCOPE[context.page],
     feature: link.feature,
     search: search ? `?${search}` : '',
     labelKey: link.labelKey,

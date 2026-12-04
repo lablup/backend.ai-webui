@@ -185,7 +185,7 @@ vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resourc
 
 **SGLang 런타임 파라미터**
 
-![=752px](../images/service_launcher_runtime_params_sglang.webp)
+![](../images/service_launcher_runtime_params_sglang.webp)
 
 SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** 등.
 

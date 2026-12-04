@@ -337,17 +337,27 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   // Set while a dashboard page is open: requests that change the board go to its agent.
   const dashboardAgent = useAtomValue(dashboardAgentAtom);
   const helpURL = useHelpURL();
-  const { baseURL: manualBaseURL, docsLang } = useManualBaseURL();
+  // `null` base: `manualUrl` is a fixed page, so the Assistant answers without a manual.
+  const { baseURL: fixedOrManualBaseURL, docsLang } = useManualBaseURL();
+  const isManualFixed = fixedOrManualBaseURL === null;
+  const manualBaseURL = fixedOrManualBaseURL ?? '';
+  const page = {
+    path: location.pathname,
+    manualURL: helpURL ?? undefined,
+    isManualFixed,
+  };
 
   // The docs site's search index; pages are fetched per question (ADR 0045).
   const manualQuery = useTanQuery({
     queryKey: ['webui-assistant-manual', manualBaseURL],
     queryFn: () => loadHostedManual(manualBaseURL),
+    enabled: !isManualFixed,
     staleTime: Infinity,
     retry: false,
   });
   /** The loaded manual; a failed load is retried, since the chat stays mounted. */
   const currentManual = () => {
+    if (isManualFixed) return undefined;
     if (!manualQuery.data && manualQuery.isError) void manualQuery.refetch();
     return manualQuery.data;
   };
@@ -564,7 +574,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
               manual
                 ? WEBUI_ASSISTANT_TOOL_PROFILE.systemPrompt
                 : WEBUI_ASSISTANT_TOOL_PROFILE.systemPromptWithoutManual,
-              { path: location.pathname, manualURL: helpURL ?? undefined },
+              page,
             ),
             messages: textOnlyModelMessages(uiMessages),
             registry: pageToolRegistry,
@@ -609,7 +619,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           parameters,
           system: buildAssistantSystemPrompt({
             basePrompt: WEBUI_ASSISTANT_PROFILE.systemPrompt,
-            page: { path: location.pathname, manualURL: helpURL ?? undefined },
+            page,
             excerpts,
             isSearchUnreadable,
             manualBaseURL,

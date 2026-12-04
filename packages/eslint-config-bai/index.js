@@ -1,2 +1,6 @@
 export { base } from "./base.js";
-export { bailinkEllipsisRestriction, react } from "./react.js";
+export {
+  bailinkEllipsisRestriction,
+  iconGlyphRestrictions,
+  react,
+} from "./react.js";

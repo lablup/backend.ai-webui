@@ -16,7 +16,7 @@ Superadmins land on the administration pages right after logging in, and move be
 
 ## Dashboard
 
-Superadmins have a **Dashboard** entry in the administration sidebar, showing a board of system-wide cards: **Session Status**, **Pending Sessions and Reasons**, **Session Launches**, **Agents**, **Agent Statistics**, **Deployments**, **Audit Log: Top Failure Causes**, **Failures by Entity Type**, **Audit Log**, **Total Resources in Resource Group**, **Sessions Created**, and **Folders by Usage Mode**. More cards, such as **Scheduling Failures**, **Resource Policies**, **Failed sign-ins**, **Container Registries**, **Sessions by Status**, and **Resource Allocation by Project**, can be added from the edit sidebar.
+Superadmins can view the system-wide status at a glance from **Dashboard** in the administration sidebar and freely configure which cards to display in the edit sidebar.
 
 Boards, card settings, and the refresh control work the same way as on the user [Dashboard](#dashboard).
 
@@ -426,29 +426,29 @@ The dialog contains the following fields:
 
 <a id="share-project-storage-folders-with-project-members"></a>
 
-## Share project storage folders with project members
+## Share storage folders with project members
 
-Backend.AI provides storage folders for projects, in addition to user's own
-storage folder. A project storage folder is a folder belonging to a specific
-project, not a specific user, and can be accessed by all users in that project.
+Every folder belongs to a project, and the members of that project can access it
+without an invitation. A folder created in **My Project** is visible only to you,
+while a folder created in a project you share with others is shared with all of
+its members.
 
 :::note
-Project folder functionality may be restricted based on user permissions.
+Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-First, log in with an admin account and create a project folder. After moving to
-the admin Data page, click `Create Folder` to open the folder creation dialog.
-Because the admin Data page can create only project folders, the dialog does not show a folder type
-selector.
-In the **Target Project** field at the top of the dialog, choose the project that will own the
-folder, then enter the folder name. A new folder is created read-only; its default mount permission is
-changed afterwards from the folder's **Share Folder** modal, under **Folder Info** → **Edit**.
+Click `Create Folder` to open the folder creation dialog, choose the project that
+will own the folder in the **Target Project** field, then enter the folder name.
+A new folder is created read-only; its default mount permission is changed
+afterwards from the folder's **Share Folder** modal, under **Folder Info** →
+**Edit**. The dialog can also set an [auto-mount](#automount-folder) for the new
+folder, mounting it into every session created in that project.
 
 ![=650px](../images/group_folder_creation.webp)
 
-After confirming that the folder has been created, log in with the User B's
-account and check that the project folder just created on the Data & Storage page
-is displayed without any invitation procedure.
+After confirming that the folder has been created, log in with another project
+member's account and check that the folder just created is displayed on their
+Data page without any invitation procedure.
 
 ![](../images/group_folder_listed_in_B.webp)
 <!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
@@ -1376,11 +1376,9 @@ button. The registry creation dialog contains the following fields:
 - **Project Name**: The project or namespace in the registry (required). Use the full path including namespace and project name for GitLab registries.
 - **Extra Information**: A JSON string for additional configuration needed for each registry type.
 - **SSL Verification**: Toggles whether Backend.AI verifies the registry's SSL certificate when connecting. **Enabled by default**, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.
-- **Set as Global Registry**: A toggle that, when enabled, allows access to the registry from all projects.
-- **Allowed Projects**: When **Set as Global Registry** is turned off, use this field to select the specific projects that are allowed to use the registry.
+- **Allowed Projects**: Select the projects allowed to use the registry.
 
-![](../images/container_registry_editor_modal.webp)
-<!-- TODO: Re-capture container_registry_editor_modal.webp to show the Set as Global Registry toggle and the Allowed Projects field -->
+![=520px](../images/container_registry_editor_modal.webp)
 
 
 
@@ -1868,6 +1866,15 @@ Backend.AI supports a wide range of AI accelerators across multiple vendors:
 
 ![](../images/system_setting_about_scaling_plugins.webp)
 
+The **SSO Providers** section configures the manager's SSO plugins. Click **Config** on
+**OpenID Connect** to set up sign-in through an OpenID Connect identity provider such as
+Keycloak, Microsoft Entra ID, or Okta: the provider's discovery URL or its individual
+endpoints, the client credentials, the WebUI address users return to after signing in, the
+token signing secret, and a provider group mapping that assigns signed-in users to a domain
+and project. The sign-in buttons shown on the login page are set separately on the
+**System Settings** tab.
+
+![](../images/openid_connect_setting_modal.webp)
 
 When a user launches a multi-node cluster session, Backend.AI will dynamically create an overlay network to support
 private inter-node communication. Admins can set the value of the Maximum

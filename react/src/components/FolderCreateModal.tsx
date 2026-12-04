@@ -467,7 +467,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
               status={canCreateInSharedProject ? 'info' : 'warning'}
               title={
                 canCreateInSharedProject
-                  ? t('data.folders.SharedProjectFolderVisibleToMembers')
+                  ? t('data.folders.SharedProjectFolderVisibleToMembers', {
+                      projectName: effectiveProject?.name,
+                    })
                   : t('data.folders.NoPermissionToCreateFolderInProject')
               }
               container="section"
@@ -807,7 +809,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       >
         <VStack align="stretch" gap={3}>
           <BAIText>
-            {t('data.folders.ConfirmCreateFolderVisibleToMembers')}
+            {t('data.folders.ConfirmCreateFolderVisibleToMembers', {
+              projectName: effectiveProject?.name,
+            })}
           </BAIText>
           <BAICheckboxInput
             value={dontAskAgain}

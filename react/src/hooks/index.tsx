@@ -8,7 +8,7 @@ import { useEffectiveLoginConfig } from './useWebUIConfig';
 import { useEventListener } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { SingleParserBuilder } from 'nuqs';
-import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v6';
+import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v7';
 import { useEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 // eslint-disable-next-line no-restricted-imports
 import { useLocation, useNavigate } from 'react-router-dom';

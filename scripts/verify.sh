@@ -254,45 +254,24 @@ check_stylex_injection() {
   # without `cssInjectionTarget` (react/vite.config.ts) it picks whichever
   # stylesheet rollup emitted first — possibly a lazy route's. Nothing warns
   # when the predicate stops matching, so: (1) the config must declare it;
-  # (2) when a production build is present, the sentinel rule authored in
-  # react/src/pages/AstryxStylexProbePage/AstryxStylexProbePage.tsx must land in the entry
-  # stylesheet only. Keep STYLEX_SENTINEL in sync with that `sentinel` style.
-  local STYLEX_SENTINEL='z-index: ?2147480001'
+  # (2) when a production build is present, scripts/check-stylex-sheet.sh
+  # (also run by bundle-size.yml) checks where the output landed (ADR 0048).
   local config=react/vite.config.ts
 
   if ! grep -q 'cssInjectionTarget' "$config"; then
     echo "cssInjectionTarget is missing from $config."
     echo "Without it the StyleX plugin appends authored CSS to an arbitrary"
-    echo "code-split stylesheet. Restore the predicate pinning it to"
-    echo "assets/index-*.css."
+    echo "code-split stylesheet. Restore the predicate pinning it to the"
+    echo "stylesheet index.html links."
     return 1
   fi
 
-  local assets=react/build/assets
-  if [ ! -d "$assets" ]; then
+  if [ ! -d react/build/assets ]; then
     note "no production build present — config gate only; run" \
       "\`pnpm run build:react-only\` for the full sentinel check"
     return 0
   fi
-
-  local entry_hits other_hits
-  entry_hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/index-*.css 2>/dev/null || true)
-  other_hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/*.css 2>/dev/null \
-    | grep -v '/index-' || true)
-
-  if [ -z "$entry_hits" ]; then
-    echo "StyleX sentinel not found in the entry stylesheet ($assets/index-*.css)."
-    echo "cssInjectionTarget no longer matches the entry CSS asset — authored"
-    echo "xstyle/StyleX output is landing somewhere else (or nowhere)."
-    [ -n "$other_hits" ] && echo "Found instead in: $other_hits"
-    return 1
-  fi
-  if [ -n "$other_hits" ]; then
-    echo "StyleX sentinel leaked into non-entry stylesheets: $other_hits"
-    return 1
-  fi
-  echo "sentinel found in: $entry_hits"
-  return 0
+  scripts/check-stylex-sheet.sh react/build
 }
 
 check_astryx_theme_built() {

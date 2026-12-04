@@ -322,13 +322,14 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
   colored by the session's live resource utilization. The toggle appears only
   while this feature is enabled; for the grid's own controls, see
   [Session List View](#session-list-view-and-refresh).
-- **WebUI Assistant**: Adds a floating chat button that answers questions about
-  using the WebUI, based on this user manual. The first time you open it, you
-  connect it to a deployment or to an OpenAI-compatible endpoint that serves a
-  chat model. The assistant can also act on the WebUI for you: it opens a page
-  you name, fills in the session launcher for you to review before launching,
-  and proposes dashboard changes that are previewed on the board until you
-  apply them.
+- **WebUI Assistant**: Adds a chat panel button to the top bar that guides you
+  through using the WebUI, based on this user manual. The first time you open
+  the panel, you connect it to a chat model deployment or to an
+  OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
+  act on the WebUI directly. It opens the page you ask for and fills in the
+  session launcher in advance so that you can check it before launching. When
+  it proposes a dashboard layout, it first previews it on the board before
+  anything is actually applied.
 
 <a id="logs-tab"></a>
 

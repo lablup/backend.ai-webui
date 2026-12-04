@@ -16,8 +16,10 @@ catalog:
   "@stylexjs/stylex": 0.19.2
   "@stylexjs/unplugin": 0.19.2
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
-  "@lablup/ui-common": 0.2.0-alpha.22.pr-185-20261203055505-cb20a9b69
-  "@lablup/ui-common-cli": 0.2.0-alpha.22.pr-185-20261203055505-cb20a9b69
+  # main may pin a canary; a stable webui tag pins a plain X.Y.Z release
+  # (`scripts/ui-common-pin.mjs --check --release`, create-release).
+  "@lablup/ui-common": 0.2.0
+  "@lablup/ui-common-cli": 0.2.0
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
   "@eslint/js": ^9.39.5
@@ -70,7 +72,8 @@ catalog:
   react-dom: ^19.3.1
   react-i18next: ^16.6.6
   react-relay: ^20.1.1
-  react-router-dom: ^6.30.6
+  react-router: ^7.18.7
+  react-router-dom: ^7.18.7
   relay-compiler: ^20.1.1
   relay-runtime: ^20.1.1
   relay-test-utils: ^20.1.1
@@ -125,6 +128,10 @@ minimumReleaseAgeExclude:
   # adoption time. First release patching GHSA-ghv9-86vm-4v8m (critical) in
   # 7.0.6, which fails the dependency audit gate. Remove after 2026-12-05.
   - cross-spawn@7.1.0
+  # tar 8.0.5: published 2026-12-02, inside the 7-day window at adoption time.
+  # 8.0.0 patches GHSA-25mm-r35j-6hgm (high), but 8.0.2 is the minimum safe
+  # version (GHSA-7c32-79xj-j3jp, high, < 8.0.2). Remove after 2026-12-09.
+  - tar@8.0.5
   # pnpm 12.4.0 is this repo's own `packageManager` pin: published 2026-09-08,
   # inside the 7-day window at adoption time. Without these, a contributor
   # still on pnpm 12.3.4 cannot provision the pin at all — 12.3.4 fetches the
@@ -171,17 +178,6 @@ overrides:
   # pinned stable core instead of a second copy (ui-common upgrade adds this).
   "@astryxdesign/lab>@astryxdesign/core": "0.7.17"
   tar-fs@2: 2.1.4
-  # Build-tooling override. `@electron/packager` extracts its downloaded ZIPs
-  # via `extract-zip` → `yauzl` (`electron` >= 41 uses its own
-  # `@electron-internal/extract-zip` and no longer goes through this path).
-  # yauzl 2.10.0 extracts only the first entry and then lets the process exit
-  # 0 with no error on Node >= 24.16.0 / >= 26.1.0, so desktop packaging
-  # produces no app bundle and the Makefile fails later at the misleading
-  # `mv`/`zip` step (build_mac + build_desktop, since CI's `.nvmrc: 24` floated
-  # 24.15.0 -> 24.16.0). yauzl >= 3.3.1 fixes the silent extraction failure.
-  # See electron/electron#51619 (#51623). Remove once extract-zip ranges to
-  # yauzl >= 3.3.1 on its own.
-  yauzl: ^3.3.1
   # Runtime security overrides — FR-3014. Pin transitive deps that end up in
   # the production bundle to the first Dependabot-recommended patched
   # version. Remove an entry when every upstream consumer ranges to the
@@ -223,13 +219,16 @@ overrides:
   lodash: ^4.18.0 # _.template RCE + _.unset prototype pollution (#321, #322 high)
   # #11151.
   "shell-quote@^1": ^1.9.0 # quote() newline injection (#391 critical), quadratic parse() (#421 high)
-  "tar@^7": ^7.5.21 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical)
+  # Scoped to pkg, the only tar consumer: tar 8 changed the stream API, and pkg
+  # loads it on every run but only calls extract({ file }), which 8.x keeps.
+  "@yao-pkg/pkg>tar": ^8.0.5 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical); sync extraction stall (#553)
   "brace-expansion@^1": ^1.1.21 # exponential / recursive expansion DoS (#523)
   "brace-expansion@^2": ^2.1.7 # same (#420, #516, #519 high, #522)
   "brace-expansion@^5": ^5.0.12 # same (#417, #515, #518 high, #521)
   "browserslist@^4": ^4.28.7 # prototype write via custom stats (#473 high)
   "compression@^1": ^1.8.2 # memory leak on premature close (#524 high); serve pins 1.8.1
   "cross-spawn@^7": ^7.1.0 # command injection spawning batch files on Windows (GHSA-ghv9-86vm-4v8m critical)
+  "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps
   # 20.x (it did in #11170). Keep while vitest ranges the peer as `*`.
