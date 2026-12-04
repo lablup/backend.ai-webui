@@ -21,6 +21,7 @@ interface NoResourceGroupAlertProps extends BAIAlertProps {}
 const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
   props,
 ) => {
+  'use memo';
   const currentProject = useCurrentProjectValue();
   const currentResourceGroup = useCurrentResourceGroupValue();
   const { t } = useTranslation();
@@ -36,6 +37,7 @@ const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
 };
 
 const NoResourceGroupAlert: React.FC<NoResourceGroupAlertProps> = (props) => {
+  'use memo';
   // FR-3414 (ADR-0001): this alert is project-scoped ("no resource group in
   // THIS PROJECT"), so it must not render on the project-agnostic pages,
   // which operate above project scope. This component is globally mounted in

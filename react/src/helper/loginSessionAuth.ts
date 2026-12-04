@@ -34,7 +34,8 @@ import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
 // Only the starting project is needed: the remembered one if it is still a
-// GENERAL project of the user, else the first by name (the header's order).
+// non-model-store project of the user, else the first GENERAL project by name,
+// else the user's personal project.
 const myUserQuery = graphql`
   query loginSessionAuthMyUserQuery(
     $recentProjectName: String!
