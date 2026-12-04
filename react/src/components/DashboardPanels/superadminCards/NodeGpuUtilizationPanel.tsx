@@ -35,8 +35,19 @@ import { Circle } from 'lucide-react';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+import type { Result } from 'relay-runtime';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A field's value; a failure other than a denial throws, so the card shows its error state. */
+const readOrThrow = <T,>(
+  result: Result<T, unknown> | null | undefined,
+  what: string,
+): T | null => {
+  const value = readPrimary(result);
+  if (result?.ok === false) throw new Error(`Could not read ${what}`);
+  return value;
+};
 
 const GpuUtilizationChart: React.FC<{
   presetId: string;
@@ -56,14 +67,19 @@ const GpuUtilizationChart: React.FC<{
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
-  const variables = useDeferredValue({
-    id: presetId,
-    timeRange: {
-      start: timeRange.after,
-      end: timeRange.before,
-      step: gpuUtilStep(timeRange),
+  // The axis and the refresh key follow the same deferred window the query runs on.
+  const deferred = useDeferredValue({
+    window: timeRange,
+    fetchKey,
+    variables: {
+      id: presetId,
+      timeRange: {
+        start: timeRange.after,
+        end: timeRange.before,
+        step: gpuUtilStep(timeRange),
+      },
+      options: gpuUtilGroupOptions(allowedGroupLabels),
     },
-    options: gpuUtilGroupOptions(allowedGroupLabels),
   });
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
     graphql`
@@ -91,14 +107,17 @@ const GpuUtilizationChart: React.FC<{
         }
       }
     `,
-    variables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    deferred.variables,
+    { fetchPolicy: 'store-and-network', fetchKey: deferred.fetchKey },
   );
-  const result = readPrimary(data.prometheusQueryPresetResult);
-  const series =
-    result?.status === 'success'
-      ? toNodeGpuSeries(result.result, metricName)
-      : [];
+  const result = readOrThrow(
+    data.prometheusQueryPresetResult,
+    'the GPU utilization preset result',
+  );
+  if (result && result.status !== 'success') {
+    throw new Error(`Prometheus reported status ${result.status}`);
+  }
+  const series = result ? toNodeGpuSeries(result.result, metricName) : [];
   if (series.length === 0) {
     return (
       <Text type="supporting">{t('dashboard.card.NoGpuUtilizationData')}</Text>
@@ -108,8 +127,8 @@ const GpuUtilizationChart: React.FC<{
   const rows = toNodeGpuRows(series);
   const palette = colors.categorical(series.length);
   const colorOf = (index: number) => palette[index % palette.length];
-  const start = new Date(timeRange.after).getTime();
-  const end = new Date(timeRange.before).getTime();
+  const start = new Date(deferred.window.after).getTime();
+  const end = new Date(deferred.window.before).getTime();
   const spansDays = end - start > DAY_MS;
   // A preset that sums per-GPU values can pass 100.
   const yMax = Math.max(
@@ -141,9 +160,9 @@ const GpuUtilizationChart: React.FC<{
             tickCount={4}
             tickFormat={(value) => `${value}%`}
           />
-          {series.map(({ name }, index) => (
+          {series.map((_series, index) => (
             <ChartLine
-              key={name}
+              key={seriesKey(index)}
               dataKey={seriesKey(index)}
               color={colorOf(index)}
               strokeWidth={1.5}
@@ -158,7 +177,7 @@ const GpuUtilizationChart: React.FC<{
                 {series.map(({ name }, index) => {
                   const value = datum[seriesKey(index)];
                   return typeof value === 'number' ? (
-                    <BAIFlex key={name} gap="xs" align="center">
+                    <BAIFlex key={seriesKey(index)} gap="xs" align="center">
                       {/* The swatch takes the line's data colour, which no token carries. */}
                       <Circle
                         size={10}
@@ -183,7 +202,8 @@ const NodeGpuUtilization: React.FC<{
   timeRange: DateTimeWindow;
   label: string;
   fetchKey: string;
-}> = ({ timeRange, label, fetchKey }) => {
+  manualFetchKey: string;
+}> = ({ timeRange, label, fetchKey, manualFetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const buildPath = useProjectPath();
@@ -205,11 +225,14 @@ const NodeGpuUtilization: React.FC<{
       }
     `,
     { limit: CATALOG_FETCH_LIMIT },
-    { fetchPolicy: 'store-and-network', fetchKey },
+    { fetchPolicy: 'store-and-network', fetchKey: manualFetchKey },
   );
   const preset = pickGpuUtilPreset(
     filterOutNullAndUndefined(
-      readPrimary(data.prometheusQueryPresets)?.edges.map((edge) => edge?.node),
+      readOrThrow(
+        data.prometheusQueryPresets,
+        'the Prometheus query presets',
+      )?.edges.map((edge) => edge?.node),
     ),
   );
   if (!preset) {
@@ -244,6 +267,7 @@ const NodeGpuUtilization: React.FC<{
 const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
+  manualFetchKey,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -261,6 +285,7 @@ const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
           timeRange={vars.timeRange}
           label={title}
           fetchKey={key}
+          manualFetchKey={manualFetchKey}
         />
       )}
     </MemberCard>

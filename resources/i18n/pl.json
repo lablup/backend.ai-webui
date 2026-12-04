@@ -939,7 +939,7 @@
       "NoAllocation": "Brak przydzielonych zasobów.",
       "NoFailures": "Brak błędów",
       "NoGpuUtilizationData": "Brak danych o wykorzystaniu GPU dla wybranego okresu.",
-      "NoGpuUtilizationPreset": "Dodaj predefiniowane zapytanie Prometheus dla {{metric}}, aby zobaczyć wykorzystanie GPU.",
+      "NoGpuUtilizationPreset": "Dodaj szablon Prometheus dla {{metric}}, aby zobaczyć wykorzystanie GPU.",
       "NoProject": "Wybierz projekt, aby zobaczyć tę kartę.",
       "NoResourceGroup": "Nie wybrano grupy zasobów.",
       "NoSchedulingFailures": "Brak błędów planowania",

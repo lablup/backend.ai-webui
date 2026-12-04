@@ -232,6 +232,23 @@ describe('toNodeGpuSeries', () => {
     ]);
   });
 
+  it('names lines that share a Hostname by their other labels', () => {
+    const series = toNodeGpuSeries(
+      ['0', '1'].map((gpu) => ({
+        metric: [
+          { key: 'Hostname', value: 'gpu-01' },
+          { key: 'gpu', value: gpu },
+        ],
+        values: [sample(1, '1')],
+      })),
+      GPU_UTIL_METRIC,
+    );
+    expect(series.map(({ name }) => name)).toEqual([
+      'Hostname=gpu-01, gpu=0',
+      'Hostname=gpu-01, gpu=1',
+    ]);
+  });
+
   it('drops non-numeric samples and the lines left without any', () => {
     const series = toNodeGpuSeries(
       [

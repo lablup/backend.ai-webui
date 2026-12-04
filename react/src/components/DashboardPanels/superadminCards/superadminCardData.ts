@@ -262,37 +262,50 @@ export interface NodeGpuSeries {
   points: Array<{ timestamp: number; value: number }>;
 }
 
-const seriesName = (
+const hostnameOf = (labels: MetricResult['metric']): string | undefined =>
+  labels.find(({ key }) => key === HOSTNAME_LABEL)?.value || undefined;
+
+/** The other labels as `key=value`, else the metric name. */
+const labelName = (
   labels: MetricResult['metric'],
   metricName: string,
 ): string => {
-  const hostname = labels.find(({ key }) => key === HOSTNAME_LABEL)?.value;
-  if (hostname) return hostname;
   const rest = labels.filter(({ key }) => key !== '__name__');
   return rest.length > 0
     ? rest.map(({ key, value }) => `${key}=${value}`).join(', ')
     : metricName;
 };
 
-/** A preset result as lines by name; non-numeric samples and lines left without any are dropped. */
+/**
+ * A preset result as lines, named by Hostname when no other line shares it and by
+ * the other labels otherwise; non-numeric samples and lines left without any are dropped.
+ */
 export const toNodeGpuSeries = (
   result: ReadonlyArray<MetricResult>,
   metricName: string,
-): Array<NodeGpuSeries> =>
-  _.sortBy(
+): Array<NodeGpuSeries> => {
+  const hostnameCounts = _.countBy(result, ({ metric }) => hostnameOf(metric));
+  return _.sortBy(
     result
-      .map(({ metric, values }) => ({
-        name: seriesName(metric, metricName),
-        points: values
-          .map(({ timestamp, value }) => ({
-            timestamp: timestamp * 1000,
-            value: Number.parseFloat(value),
-          }))
-          .filter(({ value }) => Number.isFinite(value)),
-      }))
+      .map(({ metric, values }) => {
+        const hostname = hostnameOf(metric);
+        return {
+          name:
+            hostname && hostnameCounts[hostname] === 1
+              ? hostname
+              : labelName(metric, metricName),
+          points: values
+            .map(({ timestamp, value }) => ({
+              timestamp: timestamp * 1000,
+              value: Number.parseFloat(value),
+            }))
+            .filter(({ value }) => Number.isFinite(value)),
+        };
+      })
       .filter(({ points }) => points.length > 0),
     'name',
   );
+};
 
 /** The chart key of the series at `index`; a label value could collide with `x`. */
 export const seriesKey = (index: number) => `s${index}`;

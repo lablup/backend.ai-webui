@@ -939,7 +939,7 @@
       "NoAllocation": "Resursseja ei ole varattu.",
       "NoFailures": "Ei virheitä",
       "NoGpuUtilizationData": "Valitulta jaksolta ei ole GPU-käyttöastetietoja.",
-      "NoGpuUtilizationPreset": "Lisää Prometheus-kyselypohja mittarille {{metric}}, niin näet GPU-käyttöasteen.",
+      "NoGpuUtilizationPreset": "Lisää Prometheus-esiasetus mittarille {{metric}}, niin näet GPU-käyttöasteen.",
       "NoProject": "Valitse projekti nähdäksesi tämän kortin.",
       "NoResourceGroup": "Resurssiryhmää ei ole valittu.",
       "NoSchedulingFailures": "Ei ajoitusvirheitä",
