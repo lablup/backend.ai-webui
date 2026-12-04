@@ -3,10 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AdminDeploymentPresetSettingPageContent_preset$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_preset.graphql';
+import type { AdminDeploymentPresetSettingPageContent_sourceRevision$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_sourceRevision.graphql';
 import {
   STEP_KEYS,
   type AdminDeploymentPresetFormValue,
-  type ModelConfigFormValue,
   type ResourceSlotTypeInfo,
   type StepKey,
 } from '../../../components/AdminDeploymentPresetFormTypes';
@@ -21,11 +21,7 @@ import RuntimeParameterFormSection, {
 } from '../../../components/RuntimeParameterFormSection';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance } from '../../../form-engine';
-import {
-  DEFAULT_MODEL_SERVICE_SHELL,
-  deriveCommandModeState,
-  resolvesReadsVfolderConfigFiles,
-} from '../../../helper/modelServiceCommand';
+import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCommand';
 import { useSuspendedBackendaiClient, useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
@@ -34,6 +30,13 @@ import {
   type RuntimeVariantPresetValueEntry,
 } from '../../../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
+import {
+  EMPTY_MODEL_SEED,
+  modelDefinitionToFormValue,
+  resourceSlotsToFormValue,
+  restoreBlankedEnvironValues,
+  revisionToPresetFormValues,
+} from '../helper/presetFormValues';
 import ModelConfigItem from './AdminDeploymentPresetModelConfigItem';
 import {
   FixedResourceSlotField,
@@ -99,6 +102,8 @@ export interface AdminDeploymentPresetSettingPageContentProps {
   mode: 'create' | 'edit';
   form: FormInstance<AdminDeploymentPresetFormValue>;
   presetFrgmt?: AdminDeploymentPresetSettingPageContent_preset$key | null;
+  /** Create mode only: a revision whose configuration seeds the form. */
+  sourceRevisionFrgmt?: AdminDeploymentPresetSettingPageContent_sourceRevision$key | null;
   /** Runtime variants fetched by the parent page layout. */
   runtimeVariants?: ReadonlyArray<{
     entityId: string;
@@ -214,15 +219,6 @@ const sanitizeFormValuesForURL = (
   return next;
 };
 
-// Seed model for an empty / disabled model definition. Used in both the
-// "no existing preset" and "create" initial values so the form has a model
-// entry ready when the model definition switch is turned on. `name`/
-// `modelPath` are left unset (not `''`) — an empty string is a real value,
-// distinct from "the user hasn't provided one".
-const EMPTY_MODEL_SEED: ModelConfigFormValue = {
-  service: { execution: 'shell', shell: DEFAULT_MODEL_SERVICE_SHELL },
-};
-
 // ---------------------------------------------------------------------------
 // Main content component
 // ---------------------------------------------------------------------------
@@ -233,6 +229,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   mode,
   form,
   presetFrgmt,
+  sourceRevisionFrgmt,
   runtimeVariants = [],
   resourceSlotTypes = [],
   collectRuntimePresetValuesRef,
@@ -338,6 +335,95 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     `,
     presetFrgmt ?? null,
   );
+  const sourceRevision = useFragment(
+    graphql`
+      fragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {
+        revisionNumber
+        clusterConfig {
+          mode
+          size
+        }
+        resourceConfig {
+          resourceOpts {
+            entries {
+              name
+              value
+            }
+          }
+        }
+        resourceSlots {
+          slotName
+          quantity
+        }
+        modelRuntimeConfig {
+          runtimeVariantId
+          environ {
+            entries {
+              name
+              value
+            }
+          }
+          runtimeVariantPresetValues {
+            presetId
+            value
+          }
+        }
+        modelDefinition {
+          models {
+            name
+            modelPath
+            service {
+              preStartActions {
+                action
+                args
+              }
+              command @since(version: "26.7.0")
+              startCommand
+              shell @since(version: "26.7.0")
+              port
+              healthCheck {
+                enable
+                interval
+                path
+                maxRetries
+                maxWaitTime
+                expectedStatusCode
+                initialDelay
+              }
+            }
+            metadata {
+              author
+              title
+              version
+              description
+              task
+              category
+              architecture
+              framework
+              label
+              license
+            }
+          }
+        }
+        imageV2 {
+          id
+        }
+        deployment {
+          metadata {
+            name
+          }
+          networkAccess {
+            openToPublic
+          }
+          replicaState {
+            replicaCount @since(version: "26.10.0")
+            desiredReplicaCount
+          }
+        }
+      }
+    `,
+    sourceRevisionFrgmt ?? null,
+  );
   // URL-synced step + form values (create mode only; sensitive fields excluded)
   const [
     {
@@ -385,7 +471,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         })) ?? undefined)
       : initialRuntimeParamsFromURL.length > 0
         ? initialRuntimeParamsFromURL
-        : undefined;
+        : (sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues?.map(
+            (pv) => ({ presetId: pv.presetId, value: pv.value }),
+          ) ?? undefined);
 
   // Runtime parameter state. The values themselves live in the enclosing antd
   // form under the `runtimeParams` namespace (written by the section); only the
@@ -516,35 +604,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           (preset.cluster?.clusterMode as
             'SINGLE_NODE' | 'MULTI_NODE' | undefined) ?? undefined,
         clusterSize: preset.cluster?.clusterSize ?? undefined,
-        ...(() => {
-          const slots = preset.resourceSlots ?? [];
-          const cpuSlot = slots.find((s) => s?.slotName === 'cpu');
-          const memSlot = slots.find((s) => s?.slotName === 'mem');
-          const otherSlots = slots.filter(
-            (s) => s && s.slotName !== 'cpu' && s.slotName !== 'mem',
-          );
-          const cpuQty = cpuSlot?.quantity
-            ? String(parseFloat(cpuSlot.quantity))
-            : undefined;
-          let memQty: string | undefined;
-          if (memSlot?.quantity) {
-            const bytes = parseFloat(memSlot.quantity);
-            const gib = bytes / 1073741824;
-            memQty = Number.isInteger(gib)
-              ? `${gib}g`
-              : `${Math.round(bytes / 1048576)}m`;
-          }
-          return {
-            cpu: cpuQty,
-            mem: memQty,
-            resourceSlots: otherSlots
-              .filter((s) => s != null)
-              .map((s) => ({
-                resourceType: s!.slotName,
-                quantity: String(parseFloat(s!.quantity)),
-              })),
-          };
-        })(),
+        ...resourceSlotsToFormValue(preset.resourceSlots),
         startupCommand: preset.execution?.startupCommand ?? undefined,
         bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
         environ:
@@ -561,91 +621,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         replicaCount: preset.deploymentDefaults?.replicaCount ?? undefined,
         revisionHistoryLimit:
           preset.deploymentDefaults?.revisionHistoryLimit ?? undefined,
-        modelDefinition: preset.modelDefinition?.models?.length
-          ? {
-              // The model definition switch gates name/path/metadata (Step 2).
-              // A model that only carries service data (port, command, health
-              // check) was created with the switch OFF — treat it as disabled
-              // so the required name/path fields don't trigger validation.
-              // BA-7210: a sparse preset can have name/modelPath both null
-              // (inheriting from the variant baseline) while still carrying
-              // metadata, so check that too — otherwise editing such a
-              // preset shows the switch off, hides its metadata, and the
-              // next save drops it.
-              enabled: preset.modelDefinition.models.some(
-                (m) => !!m.name || !!m.modelPath || !!m.metadata,
-              ),
-              models: preset.modelDefinition.models.map((m) => {
-                // Start Command (FR-3205): reconstruct the raw command string
-                // and Execution/Shell mode from whichever field the preset
-                // carries — the new single-string `command` (26.7.0+) or the
-                // deprecated `startCommand` token list.
-                const commandModeState = deriveCommandModeState({
-                  command: m.service?.command,
-                  shell: m.service?.shell,
-                  startCommand: m.service?.startCommand,
-                });
-                return {
-                  // BA-7210 (26.9.0+): `name`/`modelPath` are nullable in the
-                  // output now (a sparse preset omits them to inherit the
-                  // variant baseline at revision resolution). Fall back to
-                  // '' for prefill until the capability-gated "inherited"
-                  // UX (FR-3481) lands; older managers never send null here.
-                  name: m.name ?? '',
-                  modelPath: m.modelPath ?? '',
-                  service: m.service
-                    ? {
-                        port: m.service.port ?? undefined,
-                        shell: commandModeState.shell,
-                        startCommand: commandModeState.command,
-                        execution: commandModeState.execution,
-                        enableHealthCheck:
-                          m.service.healthCheck?.enable ?? false,
-                        healthCheck: m.service.healthCheck
-                          ? {
-                              path: m.service.healthCheck.path,
-                              interval: m.service.healthCheck.interval,
-                              maxRetries: m.service.healthCheck.maxRetries,
-                              maxWaitTime: m.service.healthCheck.maxWaitTime,
-                              expectedStatusCode:
-                                m.service.healthCheck.expectedStatusCode,
-                              initialDelay: m.service.healthCheck.initialDelay,
-                            }
-                          : undefined,
-                        preStartActions:
-                          m.service.preStartActions?.map((a) => ({
-                            action: a.action,
-                            args: JSON.stringify(a.args),
-                          })) ?? [],
-                      }
-                    : undefined,
-                  metadata: m.metadata
-                    ? {
-                        author: m.metadata.author ?? undefined,
-                        title: m.metadata.title ?? undefined,
-                        version:
-                          m.metadata.version != null
-                            ? String(m.metadata.version)
-                            : undefined,
-                        description: m.metadata.description ?? undefined,
-                        task: m.metadata.task ?? undefined,
-                        category: m.metadata.category ?? undefined,
-                        architecture: m.metadata.architecture ?? undefined,
-                        framework: m.metadata.framework
-                          ? [...m.metadata.framework]
-                          : undefined,
-                        label: m.metadata.label
-                          ? [...m.metadata.label]
-                          : undefined,
-                        license: m.metadata.license ?? undefined,
-                      }
-                    : undefined,
-                };
-              }),
-            }
-          : // No model on the preset → switch off, but seed one empty model so
-            // it is ready when the switch is turned on.
-            { enabled: false, models: [EMPTY_MODEL_SEED] },
+        modelDefinition: modelDefinitionToFormValue(
+          preset.modelDefinition?.models,
+        ),
       };
     }
     return {
@@ -656,8 +634,11 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       // Model definition is off by default (optional). Seed one empty model so
       // it renders once the switch is turned on.
       modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
+      ...(sourceRevision
+        ? _.omitBy(revisionToPresetFormValues(sourceRevision), _.isUndefined)
+        : {}),
     };
-  }, [mode, preset]);
+  }, [mode, preset, sourceRevision]);
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
@@ -671,7 +652,22 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       // Create mode: merge URL-synced values on top of defaults so a
       // half-filled form survives a reload.
       form.resetFields();
-      form.setFieldsValue(_.merge({}, initialValues, formValuesFromURL));
+      // A list in the URL replaces the default one instead of merging by index,
+      // so an entry removed from a revision-seeded list stays removed.
+      const merged = _.mergeWith(
+        {},
+        initialValues,
+        formValuesFromURL,
+        (_objValue: unknown, srcValue: unknown) =>
+          Array.isArray(srcValue) ? srcValue : undefined,
+      );
+      form.setFieldsValue({
+        ...merged,
+        environ: restoreBlankedEnvironValues(
+          merged.environ,
+          initialValues.environ,
+        ),
+      });
     }
   });
 

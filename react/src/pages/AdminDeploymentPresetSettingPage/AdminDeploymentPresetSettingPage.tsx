@@ -7,6 +7,7 @@ import type { AdminDeploymentPresetSettingPagePresetQuery } from '../../__genera
 import type { AdminDeploymentPresetSettingPageResourceSlotTypesQuery } from '../../__generated__/AdminDeploymentPresetSettingPageResourceSlotTypesQuery.graphql';
 import type { AdminDeploymentPresetSettingPageRuntimeVariantsQuery } from '../../__generated__/AdminDeploymentPresetSettingPageRuntimeVariantsQuery.graphql';
 import type { AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery.graphql';
+import type { AdminDeploymentPresetSettingPageSourceRevisionQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSourceRevisionQuery.graphql';
 import type { AdminDeploymentPresetSettingPageUpdateMutation } from '../../__generated__/AdminDeploymentPresetSettingPageUpdateMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
@@ -26,12 +27,15 @@ import AdminDeploymentPresetSettingPageContent, {
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIAlert,
   BAIFlex,
   convertToUUID,
+  toGlobalId,
   useBAILogger,
   useMutationWithPromise,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
+import { parseAsString, useQueryState } from 'nuqs';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -234,6 +238,41 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       `,
       { id: presetId ?? '', skip: !presetId },
       { fetchPolicy: presetId ? 'store-and-network' : 'store-only' },
+    );
+
+  // Create mode only: a revision to seed the form from (#11669).
+  const [sourceRevisionIdParam] = useQueryState(
+    'sourceRevisionId',
+    parseAsString,
+  );
+  const sourceRevisionId = presetId ? null : sourceRevisionIdParam;
+  const { revision: sourceRevision } =
+    useLazyLoadQuery<AdminDeploymentPresetSettingPageSourceRevisionQuery>(
+      graphql`
+        query AdminDeploymentPresetSettingPageSourceRevisionQuery(
+          $id: ID!
+          $skip: Boolean!
+        ) {
+          revision(id: $id) @skip(if: $skip) {
+            id
+            revisionNumber
+            deployment {
+              metadata {
+                name
+              }
+            }
+            ...AdminDeploymentPresetSettingPageContent_sourceRevision
+          }
+        }
+      `,
+      {
+        // The URL carries the revision UUID; `revision(id:)` takes a global ID.
+        id: sourceRevisionId
+          ? toGlobalId('ModelRevision', sourceRevisionId)
+          : '',
+        skip: !sourceRevisionId,
+      },
+      { fetchPolicy: sourceRevisionId ? 'store-and-network' : 'store-only' },
     );
 
   const { runtimeVariants } =
@@ -558,10 +597,30 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         </Heading>
       </BAIFlex>
 
+      {sourceRevisionId ? (
+        sourceRevision ? (
+          <BAIAlert
+            type="info"
+            showIcon
+            title={t('adminDeploymentPreset.PrefilledFromRevision', {
+              deploymentName: sourceRevision.deployment?.metadata?.name ?? '-',
+              revisionNumber: sourceRevision.revisionNumber,
+            })}
+          />
+        ) : (
+          <BAIAlert
+            type="warning"
+            showIcon
+            title={t('adminDeploymentPreset.SourceRevisionNotFound')}
+          />
+        )
+      ) : null}
+
       <AdminDeploymentPresetSettingPageContent
         mode={mode}
         form={form}
         presetFrgmt={presetFrgmt}
+        sourceRevisionFrgmt={sourceRevision}
         runtimeVariants={runtimeVariantList}
         resourceSlotTypes={resourceSlotTypeList}
         collectRuntimePresetValuesRef={collectRuntimePresetValuesRef}

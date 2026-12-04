@@ -14,7 +14,13 @@ import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisi
 import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import FolderLink from '../../../components/FolderLink';
 import { convertToOrderBy } from '../../../helper';
-import { useCurrentDomain, useSuspendedBackendaiClient } from '../../../hooks';
+import { buildPath } from '../../../helper/pathBuilder';
+import {
+  useCurrentDomain,
+  useSuspendedBackendaiClient,
+  useWebUINavigate,
+} from '../../../hooks';
+import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import DeploymentAddRevisionModal from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
@@ -55,6 +61,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
+  BookmarkPlus,
   CirclePlay,
   CopyPlusIcon,
   GitCompareArrows,
@@ -201,6 +208,8 @@ const DeploymentRevisionHistoryTab: React.FC<
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
+  const webuiNavigate = useWebUINavigate();
+  const currentUserRole = useCurrentUserRole();
   const [isPending, startTransition] = useTransition();
   const [rollingBackRevisionId, setRollingBackRevisionId] = useState<
     string | null
@@ -621,6 +630,29 @@ const DeploymentRevisionHistoryTab: React.FC<
                   setSourceRevisionFrgmt(record);
                 },
               },
+              // Creating a preset is superadmin-only on the manager
+              // (`adminCreateDeploymentRevisionPreset`), as is its page.
+              ...(currentUserRole === 'superadmin'
+                ? [
+                    {
+                      key: 'createPreset',
+                      title: t('deployment.CreatePresetFromThis'),
+                      icon: <BookmarkPlus size={token('--font-size-base')} />,
+                      showInMenu: 'always' as const,
+                      onClick: () => {
+                        webuiNavigate({
+                          pathname: buildPath(
+                            'admin',
+                            'deployments/deployment-presets/new',
+                          ),
+                          search: new URLSearchParams({
+                            sourceRevisionId: record.fieldId,
+                          }).toString(),
+                        });
+                      },
+                    },
+                  ]
+                : []),
             ]}
           />
         );
