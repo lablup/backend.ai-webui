@@ -66,7 +66,7 @@ jobs:
           [ "$changed" -ge 500 ] && size=XL
           want="size:$size"
           echo "Changed lines: $changed → $want"
-          have=$(gh api "repos/$REPO/issues/$PR_NUMBER/labels" --jq '.[].name | select(startswith("size:"))')
+          have=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/labels?per_page=100" --jq '.[].name | select(startswith("size:"))')
           if ! grep -qxF "$want" <<<"$have"; then
             jq -n '{labels: [$l]}' --arg l "$want" \
               | gh api -X POST "repos/$REPO/issues/$PR_NUMBER/labels" --input - --silent
@@ -95,7 +95,7 @@ jobs:
             }' --jq ".data.resource.closingIssuesReferences.nodes[]? | select(.repository.nameWithOwner == \"$REPO\") | .number")
           if [ -z "$numbers" ]; then echo "No linked issues."; exit 0; fi
           for n in $numbers; do
-            labels=$(gh api "repos/$REPO/issues/$n/labels" --jq '[.[].name]')
+            labels=$(gh api --paginate "repos/$REPO/issues/$n/labels?per_page=100" --jq '.[].name' | jq -Rsc 'split("\n") | map(select(length > 0))')
             if [ "$labels" = "[]" ]; then continue; fi
             jq -n --argjson l "$labels" '{labels: $l}' \
               | gh api -X POST "repos/$REPO/issues/$PR_NUMBER/labels" --input - --silent
