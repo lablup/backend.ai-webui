@@ -1,0 +1,38 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Transient arrival highlight for a section reached through a URL hash
+ (`#access-tokens`, `#revisions`). The ring follows the card's own radius;
+ the page removes the attribute on `animationend`, so the timing lives here.
+*/
+@layer components {
+  [data-deployment-arrival] {
+    scroll-margin-top: var(--spacing-4);
+    animation: deployment-section-arrival 1s var(--ease-standard) 0.3s 2;
+  }
+
+  @keyframes deployment-section-arrival {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+    50% {
+      box-shadow: 0 0 0 var(--spacing-2) var(--color-accent-muted);
+    }
+  }
+
+  /* No motion: the ring holds steady for the same span, then goes. */
+  @keyframes deployment-section-arrival-static {
+    0%,
+    100% {
+      box-shadow: 0 0 0 var(--spacing-2) var(--color-accent-muted);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-deployment-arrival] {
+      animation: deployment-section-arrival-static 2.3s step-end;
+    }
+  }
+}

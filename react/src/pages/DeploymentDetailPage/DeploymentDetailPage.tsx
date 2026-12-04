@@ -20,6 +20,7 @@ import {
 } from '../../hooks/useWebUIMenuItems';
 import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
+import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAddRevisionModal, {
   type DeploymentAddRevisionModalCreatedRevision,
@@ -70,6 +71,10 @@ const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+
+// An attribute, not a class: React rewrites `class` on re-render but leaves
+// attributes it does not render alone. The CSS owns the timing.
+const SECTION_ARRIVAL_ATTR = 'data-deployment-arrival';
 
 const DeploymentDetailPage: React.FC = () => {
   'use memo';
@@ -130,11 +135,28 @@ const DeploymentDetailPage: React.FC = () => {
         '#revisions': revisionsSectionRef,
         '#access-tokens': accessTokensSectionRef,
       };
-    scrollSectionIntoView(sectionRefByHash[hash]?.current ?? null);
+    const section = sectionRefByHash[hash]?.current ?? null;
+    // Set before scrolling so its `scroll-margin-top` keeps the ring in view.
+    section?.setAttribute(SECTION_ARRIVAL_ATTR, '');
+    scrollSectionIntoView(section);
+    return section;
   });
   useEffect(() => {
-    scrollToHashSection();
-  }, [hash]);
+    const section = scrollToHashSection();
+    if (!section) return;
+    const clearArrival = () => section.removeAttribute(SECTION_ARRIVAL_ATTR);
+    // Both events bubble from the card's children (spinners, skeletons).
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === section) clearArrival();
+    };
+    section.addEventListener('animationend', onAnimationEnd);
+    section.addEventListener('animationcancel', onAnimationEnd);
+    return () => {
+      section.removeEventListener('animationend', onAnimationEnd);
+      section.removeEventListener('animationcancel', onAnimationEnd);
+      clearArrival();
+    };
+  }, [hash, deploymentId]);
 
   // Fragment ref of the revision just created via the Add Revision modal.
   // When set, its detail drawer opens automatically so the user can confirm
