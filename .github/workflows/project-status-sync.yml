@@ -49,6 +49,9 @@ name: "Sync PR Project Status"
 #     Only same-repo issue numbers are followed.
 #   * If a linked issue is not attached to the configured project, that issue
 #     is skipped with a notice. No project items are created.
+#
+# Allowed by the repository Actions policy for pull_request_target (GitHub blocks it
+# by default on public repos): never check out or run pull request code here.
 
 on:
   pull_request_target:

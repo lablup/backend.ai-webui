@@ -4,6 +4,9 @@
 #
 # No checkout — none of these actions needs one; keep it that way on
 # pull_request_target (checking out PR code here would run it with secrets).
+#
+# Allowed by the repository Actions policy for pull_request_target (GitHub blocks it
+# by default on public repos): never check out or run pull request code here.
 name: Labeler
 on:
   pull_request_target:
@@ -25,16 +28,16 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/labeler@v7
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         continue-on-error: true
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
       - name: size-label
-        uses: "lablup/size-label-action@master"
+        uses: lablup/size-label-action@511f2180988e833a0ccda81930a9912d1e1f51ca # master
         continue-on-error: true
         env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-      - uses: lablup/auto-label-in-issue@1.4.0
+      - uses: lablup/auto-label-in-issue@4c077a94e8156556930ef13f04dfcf721ac87358 # 1.4.0
         continue-on-error: true
 
   # Separate, non-cancellable job: this is the one action later events cannot
@@ -47,5 +50,5 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: toshimaru/auto-author-assign@v1.6.2
+      - uses: toshimaru/auto-author-assign@2daaeb2988aef24bf37e636fe733f365c046aba0 # v1.6.2
         continue-on-error: true
