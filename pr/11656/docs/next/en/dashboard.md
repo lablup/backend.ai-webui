@@ -43,7 +43,8 @@ activity in the current project:
 - **My Sessions**:
     Shows your sessions in the current project by status,
     and the active ones by session type such as *Interactive*, *Batch*,
-    *Inference*, and *Upload*.
+    *Inference*, and *Upload*. Click a status or a session type to list the
+    matching sessions.
 
 - **My Recent Sessions**:
     Lists the sessions you created most recently, newest first.
