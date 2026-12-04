@@ -489,6 +489,17 @@ const DeploymentRevisionHistoryTab: React.FC<
           ? t('deployment.ApplyDisabledWhileRollingBack')
           : undefined;
 
+  // The drawer also blocks Apply while any rollback runs, not only this revision's.
+  const drawerApplyDisabledReason = drawerRevision
+    ? (applyDisabledReasonOf(
+        drawerRevision.frgmt.fieldId,
+        drawerRevision.frgmt.id,
+      ) ??
+      (rollingBackRevisionId
+        ? t('deployment.ApplyDisabledWhileRollingBack')
+        : undefined))
+    : undefined;
+
   const currentRevision = listData?.currentRevision;
 
   // The compared pair lives in the URL (rvCompare=<left>,<right>), so a link reopens it.
@@ -814,15 +825,8 @@ const DeploymentRevisionHistoryTab: React.FC<
           extra={
             drawerRevision ? (
               <ButtonGroup label={t('general.Control')}>
-                {/* QA2-B-2: the RENDER-PROP form of the popconfirm, not the
-                    element form. Astryx welds a ButtonGroup's members with
-                    `:first-child` / `IS_LAST_ITEM` CSS on the button element,
-                    so a member must be a DIRECT child of the group — and
-                    `Popover`'s element form wraps its trigger in an
-                    `inline-flex` anchor div, which made Apply `:first-child`
-                    of the WRAPPER and left it with a full pill next to the
-                    menu's `0 8px 8px 0`. The render prop hands the trigger
-                    wiring to the button itself and emits no wrapper. */}
+                {/* Render-prop form: a ButtonGroup member must be the button
+                    itself, and the element form wraps it in an anchor div. */}
                 <BAIPopconfirm
                   title={t('deployment.ApplyRevision')}
                   description={t('deployment.ApplyConfirm', {
@@ -839,15 +843,14 @@ const DeploymentRevisionHistoryTab: React.FC<
                   {(triggerProps) => (
                     <Button
                       {...triggerProps}
-                      variant="primary"
+                      // A disabled primary keeps its orange fill; a disabled secondary does not.
+                      variant={
+                        drawerApplyDisabledReason ? 'secondary' : 'primary'
+                      }
                       icon={<CirclePlay size="1em" />}
                       label={t('deployment.Apply')}
-                      isDisabled={
-                        drawerRevision.status === 'current' ||
-                        drawerRevision.status === 'deploying' ||
-                        isDeploymentInStoppedCategory(deploymentStatus) ||
-                        !!rollingBackRevisionId
-                      }
+                      isDisabled={!!drawerApplyDisabledReason}
+                      tooltip={drawerApplyDisabledReason}
                     />
                   )}
                 </BAIPopconfirm>
@@ -857,9 +860,22 @@ const DeploymentRevisionHistoryTab: React.FC<
                 <DropdownMenu
                   button={{
                     label: t('button.More'),
-                    icon: <EllipsisVertical size="1em" />,
+                    // Next to a blocked Apply: default background, accent icon.
+                    icon: (
+                      <EllipsisVertical
+                        size="1em"
+                        color={
+                          drawerApplyDisabledReason &&
+                          !isDeploymentInStoppedCategory(deploymentStatus)
+                            ? 'var(--color-accent)'
+                            : undefined
+                        }
+                      />
+                    ),
                     isIconOnly: true,
-                    variant: 'primary',
+                    variant: drawerApplyDisabledReason
+                      ? 'secondary'
+                      : 'primary',
                     isDisabled: isDeploymentInStoppedCategory(deploymentStatus),
                   }}
                   hasChevron={false}
