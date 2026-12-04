@@ -20,6 +20,7 @@ import {
 } from '../../hooks/useWebUIMenuItems';
 import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
+import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAddRevisionModal, {
   type DeploymentAddRevisionModalCreatedRevision,
@@ -70,6 +71,10 @@ const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+
+const SECTION_ARRIVAL_CLASS = 'deployment-section-arrival';
+// Covers the CSS delay and both pulses (0.3s + 2 x 1s).
+const SECTION_ARRIVAL_MS = 2300;
 
 const DeploymentDetailPage: React.FC = () => {
   'use memo';
@@ -130,10 +135,22 @@ const DeploymentDetailPage: React.FC = () => {
         '#revisions': revisionsSectionRef,
         '#access-tokens': accessTokensSectionRef,
       };
-    scrollSectionIntoView(sectionRefByHash[hash]?.current ?? null);
+    const section = sectionRefByHash[hash]?.current ?? null;
+    scrollSectionIntoView(section);
+    section?.classList.add(SECTION_ARRIVAL_CLASS);
+    return section;
   });
   useEffect(() => {
-    scrollToHashSection();
+    const section = scrollToHashSection();
+    if (!section) return;
+    const timer = setTimeout(
+      () => section.classList.remove(SECTION_ARRIVAL_CLASS),
+      SECTION_ARRIVAL_MS,
+    );
+    return () => {
+      clearTimeout(timer);
+      section.classList.remove(SECTION_ARRIVAL_CLASS);
+    };
   }, [hash]);
 
   // Fragment ref of the revision just created via the Add Revision modal.

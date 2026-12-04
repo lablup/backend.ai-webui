@@ -1,0 +1,27 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Transient arrival highlight for a section reached through a URL hash
+ (`#access-tokens`, `#revisions`). The ring follows the card's own radius.
+*/
+.deployment-section-arrival {
+  animation: deployment-section-arrival 1s var(--ease-standard) 0.3s 2;
+}
+
+@keyframes deployment-section-arrival {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 var(--spacing-2) var(--color-accent-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deployment-section-arrival {
+    animation: none;
+    box-shadow: 0 0 0 var(--spacing-2) var(--color-accent-muted);
+  }
+}
