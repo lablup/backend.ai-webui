@@ -5,7 +5,11 @@
 import { addPanel, catalogFor, sanitizeBoard, seedBoard } from './boardModel';
 import { PANEL_CATALOG } from './panelCatalog';
 import { resourceKeys } from './resourceRegistry';
-import type { PanelCatalogContext, PanelPage } from './types';
+import type {
+  PanelCatalogConfig,
+  PanelCatalogContext,
+  PanelPage,
+} from './types';
 
 const keysFor = (context: PanelCatalogContext) =>
   catalogFor(PANEL_CATALOG, context).map((entry) => entry.definition.key);
@@ -233,9 +237,65 @@ describe('catalogFor on the real catalog', () => {
       expect.arrayContaining([
         'agentStats',
         'activeAgents',
+        'nodeGpuUtilization',
         'resource.vfolder',
       ]),
     );
+  });
+
+  describe('node GPU utilization card', () => {
+    const NODE_GPU = 'nodeGpuUtilization';
+    const AGENT_SUMMARY_OFF: Array<[string, PanelCatalogConfig]> = [
+      ['hideAgents', { hideAgents: true }],
+      ['agent-summary in blockList', { blockList: ['agent-summary'] }],
+      ['agent-summary in inactiveList', { inactiveList: ['agent-summary'] }],
+    ];
+    const NON_SUPERADMIN_VIEWS: Array<[PanelPage, 'user' | 'admin']> = [
+      ['project', 'user'],
+      ['project', 'admin'],
+      ['projectAdmin', 'user'],
+      ['projectAdmin', 'admin'],
+      ['admin', 'admin'],
+    ];
+
+    it.each(NON_SUPERADMIN_VIEWS)(
+      'is offered on the %s page to a %s when Agent Summary is on',
+      (page, role) => {
+        expect(keysFor({ page, role, config: {} })).toContain(NODE_GPU);
+      },
+    );
+
+    it.each(
+      AGENT_SUMMARY_OFF.flatMap(([label, config]) =>
+        NON_SUPERADMIN_VIEWS.map(
+          ([page, role]) => [label, page, role, config] as const,
+        ),
+      ),
+    )(
+      'is not offered under %s on the %s page to a %s',
+      (_label, page, role, config) => {
+        expect(keysFor({ page, role, config })).not.toContain(NODE_GPU);
+      },
+    );
+
+    it.each([
+      ['none', {}] as [string, PanelCatalogConfig],
+      ...AGENT_SUMMARY_OFF,
+    ])(
+      'is offered to a superadmin on every page under %s',
+      (_label, config) => {
+        (['project', 'projectAdmin', 'admin'] as const).forEach((page) =>
+          expect(keysFor({ page, role: 'superadmin', config })).toContain(
+            NODE_GPU,
+          ),
+        );
+      },
+    );
+
+    it('follows Agent Stats in the superadmin sider', () => {
+      const keys = keysFor({ page: 'admin', role: 'superadmin', config: {} });
+      expect(keys[keys.indexOf('agentStats') + 1]).toBe(NODE_GPU);
+    });
   });
 
   it('places the resource group capacity card on the project admin board', () => {
@@ -261,6 +321,7 @@ describe('catalogFor on the real catalog', () => {
       'resourcePolicies',
       'failedLogins',
       'containerRegistries',
+      'nodeGpuUtilization',
     ];
     expect(board.knownKeys).toEqual(expect.arrayContaining(catalogOnly));
     const placed = board.panels.map((panel) => panel.id);
