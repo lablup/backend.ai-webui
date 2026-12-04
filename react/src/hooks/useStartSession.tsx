@@ -123,14 +123,62 @@ export type StartSessionResults = {
   rejected?: PromiseRejectedResult[];
 };
 
+export const useSessionCreationNotification = () => {
+  'use memo';
+
+  const { upsertNotification } = useSetBAINotification();
+  const relayEnv = useRelayEnvironment();
+
+  const upsertSessionNotification = async (
+    successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
+    upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
+  ) => {
+    const promises = _.map(successCreations, (creation) => {
+      const session = creation.value;
+      return fetchQuery<useStartSessionCreationQuery>(
+        relayEnv,
+        graphql`
+          query useStartSessionCreationQuery($id: GlobalIDField!) {
+            compute_session_node(id: $id) {
+              ...BAINodeNotificationItemFragment
+            }
+          }
+        `,
+        {
+          id: toGlobalId('ComputeSessionNode', session.sessionId),
+        },
+      )
+        .toPromise()
+        .then((queryResult) => {
+          const createdSession = queryResult?.compute_session_node ?? null;
+
+          if (createdSession) {
+            upsertNotification(
+              {
+                key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
+                node: createdSession,
+                open: true,
+                duration: 0,
+                ...upsertNotificationOverrides?.[0],
+              },
+              upsertNotificationOverrides?.[1],
+            );
+          }
+        });
+    });
+    return Promise.allSettled(promises);
+  };
+
+  return { upsertSessionNotification };
+};
+
 export const useStartSession = () => {
   'use memo';
 
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
-  const { upsertNotification } = useSetBAINotification();
+  const { upsertSessionNotification } = useSessionCreationNotification();
 
-  const relayEnv = useRelayEnvironment();
   const resolveImageReference = useResolveImageReference();
   const baiClient = useSuspendedBackendaiClient();
   const supportBatchTimeout = baiClient?.supports('batch-timeout') ?? false;
@@ -380,46 +428,6 @@ export const useStartSession = () => {
         return results;
       },
     );
-  };
-
-  const upsertSessionNotification = async (
-    successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
-    upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
-  ) => {
-    const promises = _.map(successCreations, (creation) => {
-      const session = creation.value;
-      return fetchQuery<useStartSessionCreationQuery>(
-        relayEnv,
-        graphql`
-          query useStartSessionCreationQuery($id: GlobalIDField!) {
-            compute_session_node(id: $id) {
-              ...BAINodeNotificationItemFragment
-            }
-          }
-        `,
-        {
-          id: toGlobalId('ComputeSessionNode', session.sessionId),
-        },
-      )
-        .toPromise()
-        .then((queryResult) => {
-          const createdSession = queryResult?.compute_session_node ?? null;
-
-          if (createdSession) {
-            upsertNotification(
-              {
-                key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
-                node: createdSession,
-                open: true,
-                duration: 0,
-                ...upsertNotificationOverrides?.[0],
-              },
-              upsertNotificationOverrides?.[1],
-            );
-          }
-        });
-    });
-    return Promise.allSettled(promises);
   };
 
   return {
