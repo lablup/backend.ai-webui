@@ -7,14 +7,14 @@
  */
 
 /**
- * bai-r30-default-brand-h10lscus theme — built by `astryx theme build`
+ * bai-r31-default-brand-h10lscus theme — built by `astryx theme build`
  * Import the CSS file alongside this module:
  *
- *   import { baiR30DefaultBrandH10lscusTheme } from './bai-r30-default-brand-h10lscus';
+ *   import { baiR31DefaultBrandH10lscusTheme } from './bai-r31-default-brand-h10lscus';
  *   import './backendai-default-built.css';
  */
-export const baiR30DefaultBrandH10lscusTheme = {
-  name: 'bai-r30-default-brand-h10lscus',
+export const baiR31DefaultBrandH10lscusTheme = {
+  name: 'bai-r31-default-brand-h10lscus',
   __built: true,
   tokens: {
     "--font-size-4xs": "0.375rem",
@@ -245,7 +245,7 @@ export const baiR30DefaultBrandH10lscusTheme = {
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral"
   },
-  __localTokenLineage: ["neutral","bai-r30-default-brand-h10lscus"],
+  __localTokenLineage: ["neutral","bai-r31-default-brand-h10lscus"],
   components: {
     "heading": {
       "level:1": {
@@ -722,7 +722,9 @@ export const baiR30DefaultBrandH10lscusTheme = {
       "color-scheme": "dark",
       "--color-text-primary": "var(--color-on-dark)",
       "--color-icon-primary": "var(--color-on-dark)",
-      "--color-accent": "var(--color-on-dark)"
+      "--color-accent": "var(--color-on-dark)",
+      "--color-background-muted": "rgba(255,255,255,0.16)",
+      "--color-border": "rgba(255,255,255,0.35)"
     }
   },
   __onLight: {
