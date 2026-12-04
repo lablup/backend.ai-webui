@@ -2,7 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ProjectScopedRedirect, ProjectStartRedirect } from './legacyRedirects';
+import {
+  AdminRedirect,
+  ProjectScopedRedirect,
+  ProjectStartRedirect,
+} from './legacyRedirects';
 import { render, screen } from '@testing-library/react';
 import {
   Outlet,
@@ -63,6 +67,15 @@ const renderAt = (initialEntry: string) => {
               />
             ),
           },
+          {
+            path: '/admin-deployments/:deploymentId',
+            element: (
+              <AdminRedirect
+                featureKey="deployments"
+                options={{ param: 'deploymentId' }}
+              />
+            ),
+          },
           { path: '*', element: null },
         ],
       },
@@ -98,6 +111,13 @@ describe('project-scoped legacy redirects', () => {
     renderAt('/deployments/dep-1#access-tokens');
     expect(await screen.findByTestId('location')).toHaveTextContent(
       '/project/team-nlp/deployments/dep-1#access-tokens',
+    );
+  });
+
+  it('keeps the section hash through the admin redirect', async () => {
+    renderAt('/admin-deployments/dep-1#revisions');
+    expect(await screen.findByTestId('location')).toHaveTextContent(
+      '/admin/deployments/dep-1#revisions',
     );
   });
 });

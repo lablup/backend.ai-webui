@@ -145,16 +145,18 @@ const DeploymentDetailPage: React.FC = () => {
     const section = scrollToHashSection();
     if (!section) return;
     const clearArrival = () => section.removeAttribute(SECTION_ARRIVAL_ATTR);
-    // `animationend` bubbles from the card's children (spinners, skeletons).
+    // Both events bubble from the card's children (spinners, skeletons).
     const onAnimationEnd = (e: AnimationEvent) => {
       if (e.target === section) clearArrival();
     };
     section.addEventListener('animationend', onAnimationEnd);
+    section.addEventListener('animationcancel', onAnimationEnd);
     return () => {
       section.removeEventListener('animationend', onAnimationEnd);
+      section.removeEventListener('animationcancel', onAnimationEnd);
       clearArrival();
     };
-  }, [hash]);
+  }, [hash, deploymentId]);
 
   // Fragment ref of the revision just created via the Add Revision modal.
   // When set, its detail drawer opens automatically so the user can confirm
