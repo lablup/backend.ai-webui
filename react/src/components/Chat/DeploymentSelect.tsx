@@ -37,7 +37,6 @@ import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { getCustomEndpointHost } from './ChatModel';
 import { Button } from '@astryxdesign/core/Button';
@@ -55,6 +54,7 @@ import {
   type BAIComplexSelectValue,
   type BAILabeledValue,
   useControllableValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { InfoIcon, LinkIcon, PencilIcon } from 'lucide-react';
