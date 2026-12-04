@@ -249,6 +249,20 @@ describe('toNodeGpuSeries', () => {
     ]);
   });
 
+  it('names a host by its Hostname when its other lines have no samples', () => {
+    const series = toNodeGpuSeries(
+      ['0', '1'].map((gpu) => ({
+        metric: [
+          { key: 'Hostname', value: 'gpu-01' },
+          { key: 'gpu', value: gpu },
+        ],
+        values: [sample(1, gpu === '0' ? '1' : 'NaN')],
+      })),
+      GPU_UTIL_METRIC,
+    );
+    expect(series.map(({ name }) => name)).toEqual(['gpu-01']);
+  });
+
   it('drops non-numeric samples and the lines left without any', () => {
     const series = toNodeGpuSeries(
       [

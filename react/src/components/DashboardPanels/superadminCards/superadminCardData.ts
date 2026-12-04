@@ -284,25 +284,29 @@ export const toNodeGpuSeries = (
   result: ReadonlyArray<MetricResult>,
   metricName: string,
 ): Array<NodeGpuSeries> => {
-  const hostnameCounts = _.countBy(result, ({ metric }) => hostnameOf(metric));
+  const lines = result
+    .map(({ metric, values }) => ({
+      metric,
+      points: values
+        .map(({ timestamp, value }) => ({
+          timestamp: timestamp * 1000,
+          value: Number.parseFloat(value),
+        }))
+        .filter(({ value }) => Number.isFinite(value)),
+    }))
+    .filter(({ points }) => points.length > 0);
+  const hostnameCounts = _.countBy(lines, ({ metric }) => hostnameOf(metric));
   return _.sortBy(
-    result
-      .map(({ metric, values }) => {
-        const hostname = hostnameOf(metric);
-        return {
-          name:
-            hostname && hostnameCounts[hostname] === 1
-              ? hostname
-              : labelName(metric, metricName),
-          points: values
-            .map(({ timestamp, value }) => ({
-              timestamp: timestamp * 1000,
-              value: Number.parseFloat(value),
-            }))
-            .filter(({ value }) => Number.isFinite(value)),
-        };
-      })
-      .filter(({ points }) => points.length > 0),
+    lines.map(({ metric, points }) => {
+      const hostname = hostnameOf(metric);
+      return {
+        name:
+          hostname && hostnameCounts[hostname] === 1
+            ? hostname
+            : labelName(metric, metricName),
+        points,
+      };
+    }),
     'name',
   );
 };

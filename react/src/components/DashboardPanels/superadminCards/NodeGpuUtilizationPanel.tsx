@@ -202,8 +202,7 @@ const NodeGpuUtilization: React.FC<{
   timeRange: DateTimeWindow;
   label: string;
   fetchKey: string;
-  manualFetchKey: string;
-}> = ({ timeRange, label, fetchKey, manualFetchKey }) => {
+}> = ({ timeRange, label, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const buildPath = useProjectPath();
@@ -225,7 +224,7 @@ const NodeGpuUtilization: React.FC<{
       }
     `,
     { limit: CATALOG_FETCH_LIMIT },
-    { fetchPolicy: 'store-and-network', fetchKey: manualFetchKey },
+    { fetchPolicy: 'store-and-network', fetchKey },
   );
   const preset = pickGpuUtilPreset(
     filterOutNullAndUndefined(
@@ -267,7 +266,6 @@ const NodeGpuUtilization: React.FC<{
 const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
-  manualFetchKey,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -285,7 +283,6 @@ const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
           timeRange={vars.timeRange}
           label={title}
           fetchKey={key}
-          manualFetchKey={manualFetchKey}
         />
       )}
     </MemberCard>
