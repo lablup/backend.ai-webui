@@ -76,7 +76,7 @@ On the project-admin pages, only the items under the project selected with the p
 
 ## Dashboard
 
-The **Dashboard** entry opens a board of cards scoped to the selected project: **Session Status**, **Pending Sessions and Reasons**, **Long-running Sessions**, **Resource Allocation**, **Deployments**, **Sessions Created**, **Sessions by Status**, **Project Folders**, **Project Users**, and **Audit Log**. Select a row in **Pending Sessions and Reasons** to open that session's scheduling history.
+Project administrators can view an overview of the project at a glance from the Dashboard menu in the admin sidebar and freely configure which cards to display in the edit sidebar.
 
 ![](../images/project_admin_dashboard.webp)
 
