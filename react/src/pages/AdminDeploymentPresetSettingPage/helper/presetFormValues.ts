@@ -58,7 +58,7 @@ export interface ModelConfigSource {
 
 export interface RevisionPresetSource {
   readonly revisionNumber?: Maybe<number>;
-  readonly imageV2?: Maybe<{ readonly entityId: string }>;
+  readonly imageV2?: Maybe<{ readonly entityId?: Maybe<string> }>;
   readonly clusterConfig?: Maybe<{
     readonly mode: string;
     readonly size: number;

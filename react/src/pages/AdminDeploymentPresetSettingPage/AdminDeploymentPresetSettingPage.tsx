@@ -248,8 +248,11 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   );
   const sourceRevisionId = presetId ? null : sourceRevisionIdParam;
   // `toGlobalId` (btoa) throws on non-Latin1 input; a malformed id is "not found".
+  const normalizedSourceRevisionId = sourceRevisionId?.toLowerCase();
   const sourceRevisionUUID =
-    sourceRevisionId && isValidUUID(sourceRevisionId) ? sourceRevisionId : null;
+    normalizedSourceRevisionId && isValidUUID(normalizedSourceRevisionId)
+      ? normalizedSourceRevisionId
+      : null;
   const { revision: sourceRevision } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageSourceRevisionQuery>(
       graphql`

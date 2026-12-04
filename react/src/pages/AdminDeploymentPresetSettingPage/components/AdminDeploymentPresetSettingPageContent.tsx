@@ -407,7 +407,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           }
         }
         imageV2 {
-          entityId
+          entityId @since(version: "26.9.0")
         }
         deployment {
           metadata {
