@@ -105,6 +105,57 @@ describe('BAITable header drag reorder', () => {
     expect(onChangeOrder).not.toHaveBeenCalled();
   });
 
+  it('does not sort when Escape cancels a drag before the release', async () => {
+    const onChangeOrder = vi.fn();
+    render(
+      <BAITable<Row>
+        rowKey="id"
+        dataSource={ROWS}
+        columns={COLUMNS}
+        order={null}
+        onChangeOrder={onChangeOrder}
+        tableSettings={{
+          columnOverrides: {},
+          onColumnOverridesChange: vi.fn(),
+        }}
+      />,
+    );
+    stubHeaderRects();
+    fireEvent.pointerDown(screen.getByText('Alpha'), {
+      button: 0,
+      isPrimary: true,
+      pointerType: 'mouse',
+      clientX: 20,
+      clientY: 5,
+    });
+    pointer('pointermove', 280);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await new Promise((resolve) => setTimeout(resolve));
+    pointer('pointerup', 20);
+    fireEvent.click(screen.getByText('Alpha'));
+    expect(onChangeOrder).not.toHaveBeenCalled();
+  });
+
+  it('lets a fixed column that is no longer at the edge be dragged', () => {
+    const { container } = render(
+      <BAITable<Row>
+        rowKey="id"
+        dataSource={ROWS}
+        columns={[{ ...COLUMNS[0], fixed: 'left' }, COLUMNS[1], COLUMNS[2]]}
+        tableSettings={{
+          columnOverrides: {
+            a: { order: 2 },
+            b: { order: 0 },
+            c: { order: 1 },
+          },
+        }}
+      />,
+    );
+    expect(
+      container.querySelectorAll('[data-bai-column-drag-key]'),
+    ).toHaveLength(3);
+  });
+
   it('leaves pinned columns and tables without settings undraggable', () => {
     const { container, rerender } = render(
       <BAITable<Row>
@@ -161,6 +212,23 @@ describe('reorderColumnOverrides', () => {
       c: { order: 1 },
       d: { order: 2 },
       a: { order: 3, width: 80 },
+    });
+  });
+
+  it('carries a default hidden flag into the entries it writes', () => {
+    expect(
+      reorderColumnOverrides({
+        ...base,
+        overrides: {},
+        effectiveOverrides: { c: { hidden: true } },
+        targetKey: 'd',
+        placement: 'after',
+      }),
+    ).toEqual({
+      b: { order: 0 },
+      c: { order: 1, hidden: true },
+      d: { order: 2 },
+      a: { order: 3 },
     });
   });
 

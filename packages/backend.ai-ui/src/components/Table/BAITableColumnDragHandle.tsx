@@ -58,7 +58,8 @@ export const reorderColumnOverrides = ({
   if (_.isEqual(next, current)) return undefined;
   const result: BAITableColumnOverrideRecord = { ...overrides };
   next.forEach((key, order) => {
-    result[key] = { ...result[key], order };
+    // A written entry replaces the default one, so carry its hidden/width.
+    result[key] = { ...effectiveOverrides[key], ...result[key], order };
   });
   return result;
 };
@@ -72,8 +73,11 @@ interface DropTarget {
 const findDropTarget = (
   row: HTMLTableRowElement,
   clientX: number,
+  clientY: number,
   dragKey: string,
 ): DropTarget | null => {
+  // A header scrolled under a sticky pinned cell is not a target.
+  const hitCell = document.elementFromPoint?.(clientX, clientY)?.closest('th');
   for (const handle of Array.from(
     row.querySelectorAll<HTMLElement>(`[${KEY_ATTR}]`),
   )) {
@@ -82,7 +86,7 @@ const findDropTarget = (
     if (!cell || !key) continue;
     const rect = cell.getBoundingClientRect();
     if (clientX < rect.left || clientX > rect.right) continue;
-    if (key === dragKey) return null;
+    if (key === dragKey || (hitCell && hitCell !== cell)) return null;
     return {
       cell,
       key,
@@ -151,7 +155,9 @@ const BAITableColumnDragHandle: React.FC<BAITableColumnDragHandleProps> = ({
         sourceCell.setAttribute(DRAGGING_ATTR, '');
         document.documentElement.setAttribute(ACTIVE_ATTR, '');
       }
-      setDrop(findDropTarget(row, moveEvent.clientX, columnKey));
+      setDrop(
+        findDropTarget(row, moveEvent.clientX, moveEvent.clientY, columnKey),
+      );
     };
     const finish = (shouldCommit: boolean) => {
       window.removeEventListener('pointermove', handleMove);
@@ -163,13 +169,25 @@ const BAITableColumnDragHandle: React.FC<BAITableColumnDragHandleProps> = ({
       sourceCell.removeAttribute(DRAGGING_ATTR);
       document.documentElement.removeAttribute(ACTIVE_ATTR);
       if (!isDragging) return;
-      swallowNextClick();
+      if (isPointerDown) {
+        // Cancelled mid-press: swallow the click of the release still to come.
+        window.addEventListener('pointerup', swallowNextClick, { once: true });
+      } else {
+        swallowNextClick();
+      }
       if (shouldCommit && target) {
         onDrop(columnKey, target.key, target.placement);
       }
     };
-    const handleUp = () => finish(true);
-    const handleCancel = () => finish(false);
+    let isPointerDown = true;
+    const handleUp = () => {
+      isPointerDown = false;
+      finish(true);
+    };
+    const handleCancel = () => {
+      isPointerDown = false;
+      finish(false);
+    };
     const handleKeyDown = (keyEvent: KeyboardEvent) => {
       if (keyEvent.key !== 'Escape' || !isDragging) return;
       keyEvent.stopPropagation();

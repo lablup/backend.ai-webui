@@ -46,6 +46,7 @@ import {
 } from './tableTypes';
 import {
   DataGrid,
+  isDataGridColumnVisible,
   type DataGridPagination,
   type DataGridProps,
   type DataGridSort,
@@ -247,6 +248,11 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
     isPinning: sticky,
   });
 
+  const effectiveOverrides = {
+    ...tableSettings?.defaultColumnOverrides,
+    ...userOverrides,
+  };
+
   const handleColumnDrop = (
     dragKey: string,
     targetKey: string,
@@ -255,10 +261,7 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
     const next = reorderColumnOverrides({
       columnKeys: _.map(plainColumns, 'key'),
       overrides: userOverrides,
-      effectiveOverrides: {
-        ...tableSettings?.defaultColumnOverrides,
-        ...userOverrides,
-      },
+      effectiveOverrides,
       dragKey,
       targetKey,
       placement,
@@ -266,12 +269,30 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
     if (next) changeOverrides(next);
   };
 
-  // Pinned columns stay put: the grid pins only the run at each edge.
+  // Pinned columns stay put: the grid pins only the visible run at each edge,
+  // in the effective order, so a `fixed` column moved inward is draggable.
   const isHeaderDraggable =
     !!tableSettings && !tableSettings.disableColumnReorder && showHeader;
+  const displayedColumns = _.sortBy(
+    _.filter(plainColumns, (column) =>
+      isDataGridColumnVisible(column, effectiveOverrides),
+    ),
+    (column) =>
+      effectiveOverrides[column.key]?.order ?? Number.MAX_SAFE_INTEGER,
+  );
+  const pinnedKeys = new Set([
+    ..._.map(
+      _.takeWhile(displayedColumns, (column) => column.pin === 'start'),
+      'key',
+    ),
+    ..._.map(
+      _.takeRightWhile(displayedColumns, (column) => column.pin === 'end'),
+      'key',
+    ),
+  ]);
   const gridColumns = isHeaderDraggable
     ? _.map(plainColumns, (column) =>
-        column.pin
+        pinnedKeys.has(column.key)
           ? column
           : {
               ...column,
