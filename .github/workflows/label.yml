@@ -5,8 +5,9 @@
 # No checkout — none of these actions needs one; keep it that way on
 # pull_request_target (checking out PR code here would run it with secrets).
 #
-# Allowed by the repository Actions policy for pull_request_target (GitHub blocks it
-# by default on public repos): never check out or run pull request code here.
+# pull_request_target is allowed only by the repo Actions policy "Allow pull_request_target
+# for PR triage" (Settings > Actions > Policies), which lists this file by path: update it
+# on a rename. Never check out or run pull request code here.
 name: Labeler
 on:
   pull_request_target:
@@ -32,6 +33,7 @@ jobs:
         continue-on-error: true
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
+      # Dependabot bumps only actions/*; the lablup/* and toshimaru/* pins are bumped by hand.
       - name: size-label
         uses: lablup/size-label-action@511f2180988e833a0ccda81930a9912d1e1f51ca # master
         continue-on-error: true

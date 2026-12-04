@@ -50,8 +50,10 @@ name: "Sync PR Project Status"
 #   * If a linked issue is not attached to the configured project, that issue
 #     is skipped with a notice. No project items are created.
 #
-# Allowed by the repository Actions policy for pull_request_target (GitHub blocks it
-# by default on public repos): never check out or run pull request code here.
+# pull_request_target is allowed only by the repo Actions policy "Allow pull_request_target
+# for PR triage" (Settings > Actions > Policies), which lists this file by path: update it
+# on a rename. Never check out or run pull request code here; the
+# pull_request_review trigger runs the PR's own copy of this file.
 
 on:
   pull_request_target:
