@@ -120,7 +120,7 @@ export const docs = {
       name: 'tableSettings',
       type: 'BAITableSettings',
       description:
-        'Turns on the settings gear. Column visibility, order and width live in a controllable columnOverrides record reported through onColumnOverridesChange; drag-to-reorder is on unless disableColumnReorder is set.',
+        'Turns on the settings gear. Column visibility, order and width live in a controllable columnOverrides record reported through onColumnOverridesChange; drag-to-reorder, in the settings modal and by dragging a header, is on unless disableColumnReorder is set. A header drag writes the same order overrides; pinned (fixed) columns cannot be dragged and nothing is dropped across them.',
     },
     {
       name: 'exportSettings',

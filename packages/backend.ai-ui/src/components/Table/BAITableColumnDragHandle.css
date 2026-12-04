@@ -1,0 +1,29 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Header drag-to-reorder of BAITable (#11671): the drag source dims and the drop
+ target shows an accent edge on the side the column lands.
+*/
+@layer components {
+  .bai-table-column-drag {
+    user-select: none;
+  }
+
+  th[data-bai-column-dragging] {
+    opacity: 0.5;
+  }
+
+  th[data-bai-column-drop='before'] {
+    box-shadow: inset 2px 0 0 var(--color-accent);
+  }
+
+  th[data-bai-column-drop='after'] {
+    box-shadow: inset -2px 0 0 var(--color-accent);
+  }
+
+  html[data-bai-column-drag-active],
+  html[data-bai-column-drag-active] * {
+    cursor: grabbing !important;
+  }
+}
