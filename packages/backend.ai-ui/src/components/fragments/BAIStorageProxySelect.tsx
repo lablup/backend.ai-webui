@@ -37,20 +37,13 @@ const BAIStorageProxySelect = (selectProps: BAIStorageProxySelectProps) => {
   const proxies = _.uniq(
     _.compact(_.map(storage_volume_list?.items, (item) => item?.proxy)),
   );
-  // With nothing to pick, say why instead of opening an empty list.
-  const hasNoProxies = proxies.length === 0;
 
   return (
     <BAISelect
       options={_.map(proxies, (proxy) => ({ label: proxy, value: proxy }))}
       showSearch
-      placeholder={
-        hasNoProxies
-          ? t('comp:BAIStorageProxySelect.NoStorageProxies')
-          : t('comp:BAIStorageProxySelect.SelectStorageProxy')
-      }
+      placeholder={t('comp:BAIStorageProxySelect.SelectStorageProxy')}
       {...selectProps}
-      disabled={hasNoProxies || selectProps.disabled}
     />
   );
 };

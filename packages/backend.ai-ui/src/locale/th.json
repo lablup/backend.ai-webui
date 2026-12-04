@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "เลือกโฮสต์จัดเก็บข้อมูล"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "ไม่มีพร็อกซีที่เก็บข้อมูลที่ลงทะเบียนไว้",
     "SelectStorageProxy": "เลือกพร็อกซีที่เก็บข้อมูล"
   },
   "comp:BAISubStepNodes": {

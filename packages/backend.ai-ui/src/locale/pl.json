@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "Wybierz host pamięci masowej"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "Brak zarejestrowanych serwerów proxy magazynu",
     "SelectStorageProxy": "Wybierz serwer proxy pamięci masowej"
   },
   "comp:BAISubStepNodes": {

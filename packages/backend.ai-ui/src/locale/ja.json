@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "ストレージホストを選択"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "登録されたストレージプロキシがありません",
     "SelectStorageProxy": "ストレージプロキシを選択"
   },
   "comp:BAISubStepNodes": {

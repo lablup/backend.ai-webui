@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "Хадгалах хост сонгох"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "Бүртгэлтэй хадгалалтын прокси алга",
     "SelectStorageProxy": "Хадгалалтын прокси сонгох"
   },
   "comp:BAISubStepNodes": {

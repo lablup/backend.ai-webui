@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "选择存储主机"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "没有已注册的存储代理",
     "SelectStorageProxy": "选择存储代理"
   },
   "comp:BAISubStepNodes": {

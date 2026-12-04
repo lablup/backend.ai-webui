@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "Pilih Hos Storan"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "Tiada proksi storan berdaftar",
     "SelectStorageProxy": "Pilih Proksi Storan"
   },
   "comp:BAISubStepNodes": {

@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "스토리지 호스트를 선택해주세요"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "등록된 스토리지 프록시가 없습니다",
     "SelectStorageProxy": "스토리지 프록시를 선택해주세요"
   },
   "comp:BAISubStepNodes": {

@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "Depolama Sunucusu Seç"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "Kayıtlı depolama proxy'si yok",
     "SelectStorageProxy": "Depolama Proxy'si Seç"
   },
   "comp:BAISubStepNodes": {

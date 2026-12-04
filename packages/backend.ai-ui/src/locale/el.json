@@ -1504,7 +1504,6 @@
     "SelectStorageHost": "Επιλέξτε κεντρικό αποθηκευτικό χώρο"
   },
   "comp:BAIStorageProxySelect": {
-    "NoStorageProxies": "Δεν υπάρχουν καταχωρημένοι διακομιστές μεσολάβησης αποθήκευσης",
     "SelectStorageProxy": "Επιλέξτε proxy αποθήκευσης"
   },
   "comp:BAISubStepNodes": {
