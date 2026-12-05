@@ -13,11 +13,12 @@ import {
   registerBridge,
   setMessageConfig,
 } from './bridge';
-import { BAIAppProvider } from './index';
+import { BAIAppProvider, useApp } from './index';
 import { message } from './message';
-import { AppShimModalHost, modal } from './modal';
+import { AppShimModalHost, modal, type ModalShimReturn } from './modal';
 import { MODAL_LIVE_ATTRIBUTE } from '@lablup/ui-common/Modal';
 import type { ShowToastFn, ToastOptions } from '@lablup/ui-common/Toast';
+import { Theme, defineTheme } from '@lablup/ui-common/theme';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -243,6 +244,75 @@ describe('app-shim modal', () => {
         ?.style.getPropertyValue('--modal-z'),
     ).toBe('10001');
     handle.destroy();
+  });
+});
+
+describe('app-shim modal theme', () => {
+  const brandTheme = defineTheme({ name: 'app-shim-brand' });
+  const adminTheme = defineTheme({ name: 'app-shim-admin' });
+  let openHandle: ModalShimReturn | undefined;
+
+  afterEach(() => {
+    openHandle?.destroy();
+    openHandle = undefined;
+  });
+
+  const ConfirmTrigger = ({ useBareModal }: { useBareModal?: boolean }) => {
+    'use memo';
+    const { modal: themedModal } = useApp();
+    const api = useBareModal ? modal : themedModal;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          openHandle = api.confirm({ title: 'T', content: 'C' });
+        }}
+      >
+        open
+      </button>
+    );
+  };
+
+  const renderApp = (inner: React.ReactNode) =>
+    render(
+      <Theme theme={brandTheme} mode="light">
+        <BAIAppProvider>{inner}</BAIAppProvider>
+      </Theme>,
+    );
+
+  const dialogThemeName = () =>
+    screen
+      .getByRole('alertdialog')
+      .closest<HTMLElement>('.uic-modal')
+      ?.getAttribute('data-astryx-theme');
+
+  it('renders a dialog in the theme around the useApp() call', async () => {
+    const user = userEvent.setup();
+    renderApp(
+      <Theme theme={adminTheme} mode="light">
+        <ConfirmTrigger />
+      </Theme>,
+    );
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    expect(dialogThemeName()).toBe(adminTheme.name);
+  });
+
+  it('keeps the host theme when the caller shares it', async () => {
+    const user = userEvent.setup();
+    renderApp(<ConfirmTrigger />);
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    expect(dialogThemeName()).toBe(brandTheme.name);
+  });
+
+  it('keeps the host theme for the bare modal export', async () => {
+    const user = userEvent.setup();
+    renderApp(
+      <Theme theme={adminTheme} mode="light">
+        <ConfirmTrigger useBareModal />
+      </Theme>,
+    );
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    expect(dialogThemeName()).toBe(brandTheme.name);
   });
 });
 

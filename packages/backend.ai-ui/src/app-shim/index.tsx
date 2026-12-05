@@ -2,26 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- to-astryx ticket 04 — drop-in for antd's `App.useApp()` /
- `import { message } from 'antd'`, backed by Astryx.
-
- Call-site contract preserved (the ticket-11 mass migration is a pure import
- swap for ~95% of the 134 `App.useApp()` call sites — answers/07 §5):
-
-     -import { App } from 'antd';
-     +import { App } from '../app-shim';
-
-     const { message, modal } = App.useApp();
-     message.success('...');                          // toast, close handle, thenable
-     modal.confirm({ title, content, onOk });         // AlertDialog/Dialog, thenable
-
- `notification` is deliberately NOT part of this contract: it is already
- fully isolated behind the jotai store in `useBAINotification.tsx` and
- migrates independently (answers/07 §2).
-
- Mount `<BAIAppProvider>` once at the app root (DefaultProviders). It owns
- Astryx's `LayerProvider` (toast viewport + layer stacking), the toast bridge
- registration, and the imperative-modal host.
+ Drop-in for antd's `App.useApp()` (`message`, `modal`) backed by Astryx.
+ Mount `<BAIAppProvider>` once at the app root: it owns `LayerProvider`, the
+ toast bridge and the imperative-modal host.
 */
 import {
   registerBridge,
@@ -29,14 +12,21 @@ import {
   type AppShimMessageConfig,
 } from './bridge';
 import { message, type MessageApi } from './message';
-import { AppShimModalHost, modal, type ModalApi } from './modal';
+import {
+  AppShimModalHost,
+  getThemedModalApi,
+  modal,
+  type ModalApi,
+} from './modal';
 import { LayerProvider, type LayerToastConfig } from '@lablup/ui-common/Layer';
 import {
   MODAL_LIVE_ATTRIBUTE,
   refreshModalBackground,
 } from '@lablup/ui-common/Modal';
 import { useToast } from '@lablup/ui-common/Toast';
+import { ThemeContext } from '@lablup/ui-common/theme';
 import React, {
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -61,11 +51,23 @@ export interface AppShimApi {
 }
 
 const APP_API: AppShimApi = { message, modal };
+const appApis = new WeakMap<ModalApi, AppShimApi>([[modal, APP_API]]);
 
-/** Drop-in for antd's `App.useApp()`. */
+/**
+ * Drop-in for antd's `App.useApp()`. Its `modal` dialogs take the nearest
+ * Astryx theme of the caller (the admin accent inside the admin console).
+ */
 export function useApp(): AppShimApi {
   'use memo';
-  return APP_API;
+  const themedModal = getThemedModalApi(
+    useContext(ThemeContext)?.theme ?? null,
+  );
+  let api = appApis.get(themedModal);
+  if (!api) {
+    api = { message, modal: themedModal };
+    appApis.set(themedModal, api);
+  }
+  return api;
 }
 
 /** `import { App } from '../app-shim'` — same call shape as antd's. */

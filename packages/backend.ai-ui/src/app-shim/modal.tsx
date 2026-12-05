@@ -2,37 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- to-astryx ticket 04 — antd `modal.confirm/error/info/...` drop-in composed on
- ui-common `Modal` (portalled, not promoted to the top layer — FR-3578).
-
- antd call-site contract preserved:
-
-     modal.confirm({ title, content, okText, cancelText, okType, onOk, onCancel });
-     const h = modal.confirm({...}); h.destroy();      // imperative handle
-     const ok = await modal.confirm({...});            // thenable: true=ok, false=cancel
-     modal.error({ title, content, onOk });            // single-button variants
-
- Architecture: imperative calls push a task into a module-level store; the
- `<AppShimModalHost>` (mounted once by `<BAIAppProvider>`) subscribes via
- `useSyncExternalStore` and renders one Astryx dialog per task. No bridge
- registration is needed — tasks created before the host mounts simply wait in
- the store. This also gives us the cancel signal that Astryx's own
- `useImperativeAlertDialog` swallows (its internal `onOpenChange` only closes,
- with no callback), plus per-task ok-button loading state.
-
- Branching (answers/07 §4): `confirm` with plain-text title/content and no
- `maskClosable`/`closable` renders the WAI-ARIA alert-dialog shape, which is
- `BAIAlertDialog`. Everything else gets the `ModalHeader` + `Layout` shape on
- `Modal`. Dismissal follows antd's confirm-family defaults (Escape yes,
- backdrop no) unless `keyboard` / `maskClosable` / `closable` say otherwise.
-
- Promise/close semantics (all antd-matching):
- - `onOk` returning a promise puts the ok button into loading and closes only
-   on resolve; a REJECTED promise keeps the dialog open.
- - Escape / backdrop / cancel button / header close -> `onCancel()` +
-   resolve(false).
- - `.destroy()` closes without firing onOk/onCancel.
- - `.update()` throws — 0 real usages repo-wide (answers/07 §1.1), kept loud.
+ antd-shaped `modal.confirm/info/success/error/warning` on ui-common `Modal`:
+ calls push a task into a module-level store, and `<AppShimModalHost>`
+ (mounted once by `<BAIAppProvider>`) renders one dialog per task. The handle
+ is thenable (true = ok, false = cancel); a rejected `onOk` promise keeps the
+ dialog open; `.destroy()` fires neither callback; `.update()` throws.
 */
 import BAIAlertDialog from '../components/BAIAlertDialog';
 import {
@@ -44,7 +18,12 @@ import { Button } from '@lablup/ui-common/Button';
 import { Layout, LayoutContent, LayoutFooter } from '@lablup/ui-common/Layout';
 import { Modal, ModalHeader } from '@lablup/ui-common/Modal';
 import { HStack } from '@lablup/ui-common/Stack';
-import React, { isValidElement, useSyncExternalStore } from 'react';
+import {
+  Theme,
+  ThemeContext,
+  type DefinedTheme,
+} from '@lablup/ui-common/theme';
+import React, { isValidElement, useContext, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
 export type ModalKind = 'confirm' | 'info' | 'success' | 'error' | 'warning';
@@ -108,6 +87,8 @@ interface ModalTask {
   options: ModalShimFuncProps;
   isLoading: boolean;
   resolve: (confirmed: boolean) => void;
+  /** The nearest Astryx theme where `App.useApp()` was called, if any. */
+  theme: DefinedTheme | null;
 }
 
 let tasks: readonly ModalTask[] = [];
@@ -176,13 +157,14 @@ function runCancel(task: ModalTask): void {
 function openModal(
   kind: ModalKind,
   options: ModalShimFuncProps,
+  theme: DefinedTheme | null,
 ): ModalShimReturn {
   let resolve: (confirmed: boolean) => void = () => {};
   const settled = new Promise<boolean>((r) => {
     resolve = r;
   });
   const id = nextTaskId++;
-  tasks = [...tasks, { id, kind, options, isLoading: false, resolve }];
+  tasks = [...tasks, { id, kind, options, isLoading: false, resolve, theme }];
   emit();
   return {
     destroy: () => {
@@ -203,15 +185,58 @@ function openModal(
   };
 }
 
-export const modal = {
-  confirm: (options: ModalShimFuncProps) => openModal('confirm', options),
-  info: (options: ModalShimFuncProps) => openModal('info', options),
-  success: (options: ModalShimFuncProps) => openModal('success', options),
-  error: (options: ModalShimFuncProps) => openModal('error', options),
-  warning: (options: ModalShimFuncProps) => openModal('warning', options),
-};
+function createModalApi(getTheme: () => DefinedTheme | null) {
+  const open = (kind: ModalKind) => (options: ModalShimFuncProps) =>
+    openModal(kind, options, getTheme());
+  return {
+    confirm: open('confirm'),
+    info: open('info'),
+    success: open('success'),
+    error: open('error'),
+    warning: open('warning'),
+  };
+}
+
+/** Renders in the host's theme (the app root's). */
+export const modal = createModalApi(() => null);
 
 export type ModalApi = typeof modal;
+
+// Branding previews mint a theme name per seed tweak; keep only recent ones.
+const MAX_THEMED_APIS = 8;
+interface ThemedModalApi {
+  api: ModalApi;
+  theme: DefinedTheme;
+}
+const themedModalApis = new Map<string, ThemedModalApi>();
+
+/**
+ * A modal API whose dialogs render in `theme`, since the host sits above every
+ * nested Theme. Stable per theme name, and it opens with the latest definition
+ * of that name.
+ */
+export function getThemedModalApi(theme: DefinedTheme | null): ModalApi {
+  if (!theme) {
+    return modal;
+  }
+  let entry = themedModalApis.get(theme.name);
+  if (entry) {
+    // Re-insert so eviction drops the least recently used name.
+    themedModalApis.delete(theme.name);
+  } else {
+    const created: ThemedModalApi = {
+      theme,
+      api: createModalApi(() => created.theme),
+    };
+    entry = created;
+  }
+  entry.theme = theme;
+  themedModalApis.set(theme.name, entry);
+  if (themedModalApis.size > MAX_THEMED_APIS) {
+    themedModalApis.delete(themedModalApis.keys().next().value as string);
+  }
+  return entry.api;
+}
 
 /* -------------------------------------------------------------------- host */
 
@@ -348,11 +373,20 @@ const AppShimModalTask: React.FC<{ task: ModalTask }> = ({ task }) => {
 export const AppShimModalHost: React.FC = () => {
   'use memo';
   const currentTasks = useSyncExternalStore(subscribe, getSnapshot);
+  // Without a Theme above the host, a wrapper would be a root Theme and claim
+  // <html>. The wrapper takes the host's live mode: the portal's CSS follows it.
+  const hostThemeContext = useContext(ThemeContext);
   return (
     <>
-      {currentTasks.map((task) => (
-        <AppShimModalTask key={task.id} task={task} />
-      ))}
+      {currentTasks.map((task) =>
+        task.theme && hostThemeContext ? (
+          <Theme key={task.id} theme={task.theme} mode={hostThemeContext.mode}>
+            <AppShimModalTask task={task} />
+          </Theme>
+        ) : (
+          <AppShimModalTask key={task.id} task={task} />
+        ),
+      )}
     </>
   );
 };
