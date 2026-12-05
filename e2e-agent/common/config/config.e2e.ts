@@ -142,7 +142,13 @@ test(
     await expect(
       screen.getByRole("combobox", "Search options", { visible: true }).last(),
     ).toHaveValue(environment);
-    await expect(screen.getByText("No results found")).toBeVisible();
+    // The selector's live region repeats the text; the message is in the listbox.
+    await expect(
+      screen
+        .getByRole("listbox", { visible: true })
+        .last()
+        .getByText("No results found"),
+    ).toBeVisible();
     await expect(environmentOption).toBeHidden();
   },
 );
