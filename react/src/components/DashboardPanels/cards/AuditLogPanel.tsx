@@ -33,6 +33,7 @@ import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
+import { FIT_CARD_WIDTH } from './cardTable';
 import {
   BAIAuditLogNodes,
   BAIFlex,
@@ -47,6 +48,10 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const CLIENT_IP_MAX_WIDTH = 120;
+// Seven columns at this width fit a 6-column card on a 1024px window.
+const CARD_COLUMN_MIN_WIDTH = 80;
+// With the counts above it and the pager below, a page this long fits the card's default four board rows.
+const CARD_PAGE_SIZE = 4;
 
 export const auditOutcomeFilter = (
   outcome: Outcome,
@@ -587,6 +592,10 @@ export const AuditLogRows: React.FC<{
   onChangePage: (current: number, pageSize: number) => void;
   /** Adds a copy button for the full description beside the truncated text. */
   copyableDescription?: boolean;
+  /** In a card, fits the table to the card's width; omitted, it scrolls sideways. */
+  fitCardWidth?: boolean;
+  /** Off in a card, so the page size stays one the card's height holds. */
+  showSizeChanger?: boolean;
 }> = ({
   data,
   hideTriggeredBy,
@@ -595,6 +604,8 @@ export const AuditLogRows: React.FC<{
   pageSize,
   onChangePage,
   copyableDescription,
+  fitCardWidth,
+  showSizeChanger = true,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -605,11 +616,18 @@ export const AuditLogRows: React.FC<{
       auditLogFrgmt={filterOutNullAndUndefined(
         logs?.edges.map((edge) => edge?.node),
       )}
+      {...(fitCardWidth ? { scroll: FIT_CARD_WIDTH } : {})}
       disableSorter
       loading={loading}
       customizeColumns={(columns) =>
         _.sortBy(
-          columns.filter((column) => order.includes(String(column.key))),
+          columns
+            .filter((column) => order.includes(String(column.key)))
+            .map((column) =>
+              fitCardWidth
+                ? { ...column, minWidth: CARD_COLUMN_MIN_WIDTH }
+                : column,
+            ),
           (column) => order.indexOf(String(column.key)),
         ).map((column) =>
           column.key === 'clientIp'
@@ -669,6 +687,7 @@ export const AuditLogRows: React.FC<{
       }
       pagination={{
         pageSize,
+        showSizeChanger,
         current,
         total: logs?.count ?? 0,
         hideOnSinglePage: false,
@@ -708,7 +727,10 @@ const AuditLogTable: React.FC<{
     baiPaginationOption,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 5 });
+  } = useBAIPaginationOptionState({
+    current: 1,
+    pageSize: CARD_PAGE_SIZE,
+  });
   // A new range, filter or scope starts on the first page.
   const resetKey = JSON.stringify([range, failuresOnly, scope]);
   const [pagedKey, setPagedKey] = useState(resetKey);
@@ -771,6 +793,8 @@ const AuditLogTable: React.FC<{
     <AuditLogRows
       data={data}
       hideTriggeredBy={hideTriggeredBy}
+      fitCardWidth
+      showSizeChanger={false}
       loading={deferredList !== listVariables}
       current={tablePaginationOption.current}
       pageSize={tablePaginationOption.pageSize}
