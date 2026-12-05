@@ -93,7 +93,7 @@ test(
       .filter({ hasText: "Folder name" });
 
     await app.open("/data");
-    const selector = screen.getByRole("button", "Select Project");
+    const selector = screen.getByRole("button", /^Select Project\b/);
     await expect(selector).toBeVisible({ timeout: 30_000 });
     await expect
       .poll(() => personalProjectName(browser), { timeout: 30_000 })
