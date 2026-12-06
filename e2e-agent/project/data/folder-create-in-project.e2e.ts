@@ -84,9 +84,10 @@ test(
   "the user creates an Auto Mount folder in their personal project",
   { session: "admin", timeout: 300_000 },
   async ({ app, agent, screen, browser, vfoldersToCleanup }) => {
-    const name = `.e2e-agent-automount-${Date.now()}`;
+    const name = `e2e-agent-automount-${Date.now()}`;
     vfoldersToCleanup.push(name);
     const params = { name: unique(name) };
+    const mountPath = `/home/work/${name}`;
     const createDialog = screen
       .getByRole("dialog")
       .filter({ hasText: "Create a new storage folder" })
@@ -113,14 +114,22 @@ test(
 
     await agent.act('Press "Create Folder"');
     await expect(createDialog).toBeVisible({ timeout: 15_000 });
-    await expect(createDialog.getByRole("radio", "Auto Mount")).toBeVisible();
-
-    await agent.act('Choose "Auto Mount" as the usage mode');
-    await expect(createDialog.getByRole("radio", "Auto Mount")).toBeChecked();
 
     await agent.act('Enter {name} in the "Folder name" field', { params });
     await expect(createDialog.getByRole("textbox", "Folder name")).toHaveValue(
       name,
+    );
+
+    // Since #11196 auto-mount is a switch with a mount path, not a usage mode.
+    const autoMount = createDialog.getByRole("switch", "Auto-mount settings");
+    await expect(autoMount).toBeEnabled({ timeout: 15_000 });
+    await agent.act('Turn on the "Auto-mount settings" switch');
+    await expect(autoMount).toBeChecked();
+    await agent.act('Enter {path} in the "Mount path" field', {
+      params: { path: mountPath },
+    });
+    await expect(createDialog.getByRole("textbox", "Mount path")).toHaveValue(
+      mountPath,
     );
 
     await agent.act('Press "Create"');
@@ -134,6 +143,10 @@ test(
     ).toBeVisible({ timeout: 30_000 });
     await expect
       .poll(() => vfolderInfo(browser, name), { timeout: 30_000 })
-      .toMatchObject({ status: "ready", ownership_type: "user" });
+      .toMatchObject({
+        status: "ready",
+        ownership_type: "group",
+        group: await projectId(browser, personal),
+      });
   },
 );
