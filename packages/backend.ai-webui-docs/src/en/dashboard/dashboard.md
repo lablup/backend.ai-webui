@@ -5,8 +5,8 @@ navTitle: Dashboard
 # Dashboard
 
 The **Dashboard** is the page you land on after signing in. It is made up of
-cards, and the cards at the top are shortcuts to the tasks you usually start
-with. Each one names a task, describes it in a sentence, and has a button that
+cards, and some of them are shortcuts to the tasks you usually start with.
+Each one names a task, describes it in a sentence, and has a button that
 starts it:
 
 - **Start Interactive Session**:
@@ -37,8 +37,8 @@ starts it:
 
 ![](../images/dashboard.webp)
 
-The cards below them summarize your sessions, resource usage and recent
-activity in the current project:
+The other cards summarize your sessions, resource usage and recent activity in
+the current project:
 
 - **My Sessions**:
     Shows your sessions in the current project by status,
