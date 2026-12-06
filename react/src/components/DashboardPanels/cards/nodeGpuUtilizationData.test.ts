@@ -4,6 +4,7 @@
  */
 import {
   GPU_UTIL_METRIC,
+  GPU_UTIL_PRESET_VALUES,
   gpuUtilGroupOptions,
   gpuUtilStep,
   pickGpuUtilPreset,
@@ -35,6 +36,20 @@ describe('gpuUtilGroupOptions', () => {
       groupLabels: ['Hostname'],
     });
     expect(gpuUtilGroupOptions(['gpu'])).toBeNull();
+  });
+});
+
+describe('GPU_UTIL_PRESET_VALUES', () => {
+  it('creates a preset the card picks and groups by node', () => {
+    expect(
+      pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_VALUES, rank: 0 }]),
+    ).not.toBeNull();
+    expect(gpuUtilGroupOptions(GPU_UTIL_PRESET_VALUES.groupLabels)).toEqual({
+      groupLabels: ['Hostname'],
+    });
+    expect(GPU_UTIL_PRESET_VALUES.queryTemplate).toBe(
+      'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})',
+    );
   });
 });
 

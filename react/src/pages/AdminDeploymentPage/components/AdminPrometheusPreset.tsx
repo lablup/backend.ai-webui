@@ -8,9 +8,9 @@ import { App } from '../../../app-shim';
 import AutoUpdateFetchKeyButton, {
   LONG_AUTO_UPDATE_DELAY_OPTIONS,
 } from '../../../components/AutoUpdateFetchKeyButton';
+import PrometheusCategorySelect from '../../../components/PrometheusCategorySelect';
+import PrometheusQueryPresetEditorModal from '../../../components/PrometheusQueryPresetEditorModal';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
-import PrometheusCategorySelect from './PrometheusCategorySelect';
-import PrometheusQueryPresetEditorModal from './PrometheusQueryPresetEditorModal';
 import PrometheusQueryPresetTable, {
   PrometheusQueryPresetNodeInList,
 } from './PrometheusQueryPresetTable';

@@ -2,17 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { PrometheusQueryPresetEditorModalCreateMutation } from '../../../__generated__/PrometheusQueryPresetEditorModalCreateMutation.graphql';
+import { PrometheusQueryPresetEditorModalCreateMutation } from '../__generated__/PrometheusQueryPresetEditorModalCreateMutation.graphql';
 import {
   PrometheusQueryPresetEditorModalFragment$data,
   PrometheusQueryPresetEditorModalFragment$key,
-} from '../../../__generated__/PrometheusQueryPresetEditorModalFragment.graphql';
-import { PrometheusQueryPresetEditorModalUpdateMutation } from '../../../__generated__/PrometheusQueryPresetEditorModalUpdateMutation.graphql';
-import { App } from '../../../app-shim';
-import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
-import { Form } from '../../../form-engine';
-import { useCurrentUserRole } from '../../../hooks/backendai';
+} from '../__generated__/PrometheusQueryPresetEditorModalFragment.graphql';
+import { PrometheusQueryPresetEditorModalUpdateMutation } from '../__generated__/PrometheusQueryPresetEditorModalUpdateMutation.graphql';
+import { App } from '../app-shim';
+import { Form } from '../form-engine';
+import { useCurrentUserRole } from '../hooks/backendai';
 import PrometheusCategorySelect from './PrometheusCategorySelect';
+import PrometheusQueryTemplatePreview from './PrometheusQueryTemplatePreview';
 import {
   BAIModal,
   BAIModalProps,
@@ -27,7 +27,7 @@ import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-type PrometheusQueryPresetFormValues = {
+export type PrometheusQueryPresetFormValues = {
   name: string;
   description?: string | null;
   categoryId?: string | null;
@@ -43,17 +43,15 @@ interface PrometheusQueryPresetEditorModalProps extends Omit<
   'onOk' | 'onCancel'
 > {
   presetFrgmt?: PrometheusQueryPresetEditorModalFragment$key | null;
+  /** Prefilled values of a new preset; ignored when editing one. */
+  createValues?: Partial<PrometheusQueryPresetFormValues>;
   onRequestClose: (success?: boolean) => void;
 }
 
-/**
- * Build the form's initial values.
- * - Create mode: minimal defaults; required fields stay empty so the user is
- *   prompted to fill them.
- * - Edit mode: hydrated from the row fragment.
- */
+/** Edit mode reads the row fragment; create mode starts from `createValues`. */
 const getInitialValues = (
   preset: PrometheusQueryPresetEditorModalFragment$data | null,
+  createValues?: Partial<PrometheusQueryPresetFormValues>,
 ): Partial<PrometheusQueryPresetFormValues> => {
   if (preset) {
     return {
@@ -74,12 +72,13 @@ const getInitialValues = (
   return {
     filterLabels: [],
     groupLabels: [],
+    ...createValues,
   };
 };
 
 const PrometheusQueryPresetEditorModal: React.FC<
   PrometheusQueryPresetEditorModalProps
-> = ({ presetFrgmt, onRequestClose, ...baiModalProps }) => {
+> = ({ presetFrgmt, createValues, onRequestClose, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -303,7 +302,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         form={form}
         layout="vertical"
         scrollToFirstError
-        initialValues={getInitialValues(preset ?? null)}
+        initialValues={getInitialValues(preset ?? null, createValues)}
       >
         <Form.Item
           label={t('prometheusQueryPreset.Name')}
@@ -379,7 +378,10 @@ const PrometheusQueryPresetEditorModal: React.FC<
                   // hide the preview for a tick and then trigger the 800ms
                   // debounce; falling back to the fragment value lets the
                   // preview start fetching the existing template immediately.
-                  watchedQueryTemplate ?? preset?.queryTemplate ?? ''
+                  watchedQueryTemplate ??
+                  preset?.queryTemplate ??
+                  createValues?.queryTemplate ??
+                  ''
                 }
               />
             ) : undefined
