@@ -239,7 +239,7 @@ describe('STokenLoginBoundary', () => {
     expect(connectedEventCount).toBe(0);
   });
 
-  test('probes the server without asking for the manager version before login', async () => {
+  test('checks the login without a health probe or the manager version before login', async () => {
     const client = buildFakeClient();
     mockedCreateBackendAIClient.mockImplementation(() => ({
       client,
@@ -250,17 +250,16 @@ describe('STokenLoginBoundary', () => {
     await waitFor(() => {
       expect(screen.getByText('children-rendered')).toBeInTheDocument();
     });
-    expect(client.probeServer).toHaveBeenCalledTimes(1);
+    expect(mockedProbeLoginSession).toHaveBeenCalledTimes(1);
+    expect(client.probeServer).not.toHaveBeenCalled();
     expect(client.get_manager_version).not.toHaveBeenCalled();
   });
 
-  test('reports server-unreachable when the server probe rejects', async () => {
+  test('reports server-unreachable when the login check gets no answer', async () => {
     const serverErr = new Error('network down');
+    mockedProbeLoginSession.mockRejectedValueOnce(serverErr);
     mockedCreateBackendAIClient.mockImplementation(() => ({
-      client: buildFakeClient({
-        probeServer: vi.fn().mockRejectedValue(serverErr),
-        token_login: vi.fn(),
-      }),
+      client: buildFakeClient({ token_login: vi.fn() }),
       clientConfig: {},
     }));
     const onError = vi.fn();
@@ -274,6 +273,34 @@ describe('STokenLoginBoundary', () => {
     });
     expect(tokenLogin).not.toHaveBeenCalled();
     expect(connectedEventCount).toBe(0);
+  });
+
+  test('proceeds to token_login when the login check is refused with 403', async () => {
+    const actual = await vi.importActual<
+      typeof import('../helper/loginBootstrap')
+    >('../helper/loginBootstrap');
+    mockedProbeLoginSession.mockImplementationOnce(actual.probeLoginSession);
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: {
+        ...buildFakeClient(),
+        newSignedRequest: vi.fn(() => ({})),
+        _wrapWithPromise: vi
+          .fn()
+          .mockRejectedValue({ isError: true, statusCode: 403 }),
+        isManagerVersionCompatibleWith: () => true,
+        adoptLoginSession: vi.fn(),
+        check_login: vi.fn(),
+      },
+      clientConfig: {},
+    }));
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(tokenLogin).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
   });
 
   test('reports token-invalid when tokenLogin throws', async () => {

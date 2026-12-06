@@ -198,12 +198,50 @@ describe('probeLoginSession', () => {
     await expect(probeLoginSession(client)).rejects.toThrow('manager exploded');
   });
 
-  it('rethrows a failure that carries no HTTP status', async () => {
-    const network = new Error('sending request has failed');
+  it('rethrows a network failure that carries no HTTP status', async () => {
+    const network = {
+      isError: true,
+      type: 'https://api.backend.ai/probs/client-request-error',
+      statusCode: undefined,
+      message: 'sending request has failed',
+    };
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockRejectedValue(network),
     });
     await expect(probeLoginSession(client)).rejects.toBe(network);
+  });
+
+  it('rethrows a fetch TypeError', async () => {
+    const network = new TypeError('Failed to fetch');
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(network),
+    });
+    await expect(probeLoginSession(client)).rejects.toBe(network);
+  });
+
+  it('returns null for a 403 refusal', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi
+        .fn()
+        .mockRejectedValue({ isError: true, statusCode: 403 }),
+    });
+    await expect(probeLoginSession(client)).resolves.toBeNull();
+    expect(client.adoptLoginSession).not.toHaveBeenCalled();
+  });
+
+  it('returns null for a failure that is neither a refusal nor no answer', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(new Error('unexpected')),
+    });
+    await expect(probeLoginSession(client)).resolves.toBeNull();
+  });
+
+  it('rethrows a timeout as no answer, not as incomplete', async () => {
+    const timeout = { isError: true, statusCode: 408, message: 'timeout' };
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(timeout),
+    });
+    await expect(probeLoginSession(client)).rejects.toBe(timeout);
   });
 
   it('rejects, without asking check_login, when the identity fails to resolve', async () => {

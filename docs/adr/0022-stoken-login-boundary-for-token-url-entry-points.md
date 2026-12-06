@@ -60,8 +60,8 @@ sequenceDiagram
   opt sToken non-empty
     B->>B: document.cookie sToken=encoded value
   end
-  B->>S: probeServer and session probe
-  S-->>B: reachable, plus an existing session or none
+  B->>S: session probe
+  S-->>B: an existing session, none, or no answer
   B->>B: await initializeConfigOnce (config.toml)
   alt browser already has a session
     B->>S: connectViaGQL without token_login
@@ -95,7 +95,7 @@ sequenceDiagram
 
 - **Prop only**: `STokenLoginBoundaryProps.sToken` is a required `string`. The boundary does not parse the query string, and it does not remove the token; the caller does both.
 - **Banned APIs**: The source of `STokenLoginBoundary.tsx` must not reference `window.location`, `window.history`, `document.location`, or `URLSearchParams`. The test `does not reference any URL-state APIs` in `STokenLoginBoundary.test.tsx` strips comments from that one file and fails on any of the four names.
-- **Scope of the check**: The test reads only `STokenLoginBoundary.tsx`, not the modules it imports, so a URL read added to an imported helper passes CI. `helper/loginSessionAuth.ts`, which the boundary imports, reads `window.location` today in four functions the boundary does not call: `probeManager` (the dev-only `?mockManager=` switch), `loadConfigFromWebServer`, `loginWithSAML`, and `loginWithOpenID`.
+- **Scope of the check**: The test reads only `STokenLoginBoundary.tsx`, not the modules it imports, so a URL read added to an imported helper passes CI. `helper/loginSessionAuth.ts`, which the boundary imports, reads `window.location` today in five functions the boundary does not call: `probeManager` and `probeLoginSessionForLogin` (the dev-only `?mockManager=` switch), `loadConfigFromWebServer`, `loginWithSAML`, and `loginWithOpenID`.
 
 ### 3. `useSToken` owns the URL keys
 
@@ -124,8 +124,8 @@ sequenceDiagram
 
 ### 7. Login order and the existing-session path
 
-- **Order**: The boundary resolves the endpoint, writes the cookie, creates the client with `createBackendAIClient('', '', apiEndpoint, 'SESSION')`, and runs `probeServer()` (an anonymous reachability check) together with `probeLoginSession(client)` from `helper/loginBootstrap.ts`. The manager version is read only once signed in, by `connectViaGQL`.
-- **Probe failure**: A `probeLoginSession` rejection other than `LoginBootstrapIncompleteError` counts as no session, and the boundary continues to `token_login`.
+- **Order**: The boundary resolves the endpoint, writes the cookie, creates the client with `createBackendAIClient('', '', apiEndpoint, 'SESSION')`, and runs `probeLoginSession(client)` from `helper/loginBootstrap.ts`. No separate reachability check is sent: a session probe that gets no answer is the unreachable signal. The manager version is read only once signed in, by `connectViaGQL`.
+- **Probe failure**: A session probe that got no answer (a network error or a timeout) makes `probeLoginSession` reject, and the boundary reports `server-unreachable`. Any other rejection than `LoginBootstrapIncompleteError`, such as a 403 refusal, counts as no session: `probeLoginSession` returns `null` and the boundary continues to `token_login`.
 - **Existing session**: When `probeLoginSession` finds a live session, the boundary skips `token_login` and calls `connectViaGQL` with that session. This path sends none of `extraParams`, the OTP, or `force`. The boundary takes it whether or not a token is present, and it does not compare the session's user with the token. A URL token therefore does not replace a session the browser already holds.
 - **Missing token**: The boundary reports `missing-token` only when there is no session and `sToken` is empty.
 - **Event once**: The boundary dispatches `backend-ai-connected` with the client as `detail` at most once per mount, after the successful attempt. A ref guards it across retries, and another ref guards the StrictMode double effect.
@@ -140,7 +140,7 @@ sequenceDiagram
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `missing-token`       | no live session and an empty `sToken`                                                                                                                                                                                                                         | Retry                                                           |
 | `endpoint-unresolved` | `useResolvedApiEndpoint()` returned an empty string                                                                                                                                                                                                           | Retry                                                           |
-| `server-unreachable`  | `probeServer()` threw                                                                                                                                                                                                                                         | Retry                                                           |
+| `server-unreachable`  | the session probe got no answer (a network error or a timeout)                                                                                                                                                                                                | Retry                                                           |
 | `token-invalid`       | `tokenLogin` or `connectViaGQL` threw and no other kind matched                                                                                                                                                                                               | Retry                                                           |
 | `totp-required`       | `failType` `require-totp-authentication` or `require-totp-registration`, a `rejected-by-hook` failure whose reason names an invalid OTP, or the matching legacy reason strings; `invalidOtp` is true whenever a code was submitted or the server rejected one | inline OTP form; the code is added to the next attempt as `otp` |
 | `concurrent-session`  | the server reported `active-login-session-exists`                                                                                                                                                                                                             | Login confirm; later attempts in the mount send `force: true`   |

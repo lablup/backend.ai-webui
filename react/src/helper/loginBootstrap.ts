@@ -178,10 +178,16 @@ function createLoginEnvironment(client: BackendAIClient) {
       ) {
         throw new SessionAuthFailureError(err);
       }
-      // Any other HTTP failure (a wrapped manager 5xx, a timeout) leaves the
-      // session cookie live; 403 stays a refusal for connectViaGQL's logout.
+      // Any other HTTP failure (a wrapped manager 5xx) leaves the session
+      // cookie live; 403 stays a refusal for connectViaGQL's logout, and a
+      // timeout (408) is no answer at all.
       const status = (err as { statusCode?: unknown } | null)?.statusCode;
-      if (typeof status === 'number' && status >= 400 && status !== 403) {
+      if (
+        typeof status === 'number' &&
+        status >= 400 &&
+        status !== 403 &&
+        status !== 408
+      ) {
         throw new LoginBootstrapIncompleteError(err);
       }
       throw err;
@@ -219,9 +225,17 @@ export async function fetchLoginBootstrap(
   return data;
 }
 
+/** True when the request got no HTTP answer: a network failure or a timeout. */
+export function isNoAnswerError(err: unknown): boolean {
+  if (err instanceof TypeError) return true;
+  if (!err || typeof err !== 'object' || !('isError' in err)) return false;
+  const { statusCode } = err as { statusCode?: unknown };
+  return typeof statusCode !== 'number' || statusCode === 408;
+}
+
 /**
- * Ask the manager for the signed-in user's bootstrap data. `null` means the
- * webserver holds no session for this browser; any other failure is thrown.
+ * Ask the manager for the signed-in user's bootstrap data. `null` means no
+ * session; only no answer and `LoginBootstrapIncompleteError` are thrown.
  * On success the client adopts the identity `login-check` used to supply;
  * when the session id is not known locally, `check_login` supplies it and
  * its verdict wins.
@@ -233,8 +247,10 @@ export async function probeLoginSession(
   try {
     bootstrap = await fetchLoginBootstrap(client);
   } catch (err) {
-    if (err instanceof SessionAuthFailureError) return null;
-    throw err;
+    if (err instanceof LoginBootstrapIncompleteError || isNoAnswerError(err)) {
+      throw err;
+    }
+    return null;
   }
   if (!client.adoptLoginSession(bootstrapAccessKey(bootstrap))) {
     if (!(await client.check_login())) return null;
