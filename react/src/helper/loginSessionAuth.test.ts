@@ -71,6 +71,7 @@ const meWith = (
   projects: {
     recent?: Array<[string, string]>;
     default?: Array<[string, string]>;
+    fallback?: Array<[string, string]>;
   } = {},
   overrides: Partial<{
     role: string | null;
@@ -93,6 +94,9 @@ const meWith = (
         : { entityId: DOMAIN_UUID, basicInfo: { name: 'default' } },
     recentProject: projects.recent ? { edges: edges(projects.recent) } : null,
     defaultProject: { edges: edges(projects.default ?? []) },
+    fallbackProject: {
+      edges: edges(projects.fallback ?? projects.default ?? []),
+    },
   },
   myAppConfigs: overrides.domainConfig
     ? [{ configName: 'domainConfig', config: overrides.domainConfig }]
@@ -186,10 +190,48 @@ describe('connectViaGQL', () => {
     expect(g.backendaiclient._config.domainId).toBe(DOMAIN_UUID);
   });
 
-  test('asks only for GENERAL projects, the default one by name', () => {
+  test('prefers a GENERAL default project and never picks the model store', () => {
     const text = (myUserQueryNode as any).params.text as string;
-    expect(text.match(/type: \{equals: GENERAL\}/g)).toHaveLength(2);
-    expect(text).toContain('orderBy: [{field: NAME, direction: ASC}]');
+    expect(text.match(/type: \{equals: GENERAL\}/g)).toHaveLength(1);
+    expect(text.match(/type: \{notEquals: MODEL_STORE\}/g)).toHaveLength(2);
+    expect(
+      text.match(/orderBy: \[\{field: NAME, direction: ASC\}\]/g),
+    ).toHaveLength(2);
+  });
+
+  test('selects the personal project when the user has no GENERAL project', async () => {
+    queueResponses([
+      meWith({ default: [], fallback: [[PROJECT_B, 'my-personal']] }),
+    ]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(g.backendaiclient.groups).toEqual(['my-personal']);
+    expect(g.backendaiclient.current_group).toBe('my-personal');
+    expect(g.backendaiclient.current_group_id()).toBe(PROJECT_B);
+  });
+
+  test('keeps the GENERAL default ahead of a personal project that sorts first', async () => {
+    queueResponses([
+      meWith({
+        default: [[PROJECT_B, 'zeta']],
+        fallback: [[PROJECT_A, 'alpha-personal']],
+      }),
+    ]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(g.backendaiclient.groups).toEqual(['zeta']);
+    expect(g.backendaiclient.current_group).toBe('zeta');
+  });
+
+  test('selects nothing when the user has no project besides the model store', async () => {
+    queueResponses([meWith({ default: [], fallback: [] })]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(g.backendaiclient.groups).toEqual([]);
+    expect(g.backendaiclient.current_group).toBeUndefined();
   });
 
   test.each([
@@ -231,7 +273,7 @@ describe('connectViaGQL', () => {
     expect(g.backendaiclient._config.domainId).toBe('');
   });
 
-  test('keeps the remembered project when it is still a GENERAL project of the user', async () => {
+  test('keeps the remembered project when it is still a non-model-store project of the user', async () => {
     g.backendaiutils = fakeUtils('zeta');
     const variables = queueResponses([
       meWith({

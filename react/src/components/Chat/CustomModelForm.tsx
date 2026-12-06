@@ -90,13 +90,6 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
           style={{ marginBottom: themeToken('--spacing-4') }}
         />
         <BAIFormItem label={t('modelService.BasePath')} name="basePath">
-          {/* PILOT-DECISION: antd `Input prefix={deploymentUrl}` showed the
-              deployment's base URL as a visual continuation before the path
-              input (e.g. "https://host/" + "v1"). `TextInput.startIcon` is
-              icon-only (MAPPING.md §3.6); an arbitrary text-node prefix needs
-              `InputGroup`, disproportionate for a decorative hint here —
-              dropped (simplicity policy). The URL is still shown in the page
-              header above this form. */}
           <BAITextInput
             aria-label={t('modelService.BasePath')}
             placeholder="v1"
@@ -108,9 +101,11 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             loading={loading}
             disabled={loading}
             deploymentId={deploymentId}
-            style={{
-              width: shrinkControlSize ? '100%' : '200px',
-            }}
+            style={
+              deploymentId
+                ? { width: 'fit-content' }
+                : { width: shrinkControlSize ? '100%' : '200px' }
+            }
           />
         </BAIFormItem>
         <Button

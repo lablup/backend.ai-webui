@@ -389,7 +389,8 @@ const DeploymentRevisionCompareDrawer: React.FC<
             {(triggerProps) => (
               <Button
                 {...triggerProps}
-                variant="primary"
+                // A disabled primary keeps its orange fill; a disabled secondary does not.
+                variant={applyDisabledReason ? 'secondary' : 'primary'}
                 icon={<CirclePlay size="1em" />}
                 label={t('deployment.ApplyRevisionNumber', {
                   revisionNumber: right.revisionNumber,

@@ -22,7 +22,6 @@ import {
   useWebUIMenuItems,
 } from '../hooks/useWebUIMenuItems';
 import AboutBackendAIModal from './AboutBackendAIModal';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { preloadUserSettingsModal } from './lazyUserSettingsModal';
 import {
   DropdownMenu,
@@ -52,6 +51,7 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import React, { CSSProperties, Suspense, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -329,7 +329,10 @@ const UserDropdownMenu: React.FC<{
           `display: contents` + `--color-text-primary` re-establishes the page
           text colour without adding a layout box. */}
       <div style={{ display: 'contents', color: 'var(--color-text-primary)' }}>
-        <ErrorBoundaryWithNullFallback>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <Suspense fallback={null}>
             {effectiveAdminRole === 'superadmin' && <AdminViewSwitchTour />}
             {isOpenUserSettingModal && (
@@ -363,7 +366,7 @@ const UserDropdownMenu: React.FC<{
               />
             </BAIUnmountAfterClose>
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       </div>
     </>
   );

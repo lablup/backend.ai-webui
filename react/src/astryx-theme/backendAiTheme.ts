@@ -63,7 +63,7 @@ import {
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 30;
+export const THEME_NAME_REV = 31;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -938,9 +938,8 @@ const SECONDARY_TEXT_PARITY = {
 };
 
 const ANTD_HOVER_PARITY = {
-  // antd `colorBgSpotlight` — the tooltip bubble is DARK in both schemes, with
-  // `colorTextLightSolid` (#fff) copy. Astryx instead inverts against the app
-  // surface, which is what turned the dark-mode bubble white.
+  // A dark bubble in both page modes, a step lighter on a dark page so it
+  // stands off the surface; ui-common renders its content on the dark side.
   tooltip: {
     base: {
       backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
@@ -1299,6 +1298,14 @@ export function buildBackendAITheme(
       // …and one family further still: the text/icon ramp, which the first
       // two passes deferred. See ANTD_NEUTRAL_TEXT above.
       ...ANTD_NEUTRAL_TEXT,
+    },
+    // Content on a dark media surface (tooltip bubbles, the header band in
+    // light mode): a `code` chip gets its own fill and border there. #11538.
+    onDark: {
+      tokens: {
+        '--color-background-muted': 'rgba(255,255,255,0.16)',
+        '--color-border': 'rgba(255,255,255,0.35)',
+      },
     },
     // Component-level theme defaults (see SIDE_NAV_DENSITY above). This is
     // the sanctioned place for "our look differs from the Astryx default" —

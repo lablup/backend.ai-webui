@@ -8,7 +8,10 @@
  * render on the project-agnostic routes, and keep its existing behavior
  * (render only when the project has no resource group) elsewhere.
  */
-import { useCurrentResourceGroupValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useCurrentResourceGroupValue,
+} from '../hooks/useCurrentProject';
 import NoResourceGroupAlert from './NoResourceGroupAlert';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
@@ -18,6 +21,7 @@ import { type MockedFunction, describe, expect, it, vi } from 'vitest';
 // Drive the resource-group source directly; the derivation chain behind it is
 // not under test.
 vi.mock('../hooks/useCurrentProject', () => ({
+  useCurrentProjectValue: vi.fn(() => ({ name: 'default', id: 'p-1' })),
   useCurrentResourceGroupValue: vi.fn(),
 }));
 
@@ -35,6 +39,11 @@ vi.mock('react-i18next', async (importOriginal) => {
 const mockedUseCurrentResourceGroupValue =
   useCurrentResourceGroupValue as unknown as MockedFunction<
     () => string | null
+  >;
+
+const mockedUseCurrentProjectValue =
+  useCurrentProjectValue as unknown as MockedFunction<
+    () => { name: string | null; id: string | null }
   >;
 
 const ALERT_TEXT = 'resourceGroup.NoScalingGroupAssignedToThisProject';
@@ -55,6 +64,17 @@ describe('NoResourceGroupAlert (FR-3414 project-agnostic gating)', () => {
       menuKey: 'session',
     });
     expect(screen.getByText(ALERT_TEXT)).toBeInTheDocument();
+  });
+
+  it('renders nothing when no project is selected', () => {
+    mockedUseCurrentProjectValue.mockReturnValue({ name: null, id: null });
+    mockedUseCurrentResourceGroupValue.mockReturnValue(null);
+    renderAt('/dashboard', { scope: 'project', menuKey: 'dashboard' });
+    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
+    mockedUseCurrentProjectValue.mockReturnValue({
+      name: 'default',
+      id: 'p-1',
+    });
   });
 
   it('renders nothing on a general page when a resource group exists', () => {
