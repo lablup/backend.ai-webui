@@ -6,7 +6,7 @@ import { RelayEnvironment } from '../RelayEnvironment';
 // antd `App.useApp()` drop-in backed by Astryx (to-astryx ticket 04). It used
 // to sit INSIDE antd's own <App> so a partially-migrated tree kept working;
 // with the final switch it is the ONLY message/modal/notification host left.
-import { BAIAppProvider } from '../app-shim';
+import { BAIApp } from '../app-shim';
 import { useWebUIThemes, WebUIThemeProvider } from '../astryx-theme';
 import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
@@ -351,7 +351,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                    * unchanged. See FR-2986 / packages/backend.ai-ui/src/hooks/
                    * useBAIi18n.ts.
                    */}
-                  <BAIAppProvider message={messageConfig} toast={toastConfig}>
+                  <BAIApp message={messageConfig} toast={toastConfig}>
                     <BAIMetaDataProviderWrapper>
                       {/* Single app-wide notification renderer. Lives outside
                             the Suspense below so toasts work on every route and
@@ -393,7 +393,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                         {/* </BrowserRouter> */}
                       </Suspense>
                     </BAIMetaDataProviderWrapper>
-                  </BAIAppProvider>
+                  </BAIApp>
                 </FormConfigProvider>
               </BAIConfigProvider>
             </WebUIThemeProvider>
