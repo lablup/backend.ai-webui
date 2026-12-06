@@ -1,5 +1,6 @@
 import { test } from "@e2e-dev/web";
 
+// The skip stays a `skip: "draft: ..."` line: the draft runner deletes those lines.
 const adminDraft = {
   session: "admin",
   tags: ["draft"],
