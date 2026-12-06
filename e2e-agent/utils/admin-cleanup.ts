@@ -94,8 +94,14 @@ const isJournalEntry = (e: any): e is JournalEntry =>
   e.state !== null &&
   ((e.kind === "image" && typeof e.state.imageId === "string") ||
     (e.kind === "appConfig" &&
-      typeof e.state.configName === "string" &&
-      typeof e.state.config === "object"));
+      (e.state.configName === "domainConfig" ||
+        e.state.configName === "publicConfigByDomain") &&
+      ((e.state.scopeType === "DOMAIN" &&
+        typeof e.state.scopeId === "string") ||
+        (e.state.scopeType === "PUBLIC" && e.state.scopeId === null)) &&
+      typeof e.state.existed === "boolean" &&
+      typeof e.state.config === "object" &&
+      e.state.config !== null));
 
 function readJournalFile(): { entries: JournalEntry[]; invalid: number } {
   let parsed: unknown;
@@ -120,8 +126,43 @@ function writeJournalFile(entries: JournalEntry[]) {
   fs.renameSync(tmp, RESTORE_JOURNAL);
 }
 
-// Workers share the file: a mkdir lock serializes read-modify-write. A lock
-// left by a killed process is cleared only by the sweep, before tests start.
+const isAlive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e: any) {
+    return e?.code === "EPERM";
+  }
+};
+
+const LOCK_HOLDER = path.join(JOURNAL_LOCK, "pid");
+
+/** The pid that holds the journal lock, or null when unknown. */
+const lockHolder = (): number | null => {
+  try {
+    const pid = Number(fs.readFileSync(LOCK_HOLDER, "utf8"));
+    return Number.isInteger(pid) && pid > 0 ? pid : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Removes the lock when its holder is a dead process (or wrote no pid for over 5 s). */
+function breakDeadLock() {
+  try {
+    const holder = lockHolder();
+    const stale =
+      holder === null
+        ? Date.now() - fs.statSync(JOURNAL_LOCK).mtimeMs > 5_000
+        : !isAlive(holder);
+    if (stale) fs.rmSync(JOURNAL_LOCK, { recursive: true, force: true });
+  } catch {
+    // Gone already, or released while we looked.
+  }
+}
+
+// Workers share the file: a mkdir lock, with the holder's pid inside,
+// serializes read-modify-write.
 async function withJournal<T>(
   change: (entries: JournalEntry[]) => { entries: JournalEntry[]; result: T },
 ): Promise<T> {
@@ -130,9 +171,11 @@ async function withJournal<T>(
   for (;;) {
     try {
       fs.mkdirSync(JOURNAL_LOCK);
+      fs.writeFileSync(LOCK_HOLDER, String(process.pid));
       break;
     } catch (e: any) {
       if (e?.code !== "EEXIST") throw e;
+      breakDeadLock();
       if (Date.now() > deadline) {
         throw new Error(
           `${JOURNAL_LOCK} is held; remove it if no admin-part run is active`,
@@ -156,15 +199,6 @@ async function withJournal<T>(
   }
 }
 
-const isAlive = (pid: number) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e: any) {
-    return e?.code === "EPERM";
-  }
-};
-
 /**
  * Records a snapshot before the change. Throws when another live worker holds
  * an open snapshot of the same target: interleaved restores would undo each
@@ -187,7 +221,7 @@ async function recordSnapshot(entry: Snapshot): Promise<string> {
   await withJournal((entries) => {
     const holder = entries.find(
       (e) =>
-        e.server === server &&
+        normalizeServer(e.server) === server &&
         targetOf(e) === target &&
         !e.failed &&
         e.owner !== OWNER &&
@@ -352,10 +386,12 @@ export function readImage(
           key: String(l.key),
           min: l.min ?? null,
           max: l.max ?? null,
-        })),
+        }))
+        .sort((a: any, b: any) => a.key.localeCompare(b.key)),
       labels: (image.labels ?? [])
         .filter((l: any) => l?.key)
-        .map((l: any) => ({ key: String(l.key), value: l.value ?? null })),
+        .map((l: any) => ({ key: String(l.key), value: l.value ?? null }))
+        .sort((a: any, b: any) => a.key.localeCompare(b.key)),
     };
   }, imageId);
 }
@@ -502,11 +538,27 @@ async function restoreAppConfig(browser: Browser, state: AppConfigState) {
   return "restored";
 }
 
+// Slots with no bounds are not written, so they do not count as a difference.
+const bounded = (limits: ImageResourceLimit[]) =>
+  limits.filter((l) => (l.min ?? "") !== "" || (l.max ?? "") !== "");
+
 /** Puts back only the fields that differ, then reads again to confirm. */
 async function restoreImage(browser: Browser, state: ImageState) {
   const current = await readImage(browser, state.imageId);
-  if (!current) return "image gone; snapshot dropped";
-  const limitsDiffer = !sameJson(current.resourceLimits, state.resourceLimits);
+  if (!current) {
+    // Asked twice, so one bad read does not drop a snapshot.
+    if (await readImage(browser, state.imageId)) {
+      throw new Error(`image ${state.imageId} read back inconsistently`);
+    }
+    console.log(
+      `[admin-cleanup] WARNING: image ${state.imageId} no longer exists; its snapshot is dropped`,
+    );
+    return "image gone";
+  }
+  const limitsDiffer = !sameJson(
+    bounded(current.resourceLimits),
+    bounded(state.resourceLimits),
+  );
   const labelsDiffer = !sameJson(current.labels, state.labels);
   if (!limitsDiffer && !labelsDiffer) return "unchanged";
   await writeImage(browser, state.imageId, {
@@ -516,7 +568,7 @@ async function restoreImage(browser: Browser, state: ImageState) {
   const after = await readImage(browser, state.imageId);
   if (
     !after ||
-    !sameJson(after.resourceLimits, state.resourceLimits) ||
+    !sameJson(bounded(after.resourceLimits), bounded(state.resourceLimits)) ||
     !sameJson(after.labels, state.labels)
   ) {
     throw new Error(`image ${state.imageId} still differs after the restore`);
@@ -565,7 +617,11 @@ async function runRestores(app: App, browser: Browser, pending: Pending[]) {
       await forgetSnapshot(entry.journalId);
       console.log(`[admin-cleanup] ${label}: ${result}`);
     } catch (e: any) {
-      await markFailed(entry.journalId).catch(() => {});
+      await markFailed(entry.journalId).catch((err) =>
+        console.log(
+          `[admin-cleanup] WARNING: could not mark ${label} failed in the journal: ${err?.message ?? err}`,
+        ),
+      );
       failures.push(`${label}: ${e?.message ?? e}`);
     }
   }
@@ -707,8 +763,7 @@ async function removeE2EAnnouncement(browser: Browser): Promise<string> {
  */
 export async function sweepAdminLeftovers(app: App, browser: Browser) {
   if (!adminPartSelected) return;
-  // Setup runs before any test, so a lock here was left by a killed process.
-  fs.rmSync(JOURNAL_LOCK, { recursive: true, force: true });
+  breakDeadLock();
   const server = currentServer();
   const { entries: all, invalid } = readJournalFile();
   if (invalid > 0) {
@@ -717,7 +772,9 @@ export async function sweepAdminLeftovers(app: App, browser: Browser) {
     );
   }
   const entries = all
-    .filter((e) => e.server === server)
+    .filter((e) => normalizeServer(e.server) === server)
+    // An entry a live run still holds open is that run's to restore.
+    .filter((e) => !(e.pid !== process.pid && isAlive(e.pid) && !e.failed))
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
   const skipped = all.length - entries.length;
   if (skipped > 0) {
