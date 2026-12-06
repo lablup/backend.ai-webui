@@ -280,19 +280,6 @@ export const DefaultProvidersForReactRoot: React.FC<{
       {RelayEnvironment && (
         <RelayEnvironmentProvider environment={RelayEnvironment}>
           <QueryClientProvider client={queryClient}>
-            {/* to-astryx ticket 24 — the app-wide Astryx `<Theme>`, and
-                since the final switch the app's ONLY theme provider.
-
-                It was introduced wrapping an antd `ConfigProvider` because
-                the two libraries' dark switches were independent (MAPPING §5:
-                antd's `algorithm` vs Astryx's `data-astryx-theme` /
-                `data-theme`), so both had to be driven from one source of
-                truth or converted regions painted light inside a dark page.
-                The antd half is now gone — `ConfigProvider`'s `theme`,
-                `algorithm`, `csp`, `modal`, `drawer` and `tag` props all
-                configured antd components that no longer exist. `mode` still
-                comes from `useThemeMode`, which remains the source of truth
-                and is what `<Theme>` syncs onto `<html>`. */}
             <WebUIThemeProvider
               theme={brand}
               mode={isDarkMode ? 'dark' : 'light'}
