@@ -33,7 +33,7 @@
 
  Astryx's `--color-text-accent` already follows the route's role, because
  `AutoAdminPrimaryColorProvider` (`react/src/components/MainLayout/MainLayout.tsx`)
- wraps every non-project scope in `AstryxAdminTheme`, whose accent seed IS
+ wraps every non-project scope in the admin `WebUIThemeProvider`, whose accent seed IS
  theme.json's `colorInfo`. Measured on the running app, on the button element
  itself (the admin theme is a SUBTREE `<Theme>`, so reading it off
  `documentElement` gives the brand value and is the trap here):
