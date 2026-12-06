@@ -3,6 +3,24 @@ import { type App, type Credential, type Screen, expect } from "e2e";
 const loggedIn = (screen: Screen) => screen.getByTestId("user-dropdown-button");
 const concurrentLoginDialog = (screen: Screen) =>
   screen.getByRole("alertdialog", "Logged in elsewhere");
+const cannotConnectAlert = (screen: Screen) =>
+  screen.getByRole("alert", /^Cannot connect to the server/);
+
+/** Names why the login page cannot reach the server: a rate limit (429) or no answer. */
+async function unreachableReason(endpoint: string) {
+  const url = `${endpoint.replace(/\/+$/, "")}/func/`;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (res.status === 429) {
+      const reset =
+        res.headers.get("x-ratelimit-reset") ?? res.headers.get("retry-after");
+      return `e2e-agent: login is rate-limited by the server (HTTP 429${reset ? `, resets in ${reset}s` : ""}); wait and rerun`;
+    }
+    return `e2e-agent: the login page cannot connect to the server (${url} answers HTTP ${res.status})`;
+  } catch (error) {
+    return `e2e-agent: the login page cannot connect to the server (${url}: ${(error as Error).message})`;
+  }
+}
 
 /**
  * A config.toml without apiEndpoint asks for the server first (#10872), and a
@@ -73,8 +91,15 @@ export async function signIn(
   await screen.getByRole("button", "Login").tap();
 
   let forced = false;
+  let cannotConnectPolls = 0;
   const deadline = Date.now() + 30_000;
   while (!(await loggedIn(screen).isVisible())) {
+    // Two polls in a row, so an alert left over from the endpoint check does not count.
+    cannotConnectPolls = (await cannotConnectAlert(screen).isVisible())
+      ? cannotConnectPolls + 1
+      : 0;
+    if (cannotConnectPolls >= 2)
+      throw new Error(await unreachableReason(endpoint));
     const dialog = concurrentLoginDialog(screen);
     if (await dialog.isVisible()) {
       if (forced || process.env.E2E_AGENT_NO_FORCE_LOGIN === "1") {
