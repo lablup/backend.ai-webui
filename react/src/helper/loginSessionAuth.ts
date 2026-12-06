@@ -264,15 +264,8 @@ export async function probeLoginSessionForLogin(
   try {
     const mockMode = readMockManagerMode();
     const probe = mockMode
-      ? failAsMockedManager(mockMode, controller.signal).catch(
-          (err: unknown) => {
-            throw (mockMode === '502' || mockMode === '504') &&
-              client._loginSessionId
-              ? new LoginBootstrapIncompleteError(err)
-              : err;
-          },
-        )
-      : probeLoginSession(client);
+      ? failAsMockedManager(mockMode, controller.signal)
+      : probeLoginSession(client, () => probeManager(client));
     return await Promise.race([probe, escaped]);
   } finally {
     if (activeProbe === controller) activeProbe = null;

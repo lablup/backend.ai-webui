@@ -425,7 +425,7 @@ test.describe(
       await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
 
       // The boundary needs a resolved endpoint; point it at the real
-      // webserver so the unmocked ping and config requests resolve.
+      // webserver so the unmocked config requests resolve.
       await modifyConfigToml(page, request, {
         general: { apiEndpoint: webServerEndpoint },
       });

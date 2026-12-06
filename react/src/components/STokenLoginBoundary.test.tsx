@@ -303,6 +303,39 @@ describe('STokenLoginBoundary', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  test('reports server-unreachable when the login check gets a 502 and the server probe fails', async () => {
+    const actual = await vi.importActual<
+      typeof import('../helper/loginBootstrap')
+    >('../helper/loginBootstrap');
+    mockedProbeLoginSession.mockImplementationOnce(actual.probeLoginSession);
+    const serverErr = new TypeError('Failed to fetch');
+    const client = {
+      ...buildFakeClient({ probeServer: vi.fn().mockRejectedValue(serverErr) }),
+      newSignedRequest: vi.fn(() => ({})),
+      _wrapWithPromise: vi
+        .fn()
+        .mockRejectedValue({ isError: true, statusCode: 502 }),
+      isManagerVersionCompatibleWith: () => true,
+      adoptLoginSession: vi.fn(),
+      check_login: vi.fn(),
+    };
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client,
+      clientConfig: {},
+    }));
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'server-unreachable',
+        cause: serverErr,
+      });
+    });
+    expect(client.probeServer).toHaveBeenCalledTimes(1);
+    expect(tokenLogin).not.toHaveBeenCalled();
+  });
+
   test('reports token-invalid when tokenLogin throws', async () => {
     const tokenErr = new Error('bad token');
     mockedTokenLogin.mockRejectedValue(tokenErr);

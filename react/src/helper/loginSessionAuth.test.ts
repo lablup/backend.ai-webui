@@ -481,32 +481,30 @@ describe('probeLoginSessionForLogin (dev build)', () => {
     expect(await settled).toBeInstanceOf(LoginProbeCancelledError);
   });
 
+  it('checks reachability through probeManager after an HTTP failure', async () => {
+    const client = { probeServer: vi.fn().mockResolvedValue(undefined) };
+    mockedProbeLoginSession.mockImplementation(async (_, checkReachable) => {
+      await checkReachable?.();
+      return null;
+    });
+    await expect(probeLoginSessionForLogin(client)).resolves.toBeNull();
+    expect(client.probeServer).toHaveBeenCalledWith(expect.any(AbortSignal));
+  });
+
   it.each([
-    [
-      '502',
-      { _loginSessionId: 'stored-session' },
-      LoginBootstrapIncompleteError,
-    ],
-    ['down', {}, TypeError],
+    ['502', { statusCode: 502 }],
+    ['504', { statusCode: 504 }],
+    ['down', expect.any(TypeError)],
   ])(
-    'fails as ?mockManager=%s without sending the check',
-    async (mode, client, errorType) => {
+    'fails as ?mockManager=%s with no answer, without sending the check',
+    async (mode, expected) => {
       window.history.replaceState({}, '', `/?mockManager=${mode}`);
-      await expect(probeLoginSessionForLogin(client)).rejects.toBeInstanceOf(
-        errorType,
-      );
+      const err = await probeLoginSessionForLogin({}).catch((e: unknown) => e);
+      expect(err).not.toBeInstanceOf(LoginBootstrapIncompleteError);
+      expect(err).toMatchObject(expected);
       expect(mockedProbeLoginSession).not.toHaveBeenCalled();
     },
   );
-
-  it('fails as ?mockManager=502 with no answer when no session id is stored', async () => {
-    window.history.replaceState({}, '', '/?mockManager=502');
-    const err = await probeLoginSessionForLogin({ _loginSessionId: '' }).catch(
-      (e: unknown) => e,
-    );
-    expect(err).not.toBeInstanceOf(LoginBootstrapIncompleteError);
-    expect(err).toMatchObject({ statusCode: 502 });
-  });
 });
 
 describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {

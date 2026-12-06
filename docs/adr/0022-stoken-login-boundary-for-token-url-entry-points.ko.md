@@ -61,7 +61,11 @@ sequenceDiagram
     B->>B: document.cookie sToken=encoding한 값
   end
   B->>S: session probe
-  S-->>B: 기존 session, session 없음, 또는 응답 없음
+  S-->>B: 기존 session, session 없음, HTTP 오류, 또는 응답 없음
+  opt 거부가 아닌 HTTP 오류
+    B->>S: probeServer
+    S-->>B: 응답, 또는 응답 없음
+  end
   B->>B: await initializeConfigOnce (config.toml)
   alt browser에 이미 session이 있음
     B->>S: token_login 없이 connectViaGQL
@@ -124,8 +128,8 @@ sequenceDiagram
 
 ### 7. login 순서와 기존 session 경로
 
-- **Order**: boundary는 endpoint를 정하고, cookie를 쓰고, `createBackendAIClient('', '', apiEndpoint, 'SESSION')`로 client를 만든 뒤, `helper/loginBootstrap.ts`의 `probeLoginSession(client)`를 실행한다. 따로 연결 확인 요청은 보내지 않는다: 응답을 받지 못한 session probe가 곧 연결 불가 신호다. 매니저 버전은 로그인한 뒤에만 `connectViaGQL`이 읽는다.
-- **Probe failure**: session probe가 응답을 받지 못하면(network 오류나 timeout) `probeLoginSession`이 reject하고, boundary는 `server-unreachable`을 보고한다. 브라우저에 저장된 login session id가 없으면 session probe의 HTTP 오류(proxy의 502, 429, 404)도 응답 없음으로 본다. 저장된 id가 있으면 `LoginBootstrapIncompleteError`다. 403 거부처럼 `LoginBootstrapIncompleteError`가 아닌 다른 reject는 session 없음으로 본다: `probeLoginSession`은 `null`을 돌려주고 boundary는 `token_login`으로 넘어간다.
+- **Order**: boundary는 endpoint를 정하고, cookie를 쓰고, `createBackendAIClient('', '', apiEndpoint, 'SESSION')`로 client를 만든 뒤, `helper/loginBootstrap.ts`의 `probeLoginSession(client)`를 실행한다. 정상 경로에서는 연결 확인 요청을 보내지 않는다: 응답을 받지 못한 session probe가 곧 연결 불가 신호다. 매니저 버전은 로그인한 뒤에만 `connectViaGQL`이 읽는다.
+- **Probe failure**: session probe가 응답을 받지 못하면(network 오류나 timeout) `probeLoginSession`이 reject하고, boundary는 `server-unreachable`을 보고한다. session probe가 거부가 아닌 HTTP 오류(proxy의 502, 429, 404)로 응답하면 `probeLoginSession`이 `probeServer()`를 실행한다: 이것이 throw하면 그 오류로 reject하고 boundary는 `server-unreachable`을 보고한다. 응답하면 `LoginBootstrapIncompleteError`로 reject하고 boundary는 `account-unavailable`을 보고한다. 거부(401, 403)는 session 없음으로 본다: `probeLoginSession`은 `null`을 돌려주고 boundary는 `token_login`으로 넘어간다.
 - **Existing session**: `probeLoginSession`이 살아 있는 session을 찾으면 boundary는 `token_login`을 건너뛰고 그 session으로 `connectViaGQL`을 부른다. 이 경로는 `extraParams`, OTP, `force` 중 어느 것도 보내지 않는다. boundary는 token이 있든 없든 이 경로를 타고, session의 사용자와 token을 비교하지 않는다. 그래서 URL token은 browser가 이미 가진 session을 대신하지 않는다.
 - **Missing token**: boundary는 session이 없고 `sToken`이 비어 있을 때만 `missing-token`을 보고한다.
 - **Event once**: boundary는 성공한 시도 뒤에 client를 `detail`로 담아 `backend-ai-connected`를 mount당 최대 한 번 dispatch한다. ref 하나가 retry 사이에서 이 한 번을 지키고, 다른 ref 하나가 StrictMode의 effect 이중 실행을 막는다.
@@ -136,16 +140,16 @@ sequenceDiagram
 - **Card copy**: `kindToI18nKey`는 kind를 PascalCase 접미사로 바꾸고, 기본 card는 `sTokenLoginBoundary.Error<Suffix>Title`과 `sTokenLoginBoundary.Error<Suffix>Description`을 읽는다. `account-unavailable`만 예외다. 이 kind는 `LoginView`가 같은 실패에 보여 주는 문구인 `login.AccountInfoLoadFailed`와 `login.AccountInfoLoadFailedDesc`를 읽는다.
 - **Card actions**: `totp-required`를 뺀 모든 card는 Copy error details도 제공한다. 표는 그 밖의 action을 적는다.
 
-| `kind`                | boundary가 보고하는 경우                                                                                                                                                                                                                              | 기본 card action                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `missing-token`       | 살아 있는 session이 없고 `sToken`이 비어 있음                                                                                                                                                                                                         | Retry                                                          |
-| `endpoint-unresolved` | `useResolvedApiEndpoint()`가 빈 string을 돌려줌                                                                                                                                                                                                       | Retry                                                          |
-| `server-unreachable`  | session probe가 응답을 받지 못함(network 오류나 timeout), 또는 브라우저에 저장된 login session id가 없는데 HTTP 오류를 받음                                                                                                                           | Retry                                                          |
-| `token-invalid`       | `tokenLogin`이나 `connectViaGQL`이 throw했고 다른 kind에 해당하지 않음                                                                                                                                                                                | Retry                                                          |
-| `totp-required`       | `failType`이 `require-totp-authentication` 또는 `require-totp-registration`, 이유에 잘못된 OTP가 적힌 `rejected-by-hook` 실패, 또는 그에 맞는 legacy 이유 문자열; 코드를 제출했거나 server가 코드를 거부했으면 `invalidOtp`는 언제나 true다           | inline OTP form; 코드는 다음 시도에 `otp`로 더해진다           |
-| `concurrent-session`  | server가 `active-login-session-exists`를 보고함                                                                                                                                                                                                       | Login confirm; 같은 mount의 이후 시도는 `force: true`를 보낸다 |
-| `account-unavailable` | `probeLoginSession`이 찾은 session의 사용자를 manager가 돌려주지 않음(HTTP 오류는 브라우저에 저장된 login session id가 있을 때만 해당), 또는 `tokenLogin`이나 `connectViaGQL`이 `LoginBootstrapIncompleteError`를 throw함(로그인한 뒤 manager가 실패) | Retry                                                          |
-| `unknown`             | union에 선언되어 있음; 지금은 boundary의 어느 분기도 이 kind를 만들지 않음                                                                                                                                                                            | Retry                                                          |
+| `kind`                | boundary가 보고하는 경우                                                                                                                                                                                                                             | 기본 card action                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `missing-token`       | 살아 있는 session이 없고 `sToken`이 비어 있음                                                                                                                                                                                                        | Retry                                                          |
+| `endpoint-unresolved` | `useResolvedApiEndpoint()`가 빈 string을 돌려줌                                                                                                                                                                                                      | Retry                                                          |
+| `server-unreachable`  | session probe가 응답을 받지 못함(network 오류나 timeout), 또는 거부가 아닌 HTTP 오류를 받은 뒤 `probeServer()`가 throw함                                                                                                                             | Retry                                                          |
+| `token-invalid`       | `tokenLogin`이나 `connectViaGQL`이 throw했고 다른 kind에 해당하지 않음                                                                                                                                                                               | Retry                                                          |
+| `totp-required`       | `failType`이 `require-totp-authentication` 또는 `require-totp-registration`, 이유에 잘못된 OTP가 적힌 `rejected-by-hook` 실패, 또는 그에 맞는 legacy 이유 문자열; 코드를 제출했거나 server가 코드를 거부했으면 `invalidOtp`는 언제나 true다          | inline OTP form; 코드는 다음 시도에 `otp`로 더해진다           |
+| `concurrent-session`  | server가 `active-login-session-exists`를 보고함                                                                                                                                                                                                      | Login confirm; 같은 mount의 이후 시도는 `force: true`를 보낸다 |
+| `account-unavailable` | `probeLoginSession`이 찾은 session의 사용자를 manager가 돌려주지 않음, 또는 거부가 아닌 HTTP 오류를 받았는데 `probeServer()`는 응답함, 또는 `tokenLogin`이나 `connectViaGQL`이 `LoginBootstrapIncompleteError`를 throw함(로그인한 뒤 manager가 실패) | Retry                                                          |
+| `unknown`             | union에 선언되어 있음; 지금은 boundary의 어느 분기도 이 kind를 만들지 않음                                                                                                                                                                           | Retry                                                          |
 
 - **Classification**: `classifyTokenLoginFailure`는 구조화된 `failType`을 먼저 읽고, type을 빼고 보내는 webserver에 대해서는 `failReason`의 부분 문자열로 판정한다.
 - **Slots**: `onError(error)`는 error로 넘어갈 때마다 실행된다. `errorFallback(error, retry)`를 주면 모든 kind에서 기본 card를 대신한다. 그 `retry`는 전체 순서를 처음부터 다시 실행하고 OTP도 force 승인도 담지 않는다. `retryWithOtp`와 `retryWithForce`는 기본 card에만 닿기 때문이다. 그래서 `errorFallback`을 넘긴 caller는 `totp-required`나 `concurrent-session` login을 끝낼 수 없다.

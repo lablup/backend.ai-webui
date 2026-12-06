@@ -235,13 +235,15 @@ export function isNoAnswerError(err: unknown): boolean {
 
 /**
  * Ask the manager for the signed-in user's bootstrap data. `null` means no
- * session; only no answer and `LoginBootstrapIncompleteError` are thrown.
+ * session. Thrown: no answer, or `LoginBootstrapIncompleteError`; an HTTP error
+ * answer counts as no answer when `checkReachable` then throws.
  * On success the client adopts the identity `login-check` used to supply;
  * when the session id is not known locally, `check_login` supplies it and
  * its verdict wins.
  */
 export async function probeLoginSession(
   client: BackendAIClient,
+  checkReachable: () => Promise<unknown> = () => client.probeServer(),
 ): Promise<LoginBootstrap | null> {
   let bootstrap: LoginBootstrap;
   try {
@@ -250,10 +252,9 @@ export async function probeLoginSession(
     if (
       err instanceof LoginBootstrapIncompleteError &&
       typeof (err.cause as { statusCode?: unknown } | null)?.statusCode ===
-        'number' &&
-      !client._loginSessionId
+        'number'
     ) {
-      throw err.cause;
+      await checkReachable();
     }
     if (err instanceof LoginBootstrapIncompleteError || isNoAnswerError(err)) {
       throw err;
