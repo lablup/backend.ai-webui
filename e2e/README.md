@@ -143,6 +143,50 @@ E2E_PART=user  E2E_TELEMETRY_DISABLED=1 pnpm exec e2e list
 E2E_PART=admin pnpm run e2e:agent --exclude-tag draft
 ```
 
+#### Agent tests that change server-global state
+
+An `e2e-agent/admin/` test may change server-global state (registries, images,
+System Settings, the announcement) only on the dedicated admin server, under
+rule 5 of `.claude/rules/e2e-admin-prep-via-api.md`. Three helpers in
+`e2e-agent/utils/` carry that contract:
+
+- `admin-part.ts`: `adminPartSelected` is true when `E2E_PART` lists `admin`.
+  Spread `...adminOnly()` into the test options, so the test is skipped in a
+  default run, which talks to the shared server.
+- `admin-cleanup.ts`: a `test` that extends the `cleanup.ts` fixtures with
+  `registriesToCleanup` (push the `e2e-agent-registry-<unique>` name before
+  creating it; teardown drops its domain relations and purges it),
+  `domainConfigSnapshot.capture()` (reads the whole `domainConfig` document;
+  teardown writes it back exactly, or an empty document when there was none)
+  and `imageSnapshots.capture(imageId)` (an image's resource limits and labels,
+  restored with `updateImage`). Call `capture()` before the change. Teardown
+  runs when the test fails too, and a failed restore fails the test. Each
+  snapshot is also written to `.e2e/admin/restore-journal.json` and removed
+  once restored. The capture helpers throw outside the admin part.
+- The sweep: in an admin-part run the `sign in as admin` setup
+  (`auth.setup.e2e.ts`) calls `sweepAdminLeftovers`, which replays the journal
+  entries a killed run left for this server, purges `e2e-agent-registry-*`
+  registries and removes an announcement titled `e2e-announcement-*`. It does
+  nothing outside the admin part.
+
+```ts
+import { test } from '../../utils/admin-cleanup';
+import { adminOnly } from '../../utils/admin-part';
+
+test(
+  'an admin edits the announcement',
+  { session: 'admin', ...adminOnly() },
+  async ({ app, agent, domainConfigSnapshot }) => {
+    await app.open('/admin/system-settings');
+    await domainConfigSnapshot.capture();
+    // ... publish an announcement titled `e2e-announcement-<unique>`
+  },
+);
+```
+
+Run such tests one worker at a time: two tests that capture the same document
+in parallel would each restore their own snapshot.
+
 ### Smoke run against an installed cluster
 
 `e2e/playwright.smoke.config.ts` runs the `@smoke` subset against an already
