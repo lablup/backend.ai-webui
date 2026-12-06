@@ -572,6 +572,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   <VFolderNodeIdenticonV2
                     vfolderNodeIdenticonFrgmt={deletingModelCard.vfolder}
                     style={{
+                      display: 'inline-block',
                       verticalAlign: 'middle',
                       marginInline: token.marginXXS,
                     }}
