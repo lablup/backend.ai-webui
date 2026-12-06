@@ -166,9 +166,10 @@ describe('probeLoginSession', () => {
     expect(client.check_login).not.toHaveBeenCalled();
   });
 
-  it('reports an HTTP failure that is not a refusal as incomplete', async () => {
+  it('reports an HTTP failure with a stored session id as incomplete', async () => {
     const boom = { isError: true, statusCode: 502, message: 'bad gateway' };
     const client = makeClient({
+      _loginSessionId: 'stored-session',
       _wrapWithPromise: vi.fn().mockRejectedValue(boom),
     });
     await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
@@ -178,8 +179,32 @@ describe('probeLoginSession', () => {
     expect(client.check_login).not.toHaveBeenCalled();
   });
 
-  it('reports a router-wrapped manager 5xx as incomplete', async () => {
+  it('rethrows an HTTP failure without a stored session id as no answer', async () => {
+    const boom = { isError: true, statusCode: 502, message: 'bad gateway' };
     const client = makeClient({
+      _loginSessionId: '',
+      _wrapWithPromise: vi.fn().mockRejectedValue(boom),
+    });
+    await expect(probeLoginSession(client)).rejects.toBe(boom);
+    expect(client.check_login).not.toHaveBeenCalled();
+  });
+
+  it('reports an unresolved identity without a stored session id as incomplete', async () => {
+    const client = makeClient({
+      _loginSessionId: '',
+      _wrapWithPromise: vi.fn().mockResolvedValue({
+        data: { myKeypairs: null, myUserV2: null, groups: null },
+        errors: [{ message: 'resolver failed', path: ['myUserV2'] }],
+      }),
+    });
+    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+      LoginBootstrapIncompleteError,
+    );
+  });
+
+  it('reports a router-wrapped manager 5xx with a stored session id as incomplete', async () => {
+    const client = makeClient({
+      _loginSessionId: 'stored-session',
       _wrapWithPromise: vi.fn().mockResolvedValue({
         data: { myKeypairs: null, myUserV2: null, groups: null },
         errors: [

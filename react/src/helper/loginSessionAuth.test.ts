@@ -482,18 +482,31 @@ describe('probeLoginSessionForLogin (dev build)', () => {
   });
 
   it.each([
-    ['502', LoginBootstrapIncompleteError],
-    ['down', TypeError],
+    [
+      '502',
+      { _loginSessionId: 'stored-session' },
+      LoginBootstrapIncompleteError,
+    ],
+    ['down', {}, TypeError],
   ])(
     'fails as ?mockManager=%s without sending the check',
-    async (mode, errorType) => {
+    async (mode, client, errorType) => {
       window.history.replaceState({}, '', `/?mockManager=${mode}`);
-      await expect(probeLoginSessionForLogin({})).rejects.toBeInstanceOf(
+      await expect(probeLoginSessionForLogin(client)).rejects.toBeInstanceOf(
         errorType,
       );
       expect(mockedProbeLoginSession).not.toHaveBeenCalled();
     },
   );
+
+  it('fails as ?mockManager=502 with no answer when no session id is stored', async () => {
+    window.history.replaceState({}, '', '/?mockManager=502');
+    const err = await probeLoginSessionForLogin({ _loginSessionId: '' }).catch(
+      (e: unknown) => e,
+    );
+    expect(err).not.toBeInstanceOf(LoginBootstrapIncompleteError);
+    expect(err).toMatchObject({ statusCode: 502 });
+  });
 });
 
 describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {

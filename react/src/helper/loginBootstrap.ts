@@ -247,6 +247,14 @@ export async function probeLoginSession(
   try {
     bootstrap = await fetchLoginBootstrap(client);
   } catch (err) {
+    if (
+      err instanceof LoginBootstrapIncompleteError &&
+      typeof (err.cause as { statusCode?: unknown } | null)?.statusCode ===
+        'number' &&
+      !client._loginSessionId
+    ) {
+      throw err.cause;
+    }
     if (err instanceof LoginBootstrapIncompleteError || isNoAnswerError(err)) {
       throw err;
     }

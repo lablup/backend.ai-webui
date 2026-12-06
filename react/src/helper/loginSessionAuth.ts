@@ -266,7 +266,8 @@ export async function probeLoginSessionForLogin(
     const probe = mockMode
       ? failAsMockedManager(mockMode, controller.signal).catch(
           (err: unknown) => {
-            throw mockMode === '502' || mockMode === '504'
+            throw (mockMode === '502' || mockMode === '504') &&
+              client._loginSessionId
               ? new LoginBootstrapIncompleteError(err)
               : err;
           },
