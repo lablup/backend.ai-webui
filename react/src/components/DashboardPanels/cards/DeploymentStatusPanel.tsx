@@ -2,9 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { DeploymentStatusPanelDomainQuery } from '../../../__generated__/DeploymentStatusPanelDomainQuery.graphql';
+import type {
+  DeploymentOrderBy,
+  DeploymentStatusPanelDomainQuery,
+} from '../../../__generated__/DeploymentStatusPanelDomainQuery.graphql';
 import type { DeploymentStatusPanelMineQuery } from '../../../__generated__/DeploymentStatusPanelMineQuery.graphql';
 import type { DeploymentStatusPanelProjectQuery } from '../../../__generated__/DeploymentStatusPanelProjectQuery.graphql';
+import { convertToOrderBy } from '../../../helper';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import type { CardScope } from '../cardScope';
 import DeploymentHealthTable, {
@@ -15,15 +19,19 @@ import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps, PanelSettings } from '../types';
 import { useResetPageOn } from '../useResetPageOn';
 import ScopedCard from './ScopedCard';
-import { filterOutNullAndUndefined } from 'backend.ai-ui';
+import {
+  filterOutNullAndUndefined,
+  type DeploymentOrderValue,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useDeferredValue } from 'react';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface PageArgs {
   limit: number;
   offset: number;
+  orderBy: ReadonlyArray<DeploymentOrderBy>;
   /** Fetches what the optional detail columns read. */
   withDetails: boolean;
   fetchKey: string;
@@ -53,7 +61,7 @@ const LIVE = { destroyedAt: { isNull: true } } as const;
 
 const useMineDeployments = (
   projectId: string,
-  { limit, offset, withDetails, fetchKey }: PageArgs,
+  { limit, offset, orderBy, withDetails, fetchKey }: PageArgs,
 ): DeploymentPage => {
   'use memo';
   const data = useLazyLoadQuery<DeploymentStatusPanelMineQuery>(
@@ -62,11 +70,12 @@ const useMineDeployments = (
         $filter: DeploymentFilter!
         $limit: Int!
         $offset: Int!
+        $orderBy: [DeploymentOrderBy!]
         $withDetails: Boolean!
       ) {
         deployments: myDeployments(
           filter: $filter
-          orderBy: [{ field: CREATED_AT, direction: DESC }]
+          orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
@@ -93,6 +102,7 @@ const useMineDeployments = (
       filter: { ...LIVE, projectId: { equals: projectId } },
       limit,
       offset,
+      orderBy,
       withDetails,
     },
     { fetchPolicy: 'store-and-network', fetchKey },
@@ -102,7 +112,7 @@ const useMineDeployments = (
 
 const useProjectDeployments = (
   projectId: string,
-  { limit, offset, withDetails, fetchKey }: PageArgs,
+  { limit, offset, orderBy, withDetails, fetchKey }: PageArgs,
 ): DeploymentPage => {
   'use memo';
   const data = useLazyLoadQuery<DeploymentStatusPanelProjectQuery>(
@@ -112,12 +122,13 @@ const useProjectDeployments = (
         $filter: DeploymentFilter!
         $limit: Int!
         $offset: Int!
+        $orderBy: [DeploymentOrderBy!]
         $withDetails: Boolean!
       ) {
         deployments: projectDeployments(
           scope: { projectId: $projectId }
           filter: $filter
-          orderBy: [{ field: CREATED_AT, direction: DESC }]
+          orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
@@ -140,7 +151,7 @@ const useProjectDeployments = (
         }
       }
     `,
-    { projectId, filter: LIVE, limit, offset, withDetails },
+    { projectId, filter: LIVE, limit, offset, orderBy, withDetails },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   return toPage(readPrimary(data.deployments));
@@ -171,7 +182,7 @@ const DomainDeployments: React.FC<
     domainId: string;
     children: (page: DeploymentPage) => React.ReactNode;
   }
-> = ({ domainId, children, limit, offset, withDetails, fetchKey }) => {
+> = ({ domainId, children, limit, offset, orderBy, withDetails, fetchKey }) => {
   'use memo';
   const data = useLazyLoadQuery<DeploymentStatusPanelDomainQuery>(
     graphql`
@@ -180,12 +191,13 @@ const DomainDeployments: React.FC<
         $filter: DeploymentFilter!
         $limit: Int!
         $offset: Int!
+        $orderBy: [DeploymentOrderBy!]
         $withDetails: Boolean!
       ) {
         deployments: scopedDeployments(
           scope: { domain: [{ value: $domainId }] }
           filter: $filter
-          orderBy: [{ field: CREATED_AT, direction: DESC }]
+          orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
@@ -208,13 +220,13 @@ const DomainDeployments: React.FC<
         }
       }
     `,
-    { domainId, filter: LIVE, limit, offset, withDetails },
+    { domainId, filter: LIVE, limit, offset, orderBy, withDetails },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   return children(toPage(readPrimary(data.deployments)));
 };
 
-/** One page of live deployments in the scope, newest first. */
+/** One page of live deployments in the scope, in the given order. */
 const DeploymentPageOf: React.FC<
   PageArgs & {
     scope: CardScope;
@@ -232,6 +244,8 @@ const DeploymentPageOf: React.FC<
   }
 };
 
+const DEFAULT_ORDER: DeploymentOrderValue = '-createdAt';
+
 const DeploymentList: React.FC<{
   scope: CardScope;
   fetchKey: string;
@@ -245,9 +259,11 @@ const DeploymentList: React.FC<{
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 5 });
   useResetPageOn(scope, setTablePaginationOption);
+  const [order, setOrder] = useState<DeploymentOrderValue>(DEFAULT_ORDER);
   const view = {
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
+    order,
     withDetails: needsDeploymentDetails(columnOverrides),
     columnOverrides,
   };
@@ -259,6 +275,7 @@ const DeploymentList: React.FC<{
       fetchKey={fetchKey}
       limit={deferredView.limit}
       offset={deferredView.offset}
+      orderBy={convertToOrderBy<DeploymentOrderBy>(deferredView.order) ?? []}
       withDetails={deferredView.withDetails}
     >
       {({ nodes, total }) => (
@@ -267,8 +284,14 @@ const DeploymentList: React.FC<{
           total={total}
           loading={
             deferredView.offset !== view.offset ||
+            deferredView.order !== view.order ||
             deferredView.withDetails !== view.withDetails
           }
+          order={view.order}
+          onChangeOrder={(nextOrder) => {
+            setOrder(nextOrder ?? DEFAULT_ORDER);
+            setTablePaginationOption({ current: 1 });
+          }}
           pagination={{
             pageSize: tablePaginationOption.pageSize,
             current: tablePaginationOption.current,
@@ -292,7 +315,7 @@ const DeploymentList: React.FC<{
   );
 };
 
-/** Live deployments in the page's scope with replica health, newest first. */
+/** Live deployments in the page's scope with replica health, newest first until a column is sorted. */
 const DeploymentStatusPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,

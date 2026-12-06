@@ -5,12 +5,14 @@
 import { ImportArtifactRevisionToFolderModalArtifactRevisionFragment$key } from '../../__generated__/ImportArtifactRevisionToFolderModalArtifactRevisionFragment.graphql';
 import {
   ArtifactRevisionFilter,
+  ArtifactRevisionOrderBy,
   ArtifactStatus,
   ReservoirArtifactDetailPageQuery,
   ReservoirArtifactDetailPageQuery$data,
   ReservoirArtifactDetailPageQuery$variables,
 } from '../../__generated__/ReservoirArtifactDetailPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
+import { convertToOrderBy } from '../../helper';
 import { buildPath } from '../../helper/pathBuilder';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../../hooks/useBAINotification';
@@ -50,13 +52,23 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
-import { parseAsJson, useQueryStates } from 'nuqs';
+import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
 dayjs.extend(relativeTime);
+
+const revisionSorterKeys = ['version', 'status', 'size', 'updatedAt'] as const;
+const revisionSorterValues = [
+  ...revisionSorterKeys,
+  ...revisionSorterKeys.map((key) => `-${key}` as const),
+] as const;
+const DEFAULT_REVISION_ORDER_BY: ReadonlyArray<ArtifactRevisionOrderBy> = [
+  { field: 'VERSION', direction: 'DESC' },
+  { field: 'UPDATED_AT', direction: 'DESC' },
+];
 
 type RevisionNode = NonNullable<
   NonNullable<ReservoirArtifactDetailPageQuery$data['artifact']>['revisions']
@@ -90,6 +102,7 @@ const ReservoirArtifactDetailPage = () => {
       filter: parseAsJson<ArtifactRevisionFilter>(
         (value) => value as ArtifactRevisionFilter,
       ).withDefault({}),
+      order: parseAsStringLiteral(revisionSorterValues),
     },
     { history: 'replace' },
   );
@@ -109,6 +122,9 @@ const ReservoirArtifactDetailPage = () => {
       offset: baiPaginationOption.offset,
       limit: baiPaginationOption.limit,
       filter: JSON.parse(jsonStringFilter || '{}'),
+      orderBy:
+        convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ??
+        DEFAULT_REVISION_ORDER_BY,
     }),
 
     [
@@ -116,6 +132,7 @@ const ReservoirArtifactDetailPage = () => {
       baiPaginationOption.limit,
       baiPaginationOption.offset,
       jsonStringFilter,
+      queryParams.order,
     ],
   );
 
@@ -130,6 +147,7 @@ const ReservoirArtifactDetailPage = () => {
           $offset: Int!
           $limit: Int!
           $filter: ArtifactRevisionFilter!
+          $orderBy: [ArtifactRevisionOrderBy!]!
         ) {
           artifact(id: $id) {
             id
@@ -189,10 +207,7 @@ const ReservoirArtifactDetailPage = () => {
             revisions(
               offset: $offset
               limit: $limit
-              orderBy: [
-                { field: VERSION, direction: DESC }
-                { field: UPDATED_AT, direction: DESC }
-              ]
+              orderBy: $orderBy
               filter: $filter
             ) {
               count
@@ -551,6 +566,13 @@ const ReservoirArtifactDetailPage = () => {
             )}
             latestRevisionFrgmt={artifact?.latestVersion?.edges[0]?.node}
             loading={deferredQueryVariables !== queryVariables}
+            order={queryParams.order}
+            onChangeOrder={(order) => {
+              setQuery({
+                order: (order as (typeof revisionSorterValues)[number]) ?? null,
+              });
+              setTablePaginationOption({ current: 1 });
+            }}
             pagination={{
               current: tablePaginationOption.current,
               pageSize: tablePaginationOption.pageSize,

@@ -7,6 +7,7 @@ import {
   ConnectedKernelListFragment$key,
 } from '../../__generated__/ConnectedKernelListFragment.graphql';
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
+import { localeCompare } from '../../helper';
 // import BAIPropertyFilter from '../BAIPropertyFilter';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
 import ContainerLogModal from './ContainerLogModalLazy';
@@ -27,7 +28,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ScrollTextIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -45,6 +46,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
   kernelsFrgmt,
   sessionFrgmtForLogModal,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const [kernelIdForLogModal, setKernelIdForLogModal] = useState<string>();
 
@@ -69,6 +71,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     {
       title: t('kernel.Hostname'),
       dataIndex: 'cluster_hostname',
+      sorter: (a, b) => localeCompare(a.cluster_hostname, b.cluster_hostname),
       render: (hostname, record) => {
         return (
           <BAIFlex gap="xxs">
@@ -91,6 +94,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     {
       title: t('kernel.Status'),
       dataIndex: 'status',
+      sorter: (a, b) => localeCompare(a.status, b.status),
       render: (status, record) => {
         return (
           <>
@@ -123,27 +127,28 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     {
       title: t('kernel.AgentId'),
       dataIndex: 'agent_id',
+      sorter: (a, b) => localeCompare(a.agent_id, b.agent_id),
       render: (id) => (_.isEmpty(id) ? '-' : <BAIText copyable>{id}</BAIText>),
     },
     {
       title: t('kernel.KernelId'),
       fixed: 'left',
       dataIndex: 'row_id',
+      sorter: (a, b) => localeCompare(a.row_id, b.row_id),
       render: (row_id) => (_.isEmpty(row_id) ? '-' : <BAIId uuid={row_id} />),
     },
     {
       title: t('kernel.ContainerId'),
       dataIndex: 'container_id',
+      sorter: (a, b) => localeCompare(a.container_id, b.container_id),
       render: (id) => (_.isEmpty(id) ? '-' : <BAIId uuid={id} />),
     },
   ]);
 
-  const sortedKernels = useMemo(() => {
-    return _.orderBy(filterOutNullAndUndefined(kernelNodes), [
-      'cluster_role',
-      'cluster_idx',
-    ] as Array<keyof Kernel>);
-  }, [kernelNodes]);
+  const sortedKernels = _.orderBy(filterOutNullAndUndefined(kernelNodes), [
+    'cluster_role',
+    'cluster_idx',
+  ] as Array<keyof Kernel>);
   return (
     <>
       {/* TODO: implement filter when compute_session_node query supports filter */}

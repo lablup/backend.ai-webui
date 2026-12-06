@@ -4,11 +4,15 @@
  */
 import { DeploymentAccessTokensCardCreateMutation } from '../../../__generated__/DeploymentAccessTokensCardCreateMutation.graphql';
 import { DeploymentAccessTokensCardDeleteMutation } from '../../../__generated__/DeploymentAccessTokensCardDeleteMutation.graphql';
-import { DeploymentAccessTokensCardListQuery } from '../../../__generated__/DeploymentAccessTokensCardListQuery.graphql';
+import {
+  AccessTokenOrderBy,
+  DeploymentAccessTokensCardListQuery,
+} from '../../../__generated__/DeploymentAccessTokensCardListQuery.graphql';
 import { DeploymentAccessTokensCard_deployment$key } from '../../../__generated__/DeploymentAccessTokensCard_deployment.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
+import { convertToOrderBy } from '../../../helper';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
 import { Text } from '@lablup/ui-common/Text';
@@ -324,6 +328,7 @@ const DeploymentAccessTokensTable: React.FC<
     tablePaginationOption,
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
+  const [order, setOrder] = useState<string>('-createdAt');
 
   const { deployment: listData } =
     useLazyLoadQuery<DeploymentAccessTokensCardListQuery>(
@@ -332,13 +337,10 @@ const DeploymentAccessTokensTable: React.FC<
           $deploymentId: ID!
           $limit: Int!
           $offset: Int!
+          $orderBy: [AccessTokenOrderBy!]
         ) {
           deployment(id: $deploymentId) {
-            accessTokens(
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
-              limit: $limit
-              offset: $offset
-            ) {
+            accessTokens(orderBy: $orderBy, limit: $limit, offset: $offset) {
               count
               edges {
                 node {
@@ -357,6 +359,7 @@ const DeploymentAccessTokensTable: React.FC<
         deploymentId,
         limit: baiPaginationOption.limit,
         offset: baiPaginationOption.offset,
+        orderBy: convertToOrderBy<AccessTokenOrderBy>(order),
       },
       {
         fetchKey,
@@ -402,6 +405,11 @@ const DeploymentAccessTokensTable: React.FC<
           },
         }}
         resizable
+        order={order}
+        onChangeOrder={(nextOrder) => {
+          setOrder(nextOrder || '-createdAt');
+          setTablePaginationOption({ current: 1 });
+        }}
         columns={[
           {
             key: 'token',
@@ -445,6 +453,7 @@ const DeploymentAccessTokensTable: React.FC<
           },
           {
             key: 'createdAt',
+            sorter: true,
             title: t('deployment.CreatedAt'),
             dataIndex: 'createdAt',
             render: (_text, row) =>
@@ -452,6 +461,7 @@ const DeploymentAccessTokensTable: React.FC<
           },
           {
             key: 'expiresAt',
+            sorter: true,
             title: t('deployment.accessToken.Expiration'),
             dataIndex: 'expiresAt',
             render: (_text, row) =>

@@ -40,6 +40,8 @@ const BAIArtifactRevisionTable = ({
   ...tableProps
 }: BAIArtifactRevisionTableProps) => {
   const { t } = useBAIi18n();
+  // Revisions are paginated on the server, so columns sort only when the caller drives the order.
+  const isSortable = !!tableProps.onChangeOrder;
 
   const artifactRevision =
     useFragment<BAIArtifactRevisionTableArtifactRevisionFragment$key>(
@@ -74,6 +76,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Version'),
         dataIndex: 'version',
         key: 'version',
+        sorter: isSortable,
         render: (version: string, record: ArtifactRevision) => (
           <div>
             <BAIFlex align="center" gap={'xs'}>
@@ -94,6 +97,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Status'),
         dataIndex: 'status',
         key: 'status',
+        sorter: isSortable,
         render: (_value: string, record: ArtifactRevision) => {
           return <BAIArtifactStatusBadge artifactRevisionFrgmt={record} />;
         },
@@ -102,6 +106,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Size'),
         dataIndex: 'size',
         key: 'size',
+        sorter: isSortable,
         render: (size: number) => {
           if (!size) return <BAIText monospace>N/A</BAIText>;
           return (
@@ -115,6 +120,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactTable.Updated'),
         dataIndex: 'updatedAt',
         key: 'updatedAt',
+        sorter: isSortable,
         render: (updated_at: string) =>
           updated_at ? (
             <BAIText type="secondary" title={dayjs(updated_at).toString()}>
