@@ -31,13 +31,13 @@ async function unreachableReason(endpoint: string) {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (res.status === 429) {
-      const reset = resetSeconds(
-        res.headers.get("x-ratelimit-reset") ?? res.headers.get("retry-after"),
-      );
+      const reset =
+        resetSeconds(res.headers.get("x-ratelimit-reset")) ??
+        resetSeconds(res.headers.get("retry-after"));
       return `e2e-agent: login is rate-limited by the server (HTTP 429${reset !== undefined ? `, resets in ${reset}s` : ""}); wait and rerun`;
     }
     if (res.ok)
-      return `e2e-agent: the login page cannot connect to the server, although ${url} answers HTTP ${res.status} to the test process; check what only the browser sees (Local Network Access, CORS, TLS trust)`;
+      return `e2e-agent: the login page cannot connect to the server, although ${url} answers HTTP ${res.status} to the test process; either the failure has passed, or only the browser sees it (Local Network Access, CORS, TLS trust)`;
     return `e2e-agent: the login page cannot connect to the server (${url} answers HTTP ${res.status})`;
   } catch (error) {
     const { message, cause } = error as Error & {
@@ -57,7 +57,8 @@ async function confirmEndpointStep(screen: Screen, endpoint: string) {
   const stepInput = screen.getByTestId("login-endpoint-step-input");
   const changeEndpoint = screen.getByTestId("login-change-endpoint");
   const email = screen.getByLabel("Email or Username");
-  const deadline = Date.now() + 30_000;
+  // Longer than the client's 30 s probe timeout, after which the dialog shows.
+  const deadline = Date.now() + 40_000;
   // A stored server is confirmed on its own first; the step is read-only until
   // that check ends with the form (or an editable step on failure).
   const isStepEditable = async () =>
@@ -129,14 +130,17 @@ export async function signIn(
     cannotConnectPolls = (await cannotConnectAlert(screen).isVisible())
       ? cannotConnectPolls + 1
       : 0;
-    if (cannotConnectPolls >= 2)
+    if (
+      cannotConnectPolls >= 2 ||
+      (await cannotReachDialog(screen).isVisible())
+    )
       throw new Error(await unreachableReason(endpoint));
     tooManyLoginsPolls = (await tooManyLoginsAlert(screen).isVisible())
       ? tooManyLoginsPolls + 1
       : 0;
     if (tooManyLoginsPolls >= 2)
       throw new Error(
-        `e2e-agent: the server refused the login with HTTP 429 (rate limit or too many failed logins for "${account.username}"); wait and rerun`,
+        `e2e-agent: the server blocked the login of "${account.username}" (too many failed logins, or a rate limit); wait and rerun`,
       );
     const dialog = concurrentLoginDialog(screen);
     if (await dialog.isVisible()) {
