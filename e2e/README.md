@@ -156,13 +156,17 @@ rule 5 of `.claude/rules/e2e-admin-prep-via-api.md`. Three helpers in
 - `admin-cleanup.ts`: a `test` that extends the `cleanup.ts` fixtures with
   `registriesToCleanup` (push the `e2e-agent-registry-<unique>` name before
   creating it; teardown drops its domain relations and purges it),
-  `domainConfigSnapshot.capture()` (reads the whole `domainConfig` document;
-  teardown writes it back exactly, or an empty document when there was none)
-  and `imageSnapshots.capture(imageId)` (an image's resource limits and labels,
+  `domainConfigSnapshot.capture()` (the domain's whole `domainConfig`
+  document: System Settings rows and the announcement),
+  `publicConfigSnapshot.capture()` (the PUBLIC `publicConfigByDomain`
+  document: the pre-login System Settings rows) and
+  `imageSnapshots.capture(imageId)` (an image's resource limits and labels,
   restored with `updateImage`). Call `capture()` before the change. Teardown
-  runs when the test fails too, and a failed restore fails the test. Each
-  snapshot is also written to `.e2e/admin/restore-journal.json` and removed
-  once restored. The capture helpers throw outside the admin part.
+  opens a fresh page, writes back what differs (a document that did not exist
+  comes back empty), reads it again to confirm, and runs when the test fails
+  too; a failed restore fails the test. Each snapshot is also written to
+  `.e2e/admin/restore-journal.json` and removed once restored. The helpers
+  throw outside the admin part.
 - The sweep: in an admin-part run the `sign in as admin` setup
   (`auth.setup.e2e.ts`) calls `sweepAdminLeftovers`, which replays the journal
   entries a killed run left for this server, purges `e2e-agent-registry-*`
@@ -184,8 +188,9 @@ test(
 );
 ```
 
-Run such tests one worker at a time: two tests that capture the same document
-in parallel would each restore their own snapshot.
+Run tests that change the same document or image with one worker
+(`--workers 1`): `capture()` refuses a target another live worker holds a
+snapshot of, since interleaved restores would undo each other.
 
 ### Smoke run against an installed cluster
 

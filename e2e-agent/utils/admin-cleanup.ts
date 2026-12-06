@@ -2,6 +2,7 @@ import type { Browser } from "@e2e-dev/web";
 import type { App, JsonValue } from "e2e";
 import * as fs from "fs";
 import * as path from "path";
+import { fileURLToPath } from "url";
 import { adminPartSelected, assertAdminPart } from "./admin-part";
 import { ensureClient, test as cleanupTest } from "./cleanup";
 
@@ -19,15 +20,20 @@ export const E2E_ANNOUNCEMENT_PREFIX = "e2e-announcement-";
 
 /** Snapshots not yet restored; a killed run leaves its entries for the next sweep. */
 export const RESTORE_JOURNAL = path.resolve(
-  process.cwd(),
-  ".e2e/admin/restore-journal.json",
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../.e2e/admin/restore-journal.json",
 );
+const JOURNAL_LOCK = `${RESTORE_JOURNAL}.lock`;
 
 type JsonObject = { [key: string]: JsonValue };
 
-export type DomainConfigState = {
-  domainId: string;
-  /** False when the domain had no `domainConfig` document. */
+/** One app config document: `domainConfig` at DOMAIN scope or `publicConfigByDomain` at PUBLIC scope. */
+export type AppConfigState = {
+  configName: "domainConfig" | "publicConfigByDomain";
+  scopeType: "DOMAIN" | "PUBLIC";
+  /** The domain id for DOMAIN scope, null for PUBLIC. */
+  scopeId: string | null;
+  /** False when the scope had no such document. */
   existed: boolean;
   config: JsonObject;
 };
@@ -44,28 +50,64 @@ export type ImageState = {
   labels: ImageLabel[];
 };
 
+type Snapshot =
+  | { kind: "appConfig"; state: AppConfigState }
+  | { kind: "image"; state: ImageState };
+
 type JournalEntry = {
   id: string;
-  /** The API endpoint the snapshot was read from; replayed only against it. */
+  /** The API endpoint origin the snapshot was read from; replayed only against it. */
   server: string;
   recordedAt: string;
-} & (
-  | { kind: "domainConfig"; state: DomainConfigState }
-  | { kind: "image"; state: ImageState }
-);
+  /** The process and module realm that holds the snapshot open. */
+  pid: number;
+  owner: string;
+  /** Set when a teardown restore failed: left for the next sweep. */
+  failed?: boolean;
+} & Snapshot;
 
-const currentServer = () => process.env.E2E_WEBSERVER_ENDPOINT ?? "";
+const OWNER = `${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
+
+const normalizeServer = (value: string | undefined) => {
+  try {
+    return new URL(value ?? "").origin;
+  } catch {
+    return (value ?? "").replace(/\/+$/, "");
+  }
+};
+const currentServer = () => normalizeServer(process.env.E2E_WEBSERVER_ENDPOINT);
+
+const targetOf = (entry: Snapshot) =>
+  entry.kind === "image"
+    ? `image:${entry.state.imageId}`
+    : `${entry.state.configName}:${entry.state.scopeType}:${entry.state.scopeId ?? ""}`;
 
 // ---------------------------------------------------------------- journal
 
-function readJournalFile(): JournalEntry[] {
+const isJournalEntry = (e: any): e is JournalEntry =>
+  e !== null &&
+  typeof e === "object" &&
+  typeof e.id === "string" &&
+  typeof e.server === "string" &&
+  typeof e.recordedAt === "string" &&
+  typeof e.state === "object" &&
+  e.state !== null &&
+  ((e.kind === "image" && typeof e.state.imageId === "string") ||
+    (e.kind === "appConfig" &&
+      typeof e.state.configName === "string" &&
+      typeof e.state.config === "object"));
+
+function readJournalFile(): { entries: JournalEntry[]; invalid: number } {
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(fs.readFileSync(RESTORE_JOURNAL, "utf8"));
-    return Array.isArray(parsed) ? parsed : [];
+    parsed = JSON.parse(fs.readFileSync(RESTORE_JOURNAL, "utf8"));
   } catch (e: any) {
-    if (e?.code === "ENOENT") return [];
+    if (e?.code === "ENOENT") return { entries: [], invalid: 0 };
     throw new Error(`cannot read ${RESTORE_JOURNAL}: ${e?.message ?? e}`);
   }
+  const list = Array.isArray(parsed) ? parsed : [];
+  const entries = list.filter(isJournalEntry);
+  return { entries, invalid: list.length - entries.length };
 }
 
 function writeJournalFile(entries: JournalEntry[]) {
@@ -73,70 +115,105 @@ function writeJournalFile(entries: JournalEntry[]) {
     fs.rmSync(RESTORE_JOURNAL, { force: true });
     return;
   }
-  const tmp = `${RESTORE_JOURNAL}.${process.pid}.tmp`;
+  const tmp = `${RESTORE_JOURNAL}.${OWNER}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(entries, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, RESTORE_JOURNAL);
 }
 
-// Workers share the file: a mkdir lock serializes read-modify-write.
+// Workers share the file: a mkdir lock serializes read-modify-write. A lock
+// left by a killed process is cleared only by the sweep, before tests start.
 async function withJournal<T>(
   change: (entries: JournalEntry[]) => { entries: JournalEntry[]; result: T },
 ): Promise<T> {
-  const dir = path.dirname(RESTORE_JOURNAL);
-  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const lock = `${RESTORE_JOURNAL}.lock`;
+  fs.mkdirSync(path.dirname(RESTORE_JOURNAL), { recursive: true, mode: 0o700 });
   const deadline = Date.now() + 15_000;
   for (;;) {
     try {
-      fs.mkdirSync(lock);
+      fs.mkdirSync(JOURNAL_LOCK);
       break;
     } catch (e: any) {
       if (e?.code !== "EEXIST") throw e;
-      try {
-        if (Date.now() - fs.statSync(lock).mtimeMs > 30_000) {
-          fs.rmSync(lock, { recursive: true, force: true });
-          continue;
-        }
-      } catch {
-        continue;
-      }
       if (Date.now() > deadline) {
-        throw new Error(`${lock} is held; remove it if no run is active`);
+        throw new Error(
+          `${JOURNAL_LOCK} is held; remove it if no admin-part run is active`,
+        );
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   }
   try {
-    const { entries, result } = change(readJournalFile());
+    const { entries: current, invalid } = readJournalFile();
+    if (invalid > 0) {
+      throw new Error(
+        `${RESTORE_JOURNAL} holds ${invalid} malformed entries; fix or remove them`,
+      );
+    }
+    const { entries, result } = change(current);
     writeJournalFile(entries);
     return result;
   } finally {
-    fs.rmSync(lock, { recursive: true, force: true });
+    fs.rmSync(JOURNAL_LOCK, { recursive: true, force: true });
   }
 }
 
-async function recordSnapshot(
-  entry: Omit<JournalEntry, "id" | "server" | "recordedAt">,
-): Promise<string> {
-  const id = `${entry.kind}-${process.pid}-${Date.now()}-${Math.random()
+const isAlive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e: any) {
+    return e?.code === "EPERM";
+  }
+};
+
+/**
+ * Records a snapshot before the change. Throws when another live worker holds
+ * an open snapshot of the same target: interleaved restores would undo each
+ * other, so such tests run with one worker.
+ */
+async function recordSnapshot(entry: Snapshot): Promise<string> {
+  const id = `${entry.kind}-${OWNER}-${Date.now()}-${Math.random()
     .toString(36)
     .slice(2, 8)}`;
+  const server = currentServer();
+  const target = targetOf(entry);
   const full = {
     ...entry,
     id,
-    server: currentServer(),
+    server,
     recordedAt: new Date().toISOString(),
+    pid: process.pid,
+    owner: OWNER,
   } as JournalEntry;
-  await withJournal((entries) => ({
-    entries: [...entries, full],
-    result: undefined,
-  }));
+  await withJournal((entries) => {
+    const holder = entries.find(
+      (e) =>
+        e.server === server &&
+        targetOf(e) === target &&
+        !e.failed &&
+        e.owner !== OWNER &&
+        typeof e.pid === "number" &&
+        isAlive(e.pid),
+    );
+    if (holder) {
+      throw new Error(
+        `another worker holds a snapshot of ${target}; run admin-part tests that change it with --workers 1`,
+      );
+    }
+    return { entries: [...entries, full], result: undefined };
+  });
   return id;
 }
 
 function forgetSnapshot(id: string) {
   return withJournal((entries) => ({
     entries: entries.filter((e) => e.id !== id),
+    result: undefined,
+  }));
+}
+
+function markFailed(id: string) {
+  return withJournal((entries) => ({
+    entries: entries.map((e) => (e.id === id ? { ...e, failed: true } : e)),
     result: undefined,
   }));
 }
@@ -162,72 +239,98 @@ async function withClient<T>(
   }
 }
 
-/** The current domain's whole `domainConfig` document, as the admin page reads it. */
-export function readDomainConfig(browser: Browser): Promise<DomainConfigState> {
-  return browser.evaluate(async () => {
-    const client = (globalThis as any).backendaiclient;
-    const domainId: string | undefined = client?._config?.domainId;
-    if (!domainId) throw new Error("the client holds no domain id");
-    const data = await client.query(
-      `query($scope: AppConfigScopeRef!) {
-        scopedAppConfigFragmentsByNames(scope: $scope, configNames: ["domainConfig"]) {
-          id configName config
-        }
-      }`,
-      { scope: { scopeType: "DOMAIN", scopeId: domainId } },
-    );
-    const rows = data?.scopedAppConfigFragmentsByNames;
-    if (!Array.isArray(rows)) {
-      throw new Error("the domain app config could not be read");
+/** The signed-in admin's domain id, the DOMAIN scope id the app writes to. */
+function currentDomainId(browser: Browser): Promise<string> {
+  return browser.evaluate(() => {
+    const domainId = (globalThis as any).backendaiclient?._config?.domainId;
+    if (typeof domainId !== "string" || !domainId) {
+      throw new Error("the client holds no domain id");
     }
-    const raw = rows.find((r: any) => r?.configName === "domainConfig")?.config;
-    const config = typeof raw === "string" ? JSON.parse(raw) : raw;
-    const isDoc =
-      config !== null && typeof config === "object" && !Array.isArray(config);
-    return {
-      domainId,
-      existed: isDoc,
-      config: isDoc ? config : {},
-    };
+    return domainId;
   });
 }
 
-/** Replaces the domain's `domainConfig` document (the upsert writes it whole). */
-function writeDomainConfig(
+/** One whole app config document at an explicit scope. */
+export function readAppConfig(
   browser: Browser,
-  domainId: string,
+  target: Pick<AppConfigState, "configName" | "scopeType" | "scopeId">,
+): Promise<AppConfigState> {
+  return browser.evaluate(
+    async (target) => {
+      const client = (globalThis as any).backendaiclient;
+      const scope =
+        target.scopeType === "PUBLIC"
+          ? { scopeType: "PUBLIC" }
+          : { scopeType: target.scopeType, scopeId: target.scopeId };
+      const data = await client.query(
+        `query($scope: AppConfigScopeRef!, $names: [String!]!) {
+          scopedAppConfigFragmentsByNames(scope: $scope, configNames: $names) {
+            id configName config
+          }
+        }`,
+        { scope, names: [target.configName] },
+      );
+      const rows = data?.scopedAppConfigFragmentsByNames;
+      if (!Array.isArray(rows)) {
+        throw new Error(`${target.configName} could not be read`);
+      }
+      const raw = rows.find(
+        (r: any) => r?.configName === target.configName,
+      )?.config;
+      const config = typeof raw === "string" ? JSON.parse(raw) : raw;
+      const isDoc =
+        config !== null && typeof config === "object" && !Array.isArray(config);
+      return {
+        configName: target.configName,
+        scopeType: target.scopeType,
+        scopeId: target.scopeId,
+        existed: isDoc,
+        config: isDoc ? config : {},
+      };
+    },
+    {
+      configName: target.configName,
+      scopeType: target.scopeType,
+      scopeId: target.scopeId,
+    },
+  );
+}
+
+/** Replaces one app config document (the upsert writes it whole). */
+function writeAppConfig(
+  browser: Browser,
+  state: AppConfigState,
   config: JsonObject,
 ): Promise<string> {
   return browser.evaluate(
-    async ({ domainId, config }) => {
+    async ({ state, config }) => {
       const client = (globalThis as any).backendaiclient;
+      const scope =
+        state.scopeType === "PUBLIC"
+          ? { scopeType: "PUBLIC" }
+          : { scopeType: state.scopeType, scopeId: state.scopeId };
       const data = await client.query(
         `mutation($input: ScopedUpsertAppConfigFragmentsInput!) {
           scopedAtomicBulkUpsertAppConfigFragments(input: $input) {
             items { id configName }
           }
         }`,
-        {
-          input: {
-            scope: { scopeType: "DOMAIN", scopeId: domainId },
-            items: [{ configName: "domainConfig", config }],
-          },
-        },
+        { input: { scope, items: [{ configName: state.configName, config }] } },
       );
       if (!data?.scopedAtomicBulkUpsertAppConfigFragments?.items?.length) {
-        throw new Error("the domainConfig upsert returned no document");
+        throw new Error(`the ${state.configName} upsert returned no document`);
       }
       return "written";
     },
-    { domainId, config },
+    { state, config },
   );
 }
 
-/** An image's resource limits and labels, by image UUID. */
+/** An image's resource limits and labels by image UUID, or null when it is gone. */
 export function readImage(
   browser: Browser,
   imageId: string,
-): Promise<ImageState> {
+): Promise<ImageState | null> {
   return browser.evaluate(async (imageId: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
@@ -240,7 +343,7 @@ export function readImage(
       { id: btoa(`ImageNode:${imageId}`) },
     );
     const image = data?.image_node;
-    if (!image) throw new Error(`image ${imageId} was not found`);
+    if (!image) return null;
     return {
       imageId,
       resourceLimits: (image.resource_limits ?? [])
@@ -257,36 +360,48 @@ export function readImage(
   }, imageId);
 }
 
-// Same shapes as ManageImageResourceLimitModal and ManageAppsModal write.
-function writeImage(browser: Browser, state: ImageState): Promise<string> {
-  return browser.evaluate(async (state: ImageState) => {
-    const client = (globalThis as any).backendaiclient;
-    const resourceLimits: Record<string, Record<string, string>> = {};
-    for (const { key, min, max } of state.resourceLimits) {
-      const bounds: Record<string, string> = {};
-      if (min !== null && min !== "") bounds.min = min;
-      if (max !== null && max !== "") bounds.max = max;
-      if (Object.keys(bounds).length > 0) resourceLimits[key] = bounds;
-    }
-    const labels: Record<string, string> = {};
-    for (const { key, value } of state.labels) labels[key] = value ?? "";
-    const data = await client.query(
-      `mutation($id: UUID!, $input: UpdateImageInput!) {
-        updateImage(id: $id, input: $input) { item { id } }
-      }`,
-      {
-        id: state.imageId,
-        input: {
-          resourceLimits,
-          ...(Object.keys(labels).length > 0 && { labels }),
-        },
-      },
-    );
-    if (!data?.updateImage?.item) {
-      throw new Error(`image ${state.imageId} was not updated`);
-    }
-    return "written";
-  }, state);
+// Same shapes as ManageImageResourceLimitModal and ManageAppsModal write;
+// only the fields given are sent.
+function writeImage(
+  browser: Browser,
+  imageId: string,
+  fields: {
+    resourceLimits: ImageResourceLimit[] | null;
+    labels: ImageLabel[] | null;
+  },
+): Promise<string> {
+  return browser.evaluate(
+    async ({ imageId, fields }) => {
+      const client = (globalThis as any).backendaiclient;
+      const input: Record<string, unknown> = {};
+      if (fields.resourceLimits) {
+        const resourceLimits: Record<string, Record<string, string>> = {};
+        for (const { key, min, max } of fields.resourceLimits) {
+          const bounds: Record<string, string> = {};
+          if (min !== null && min !== "") bounds.min = min;
+          if (max !== null && max !== "") bounds.max = max;
+          if (Object.keys(bounds).length > 0) resourceLimits[key] = bounds;
+        }
+        input.resourceLimits = resourceLimits;
+      }
+      if (fields.labels) {
+        const labels: Record<string, string> = {};
+        for (const { key, value } of fields.labels) labels[key] = value ?? "";
+        input.labels = labels;
+      }
+      const data = await client.query(
+        `mutation($id: UUID!, $input: UpdateImageInput!) {
+          updateImage(id: $id, input: $input) { item { id } }
+        }`,
+        { id: imageId, input },
+      );
+      if (!data?.updateImage?.item) {
+        throw new Error(`image ${imageId} was not updated`);
+      }
+      return "written";
+    },
+    { imageId, fields },
+  );
 }
 
 /**
@@ -357,7 +472,7 @@ function purgeRegistries(
   }, match);
 }
 
-// ----------------------------------------------------------------- fixtures
+// ----------------------------------------------------------------- restores
 
 const sameJson = (a: JsonValue, b: JsonValue): boolean => {
   const canonical = (v: JsonValue): JsonValue =>
@@ -373,35 +488,56 @@ const sameJson = (a: JsonValue, b: JsonValue): boolean => {
   return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 };
 
-async function restoreDomainConfig(browser: Browser, state: DomainConfigState) {
+/** Puts the document back, then reads it again to confirm. */
+async function restoreAppConfig(browser: Browser, state: AppConfigState) {
   // A document that did not exist comes back empty: every key was added since.
   const target = state.existed ? state.config : {};
-  const current = await readDomainConfig(browser);
-  if (current.existed === state.existed && sameJson(current.config, target)) {
-    return "unchanged";
+  const matches = (current: AppConfigState) =>
+    current.existed ? sameJson(current.config, target) : sameJson({}, target);
+  if (matches(await readAppConfig(browser, state))) return "unchanged";
+  await writeAppConfig(browser, state, target);
+  if (!matches(await readAppConfig(browser, state))) {
+    throw new Error(`${state.configName} still differs after the restore`);
   }
-  if (!current.existed && !state.existed) return "unchanged";
-  return writeDomainConfig(browser, state.domainId, target);
+  return "restored";
 }
 
+/** Puts back only the fields that differ, then reads again to confirm. */
 async function restoreImage(browser: Browser, state: ImageState) {
   const current = await readImage(browser, state.imageId);
+  if (!current) return "image gone; snapshot dropped";
+  const limitsDiffer = !sameJson(current.resourceLimits, state.resourceLimits);
+  const labelsDiffer = !sameJson(current.labels, state.labels);
+  if (!limitsDiffer && !labelsDiffer) return "unchanged";
+  await writeImage(browser, state.imageId, {
+    resourceLimits: limitsDiffer ? state.resourceLimits : null,
+    labels: labelsDiffer ? state.labels : null,
+  });
+  const after = await readImage(browser, state.imageId);
   if (
-    sameJson(current.resourceLimits, state.resourceLimits) &&
-    sameJson(current.labels, state.labels)
+    !after ||
+    !sameJson(after.resourceLimits, state.resourceLimits) ||
+    !sameJson(after.labels, state.labels)
   ) {
-    return "unchanged";
+    throw new Error(`image ${state.imageId} still differs after the restore`);
   }
-  return writeImage(browser, state);
+  return "restored";
 }
 
-export type DomainConfigSnapshot = {
+const restoreEntry = (browser: Browser, entry: Snapshot) =>
+  entry.kind === "image"
+    ? restoreImage(browser, entry.state)
+    : restoreAppConfig(browser, entry.state);
+
+// ----------------------------------------------------------------- fixtures
+
+export type AppConfigSnapshot = {
   /**
-   * Reads the whole `domainConfig` document and records it for restore. Call
-   * it before the test changes System Settings or the announcement; a second
-   * call keeps the first snapshot. Throws outside the admin part.
+   * Reads the whole document and records it for restore. Call it before the
+   * test changes it; a second call keeps the first snapshot. Throws outside
+   * the admin part.
    */
-  capture(): Promise<DomainConfigState>;
+  capture(): Promise<AppConfigState>;
 };
 
 export type ImageSnapshots = {
@@ -413,25 +549,24 @@ export type ImageSnapshots = {
   capture(imageId: string): Promise<ImageState>;
 };
 
-type Pending<S> = { journalId: string; state: S };
+type Pending = { journalId: string } & Snapshot;
 
-async function runRestores<S>(
-  app: App,
-  browser: Browser,
-  label: (state: S) => string,
-  pending: Pending<S>[],
-  restore: (browser: Browser, state: S) => Promise<string>,
-) {
+async function runRestores(app: App, browser: Browser, pending: Pending[]) {
+  // A fresh page drops the app's queued app-config writes from the test's
+  // last step, so none lands after the restore.
+  await app.open("/summary").catch(() => {});
   const failures: string[] = [];
-  for (const { journalId, state } of pending) {
+  for (const entry of pending) {
+    const label = targetOf(entry);
     try {
       const result = await withClient(app, browser, () =>
-        restore(browser, state),
+        restoreEntry(browser, entry),
       );
-      await forgetSnapshot(journalId);
-      console.log(`[admin-cleanup] ${label(state)}: ${result}`);
+      await forgetSnapshot(entry.journalId);
+      console.log(`[admin-cleanup] ${label}: ${result}`);
     } catch (e: any) {
-      failures.push(`${label(state)}: ${e?.message ?? e}`);
+      await markFailed(entry.journalId).catch(() => {});
+      failures.push(`${label}: ${e?.message ?? e}`);
     }
   }
   if (failures.length > 0) {
@@ -440,16 +575,48 @@ async function runRestores<S>(
   }
 }
 
+function appConfigFixture(
+  what: string,
+  targetFor: (
+    browser: Browser,
+  ) => Promise<Pick<AppConfigState, "configName" | "scopeType" | "scopeId">>,
+) {
+  return async (
+    { app, browser }: { app: App; browser: Browser },
+    use: (value: AppConfigSnapshot) => Promise<void>,
+  ) => {
+    const pending: Pending[] = [];
+    await use({
+      capture: async () => {
+        assertAdminPart(what);
+        const state = await withClient(app, browser, async () =>
+          readAppConfig(browser, await targetFor(browser)),
+        );
+        if (pending.length === 0) {
+          const entry = { kind: "appConfig" as const, state };
+          pending.push({ ...entry, journalId: await recordSnapshot(entry) });
+        }
+        return state;
+      },
+    });
+    if (pending.length > 0) await runRestores(app, browser, pending);
+  };
+}
+
 export const test = cleanupTest.extend<{
   registriesToCleanup: string[];
-  domainConfigSnapshot: DomainConfigSnapshot;
+  domainConfigSnapshot: AppConfigSnapshot;
+  publicConfigSnapshot: AppConfigSnapshot;
   imageSnapshots: ImageSnapshots;
 }>({
   // Push the name before the registry is created; teardown runs on failure too.
   registriesToCleanup: async ({ app, browser }, use) => {
     const names: string[] = [];
+    names.push = (...items: string[]) => {
+      assertAdminPart("registriesToCleanup");
+      return Array.prototype.push.apply(names, items);
+    };
     await use(names);
-    if (names.length === 0) return;
     for (const name of names) {
       const result = await withClient(app, browser, () =>
         purgeRegistries(browser, { equals: name }),
@@ -457,65 +624,50 @@ export const test = cleanupTest.extend<{
       console.log(`[cleanup] registry ${name}: ${result}`);
     }
   },
-  domainConfigSnapshot: async ({ app, browser }, use) => {
-    const pending: Pending<DomainConfigState>[] = [];
-    await use({
-      capture: async () => {
-        assertAdminPart("domainConfigSnapshot");
-        const state = await withClient(app, browser, () =>
-          readDomainConfig(browser),
-        );
-        if (pending.length === 0) {
-          const journalId = await recordSnapshot({
-            kind: "domainConfig",
-            state,
-          });
-          pending.push({ journalId, state });
-        }
-        return state;
-      },
-    });
-    if (pending.length === 0) return;
-    await runRestores(
-      app,
-      browser,
-      () => "domainConfig",
-      pending,
-      restoreDomainConfig,
-    );
-  },
+  // The domain's `domainConfig` (System Settings rows, the announcement).
+  domainConfigSnapshot: appConfigFixture(
+    "domainConfigSnapshot",
+    async (browser) => ({
+      configName: "domainConfig",
+      scopeType: "DOMAIN",
+      scopeId: await currentDomainId(browser),
+    }),
+  ),
+  // The PUBLIC `publicConfigByDomain` document (pre-login System Settings rows).
+  publicConfigSnapshot: appConfigFixture("publicConfigSnapshot", async () => ({
+    configName: "publicConfigByDomain",
+    scopeType: "PUBLIC",
+    scopeId: null,
+  })),
   imageSnapshots: async ({ app, browser }, use) => {
-    const pending: Pending<ImageState>[] = [];
+    const pending: Pending[] = [];
     await use({
       capture: async (imageId: string) => {
         assertAdminPart("imageSnapshots");
         const state = await withClient(app, browser, () =>
           readImage(browser, imageId),
         );
-        if (!pending.some((p) => p.state.imageId === imageId)) {
-          const journalId = await recordSnapshot({ kind: "image", state });
-          pending.push({ journalId, state });
+        if (!state) throw new Error(`image ${imageId} was not found`);
+        if (!pending.some((p) => targetOf(p) === `image:${imageId}`)) {
+          const entry = { kind: "image" as const, state };
+          pending.push({ ...entry, journalId: await recordSnapshot(entry) });
         }
         return state;
       },
     });
-    if (pending.length === 0) return;
-    // Last captured first, so each image ends at its first snapshot.
-    await runRestores(
-      app,
-      browser,
-      (state) => `image ${state.imageId}`,
-      [...pending].reverse(),
-      restoreImage,
-    );
+    if (pending.length > 0) await runRestores(app, browser, pending);
   },
 });
 
 // -------------------------------------------------------------------- sweep
 
-/** Takes an `e2e-announcement-*` announcement out of `domainConfig.settings`. */
+/** Takes an `e2e-announcement-*` announcement out of the domain's `domainConfig.settings`. */
 async function removeE2EAnnouncement(browser: Browser): Promise<string> {
-  const state = await readDomainConfig(browser);
+  const state = await readAppConfig(browser, {
+    configName: "domainConfig",
+    scopeType: "DOMAIN",
+    scopeId: await currentDomainId(browser),
+  });
   const settings = state.config.settings;
   if (
     settings === null ||
@@ -541,35 +693,48 @@ async function removeE2EAnnouncement(browser: Browser): Promise<string> {
     Object.keys(restSettings).length > 0
       ? { ...restConfig, settings: restSettings }
       : restConfig;
-  await writeDomainConfig(browser, state.domainId, next);
+  await writeAppConfig(browser, state, next);
   return `removed "${title}"`;
 }
 
 /**
  * Start of an admin-part run: replays the restore journal a killed run left
- * (oldest snapshot last, so it wins), purges `e2e-agent-registry-*`
- * registries and removes an `e2e-announcement-*` announcement. A no-op
- * outside the admin part. Throws when a journal entry cannot be replayed,
- * since the server is then in an unknown state.
+ * for this server (oldest snapshot last, so it wins), purges
+ * `e2e-agent-registry-*` registries and removes an `e2e-announcement-*`
+ * announcement. A no-op outside the admin part. Throws when a journal entry
+ * cannot be replayed, since the server is then in an unknown state; an entry
+ * whose image is gone is dropped with a warning.
  */
 export async function sweepAdminLeftovers(app: App, browser: Browser) {
   if (!adminPartSelected) return;
+  // Setup runs before any test, so a lock here was left by a killed process.
+  fs.rmSync(JOURNAL_LOCK, { recursive: true, force: true });
   const server = currentServer();
-  const entries = readJournalFile()
+  const { entries: all, invalid } = readJournalFile();
+  if (invalid > 0) {
+    throw new Error(
+      `[admin-sweep] ${RESTORE_JOURNAL} holds ${invalid} malformed entries; fix or remove them`,
+    );
+  }
+  const entries = all
     .filter((e) => e.server === server)
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+  const skipped = all.length - entries.length;
+  if (skipped > 0) {
+    console.log(
+      `[admin-sweep] journal: ${skipped} entries belong to another server; left as they are`,
+    );
+  }
   const failures: string[] = [];
   for (const entry of entries) {
     try {
       const result = await withClient(app, browser, () =>
-        entry.kind === "domainConfig"
-          ? restoreDomainConfig(browser, entry.state)
-          : restoreImage(browser, entry.state),
+        restoreEntry(browser, entry),
       );
       await forgetSnapshot(entry.id);
-      console.log(`[admin-sweep] journal ${entry.kind}: ${result}`);
+      console.log(`[admin-sweep] journal ${targetOf(entry)}: ${result}`);
     } catch (e: any) {
-      failures.push(`${entry.kind} ${entry.id}: ${e?.message ?? e}`);
+      failures.push(`${targetOf(entry)} (${entry.id}): ${e?.message ?? e}`);
     }
   }
   const registries = await withClient(app, browser, () =>
