@@ -1,3 +1,4 @@
+import type { Browser } from "@e2e-dev/web";
 import { expect, unique } from "e2e";
 import { test, vfolderInfo } from "../../utils/cleanup";
 import {
@@ -7,6 +8,28 @@ import {
 } from "../../utils/project";
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// The folder's auto-mount as the server records it, or null.
+function autoMountOf(browser: Browser, vfolderId: string) {
+  return browser
+    .evaluate(async (id: string) => {
+      const client = (globalThis as any).backendaiclient;
+      if (client?.ready !== true) return null;
+      const result = await client.query(
+        `query ($id: UUID!) {
+          vfolderV2(vfolderId: $id) {
+            vfolderAutoMounts(limit: 1) {
+              edges { node { scopeType mountDestination } }
+            }
+          }
+        }`,
+        { id },
+      );
+      return (result?.vfolderV2?.vfolderAutoMounts?.edges?.[0]?.node ??
+        null) as { scopeType: string; mountDestination: string } | null;
+    }, vfolderId)
+    .catch(() => null);
+}
 
 // ported from: e2e/vfolder/vfolder-type-selection.spec.ts › User creates a user folder without any Type selection
 test(
@@ -100,6 +123,8 @@ test(
       .poll(() => personalProjectName(browser), { timeout: 30_000 })
       .toBeTruthy();
     const personal = (await personalProjectName(browser)) as string;
+    const personalId = await projectId(browser, personal);
+    expect(personalId).toBeTruthy();
     const projectUrl = new RegExp(
       `/project/(${escapeRegExp(personal)}|${escapeRegExp(encodeURIComponent(personal))})/data/?($|\\?)`,
     );
@@ -120,7 +145,6 @@ test(
       name,
     );
 
-    // Since #11196 auto-mount is a switch with a mount path, not a usage mode.
     const autoMount = createDialog.getByRole("switch", "Auto-mount settings");
     await expect(autoMount).toBeEnabled({ timeout: 15_000 });
     await agent.act('Turn on the "Auto-mount settings" switch');
@@ -146,7 +170,11 @@ test(
       .toMatchObject({
         status: "ready",
         ownership_type: "group",
-        group: await projectId(browser, personal),
+        group: personalId,
       });
+    const folderId = (await vfolderInfo(browser, name))?.id as string;
+    await expect
+      .poll(() => autoMountOf(browser, folderId), { timeout: 30_000 })
+      .toEqual({ scopeType: "USER", mountDestination: mountPath });
   },
 );
