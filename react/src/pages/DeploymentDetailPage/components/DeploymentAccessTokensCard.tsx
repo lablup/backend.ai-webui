@@ -290,6 +290,12 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
 // the BAICard header above can remain visible while the list suspends.
 // ---------------------------------------------------------------------------
 
+type AccessTokenSorterKey = 'createdAt' | 'expiresAt';
+type AccessTokenOrderValue = AccessTokenSorterKey | `-${AccessTokenSorterKey}`;
+const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
+  { field: 'CREATED_AT', direction: 'DESC' },
+];
+
 interface DeploymentAccessTokensTableProps {
   deploymentId: string;
   fetchKey: string;
@@ -328,7 +334,24 @@ const DeploymentAccessTokensTable: React.FC<
     tablePaginationOption,
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
-  const [order, setOrder] = useState<string>('-createdAt');
+  const [order, setOrder] = useState<AccessTokenOrderValue | null>(
+    '-createdAt',
+  );
+  const queryVariables = {
+    deploymentId,
+    limit: baiPaginationOption.limit,
+    offset: baiPaginationOption.offset,
+    // The default order is the tiebreaker, so offset pages stay stable over equal keys.
+    orderBy: _.uniqBy(
+      [
+        ...(convertToOrderBy<AccessTokenOrderBy>(order) ?? []),
+        ...DEFAULT_ACCESS_TOKEN_ORDER_BY,
+      ],
+      'field',
+    ),
+  };
+  // Keeps the current rows on screen while a new page or order loads.
+  const deferredQueryVariables = useDeferredValue(queryVariables);
 
   const { deployment: listData } =
     useLazyLoadQuery<DeploymentAccessTokensCardListQuery>(
@@ -355,12 +378,7 @@ const DeploymentAccessTokensTable: React.FC<
           }
         }
       `,
-      {
-        deploymentId,
-        limit: baiPaginationOption.limit,
-        offset: baiPaginationOption.offset,
-        orderBy: convertToOrderBy<AccessTokenOrderBy>(order),
-      },
+      deferredQueryVariables,
       {
         fetchKey,
         fetchPolicy: isInitialFetch ? 'store-and-network' : 'network-only',
@@ -392,7 +410,11 @@ const DeploymentAccessTokensTable: React.FC<
       <BAITable<AccessTokenNode>
         scroll={{ x: 'max-content' }}
         rowKey="id"
-        loading={isPendingRefetch || isDeletingToken}
+        loading={
+          isPendingRefetch ||
+          isDeletingToken ||
+          deferredQueryVariables !== queryVariables
+        }
         dataSource={accessTokens}
         pagination={{
           pageSize: tablePaginationOption.pageSize,
@@ -407,7 +429,7 @@ const DeploymentAccessTokensTable: React.FC<
         resizable
         order={order}
         onChangeOrder={(nextOrder) => {
-          setOrder(nextOrder || '-createdAt');
+          setOrder((nextOrder as AccessTokenOrderValue | undefined) ?? null);
           setTablePaginationOption({ current: 1 });
         }}
         columns={[

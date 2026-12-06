@@ -53,7 +53,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
@@ -75,6 +75,7 @@ type RevisionNode = NonNullable<
 >['edges'][number]['node'];
 
 const ReservoirArtifactDetailPage = () => {
+  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('artifact');
@@ -116,25 +117,20 @@ const ReservoirArtifactDetailPage = () => {
     pageSize: 10,
   });
 
-  const queryVariables: ReservoirArtifactDetailPageQuery$variables = useMemo(
-    () => ({
-      id: artifactId ?? '',
-      offset: baiPaginationOption.offset,
-      limit: baiPaginationOption.limit,
-      filter: JSON.parse(jsonStringFilter || '{}'),
-      orderBy:
-        convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ??
-        DEFAULT_REVISION_ORDER_BY,
-    }),
-
-    [
-      artifactId,
-      baiPaginationOption.limit,
-      baiPaginationOption.offset,
-      jsonStringFilter,
-      queryParams.order,
-    ],
-  );
+  const queryVariables: ReservoirArtifactDetailPageQuery$variables = {
+    id: artifactId ?? '',
+    offset: baiPaginationOption.offset,
+    limit: baiPaginationOption.limit,
+    filter: JSON.parse(jsonStringFilter || '{}'),
+    // The default order is the tiebreaker, so offset pages stay stable over equal keys.
+    orderBy: _.uniqBy(
+      [
+        ...(convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ?? []),
+        ...DEFAULT_REVISION_ORDER_BY,
+      ],
+      'field',
+    ),
+  };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);

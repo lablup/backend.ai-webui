@@ -245,6 +245,9 @@ const DeploymentPageOf: React.FC<
 };
 
 const DEFAULT_ORDER: DeploymentOrderValue = '-createdAt';
+const DEFAULT_ORDER_BY: ReadonlyArray<DeploymentOrderBy> = [
+  { field: 'CREATED_AT', direction: 'DESC' },
+];
 
 const DeploymentList: React.FC<{
   scope: CardScope;
@@ -259,7 +262,9 @@ const DeploymentList: React.FC<{
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 5 });
   useResetPageOn(scope, setTablePaginationOption);
-  const [order, setOrder] = useState<DeploymentOrderValue>(DEFAULT_ORDER);
+  const [order, setOrder] = useState<DeploymentOrderValue | null>(
+    DEFAULT_ORDER,
+  );
   const view = {
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
@@ -275,7 +280,14 @@ const DeploymentList: React.FC<{
       fetchKey={fetchKey}
       limit={deferredView.limit}
       offset={deferredView.offset}
-      orderBy={convertToOrderBy<DeploymentOrderBy>(deferredView.order) ?? []}
+      // The default order is the tiebreaker, so offset pages stay stable over equal keys.
+      orderBy={_.uniqBy(
+        [
+          ...(convertToOrderBy<DeploymentOrderBy>(deferredView.order) ?? []),
+          ...DEFAULT_ORDER_BY,
+        ],
+        'field',
+      )}
       withDetails={deferredView.withDetails}
     >
       {({ nodes, total }) => (
@@ -289,7 +301,7 @@ const DeploymentList: React.FC<{
           }
           order={view.order}
           onChangeOrder={(nextOrder) => {
-            setOrder(nextOrder ?? DEFAULT_ORDER);
+            setOrder(nextOrder);
             setTablePaginationOption({ current: 1 });
           }}
           pagination={{

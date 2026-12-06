@@ -32,7 +32,7 @@ export interface DeploymentHealthTableProps {
     current: number;
     onChange: (current: number, pageSize: number) => void;
   };
-  order: DeploymentOrderValue;
+  order: DeploymentOrderValue | null;
   onChangeOrder: (order: DeploymentOrderValue | null) => void;
   /** The card's column picks; the table's settings button edits them. */
   columnOverrides?: BAITableColumnOverrideRecord;
