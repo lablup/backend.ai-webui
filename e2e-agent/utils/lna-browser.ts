@@ -73,6 +73,8 @@ export function lnaBypassEndpoint(signal: AbortSignal): Promise<string> {
       "--remote-debugging-port=0",
       `--user-data-dir=${profile}`,
       "--disable-features=LocalNetworkAccessChecks",
+      // An https app calling an http private backend is mixed content.
+      "--allow-running-insecure-content",
       "about:blank",
     ],
     { stdio: ["ignore", "ignore", "pipe"] },
