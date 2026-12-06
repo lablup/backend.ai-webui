@@ -1,9 +1,16 @@
 import { test } from "@e2e-dev/web";
 
-const skip =
-  "draft: act-only flow from #10551, awaiting completion by automation";
-const adminDraft = { session: "admin", tags: ["draft"], skip };
-const userDraft = { session: "user", tags: ["draft"], skip };
+// Each skip stays a `skip: "draft: ..."` line: the draft runner deletes those lines.
+const adminDraft = {
+  session: "admin",
+  tags: ["draft"],
+  skip: "draft: act-only flow from #10551, awaiting completion by automation",
+};
+const userDraft = {
+  session: "user",
+  tags: ["draft"],
+  skip: "draft: act-only flow from #10551, awaiting completion by automation",
+};
 
 // ported from: e2e/plugin/plugin-system.spec.ts › Admin can see user-permission plugin menu item in sidebar
 test(
