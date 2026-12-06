@@ -29,21 +29,14 @@ import {
   type AppShimMessageConfig,
 } from './bridge';
 import { message, type MessageApi } from './message';
-import {
-  AppShimModalHost,
-  getThemedModalApi,
-  modal,
-  type ModalApi,
-} from './modal';
+import { AppShimModalHost, modal, type ModalApi } from './modal';
 import { LayerProvider, type LayerToastConfig } from '@lablup/ui-common/Layer';
 import {
   MODAL_LIVE_ATTRIBUTE,
   refreshModalBackground,
 } from '@lablup/ui-common/Modal';
 import { useToast } from '@lablup/ui-common/Toast';
-import { ThemeContext } from '@lablup/ui-common/theme';
 import React, {
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -69,14 +62,10 @@ export interface AppShimApi {
 
 const APP_API: AppShimApi = { message, modal };
 
-/**
- * Drop-in for antd's `App.useApp()`. Its `modal` dialogs take the nearest
- * Astryx theme of the caller (the admin accent inside the admin console).
- */
+/** Drop-in for antd's `App.useApp()`. */
 export function useApp(): AppShimApi {
   'use memo';
-  const themedModal = getThemedModalApi(useContext(ThemeContext));
-  return themedModal === modal ? APP_API : { message, modal: themedModal };
+  return APP_API;
 }
 
 /** `import { App } from '../app-shim'` — same call shape as antd's. */
