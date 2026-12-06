@@ -173,6 +173,7 @@ test(
         group: personalId,
       });
     const folderId = (await vfolderInfo(browser, name))?.id as string;
+    expect(folderId).toBeTruthy();
     await expect
       .poll(() => autoMountOf(browser, folderId), { timeout: 30_000 })
       .toEqual({ scopeType: "USER", mountDestination: mountPath });
