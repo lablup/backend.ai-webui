@@ -27,7 +27,7 @@ flowchart LR
     lobe["@lobehub/icons and @lobehub/fluent-emoji"]
   end
   subgraph bui["packages/backend.ai-ui/src"]
-    appshim["app-shim/<br/>App, message, modal, BAIAppProvider"]
+    appshim["app-shim/<br/>App, message, modal, BAIApp"]
     iconshim["icons/iconShim.tsx and BAI*Icon files"]
     hooks["hooks/<br/>useToggle, useControllableValue, ..."]
     table["components/Table/BAITable.tsx"]
@@ -90,7 +90,7 @@ flowchart LR
 ### 4. Imperative feedback
 
 - **Call shape**: `App.useApp()`, `useApp()`, `message`, and `modal.confirm` / `modal.error` / `modal.info` / `modal.warning` / `modal.success` keep antd's call shape and return values. They come from `packages/backend.ai-ui/src/app-shim/`, which renders Astryx components through ui-common.
-- **Import path**: `backend.ai-ui` exports the app-shim. `react/src/app-shim/index.tsx` re-exports it, and files in `react/src` import it from that directory (`../app-shim`). `BAIAppProvider`, mounted in `react/src/components/DefaultProviders.tsx`, hosts the toasts and modals.
+- **Import path**: `backend.ai-ui` exports the app-shim. `react/src/app-shim/index.tsx` re-exports it, and files in `react/src` import it from that directory (`../app-shim`). The root `BAIApp`, mounted in `react/src/components/DefaultProviders.tsx`, hosts the toasts and modals; a nested `BAIApp` hosts the `App.useApp().modal` dialogs opened inside it, so they take that region's theme.
 - **Tier rule**: Which confirmation an action uses is `.claude/rules/destructive-confirmation.md`. A one-click `modal.confirm` is for reversible actions only.
 
 ### 5. Styling without a runtime style engine

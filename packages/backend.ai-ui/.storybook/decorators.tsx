@@ -1,4 +1,4 @@
-import { BAIAppProvider } from '../src/app-shim';
+import { BAIApp } from '../src/app-shim';
 import BAIText from '../src/components/BAIText';
 import BAIConfigProvider from '../src/components/provider/BAIConfigProvider/BAIConfigProvider';
 import { FormConfigProvider } from '../src/form-engine';
@@ -146,9 +146,9 @@ const GlobalConfigProvider: React.FC<StorybookProviderProps> = ({
           {/* App.useApp shim (ticket 11): stories exercising imperative
                 message/modal flows read the shim's toast/dialog host from here
                 (replaces the per-story antd <App> wrappers). */}
-          <BAIAppProvider>
+          <BAIApp>
             <ThemedContainer>{children}</ThemedContainer>
-          </BAIAppProvider>
+          </BAIApp>
         </FormConfigProvider>
       </BAIConfigProvider>
     </AstryxThemeProvider>

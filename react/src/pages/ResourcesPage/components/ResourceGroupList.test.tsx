@@ -4,7 +4,7 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
-import { BAIAppProvider } from '../../../app-shim';
+import { BAIApp } from '../../../app-shim';
 import ResourceGroupList from './ResourceGroupList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
@@ -119,11 +119,11 @@ const renderList = (environment: RelayMockEnvironment) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RelayEnvironmentProvider environment={environment}>
-        <BAIAppProvider>
+        <BAIApp>
           <Suspense fallback={null}>
             <ResourceGroupList />
           </Suspense>
-        </BAIAppProvider>
+        </BAIApp>
       </RelayEnvironmentProvider>
     </QueryClientProvider>,
   );

@@ -63,8 +63,11 @@ the `../` depth to the file; the same specifiers exist on both sides of the work
 - `App.useApp()` gives `{ message, modal }` with antd's exact call shape — `modal.confirm()`
   for throwaway confirmations, `message.*` for toasts. There is **no `notification`** on the
   shim; long-running notifications are the Jotai store in
-  `react/src/hooks/useBAINotification.tsx`. `<BAIAppProvider>` is mounted once in
-  `DefaultProviders`.
+  `react/src/hooks/useBAINotification.tsx`. The root `<BAIApp>` is mounted in
+  `DefaultProviders`; a nested `<BAIApp>` renders the `modal` dialogs opened inside it, so
+  they keep that region's theme. `MainLayout` nests one inside the shell theme in every
+  scope (so switching consoles does not remount the shell) and one inside the admin body
+  theme.
 - The antd `theme.useToken()` has no shim any more (FR-3605): read a token with
   `useTheme().token('--color-text-secondary')` from `@lablup/ui-common/theme`, or better,
   write `'var(--color-text-secondary)'` straight into the style. Use tokens, never
