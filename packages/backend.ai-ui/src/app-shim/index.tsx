@@ -51,7 +51,6 @@ export interface AppShimApi {
 }
 
 const APP_API: AppShimApi = { message, modal };
-const appApis = new WeakMap<ModalApi, AppShimApi>([[modal, APP_API]]);
 
 /**
  * Drop-in for antd's `App.useApp()`. Its `modal` dialogs take the nearest
@@ -62,12 +61,7 @@ export function useApp(): AppShimApi {
   const themedModal = getThemedModalApi(
     useContext(ThemeContext)?.theme ?? null,
   );
-  let api = appApis.get(themedModal);
-  if (!api) {
-    api = { message, modal: themedModal };
-    appApis.set(themedModal, api);
-  }
-  return api;
+  return themedModal === modal ? APP_API : { message, modal: themedModal };
 }
 
 /** `import { App } from '../app-shim'` — same call shape as antd's. */

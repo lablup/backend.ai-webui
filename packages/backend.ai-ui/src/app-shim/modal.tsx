@@ -220,21 +220,18 @@ export function getThemedModalApi(theme: DefinedTheme | null): ModalApi {
     return modal;
   }
   let entry = themedModalApis.get(theme.name);
-  if (entry) {
-    // Re-insert so eviction drops the least recently used name.
-    themedModalApis.delete(theme.name);
-  } else {
+  if (!entry) {
     const created: ThemedModalApi = {
       theme,
       api: createModalApi(() => created.theme),
     };
     entry = created;
+    themedModalApis.set(theme.name, entry);
+    if (themedModalApis.size > MAX_THEMED_APIS) {
+      themedModalApis.delete(themedModalApis.keys().next().value as string);
+    }
   }
   entry.theme = theme;
-  themedModalApis.set(theme.name, entry);
-  if (themedModalApis.size > MAX_THEMED_APIS) {
-    themedModalApis.delete(themedModalApis.keys().next().value as string);
-  }
   return entry.api;
 }
 
