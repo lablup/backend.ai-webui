@@ -5,13 +5,11 @@ test(
   {
     session: "user",
     tags: ["draft"],
-    skip: "draft: act-only flow from #11298, awaiting completion by automation",
+    skip: "draft: needs the WebUI Assistant connected to a chat model that answers; the test server has no running deployment and no Playwright original mocks the chat",
   },
   async ({ app, agent }) => {
     await app.open("/dashboard");
-    await agent.act(
-      "Open the WebUI Assistant from its button in the header",
-    );
+    await agent.act("Open the WebUI Assistant from its button in the header");
     await agent.act('Send "Hide the resource presets card" in the chat');
     await agent.act('Send "Add a table of running interactive sessions"');
     await agent.act('Send "Make that panel a count instead"');
@@ -24,13 +22,11 @@ test(
   {
     session: "user",
     tags: ["draft"],
-    skip: "draft: act-only flow from #11298, awaiting completion by automation",
+    skip: "draft: needs the WebUI Assistant connected to a chat model that answers; the test server has no running deployment and no Playwright original mocks the chat",
   },
   async ({ app, agent }) => {
     await app.open("/dashboard");
-    await agent.act(
-      "Open the WebUI Assistant from its button in the header",
-    );
+    await agent.act("Open the WebUI Assistant from its button in the header");
     await agent.act('Press the example "How do I start a session?"');
   },
 );
@@ -40,13 +36,11 @@ test(
   {
     session: "admin",
     tags: ["draft"],
-    skip: "draft: act-only flow from #11298, awaiting completion by automation",
+    skip: "draft: needs the WebUI Assistant connected to a chat model that answers; the test server has no running deployment and no Playwright original mocks the chat",
   },
   async ({ app, agent }) => {
     await app.open("/admin/dashboard");
-    await agent.act(
-      "Open the WebUI Assistant from its button in the header",
-    );
+    await agent.act("Open the WebUI Assistant from its button in the header");
     await agent.act(
       'Send "Create a board named Incidents with pending sessions and scheduling failures"',
     );
