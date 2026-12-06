@@ -127,6 +127,10 @@ test(
   whenever the agent can click through, so a run must report it `skipped`,
   never `passed`. The tag is how the automation selects drafts
   (`e2e run --tag draft`); it removes both once the test has its checks.
+- **Write `skip:` as a literal property line** (`skip: "draft: ..."`), in the
+  test's options or in a shared options object. The automation unskips a
+  draft by deleting those lines, so a skip held in a constant and passed by
+  shorthand (`{ ..., skip }`) is never removed and the run ends `NO_TESTS`.
 - A ported test's first line names its source: `// ported from:
   e2e/<path>.spec.ts › <test name>`. An updated draft keeps the line it
   already had.

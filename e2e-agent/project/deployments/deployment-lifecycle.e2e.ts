@@ -1,8 +1,10 @@
 import { test } from "@e2e-dev/web";
 
-const skip =
-  "draft: act-only flow from #11499, awaiting completion by automation";
-const adminDraft = { session: "admin", tags: ["draft"], skip };
+const adminDraft = {
+  session: "admin",
+  tags: ["draft"],
+  skip: "draft: act-only flow from #11499, awaiting completion by automation",
+};
 
 // ported from: e2e/project/deployments/deployment-lifecycle.spec.ts › Admin can view the deployments list with expected columns and controls
 test(
