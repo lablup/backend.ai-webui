@@ -3,9 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { RelayEnvironment } from '../RelayEnvironment';
-// antd `App.useApp()` drop-in backed by Astryx (to-astryx ticket 04). It used
-// to sit INSIDE antd's own <App> so a partially-migrated tree kept working;
-// with the final switch it is the ONLY message/modal/notification host left.
 import { BAIApp } from '../app-shim';
 import { useWebUIThemes, WebUIThemeProvider } from '../astryx-theme';
 import { FormConfigProvider } from '../form-engine';
