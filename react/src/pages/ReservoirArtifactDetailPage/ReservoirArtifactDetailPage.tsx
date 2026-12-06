@@ -122,7 +122,7 @@ const ReservoirArtifactDetailPage = () => {
     offset: baiPaginationOption.offset,
     limit: baiPaginationOption.limit,
     filter: JSON.parse(jsonStringFilter || '{}'),
-    // The default order is the tiebreaker, so offset pages stay stable over equal keys.
+    // The default order breaks ties (a version is unique per artifact), so offset pages stay stable.
     orderBy: _.uniqBy(
       [
         ...(convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ?? []),
@@ -561,7 +561,7 @@ const ReservoirArtifactDetailPage = () => {
               artifact?.revisions?.edges?.map((e) => e.node),
             )}
             latestRevisionFrgmt={artifact?.latestVersion?.edges[0]?.node}
-            loading={deferredQueryVariables !== queryVariables}
+            loading={!_.isEqual(deferredQueryVariables, queryVariables)}
             order={queryParams.order}
             onChangeOrder={(order) => {
               setQuery({

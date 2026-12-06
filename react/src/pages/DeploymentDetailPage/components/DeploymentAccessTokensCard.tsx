@@ -294,7 +294,12 @@ type AccessTokenSorterKey = 'createdAt' | 'expiresAt';
 type AccessTokenOrderValue = AccessTokenSorterKey | `-${AccessTokenSorterKey}`;
 const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
   { field: 'CREATED_AT', direction: 'DESC' },
+  { field: 'FIELD_ID', direction: 'ASC' },
 ];
+const isAccessTokenOrderValue = (
+  value: string | undefined,
+): value is AccessTokenOrderValue =>
+  _.includes(['createdAt', '-createdAt', 'expiresAt', '-expiresAt'], value);
 
 interface DeploymentAccessTokensTableProps {
   deploymentId: string;
@@ -341,7 +346,7 @@ const DeploymentAccessTokensTable: React.FC<
     deploymentId,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
-    // The default order is the tiebreaker, so offset pages stay stable over equal keys.
+    // The default order and then the unique id break ties, so offset pages stay stable.
     orderBy: _.uniqBy(
       [
         ...(convertToOrderBy<AccessTokenOrderBy>(order) ?? []),
@@ -413,7 +418,7 @@ const DeploymentAccessTokensTable: React.FC<
         loading={
           isPendingRefetch ||
           isDeletingToken ||
-          deferredQueryVariables !== queryVariables
+          !_.isEqual(deferredQueryVariables, queryVariables)
         }
         dataSource={accessTokens}
         pagination={{
@@ -429,7 +434,7 @@ const DeploymentAccessTokensTable: React.FC<
         resizable
         order={order}
         onChangeOrder={(nextOrder) => {
-          setOrder((nextOrder as AccessTokenOrderValue | undefined) ?? null);
+          setOrder(isAccessTokenOrderValue(nextOrder) ? nextOrder : null);
           setTablePaginationOption({ current: 1 });
         }}
         columns={[

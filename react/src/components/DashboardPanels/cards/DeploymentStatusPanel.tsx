@@ -247,6 +247,7 @@ const DeploymentPageOf: React.FC<
 const DEFAULT_ORDER: DeploymentOrderValue = '-createdAt';
 const DEFAULT_ORDER_BY: ReadonlyArray<DeploymentOrderBy> = [
   { field: 'CREATED_AT', direction: 'DESC' },
+  { field: 'ENTITY_ID', direction: 'ASC' },
 ];
 
 const DeploymentList: React.FC<{
@@ -280,7 +281,7 @@ const DeploymentList: React.FC<{
       fetchKey={fetchKey}
       limit={deferredView.limit}
       offset={deferredView.offset}
-      // The default order is the tiebreaker, so offset pages stay stable over equal keys.
+      // The default order and then the unique id break ties, so offset pages stay stable.
       orderBy={_.uniqBy(
         [
           ...(convertToOrderBy<DeploymentOrderBy>(deferredView.order) ?? []),

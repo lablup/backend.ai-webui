@@ -33,9 +33,9 @@ import { graphql, useFragment } from 'react-relay';
 
 type Kernel = NonNullable<ConnectedKernelListFragment$data[number]>;
 
-// Empty values sort first; numeric collation keeps sub2 before sub10.
-const compareText = (a?: string | null, b?: string | null) =>
-  (a ?? '').localeCompare(b ?? '', undefined, { numeric: true });
+// Empty values sort first. `numeric` is for hostnames (sub2 before sub10), not hex ids.
+const compareText = (a?: string | null, b?: string | null, numeric = false) =>
+  (a ?? '').localeCompare(b ?? '', undefined, { numeric });
 
 interface ConnectedKernelListProps {
   kernelsFrgmt: ConnectedKernelListFragment$key;
@@ -74,7 +74,8 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     {
       title: t('kernel.Hostname'),
       dataIndex: 'cluster_hostname',
-      sorter: (a, b) => compareText(a.cluster_hostname, b.cluster_hostname),
+      sorter: (a, b) =>
+        compareText(a.cluster_hostname, b.cluster_hostname, true),
       render: (hostname, record) => {
         return (
           <BAIFlex gap="xxs">
