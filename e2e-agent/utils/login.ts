@@ -5,6 +5,25 @@ const concurrentLoginDialog = (screen: Screen) =>
   screen.getByRole("alertdialog", "Logged in elsewhere");
 const cannotConnectAlert = (screen: Screen) =>
   screen.getByRole("alert", /^Cannot connect to the server/);
+// LoginView's text for a login answered 429 (`too-many-requests`, `login-blocked`).
+const tooManyLoginsAlert = (screen: Screen) =>
+  screen.getByRole("alert", /^There have been too many login failures/);
+// Shown instead of the form when the page-load probe fails.
+const cannotReachDialog = (screen: Screen) =>
+  screen.getByRole("dialog", /^Can't connect to the server/);
+
+/** Seconds until the reset, from seconds, epoch seconds/ms or an HTTP date. */
+function resetSeconds(value: string | null) {
+  if (!value) return undefined;
+  let seconds = Number(value);
+  if (!Number.isFinite(seconds))
+    seconds = (Date.parse(value) - Date.now()) / 1000;
+  if (seconds > 1e12) seconds /= 1000;
+  if (seconds > 1e9) seconds -= Date.now() / 1000;
+  return Number.isFinite(seconds) && seconds >= 0
+    ? Math.ceil(seconds)
+    : undefined;
+}
 
 /** Names why the login page cannot reach the server: a rate limit (429) or no answer. */
 async function unreachableReason(endpoint: string) {
@@ -12,13 +31,20 @@ async function unreachableReason(endpoint: string) {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (res.status === 429) {
-      const reset =
-        res.headers.get("x-ratelimit-reset") ?? res.headers.get("retry-after");
-      return `e2e-agent: login is rate-limited by the server (HTTP 429${reset ? `, resets in ${reset}s` : ""}); wait and rerun`;
+      const reset = resetSeconds(
+        res.headers.get("x-ratelimit-reset") ?? res.headers.get("retry-after"),
+      );
+      return `e2e-agent: login is rate-limited by the server (HTTP 429${reset !== undefined ? `, resets in ${reset}s` : ""}); wait and rerun`;
     }
+    if (res.ok)
+      return `e2e-agent: the login page cannot connect to the server, although ${url} answers HTTP ${res.status} to the test process; check what only the browser sees (Local Network Access, CORS, TLS trust)`;
     return `e2e-agent: the login page cannot connect to the server (${url} answers HTTP ${res.status})`;
   } catch (error) {
-    return `e2e-agent: the login page cannot connect to the server (${url}: ${(error as Error).message})`;
+    const { message, cause } = error as Error & {
+      cause?: { code?: string; message?: string };
+    };
+    const detail = cause?.code ?? cause?.message;
+    return `e2e-agent: the login page cannot connect to the server (${url}: ${message}${detail ? `, ${detail}` : ""})`;
   }
 }
 
@@ -39,10 +65,13 @@ async function confirmEndpointStep(screen: Screen, endpoint: string) {
   while (
     !(await isStepEditable()) &&
     !(await email.isVisible()) &&
+    !(await cannotReachDialog(screen).isVisible()) &&
     Date.now() < deadline
   ) {
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
+  if (await cannotReachDialog(screen).isVisible())
+    throw new Error(await unreachableReason(endpoint));
   const confirm = async () => {
     await stepInput.fill(endpoint);
     await screen.getByTestId("login-endpoint-step-continue").tap();
@@ -92,14 +121,23 @@ export async function signIn(
 
   let forced = false;
   let cannotConnectPolls = 0;
-  const deadline = Date.now() + 30_000;
+  let tooManyLoginsPolls = 0;
+  // Longer than the client's 30 s probe timeout, so a silent server still shows its alert.
+  const deadline = Date.now() + 40_000;
   while (!(await loggedIn(screen).isVisible())) {
-    // Two polls in a row, so an alert left over from the endpoint check does not count.
+    // Required on two polls in a row, so one stale frame does not end a login still in progress.
     cannotConnectPolls = (await cannotConnectAlert(screen).isVisible())
       ? cannotConnectPolls + 1
       : 0;
     if (cannotConnectPolls >= 2)
       throw new Error(await unreachableReason(endpoint));
+    tooManyLoginsPolls = (await tooManyLoginsAlert(screen).isVisible())
+      ? tooManyLoginsPolls + 1
+      : 0;
+    if (tooManyLoginsPolls >= 2)
+      throw new Error(
+        `e2e-agent: the server refused the login with HTTP 429 (rate limit or too many failed logins for "${account.username}"); wait and rerun`,
+      );
     const dialog = concurrentLoginDialog(screen);
     if (await dialog.isVisible()) {
       if (forced || process.env.E2E_AGENT_NO_FORCE_LOGIN === "1") {
