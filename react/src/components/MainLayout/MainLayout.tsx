@@ -2,15 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  AstryxAdminTheme,
-  AstryxReverseTheme,
-  resolveRoleTheme,
-} from '../../astryx-theme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import { useWebUINavigate } from '../../hooks';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
 import useKeyboardShortcut from '../../hooks/useKeyboardShortcut';
 import { useLogoutEventListeners } from '../../hooks/useLogout';
 import { useRouteAccessDecision } from '../../hooks/useRouteAccess';
@@ -42,7 +37,7 @@ import WebUISider, { useSiderThemeReversed } from './WebUISider';
 import WebUISiderFooter from './WebUISiderFooter';
 import WebUISiderLogo from './WebUISiderLogo';
 import WebUISiderNavigation from './WebUISiderNavigation';
-import { Theme as AstryxTheme, useTheme } from '@lablup/ui-common/theme';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAI_Z_INDEX,
   BAIAppShell,
@@ -126,6 +121,7 @@ function MainLayout() {
 
   const { token } = useTheme();
   const isSystemAdminScope = useRouteScope() === 'admin';
+  const { brand, admin } = useWebUIThemes();
   const contentScrollFlexRef = useRef<HTMLDivElement>(null);
   const setMainContentDivRefState = useSetAtom(mainContentDivRefState);
   useEffect(() => {
@@ -173,7 +169,7 @@ function MainLayout() {
         <AccountThemeFamilyGate>
           <DismissSplashOnMount />
           <PrefetchLabelableEntityTypes />
-          <SystemAdminScopeTheme isSystemAdminScope={isSystemAdminScope}>
+          <WebUIThemeProvider theme={isSystemAdminScope ? admin : brand}>
             <BAIAppShell
               data-testid={pageTestId}
               // `wash` paints `--color-background-body` behind nav and content.
@@ -213,7 +209,9 @@ function MainLayout() {
                 width: SIDER_WIDTH,
                 wrap: (drawer) =>
                   shouldReverse ? (
-                    <AstryxReverseTheme>{drawer}</AstryxReverseTheme>
+                    <WebUIThemeProvider theme={brand} mode="invert">
+                      {drawer}
+                    </WebUIThemeProvider>
                   ) : (
                     drawer
                   ),
@@ -400,7 +398,7 @@ function MainLayout() {
                 </BAIErrorBoundary>
               </BAIContentWithDrawerArea>
             </BAIAppShell>
-          </SystemAdminScopeTheme>
+          </WebUIThemeProvider>
         </AccountThemeFamilyGate>
       </Suspense>
     </>
@@ -445,34 +443,6 @@ const RouteAccessBreadcrumbGate = ({
   return children;
 };
 
-/**
- * The whole shell (header, sider, overlays) takes the admin accent on the
- * system admin pages. One `Theme` whose theme swaps, so switching scopes does
- * not remount the shell; `mode` is re-passed for the reason in
- * `AstryxAdminTheme`.
- */
-const SystemAdminScopeTheme = ({
-  isSystemAdminScope,
-  children,
-}: {
-  isSystemAdminScope: boolean;
-  children: React.ReactNode;
-}) => {
-  'use memo';
-  const { rawThemeConfig, activeThemeFamily } = useCustomThemeConfig();
-  const { mode } = useTheme();
-  const theme = resolveRoleTheme(
-    rawThemeConfig?.theme,
-    isSystemAdminScope ? 'admin' : 'brand',
-    activeThemeFamily,
-  );
-  return (
-    <AstryxTheme theme={theme} mode={mode}>
-      {children}
-    </AstryxTheme>
-  );
-};
-
 const AutoAdminPrimaryColorProvider = ({
   children,
 }: {
@@ -487,13 +457,9 @@ const AutoAdminPrimaryColorProvider = ({
   // scope-prefixed routes and independent of which admin menu items the
   // current user's role happens to surface.
   const isAdminScope = useRouteScope() !== 'project';
+  const { admin } = useWebUIThemes();
   if (isAdminScope) {
-    return (
-      // `AstryxAdminTheme` is the whole accent swap — the antd
-      // `ConfigProvider` + `App` pairing it replaced went away with the final
-      // switch (FR-3482 tickets 04/35).
-      <AstryxAdminTheme>{children}</AstryxAdminTheme>
-    );
+    return <WebUIThemeProvider theme={admin}>{children}</WebUIThemeProvider>;
   }
 
   return children;

@@ -5,8 +5,7 @@
  Backend.AI brand theme on Astryx `defineTheme()` (to-astryx ticket 02).
 
  This module is PURE (no React, no app hooks) so it can be consumed by
- - the app-level providers (`AstryxBrandTheme` / `AstryxAdminTheme` /
-   `AstryxSecondaryTheme`),
+ - the app-level providers (`useWebUIThemes` + `WebUIThemeProvider`),
  - the `astryx theme build` production entry (`built/backendai-default.ts`),
  - standalone probes/harnesses that run without the app shell.
 

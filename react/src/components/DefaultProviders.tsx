@@ -7,7 +7,7 @@ import { RelayEnvironment } from '../RelayEnvironment';
 // to sit INSIDE antd's own <App> so a partially-migrated tree kept working;
 // with the final switch it is the ONLY message/modal/notification host left.
 import { BAIAppProvider } from '../app-shim';
-import AstryxBrandTheme from '../astryx-theme/AstryxBrandTheme';
+import { useWebUIThemes, WebUIThemeProvider } from '../astryx-theme';
 import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
 import { preloadBuiLocale, useBuiLocale } from '../helper/bui-language';
@@ -20,6 +20,7 @@ import {
 } from '../hooks';
 import { useDeviceMetaData, useImageMetaData } from '../hooks/backendai';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import { useThemeMode } from '../hooks/useThemeMode';
 import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
@@ -273,6 +274,8 @@ export const DefaultProvidersForReactRoot: React.FC<{
   );
 
   const currentLocale = useBuiLocale(lang);
+  const { brand } = useWebUIThemes();
+  const { isDarkMode } = useThemeMode();
 
   return (
     <>
@@ -292,7 +295,10 @@ export const DefaultProvidersForReactRoot: React.FC<{
                 configured antd components that no longer exist. `mode` still
                 comes from `useThemeMode`, which remains the source of truth
                 and is what `<Theme>` syncs onto `<html>`. */}
-            <AstryxBrandTheme>
+            <WebUIThemeProvider
+              theme={brand}
+              mode={isDarkMode ? 'dark' : 'light'}
+            >
               {/* Now a pure locale + client provider: Astryx's
                     `InternationalizationProvider`, BUI's i18next instance,
                     dayjs's locale and the Backend.AI client context. Its antd
@@ -390,7 +396,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                   </BAIAppProvider>
                 </FormConfigProvider>
               </BAIConfigProvider>
-            </AstryxBrandTheme>
+            </WebUIThemeProvider>
           </QueryClientProvider>
         </RelayEnvironmentProvider>
       )}
