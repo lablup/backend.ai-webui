@@ -2,7 +2,7 @@ import { expect } from "e2e";
 import {
   TOUR_SETTINGS,
   markAdminViewSwitchToursSeen,
-  readAdminViewSwitchTours,
+  readTourFlags,
   setAdminViewSwitchTours,
 } from "../../utils/admin-view-tours";
 import { test } from "../../utils/cleanup";
@@ -26,13 +26,13 @@ test(
     );
     const switchToUser = screen.getByRole("menuitem", "Switch to User Console");
 
+    // Reads only: a poll must not navigate away from the tour flow.
     const storedFlag = (name: string) =>
-      readAdminViewSwitchTours(app, browser)
+      readTourFlags(browser)
         .then((flags) => flags[name])
         .catch(() => null);
 
     // The tours show once per account, so start from an account that has seen neither.
-    const before = await readAdminViewSwitchTours(app, browser);
     await setAdminViewSwitchTours(
       app,
       browser,
@@ -72,7 +72,8 @@ test(
         .poll(() => storedFlag(TOUR_SETTINGS[1]), { timeout: 15_000 })
         .toBe(true);
     } finally {
-      await setAdminViewSwitchTours(app, browser, before);
+      // Leave both tours seen, as walking them does, so they cover no other spec.
+      await markAdminViewSwitchToursSeen(app, browser);
     }
   },
 );

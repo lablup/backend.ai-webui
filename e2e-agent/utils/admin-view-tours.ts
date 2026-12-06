@@ -13,7 +13,7 @@ type TourFlags = Record<string, boolean | null>;
 
 // The tour flags are account settings in `userConfig.settings` (ADR 0035):
 // a localStorage seed never reaches them once the account has a settings document.
-const readTourFlags = (browser: Browser): Promise<TourFlags> =>
+export const readTourFlags = (browser: Browser): Promise<TourFlags> =>
   browser.evaluate(async (names: string[]) => {
     const data = await (globalThis as any).backendaiclient.query(
       `query { myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config } }`,
@@ -25,15 +25,6 @@ const readTourFlags = (browser: Browser): Promise<TourFlags> =>
       names.map((name) => [name, config?.settings?.[name] ?? null]),
     );
   }, TOUR_SETTINGS);
-
-/** The signed-in account's stored tour flags, read from the server. */
-export async function readAdminViewSwitchTours(
-  app: App,
-  browser: Browser,
-): Promise<TourFlags> {
-  await ensureClient(app, browser);
-  return readTourFlags(browser);
-}
 
 /**
  * Stores the tour flags of the signed-in account on the server, keeping its
