@@ -477,7 +477,7 @@ const RuntimeParameterFormSection: React.FC<
         const issue = checkRuntimeParamValue(param, text);
         return {
           name: arg.name,
-          label: param.displayName ?? param.name,
+          label: param.description ?? undefined,
           change: changes && current !== '' ? `${current} → ${text}` : text,
           tag: !exists ? 'new' : changes ? 'update' : 'noChange',
           isCustom: false,
@@ -643,7 +643,7 @@ const RuntimeParameterFormSection: React.FC<
 
 interface ParameterRowProps {
   name: string;
-  /** Display name and description of a defined parameter. */
+  /** What the parameter does; the flag is the row's only title. */
   caption?: string;
   docUrl?: string;
   isCustom?: boolean;
@@ -940,7 +940,7 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   return (
     <ParameterRow
       name={param.key}
-      caption={[label, param.description].filter(Boolean).join(' · ')}
+      caption={param.description ?? undefined}
       docUrl={
         param.presetTarget === 'ARGS'
           ? getRuntimeParamDocUrl(runtimeVariant, param.key)

@@ -87,7 +87,7 @@ export type RuntimeParamBatchTag =
 
 export interface RuntimeParamBatchPreviewEntry {
   name: string;
-  /** Display name of a defined parameter; undefined for a custom argument. */
+  /** Description of a defined parameter; undefined for a custom argument. */
   label?: string;
   /** What will be shown beside the name, e.g. `8192 → 32768`. */
   change: string;
@@ -271,7 +271,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
                 <ExternalLink size="1em" />
               </Link>
             ) : null}
-            <BAIText>{param.displayName ?? param.name}</BAIText>
             {param.category ? (
               <Token size="sm" label={formatCategoryLabel(param.category)} />
             ) : null}
