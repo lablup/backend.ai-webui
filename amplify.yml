@@ -112,8 +112,8 @@ applications:
             # lives at the repo root; nvm walks up to find it.
             - nvm install
             - nvm use
-            # Pin pnpm to the version declared by `package.json#packageManager`
-            # (currently `pnpm@12.10.1`). With that field present, `corepack
+            # Pin pnpm to the version declared by `package.json#packageManager`.
+            # With that field present, `corepack
             # enable` is sufficient — corepack auto-resolves the pinned
             # version on the first pnpm invocation. Do NOT add a
             # `corepack prepare pnpm@<major> --activate` line here: a stale
