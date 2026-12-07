@@ -11,6 +11,7 @@ import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
+import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
 import {
   BAISkeleton,
@@ -160,7 +161,7 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
         ref={cardRef}
         title={
           <BAIFlex gap="xs" align="center">
-            {t('deployment.tab.AccessTokens')}
+            <Heading level={5}>{t('deployment.tab.AccessTokens')}</Heading>
             <BAIQuestionIconWithTooltip
               title={t('deployment.tab.description.AccessTokens')}
             />

@@ -20,7 +20,6 @@ import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { ImageMetaDivider, ImageTagTokens } from './ImageTags';
-import { Divider } from '@lablup/ui-common/Divider';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -395,12 +394,9 @@ const ImageEnvironmentSelectFormItems: React.FC<
       />
     ));
 
-  const dedicatedEnvironmentGroups = _.sortBy(
-    _.filter(
-      _.flatMap(imageGroups, (group) => group.environmentGroups),
-      (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
-    ),
-    (environmentGroup) => environmentGroup.displayName,
+  const dedicatedEnvironmentGroups = _.filter(
+    _.flatMap(imageGroups, (group) => group.environmentGroups),
+    (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
   );
 
   const renderEnvironmentOption = (
@@ -667,178 +663,176 @@ const ImageEnvironmentSelectFormItems: React.FC<
                     onSearch: setVersionSearch,
                     optionFilterProp: 'filterValue',
                   }}
-                  popupRender={(menu) => (
-                    <>
-                      <BAIFlex
-                        style={{
-                          fontWeight: token('--font-weight-semibold'),
-                          paddingLeft: token('--spacing-3'),
-                        }}
-                      >
-                        {t('session.launcher.Version')}
-                        <Divider orientation="vertical" />
-                        {t('session.launcher.Architecture')}
-                        <Divider orientation="vertical" />
-                        {t('session.launcher.Tags')}
-                      </BAIFlex>
-                      <Divider style={{ margin: '8px 0' }} />
-                      {menu}
-                    </>
-                  )}
                   disabled={
                     loginConfig.allow_manual_image_name_for_session &&
                     !_.isEmpty(environments?.manual)
                   }
                 >
-                  {_.map(
-                    _.uniqBy(selectedEnvironmentGroup?.images, 'id'),
+                  {/* BAISelect drops `popupRender` and its string `header` (#11508); a group title is the column header. */}
+                  <SelectOptGroup
+                    key="version-columns"
+                    label={[
+                      t('session.launcher.Version'),
+                      t('session.launcher.Architecture'),
+                      t('session.launcher.Tags'),
+                      t('session.launcher.Accelerator'),
+                    ].join(' | ')}
+                  >
+                    {_.map(
+                      _.uniqBy(selectedEnvironmentGroup?.images, 'id'),
 
-                    (image) => {
-                      const imageFullName = getImageFullName(image);
-                      const [version, tag, ...requirements] = image?.tag?.split(
-                        '-',
-                      ) || ['', '', ''];
+                      (image) => {
+                        const imageFullName = getImageFullName(image);
+                        const [version, tag, ...requirements] =
+                          image?.tag?.split('-') || ['', '', ''];
 
-                      let metadataTagAlias = metadata?.tagAlias[tag];
-                      if (!metadataTagAlias) {
-                        for (const [key, replaceString] of Object.entries(
-                          metadata?.tagReplace || {},
-                        )) {
-                          const pattern = new RegExp(key);
-                          if (pattern.test(tag)) {
-                            metadataTagAlias = tag?.replace(
-                              pattern,
-                              replaceString,
+                        let metadataTagAlias = metadata?.tagAlias[tag];
+                        if (!metadataTagAlias) {
+                          for (const [key, replaceString] of Object.entries(
+                            metadata?.tagReplace || {},
+                          )) {
+                            const pattern = new RegExp(key);
+                            if (pattern.test(tag)) {
+                              metadataTagAlias = tag?.replace(
+                                pattern,
+                                replaceString,
+                              );
+                            }
+                          }
+                          if (!metadataTagAlias) {
+                            metadataTagAlias = tag;
+                          }
+                        }
+
+                        const extraFilterValues: string[] = [];
+                        const requirementTags = _.map(
+                          _.filter(
+                            requirements,
+                            (requirement) =>
+                              !requirement.startsWith('customized_'),
+                          ),
+                          (requirement, idx) => (
+                            <BAIDoubleToken
+                              key={idx}
+                              highlightKeyword={versionSearch}
+                              values={_.split(
+                                metadata?.tagAlias[requirement] || requirement,
+                                ':',
+                              ).map((str) => {
+                                extraFilterValues.push(str);
+                                return {
+                                  label: str,
+                                  color: 'default' as const,
+                                };
+                              })}
+                            />
+                          ),
+                        );
+                        const imageLabels = image?.labels;
+                        if (imageLabels) {
+                          const customizedImageNameLabelIdx = _.findIndex(
+                            imageLabels,
+                            (item) =>
+                              item !== null &&
+                              item?.key === 'ai.backend.customized-image.name',
+                          );
+                          if (
+                            customizedImageNameLabelIdx &&
+                            imageLabels[customizedImageNameLabelIdx]
+                          ) {
+                            const tag =
+                              imageLabels[customizedImageNameLabelIdx]?.value ||
+                              '';
+                            extraFilterValues.push('Customized');
+                            extraFilterValues.push(tag);
+                            requirementTags.push(
+                              <BAIDoubleToken
+                                key={requirementTags.length + 1}
+                                highlightKeyword={versionSearch}
+                                values={[
+                                  {
+                                    label: 'Customized',
+                                    color: 'cyan',
+                                  },
+                                  {
+                                    label: tag ?? '',
+                                    color: 'cyan',
+                                  },
+                                ]}
+                              />,
                             );
                           }
                         }
-                        if (!metadataTagAlias) {
-                          metadataTagAlias = tag;
-                        }
-                      }
-
-                      const extraFilterValues: string[] = [];
-                      const requirementTags = _.map(
-                        _.filter(
-                          requirements,
-                          (requirement) =>
-                            !requirement.startsWith('customized_'),
-                        ),
-                        (requirement, idx) => (
-                          <BAIDoubleToken
-                            key={idx}
-                            highlightKeyword={versionSearch}
-                            values={_.split(
-                              metadata?.tagAlias[requirement] || requirement,
-                              ':',
-                            ).map((str) => {
-                              extraFilterValues.push(str);
-                              return { label: str, color: 'default' as const };
-                            })}
-                          />
-                        ),
-                      );
-                      const imageLabels = image?.labels;
-                      if (imageLabels) {
-                        const customizedImageNameLabelIdx = _.findIndex(
-                          imageLabels,
-                          (item) =>
-                            item !== null &&
-                            item?.key === 'ai.backend.customized-image.name',
+                        // The closed trigger renders a plain string (BAISelect
+                        // FR-3544): compute each tag's display facts once, then
+                        // derive both the trigger text and the option row from them.
+                        const tagFacts = imageNodeTagFacts(
+                          image?.tags as Array<{ key: string; value: string }>,
+                          image?.labels as Array<{
+                            key: string;
+                            value: string;
+                          }>,
+                          tagAlias,
                         );
-                        if (
-                          customizedImageNameLabelIdx &&
-                          imageLabels[customizedImageNameLabelIdx]
-                        ) {
-                          const tag =
-                            imageLabels[customizedImageNameLabelIdx]?.value ||
-                            '';
-                          extraFilterValues.push('Customized');
-                          extraFilterValues.push(tag);
-                          requirementTags.push(
-                            <BAIDoubleToken
-                              key={requirementTags.length + 1}
-                              highlightKeyword={versionSearch}
-                              values={[
-                                {
-                                  label: 'Customized',
-                                  color: 'cyan',
-                                },
-                                {
-                                  label: tag ?? '',
-                                  color: 'cyan',
-                                },
-                              ]}
-                            />,
-                          );
-                        }
-                      }
-                      // The closed trigger renders a plain string (BAISelect
-                      // FR-3544): compute each tag's display facts once, then
-                      // derive both the trigger text and the option row from them.
-                      const tagFacts = imageNodeTagFacts(
-                        image?.tags as Array<{ key: string; value: string }>,
-                        image?.labels as Array<{ key: string; value: string }>,
-                        tagAlias,
-                      );
-                      const dedicatedAccelerators =
-                        getDedicatedAccelerators(image);
-                      const selectedLabel = _.compact([
-                        image?.version,
-                        image?.architecture,
-                        ..._.map(tagFacts, (fact) =>
-                          fact.isDouble
-                            ? _.trim(
-                                `${fact.keyAlias ?? ''} ${fact.value ?? ''}`,
-                              )
-                            : fact.aliasedTag,
-                        ),
-                        ...dedicatedAccelerators,
-                      ]).join(' | ');
-                      return (
-                        <SelectOption
-                          key={image?.id}
-                          value={imageFullName}
-                          label={selectedLabel}
-                          filterValue={[
-                            version,
-                            metadataTagAlias,
-                            image?.architecture,
-                            ...extraFilterValues,
-                            ...dedicatedAccelerators,
-                          ].join('\t')}
-                        >
-                          <BAIFlex direction="row" wrap="wrap" gap="xxs">
-                            <BAITextHighlighter keyword={versionSearch}>
-                              {image?.version}
-                            </BAITextHighlighter>
-                            <ImageMetaDivider />
-                            <BAITextHighlighter keyword={versionSearch}>
-                              {image?.architecture}
-                            </BAITextHighlighter>
-                            {!_.isEmpty(tagFacts) ? (
-                              <>
-                                <ImageMetaDivider />
-                                <ImageTagTokens
-                                  facts={tagFacts}
-                                  highlightKeyword={versionSearch}
-                                />
-                              </>
-                            ) : null}
-                            {!_.isEmpty(dedicatedAccelerators) ? (
-                              <>
-                                <ImageMetaDivider />
-                                {renderAcceleratorTokens(
-                                  dedicatedAccelerators,
-                                  versionSearch,
-                                )}
-                              </>
-                            ) : null}
-                          </BAIFlex>
-                        </SelectOption>
-                      );
-                    },
-                  )}
+                        const dedicatedAccelerators =
+                          getDedicatedAccelerators(image);
+                        const selectedLabel = _.compact([
+                          image?.version,
+                          image?.architecture,
+                          ..._.map(tagFacts, (fact) =>
+                            fact.isDouble
+                              ? _.trim(
+                                  `${fact.keyAlias ?? ''} ${fact.value ?? ''}`,
+                                )
+                              : fact.aliasedTag,
+                          ),
+                          ...dedicatedAccelerators,
+                        ]).join(' | ');
+                        return (
+                          <SelectOption
+                            key={image?.id}
+                            value={imageFullName}
+                            label={selectedLabel}
+                            filterValue={[
+                              version,
+                              metadataTagAlias,
+                              image?.architecture,
+                              ...extraFilterValues,
+                              ...dedicatedAccelerators,
+                            ].join('\t')}
+                          >
+                            <BAIFlex direction="row" wrap="wrap" gap="xxs">
+                              <BAITextHighlighter keyword={versionSearch}>
+                                {image?.version}
+                              </BAITextHighlighter>
+                              <ImageMetaDivider />
+                              <BAITextHighlighter keyword={versionSearch}>
+                                {image?.architecture}
+                              </BAITextHighlighter>
+                              {!_.isEmpty(tagFacts) ? (
+                                <>
+                                  <ImageMetaDivider />
+                                  <ImageTagTokens
+                                    facts={tagFacts}
+                                    highlightKeyword={versionSearch}
+                                  />
+                                </>
+                              ) : null}
+                              {!_.isEmpty(dedicatedAccelerators) ? (
+                                <>
+                                  <ImageMetaDivider />
+                                  {renderAcceleratorTokens(
+                                    dedicatedAccelerators,
+                                    versionSearch,
+                                  )}
+                                </>
+                              ) : null}
+                            </BAIFlex>
+                          </SelectOption>
+                        );
+                      },
+                    )}
+                  </SelectOptGroup>
                 </BAISelect>
               </Form.Item>
             );

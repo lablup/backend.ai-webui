@@ -14,9 +14,10 @@ description: >
   GitHub issue (after user confirm) and posts the kickoff + digest into the
   thread — "트레인 이슈 만들어줘", "릴리즈 트레인 준비해줘", "이 스레드로 트레인
   준비해줘", "release train 시작".
-  PREPARATION ONLY — it never creates a release branch, tag, or GitHub release;
-  "릴리즈 찍어줘 / 릴리즈 만들어줘 / cut the release / rc 릴리즈" is
-  create-release, not this skill.
+  It ends by asking whether to cut a release now, with a computed recommended
+  version; on yes it follows create-release for that version, and on no it stops
+  after preparation. A bare "릴리즈 찍어줘 / cut the release / rc 릴리즈" with no
+  preparation is create-release, not this skill.
 argument-hint: "--from <ref> [--to <ref>] [--train [version]] [--dry-run] [--auto] <Teams URL>"
 disable-model-invocation: true
 ---
@@ -29,15 +30,18 @@ train's Teams thread grouped by risk category, and (with `--train`) open the
 `scripts/release-risk-report.mjs`; this skill runs it once, renders Korean
 HTML, and posts.
 
-> **Prep, not release.** This skill touches the train issue and Teams only — it never
-> creates a release branch, pushes a tag, or publishes a GitHub release.
-> Cutting an rc or a stable is `create-release`; the post-release version bump
-> is `bump-alpha-version`. If the ask is "릴리즈 찍어줘" rather than
-> "릴리즈 준비해줘", stop and use those.
+> **Prep first, release only on a yes.** Steps 1–5 and the train kickoff touch the
+> train issue and Teams only. The last step asks whether to cut a release; only
+> on an explicit pick does the run follow `create-release` for that version — the
+> tagging and release logic lives there, never here. If the ask is "릴리즈
+> 찍어줘" with no preparation, stop and use `create-release` directly.
 
 > **Skill reference**: Invoke the `teams-workflow` skill for Teams CLI usage.
 
 ## Token economics — read this first
+
+These rules cover the digest (steps 1–5); step 6 hands off to `create-release`,
+which follows its own.
 
 - **Data gathering is ONE Bash call**: the script emits the whole report as JSON.
   Never loop `gh pr view` over the findings — everything needed is already there.
@@ -58,6 +62,7 @@ HTML, and posts.
   `--train` also skip every tracker action (no issue, no project item) — describe what
   would be created instead. A dry run must never mutate anything.
 - `--auto` — skip the confirm-before-post prompt (for cron / unattended runs).
+  It also skips step 6: an unattended run never asks about, or cuts, a release.
 - `--train [version]` — also open the release train: create the
   `Final Train to v<version>` GitHub issue and post the kickoff into the thread.
   The version may be omitted — it is read from the thread's own title.
@@ -287,6 +292,63 @@ Pass `--no-ai-label`: the template already carries its own footer.
 For `--dry-run`, write the same HTML to `/tmp/release-train-prep-preview.html`
 and print the path instead.
 
+### 6. Ask whether to cut a release
+
+Runs last, after step 5 posted the digest (with `--train`, after the kickoff
+reply too) or, under `--dry-run`, wrote the preview; a dry run prints the
+candidates and the recommendation and stops there. Skip it when the post was
+declined at step 4 or failed at step 5, under `--auto`, or when the session
+cannot ask (no `AskUserQuestion`).
+
+**Candidates come from `create-release`, not from here.** Read the "If
+Arguments Not Provided" section of `.claude/skills/create-release/SKILL.md`
+and apply it as written: main's line plus every frozen line still in
+progress, the alpha-tag-exists case, and patches only when asked. This skill
+keeps no copy of those rules. Shell state does not survive between Bash
+calls, so gather what it needs in one call:
+
+```bash
+git fetch origin main --tags --quiet
+git show origin/main:package.json | jq -r .version
+git -c versionsort.suffix=- tag -l 'v[0-9]*' --sort=-version:refname | head -40
+```
+
+Read every number from that version-sorted list; plain `git tag -l` sorts
+`rc.10` before `rc.2`.
+
+**Pick the recommendation** among those candidates, the release this run was
+about:
+
+- `--train`: the train version's line (the version parsed from the thread
+  title in Train kickoff; no shell variable carries it into this step).
+  Before its freeze, recommend `X.Y.0-rc.0`, not `create-release`'s alpha: a
+  train exists to freeze. After it, the line's next rc.
+- otherwise, when `--to` is a release tag or `origin/X.Y`: that line's next
+  release. A line that already has a stable release takes the patch
+  `X.Y.Z+1`; naming the line this way is the "when asked" `create-release`
+  requires for a patch.
+- otherwise: what `create-release` itself recommends.
+
+Give it a one-line reason from the tag list only (e.g. "26.10 라인 최신 태그
+v26.10.0-rc.0, 정식 미출시"). When no candidate is left, say so and skip the
+question.
+
+**Ask** with `AskUserQuestion`, "지금 새 릴리즈를 찍을까요?": the
+recommendation first, labelled `(Recommended)`, then the other candidates,
+then `릴리즈하지 않음`. Each option says what the pick does (tag on `main`,
+cut branch `X.Y`, or a release commit on `X.Y`). This card is the release
+confirm: given a version, `create-release` tags and pushes without asking
+again. **Other** takes a hand-typed version; drop a leading `v`, accept only
+`X.Y.Z` or `X.Y.Z-{alpha|beta|rc}.N`, and ask again on anything else.
+
+- **A version is picked** → `create-release` sets `disable-model-invocation`,
+  so the Skill tool cannot call it. Read `.claude/skills/create-release/SKILL.md`
+  and follow its whole Process with the picked version as `$ARGUMENTS`, the
+  same way `create-release` follows `bump-alpha-version`. The token rules at
+  the top of this skill do not apply to it.
+- **`릴리즈하지 않음`, or no answer** → stop, and end the reply with
+  `/create-release <recommended version>` as the next command.
+
 ## Train kickoff (`--train [version]`)
 
 The team's release ritual: a human opens a `🚂 Final train to vX.Y.Z` thread,
@@ -449,8 +511,9 @@ What this mode deliberately does **not** do:
 - **Decide go / no-go.** The open-blocker list is one view away (the train
   issue's **blocked by** dependencies, or `gh pr list --search "#$NUMBER"` for
   the PRs that mention it); it needs no digest.
-- **Cut any tag or release.** The train issue is bookkeeping; releasing is
-  `create-release`'s job, triggered by a human.
+- **Cut a tag or release on its own.** The train issue is bookkeeping; a
+  release is cut only through step 6, on the human's pick, by following
+  `create-release`.
 
 ## Examples
 
@@ -477,5 +540,5 @@ What this mode deliberately does **not** do:
 - `teams-workflow` (fw) — the Teams CLI, mentions, and images
 - `fw:github-issue-workflow` — creating GitHub issues, Project 41 fields, and the `Resolves #N` conventions
 - `merged-pr-digest` (fw) — the same post-to-Teams shape for merged PRs
-- `create-release` — cutting the tag itself; out of this skill's scope
+- `create-release` — cutting the tag itself; step 6 follows it, never re-implements it
 - `.claude/rules/destructive-confirmation.md` — what R4 asks the reader to re-verify

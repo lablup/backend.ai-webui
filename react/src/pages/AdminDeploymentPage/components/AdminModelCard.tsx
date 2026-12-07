@@ -635,8 +635,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
               <Tooltip
                 content={t('adminModelCard.AlsoDeleteModelFolderTooltip')}
               >
-                {/* The adjacent visible text is the checkbox label now —
-                    CheckboxInput renders it itself. */}
                 <BAICheckboxInput
                   value={alsoDeleteFolder}
                   onChange={(checked) => setAlsoDeleteFolder(checked)}
@@ -650,6 +648,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   <VFolderNodeIdenticonV2
                     vfolderNodeIdenticonFrgmt={deletingModelCard.vfolder}
                     style={{
+                      display: 'inline-block',
                       verticalAlign: 'middle',
                       marginInline: token('--spacing-1'),
                     }}
@@ -759,8 +758,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
               <Tooltip
                 content={t('adminModelCard.AlsoDeleteModelFolderTooltip')}
               >
-                {/* The adjacent visible text is the checkbox label now —
-                    CheckboxInput renders it itself. */}
                 <BAICheckboxInput
                   value={alsoDeleteFoldersBulk}
                   onChange={(checked) => setAlsoDeleteFoldersBulk(checked)}

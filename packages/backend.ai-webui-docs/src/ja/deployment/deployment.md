@@ -10,7 +10,7 @@ navTitle: デプロイ
 
 Backend.AI では、**デプロイ（Deployments）** 機能を通じて AI モデルを推論サービスとしてデプロイできます。デプロイは、モバイルアプリやウェブサービスのバックエンド、社内ツールなどのエンドユーザーアプリケーションが推論を実行するために呼び出せる、安定したエンドポイント URL の背後にモデルを公開します。
 
-![](../images/model-serving-diagram.png)
+![](../images/model-serving-diagram.webp)
 
 デプロイは通常のコンピュートセッションを拡張し、自動メンテナンス、レプリカのスケーリング、そしてレプリカの増減に左右されない永続的なエンドポイントアドレスを提供します。必要なスケーリングパラメータを指定するだけで、Backend.AI が内部の推論セッションを自動的に作成・監視・終了するため、セッションを手動で管理する必要はありません。
 
@@ -18,7 +18,7 @@ Backend.AI では、**デプロイ（Deployments）** 機能を通じて AI モ�
 
 デプロイページには、現在のプロジェクト内のすべてのデプロイの一覧が表示されます。サイドバーメニューの **デプロイ** をクリックしてアクセスできます。
 
-![](../images/serving_list_page.png)
+![](../images/serving_list_page.webp)
 
 ページ上部で、ライフサイクルステージ別にデプロイをフィルタリングできます：
 
@@ -43,7 +43,7 @@ Backend.AI では、**デプロイ（Deployments）** 機能を通じて AI モ�
 
 デプロイページで `デプロイを作成` ボタンをクリックすると、**デプロイメント作成** モーダルが開きます。このモーダルではデプロイメント単位のメタデータのみを入力し、この段階で Revision は作成されません。
 
-![](../images/model_serving_create_modal.png)
+![](../images/model_serving_create_modal.webp)
 
 モーダルには次のフィールドが含まれます。
 
@@ -59,7 +59,7 @@ Backend.AI では、**デプロイ（Deployments）** 機能を通じて AI モ�
 リソースグループは Revision ではなくデプロイメントに属する値であるため、デプロイメントを編集しても、新しい Revision を追加しても、後から別のリソースグループへ移すことはできません。**公開** も同様に作成時点で確定し、**デプロイを編集** モーダルではこのチェックボックスは読み取り専用となり、その下に同じ警告が表示されます。デプロイメントを作成する前に両方の値を適切に選択してください。別の値が必要な場合は、新しいデプロイメントを作成します。
 :::
 
-`作成` をクリックするとデプロイメントが作成され、デプロイ詳細ページに移動します。最初の Revision を追加するまで、**デプロイされたリビジョンがありません** 警告が表示されます。
+`作成` をクリックするとデプロイメントが作成され、デプロイ詳細ページに移動します。このページでは最初の Revision をすぐに追加するかどうかの案内が表示され、`Revision を追加` をクリックすると Revision 追加モーダルが開き、`後で` をクリックすると案内を閉じます。最初の Revision を追加するまで、**デプロイされたリビジョンがありません** 警告が表示されます。
 
 作成後にデプロイレベルの設定（名前、希望レプリカ数、タグ）を変更するには、サービス情報カードの **編集** ボタンをクリックし、**デプロイを編集** モーダルで値を変更して保存します。リソースグループと **公開** 設定は上記のとおり作成時に固定されるため、ここでは変更できません。
 
@@ -69,7 +69,7 @@ Backend.AI では、**デプロイ（Deployments）** 機能を通じて AI モ�
 
 Revision には、推論サーバを実行するために必要なすべての設定（イメージ、起動コマンド、リソース、モデルマウント、環境変数）が含まれます。デプロイ詳細ページで `Revision を追加` ボタンをクリックしてモーダルを開きます。
 
-![=800px](../images/model_serving_add_revision_modal.png)
+![=800px](../images/model_serving_add_revision_modal.webp)
 
 モーダルのタイトル部にある **プリセットモード** / **高度な設定モード** の切り替えスイッチで、Revision の構成方法を選択します。
 
@@ -110,7 +110,7 @@ Revision には、推論サーバを実行するために必要なすべての�
 
 Revision ごとに 1 つのモデルストレージフォルダーが各レプリカにマウントされます。フォルダーセレクタのすぐ下にあるフィールドで、そのフォルダーをコンテナ内のどこに配置するかを指定します。
 
-![=780px](../images/add_revision_model_folder_mount.png)
+![=780px](../images/add_revision_model_folder_mount.webp)
 
 - **モデルフォルダー**: 各レプリカにマウントするモデルストレージフォルダーです。
 - **モデルフォルダーのマウント先**: コンテナ内でモデルストレージフォルダーがマウントされるパスです（デフォルト: `/models`）。
@@ -178,7 +178,7 @@ chmod +x /setup.sh; vllm serve /models
 
 **vLLM ランタイムパラメータ**
 
-![](../images/service_launcher_runtime_params_vllm.png)
+![](../images/service_launcher_runtime_params_vllm.webp)
 
 vLLM は次のパラメータタブを提供します: **Model Loading**、**Resource Memory**、**Serving Performance**、**Multimodal**、**Tool Reasoning** など。
 
@@ -193,7 +193,7 @@ vLLM は次のパラメータタブを提供します: **Model Loading**、**Res
 
 **SGLang ランタイムパラメータ**
 
-![=752px](../images/service_launcher_runtime_params_sglang.png)
+![](../images/service_launcher_runtime_params_sglang.webp)
 
 SGLang は次のパラメータタブを提供します: **Model Loading**、**Resource Memory**、**Serving Performance**、**Tool Reasoning** など。
 
@@ -387,16 +387,16 @@ models:
 デフォルトの `general` タイプではなく `model` タイプを選択してください。
 フォルダーの作成方法については、データページの[ストレージフォルダーの作成](#create-storage-folder)セクションを参照してください。
 
-![=650px](../images/model_type_folder_creation.png)
+![=650px](../images/model_type_folder_creation.webp)
 
 フォルダーを作成した後、データページの「MODELS」タブを選択し、
 最近作成したモデルタイプフォルダーアイコンをクリックしてフォルダーエクスプローラーを開き、
 モデル定義ファイルをアップロードします。
 フォルダーエクスプローラーの使用方法については、[フォルダーの探索](#explore-folder)セクションを参照してください。
 
-![](../images/model_type_folder_list.png)
+![](../images/model_type_folder_list.webp)
 
-![](../images/model_definition_file_upload.png)
+![](../images/model_definition_file_upload.webp)
 
 <a id="service-definition-file"></a>
 
@@ -507,13 +507,13 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 - **イメージ**: サービスに使用されるコンテナイメージです。
 - **ラベル**: デプロイメントに付与されたキーと値のラベルです。
 
-![](../images/endpoint_detail_visibility.png)
+![](../images/endpoint_detail_visibility.webp)
 
 #### その他メニュー（編集と削除）
 
 サービス情報カードのヘッダーには、**編集** ボタンに加えて **その他** メニューが表示されます。**編集** ボタンをクリックすると、[デプロイメント作成モーダル](#create-deployment) で説明した **デプロイを編集** モーダルが開きます。その他メニューには、**ラベルを編集** と **デプロイを削除** のアクションがあります。
 
-![=164px](../images/endpoint_detail_more_menu.png)
+![=164px](../images/endpoint_detail_more_menu.webp)
 
 <a id="scheduling-history"></a>
 
@@ -521,7 +521,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 ステータスタグの横にある **スケジュール履歴** リンクボタンをクリックすると、**デプロイメントのスケジュール履歴** モーダルが開きます。このデプロイメントに記録されたスケジューリングイベントが新しい順に表示され、プロパティフィルターバー（ID、フェーズ、結果、変更前ステータス、変更後ステータス、エラーコード、メッセージ、作成日時、更新日時）と更新ボタンが用意されています。
 
-![](../images/deployment_scheduling_history.png)
+![](../images/deployment_scheduling_history.webp)
 
 <a id="scheduling-history-substeps"></a>
 
@@ -546,7 +546,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 **現在の Revision** タブは、現在アクティブでトラフィックを処理している Revision の完全な設定を表示します。
 
-![](../images/current_revision_tab.png)
+![](../images/current_revision_tab.webp)
 
 次のフィールドが表示されます。
 
@@ -580,7 +580,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 **Revision 履歴** タブは、デプロイメントに追加されたすべての Revision を新しい順に表示します。
 
-![](../images/revision_history_tab.png)
+![](../images/revision_history_tab.webp)
 
 テーブルの上部には、プロパティフィルターバーと更新ボタンがあります。**Revision 番号**、**作成日**、**クラスターモード**、**イメージ**、**モデルフォルダー** で一覧を絞り込めます。**イメージ** と **モデルフォルダー** の値は識別子を入力するのではなくドロップダウンから選択し、適用されたフィルタータグには選択した名前が表示されます。**モデルフォルダー** のドロップダウンはこのデプロイメント自身のプロジェクトに限定され、削除済みを除くモデル用途のフォルダーのみを表示します。これは Revision 追加モーダルのフォルダー選択と同じ範囲です。
 
@@ -620,13 +620,13 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 **監査ログ** タブは、このデプロイメントに対して行われたすべての操作の時系列記録を表示します。誰がいつデプロイメントを変更したかを追跡するために使用します。
 
-![](../images/audit_log_tab.png)
+![](../images/audit_log_tab.webp)
 
 ### レプリカ
 
 レプリカタブには、デプロイメントを構成するルーティングノードが表示されます。タブ上部の **実行中 / 終了** ラジオコントロールで項目をフィルタリングします。
 
-![](../images/replica_status_filter.png)
+![](../images/replica_status_filter.webp)
 
 - **実行中**: 現在プロビジョニング中、実行中、またはアクティブなレプリカを表示します。
 - **終了**: ライフサイクルが終了したレプリカを表示します。
@@ -648,17 +648,17 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 **ライフサイクル** 列のステータスタグの横には履歴アイコンボタンがあります。クリックすると該当レプリカの **レプリカのスケジュール履歴** モーダルが開き、レプリカのスケジューリングイベント履歴を日付範囲やステータスなどで絞り込んで確認できます。
 
-![](../images/replica_scheduling_history.png)
+![](../images/replica_scheduling_history.webp)
 
 レプリカでエラーが発生した場合、行のエラーインジケータをクリックすると JSON ビューアーモーダルが開き、生のエラーデータが表示されます。個別のレプリカの問題を診断する際に役立ちます。
 
-![=492px](../images/route_error_json_viewer.png)
+![=492px](../images/route_error_json_viewer.webp)
 
 ### 自動スケーリングルール
 
 自動スケーリングルール（Auto Scaling Rules）は、ライブメトリックに基づいてモデルサービスのレプリカ数を自動的に増減します。これにより、使用率が低いときはリソースを節約し、使用率が高いときはリクエストの遅延や失敗を防ぎます。
 
-![](../images/auto_scaling_rules.png)
+![](../images/auto_scaling_rules.webp)
 
 ルール一覧には以下が含まれます：
 
@@ -680,7 +680,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
    * **スケールアウト**: メトリックがしきい値を上回るとレプリカを増やします。`Metric > [しきい値]` の条件を設定します。
    * **スケールイン＆アウト**: メトリックが設定した範囲のどちら側を超えたかに応じて、自動的に縮小または拡張します。`Metric < Min Threshold` または `Metric > Max Threshold` の条件を設定します。
 
-![=472px](../images/auto_scaling_condition_selector.png)
+![=472px](../images/auto_scaling_condition_selector.webp)
 
 - **ステップサイズ（Step Size）**: スケーリングイベントごとに追加または削除するレプリカ数を指定する正の整数です。選択したコンディション（スケールイン / スケールアウト / スケールイン＆アウト）に応じて `-`、`+`、`±` の符号が自動的に表示されます。
 
@@ -691,7 +691,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 - **クールダウン秒（Cooldown (s)）**: スケーリングイベント後、次の評価まで待機する時間（秒単位）です。
 - **最小レプリカ（Min Replicas）および最大レプリカ（Max Replicas）**: 自動スケーリングがレプリカ数に対して強制する下限と上限です。自動スケーリングは、レプリカ数を最小レプリカより下げたり、最大レプリカより上げたりすることはありません。
 
-![=520px](../images/auto_scaling_rules_modal_v2.png)
+![=520px](../images/auto_scaling_rules_modal_v2.webp)
 
 <a id="generating-tokens"></a>
 
@@ -701,7 +701,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 アクセストークンは、デプロイ詳細ページ下部の **アクセストークン** カードで管理します。カードタイトル横の ⓘ アイコンにカーソルを合わせると、*「このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。」* という説明が表示されます。
 
-![](../images/generate_token.png)
+![](../images/generate_token.webp)
 
 #### アクセストークンの作成
 
@@ -712,7 +712,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
    * **有効期限なし**: 有効期限を遠い未来の日付（`2099年12月31日`）に設定し、実質的に失効しないトークンを作成します。以降、トークンダイアログ、アクセストークン一覧、チャットのトークン選択欄には「有効期限なし」という文言ではなく、この日付が表示されます。
 3. `アクセストークンを作成` をクリックして発行します。
 
-![=460px](../images/token_generation_dialog.png)
+![=460px](../images/token_generation_dialog.webp)
 
    マネージャーがまだネットワークエンドポイントを発行していない間、`アクセストークンを作成` ボタンは無効になり、ツールチップに *「ネットワークエンドポイントはまだ発行されていません。」* と表示されます。自分が所有していないデプロイメントでは *「アクセストークンを管理できるのはデプロイのオーナーのみです。」*、停止中またはすでに稼働していないデプロイメントでは *「デプロイは停止中か、すでに稼働していません。」* と表示され、ボタンは無効になります。この 2 つの条件では、トークンの削除も無効になります。
 
@@ -726,7 +726,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 - **作成日時**: トークンが発行された日時です。
 - **有効期限**: トークンが失効する日時です。**有効期限なし** で作成したトークンは `2099年12月31日` と表示されます。
 
-![](../images/generated_token_copy.png)
+![](../images/generated_token_copy.webp)
 
 トークンは `Authorization` リクエストヘッダーで送信します。
 
@@ -747,7 +747,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 デプロイが不要になった場合は、終了することを推奨します。デプロイを終了するには、サービス情報カードの **その他** メニューを開き、**デプロイを削除** を選択します。入力確認モーダルが表示されるため、デプロイ名を入力すると **完全に削除** ボタンが有効になります。終了したデプロイは **破壊された** フィルタービューに表示されます。
 
-![=520px](../images/terminate_model_service_dialog.png)
+![=520px](../images/terminate_model_service_dialog.webp)
 
 ## デプロイへのアクセス
 
@@ -776,13 +776,13 @@ curl -H "Content-Type: application/json" -X GET \
 大規模言語モデル（LLM）サービスを作成した場合、リアルタイムでLLMをテストできます。
 デプロイの準備が完了すると、デプロイ詳細ページ上部の **デプロイの準備が完了しました** バナーに `チャットでテスト` ボタンが表示されます。このボタンをクリックしてテストを開始します。
 
-![](../images/LLM_chat_test.png)
+![](../images/LLM_chat_test.webp)
 
 作成したモデルが自動的に選択されたChatページにリダイレクトされます。
 Chatページで提供されるチャットインターフェースを使用して、LLMモデルをテストできます。
 チャット機能の詳細については、[Chatページ](#chat-page)を参照してください。
 
-![](../images/LLM_chat.png)
+![](../images/LLM_chat.webp)
 
 #### Chat ページでのトークン選択
 
@@ -795,7 +795,7 @@ Chat ページが Backend.AI のデプロイメントに接続している場合
 
 デプロイメントに有効なトークンが 1 つもない場合、セレクタは空になります。[トークンの生成](#generating-tokens) を参照して先にトークンを作成してください。
 
-![](../images/chat_deployment_token_select.png)
+![](../images/chat_deployment_token_select.webp)
 
 API接続に問題が発生した場合、Chatページにモデル設定を手動で構成できるオプションが表示されます。
 モデルを使用するには、以下の情報が必要です：
@@ -809,7 +809,7 @@ API接続に問題が発生した場合、Chatページにモデル設定を手�
   例えば、Backend.AIで生成されたサービスを使用する場合は、
   トークンの生成方法については[トークンの生成](#generating-tokens)セクションを参照してください。
 
-![](../images/LLM_chat_custom_model.png)
+![](../images/LLM_chat_custom_model.webp)
 
 <a id="model-store"></a>
 
@@ -817,7 +817,7 @@ API接続に問題が発生した場合、Chatページにモデル設定を手�
 
 モデルストア（Model Store）は、事前構成されたモデルを閲覧、検索、デプロイできるカードベースのギャラリーを提供します。サイドバーメニューからモデルストアにアクセスできます。
 
-![](../images/model_store_page_v2.png)
+![](../images/model_store_page_v2.webp)
 
 ### モデルの閲覧と検索
 
@@ -855,7 +855,7 @@ API接続に問題が発生した場合、Chatページにモデル設定を手�
 
 モデルカードに README が含まれている場合は、ドロワーの下部に `README.md` カードとしてレンダリングされます。
 
-![=800px](../images/model_card_detail_drawer.png)
+![=800px](../images/model_card_detail_drawer.webp)
 
 ### モデルのデプロイ
 
@@ -869,7 +869,7 @@ API接続に問題が発生した場合、Chatページにモデル設定を手�
 
    モーダルの `デプロイ（Deploy）` ボタンをクリックしてデプロイを開始します。モデルがデプロイされたことを確認する成功トーストが表示され、デプロイ詳細ページに遷移します。
 
-![](../images/model_card_deploy_modal.png)
+![](../images/model_card_deploy_modal.webp)
 
 :::note
 選択したモデルに現在のプロジェクトと互換性のあるプリセットがない場合、ドロワーの

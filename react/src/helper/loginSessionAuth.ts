@@ -34,7 +34,8 @@ import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
 // Only the starting project is needed: the remembered one if it is still a
-// GENERAL project of the user, else the first by name (the header's order).
+// non-model-store project of the user, else the first GENERAL project by name,
+// else the user's personal project.
 const myUserQuery = graphql`
   query loginSessionAuthMyUserQuery(
     $recentProjectName: String!
@@ -61,7 +62,7 @@ const myUserQuery = graphql`
       recentProject: projects(
         filter: {
           isActive: true
-          type: { equals: GENERAL }
+          type: { notEquals: MODEL_STORE }
           name: { equals: $recentProjectName }
         }
         limit: 1
@@ -78,6 +79,22 @@ const myUserQuery = graphql`
       }
       defaultProject: projects(
         filter: { isActive: true, type: { equals: GENERAL } }
+        orderBy: [{ field: NAME, direction: ASC }]
+        limit: 1
+      ) {
+        edges {
+          node {
+            id
+            entityId
+            basicInfo {
+              name
+            }
+          }
+        }
+      }
+      # No GENERAL project: this is the user's personal project (manager 26.9.0+).
+      fallbackProject: projects(
+        filter: { isActive: true, type: { notEquals: MODEL_STORE } }
         orderBy: [{ field: NAME, direction: ASC }]
         limit: 1
       ) {
@@ -322,7 +339,12 @@ export async function connectViaGQL(
   const me = response.myUserV2;
   const projects = _.uniqBy(
     _.map(
-      [...(me.recentProject?.edges ?? []), ...(me.defaultProject?.edges ?? [])],
+      [
+        ...(me.recentProject?.edges ?? []),
+        ...(me.defaultProject?.edges.length
+          ? me.defaultProject.edges
+          : (me.fallbackProject?.edges ?? [])),
+      ],
       ({ node }) => ({ id: node.entityId, name: node.basicInfo.name }),
     ),
     'name',

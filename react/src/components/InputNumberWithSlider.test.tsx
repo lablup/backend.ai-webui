@@ -11,6 +11,7 @@
  live probe is what confirmed the two land on the same pixel.
 */
 import '../../__test__/matchMedia.mock.js';
+import { Form } from '../form-engine';
 import InputNumberWithSlider from './InputNumberWithSlider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -155,5 +156,43 @@ describe('InputNumberWithSlider addons', () => {
     const inputWrapper = screen.getByRole('spinbutton').parentElement;
     // Addons must be InputGroup's own children for it to weld them onto the field.
     expect(after.parentElement).toBe(inputWrapper?.parentElement);
+  });
+});
+
+describe('InputNumberWithSlider status under the input', () => {
+  it('copies the item warning under the input and leaves the item its list and status', async () => {
+    const { container } = render(
+      <Form initialValues={{ size: 1 }}>
+        <Form.Item
+          label="Cluster size"
+          name="size"
+          rules={[
+            {
+              warningOnly: true,
+              validator: async () => Promise.reject('size-one-note'),
+            },
+          ]}
+        >
+          <InputNumberWithSlider min={1} max={7} step={1} />
+        </Form.Item>
+      </Form>,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /increment/i }));
+    await screen.findAllByText('size-one-note');
+    const copy = container.querySelector('.bai-input-slider__explain');
+    expect(copy).toHaveTextContent('size-one-note');
+    expect(copy).toHaveAttribute('aria-hidden', 'true');
+    // In the input's column, not the slider's.
+    const inputColumn = copy!.closest('div:has([role="spinbutton"])');
+    expect(inputColumn!.contains(screen.getByRole('slider'))).toBe(false);
+    // The item keeps its own list (hidden by CSS, read by assistive tech).
+    const item = container.querySelector('.uic-form-item');
+    expect(
+      item?.querySelector(
+        '.uic-form-item__additional > .uic-form-item__explain',
+      ),
+    ).toHaveTextContent('size-one-note');
+    expect(item).toHaveAttribute('data-status', 'warning');
   });
 });

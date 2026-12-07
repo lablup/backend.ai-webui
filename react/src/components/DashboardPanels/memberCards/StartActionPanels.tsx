@@ -51,7 +51,8 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
   return (
     <PanelFrame title={title} icon={icon}>
       <BAIFlex direction="column" align="start" gap="sm">
-        <Text type="supporting" maxLines={2}>
+        {/* Always two lines tall, so every card's button sits at the same height. */}
+        <Text type="supporting" maxLines={2} style={{ minHeight: '2lh' }}>
           {description}
         </Text>
         <Button variant="primary" label={buttonLabel} onClick={onClick} />

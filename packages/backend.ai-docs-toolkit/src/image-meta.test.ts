@@ -5,7 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 
-import { parsePngDimensions, readImageDimensions } from "./image-meta.js";
+import sharp from "sharp";
+
+import {
+  parsePngDimensions,
+  parseWebpDimensions,
+  readImageDimensions,
+} from "./image-meta.js";
 
 /** Build a minimal valid PNG with the given dimensions (RGB, 8-bit). */
 function makePng(width: number, height: number): Buffer {
@@ -103,6 +109,58 @@ test("readImageDimensions — returns null on a non-PNG file (no throw)", () => 
     const file = path.join(dir, "garbage.png");
     fs.writeFileSync(file, Buffer.from("not a png at all, just random text"));
     assert.equal(readImageDimensions(file), null);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+async function webp(
+  width: number,
+  height: number,
+  options: sharp.WebpOptions,
+  channels: 3 | 4 = 3,
+): Promise<Buffer> {
+  return sharp({
+    create: {
+      width,
+      height,
+      channels,
+      background: { r: 51, g: 102, b: 204, alpha: 0.5 },
+    },
+  })
+    .webp(options)
+    .toBuffer();
+}
+
+test("parseWebpDimensions — reads a lossless (VP8L) header", async () => {
+  const buf = await webp(321, 123, { lossless: true });
+  assert.equal(buf.toString("ascii", 12, 16), "VP8L");
+  assert.deepEqual(parseWebpDimensions(buf), { width: 321, height: 123 });
+});
+
+test("parseWebpDimensions — reads a lossy (VP8) header", async () => {
+  const buf = await webp(640, 48, { quality: 80 });
+  assert.equal(buf.toString("ascii", 12, 16), "VP8 ");
+  assert.deepEqual(parseWebpDimensions(buf), { width: 640, height: 48 });
+});
+
+test("parseWebpDimensions — reads an extended (VP8X) header", async () => {
+  const buf = await webp(200, 100, { quality: 80 }, 4);
+  assert.equal(buf.toString("ascii", 12, 16), "VP8X");
+  assert.deepEqual(parseWebpDimensions(buf), { width: 200, height: 100 });
+});
+
+test("parseWebpDimensions — returns null for a PNG or a short buffer", () => {
+  assert.equal(parseWebpDimensions(makePng(10, 10)), null);
+  assert.equal(parseWebpDimensions(Buffer.from("RIFF")), null);
+});
+
+test("readImageDimensions — reads a WebP file", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "image-meta-"));
+  try {
+    const file = path.join(dir, "x.webp");
+    fs.writeFileSync(file, await webp(2880, 1620, { lossless: true }));
+    assert.deepEqual(readImageDimensions(file), { width: 2880, height: 1620 });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

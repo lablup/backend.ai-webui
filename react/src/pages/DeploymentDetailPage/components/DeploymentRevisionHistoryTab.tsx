@@ -11,10 +11,15 @@ import {
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
 import { App } from '../../../app-shim';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import FolderLink from '../../../components/FolderLink';
 import { convertToOrderBy } from '../../../helper';
-import { useCurrentDomain, useSuspendedBackendaiClient } from '../../../hooks';
+import { buildPath } from '../../../helper/pathBuilder';
+import {
+  useCurrentDomain,
+  useSuspendedBackendaiClient,
+  useWebUINavigate,
+} from '../../../hooks';
+import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import DeploymentAddRevisionModal from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
@@ -55,6 +60,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import {
+  BookmarkPlus,
   CirclePlay,
   CopyPlusIcon,
   GitCompareArrows,
@@ -70,6 +76,7 @@ import {
   useQueryStates,
 } from 'nuqs';
 import React, { Suspense, useEffect, useState, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -201,6 +208,8 @@ const DeploymentRevisionHistoryTab: React.FC<
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
+  const webuiNavigate = useWebUINavigate();
+  const currentUserRole = useCurrentUserRole();
   const [isPending, startTransition] = useTransition();
   const [rollingBackRevisionId, setRollingBackRevisionId] = useState<
     string | null
@@ -489,6 +498,17 @@ const DeploymentRevisionHistoryTab: React.FC<
           ? t('deployment.ApplyDisabledWhileRollingBack')
           : undefined;
 
+  // The drawer also blocks Apply while any rollback runs, not only this revision's.
+  const drawerApplyDisabledReason = drawerRevision
+    ? (applyDisabledReasonOf(
+        drawerRevision.frgmt.fieldId,
+        drawerRevision.frgmt.id,
+      ) ??
+      (rollingBackRevisionId
+        ? t('deployment.ApplyDisabledWhileRollingBack')
+        : undefined))
+    : undefined;
+
   const currentRevision = listData?.currentRevision;
 
   // The compared pair lives in the URL (rvCompare=<left>,<right>), so a link reopens it.
@@ -621,6 +641,29 @@ const DeploymentRevisionHistoryTab: React.FC<
                   setSourceRevisionFrgmt(record);
                 },
               },
+              // Creating a preset is superadmin-only on the manager
+              // (`adminCreateDeploymentRevisionPreset`), as is its page.
+              ...(currentUserRole === 'superadmin'
+                ? [
+                    {
+                      key: 'createPreset',
+                      title: t('deployment.CreatePresetFromThis'),
+                      icon: <BookmarkPlus size={token('--font-size-base')} />,
+                      showInMenu: 'always' as const,
+                      onClick: () => {
+                        webuiNavigate({
+                          pathname: buildPath(
+                            'admin',
+                            'deployments/deployment-presets/new',
+                          ),
+                          search: new URLSearchParams({
+                            sourceRevisionId: record.fieldId,
+                          }).toString(),
+                        });
+                      },
+                    },
+                  ]
+                : []),
             ]}
           />
         );
@@ -814,15 +857,8 @@ const DeploymentRevisionHistoryTab: React.FC<
           extra={
             drawerRevision ? (
               <ButtonGroup label={t('general.Control')}>
-                {/* QA2-B-2: the RENDER-PROP form of the popconfirm, not the
-                    element form. Astryx welds a ButtonGroup's members with
-                    `:first-child` / `IS_LAST_ITEM` CSS on the button element,
-                    so a member must be a DIRECT child of the group — and
-                    `Popover`'s element form wraps its trigger in an
-                    `inline-flex` anchor div, which made Apply `:first-child`
-                    of the WRAPPER and left it with a full pill next to the
-                    menu's `0 8px 8px 0`. The render prop hands the trigger
-                    wiring to the button itself and emits no wrapper. */}
+                {/* Render-prop form: a ButtonGroup member must be the button
+                    itself, and the element form wraps it in an anchor div. */}
                 <BAIPopconfirm
                   title={t('deployment.ApplyRevision')}
                   description={t('deployment.ApplyConfirm', {
@@ -839,15 +875,14 @@ const DeploymentRevisionHistoryTab: React.FC<
                   {(triggerProps) => (
                     <Button
                       {...triggerProps}
-                      variant="primary"
+                      // A disabled primary keeps its orange fill; a disabled secondary does not.
+                      variant={
+                        drawerApplyDisabledReason ? 'secondary' : 'primary'
+                      }
                       icon={<CirclePlay size="1em" />}
                       label={t('deployment.Apply')}
-                      isDisabled={
-                        drawerRevision.status === 'current' ||
-                        drawerRevision.status === 'deploying' ||
-                        isDeploymentInStoppedCategory(deploymentStatus) ||
-                        !!rollingBackRevisionId
-                      }
+                      isDisabled={!!drawerApplyDisabledReason}
+                      tooltip={drawerApplyDisabledReason}
                     />
                   )}
                 </BAIPopconfirm>
@@ -859,7 +894,10 @@ const DeploymentRevisionHistoryTab: React.FC<
                     label: t('button.More'),
                     icon: <EllipsisVertical size="1em" />,
                     isIconOnly: true,
-                    variant: 'primary',
+                    // Next to a blocked Apply the group drops to default colors.
+                    variant: drawerApplyDisabledReason
+                      ? 'secondary'
+                      : 'primary',
                     isDisabled: isDeploymentInStoppedCategory(deploymentStatus),
                   }}
                   hasChevron={false}
@@ -992,7 +1030,9 @@ const DeploymentRevisionHistoryTab: React.FC<
       />
       {comparedIds.length === 2 ? (
         // A failed pair leaves the URL, so the same pair can be opened again.
-        <ErrorBoundaryWithNullFallback
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
           key={comparedIds.join(',')}
           onError={closeCompare}
         >
@@ -1017,7 +1057,7 @@ const DeploymentRevisionHistoryTab: React.FC<
               onClose={closeCompare}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       ) : null}
       {/* Local Suspense around the lazily-mounted modal so its lazy form
           selects (preset / vfolder / runtime variant `useLazyLoadQuery`)

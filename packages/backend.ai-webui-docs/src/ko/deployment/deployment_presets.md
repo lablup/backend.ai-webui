@@ -4,7 +4,7 @@
 
 **배포 프리셋(Deployment Preset)** 은 이미지, 런타임, 자원 슬롯, 클러스터 모드, 환경 변수, 시작 명령, 복제본 수, 공개 여부 등 모델 배포에 필요한 기본 설정을 하나의 묶음으로 관리하는 관리자 정의 템플릿입니다. 최종 사용자가 스토리지 폴더에서 모델을 배포할 때 이 프리셋을 적용할 수 있으며, 관리자는 *vLLM-GPU-Large*, *SGLang-CPU-Small* 과 같이 조직이 검증한 배포 구성을 제공할 수 있습니다. 사용자는 모든 고급 옵션을 직접 입력하지 않고도 모델을 빠르게 배포할 수 있습니다.
 
-![](../images/deployment_preset_list.png)
+![](../images/deployment_preset_list.webp)
 
 :::info
 이 페이지는 배포 프리셋의 생성, 수정, 삭제 권한이 관리자에게만 있기 때문에 **관리** 섹션에 위치합니다. 최종 사용자는 프리셋을 직접 관리할 수는 없지만, 프로젝트에 게시된 프리셋을 모델 배포 시 **적용**할 수 있습니다. 이 페이지는 두 부분으로 구성되어 있으며, [배포 프리셋 관리](#managing-deployment-presets)는 관리자 워크플로우를, [모델을 배포할 때 프리셋 사용하기](#using-a-preset-when-deploying-a-model)는 최종 사용자 워크플로우를 설명합니다. 프리셋을 활용한 리비전 생성에 대한 자세한 내용은 [배포](#model-serving) 페이지도 함께 참고하세요.
@@ -40,7 +40,7 @@
 
 배포 프리셋을 생성, 수정, 삭제할 수 있는 사용자는 관리자뿐입니다. 관리자는 `/admin/deployments` 주소의 관리자 배포 페이지에서 **배포 프리셋** 탭을 열어 프리셋을 관리합니다.
 
-![](../images/admin_deployment_preset_list.png)
+![](../images/admin_deployment_preset_list.webp)
 
 목록 화면에는 각 프리셋의 이름, 런타임, 이미지, 정렬 순위, 주요 자원 필드와 함께 **수정일(Modified)** 열이 기본적으로 표시됩니다. 관리자는 이 화면에서 다음을 수행할 수 있습니다.
 
@@ -111,9 +111,9 @@
       **헬스 체크 활성화** 토글은 vLLM 및 SGLang의 고급 모드(Advanced Mode)에도 동일하게 적용됩니다.
       :::
 
-   ![=800px](../images/deployment_preset_create_modal.png)
+   ![=800px](../images/deployment_preset_create_modal.webp)
 
-   ![=768px](../images/deployment_preset_service_configuration.png)
+   ![=768px](../images/deployment_preset_service_configuration.webp)
 
 3. **검토** 단계에서 요약 내용을 확인한 뒤 `생성`을 클릭하여 저장합니다. 성공 알림이 표시됩니다.
 
@@ -141,7 +141,7 @@
 
    **런타임** 항목은 프리셋을 생성할 때뿐 아니라 **수정할 때도** 표시됩니다. 두 경우 모두 1단계에서 런타임을 변경할 수 있으므로, 저장하기 전에 이 항목에서 프리셋이 사용할 런타임을 확인하세요.
 
-![=800px](../images/deployment_preset_review_step.png)
+![=800px](../images/deployment_preset_review_step.webp)
 
 ### 배포 프리셋 수정
 
@@ -149,7 +149,7 @@
 2. `/admin/deployments/deployment-presets/{presetId}/edit` 주소의 프리셋 작성 화면이 현재 값으로 채워진 상태로 열립니다. 단계와 섹션 구성은 생성 흐름과 동일하며, vLLM 및 SGLang 런타임의 **런타임 파라미터** 섹션도 포함됩니다.
 3. 필요한 값을 수정한 뒤 **검토** 단계에서 요약 내용(**런타임** 항목 포함)을 확인하고 `저장`을 클릭하여 변경 사항을 반영합니다.
 
-![](../images/deployment_preset_edit_wizard.png)
+![](../images/deployment_preset_edit_wizard.webp)
 
 프리셋을 수정하면 **이후** 생성되는 배포의 기본값만 변경됩니다. 이미 해당 프리셋으로 생성된 기존 배포에는 영향을 주지 않습니다.
 
@@ -171,7 +171,7 @@
 
 **관리자 배포** 페이지(`/admin/deployments`)의 **런타임 파라미터** 탭에서는 런타임이 제공하는 개별 파라미터를 정의합니다. 각 항목은 파라미터 하나를 설명하며, 컨테이너에 전달될 키, 값 유형, 기본값, 그리고 화면에 표시되는 방식을 담습니다. 이렇게 정의한 항목들이 모여, 사용자가 배포 리비전을 추가할 때 입력하는 **런타임 파라미터** 탭을 구성합니다(배포 페이지의 [런타임 파라미터](#runtime-parameters) 참고).
 
-![](../images/runtime_variant_preset_list.png)
+![](../images/runtime_variant_preset_list.webp)
 
 표 위에는 속성 필터(**이름**, **런타임**)와 새로 고침 버튼, **파라미터 생성** 버튼이 있습니다. **런타임** 값은 ID를 직접 입력하는 대신 이 서버에 정의된 런타임 목록에서 선택하며, 적용된 필터 태그에는 런타임 이름이 표시됩니다. 기본으로 표시되는 컬럼은 다음과 같습니다.
 
@@ -192,7 +192,7 @@
 
 표 위의 **파라미터 생성** 버튼을 클릭하면 **파라미터 생성** 모달이 열리고, 행의 편집 버튼을 클릭하면 현재 값이 채워진 **파라미터 편집** 모달이 열립니다. 이미 생성된 파라미터의 런타임은 변경할 수 없습니다.
 
-![=720px](../images/deployment_create_parameter_modal.png)
+![=720px](../images/deployment_create_parameter_modal.webp)
 
 모달에는 다음 필드가 나타나는 순서대로 표시됩니다.
 
@@ -238,7 +238,7 @@ API 등으로 서로 맞지 않는 컨트롤과 값 유형이 저장된 파라�
 2. VFolder Deploy 모달이 열리고 현재 프로젝트에서 사용 가능한 배포 프리셋이 나열됩니다.
 3. 프리셋 행을 클릭하면 **배포 프리셋 상세** 화면이 열립니다. 이 화면에는 프리셋이 적용될 모든 필드(이미지, 런타임, 자원, 클러스터 모드, 복제본 수, 공개 여부 등)가 표시됩니다.
 
-   ![](../images/vfolder_deploy_preset_detail.png)
+   ![](../images/vfolder_deploy_preset_detail.webp)
 
 4. 상세 화면에서 다음 두 가지 방법 중 하나를 선택합니다.
 
@@ -266,7 +266,7 @@ API 등으로 서로 맞지 않는 컨트롤과 값 유형이 저장된 파라�
 
 사용자용 프리셋 목록과 관리자용 프리셋 목록 모두 **클릭 가능한 태그 칩**을 지원합니다. 클릭한 태그를 공유하는 프리셋만 표시되도록 목록이 필터링됩니다.
 
-![](../images/deployment_preset_tag_filter.png)
+![](../images/deployment_preset_tag_filter.webp)
 
 1. 필터링하려는 태그가 표시된 프리셋 행을 찾습니다.
 2. 해당 행의 태그 칩을 클릭합니다.

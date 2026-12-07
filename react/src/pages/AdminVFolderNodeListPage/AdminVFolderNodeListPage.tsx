@@ -8,7 +8,7 @@ import type {
   VFolderFilter,
   VFolderOrderBy,
 } from '../../__generated__/AdminVFolderNodeListPageQuery.graphql';
-import { AstryxAdminTheme } from '../../astryx-theme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import DeleteForeverVFolderModalV2 from '../../components/DeleteForeverVFolderModalV2';
@@ -99,6 +99,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
   'use memo';
 
   const { t } = useTranslation();
+  const { admin } = useWebUIThemes();
   const isLabelable = useIsLabelableEntityType('vfolder');
   const loginConfig = useEffectiveLoginConfig();
 
@@ -242,9 +243,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
     );
 
   return (
-    // ADMIN page: nested admin accent — the Astryx counterpart of
-    // `ThemeAdminProvider` (mode is re-passed explicitly inside).
-    <AstryxAdminTheme>
+    <WebUIThemeProvider theme={admin}>
       <VStack align="stretch" gap={5} {...props}>
         <BAICard
           // ORIGINAL FIDELITY: the card header carries only the title on
@@ -633,7 +632,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
           }}
         />
       </VStack>
-    </AstryxAdminTheme>
+    </WebUIThemeProvider>
   );
 };
 

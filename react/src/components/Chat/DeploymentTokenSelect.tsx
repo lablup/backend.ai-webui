@@ -7,6 +7,10 @@ import type {
   DeploymentTokenSelectQuery$data,
 } from '../../__generated__/DeploymentTokenSelectQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
+import { buildPath } from '../../helper/pathBuilder';
+import { useSuspendedBackendaiClient } from '../../hooks';
+import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import WebUILink from '../WebUILink';
 import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
@@ -28,12 +32,10 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// PILOT-DECISION: the antd `SelectProps` extension is gone — this component
-// never used more than `value`/`onChange`/`style`/`disabled` from it (grepped
-// call sites: CustomModelForm, DeploymentSettingModal). Astryx `Selector`'s
-// own contract (required string `value`, `onChange(value)`) replaces it.
 interface DeploymentTokenSelectProps {
   deploymentId?: string | null;
+  /** The page's project; a deployment of another project links to its own. */
+  currentProjectId?: string | null;
   value?: string;
   onChange?: (value: string) => void;
   style?: CSSProperties;
@@ -56,10 +58,7 @@ function getValidTokenOptions(
         token: item.token ?? '',
         createdAt: item.createdAt,
         issued: dayjs(item.createdAt),
-        // A null `expiresAt` means the token never expires — this mirrors the
-        // deployment's Access Tokens table (which shows "No expiration"). Read
-        // the same Strawberry `accessTokens` connection as that page so both
-        // surfaces agree on each token's expiry (FR-3341).
+        // A null `expiresAt` means the token never expires (FR-3341).
         expires: item.expiresAt ? dayjs(item.expiresAt) : null,
       }))
       // Hide only tokens that have already expired. Never-expiring tokens
@@ -72,7 +71,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
   DeploymentTokenSelectProps & {
     deploymentId: string;
   }
-> = ({ deploymentId, style, loading, ...props }) => {
+> = ({ deploymentId, currentProjectId, style, loading, ...props }) => {
   'use memo';
   const { t } = useTranslation();
   const [controllableValue, setControllableValue] =
@@ -81,6 +80,9 @@ const DeploymentTokenSelectWithQuery: React.FC<
     graphql`
       query DeploymentTokenSelectQuery($deploymentId: ID!, $limit: Int!) {
         deployment(id: $deploymentId) @catch {
+          metadata {
+            projectId
+          }
           # Expiry is filtered client-side: DateTimeFilter cannot match a NULL
           # expiresAt, so an after-filter would drop never-expiring tokens.
           accessTokens(
@@ -100,26 +102,40 @@ const DeploymentTokenSelectWithQuery: React.FC<
       }
     `,
     {
-      // `deploymentId` is the ModelDeployment's local UUID; the Strawberry
-      // `deployment(id:)` field takes the global Relay ID. This component only
-      // mounts with a non-empty deploymentId (the outer DeploymentTokenSelect
-      // renders a plain Input otherwise), so no client-skip guard is needed.
+      // `deployment(id:)` takes the global ID; this component mounts only with a deploymentId.
       deploymentId: toGlobalId('ModelDeployment', deploymentId),
       limit: CATALOG_FETCH_LIMIT,
     },
-    // Refetch on mount so returning from token creation (e.g. via the Access
-    // Token Settings shortcut) does not render a stale cached list. This reads
-    // the same `accessTokens` connection the create-token flow writes to, so a
-    // freshly created token shows up here too.
+    // Refetch on mount so a token created through the settings link shows up.
     { fetchPolicy: 'store-and-network' },
   );
 
-  // Expired tokens are hidden (there are often many). Label each valid option
-  // with a short token-tail chip — the differing end of the JWT, so the user can
-  // match it against a token they hold; raw strings are otherwise
-  // indistinguishable after truncation since they share the eyJhbGci… header —
-  // plus its expiry date. The full issued → expiry timestamps show on hover as a
-  // native tooltip (FR-3341).
+  const baiClient = useSuspendedBackendaiClient();
+  const routeScope = useRouteScope();
+  const buildProjectPath = useProjectPath();
+  const { accessibleProjects, personalProject } = useAccessibleProjects();
+  // Same detail page as DeploymentSelect's info button: the admin console's
+  // (superadmin-only) or the deployment's own project's.
+  const feature = `deployments/${deploymentId}`;
+  const deploymentProjectId = deployment.ok
+    ? deployment.value?.metadata.projectId
+    : undefined;
+  const targetProject = deploymentProjectId
+    ? [...(accessibleProjects ?? []), personalProject].find(
+        (p) => p?.id === deploymentProjectId,
+      )
+    : undefined;
+  const tokenSettingsPath =
+    baiClient.is_superadmin &&
+    (routeScope === 'admin' || (!!deploymentProjectId && !targetProject))
+      ? buildPath('admin', feature)
+      : targetProject?.name && targetProject.id !== currentProjectId
+        ? buildPath('project', feature, targetProject.name)
+        : buildProjectPath(feature, {
+            scope: routeScope === 'admin' ? 'project' : undefined,
+          });
+
+  // Tokens share the eyJhbGci… header, so options show the differing tail.
   const validTokens = getValidTokenOptions(deployment);
   const noExpirationLabel = t('deployment.accessToken.NoExpiration');
   // `label` stays the plain searchable text; the rich row is `optionRender`.
@@ -144,9 +160,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
     );
   };
 
-  // Default to the most recent valid token (latest created_at) when the field
-  // is still empty. Applied once when tokens load; if the user clears the
-  // selection it is not re-applied.
+  // Default once to the newest valid token; a cleared selection is not refilled.
   const latestValidToken = maxBy(validTokens, 'createdAt')?.token;
   const applyDefaultToken = useEffectEvent(() => {
     if (!controllableValue && latestValidToken) {
@@ -157,19 +171,13 @@ const DeploymentTokenSelectWithQuery: React.FC<
     applyDefaultToken();
   }, [latestValidToken]);
 
-  // Always render the Select (empty placeholder when there is no valid token)
-  // with a compact link beside it to create a token in the deployment's Access
-  // Tokens — a convenient shortcut shown regardless of whether tokens exist.
   return (
     <BAIFlex gap="xs" align="center">
       <BAISelect
         showSearch={false}
         aria-label={t('chatui.SelectToken')}
         placeholder={t('chatui.SelectToken')}
-        // Fixed width so the token field looks the same across panel sizes
-        // instead of following CustomModelForm's responsive 100%/200px width,
-        // while still shrinking to fit narrow screens (maxWidth + minWidth 0).
-        style={{ ...style, width: 220, minWidth: 0 }}
+        style={style}
         options={selectOptions}
         optionRender={({ data }) => renderTokenOption(data)}
         value={controllableValue || undefined}
@@ -178,7 +186,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
         loading={loading}
       />
       <WebUILink
-        to={`/deployments/${deploymentId}#access-tokens`}
+        to={`${tokenSettingsPath}#access-tokens`}
         aria-label={t('deployment.AccessTokenSettings')}
         style={{ flexShrink: 0, display: 'inline-flex' }}
       >

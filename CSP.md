@@ -42,6 +42,8 @@ are subtle, so the exact policy and the reasons for every token are recorded her
    `https://*.DOMAIN wss://*.DOMAIN` when services live on subdomains of one domain. These
    bounded wildcards are exactly what keeps `style-src 'unsafe-inline'` acceptable — a
    CSS-exfil attacker can still only reach *your own* infra, never an external collector.
+   The one external host is `https://webui.docs.backend.ai` in `connect-src` and
+   `frame-src`: Lablup's static public user manual (see the `connect-src` rationale below).
 5. **Always template both http(s) AND ws(s) variants** of the manager and app-proxy origins
    in `connect-src`. A host-only entry does not cover the websocket scheme.
 6. **The policy MUST be delivered as an HTTP `Content-Security-Policy` header**, not a
@@ -58,7 +60,7 @@ are subtle, so the exact policy and the reasons for every token are recorded her
 Single-line HTTP header value (substitute the `<...>` origins per deployment):
 
 ```
-default-src 'self'; script-src 'self' 'nonce-{{nonce}}' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: <BACKEND>; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' <BACKEND> <BACKEND_WS>; frame-src 'self' <APP_PROXY> https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' <MANAGER_API>; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
+default-src 'self'; script-src 'self' 'nonce-{{nonce}}' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: <BACKEND>; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' <BACKEND> <BACKEND_WS> https://webui.docs.backend.ai; frame-src 'self' <APP_PROXY> https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' <MANAGER_API>; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
 ```
 
 `<BACKEND>` / `<BACKEND_WS>` is the **deployment-scoped wildcard (or enumerated list)** that
@@ -96,7 +98,7 @@ upgraded to https. The backend host uses a **`:*` port wildcard** so storage-pro
 (`:6021`) and any other service port on that host pass without enumeration:
 
 ```
-default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'
+default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'
 ```
 
 Note: `serve.json` `headers` deliver the policy as a real HTTP header (so `frame-ancestors`
@@ -181,7 +183,9 @@ directive is deliberately omitted (adding `'none'` would break all of these).
 DOMPurify sinks could attempt CSS-based exfil (attribute selectors + `background: url()`) or
 clickjacking overlays. This is contained because (a) `script-src` stays nonce+strict-dynamic
 (no JS injection), (b) `img-src`/`connect-src`/`font-src` are origin-restricted with no
-external host (no remote CSS-exfil sink), and (c) `frame-ancestors 'self'` blocks framing.
+external host an attacker controls (the one external `connect-src` host is Lablup's static
+docs site, and CSS cannot issue `connect-src` requests at all), and (c) `frame-ancestors
+'self'` blocks framing.
 **Invariant:** never add an external host to `img-src`/`font-src`/`connect-src` without
 re-evaluating CSS exfil.
 
@@ -209,7 +213,7 @@ future antd/icon-font upgrade inlining a base64 woff; data: fonts are not an XSS
 instantiates via a `blob:` URL (used by `BAICodeEditor`, `VFolderTextFileEditorModal`,
 `ThemeJsonConfigModal`). No app-authored `new Worker`/`SharedWorker` exists.
 
-### `connect-src 'self' <BACKEND> <BACKEND_WS>`
+### `connect-src 'self' <BACKEND> <BACKEND_WS> https://webui.docs.backend.ai`
 
 The primary exfil boundary, and the directive most exposed to Backend.AI's dynamic topology.
 It must cover **every** backend service the app talks to, which is more than just the manager:
@@ -238,6 +242,19 @@ single-host backend (the `:*` admits `:6021`, `:8090`, … on that one host) or
 (`https:`), apex, or registrable-suffix wildcard** — that would gut the exfil boundary that
 makes `style-src 'unsafe-inline'` acceptable. No Sentry/analytics/CDN/external font origins
 are needed (grep returns zero).
+
+`https://webui.docs.backend.ai` is the one external host, re-evaluated against the CSS-exfil
+invariant above:
+
+- **What reads it**: the WebUI Assistant fetches the user manual's `search-index.json` and
+  `<slug>.md` pages from it (`react/src/components/WebUIAssistant/hostedManual.ts`, ADR 0045).
+- **Why it is not an exfil sink**: CSS `url()` loads are governed by `img-src` / `font-src`,
+  not `connect-src`, so injected styles cannot reach this host; only script (`fetch`) can,
+  and scripts stay nonce-strict. The host is Lablup's static public docs site, already
+  trusted in `frame-src` for the help drawer, and the Assistant's requests carry no
+  credentials.
+- **Optional**: a deployment that omits it loses only the Assistant's manual search; the
+  Assistant still answers without manual excerpts.
 
 ### `frame-src 'self' https://webui.docs.backend.ai`
 
@@ -344,7 +361,7 @@ with antd-style; see above.)
          "headers": [
            {
              "key": "Content-Security-Policy",
-             "value": "default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'"
+             "value": "default-src 'self'; script-src 'self' 'nonce-csptest123' 'strict-dynamic' 'wasm-unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://10.122.10.215:* https://apphub.v7.backend.ai; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' http://10.122.10.215:* ws://10.122.10.215:* https://apphub.v7.backend.ai wss://apphub.v7.backend.ai https://*.apphub.v7.backend.ai wss://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-src 'self' http://10.122.10.215:* https://apphub.v7.backend.ai https://*.apphub.v7.backend.ai https://webui.docs.backend.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self' http://10.122.10.215:*; object-src 'none'; manifest-src 'self'"
            }
          ]
        }

@@ -35,6 +35,8 @@ export default defineConfig({
       // Mirror the `src/` baseUrl import in tsconfig.json so
       // `import 'src/hooks/foo'` resolves under Vitest too.
       { find: /^src\//, replacement: reactSrc + '/' },
+      // Same as vite.config.ts, so tests run the module the build ships.
+      { find: /^react-relay$/, replacement: 'react-relay/hooks' },
       // `backend.ai-client` is mocked in tests (see __test__/backendAiClient.mock.js).
       {
         find: /^backend\.ai-client$/,

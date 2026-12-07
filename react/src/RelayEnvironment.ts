@@ -2,10 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { manipulateGraphQLQueryWithClientDirectives } from './helper/graphql-transformer';
+import { transformQueryWithClientDirectives } from './helper/graphqlClientDirectives';
 import type { BackendAIClient } from './hooks';
-import { GraphQLFormattedError } from 'graphql';
-import { createClient } from 'graphql-sse';
+import type { GraphQLFormattedError } from 'graphql';
+import type { Client as SSEClient } from 'graphql-sse';
 import {
   Environment,
   Network,
@@ -82,7 +82,7 @@ export function createFetchFn(
     const client = await getClient();
     if (!client) return {};
 
-    const transformedQuery = manipulateGraphQLQueryWithClientDirectives(
+    const transformedQuery = await transformQueryWithClientDirectives(
       request.text || '',
       variables,
       (version) => isNotCompatibleWith(client, version),
@@ -146,24 +146,34 @@ export function createFetchFn(
 
 const fetchFn = createFetchFn(waitForBAIClient);
 
-const subscriptionsClient = createClient({
-  url: getSubscriptionEndpoint,
-  headers: () => {
-    const sessionId: string | undefined =
-      // @ts-ignore
-      globalThis.backendaiclient?._loginSessionId;
-    const headers: Record<string, string> = {};
-    if (sessionId) {
-      headers['X-BackendAI-SessionID'] = sessionId;
-    }
-    return headers;
-  },
-  retryAttempts: 3,
-  retry: async () => {
-    // Wait and retry on connection failure
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  },
-});
+// Created on the first subscription; the login page never needs it.
+let subscriptionsClient: Promise<SSEClient> | undefined;
+const getSubscriptionsClient = () =>
+  (subscriptionsClient ??= import('graphql-sse')
+    .then(({ createClient }) =>
+      createClient({
+        url: getSubscriptionEndpoint,
+        headers: () => {
+          const sessionId: string | undefined =
+            // @ts-ignore
+            globalThis.backendaiclient?._loginSessionId;
+          const headers: Record<string, string> = {};
+          if (sessionId) {
+            headers['X-BackendAI-SessionID'] = sessionId;
+          }
+          return headers;
+        },
+        retryAttempts: 3,
+        retry: async () => {
+          // Wait and retry on connection failure
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        },
+      }),
+    )
+    .catch((error: unknown) => {
+      subscriptionsClient = undefined;
+      throw error;
+    }));
 
 function fetchForSubscribe(
   operation: RequestParameters,
@@ -173,20 +183,35 @@ function fetchForSubscribe(
     if (!operation.text) {
       return sink.error(new Error('Operation text cannot be empty'));
     }
-    const transformedOperation = manipulateGraphQLQueryWithClientDirectives(
-      operation.text || '',
-      variables,
-      isNotCompatibleWithVersion,
-    );
-
-    return subscriptionsClient.subscribe(
-      {
-        operationName: operation.name,
-        query: transformedOperation,
+    let isDisposed = false;
+    let unsubscribe: (() => void) | undefined;
+    Promise.all([
+      transformQueryWithClientDirectives(
+        operation.text,
         variables,
+        isNotCompatibleWithVersion,
+      ),
+      getSubscriptionsClient(),
+    ]).then(
+      ([transformedOperation, client]) => {
+        if (isDisposed) return;
+        unsubscribe = client.subscribe(
+          {
+            operationName: operation.name,
+            query: transformedOperation,
+            variables,
+          },
+          sink as Parameters<SSEClient['subscribe']>[1],
+        );
       },
-      sink as Parameters<typeof subscriptionsClient.subscribe>[1],
+      (error: unknown) => {
+        if (!isDisposed) sink.error(error as Error);
+      },
     );
+    return () => {
+      isDisposed = true;
+      unsubscribe?.();
+    };
   });
 }
 

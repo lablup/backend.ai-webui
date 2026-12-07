@@ -1,4 +1,10 @@
-import { base, bailinkEllipsisRestriction, react } from 'eslint-config-bai';
+import {
+  base,
+  bailinkEllipsisRestriction,
+  iconGlyphRestrictions,
+  nullFallbackErrorBoundaryRestrictions,
+  react,
+} from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
@@ -131,6 +137,18 @@ const restrictedImportPaths = [
   ...formControlImportBans,
 ];
 
+const restrictedSyntax = [
+  {
+    selector: "JSXOpeningElement[name.name='style']",
+    message:
+      'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
+  },
+  ...astryxDynamicImportBan,
+  ...posthogDynamicImportBan,
+  bailinkEllipsisRestriction,
+  ...nullFallbackErrorBoundaryRestrictions,
+];
+
 export default [
   ...base,
   ...react,
@@ -176,16 +194,27 @@ export default [
       // at. Values that must vary at runtime go through CSS custom properties
       // set inline or via `element.style.setProperty` (CSSOM writes are not
       // intercepted by CSP).
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
+    },
+  },
+
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/astryx-theme/built/**',
+      '**/*.test.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/*.stories.*',
+      '**/*.doc.ts',
+    ],
+    rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "JSXOpeningElement[name.name='style']",
-          message:
-            'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
-        },
-        ...astryxDynamicImportBan,
-        ...posthogDynamicImportBan,
-        bailinkEllipsisRestriction,
+        ...restrictedSyntax,
+        ...iconGlyphRestrictions,
       ],
     },
   },
@@ -217,6 +246,8 @@ export default [
   //                                                                (FR-3415)
   //   admin-dashboard    -> AdminDashboardPage + DashboardPanels/** (#10583;
   //                         the project admin variant takes its URL project)
+  //   admin-chat         -> ChatPage + Chat/** (the project admin variant
+  //                         takes its URL project)
   // NOTE: this block redeclares `no-restricted-imports`, which REPLACES the
   // global options above for these files, so the global paths/patterns are
   // repeated here (patterns must be all-strings or all-objects, hence the
@@ -225,8 +256,9 @@ export default [
   // the sanctioned page-level ambient reader (see the ADR).
   {
     files: [
-      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage}/**',
+      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
       'src/components/DashboardPanels/**',
+      'src/components/Chat/**',
     ],
     rules: {
       'no-restricted-imports': [

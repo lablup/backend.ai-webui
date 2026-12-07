@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { AstryxAdminTheme } from '../../astryx-theme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import { useBackToUserView } from '../../hooks/useBackToUserView';
 import { useRouteAccessDecision } from '../../hooks/useRouteAccess';
 import { isUserViewPath, useCurrentMenuKey } from '../../hooks/useRouteScope';
@@ -35,6 +35,7 @@ const WebUISiderNavigation: React.FC<WebUISiderNavigationProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
+  const { admin } = useWebUIThemes();
   const location = useLocation();
   // Scope-aware current menu key (route handle), correct under the
   // `/project/:name/<feature>` and `/admin/<feature>` URL shapes where the
@@ -140,9 +141,7 @@ const WebUISiderNavigation: React.FC<WebUISiderNavigationProps> = ({
         />
       )}
       {(isProjectAdminView || isSystemAdminView) && (
-        // `AstryxAdminTheme` re-passes `mode`: a nested `<Theme>` otherwise
-        // falls back to `system` (MAPPING §5).
-        <AstryxAdminTheme>
+        <WebUIThemeProvider theme={admin}>
           {/* System admin pages are left from the user menu only. */}
           {isProjectAdminView &&
             renderAdminHeader(t('webui.menu.ProjectSettings'))}
@@ -153,7 +152,7 @@ const WebUISiderNavigation: React.FC<WebUISiderNavigationProps> = ({
               isProjectAdminView ? groupedProjectAdminMenu : groupedAdminMenu
             }
           />
-        </AstryxAdminTheme>
+        </WebUIThemeProvider>
       )}
     </>
   );

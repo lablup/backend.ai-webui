@@ -41,6 +41,8 @@ import PreStartActionsFormList from '../../../components/ModelServiceFormItems/P
 import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import RuntimeParameterFormSection, {
   RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
+  type RuntimeCustomParamValues,
   type RuntimeParameterValues,
 } from '../../../components/RuntimeParameterFormSection';
 import ResourceAllocationFormItems, {
@@ -63,10 +65,16 @@ import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
 } from '../../../helper/parseModelDefinitionYaml';
+import {
+  getExtraArgsEnvName,
+  mergeExtraArgsEnv,
+  splitExtraArgsEnv,
+} from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useRouteScope } from '../../../hooks/useRouteScope';
 import {
   buildRuntimeVariantPresetValues,
   type RuntimeParameterGroup,
@@ -172,7 +180,13 @@ export type FormValues = ImageEnvironmentFormInput &
     environ: EnvVarFormListValue[];
     /** Runtime-variant preset values, registered by RuntimeParameterFormSection. */
     runtimeParams?: RuntimeParameterValues;
+    /** Custom argument values keyed by row id, registered by the same section. */
+    runtimeCustomParams?: RuntimeCustomParamValues;
   };
+
+const PRESET_MODE_MODAL_WIDTH = 800;
+const CUSTOM_MODE_MODAL_WIDTH = 1100;
+const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
 export type PresetModelSource = 'folder' | 'card';
 
@@ -640,6 +654,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           name: deployment.metadata.projectV2.basicInfo.name,
         }
       : null;
+  // The admin console's folder creation always shows a project selector.
+  const isSystemAdminScope = useRouteScope() === 'admin';
   const { logger } = useBAILogger();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
@@ -763,6 +779,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // TP/fGPU rule; only the TP parameter's key is state, for its dependencies.
   const runtimeParamTouchedKeysRef = useRef<Set<string>>(new Set());
   const runtimeParamGroupsRef = useRef<RuntimeParameterGroup[] | null>(null);
+  const runtimeCustomParamRowsRef = useRef<RuntimeCustomParamRow[]>([]);
   const [tpParamKey, setTpParamKey] = useState<string>();
 
   // Initial preset values fed into `RuntimeParameterFormSection` for non-custom
@@ -771,6 +788,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [initialRuntimePresetValues, setInitialRuntimePresetValues] = useState<
     ReadonlyArray<RuntimeVariantPresetValueEntry> | undefined
   >(undefined);
+  // The source revision's extra-args env var, shown as custom argument rows
+  // instead of an Environment Variables entry.
+  // Kept with the env var it came from, so a switch to another runtime does
+  // not carry it over.
+  const [initialRuntimeCustomArgs, setInitialRuntimeCustomArgs] = useState<
+    { envName: string; value: string } | undefined
+  >(undefined);
+  // Bumped on every prefill: the section hydrates on mount, and a prefill with
+  // the same runtime already selected must hydrate again.
+  const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
 
   // The preset "empty state" probe runs as a side-effect fetchQuery rather
   // than part of the main `useLazyLoadQuery`, because reading the count
@@ -1135,6 +1162,19 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           : undefined,
       );
     }
+    const extraArgsEnvName = readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variantName);
+    const { extraArgs, rest: environEntries } = splitExtraArgsEnv(
+      rev.modelRuntimeConfig?.environ?.entries ?? [],
+      extraArgsEnvName,
+    );
+    setInitialRuntimeCustomArgs(
+      extraArgsEnvName && extraArgs !== undefined
+        ? { envName: extraArgsEnvName, value: extraArgs }
+        : undefined,
+    );
+    setRuntimeParamsHydrationKey((key) => key + 1);
 
     customForm.setFieldsValue({
       cluster_mode:
@@ -1210,7 +1250,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         : undefined,
       // EnvVarFormList stores entries as { variable, value } — translate
       // from the GraphQL `{ name, value }` shape on prefill.
-      environ: (rev.modelRuntimeConfig?.environ?.entries ?? []).map((e) => ({
+      environ: environEntries.map((e) => ({
         variable: e.name,
         value: e.value,
       })),
@@ -1602,9 +1642,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     for (const { variable, value } of values.environ ?? []) {
       if (variable) environRecord[variable] = value;
     }
-    const environEntries = Object.entries(environRecord).map(
-      ([name, value]) => ({ name, value }),
-    );
+    // Custom arguments travel in the runtime's extra-args env var, after
+    // anything the user put in that variable by hand.
+    const extraArgsEnvName = readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variantName);
+    const environEntries = Object.entries(
+      mergeExtraArgsEnv(
+        environRecord,
+        extraArgsEnvName,
+        runtimeCustomParamRowsRef.current.map((row) => ({
+          name: row.name,
+          value: values.runtimeCustomParams?.[row.id] ?? '',
+        })),
+      ),
+    ).map(([name, value]) => ({ name, value }));
 
     // Health check is opt-in via the explicit checkbox (FR-3068), shown for
     // every runtime variant and definition mode; blank fields are left to the
@@ -1980,7 +2032,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </BAISegmentedControl>
         </BAIFlex>
       }
-      width={800}
+      // Custom (advanced) mode carries many more fields than Preset mode.
+      width={
+        effectiveMode === 'custom'
+          ? CUSTOM_MODE_MODAL_WIDTH
+          : PRESET_MODE_MODAL_WIDTH
+      }
+      maxHeight={
+        effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
+      }
       footer={
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
           {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange
@@ -2569,6 +2629,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 <div style={{ marginBottom: token('--spacing-5') }}>
                   <Suspense fallback={null}>
                     <RuntimeParameterFormSection
+                      key={runtimeParamsHydrationKey}
                       runtimeVariant={variantName}
                       onTouchedKeysChange={(keys) => {
                         runtimeParamTouchedKeysRef.current = keys;
@@ -2577,7 +2638,17 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                         runtimeParamGroupsRef.current = groups;
                         setTpParamKey(findTensorParallelParam(groups)?.key);
                       }}
+                      onCustomRowsChange={(rows) => {
+                        runtimeCustomParamRowsRef.current = rows;
+                      }}
                       initialPresetValues={initialRuntimePresetValues}
+                      initialCustomArgs={
+                        initialRuntimeCustomArgs &&
+                        initialRuntimeCustomArgs.envName ===
+                          getExtraArgsEnvName(variantName)
+                          ? initialRuntimeCustomArgs.value
+                          : undefined
+                      }
                     />
                   </Suspense>
                 </div>
@@ -2753,6 +2824,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         // would write back a folder this revision cannot mount.
         open={isModelFolderCreateModalOpen && !!deploymentProject}
         project={deploymentProject}
+        showProjectSelect={isSystemAdminScope}
+        projectSelectTooltip={t('data.folders.TargetProjectFixedToDeployment')}
         // ADR 0044: a personal project's deployment auto-mounts on its owner.
         autoMountScopeType={
           deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL'

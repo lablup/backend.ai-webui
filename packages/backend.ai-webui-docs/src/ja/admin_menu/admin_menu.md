@@ -8,17 +8,17 @@ navTitle: 管理者機能
 
 スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの**管理者コンソールに切り替え**と**ユーザーコンソールに切り替え**で管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。Backend.AIに登録されたユーザー情報は、**ユーザー管理**メニューに一覧表示されます。スーパー管理者は、すべてのユーザーの情報を確認し、ユーザーを作成または無効化できます。
 
-![](../images/admin_user_page.png)
+![](../images/admin_user_page.webp)
 
 <a id="admin-dashboard"></a>
 
 ## ダッシュボード
 
-スーパー管理者は、管理者サイドバーの**ダッシュボード**メニューを利用できます。ボードには、システム全体を示す**セッションの状況**、**保留中のセッションと理由**、**セッション開始結果**、**エージェント**、**エージェントの統計**、**デプロイメント**、**監査ログ: 主な失敗原因**、**エンティティタイプ別の失敗**、**監査ログ**、**リソースグループの総リソース**、**作成されたセッション**、**使用モード別のフォルダー**のカードが表示されます。**スケジューリングの失敗**、**リソースポリシー**、**サインイン失敗**、**コンテナレジストリ**、**状態別のセッション**、**プロジェクト別リソース割り当て**などのカードは、編集サイドバーから追加できます。
+スーパー管理者は、管理者サイドバーの**ダッシュボード**メニューでシステム全体の状況を一目で確認でき、表示するカードを編集サイドバーで自由に構成できます。
 
 ボード、カード設定、更新コントロールは、ユーザーの[ダッシュボード](#dashboard)と同じように動作します。
 
-![](../images/admin_dashboard.png)
+![](../images/admin_dashboard.webp)
 
 <a id="create-and-update-users"></a>
 
@@ -28,21 +28,21 @@ navTitle: 管理者機能
 
 同じメールアドレスまたはユーザー名のユーザーが既に存在する場合、ユーザーアカウントを作成することはできません。他のメールアドレスとユーザー名を試してください。
 
-![](../images/create_user_dialog.png)
+![](../images/create_user_dialog.webp)
 
 
 ユーザーが作成されたことを確認します。
 
-![](../images/check_if_user_created.png)
-<!-- TODO: Re-capture check_if_user_created.png framed to the card (currently has no padding). -->
+![](../images/check_if_user_created.webp)
+<!-- TODO: Re-capture check_if_user_created.webp framed to the card (currently has no padding). -->
 
 該当ユーザーの**メール**列の行にある情報アイコンをクリックすると、より詳細なユーザー情報を確認できます。ユーザーが所属するドメインやプロジェクトの情報も確認できます。
 
-![=520px](../images/user_detail_dialog.png)
+![=520px](../images/user_detail_dialog.webp)
 
 該当ユーザーの**メール**列の行にある**編集**（鉛筆）アイコンをクリックすると、既存のユーザーの設定を変更できます。ユーザー名、パスワード、有効化状態などを変更できます。ユーザーID（メールアドレス）は変更できません。変更を適用するには**保存**をクリックします。
 
-![=520px](../images/user_update_dialog.png)
+![=520px](../images/user_update_dialog.webp)
 
 
 ユーザー作成/編集ダイアログには、以下のフィールドが含まれています。
@@ -55,7 +55,7 @@ navTitle: 管理者機能
 - **説明**: ユーザーに関するオプションの説明です（最大500文字）。
 - **ユーザーステータス**: ユーザーの状態を示します。非アクティブユーザーはログインできません。確認前は、メール認証や管理者の承認など、アカウントを有効化するための追加手順が必要な状態を示します。非アクティブユーザーは別途非アクティブタブに表示されます。
 
-  ![](../images/active_user_selection.png)
+  ![](../images/active_user_selection.webp)
 
 - **役割**: ユーザーの役割（user、admin、superadmin）。現在のユーザーの権限によって選択可能なオプションが異なります。
 - **sudoセッションを有効にする**: ユーザーがコンピュートセッションでsudoを使用できるようにします。ユーザーがroot権限を必要とするパッケージのインストールやコマンドの実行時に便利です。ただし、セキュリティ上の問題を引き起こす可能性があるため、すべてのユーザーに対してこのオプションを有効にすることは推奨されません。
@@ -79,7 +79,7 @@ navTitle: 管理者機能
 開き、**このユーザーとして利用**を選択して、**新しいタブで開く**で確定します。確認ダイアログで
 **デバッグモード**を選択すると、そのタブで生のエラー内容などのデバッグ情報が表示されます。
 
-![=520px](../images/admin_user_use_as_this_user.png)
+![=520px](../images/admin_user_use_as_this_user.webp)
 
 新しいタブはそのユーザーとして実行されます。バナーの**利用を終了**をクリックすると、そのタブは自分の
 アカウントに戻ります。他のタブは管理者画面のまま維持され、管理者アカウントが操作を実行したことが監査
@@ -94,7 +94,7 @@ navTitle: 管理者機能
 省略記号（`...`）ドロップダウンボタンが表示されます。このドロップダウンボタンを
 クリックし、**ユーザー一括作成**を選択すると、一括作成ダイアログが開きます。
 
-![](../images/bulk_create_user_csv_dropdown.png)
+![](../images/bulk_create_user_csv_dropdown.webp)
 
 一括作成ダイアログには以下のフィールドがあります。ダイアログ上部の案内バナーに、
 プレフィックスの後にゼロ埋めの連番が付加され、メールアドレスとユーザー名が自動生成
@@ -116,7 +116,7 @@ navTitle: 管理者機能
   有効にすると、各ユーザーは初回ログイン時にパスワードの変更を求められます。
 - **ステータス**、**ロール**、**sudoセッション有効化**、**リソースポリシー**、**プロジェクト**、**許可されたクライアントIP**などの残りのフィールドは、単一ユーザー作成と同じです。[ユーザー一覧の参照と管理](#create-and-update-users)セクションを参照してください。
 
-![](../images/bulk_create_user_dialog.png)
+![](../images/bulk_create_user_dialog.webp)
 
 ユーザー名とメールアドレスは、入力したプレフィックスとサフィックスに基づいて自動生成
 されます。例えば、メールプレフィックスを `student`、メールサフィックスを
@@ -147,7 +147,7 @@ navTitle: 管理者機能
 
 ユーザーを直接一括作成する代わりに、CSVファイルをアップロードしてユーザーを作成することもできます。**ユーザーを作成** ボタン横の省略記号（`...`）ドロップダウンをクリックし、**CSVからユーザーを一括作成** を選択すると、CSVアップロードダイアログが開きます。
 
-![](../images/bulk_create_user_csv_dropdown.png)
+![](../images/bulk_create_user_csv_dropdown.webp)
 
 #### CSV ファイルの準備
 
@@ -184,7 +184,7 @@ CSV ファイルを選択すると、ダイアログにすべての行を一覧�
 - 書式または検証エラーのある行は、インラインのエラーメッセージとともに強調表示されます。ソースファイルを修正してから再試行できます。
 - プレビューの上部に有効な行数と無効な行数の合計が表示されます。
 
-![](../images/bulk_create_user_csv_modal.png)
+![](../images/bulk_create_user_csv_modal.webp)
 
 :::note
 `password` 列のない CSV（たとえばユーザー一覧からエクスポートしたファイル）も問題なく読み込めます。該当する行には
@@ -199,7 +199,7 @@ CSV ファイルを選択すると、ダイアログにすべての行を一覧�
 
 一部の行だけが成功した場合は、`N名のユーザーを作成しました。M名のユーザーの作成に失敗しました。` というメッセージが表示され、ダイアログの上に失敗一覧が開きます。この一覧には、作成できなかったユーザーのメールアドレス、ユーザー名、返されたエラーが表示されます。一部のアカウントが作成された場合は、生成されたキーペアの一覧が先に表示され、それを閉じると失敗一覧が続けて表示されます。作成済みのアカウントはそのまま残るため、報告された行だけを修正すれば十分です。
 
-![](../images/bulk_create_user_partial_failure.png)
+![](../images/bulk_create_user_partial_failure.webp)
 
 :::warning
 一部の行が失敗した場合、成功した行のみ新しいアカウントが作成されます。失敗した行は個別に報告されます。ソース CSV を修正して再アップロードし、残りのアカウントを作成してください。
@@ -216,7 +216,7 @@ CSV ファイルを選択すると、ダイアログにすべての行を一覧�
 2. ツールバーに選択件数が表示されます。その横の編集（鉛筆）ボタンをクリックします。
 3. **ユーザーを一括編集** ダイアログが開きます。
 
-![=520px](../images/bulk_edit_users_modal.png)
+![=520px](../images/bulk_edit_users_modal.webp)
 
 ダイアログ上部のアラートには、変更が適用されるすべてのユーザーのメールアドレスが並ぶため、実行前に選択内容を
 確認できます。あわせて、UID または GID を設定すると既存のフォルダマウントの使用が制限される場合があるという
@@ -243,15 +243,15 @@ CSV ファイルを選択すると、ダイアログにすべての行を一覧�
 アイコンをクリックします。確認ポップオーバーが表示されるので、**非アクティブ化**ボタンを
 クリックすることでユーザーを無効化できます。
 
-![=588px](../images/user_deactivate_confirmation.png)
-<!-- TODO: Re-capture user_deactivate_confirmation.png in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
+![=588px](../images/user_deactivate_confirmation.webp)
+<!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
 ユーザーを再度有効化するには、ユーザー管理ページの**非アクティブ**タブに移動し、対象ユーザーの
 **メール**列の行にある再有効化（復元）アイコンをクリックします。確認ポップオーバーが
 表示されるので、**アクティブ化**ボタンをクリックすることでユーザーを再有効化できます。
 
-![=562px](../images/user_inactivate_confirmation.png)
-<!-- TODO: Re-capture user_inactivate_confirmation.png in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
+![=562px](../images/user_inactivate_confirmation.webp)
+<!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
 
 :::note
 ユーザーアカウントは複数のキーペアを持つことができ、どのキーペアを再度有効化すべきかを
@@ -285,7 +285,7 @@ CSV ファイルを選択すると、ダイアログにすべての行を一覧�
   選択件数の横に表示される**ユーザーを完全に削除**ボタン（ゴミ箱ボタン）を
   クリックします。
 
-![](../images/user_purge_inactive_tab.png)
+![](../images/user_purge_inactive_tab.webp)
 
 いずれの操作でも**ユーザーを完全に削除**確認モーダルが開きます。この操作は元に戻せない
 ため、削除ボタンが有効になる前に、モーダルに表示された確認フレーズを入力する必要が
@@ -298,7 +298,7 @@ CSV ファイルを選択すると、ダイアログにすべての行を一覧�
   作成したデプロイメントも併せて削除されます。チェックしない場合、それらのデプロイメントは
   削除されず、所有権が委任されます。
 
-![=520px](../images/purge_users_modal.png)
+![=520px](../images/purge_users_modal.webp)
 
 選択したユーザーの一部を完全に削除できなかった場合は、対象ユーザーのEメールとエラーメッセージを一覧表示する
 失敗ダイアログが開き、残りのユーザーは通常どおり完全に削除されます。
@@ -328,30 +328,30 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 すぐに表示され、非アクティブなキーペアを確認するには、表の上にある「**非アクティブ**」を
 クリックしてください。
 
-![](../images/credential_list_tab.png)
+![](../images/credential_list_tab.webp)
 
 ユーザー管理タブと同様に、キーペアの行にあるインラインボタンを使用してキーペアの詳細を表示したり
 編集したりできます。情報アイコンボタンをクリックすると、キーペアの詳細情報を
 確認できます。必要に応じて、コピーボタンをクリックしてシークレットキーをコピーできます。
 
-![=520px](../images/keypair_detail_dialog.png)
+![=520px](../images/keypair_detail_dialog.webp)
 
 キーペアの行にある**編集**（鉛筆）ボタンをクリックすると、キーペアのリソースポリシーおよびレート制限を
 変更できます。ダイアログのタイトルは **キーペアリソースポリシーの更新** で、**保存** をクリックすると変更が
 適用されます。**レート制限** の値が小さいと、ログインなどのAPI操作がブロックされる
 可能性がある点にご注意ください。
 
-![=500px](../images/keypair_update_dialog.png)
+![=500px](../images/keypair_update_dialog.webp)
 
 キーペアの行にある「非アクティブ化」ボタンまたは「活性化」ボタンをクリックすると、
 キーペアを無効化または再有効化することもできます。ユーザー管理タブとは異なり、非アクティブタブでは
 キーペアを完全に削除できます。ただし、キーペアがユーザーのメインアクセスキーとして現在
 使用されている場合は、完全に削除することはできません。
 
-![](../images/keypair_delete_button.png)
+![](../images/keypair_delete_button.webp)
 
-![=520px](../images/keypair_delete_confirmation.png)
-<!-- TODO: Re-capture keypair_delete_confirmation.png — shows the old UI. -->
+![=520px](../images/keypair_delete_confirmation.webp)
+<!-- TODO: Re-capture keypair_delete_confirmation.webp — shows the old UI. -->
 
 <a id="bulk-activate-deactivate-credentials"></a>
 
@@ -365,7 +365,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 3. ボタンをクリックします。確認ダイアログに対象の資格情報の件数と、変更が所有者に与える影響が表示されます。
 4. 確認すると変更が適用されます。
 
-![](../images/credential_bulk_deactivate.png)
+![](../images/credential_bulk_deactivate.webp)
 
 一部だけ成功した場合は、変更できた資格情報の件数と失敗した件数が結果メッセージに表示されます。タブの切り替え、
 フィルターの変更、並べ替え、ページ移動を行うと選択は解除されます。
@@ -377,7 +377,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 誤ってキーペアを削除してしまった場合は、右上の**資格情報を作成**ボタンをクリックして、
 ユーザーのキーペアを新たに作成できます。
 
-![=500px](../images/add_keypair_dialog.png)
+![=500px](../images/add_keypair_dialog.webp)
 
 ダイアログには次のフィールドがあります。
 
@@ -398,32 +398,31 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 
 <a id="share-project-storage-folders-with-project-members"></a>
 
-## プロジェクトメンバーとプロジェクトストレージフォルダを共有する
+## プロジェクトメンバーとストレージフォルダを共有する
 
-Backend.AIはユーザー独自のストレージフォルダに加えて、プロジェクト用のストレージフォルダを
-提供します。プロジェクトストレージフォルダは、特定のユーザーではなく特定のプロジェクトに
-属するフォルダであり、そのプロジェクトのすべてのユーザーがアクセスできます。
+すべてのフォルダはプロジェクトに属し、そのプロジェクトのメンバーは招待手続きなしで
+フォルダにアクセスできます。**マイプロジェクト** に作成したフォルダは自分だけが参照でき、
+他のユーザーと共有するプロジェクトに作成したフォルダは、そのプロジェクトのすべての
+メンバーと共有されます。
 
 :::note
-プロジェクトフォルダの機能は、ユーザーの権限によって制限される場合があります。
+共有プロジェクトへのフォルダ作成は、ユーザーの権限によって制限される場合があります。
 :::
 
-まず、管理者アカウントでログインし、プロジェクトフォルダを作成します。管理者用データページに
-移動してから、「フォルダー作成」をクリックしてフォルダ作成ダイアログを開きます。
-管理者用データページではプロジェクトフォルダのみ作成できるため、このダイアログにはフォルダの種類を選択する項目は
-表示されません。
-ダイアログ上部の **対象プロジェクト** でフォルダを所有するプロジェクトを選択し、
-フォルダ名を入力します。新しいフォルダは読み取り専用で作成され、デフォルトのマウント権限は作成後に
-フォルダの **フォルダの共有** ダイアログの **フォルダー情報** → **編集** から変更します。
+「フォルダー作成」をクリックしてフォルダ作成ダイアログを開き、**対象プロジェクト** で
+フォルダを所有するプロジェクトを選択し、フォルダ名を入力します。新しいフォルダは読み取り専用で
+作成され、デフォルトのマウント権限は作成後にフォルダの **フォルダの共有** ダイアログの
+**フォルダー情報** → **編集** から変更します。
+このダイアログでは、新しいフォルダの[自動マウント](#automount-folder)を併せて設定し、
+そのプロジェクトで作成されるすべてのセッションにフォルダをマウントすることもできます。
 
-![=650px](../images/group_folder_creation.png)
+![=650px](../images/group_folder_creation.webp)
 
-フォルダが作成されたことを確認した後、ユーザーBのアカウントでログインし、データページに
-招待手続きなしで作成したばかりのプロジェクトフォルダが表示されることを
-確認します。
+フォルダが作成されたことを確認した後、同じプロジェクトの別のメンバーのアカウントでログインし、
+作成したばかりのフォルダが招待手続きなしでデータページに表示されることを確認します。
 
-![](../images/group_folder_listed_in_B.png)
-<!-- TODO: Re-capture group_folder_listed_in_B.png — shows the old UI. -->
+![](../images/group_folder_listed_in_B.webp)
+<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
 
 <a id="admin-features"></a>
 
@@ -434,7 +433,7 @@ Backend.AIはユーザー独自のストレージフォルダに加えて、プ�
 
 ### 管理者デプロイページ
 
-![](../images/admin_serving_page.png)
+![](../images/admin_serving_page.webp)
 
 管理者デプロイページには最大 4 つのタブがあります:
 
@@ -478,7 +477,7 @@ Backend.AIはユーザー独自のストレージフォルダに加えて、プ�
 
 スーパー管理者は、管理者デプロイページのモデルストア管理（Model Store Management）タブを通じてモデルカードを管理できます。新しく作成したモデルカードは、モデルストアプロジェクトに自動的に追加されます。
 
-![](../images/admin_model_card_list_v2.png)
+![](../images/admin_model_card_list_v2.webp)
 
 一覧には次の列が表示されます：
 
@@ -522,7 +521,7 @@ Backend.AIはユーザー独自のストレージフォルダに加えて、プ�
    * `Internal`: モデルカードを所有するプロジェクトの管理者にのみ表示されます。一般ユーザーは、自分のモデルストアで Internal のモデルカードを閲覧できません。
    * `Public`: 該当プロジェクトにアクセス権を持つすべてのユーザーに表示されます。
 
-![=520px](../images/model_card_create_modal.png)
+![=520px](../images/model_card_create_modal.webp)
 
 #### モデルカードの編集
 
@@ -532,7 +531,7 @@ Backend.AIはユーザー独自のストレージフォルダに加えて、プ�
 
 モデルカード名の横にある削除アイコンをクリックして個別のモデルカードを削除するか、行のチェックボックスで複数のモデルカードを選択したうえで、選択件数の横にある赤色のゴミ箱ボタンをクリックして一括削除を実行できます。
 
-![=520px](../images/model_card_delete_with_folder.png)
+![=520px](../images/model_card_delete_with_folder.webp)
 
 削除確認ダイアログには **関連するモデルフォルダも削除する** オプションが含まれています：
 
@@ -553,7 +552,7 @@ Backend.AI では、管理者が再利用可能な **Prometheus クエリプリ�
 スーパー管理者がデプロイのオートスケーリングルールエディターを開き、**メトリクスソース** を `Prometheus` に設定してプリセットを選択すると、プリセットセレクターの下に **現在の値(Current value)** のライブプレビューが表示されます。このプレビューはスーパー管理者アカウントにのみ表示されます。
 :::
 
-![](../images/admin_prometheus_preset_list.png)
+![](../images/admin_prometheus_preset_list.webp)
 
 <a id="prometheus-preset-list-and-filter"></a>
 
@@ -584,7 +583,7 @@ Backend.AI では、管理者が再利用可能な **Prometheus クエリプリ�
 
 テーブル右上の **プリセットを追加** をクリックして **プリセットを作成** モーダルを開きます。
 
-![=520px](../images/admin_prometheus_preset_create_modal.png)
+![=520px](../images/admin_prometheus_preset_create_modal.webp)
 
 モーダルには次のフィールドがあります。
 
@@ -610,7 +609,7 @@ Backend.AI では、管理者が再利用可能な **Prometheus クエリプリ�
 
 プリセット行の **名前** セルにある **編集** アクションをクリックすると、**プリセットを編集** モーダルが開きます。モーダルにはプリセットの現在の値があらかじめ入力されており、クエリテンプレートのライブプレビュー領域を含めて作成ダイアログと同じフィールドが提供されます。
 
-![=520px](../images/admin_prometheus_preset_edit_modal.png)
+![=520px](../images/admin_prometheus_preset_edit_modal.webp)
 
 **セーブ** をクリックして変更を適用します。プリセットを参照しているコンシューマー（例: オートスケーリングルール）は、次にメトリクスを評価する際に新しいクエリテンプレートを自動的に取り込みます。
 
@@ -632,7 +631,7 @@ Prometheus クエリプリセットの削除は **完全な削除であり、元
 
 **デプロイメントプリセット（Deployment Preset）** は、イメージ、ランタイム、リソーススロット、クラスターモード、環境変数、起動コマンド、レプリカ数、公開可否など、モデルデプロイに必要な既定値を一つのテンプレートとして管理者が定義する仕組みです。エンドユーザーはストレージフォルダからモデルをデプロイする際にこのプリセットを適用でき、管理者は *vLLM-GPU-Large* や *SGLang-CPU-Small* のように組織が検証済みのデプロイ構成を提供できます。ユーザーは高度なオプションをすべて手動で入力することなく、モデルを素早くデプロイできます。
 
-![](../images/deployment_preset_list.png)
+![](../images/deployment_preset_list.webp)
 
 ### デプロイメントプリセットとは
 
@@ -659,7 +658,7 @@ Prometheus クエリプリセットの削除は **完全な削除であり、元
 
 デプロイメントプリセットを作成・編集・削除できるのは管理者だけです。管理者は、管理者向けデプロイページの **デプロイメントプリセット** タブからプリセットを管理します。
 
-![](../images/admin_deployment_preset_list.png)
+![](../images/admin_deployment_preset_list.webp)
 
 リストには各プリセットの主要な項目が表示されます。管理者はこの画面で次の操作を行えます。
 
@@ -694,7 +693,7 @@ Prometheus クエリプリセットの削除は **完全な削除であり、元
    * **リビジョン履歴の保持数**：このプリセットから生成された各デプロイで保持される過去リビジョンの数。
    * **一般公開**：このプリセットから生成されたデプロイのエンドポイントを、アクセストークンなしで到達可能にするかの既定値（チェックボックス）。
 
-![=800px](../images/deployment_preset_create_modal.png)
+![=800px](../images/deployment_preset_create_modal.webp)
 
 入力が完了したら、**プリセットを作成** ボタンをクリックして保存します。成功通知が表示されます。
 
@@ -708,7 +707,7 @@ Prometheus クエリプリセットの削除は **完全な削除であり、元
 2. *プリセットを編集* ダイアログが現在の値で事前に入力された状態で開きます。使用可能なセクションは *プリセットを作成* ダイアログと同じで、vLLM および SGLang ランタイム向けの **ランタイムパラメータ** セクションも含まれます。
 3. 必要な値を変更し、**プリセットを編集** ボタンをクリックして保存します。
 
-![](../images/deployment_preset_edit_wizard.png)
+![](../images/deployment_preset_edit_wizard.webp)
 
 プリセットを編集すると、**今後** 作成されるデプロイの既定値のみが変更されます。すでにこのプリセットから作成された既存のデプロイには影響しません。
 
@@ -734,7 +733,7 @@ Prometheus クエリプリセットの削除は **完全な削除であり、元
 4. デプロイ前にプリセットの構成を確認したい場合は、プリセットセレクターの横にある **ⓘ**（情報）ボタンをクリックして **デプロイメントプリセット詳細** ビューを開きます。
 5. **確認** をクリックすると、選択したプリセットの値を使用してデプロイメントが作成されます。
 
-![](../images/vfolder_deploy_preset_detail.png)
+![](../images/vfolder_deploy_preset_detail.webp)
 
 :::tip
 より高度な構成が必要な場合は、デプロイページに移動して手動で新しいデプロイメントを作成します。リビジョン追加モーダルでは **プリセットモード（Preset Mode）** と **高度モード（Advanced Mode）** を選択できます。**高度モード** を選択すると、すべてのフィールドがプリセットの値で事前入力されたデプロイランチャーが開き、確定前に各値を確認・調整できます。
@@ -759,13 +758,13 @@ Backend.AIでは、管理者は各キーペア、ユーザー、プロジェク�
 無限大の記号
 （∞）は、該当するリソースに対して制限が適用されていないことを示します。
 
-![](../images/resource_policy_page.png)
+![](../images/resource_policy_page.webp)
 
 本ガイドで使用しているユーザーアカウントは、現在defaultリソースポリシーに割り当てられて
 います。これはユーザー管理ページの資格情報タブで確認できます。また、リソースポリシー
 パネルですべてのリソースポリシーがdefaultに設定されていることも確認できます。
 
-![=520px](../images/credentials.png)
+![=520px](../images/credentials.webp)
 
 キーペアリソースポリシーのテーブルには次の列が表示されます。そのうち2つは、制限値ではなくポリシーの適用方法を
 示します。
@@ -792,7 +791,7 @@ Backend.AIでは、管理者は各キーペア、ユーザー、プロジェク�
 超えないようにしてください。ここでは、CPU、RAM、fGPUをそれぞれ2、4、1に設定します。
 **保存**をクリックして、変更したリソースポリシーを適用します。
 
-![](../images/update_resource_policy.png)
+![](../images/update_resource_policy.webp)
 
 リソースポリシーダイアログの各オプションの詳細については、以下の説明を参照してください。
 
@@ -835,7 +834,7 @@ Backend.AIでは、管理者は各キーペア、ユーザー、プロジェク�
 キーペアリソースポリシーリストで、defaultポリシーの「リソース」の値が更新されたことを
 確認します。
 
-![=496px](../images/keypair_resource_policy_update_check.png)
+![=496px](../images/keypair_resource_policy_update_check.webp)
 
 テーブルの右上にある **作成** ボタンをクリックして新しいリソースポリシーを作成できます。各設定値は上記の
 説明と同じです。
@@ -852,7 +851,7 @@ Backend.AIでは、管理者は各キーペア、ユーザー、プロジェク�
 できます。アイコンをクリックすると、確認ダイアログが表示されます。確認用の入力欄にポリシー名を
 入力してから「削除」ボタンをクリックすると削除されます。
 
-![=520px](../images/resource_policy_delete_dialog.png)
+![=520px](../images/resource_policy_delete_dialog.webp)
 
 :::note
 削除予定のリソースポリシーに従うユーザー（非アクティブなユーザーを含む）が存在する場合、
@@ -863,7 +862,7 @@ Backend.AIでは、管理者は各キーペア、ユーザー、プロジェク�
 特定のカラムを表示または非表示にしたい場合は、テーブルの右下にある「設定（歯車）」を
 クリックします。表示したいカラムを選択するダイアログが表示されます。
 
-![=420px](../images/keypair_resource_policy_table_setting.png)
+![=420px](../images/keypair_resource_policy_table_setting.webp)
 
 <a id="user-resource-policy"></a>
 
@@ -875,7 +874,7 @@ Backend.AIはユーザーリソースポリシーの管理をサポートして�
 「最大フォルダサイズ」などフォルダ関連のさまざまな設定、および「モデルセッションあたりの
 最大セッション数」や「最大カスタマイズイメージ数」などの個別のリソース制限を設定できます。
 
-![](../images/user_resource_policy_list.png)
+![](../images/user_resource_policy_list.webp)
 
 テーブルには **ID**、**名前**（インラインの **編集** と **削除** アクション付き）、**最大フォルダ数**、
 **最大クォータ スコープ サイズ**、**カスタマイズされた画像の最大数**、**作成日** の各列が表示されます。
@@ -886,7 +885,7 @@ Backend.AIはユーザーリソースポリシーの管理をサポートして�
 
 新しいユーザーリソースポリシーを作成するには、**作成** ボタンをクリックします。
 
-![=520px](../images/create_user_resource_policy.png)
+![=520px](../images/create_user_resource_policy.webp)
 
 - 名前: ユーザーリソースポリシーの名前です。
 - 最大フォルダ数: ユーザーが作成できるフォルダの最大数です。ユーザーのフォルダ数が
@@ -927,7 +926,7 @@ Backend.AIはプロジェクトリソースポリシーの管理をサポート�
 
 「リソースポリシー」ページの「プロジェクト」タブをクリックすると、プロジェクトリソースポリシーのリストが表示されます。
 
-![](../images/project_resource_policy_list.png)
+![](../images/project_resource_policy_list.webp)
 
 プロジェクトリソースポリシーのテーブルでは、ポリシー一覧を確認しながら、各項目のインライン **編集** と
 **削除** アクションを利用できます。さらに、テーブルのプロパティフィルター、並べ替え、ページャで必要な
@@ -935,7 +934,7 @@ Backend.AIはプロジェクトリソースポリシーの管理をサポート�
 
 新しいプロジェクトリソースポリシーを作成するには、テーブルの右上にある **作成** ボタンをクリックします。
 
-![=520px](../images/create_project_resource_policy.png)
+![=520px](../images/create_project_resource_policy.webp)
 
 - **名前**: プロジェクトリソースポリシーの名前。
 - **最大フォルダ数**: 管理者が作成できるプロジェクトフォルダの最大数。プロジェクトフォルダ数がこの値を超えると、管理者は新しいプロジェクトフォルダを作成できません。Unlimitedに設定すると「∞」と表示されます。
@@ -961,7 +960,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 一覧で確認できます。ステータスの横に表示されるインデックス番号は、十分なリソースが
 確保された際にセッションが作成されるキューの位置を示しています。
 
-![](../images/scheduler_page.png)
+![](../images/scheduler_page.webp)
 
 一覧の上にある **リソースグループ** セレクターで、どのリソースグループのキューを表示するかを選択します。このセレクターは
 検索に対応しており、クラスター内のすべての有効なリソースグループを名前順に表示します。選択した値はページURLの `resourceGroup` クエリパラメータとして保持されるため、タブを
@@ -1020,7 +1019,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 クリックします。ページにはフェアシェア設定タブと4段階のドリルダウンインターフェースが
 表示されます。
 
-![](../images/fair_share_resource_group_page.png)
+![](../images/fair_share_resource_group_page.webp)
 
 ページは以下の4つの階層的なステップで構成されています：
 
@@ -1033,13 +1032,13 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 完了したステップには選択した項目の名前が表示されます。完了したステップをクリックすると
 そのレベルに戻ることができます。
 
-![](../images/fair_share_step_indicator.png)
+![](../images/fair_share_step_indicator.webp)
 
 選択したリソースグループのスケジューラタイプが`FAIR_SHARE`に設定されていない場合、
 そのリソースグループでフェアシェアスケジューラが有効になっていないことを示す警告
 アラートが表示されます。
 
-![](../images/fair_share_scheduler_warning.png)
+![](../images/fair_share_scheduler_warning.webp)
 
 <a id="fair-share-resource-group-warnings"></a>
 
@@ -1068,7 +1067,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 リソースグループステップでは、すべてのリソースグループとそのフェアシェア設定がテーブルで
 表示されます。
 
-![](../images/fair_share_resource_group_page.png)
+![](../images/fair_share_resource_group_page.webp)
 
 テーブルには以下のカラムが含まれます：
 
@@ -1088,7 +1087,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 リソースグループの制御カラムにある設定（歯車）ボタンをクリックすると、フェアシェア設定
 モーダルが開きます。
 
-![=520px](../images/fair_share_resource_group_setting_modal.png)
+![=520px](../images/fair_share_resource_group_setting_modal.webp)
 
 :::warning
 変更はFair Shareの計算にすぐには反映されません。計算サイクルのため、反映までに
@@ -1108,7 +1107,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 リソースグループを選択すると、ドメインステップでそのリソースグループ内のドメインの
 フェアシェア重みと使用量がテーブルで表示されます。
 
-![](../images/fair_share_domain_page.png)
+![](../images/fair_share_domain_page.webp)
 
 テーブルには以下のカラムが含まれます：
 
@@ -1133,7 +1132,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 プロジェクトテーブルが表示されます。プロジェクト名をクリックするとユーザーステップに
 ドリルダウンします。
 
-![](../images/fair_share_project_page.png)
+![](../images/fair_share_project_page.webp)
 
 行を選択した場合、同じ一括操作（利用グラフおよび一括編集）が利用可能です。
 
@@ -1142,7 +1141,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 プロジェクトを選択すると、ユーザーステップで個々のユーザーのフェアシェア重みと
 使用量がテーブルで表示されます。
 
-![](../images/fair_share_user_page.png)
+![](../images/fair_share_user_page.webp)
 
 テーブルには以下のカラムが含まれます：
 
@@ -1162,7 +1161,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 ドメイン、プロジェクト、またはユーザーのフェアシェア重みを編集するには、対象の行の
 制御カラムにある設定（歯車）ボタンをクリックします。重み設定モーダルが開きます。
 
-![=520px](../images/fair_share_weight_setting_modal.png)
+![=520px](../images/fair_share_weight_setting_modal.webp)
 
 :::warning
 変更はFair Shareの計算にすぐには反映されません。計算サイクルのため、反映までに
@@ -1179,7 +1178,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 すべてのエンティティのタグリストと、すべてに適用される単一の重み入力フィールドが
 表示されます。
 
-![=520px](../images/fair_share_weight_bulk_edit_modal.png)
+![=520px](../images/fair_share_weight_bulk_edit_modal.webp)
 
 :::note
 選択したリソースグループのスケジューラタイプが`FAIR_SHARE`に設定されていない場合、
@@ -1192,8 +1191,8 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 チェックボックスで対象の行を選択し、利用グラフ（チャートアイコン）ボタンをクリック
 します。利用履歴モーダルが開きます。
 
-![](../images/fair_share_usage_bucket_modal.png)
-<!-- TODO: Re-capture fair_share_usage_bucket_modal.png once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
+![](../images/fair_share_usage_bucket_modal.webp)
+<!-- TODO: Re-capture fair_share_usage_bucket_modal.webp once the usage graph actually renders in the modal (the 2026-09-28 capture showed no graph, so the previous screenshot is kept). -->
 
 モーダルには以下が表示されます：
 
@@ -1213,7 +1212,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 特定のエージェントを選択してイメージをインストールする機能は現在開発中です。
 :::
 
-![](../images/image_list_page.png)
+![](../images/image_list_page.webp)
 
 
 イメージリストには、より詳細なイメージ情報のための追加カラムが表示されます：
@@ -1242,11 +1241,11 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 どちらの項目も必須で、プロジェクトとリソースグループを選択するまでダイアログの **インストール** ボタンは無効のままです。
 選択したイメージのうち、すでにインストール済みのイメージはリクエストから除外されます。
 
-![=520px](../images/image_install_modal.png)
+![=520px](../images/image_install_modal.webp)
 
 スーパー管理者は、レジストリ全体を再スキャンせずに特定のイメージだけを登録できます。**イメージをインポート** ボタンをクリックすると **レジストリからイメージをインポート** ダイアログが開きます。**イメージ参照** にタグを含む完全なイメージ参照を 1 行に 1 つずつ入力し、照会する **アーキテクチャ** を選択して、**インポートするイメージ** の一覧を確認してから **イメージをインポート** ボタンをクリックします。イメージ参照の代わりに NVIDIA NGC カタログのコンテナーページの URL を貼り付けることもできます。
 
-![=720px](../images/import_image_modal.png)
+![=720px](../images/import_image_modal.webp)
 
 スーパー管理者は、イメージの行にある **再スキャン** アクションをクリックして、そのイメージのメタデータをレジストリから読み直すこともできます。
 
@@ -1258,7 +1257,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 した場合、リクエストはキャンセルされず、イメージの最小リソース要件に自動的に調整されて
 作成されます。
 
-![=640px](../images/update_image_resource_setting.png)
+![=640px](../images/update_image_resource_setting.webp)
 
 :::note
 イメージメタデータに含まれる最小リソース要件は、テストされ決定された値です。変更したい最小リソース量について明確な理由がない限り、デフォルト値を使用することをお勧めします。
@@ -1268,7 +1267,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 サポートアプリを追加または変更できます。アイコンをクリックすると、アプリ名とその
 ポート番号が表示されます。
 
-![=800px](../images/manage_app_dialog.png)
+![=800px](../images/manage_app_dialog.webp)
 
 このインターフェースでは、**アプリを追加** ボタンをクリックして、サポートされるカスタム
 アプリケーションを追加できます。アプリケーションを削除するには、その行の **取り除く** ボタンを
@@ -1277,7 +1276,7 @@ Admin Sessionページには2つのタブがあります。**セッション** �
 :::note
 
 
-![=520px](../images/confirmation_dialog_for_manage_app_change_in_image.png)
+![=520px](../images/confirmation_dialog_for_manage_app_change_in_image.webp)
 :::
 
 <a id="manage-docker-registry"></a>
@@ -1297,7 +1296,7 @@ Harborが提供するレジストリです。
 イメージメタデータを更新できます。レジストリに保存されたイメージのうち、Backend.AI用の
 ラベルを持たないイメージ情報は更新されません。
 
-![](../images/image_registries_page.png)
+![](../images/image_registries_page.webp)
 
 **レジストリを追加する** ボタンをクリックして、独自のプライベートDockerレジストリを追加できます。レジストリ作成ダイアログには以下のフィールドが含まれています：
 
@@ -1309,11 +1308,9 @@ Harborが提供するレジストリです。
 - **プロジェクト名**: レジストリのプロジェクトまたはネームスペースです（必須）。GitLabレジストリの場合、ネームスペースとプロジェクト名を含む完全なパスを使用します。
 - **追加情報**: 各レジストリタイプに必要な追加設定用のJSON文字列です。
 - **SSL検証（SSL Verification）**: Backend.AI がレジストリに接続する際に SSL 証明書を検証するかどうかを切り替えます。**デフォルトでは有効** で、公開インターネット経由でアクセス可能なレジストリでは有効のままにすることを推奨します。自己署名（self-signed）証明書で配信されるレジストリで、かつネットワーク経路を既に検証済みの信頼できる内部環境でのみ無効化してください。検証を無効にすると中間者（MITM）攻撃に対して脆弱になるため注意が必要です。
-- **グローバルレジストリとして設定（Set as Global Registry）**: 有効にすると、すべてのプロジェクトから当該レジストリへのアクセスを許可するトグルです。
-- **許可されたプロジェクト（Allowed Projects）**: **グローバルレジストリとして設定**トグルをオフにした場合、このフィールドで当該レジストリを使用できる特定のプロジェクトを選択します。
+- **許可されたプロジェクト（Allowed Projects）**: 当該レジストリを使用できるプロジェクトを選択します。
 
-![](../images/container_registry_editor_modal.png)
-<!-- TODO: Re-capture container_registry_editor_modal.png to show the Set as Global Registry toggle and the Allowed Projects field -->
+![=520px](../images/container_registry_editor_modal.webp)
 
 
 <a id="gitlab-container-registry-configuration"></a>
@@ -1352,11 +1349,11 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 以下の事前定義されたリソースプリセットは、コンピュートセッション作成時のリソース割り当てパネルに表示されます。スーパー管理者はこれらのリソースプリセットを管理できます。
 
-![](../images/resource_presets_in_resource_monitor.png)
+![](../images/resource_presets_in_resource_monitor.webp)
 
 環境設定ページのリソースプリセットタブに移動します。現在定義されているリソースプリセットのリストを確認できます。
 
-![](../images/resource_preset_list.png)
+![](../images/resource_preset_list.webp)
 
 名前列にある **編集**（鉛筆）アクションをクリックして、リソースプリセットが提供するCPU、RAM、fGPUなどのリソースを設定できます。**リソースプリセットの作成** / **リソースプリセットの変更** モーダルには、現在利用可能なリソースのフィールドが表示されます。サーバーの設定によっては、特定のリソースが表示されない場合があります。希望の値でリソースを設定した後、**保存** をクリックして、コンピュートセッション作成時に対応するプリセットが表示されるか確認してください。利用可能なリソースがプリセットで定義されたリソース量より少ない場合、対応するプリセットは表示されません。
 
@@ -1367,11 +1364,11 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 - **リソースプリセット**: 利用可能な各リソースタイプ（CPU、メモリ、GPUなど）を入力する動的フィールドのまとまりです。メモリフィールドは動的な単位入力（MiB、GiB、TiB、PiB）をサポートしています。
 - **共有メモリ**: プリセットに割り当てられた共有メモリの量です。この値は**メモリ**の値より少なくなければなりません。
 
-![=520px](../images/modify_resource_preset_dialog.png)
+![=520px](../images/modify_resource_preset_dialog.webp)
 
 「リソースプリセット」タブの右上にある **プリセットの作成** ボタンをクリックしてリソースプリセットを作成することもできます。リソースプリセット名は引き続き一意である必要があります。既に存在する名前を入力すると、**作成** をクリックした際にサーバーがリクエストを拒否し、エラーメッセージが表示されます。
 
-![=520px](../images/create_resource_preset_dialog.png)
+![=520px](../images/create_resource_preset_dialog.webp)
 
 <a id="manage-agent-nodes"></a>
 
@@ -1383,13 +1380,13 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 #### エージェントノードの照会
 
-![](../images/agent_list.png)
+![](../images/agent_list.webp)
 
 **接続済み** / **非アクティブ** のセレクターで、現在接続されているエージェントと接続されていない
 エージェントを切り替えて表示できます。非アクティブの一覧には、終了したエージェント、切断されたエージェント、
 再起動中のエージェントがそれぞれのステータスとともに表示されます。
 
-![](../images/inactive_agent_list.png)
+![](../images/inactive_agent_list.webp)
 
 プロパティフィルターでは **ID**、**エンドポイント**、**スケジュール可能** の条件で一覧を絞り込めます。
 
@@ -1400,7 +1397,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 **実行中** / **終了セッション** のセレクターで、まだノードのリソースを占有しているセッションと、すでに終了した
 セッションを切り替えて表示でき、セッション名をクリックするとそのセッションの詳細が表示されます。
 
-![=800px](../images/detailed_agent_node_usage_information.png)
+![=800px](../images/detailed_agent_node_usage_information.webp)
 
 ユーザー設定で実験的機能の **Session resource grid view** を有効にすると（[実験的特徴](#experimental-features)
 セクションを参照）、**セッション** タブの更新ボタンの横に、**Table** と **Grid** を切り替える **View mode**
@@ -1409,7 +1406,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 **実行中** / **終了セッション** の選択に従います。グリッド自体のコントロールについては、
 [セッションリストの表示](#session-list-view-and-refresh) セクションを参照してください。
 
-![=800px](../images/agent_info_sessions_view_mode.png)
+![=800px](../images/agent_info_sessions_view_mode.webp)
 
 <a id="control-agent-service"></a>
 
@@ -1421,7 +1418,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 - **エージェントを停止**: エージェントサービスを停止します。エージェントが `ALIVE` のときのみ利用できます。
 - **エージェントを再起動**: エージェントサービスを再起動します。
 
-![=800px](../images/agent_watcher_actions.png)
+![=800px](../images/agent_watcher_actions.webp)
 
 いずれの操作でも、対象のエージェントを明示し、このエージェントで実行中のセッションに影響する場合がある旨を警告する
 確認ダイアログが開きます。確認すると要求が送信され、起動・停止・再起動が要求された旨のメッセージが表示された後、
@@ -1442,7 +1439,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 エージェントサービスを停止せずに新しいコンピュートセッションがスケジュールされることを防止したい場合があります。その場合、エージェント情報ドロワーの **設定** ボタンからエージェントのSchedulableステータスを無効にできます。これにより、エージェント上の既存のセッションを保持しながら、新しいセッションの作成をブロックできます。
 
-![](../images/agent_settings.png)
+![](../images/agent_settings.webp)
 
 <a id="manage-resource-group"></a>
 
@@ -1452,7 +1449,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 特定のエージェントを特定のリソースグループに追加する操作は、現在WebUIでは処理されていません。インストール場所からエージェントのconfigファイルを編集し、エージェントデーモンを再起動して行えます。リソースグループの管理は、リソース管理ページのリソースグループタブで可能です。
 
-![](../images/resource_group_page.png)
+![](../images/resource_group_page.webp)
 
 一覧の上にある **アクティブ**、**非アクティブ** ボタンで表示するリソースグループを切り替えられます。その隣の
 プロパティフィルターでは、**名前**、**説明**、**公開**、**デフォルト** で一覧を絞り込めます。条件の組み合わせに
@@ -1468,7 +1465,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 リソースグループ名をクリックして[詳細ドロワー](#resource-group-detail-drawer)を開き、そこにある **リソースグループの変更** アクションで編集ダイアログを開きます。**スケジューラー** フィールドで、コンピュートセッション作成のスケジューリング方法を選択できます。現在、`FIFO`、`LIFO`、`DRF`、`FAIR_SHARE`の4種類があります。`FIFO`と`LIFO`はジョブキューで最初または最後にキューイングされたコンピュートセッションを作成するスケジューリング方法です。`DRF`はDominant Resource Fairnessの略で、各ユーザーにできるだけ公平にリソースを提供することを目指します。`FAIR_SHARE`は過去の使用パターンに基づいてコンピュートリソースを割り当てます。詳細については、[フェアシェアスケジューラ](#fair-share-scheduler)セクションを参照してください。**アクティブ** をオフにすることでリソースグループを無効化できます。**保存** をクリックすると変更が適用されます。
 
-![=520px](../images/modify_resource_group.png)
+![=520px](../images/modify_resource_group.webp)
 
 
 リソースグループ編集ダイアログには以下の追加フィールドが含まれています：
@@ -1490,7 +1487,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 **リソースグループの作成** ボタンをクリックして新しいリソースグループを作成できます。他の作成オプションと同様に、既に存在する名前ではリソースグループを作成できません。名前はキー値です。
 
-![=520px](../images/create_resource_group.png)
+![=520px](../images/create_resource_group.webp)
 
 <a id="resource-group-detail-drawer"></a>
 
@@ -1498,7 +1495,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 
 詳細ドロワーでは、リソースグループの設定を一覧で確認し、編集できます。
 
-![=800px](../images/resource_group_detail_drawer.png)
+![=800px](../images/resource_group_detail_drawer.webp)
 
 **デフォルトセッションオプション** と **デフォルトデプロイメントオプション** タブには、このリソースグループで
 作成されるセッションやデプロイメントが値を指定しない場合に適用される既定値があります。各セクションには
@@ -1521,7 +1518,7 @@ GitLabコンテナレジストリを追加する場合、追加情報フィー�
 2. ツールバーに選択件数が表示されます。その横の **一括編集**（歯車）ボタンをクリックします。
 3. **リソースグループを更新** ダイアログが開きます。
 
-![=520px](../images/bulk_edit_resource_groups_modal.png)
+![=520px](../images/bulk_edit_resource_groups_modal.webp)
 
 ダイアログ上部のアラートには、変更対象となるすべてのリソースグループが並びます。その下には
 **SFTPストレージプロキシ** フィールドがあり、選択したリソースグループのいずれかが既に利用しているプロキシが
@@ -1543,7 +1540,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 ユーザーおよびプロジェクト単位のフォルダのストレージ使用量を簡単に管理およびモニター
 できます。
 
-![](../images/storage_list.png)
+![](../images/storage_list.webp)
 
 ストレージホストを管理するには、ストレージ一覧でストレージホスト名をクリックします。
 すると、容量（クォータ）とフォルダ権限を構成する**ストレージホスト詳細Drawer**が
@@ -1557,7 +1554,7 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 ストレージ一覧でホスト名をクリックすると開きます。上部にはホストの基本情報が表示され、
 下部にはフォルダ権限と容量（クォータ）を構成するためのタブが用意されています。
 
-![](../images/storage_host_detail_drawer.png)
+![](../images/storage_host_detail_drawer.webp)
 
 Drawerには次のタブがあります。
 
@@ -1576,8 +1573,8 @@ Drawerには次のタブがあります。
 
 [ストレージホスト詳細Drawer](#storage-host-detail-drawer)の **プロジェクトフォルダの権限** タブで、管理者は選択したストレージホスト上に作成されたプロジェクトフォルダの権限を確認・管理できます。
 
-![](../images/project_folder_permission_tab.png)
-<!-- TODO: Capture screenshot of project_folder_permission_tab.png — Project Folder Permissions tab with the tri-state effective-permission indicators -->
+![](../images/project_folder_permission_tab.webp)
+<!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
 プロジェクトフォルダの権限は、現在のドメインに対する権限と、そのドメインに属するプロジェクトに対する権限で構成されます。
 
@@ -1591,8 +1588,8 @@ Domains、Projects、またはユーザーフォルダーの権限テーブル�
 
 ユーザーフォルダ権限は、キーペアリソースポリシーに設定される権限です。特定のユーザーに絞り込むには、テーブル上部のフィルターバーに **ユーザー** 条件を追加します。値の入力欄は自由入力ではなくユーザーアカウントを検索できるドロップダウンなので、アドレスを入力する代わりにアカウントを選択します。すると、そのユーザーのキーペアに割り当てられたキーペアリソースポリシーのみが表示され、作成されたフィルタータグにはユーザーのメールアドレスが表示されます。**割り当てられたキーペア**カラムでそのユーザーのメインアクセスキーを確認でき、この列はユーザーを選択している間のみ表示されます。別のユーザーを選び直すと、条件は追加されずに置き換えられます。
 
-![](../images/user_folder_permission_tab.png)
-<!-- TODO: Capture screenshot of user_folder_permission_tab.png — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
+![](../images/user_folder_permission_tab.webp)
+<!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
 
 <a id="quota-settings"></a>
 
@@ -1614,13 +1611,13 @@ Backend.AIには、ユーザーが作成するvfolderと管理者が作成する
 クォータを設定している場合は、ユーザーIDに対応するクォータIDと、すでに設定されている
 構成をテーブルで確認できます。
 
-![](../images/per_user_quota.png)
-<!-- TODO: Re-capture per_user_quota.png — needs update. -->
+![](../images/per_user_quota.webp)
+<!-- TODO: Re-capture per_user_quota.webp — needs update. -->
 
 可用量範囲ID列の**編集**ボタンをクリックすると、クォータ設定を構成できるモーダルが表示されます。
 
-![](../images/quota_settings_panel.png)
-<!-- TODO: Re-capture quota_settings_panel.png — needs update. -->
+![](../images/quota_settings_panel.webp)
+<!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
 
 <a id="set-project-quota"></a>
 
@@ -1630,8 +1627,8 @@ Backend.AIには、ユーザーが作成するvfolderと管理者が作成する
 唯一の違いは、Quota Settingsパネルのアクティブなサブタブを `プロジェクト` にしてから、
 下の画像のようにプロジェクトを選択することです。その他は同じです。
 
-![](../images/per_project_quota.png)
-<!-- TODO: Re-capture per_project_quota.png — needs update. -->
+![](../images/per_project_quota.webp)
+<!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <a id="unset-quota"></a>
 
@@ -1645,8 +1642,8 @@ WebUIでは設定できません。デフォルトクォータ設定を変更し
 表示されます。スナックバーメッセージで**確認**ボタンをクリックすると、クォータ設定が削除され、
 クォータタイプ（ユーザー/プロジェクト）に応じて対応するクォータに自動的にリセットされます。
 
-![](../images/unset_quota.png)
-<!-- TODO: Re-capture unset_quota.png — needs update. -->
+![](../images/unset_quota.webp)
+<!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 :::note
 ユーザー/プロジェクトごとの設定がない場合は、ユーザー/プロジェクトリソースポリシーの
@@ -1667,7 +1664,7 @@ WebUI がドメインのすべてのユーザーに提供するオプション�
 **初期化** はドメインに保存されたすべての値を削除して各設定を既定値に戻します。**JSON 設定** は
 現在の設定を JSON で表示し、ファイルへのエクスポートやファイルからのインポートができます。
 
-![](../images/system_settings_page.png)
+![](../images/system_settings_page.webp)
 
 **構成** タブでは、Backend.AIサーバーの主要な設定を確認できます。現在、設定を変更および
 一覧表示できる複数のコントロールが提供されています。
@@ -1681,7 +1678,7 @@ WebUI がドメインのすべてのユーザーに提供するオプション�
 各ルールの意味を完全に理解していない場合は、ルールの選択を変更しないでください。
 :::
 
-![](../images/system_setting_about_image.png)
+![](../images/system_setting_about_image.webp)
 
 **構成** タブでは、プラグインとエンタープライズ機能のステータスも表示されます：
 
@@ -1738,14 +1735,24 @@ Backend.AIは、複数のベンダーにわたる幅広いAIアクセラレー�
 - **Cerebras**
   - WSE-3
 
-![](../images/system_setting_about_scaling_plugins.png)
+![](../images/system_setting_about_scaling_plugins.webp)
+
+**SSO プロバイダー** セクションでは、ManagerのSSOプラグインを設定します。
+**OpenID Connect** の **構成** をクリックすると、Keycloak、Microsoft Entra ID、Okta などの
+OpenID Connect ID プロバイダーによるサインインを設定できます。プロバイダーのディスカバリー
+URLまたは個別のエンドポイント、クライアント資格情報、サインイン後にユーザーが戻るWebUIの
+アドレス、トークン署名シークレット、そしてサインインしたユーザーをドメインとプロジェクトに
+割り当てるプロバイダーグループのマッピングを指定します。ログインページに表示されるSSOサイン
+インボタンは、**システム設定** タブで別途設定します。
+
+![](../images/openid_connect_setting_modal.webp)
 
 ユーザーがマルチノードクラスターセッションを起動すると、
 Backend.AIはプライベートなノード間通信をサポートするためにオーバーレイネットワークを
 動的に作成します。管理者は、MTU（Maximum Transmission Unit）の値がネットワーク速度の
 向上に確実に寄与する場合、オーバーレイネットワークのMTU値を設定できます。
 
-![=376px](../images/overlay_network_setting_dialog.png)
+![=376px](../images/overlay_network_setting_dialog.webp)
 
 :::note
 Backend.AIクラスターセッションの詳細については、
@@ -1765,7 +1772,7 @@ Backend.AIクラスターセッションの詳細については、
 リクエストは無視され、Backend.AIは次のリクエストを処理します。現在、変更が可能なのは
 スケジューラがFIFOの場合のみです。
 
-![=376px](../images/system_setting_dialog_scheduler_settings.png)
+![=376px](../images/system_setting_dialog_scheduler_settings.webp)
 
 :::note
 今後も、より広範な設定コントロールを追加していきます。
@@ -1783,7 +1790,7 @@ Backend.AIクラスターセッションの詳細については、
 補修(メンテナンス)ページに移動すると、目的別にまとめられたサーバー管理項目が表示されます。ページ上部の検索バーで
 目的の項目を素早く絞り込めます。
 
-![](../images/maintenance_page.png)
+![](../images/maintenance_page.webp)
 
 **修正**
 
@@ -1818,7 +1825,7 @@ Backend.AIクラスターセッションの詳細については、
 - すでに公開済みのお知らせがある場合は、お知らせバナーから直接開きます。バナーはすべてのページの上部に表示されるため、
   スーパー管理者は WebUI のどの画面からでもエディターを開けます。
 
-![](../images/announcement_edit_modal.png)
+![](../images/announcement_edit_modal.webp)
 
 お知らせの **タイトル** を入力します。タイトルはバナーに常に表示される短いプレーンテキストです。その下の
 メッセージは任意で、ユーザーがバナーを展開すると表示されます。メッセージは次の2つの領域で作成します。
@@ -1845,7 +1852,7 @@ Backend.AIクラスターセッションの詳細については、
 ポリシーが有効な対象のみ、保持期間を過ぎたデータがクリーンアップされます。選択できるポリシー対象は、ログ、
 ログイン履歴、調整履歴、ロールと招待、デプロイメント、セッション、使用量記録、使用量バケットです。
 
-![](../images/admin_data_retention_policy_list.png)
+![](../images/admin_data_retention_policy_list.webp)
 
 - **ポリシーを作成**: **ポリシーを作成**をクリックし、**ポリシー対象**を選択して1日以上の保持期間を入力し、
   有効にするかどうかを選択します。1つの対象につきポリシーは1つだけ作成できます。
@@ -1860,7 +1867,7 @@ Backend.AIクラスターセッションの詳細については、
 前にどのようにマスキングするかを設定できます。選択できるポリシー対象は、デフォルト、ログイン履歴、監査ログです。
 独自のポリシーがない対象はデフォルトポリシーに従い、デフォルトポリシーがない場合はアドレスがそのまま保存されます。
 
-![](../images/admin_client_ip_masking_policy_list.png)
+![](../images/admin_client_ip_masking_policy_list.webp)
 
 - **ポリシーを作成**: **ポリシーを作成**をクリックし、**ポリシー対象**と**マスキング方式**を選択します。1つの
   対象につきポリシーは1つだけ作成できます。
@@ -1884,7 +1891,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 このページは現在の情報を表示する専用のページです。
 :::
 
-![](../images/information_page.png)
+![](../images/information_page.webp)
 
 <a id="manage-projects"></a>
 
@@ -1895,7 +1902,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 
 既定では個人プロジェクトは一覧に表示されず、あらかじめ適用されている **タイプ** フィルターを削除すると表示されます。
 
-![](../images/projects_page.png)
+![](../images/projects_page.webp)
 
 一覧の上にある **アクティブ**、**非アクティブ** ボタンで表示するプロジェクトを切り替えられます。その隣の
 プロパティフィルターでは、**名前**、**リソースポリシー**、**プロジェクトID**、**作成日**、
@@ -1917,7 +1924,7 @@ RBAC管理ページでプロジェクトのロールを探さなくても、プ�
    利用できません。
 3. **プロジェクト管理者を設定** ダイアログが開きます。
 
-![=600px](../images/set_project_admin_modal.png)
+![=600px](../images/set_project_admin_modal.webp)
 
 ダイアログは次の要素で構成されます。
 
@@ -1953,7 +1960,7 @@ RBAC（ロールベースアクセス制御）管理では、スーパー管理�
 
 スーパー管理者は、管理者サイドバーから **診断** ページを開いて、WebUI デプロイメントに対する自動状態チェックを実行できます。このページはブラウザーとサーバー間の構成を評価し、誤った設定を報告することで、接続またはセキュリティの問題がユーザーに影響を与える前に把握できるようにします。
 
-![](../images/diagnostics_page.png)
+![](../images/diagnostics_page.webp)
 
 ページ上部のツールバーには、次のコントロールがあります。
 
@@ -1977,7 +1984,7 @@ RBAC（ロールベースアクセス制御）管理では、スーパー管理�
 `失敗した項目はありません。すべての診断に合格しました。` というプレースホルダーが表示され、結果が正常であることが
 はっきりわかります。
 
-![](../images/diagnostics_empty_state.png)
+![](../images/diagnostics_empty_state.webp)
 
 :::tip
 接続の問題をトラブルシューティングする際は、まず **失敗した項目のみ表示** をオンにして `診断を再実行` を実行してください。対応が必要なチェックだけを素早く確認できます。
@@ -1989,7 +1996,7 @@ RBAC（ロールベースアクセス制御）管理では、スーパー管理�
 
 **ブランディング** ページでは、スーパー管理者が組織のコーポレートアイデンティティに合わせて、WebUI の視覚的要素（色、ロゴ、フォント）をカスタマイズできます。管理者サイドバーからアクセスできます。
 
-![](../images/branding_page.png)
+![](../images/branding_page.webp)
 
 このページでの変更は下書きです。`プレビュー` で結果を確認してから `応募する` をクリックすると、テーマが保存され、すべてのユーザーに適用されます。
 

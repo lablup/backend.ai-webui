@@ -1,10 +1,16 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
   compareVersions,
+  isCanary,
   isExactVersion,
   isPreview,
   pinProblem,
   readLocal,
   readPins,
+  releaseProblem,
   writeLocal,
   writePins,
 } from "./ui-common-pin.mjs";
@@ -85,6 +91,37 @@ describe("pinProblem", () => {
   });
 });
 
+describe("releaseProblem", () => {
+  it("lets only plain X.Y.Z releases ship in a stable webui tag", () => {
+    expect(releaseProblem("0.2.0")).toBeNull();
+    expect(releaseProblem("0.2.1")).toBeNull();
+    expect(releaseProblem("0.2.0-alpha.22")).toMatch(/prerelease/);
+    expect(releaseProblem("0.3.0-beta.1")).toMatch(/prerelease/);
+  });
+
+  it("refuses a canary on a prerelease or a plain base", () => {
+    for (const spec of [
+      "0.2.0-alpha.22.canary-20261203030622-22151b641",
+      "0.2.1-canary-20261203030622-22151b641",
+    ]) {
+      expect(isCanary(spec)).toBe(true);
+      expect(pinProblem(spec)).toBeNull();
+      expect(releaseProblem(spec)).toMatch(
+        /canary of lablup\/ui-common@22151b641, not a release/,
+      );
+    }
+    expect(isCanary("0.2.1-pr-78-20261019100754-612c52626")).toBe(false);
+  });
+
+  it("refuses what --check refuses", () => {
+    expect(releaseProblem("0.2.1-pr-78-20261019100754-612c52626")).toMatch(
+      /lablup\/ui-common#78/,
+    );
+    expect(releaseProblem("file:/tmp/a.tgz")).toMatch(/local/);
+    expect(releaseProblem("^0.2.0")).toMatch(/not an exact version/);
+  });
+});
+
 describe("compareVersions", () => {
   it("orders canaries and previews between releases", () => {
     const canary = "0.2.0-alpha.19.canary-20261019094312-2ba8853ab";
@@ -95,5 +132,52 @@ describe("compareVersions", () => {
     );
     expect(compareVersions("0.2.0", "0.2.0-alpha.20")).toBeGreaterThan(0);
     expect(compareVersions("0.2.0-alpha.19", "0.2.0-alpha.19")).toBe(0);
+  });
+
+  it("puts a plain base's canary after that release and before the next", () => {
+    const canary = "0.2.1-canary-20261203030622-22151b641";
+    expect(compareVersions(canary, "0.2.0")).toBeGreaterThan(0);
+    expect(compareVersions("0.2.1", canary)).toBeGreaterThan(0);
+  });
+});
+
+describe("--check on a workspace file", () => {
+  const SCRIPT = resolve(__dirname, "ui-common-pin.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "ui-common-pin-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const run = (spec: string | null, ...args: string[]) => {
+    const file = join(dir, "pnpm-workspace.yaml");
+    if (spec) writeFileSync(file, WORKSPACE.replaceAll("0.2.0-alpha.19", spec));
+    return spawnSync(
+      process.execPath,
+      [SCRIPT, "--check", ...args, spec ? file : join(dir, "missing.yaml")],
+      { encoding: "utf8" },
+    );
+  };
+
+  it("exits 1 on a canary, naming its commit, and 0 on a release", () => {
+    const canary = run("0.2.1-canary-20261203030622-22151b641", "--release");
+    expect(canary.status).toBe(1);
+    expect(canary.stderr).toMatch(/lablup\/ui-common@22151b641/);
+    expect(run("0.2.1", "--release").status).toBe(0);
+  });
+
+  it("exits 1 on a prerelease", () => {
+    const alpha = run("0.2.0-alpha.22", "--release");
+    expect(alpha.status).toBe(1);
+    expect(alpha.stderr).toMatch(/not a plain X\.Y\.Z release/);
+  });
+
+  it("gives a preview the release advice, not main's", () => {
+    const preview = run("0.2.1-pr-78-20261019100754-612c52626", "--release");
+    expect(preview.status).toBe(1);
+    expect(preview.stderr).toMatch(/pins a plain X\.Y\.Z ui-common release/);
+    expect(preview.stderr).not.toMatch(/ui-common:pin canary/);
+  });
+
+  it("exits 2 when it cannot read the pins, and on a file without --release", () => {
+    expect(run(null, "--release").status).toBe(2);
+    expect(run("0.2.1", "--allow-preview").status).toBe(2);
   });
 });

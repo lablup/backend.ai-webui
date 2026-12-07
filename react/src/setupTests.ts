@@ -16,7 +16,8 @@ import '@testing-library/jest-dom';
 // (None of our test code references `jest.*` directly anymore; this is
 // purely a `@testing-library/dom` integration hook.)
 import { configure } from '@testing-library/react';
-import { vi } from 'vitest';
+import { loadBAILanguage } from 'backend.ai-ui/locale/index';
+import { beforeAll, vi } from 'vitest';
 
 (globalThis as any).jest = vi;
 
@@ -75,3 +76,7 @@ globalThis.fetch = (input: RequestInfo | URL) =>
       `Unit tests must not send real requests: stub fetch with vi.stubGlobal (ADR 0036). Called with ${String(input)}`,
     ),
   );
+
+// BUI's catalogs are lazy chunks, `en` included; tests render without the
+// provider that loads them.
+beforeAll(() => loadBAILanguage('en'));

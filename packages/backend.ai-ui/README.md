@@ -320,14 +320,17 @@ $ pnpm run test:visual:docker src/components/BAICard -u  # put -u after the path
 
 A host selects the language by handing `BAIConfigProvider` a `BAILocale`.
 The per-language modules under `backend.ai-ui/locale/*` (`en_US`, `ko_KR`, …)
-each export one; load only the one you need:
+each export one; load only the one you need, through `loadBAILocale`, which
+adds ui-common's strings for that language:
 
 ```tsx
 import { BAIConfigProvider, type BAILocale } from 'backend.ai-ui';
 import en_US from 'backend.ai-ui/locale/en_US';
 
-// Non-English modules are best loaded on demand:
-// const { default: ko_KR } = await import('backend.ai-ui/locale/ko_KR');
+// Non-English modules are best loaded on demand, with ui-common's strings
+// for the language loading alongside:
+// import { loadBAILocale } from 'backend.ai-ui/locale/uiCommonMessages';
+// const ko_KR = await loadBAILocale('ko', () => import('backend.ai-ui/locale/ko_KR'));
 
 const App = ({ children }) => (
   // please use BAIConfigProvider at the top-level root
@@ -336,8 +339,8 @@ const App = ({ children }) => (
 ```
 
 A non-English module (`import ko_KR from 'backend.ai-ui/locale/ko_KR'` gives
-`{ lang, astryxLocale }`, the Astryx chrome strings for that language) also
-registers its `dayjs` locale and starts loading BUI's catalog for that
+`{ lang, astryxLocale }`, BUI's own Astryx strings for that language only; the
+ui-common `uic.*` strings come from `loadBAILocale`) also registers its `dayjs` locale and starts loading BUI's catalog for that
 language. `BAIConfigProvider` suspends until that catalog is in, so mount it
 under a `<Suspense>` boundary. These modules used to live at
 `backend.ai-ui/dist/locale/*` and carry antd bundles in `BAILocale.antdLocale`;
@@ -355,11 +358,12 @@ Two catalogs, one language.
   is a lazy chunk the instance loads when that language is requested.
 - **Astryx's resolver** (`@lablup/ui-common/i18n`) holds the strings baked
   into Astryx and ui-common components. It takes a locale plus sparse
-  per-locale `overrides`. Each non-English `src/locale/<lang>_<REGION>.ts`
-  module merges ui-common's `uic.*` strings for its language
-  (`withUiCommonMessages`) under BUI's `@astryx.*` overrides from
-  `src/locale/astryx/<lang>.json` into `BAILocale.astryxLocale`. `en_US` has
-  none: both libraries fall back to their shipped English.
+  per-locale `overrides`. `loadBAILocale` loads a
+  `src/locale/<lang>_<REGION>.ts` module and ui-common's `uic.*` strings for
+  its language in parallel (`loadUiCommonMessages`, one chunk per locale), and
+  puts BUI's `@astryx.*` overrides from `src/locale/astryx/<lang>.json` on top
+  in `BAILocale.astryxLocale`. `en_US` has none: both libraries fall back to
+  their shipped English.
 
 `BAIConfigProvider` is the single place a language change lands. It drives
 `buiI18n.changeLanguage`, `dayjs.locale` **and** Astryx's

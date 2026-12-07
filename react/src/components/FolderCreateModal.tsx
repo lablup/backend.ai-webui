@@ -91,13 +91,17 @@ export interface FolderCreateModalProps extends Omit<
    *
    * Every folder is created as a project folder of this project.
    *
-   * - Non-null: no in-modal selector is rendered and the folder is created
-   *   in exactly this project.
+   * - Non-null: the folder is created in exactly this project; the selector
+   *   is hidden unless `showProjectSelect` is set, and is never editable.
    * - `null` ("no ambient project context", e.g. super-admin pages): a
    *   required in-modal project selector is rendered and the mutation
    *   targets the project chosen there.
    */
   project: ProjectContextOrNull;
+  /** With a non-null `project`, show it in a disabled project selector. */
+  showProjectSelect?: boolean;
+  /** Help text on the project selector's label; ignored while it is hidden. */
+  projectSelectTooltip?: React.ReactNode;
   initialValidate?: boolean;
   initialValues?: Partial<FolderCreateFormItemsType>;
   /**
@@ -119,6 +123,8 @@ export interface FolderCreateModalProps extends Omit<
 const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   onRequestClose,
   project,
+  showProjectSelect = false,
+  projectSelectTooltip,
   initialValidate = false,
   initialValues: initialValuesFromProps = {},
   folderType,
@@ -142,6 +148,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     null,
   );
   const effectiveProject = project ?? selectedProject;
+  const isProjectSelectVisible = project === null || showProjectSelect;
 
   const { personalProject } = useAccessibleProjects();
   // A general project's folders are visible to its members; the model-store
@@ -165,6 +172,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
+  const hasNotices = canCreateInSharedProject !== undefined || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -460,55 +468,45 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             />
           </Suspense>
         ) : null}
-        {canCreateInSharedProject !== undefined ? (
-          <div style={{ marginBottom: token('--spacing-5') }}>
-            <Banner
-              role="status"
-              status={canCreateInSharedProject ? 'info' : 'warning'}
-              title={
-                canCreateInSharedProject
-                  ? t('data.folders.SharedProjectFolderVisibleToMembers')
-                  : t('data.folders.NoPermissionToCreateFolderInProject')
-              }
-              container="section"
-              endContent={
-                personalProject?.name ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    label={t('data.folders.FolderCreationOpenPersonalProject')}
-                    onClick={() => {
-                      window.open(
-                        buildPath('project', 'data', personalProject.name),
-                        '_blank',
-                        'noopener,noreferrer',
-                      );
-                    }}
-                  />
-                ) : undefined
-              }
-            />
-          </div>
-        ) : null}
-        {alertMessage ? (
-          <div style={{ marginBottom: token('--spacing-5') }}>
-            <Banner
-              role="alert"
-              status="warning"
-              title={alertMessage}
-              container="section"
-            />
-          </div>
-        ) : null}
-
-        <VStack
-          align="stretch"
-          style={{
-            paddingLeft: token('--spacing-5'),
-            paddingRight: token('--spacing-5'),
-            paddingTop: alertMessage ? 0 : token('--spacing-5'),
-          }}
-        >
+        <VStack align="stretch" gap={5}>
+          {hasNotices ? (
+            <VStack align="stretch" gap={5}>
+              {canCreateInSharedProject !== undefined ? (
+                <Banner
+                  role="status"
+                  status={canCreateInSharedProject ? 'info' : 'warning'}
+                  title={
+                    canCreateInSharedProject
+                      ? t('data.folders.SharedProjectFolderVisibleToMembers', {
+                          projectName: effectiveProject?.name,
+                        })
+                      : t('data.folders.NoPermissionToCreateFolderInProject')
+                  }
+                  endContent={
+                    personalProject?.name ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        label={t(
+                          'data.folders.FolderCreationOpenPersonalProject',
+                        )}
+                        onClick={() => {
+                          window.open(
+                            buildPath('project', 'data', personalProject.name),
+                            '_blank',
+                            'noopener,noreferrer',
+                          );
+                        }}
+                      />
+                    ) : undefined
+                  }
+                />
+              ) : null}
+              {alertMessage ? (
+                <Banner role="alert" status="warning" title={alertMessage} />
+              ) : null}
+            </VStack>
+          ) : null}
           <Form
             ref={formRef}
             initialValues={mergedInitialValues}
@@ -517,39 +515,62 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             // labels against the control column. Measurements: QA-FINDINGS Q-26.
             labelAlign="left"
           >
-            {project === null && (
+            {isProjectSelectVisible && (
               <>
                 <BAIFormItem
                   label={t('data.folders.TargetProject')}
-                  name={'group'}
+                  // A fixed project keeps the hidden `group` item below.
+                  name={project === null ? 'group' : undefined}
                   layout="horizontal"
                   required
-                  rules={[
-                    {
-                      required: true,
-                      message: t('data.folders.TargetProjectRequired'),
-                    },
-                  ]}
+                  tooltip={projectSelectTooltip}
+                  rules={
+                    project === null
+                      ? [
+                          {
+                            required: true,
+                            message: t('data.folders.TargetProjectRequired'),
+                          },
+                        ]
+                      : undefined
+                  }
                 >
-                  {/* The Suspense boundary swallows BAIFormItem's injected
-                    props, so the field value is written explicitly. */}
-                  <Suspense fallback={<BAISelect loading disabled />}>
-                    <ProjectSelectForAdminPage
-                      data-testid="folder-create-project-select"
-                      domain={baiClient._config.domainName}
-                      onSelectProject={(projectInfo) => {
-                        setSelectedProject({
-                          id: projectInfo.projectId,
-                          name: projectInfo.projectName,
-                        });
-                        formRef.current?.setFieldValue(
-                          'group',
-                          projectInfo.projectId,
-                        );
-                        formRef.current?.validateFields(['group']);
-                      }}
+                  {project ? (
+                    // A static option: the domain's project list has no
+                    // personal or other-domain project to resolve the name.
+                    <BAISelect
+                      data-testid="folder-create-locked-project-select"
+                      aria-label={t('data.folders.TargetProject')}
+                      disabled
+                      disabledMessage={
+                        typeof projectSelectTooltip === 'string'
+                          ? projectSelectTooltip
+                          : undefined
+                      }
+                      value={project.id}
+                      options={[{ value: project.id, label: project.name }]}
                     />
-                  </Suspense>
+                  ) : (
+                    // The Suspense boundary swallows BAIFormItem's injected
+                    // props, so the field value is written explicitly.
+                    <Suspense fallback={<BAISelect loading disabled />}>
+                      <ProjectSelectForAdminPage
+                        data-testid="folder-create-project-select"
+                        domain={baiClient._config.domainName}
+                        onSelectProject={(projectInfo) => {
+                          setSelectedProject({
+                            id: projectInfo.projectId,
+                            name: projectInfo.projectName,
+                          });
+                          formRef.current?.setFieldValue(
+                            'group',
+                            projectInfo.projectId,
+                          );
+                          formRef.current?.validateFields(['group']);
+                        }}
+                      />
+                    </Suspense>
+                  )}
                 </BAIFormItem>
                 {/* Match the 24px bottom margin form items carry (FR-3441). */}
                 <Divider style={{ marginBottom: token('--spacing-6') }} />
@@ -807,7 +828,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       >
         <VStack align="stretch" gap={3}>
           <BAIText>
-            {t('data.folders.ConfirmCreateFolderVisibleToMembers')}
+            {t('data.folders.ConfirmCreateFolderVisibleToMembers', {
+              projectName: effectiveProject?.name,
+            })}
           </BAIText>
           <BAICheckboxInput
             value={dontAskAgain}

@@ -143,7 +143,7 @@ Produce a structured plan saved as a Markdown file at `./.agent-output/docs-upda
 ## Screenshots Required
 | # | Description | Suggested filename | Section |
 |---|-------------|--------------------|---------|
-| 1 | [What to capture] | `images/filename.png` | [Section] |
+| 1 | [What to capture] | `images/filename.webp` | [Section] |
 
 ## Languages to Update
 - [ ] English (`en/`)

@@ -18,6 +18,7 @@ import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQuery
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import AutoScalingRuleEditorModal from './AutoScalingRuleEditorModal';
 import AutoScalingRuleListNodes from './AutoScalingRuleListNodes';
+import { Heading } from '@lablup/ui-common/Heading';
 import {
   BAISkeleton,
   BAIButton,
@@ -98,7 +99,7 @@ const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
     <BAICard
       title={
         <BAIFlex gap="xs" align="center">
-          {t('deployment.tab.AutoScaling')}
+          <Heading level={5}>{t('deployment.tab.AutoScaling')}</Heading>
           <BAIQuestionIconWithTooltip
             title={t('deployment.tab.description.AutoScaling')}
           />

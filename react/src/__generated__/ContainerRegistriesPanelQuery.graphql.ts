@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5adf83a3f37377f8e76e91a691bfa7ce>>
+ * @generated SignedSource<<5cfeb7814cfeb2dd50ecfbaf3341ad02>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,7 +21,6 @@ export type ContainerRegistriesPanelQuery$data = {
     readonly edges: ReadonlyArray<{
       readonly node: {
         readonly id: string;
-        readonly isGlobal: boolean | null | undefined;
         readonly project: string | null | undefined;
         readonly registryName: string;
         readonly type: ContainerRegistryType;
@@ -134,13 +133,6 @@ v1 = {
               "kind": "ScalarField",
               "name": "project",
               "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "isGlobal",
-              "storageKey": null
             }
           ],
           "storageKey": null
@@ -177,16 +169,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "97e3842dbda9624e940fb497a295e16c",
+    "cacheID": "d100049f8935feb650eab4fa23cf90e8",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistriesPanelQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistriesPanelQuery(\n  $limit: Int!\n  $offset: Int!\n) {\n  registries: adminContainerRegistriesV2(orderBy: [{field: REGISTRY_NAME, direction: ASC}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        registryName\n        url\n        type\n        project\n        isGlobal\n      }\n    }\n  }\n}\n"
+    "text": "query ContainerRegistriesPanelQuery(\n  $limit: Int!\n  $offset: Int!\n) {\n  registries: adminContainerRegistriesV2(orderBy: [{field: REGISTRY_NAME, direction: ASC}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        registryName\n        url\n        type\n        project\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b76207b6103b4a70b9bddd9afec74201";
+(node as any).hash = "64006fc00b3c3671299ab8dfdac1a9a5";
 
 export default node;
