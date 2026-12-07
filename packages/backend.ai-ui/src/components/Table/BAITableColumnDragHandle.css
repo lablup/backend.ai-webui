@@ -2,11 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- Header drag-to-reorder of BAITable (#11671): the drag source dims and the drop
- target shows an accent edge on the side the column lands.
+ Header drag-to-reorder of BAITable (#11671): a draggable header shows a grab
+ cursor, the drag source dims and the drop target shows an accent edge on the
+ side the column lands.
 */
 @layer components {
   .bai-table-column-drag {
+    cursor: grab;
     user-select: none;
   }
 
