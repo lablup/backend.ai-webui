@@ -26,6 +26,7 @@ type CustomModelFormProps = {
   basePath?: string;
   token?: string;
   deploymentId?: string | null;
+  currentProjectId?: string | null;
   loading: boolean;
   hasNoDesiredReplicas?: boolean;
   onSubmit?: (formData: CustomModelFormValues) => void;
@@ -36,6 +37,7 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   basePath,
   token,
   deploymentId,
+  currentProjectId,
   loading,
   hasNoDesiredReplicas,
   onSubmit,
@@ -101,6 +103,7 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             loading={loading}
             disabled={loading}
             deploymentId={deploymentId}
+            currentProjectId={currentProjectId}
             style={
               deploymentId
                 ? { width: 'fit-content' }

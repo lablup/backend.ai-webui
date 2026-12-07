@@ -7,10 +7,8 @@ import type {
   DeploymentTokenSelectQuery$data,
 } from '../../__generated__/DeploymentTokenSelectQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
-import { buildPath } from '../../helper/pathBuilder';
-import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useRouteScope } from '../../hooks/useRouteScope';
 import WebUILink from '../WebUILink';
+import { useDeploymentDetailTarget } from './useDeploymentDetailTarget';
 import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -33,6 +31,8 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface DeploymentTokenSelectProps {
   deploymentId?: string | null;
+  /** The page's project; a deployment of another project links to its own. */
+  currentProjectId?: string | null;
   value?: string;
   onChange?: (value: string) => void;
   style?: CSSProperties;
@@ -68,7 +68,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
   DeploymentTokenSelectProps & {
     deploymentId: string;
   }
-> = ({ deploymentId, style, loading, ...props }) => {
+> = ({ deploymentId, currentProjectId, style, loading, ...props }) => {
   'use memo';
   const { t } = useTranslation();
   const [controllableValue, setControllableValue] =
@@ -107,20 +107,12 @@ const DeploymentTokenSelectWithQuery: React.FC<
     { fetchPolicy: 'store-and-network' },
   );
 
-  // The admin console, and a deployment of a project the user cannot enter,
-  // open the project-agnostic admin detail page.
-  const routeScope = useRouteScope();
-  const { accessibleProjects } = useAccessibleProjects();
-  const deploymentProjectId = deployment.ok
-    ? deployment.value?.metadata.projectId
-    : undefined;
-  const isOutsideMemberProjects =
-    !!deploymentProjectId &&
-    !accessibleProjects?.some((project) => project?.id === deploymentProjectId);
-  const tokenSettingsPath =
-    routeScope === 'admin' || isOutsideMemberProjects
-      ? buildPath('admin', `deployments/${deploymentId}`)
-      : `/deployments/${deploymentId}`;
+  const resolveDetailTarget = useDeploymentDetailTarget();
+  const tokenSettingsPath = resolveDetailTarget(
+    deploymentId,
+    deployment.ok ? deployment.value?.metadata.projectId : undefined,
+    currentProjectId,
+  ).path;
 
   // Tokens share the eyJhbGci… header, so options show the differing tail.
   const validTokens = getValidTokenOptions(deployment);

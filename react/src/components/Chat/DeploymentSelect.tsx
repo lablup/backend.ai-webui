@@ -36,13 +36,11 @@ import {
 } from '../../__generated__/DeploymentSelectQuery.graphql';
 import { DeploymentSelectValueQuery } from '../../__generated__/DeploymentSelectValueQuery.graphql';
 import { App } from '../../app-shim';
-import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
-import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
 import { chatDeploymentFilter } from './chatDeploymentFilter';
+import { useDeploymentDetailTarget } from './useDeploymentDetailTarget';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -260,49 +258,29 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       : null;
 
   const webuiNavigate = useWebUINavigate();
-  const buildProjectPath = useProjectPath();
-  const routeScope = useRouteScope();
+  const resolveDetailTarget = useDeploymentDetailTarget();
   const { modal } = App.useApp();
-
-  const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
-  const isDifferentProject =
-    !!targetProjectId && targetProjectId !== project?.id;
-
-  const { accessibleProjects } = useAccessibleProjects();
-  const targetProject = isDifferentProject
-    ? accessibleProjects?.find((project) => project?.id === targetProjectId)
-    : undefined;
 
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
-    // The admin console and a scoped pick from a project the user cannot enter
-    // use the project-agnostic admin detail page.
-    if (
-      routeScope === 'admin' ||
-      (scope && isDifferentProject && !targetProject?.name)
-    ) {
-      webuiNavigate(buildPath('admin', `deployments/${controllableValue}`));
-      return;
-    }
-    if (!isDifferentProject || !targetProject?.name) {
-      webuiNavigate(buildProjectPath(`deployments/${controllableValue}`));
+    const target = resolveDetailTarget(
+      controllableValue,
+      selectedDeployment?.metadata.projectId,
+      project?.id,
+    );
+    if (!target.otherProjectName) {
+      webuiNavigate(target.path);
       return;
     }
     modal.confirm({
       title: t('deployment.SwitchProjectConfirmTitle'),
       content: t('deployment.SwitchProjectConfirmContent', {
-        projectName: targetProject?.name ?? '',
+        projectName: target.otherProjectName,
       }),
       okText: t('button.Confirm'),
       cancelText: t('button.Cancel'),
       onOk: () => {
-        webuiNavigate(
-          buildPath(
-            'project',
-            `deployments/${controllableValue}`,
-            targetProject?.name,
-          ),
-        );
+        webuiNavigate(target.path);
       },
     });
   };

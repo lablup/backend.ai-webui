@@ -630,6 +630,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             basePath={chat.provider.basePath}
             token={effectiveApiKey}
             deploymentId={deploymentId}
+            currentProjectId={project?.id}
             loading={isPendingUpdate || isLoadingModels}
             hasNoDesiredReplicas={hasNoDesiredReplicas}
             onSubmit={(data) => {
