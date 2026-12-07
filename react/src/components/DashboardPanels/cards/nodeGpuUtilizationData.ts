@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { PrometheusQueryPresetFormValues } from '../../PrometheusQueryPresetEditorModal';
 import type { DateTimeWindow } from '../timeRange';
 import * as _ from 'lodash-es';
 
@@ -23,7 +24,7 @@ export const GPU_UTIL_PRESET_VALUES = {
   queryTemplate: `avg by (\${{group_by}})(${GPU_UTIL_METRIC}{\${{labels}}})`,
   filterLabels: [HOSTNAME_LABEL],
   groupLabels: [HOSTNAME_LABEL],
-};
+} satisfies Partial<PrometheusQueryPresetFormValues>;
 
 /** The preset the card runs: the lowest-ranked one over {@link GPU_UTIL_METRIC}. */
 export const pickGpuUtilPreset = <

@@ -37,6 +37,7 @@ import {
   BAILink,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
+  useUpdatableState,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -218,7 +219,7 @@ const NodeGpuUtilization: React.FC<{
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   // A created preset is a new list member, so the preset list refetches.
-  const [createdCount, setCreatedCount] = useState(0);
+  const [createdKey, updateCreatedKey] = useUpdatableState('first');
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelPresetsQuery>(
     graphql`
       query NodeGpuUtilizationPanelPresetsQuery($limit: Int!) {
@@ -239,7 +240,7 @@ const NodeGpuUtilization: React.FC<{
     { limit: CATALOG_FETCH_LIMIT },
     {
       fetchPolicy: 'store-and-network',
-      fetchKey: `${fetchKey}-${createdCount}`,
+      fetchKey: `${fetchKey}-${createdKey}`,
     },
   );
   const preset = pickGpuUtilPreset(
@@ -278,7 +279,7 @@ const NodeGpuUtilization: React.FC<{
             createValues={GPU_UTIL_PRESET_VALUES}
             onRequestClose={(success) => {
               setIsCreateOpen(false);
-              if (success) setCreatedCount((count) => count + 1);
+              if (success) updateCreatedKey();
             }}
           />
         </BAIUnmountAfterClose>

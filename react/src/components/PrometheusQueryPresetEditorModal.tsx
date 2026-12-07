@@ -373,11 +373,8 @@ const PrometheusQueryPresetEditorModal: React.FC<
             currentUserRole === 'superadmin' ? (
               <PrometheusQueryTemplatePreview
                 queryTemplate={
-                  // `Form.useWatch` returns `undefined` on the very first render
-                  // before `initialValues` are applied. In edit mode that would
-                  // hide the preview for a tick and then trigger the 800ms
-                  // debounce; falling back to the fragment value lets the
-                  // preview start fetching the existing template immediately.
+                  // `Form.useWatch` is `undefined` before `initialValues` apply; the initial
+                  // template lets the preview fetch at once instead of after its debounce.
                   watchedQueryTemplate ??
                   preset?.queryTemplate ??
                   createValues?.queryTemplate ??
