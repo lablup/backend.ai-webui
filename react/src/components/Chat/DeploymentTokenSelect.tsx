@@ -7,6 +7,9 @@ import type {
   DeploymentTokenSelectQuery$data,
 } from '../../__generated__/DeploymentTokenSelectQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
+import { buildPath } from '../../helper/pathBuilder';
+import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
+import { useRouteScope } from '../../hooks/useRouteScope';
 import WebUILink from '../WebUILink';
 import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
@@ -74,6 +77,9 @@ const DeploymentTokenSelectWithQuery: React.FC<
     graphql`
       query DeploymentTokenSelectQuery($deploymentId: ID!, $limit: Int!) {
         deployment(id: $deploymentId) @catch {
+          metadata {
+            projectId
+          }
           # Expiry is filtered client-side: DateTimeFilter cannot match a NULL
           # expiresAt, so an after-filter would drop never-expiring tokens.
           accessTokens(
@@ -100,6 +106,21 @@ const DeploymentTokenSelectWithQuery: React.FC<
     // Refetch on mount so a token created through the settings link shows up.
     { fetchPolicy: 'store-and-network' },
   );
+
+  // The admin console, and a deployment of a project the user cannot enter,
+  // open the project-agnostic admin detail page.
+  const routeScope = useRouteScope();
+  const { accessibleProjects } = useAccessibleProjects();
+  const deploymentProjectId = deployment.ok
+    ? deployment.value?.metadata.projectId
+    : undefined;
+  const isOutsideMemberProjects =
+    !!deploymentProjectId &&
+    !accessibleProjects?.some((project) => project?.id === deploymentProjectId);
+  const tokenSettingsPath =
+    routeScope === 'admin' || isOutsideMemberProjects
+      ? buildPath('admin', `deployments/${deploymentId}`)
+      : `/deployments/${deploymentId}`;
 
   // Tokens share the eyJhbGci… header, so options show the differing tail.
   const validTokens = getValidTokenOptions(deployment);
@@ -152,7 +173,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
         loading={loading}
       />
       <WebUILink
-        to={`/deployments/${deploymentId}#access-tokens`}
+        to={`${tokenSettingsPath}#access-tokens`}
         aria-label={t('deployment.AccessTokenSettings')}
         style={{ flexShrink: 0, display: 'inline-flex' }}
       >

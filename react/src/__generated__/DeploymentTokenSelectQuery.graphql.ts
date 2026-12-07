@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<de6e11d7ce7c6e690d66171cb421210b>>
+ * @generated SignedSource<<08cd307ec7d82a0d02da5d55a2e81722>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,6 +26,9 @@ export type DeploymentTokenSelectQuery$data = {
         };
       }>;
     } | null | undefined;
+    readonly metadata: {
+      readonly projectId: string;
+    };
   } | null | undefined, unknown>;
 };
 export type DeploymentTokenSelectQuery = {
@@ -56,11 +59,29 @@ v1 = [
 v2 = {
   "alias": null,
   "args": null,
+  "concreteType": "ModelDeploymentMetadata",
+  "kind": "LinkedField",
+  "name": "metadata",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "projectId",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v3 = {
+v4 = {
   "alias": null,
   "args": [
     {
@@ -100,7 +121,7 @@ v3 = {
           "name": "node",
           "plural": false,
           "selections": [
-            (v2/*: any*/),
+            (v3/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -148,7 +169,8 @@ return {
           "name": "deployment",
           "plural": false,
           "selections": [
-            (v3/*: any*/)
+            (v2/*: any*/),
+            (v4/*: any*/)
           ],
           "storageKey": null
         },
@@ -172,24 +194,25 @@ return {
         "name": "deployment",
         "plural": false,
         "selections": [
-          (v3/*: any*/),
-          (v2/*: any*/)
+          (v2/*: any*/),
+          (v4/*: any*/),
+          (v3/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "d2b32223fa166044a185a0f344133282",
+    "cacheID": "726f755cceefbe691dd0d85830f7a123",
     "id": null,
     "metadata": {},
     "name": "DeploymentTokenSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentTokenSelectQuery(\n  $deploymentId: ID!\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit) {\n      edges {\n        node {\n          id\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentTokenSelectQuery(\n  $deploymentId: ID!\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    metadata {\n      projectId\n    }\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit) {\n      edges {\n        node {\n          id\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "806ecf6b0a241f933d1ee78855a6caa9";
+(node as any).hash = "d0609dcfec37dcd81645283e89bda752";
 
 export default node;
