@@ -21,6 +21,7 @@ import {
 } from '../../hooks/useWebUIMenuItems';
 import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
+import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAddRevisionModal, {
   type DeploymentAddRevisionModalCreatedRevision,
@@ -73,6 +74,73 @@ const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// An attribute, not a class: React rewrites `class` on re-render but leaves
+// attributes it does not render alone. `pending` while the page settles (it
+// carries the scroll margin), `active` while the CSS plays the highlight.
+const SECTION_ARRIVAL_ATTR = 'data-deployment-arrival';
+// The sections above load their own data after the page commits and grow,
+// pushing the target down. Scrolling on each change restarts the smooth scroll
+// mid-way, so wait until the layout has been still for SECTION_SETTLE_MS, then
+// scroll once and highlight when that scroll ends. The user taking over the
+// scroll skips straight to the highlight.
+const SECTION_SETTLE_MS = 300;
+const SECTION_FOLLOW_MAX_MS = 10_000;
+// `scrollend` is missing in older Safari and never fires when nothing moves.
+const SECTION_SCROLL_END_FALLBACK_MS = 1000;
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+
+const scrollToSectionWhenSettled = (
+  section: HTMLElement,
+  onArrived: () => void,
+): (() => void) => {
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let scrollEndTimer: ReturnType<typeof setTimeout> | undefined;
+  const stopWaiting = () => {
+    observer.disconnect();
+    clearTimeout(settleTimer);
+    clearTimeout(maxTimer);
+    USER_SCROLL_EVENTS.forEach((type) =>
+      window.removeEventListener(type, onUserScroll, true),
+    );
+  };
+  const stopScrolling = () => {
+    clearTimeout(scrollEndTimer);
+    document.removeEventListener('scrollend', arrive, true);
+  };
+  const arrive = () => {
+    stopScrolling();
+    onArrived();
+  };
+  const onUserScroll = () => {
+    stopWaiting();
+    arrive();
+  };
+  const scrollOnce = () => {
+    stopWaiting();
+    document.addEventListener('scrollend', arrive, { capture: true });
+    scrollEndTimer = setTimeout(arrive, SECTION_SCROLL_END_FALLBACK_MS);
+    scrollSectionIntoView(section);
+  };
+  const restartSettleTimer = () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(scrollOnce, SECTION_SETTLE_MS);
+  };
+  // Fires once on observe, which starts the first settle window.
+  const observer = new ResizeObserver(restartSettleTimer);
+  observer.observe(section.parentElement ?? section);
+  const maxTimer = setTimeout(scrollOnce, SECTION_FOLLOW_MAX_MS);
+  USER_SCROLL_EVENTS.forEach((type) =>
+    window.addEventListener(type, onUserScroll, {
+      capture: true,
+      passive: true,
+    }),
+  );
+  return () => {
+    stopWaiting();
+    stopScrolling();
+  };
 };
 
 const DeploymentDetailPage: React.FC = () => {
@@ -143,18 +211,36 @@ const DeploymentDetailPage: React.FC = () => {
       });
     }
   }, [createdState, location, webuiNavigate]);
-  const scrollToHashSection = useEffectEvent(() => {
+  const findHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
       {
         '#revisions': revisionsSectionRef,
         '#access-tokens': accessTokensSectionRef,
       };
-    scrollSectionIntoView(sectionRefByHash[hash]?.current ?? null);
+    return sectionRefByHash[hash]?.current ?? null;
   });
   useEffect(() => {
-    scrollToHashSection();
-  }, [hash]);
+    const section = findHashSection();
+    if (!section) return;
+    const clearArrival = () => section.removeAttribute(SECTION_ARRIVAL_ATTR);
+    // Both events bubble from the card's children (spinners, skeletons).
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === section) clearArrival();
+    };
+    section.setAttribute(SECTION_ARRIVAL_ATTR, 'pending');
+    const stopFollowing = scrollToSectionWhenSettled(section, () =>
+      section.setAttribute(SECTION_ARRIVAL_ATTR, 'active'),
+    );
+    section.addEventListener('animationend', onAnimationEnd);
+    section.addEventListener('animationcancel', onAnimationEnd);
+    return () => {
+      stopFollowing();
+      section.removeEventListener('animationend', onAnimationEnd);
+      section.removeEventListener('animationcancel', onAnimationEnd);
+      clearArrival();
+    };
+  }, [hash, deploymentId]);
 
   // Fragment ref of the revision just created via the Add Revision modal.
   // When set, its detail drawer opens automatically so the user can confirm

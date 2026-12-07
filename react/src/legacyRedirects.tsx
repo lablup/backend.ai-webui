@@ -21,7 +21,7 @@
  *     redirecting to a project-scoped path (itself a Class B shim) would
  *     bounce back here and loop.
  *
- * All shims preserve `location.search`. The factories that handle detail routes
+ * All shims preserve `location.search` and `location.hash` (section deep links). The factories that handle detail routes
  * read the dynamic param (`:deploymentId` / `:serviceId` / `:presetId` /
  * `:artifactId`) and forward it.
  */
@@ -76,7 +76,8 @@ export const AdminRedirect: React.FC<{
   const location = useLocation();
   const { suffix } = useDetailSuffix(options?.param);
   const tail = options?.subPath ? `/${options.subPath}` : suffix;
-  const target = buildPath('admin', featureKey) + tail + location.search;
+  const target =
+    buildPath('admin', featureKey) + tail + location.search + location.hash;
   return <WebUINavigate to={target} replace />;
 };
 
@@ -133,6 +134,9 @@ export const ProjectScopedRedirect: React.FC<{
 
   const tail = options?.subPath ? `/${options.subPath}` : suffix;
   const target =
-    buildPath(scope, featureKey, projectName) + tail + location.search;
+    buildPath(scope, featureKey, projectName) +
+    tail +
+    location.search +
+    location.hash;
   return <WebUINavigate to={target} replace />;
 };
