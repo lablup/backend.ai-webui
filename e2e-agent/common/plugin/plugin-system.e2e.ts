@@ -30,14 +30,14 @@ const PLUGIN_A: TestPlugin = { menuitem: "Plugin A" };
 const PLUGIN_B: TestPlugin = { menuitem: "Plugin B" };
 
 // The model behind agent steps is sometimes slow to answer.
-const admin = { session: "admin", timeout: 600_000 } as const;
-const user = { session: "user", timeout: 600_000 } as const;
-const slow = { timeout: 300_000 };
+const admin = { session: "admin", timeout: 900_000 } as const;
+const user = { session: "user", timeout: 900_000 } as const;
+const slow = { timeout: 420_000 };
 // Each skip stays a `skip: "draft: ..."` line: the draft runner deletes those lines.
 const adminDraft = {
   ...admin,
   tags: ["draft"],
-  skip: "draft: checks complete, but the agent model navigates away mid-step (about 1 in 2 runs); not yet 2/2 with --no-cache",
+  skip: "draft: checks complete, but agent steps time out or leave the page (model behaviour); failed --repeat-each 2 --no-cache --retries 1",
 };
 
 const sideMenu = (screen: Screen) =>
