@@ -14,9 +14,9 @@ import { UsageBucketChartContent_ProjectFragment$key } from '../../../../__gener
 import { UsageBucketChartContent_UserFragment$key } from '../../../../__generated__/UsageBucketChartContent_UserFragment.graphql';
 import { useResourceSlotsDetails } from '../../../../hooks/backendai';
 import './UsageBucketChartContent.css';
-import { ChartTooltipSurface } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { ChartTooltipSurface } from '@lablup/ui-common/components/ChartTooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
@@ -490,12 +490,13 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                   (p) => p.dataKey !== CAPACITY_KEY,
                 );
                 return (
-                  <ChartTooltipSurface>
+                  <ChartTooltipSurface style={{ maxWidth: 'none' }}>
                     <BAIText
                       style={{
                         color: 'inherit',
                         display: 'block',
-                        marginBottom: token('--spacing-3'),
+                        fontWeight: 600,
+                        marginBottom: 'var(--spacing-2)',
                       }}
                     >
                       {`${label} - ${t('fairShare.usageBucket.AverageDailyUsage')}`}

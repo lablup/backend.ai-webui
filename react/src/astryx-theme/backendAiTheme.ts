@@ -62,7 +62,7 @@ import {
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 31;
+export const THEME_NAME_REV = 32;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -942,6 +942,8 @@ const ANTD_HOVER_PARITY = {
   tooltip: {
     base: {
       backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
+      // ui-common's chart tooltip surface paints this variable, not background-color.
+      '--chart-tooltip-background': 'light-dark(rgba(0,0,0,0.85), #424242)',
       color: '#FFFFFF',
       // Pin the alignment so the bubble never inherits `text-align` from its
       // trigger's context — a `<button>` trigger (SegmentedControl) leaks its

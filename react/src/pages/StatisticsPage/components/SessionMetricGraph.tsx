@@ -13,8 +13,8 @@ import {
 } from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
-import { ChartTooltipContent } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
+import { ChartTooltipContent } from '@lablup/ui-common/components/ChartTooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIBoardItemTitle,
@@ -202,6 +202,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d',
     convertMetricFunction[metricName] ?? undefined,
   );
+  const metricUnit = convertMetricUnit(undefined, metricName).numberUnit;
 
   return (
     <>
@@ -236,9 +237,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
               <ChartTooltip
                 content={
                   <ChartTooltipContent
-                    formatValue={(value) =>
-                      `${value}${convertMetricUnit(undefined, metricName).numberUnit}`
-                    }
+                    formatValue={(value) => `${value}${metricUnit}`}
                   />
                 }
               />

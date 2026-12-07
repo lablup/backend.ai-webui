@@ -2,15 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- Recharts theming for UsageBucketChartContent (to-astryx ticket 33). Replaces
- the antd-style `createStyles` block; imported by the component itself (P17).
- Nothing here targets `.ant-*` — the selectors are recharts' own, so the rules
- outlive antd (P6).
-
- Token mapping (P19-checked against the declared Astryx set):
-   token.colorTextDescription -> var(--color-text-secondary)  ('self' token)
-   token.colorBorder          -> var(--color-border-emphasized)
-   The tooltip is ui-common's chart tooltip (the .tsx).
+ Recharts axis theming for UsageBucketChartContent; the tooltip is ui-common's chart tooltip.
 */
 .usage-bucket-chart .recharts-label {
   fill: var(--color-text-secondary);

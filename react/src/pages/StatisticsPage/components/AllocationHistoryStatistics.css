@@ -2,18 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- Recharts theming for AllocationHistoryStatistics (to-astryx ticket 33).
- Replaces the antd-style `createStyles` block; the file is imported by the
- component itself (P17 — component-scoped, not the app stylesheet). Nothing
- here targets `.ant-*`; the selectors are recharts' own class names, so the
- rules outlive antd (P6).
-
- Token mapping (P19-checked against the declared Astryx set — same decisions
- as SessionMetricGraph.css so the two charts stay visually identical):
-   token.colorBorder          -> var(--color-border-emphasized)
-   token.colorBorderSecondary -> var(--color-border)
-   token.colorTextDescription -> var(--color-text-secondary)  ('self' token)
-   The tooltip is ui-common's chart tooltip (the .tsx).
+ Recharts axis theming for AllocationHistoryStatistics; the tooltip is ui-common's chart tooltip.
 */
 .allocation-history-graph-card .recharts-cartesian-axis-line {
   stroke: var(--color-border-emphasized);

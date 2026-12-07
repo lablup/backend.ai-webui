@@ -2,12 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- Recharts theming for SessionMetricGraph (astryx ticket 17).
- Replaces the antd-style `createStyles` block; the file is imported by the
- component itself (P17 — component-scoped, not the app stylesheet). Token
- names are declared Astryx variables (P19-checked against dist/astryx.css):
- --color-text-secondary, --color-border. The tooltip is ui-common's
- chart tooltip (SessionMetricGraph.tsx).
+ Recharts axis theming for SessionMetricGraph; the tooltip is ui-common's chart tooltip.
 */
 .session-metric-graph-recharts .recharts-label {
   fill: var(--color-text-secondary);
