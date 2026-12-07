@@ -1,5 +1,6 @@
 import { type Browser, test as base } from "@e2e-dev/web";
 import { type App, expect } from "e2e";
+import { deleteDeployment } from "./deployment";
 import { purgeProjectsByName } from "./vfolder-share";
 
 const isClientReady = (browser: Browser) =>
@@ -132,6 +133,7 @@ export const test = base.extend<{
   sessionsToCleanup: string[];
   vfoldersToCleanup: string[];
   projectsToCleanup: string[];
+  deploymentsToCleanup: string[];
 }>({
   sessionsToCleanup: async ({ app, browser }, use) => {
     const names: string[] = [];
@@ -182,6 +184,27 @@ export const test = base.extend<{
       if (/context was destroyed|navigation/i.test(result)) {
         await ensureClient(app, browser).catch(() => {});
         result = await purgeVFolder(browser, name);
+      }
+      console.log(`[cleanup] ${name}: ${result}`);
+    }
+  },
+  // Depends on vfoldersToCleanup so deployments (whose revisions mount the
+  // folders) go first.
+  deploymentsToCleanup: async ({ app, browser, vfoldersToCleanup: _ }, use) => {
+    const names: string[] = [];
+    await use(names);
+    if (names.length === 0) return;
+    try {
+      await ensureClient(app, browser);
+    } catch (e) {
+      console.log(`[cleanup] the app client never became ready: ${e}`);
+      return;
+    }
+    for (const name of names) {
+      let result = await deleteDeployment(browser, name);
+      if (/context was destroyed|navigation/i.test(result)) {
+        await ensureClient(app, browser).catch(() => {});
+        result = await deleteDeployment(browser, name);
       }
       console.log(`[cleanup] ${name}: ${result}`);
     }
