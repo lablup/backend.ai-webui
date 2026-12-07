@@ -12,6 +12,7 @@ import { useThemeMode } from '../../../hooks/useThemeMode';
 import useUserUsageStats from '../../../hooks/useUserUsageStats';
 import { Period } from './AllocationHistory';
 import './AllocationHistoryStatistics.css';
+import { ChartTooltipContent } from '@lablup/ui-common';
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAICard, BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
@@ -154,12 +155,16 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
           }}
         />
         <ChartTooltip
+          content={
+            <ChartTooltipContent
+              formatLabel={(i) => chartData[Number(i)]?.tooltipLabel ?? ''}
+            />
+          }
           cursor={{
             fill: isDarkMode
               ? token('--color-fill-secondary')
               : token('--color-fill-tertiary'),
           }}
-          labelFormatter={(i: number) => chartData[i]?.tooltipLabel ?? ''}
         />
         <Bar
           dataKey="value"

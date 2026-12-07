@@ -13,6 +13,7 @@ import {
 } from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
+import { ChartTooltipContent } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -233,9 +234,13 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
               />
               <YAxis domain={[0, 'dataMax']} />
               <ChartTooltip
-                formatter={(value) => {
-                  return `${value}${convertMetricUnit(undefined, metricName).numberUnit}`;
-                }}
+                content={
+                  <ChartTooltipContent
+                    formatValue={(value) =>
+                      `${value}${convertMetricUnit(undefined, metricName).numberUnit}`
+                    }
+                  />
+                }
               />
               <Legend />
               <ReferenceLine

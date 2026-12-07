@@ -14,6 +14,7 @@ import { UsageBucketChartContent_ProjectFragment$key } from '../../../../__gener
 import { UsageBucketChartContent_UserFragment$key } from '../../../../__generated__/UsageBucketChartContent_UserFragment.graphql';
 import { useResourceSlotsDetails } from '../../../../hooks/backendai';
 import './UsageBucketChartContent.css';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -489,18 +490,11 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                   (p) => p.dataKey !== CAPACITY_KEY,
                 );
                 return (
-                  <BAIFlex
-                    direction="column"
-                    align="stretch"
-                    style={{
-                      backgroundColor: token('--color-background-body'),
-                      borderRadius: token('--radius-inner'),
-                      padding: token('--spacing-3'),
-                    }}
-                  >
+                  <ChartTooltipSurface>
                     <BAIText
                       style={{
                         color: 'inherit',
+                        display: 'block',
                         marginBottom: token('--spacing-3'),
                       }}
                     >
@@ -519,7 +513,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                         </BAIText>
                         <BAIText
                           style={{
-                            color: token('--color-text-tertiary'),
+                            color: 'var(--color-text-secondary)',
                           }}
                         >
                           {capacityName} :
@@ -574,7 +568,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                         ))}
                       </BAIFlex>
                     )}
-                  </BAIFlex>
+                  </ChartTooltipSurface>
                 );
               }}
             />

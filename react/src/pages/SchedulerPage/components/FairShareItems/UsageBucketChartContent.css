@@ -10,11 +10,7 @@
  Token mapping (P19-checked against the declared Astryx set):
    token.colorTextDescription -> var(--color-text-secondary)  ('self' token)
    token.colorBorder          -> var(--color-border-emphasized)
-   token.colorBgSpotlight     -> var(--color-background-inverted)  ('self'
-     token: antd's opaque dark tooltip surface; Astryx's inverted background
-     is the declared counterpart)
-   token.colorTextLightSolid  -> var(--color-on-dark)
-   token.borderRadius         -> var(--radius-inner)
+   The tooltip is ui-common's chart tooltip (the .tsx).
 */
 .usage-bucket-chart .recharts-label {
   fill: var(--color-text-secondary);
@@ -30,18 +26,4 @@
 
 .usage-bucket-chart .recharts-cartesian-axis-tick-value {
   fill: var(--color-text-secondary);
-}
-
-.usage-bucket-chart .recharts-default-tooltip {
-  background-color: var(--color-background-inverted) !important;
-  border: none !important;
-  border-radius: var(--radius-inner) !important;
-}
-
-.usage-bucket-chart .recharts-tooltip-label {
-  color: var(--color-on-dark) !important;
-}
-
-.usage-bucket-chart .recharts-tooltip-item {
-  color: var(--color-on-dark) !important;
 }
