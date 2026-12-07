@@ -148,10 +148,11 @@ export function firstListedImage(browser: Browser): Promise<ImageRow> {
   return browser.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query { image_nodes(scope_id: "system", first: 1, offset: 0, order: "-created_at", filter_by_statuses: [ALIVE]) {
+      `query($scope: ScopeField!) { image_nodes(scope_id: $scope, first: 1, offset: 0, order: "-created_at", filter_by_statuses: [ALIVE]) {
         edges { node { id registry namespace tag architecture } }
       } }`,
-      {},
+      // The scope the Images tab lists without a project (ImageList.tsx).
+      { scope: `domain:${client._config.domainName}` },
     );
     const node = data?.image_nodes?.edges?.[0]?.node;
     if (!node) throw new Error("the image list is empty");
