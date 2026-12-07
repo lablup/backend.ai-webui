@@ -82,6 +82,12 @@ export const myAppConfigState = atom<MyAppConfigState>({
   configs: {},
 });
 
+/**
+ * `has_opened_tour_*` flags set on this page for the signed-in account. A failed
+ * save rolls the stored flag back; the tour must not reopen then (#11772).
+ */
+export const dismissedTourFlagsAtom = atom<Record<string, true>>({});
+
 const loadQuery = graphql`
   query useAppConfigLoadQuery($configNames: [String!]!) {
     myAppConfigs(configNames: $configNames) {
@@ -250,6 +256,7 @@ export const setMyAppConfigs = (
 export const clearMyAppConfigs = (store: JotaiStore) => {
   confirmedUserConfigs.delete(store);
   store.set(myAppConfigState, { status: 'idle', configs: {} });
+  store.set(dismissedTourFlagsAtom, {});
 };
 
 const readMyAppConfigs = async (

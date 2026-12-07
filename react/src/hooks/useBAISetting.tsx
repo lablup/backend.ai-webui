@@ -16,7 +16,11 @@ import {
   USER_SETTINGS_CONFIG_KEY,
 } from '../helper/userSettingsAppConfig';
 import type { AgentEndpointBindings, AgentProfile } from './useAIAgent';
-import { applyMyUserConfig, myAppConfigState } from './useAppConfig';
+import {
+  applyMyUserConfig,
+  dismissedTourFlagsAtom,
+  myAppConfigState,
+} from './useAppConfig';
 import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import { atomFamily } from 'jotai-family';
@@ -144,10 +148,6 @@ const isAccountParam = (param: string) => {
 
 const TOUR_FLAG_PREFIX = 'has_opened_tour_';
 
-// Tours dismissed on this page. A failed save rolls the stored flag back, and
-// the tour must not reopen right after Done or X (#11772).
-const dismissedTourFlagsAtom = atom<Record<string, true>>({});
-
 const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
@@ -165,8 +165,10 @@ const accountSettingAtom = (name: string) =>
         typeof newValueOrUpdater === 'function'
           ? newValueOrUpdater(current[name] ?? null)
           : newValueOrUpdater;
-      if (name.startsWith(TOUR_FLAG_PREFIX) && newValue === true) {
-        set(dismissedTourFlagsAtom, (prev) => ({ ...prev, [name]: true }));
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        set(dismissedTourFlagsAtom, (prev) =>
+          newValue === true ? { ...prev, [name]: true } : _.omit(prev, name),
+        );
       }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (

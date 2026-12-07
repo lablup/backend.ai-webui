@@ -68,5 +68,15 @@ describe('account tour flags', () => {
     rerender();
 
     expect(result.current[0]).toBe(true);
+
+    // Joining another account forgets the dismissal.
+    act(() => {
+      clearMyAppConfigs(jotaiStore);
+      setMyAppConfigs(jotaiStore, [
+        { configName: 'userConfig', config: { settings: {} } },
+      ]);
+    });
+    rerender();
+    expect(result.current[0]).toBeNull();
   });
 });
