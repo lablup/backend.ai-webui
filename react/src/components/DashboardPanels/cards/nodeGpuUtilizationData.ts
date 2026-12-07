@@ -36,12 +36,15 @@ export const pickGpuUtilPreset = <
     'rank',
   ) ?? null;
 
-/** Groups by node only when the preset allows it; the manager rejects any other label. */
+/**
+ * Groups by node only when the preset allows it; the manager rejects any other label.
+ * `filterLabels` is sent as `[]`: the manager fails on a missing list though the SDL marks it optional.
+ */
 export const gpuUtilGroupOptions = (
   allowedGroupLabels: ReadonlyArray<string>,
-): { groupLabels: Array<string> } | null =>
+): { filterLabels: []; groupLabels: Array<string> } | null =>
   allowedGroupLabels.includes(HOSTNAME_LABEL)
-    ? { groupLabels: [HOSTNAME_LABEL] }
+    ? { filterLabels: [], groupLabels: [HOSTNAME_LABEL] }
     : null;
 
 /** A Prometheus step that draws about {@link GPU_UTIL_POINTS} points over the window. */

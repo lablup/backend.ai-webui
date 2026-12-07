@@ -33,6 +33,7 @@ describe('pickGpuUtilPreset', () => {
 describe('gpuUtilGroupOptions', () => {
   it('groups by node only when the preset allows the Hostname label', () => {
     expect(gpuUtilGroupOptions(['gpu', 'Hostname'])).toEqual({
+      filterLabels: [],
       groupLabels: ['Hostname'],
     });
     expect(gpuUtilGroupOptions(['gpu'])).toBeNull();
@@ -45,6 +46,7 @@ describe('GPU_UTIL_PRESET_VALUES', () => {
       pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_VALUES, rank: 0 }]),
     ).not.toBeNull();
     expect(gpuUtilGroupOptions(GPU_UTIL_PRESET_VALUES.groupLabels)).toEqual({
+      filterLabels: [],
       groupLabels: ['Hostname'],
     });
     expect(GPU_UTIL_PRESET_VALUES.queryTemplate).toBe(
