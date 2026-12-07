@@ -30,6 +30,7 @@
       "docPage": "project_admin.html",
       "anchor": "project-admin-dashboard"
     },
+    { "path": "admin-chat", "docPage": "chat.html" },
     {
       "path": "admin-session",
       "docPage": "project_admin.html",

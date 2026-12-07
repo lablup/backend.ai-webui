@@ -206,18 +206,10 @@ export const useCurrentMenuKey = (): string | undefined => {
   return featureKey || undefined;
 };
 
-/**
- * The active project NAME for the current route. Prefers the `:projectName`
- * param from the URL (via `useMatches`); falls back to the current project atom
- * value. This is the key shim that lets project-dependent hooks/components keep
- * reading the atom while still being URL-accurate on project routes (the layout
- * effect converges the atom to the URL).
- */
-export const useActiveProjectName = (): string | undefined => {
+/** The `:projectName` URL param of the current route, or `undefined` off project-scoped URLs. */
+export const useUrlProjectName = (): string | undefined => {
   'use memo';
   const matches = useMatches();
-  const currentProject = useCurrentProjectValue();
-
   // Find the deepest match that carries a `projectName` param. Router params
   // are already percent-decoded — decoding again would corrupt project names
   // that contain a literal escape sequence (e.g. `a%20b`).
@@ -229,8 +221,21 @@ export const useActiveProjectName = (): string | undefined => {
       return name;
     }
   }
+  return undefined;
+};
 
-  return currentProject.name ?? undefined;
+/**
+ * The active project NAME for the current route. Prefers the `:projectName`
+ * param from the URL (via `useMatches`); falls back to the current project atom
+ * value. This is the key shim that lets project-dependent hooks/components keep
+ * reading the atom while still being URL-accurate on project routes (the layout
+ * effect converges the atom to the URL).
+ */
+export const useActiveProjectName = (): string | undefined => {
+  'use memo';
+  const urlProjectName = useUrlProjectName();
+  const currentProject = useCurrentProjectValue();
+  return urlProjectName ?? currentProject.name ?? undefined;
 };
 
 interface ProjectPathOptions {

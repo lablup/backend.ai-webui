@@ -13,6 +13,7 @@ import { useIsProjectAgnosticPage } from '../../hooks/useIsProjectAgnosticPage';
 import {
   useActiveProjectName,
   useProjectPath,
+  useRouteScope,
 } from '../../hooks/useRouteScope';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import {
@@ -165,7 +166,11 @@ const DeploymentDetailPage: React.FC = () => {
     ? null
     : toProjectContext(currentProject);
   const buildProjectPath = useProjectPath();
-  const isChatBlocked = !!loginConfig.blockList?.includes('chat');
+  // Opens the Chat of the console this page is in (#11726).
+  const routeScope = useRouteScope();
+  const isChatBlocked = !!loginConfig.blockList?.includes(
+    routeScope === 'project' ? 'chat' : 'admin-chat',
+  );
 
   const { deploymentId: deploymentIdParam } = useParams<{
     deploymentId: string;
@@ -515,9 +520,9 @@ const DeploymentDetailPage: React.FC = () => {
                 label={t('deployment.StartChatTest')}
                 onClick={() => {
                   webuiNavigate({
-                    pathname: buildProjectPath('chat', { scope: 'project' }),
+                    pathname: buildProjectPath('chat'),
                     search: new URLSearchParams({
-                      endpointId: deploymentId,
+                      deploymentId,
                     }).toString(),
                   });
                 }}

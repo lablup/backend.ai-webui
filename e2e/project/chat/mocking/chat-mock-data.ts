@@ -89,8 +89,8 @@ export function chatPageQueryTwoEndpointsMockResponse() {
 }
 
 /**
- * Returns the deployment list for DeploymentSelectQuery (single deployment).
- * Includes all fields required by DeploymentSelectQuery: count, metadata.name,
+ * Returns the deployment list for MyDeploymentSelectQuery (single deployment).
+ * Includes all fields required by MyDeploymentSelectQuery: count, metadata.name,
  * networkAccess.endpointUrl.
  */
 export function deploymentSelectQueryMockResponse() {
@@ -112,7 +112,7 @@ export function deploymentSelectQueryMockResponse() {
 }
 
 /**
- * Returns two deployments for DeploymentSelectQuery (two-endpoint multi-pane tests).
+ * Returns two deployments for MyDeploymentSelectQuery (two-endpoint multi-pane tests).
  */
 export function deploymentSelectQueryTwoEndpointsMockResponse() {
   return {
@@ -351,7 +351,7 @@ export async function setupChatPage(
   await setupGraphQLMocks(page, {
     ChatPageQuery: () => chatPageQueryMockResponse(),
     ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-    DeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
+    MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
     DeploymentSelectValueQuery: (vars) =>
       deploymentSelectValueQueryMockResponse(vars.deploymentId),
     DeploymentTokenSelectQuery: (vars) =>
@@ -382,7 +382,7 @@ export async function setupChatPage(
 
 /**
  * Setup variant for two-endpoint multi-pane tests.
- * DeploymentSelectQuery returns both deployments; completions requests are
+ * MyDeploymentSelectQuery returns both deployments; completions requests are
  * differentiated by URL (alpha vs beta prefix).
  */
 export async function setupChatPageWithTwoEndpoints(
@@ -398,7 +398,7 @@ export async function setupChatPageWithTwoEndpoints(
   await setupGraphQLMocks(page, {
     ChatPageQuery: () => chatPageQueryMockResponse(),
     ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-    DeploymentSelectQuery: () =>
+    MyDeploymentSelectQuery: () =>
       deploymentSelectQueryTwoEndpointsMockResponse(),
     DeploymentSelectValueQuery: (vars) =>
       deploymentSelectValueQueryMockResponse(vars.deploymentId),
