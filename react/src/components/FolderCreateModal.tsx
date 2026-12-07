@@ -172,6 +172,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       : createPermission?.projectId === effectiveProject?.id
         ? createPermission?.canCreate
         : undefined;
+  const hasNotices = canCreateInSharedProject !== undefined || !!alertMessage;
 
   const [skipSharedFolderConfirmValue, setSkipSharedFolderConfirm] =
     useMyAppConfig<boolean>('userConfig', SKIP_PROJECT_FOLDER_CONFIRM_KEY);
@@ -467,14 +468,8 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             />
           </Suspense>
         ) : null}
-        {canCreateInSharedProject !== undefined || alertMessage ? (
-          <VStack
-            align="stretch"
-            gap={3}
-            style={{
-              padding: token('--spacing-5'),
-            }}
-          >
+        {hasNotices ? (
+          <VStack align="stretch" gap={5} padding={5}>
             {canCreateInSharedProject !== undefined ? (
               <Banner
                 role="status"
@@ -514,14 +509,8 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
         <VStack
           align="stretch"
-          style={{
-            paddingLeft: token('--spacing-5'),
-            paddingRight: token('--spacing-5'),
-            paddingTop:
-              canCreateInSharedProject !== undefined || alertMessage
-                ? 0
-                : token('--spacing-5'),
-          }}
+          paddingInline={5}
+          paddingBlockStart={hasNotices ? 0 : 5}
         >
           <Form
             ref={formRef}
