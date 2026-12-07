@@ -26,13 +26,18 @@ export const pickGpuUtilPreset = <
     'rank',
   ) ?? null;
 
-/** Groups by node only when the preset allows it; the manager rejects any other label. */
+/**
+ * Groups by node only when the preset allows it; the manager rejects any other label,
+ * and rejects options without both lists (`filter_labels` must be a list).
+ */
 export const gpuUtilGroupOptions = (
   allowedGroupLabels: ReadonlyArray<string>,
-): { groupLabels: Array<string> } | null =>
-  allowedGroupLabels.includes(HOSTNAME_LABEL)
-    ? { groupLabels: [HOSTNAME_LABEL] }
-    : null;
+): { filterLabels: []; groupLabels: Array<string> } => ({
+  filterLabels: [],
+  groupLabels: allowedGroupLabels.includes(HOSTNAME_LABEL)
+    ? [HOSTNAME_LABEL]
+    : [],
+});
 
 /** A Prometheus step that draws about {@link GPU_UTIL_POINTS} points over the window. */
 export const gpuUtilStep = (window: DateTimeWindow): string => {

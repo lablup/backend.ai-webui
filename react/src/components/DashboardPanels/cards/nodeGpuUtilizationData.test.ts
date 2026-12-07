@@ -32,9 +32,13 @@ describe('pickGpuUtilPreset', () => {
 describe('gpuUtilGroupOptions', () => {
   it('groups by node only when the preset allows the Hostname label', () => {
     expect(gpuUtilGroupOptions(['gpu', 'Hostname'])).toEqual({
+      filterLabels: [],
       groupLabels: ['Hostname'],
     });
-    expect(gpuUtilGroupOptions(['gpu'])).toBeNull();
+    expect(gpuUtilGroupOptions(['gpu'])).toEqual({
+      filterLabels: [],
+      groupLabels: [],
+    });
   });
 });
 
