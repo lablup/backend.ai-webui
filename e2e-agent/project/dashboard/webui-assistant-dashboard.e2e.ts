@@ -31,7 +31,7 @@ test(
     await agent.act(
       "Open the WebUI Assistant from its button in the header",
     );
-    await agent.act('Press the example "How do I start a session?"');
+    await agent.act('Press the example "How do I share a folder?"');
   },
 );
 
