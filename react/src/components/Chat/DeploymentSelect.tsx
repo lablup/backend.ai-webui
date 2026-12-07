@@ -30,14 +30,17 @@
   - P26-7 antd's `notFoundContent={<BAISkeleton variant="input".../>}`
     first-load placeholder is dropped — shared "No results" text instead.
 */
-import { DeploymentSelectQuery } from '../../__generated__/DeploymentSelectQuery.graphql';
+import {
+  DeploymentSelectQuery,
+  type DeploymentSearchScope,
+} from '../../__generated__/DeploymentSelectQuery.graphql';
 import { DeploymentSelectValueQuery } from '../../__generated__/DeploymentSelectValueQuery.graphql';
 import { App } from '../../app-shim';
-import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
-import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useProjectPath, useUrlProjectName } from '../../hooks/useRouteScope';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
+import { chatDeploymentFilter } from './chatDeploymentFilter';
+import { useDeploymentDetailTarget } from './useDeploymentDetailTarget';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -72,6 +75,13 @@ export interface DeploymentSelectProps extends Omit<
   | 'isLabelHidden'
   | 'placeholder'
 > {
+  /** Lists only this project's deployments; `null` applies no project filter. */
+  project: ProjectContextOrNull;
+  /**
+   * When set, lists every deployment in this scope (ADR 0012) instead of the
+   * user's own deployments in `project`.
+   */
+  scope?: DeploymentSearchScope | null;
   /** Plain key, as the antd `DeploymentSelect` exposes. */
   value?: string;
   onChange?: (value: string | undefined) => void;
@@ -83,9 +93,16 @@ export interface DeploymentSelectProps extends Omit<
   onSelectCustomEndpoint?: () => void;
 }
 
+export type { DeploymentSearchScope };
+
 export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
 
+const deploymentConnection = (result: DeploymentSelectQuery['response']) =>
+  result.scopedDeployments ?? result.myDeployments;
+
 const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
+  project,
+  scope,
   fetchKey,
   showDetailPageButton: showInfoButton,
   isLoading,
@@ -115,23 +132,14 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const [searchStr, setSearchStr] = useState<string>('');
   const deferredSearchStr = useDeferredValue(searchStr);
 
-  // Same serving-replica filter as ChatPage: nested replica filter on manager
-  // 26.8.0+, lifecycle status on older ones. Deliberately not project-scoped.
   const nameFilter = deferredSearchStr
     ? { name: { iContains: deferredSearchStr } }
     : undefined;
-  const deploymentFilter: DeploymentSelectQuery['variables']['filter'] =
-    baiClient.isManagerVersionCompatibleWith('26.8.0')
-      ? {
-          replicas: {
-            some: {
-              status: { equals: 'RUNNING' },
-              trafficStatus: { equals: 'ACTIVE' },
-            },
-          },
-          ...nameFilter,
-        }
-      : { status: { notIn: ['STOPPING', 'STOPPED'] }, ...nameFilter };
+  const deploymentFilter = chatDeploymentFilter(
+    baiClient,
+    scope ? null : project?.id,
+    nameFilter,
+  );
 
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
@@ -156,54 +164,78 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       },
     );
 
-  const {
-    paginationData,
-    result: { myDeployments },
-    loadNext,
-    isLoadingNext,
-  } = useLazyPaginatedQuery<
-    DeploymentSelectQuery,
-    NonNullable<
+  const { paginationData, result, loadNext, isLoadingNext } =
+    useLazyPaginatedQuery<
+      DeploymentSelectQuery,
       NonNullable<
-        DeploymentSelectQuery['response']['myDeployments']
-      >['edges'][number]
-    >['node']
-  >(
-    graphql`
-      query DeploymentSelectQuery(
-        $offset: Int!
-        $limit: Int!
-        $filter: DeploymentFilter
-      ) {
-        myDeployments(offset: $offset, limit: $limit, filter: $filter) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              metadata {
-                name
+        NonNullable<
+          DeploymentSelectQuery['response']['myDeployments']
+        >['edges'][number]
+      >['node']
+    >(
+      graphql`
+        query DeploymentSelectQuery(
+          $offset: Int!
+          $limit: Int!
+          $filter: DeploymentFilter
+          $scope: DeploymentSearchScope!
+          $useScope: Boolean!
+          $noScope: Boolean!
+        ) {
+          myDeployments(offset: $offset, limit: $limit, filter: $filter)
+            @skip(if: $useScope) {
+            count
+            edges {
+              node {
+                id
+                entityId
+                metadata {
+                  name
+                }
+              }
+            }
+          }
+          scopedDeployments(
+            scope: $scope
+            offset: $offset
+            limit: $limit
+            filter: $filter
+          ) @include(if: $useScope) @skipOnClient(if: $noScope) {
+            count
+            edges {
+              node {
+                id
+                entityId
+                metadata {
+                  name
+                }
               }
             }
           }
         }
-      }
-    `,
-    { limit: 10 },
-    { filter: deploymentFilter },
-    {
-      fetchKey,
-      fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
-    },
-    {
-      getTotal: (result) => result.myDeployments?.count,
-      getItem: (result) =>
-        result.myDeployments?.edges?.map((edge) => edge?.node),
-      getId: (node) => node?.entityId,
-    },
-  );
+      `,
+      { limit: 10 },
+      {
+        filter: deploymentFilter,
+        // `@skipOnClient` drops the field and `$scope` from the request, so
+        // managers without `DeploymentSearchScope` never see the type.
+        scope: scope ?? { domain: [] },
+        useScope: !!scope,
+        noScope: !scope,
+      },
+      {
+        fetchKey,
+        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
+      },
+      {
+        getTotal: (result) => deploymentConnection(result)?.count,
+        getItem: (result) =>
+          deploymentConnection(result)?.edges?.map((edge) => edge?.node),
+        getId: (node) => node?.entityId,
+      },
+    );
 
-  const total = myDeployments?.count ?? undefined;
+  const total = deploymentConnection(result)?.count ?? undefined;
   const options: Array<BAIComplexSelectOption> = _.compact(
     _.map(paginationData, (node) => {
       const value = node?.entityId;
@@ -226,42 +258,29 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       : null;
 
   const webuiNavigate = useWebUINavigate();
-  const buildProjectPath = useProjectPath();
-  // Absent on the admin console, whose deployment detail is not project-scoped.
-  const urlProjectName = useUrlProjectName();
+  const resolveDetailTarget = useDeploymentDetailTarget();
   const { modal } = App.useApp();
-
-  const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
-  const { accessibleProjects } = useAccessibleProjects();
-  const targetProject = targetProjectId
-    ? accessibleProjects?.find((project) => project?.id === targetProjectId)
-    : undefined;
-  const isDifferentProject =
-    !!urlProjectName &&
-    !!targetProject?.name &&
-    targetProject.name !== urlProjectName;
 
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
-    if (!isDifferentProject) {
-      webuiNavigate(buildProjectPath(`deployments/${controllableValue}`));
+    const target = resolveDetailTarget(
+      controllableValue,
+      selectedDeployment?.metadata.projectId,
+      project?.id,
+    );
+    if (!target.otherProjectName) {
+      webuiNavigate(target.path);
       return;
     }
     modal.confirm({
       title: t('deployment.SwitchProjectConfirmTitle'),
       content: t('deployment.SwitchProjectConfirmContent', {
-        projectName: targetProject?.name ?? '',
+        projectName: target.otherProjectName,
       }),
       okText: t('button.Confirm'),
       cancelText: t('button.Cancel'),
       onOk: () => {
-        webuiNavigate(
-          buildPath(
-            'project',
-            `deployments/${controllableValue}`,
-            targetProject?.name,
-          ),
-        );
+        webuiNavigate(target.path);
       },
     });
   };

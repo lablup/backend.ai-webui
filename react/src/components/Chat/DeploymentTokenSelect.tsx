@@ -7,8 +7,8 @@ import type {
   DeploymentTokenSelectQuery$data,
 } from '../../__generated__/DeploymentTokenSelectQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
-import { useProjectPath } from '../../hooks/useRouteScope';
 import WebUILink from '../WebUILink';
+import { useDeploymentDetailTarget } from './useDeploymentDetailTarget';
 import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -31,6 +31,8 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface DeploymentTokenSelectProps {
   deploymentId?: string | null;
+  /** The page's project; a deployment of another project links to its own. */
+  currentProjectId?: string | null;
   value?: string;
   onChange?: (value: string) => void;
   style?: CSSProperties;
@@ -66,16 +68,18 @@ const DeploymentTokenSelectWithQuery: React.FC<
   DeploymentTokenSelectProps & {
     deploymentId: string;
   }
-> = ({ deploymentId, style, loading, ...props }) => {
+> = ({ deploymentId, currentProjectId, style, loading, ...props }) => {
   'use memo';
   const { t } = useTranslation();
-  const buildProjectPath = useProjectPath();
   const [controllableValue, setControllableValue] =
     useControllableValue<string>(props);
   const { deployment } = useLazyLoadQuery<DeploymentTokenSelectQuery>(
     graphql`
       query DeploymentTokenSelectQuery($deploymentId: ID!, $limit: Int!) {
         deployment(id: $deploymentId) @catch {
+          metadata {
+            projectId
+          }
           # Expiry is filtered client-side: DateTimeFilter cannot match a NULL
           # expiresAt, so an after-filter would drop never-expiring tokens.
           accessTokens(
@@ -102,6 +106,13 @@ const DeploymentTokenSelectWithQuery: React.FC<
     // Refetch on mount so a token created through the settings link shows up.
     { fetchPolicy: 'store-and-network' },
   );
+
+  const resolveDetailTarget = useDeploymentDetailTarget();
+  const tokenSettingsPath = resolveDetailTarget(
+    deploymentId,
+    deployment.ok ? deployment.value?.metadata.projectId : undefined,
+    currentProjectId,
+  ).path;
 
   // Tokens share the eyJhbGci… header, so options show the differing tail.
   const validTokens = getValidTokenOptions(deployment);
@@ -154,7 +165,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
         loading={loading}
       />
       <WebUILink
-        to={`${buildProjectPath(`deployments/${deploymentId}`)}#access-tokens`}
+        to={`${tokenSettingsPath}#access-tokens`}
         aria-label={t('deployment.AccessTokenSettings')}
         style={{ flexShrink: 0, display: 'inline-flex' }}
       >

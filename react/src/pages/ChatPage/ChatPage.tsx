@@ -14,10 +14,18 @@ import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
+import type { DeploymentSearchScope } from '../../components/Chat/DeploymentSelect';
+import { chatDeploymentFilter } from '../../components/Chat/chatDeploymentFilter';
 import WebUINavigate from '../../components/WebUINavigate';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import {
+  useCurrentDomain,
+  useSuspendedBackendaiClient,
+  useWebUINavigate,
+} from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { useProjectPath } from '../../hooks/useRouteScope';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
+import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Card } from '@lablup/ui-common/Card';
@@ -43,7 +51,7 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
-function useDefaultDeploymentId() {
+function useDefaultDeploymentId(project: ProjectContextOrNull) {
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
@@ -60,30 +68,7 @@ function useDefaultDeploymentId() {
         }
       }
     `,
-    {
-      // Select a deployment with a RUNNING, traffic-active replica (manager
-      // 26.8.0+); older managers exclude terminated deployments (FR-3303).
-      //
-      // NOTE: This is intentionally left without a current-project scope. The
-      // legacy endpoint_list query wasn't project-scoped either — it declared a
-      // `project` arg but never passed a value (always null) — so this preserves
-      // the prior behavior rather than changing it here. It does diverge from
-      // DeploymentListPage, which scopes myDeployments by
-      // `projectId: { equals: currentProject.id }`.
-      // TODO(FR-3332): investigate why Chat endpoint selection has never been
-      // project-scoped and decide whether it should align with the new
-      // Deployments UI.
-      filter: baiClient.isManagerVersionCompatibleWith('26.8.0')
-        ? {
-            replicas: {
-              some: {
-                status: { equals: 'RUNNING' },
-                trafficStatus: { equals: 'ACTIVE' },
-              },
-            },
-          }
-        : { status: { notIn: ['STOPPING', 'STOPPED'] } },
-    },
+    { filter: chatDeploymentFilter(baiClient, project?.id) },
   );
 
   return myDeployments?.edges[0]?.node?.entityId;
@@ -327,7 +312,27 @@ const PureChatPage = ({ id }: { id: string }) => {
   'use memo';
 
   const { t } = useTranslation();
-  const defaultDeploymentId = useDefaultDeploymentId();
+  // The project comes from the URL only (ADR 0001); `/admin/chat` has none.
+  const { urlProjectName, resolvedId } = useUrlProjectValidity();
+  const project: ProjectContextOrNull =
+    urlProjectName && resolvedId
+      ? { id: resolvedId, name: urlProjectName }
+      : null;
+  // The route decides which deployments chat lists (ADR 0012 scopes): every
+  // deployment of the domain in the admin console, of the project in the
+  // project admin pages, and the user's own in the project otherwise.
+  const baiClient = useSuspendedBackendaiClient();
+  const currentDomain = useCurrentDomain();
+  const routeScope = useRouteScope();
+  const deploymentScope: DeploymentSearchScope | null =
+    !baiClient.isManagerVersionCompatibleWith('26.9.0a4')
+      ? null
+      : routeScope === 'admin' && currentDomain.id
+        ? { domain: [{ value: currentDomain.id }] }
+        : routeScope === 'projectAdmin' && project?.id
+          ? { project: [{ value: project.id }] }
+          : null;
+  const defaultDeploymentId = useDefaultDeploymentId(project);
   const provider = useChatProviderData(defaultDeploymentId);
   const [openHistory, setOpenHistory] = useState(false);
   const [chatIntroAlertDismissed, setChatIntroAlertDismissed] =
@@ -452,6 +457,8 @@ const PureChatPage = ({ id }: { id: string }) => {
                     {_.map(chat.chats, (chatData) => (
                       <ChatCard
                         key={chatData.id}
+                        project={project}
+                        deploymentScope={deploymentScope}
                         chat={chatData}
                         onUpdateChat={(newChatProperties) => {
                           updateChatData(chatData.id, newChatProperties);

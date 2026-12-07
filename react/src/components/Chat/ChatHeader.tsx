@@ -7,6 +7,7 @@ import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import AIAgentSelect from './AIAgentSelect';
 import {
   getCustomEndpointHost,
@@ -14,7 +15,10 @@ import {
   type ChatParameters,
 } from './ChatModel';
 import ChatParametersButton from './ChatParametersButton';
-import DeploymentSelect, { DeploymentSelectProps } from './DeploymentSelect';
+import DeploymentSelect, {
+  DeploymentSelectProps,
+  type DeploymentSearchScope,
+} from './DeploymentSelect';
 import ModelSelect from './ModelSelect';
 import {
   DropdownMenu,
@@ -64,6 +68,8 @@ const SyncSwitch: React.FC<SyncSwitchProps> = ({ sync, onClick }) => {
 };
 
 interface ChatHeaderProps {
+  project: ProjectContextOrNull;
+  deploymentScope?: DeploymentSearchScope | null;
   showCompareMenuItem?: boolean;
   closable?: boolean;
   cloneable?: boolean;
@@ -92,6 +98,8 @@ interface ChatHeaderProps {
 }
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
+  project,
+  deploymentScope,
   showCompareMenuItem,
   closable,
   cloneable,
@@ -222,6 +230,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         )}
         {!agentBinding?.endpoint_url && (
           <DeploymentSelect
+            project={project}
+            scope={deploymentScope}
             fetchKey={fetchKey}
             isLoading={isPendingDeploymentTransition}
             onChange={(id) => {
