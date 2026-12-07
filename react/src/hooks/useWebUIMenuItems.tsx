@@ -52,7 +52,11 @@ export type MenuGroupName =
   | 'mlops';
 
 export type AdminMenuGroupName =
-  'none' | 'admin-operations' | 'admin-infrastructure' | 'admin-system';
+  | 'none'
+  | 'admin-playground'
+  | 'admin-operations'
+  | 'admin-infrastructure'
+  | 'admin-system';
 
 /**
  * Single source of truth for all valid menu keys.
@@ -348,7 +352,8 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     // Superadmins and the current project's admins only; not domain admins.
     (isSuperAdmin || isCurrentProjectAdmin) &&
       createAdminMenuItem('admin-dashboard', 'none'),
-    createAdminMenuItem('admin-chat', 'none'),
+    // Under Playground, as the user menu places Chat.
+    createAdminMenuItem('admin-chat', 'admin-playground'),
     // --- Operations group ---
     createAdminMenuItem('credential', 'admin-operations'),
     createAdminMenuItem('project-admin-users', 'admin-operations'),
@@ -497,6 +502,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     [key in AdminMenuGroupName]: string;
   } = {
     none: '',
+    'admin-playground': t('webui.menu.groupName.Playground'),
     'admin-operations': t('webui.menu.groupName.superadmin.Operations'),
     'admin-infrastructure': t('webui.menu.groupName.superadmin.Infrastructure'),
     'admin-system': t('webui.menu.groupName.superadmin.System'),
@@ -586,6 +592,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     undefined,
     'none',
     'admin-operations',
+    'admin-playground',
     'admin-infrastructure',
     'admin-system',
   ];
