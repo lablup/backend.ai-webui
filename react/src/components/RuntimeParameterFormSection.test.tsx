@@ -1,0 +1,200 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import '../../__test__/matchMedia.mock.js';
+import { Form, type FormInstance } from '../form-engine';
+import type {
+  RuntimeParameterGroup,
+  RuntimeVariantPresetDef,
+} from '../hooks/useRuntimeParameterSchema';
+import RuntimeParameterFormSection, {
+  type RuntimeCustomParamRow,
+} from './RuntimeParameterFormSection';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('react-i18next', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-i18next')>();
+  return {
+    ...actual,
+    useTranslation: () => ({ t: (key: string) => key }),
+  };
+});
+
+// Astryx's popover layer measures its anchor; jsdom implements neither.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+
+const param = (
+  overrides: Partial<RuntimeVariantPresetDef> & { key: string },
+): RuntimeVariantPresetDef => ({
+  entityId: `id:${overrides.key}`,
+  name: overrides.key.replace(/^-+/, ''),
+  description: null,
+  rank: 0,
+  category: 'model_loading',
+  displayName: null,
+  presetTarget: 'ARGS',
+  valueType: 'STR',
+  defaultValue: null,
+  uiType: 'text_input',
+  slider: null,
+  number: null,
+  choices: null,
+  text: null,
+  required: false,
+  ...overrides,
+});
+
+const GROUPS: RuntimeParameterGroup[] = [
+  {
+    category: 'model_loading',
+    params: [
+      param({
+        key: '--max-model-len',
+        displayName: 'Max Context Length',
+        valueType: 'INT',
+        uiType: 'number_input',
+        number: { min: 256, max: 131072 },
+      }),
+      param({
+        key: '--dtype',
+        displayName: 'DType',
+        uiType: 'select',
+        choices: {
+          items: [
+            { value: 'auto', label: 'auto' },
+            { value: 'half', label: 'half' },
+          ],
+        },
+      }),
+      param({ key: '--model', displayName: 'Model', required: true }),
+    ],
+  },
+];
+
+vi.mock('../hooks/useRuntimeParameterSchema', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../hooks/useRuntimeParameterSchema')>();
+  return { ...actual, useRuntimeParameterSchema: () => GROUPS };
+});
+
+const ADD_LABEL = 'modelService.RuntimeParamAddLabel';
+
+const setup = (
+  props: Partial<React.ComponentProps<typeof RuntimeParameterFormSection>> = {},
+) => {
+  const formRef = React.createRef<FormInstance>();
+  const touched = { current: new Set<string>() };
+  const customRows = { current: [] as RuntimeCustomParamRow[] };
+  render(
+    <Form ref={formRef}>
+      <RuntimeParameterFormSection
+        runtimeVariant="vllm"
+        onTouchedKeysChange={(keys) => {
+          touched.current = keys;
+        }}
+        onCustomRowsChange={(rows) => {
+          customRows.current = rows;
+        }}
+        {...props}
+      />
+    </Form>,
+  );
+  const values = () => formRef.current!.getFieldsValue(true);
+  return { values, touched, customRows, user: userEvent.setup() };
+};
+
+describe('RuntimeParameterFormSection', () => {
+  it('starts with the required parameters only', () => {
+    setup();
+    expect(screen.getByRole('textbox', { name: 'Model' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('spinbutton', { name: 'Max Context Length' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('adds a defined parameter with the typed value', async () => {
+    const { values, touched, user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--max-model-len 8192{Enter}',
+    );
+
+    await waitFor(() =>
+      expect(values().runtimeParams['--max-model-len']).toBe(8192),
+    );
+    expect(touched.current.has('--max-model-len')).toBe(true);
+    expect(
+      screen.getByRole('spinbutton', { name: 'Max Context Length' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps a value outside the server options as raw text, with a warning', async () => {
+    const { values, user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--dtype 1234{Enter}',
+    );
+
+    await waitFor(() => expect(values().runtimeParams['--dtype']).toBe('1234'));
+    expect(screen.getByRole('textbox', { name: 'DType' })).toHaveValue('1234');
+    expect(
+      await screen.findByText('modelService.RuntimeParamWarnNotAnOption'),
+    ).toBeInTheDocument();
+  });
+
+  it('applies several arguments at once: adds new ones and updates existing ones', async () => {
+    const { values, customRows, user } = setup();
+    const input = screen.getByRole('combobox', { name: ADD_LABEL });
+    await user.type(input, '--max-model-len 8192{Enter}');
+    await user.type(
+      input,
+      '--max-model-len 4096 --dtype half --api-server-count 4{Enter}',
+    );
+
+    await waitFor(() =>
+      expect(values().runtimeParams['--max-model-len']).toBe(4096),
+    );
+    expect(values().runtimeParams['--dtype']).toBe('half');
+    expect(customRows.current.map((row) => row.name)).toEqual([
+      '--api-server-count',
+    ]);
+    expect(values().runtimeCustomParams[customRows.current[0].id]).toBe('4');
+  });
+
+  it('restores custom arguments from the stored extra-args string', async () => {
+    const { values, customRows } = setup({
+      initialCustomArgs: '--api-server-count 4 --headless',
+    });
+
+    await waitFor(() => expect(customRows.current).toHaveLength(2));
+    expect(
+      screen.getByRole('textbox', { name: '--api-server-count' }),
+    ).toHaveValue('4');
+    expect(values().runtimeCustomParams[customRows.current[1].id]).toBe('');
+  });
+
+  it('does not add an undefined name on a runtime without an extra-args variable', async () => {
+    const { customRows, user } = setup({ runtimeVariant: 'nim' });
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--api-server-count 4{Enter}',
+    );
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamNotDefined'),
+    ).toBeInTheDocument();
+    expect(customRows.current).toEqual([]);
+    expect(
+      screen.queryByRole('textbox', { name: '--api-server-count' }),
+    ).not.toBeInTheDocument();
+  });
+});

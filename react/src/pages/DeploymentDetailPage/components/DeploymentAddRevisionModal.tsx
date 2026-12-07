@@ -41,6 +41,8 @@ import PreStartActionsFormList from '../../../components/ModelServiceFormItems/P
 import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import RuntimeParameterFormSection, {
   RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
+  type RuntimeCustomParamValues,
   type RuntimeParameterValues,
 } from '../../../components/RuntimeParameterFormSection';
 import ResourceAllocationFormItems, {
@@ -63,6 +65,10 @@ import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
 } from '../../../helper/parseModelDefinitionYaml';
+import {
+  formatExtraArgs,
+  getExtraArgsEnvName,
+} from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
@@ -173,6 +179,8 @@ export type FormValues = ImageEnvironmentFormInput &
     environ: EnvVarFormListValue[];
     /** Runtime-variant preset values, registered by RuntimeParameterFormSection. */
     runtimeParams?: RuntimeParameterValues;
+    /** Custom argument values keyed by row id, registered by the same section. */
+    runtimeCustomParams?: RuntimeCustomParamValues;
   };
 
 const PRESET_MODE_MODAL_WIDTH = 800;
@@ -770,6 +778,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // TP/fGPU rule; only the TP parameter's key is state, for its dependencies.
   const runtimeParamTouchedKeysRef = useRef<Set<string>>(new Set());
   const runtimeParamGroupsRef = useRef<RuntimeParameterGroup[] | null>(null);
+  const runtimeCustomParamRowsRef = useRef<RuntimeCustomParamRow[]>([]);
   const [tpParamKey, setTpParamKey] = useState<string>();
 
   // Initial preset values fed into `RuntimeParameterFormSection` for non-custom
@@ -777,6 +786,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // re-renders with the right initial data after the revision body resolves.
   const [initialRuntimePresetValues, setInitialRuntimePresetValues] = useState<
     ReadonlyArray<RuntimeVariantPresetValueEntry> | undefined
+  >(undefined);
+  // The source revision's extra-args env var, shown as custom argument rows
+  // instead of an Environment Variables entry.
+  const [initialRuntimeCustomArgs, setInitialRuntimeCustomArgs] = useState<
+    string | undefined
   >(undefined);
 
   // The preset "empty state" probe runs as a side-effect fetchQuery rather
@@ -1142,6 +1156,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           : undefined,
       );
     }
+    const extraArgsEnvName = readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variantName);
+    const environEntries = rev.modelRuntimeConfig?.environ?.entries ?? [];
+    setInitialRuntimeCustomArgs(
+      extraArgsEnvName
+        ? environEntries.find((e) => e.name === extraArgsEnvName)?.value
+        : undefined,
+    );
 
     customForm.setFieldsValue({
       cluster_mode:
@@ -1217,10 +1240,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         : undefined,
       // EnvVarFormList stores entries as { variable, value } — translate
       // from the GraphQL `{ name, value }` shape on prefill.
-      environ: (rev.modelRuntimeConfig?.environ?.entries ?? []).map((e) => ({
-        variable: e.name,
-        value: e.value,
-      })),
+      environ: environEntries
+        .filter((e) => e.name !== extraArgsEnvName)
+        .map((e) => ({ variable: e.name, value: e.value })),
       // Health check prefill applies to every runtime variant and mode
       // (FR-3068): the checkbox + fields reflect the source revision's
       // health-check override regardless of how the definition is provided.
@@ -1608,6 +1630,27 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     const environRecord: Record<string, string> = {};
     for (const { variable, value } of values.environ ?? []) {
       if (variable) environRecord[variable] = value;
+    }
+    // Custom arguments travel in the runtime's extra-args env var, after
+    // anything the user put in that variable by hand.
+    const extraArgsEnvName = readsVfolderConfigFiles
+      ? undefined
+      : getExtraArgsEnvName(variantName);
+    if (extraArgsEnvName) {
+      const customArgs = formatExtraArgs(
+        runtimeCustomParamRowsRef.current.map((row) => ({
+          name: row.name,
+          value: values.runtimeCustomParams?.[row.id] ?? '',
+        })),
+      );
+      if (customArgs) {
+        environRecord[extraArgsEnvName] = [
+          environRecord[extraArgsEnvName]?.trim(),
+          customArgs,
+        ]
+          .filter(Boolean)
+          .join(' ');
+      }
     }
     const environEntries = Object.entries(environRecord).map(
       ([name, value]) => ({ name, value }),
@@ -2592,7 +2635,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                         runtimeParamGroupsRef.current = groups;
                         setTpParamKey(findTensorParallelParam(groups)?.key);
                       }}
+                      onCustomRowsChange={(rows) => {
+                        runtimeCustomParamRowsRef.current = rows;
+                      }}
                       initialPresetValues={initialRuntimePresetValues}
+                      initialCustomArgs={initialRuntimeCustomArgs}
                     />
                   </Suspense>
                 </div>

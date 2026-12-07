@@ -4,20 +4,32 @@
  */
 import { Form } from '../form-engine';
 import {
+  type RuntimeArg,
+  type RuntimeParamValueIssue,
+  checkRuntimeParamValue,
+  getExtraArgsEnvName,
+  getRuntimeParamDocUrl,
+  hasUnbalancedQuotes,
+  parseRuntimeArgs,
+  unquoteArgValue,
+} from '../helper/runtimeParameterArgs';
+import {
+  PresetUIType,
   RuntimeParameterGroup,
   RuntimeVariantPresetDef,
   RuntimeVariantPresetValueEntry,
   useRuntimeParameterSchema,
 } from '../hooks/useRuntimeParameterSchema';
 import InputNumberWithSlider from './InputNumberWithSlider';
+import RuntimeParameterAddInput, {
+  type RuntimeParamBatchPreviewEntry,
+} from './RuntimeParameterAddInput';
 import './collapsible-section.css';
-import { Banner } from '@lablup/ui-common/Banner';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Link } from '@lablup/ui-common/Link';
+import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
-import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
-import * as stylex from '@stylexjs/stylex';
 import {
   BAIFlex,
   READ_UI_TYPE_TO_FORM_UI_TYPE,
@@ -25,91 +37,146 @@ import {
   BAICheckboxInput,
   BAINumberInput,
   BAISelect,
+  BAIText,
   BAITextInput,
 } from 'backend.ai-ui';
-import { Undo2 } from 'lucide-react';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import { SlidersHorizontal, TextCursorInput, Undo2, X } from 'lucide-react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const styles = stylex.create({
-  // The tab strip is a bare sibling of the Banner and the first field, so its
-  // breathing room has to come from the strip itself. FR-3529.
-  categoryTabs: {
-    marginBlockStart: spacingVars['--spacing-4'],
-    marginBlockEnd: spacingVars['--spacing-4'],
-  },
-});
-
-/** Convert category slug to a display-friendly label. */
-function formatCategoryLabel(category: string): string {
-  // Convert snake_case to Title Case (e.g., 'model_loading' → 'Model Loading')
-  return category
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
-
-/** Native value type stored in antd form state for a runtime parameter. */
+/** Native value type stored in form state for a runtime parameter. */
 export type RuntimeParameterFormValue = string | number | boolean | undefined;
 
 /**
  * Runtime parameter values keyed by the preset key (e.g. '--dtype', 'HF_TOKEN').
- * Lives in the enclosing antd form under the `runtimeParams` namespace.
+ * Lives in the enclosing form under the `runtimeParams` namespace. A parameter
+ * in raw mode holds its value as a string whatever its value type.
  */
 export interface RuntimeParameterValues {
   [key: string]: RuntimeParameterFormValue;
 }
 
-/** antd form name path for the runtime parameter namespace. */
+/** Form name path for the runtime parameter namespace. */
 export const RUNTIME_PARAMS_NAMESPACE = 'runtimeParams';
 
+/** Form name path for custom argument values, keyed by row id. */
+export const RUNTIME_CUSTOM_PARAMS_NAMESPACE = 'runtimeCustomParams';
+
+/** A custom argument row; its value is `runtimeCustomParams[id]`. */
+export interface RuntimeCustomParamRow {
+  id: string;
+  name: string;
+}
+
+export type RuntimeCustomParamValues = Record<string, string | undefined>;
+
+type Row =
+  { type: 'param'; key: string } | { type: 'custom'; id: string; name: string };
+
+const isBooleanParam = (param: RuntimeVariantPresetDef) =>
+  param.valueType === 'BOOL' || param.valueType === 'FLAG';
+
 /**
- * Convert the API's string-encoded value into the native type stored in
- * form state (numbers for INT/FLOAT, booleans for BOOL/FLAG).
+ * The control a parameter is drawn with. A control that cannot represent the
+ * stored value type degrades to the text input; the admin modal reports the
+ * mismatch (FR-3689), since whoever fills this form cannot fix the preset.
  */
-function toNativeValue(
+const getEffectiveUIType = (param: RuntimeVariantPresetDef): PresetUIType => {
+  const uiType = param.uiType;
+  if (!uiType) return 'text_input';
+  return isValueTypeCompatibleWithUIType(
+    READ_UI_TYPE_TO_FORM_UI_TYPE[uiType],
+    param.valueType,
+  )
+    ? uiType
+    : 'text_input';
+};
+
+const valueToText = (value: unknown): string =>
+  value === undefined || value === null ? '' : String(value);
+
+/** Whether the parameter's control can show this value without altering it. */
+const isRepresentable = (
   param: RuntimeVariantPresetDef,
-  raw: string,
-): RuntimeParameterFormValue {
+  uiType: PresetUIType,
+  text: string,
+): boolean => {
+  const issue = checkRuntimeParamValue(param, text);
+  if (!issue) return true;
+  if (issue.kind === 'outOfRange') return uiType !== 'slider';
+  if (issue.kind === 'notAnOption') return uiType !== 'select';
+  return uiType === 'text_input';
+};
+
+/**
+ * The form value for a typed text: the control's native type when the control
+ * can show it, otherwise the text itself with the row switched to raw mode.
+ */
+const toFormValue = (
+  param: RuntimeVariantPresetDef,
+  text: string,
+): { value: RuntimeParameterFormValue; raw: boolean } => {
+  if (text === '') return { value: undefined, raw: false };
+  const uiType = getEffectiveUIType(param);
+  if (!isRepresentable(param, uiType, text)) return { value: text, raw: true };
+  if (uiType === 'text_input') return { value: text, raw: false };
   switch (param.valueType) {
-    case 'INT': {
-      const n = parseInt(raw, 10);
-      return Number.isNaN(n) ? undefined : n;
-    }
-    case 'FLOAT': {
-      const n = parseFloat(raw);
-      return Number.isNaN(n) ? undefined : n;
-    }
+    case 'INT':
+    case 'FLOAT':
+      return { value: Number(text), raw: false };
     case 'BOOL':
     case 'FLAG':
-      return raw === 'true';
+      return { value: text === 'true', raw: false };
     default:
-      return raw;
+      return { value: text, raw: false };
   }
-}
+};
+
+const useIssueMessage = () => {
+  const { t } = useTranslation();
+  return (issue: RuntimeParamValueIssue): string => {
+    switch (issue.kind) {
+      case 'notAnOption':
+        return t('modelService.RuntimeParamWarnNotAnOption', {
+          options: issue.options.join(', '),
+        });
+      case 'notANumber':
+        return t('modelService.RuntimeParamWarnNotANumber');
+      case 'notAnInteger':
+        return t('modelService.RuntimeParamWarnNotAnInteger');
+      case 'notABoolean':
+        return t('modelService.RuntimeParamWarnNotABoolean');
+      case 'outOfRange': {
+        const range =
+          issue.min !== null && issue.max !== null
+            ? `${issue.min} – ${issue.max}`
+            : issue.min !== null
+              ? `≥ ${issue.min}`
+              : `≤ ${issue.max}`;
+        return t('modelService.RuntimeParamWarnOutOfRange', { range });
+      }
+    }
+  };
+};
 
 interface RuntimeParameterFormSectionProps {
   runtimeVariant: string;
-  /** Called when the set of touched parameter keys changes */
+  /** Called with the keys of the defined parameters added to this revision. */
   onTouchedKeysChange?: (touchedKeys: Set<string>) => void;
   /** Called when preset groups are loaded from the API */
   onGroupsLoaded?: (groups: RuntimeParameterGroup[] | null) => void;
-  /**
-   * Existing preset values for edit mode, keyed by preset id
-   * (`{ presetId, value }`). Replaces the former EXTRA_ARGS / env-var
-   * reverse-mapping: preset values are now their own query field
-   * (`runtimeVariantPresetValues`), so controls hydrate directly from these
-   * entries instead of being parsed out of environment variables.
-   */
+  /** Called with the custom argument rows, in display order. */
+  onCustomRowsChange?: (rows: RuntimeCustomParamRow[]) => void;
+  /** Existing preset values for edit mode, keyed by preset id. */
   initialPresetValues?: ReadonlyArray<RuntimeVariantPresetValueEntry>;
+  /** Existing extra-args env var content for edit mode. */
+  initialCustomArgs?: string;
 }
 
 /**
- * Dynamic form section for runtime parameters.
- * Renders slider/input/select/checkbox controls based on API-provided preset
- * schema. Values are registered as fields of the **enclosing antd form** under
- * the `runtimeParams` namespace, so required presets participate in normal
- * form validation (`validateFields` / `onFinish`).
+ * Runtime parameters of a revision, added one at a time. Defined parameters
+ * are fields under `runtimeParams`; custom arguments (runtimes with an
+ * extra-args env var only) are fields under `runtimeCustomParams`.
  */
 const RuntimeParameterFormSection: React.FC<
   RuntimeParameterFormSectionProps
@@ -117,22 +184,39 @@ const RuntimeParameterFormSection: React.FC<
   runtimeVariant,
   onTouchedKeysChange,
   onGroupsLoaded,
+  onCustomRowsChange,
   initialPresetValues,
+  initialCustomArgs,
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { token } = useTheme();
   const form = Form.useFormInstance();
   const groups = useRuntimeParameterSchema(runtimeVariant);
+  const issueMessage = useIssueMessage();
+  const allowCustom = getExtraArgsEnvName(runtimeVariant) !== undefined;
 
-  // Notify parent when groups change (for serialization at submit time)
-  // Cleanup on unmount to prevent parent from using stale groups
+  const params = (groups ?? []).flatMap((group) => group.params);
+  const paramByKey = new Map(params.map((param) => [param.key, param]));
+
+  const [rows, setRows] = useState<Row[]>([]);
+  const [rawKeys, setRawKeys] = useState<Set<string>>(new Set());
+  const [lastResult, setLastResult] = useState<{
+    added: number;
+    updated: number;
+  } | null>(null);
+  const customIdRef = useRef(0);
+  const nextCustomId = () => `c${customIdRef.current++}`;
+  // Fields set programmatically skip their rules; validate them once mounted.
+  const pendingValidationRef = useRef<Array<[string, string]>>([]);
+  const [validationTick, setValidationTick] = useState(0);
+
   const onGroupsChanged = useEffectEvent(() => {
     onGroupsLoaded?.(groups);
   });
   const onGroupsCleanup = useEffectEvent(() => {
     onGroupsLoaded?.(null);
   });
-
   useEffect(() => {
     onGroupsChanged();
     return () => {
@@ -140,110 +224,251 @@ const RuntimeParameterFormSection: React.FC<
     };
   }, [groups]);
 
-  // Track which parameter keys the user has explicitly interacted with.
-  // In edit mode, keys hydrated from existing preset values are pre-marked.
-  const [touchedKeys, setTouchedKeys] = useState<Set<string>>(new Set());
+  const notifyRows = useEffectEvent(() => {
+    onTouchedKeysChange?.(
+      new Set(rows.flatMap((row) => (row.type === 'param' ? [row.key] : []))),
+    );
+    onCustomRowsChange?.(
+      rows.flatMap((row) =>
+        row.type === 'custom' ? [{ id: row.id, name: row.name }] : [],
+      ),
+    );
+  });
+  useEffect(() => {
+    notifyRows();
+  }, [rows]);
 
-  const [activeTab, setActiveTab] = useState<string>('');
+  useEffect(() => {
+    const names = pendingValidationRef.current;
+    pendingValidationRef.current = [];
+    if (names.length > 0) form.validateFields(names).catch(() => {});
+  }, [form, validationTick]);
 
-  // Initialize form values. Defaults are deliberately NOT seeded — they are
-  // surfaced as control placeholders instead, so untouched fields stay empty
-  // (the runtime applies its own defaults) and required presets fail
-  // validation until the user supplies an explicit value. In edit mode,
-  // values hydrated from existing preset values (keyed by preset id) are
-  // seeded.
+  const requiredRows = (): Row[] =>
+    params
+      .filter((param) => param.required)
+      .map((param) => ({ type: 'param', key: param.key }));
+
+  // Defaults are not seeded: a parameter that is not added falls back to the
+  // runtime's own default, and a required one starts empty so validation asks
+  // for an explicit value.
   const initializeValues = useEffectEvent(() => {
-    if (!groups) return;
-
-    if (initialPresetValues && initialPresetValues.length > 0) {
-      // Map preset UUID → preset definition so queried `{ presetId, value }`
-      // entries can hydrate the controls.
-      const idToParam = new Map<string, RuntimeVariantPresetDef>();
-      for (const group of groups) {
-        for (const param of group.params) {
-          idToParam.set(param.entityId, param);
-        }
+    const nextRows = requiredRows();
+    const values: RuntimeParameterValues = {};
+    const nextRaw = new Set<string>();
+    const idToParam = new Map(params.map((param) => [param.entityId, param]));
+    for (const { presetId, value } of initialPresetValues ?? []) {
+      const param = idToParam.get(presetId);
+      if (!param) continue;
+      const converted = toFormValue(param, value);
+      values[param.key] = converted.value;
+      if (converted.raw) nextRaw.add(param.key);
+      if (!nextRows.some((r) => r.type === 'param' && r.key === param.key)) {
+        nextRows.push({ type: 'param', key: param.key });
       }
-
-      const nativeMapped: RuntimeParameterValues = {};
-      for (const { presetId, value } of initialPresetValues) {
-        const param = idToParam.get(presetId);
-        if (param) nativeMapped[param.key] = toNativeValue(param, value);
-      }
-
-      // Replace the whole namespace so values from a previously selected
-      // variant don't leak into this one.
-      form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, nativeMapped);
-      // Pre-mark keys hydrated from existing preset values as touched.
-      const initialTouched = new Set(Object.keys(nativeMapped));
-      setTouchedKeys(initialTouched);
-      onTouchedKeysChange?.(initialTouched);
-    } else {
-      form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, {});
-      setTouchedKeys(new Set());
-      onTouchedKeysChange?.(new Set());
     }
+    const customValues: RuntimeCustomParamValues = {};
+    if (allowCustom && initialCustomArgs) {
+      for (const arg of parseRuntimeArgs(initialCustomArgs, {
+        keepPositional: true,
+      })) {
+        const id = nextCustomId();
+        customValues[id] = arg.value;
+        nextRows.push({ type: 'custom', id, name: arg.name });
+      }
+    }
+    // Replace both namespaces so values of a previous variant do not leak.
+    form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, values);
+    form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, customValues);
+    setRows(nextRows);
+    setRawKeys(nextRaw);
+    setLastResult(null);
   });
 
-  // Initialize only when runtimeVariant or groups change — NOT when
-  // initialPresetValues changes (e.g., due to Relay store updates after a
-  // mutation). The initial* prop is read inside initializeValues via
-  // useEffectEvent, so it always reflects the latest closure.
+  // Not keyed on the `initial*` props: a Relay store update after a mutation
+  // must not wipe what the user typed.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- form hydration must run post-mount
     initializeValues();
   }, [runtimeVariant, groups]);
 
-  const markTouched = (key: string) => {
-    setTouchedKeys((prev) => {
-      if (prev.has(key)) return prev;
-      const next = new Set(prev);
-      next.add(key);
-      // Notify parent outside updater to keep it pure
-      queueMicrotask(() => onTouchedKeysChange?.(next));
-      return next;
+  const scheduleValidation = (names: Array<[string, string]>) => {
+    pendingValidationRef.current.push(...names);
+    setValidationTick((tick) => tick + 1);
+  };
+
+  const applyArgs = (args: ReadonlyArray<RuntimeArg>) => {
+    const nextRows = [...rows];
+    const nextRaw = new Set(rawKeys);
+    const toValidate: Array<[string, string]> = [];
+    let added = 0;
+    let updated = 0;
+
+    for (const arg of args) {
+      const param = paramByKey.get(arg.name);
+      if (param) {
+        const namePath: [string, string] = [
+          RUNTIME_PARAMS_NAMESPACE,
+          param.key,
+        ];
+        const typed = unquoteArgValue(arg.value);
+        const exists = nextRows.some(
+          (row) => row.type === 'param' && row.key === param.key,
+        );
+        // Adding a flag with no value means turning it on.
+        const text =
+          typed === '' && !exists && isBooleanParam(param) ? 'true' : typed;
+        if (!exists) {
+          nextRows.push({ type: 'param', key: param.key });
+          added += 1;
+        } else if (
+          text === '' ||
+          text === valueToText(form.getFieldValue(namePath))
+        ) {
+          continue;
+        } else {
+          updated += 1;
+        }
+        if (text !== '') {
+          const converted = toFormValue(param, text);
+          form.setFieldValue(namePath, converted.value);
+          if (converted.raw) nextRaw.add(param.key);
+          else nextRaw.delete(param.key);
+          toValidate.push(namePath);
+        }
+      } else if (allowCustom) {
+        const existing = nextRows.find(
+          (row) => row.type === 'custom' && row.name === arg.name,
+        );
+        if (!existing) {
+          const id = nextCustomId();
+          nextRows.push({ type: 'custom', id, name: arg.name });
+          form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id], arg.value);
+          toValidate.push([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id]);
+          added += 1;
+        } else if (existing.type === 'custom') {
+          const namePath: [string, string] = [
+            RUNTIME_CUSTOM_PARAMS_NAMESPACE,
+            existing.id,
+          ];
+          if (
+            arg.value !== '' &&
+            arg.value !== valueToText(form.getFieldValue(namePath))
+          ) {
+            form.setFieldValue(namePath, arg.value);
+            toValidate.push(namePath);
+            updated += 1;
+          }
+        }
+      }
+    }
+
+    setRows(nextRows);
+    setRawKeys(nextRaw);
+    setLastResult({ added, updated });
+    scheduleValidation(toValidate);
+  };
+
+  const describeBatch = (
+    args: ReadonlyArray<RuntimeArg>,
+  ): RuntimeParamBatchPreviewEntry[] =>
+    args.map((arg) => {
+      const param = paramByKey.get(arg.name);
+      if (param) {
+        const text = unquoteArgValue(arg.value);
+        const exists = rows.some(
+          (row) => row.type === 'param' && row.key === param.key,
+        );
+        const current = valueToText(
+          form.getFieldValue([RUNTIME_PARAMS_NAMESPACE, param.key]),
+        );
+        const changes = exists && text !== '' && text !== current;
+        const issue = checkRuntimeParamValue(param, text);
+        return {
+          name: arg.name,
+          label: param.displayName ?? param.name,
+          change: changes && current !== '' ? `${current} → ${text}` : text,
+          tag: !exists ? 'new' : changes ? 'update' : 'noChange',
+          isCustom: false,
+          warning: issue ? issueMessage(issue) : undefined,
+        };
+      }
+      const existing = rows.find(
+        (row) => row.type === 'custom' && row.name === arg.name,
+      );
+      const current =
+        existing?.type === 'custom'
+          ? valueToText(
+              form.getFieldValue([
+                RUNTIME_CUSTOM_PARAMS_NAMESPACE,
+                existing.id,
+              ]),
+            )
+          : '';
+      const changes = !!existing && arg.value !== '' && arg.value !== current;
+      return {
+        name: arg.name,
+        change:
+          changes && current !== '' ? `${current} → ${arg.value}` : arg.value,
+        tag: !allowCustom
+          ? 'unsupported'
+          : !existing
+            ? 'new'
+            : changes
+              ? 'update'
+              : 'noChange',
+        isCustom: true,
+        warning: hasUnbalancedQuotes(arg.value)
+          ? t('modelService.RuntimeParamUnbalancedQuotes')
+          : undefined,
+      };
     });
+
+  const toggleRaw = (param: RuntimeVariantPresetDef) => {
+    const namePath: [string, string] = [RUNTIME_PARAMS_NAMESPACE, param.key];
+    const text = valueToText(form.getFieldValue(namePath));
+    const nextRaw = new Set(rawKeys);
+    if (rawKeys.has(param.key)) {
+      form.setFieldValue(namePath, toFormValue(param, text).value);
+      nextRaw.delete(param.key);
+    } else {
+      form.setFieldValue(namePath, text === '' ? undefined : text);
+      nextRaw.add(param.key);
+    }
+    setRawKeys(nextRaw);
+    if (text !== '') scheduleValidation([namePath]);
+  };
+
+  const removeRow = (row: Row) => {
+    if (row.type === 'param') {
+      form.setFieldValue([RUNTIME_PARAMS_NAMESPACE, row.key], undefined);
+      const nextRaw = new Set(rawKeys);
+      nextRaw.delete(row.key);
+      setRawKeys(nextRaw);
+    } else {
+      form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id], undefined);
+    }
+    setRows(rows.filter((r) => r !== row));
+    setLastResult(null);
   };
 
   const handleReset = () => {
-    if (!groups) return;
-    // Empty form = every parameter falls back to the runtime's own default
-    // (untouched/empty keys are excluded from serialization).
     form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, {});
-    setTouchedKeys(new Set());
-    onTouchedKeysChange?.(new Set());
+    form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, {});
+    setRows(requiredRows());
+    setRawKeys(new Set());
+    setLastResult(null);
   };
 
-  if (!groups) return null;
-
-  // Build tab list from available categories (dynamically from API)
-  const availableCategories = groups.map((g) => g.category);
-  const tabList = availableCategories.map((cat) => ({
-    key: cat,
-    label: formatCategoryLabel(cat),
-  }));
-
-  // Fall back to first available tab if current tab doesn't exist for this variant
-  const effectiveActiveTab = availableCategories.includes(activeTab)
-    ? activeTab
-    : (availableCategories[0] ?? '');
+  if (!groups && !allowCustom) return null;
 
   return (
-    // MAPPING 4: antd `Collapse items=[...]` -> `Collapsible`; the panel
-    // header becomes `trigger` and `defaultActiveKey` becomes `defaultIsOpen`.
-    // `size="small"` is dropped -- Collapsible has no density axis (MAPPING 4
-    // lists `ghost`/`bordered`/`size` as collapsing to `density`, which this
-    // build does not expose).
     <Collapsible
       className="bai-collapsible-section"
       defaultIsOpen
       trigger={
         <BAIFlex justify="between" align="center" style={{ flex: 1 }}>
           <span>{t('modelService.RuntimeParamTitle')}</span>
-          {/* MAPPING 3.3: an icon-only button whose accessible name was an
-              ad-hoc `aria-label` is an `IconButton`, which requires `label`
-              and renders the tooltip itself -- so the Tooltip wrapper goes.
-              The `type="link"` styling collapses to `variant="ghost"`. */}
           <IconButton
             variant="ghost"
             size="sm"
@@ -254,282 +479,353 @@ const RuntimeParameterFormSection: React.FC<
               e.stopPropagation();
               handleReset();
             }}
-            isDisabled={touchedKeys.size === 0}
+            isDisabled={rows.length === 0}
           />
         </BAIFlex>
       }
     >
-      {/* `type` -> `status`; `showIcon` dropped (Banner always shows it). */}
-      <Banner
-        role="alert"
-        status="warning"
-        title={t('modelService.RuntimeParamUnchangedHint')}
-      />
-      {/* MAPPING 4: antd `Tabs` -> `TabList` + `Tab` -- navigation only, the
-          panels are rendered here. antd's `forceRender` mounted every pane so
-          required rules in unvisited tabs registered with the form; that
-          requirement survives, so every group stays mounted and only the
-          inactive ones are hidden with `display:none` rather than unmounted.
-          `Tab.label` is a required STRING (P2), which every tab label here
-          already is. */}
-      <TabList
-        size="sm"
-        hasDivider
-        xstyle={styles.categoryTabs}
-        value={effectiveActiveTab}
-        onChange={(key) => setActiveTab(key)}
-      >
-        {tabList.map((tab) => (
-          <Tab key={tab.key} value={tab.key} label={tab.label} />
-        ))}
-      </TabList>
-      {tabList.map((tab) => {
-        const group = groups.find((g) => g.category === tab.key);
-        return group ? (
-          <div
-            key={tab.key}
-            style={{
-              display: effectiveActiveTab === tab.key ? 'block' : 'none',
-            }}
-          >
-            <ParameterGroupContent
-              group={group}
-              touchedKeys={touchedKeys}
-              onParamTouch={markTouched}
+      {rows.length === 0 ? (
+        <div style={{ marginBottom: token('--spacing-3') }}>
+          <BAIText type="secondary">
+            {t('modelService.RuntimeParamEmpty')}
+          </BAIText>
+        </div>
+      ) : null}
+      {rows.map((row) => {
+        if (row.type === 'custom') {
+          return (
+            <CustomParameterRow
+              key={row.id}
+              row={row}
+              runtimeVariant={runtimeVariant}
+              onRemove={() => removeRow(row)}
             />
-          </div>
+          );
+        }
+        const param = paramByKey.get(row.key);
+        return param ? (
+          <DefinedParameterRow
+            key={row.key}
+            param={param}
+            runtimeVariant={runtimeVariant}
+            isRaw={rawKeys.has(row.key)}
+            onToggleRaw={() => toggleRaw(param)}
+            onRemove={() => removeRow(row)}
+          />
         ) : null;
       })}
+      <RuntimeParameterAddInput
+        runtimeVariant={runtimeVariant}
+        params={params}
+        addedKeys={
+          new Set(
+            rows.flatMap((row) => (row.type === 'param' ? [row.key] : [])),
+          )
+        }
+        allowCustom={allowCustom}
+        describeBatch={describeBatch}
+        onApply={applyArgs}
+      />
+      <div style={{ marginTop: token('--spacing-2') }}>
+        {lastResult ? (
+          <div role="status">
+            <BAIText size="sm">
+              {t('modelService.RuntimeParamApplied', lastResult)}
+            </BAIText>
+          </div>
+        ) : null}
+        <BAIText type="secondary" size="sm">
+          {t('modelService.RuntimeParamAddHint')}{' '}
+          {allowCustom
+            ? t('modelService.RuntimeParamCustomHint')
+            : t('modelService.RuntimeParamDefinedOnlyHint')}
+        </BAIText>
+      </div>
     </Collapsible>
   );
 };
 
-interface ParameterGroupContentProps {
-  group: RuntimeParameterGroup;
-  touchedKeys: Set<string>;
-  onParamTouch: (key: string) => void;
+interface RowLabelProps {
+  title?: string;
+  name: string;
+  docUrl?: string;
+  isCustom?: boolean;
 }
 
-const ParameterGroupContent: React.FC<ParameterGroupContentProps> = ({
-  group,
-  touchedKeys,
-  onParamTouch,
+const RowLabel: React.FC<RowLabelProps> = ({
+  title,
+  name,
+  docUrl,
+  isCustom,
 }) => {
   'use memo';
+  const { t } = useTranslation();
   return (
-    <BAIFlex direction="column" gap="xxs" align="stretch">
-      {group.params.map((param) => (
-        <ParameterControl
-          key={param.key}
-          param={param}
-          touched={touchedKeys.has(param.key)}
-          onTouch={() => onParamTouch(param.key)}
-        />
-      ))}
+    <BAIFlex gap="xs" align="center" wrap="wrap">
+      {title ? <span>{title}</span> : null}
+      <BAIText monospace type={title ? 'secondary' : undefined}>
+        {name}
+      </BAIText>
+      {isCustom ? (
+        <Token size="sm" label={t('modelService.RuntimeParamCustom')} />
+      ) : null}
+      {docUrl ? (
+        <Link href={docUrl} target="_blank" rel="noreferrer" size="sm">
+          {t('modelService.RuntimeParamDocs')}
+        </Link>
+      ) : null}
     </BAIFlex>
   );
 };
 
-interface ParameterControlProps {
+interface DefinedParameterRowProps {
   param: RuntimeVariantPresetDef;
-  touched: boolean;
-  onTouch: () => void;
+  runtimeVariant: string;
+  isRaw: boolean;
+  onToggleRaw: () => void;
+  onRemove: () => void;
 }
 
-const ParameterControl: React.FC<ParameterControlProps> = ({
+const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   param,
-  touched,
-  onTouch,
+  runtimeVariant,
+  isRaw,
+  onToggleRaw,
+  onRemove,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
+  const issueMessage = useIssueMessage();
+  const namePath = [RUNTIME_PARAMS_NAMESPACE, param.key];
+  const value = Form.useWatch(namePath);
 
   const label = param.displayName ?? param.name;
-  const tooltip = param.description ?? undefined;
-  const formItemStyle = {
-    marginBottom: token('--spacing-2'),
-  };
-  const controlOpacity = touched ? undefined : 0.45;
-  const controlTransition = 'opacity 0.2s';
-
-  // Defaults are shown as placeholders (not seeded into form state), so a
-  // required preset always demands an explicit user value before submit.
-  const isRequired = param.required;
-  const requiredRules = isRequired
-    ? [{ required: true, message: t('general.ValueRequired', { name: label }) }]
-    : undefined;
+  const uiType = getEffectiveUIType(param);
+  const control = isRaw ? 'text_input' : uiType;
+  const canUseControl = isRepresentable(param, uiType, valueToText(value));
   const defaultPlaceholder = param.defaultValue ?? undefined;
 
-  // The "user has touched this field" hook, on the `Form.Item` itself so it
-  // works the same for every control type.
-  const touchOnChange = <T,>(value: T): T => {
-    onTouch();
-    return value;
+  const rules = [
+    ...(param.required
+      ? [
+          {
+            required: true,
+            message: t('general.ValueRequired', { name: label }),
+          },
+        ]
+      : []),
+    // A value outside the server's definition is sent as typed, with a warning.
+    {
+      warningOnly: true,
+      validator: async (_rule: unknown, current: unknown) => {
+        const issue = checkRuntimeParamValue(param, valueToText(current));
+        if (issue) throw new Error(issueMessage(issue));
+      },
+    },
+  ];
+
+  const renderControl = () => {
+    switch (control) {
+      case 'slider': {
+        const min = param.slider?.min ?? 0;
+        const max = param.slider?.max ?? 100;
+        return (
+          <Form.Item name={namePath} noStyle rules={rules}>
+            <InputNumberWithSlider
+              min={min}
+              max={max}
+              step={param.slider?.step ?? 1}
+              allowClear={!param.required}
+              label={label}
+              inputContainerMinWidth={190}
+              inputNumberProps={{ placeholder: defaultPlaceholder }}
+              sliderProps={{ marks: { [min]: min, [max]: max } }}
+            />
+          </Form.Item>
+        );
+      }
+      case 'number_input': {
+        const isInt = param.valueType === 'INT';
+        return (
+          <Form.Item name={namePath} noStyle rules={rules}>
+            {/* `min`/`max` are not passed: `NumberInput` would clamp, and the
+                rule above warns instead. */}
+            <BAINumberInput
+              width="100%"
+              aria-label={label}
+              step={isInt ? 1 : 0.1}
+              isIntegerOnly={isInt}
+              placeholder={defaultPlaceholder}
+            />
+          </Form.Item>
+        );
+      }
+      case 'select':
+        return (
+          <Form.Item name={namePath} noStyle rules={rules}>
+            <BAISelect
+              showSearch={false}
+              aria-label={label}
+              allowClear
+              placeholder={
+                param.choices?.items.find(
+                  (opt) => opt.value === param.defaultValue,
+                )?.label ?? defaultPlaceholder
+              }
+              options={(param.choices?.items ?? []).map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+              }))}
+            />
+          </Form.Item>
+        );
+      case 'checkbox':
+        return (
+          <Form.Item
+            name={namePath}
+            noStyle
+            valuePropName="checked"
+            rules={rules}
+          >
+            <BAICheckboxInput>{t('general.Enable')}</BAICheckboxInput>
+          </Form.Item>
+        );
+      case 'text_input':
+      default:
+        return (
+          <Form.Item name={namePath} noStyle rules={rules}>
+            <BAITextInput
+              aria-label={label}
+              placeholder={
+                defaultPlaceholder ?? param.text?.placeholder ?? undefined
+              }
+            />
+          </Form.Item>
+        );
+    }
   };
 
-  const uiType = param.uiType;
+  return (
+    <Form.Item
+      label={
+        <RowLabel
+          title={label}
+          name={param.key}
+          docUrl={
+            param.presetTarget === 'ARGS'
+              ? getRuntimeParamDocUrl(runtimeVariant, param.key)
+              : undefined
+          }
+        />
+      }
+      tooltip={param.description ?? undefined}
+      required={param.required}
+      style={{ marginBottom: token('--spacing-4') }}
+    >
+      <BAIFlex gap="xs" align="center">
+        <div style={{ flex: 1, minWidth: 0 }}>{renderControl()}</div>
+        {uiType !== 'text_input' && uiType !== 'checkbox' ? (
+          <IconButton
+            variant="ghost"
+            size="sm"
+            icon={
+              isRaw ? (
+                <SlidersHorizontal size="1em" />
+              ) : (
+                <TextCursorInput size="1em" />
+              )
+            }
+            label={
+              isRaw
+                ? t('modelService.RuntimeParamUseControl')
+                : t('modelService.RuntimeParamUseRawValue')
+            }
+            tooltip={
+              !isRaw
+                ? t('modelService.RuntimeParamUseRawValue')
+                : canUseControl
+                  ? t('modelService.RuntimeParamUseControl')
+                  : t('modelService.RuntimeParamCannotUseControl')
+            }
+            isDisabled={isRaw && !canUseControl}
+            onClick={onToggleRaw}
+          />
+        ) : null}
+        {!param.required ? (
+          <IconButton
+            variant="ghost"
+            size="sm"
+            icon={<X size="1em" />}
+            label={t('modelService.RuntimeParamRemove', { name: param.key })}
+            tooltip={t('modelService.RuntimeParamRemove', { name: param.key })}
+            onClick={onRemove}
+          />
+        ) : null}
+      </BAIFlex>
+    </Form.Item>
+  );
+};
 
-  // A control that cannot represent the stored value type degrades to the text
-  // input. `toNativeValue` hydrates STR as a string and BOOL/FLAG as a boolean,
-  // so a number control renders an empty box over a parameter that has a value,
-  // and a checkbox reads that same string as truthy and renders CHECKED — which
-  // does not look broken, it looks like a deliberate setting. Showing the raw
-  // value beats showing a confident lie.
-  //
-  // No warning here on purpose: whoever fills this form cannot fix a
-  // mis-authored preset. The admin modal reports the mismatch (FR-3689).
-  // An unrecognised control maps to `undefined`, which constrains nothing.
-  const effectiveUIType =
-    uiType &&
-    !isValueTypeCompatibleWithUIType(
-      READ_UI_TYPE_TO_FORM_UI_TYPE[uiType],
-      param.valueType,
-    )
-      ? 'text_input'
-      : uiType;
+interface CustomParameterRowProps {
+  row: RuntimeCustomParamRow;
+  runtimeVariant: string;
+  onRemove: () => void;
+}
 
-  switch (effectiveUIType) {
-    case 'slider': {
-      const min = param.slider?.min ?? 0;
-      const max = param.slider?.max ?? 100;
-      const step = param.slider?.step ?? 1;
-      return (
-        <Form.Item
-          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-          label={label}
-          tooltip={tooltip}
-          style={formItemStyle}
-          required={isRequired}
-          rules={requiredRules}
-          getValueFromEvent={touchOnChange}
-        >
-          <InputNumberWithSlider
-            min={min}
-            max={max}
-            step={step}
-            allowClear={!isRequired}
-            onChange={onTouch}
-            inputContainerMinWidth={190}
-            inputNumberProps={{ placeholder: defaultPlaceholder }}
-            style={{ opacity: controlOpacity, transition: controlTransition }}
-            sliderProps={{
-              marks: {
-                [min]: min,
-                [max]: max,
+const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
+  row,
+  runtimeVariant,
+  onRemove,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { token } = useTheme();
+  return (
+    <Form.Item
+      label={
+        <RowLabel
+          name={row.name}
+          docUrl={getRuntimeParamDocUrl(runtimeVariant, row.name)}
+          isCustom
+        />
+      }
+      tooltip={t('modelService.RuntimeParamCustomDescription')}
+      style={{ marginBottom: token('--spacing-4') }}
+    >
+      <BAIFlex gap="xs" align="center">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Form.Item
+            name={[RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]}
+            noStyle
+            rules={[
+              {
+                // The agent shell-splits the joined arguments and fails the
+                // container start on an open quote.
+                validator: async (_rule: unknown, current: unknown) => {
+                  if (hasUnbalancedQuotes(valueToText(current))) {
+                    throw new Error(
+                      t('modelService.RuntimeParamUnbalancedQuotes'),
+                    );
+                  }
+                },
               },
-            }}
-          />
-        </Form.Item>
-      );
-    }
-
-    case 'number_input': {
-      const min = param.number?.min ?? undefined;
-      const max = param.number?.max ?? undefined;
-      const isInt = param.valueType === 'INT';
-      // Surface out-of-range values as a validation error instead of
-      // clamping/blocking input via the number input's `min`/`max` props — the
-      // user can see and correct what they typed rather than have the
-      // control silently refuse it. The message comes from the form engine's
-      // global `validateMessages` template, already localized.
-      // Only attach it when there is a bound to enforce. The numeric check is
-      // redundant with the degrade above and kept deliberately: it keeps
-      // "never reject a value the user never touched" true here, rather than
-      // resting on a matrix in another package.
-      const isNumericValueType = isInt || param.valueType === 'FLOAT';
-      const rangeRules =
-        isNumericValueType && (min !== undefined || max !== undefined)
-          ? [{ type: 'number' as const, min, max }]
-          : [];
-      return (
-        <Form.Item
-          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-          label={label}
-          tooltip={tooltip}
-          style={formItemStyle}
-          required={isRequired}
-          rules={[...(requiredRules ?? []), ...rangeRules]}
-          getValueFromEvent={touchOnChange}
-        >
-          {/* `min`/`max` are deliberately NOT passed: `NumberInput` clamps,
-              and `rangeRules` give validation feedback instead. */}
-          <BAINumberInput
-            width="100%"
-            aria-label={label}
-            step={isInt ? 1 : 0.1}
-            isIntegerOnly={isInt}
-            placeholder={defaultPlaceholder}
-          />
-        </Form.Item>
-      );
-    }
-
-    case 'select':
-      return (
-        <Form.Item
-          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-          label={label}
-          tooltip={tooltip}
-          style={formItemStyle}
-          required={isRequired}
-          rules={requiredRules}
-          getValueFromEvent={touchOnChange}
-        >
-          <BAISelect
-            showSearch={false}
-            aria-label={label}
-            allowClear
-            placeholder={
-              param.choices?.items.find(
-                (opt) => opt.value === param.defaultValue,
-              )?.label ?? defaultPlaceholder
-            }
-            options={(param.choices?.items ?? []).map((opt) => ({
-              value: opt.value,
-              label: opt.label,
-            }))}
-          />
-        </Form.Item>
-      );
-
-    case 'checkbox':
-      return (
-        <Form.Item
-          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-          valuePropName="checked"
-          label={label}
-          tooltip={tooltip}
-          style={formItemStyle}
-          required={isRequired}
-          rules={requiredRules}
-          getValueFromEvent={touchOnChange}
-        >
-          <BAICheckboxInput>{t('general.Enable')}</BAICheckboxInput>
-        </Form.Item>
-      );
-
-    case 'text_input':
-    default:
-      return (
-        <Form.Item
-          name={[RUNTIME_PARAMS_NAMESPACE, param.key]}
-          label={label}
-          tooltip={tooltip}
-          style={formItemStyle}
-          required={isRequired}
-          rules={requiredRules}
-          getValueFromEvent={touchOnChange}
-        >
-          <BAITextInput
-            aria-label={label}
-            placeholder={
-              defaultPlaceholder ?? param.text?.placeholder ?? undefined
-            }
-          />
-        </Form.Item>
-      );
-  }
+            ]}
+          >
+            <BAITextInput aria-label={row.name} />
+          </Form.Item>
+        </div>
+        <IconButton
+          variant="ghost"
+          size="sm"
+          icon={<X size="1em" />}
+          label={t('modelService.RuntimeParamRemove', { name: row.name })}
+          tooltip={t('modelService.RuntimeParamRemove', { name: row.name })}
+          onClick={onRemove}
+        />
+      </BAIFlex>
+    </Form.Item>
+  );
 };
 
 export default RuntimeParameterFormSection;
