@@ -239,16 +239,12 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
       param.presetTarget === 'ARGS'
         ? getRuntimeParamDocUrl(runtimeVariant, param.key)
         : undefined;
-    const meta = [
-      param.defaultValue
-        ? t('modelService.RuntimeParamDefault', { value: param.defaultValue })
-        : null,
-      typedValue
-        ? t('modelService.RuntimeParamWillSet', { value: typedValue })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    const defaultText = param.defaultValue
+      ? t('modelService.RuntimeParamDefault', { value: param.defaultValue })
+      : '';
+    const willSetText = typedValue
+      ? t('modelService.RuntimeParamWillSet', { value: typedValue })
+      : '';
     return (
       <>
         <div {...stylex.props(styles.optionBody)}>
@@ -282,15 +278,27 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
               />
             ) : null}
           </BAIFlex>
-          {param.description ? (
-            <BAIText type="secondary" size="sm">
-              {param.description}
-            </BAIText>
+          {/* Second line: the description, with the default at its right. */}
+          {param.description || defaultText ? (
+            <BAIFlex gap="sm" justify="between" align="start">
+              <BAIText type="secondary" size="sm">
+                {param.description}
+              </BAIText>
+              {defaultText ? (
+                <BAIText
+                  type="secondary"
+                  size="sm"
+                  style={{ flex: 'none', whiteSpace: 'nowrap' }}
+                >
+                  {defaultText}
+                </BAIText>
+              ) : null}
+            </BAIFlex>
           ) : null}
-          {meta ? (
+          {willSetText ? (
             <div>
               <BAIText type="secondary" size="sm">
-                {meta}
+                {willSetText}
               </BAIText>
             </div>
           ) : null}
