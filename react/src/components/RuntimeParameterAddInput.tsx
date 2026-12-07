@@ -257,6 +257,20 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
             <BAIText monospace strong>
               {param.key}
             </BAIText>
+            {/* Right after the flag, where an added row shows it. */}
+            {docUrl ? (
+              <Link
+                href={docUrl}
+                target="_blank"
+                rel="noreferrer"
+                label={t('modelService.RuntimeParamDocs')}
+                tooltip={t('modelService.RuntimeParamDocs')}
+                tabIndex={-1}
+                onClick={(e: React.MouseEvent) => e.stopPropagation()}
+              >
+                <ExternalLink size="1em" />
+              </Link>
+            ) : null}
             <BAIText>{param.displayName ?? param.name}</BAIText>
             {param.category ? (
               <Token size="sm" label={formatCategoryLabel(param.category)} />
@@ -280,19 +294,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
             </BAIText>
           </div>
         </div>
-        {docUrl ? (
-          <Link
-            href={docUrl}
-            target="_blank"
-            rel="noreferrer"
-            label={t('modelService.RuntimeParamDocs')}
-            tooltip={t('modelService.RuntimeParamDocs')}
-            tabIndex={-1}
-            onClick={(e: React.MouseEvent) => e.stopPropagation()}
-          >
-            <ExternalLink size="1em" />
-          </Link>
-        ) : null}
       </>
     );
   };
