@@ -25,7 +25,9 @@ function deploymentOp(browser: Browser, name: string, remove: boolean) {
       gone: string[];
     }) => {
       const client = (globalThis as any).backendaiclient;
-      if (client?.ready !== true) return { info: null, result: "not ready" };
+      if (client?.ready !== true) {
+        return { info: undefined, result: "not ready" };
+      }
       const data = await client.query(
         `query($filter: DeploymentFilter) {
           myDeployments(filter: $filter, limit: 50) {
@@ -77,14 +79,17 @@ function deploymentOp(browser: Browser, name: string, remove: boolean) {
   );
 }
 
-/** The signed-in user's live (not deleted) deployment named `name`, or null. */
+/**
+ * The signed-in user's live (not deleted) deployment named `name`, null when
+ * there is none, or undefined when it could not be read (so a poll retries).
+ */
 export function deploymentInfo(
   browser: Browser,
   name: string,
-): Promise<DeploymentInfo | null> {
+): Promise<DeploymentInfo | null | undefined> {
   return deploymentOp(browser, name, false)
     .then((r) => r.info)
-    .catch(() => null);
+    .catch(() => undefined);
 }
 
 /** Deletes every live deployment of the signed-in user named `name`. */
@@ -134,7 +139,11 @@ export function availablePresetName(browser: Browser) {
       ).map((edge: any) => edge.node);
       const all = names.map((n) => n.name);
       const unique = names
-        .filter((n) => all.filter((m) => m.includes(n.name)).length === 1)
+        .filter(
+          (n) =>
+            all.filter((m) => m.toLowerCase().includes(n.name.toLowerCase()))
+              .length === 1,
+        )
         .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
       return unique[0]?.name ?? null;
     })
@@ -213,8 +222,10 @@ export async function patchDeploymentDetail(
         if (patch.status) deployment.metadata.status = patch.status;
         if (patch.withRevision) deployment.currentRevision = fakeRevision;
         if (patch.desiredReplicaCount !== undefined) {
-          deployment.replicaState.desiredReplicaCount =
-            patch.desiredReplicaCount;
+          deployment.replicaState = {
+            ...deployment.replicaState,
+            desiredReplicaCount: patch.desiredReplicaCount,
+          };
         }
         if (patch.runningReplicaCount !== undefined) {
           deployment.runningReplicas = { count: patch.runningReplicaCount };

@@ -1,7 +1,8 @@
 import { type Browser, test as base } from "@e2e-dev/web";
-import { type App, expect } from "e2e";
+import { type App, type JsonValue, expect } from "e2e";
 import { deleteDeployment } from "./deployment";
 import { purgeProjectsByName } from "./vfolder-share";
+import { writeUserSettings } from "./webui-settings";
 
 const isClientReady = (browser: Browser) =>
   browser
@@ -134,6 +135,7 @@ export const test = base.extend<{
   vfoldersToCleanup: string[];
   projectsToCleanup: string[];
   deploymentsToCleanup: string[];
+  userSettingsToRestore: Record<string, JsonValue>;
 }>({
   sessionsToCleanup: async ({ app, browser }, use) => {
     const names: string[] = [];
@@ -207,6 +209,20 @@ export const test = base.extend<{
         result = await deleteDeployment(browser, name);
       }
       console.log(`[cleanup] ${name}: ${result}`);
+    }
+  },
+  // Account settings a flow changes on the shared account, put back to the
+  // values the test read before it changed them.
+  userSettingsToRestore: async ({ app, browser }, use) => {
+    const values: Record<string, JsonValue> = {};
+    await use(values);
+    if (Object.keys(values).length === 0) return;
+    try {
+      await ensureClient(app, browser);
+      await writeUserSettings(browser, values);
+      console.log(`[cleanup] user settings restored: ${Object.keys(values)}`);
+    } catch (e) {
+      console.log(`[cleanup] could not restore user settings: ${e}`);
     }
   },
 });

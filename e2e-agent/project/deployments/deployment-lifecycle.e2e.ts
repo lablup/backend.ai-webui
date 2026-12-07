@@ -13,6 +13,7 @@ import {
 import {
   overrideUserSettings,
   overrideWebUISettings,
+  readUserSetting,
 } from "../../utils/webui-settings";
 
 type Agent = {
@@ -577,10 +578,20 @@ test(
 test(
   "Admin can view Advanced Mode fields in the Add Revision modal",
   { session: "admin", timeout: 600_000 },
-  async ({ app, agent, screen, browser, deploymentsToCleanup }) => {
+  async ({
+    app,
+    agent,
+    screen,
+    browser,
+    deploymentsToCleanup,
+    userSettingsToRestore,
+  }) => {
     const name = deploymentName("advanced-fields");
     deploymentsToCleanup.push(name);
     await openStartPage(app, screen, browser);
+    // Choosing a mode is stored on the shared account; put it back after.
+    userSettingsToRestore.deploymentRevisionCreationMode =
+      await readUserSetting(browser, "deploymentRevisionCreationMode");
 
     await createByAgent(agent, screen, browser, name);
 
@@ -688,10 +699,16 @@ test(
       .poll(() => deploymentInfo(browser, name), { timeout: 60_000 })
       .toMatchObject({ hasRevision: true });
 
-    await agent.act(
-      'Open the "Current Revision" tab. A "Revision Detail" dialog may cover the page: press its "Close" first. If "Current Revision" is already the active tab, you are done',
-      { timeout: ACT_TIMEOUT },
-    );
+    // Submitting opens "Revision Detail" over the page; the original spec
+    // closed it the same way before checking the tab.
+    const revisionDetail = screen.getByRole("dialog", "Revision Detail");
+    await expect(revisionDetail).toBeVisible({ timeout: 15_000 });
+    await revisionDetail.getByRole("button", "Close").tap();
+    await expect(revisionDetail).toBeHidden({ timeout: 15_000 });
+
+    await agent.act('Open the "Current Revision" tab', {
+      timeout: ACT_TIMEOUT,
+    });
     await expect(revisionTab(screen, "Current Revision")).toHaveAttribute(
       "aria-current",
       "true",
@@ -713,6 +730,7 @@ test(
     browser,
     deploymentsToCleanup,
     vfoldersToCleanup,
+    userSettingsToRestore,
   }) => {
     const name = deploymentName("manual-rev");
     const folder = `e2e-agent-deploy-model-${Date.now()}`;
@@ -721,6 +739,9 @@ test(
     // The image list offers only installed images unless this is set.
     await overrideWebUISettings(browser, { showNonInstalledImages: true });
     await openStartPage(app, screen, browser);
+    // Choosing a mode is stored on the shared account; put it back after.
+    userSettingsToRestore.deploymentRevisionCreationMode =
+      await readUserSetting(browser, "deploymentRevisionCreationMode");
     await createModelFolder(browser, folder);
     const command = "python3 /models/mock_openai_server.py";
     const params = { folder: unique(folder), command };
@@ -767,10 +788,16 @@ test(
       .poll(() => deploymentInfo(browser, name), { timeout: 60_000 })
       .toMatchObject({ hasRevision: true });
 
-    await agent.act(
-      'Open the "Current Revision" tab. A "Revision Detail" dialog may cover the page: press its "Close" first. If "Current Revision" is already the active tab, you are done',
-      { timeout: ACT_TIMEOUT },
-    );
+    // Submitting opens "Revision Detail" over the page; the original spec
+    // closed it the same way before checking the tab.
+    const revisionDetail = screen.getByRole("dialog", "Revision Detail");
+    await expect(revisionDetail).toBeVisible({ timeout: 15_000 });
+    await revisionDetail.getByRole("button", "Close").tap();
+    await expect(revisionDetail).toBeHidden({ timeout: 15_000 });
+
+    await agent.act('Open the "Current Revision" tab', {
+      timeout: ACT_TIMEOUT,
+    });
     await expect(revisionTab(screen, "Current Revision")).toHaveAttribute(
       "aria-current",
       "true",

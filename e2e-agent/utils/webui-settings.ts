@@ -97,3 +97,63 @@ export async function overrideUserSettings(
     };
   }, settings);
 }
+
+const USER_CONFIG_QUERY = `query {
+  myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config }
+}`;
+
+/** The stored value of one account setting (ADR 0035), null when unset. */
+export function readUserSetting(browser: Browser, name: string) {
+  return browser.evaluate(
+    async ({ name, query }: { name: string; query: string }) => {
+      const data = await (globalThis as any).backendaiclient.query(query, {});
+      const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
+      const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
+      return (config?.settings?.[name] ?? null) as JsonValue;
+    },
+    { name, query: USER_CONFIG_QUERY },
+  );
+}
+
+/**
+ * Stores account settings of the signed-in user, keeping the others; null
+ * removes a setting.
+ */
+export function writeUserSettings(
+  browser: Browser,
+  values: Record<string, JsonValue>,
+) {
+  return browser.evaluate(
+    async ({
+      values,
+      query,
+    }: {
+      values: Record<string, JsonValue>;
+      query: string;
+    }) => {
+      const client = (globalThis as any).backendaiclient;
+      const data = await client.query(query, {});
+      const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
+      const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
+      const settings = { ...(config?.settings ?? {}) };
+      for (const [name, value] of Object.entries(values)) {
+        if (value === null) delete settings[name];
+        else settings[name] = value;
+      }
+      await client.query(
+        `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
+          myAtomicBulkUpsertAppConfigFragments(input: $input) { items { id } }
+        }`,
+        {
+          input: {
+            items: [
+              { configName: "userConfig", config: { ...config, settings } },
+            ],
+          },
+        },
+      );
+      return null;
+    },
+    { values, query: USER_CONFIG_QUERY },
+  );
+}
