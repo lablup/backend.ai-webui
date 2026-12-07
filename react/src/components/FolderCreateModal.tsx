@@ -467,47 +467,49 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             />
           </Suspense>
         ) : null}
-        {canCreateInSharedProject !== undefined ? (
-          <div style={{ marginBottom: token('--spacing-5') }}>
-            <Banner
-              role="status"
-              status={canCreateInSharedProject ? 'info' : 'warning'}
-              title={
-                canCreateInSharedProject
-                  ? t('data.folders.SharedProjectFolderVisibleToMembers', {
-                      projectName: effectiveProject?.name,
-                    })
-                  : t('data.folders.NoPermissionToCreateFolderInProject')
-              }
-              container="section"
-              endContent={
-                personalProject?.name ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    label={t('data.folders.FolderCreationOpenPersonalProject')}
-                    onClick={() => {
-                      window.open(
-                        buildPath('project', 'data', personalProject.name),
-                        '_blank',
-                        'noopener,noreferrer',
-                      );
-                    }}
-                  />
-                ) : undefined
-              }
-            />
-          </div>
-        ) : null}
-        {alertMessage ? (
-          <div style={{ marginBottom: token('--spacing-5') }}>
-            <Banner
-              role="alert"
-              status="warning"
-              title={alertMessage}
-              container="section"
-            />
-          </div>
+        {canCreateInSharedProject !== undefined || alertMessage ? (
+          <VStack
+            align="stretch"
+            gap={3}
+            style={{
+              padding: token('--spacing-5'),
+            }}
+          >
+            {canCreateInSharedProject !== undefined ? (
+              <Banner
+                role="status"
+                status={canCreateInSharedProject ? 'info' : 'warning'}
+                title={
+                  canCreateInSharedProject
+                    ? t('data.folders.SharedProjectFolderVisibleToMembers', {
+                        projectName: effectiveProject?.name,
+                      })
+                    : t('data.folders.NoPermissionToCreateFolderInProject')
+                }
+                endContent={
+                  personalProject?.name ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      label={t(
+                        'data.folders.FolderCreationOpenPersonalProject',
+                      )}
+                      onClick={() => {
+                        window.open(
+                          buildPath('project', 'data', personalProject.name),
+                          '_blank',
+                          'noopener,noreferrer',
+                        );
+                      }}
+                    />
+                  ) : undefined
+                }
+              />
+            ) : null}
+            {alertMessage ? (
+              <Banner role="alert" status="warning" title={alertMessage} />
+            ) : null}
+          </VStack>
         ) : null}
 
         <VStack
@@ -515,7 +517,10 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
           style={{
             paddingLeft: token('--spacing-5'),
             paddingRight: token('--spacing-5'),
-            paddingTop: alertMessage ? 0 : token('--spacing-5'),
+            paddingTop:
+              canCreateInSharedProject !== undefined || alertMessage
+                ? 0
+                : token('--spacing-5'),
           }}
         >
           <Form
