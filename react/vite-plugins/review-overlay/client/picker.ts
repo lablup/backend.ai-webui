@@ -66,7 +66,7 @@ export function isReactGrabChord(evt: KeyboardEvent): boolean {
   return evt.code === 'KeyC' || evt.key?.toLowerCase() === 'c';
 }
 
-/** react-grab does not activate inside a field either. */
+/** The fallback hotkey leaves a focused field alone. */
 export const isEditable = (node: EventTarget | null): boolean =>
   node instanceof HTMLElement &&
   (node.isContentEditable ||
