@@ -754,6 +754,64 @@ const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
   );
 };
 
+interface SliderWithValueProps {
+  /** Injected by `Form.Item`. */
+  value?: number;
+  /** Injected by `Form.Item`. */
+  onChange?: (value: number) => void;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+}
+
+/**
+ * A slider with its value beside it in a fixed-width box. Astryx's own value
+ * text is as wide as its digits, so the track resized while dragging.
+ */
+const SliderWithValue: React.FC<SliderWithValueProps> = ({
+  value,
+  onChange,
+  label,
+  min,
+  max,
+  step,
+}) => {
+  'use memo';
+  const decimals = (String(step).split('.')[1] ?? '').length;
+  const valueChars = Math.max(
+    min.toFixed(decimals).length,
+    max.toFixed(decimals).length,
+  );
+  return (
+    <BAIFlex gap="sm" align="start">
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <BAISlider
+          aria-label={label}
+          width="100%"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={onChange}
+          valueDisplay="none"
+          containerClassName="bai-runtime-param-slider"
+          marks={[
+            { value: min, label: String(min) },
+            { value: max, label: String(max) },
+          ]}
+        />
+      </div>
+      <BAIText
+        monospace
+        style={{ width: `${valueChars}ch`, textAlign: 'right', flex: 'none' }}
+      >
+        {value}
+      </BAIText>
+    </BAIFlex>
+  );
+};
+
 interface DefinedParameterRowProps {
   param: RuntimeVariantPresetDef;
   runtimeVariant: string;
@@ -809,18 +867,11 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
           <Form.Item name={namePath} noStyle rules={rules}>
             {/* No number box beside it: the raw-value switch is the way to
                 type a value. */}
-            <BAISlider
-              aria-label={label}
-              width="100%"
+            <SliderWithValue
+              label={label}
               min={min}
               max={max}
               step={param.slider?.step ?? 1}
-              valueDisplay="text"
-              containerClassName="bai-runtime-param-slider"
-              marks={[
-                { value: min, label: String(min) },
-                { value: max, label: String(max) },
-              ]}
             />
           </Form.Item>
         );
