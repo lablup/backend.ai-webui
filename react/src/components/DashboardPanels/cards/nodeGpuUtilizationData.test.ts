@@ -26,6 +26,7 @@ describe('GPU_UTIL_PRESET_PREFILL', () => {
       pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_PREFILL, rank: 0 }]),
     ).not.toBeNull();
     expect(gpuUtilGroupOptions(GPU_UTIL_PRESET_PREFILL.groupLabels)).toEqual({
+      filterLabels: [],
       groupLabels: ['Hostname'],
     });
   });

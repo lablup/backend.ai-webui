@@ -922,6 +922,7 @@
       "FailuresOnly": "Näytä vain epäonnistuneet",
       "FolderLimit": "Raja: {{max}}",
       "FoldersByUsageMode": "Kansiot käyttötiloittain",
+      "GpuUtilizationPresetDescription": "Solmukohtainen GPU-käyttöaste (%) dcgm-exporterin {{metric}}-mittarista.",
       "Healthy": "Kunnossa",
       "Insufficient": "Resurssit eivät riitä",
       "LatestSchedulingReason": "Viimeisin ajoituksen syy",

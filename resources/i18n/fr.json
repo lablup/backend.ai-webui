@@ -922,6 +922,7 @@
       "FailuresOnly": "Afficher les échecs uniquement",
       "FolderLimit": "Limite : {{max}}",
       "FoldersByUsageMode": "Dossiers par mode d'utilisation",
+      "GpuUtilizationPresetDescription": "Utilisation du GPU par nœud (%) issue de {{metric}} de dcgm-exporter.",
       "Healthy": "Sain",
       "Insufficient": "Ressources insuffisantes",
       "LatestSchedulingReason": "Dernier motif de planification",

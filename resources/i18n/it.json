@@ -922,6 +922,7 @@
       "FailuresOnly": "Mostra solo errori",
       "FolderLimit": "Limite: {{max}}",
       "FoldersByUsageMode": "Cartelle per modalità d'uso",
+      "GpuUtilizationPresetDescription": "Utilizzo GPU per nodo (%) da {{metric}} di dcgm-exporter.",
       "Healthy": "Integro",
       "Insufficient": "Risorse insufficienti",
       "LatestSchedulingReason": "Ultimo motivo di pianificazione",

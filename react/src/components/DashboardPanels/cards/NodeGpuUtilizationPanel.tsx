@@ -6,7 +6,6 @@ import type { NodeGpuUtilizationPanelPresetsQuery } from '../../../__generated__
 import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
-import { useProjectPath } from '../../../hooks/useRouteScope';
 import PrometheusQueryPresetEditorModal from '../../PrometheusQueryPresetEditorModal';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
@@ -24,6 +23,8 @@ import {
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
 import { Button } from '@lablup/ui-common/Button';
+import { EmptyState } from '@lablup/ui-common/EmptyState';
+import { Icon } from '@lablup/ui-common/Icon';
 import { Text } from '@lablup/ui-common/Text';
 import {
   Chart,
@@ -34,20 +35,32 @@ import {
 } from '@lablup/ui-common/lab';
 import {
   BAIFlex,
-  BAILink,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useFetchKey,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Circle } from 'lucide-react';
+import { Circle, Inbox, Plus } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { Result } from 'relay-runtime';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The compact empty state a BAITable draws, so the card's empty states match the other cards. */
+const GpuUtilizationEmpty: React.FC<{
+  title: string;
+  actions?: React.ReactNode;
+}> = ({ title, actions }) => (
+  <EmptyState
+    isCompact
+    icon={<Icon icon={Inbox} size="lg" color="secondary" />}
+    title={title}
+    actions={actions}
+  />
+);
 
 /** A field's value; a failure other than a denial throws, so the card shows its error state. */
 const readOrThrow = <T,>(
@@ -130,7 +143,7 @@ const GpuUtilizationChart: React.FC<{
   const series = result ? toNodeGpuSeries(result.result, metricName) : [];
   if (series.length === 0) {
     return (
-      <Text type="supporting">{t('dashboard.card.NoGpuUtilizationData')}</Text>
+      <GpuUtilizationEmpty title={t('dashboard.card.NoGpuUtilizationData')} />
     );
   }
 
@@ -215,7 +228,6 @@ const NodeGpuUtilization: React.FC<{
 }> = ({ timeRange, label, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const buildPath = useProjectPath();
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const [isCreatingPreset, setIsCreatingPreset] = useState(false);
   // A created preset is a new list member the store cannot know about, so the list refetches.
@@ -252,43 +264,44 @@ const NodeGpuUtilization: React.FC<{
     ),
   );
   if (!preset) {
-    // Only a superadmin can open the Prometheus Preset page.
+    // Only a superadmin can create a preset.
     return isSuperAdmin ? (
-      <BAIFlex direction="column" align="start" gap="xs">
-        <Text type="supporting">
-          {t('dashboard.card.NoGpuUtilizationPreset', {
+      <>
+        <GpuUtilizationEmpty
+          title={t('dashboard.card.NoGpuUtilizationPreset', {
             metric: GPU_UTIL_METRIC,
           })}
-        </Text>
-        <BAIFlex gap="sm" align="center" wrap="wrap">
-          <Button
-            variant="primary"
-            label={t('prometheusQueryPreset.CreatePreset')}
-            onClick={() => setIsCreatingPreset(true)}
-          />
-          <BAILink
-            to={`${buildPath('deployments', { scope: 'admin' })}?tab=prometheus-preset`}
-          >
-            {t('webui.menu.PrometheusPreset')}
-          </BAILink>
-        </BAIFlex>
+          actions={
+            <Button
+              size="sm"
+              icon={<Plus size="1em" />}
+              label={t('prometheusQueryPreset.CreatePreset')}
+              onClick={() => setIsCreatingPreset(true)}
+            />
+          }
+        />
         <BAIUnmountAfterClose>
           <PrometheusQueryPresetEditorModal
             open={isCreatingPreset}
-            initialValues={GPU_UTIL_PRESET_PREFILL}
+            initialValues={{
+              ...GPU_UTIL_PRESET_PREFILL,
+              description: t('dashboard.card.GpuUtilizationPresetDescription', {
+                metric: GPU_UTIL_METRIC,
+              }),
+            }}
             onRequestClose={(success) => {
               setIsCreatingPreset(false);
               if (success) updatePresetsFetchKey();
             }}
           />
         </BAIUnmountAfterClose>
-      </BAIFlex>
+      </>
     ) : (
-      <Text type="supporting">
-        {t('dashboard.card.NoGpuUtilizationPresetAskAdmin', {
+      <GpuUtilizationEmpty
+        title={t('dashboard.card.NoGpuUtilizationPresetAskAdmin', {
           metric: GPU_UTIL_METRIC,
         })}
-      </Text>
+      />
     );
   }
   return (

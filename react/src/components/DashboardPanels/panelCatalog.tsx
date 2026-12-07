@@ -609,11 +609,16 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     },
     kind: 'custom',
     Component: NodeGpuUtilizationPanel,
+    detailLink: listLink(
+      'deployments',
+      { admin: 'webui.menu.PrometheusPreset' },
+      { tab: 'prometheus-preset' },
+    ),
     defaultSize: size(4, 3),
     minSize: size(2, 3),
     settings: ['range'],
-    // Needs a dcgm-exporter preset many sites lack, so it is added from the sider.
-    defaultHidden: true,
+    // On a new superadmin board, where its empty state offers to create the preset; elsewhere from the sider.
+    defaultHidden: ['project', 'projectAdmin'],
   },
   {
     key: 'failuresByEntityType',

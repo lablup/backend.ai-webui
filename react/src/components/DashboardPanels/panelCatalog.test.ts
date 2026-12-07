@@ -126,6 +126,7 @@ describe('PANEL_CATALOG', () => {
         'topFailureCauses',
         'failuresByEntityType',
         'projectAuditLog',
+        'nodeGpuUtilization',
       ],
     ],
   ])('seeds the %s board with its default cards', (page, keys) => {
@@ -321,11 +322,18 @@ describe('catalogFor on the real catalog', () => {
       'resourcePolicies',
       'failedLogins',
       'containerRegistries',
-      'nodeGpuUtilization',
     ];
     expect(board.knownKeys).toEqual(expect.arrayContaining(catalogOnly));
     const placed = board.panels.map((panel) => panel.id);
     for (const key of catalogOnly) expect(placed).not.toContain(key);
+  });
+
+  it('places the node GPU utilization card on a new superadmin board only', () => {
+    const placed = (page: PanelPage) =>
+      seedBoard(PANEL_CATALOG, page).panels.map((panel) => panel.id);
+    expect(placed('admin')).toContain('nodeGpuUtilization');
+    expect(placed('project')).not.toContain('nodeGpuUtilization');
+    expect(placed('projectAdmin')).not.toContain('nodeGpuUtilization');
   });
 
   it('places the shared admin cards on the project admin board but keeps their catalog-only ones off the superadmin board', () => {

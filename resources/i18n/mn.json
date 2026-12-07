@@ -922,6 +922,7 @@
       "FailuresOnly": "Зөвхөн алдааг харуулах",
       "FolderLimit": "Хязгаар: {{max}}",
       "FoldersByUsageMode": "Хэрэглээний горимоор фолдерууд",
+      "GpuUtilizationPresetDescription": "dcgm-exporter-ийн {{metric}}-ээс авсан зангилаа тус бүрийн GPU ашиглалт (%).",
       "Healthy": "Хэвийн",
       "Insufficient": "Нөөц хүрэлцэхгүй",
       "LatestSchedulingReason": "Сүүлийн хуваарилалтын шалтгаан",

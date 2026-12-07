@@ -922,6 +922,7 @@
       "FailuresOnly": "Yalnızca hataları göster",
       "FolderLimit": "Sınır: {{max}}",
       "FoldersByUsageMode": "Kullanım moduna göre klasörler",
+      "GpuUtilizationPresetDescription": "dcgm-exporter'ın {{metric}} metriğinden düğüm başına GPU kullanımı (%).",
       "Healthy": "Sağlıklı",
       "Insufficient": "Yetersiz kaynak",
       "LatestSchedulingReason": "Son zamanlama nedeni",

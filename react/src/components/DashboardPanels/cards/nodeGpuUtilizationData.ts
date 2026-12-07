@@ -12,10 +12,9 @@ export const GPU_UTIL_METRIC = 'DCGM_FI_DEV_GPU_UTIL';
 /** The label dcgm-exporter names a node by. */
 const HOSTNAME_LABEL = 'Hostname';
 
-/** A working preset over {@link GPU_UTIL_METRIC}, per node, for the create modal to prefill. */
+/** A working preset over {@link GPU_UTIL_METRIC}, per node, for the create modal to prefill; `${{ }}` needs the latest manager. */
 export const GPU_UTIL_PRESET_PREFILL = {
   name: 'dcgm-gpu-utilization-by-node',
-  description: 'GPU utilization per node from dcgm-exporter',
   metricName: GPU_UTIL_METRIC,
   queryTemplate: `avg by (\${{group_by}})(${GPU_UTIL_METRIC}{\${{labels}}})`,
   filterLabels: [HOSTNAME_LABEL],

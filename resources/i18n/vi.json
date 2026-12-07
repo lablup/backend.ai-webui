@@ -922,6 +922,7 @@
       "FailuresOnly": "Chỉ hiện lỗi",
       "FolderLimit": "Giới hạn: {{max}}",
       "FoldersByUsageMode": "Thư mục theo chế độ sử dụng",
+      "GpuUtilizationPresetDescription": "Mức sử dụng GPU theo từng nút (%) từ {{metric}} của dcgm-exporter.",
       "Healthy": "Ổn định",
       "Insufficient": "Không đủ tài nguyên",
       "LatestSchedulingReason": "Lý do lập lịch gần nhất",
