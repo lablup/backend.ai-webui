@@ -16,6 +16,7 @@ import {
 const [AGENT, DCGM] = GPU_UTIL_SOURCES;
 const AGENT_CUDA_TEMPLATE =
   'avg by (${{group_by}})(backendai_device_utilization{device_metric_name="cuda_util",value_type="current",${{labels}}})';
+const PER_NODE = { options: { groupLabels: [] } };
 const DCGM_TEMPLATE =
   'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})';
 
@@ -28,7 +29,13 @@ describe('GPU_UTIL_PRESET_PREFILL', () => {
       filterLabels: ['agent_id'],
       groupLabels: ['agent_id'],
     });
-    const picked = pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_PREFILL, rank: 0 }]);
+    const picked = pickGpuUtilPreset([
+      {
+        ...GPU_UTIL_PRESET_PREFILL,
+        rank: 0,
+        options: { groupLabels: GPU_UTIL_PRESET_PREFILL.groupLabels },
+      },
+    ]);
     expect(picked?.source.metricName).toBe('backendai_device_utilization');
     expect(
       gpuUtilGroupOptions(GPU_UTIL_PRESET_PREFILL.groupLabels, picked!.source),
@@ -44,6 +51,7 @@ describe('pickGpuUtilPreset', () => {
         metricName: 'backendai_device_utilization',
         queryTemplate: AGENT_CUDA_TEMPLATE,
         rank: 0,
+        ...PER_NODE,
       },
     ]);
     expect(picked?.preset.id).toBe('agent');
@@ -58,6 +66,7 @@ describe('pickGpuUtilPreset', () => {
           queryTemplate:
             'avg by (${{group_by}})(backendai_device_utilization{device_metric_name="cpu_util",${{labels}}})',
           rank: 0,
+          ...PER_NODE,
         },
       ]),
     ).toBeNull();
@@ -70,18 +79,21 @@ describe('pickGpuUtilPreset', () => {
         metricName: 'DCGM_FI_DEV_FB_USED',
         queryTemplate: '',
         rank: 0,
+        ...PER_NODE,
       },
       {
         id: 'second',
         metricName: 'DCGM_FI_DEV_GPU_UTIL',
         queryTemplate: DCGM_TEMPLATE,
         rank: 5,
+        ...PER_NODE,
       },
       {
         id: 'first',
         metricName: 'DCGM_FI_DEV_GPU_UTIL',
         queryTemplate: DCGM_TEMPLATE,
         rank: 2,
+        ...PER_NODE,
       },
     ]);
     expect(picked?.preset.id).toBe('first');
@@ -93,11 +105,13 @@ describe('pickGpuUtilPreset', () => {
       id: 'dcgm',
       metricName: 'DCGM_FI_DEV_GPU_UTIL',
       queryTemplate: DCGM_TEMPLATE,
+      ...PER_NODE,
     };
     const agent = {
       id: 'agent',
       metricName: 'backendai_device_utilization',
       queryTemplate: AGENT_CUDA_TEMPLATE,
+      ...PER_NODE,
     };
     expect(
       pickGpuUtilPreset([
@@ -113,17 +127,75 @@ describe('pickGpuUtilPreset', () => {
     ).toBe('agent');
   });
 
+  it('prefers a preset that draws a line per node over a lower-ranked cluster average', () => {
+    const presets = [
+      {
+        id: 'cluster-average',
+        metricName: 'backendai_device_utilization',
+        queryTemplate:
+          'avg(backendai_device_utilization{device_metric_name="cuda_util",${{labels}}})',
+        rank: 0,
+        ...PER_NODE,
+      },
+      {
+        id: 'per-node',
+        metricName: 'backendai_device_utilization',
+        queryTemplate: AGENT_CUDA_TEMPLATE,
+        rank: 1,
+        options: { groupLabels: ['agent_id'] },
+      },
+    ];
+    expect(pickGpuUtilPreset(presets)?.preset.id).toBe('per-node');
+  });
+
+  it('ranks a preset that cannot group by the node label below one that can', () => {
+    const agent = {
+      metricName: 'backendai_device_utilization',
+      queryTemplate: AGENT_CUDA_TEMPLATE,
+    };
+    expect(
+      pickGpuUtilPreset([
+        {
+          ...agent,
+          id: 'other-label',
+          rank: 0,
+          options: { groupLabels: ['gpu'] },
+        },
+        { ...agent, id: 'allow-all', rank: 4, options: { groupLabels: [] } },
+      ])?.preset.id,
+    ).toBe('allow-all');
+  });
+
+  it('still charts a cluster average when no preset draws per node', () => {
+    expect(
+      pickGpuUtilPreset([
+        {
+          id: 'cluster-average',
+          metricName: 'DCGM_FI_DEV_GPU_UTIL',
+          queryTemplate: 'avg(DCGM_FI_DEV_GPU_UTIL)',
+          rank: 3,
+          ...PER_NODE,
+        },
+      ])?.preset.id,
+    ).toBe('cluster-average');
+  });
+
   it('finds none when no preset charts GPU utilization', () => {
     expect(
       pickGpuUtilPreset([
-        { metricName: 'container_cpu_used', queryTemplate: '', rank: 0 },
+        {
+          metricName: 'container_cpu_used',
+          queryTemplate: '',
+          rank: 0,
+          ...PER_NODE,
+        },
       ]),
     ).toBeNull();
   });
 });
 
 describe('gpuUtilGroupOptions', () => {
-  it('groups by the source node label only when the preset allows it', () => {
+  it('groups by the source node label when the preset allows it', () => {
     expect(gpuUtilGroupOptions(['gpu', 'Hostname'], DCGM)).toEqual({
       filterLabels: [],
       groupLabels: ['Hostname'],
@@ -135,6 +207,17 @@ describe('gpuUtilGroupOptions', () => {
     expect(gpuUtilGroupOptions(['Hostname'], AGENT)).toEqual({
       filterLabels: [],
       groupLabels: [],
+    });
+  });
+
+  it('groups by the node label when the preset allows every label', () => {
+    expect(gpuUtilGroupOptions([], AGENT)).toEqual({
+      filterLabels: [],
+      groupLabels: ['agent_id'],
+    });
+    expect(gpuUtilGroupOptions([], DCGM)).toEqual({
+      filterLabels: [],
+      groupLabels: ['Hostname'],
     });
   });
 });

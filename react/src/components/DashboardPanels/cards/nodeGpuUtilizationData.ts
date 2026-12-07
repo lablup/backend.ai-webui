@@ -51,15 +51,26 @@ export const GPU_UTIL_PRESET_PREFILL = {
 const MIN_GPU_UTIL_STEP_SECONDS = 30;
 const GPU_UTIL_POINTS = 120;
 
+/** Whether a preset with these allowed group labels may group by the source's node label; an empty list allows every label. */
+const allowsNodeGrouping = (
+  allowedGroupLabels: ReadonlyArray<string>,
+  source: GpuUtilSource,
+): boolean =>
+  allowedGroupLabels.length === 0 ||
+  allowedGroupLabels.includes(source.nodeLabel);
+
+const GROUP_BY_PLACEHOLDER = /\$\{\{\s*group_by\s*\}\}/;
+
 /**
- * The preset the card runs and the metric it charts: the lowest-ranked preset over any
- * source, the earlier source on a tie.
+ * The preset the card runs and the metric it charts: a preset that can draw one line per
+ * node first, then the lowest rank, then the earlier source.
  */
 export const pickGpuUtilPreset = <
   P extends {
     readonly metricName: string;
     readonly queryTemplate: string;
     readonly rank: number;
+    readonly options: { readonly groupLabels: ReadonlyArray<string> };
   },
 >(
   presets: ReadonlyArray<P>,
@@ -70,9 +81,17 @@ export const pickGpuUtilPreset = <
         source.metricName === preset.metricName &&
         source.selectsGpuUtil(preset.queryTemplate),
     );
-    return sourceIndex < 0 ? [] : [{ preset, sourceIndex }];
+    if (sourceIndex < 0) return [];
+    const perNode =
+      GROUP_BY_PLACEHOLDER.test(preset.queryTemplate) &&
+      allowsNodeGrouping(
+        preset.options.groupLabels,
+        GPU_UTIL_SOURCES[sourceIndex],
+      );
+    return [{ preset, sourceIndex, perNode }];
   });
   const best = _.sortBy(candidates, [
+    ({ perNode }) => (perNode ? 0 : 1),
     ({ preset }) => preset.rank,
     'sourceIndex',
   ])[0];
@@ -82,16 +101,17 @@ export const pickGpuUtilPreset = <
 };
 
 /**
- * Groups by node only when the preset allows the source's node label; the manager rejects
- * any other label. Both lists are always sent: managers up to 26.10.0a15 reject an omitted
- * `filterLabels` (BAI-2098, fixed by lablup/backend.ai#17614), and an empty list works on every version.
+ * Groups by the source's node label when the preset allows it: its allowed group labels
+ * include the label or are empty, which the manager treats as allowing every label. Both
+ * lists are always sent: managers up to 26.10.0a15 reject an omitted `filterLabels`
+ * (BAI-2098, fixed by lablup/backend.ai#17614), and an empty list works on every version.
  */
 export const gpuUtilGroupOptions = (
   allowedGroupLabels: ReadonlyArray<string>,
   source: GpuUtilSource,
 ): { filterLabels: []; groupLabels: Array<string> } => ({
   filterLabels: [],
-  groupLabels: allowedGroupLabels.includes(source.nodeLabel)
+  groupLabels: allowsNodeGrouping(allowedGroupLabels, source)
     ? [source.nodeLabel]
     : [],
 });
