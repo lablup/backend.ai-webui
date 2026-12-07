@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AdminDeploymentPresetSettingPageContentSourceImageQuery } from '../../../__generated__/AdminDeploymentPresetSettingPageContentSourceImageQuery.graphql';
 import type { AdminDeploymentPresetSettingPageContent_preset$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_preset.graphql';
 import type { AdminDeploymentPresetSettingPageContent_sourceRevision$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_sourceRevision.graphql';
 import {
@@ -82,7 +83,7 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 // Re-export form types for backward compatibility with existing consumers.
 export type {
@@ -136,6 +137,12 @@ export interface AdminDeploymentPresetSettingPageContentProps {
 // ImageSelectField — thin Suspense wrapper around BAIScopedImageSelect
 // ---------------------------------------------------------------------------
 
+/** The images the preset form's image select offers. */
+const imageSelectScope = (domainId: string) => ({
+  domain: [{ value: domainId }],
+  public: true,
+});
+
 const ImageSelectField: React.FC<{
   value?: string;
   // Widened to the Astryx sibling's emit type (`multiple` is off here, so the
@@ -159,7 +166,7 @@ const ImageSelectField: React.FC<{
       }
     >
       <BAIScopedImageSelect
-        scope={{ domain: [{ value: currentDomainId }], public: true }}
+        scope={imageSelectScope(currentDomainId)}
         label={t('adminDeploymentPreset.Image')}
         isLabelHidden
         value={value}
@@ -426,6 +433,38 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     `,
     sourceRevisionFrgmt ?? null,
   );
+  // The revision's image may sit outside the image select's scope (it was
+  // picked under the deployment's project); such an image is not seeded, so
+  // the required field asks for one instead of showing a raw UUID.
+  const { id: currentDomainId } = useCurrentDomain();
+  const sourceImageId = sourceRevision?.imageV2?.entityId;
+  const { scopedImagesV2: sourceImageInScope } =
+    useLazyLoadQuery<AdminDeploymentPresetSettingPageContentSourceImageQuery>(
+      graphql`
+        query AdminDeploymentPresetSettingPageContentSourceImageQuery(
+          $ids: [UUID!]
+          $scope: ImageSearchScope!
+          $skip: Boolean!
+        ) {
+          scopedImagesV2(scope: $scope, filter: { id: { in: $ids } }, limit: 1)
+            @skip(if: $skip) {
+            edges {
+              node {
+                entityId
+              }
+            }
+          }
+        }
+      `,
+      {
+        ids: sourceImageId ? [sourceImageId] : [],
+        scope: imageSelectScope(currentDomainId),
+        skip: !sourceImageId,
+      },
+      { fetchPolicy: sourceImageId ? 'store-or-network' : 'store-only' },
+    );
+  const isSourceImageSelectable = !!sourceImageInScope?.edges?.length;
+
   // URL-synced step + form values (create mode only; sensitive fields excluded)
   const [
     {
@@ -637,10 +676,16 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       // it renders once the switch is turned on.
       modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
       ...(sourceRevision
-        ? _.omitBy(revisionToPresetFormValues(sourceRevision), _.isUndefined)
+        ? _.omitBy(
+            {
+              ...revisionToPresetFormValues(sourceRevision),
+              ...(isSourceImageSelectable ? {} : { imageId: undefined }),
+            },
+            _.isUndefined,
+          )
         : {}),
     };
-  }, [mode, preset, sourceRevision]);
+  }, [mode, preset, sourceRevision, isSourceImageSelectable]);
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
