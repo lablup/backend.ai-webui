@@ -922,6 +922,7 @@
       "FailuresOnly": "Μόνο αποτυχίες",
       "FolderLimit": "Όριο: {{max}}",
       "FoldersByUsageMode": "Φάκελοι ανά λειτουργία χρήσης",
+      "GpuUtilizationPresetDescription": "Χρήση GPU ανά κόμβο (%) από το {{metric}}, που εξάγουν οι πράκτορες του Backend.AI.",
       "Healthy": "Υγιές",
       "Insufficient": "Ανεπαρκείς πόροι",
       "LatestSchedulingReason": "Τελευταία αιτία χρονοπρογραμματισμού",

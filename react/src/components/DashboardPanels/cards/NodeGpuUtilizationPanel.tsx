@@ -291,7 +291,12 @@ const NodeGpuUtilization: React.FC<{
         <BAIUnmountAfterClose>
           <PrometheusQueryPresetEditorModal
             open={isCreatingPreset}
-            initialValues={GPU_UTIL_PRESET_PREFILL}
+            initialValues={{
+              ...GPU_UTIL_PRESET_PREFILL,
+              description: t('dashboard.card.GpuUtilizationPresetDescription', {
+                metric: GPU_UTIL_PRESET_SOURCE.label,
+              }),
+            }}
             onRequestClose={(success) => {
               setIsCreatingPreset(false);
               if (success) updatePresetsFetchKey();

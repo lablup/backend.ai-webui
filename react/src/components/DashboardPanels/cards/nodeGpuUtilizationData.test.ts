@@ -23,7 +23,6 @@ describe('GPU_UTIL_PRESET_PREFILL', () => {
   it('averages the agent cuda_util metric per agent and is the preset the card picks', () => {
     expect(GPU_UTIL_PRESET_PREFILL).toEqual({
       name: 'backendai-gpu-utilization-by-node',
-      description: 'GPU utilization per node from the Backend.AI agents',
       metricName: 'backendai_device_utilization',
       queryTemplate: AGENT_CUDA_TEMPLATE,
       filterLabels: ['agent_id'],

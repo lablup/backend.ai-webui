@@ -922,6 +922,7 @@
       "FailuresOnly": "Tampilkan kegagalan saja",
       "FolderLimit": "Batas: {{max}}",
       "FoldersByUsageMode": "Folder per mode penggunaan",
+      "GpuUtilizationPresetDescription": "Pemakaian GPU per node (%) dari {{metric}} yang diekspor oleh agen Backend.AI.",
       "Healthy": "Sehat",
       "Insufficient": "Sumber daya tidak cukup",
       "LatestSchedulingReason": "Alasan penjadwalan terakhir",

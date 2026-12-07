@@ -40,7 +40,6 @@ const [AGENT_SOURCE] = GPU_UTIL_SOURCES;
 /** A working preset over the agent metric, per node, for the create modal to prefill; `${{ }}` needs the latest manager. */
 export const GPU_UTIL_PRESET_PREFILL = {
   name: 'backendai-gpu-utilization-by-node',
-  description: 'GPU utilization per node from the Backend.AI agents',
   metricName: AGENT_SOURCE.metricName,
   // `${{labels}}` renders empty or as matchers; PromQL accepts the comma left before `}`.
   queryTemplate: `avg by (\${{group_by}})(${AGENT_SOURCE.metricName}{device_metric_name="cuda_util",value_type="current",\${{labels}}})`,

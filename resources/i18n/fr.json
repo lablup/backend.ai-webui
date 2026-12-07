@@ -922,6 +922,7 @@
       "FailuresOnly": "Afficher les échecs uniquement",
       "FolderLimit": "Limite : {{max}}",
       "FoldersByUsageMode": "Dossiers par mode d'utilisation",
+      "GpuUtilizationPresetDescription": "Utilisation du GPU par nœud (%) issue de {{metric}}, exporté par les agents Backend.AI.",
       "Healthy": "Sain",
       "Insufficient": "Ressources insuffisantes",
       "LatestSchedulingReason": "Dernier motif de planification",

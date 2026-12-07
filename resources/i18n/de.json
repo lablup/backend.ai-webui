@@ -922,6 +922,7 @@
       "FailuresOnly": "Nur Fehler anzeigen",
       "FolderLimit": "Limit: {{max}}",
       "FoldersByUsageMode": "Ordner nach Nutzungsmodus",
+      "GpuUtilizationPresetDescription": "GPU-Auslastung pro Knoten (%) aus {{metric}}, von den Backend.AI-Agenten exportiert.",
       "Healthy": "Fehlerfrei",
       "Insufficient": "Nicht genug Ressourcen",
       "LatestSchedulingReason": "Letzter Scheduling-Grund",

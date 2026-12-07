@@ -922,6 +922,7 @@
       "FailuresOnly": "Только сбои",
       "FolderLimit": "Лимит: {{max}}",
       "FoldersByUsageMode": "Папки по режиму использования",
+      "GpuUtilizationPresetDescription": "Загрузка GPU по узлам (%) из метрики {{metric}}, которую экспортируют агенты Backend.AI.",
       "Healthy": "Исправно",
       "Insufficient": "Недостаточно ресурсов",
       "LatestSchedulingReason": "Последняя причина планирования",
