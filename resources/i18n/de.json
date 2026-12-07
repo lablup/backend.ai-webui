@@ -2586,6 +2586,7 @@
     "RuntimeParamPendingInput": "Hier eingegebene Argumente sind noch nicht übernommen: {{count}}. Drücken Sie Enter oder „Anwenden“, oder leeren Sie die Eingabe.",
     "RuntimeParamRemove": "{{name}} entfernen",
     "RuntimeParamResult": "Resultierende Argumente",
+    "RuntimeParamResultEnv": "Resultierende Umgebungsvariablen",
     "RuntimeParamTagNew": "Neu",
     "RuntimeParamTagNoChange": "Keine Änderung",
     "RuntimeParamTagUnsupported": "Nicht unterstützt",

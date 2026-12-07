@@ -755,7 +755,7 @@ interface ResultingArgsProps {
   paramByKey: ReadonlyMap<string, RuntimeVariantPresetDef>;
 }
 
-/** What the rows amount to, in shell form: `ENV=value --flag value`. */
+/** What the rows amount to: the arguments in shell form, and the environment variables. */
 const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
   'use memo';
   const { t } = useTranslation();
@@ -786,20 +786,42 @@ const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
       argParts.push(param.key);
     }
   }
-  const result = [...envParts, ...argParts].filter(Boolean).join(' ');
-  if (!result) return null;
+  const args = argParts.filter(Boolean).join(' ');
+  const envs = envParts.join('\n');
+  if (!args && !envs) return null;
 
   return (
-    <div {...stylex.props(styles.result)}>
-      <BAIText type="secondary" size="sm">
-        {t('modelService.RuntimeParamResult')}
-      </BAIText>
-      <div>
-        <BAIText monospace copyable style={{ wordBreak: 'break-all' }}>
-          {result}
-        </BAIText>
-      </div>
-    </div>
+    <>
+      {args ? (
+        <div {...stylex.props(styles.result)}>
+          <BAIText type="secondary" size="sm">
+            {t('modelService.RuntimeParamResult')}
+          </BAIText>
+          <div>
+            <BAIText monospace copyable style={{ wordBreak: 'break-all' }}>
+              {args}
+            </BAIText>
+          </div>
+        </div>
+      ) : null}
+      {/* Environment variables are not arguments: their own box, one a line. */}
+      {envs ? (
+        <div {...stylex.props(styles.result)}>
+          <BAIText type="secondary" size="sm">
+            {t('modelService.RuntimeParamResultEnv')}
+          </BAIText>
+          <div>
+            <BAIText
+              monospace
+              copyable={{ text: envs }}
+              style={{ wordBreak: 'break-all', whiteSpace: 'pre-line' }}
+            >
+              {envs}
+            </BAIText>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 };
 

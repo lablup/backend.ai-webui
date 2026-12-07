@@ -2584,6 +2584,7 @@
     "RuntimeParamPendingInput": "Buraya yazılan argümanlar henüz uygulanmadı: {{count}}. Enter veya Uygula tuşuna basın ya da girdiyi temizleyin.",
     "RuntimeParamRemove": "{{name}} öğesini kaldır",
     "RuntimeParamResult": "Sonuç argümanları",
+    "RuntimeParamResultEnv": "Sonuç ortam değişkenleri",
     "RuntimeParamTagNew": "Yeni",
     "RuntimeParamTagNoChange": "Değişiklik yok",
     "RuntimeParamTagUnsupported": "Desteklenmiyor",

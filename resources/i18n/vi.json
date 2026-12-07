@@ -2586,6 +2586,7 @@
     "RuntimeParamPendingInput": "Các đối số nhập ở đây chưa được áp dụng: {{count}}. Nhấn Enter hoặc Áp dụng, hoặc xóa nội dung nhập.",
     "RuntimeParamRemove": "Xóa {{name}}",
     "RuntimeParamResult": "Các đối số kết quả",
+    "RuntimeParamResultEnv": "Các biến môi trường kết quả",
     "RuntimeParamTagNew": "Mới",
     "RuntimeParamTagNoChange": "Không thay đổi",
     "RuntimeParamTagUnsupported": "Không hỗ trợ",

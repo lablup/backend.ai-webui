@@ -77,6 +77,11 @@ const GROUPS: RuntimeParameterGroup[] = [
       }),
       param({ key: '--model', displayName: 'Model', required: true }),
       param({
+        key: 'HF_TOKEN',
+        displayName: 'HF Token',
+        presetTarget: 'ENV',
+      }),
+      param({
         key: '--gpu-memory-utilization',
         displayName: 'GPU Memory Utilization',
         valueType: 'FLOAT',
@@ -315,6 +320,20 @@ describe('RuntimeParameterFormSection', () => {
     expect(
       await screen.findByText("--model 'my model' --dtype half"),
     ).toBeInTheDocument();
+  });
+
+  it('shows environment variables apart from the arguments, one a line', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      'HF_TOKEN=abc --dtype half{Enter}',
+    );
+
+    expect(await screen.findByText('--dtype half')).toBeInTheDocument();
+    expect(
+      screen.getByText('modelService.RuntimeParamResultEnv'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('HF_TOKEN=abc')).toBeInTheDocument();
   });
 
   it('shows what the added parameters amount to', async () => {

@@ -2584,6 +2584,7 @@
     "RuntimeParamPendingInput": "Введённые здесь аргументы ещё не применены: {{count}}. Нажмите Enter или «Применить» либо очистите поле.",
     "RuntimeParamRemove": "Удалить {{name}}",
     "RuntimeParamResult": "Итоговые аргументы",
+    "RuntimeParamResultEnv": "Итоговые переменные окружения",
     "RuntimeParamTagNew": "Новый",
     "RuntimeParamTagNoChange": "Без изменений",
     "RuntimeParamTagUnsupported": "Не поддерживается",

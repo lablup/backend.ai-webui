@@ -2586,6 +2586,7 @@
     "RuntimeParamPendingInput": "Wpisane tutaj argumenty nie zostały jeszcze zastosowane: {{count}}. Naciśnij Enter lub Zastosuj albo wyczyść pole.",
     "RuntimeParamRemove": "Usuń {{name}}",
     "RuntimeParamResult": "Wynikowe argumenty",
+    "RuntimeParamResultEnv": "Wynikowe zmienne środowiskowe",
     "RuntimeParamTagNew": "Nowy",
     "RuntimeParamTagNoChange": "Bez zmian",
     "RuntimeParamTagUnsupported": "Nieobsługiwany",

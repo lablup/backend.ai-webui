@@ -2588,6 +2588,7 @@
     "RuntimeParamPendingInput": "此處輸入的引數尚未套用：{{count}} 個。請按 Enter 或「套用」，或清空輸入。",
     "RuntimeParamRemove": "移除 {{name}}",
     "RuntimeParamResult": "最終套用的引數",
+    "RuntimeParamResultEnv": "最終套用的環境變數",
     "RuntimeParamTagNew": "新增",
     "RuntimeParamTagNoChange": "無變更",
     "RuntimeParamTagUnsupported": "不支援",

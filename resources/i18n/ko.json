@@ -2586,6 +2586,7 @@
     "RuntimeParamPendingInput": "아직 적용하지 않은 인자가 {{count}}개 있습니다. Enter 또는 적용을 눌러 반영하거나 입력을 지워주세요.",
     "RuntimeParamRemove": "{{name}} 제거",
     "RuntimeParamResult": "적용될 인자",
+    "RuntimeParamResultEnv": "적용될 환경 변수",
     "RuntimeParamTagNew": "신규",
     "RuntimeParamTagNoChange": "변경 없음",
     "RuntimeParamTagUnsupported": "지원 안 함",

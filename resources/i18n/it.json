@@ -2584,6 +2584,7 @@
     "RuntimeParamPendingInput": "Gli argomenti digitati qui non sono ancora applicati: {{count}}. Premi Invio o Applica, oppure svuota il campo.",
     "RuntimeParamRemove": "Rimuovi {{name}}",
     "RuntimeParamResult": "Argomenti risultanti",
+    "RuntimeParamResultEnv": "Variabili d'ambiente risultanti",
     "RuntimeParamTagNew": "Nuovo",
     "RuntimeParamTagNoChange": "Nessuna modifica",
     "RuntimeParamTagUnsupported": "Non supportato",

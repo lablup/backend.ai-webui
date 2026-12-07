@@ -2587,6 +2587,7 @@
     "RuntimeParamPendingInput": "Argumen yang diketik di sini belum diterapkan: {{count}}. Tekan Enter atau Terapkan, atau kosongkan input.",
     "RuntimeParamRemove": "Hapus {{name}}",
     "RuntimeParamResult": "Argumen yang dihasilkan",
+    "RuntimeParamResultEnv": "Variabel lingkungan yang dihasilkan",
     "RuntimeParamTagNew": "Baru",
     "RuntimeParamTagNoChange": "Tidak ada perubahan",
     "RuntimeParamTagUnsupported": "Tidak didukung",

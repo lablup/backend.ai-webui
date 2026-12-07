@@ -2586,6 +2586,7 @@
     "RuntimeParamPendingInput": "此处输入的参数尚未应用：{{count}} 个。请按 Enter 或“应用”，或清空输入。",
     "RuntimeParamRemove": "移除 {{name}}",
     "RuntimeParamResult": "最终应用的参数",
+    "RuntimeParamResultEnv": "最终应用的环境变量",
     "RuntimeParamTagNew": "新增",
     "RuntimeParamTagNoChange": "无变化",
     "RuntimeParamTagUnsupported": "不支持",

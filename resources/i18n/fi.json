@@ -2584,6 +2584,7 @@
     "RuntimeParamPendingInput": "Tähän kirjoitettuja argumentteja ei ole vielä otettu käyttöön: {{count}}. Paina Enter tai Käytä, tai tyhjennä kenttä.",
     "RuntimeParamRemove": "Poista {{name}}",
     "RuntimeParamResult": "Lopulliset argumentit",
+    "RuntimeParamResultEnv": "Lopulliset ympäristömuuttujat",
     "RuntimeParamTagNew": "Uusi",
     "RuntimeParamTagNoChange": "Ei muutosta",
     "RuntimeParamTagUnsupported": "Ei tuettu",

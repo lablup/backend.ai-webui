@@ -2576,6 +2576,7 @@
     "RuntimeParamPendingInput": "อาร์กิวเมนต์ที่พิมพ์ไว้ยังไม่ถูกนำไปใช้: {{count}} รายการ กด Enter หรือ ใช้ หรือล้างช่องป้อนข้อมูล",
     "RuntimeParamRemove": "ลบ {{name}}",
     "RuntimeParamResult": "อาร์กิวเมนต์ที่จะถูกใช้",
+    "RuntimeParamResultEnv": "ตัวแปรสภาพแวดล้อมที่จะถูกใช้",
     "RuntimeParamTagNew": "ใหม่",
     "RuntimeParamTagNoChange": "ไม่มีการเปลี่ยนแปลง",
     "RuntimeParamTagUnsupported": "ไม่รองรับ",

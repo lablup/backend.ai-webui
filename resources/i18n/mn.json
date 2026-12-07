@@ -2585,6 +2585,7 @@
     "RuntimeParamPendingInput": "Энд бичсэн аргументууд хараахан хэрэглэгдээгүй байна: {{count}}. Enter эсвэл Хэрэглэх товчийг дарах, эсвэл оролтыг цэвэрлэнэ үү.",
     "RuntimeParamRemove": "{{name}}-г хасах",
     "RuntimeParamResult": "Үр дүнгийн аргументууд",
+    "RuntimeParamResultEnv": "Үр дүнгийн орчны хувьсагчид",
     "RuntimeParamTagNew": "Шинэ",
     "RuntimeParamTagNoChange": "Өөрчлөлтгүй",
     "RuntimeParamTagUnsupported": "Дэмжигдээгүй",

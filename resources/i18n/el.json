@@ -2584,6 +2584,7 @@
     "RuntimeParamPendingInput": "Τα ορίσματα που πληκτρολογήθηκαν εδώ δεν έχουν εφαρμοστεί ακόμη: {{count}}. Πατήστε Enter ή «Εφαρμογή», ή καθαρίστε το πεδίο.",
     "RuntimeParamRemove": "Αφαίρεση του {{name}}",
     "RuntimeParamResult": "Τελικά ορίσματα",
+    "RuntimeParamResultEnv": "Τελικές μεταβλητές περιβάλλοντος",
     "RuntimeParamTagNew": "Νέο",
     "RuntimeParamTagNoChange": "Καμία αλλαγή",
     "RuntimeParamTagUnsupported": "Δεν υποστηρίζεται",

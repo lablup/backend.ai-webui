@@ -2586,6 +2586,7 @@
     "RuntimeParamPendingInput": "適用されていない引数が{{count}}個あります。Enterキーまたは「適用」で反映するか、入力を消去してください。",
     "RuntimeParamRemove": "{{name}} を削除",
     "RuntimeParamResult": "適用される引数",
+    "RuntimeParamResultEnv": "適用される環境変数",
     "RuntimeParamTagNew": "新規",
     "RuntimeParamTagNoChange": "変更なし",
     "RuntimeParamTagUnsupported": "非対応",

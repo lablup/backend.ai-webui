@@ -2571,6 +2571,7 @@
     "RuntimeParamPendingInput": "Arguments typed here are not applied yet: {{count}}. Press Enter or Apply, or clear the input.",
     "RuntimeParamRemove": "Remove {{name}}",
     "RuntimeParamResult": "Resulting arguments",
+    "RuntimeParamResultEnv": "Resulting environment variables",
     "RuntimeParamTagNew": "New",
     "RuntimeParamTagNoChange": "No change",
     "RuntimeParamTagUnsupported": "Not supported",
