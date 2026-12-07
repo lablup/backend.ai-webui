@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-07T17:32:04.184Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 1,
+        "modified": 4,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "Chat",
+          "status": "modified",
+          "url": "next/en/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/chat/chat.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 0,
+            "images": 1,
+            "total": 5
+          },
+          "fingerprints": [
+            "ea61f64a46f5",
+            "c7f3309a9b9c",
+            "2949b625f384",
+            "6b92084576e0",
+            "4b0f95824d8a"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 1,
+        "modified": 4,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "チャット",
+          "status": "modified",
+          "url": "next/ja/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/chat/chat.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 0,
+            "images": 1,
+            "total": 5
+          },
+          "fingerprints": [
+            "51223d61238e",
+            "2e5db7012848",
+            "0e5bef3d0f65",
+            "625ae75d52f9",
+            "96136e49a7a5"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 1,
+        "modified": 4,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "채팅",
+          "status": "modified",
+          "url": "next/ko/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/chat/chat.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 0,
+            "images": 1,
+            "total": 5
+          },
+          "fingerprints": [
+            "07394b6e2863",
+            "04c248789f06",
+            "854a81b242d2",
+            "181090fbe19a",
+            "707018d63e5d"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 5,
+        "added": 1,
+        "modified": 4,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "แชท",
+          "status": "modified",
+          "url": "next/th/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/chat/chat.md",
+          "counts": {
+            "added": 1,
+            "modified": 4,
+            "removed": 0,
+            "images": 1,
+            "total": 5
+          },
+          "fingerprints": [
+            "dffb71b27439",
+            "7e626bc6ca5b",
+            "a3f34c3298d1",
+            "64c1901b6cca",
+            "4263b5e01dbb"
+          ]
+        }
+      ]
+    }
+  }
+}
