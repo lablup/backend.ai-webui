@@ -246,6 +246,7 @@ export default [
   //                                                                (FR-3415)
   //   admin-dashboard    -> AdminDashboardPage + DashboardPanels/** (#10583;
   //                         the project admin variant takes its URL project)
+  //   admin-chat         -> ChatPage
   // NOTE: this block redeclares `no-restricted-imports`, which REPLACES the
   // global options above for these files, so the global paths/patterns are
   // repeated here (patterns must be all-strings or all-objects, hence the
@@ -254,7 +255,7 @@ export default [
   // the sanctioned page-level ambient reader (see the ADR).
   {
     files: [
-      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage}/**',
+      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
       'src/components/DashboardPanels/**',
     ],
     rules: {

@@ -45,6 +45,7 @@ export const PROJECT_AGNOSTIC_MENU_KEYS = [
   'admin-deployments',
   'admin-data',
   'admin-dashboard',
+  'admin-chat',
   'credential',
   'environment',
   'resource-policy',
@@ -116,6 +117,12 @@ export const PROJECT_AGNOSTIC_ROUTE_PATHS: Record<
   'admin-dashboard': {
     canonicalPath: '/admin/dashboard',
     // `/admin-dashboard` redirects by role, to a project-scoped page for project admins.
+    legacyPaths: [],
+  },
+  'admin-chat': {
+    // Also has a project-admin route (`/project/:projectName/admin/chat`), which
+    // stays project-scoped.
+    canonicalPath: '/admin/chat',
     legacyPaths: [],
   },
   credential: {
