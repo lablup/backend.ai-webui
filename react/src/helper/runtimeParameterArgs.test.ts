@@ -12,6 +12,8 @@ import {
   matchRuntimeParams,
   mergeExtraArgsEnv,
   parseRuntimeArgs,
+  parseStoredExtraArgs,
+  shellQuote,
   splitExtraArgsEnv,
   unquoteArgValue,
 } from './runtimeParameterArgs';
@@ -93,23 +95,50 @@ describe('parseRuntimeArgs', () => {
   it('reads plain search text as no argument', () => {
     expect(parseRuntimeArgs('prefix cache')).toEqual([]);
   });
+});
 
-  it('keeps leading positional tokens of a stored string on request', () => {
+describe('parseStoredExtraArgs', () => {
+  it('reads each flag with one plain value', () => {
     expect(
-      parseRuntimeArgs('serve --dtype half', { keepPositional: true }),
+      parseStoredExtraArgs(
+        `--api-server-count 4 --name 'abc 123' --chat-template='{"a": 1}' --headless`,
+      ),
     ).toEqual([
+      { name: '--api-server-count', value: '4' },
+      { name: '--name', value: 'abc 123' },
+      { name: '--chat-template', value: '{"a": 1}' },
+      { name: '--headless', value: '' },
+    ]);
+  });
+
+  it('keeps a further value, and a token before the first flag, as rows of their own', () => {
+    expect(parseStoredExtraArgs('serve --lora-modules a=1 b=2')).toEqual([
       { name: 'serve', value: '' },
-      { name: '--dtype', value: 'half' },
+      { name: '--lora-modules', value: 'a=1' },
+      { name: 'b=2', value: '' },
     ]);
   });
 });
 
 describe('formatExtraArgs', () => {
   it('round-trips a stored extra-args string', () => {
-    const stored = `--api-server-count 4 --chat-template '{"a": 1}' --headless`;
-    expect(
-      formatExtraArgs(parseRuntimeArgs(stored, { keepPositional: true })),
-    ).toBe(stored);
+    const stored = `serve --api-server-count 4 --chat-template '{"a": 1}' --lora-modules a=1 b=2 --headless`;
+    expect(formatExtraArgs(parseStoredExtraArgs(stored))).toBe(stored);
+  });
+
+  it('quotes a value with a space as one word', () => {
+    expect(formatExtraArgs([{ name: '--new-custom', value: 'abc 123' }])).toBe(
+      "--new-custom 'abc 123'",
+    );
+  });
+
+  it('escapes quotes, dollars and backslashes inside a value', () => {
+    const value = `it's "$HOME" \\n`;
+    const formatted = formatExtraArgs([{ name: '--note', value }]);
+    expect(formatted).toBe(`--note 'it'"'"'s "$HOME" \\n'`);
+    expect(parseStoredExtraArgs(formatted)).toEqual([
+      { name: '--note', value },
+    ]);
   });
 
   it('drops rows without a name', () => {
@@ -129,9 +158,17 @@ describe('quoting', () => {
     expect(hasUnbalancedQuotes(`it\\'s`)).toBe(false);
   });
 
-  it('removes the quotes of a value for a defined parameter', () => {
+  it('reads typed text as the plain value it stands for', () => {
     expect(unquoteArgValue(`"my model"`)).toBe('my model');
     expect(unquoteArgValue('half')).toBe('half');
+    expect(unquoteArgValue(`'{"a": 1}'`)).toBe('{"a": 1}');
+    expect(unquoteArgValue(`"say \\"hi\\""`)).toBe('say "hi"');
+  });
+
+  it('leaves a plain word alone and single-quotes anything else', () => {
+    expect(shellQuote('Qwen/Qwen3-0.6B')).toBe('Qwen/Qwen3-0.6B');
+    expect(shellQuote('abc 123')).toBe("'abc 123'");
+    expect(shellQuote('')).toBe("''");
   });
 });
 

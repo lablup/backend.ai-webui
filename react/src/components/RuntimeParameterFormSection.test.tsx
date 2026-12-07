@@ -313,7 +313,7 @@ describe('RuntimeParameterFormSection', () => {
     );
 
     expect(
-      await screen.findByText('--model "my model" --dtype half'),
+      await screen.findByText("--model 'my model' --dtype half"),
     ).toBeInTheDocument();
   });
 
@@ -328,6 +328,25 @@ describe('RuntimeParameterFormSection', () => {
       await screen.findByText(
         '--max-model-len 4096 --dtype half --api-server-count 4',
       ),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps a custom value plain in its row and quotes it in the result', async () => {
+    const { values, customRows, user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--new-custom "abc 123"{Enter}',
+    );
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+      'abc 123',
+    );
+    expect(screen.getByRole('textbox', { name: '--new-custom' })).toHaveValue(
+      'abc 123',
+    );
+    expect(
+      await screen.findByText("--new-custom 'abc 123'"),
     ).toBeInTheDocument();
   });
 

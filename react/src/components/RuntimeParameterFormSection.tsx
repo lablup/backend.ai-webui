@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form } from '../form-engine';
-import { formatShellCommand } from '../helper/parseCliCommand';
 import {
   type RuntimeArg,
   type RuntimeParamValueIssue,
@@ -13,6 +12,8 @@ import {
   getRuntimeParamDocUrl,
   hasUnbalancedQuotes,
   parseRuntimeArgs,
+  parseStoredExtraArgs,
+  shellQuote,
   unquoteArgValue,
 } from '../helper/runtimeParameterArgs';
 import {
@@ -158,8 +159,8 @@ const sliderSeed = (param: RuntimeVariantPresetDef): string => {
 };
 
 /**
- * The value typed for a defined parameter, without its shell quoting. With a
- * quote left open there is nothing to unquote, and the text is kept as typed.
+ * The value typed for a parameter, without its shell quoting. With a quote
+ * left open there is nothing to unquote, and the text is kept as typed.
  */
 const typedValueOf = (arg: RuntimeArg): string =>
   hasUnbalancedQuotes(arg.value) ? arg.value : unquoteArgValue(arg.value);
@@ -350,13 +351,11 @@ const RuntimeParameterFormSection: React.FC<
     }
     const customValues: RuntimeCustomParamValues = {};
     if (allowCustom && initialCustomArgs) {
-      for (const arg of parseRuntimeArgs(initialCustomArgs, {
-        keepPositional: true,
-      })) {
+      for (const arg of parseStoredExtraArgs(initialCustomArgs)) {
         // A defined flag written into the variable by hand becomes its
         // defined row, so adding it again cannot send the flag twice.
         const param = paramByKey.get(arg.name);
-        const text = param ? unquoteArgValue(arg.value) : '';
+        const text = param ? arg.value : '';
         if (
           param &&
           (text !== '' || isBooleanParam(param)) &&
@@ -454,7 +453,10 @@ const RuntimeParameterFormSection: React.FC<
         if (!existing) {
           const id = nextCustomId();
           nextRows.push({ type: 'custom', id, name: arg.name });
-          form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id], arg.value);
+          form.setFieldValue(
+            [RUNTIME_CUSTOM_PARAMS_NAMESPACE, id],
+            typedValueOf(arg),
+          );
           toValidate.push([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id]);
           added += 1;
         } else if (existing.type === 'custom') {
@@ -463,10 +465,10 @@ const RuntimeParameterFormSection: React.FC<
             existing.id,
           ];
           if (
-            arg.value !== '' &&
-            arg.value !== valueToText(form.getFieldValue(namePath))
+            typedValueOf(arg) !== '' &&
+            typedValueOf(arg) !== valueToText(form.getFieldValue(namePath))
           ) {
-            form.setFieldValue(namePath, arg.value);
+            form.setFieldValue(namePath, typedValueOf(arg));
             toValidate.push(namePath);
             updated += 1;
           }
@@ -500,7 +502,7 @@ const RuntimeParameterFormSection: React.FC<
           ? form.getFieldValue([RUNTIME_PARAMS_NAMESPACE, existing.key])
           : form.getFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, existing.id]);
       const current = pending.get(pendingKey) ?? valueToText(stored);
-      const text = param ? typedValueOf(arg) : arg.value;
+      const text = typedValueOf(arg);
       const changes = exists && text !== '' && text !== current;
       if (text !== '' || !exists) pending.set(pendingKey, text);
       const change = changes && current !== '' ? `${current} → ${text}` : text;
@@ -775,9 +777,9 @@ const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
     const text = valueToText(defined?.[row.key]);
     if (!param || text === '') continue;
     if (param.presetTarget === 'ENV') {
-      envParts.push(`${param.key}=${formatShellCommand([text])}`);
+      envParts.push(`${param.key}=${shellQuote(text)}`);
     } else if (param.valueType !== 'FLAG') {
-      argParts.push(`${param.key} ${formatShellCommand([text])}`);
+      argParts.push(`${param.key} ${shellQuote(text)}`);
     } else if (['true', '1'].includes(text.trim().toLowerCase())) {
       // The manager passes a flag only for these values; anything else,
       // a warned-about "yes" included, leaves the flag out.
@@ -1065,23 +1067,7 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
     >
       <BAIFlex gap="xs" align="center">
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Form.Item
-            name={[RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]}
-            noStyle
-            rules={[
-              {
-                // The agent shell-splits the joined arguments and fails the
-                // container start on an open quote.
-                validator: async (_rule: unknown, current: unknown) => {
-                  if (hasUnbalancedQuotes(valueToText(current))) {
-                    throw new Error(
-                      t('modelService.RuntimeParamUnbalancedQuotes'),
-                    );
-                  }
-                },
-              },
-            ]}
-          >
+          <Form.Item name={[RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]} noStyle>
             <BAITextInput aria-label={row.name} />
           </Form.Item>
         </div>

@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
-import { tokenizeShellCommand } from './parseCliCommand';
 import vllmServeDocAnchors from './vllmServeDocAnchors.json';
 
 /**
@@ -22,7 +21,10 @@ export const getExtraArgsEnvName = (
 ): string | undefined =>
   runtimeVariant ? EXTRA_ARGS_ENV_BY_RUNTIME[runtimeVariant] : undefined;
 
-/** One argument: `value` is shell text exactly as typed, quotes included. */
+/**
+ * One argument. From `parseRuntimeArgs` the `value` is the typed text, quotes
+ * included; everywhere else it is the plain value, one argv element.
+ */
 export interface RuntimeArg {
   name: string;
   value: string;
@@ -88,26 +90,56 @@ export function hasUnbalancedQuotes(input: string): boolean {
   return quote !== null;
 }
 
-/** The value with its shell quoting removed, for a defined parameter. */
+/** One token with its quoting removed, by the rules `shlex.split` applies. */
+const unquoteToken = (token: string): string => {
+  let out = '';
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < token.length; i++) {
+    const ch = token[i];
+    if (quote === "'") {
+      if (ch === "'") quote = null;
+      else out += ch;
+    } else if (quote === '"') {
+      if (ch === '"') quote = null;
+      else if (ch === '\\' && '"\\$`'.includes(token[i + 1] ?? '')) {
+        out += token[++i];
+      } else out += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '\\' && i + 1 < token.length) {
+      out += token[++i];
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+};
+
+/** The typed text of a value as the one plain value it stands for. */
 export function unquoteArgValue(raw: string): string {
-  return tokenizeShellCommand(raw).join(' ');
+  return tokenizeArgs(raw).map(unquoteToken).join(' ');
+}
+
+/**
+ * A plain value as one shell word, so `shlex.split` gives it back unchanged:
+ * left alone when it has nothing a shell reads, single-quoted otherwise.
+ */
+export function shellQuote(value: string): string {
+  if (/^[\w@%+=:,./-]+$/.test(value)) return value;
+  return `'${value.replace(/'/g, `'"'"'`)}'`;
 }
 
 /**
  * Group tokens into arguments. A token starts an argument when it is a flag
  * (`--name`, `-n`, `--name=value`) or one of `knownNames` (an env var key such
- * as `HF_TOKEN`, also as `HF_TOKEN=value`); the tokens after it are its value.
- * Tokens before the first argument are kept as value-less arguments only with
- * `keepPositional`, which a stored extra-args string needs to round-trip.
+ * as `HF_TOKEN`, also as `HF_TOKEN=value`); the tokens after it are its value,
+ * kept as typed. Tokens before the first argument are search text and dropped.
  */
 export function parseRuntimeArgs(
   input: string,
-  options: {
-    knownNames?: ReadonlySet<string>;
-    keepPositional?: boolean;
-  } = {},
+  options: { knownNames?: ReadonlySet<string> } = {},
 ): RuntimeArg[] {
-  const { knownNames, keepPositional = false } = options;
+  const { knownNames } = options;
   const args: Array<{ name: string; values: string[] }> = [];
   let seenNamed = false;
   for (const token of tokenizeArgs(input)) {
@@ -121,20 +153,51 @@ export function parseRuntimeArgs(
       args.push({ name: head, values: eq > 0 ? [token.slice(eq + 1)] : [] });
     } else if (seenNamed) {
       args[args.length - 1].values.push(token);
-    } else if (keepPositional) {
-      args.push({ name: token, values: [] });
     }
   }
   return args.map(({ name, values }) => ({ name, value: values.join(' ') }));
 }
 
-/** Join arguments back into the string the agent shell-splits. */
+/**
+ * A stored extra-args string as plain arguments, one row each. A flag takes
+ * the token after it as its value; any further token, and one before the first
+ * flag, becomes a value-less row of its own, so the argv survives a round trip
+ * through `formatExtraArgs`.
+ */
+export function parseStoredExtraArgs(input: string): RuntimeArg[] {
+  const args: RuntimeArg[] = [];
+  let takesValue = false;
+  for (const token of tokenizeArgs(input)) {
+    const eq = token.indexOf('=');
+    const head = eq > 0 ? token.slice(0, eq) : token;
+    const isNumber = Number.isFinite(Number(token));
+    if (!isNumber && FLAG_RE.test(head)) {
+      args.push({
+        name: head,
+        value: eq > 0 ? unquoteToken(token.slice(eq + 1)) : '',
+      });
+      takesValue = eq <= 0;
+    } else if (takesValue) {
+      args[args.length - 1].value = unquoteToken(token);
+      takesValue = false;
+    } else {
+      args.push({ name: unquoteToken(token), value: '' });
+    }
+  }
+  return args;
+}
+
+/**
+ * Plain arguments as the string the agent shell-splits. Each value is quoted
+ * and escaped as one word, so a space or a quote in it stays inside the value.
+ */
 export function formatExtraArgs(args: ReadonlyArray<RuntimeArg>): string {
   return args
     .filter((arg) => arg.name.trim() !== '')
     .map((arg) => {
+      const name = shellQuote(arg.name.trim());
       const value = arg.value.trim();
-      return value ? `${arg.name.trim()} ${value}` : arg.name.trim();
+      return value ? `${name} ${shellQuote(value)}` : name;
     })
     .join(' ');
 }
