@@ -2574,6 +2574,7 @@
     "RuntimeParamNoMatch": "ไม่มีพารามิเตอร์ที่ตรงกัน",
     "RuntimeParamNotDefined": "{{name}} ไม่ได้กำหนดไว้สำหรับ runtime นี้",
     "RuntimeParamRemove": "ลบ {{name}}",
+    "RuntimeParamResult": "อาร์กิวเมนต์ที่จะถูกใช้",
     "RuntimeParamTagNew": "ใหม่",
     "RuntimeParamTagNoChange": "ไม่มีการเปลี่ยนแปลง",
     "RuntimeParamTagUnsupported": "ไม่รองรับ",

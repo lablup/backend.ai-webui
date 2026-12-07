@@ -2582,6 +2582,7 @@
     "RuntimeParamNoMatch": "Tiada parameter yang sepadan.",
     "RuntimeParamNotDefined": "{{name}} tidak ditakrifkan untuk runtime ini.",
     "RuntimeParamRemove": "Buang {{name}}",
+    "RuntimeParamResult": "Argumen yang terhasil",
     "RuntimeParamTagNew": "Baharu",
     "RuntimeParamTagNoChange": "Tiada perubahan",
     "RuntimeParamTagUnsupported": "Tidak disokong",

@@ -2584,6 +2584,7 @@
     "RuntimeParamNoMatch": "일치하는 파라미터가 없습니다.",
     "RuntimeParamNotDefined": "{{name}}은(는) 이 런타임에 정의되어 있지 않습니다.",
     "RuntimeParamRemove": "{{name}} 제거",
+    "RuntimeParamResult": "적용될 인자",
     "RuntimeParamTagNew": "신규",
     "RuntimeParamTagNoChange": "변경 없음",
     "RuntimeParamTagUnsupported": "지원 안 함",

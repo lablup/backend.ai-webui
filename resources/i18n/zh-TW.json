@@ -2586,6 +2586,7 @@
     "RuntimeParamNoMatch": "沒有符合的參數。",
     "RuntimeParamNotDefined": "此 runtime 未定義 {{name}}。",
     "RuntimeParamRemove": "移除 {{name}}",
+    "RuntimeParamResult": "最終套用的引數",
     "RuntimeParamTagNew": "新增",
     "RuntimeParamTagNoChange": "無變更",
     "RuntimeParamTagUnsupported": "不支援",

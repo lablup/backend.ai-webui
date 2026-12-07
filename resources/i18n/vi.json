@@ -2584,6 +2584,7 @@
     "RuntimeParamNoMatch": "Không có tham số phù hợp.",
     "RuntimeParamNotDefined": "{{name}} không được định nghĩa cho runtime này.",
     "RuntimeParamRemove": "Xóa {{name}}",
+    "RuntimeParamResult": "Các đối số kết quả",
     "RuntimeParamTagNew": "Mới",
     "RuntimeParamTagNoChange": "Không thay đổi",
     "RuntimeParamTagUnsupported": "Không hỗ trợ",

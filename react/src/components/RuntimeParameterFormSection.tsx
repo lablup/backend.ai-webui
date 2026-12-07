@@ -7,6 +7,7 @@ import {
   type RuntimeArg,
   type RuntimeParamValueIssue,
   checkRuntimeParamValue,
+  formatExtraArgs,
   getExtraArgsEnvName,
   getRuntimeParamDocUrl,
   hasUnbalancedQuotes,
@@ -31,6 +32,12 @@ import { Link } from '@lablup/ui-common/Link';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  colorVars,
+  radiusVars,
+  spacingVars,
+} from '@lablup/ui-common/theme/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
+import {
   BAIFlex,
   READ_UI_TYPE_TO_FORM_UI_TYPE,
   isValueTypeCompatibleWithUIType,
@@ -40,9 +47,46 @@ import {
   BAIText,
   BAITextInput,
 } from 'backend.ai-ui';
-import { SlidersHorizontal, TextCursorInput, Undo2, X } from 'lucide-react';
+import {
+  ExternalLink,
+  SlidersHorizontal,
+  TextCursorInput,
+  Undo2,
+  X,
+} from 'lucide-react';
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+const styles = stylex.create({
+  // Wraps to a stacked layout when the form is too narrow for two columns.
+  row: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    columnGap: spacingVars['--spacing-4'],
+    rowGap: spacingVars['--spacing-2'],
+    padding: spacingVars['--spacing-3'],
+    marginBottom: spacingVars['--spacing-2'],
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: colorVars['--color-border'],
+    borderRadius: radiusVars['--radius-element'],
+  },
+  rowInfo: {
+    flex: '1 1 240px',
+    minWidth: 0,
+  },
+  rowControl: {
+    flex: '1 1 300px',
+    minWidth: 0,
+  },
+  result: {
+    marginTop: spacingVars['--spacing-3'],
+    padding: spacingVars['--spacing-3'],
+    borderRadius: radiusVars['--radius-element'],
+    backgroundColor: colorVars['--color-background-muted'],
+  },
+});
 
 /** Native value type stored in form state for a runtime parameter. */
 export type RuntimeParameterFormValue = string | number | boolean | undefined;
@@ -556,40 +600,121 @@ const RuntimeParameterFormSection: React.FC<
             : t('modelService.RuntimeParamDefinedOnlyHint')}
         </BAIText>
       </div>
+      <ResultingArgs rows={rows} paramByKey={paramByKey} />
     </Collapsible>
   );
 };
 
-interface RowLabelProps {
-  title?: string;
+interface ParameterRowProps {
   name: string;
+  /** Display name and description of a defined parameter. */
+  caption?: string;
   docUrl?: string;
   isCustom?: boolean;
+  isRequired?: boolean;
+  children: React.ReactNode;
 }
 
-const RowLabel: React.FC<RowLabelProps> = ({
-  title,
+/** One added parameter: its flag and caption on the left, its control on the right. */
+const ParameterRow: React.FC<ParameterRowProps> = ({
   name,
+  caption,
   docUrl,
   isCustom,
+  isRequired,
+  children,
 }) => {
   'use memo';
   const { t } = useTranslation();
   return (
-    <BAIFlex gap="xs" align="center" wrap="wrap">
-      {title ? <span>{title}</span> : null}
-      <BAIText monospace type={title ? 'secondary' : undefined}>
-        {name}
+    <div {...stylex.props(styles.row)}>
+      <div {...stylex.props(styles.rowInfo)}>
+        <BAIFlex gap="xs" align="center" wrap="wrap">
+          <BAIText monospace strong>
+            {name}
+          </BAIText>
+          {isRequired ? (
+            <BAIText type="danger" aria-hidden>
+              *
+            </BAIText>
+          ) : null}
+          {isCustom ? (
+            <Token size="sm" label={t('modelService.RuntimeParamCustom')} />
+          ) : null}
+          {docUrl ? (
+            <Link
+              href={docUrl}
+              target="_blank"
+              rel="noreferrer"
+              label={t('modelService.RuntimeParamDocs')}
+              tooltip={t('modelService.RuntimeParamDocs')}
+            >
+              <ExternalLink size="1em" />
+            </Link>
+          ) : null}
+        </BAIFlex>
+        {caption ? (
+          <BAIText type="secondary" size="sm">
+            {caption}
+          </BAIText>
+        ) : null}
+      </div>
+      <div {...stylex.props(styles.rowControl)}>
+        {/* Renders the messages of the `noStyle` item inside `children`. */}
+        <Form.Item style={{ marginBottom: 0 }}>{children}</Form.Item>
+      </div>
+    </div>
+  );
+};
+
+interface ResultingArgsProps {
+  rows: ReadonlyArray<Row>;
+  paramByKey: ReadonlyMap<string, RuntimeVariantPresetDef>;
+}
+
+/** What the rows amount to, in shell form: `ENV=value --flag value`. */
+const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const defined = Form.useWatch(RUNTIME_PARAMS_NAMESPACE) as
+    RuntimeParameterValues | undefined;
+  const custom = Form.useWatch(RUNTIME_CUSTOM_PARAMS_NAMESPACE) as
+    RuntimeCustomParamValues | undefined;
+
+  const envParts: string[] = [];
+  const argParts: string[] = [];
+  for (const row of rows) {
+    if (row.type === 'custom') {
+      argParts.push(
+        formatExtraArgs([{ name: row.name, value: custom?.[row.id] ?? '' }]),
+      );
+      continue;
+    }
+    const param = paramByKey.get(row.key);
+    const text = valueToText(defined?.[row.key]);
+    if (!param || text === '') continue;
+    if (param.presetTarget === 'ENV') {
+      envParts.push(`${param.key}=${text}`);
+    } else if (!isBooleanParam(param)) {
+      argParts.push(`${param.key} ${text}`);
+    } else if (text === 'true') {
+      argParts.push(param.key);
+    }
+  }
+  const result = [...envParts, ...argParts].filter(Boolean).join(' ');
+  if (!result) return null;
+
+  return (
+    <div {...stylex.props(styles.result)}>
+      <BAIText type="secondary" size="sm">
+        {t('modelService.RuntimeParamResult')}
       </BAIText>
-      {isCustom ? (
-        <Token size="sm" label={t('modelService.RuntimeParamCustom')} />
-      ) : null}
-      {docUrl ? (
-        <Link href={docUrl} target="_blank" rel="noreferrer" size="sm">
-          {t('modelService.RuntimeParamDocs')}
-        </Link>
-      ) : null}
-    </BAIFlex>
+      <div>
+        <BAIText monospace copyable style={{ wordBreak: 'break-all' }}>
+          {result}
+        </BAIText>
+      </div>
+    </div>
   );
 };
 
@@ -610,7 +735,6 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = useTheme();
   const issueMessage = useIssueMessage();
   const namePath = [RUNTIME_PARAMS_NAMESPACE, param.key];
   const value = Form.useWatch(namePath);
@@ -722,21 +846,15 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   };
 
   return (
-    <Form.Item
-      label={
-        <RowLabel
-          title={label}
-          name={param.key}
-          docUrl={
-            param.presetTarget === 'ARGS'
-              ? getRuntimeParamDocUrl(runtimeVariant, param.key)
-              : undefined
-          }
-        />
+    <ParameterRow
+      name={param.key}
+      caption={[label, param.description].filter(Boolean).join(' · ')}
+      docUrl={
+        param.presetTarget === 'ARGS'
+          ? getRuntimeParamDocUrl(runtimeVariant, param.key)
+          : undefined
       }
-      tooltip={param.description ?? undefined}
-      required={param.required}
-      style={{ marginBottom: token('--spacing-4') }}
+      isRequired={param.required}
     >
       <BAIFlex gap="xs" align="center">
         <div style={{ flex: 1, minWidth: 0 }}>{renderControl()}</div>
@@ -778,7 +896,7 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
           />
         ) : null}
       </BAIFlex>
-    </Form.Item>
+    </ParameterRow>
   );
 };
 
@@ -795,18 +913,12 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = useTheme();
   return (
-    <Form.Item
-      label={
-        <RowLabel
-          name={row.name}
-          docUrl={getRuntimeParamDocUrl(runtimeVariant, row.name)}
-          isCustom
-        />
-      }
-      tooltip={t('modelService.RuntimeParamCustomDescription')}
-      style={{ marginBottom: token('--spacing-4') }}
+    <ParameterRow
+      name={row.name}
+      caption={t('modelService.RuntimeParamCustomDescription')}
+      docUrl={getRuntimeParamDocUrl(runtimeVariant, row.name)}
+      isCustom
     >
       <BAIFlex gap="xs" align="center">
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -839,7 +951,7 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
           onClick={onRemove}
         />
       </BAIFlex>
-    </Form.Item>
+    </ParameterRow>
   );
 };
 

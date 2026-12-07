@@ -2584,6 +2584,7 @@
     "RuntimeParamNoMatch": "一致するパラメータがありません。",
     "RuntimeParamNotDefined": "{{name}} はこのランタイムでは定義されていません。",
     "RuntimeParamRemove": "{{name}} を削除",
+    "RuntimeParamResult": "適用される引数",
     "RuntimeParamTagNew": "新規",
     "RuntimeParamTagNoChange": "変更なし",
     "RuntimeParamTagUnsupported": "非対応",

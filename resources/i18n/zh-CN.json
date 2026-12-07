@@ -2584,6 +2584,7 @@
     "RuntimeParamNoMatch": "没有匹配的参数。",
     "RuntimeParamNotDefined": "此 runtime 未定义 {{name}}。",
     "RuntimeParamRemove": "移除 {{name}}",
+    "RuntimeParamResult": "最终应用的参数",
     "RuntimeParamTagNew": "新增",
     "RuntimeParamTagNoChange": "无变化",
     "RuntimeParamTagUnsupported": "不支持",

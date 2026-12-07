@@ -2584,6 +2584,7 @@
     "RuntimeParamNoMatch": "Kein passender Parameter.",
     "RuntimeParamNotDefined": "{{name}} ist für diese Laufzeit nicht definiert.",
     "RuntimeParamRemove": "{{name}} entfernen",
+    "RuntimeParamResult": "Resultierende Argumente",
     "RuntimeParamTagNew": "Neu",
     "RuntimeParamTagNoChange": "Keine Änderung",
     "RuntimeParamTagUnsupported": "Nicht unterstützt",

@@ -2582,6 +2582,7 @@
     "RuntimeParamNoMatch": "Подходящих параметров нет.",
     "RuntimeParamNotDefined": "{{name}} не определён для этого runtime.",
     "RuntimeParamRemove": "Удалить {{name}}",
+    "RuntimeParamResult": "Итоговые аргументы",
     "RuntimeParamTagNew": "Новый",
     "RuntimeParamTagNoChange": "Без изменений",
     "RuntimeParamTagUnsupported": "Не поддерживается",

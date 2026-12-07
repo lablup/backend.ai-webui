@@ -2582,6 +2582,7 @@
     "RuntimeParamNoMatch": "Eşleşen parametre yok.",
     "RuntimeParamNotDefined": "{{name}} bu runtime için tanımlı değil.",
     "RuntimeParamRemove": "{{name}} öğesini kaldır",
+    "RuntimeParamResult": "Sonuç argümanları",
     "RuntimeParamTagNew": "Yeni",
     "RuntimeParamTagNoChange": "Değişiklik yok",
     "RuntimeParamTagUnsupported": "Desteklenmiyor",

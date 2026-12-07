@@ -2582,6 +2582,7 @@
     "RuntimeParamNoMatch": "Δεν βρέθηκε παράμετρος που να ταιριάζει.",
     "RuntimeParamNotDefined": "Το {{name}} δεν ορίζεται για αυτόν τον χρόνο εκτέλεσης.",
     "RuntimeParamRemove": "Αφαίρεση του {{name}}",
+    "RuntimeParamResult": "Τελικά ορίσματα",
     "RuntimeParamTagNew": "Νέο",
     "RuntimeParamTagNoChange": "Καμία αλλαγή",
     "RuntimeParamTagUnsupported": "Δεν υποστηρίζεται",

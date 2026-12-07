@@ -2583,6 +2583,7 @@
     "RuntimeParamNoMatch": "Тохирох параметр алга.",
     "RuntimeParamNotDefined": "{{name}} нь энэ runtime-д тодорхойлогдоогүй байна.",
     "RuntimeParamRemove": "{{name}}-г хасах",
+    "RuntimeParamResult": "Үр дүнгийн аргументууд",
     "RuntimeParamTagNew": "Шинэ",
     "RuntimeParamTagNoChange": "Өөрчлөлтгүй",
     "RuntimeParamTagUnsupported": "Дэмжигдээгүй",

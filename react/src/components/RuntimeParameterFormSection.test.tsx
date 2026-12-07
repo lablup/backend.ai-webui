@@ -170,6 +170,20 @@ describe('RuntimeParameterFormSection', () => {
     expect(values().runtimeCustomParams[customRows.current[0].id]).toBe('4');
   });
 
+  it('shows what the added parameters amount to', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--max-model-len 4096 --dtype half --api-server-count 4{Enter}',
+    );
+
+    expect(
+      await screen.findByText(
+        '--max-model-len 4096 --dtype half --api-server-count 4',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('restores custom arguments from the stored extra-args string', async () => {
     const { values, customRows } = setup({
       initialCustomArgs: '--api-server-count 4 --headless',

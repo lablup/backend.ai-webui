@@ -20,6 +20,7 @@ import {
 } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { BAIButton, BAIFlex, BAIText, BAITextInput } from 'backend.ai-ui';
+import { ExternalLink } from 'lucide-react';
 import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -112,6 +113,13 @@ interface RuntimeParameterAddInputProps {
 type SingleOption =
   | { type: 'param'; param: RuntimeVariantPresetDef }
   | { type: 'custom'; name: string };
+
+/** 'model_loading' -> 'Model Loading' */
+const formatCategoryLabel = (category: string): string =>
+  category
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 
 const FLAG_NAME_RE = /^--?[A-Za-z][\w.-]*$/;
 
@@ -246,10 +254,13 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
       <>
         <div {...stylex.props(styles.optionBody)}>
           <BAIFlex gap="xs" align="center" wrap="wrap">
-            <BAIText strong>{param.displayName ?? param.name}</BAIText>
-            <BAIText monospace type="secondary">
+            <BAIText monospace strong>
               {param.key}
             </BAIText>
+            <BAIText>{param.displayName ?? param.name}</BAIText>
+            {param.category ? (
+              <Token size="sm" label={formatCategoryLabel(param.category)} />
+            ) : null}
             {addedKeys.has(param.key) ? (
               <Token
                 size="sm"
@@ -274,11 +285,12 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
             href={docUrl}
             target="_blank"
             rel="noreferrer"
-            size="sm"
+            label={t('modelService.RuntimeParamDocs')}
+            tooltip={t('modelService.RuntimeParamDocs')}
             tabIndex={-1}
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
-            {t('modelService.RuntimeParamDocs')}
+            <ExternalLink size="1em" />
           </Link>
         ) : null}
       </>

@@ -2582,6 +2582,7 @@
     "RuntimeParamNoMatch": "Vastaavaa parametria ei löytynyt.",
     "RuntimeParamNotDefined": "{{name}} ei ole määritelty tälle runtimelle.",
     "RuntimeParamRemove": "Poista {{name}}",
+    "RuntimeParamResult": "Lopulliset argumentit",
     "RuntimeParamTagNew": "Uusi",
     "RuntimeParamTagNoChange": "Ei muutosta",
     "RuntimeParamTagUnsupported": "Ei tuettu",
