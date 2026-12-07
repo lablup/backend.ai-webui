@@ -78,7 +78,7 @@ Older flat links such as `/admin-deployments/deployment-presets/new` still work 
       * **Runtime**: The runtime variant (for example, vLLM, SGLang, or Custom).
       * **Rank**: Display ordering among presets of the same runtime. Lower values appear first.
    - **Image**: The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`). This format helps distinguish images by CPU architecture on mixed-architecture clusters. The same format appears on the Review step.
-   - **Runtime Parameters** (appears when a non-Custom runtime such as vLLM or SGLang is selected): Configure the serving framework parameters for this preset. Parameters are organized in tabs — for example, **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, and **Tool Reasoning** for vLLM. Saved parameter values are applied when a deployment is created from this preset; parameters you leave unchanged will use the runtime's defaults when the deployment runs.
+   - **Runtime Parameters** (appears when a non-Custom runtime such as vLLM or SGLang is selected): Configure the serving framework parameters for this preset. Parameters are added one at a time through the **Add parameter** input, as in the Add Revision modal (see [Runtime parameters](#runtime-parameters) on the Deployments page). Saved parameter values are applied when a deployment is created from this preset; parameters you do not add use the runtime's defaults when the deployment runs.
    - **Service Configuration** (appears when the selected runtime reads its configuration from the model folder, such as Custom): **Execution** (**Shell** or **Exec**), **Shell**, **Command** / **Command (argv)**, and **Port** — the same fields as the Add Revision modal, described in [Service configuration](#service-configuration) on the Deployments page. Leaving **Port** blank makes deployments created from this preset inherit the runtime variant's default port.
 
       :::note[Where the section appears]
@@ -108,9 +108,13 @@ Older flat links such as `/admin-deployments/deployment-presets/new` still work 
 
    ![=800px](../images/deployment_preset_create_modal.webp)
 
+   <!-- TODO(screenshot): /admin/deployments/deployment-presets/new with a vLLM runtime selected, Basic Info step -> refresh deployment_preset_create_modal.webp so the Runtime Parameters section shows the Add parameter input. Not captured: the capture backend's manager answered 503 for the whole run. -->
+
    ![=768px](../images/deployment_preset_service_configuration.webp)
 
 3. On the **Review** step, check the summary and click `Create` to save. A success notification confirms the preset has been created.
+
+Superadmins can also start from an existing deployment revision: select **Create preset from this** in the revision's row menu on the deployment's **Revisions** card, and this form opens prefilled with that revision's values, ready to change what you need and save as a new preset.
 
 :::tip
 If a required field is missing or invalid, the submit button on the Review step stays disabled until the error is resolved. The Review card that contains the offending field is outlined in red with an error icon next to its **Edit** link, and the step it belongs to is marked as failed in the step list on the right — so you can see which step to go back to even for a field on a step you have not visited. Required fields show inline validation messages as you type.
@@ -139,7 +143,7 @@ The remaining cards summarize **Resources** (resource slots, resource options, c
 ![=800px](../images/deployment_preset_review_step.webp)
 
 :::note[Required parameters in presets]
-Administrators can mark individual Runtime Parameters as required. Required parameters display a red asterisk (★) next to the label. The save button stays disabled until all required parameters are filled in. Required parameter validation applies even to parameters on unvisited tabs.
+Administrators can mark individual Runtime Parameters as required. A required parameter is added to the **Runtime Parameters** section for you, and the preset cannot be saved until you give it a value.
 :::
 
 :::note
@@ -170,7 +174,7 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 
 ## Runtime parameters
 
-The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the **Runtime Parameters** tabs that users fill in when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
+The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the parameters users can add in the **Runtime Parameters** section when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
 
 ![](../images/runtime_variant_preset_list.webp)
 
@@ -200,7 +204,7 @@ The modal contains the following fields, in the order they appear:
 - **Runtime Variant**: The runtime this parameter belongs to. Required.
 - **Name**: A readable name for the parameter, for example `Tensor Parallel Size`. Required.
 - **Description**: What the parameter controls and how it affects inference behavior. Shown as the field's tooltip in the deployment form.
-- **Category**: The UI category used to organize related parameters together. Categories become the tabs of the **Runtime Parameters** section, so parameters sharing a category are shown on the same tab. The field is free text; categories already in use are listed in its placeholder as a hint.
+- **Category**: The UI category used to organize related parameters together. The field is free text; categories already in use are listed in its placeholder as a hint.
 - **Display Name**: The human-readable label shown in place of the parameter name in the deployment form.
 - **Parameter Target**: **Environment Variable** or **Command-line Argument**. Required.
 - **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**. Required. Choose the value type before the **UI Type** below: changing it clears the selected control, because a control picked for the previous type may no longer be able to render the new one.
