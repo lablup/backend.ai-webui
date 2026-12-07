@@ -505,18 +505,15 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
             }
           />
         ) : null}
-        {/* Mounted from the click until after-close (`settingsPanelId`), under the cards' scope key. */}
-        {settingsTarget ? (
-          <WithResourceGroups
-            key={scopeKey}
-            scope={filters.scope}
-            fallback={null}
-          >
+        {/* Mounted from the click until after-close, so a closed modal holds no lookup.
+          Unkeyed: a scope change must not remount an open modal and drop its input. */}
+        {settingsPanelId ? (
+          <WithResourceGroups scope={filters.scope} fallback={null}>
             <PanelSettingsModal
-              open={isSettingsOpen}
-              title={settingsTarget.title}
-              definition={settingsTarget.definition}
-              settings={settingsTarget.settings}
+              open={isSettingsOpen && !!settingsTarget}
+              title={settingsTarget?.title ?? ''}
+              definition={settingsTarget?.definition ?? { kind: 'custom' }}
+              settings={settingsTarget?.settings}
               onSubmit={(settings) => {
                 if (settingsPanelId)
                   updatePanelSettings(settingsPanelId, settings);

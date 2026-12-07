@@ -80,7 +80,7 @@ vi.mock('./useDashboardFilters', async (importOriginal) => {
   };
 });
 
-// The real provider suspends on the manager; the modal's place under it is what matters here.
+// The real provider suspends on the manager; the marker shows when the lookup is mounted.
 vi.mock('./DashboardResourceGroups', async (importOriginal) => {
   const actual =
     await importOriginal<typeof import('./DashboardResourceGroups')>();
@@ -90,7 +90,7 @@ vi.mock('./DashboardResourceGroups', async (importOriginal) => {
       children,
     }: {
       children: React.ReactNode;
-    }) => <>{children}</>,
+    }) => <div data-testid="resource-groups-lookup">{children}</div>,
   };
 });
 
@@ -146,16 +146,23 @@ describe('DashboardPanelBoard card settings', () => {
   it('opens the default card settings modal from the edit sider', async () => {
     const user = userEvent.setup();
     renderBoardInEditMode();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('dialog', { hidden: true }),
+    ).not.toBeInTheDocument();
+    // A closed modal must not load the resource-group lookup.
+    expect(
+      screen.queryByTestId('resource-groups-lookup'),
+    ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'open settings' }));
 
     expect(
       await screen.findByRole('dialog', { name: /Sessions Created/ }),
     ).toBeVisible();
+    expect(screen.getByTestId('resource-groups-lookup')).toBeInTheDocument();
   });
 
-  it('unmounts the modal after it closes', async () => {
+  it('unmounts the modal and its lookup after it closes', async () => {
     const user = userEvent.setup();
     renderBoardInEditMode();
     await user.click(screen.getByRole('button', { name: 'open settings' }));
@@ -163,8 +170,14 @@ describe('DashboardPanelBoard card settings', () => {
 
     await user.click(screen.getByRole('button', { name: /button\.Cancel/ }));
 
+    // `hidden: true` also matches a closed modal that is still mounted.
     await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole('dialog', { hidden: true }),
+      ).not.toBeInTheDocument(),
     );
+    expect(
+      screen.queryByTestId('resource-groups-lookup'),
+    ).not.toBeInTheDocument();
   });
 });
