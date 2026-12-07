@@ -228,6 +228,25 @@ describe('RuntimeParameterFormSection', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('previews one typed argument as an update when its row is already there', async () => {
+    const { values, customRows, user } = setup();
+    const input = screen.getByRole('combobox', { name: ADD_LABEL });
+    await user.type(input, '--api-server-count 4{Enter}');
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+
+    await user.type(input, '--api-server-count 5');
+    expect(
+      await screen.findByText('modelService.RuntimeParamTagUpdate'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('4 → 5')).toBeInTheDocument();
+
+    await user.type(input, '{Enter}');
+    await waitFor(() =>
+      expect(values().runtimeCustomParams[customRows.current[0].id]).toBe('5'),
+    );
+    expect(customRows.current).toHaveLength(1);
+  });
+
   it('shows what the added parameters amount to', async () => {
     const { user } = setup();
     await user.type(

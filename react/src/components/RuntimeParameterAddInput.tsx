@@ -161,7 +161,14 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
 
   const knownNames = new Set(params.map((param) => param.key));
   const parsed = parseRuntimeArgs(query, { knownNames });
-  const isBatch = parsed.length > 1;
+  const preview = parsed.length > 0 ? describeBatch(parsed) : [];
+  // One typed argument for a row that is already there is a change too, so it
+  // gets the same preview as several arguments instead of the option list.
+  const isBatch =
+    parsed.length > 1 ||
+    (parsed.length === 1 &&
+      parsed[0].value !== '' &&
+      (preview[0]?.tag === 'update' || preview[0]?.tag === 'noChange'));
 
   // Single mode: a typed flag (or known name) carries its value; anything
   // else is search text as a whole, so "prefix cache" matches a description.
@@ -179,7 +186,7 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
       ? [{ type: 'custom' as const, name: searchName }]
       : []),
   ];
-  const batchPreview = isBatch ? describeBatch(parsed) : [];
+  const batchPreview = isBatch ? preview : [];
   const applicableCount = batchPreview.filter(
     (entry) => entry.tag === 'new' || entry.tag === 'update',
   ).length;
