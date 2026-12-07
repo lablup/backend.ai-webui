@@ -42,7 +42,8 @@ export const GPU_UTIL_PRESET_PREFILL = {
   name: 'backendai-gpu-utilization-by-node',
   metricName: AGENT_SOURCE.metricName,
   // `${{labels}}` renders empty or as matchers; PromQL accepts the comma left before `}`.
-  queryTemplate: `avg by (\${{group_by}})(${AGENT_SOURCE.metricName}{device_metric_name="cuda_util",value_type="current",\${{labels}}})`,
+  // `${{window}}` is the request's `timeWindow`, one step, so each point averages its step.
+  queryTemplate: `avg by (\${{group_by}})(avg_over_time(${AGENT_SOURCE.metricName}{device_metric_name="cuda_util",value_type="current",\${{labels}}}[\${{window}}]))`,
   filterLabels: [AGENT_SOURCE.nodeLabel],
   groupLabels: [AGENT_SOURCE.nodeLabel],
 } satisfies PrometheusQueryPresetFormValues;
@@ -116,12 +117,29 @@ export const gpuUtilGroupOptions = (
     : [],
 });
 
-/** A Prometheus step that draws about {@link GPU_UTIL_POINTS} points over the window. */
-export const gpuUtilStep = (window: DateTimeWindow): string => {
-  const seconds =
-    (new Date(window.before).getTime() - new Date(window.after).getTime()) /
-    1000;
-  return `${Math.max(MIN_GPU_UTIL_STEP_SECONDS, Math.ceil(seconds / GPU_UTIL_POINTS))}s`;
+/**
+ * The range the card queries: a step that draws about {@link GPU_UTIL_POINTS} points over
+ * the window, start and end floored to a multiple of it so refreshes evaluate at the same
+ * instants, and a `timeWindow` of one step so each point averages the samples since the last.
+ */
+export const gpuUtilRange = (
+  window: DateTimeWindow,
+): { start: string; end: string; step: string; timeWindow: string } => {
+  const after = new Date(window.after).getTime();
+  const before = new Date(window.before).getTime();
+  const stepSeconds = Math.max(
+    MIN_GPU_UTIL_STEP_SECONDS,
+    Math.ceil((before - after) / 1000 / GPU_UTIL_POINTS),
+  );
+  const stepMs = stepSeconds * 1000;
+  const floorToStep = (ms: number) =>
+    new Date(Math.floor(ms / stepMs) * stepMs).toISOString();
+  return {
+    start: floorToStep(after),
+    end: floorToStep(before),
+    step: `${stepSeconds}s`,
+    timeWindow: `${stepSeconds}s`,
+  };
 };
 
 interface MetricResult {

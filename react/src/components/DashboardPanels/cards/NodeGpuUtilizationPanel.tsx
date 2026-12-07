@@ -17,7 +17,7 @@ import {
   GPU_UTIL_SOURCES,
   type GpuUtilSource,
   gpuUtilGroupOptions,
-  gpuUtilStep,
+  gpuUtilRange,
   pickGpuUtilPreset,
   seriesKey,
   toNodeGpuRows,
@@ -92,17 +92,15 @@ const GpuUtilizationChart: React.FC<{
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
-  // The axis and the refresh key follow the same deferred window the query runs on.
+  // The axis, the parsing and the refresh key follow the same deferred inputs the query runs on.
+  const { start, end, step, timeWindow } = gpuUtilRange(timeRange);
   const deferred = useDeferredValue({
-    window: timeRange,
+    source,
     fetchKey,
     variables: {
       id: presetId,
-      timeRange: {
-        start: timeRange.after,
-        end: timeRange.before,
-        step: gpuUtilStep(timeRange),
-      },
+      timeRange: { start, end, step },
+      timeWindow,
       options: gpuUtilGroupOptions(allowedGroupLabels, source),
     },
   });
@@ -112,11 +110,13 @@ const GpuUtilizationChart: React.FC<{
         $id: ID!
         $timeRange: QueryTimeRangeInput!
         $options: ExecuteQueryDefinitionOptionsInput
+        $timeWindow: String
       ) {
         prometheusQueryPresetResult(
           id: $id
           timeRange: $timeRange
           options: $options
+          timeWindow: $timeWindow
         ) @catch(to: RESULT) {
           status
           result {
@@ -142,7 +142,7 @@ const GpuUtilizationChart: React.FC<{
   if (result && result.status !== 'success') {
     throw new Error(`Prometheus reported status ${result.status}`);
   }
-  const series = result ? toNodeGpuSeries(result.result, source) : [];
+  const series = result ? toNodeGpuSeries(result.result, deferred.source) : [];
   if (series.length === 0) {
     return (
       <GpuUtilizationEmpty title={t('dashboard.card.NoGpuUtilizationData')} />
@@ -152,9 +152,9 @@ const GpuUtilizationChart: React.FC<{
   const rows = toNodeGpuRows(series);
   const palette = colors.categorical(series.length);
   const colorOf = (index: number) => palette[index % palette.length];
-  const start = new Date(deferred.window.after).getTime();
-  const end = new Date(deferred.window.before).getTime();
-  const spansDays = end - start > DAY_MS;
+  const xStart = new Date(deferred.variables.timeRange.start).getTime();
+  const xEnd = new Date(deferred.variables.timeRange.end).getTime();
+  const spansDays = xEnd - xStart > DAY_MS;
   // A preset that sums per-GPU values can pass 100.
   const yMax = Math.max(
     100,
@@ -169,7 +169,7 @@ const GpuUtilizationChart: React.FC<{
           xKey="x"
           yKeys={series.map((_series, index) => seriesKey(index))}
           height={height}
-          xDomain={[start, end]}
+          xDomain={[xStart, xEnd]}
           yDomain={[0, yMax]}
           label={label}
         >

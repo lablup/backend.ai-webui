@@ -6,7 +6,7 @@ import {
   GPU_UTIL_PRESET_PREFILL,
   GPU_UTIL_SOURCES,
   gpuUtilGroupOptions,
-  gpuUtilStep,
+  gpuUtilRange,
   pickGpuUtilPreset,
   seriesKey,
   toNodeGpuRows,
@@ -15,7 +15,7 @@ import {
 
 const [AGENT, DCGM] = GPU_UTIL_SOURCES;
 const AGENT_CUDA_TEMPLATE =
-  'avg by (${{group_by}})(backendai_device_utilization{device_metric_name="cuda_util",value_type="current",${{labels}}})';
+  'avg by (${{group_by}})(avg_over_time(backendai_device_utilization{device_metric_name="cuda_util",value_type="current",${{labels}}}[${{window}}]))';
 const PER_NODE = { options: { groupLabels: [] } };
 const DCGM_TEMPLATE =
   'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})';
@@ -222,21 +222,45 @@ describe('gpuUtilGroupOptions', () => {
   });
 });
 
-describe('gpuUtilStep', () => {
-  const windowOf = (hours: number) => ({
-    after: '2026-12-01T00:00:00.000Z',
+describe('gpuUtilRange', () => {
+  const windowOf = (after: string, hours: number) => ({
+    after,
     before: new Date(
-      new Date('2026-12-01T00:00:00.000Z').getTime() + hours * 3_600_000,
+      new Date(after).getTime() + hours * 3_600_000,
     ).toISOString(),
   });
 
-  it('draws about 120 points over the window', () => {
-    expect(gpuUtilStep(windowOf(24))).toBe('720s');
-    expect(gpuUtilStep(windowOf(24 * 7))).toBe('5040s');
+  it('draws about 120 points over the window and averages over one step', () => {
+    expect(gpuUtilRange(windowOf('2026-12-01T00:00:00.000Z', 24))).toEqual({
+      start: '2026-12-01T00:00:00.000Z',
+      end: '2026-12-02T00:00:00.000Z',
+      step: '720s',
+      timeWindow: '720s',
+    });
+    expect(
+      gpuUtilRange(windowOf('2026-12-01T00:00:00.000Z', 24 * 7)).step,
+    ).toBe('5040s');
   });
 
   it('never steps below 30 seconds', () => {
-    expect(gpuUtilStep(windowOf(1))).toBe('30s');
+    expect(gpuUtilRange(windowOf('2026-12-01T00:00:00.000Z', 1)).step).toBe(
+      '30s',
+    );
+  });
+
+  it('floors start and end to the step so refreshes evaluate at the same instants', () => {
+    const first = gpuUtilRange(windowOf('2026-12-01T00:03:17.250Z', 24));
+    expect(first).toMatchObject({
+      start: '2026-12-01T00:00:00.000Z',
+      end: '2026-12-02T00:00:00.000Z',
+    });
+    // A refresh a minute later lands on the same instants until the next step boundary.
+    expect(gpuUtilRange(windowOf('2026-12-01T00:04:17.250Z', 24))).toEqual(
+      first,
+    );
+    expect(gpuUtilRange(windowOf('2026-12-01T00:12:00.000Z', 24)).start).toBe(
+      '2026-12-01T00:12:00.000Z',
+    );
   });
 });
 

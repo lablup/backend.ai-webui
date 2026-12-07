@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a4e06713212eb9ae6ac2687a6db948a0>>
+ * @generated SignedSource<<952f3a85ca2b804796e134ab162ffd29>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -27,6 +27,7 @@ export type NodeGpuUtilizationPanelResultQuery$variables = {
   id: string;
   options?: ExecuteQueryDefinitionOptionsInput | null | undefined;
   timeRange: QueryTimeRangeInput;
+  timeWindow?: string | null | undefined;
 };
 export type NodeGpuUtilizationPanelResultQuery$data = {
   readonly prometheusQueryPresetResult: Result<{
@@ -65,13 +66,18 @@ v2 = {
   "name": "timeRange"
 },
 v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "timeWindow"
+},
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v4 = {
+v5 = {
   "alias": null,
   "args": [
     {
@@ -88,6 +94,11 @@ v4 = {
       "kind": "Variable",
       "name": "timeRange",
       "variableName": "timeRange"
+    },
+    {
+      "kind": "Variable",
+      "name": "timeWindow",
+      "variableName": "timeWindow"
     }
   ],
   "concreteType": "QueryDefinitionExecuteResult",
@@ -125,7 +136,7 @@ v4 = {
               "name": "key",
               "storageKey": null
             },
-            (v3/*: any*/)
+            (v4/*: any*/)
           ],
           "storageKey": null
         },
@@ -144,7 +155,7 @@ v4 = {
               "name": "timestamp",
               "storageKey": null
             },
-            (v3/*: any*/)
+            (v4/*: any*/)
           ],
           "storageKey": null
         }
@@ -159,7 +170,8 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -167,7 +179,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v4/*: any*/),
+        "field": (v5/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -179,25 +191,26 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v2/*: any*/),
-      (v1/*: any*/)
+      (v1/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Operation",
     "name": "NodeGpuUtilizationPanelResultQuery",
     "selections": [
-      (v4/*: any*/)
+      (v5/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "c123d652bd12ac5d3303c9c79cc40588",
+    "cacheID": "d277cf12bb59af9b49b24bdb05e0c1e3",
     "id": null,
     "metadata": {},
     "name": "NodeGpuUtilizationPanelResultQuery",
     "operationKind": "query",
-    "text": "query NodeGpuUtilizationPanelResultQuery(\n  $id: ID!\n  $timeRange: QueryTimeRangeInput!\n  $options: ExecuteQueryDefinitionOptionsInput\n) {\n  prometheusQueryPresetResult(id: $id, timeRange: $timeRange, options: $options) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query NodeGpuUtilizationPanelResultQuery(\n  $id: ID!\n  $timeRange: QueryTimeRangeInput!\n  $options: ExecuteQueryDefinitionOptionsInput\n  $timeWindow: String\n) {\n  prometheusQueryPresetResult(id: $id, timeRange: $timeRange, options: $options, timeWindow: $timeWindow) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ddae7f4fb88fd74c75f45f95ebb077d2";
+(node as any).hash = "3deeeee730f778f5c88ecd2dab1753ed";
 
 export default node;
