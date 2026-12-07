@@ -116,10 +116,15 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const [searchStr, setSearchStr] = useState<string>('');
   const deferredSearchStr = useDeferredValue(searchStr);
 
-  // Same serving-replica filter as ChatPage: nested replica filter on manager
-  // 26.8.0+, lifecycle status on older ones. Deliberately not project-scoped.
+  const currentProject = useCurrentProjectValue();
+
+  // Same serving-replica and current-project filter as ChatPage: nested replica
+  // filter on manager 26.8.0+, lifecycle status on older ones.
   const nameFilter = deferredSearchStr
     ? { name: { iContains: deferredSearchStr } }
+    : undefined;
+  const projectFilter = currentProject.id
+    ? { projectId: { equals: currentProject.id } }
     : undefined;
   const deploymentFilter: DeploymentSelectQuery['variables']['filter'] =
     baiClient.isManagerVersionCompatibleWith('26.8.0')
@@ -131,8 +136,13 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
             },
           },
           ...nameFilter,
+          ...projectFilter,
         }
-      : { status: { notIn: ['STOPPING', 'STOPPED'] }, ...nameFilter };
+      : {
+          status: { notIn: ['STOPPING', 'STOPPED'] },
+          ...nameFilter,
+          ...projectFilter,
+        };
 
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
@@ -228,7 +238,6 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
-  const currentProject = useCurrentProjectValue();
   const { modal } = App.useApp();
 
   const targetProjectId = selectedDeployment?.metadata.projectId ?? null;

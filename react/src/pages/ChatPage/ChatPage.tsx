@@ -17,6 +17,7 @@ import {
 import WebUINavigate from '../../components/WebUINavigate';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
+import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -46,6 +47,10 @@ import { useParams } from 'react-router-dom';
 function useDefaultDeploymentId() {
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
+  const currentProject = useCurrentProjectValue();
+  const projectFilter = currentProject.id
+    ? { projectId: { equals: currentProject.id } }
+    : {};
 
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
@@ -61,18 +66,8 @@ function useDefaultDeploymentId() {
       }
     `,
     {
-      // Select a deployment with a RUNNING, traffic-active replica (manager
-      // 26.8.0+); older managers exclude terminated deployments (FR-3303).
-      //
-      // NOTE: This is intentionally left without a current-project scope. The
-      // legacy endpoint_list query wasn't project-scoped either — it declared a
-      // `project` arg but never passed a value (always null) — so this preserves
-      // the prior behavior rather than changing it here. It does diverge from
-      // DeploymentListPage, which scopes myDeployments by
-      // `projectId: { equals: currentProject.id }`.
-      // TODO(FR-3332): investigate why Chat endpoint selection has never been
-      // project-scoped and decide whether it should align with the new
-      // Deployments UI.
+      // A deployment of the current project with a RUNNING, traffic-active
+      // replica (manager 26.8.0+); older managers exclude terminated ones.
       filter: baiClient.isManagerVersionCompatibleWith('26.8.0')
         ? {
             replicas: {
@@ -81,8 +76,9 @@ function useDefaultDeploymentId() {
                 trafficStatus: { equals: 'ACTIVE' },
               },
             },
+            ...projectFilter,
           }
-        : { status: { notIn: ['STOPPING', 'STOPPED'] } },
+        : { status: { notIn: ['STOPPING', 'STOPPED'] }, ...projectFilter },
     },
   );
 
