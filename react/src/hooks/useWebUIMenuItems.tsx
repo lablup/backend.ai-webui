@@ -134,7 +134,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 // Admin-category page keys reachable by a project admin (3-tier admin gating).
-// Project admins see the dashboard, Sessions, Deployments and Members within
+// Project admins see the dashboard, Chat, Sessions, Deployments and Members within
 // the admin category; the project's folders are on its Data page. Other admin
 // pages remain visible only to superadmins.
 const PROJECT_ADMIN_PAGE_KEYS = [
@@ -171,7 +171,7 @@ const getLegacyFlatPath = (key: MenuKeys): string => {
 // Convert a menu key to its scope-aware URL path (`session` ->
 // `/project/<name>/session`, `project-admin-users` ->
 // `/project/<name>/admin/users`, `admin-session` -> `/admin/session`). `adminRole` picks the route of a key
-// that has one per role (`admin-dashboard`). Without a project name a
+// that has one per role (`admin-dashboard`, `admin-chat`). Without a project name a
 // project-scoped key falls back to its legacy flat path, which the redirect
 // shims resolve, instead of a broken `/project//...` URL.
 export const getPathFromMenuKey = (
