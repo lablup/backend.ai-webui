@@ -48,6 +48,12 @@ const groups: RuntimeParameterGroup[] = [
         displayName: 'Data Type',
         category: 'model_loading',
       }),
+      param({
+        key: '--model',
+        displayName: 'Model Path',
+        category: 'model_loading',
+        required: true,
+      }),
     ],
   },
   {
@@ -80,10 +86,14 @@ const searchBox = () =>
   });
 
 describe('RuntimeParameterFormSection search', () => {
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
   const scrollIntoView = vi.fn();
   beforeEach(() => {
     scrollIntoView.mockClear();
     Element.prototype.scrollIntoView = scrollIntoView;
+  });
+  afterEach(() => {
+    Element.prototype.scrollIntoView = originalScrollIntoView;
   });
 
   it('shows only the active tab before a search', () => {
@@ -113,6 +123,50 @@ describe('RuntimeParameterFormSection search', () => {
     await userEvent.type(searchBox(), 'gpu');
     expect(screen.getByLabelText('Data Type')).toBeVisible();
     expect(screen.getByLabelText('Max Model Length')).not.toBeVisible();
+  });
+
+  it('keeps required parameters visible during a search', async () => {
+    renderSection();
+    await userEvent.type(searchBox(), 'gpu');
+    expect(screen.getByLabelText('Model Path')).toBeVisible();
+  });
+
+  it('shows the no-match message even when touched rows stay visible', async () => {
+    renderSection();
+    await userEvent.type(screen.getByLabelText('Data Type'), 'bfloat16');
+    await userEvent.type(searchBox(), 'no-such-flag');
+    expect(screen.getByLabelText('Data Type')).toBeVisible();
+    expect(
+      screen.getByText('modelService.RuntimeParamNoMatch'),
+    ).toBeInTheDocument();
+  });
+
+  it('clears the search on Escape without letting the key through', async () => {
+    const onKeyDown = vi.fn();
+    render(
+      <div onKeyDown={onKeyDown}>
+        <Form>
+          <RuntimeParameterFormSection runtimeVariant="vllm" />
+        </Form>
+      </div>,
+    );
+    await userEvent.type(searchBox(), 'gpu{Escape}');
+    expect(searchBox()).toHaveValue('');
+    expect(onKeyDown).not.toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'Escape' }),
+    );
+  });
+
+  it('does not reuse a row focused in an earlier search', async () => {
+    renderSection();
+    await userEvent.type(searchBox(), 'gpu');
+    await userEvent.click(screen.getByLabelText('GPU Memory'));
+    await userEvent.clear(searchBox());
+    await userEvent.click(screen.getAllByText('Model Loading')[0]);
+    await userEvent.type(searchBox(), 'dtype');
+    await userEvent.clear(searchBox());
+    expect(screen.getByLabelText('Max Model Length')).toBeVisible();
+    expect(screen.getByLabelText('GPU Memory')).not.toBeVisible();
   });
 
   it('says so when nothing matches', async () => {

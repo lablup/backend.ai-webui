@@ -29,7 +29,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import { Search, Undo2 } from 'lucide-react';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const styles = stylex.create({
@@ -67,8 +67,6 @@ function matchesSearch(
     (text) => !!text && normalizeSearchText(text).includes(normalizedKeyword),
   );
 }
-
-const PARAM_KEY_ATTRIBUTE = 'data-runtime-param-key';
 
 /** Native value type stored in antd form state for a runtime parameter. */
 export type RuntimeParameterFormValue = string | number | boolean | undefined;
@@ -170,6 +168,7 @@ const RuntimeParameterFormSection: React.FC<
   // The row the user last focused while searching; clearing the search opens
   // its tab and scrolls back to it.
   const [lastFocusedKey, setLastFocusedKey] = useState<string | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
 
   // Initialize form values. Defaults are deliberately NOT seeded — they are
   // surfaced as control placeholders instead, so untouched fields stay empty
@@ -255,31 +254,47 @@ const RuntimeParameterFormSection: React.FC<
 
   const normalizedKeyword = normalizeSearchText(searchKeyword);
   const isSearching = normalizedKeyword.length > 0;
-  // Parameters the user already touched stay visible during a search.
+  const matchingKeys = new Set(
+    isSearching
+      ? groups.flatMap((group) =>
+          group.params
+            .filter((param) => matchesSearch(param, normalizedKeyword))
+            .map((param) => param.key),
+        )
+      : [],
+  );
+  // Touched rows stay visible during a search, and so do required ones: a
+  // hidden required row would fail validation where nobody can see it.
   const isParamVisible = (param: RuntimeVariantPresetDef) =>
     !isSearching ||
+    matchingKeys.has(param.key) ||
     touchedKeys.has(param.key) ||
-    matchesSearch(param, normalizedKeyword);
-  const hasVisibleParam = groups.some((group) =>
-    group.params.some(isParamVisible),
-  );
+    param.required;
 
-  const handleSearchChange = (nextValue: string) => {
-    setSearchKeyword(nextValue);
-    if (normalizeSearchText(nextValue) || !isSearching) return;
-    const focusedGroup = lastFocusedKey
+  const clearSearch = () => {
+    setSearchKeyword('');
+    const focusedKey = lastFocusedKey;
+    setLastFocusedKey(null);
+    const focusedGroup = focusedKey
       ? groups.find((group) =>
-          group.params.some((param) => param.key === lastFocusedKey),
+          group.params.some((param) => param.key === focusedKey),
         )
       : undefined;
-    if (!focusedGroup || !lastFocusedKey) return;
+    if (!focusedGroup || !focusedKey) return;
     setActiveTab(focusedGroup.category);
-    const focusedKey = lastFocusedKey;
     requestAnimationFrame(() => {
-      document
-        .querySelector(`[${PARAM_KEY_ATTRIBUTE}="${CSS.escape(focusedKey)}"]`)
-        ?.scrollIntoView({ block: 'nearest' });
+      rowRefs.current.get(focusedKey)?.scrollIntoView({ block: 'nearest' });
     });
+  };
+
+  const handleSearchChange = (nextValue: string) => {
+    if (!normalizeSearchText(nextValue) && isSearching) {
+      clearSearch();
+      return;
+    }
+    // A new search starts without a remembered row.
+    if (!isSearching) setLastFocusedKey(null);
+    setSearchKeyword(nextValue);
   };
 
   const renderGroup = (group: RuntimeParameterGroup) => (
@@ -289,6 +304,10 @@ const RuntimeParameterFormSection: React.FC<
       onParamTouch={markTouched}
       isParamVisible={isParamVisible}
       onParamFocus={isSearching ? setLastFocusedKey : undefined}
+      registerRow={(key, element) => {
+        if (element) rowRefs.current.set(key, element);
+        else rowRefs.current.delete(key);
+      }}
     />
   );
 
@@ -329,13 +348,6 @@ const RuntimeParameterFormSection: React.FC<
         status="warning"
         title={t('modelService.RuntimeParamUnchangedHint')}
       />
-      {/* MAPPING 4: antd `Tabs` -> `TabList` + `Tab` -- navigation only, the
-          panels are rendered here. antd's `forceRender` mounted every pane so
-          required rules in unvisited tabs registered with the form; that
-          requirement survives, so every group stays mounted and only the
-          inactive ones are hidden with `display:none` rather than unmounted.
-          `Tab.label` is a required STRING (P2), which every tab label here
-          already is. */}
       <BAITextInput
         type="search"
         aria-label={t('modelService.RuntimeParamSearchPlaceholder')}
@@ -346,15 +358,20 @@ const RuntimeParameterFormSection: React.FC<
         containerStyle={{ marginTop: 'var(--spacing-4)' }}
         value={searchKeyword}
         onChange={handleSearchChange}
-        // Enter must not submit the enclosing form.
         onKeyDown={(e) => {
+          // Enter must not submit the form, and Escape clears the search
+          // instead of closing the enclosing modal.
           if (e.key === 'Enter') e.preventDefault();
+          if (e.key === 'Escape' && searchKeyword) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearSearch();
+          }
         }}
       />
-
-      {/* While searching, every category shows at once under its own heading,
-          so the tab strip is hidden. Every group stays mounted either way: the
-          required rules of unvisited tabs must stay registered with the form. */}
+      {/* Every group stays mounted, hidden with `display:none`, so required
+          rules of unseen tabs stay registered. A search hides the tab strip and
+          shows every category at once. */}
       {!isSearching && (
         <TabList
           size="sm"
@@ -375,26 +392,22 @@ const RuntimeParameterFormSection: React.FC<
           ? group.params.some(isParamVisible)
           : effectiveActiveTab === tab.key;
         return (
-          <div
+          <BAIFlex
             key={tab.key}
+            direction="column"
+            align="stretch"
+            gap="xs"
             style={{
-              display: isShown ? 'block' : 'none',
+              display: isShown ? undefined : 'none',
               marginTop: isSearching ? 'var(--spacing-4)' : undefined,
             }}
           >
-            {isSearching && (
-              <BAIText
-                strong
-                style={{ display: 'block', marginBottom: 'var(--spacing-2)' }}
-              >
-                {tab.label}
-              </BAIText>
-            )}
+            {isSearching && <BAIText strong>{tab.label}</BAIText>}
             {renderGroup(group)}
-          </div>
+          </BAIFlex>
         );
       })}
-      {isSearching && !hasVisibleParam && (
+      {isSearching && matchingKeys.size === 0 && (
         <BAIText
           type="secondary"
           style={{ display: 'block', marginTop: 'var(--spacing-4)' }}
@@ -412,6 +425,7 @@ interface ParameterGroupContentProps {
   onParamTouch: (key: string) => void;
   isParamVisible: (param: RuntimeVariantPresetDef) => boolean;
   onParamFocus?: (key: string) => void;
+  registerRow: (key: string, element: HTMLDivElement | null) => void;
 }
 
 const ParameterGroupContent: React.FC<ParameterGroupContentProps> = ({
@@ -420,15 +434,18 @@ const ParameterGroupContent: React.FC<ParameterGroupContentProps> = ({
   onParamTouch,
   isParamVisible,
   onParamFocus,
+  registerRow,
 }) => {
   'use memo';
   return (
     <BAIFlex direction="column" gap="xxs" align="stretch">
       {group.params.map((param) => (
         // Hidden rows stay mounted so their form rules stay registered.
-        <div
+        <BAIFlex
           key={param.key}
-          {...{ [PARAM_KEY_ATTRIBUTE]: param.key }}
+          ref={(element) => registerRow(param.key, element)}
+          direction="column"
+          align="stretch"
           style={{ display: isParamVisible(param) ? undefined : 'none' }}
           onFocusCapture={() => onParamFocus?.(param.key)}
         >
@@ -437,7 +454,7 @@ const ParameterGroupContent: React.FC<ParameterGroupContentProps> = ({
             touched={touchedKeys.has(param.key)}
             onTouch={() => onParamTouch(param.key)}
           />
-        </div>
+        </BAIFlex>
       ))}
     </BAIFlex>
   );
