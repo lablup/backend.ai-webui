@@ -39,7 +39,7 @@ import { App } from '../../app-shim';
 import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useProjectPath } from '../../hooks/useRouteScope';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
 import { chatDeploymentFilter } from './chatDeploymentFilter';
@@ -261,6 +261,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const routeScope = useRouteScope();
   const { modal } = App.useApp();
 
   const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
@@ -274,9 +275,12 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
-    // A scoped pick may sit in a project the user cannot enter; the admin
-    // detail page is project-agnostic.
-    if (scope && isDifferentProject && !targetProject?.name) {
+    // The admin console and a scoped pick from a project the user cannot enter
+    // use the project-agnostic admin detail page.
+    if (
+      routeScope === 'admin' ||
+      (scope && isDifferentProject && !targetProject?.name)
+    ) {
       webuiNavigate(buildPath('admin', `deployments/${controllableValue}`));
       return;
     }

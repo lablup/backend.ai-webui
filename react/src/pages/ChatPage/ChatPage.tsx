@@ -23,12 +23,9 @@ import {
   useWebUINavigate,
 } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
-import { useProjectPath } from '../../hooks/useRouteScope';
-import {
-  toProjectContext,
-  type ProjectContextOrNull,
-} from '../../types/projectContext';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
+import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Card } from '@lablup/ui-common/Card';
@@ -315,17 +312,26 @@ const PureChatPage = ({ id }: { id: string }) => {
   'use memo';
 
   const { t } = useTranslation();
-  // Page-level ambient narrowing (ADR 0001): chat lists the current project's deployments.
-  const project = toProjectContext(useCurrentProjectValue());
-  // A superadmin may pick any deployment of the current domain (ADR 0012 scope).
+  // The project comes from the URL only (ADR 0001); `/admin/chat` has none.
+  const { urlProjectName, resolvedId } = useUrlProjectValidity();
+  const project: ProjectContextOrNull =
+    urlProjectName && resolvedId
+      ? { id: resolvedId, name: urlProjectName }
+      : null;
+  // The route decides which deployments chat lists (ADR 0012 scopes): every
+  // deployment of the domain in the admin console, of the project in the
+  // project admin pages, and the user's own in the project otherwise.
   const baiClient = useSuspendedBackendaiClient();
   const currentDomain = useCurrentDomain();
+  const routeScope = useRouteScope();
   const deploymentScope: DeploymentSearchScope | null =
-    baiClient.is_superadmin &&
-    currentDomain.id &&
-    baiClient.isManagerVersionCompatibleWith('26.9.0a4')
-      ? { domain: [{ value: currentDomain.id }] }
-      : null;
+    !baiClient.isManagerVersionCompatibleWith('26.9.0a4')
+      ? null
+      : routeScope === 'admin' && currentDomain.id
+        ? { domain: [{ value: currentDomain.id }] }
+        : routeScope === 'projectAdmin' && project?.id
+          ? { project: [{ value: project.id }] }
+          : null;
   const defaultDeploymentId = useDefaultDeploymentId(project);
   const provider = useChatProviderData(defaultDeploymentId);
   const [openHistory, setOpenHistory] = useState(false);
