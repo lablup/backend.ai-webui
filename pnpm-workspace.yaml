@@ -124,10 +124,6 @@ minimumReleaseAgeExclude:
   # in 4.7.9 (GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f) that fail the
   # dependency audit gate. Remove after 2026-10-12.
   - handlebars@4.7.10
-  # cross-spawn 7.1.0: published 2026-11-28, inside the 7-day window at
-  # adoption time. First release patching GHSA-ghv9-86vm-4v8m (critical) in
-  # 7.0.6, which fails the dependency audit gate. Remove after 2026-12-05.
-  - cross-spawn@7.1.0
   # tar 8.0.5: published 2026-12-02, inside the 7-day window at adoption time.
   # 8.0.0 patches GHSA-25mm-r35j-6hgm (high), but 8.0.2 is the minimum safe
   # version (GHSA-7c32-79xj-j3jp, high, < 8.0.2). Remove after 2026-12-09.
@@ -227,7 +223,7 @@ overrides:
   "brace-expansion@^5": ^5.0.12 # same (#417, #515, #518 high, #521)
   "browserslist@^4": ^4.28.7 # prototype write via custom stats (#473 high)
   "compression@^1": ^1.8.2 # memory leak on premature close (#524 high); serve pins 1.8.1
-  "cross-spawn@^7": ^7.1.0 # command injection spawning batch files on Windows (GHSA-ghv9-86vm-4v8m critical)
+  "cross-spawn@^7": ^7.1.1 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1)
   "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps
