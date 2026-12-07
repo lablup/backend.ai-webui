@@ -1,14 +1,14 @@
 {
   "name": "backend.ai-webui",
   "productName": "Backend.AI Desktop",
-  "version": "26.10.0-alpha.3",
+  "version": "26.11.0-alpha.0",
   "repository": "https://github.com/lablup/backend.ai-webui.git",
   "author": "Lablup Inc. <contact@lablup.com>",
   "license": "LGPL-3.0-or-later",
   "engines": {
     "pnpm": "^12.0.0"
   },
-  "packageManager": "pnpm@12.4.0",
+  "packageManager": "pnpm@12.10.1",
   "scripts": {
     "e2e:smoke": "playwright test -c e2e/playwright.smoke.config.ts",
     "e2e:agent": "E2E_TELEMETRY_DISABLED=1 e2e run",
@@ -35,7 +35,7 @@
     "electron:d:hmr": "LIVE_DEBUG=1 electron build/electron-app --dev",
     "relay": "relay-compiler",
     "relay:watch": "nodemon --watch data/schema.graphql --watch data/client-directives.graphql --exec 'pnpm run relay --watch'",
-    "copyresource": "node scripts/copy-manual.mjs && cp -Rp resources build/web && cp -Rp manifest build/web",
+    "copyresource": "cp -Rp resources build/web && cp -Rp manifest build/web",
     "copyconfig": "./scripts/copy-config.js && cp version.json build/web && cp manifest.json build/web",
     "copyindex": "cp index.html build/web",
     "copymonaco": "mkdir -p build/web/resources/monaco/vs && cp -R react/node_modules/monaco-editor/min/vs/. build/web/resources/monaco/vs/",
@@ -44,8 +44,7 @@
     "ui-common:pin": "node scripts/ui-common-pin.mjs",
     "bai-agent": "node packages/backend.ai-agent-cli/dist/cli.js",
     "review-pins": "node --import ./react/vite-plugins/review-overlay/register.mjs react/vite-plugins/review-overlay/cli.ts",
-    "search-index": "pnpm --prefix ./react run search-index",
-    "manual": "node scripts/copy-manual.mjs"
+    "search-index": "pnpm --prefix ./react run search-index"
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
@@ -63,7 +62,7 @@
     "@babel/core": "catalog:",
     "@babel/preset-typescript": "catalog:",
     "@e2e-dev/web": "0.12.0",
-    "@electron/packager": "^18.4.4",
+    "@electron/packager": "^20.3.0",
     "@eslint/js": "catalog:",
     "@jest/expect": "catalog:",
     "@jest/globals": "catalog:",
@@ -116,7 +115,7 @@
     "workbox-routing": "^7.4.0",
     "workbox-strategies": "^7.4.0",
     "workbox-sw": "^7.4.0",
-    "ws": "^8.21.0"
+    "ws": "^8.23.0"
   },
   "lint-staged": {
     "src/**/*.{js,jsx,ts,tsx,json,css,scss,md}": [

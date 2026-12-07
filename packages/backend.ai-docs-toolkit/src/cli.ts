@@ -10,6 +10,7 @@
  *   docs-toolkit init
  *   docs-toolkit agents [--force]
  *   docs-toolkit accept:images --from <dir> --to <dir> [--dry-run] [--json]
+ *   docs-toolkit image:size <file>...
  */
 
 import fs from "fs";
@@ -28,6 +29,7 @@ const COMMANDS = [
   "init",
   "agents",
   "accept:images",
+  "image:size",
   "help",
 ] as const;
 type Command = (typeof COMMANDS)[number];
@@ -48,7 +50,8 @@ Commands:
   diff:web       Mark a head website build against a base build (PR preview)
   init           Initialize a new documentation project
   agents         Generate Claude AI agent files from templates
-  accept:images  Copy re-captured screenshots only where they visibly changed
+  accept:images  Store re-captured screenshots only where they visibly changed
+  image:size     Print the pixel size of PNG / WebP files
   help           Show this help message
 
 Options:
@@ -77,6 +80,14 @@ Options:
                               <picture> wrappers in HTML (off by default;
                               requires \`sharp\` to be installed)
     --optimize-images-avif    Also generate .avif variants (slower, smaller)
+    --standalone              Build only the workspace source as one offline
+                              version: <out>-standalone/<label>/<lang>/, no
+                              version switcher, sitemap, robots.txt, canonical
+                              or og:url to og.baseUrl, GitHub links or remote
+                              fonts
+    --version-label <label>   Label for --standalone (MAJOR.MINOR or next;
+                              default: derived from the version, prerelease
+                              -> next)
 
   serve:web:
     --lang <en|ko|...>        Language (default: en)
@@ -99,6 +110,8 @@ Options:
     --to <dir>                Docs images directory to update (required)
     --force <file>            Copy this capture even if it looks unchanged
                               (repeatable or comma-separated file names)
+    --format <webp|png>       How an accepted capture is stored (default: webp,
+                              lossless: foo.png -> foo.webp, same pixels)
     --tolerance <0-254>       Per-channel difference ignored as noise (default: 16);
                               broad faint changes are judged by --faint-* below
     --threshold <fraction>    Differing-pixel fraction that counts as changed
@@ -121,6 +134,7 @@ Examples:
   docs-toolkit preview:html --lang en
   docs-toolkit build:web --lang all
   docs-toolkit build:web --lang en
+  docs-toolkit build:web --lang all --standalone
   docs-toolkit serve:web --lang en
   docs-toolkit serve:web --lang ko --port 3459
   docs-toolkit diff:web --base dist/base --head dist/web --lang en,ko
@@ -128,6 +142,7 @@ Examples:
   docs-toolkit agents
   docs-toolkit agents --force
   docs-toolkit accept:images --from captures/en/images --to src/en/images --dry-run
+  docs-toolkit image:size src/en/images/header.webp
 `);
 }
 
@@ -446,6 +461,7 @@ async function runAcceptImages(argv: string[]): Promise<void> {
       to,
       dryRun: hasFlag(argv, "--dry-run"),
       force: getFlagValues(argv, "--force"),
+      format: getFlagValue(argv, "--format") as "webp" | "png" | undefined,
       tolerance: getNumberFlag(argv, "--tolerance"),
       threshold: getNumberFlag(argv, "--threshold"),
       tileSize: getNumberFlag(argv, "--tile-size"),
@@ -469,6 +485,27 @@ async function runAcceptImages(argv: string[]): Promise<void> {
   }
 }
 
+// ── Image Size Command ──────────────────────────────────────────
+
+async function runImageSize(argv: string[]): Promise<void> {
+  const { readImageDimensions } = await import("./image-meta.js");
+  const files = argv.slice(1).filter((a) => !a.startsWith("--"));
+  if (files.length === 0) {
+    console.error("Error: image:size requires at least one file.");
+    process.exit(1);
+  }
+  let failed = false;
+  for (const file of files) {
+    const dims = readImageDimensions(file);
+    if (dims) console.log(`${dims.width}x${dims.height}  ${file}`);
+    else {
+      console.error(`Error: cannot read a PNG or WebP size from ${file}`);
+      failed = true;
+    }
+  }
+  if (failed) process.exit(1);
+}
+
 // ── Main ────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
@@ -489,6 +526,11 @@ async function main(): Promise<void> {
   // accept:images compares two directories and needs no config either
   if (command === "accept:images") {
     await runAcceptImages(argv);
+    return;
+  }
+
+  if (command === "image:size") {
+    await runImageSize(argv);
     return;
   }
 
@@ -547,11 +589,28 @@ async function main(): Promise<void> {
       // preview wall-clock unchanged. CI / release builds opt in.
       const optimizeImages = hasFlag(argv, "--optimize-images");
       const optimizeImagesAvif = hasFlag(argv, "--optimize-images-avif");
+      const versionLabel = getFlagValue(argv, "--version-label");
+      let standalone: { label: string } | undefined;
+      if (hasFlag(argv, "--standalone")) {
+        const { standaloneLabelFor } = await import("./versions.js");
+        const { getDocVersion } = await import("./version.js");
+        standalone = {
+          label:
+            versionLabel ??
+            standaloneLabelFor(
+              getDocVersion(config.versionSource, config.version).display,
+            ),
+        };
+      } else if (versionLabel) {
+        console.error("Error: --version-label requires --standalone.");
+        process.exit(1);
+      }
       await generateWebsite(config, {
         lang: langIdx >= 0 ? argv[langIdx + 1] : "all",
         strict,
         optimizeImages,
         optimizeImagesAvif,
+        standalone,
       });
       break;
     }

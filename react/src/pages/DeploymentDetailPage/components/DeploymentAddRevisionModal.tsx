@@ -67,6 +67,7 @@ import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useRouteScope } from '../../../hooks/useRouteScope';
 import {
   buildRuntimeVariantPresetValues,
   type RuntimeParameterGroup,
@@ -173,6 +174,10 @@ export type FormValues = ImageEnvironmentFormInput &
     /** Runtime-variant preset values, registered by RuntimeParameterFormSection. */
     runtimeParams?: RuntimeParameterValues;
   };
+
+const PRESET_MODE_MODAL_WIDTH = 800;
+const CUSTOM_MODE_MODAL_WIDTH = 1100;
+const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
 export type PresetModelSource = 'folder' | 'card';
 
@@ -488,7 +493,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           projectV2 {
             basicInfo {
               name
+              type
             }
+          }
+        }
+        creator {
+          entityId
+          basicInfo {
+            email
           }
         }
         currentRevision {
@@ -633,6 +645,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           name: deployment.metadata.projectV2.basicInfo.name,
         }
       : null;
+  // The admin console's folder creation always shows a project selector.
+  const isSystemAdminScope = useRouteScope() === 'admin';
   const { logger } = useBAILogger();
   const { open: openFolderExplorer } = useFolderExplorerOpener();
   const baiClient = useSuspendedBackendaiClient();
@@ -1973,7 +1987,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </BAISegmentedControl>
         </BAIFlex>
       }
-      width={800}
+      // Custom (advanced) mode carries many more fields than Preset mode.
+      width={
+        effectiveMode === 'custom'
+          ? CUSTOM_MODE_MODAL_WIDTH
+          : PRESET_MODE_MODAL_WIDTH
+      }
+      maxHeight={
+        effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
+      }
       footer={
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
           {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange
@@ -2746,6 +2768,23 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         // would write back a folder this revision cannot mount.
         open={isModelFolderCreateModalOpen && !!deploymentProject}
         project={deploymentProject}
+        showProjectSelect={isSystemAdminScope}
+        projectSelectTooltip={t('data.folders.TargetProjectFixedToDeployment')}
+        // ADR 0044: a personal project's deployment auto-mounts on its owner.
+        autoMountScopeType={
+          deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL'
+            ? 'USER'
+            : 'PROJECT'
+        }
+        autoMountUser={
+          deployment?.metadata?.projectV2?.basicInfo?.type === 'PERSONAL' &&
+          deployment.creator
+            ? {
+                id: deployment.creator.entityId,
+                email: deployment.creator.basicInfo.email,
+              }
+            : undefined
+        }
         initialValues={{ usage_mode: 'model' }}
         onRequestClose={(result) => {
           setIsModelFolderCreateModalOpen(false);

@@ -22,7 +22,7 @@ test(
       .filter({ hasText: "Folder name" });
     const notice = screen
       .getByRole("status")
-      .filter({ hasText: "can be seen by the project's other members" });
+      .filter({ hasText: "can be seen by other members of this project" });
 
     await app.open("/data");
     await expect(
@@ -93,7 +93,7 @@ test(
       .filter({ hasText: "Folder name" });
 
     await app.open("/data");
-    const selector = screen.getByRole("button", "Select Project");
+    const selector = screen.getByRole("button", /^Select Project\b/);
     await expect(selector).toBeVisible({ timeout: 30_000 });
     await expect
       .poll(() => personalProjectName(browser), { timeout: 30_000 })

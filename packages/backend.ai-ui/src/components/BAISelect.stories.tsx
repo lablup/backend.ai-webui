@@ -28,6 +28,8 @@ const meta: Meta<typeof BAISelect> = {
 | \`atBottomStateChange\` | \`(atBottom: boolean) => void\` | - | Callback for bottom state changes |
 | \`showTooltipOnEllipsis\` | \`boolean\` | \`true\` | Single mode, text triggers (not rich \`optionLabelProp="children"\`): whole selected label in a tooltip while the trigger truncates it |
 
+There is no \`header\` prop. To put a title above options, group them (\`{ label, options }\` or \`BAISelectOptionGroup\`); each group renders as a section with its label as the title.
+
 For all other props, refer to [Ant Design Select](https://ant.design/components/select).
         `,
       },

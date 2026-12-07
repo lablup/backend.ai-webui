@@ -1,4 +1,5 @@
 import { loadBAILanguage } from '../locale';
+import { loadBAILocale } from '../locale/uiCommonMessages';
 import BAIPopconfirm from './BAIPopconfirm';
 import { BAIConfigProvider } from './provider';
 import { Button } from '@lablup/ui-common/Button';
@@ -26,7 +27,11 @@ describe('BAIPopconfirm', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     expect(screen.getByRole('button', { name: 'Keep' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeDisabled();
+    const ok = screen.getByRole('button', { name: 'Deactivate' });
+    expect(ok).toHaveAttribute('aria-disabled', 'true');
+    expect(ok).not.toHaveAttribute('aria-busy');
+    await userEvent.click(ok);
+    expect(onConfirm).not.toHaveBeenCalled();
 
     rerender(
       <BAIPopconfirm
@@ -46,7 +51,7 @@ describe('BAIPopconfirm', () => {
   });
 
   it('shows ui-common’s Korean labels under BAIConfigProvider', async () => {
-    const { default: ko } = await import('../locale/ko_KR');
+    const ko = await loadBAILocale('ko', () => import('../locale/ko_KR'));
     // BAIConfigProvider suspends until BUI's lazy `ko` catalog is in.
     await loadBAILanguage('ko');
     render(

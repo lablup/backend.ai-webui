@@ -171,12 +171,14 @@ describe('DashboardBoardSection', () => {
     const okButton = within(dialog).getByRole('button', {
       name: 'button.Delete',
     });
-    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
 
     await user.type(within(dialog).getByRole('textbox'), 'Op');
-    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
     await user.type(within(dialog).getByRole('textbox'), 's');
-    expect(okButton).toBeEnabled();
+    expect(okButton).not.toHaveAttribute('aria-disabled');
     await user.click(okButton);
 
     expect(latest.config.boards.map(({ id }) => id)).toEqual(['default']);

@@ -3,14 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ModelsFetchError } from '../Chat/openAIModels';
-import { manualSectionURL, type ManualSection } from './manualSearch';
+import { manualSectionURL, type ManualSection } from './manualSection';
 
 /** `userConfig` key holding each user's own connection. */
 export const WEBUI_ASSISTANT_CONFIG_KEY = 'webuiAssistant';
 /** `customEndpointKeyStore` id of the assistant's API key, which stays in memory. */
 export const WEBUI_ASSISTANT_KEY_ID = 'webui-assistant';
-/** Where the user manual's Markdown is served (`scripts/copy-manual.mjs`). */
-export const MANUAL_RESOURCE_BASE = 'resources/manual/';
 
 /** An OpenAI-compatible endpoint, picked from a deployment or typed in; the key is not saved. */
 export interface WebUIAssistantConnection {
@@ -35,44 +33,75 @@ export interface AssistantPageContext {
   path: string;
   /** Manual page the help button opens for this route; absent when help is hidden. */
   manualURL?: string;
+  /** `manualURL` is a fixed address set by the administrator, with no manual to read. */
+  isManualFixed?: boolean;
 }
+
+const currentPageSection = (page: AssistantPageContext) =>
+  `## Current page\nWebUI path: ${page.path}` +
+  (!page.manualURL
+    ? ''
+    : page.isManualFixed
+      ? `\nManual: ${page.manualURL} (the user manual of this installation; it cannot be searched, so link it when the user needs more than you can answer)`
+      : `\nManual page: ${page.manualURL}`);
+
+const FIXED_MANUAL_NOTE =
+  '## Manual excerpts\n(This installation provides no searchable manual. Answer without manual references, never invent menus, buttons or settings, and do not claim the manual lacks the topic.)';
+
+const SEARCH_UNREADABLE_NOTE =
+  '(Only the current page could be read; the rest of the manual is not available right now. Do not claim the manual lacks the topic.)';
 
 export function buildAssistantSystemPrompt({
   basePrompt,
   page,
   excerpts,
+  isSearchUnreadable = false,
   manualBaseURL,
 }: {
   basePrompt: string;
   page?: AssistantPageContext;
-  /** `null` when the manual could not be loaded. */
+  /** `null` when the search index or every page picked for the question could not be read. */
   excerpts: ManualSection[] | null;
+  /** The search found no readable page, so `excerpts` holds at most the current page's section. */
+  isSearchUnreadable?: boolean;
   manualBaseURL: string;
 }): string {
   const parts = [basePrompt.trim()];
-  if (page) {
-    parts.push(
-      `## Current page\nWebUI path: ${page.path}` +
-        (page.manualURL ? `\nManual page: ${page.manualURL}` : ''),
-    );
-  }
+  if (page) parts.push(currentPageSection(page));
   parts.push(
-    excerpts === null
-      ? '## Manual excerpts\n(The manual is not available right now. Answer without manual references and do not claim the manual lacks the topic.)'
-      : excerpts.length === 0
-        ? '## Manual excerpts\n(No manual section matched this question.)'
-        : [
-            '## Manual excerpts',
-            ...excerpts.map((section, i) => {
-              const text =
-                section.text.length > MAX_EXCERPT_CHARS
-                  ? `${section.text.slice(0, MAX_EXCERPT_CHARS)}…`
-                  : section.text;
-              return `### [${i + 1}] ${section.pageTitle} › ${section.heading}\nURL: ${manualSectionURL(manualBaseURL, section)}\n\n${text}`;
-            }),
-          ].join('\n\n'),
+    page?.isManualFixed
+      ? FIXED_MANUAL_NOTE
+      : excerpts === null
+        ? '## Manual excerpts\n(The manual is not available right now. Answer without manual references and do not claim the manual lacks the topic.)'
+        : excerpts.length === 0
+          ? '## Manual excerpts\n(No manual section matched this question.)'
+          : [
+              '## Manual excerpts',
+              ...(isSearchUnreadable ? [SEARCH_UNREADABLE_NOTE] : []),
+              ...excerpts.map((section, i) => {
+                const text =
+                  section.text.length > MAX_EXCERPT_CHARS
+                    ? `${section.text.slice(0, MAX_EXCERPT_CHARS)}…`
+                    : section.text;
+                return `### [${i + 1}] ${section.pageTitle} › ${section.heading}\nURL: ${manualSectionURL(manualBaseURL, section)}\n\n${text}`;
+              }),
+            ].join('\n\n'),
   );
   return parts.join('\n\n');
+}
+
+/**
+ * The search hits plus the current page's section in the last place; `null`
+ * only when the pages were unreadable and there is no page section either.
+ */
+export function mergeExcerpts(
+  hits: ManualSection[] | null,
+  pageSection: ManualSection | undefined,
+): ManualSection[] | null {
+  if (hits === null) return pageSection ? [pageSection] : null;
+  return pageSection && !hits.includes(pageSection)
+    ? [...hits.slice(0, WEBUI_ASSISTANT_EXCERPT_COUNT - 1), pageSection]
+    : hits;
 }
 
 /** A manual excerpt as the answer cites it: `[n]` is its 1-based position in the prompt. */
@@ -184,6 +213,4 @@ export function parseManualTarget(
 export const buildToolSystemPrompt = (
   basePrompt: string,
   page: AssistantPageContext,
-): string =>
-  `${basePrompt.trim()}\n\n## Current page\nWebUI path: ${page.path}` +
-  (page.manualURL ? `\nManual page: ${page.manualURL}` : '');
+): string => `${basePrompt.trim()}\n\n${currentPageSection(page)}`;

@@ -1,4 +1,5 @@
 import { loadBAILanguage } from '../locale';
+import { loadBAILocale } from '../locale/uiCommonMessages';
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
@@ -37,38 +38,49 @@ describe('BAIDeleteConfirmModal', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
+  // The gated button is aria-disabled, not natively disabled: it keeps its Tab
+  // stop, so the tests press it too.
   it('keeps the gate closed for requireConfirmInput until the name is typed', async () => {
+    const onOk = vi.fn();
     render(
       <BAIDeleteConfirmModal
         open
         items={items}
         requireConfirmInput
         inputProps={{ placeholder: 'folder name' }}
-        onOk={vi.fn()}
+        onOk={onOk}
       />,
     );
 
     const ok = screen.getByRole('button', { name: 'Delete' });
-    expect(ok).toBeDisabled();
+    expect(ok).toHaveAttribute('aria-disabled', 'true');
+    expect(ok).not.toHaveAttribute('aria-busy');
+    await userEvent.click(ok);
+    expect(onOk).not.toHaveBeenCalled();
     await userEvent.type(
       screen.getByPlaceholderText('folder name'),
       'my-folder',
     );
-    expect(ok).toBeEnabled();
+    expect(ok).not.toHaveAttribute('aria-disabled');
   });
 
-  it('cannot open the gate through okButtonProps.disabled', () => {
+  it('cannot open the gate through okButtonProps.disabled', async () => {
+    const onOk = vi.fn();
     render(
       <BAIDeleteConfirmModal
         open
         items={items}
         requireConfirmInput
         okButtonProps={{ disabled: false }}
-        onOk={vi.fn()}
+        onOk={onOk}
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+    const ok = screen.getByRole('button', { name: 'Delete' });
+    expect(ok).toHaveAttribute('aria-disabled', 'true');
+    expect(ok).not.toHaveAttribute('aria-busy');
+    await userEvent.click(ok);
+    expect(onOk).not.toHaveBeenCalled();
   });
 
   it('keeps the backdrop from closing with maskClosable={false}', async () => {
@@ -110,7 +122,7 @@ describe('BAIDeleteConfirmModal', () => {
   });
 
   it('shows ui-common’s Korean strings under BAIConfigProvider', async () => {
-    const { default: ko } = await import('../locale/ko_KR');
+    const ko = await loadBAILocale('ko', () => import('../locale/ko_KR'));
     // BAIConfigProvider suspends until BUI's lazy `ko` catalog is in.
     await loadBAILanguage('ko');
     render(

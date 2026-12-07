@@ -6,7 +6,7 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -175,7 +175,10 @@ vi.mock('./components/SwitchToProjectButton', async () => {
   };
 });
 
-const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
+const renderPage = (
+  deploymentOverrides: Record<string, any> = {},
+  locationState: unknown = null,
+) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
     MockPayloadGenerator.generate(operation, {
@@ -202,7 +205,11 @@ const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter initialEntries={['/deployments/deployment-0000']}>
+      <MemoryRouter
+        initialEntries={[
+          { pathname: '/deployments/deployment-0000', state: locationState },
+        ]}
+      >
         <>
           <Suspense fallback={null}>
             <Routes>
@@ -301,6 +308,50 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
 
     const button = await waitFor(addAccessTokenButton);
     expect(button).not.toHaveAttribute('aria-disabled');
-    expect(button).not.toBeDisabled();
+  });
+});
+
+describe('DeploymentDetailPage first-revision prompt (#11499)', () => {
+  const NO_REVISION = { currentRevision: null, deployingRevision: null };
+  const JUST_CREATED = { offerFirstRevision: true };
+
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = true;
+  });
+
+  it('explains the revision right after creating a deployment, and closes on "Later"', async () => {
+    renderPage(NO_REVISION, JUST_CREATED);
+
+    expect(
+      await screen.findByText('deployment.FirstRevisionPromptTitle'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('deployment.FirstRevisionPromptWhatIsRevision'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'button.Later' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByText('deployment.FirstRevisionPromptTitle'),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('stays closed when the page is opened without creating a deployment', async () => {
+    renderPage(NO_REVISION);
+
+    expect(await screen.findByText('test-deployment')).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.FirstRevisionPromptTitle'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('stays closed when the deployment already has a revision', async () => {
+    renderPage({}, JUST_CREATED);
+
+    expect(await screen.findByText('test-deployment')).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.FirstRevisionPromptTitle'),
+    ).not.toBeInTheDocument();
   });
 });

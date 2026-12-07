@@ -10,7 +10,6 @@ import type {
 import { compareImageVersions, isPrivateImage } from '../helper';
 import { useCurrentDomain, useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useWebMCPTool, webMCPError, type WebMCPTool } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -347,11 +346,6 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
 };
 
 /** Registers `bai_list_images` (ADR 0025, catalog lookups); the images are fetched only when the tool is called. */
-const WebMCPImageListTool: React.FC = () => (
-  // Its own boundary, so a failure here leaves the other app-shell tools registered.
-  <ErrorBoundaryWithNullFallback>
-    <WebMCPImageListToolRegistrar />
-  </ErrorBoundaryWithNullFallback>
-);
+const WebMCPImageListTool: React.FC = () => <WebMCPImageListToolRegistrar />;
 
 export default WebMCPImageListTool;

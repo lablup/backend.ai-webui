@@ -8,7 +8,7 @@ import type {
   VFolderFilter,
   VFolderOrderBy,
 } from '../../__generated__/AdminVFolderNodeListPageQuery.graphql';
-import { AstryxAdminTheme } from '../../astryx-theme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import DeleteForeverVFolderModalV2 from '../../components/DeleteForeverVFolderModalV2';
@@ -81,14 +81,8 @@ const modeValues = ['all', 'general', 'data', 'automount', 'model'] as const;
 const USAGE_MODE_FILTERS: Partial<
   Record<(typeof modeValues)[number], VFolderFilter>
 > = {
-  general: {
-    AND: [
-      { name: { iNotStartsWith: '.' } },
-      { usageMode: { equals: 'GENERAL' } },
-    ],
-  },
+  general: { usageMode: { equals: 'GENERAL' } },
   data: { usageMode: { equals: 'DATA' } },
-  automount: { name: { iStartsWith: '.' } },
   model: { usageMode: { equals: 'MODEL' } },
 };
 
@@ -105,6 +99,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
   'use memo';
 
   const { t } = useTranslation();
+  const { admin } = useWebUIThemes();
   const isLabelable = useIsLabelableEntityType('vfolder');
   const loginConfig = useEffectiveLoginConfig();
 
@@ -248,9 +243,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
     );
 
   return (
-    // ADMIN page: nested admin accent — the Astryx counterpart of
-    // `ThemeAdminProvider` (mode is re-passed explicitly inside).
-    <AstryxAdminTheme>
+    <WebUIThemeProvider theme={admin}>
       <VStack align="stretch" gap={5} {...props}>
         <BAICard
           // ORIGINAL FIDELITY: the card header carries only the title on
@@ -342,10 +335,6 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                       label: t('data.Pipeline'),
                       value: 'data',
                     },
-                    {
-                      label: t('data.AutoMount'),
-                      value: 'automount',
-                    },
                     loginConfig.enableModelFolders && {
                       label: t('data.Models'),
                       value: 'model',
@@ -394,6 +383,11 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                     {
                       key: 'cloneable',
                       propertyLabel: t('data.folders.Cloneable'),
+                      type: 'boolean',
+                    },
+                    {
+                      key: 'autoMounts.exists',
+                      propertyLabel: t('autoMount.AutoMount'),
                       type: 'boolean',
                     },
                     ...(isLabelable
@@ -625,6 +619,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
         />
         <FolderCreateModal
           open={isOpenCreateModal}
+          autoMountScopeType="PROJECT"
           // ADR-0001: no ambient project context on the admin Data page — the
           // modal renders its own required project selector.
           project={null}
@@ -637,7 +632,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
           }}
         />
       </VStack>
-    </AstryxAdminTheme>
+    </WebUIThemeProvider>
   );
 };
 

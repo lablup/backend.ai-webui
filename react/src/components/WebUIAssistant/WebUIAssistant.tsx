@@ -125,7 +125,7 @@ const WebUIAssistantDrawer: React.FC = () => {
   const isPanelShown = isOpen && isConnected;
   const title =
     WEBUI_ASSISTANT_PROFILE.translations[lang] || WEBUI_ASSISTANT_PROFILE.name;
-  // The chat (manual download, /models probe) mounts on first open (ADR 0032) and then stays.
+  // The chat (manual index download, /models probe) mounts on first open (ADR 0045) and then stays.
   const [hasBeenShown, setHasBeenShown] = useState(false);
   if (isPanelShown && !hasBeenShown) setHasBeenShown(true);
   const closePanel = () => setIsOpen(false);

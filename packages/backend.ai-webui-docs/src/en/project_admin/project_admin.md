@@ -14,7 +14,7 @@ A **Project Admin** is a user who has been granted administrative authority over
 
 When you open the project dropdown in the header, projects in which you have the project-admin role are marked with a shield-shaped badge next to the project name. Hovering the badge displays a **Project Admin** tooltip, confirming that selecting this project will reveal the project-admin sidebar entries described below.
 
-![=262px](../images/header_project_selector_with_admin_badge.png)
+![=262px](../images/header_project_selector_with_admin_badge.webp)
 
 Switching to a different project from the header's project selector re-evaluates the user's role: the same user may act as a project admin in one project and as a regular user in another within the same login session. To learn how project-admin roles are granted and revoked, see [Grant Project Admin Authority](#grant-project-admin) in the RBAC Management chapter.
 
@@ -22,7 +22,7 @@ Switching to a different project from the header's project selector re-evaluates
 Because project-admin authority is re-evaluated per selected project, the pages available to you can differ between projects. If you open a URL or select a project you do not have permission for, an **Unauthorized Access** page is shown with a button that takes you back to your first available page.
 :::
 
-![](../images/forbidden_page.png)
+![](../images/forbidden_page.webp)
 
 <a id="set-project-admin"></a>
 
@@ -32,7 +32,7 @@ Superadmins can grant and revoke project admin for one or more users in a single
 
 On each project row, click the **Set Project Admin** button to open the modal.
 
-![](../images/project_admin_set_admin_action.png)
+![](../images/project_admin_set_admin_action.webp)
 
 :::note
 The **Set Project Admin** action is available to superadmins on **manager 26.8.0 or later**. It is hidden on older managers, and it is disabled for Model Store projects.
@@ -43,7 +43,7 @@ The modal provides:
 - **User select and Add**: A multi-select to choose one or more users, and an **Add** button to grant them project admin for the current project.
 - **Current admins table**: A list of the project's current admins, each with a **Revoke admin permission** (X) action to remove that user's project admin.
 
-![](../images/project_admin_set_admin_modal.png)
+![](../images/project_admin_set_admin_modal.webp)
 
 The modal shows two alerts you should read before assigning or revoking:
 
@@ -65,11 +65,11 @@ When you select a project in which you are a project admin, the sidebar shows a 
 - **Sessions** — the compute sessions owned by users in the current project
 - **Deployments** — the model deployments owned by the current project
 
-![=240px](../images/project_admin_sidebar.png)
+![=240px](../images/project_admin_sidebar.webp)
 
 On the project-admin pages, only the items under the project selected with the project selector at the top are shown. You can check this through the banner at the top of the page.
 
-![](../images/project_admin_scope_alert.png)
+![](../images/project_admin_scope_alert.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
@@ -78,7 +78,7 @@ On the project-admin pages, only the items under the project selected with the p
 
 The **Dashboard** entry opens a board of cards scoped to the selected project: **Session Status**, **Pending Sessions and Reasons**, **Long-running Sessions**, **Resource Allocation**, **Deployments**, **Sessions Created**, **Sessions by Status**, **Project Folders**, **Project Users**, and **Audit Log**. Select a row in **Pending Sessions and Reasons** to open that session's scheduling history.
 
-![](../images/project_admin_dashboard.png)
+![](../images/project_admin_dashboard.webp)
 
 Boards, card settings and the refresh control work as they do on the user [Dashboard](#dashboard).
 
@@ -88,7 +88,7 @@ Boards, card settings and the refresh control work as they do on the user [Dashb
 
 The **Users** page lists every user who belongs to the currently selected project. Use this page to review project membership at a glance — for example, to confirm who has access to the project's resources or to identify inactive accounts.
 
-![](../images/project_admin_users_page.png)
+![](../images/project_admin_users_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 The page provides the following controls:
@@ -110,7 +110,7 @@ A project's storage folders are managed from the **Data** page while that projec
 
 The **Sessions** page lists the compute sessions owned by users in the currently selected project. Use this page to monitor active workloads, identify long-running sessions, or terminate sessions that are no longer needed.
 
-![](../images/project_admin_sessions_page.png)
+![](../images/project_admin_sessions_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 The page provides the following controls:
@@ -130,7 +130,7 @@ To terminate one or more sessions:
 4. Optionally select the **Force Terminate** checkbox to terminate or cancel the sessions regardless of their current status. Enabling this option displays a warning and changes the confirm button label from **Terminate** to **Force Terminate**.
 5. Click the confirm button to terminate the sessions.
 
-![=520px](../images/project_admin_terminate_session_modal.png)
+![=520px](../images/project_admin_terminate_session_modal.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
@@ -147,7 +147,7 @@ Clicking a session name on the project-admin Sessions page does not currently op
 
 The **Deployments** page lists the model deployments owned by the currently selected project. Use this page to oversee inference endpoints, edit deployment settings, or remove deployments that are no longer in use.
 
-![](../images/project_admin_deployments_page.png)
+![](../images/project_admin_deployments_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 The page provides the following controls:
@@ -169,7 +169,7 @@ The following actions are available on each deployment row:
 - Use the **Edit labels** action to add, change, or remove the deployment's key-value labels.
 - Click the **trash icon** to delete the deployment. The confirmation modal requires you to type the deployment's name before the deletion is performed.
 
-![](../images/project_admin_deployment_detail.png)
+![](../images/project_admin_deployment_detail.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 For details about deployment revisions, replicas, and traffic routing, see the [Deployments](#model-serving) chapter.

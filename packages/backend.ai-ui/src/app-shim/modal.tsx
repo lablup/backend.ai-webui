@@ -12,11 +12,10 @@
      const ok = await modal.confirm({...});            // thenable: true=ok, false=cancel
      modal.error({ title, content, onOk });            // single-button variants
 
- Architecture: imperative calls push a task into a module-level store; the
- `<AppShimModalHost>` (mounted once by `<BAIAppProvider>`) subscribes via
- `useSyncExternalStore` and renders one Astryx dialog per task. No bridge
- registration is needed — tasks created before the host mounts simply wait in
- the store. This also gives us the cancel signal that Astryx's own
+ Architecture: imperative calls push a task into a store; each `<BAIApp>`
+ renders an `<AppShimModalHost>` for its store, so a dialog renders at the
+ nearest `<BAIApp>` and takes that region's context. The static `modal` uses
+ the module-level root store; tasks created before its host mounts wait there. This also gives us the cancel signal that Astryx's own
  `useImperativeAlertDialog` swallows (its internal `onOpenChange` only closes,
  with no callback), plus per-task ok-button loading state.
 
@@ -102,7 +101,7 @@ export interface ModalShimReturn extends PromiseLike<boolean> {
 
 /* ------------------------------------------------------------------- store */
 
-interface ModalTask {
+export interface ModalTask {
   id: number;
   kind: ModalKind;
   options: ModalShimFuncProps;
@@ -110,38 +109,20 @@ interface ModalTask {
   resolve: (confirmed: boolean) => void;
 }
 
-let tasks: readonly ModalTask[] = [];
-let nextTaskId = 1;
-const listeners = new Set<() => void>();
-
-function emit(): void {
-  listeners.forEach((listener) => listener());
+export interface ModalApi {
+  confirm: (options: ModalShimFuncProps) => ModalShimReturn;
+  info: (options: ModalShimFuncProps) => ModalShimReturn;
+  success: (options: ModalShimFuncProps) => ModalShimReturn;
+  error: (options: ModalShimFuncProps) => ModalShimReturn;
+  warning: (options: ModalShimFuncProps) => ModalShimReturn;
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function getSnapshot(): readonly ModalTask[] {
-  return tasks;
-}
-
-function patchTask(id: number, patch: Partial<ModalTask>): void {
-  tasks = tasks.map((task) => (task.id === id ? { ...task, ...patch } : task));
-  emit();
-}
-
-function removeTask(id: number): void {
-  tasks = tasks.filter((task) => task.id !== id);
-  emit();
-}
-
-function settleTask(task: ModalTask, confirmed: boolean): void {
-  removeTask(task.id);
-  task.resolve(confirmed);
+export interface ModalStore {
+  api: ModalApi;
+  subscribe: (listener: () => void) => () => void;
+  getSnapshot: () => readonly ModalTask[];
+  runOk: (task: ModalTask) => void;
+  runCancel: (task: ModalTask) => void;
 }
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
@@ -152,66 +133,112 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
-function runOk(task: ModalTask): void {
-  // A synchronous throw propagates from the click handler and keeps the
-  // dialog open — same observable behaviour as a rejected promise.
-  const result = task.options.onOk?.();
-  if (isThenable(result)) {
-    patchTask(task.id, { isLoading: true });
-    result.then(
-      () => settleTask(task, true),
-      // antd keeps the dialog open when onOk's promise rejects.
-      () => patchTask(task.id, { isLoading: false }),
-    );
-  } else {
-    settleTask(task, true);
+export function createModalStore(): ModalStore {
+  let tasks: readonly ModalTask[] = [];
+  let nextTaskId = 1;
+  const listeners = new Set<() => void>();
+
+  function emit(): void {
+    listeners.forEach((listener) => listener());
   }
-}
 
-function runCancel(task: ModalTask): void {
-  task.options.onCancel?.();
-  settleTask(task, false);
-}
+  function subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }
 
-function openModal(
-  kind: ModalKind,
-  options: ModalShimFuncProps,
-): ModalShimReturn {
-  let resolve: (confirmed: boolean) => void = () => {};
-  const settled = new Promise<boolean>((r) => {
-    resolve = r;
-  });
-  const id = nextTaskId++;
-  tasks = [...tasks, { id, kind, options, isLoading: false, resolve }];
-  emit();
-  return {
-    destroy: () => {
-      const task = tasks.find((t) => t.id === id);
-      if (task) {
-        // antd's destroy() closes without firing onOk/onCancel; resolve(false)
-        // so an awaiting caller is never left dangling.
-        settleTask(task, false);
-      }
-    },
-    update: () => {
-      throw new Error(
-        'app-shim modal .update() is not implemented — 0 real usages ' +
-          'repo-wide (answers/07 §1.1). Re-show a new modal instead.',
+  function getSnapshot(): readonly ModalTask[] {
+    return tasks;
+  }
+
+  function patchTask(id: number, patch: Partial<ModalTask>): void {
+    tasks = tasks.map((task) =>
+      task.id === id ? { ...task, ...patch } : task,
+    );
+    emit();
+  }
+
+  function removeTask(id: number): void {
+    tasks = tasks.filter((task) => task.id !== id);
+    emit();
+  }
+
+  function settleTask(task: ModalTask, confirmed: boolean): void {
+    removeTask(task.id);
+    task.resolve(confirmed);
+  }
+
+  function runOk(task: ModalTask): void {
+    // A synchronous throw propagates from the click handler and keeps the
+    // dialog open — same observable behaviour as a rejected promise.
+    const result = task.options.onOk?.();
+    if (isThenable(result)) {
+      patchTask(task.id, { isLoading: true });
+      result.then(
+        () => settleTask(task, true),
+        // antd keeps the dialog open when onOk's promise rejects.
+        () => patchTask(task.id, { isLoading: false }),
       );
+    } else {
+      settleTask(task, true);
+    }
+  }
+
+  function runCancel(task: ModalTask): void {
+    task.options.onCancel?.();
+    settleTask(task, false);
+  }
+
+  function openModal(
+    kind: ModalKind,
+    options: ModalShimFuncProps,
+  ): ModalShimReturn {
+    let resolve: (confirmed: boolean) => void = () => {};
+    const settled = new Promise<boolean>((r) => {
+      resolve = r;
+    });
+    const id = nextTaskId++;
+    tasks = [...tasks, { id, kind, options, isLoading: false, resolve }];
+    emit();
+    return {
+      destroy: () => {
+        const task = tasks.find((t) => t.id === id);
+        if (task) {
+          // antd's destroy() closes without firing onOk/onCancel; resolve(false)
+          // so an awaiting caller is never left dangling.
+          settleTask(task, false);
+        }
+      },
+      update: () => {
+        throw new Error(
+          'app-shim modal .update() is not implemented — 0 real usages ' +
+            'repo-wide (answers/07 §1.1). Re-show a new modal instead.',
+        );
+      },
+      then: (onfulfilled, onrejected) => settled.then(onfulfilled, onrejected),
+    };
+  }
+
+  return {
+    api: {
+      confirm: (options) => openModal('confirm', options),
+      info: (options) => openModal('info', options),
+      success: (options) => openModal('success', options),
+      error: (options) => openModal('error', options),
+      warning: (options) => openModal('warning', options),
     },
-    then: (onfulfilled, onrejected) => settled.then(onfulfilled, onrejected),
+    subscribe,
+    getSnapshot,
+    runOk,
+    runCancel,
   };
 }
 
-export const modal = {
-  confirm: (options: ModalShimFuncProps) => openModal('confirm', options),
-  info: (options: ModalShimFuncProps) => openModal('info', options),
-  success: (options: ModalShimFuncProps) => openModal('success', options),
-  error: (options: ModalShimFuncProps) => openModal('error', options),
-  warning: (options: ModalShimFuncProps) => openModal('warning', options),
-};
+export const rootModalStore = createModalStore();
 
-export type ModalApi = typeof modal;
+export const modal: ModalApi = rootModalStore.api;
 
 /* -------------------------------------------------------------------- host */
 
@@ -243,8 +270,12 @@ function toText(node: ReactNode): string {
   return '';
 }
 
-const AppShimModalTask: React.FC<{ task: ModalTask }> = ({ task }) => {
+const AppShimModalTask: React.FC<{ task: ModalTask; store: ModalStore }> = ({
+  task,
+  store,
+}) => {
   'use memo';
+  const { runOk, runCancel } = store;
   const { t } = useBAIi18n();
   const { kind, options } = task;
   const isDanger =
@@ -341,17 +372,18 @@ const AppShimModalTask: React.FC<{ task: ModalTask }> = ({ task }) => {
 };
 
 /**
- * Renders every pending imperative modal task. Mounted exactly once by
- * `<BAIAppProvider>`. Concurrent tasks each get their own portal, and
- * ui-common's modal stack keeps them in call order.
+ * Renders every pending task of `store`. Concurrent tasks each get their own
+ * portal, and ui-common's modal stack keeps them in call order.
  */
-export const AppShimModalHost: React.FC = () => {
+export const AppShimModalHost: React.FC<{ store?: ModalStore }> = ({
+  store = rootModalStore,
+}) => {
   'use memo';
-  const currentTasks = useSyncExternalStore(subscribe, getSnapshot);
+  const currentTasks = useSyncExternalStore(store.subscribe, store.getSnapshot);
   return (
     <>
       {currentTasks.map((task) => (
-        <AppShimModalTask key={task.id} task={task} />
+        <AppShimModalTask key={task.id} task={task} store={store} />
       ))}
     </>
   );

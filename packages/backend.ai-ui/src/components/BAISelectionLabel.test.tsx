@@ -1,4 +1,5 @@
 import { loadBAILanguage } from '../locale';
+import { loadBAILocale } from '../locale/uiCommonMessages';
 import BAISelectionLabel from './BAISelectionLabel';
 import { BAIConfigProvider } from './provider';
 import '@testing-library/jest-dom';
@@ -8,7 +9,7 @@ import { vi } from 'vitest';
 
 // The label is ui-common's `SelectionLabel`; this pins the adapter's
 // `onClearSelection` and the end-to-end path of its strings: ui-common's
-// catalog -> the BUI locale module -> BAIConfigProvider -> Astryx's provider.
+// catalog -> loadBAILocale -> BAIConfigProvider -> Astryx's provider.
 describe('BAISelectionLabel', () => {
   it('clears the selection through onClearSelection', async () => {
     const onClearSelection = vi.fn();
@@ -19,7 +20,7 @@ describe('BAISelectionLabel', () => {
   });
 
   it('shows the Korean strings from ui-common’s catalog under ko_KR', async () => {
-    const { default: ko } = await import('../locale/ko_KR');
+    const ko = await loadBAILocale('ko', () => import('../locale/ko_KR'));
     // BAIConfigProvider suspends until BUI's lazy `ko` catalog is in.
     await loadBAILanguage('ko');
     render(

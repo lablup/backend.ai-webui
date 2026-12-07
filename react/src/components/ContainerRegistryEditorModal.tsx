@@ -37,7 +37,6 @@ type RegistryFormInput = {
   password?: string;
   isChangedPassword?: boolean;
   extra?: string;
-  is_global?: boolean;
   ssl_verify?: boolean;
   allowed_group_ids?: string[];
 };
@@ -117,7 +116,6 @@ const ContainerRegistryEditorModal: React.FC<
         username
         ssl_verify
         extra
-        is_global
         allowed_groups(first: 100) {
           edges {
             node {
@@ -189,7 +187,6 @@ const ContainerRegistryEditorModal: React.FC<
             password
             ssl_verify
             extra
-            is_global
             allowed_groups(first: 100) {
               edges {
                 node {
@@ -227,22 +224,16 @@ const ContainerRegistryEditorModal: React.FC<
           extra: _.isEmpty(values.extra)
             ? null
             : JSON.stringify(JSON.parse(values.extra ?? '{}')),
-          is_global: values.is_global,
+          // Only allowed projects may use a registry now; an existing registry keeps its stored flag.
+          is_global: containerRegistry ? undefined : false,
           ssl_verify: values.ssl_verify,
-          allowed_groups: values.is_global
-            ? undefined
-            : (() => {
-                const selected = values.allowed_group_ids ?? [];
-                // When fetched is_global was true, no real assoc records exist,
-                // so treat original as empty to avoid removing non-existent associations
-                const original = containerRegistry?.is_global
-                  ? []
-                  : originalGroupIds;
-                return {
-                  add: _.difference(selected, original),
-                  remove: _.difference(original, selected),
-                };
-              })(),
+          allowed_groups: {
+            add: _.difference(values.allowed_group_ids ?? [], originalGroupIds),
+            remove: _.difference(
+              originalGroupIds,
+              values.allowed_group_ids ?? [],
+            ),
+          },
         };
 
         if (containerRegistry) {
@@ -368,11 +359,10 @@ const ContainerRegistryEditorModal: React.FC<
                       2,
                     )
                   : '',
-                is_global: containerRegistry?.is_global ?? true,
                 ssl_verify: containerRegistry?.ssl_verify === true,
                 allowed_group_ids: originalGroupIds,
               }
-            : { is_global: true, ssl_verify: true, ...initialValues }
+            : { ssl_verify: true, ...initialValues }
         }
         preserve={false}
       >
@@ -560,56 +550,35 @@ const ContainerRegistryEditorModal: React.FC<
             {t('registry.SSLVerifyDescription')}
           </BAICheckboxInput>
         </BAIFormItem>
-        <BAIFormItem name="is_global" label={t('registry.IsGlobal')}>
-          <BAICheckboxInput
-            onChange={(checked) => {
-              if (!checked) {
-                formRef.current?.setFieldValue(
-                  'allowed_group_ids',
-                  originalGroupIds,
-                );
-              }
-            }}
-          >
-            {t('registry.IsGlobalDescription')}
-          </BAICheckboxInput>
-        </BAIFormItem>
-        <BAIFormItem
-          noStyle
-          shouldUpdate={(prev, next) => prev?.is_global !== next?.is_global}
-        >
-          {(form) =>
-            !(form as FormInstance<RegistryFormInput>).getFieldValue(
-              'is_global',
-            ) && (
-              <Suspense
-                fallback={
-                  <BAIFormItem label={t('registry.AllowedProjects')}>
-                    <BAISelect mode="multiple" loading disabled />
-                  </BAIFormItem>
-                }
-              >
-                <BAIFormItem
-                  name="allowed_group_ids"
-                  label={t('registry.AllowedProjects')}
-                >
-                  <BAIAdminProjectSelect
-                    label={t('registry.AllowedProjects')}
-                    isLabelHidden
-                    multiple
-                    allowClear
-                    // Same scope as `originalGroupIds`, so the trigger and the list count alike.
-                    filter={{
-                      isActive: true,
-                      domainName: { equals: baiClient._config.domainName },
-                      type: { in_: projectTypes },
-                    }}
-                  />
-                </BAIFormItem>
-              </Suspense>
-            )
+        <Suspense
+          fallback={
+            <BAIFormItem
+              label={t('registry.AllowedProjects')}
+              tooltip={t('registry.AllowedProjectsTooltip')}
+            >
+              <BAISelect mode="multiple" loading disabled />
+            </BAIFormItem>
           }
-        </BAIFormItem>
+        >
+          <BAIFormItem
+            name="allowed_group_ids"
+            label={t('registry.AllowedProjects')}
+            tooltip={t('registry.AllowedProjectsTooltip')}
+          >
+            <BAIAdminProjectSelect
+              label={t('registry.AllowedProjects')}
+              isLabelHidden
+              multiple
+              allowClear
+              // Same scope as `originalGroupIds`, so the trigger and the list count alike.
+              filter={{
+                isActive: true,
+                domainName: { equals: baiClient._config.domainName },
+                type: { in_: projectTypes },
+              }}
+            />
+          </BAIFormItem>
+        </Suspense>
         <BAIFormItem label={t('registry.ExtraInformation')}>
           <BAIFlex
             style={{

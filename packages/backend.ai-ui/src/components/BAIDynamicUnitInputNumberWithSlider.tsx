@@ -116,7 +116,7 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
     );
 
   return (
-    <BAIFlex direction="row" gap={'md'}>
+    <BAIFlex direction="row" gap={'md'} align="start">
       <BAIFlex
         style={{ flex: 2, minWidth: 190 }}
         direction="column"
@@ -149,6 +149,8 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
         align="stretch"
         style={{
           flex: 3,
+          // Centres the 20px slider thumb on the input.
+          paddingTop: 'calc((var(--size-element-md) - 20px) / 2)',
           ...(hideSlider && {
             visibility: 'hidden',
             height: 0,

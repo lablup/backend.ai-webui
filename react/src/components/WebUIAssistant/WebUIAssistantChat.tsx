@@ -35,12 +35,8 @@ import {
   streamToolChat,
 } from './assistantToolChat';
 import { generateAssistantText } from './generateAssistantText';
-import {
-  createManualIndex,
-  loadManual,
-  searchManual,
-  type ManualSection,
-} from './manualSearch';
+import { loadHostedManual } from './hostedManual';
+import type { ManualSection } from './manualSection';
 import { pageToolRegistry } from './pageToolRegistry';
 import { streamChatCompletion } from './streamChatCompletion';
 import {
@@ -48,12 +44,12 @@ import {
   WEBUI_ASSISTANT_TOOL_PROFILE,
 } from './webUIAssistantProfile';
 import {
-  MANUAL_RESOURCE_BASE,
   WEBUI_ASSISTANT_EXCERPT_COUNT,
   isAuthRejected,
   buildAssistantSystemPrompt,
   buildToolSystemPrompt,
   linkManualReferences,
+  mergeExcerpts,
   tidyReferenceLinks,
   manualReferencesOf,
   type ManualReference,
@@ -341,16 +337,30 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   // Set while a dashboard page is open: requests that change the board go to its agent.
   const dashboardAgent = useAtomValue(dashboardAgentAtom);
   const helpURL = useHelpURL();
-  const { baseURL: manualBaseURL, docsLang } = useManualBaseURL();
+  // `null` base: `manualUrl` is a fixed page, so the Assistant answers without a manual.
+  const { baseURL: fixedOrManualBaseURL, docsLang } = useManualBaseURL();
+  const isManualFixed = fixedOrManualBaseURL === null;
+  const manualBaseURL = fixedOrManualBaseURL ?? '';
+  const page = {
+    path: location.pathname,
+    manualURL: helpURL ?? undefined,
+    isManualFixed,
+  };
 
+  // The docs site's search index; pages are fetched per question (ADR 0045).
   const manualQuery = useTanQuery({
-    queryKey: ['webui-assistant-manual', docsLang],
-    queryFn: async () =>
-      createManualIndex(await loadManual(MANUAL_RESOURCE_BASE, docsLang)),
+    queryKey: ['webui-assistant-manual', manualBaseURL],
+    queryFn: () => loadHostedManual(manualBaseURL),
+    enabled: !isManualFixed,
     staleTime: Infinity,
     retry: false,
   });
-  const manualIndex = manualQuery.data;
+  /** The loaded manual; a failed load is retried, since the chat stays mounted. */
+  const currentManual = () => {
+    if (isManualFixed) return undefined;
+    if (!manualQuery.data && manualQuery.isError) void manualQuery.refetch();
+    return manualQuery.data;
+  };
 
   const modelsQuery = useTanQuery({
     queryKey: ['webui-assistant-models', apiBaseURL, token],
@@ -403,28 +413,32 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
     retry: false,
   });
 
-  // `null` = the manual is not loaded, which the prompt must not report as "nothing matched".
-  const pickExcerpts = (question: string): ManualSection[] | null => {
-    if (!manualIndex) {
-      // The chat stays mounted, so a failed load is retried on the next question.
-      if (manualQuery.isError) void manualQuery.refetch();
-      return null;
-    }
-    const hits = searchManual(
-      manualIndex,
-      question,
-      WEBUI_ASSISTANT_EXCERPT_COUNT,
-    ).map((hit) => hit.section);
+  // `null` excerpts = the manual could not be read, which the prompt must not report as "nothing matched".
+  const pickExcerpts = async (
+    question: string,
+    signal?: AbortSignal,
+  ): Promise<{
+    excerpts: ManualSection[] | null;
+    isSearchUnreadable: boolean;
+  }> => {
+    const manual = currentManual();
+    if (!manual) return { excerpts: null, isSearchUnreadable: false };
     // The page the user is on is the likeliest subject of "here" / "this".
     const target = helpURL ? parseManualTarget(helpURL) : null;
-    const pageSection = target
-      ? (manualIndex.sections.find(
-          (s) => s.page === target.page && s.anchor === target.anchor,
-        ) ?? manualIndex.sections.find((s) => s.page === target.page))
-      : undefined;
-    return pageSection && !hits.includes(pageSection)
-      ? [...hits.slice(0, WEBUI_ASSISTANT_EXCERPT_COUNT - 1), pageSection]
-      : hits;
+    const [hits, pageSections] = await Promise.all([
+      manual.search(question, WEBUI_ASSISTANT_EXCERPT_COUNT, signal),
+      target && manual.hasPage(target.page)
+        ? manual.sectionsOf(target.page, signal)
+        : [],
+    ]);
+    return {
+      excerpts: mergeExcerpts(
+        hits,
+        pageSections.find((s) => s.anchor === target?.anchor) ??
+          pageSections[0],
+      ),
+      isSearchUnreadable: hits === null,
+    };
   };
 
   /** A request that names a card, a panel or the board itself. */
@@ -551,31 +565,32 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           ((toolsQuery.data === undefined || toolsQuery.isStale) &&
             (await toolsQuery.refetch()).data === true);
         if (supportsTools && pageToolRegistry.list().length > 0) {
+          const manual = currentManual();
           return streamToolChat({
             baseURL: apiBaseURL ?? '',
             apiKey: token,
             modelId: modelId ?? '',
             system: buildToolSystemPrompt(
-              WEBUI_ASSISTANT_TOOL_PROFILE.systemPrompt,
-              { path: location.pathname, manualURL: helpURL ?? undefined },
+              manual
+                ? WEBUI_ASSISTANT_TOOL_PROFILE.systemPrompt
+                : WEBUI_ASSISTANT_TOOL_PROFILE.systemPromptWithoutManual,
+              page,
             ),
             messages: textOnlyModelMessages(uiMessages),
             registry: pageToolRegistry,
             startMetadata: metadata,
             prefetch: prefetchFor(lastUser ? messageText(lastUser) : ''),
-            searchManual: (query) => {
-              if (!manualIndex) {
-                if (manualQuery.isError) void manualQuery.refetch();
-                return searchManualResult(null, manualBaseURL);
-              }
-              return searchManualResult(
-                searchManual(
-                  manualIndex,
-                  query,
-                  WEBUI_ASSISTANT_EXCERPT_COUNT,
-                ).map((hit) => hit.section),
-                manualBaseURL,
-              );
+            manualSearch: manual && {
+              lang: docsLang,
+              search: async (query, abortSignal) =>
+                searchManualResult(
+                  await manual.search(
+                    query,
+                    WEBUI_ASSISTANT_EXCERPT_COUNT,
+                    abortSignal,
+                  ),
+                  manual.baseURL,
+                ),
             },
             abortSignal: init?.signal || undefined,
             parameters,
@@ -591,7 +606,10 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           );
           if (response) return response;
         }
-        const excerpts = pickExcerpts(lastUser ? messageText(lastUser) : '');
+        const { excerpts, isSearchUnreadable } = await pickExcerpts(
+          lastUser ? messageText(lastUser) : '',
+          init?.signal || undefined,
+        );
         return streamChatCompletion({
           baseURL: apiBaseURL ?? '',
           apiKey: token,
@@ -601,8 +619,9 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
           parameters,
           system: buildAssistantSystemPrompt({
             basePrompt: WEBUI_ASSISTANT_PROFILE.systemPrompt,
-            page: { path: location.pathname, manualURL: helpURL ?? undefined },
+            page,
             excerpts,
+            isSearchUnreadable,
             manualBaseURL,
           }),
           startMetadata: {
@@ -637,7 +656,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
   const followBanner = useEffectEvent(() => streamScroll.scrollIfLocked());
   useEffect(() => {
     followBanner();
-  }, [error?.message, manualQuery.isError]);
+  }, [error?.message]);
   const jumpToLatest = useEffectEvent(() =>
     streamScroll.scrollToBottom({ behavior: 'instant' }),
   );
@@ -972,12 +991,6 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
             padding: 'var(--spacing-3) var(--spacing-4)',
           }}
         >
-          {manualQuery.isError && (
-            <Banner
-              status="warning"
-              title={t('webuiAssistant.ManualUnavailable')}
-            />
-          )}
           {messageItems.length === 0 ? (
             <BAIFlex
               direction="column"

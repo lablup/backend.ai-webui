@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
@@ -11,6 +10,7 @@ import { BAISkeleton, BAIButton, BAICard, BAIFlex } from 'backend.ai-ui';
 import { PlusIcon } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -117,7 +117,10 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
         <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
       )}
       {activeRevisionTab === 'revisionHistory' && deployment && (
-        <ErrorBoundaryWithNullFallback>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton rows={4} />}>
             <DeploymentRevisionHistoryTab
               deploymentFrgmt={deployment}
@@ -125,7 +128,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
               fetchKey={revisionFetchKey}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       )}
       {activeRevisionTab === 'auditLog' && deployment && (
         <DeploymentAuditLogTab deploymentId={deployment.entityId} />

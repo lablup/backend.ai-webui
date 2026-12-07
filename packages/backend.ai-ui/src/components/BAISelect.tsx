@@ -27,13 +27,12 @@
  the original node is looked up by value in `renderOption`. `optionRender` from
  the call site still wins when present.
 
- PILOT-DECISION — **the popup `header` / `footer` slots are rebuilt on
- `Selector`'s option model, not on a `popupRender` hook.** Astryx has no
- arbitrary popup-body escape hatch. A string `header`/`footer` becomes a
- `{type: 'section', title}` / a trailing divider + disabled option — both
- native, both keyboard-correct. A **node** header/footer has nowhere to land
- and is dropped: three call sites pass one, all of them the model-name hint in
- `Chat/ModelSelect`, which is a plain string and therefore unaffected.
+ PILOT-DECISION — **no popup `header`; `footer` is rebuilt on `Selector`'s
+ option model.** Astryx has no arbitrary popup-body escape hatch. A title above
+ the list comes only from an option group (`{ label, options }` or
+ `BAISelectOptionGroup`), which becomes a `{type: 'section', title, options}`.
+ A string `footer` becomes a trailing divider + disabled option; a node footer
+ is dropped.
 
  PILOT-DECISION — **`mode="tags"` routes to `MultiSelector`, losing free
  entry.** MAPPING §3.1 sends antd's tags mode to `Tokenizer`, whose whole point
@@ -252,7 +251,6 @@ export interface BAISelectProps<ValueType = any, OptionType = BAISelectOption> {
   atBottomThreshold?: number;
   atBottomStateChange?: (atBottom: boolean) => void;
   bottomLoading?: boolean;
-  header?: ReactNode;
   footer?: ReactNode;
   endReached?: () => void;
   searchAction?: (value: string) => Promise<void>;
@@ -270,7 +268,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   atBottomThreshold: _atBottomThreshold,
   atBottomStateChange: _atBottomStateChange,
   bottomLoading: _bottomLoading,
-  header,
   footer,
   endReached: _endReached,
   searchAction: _searchAction,
@@ -465,11 +462,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   });
 
   const optionsWithSlots: Array<SelectorOptionType> = [
-    ...(_.isString(header)
-      ? ([
-          { type: 'section', title: header, options: [] },
-        ] as Array<SelectorOptionType>)
-      : []),
     ...astryxOptions,
     ...(_.isString(footer)
       ? ([

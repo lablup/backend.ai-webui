@@ -5,8 +5,7 @@
  Backend.AI brand theme on Astryx `defineTheme()` (to-astryx ticket 02).
 
  This module is PURE (no React, no app hooks) so it can be consumed by
- - the app-level providers (`AstryxBrandTheme` / `AstryxAdminTheme` /
-   `AstryxSecondaryTheme`),
+ - the app-level providers (`useWebUIThemes` + `WebUIThemeProvider`),
  - the `astryx theme build` production entry (`built/backendai-default.ts`),
  - standalone probes/harnesses that run without the app shell.
 
@@ -63,7 +62,7 @@ import {
 export { ANTD_ALIGN_TOKENS };
 
 /** Bump when the static recipe (align tokens, formulas) changes. */
-export const THEME_NAME_REV = 30;
+export const THEME_NAME_REV = 31;
 
 /**
  * NEUTRAL BACKGROUND FAMILY — pinned to the measured legacy antd values.
@@ -899,11 +898,32 @@ const ANTD_DROPDOWN_DENSITY = {
  * previous state that dropped the hue entirely in dark.
  */
 /**
- * theme-neutral 0.7.11 greys `--color-text-secondary` on these four surfaces;
- * keep the theme's pinned secondary text there too (ANTD_NEUTRAL_TEXT).
+ * theme-neutral greys `--color-text-secondary` on these surfaces (the segmented
+ * control item and the coloured cards since 0.7.17); keep the theme's pinned
+ * secondary text there too (ANTD_NEUTRAL_TEXT).
  */
 const NEUTRAL_SECONDARY_TEXT = `light-dark(${ANTD_NEUTRAL_TEXT['--color-text-secondary'][0]}, ${ANTD_NEUTRAL_TEXT['--color-text-secondary'][1]})`;
+const CARD_COLOR_VARIANTS = [
+  'blue',
+  'cyan',
+  'green',
+  'orange',
+  'pink',
+  'purple',
+  'red',
+  'teal',
+  'yellow',
+] as const;
 const SECONDARY_TEXT_PARITY = {
+  'segmented-control-item': {
+    base: { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT },
+  },
+  card: Object.fromEntries(
+    CARD_COLOR_VARIANTS.map((variant) => [
+      `variant:${variant}`,
+      { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT },
+    ]),
+  ),
   item: { selected: { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT } },
   'tree-list-item': {
     selected: { '--color-text-secondary': NEUTRAL_SECONDARY_TEXT },
@@ -917,9 +937,8 @@ const SECONDARY_TEXT_PARITY = {
 };
 
 const ANTD_HOVER_PARITY = {
-  // antd `colorBgSpotlight` — the tooltip bubble is DARK in both schemes, with
-  // `colorTextLightSolid` (#fff) copy. Astryx instead inverts against the app
-  // surface, which is what turned the dark-mode bubble white.
+  // A dark bubble in both page modes, a step lighter on a dark page so it
+  // stands off the surface; ui-common renders its content on the dark side.
   tooltip: {
     base: {
       backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
@@ -1278,6 +1297,14 @@ export function buildBackendAITheme(
       // …and one family further still: the text/icon ramp, which the first
       // two passes deferred. See ANTD_NEUTRAL_TEXT above.
       ...ANTD_NEUTRAL_TEXT,
+    },
+    // Content on a dark media surface (tooltip bubbles, the header band in
+    // light mode): a `code` chip gets its own fill and border there. #11538.
+    onDark: {
+      tokens: {
+        '--color-background-muted': 'rgba(255,255,255,0.16)',
+        '--color-border': 'rgba(255,255,255,0.35)',
+      },
     },
     // Component-level theme defaults (see SIDE_NAV_DENSITY above). This is
     // the sanctioned place for "our look differs from the Astryx default" —

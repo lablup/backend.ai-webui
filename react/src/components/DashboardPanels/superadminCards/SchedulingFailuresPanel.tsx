@@ -23,11 +23,14 @@ import {
 import {
   BAIFlex,
   BAILink,
+  BAIModal,
   BAISchedulingHistoryNodes,
+  BAISkeleton,
   BAIText,
+  BAIUnmountAfterClose,
   filterOutNullAndUndefined,
 } from 'backend.ai-ui';
-import React, { useDeferredValue } from 'react';
+import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -54,18 +57,28 @@ const SchedulingFailures: React.FC<{
   range: string;
   timeRange: DateTimeWindow;
   fetchKey: string;
-}> = ({ range, timeRange, fetchKey }) => {
+  /** Lists only these results, without the donut: the modal a donut row opens. */
+  listedResults?: ReadonlyArray<SchedulingFailureResult>;
+}> = ({ range, timeRange, fetchKey, listedResults }) => {
   'use memo';
   const { t } = useTranslation();
+  const [listed, setListed] = useState<SchedulingFailureResult | null>(null);
+  const [isListOpen, setIsListOpen] = useState(false);
   const openSessionDetail = useOpenSessionDetail();
   const {
     baiPaginationOption,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 5 });
+  } = useBAIPaginationOptionState({
+    current: 1,
+    pageSize: listedResults ? 10 : 5,
+  });
   useResetPageOn(range, setTablePaginationOption);
   const variables: SchedulingFailuresPanelQuery['variables'] = {
-    filter: resultFilter(timeRange, SCHEDULING_FAILURE_RESULTS),
+    filter: resultFilter(
+      timeRange,
+      listedResults ?? SCHEDULING_FAILURE_RESULTS,
+    ),
     failure: resultFilter(timeRange, ['FAILURE']),
     giveUp: resultFilter(timeRange, ['GIVE_UP']),
     expired: resultFilter(timeRange, ['EXPIRED']),
@@ -155,22 +168,58 @@ const SchedulingFailures: React.FC<{
       gap="md"
       style={{ flex: 1, minHeight: 0 }}
     >
-      <DonutChart
-        label={t('dashboard.card.SchedulingFailures')}
-        emptyText={t('dashboard.card.NoSchedulingFailures')}
-        columnLabels={{
-          name: t('dashboard.card.SchedulingResult'),
-          value: t('dashboard.card.Count'),
-          percent: t('dashboard.card.Share'),
-        }}
-        rows={toDonutRows(
-          SCHEDULING_FAILURE_RESULTS.map((result) => ({
-            key: result,
-            label: result,
-            count: counts[ALIAS[result]],
-          })),
-        )}
-      />
+      {listedResults ? null : (
+        <>
+          <DonutChart
+            label={t('dashboard.card.SchedulingFailures')}
+            emptyText={t('dashboard.card.NoSchedulingFailures')}
+            columnLabels={{
+              name: t('dashboard.card.SchedulingResult'),
+              value: t('dashboard.card.Count'),
+              percent: t('dashboard.card.Share'),
+            }}
+            rows={toDonutRows(
+              SCHEDULING_FAILURE_RESULTS.map((result) => ({
+                key: result,
+                label: result,
+                count: counts[ALIAS[result]],
+              })),
+            )}
+            onRowClick={(key) => {
+              const result = SCHEDULING_FAILURE_RESULTS.find(
+                (item) => item === key,
+              );
+              // A denied count would list nothing but the same denial.
+              if (!result || counts[ALIAS[result]] === null) return;
+              setListed(result);
+              setIsListOpen(true);
+            }}
+          />
+          <BAIUnmountAfterClose>
+            <BAIModal
+              open={isListOpen}
+              title={t('dashboard.card.RowsOfGroup', {
+                title: t('dashboard.card.SchedulingFailures'),
+                group: listed ?? '',
+              })}
+              width={1400}
+              footer={null}
+              onCancel={() => setIsListOpen(false)}
+            >
+              {listed ? (
+                <Suspense fallback={<BAISkeleton />}>
+                  <SchedulingFailures
+                    range={range}
+                    timeRange={timeRange}
+                    fetchKey={fetchKey}
+                    listedResults={[listed]}
+                  />
+                </Suspense>
+              ) : null}
+            </BAIModal>
+          </BAIUnmountAfterClose>
+        </>
+      )}
       <BAISchedulingHistoryNodes
         schedulingHistoryFrgmt={rows}
         disableSorter

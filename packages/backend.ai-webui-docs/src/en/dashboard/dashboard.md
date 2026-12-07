@@ -4,10 +4,8 @@ navTitle: Dashboard
 
 # Dashboard
 
-The **Dashboard** is the page you land on after signing in. It is made up of
-cards, and the cards at the top are shortcuts to the tasks you usually start
-with. Each one names a task, describes it in a sentence, and has a button that
-starts it:
+On the dashboard, you can see key metrics at a glance and start frequently
+performed tasks right away.
 
 - **Start Interactive Session**:
     Click **Start Session** to open the session launcher, where you pick an
@@ -35,15 +33,16 @@ starts it:
     repository, or a Hugging Face model from its URL. See
     [Start from URL](#start-from-url).
 
-![](../images/dashboard.png)
+![](../images/dashboard.webp)
 
-The cards below them summarize your sessions, resource usage and recent
-activity in the current project:
+The other cards summarize your sessions, resource usage and recent activity in
+the current project:
 
 - **My Sessions**:
     Shows your sessions in the current project by status,
     and the active ones by session type such as *Interactive*, *Batch*,
-    *Inference*, and *Upload*.
+    *Inference*, and *Upload*. Click a status or a session type to list the
+    matching sessions.
 
 - **My Recent Sessions**:
     Lists the sessions you created most recently, newest first.
@@ -98,7 +97,7 @@ Click **Edit** to open the edit sidebar, and **Close** to hide it again. The
 sidebar lists every card the page offers, grouped by topic: select a card to
 put it on the board, and clear it to take it off.
 
-![](../images/dashboard_edit_mode.png)
+![](../images/dashboard_edit_mode.webp)
 
 Your arrangement is saved to your account on the server, so it follows you to
 every browser you sign in from. To discard it and restore the default cards
@@ -141,7 +140,7 @@ A live preview below the fields shows the rows matching the current condition.
 Sorting a column in the preview sets the panel's sort order. Click **Add** to
 place the panel on the board.
 
-![](../images/dashboard_panel_modal.png)
+![](../images/dashboard_panel_modal.webp)
 
 **Deployments** panels list the project's model deployments, using the same
 table as the Deployments page: name, status, replica summary, model, and
@@ -216,7 +215,7 @@ Hugging Face import is turned on.
 
 ### Import notebook
 
-![=800px](../images/start_from_url_notebook.png)
+![=800px](../images/start_from_url_notebook.webp)
 
 1. Enter a Jupyter Notebook URL (must end with `.ipynb`) in the **Notebook URL**
    field
@@ -246,7 +245,7 @@ project documentation.
 
 ### Import GitHub repository
 
-![=800px](../images/start_from_url_github.png)
+![=800px](../images/start_from_url_github.webp)
 
 1. Enter a valid GitHub repository URL in the **GitHub URL** field
 2. Select a **Storage Host** where the repository will be saved
@@ -258,7 +257,7 @@ when starting a session.
 
 ### Import GitLab repository
 
-![=800px](../images/start_from_url_gitlab.png)
+![=800px](../images/start_from_url_gitlab.webp)
 
 1. Enter a valid GitLab repository URL in the **GitLab URL** field
 2. Optionally specify a **GitLab Branch Name** (defaults to `master`)
@@ -278,7 +277,7 @@ This tab is hidden until you turn on **Import from Hugging Face** in the
 Experimental features may change or be removed in future updates.
 :::
 
-![=800px](../images/start_from_url_huggingface.png)
+![=800px](../images/start_from_url_huggingface.webp)
 
 1. Enter the model in the **Hugging Face Model URL or ID** field. Both a model
    page URL such as `https://huggingface.co/openai/gpt-oss-20b` and a plain

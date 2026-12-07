@@ -5,7 +5,7 @@
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
 import type { InviteFolderSettingModalTestQuery } from '../__generated__/InviteFolderSettingModalTestQuery.graphql';
-import { BAIAppProvider } from '../app-shim';
+import { BAIApp } from '../app-shim';
 import InviteFolderSettingModal from './InviteFolderSettingModal';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -364,11 +364,11 @@ const renderModal = async () => {
   render(
     <RelayEnvironmentProvider environment={environment}>
       {/* Hosts the app-shim toasts the invite flow reports through. */}
-      <BAIAppProvider>
+      <BAIApp>
         <Suspense fallback={null}>
           <Harness />
         </Suspense>
-      </BAIAppProvider>
+      </BAIApp>
     </RelayEnvironmentProvider>,
   );
   // The harness query first, then the modal body's own query.
@@ -769,7 +769,8 @@ describe('InviteFolderSettingModal (#10295)', () => {
     const saveButton = within(editModal).getByRole('button', {
       name: 'button.Save',
     });
-    expect(saveButton).toBeDisabled();
+    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).not.toHaveAttribute('aria-busy');
     await user.click(
       within(editModal).getByRole('combobox', {
         name: 'data.folders.DefaultMountPermission',
@@ -778,7 +779,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
     await user.click(
       within(editModal).getByRole('option', { name: 'data.ReadWrite', ...h }),
     );
-    expect(saveButton).toBeEnabled();
+    expect(saveButton).not.toHaveAttribute('aria-disabled');
     await user.click(saveButton);
 
     // `updateVfolderV2` answers with the folder, and the card follows the

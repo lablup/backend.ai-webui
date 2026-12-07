@@ -33,12 +33,12 @@ import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFileUploadManager } from './FileUploadManager';
 import type { RcFile } from './FileUploadManager';
 import FolderExplorerHeaderV2 from './FolderExplorerHeaderV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
+import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import VFolderNodeDescriptionV2 from './VFolderNodeDescriptionV2';
 import VFolderTextFileEditorModal from './VFolderTextFileEditorModal';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -66,6 +66,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -211,6 +212,7 @@ const useFolderExplorerQuery = (vfolderID: string) => {
           }
           ...FolderExplorerModalV2OwnershipFragment
           ...FolderExplorerHeaderV2Fragment
+          ...VFolderAutoMountMetadataSectionFragment
           ...VFolderNodeDescriptionV2Fragment
         }
       }
@@ -562,11 +564,16 @@ const FolderExplorerBody: React.FC<{
           key: 'metadata',
           label: t('explorer.Metadata'),
           children: (
-            <div style={infoPanelPanelStyle}>
+            <VStack gap={5} align="stretch" style={infoPanelPanelStyle}>
               {vfolderNode ? (
                 <VFolderNodeDescriptionV2 vfolderNodeFrgmt={vfolderNode} />
               ) : null}
-            </div>
+              {vfolderNode ? (
+                <BAIErrorBoundary>
+                  <VFolderAutoMountMetadataSection vfolderFrgmt={vfolderNode} />
+                </BAIErrorBoundary>
+              ) : null}
+            </VStack>
           ),
         },
         {
@@ -629,11 +636,14 @@ const FolderExplorerBody: React.FC<{
         ) : pageProject !== null &&
           pageProject.id !== vfolderNode?.ownership?.projectId &&
           !!vfolderNode?.ownership?.projectId ? (
-          <ErrorBoundaryWithNullFallback>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+          >
             <Suspense fallback={null}>
               <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         ) : null}
 
         {isFolderReadable && !hasNoPermissions ? (
@@ -768,7 +778,11 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
           },
         }}
         headerContent={
-          <ErrorBoundaryWithNullFallback key={shownVFolderID}>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+            key={shownVFolderID}
+          >
             <Suspense
               fallback={
                 <BAISkeleton
@@ -784,7 +798,7 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
                 <span />
               )}
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         }
         closeLabel={t('button.Close')}
         bodyRef={bodyRef}

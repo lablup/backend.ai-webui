@@ -1,4 +1,4 @@
-import { base, react } from "eslint-config-bai";
+import { base, iconGlyphRestrictions, react } from "eslint-config-bai";
 import jsonSchemaValidator from "eslint-plugin-json-schema-validator";
 import storybookPlugin from "eslint-plugin-storybook";
 import jsoncParser from "jsonc-eslint-parser";
@@ -144,6 +144,27 @@ export default [
         "error",
         ...baseRestrictedSyntax,
         ...astryxDynamicImportBan,
+      ],
+    },
+  },
+
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
+  {
+    files: ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ignores: [
+      ...astryxImportBanExempt,
+      "**/*.test.*",
+      "**/__test__/**",
+      "**/__tests__/**",
+      "**/*.stories.*",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...baseRestrictedSyntax,
+        ...astryxDynamicImportBan,
+        ...iconGlyphRestrictions,
       ],
     },
   },

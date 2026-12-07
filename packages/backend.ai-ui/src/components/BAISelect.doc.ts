@@ -19,7 +19,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The one select of webui and backend.ai-ui for a list the client already holds; ui-common Selector has no other BAI name (ADR 0017). It renders ui-common Selector, or MultiSelector when mode is "multiple" or "tags", and adds what those primitives do not carry on their own: ReactNode option labels (the flattened text becomes the accessible name and search key while the original node is restored through renderOption), an accessible name taken from the enclosing Form.Item label or placeholder when no label is given, section headers and footers built on the native option model, and a labels-first multi-select trigger instead of the "N selected" count. It also accepts the Select.Option / Select.OptGroup children form through BAISelectOptionItem and BAISelectOptionGroup. The prop surface is antd-Select-shaped so the components that extend BAISelectProps keep compiling; several of those props are accepted and inert because Astryx owns the mechanism internally — they are marked below.',
+      'The one select of webui and backend.ai-ui for a list the client already holds; ui-common Selector has no other BAI name (ADR 0017). It renders ui-common Selector, or MultiSelector when mode is "multiple" or "tags", and adds what those primitives do not carry on their own: ReactNode option labels (the flattened text becomes the accessible name and search key while the original node is restored through renderOption), an accessible name taken from the enclosing Form.Item label or placeholder when no label is given, option-group section titles and a footer built on the native option model, and a labels-first multi-select trigger instead of the "N selected" count. It also accepts the Select.Option / Select.OptGroup children form through BAISelectOptionItem and BAISelectOptionGroup. The prop surface is antd-Select-shaped so the components that extend BAISelectProps keep compiling; several of those props are accepted and inert because Astryx owns the mechanism internally — they are marked below.',
     bestPractices: [
       {
         guidance: true,
@@ -44,7 +44,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Pass a ReactNode as header or footer; only the string form survives, since it becomes a real section title or a trailing disabled option.',
+          'Pass a header prop to title the list — BAISelect has none and tsc rejects it. Group the options ({ label, options } or BAISelectOptionGroup) to get a section title; pass footer as a string, since a node footer is dropped.',
       },
     ],
   },
@@ -223,12 +223,6 @@ export const docs = {
             'Selects an option when nothing is chosen — the first one, or the value the function returns — and reports it through onChange so the enclosing form actually receives it. The emission is a layout effect keyed on the resolved value, so it repeats whenever that value changes, not only on mount.',
         },
         {
-          name: 'header',
-          type: 'ReactNode',
-          description:
-            'Leading popup slot. A string becomes a native section title; a node is dropped.',
-        },
-        {
           name: 'footer',
           type: 'ReactNode',
           description:
@@ -288,7 +282,7 @@ export const docs = {
           name: 'popupRender',
           type: '(menu: ReactNode) => ReactNode',
           description:
-            'Accepted and inert — there is no arbitrary popup-body escape hatch; use header and footer.',
+            'Accepted and inert — there is no arbitrary popup-body escape hatch; use option groups for section titles and footer for a trailing note.',
         },
         {
           name: 'popupMatchSelectWidth',

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d853ac23f61992e5623cb20cd3642b7e>>
+ * @generated SignedSource<<24ba0fa6bf9ca6e7e54566e29182b3d8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -46,7 +46,6 @@ export type ContainerRegistryEditorModalModifyRegistryMutation$data = {
       } | null | undefined;
       readonly extra: string | null | undefined;
       readonly id: string;
-      readonly is_global: boolean | null | undefined;
       readonly name: string | null | undefined;
       readonly password: string | null | undefined;
       readonly project: string | null | undefined;
@@ -188,13 +187,6 @@ v5 = [
           },
           {
             "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "is_global",
-            "storageKey": null
-          },
-          {
-            "alias": null,
             "args": [
               {
                 "kind": "Literal",
@@ -275,16 +267,16 @@ return {
     "selections": (v5/*: any*/)
   },
   "params": {
-    "cacheID": "398d9a16bb559920df32765e7b1e918f",
+    "cacheID": "abef2aadd0a1d2dcf17d6e7c5344aa35",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistryEditorModalModifyRegistryMutation",
     "operationKind": "mutation",
-    "text": "mutation ContainerRegistryEditorModalModifyRegistryMutation(\n  $id: String!\n  $props: ModifyContainerRegistryNodeInputV2!\n) {\n  modify_container_registry_node_v2(id: $id, props: $props) {\n    container_registry {\n      id\n      row_id\n      name\n      registry_name\n      url\n      type\n      project\n      username\n      password\n      ssl_verify\n      extra\n      is_global\n      allowed_groups(first: 100) {\n        edges {\n          node {\n            id\n            row_id\n            name\n            type\n            is_active\n            domain_name\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "mutation ContainerRegistryEditorModalModifyRegistryMutation(\n  $id: String!\n  $props: ModifyContainerRegistryNodeInputV2!\n) {\n  modify_container_registry_node_v2(id: $id, props: $props) {\n    container_registry {\n      id\n      row_id\n      name\n      registry_name\n      url\n      type\n      project\n      username\n      password\n      ssl_verify\n      extra\n      allowed_groups(first: 100) {\n        edges {\n          node {\n            id\n            row_id\n            name\n            type\n            is_active\n            domain_name\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6654c19136120d38b5d0e7ea287bc22d";
+(node as any).hash = "4c9050b8b1f1ecc19af26200693b5b92";
 
 export default node;

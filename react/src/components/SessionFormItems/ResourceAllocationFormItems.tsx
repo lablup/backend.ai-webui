@@ -710,6 +710,10 @@ const ResourceAllocationFormItems: React.FC<
                           <Form.Item
                             name={['resource', 'mem']}
                             noStyle
+                            // A noStyle item has no label, so default messages would name the path ("resource,mem").
+                            messageVariables={{
+                              label: t('session.launcher.Memory'),
+                            }}
                             rules={[
                               {
                                 required: true,

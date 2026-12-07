@@ -7,6 +7,7 @@ import path from "node:path";
 import {
   loadBookConfig,
   normalizeTitle,
+  resolveBookSummary,
   resolveBookTitle,
 } from "./book-config.js";
 
@@ -303,6 +304,51 @@ test("title — a non-string map entry is dropped, not rendered", () => {
     (dir) => {
       const cfg = loadBookConfig(dir);
       assert.equal(resolveBookTitle(cfg, "ko").title, "Good");
+    },
+  );
+});
+
+test("resolveBookSummary — per-language map, then default, then description", () => {
+  withSrcDir(
+    `title: T
+description: Fallback description.
+summary:
+  default: Default summary.
+  ko: 한국어 요약.
+languages: [en, ko, ja]
+navigation: {}
+`,
+    (dir) => {
+      const cfg = loadBookConfig(dir);
+      assert.equal(resolveBookSummary(cfg, "ko"), "한국어 요약.");
+      assert.equal(resolveBookSummary(cfg, "en"), "Default summary.");
+    },
+  );
+  withSrcDir(
+    `title: T
+description: Fallback description.
+languages: [en]
+navigation: {}
+`,
+    (dir) => {
+      assert.equal(
+        resolveBookSummary(loadBookConfig(dir), "en"),
+        "Fallback description.",
+      );
+    },
+  );
+});
+
+test("resolveBookSummary — a string summary applies to every language", () => {
+  withSrcDir(
+    `title: T
+summary: "One sentence,\n  folded."
+languages: [en, ko]
+navigation: {}
+`,
+    (dir) => {
+      const cfg = loadBookConfig(dir);
+      assert.equal(resolveBookSummary(cfg, "ko"), "One sentence, folded.");
     },
   );
 });

@@ -53,6 +53,7 @@ import { useResetOnLeavingPath } from './useResetOnLeavingPath';
 import {
   BAIBoard,
   BAIFlex,
+  BAIOverlayScrollbar,
   BAISkeleton,
   BAIUnmountAfterClose,
   useWebMCPTool,
@@ -151,6 +152,7 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
   const [settingsPanelId, setSettingsPanelId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const boardContainerRef = useRef<HTMLDivElement>(null);
+  const boardScrollRef = useRef<HTMLDivElement>(null);
   // A WebUI Assistant proposal the board previews until Apply or Discard.
   const [draftActions, setDraftActions] =
     useState<ReadonlyArray<DashboardAssistantAction> | null>(null);
@@ -421,35 +423,50 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
         direction="row"
         align="stretch"
         gap="lg"
+        className={
+          editMode
+            ? 'dashboard-panel-board dashboard-panel-board--editing'
+            : 'dashboard-panel-board'
+        }
         style={{ width: '100%' }}
       >
-        <div ref={boardContainerRef} style={{ flex: 1, minWidth: 0 }}>
-          <BAIFlex direction="column" align="stretch" gap="md">
-            <DashboardFilterBar filters={filters} isRefetching={isRefetching}>
-              {page !== 'project' ? (
-                <DashboardBoardTabs boards={boards} />
-              ) : null}
-            </DashboardFilterBar>
-            <DeniedPanelsContext value={denied.reporterFor(scopeKey)}>
-              <BAIBoard
-                movable
-                resizable
-                bordered
-                columnBreakpoints={DASHBOARD_COLUMN_BREAKPOINTS}
-                items={scopedItems}
-                // The board is controlled: the next render must hand back exactly
-                // what it reported, or it snaps back.
-                onItemsChange={(event) => {
-                  onLayoutChange(
-                    _.map(event.detail.items, (item) =>
-                      _.omit(item, ['data', 'title', 'description']),
-                    ),
-                  );
-                }}
-              />
-            </DeniedPanelsContext>
-          </BAIFlex>
-        </div>
+        <BAIFlex
+          direction="column"
+          align="stretch"
+          gap="md"
+          style={{ flex: 1, minWidth: 0, minHeight: 0 }}
+        >
+          <DashboardFilterBar filters={filters} isRefetching={isRefetching}>
+            {page !== 'project' ? <DashboardBoardTabs boards={boards} /> : null}
+          </DashboardFilterBar>
+          <div className="dashboard-panel-board__viewport">
+            <div ref={boardScrollRef} className="dashboard-panel-board__scroll">
+              <div ref={boardContainerRef}>
+                <DeniedPanelsContext value={denied.reporterFor(scopeKey)}>
+                  <BAIBoard
+                    movable
+                    resizable
+                    bordered
+                    columnBreakpoints={DASHBOARD_COLUMN_BREAKPOINTS}
+                    items={scopedItems}
+                    // The board is controlled: the next render must hand back exactly
+                    // what it reported, or it snaps back.
+                    onItemsChange={(event) => {
+                      onLayoutChange(
+                        _.map(event.detail.items, (item) =>
+                          _.omit(item, ['data', 'title', 'description']),
+                        ),
+                      );
+                    }}
+                  />
+                </DeniedPanelsContext>
+              </div>
+            </div>
+            {editMode ? (
+              <BAIOverlayScrollbar targetRef={boardScrollRef} />
+            ) : null}
+          </div>
+        </BAIFlex>
         {editMode ? (
           <DashboardEditSider
             page={page}
@@ -488,22 +505,27 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
             }
           />
         ) : null}
-        <BAIUnmountAfterClose>
+        {/* Mounted from the click until after-close, so a closed modal holds no lookup.
+          Unkeyed: a scope change must not remount an open modal and drop its input. */}
+        {settingsPanelId ? (
           <WithResourceGroups scope={filters.scope} fallback={null}>
-            <PanelSettingsModal
-              open={isSettingsOpen && !!settingsTarget}
-              title={settingsTarget?.title ?? ''}
-              definition={settingsTarget?.definition ?? { kind: 'custom' }}
-              settings={settingsTarget?.settings}
-              onSubmit={(settings) => {
-                if (settingsPanelId)
-                  updatePanelSettings(settingsPanelId, settings);
-              }}
-              onRequestClose={() => setIsSettingsOpen(false)}
-              afterClose={() => setSettingsPanelId(null)}
-            />
+            {/* BAIUnmountAfterClose reads `open` off its direct child: keep the modal directly under it. */}
+            <BAIUnmountAfterClose>
+              <PanelSettingsModal
+                open={isSettingsOpen && !!settingsTarget}
+                title={settingsTarget?.title ?? ''}
+                definition={settingsTarget?.definition ?? { kind: 'custom' }}
+                settings={settingsTarget?.settings}
+                onSubmit={(settings) => {
+                  if (settingsPanelId)
+                    updatePanelSettings(settingsPanelId, settings);
+                }}
+                onRequestClose={() => setIsSettingsOpen(false)}
+                afterClose={() => setSettingsPanelId(null)}
+              />
+            </BAIUnmountAfterClose>
           </WithResourceGroups>
-        </BAIUnmountAfterClose>
+        ) : null}
         {/* Unmounted after the close animation, so each open starts fresh: two
           consecutive Adds would otherwise share the preview-driven state. */}
         <BAIUnmountAfterClose>

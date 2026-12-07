@@ -10,7 +10,7 @@ navTitle: 배포
 
 Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다. 배포는 모델을 안정적인 엔드포인트 URL 뒤에 노출하여, 엔드 유저 애플리케이션(모바일 앱, 웹 서비스 백엔드, 사내 도구 등)이 해당 엔드포인트를 호출해 추론을 수행할 수 있도록 합니다.
 
-![](../images/model-serving-diagram.png)
+![](../images/model-serving-diagram.webp)
 
 배포는 일반 연산 세션을 확장하여 자동화된 유지·보수, 복제본 스케일링, 그리고 복제본이 변경되더라도 바뀌지 않는 영구적인 엔드포인트 주소를 제공합니다. 원하는 스케일링 파라미터만 지정하면 Backend.AI가 내부의 추론 세션을 자동으로 생성, 모니터링, 종료해 주므로 세션을 직접 관리할 필요가 없습니다.
 
@@ -18,7 +18,7 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 
 배포 페이지는 현재 프로젝트의 모든 배포 목록을 표시합니다. 사이드바 메뉴에서 **배포**를 클릭하여 접근할 수 있습니다.
 
-![](../images/serving_list_page.png)
+![](../images/serving_list_page.webp)
 
 페이지 상단에서 라이프사이클 단계별로 배포를 필터링할 수 있습니다:
 
@@ -43,7 +43,7 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 
 배포 페이지에서 `배포 생성` 버튼을 클릭하여 **배포 생성** 모달을 엽니다. 이 모달에서는 배포 단위의 메타데이터만 입력하며, 이 단계에서 리비전이 함께 생성되지는 않습니다.
 
-![](../images/model_serving_create_modal.png)
+![](../images/model_serving_create_modal.webp)
 
 모달에는 다음과 같은 필드가 있습니다.
 
@@ -59,7 +59,7 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 자원 그룹은 리비전이 아니라 배포에 속하는 값이므로, 배포를 수정하거나 새 리비전을 추가하는 방법으로도 다른 자원 그룹으로 옮길 수 없습니다. **외부에 공개** 역시 같은 방식으로 확정되며, **배포 수정** 모달에서 이 체크박스는 읽기 전용이고 그 아래에 동일한 문구가 표시됩니다. 배포를 생성하기 전에 두 값을 모두 올바르게 선택하고, 다른 값이 필요하다면 배포를 새로 생성하세요.
 :::
 
-`생성`을 클릭하면 배포가 생성되며, 배포 상세 페이지로 이동합니다. 첫 번째 리비전을 추가하기 전까지는 **배포된 리비전이 없습니다** 경고가 표시됩니다.
+`생성`을 클릭하면 배포가 생성되며, 배포 상세 페이지로 이동합니다. 이 페이지에서는 첫 번째 리비전을 바로 추가할지 묻는 안내가 표시되며, `리비전 추가`를 클릭하면 리비전 추가 모달이 열리고 `나중에`를 클릭하면 안내를 닫습니다. 첫 번째 리비전을 추가하기 전까지는 **배포된 리비전이 없습니다** 경고가 표시됩니다.
 
 생성 후 배포 수준 설정(이름, 목표 복제본 수, 태그)을 변경하려면 **기본 정보** 카드의 **수정** 버튼을 클릭한 다음, **배포 수정** 모달에서 값을 변경하고 저장합니다. 자원 그룹과 **외부에 공개** 설정은 위에서 설명한 대로 생성 시점에 고정되므로 여기서는 변경할 수 없습니다.
 
@@ -69,7 +69,7 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 
 리비전에는 추론 서버를 실행하는 데 필요한 모든 설정(이미지, 시작 명령, 자원, 모델 마운트, 환경 변수)이 포함됩니다. 배포 상세 페이지에서 `리비전 추가` 버튼을 클릭하여 모달을 엽니다.
 
-![=800px](../images/model_serving_add_revision_modal.png)
+![=800px](../images/model_serving_add_revision_modal.webp)
 
 리비전 추가 모달 제목 영역의 **프리셋 모드** / **고급 모드** 전환기로 리비전 구성 방식을 선택합니다.
 
@@ -110,7 +110,7 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 
 리비전마다 하나의 모델 스토리지 폴더가 각 복제본에 마운트됩니다. 폴더 선택기 바로 아래의 필드에서 해당 폴더가 컨테이너 내부의 어느 위치에 나타날지 지정합니다.
 
-![=780px](../images/add_revision_model_folder_mount.png)
+![=780px](../images/add_revision_model_folder_mount.webp)
 
 - **모델 폴더**: 각 복제본에 마운트할 모델 스토리지 폴더입니다.
 - **모델 폴더 마운트할 경로**: 컨테이너 내부에 모델 스토리지 폴더가 마운트되는 경로입니다 (기본값: `/models`).
@@ -170,7 +170,7 @@ chmod +x /setup.sh; vllm serve /models
 
 **vLLM 런타임 파라미터**
 
-![](../images/service_launcher_runtime_params_vllm.png)
+![](../images/service_launcher_runtime_params_vllm.webp)
 
 vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning** 등.
 
@@ -185,7 +185,7 @@ vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resourc
 
 **SGLang 런타임 파라미터**
 
-![=648px](../images/service_launcher_runtime_params_sglang.png)
+![](../images/service_launcher_runtime_params_sglang.webp)
 
 SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** 등.
 
@@ -377,7 +377,7 @@ models:
 `model` 타입을 선택하세요. 폴더 생성 방법에 대한 지침은 데이터 페이지의
 [스토리지 폴더 생성](#create-storage-folder) 섹션을 참조하세요.
 
-![=650px](../images/model_type_folder_creation.png)
+![=650px](../images/model_type_folder_creation.webp)
 
 폴더를 생성한 후, 데이터 페이지에서 `MODELS` 탭을 선택하고
 최근에 생성한 모델 타입 폴더 아이콘을 클릭하여 폴더 탐색기를 열고
@@ -385,9 +385,9 @@ models:
 폴더 탐색기 사용 방법에 대한 자세한 내용은
 [폴더 탐색](#explore-folder) 섹션을 참조하세요.
 
-![](../images/model_type_folder_list.png)
+![](../images/model_type_folder_list.webp)
 
-![](../images/model_definition_file_upload.png)
+![](../images/model_definition_file_upload.webp)
 
 <a id="service-definition-file"></a>
 
@@ -492,13 +492,13 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 - **태그**: 배포에 부여된 태그 목록입니다.
 - **라벨**: 배포에 부여된 키-값 라벨입니다.
 
-![](../images/endpoint_detail_visibility.png)
+![](../images/endpoint_detail_visibility.webp)
 
 #### 더보기 메뉴 (수정 및 삭제)
 
 **기본 정보** 카드 헤더에는 새로 고침 버튼, **수정** 버튼, **더보기** 메뉴가 있습니다. **수정** 버튼을 클릭하면 [배포 생성 모달](#create-deployment)에서 설명한 **배포 수정** 모달이 열립니다. 더보기 메뉴에는 **라벨 편집**과 **배포 삭제** 동작이 있습니다.
 
-![=160px](../images/endpoint_detail_more_menu.png)
+![=160px](../images/endpoint_detail_more_menu.webp)
 
 <a id="scheduling-history"></a>
 
@@ -506,7 +506,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 상태 태그 옆의 **스케줄링 기록** 링크 버튼을 클릭하면 **배포 스케줄링 기록** 모달이 열립니다. 해당 배포에 기록된 스케줄링 이벤트가 최신순으로 표시되고 속성 필터 바(ID, 단계, 결과, 이전 상태, 이후 상태, 오류 코드, 메시지, 생성일, 업데이트일)와 새로 고침 버튼도 있습니다.
 
-![](../images/deployment_scheduling_history.png)
+![](../images/deployment_scheduling_history.webp)
 
 <a id="scheduling-history-substeps"></a>
 
@@ -531,7 +531,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 **현재 리비전** 탭은 현재 활성 상태로 트래픽을 처리 중인 리비전의 전체 설정을 표시합니다.
 
-![](../images/current_revision_tab.png)
+![](../images/current_revision_tab.webp)
 
 다음 필드가 표시됩니다:
 
@@ -565,7 +565,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 **리비전 히스토리** 탭은 배포에 추가된 모든 리비전을 최신순으로 표시합니다.
 
-![](../images/revision_history_tab.png)
+![](../images/revision_history_tab.webp)
 
 테이블 위에는 속성 필터 바와 새로 고침 버튼이 있습니다. **리비전 번호**, **생성일**, **클러스터 모드**, **이미지**, **모델 폴더** 로 목록을 좁힐 수 있습니다. **이미지** 와 **모델 폴더** 값은 식별자를 직접 입력하는 대신 드롭다운에서 선택할 수 있습니다. **모델 폴더** 드롭다운은 해당 배포가 속한 프로젝트로 범위가 한정되고 삭제된 폴더를 제외한 모델 용도 폴더만 표시하며, 이는 리비전 추가 모달의 폴더 선택기와 동일한 범위입니다.
 
@@ -587,6 +587,10 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 - **적용**: 클릭하면 확인 대화상자가 열립니다. 확인하면 선택한 리비전이 현재 리비전이 되고, 배포는 새 설정으로 트래픽을 처리하기 시작합니다. 이전 리비전은 히스토리에 보존됩니다.
 - **이 리비전 기반으로 리비전 생성**: 더보기 메뉴에서 선택할 수 있습니다. 해당 리비전의 설정을 미리 채운 상태로 리비전 추가 모달을 열어 빠르게 수정·재배포할 수 있습니다.
 
+두 리비전의 차이를 확인하려면 체크박스로 두 행을 선택하고 **비교** 를 클릭하거나, 행의 더보기 메뉴에서 **현재 리비전과 비교** 를 선택합니다. **리비전 비교** 드로어는 두 리비전 간에 다른 설정을 영역별로 묶어 보여줍니다. **변경 없는 항목 표시** 를 켜면 모든 설정이 표시되고, **#N 적용** 은 현재 리비전과 비교한 리비전을 적용합니다.
+
+<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+
 - 초록색 **현재** 태그는 현재 활성 리비전을 표시합니다.
 - 노란색 **적용 중** 태그(로딩 스피너 포함)는 적용 중인 리비전을 표시합니다.
 - **적용** 버튼은 현재 활성 리비전과 적용 중인 리비전에 대해 비활성화됩니다. 배포가 중지된 상태이거나 적용 또는 롤백이 이미 진행 중인 경우에도 사용할 수 없습니다.
@@ -601,13 +605,13 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 **감사로그** 탭은 이 배포에 대해 수행된 모든 작업의 시간 순 기록을 표시합니다. 누가 언제 배포를 변경했는지 추적하는 데 활용합니다.
 
-![](../images/audit_log_tab.png)
+![](../images/audit_log_tab.webp)
 
 ### 복제본
 
 복제본 탭은 배포를 구성하는 라우팅 노드를 보여줍니다. 탭 상단의 **실행 중 / 종료됨** 라디오 컨트롤로 항목을 필터링합니다.
 
-![](../images/replica_status_filter.png)
+![](../images/replica_status_filter.webp)
 
 - **실행 중**: 현재 프로비저닝 중이거나 실행 중인, 또는 활성 상태의 복제본을 표시합니다.
 - **종료됨**: 라이프사이클이 종료된 복제본을 표시합니다.
@@ -629,17 +633,17 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 **라이프사이클** 컬럼의 상태 태그 옆에는 기록 아이콘 버튼이 있습니다. 클릭하면 해당 복제본의 **복제본 스케줄링 기록** 모달이 열리며, 복제본의 스케줄링 이벤트 기록을 날짜 범위, 상태 등으로 필터링하여 확인할 수 있습니다.
 
-![](../images/replica_scheduling_history.png)
+![](../images/replica_scheduling_history.webp)
 
 복제본에서 오류가 발생한 경우 행의 오류 표시를 클릭하면 JSON 뷰어 모달이 열리며, 원시 오류 데이터를 표시합니다. 개별 복제본의 문제를 진단할 때 유용합니다.
 
-![=492px](../images/route_error_json_viewer.png)
+![=492px](../images/route_error_json_viewer.webp)
 
 ### 오토스케일링 규칙
 
 오토스케일링 규칙(Auto Scaling Rules)은 실시간 메트릭을 기반으로 모델 서비스의 복제본 수를 자동으로 증감시킵니다. 이를 통해 낮은 사용량일 때는 리소스를 절약하고, 높은 사용량일 때는 요청 지연이나 실패를 방지할 수 있습니다.
 
-![](../images/auto_scaling_rules.png)
+![](../images/auto_scaling_rules.webp)
 
 규칙 목록에서는 다음을 제공합니다:
 
@@ -661,7 +665,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
    * **스케일 아웃**: 메트릭이 임계값 위로 올라가면 복제본을 늘립니다. `Metric > [임계값]` 조건을 설정합니다.
    * **스케일 인 & 아웃**: 메트릭이 설정한 범위를 벗어나는 방향에 따라 자동으로 축소 또는 확장합니다. `Metric < Min Threshold` 또는 `Metric > Max Threshold` 조건을 설정합니다.
 
-![=472px](../images/auto_scaling_condition_selector.png)
+![=472px](../images/auto_scaling_condition_selector.webp)
 
 - **단계 크기(Step Size)**: 스케일링 이벤트마다 추가하거나 제거할 복제본 수를 지정하는 양의 정수입니다. 선택한 조건(스케일 인 / 스케일 아웃 / 스케일 인 & 아웃)에 따라 `-`, `+`, `±` 부호가 자동으로 표시됩니다.
 
@@ -672,7 +676,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 - **쿨다운 초(Cooldown (s))**: 스케일링 이벤트 이후 다음 평가까지 대기하는 시간(초 단위)입니다.
 - **최소 복제본 수(Min Replicas) 및 최대 복제본 수(Max Replicas)**: 오토스케일링이 복제본 수에 대해 강제하는 하한과 상한입니다. 오토스케일링은 복제본 수를 최소 복제본 수 아래로 줄이거나 최대 복제본 수 위로 늘리지 않습니다.
 
-![=520px](../images/auto_scaling_rules_modal_v2.png)
+![=520px](../images/auto_scaling_rules_modal_v2.webp)
 
 <a id="generating-tokens"></a>
 
@@ -682,7 +686,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 액세스 토큰은 배포 상세 페이지 하단의 **액세스 토큰** 카드에서 관리합니다. 카드 제목 옆의 ⓘ 아이콘에 마우스를 올리면 *"이 배포의 엔드포인트에 API 요청을 인증하기 위한 액세스 토큰을 관리합니다."* 라는 설명이 표시됩니다.
 
-![](../images/generate_token.png)
+![](../images/generate_token.webp)
 
 #### 액세스 토큰 생성
 
@@ -693,7 +697,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
    * **만료 없음**: 만료일을 먼 미래 날짜(`2099년 12월 31일`)로 설정하여 사실상 만료되지 않는 토큰을 생성합니다. 이후 토큰 대화 상자, 액세스 토큰 목록, 채팅 토큰 선택기에는 "만료 없음"이라는 문구 대신 이 날짜가 표시됩니다.
 3. `액세스 토큰 생성`을 클릭하여 토큰을 발급합니다.
 
-![=460px](../images/token_generation_dialog.png)
+![=460px](../images/token_generation_dialog.webp)
 
    매니저가 아직 네트워크 엔드포인트를 발급하지 않았다면 `액세스 토큰 생성` 버튼은 비활성화되며, 툴팁에 *"아직 네트워크 엔드포인트가 발급되지 않았습니다."* 라고 표시됩니다. 본인이 소유하지 않은 배포에서는 *"배포 소유자만 액세스 토큰을 관리할 수 있습니다."*, 중지 중이거나 더 이상 활성 상태가 아닌 배포에서는 *"배포가 중지 중이거나 더 이상 활성 상태가 아닙니다."* 라고 표시되며 버튼이 비활성화됩니다. 이 두 조건에서는 토큰 삭제도 비활성화됩니다.
 
@@ -707,7 +711,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 - **생성일**: 토큰이 발급된 시점입니다.
 - **만료일**: 토큰이 만료되는 시점입니다. **만료 없음**으로 생성한 토큰은 `2099년 12월 31일`로 표시됩니다.
 
-![](../images/generated_token_copy.png)
+![](../images/generated_token_copy.webp)
 
 토큰은 `Authorization` 요청 헤더로 전달합니다.
 
@@ -728,7 +732,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 배포가 더 이상 필요하지 않으면 종료하는 것이 좋습니다. 배포를 종료하려면 **기본 정보** 카드의 **더보기** 메뉴를 열고 **배포 삭제**를 선택합니다. 유형 확인 모달이 나타나면 배포 이름을 입력하여 **영구 삭제** 버튼을 활성화합니다. 종료된 배포는 **삭제됨** 필터 뷰에 표시됩니다.
 
-![=520px](../images/terminate_model_service_dialog.png)
+![=520px](../images/terminate_model_service_dialog.webp)
 
 ## 배포에 접근하기
 
@@ -758,12 +762,12 @@ curl -H "Content-Type: application/json" -X GET \
 대형 언어 모델(LLM) 서비스를 생성한 경우, 실시간으로 LLM을 테스트할 수 있습니다.
 배포가 준비되면 배포 상세 페이지 상단의 **배포가 준비되었습니다** 배너에 `채팅으로 테스트하기` 버튼이 나타납니다. 이 버튼을 클릭하여 테스트를 시작합니다.
 
-![](../images/LLM_chat_test.png)
+![](../images/LLM_chat_test.webp)
 
 생성한 모델이 자동으로 선택된 채팅 페이지로 리디렉션되며, 여기서 바로 LLM 모델을 테스트할 수 있습니다.
 채팅 기능에 대한 자세한 내용은 [채팅 페이지](#chat-page)를 참조하세요.
 
-![](../images/LLM_chat.png)
+![](../images/LLM_chat.webp)
 
 #### 채팅 페이지에서 토큰 선택하기
 
@@ -776,7 +780,7 @@ curl -H "Content-Type: application/json" -X GET \
 
 배포에 유효한 토큰이 하나도 없으면 선택기는 비어 있습니다. [토큰 생성](#generating-tokens)을 참고하여 먼저 토큰을 발급하세요.
 
-![](../images/chat_deployment_token_select.png)
+![](../images/chat_deployment_token_select.webp)
 
 API 연결에 문제가 발생하면, 채팅 페이지에 모델 설정을 수동으로 구성할 수 있는 옵션이 표시됩니다.
 모델을 사용하려면 다음 정보가 필요합니다:
@@ -790,7 +794,7 @@ API 연결에 문제가 발생하면, 채팅 페이지에 모델 설정을 수�
   예를 들어, Backend.AI에서 생성된 서비스를 사용할 때는
   토큰 생성 방법에 대한 지침은 [토큰 생성](#generating-tokens) 섹션을 참조하세요.
 
-![](../images/LLM_chat_custom_model.png)
+![](../images/LLM_chat_custom_model.webp)
 
 <a id="model-store"></a>
 
@@ -798,7 +802,7 @@ API 연결에 문제가 발생하면, 채팅 페이지에 모델 설정을 수�
 
 모델 스토어(Model Store)는 사전 구성된 모델을 탐색, 검색 및 배포할 수 있는 카드 기반 갤러리를 제공합니다. 사이드바 메뉴에서 모델 스토어에 접근할 수 있습니다.
 
-![](../images/model_store_page_v2.png)
+![](../images/model_store_page_v2.webp)
 
 ### 모델 탐색 및 검색
 
@@ -836,7 +840,7 @@ API 연결에 문제가 발생하면, 채팅 페이지에 모델 설정을 수�
 
 모델 카드에 README가 포함된 경우, Drawer 하단에 `README.md` 카드로 렌더링됩니다.
 
-![=800px](../images/model_card_detail_drawer.png)
+![=800px](../images/model_card_detail_drawer.webp)
 
 ### 모델 배포
 
@@ -850,7 +854,7 @@ Drawer 헤더의 `배포(Deploy)` 버튼을 클릭하여 모델을 서비스로 
 
    모달의 `배포(Deploy)` 버튼을 클릭하여 배포를 시작합니다. 모델이 배포되었음을 확인하는 성공 토스트가 표시되고, 배포 상세 페이지로 이동합니다.
 
-![](../images/model_card_deploy_modal.png)
+![](../images/model_card_deploy_modal.webp)
 
 :::note
 선택한 모델에 현재 프로젝트와 호환되는 프리셋이 없으면 Drawer의 `배포(Deploy)` 버튼이

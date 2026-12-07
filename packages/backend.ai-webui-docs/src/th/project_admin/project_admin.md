@@ -14,7 +14,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 
 เมื่อคุณเปิดดรอปดาวน์โปรเจกต์ในส่วนหัว โปรเจกต์ที่คุณมีบทบาทผู้ดูแลโปรเจกต์จะมีตราสัญลักษณ์รูปโล่ปรากฏข้างชื่อโปรเจกต์ การวางเคอร์เซอร์เหนือตราสัญลักษณ์จะแสดงคำแนะนำ **ผู้ดูแลโปรเจกต์** ซึ่งยืนยันว่าการเลือกโปรเจกต์นี้จะเปิดเผยรายการในแถบด้านข้างสำหรับผู้ดูแลโปรเจกต์ตามที่อธิบายไว้ด้านล่าง
 
-![=262px](../images/header_project_selector_with_admin_badge.png)
+![=262px](../images/header_project_selector_with_admin_badge.webp)
 
 การสลับไปยังโปรเจกต์อื่นจากตัวเลือกโปรเจกต์ในส่วนหัวจะประเมินบทบาทของผู้ใช้ใหม่ ผู้ใช้คนเดียวกันอาจทำหน้าที่เป็นผู้ดูแลโปรเจกต์ในโปรเจกต์หนึ่งและเป็นผู้ใช้ทั่วไปในอีกโปรเจกต์หนึ่งภายในเซสชันการเข้าสู่ระบบเดียวกันได้ สำหรับวิธีการมอบและเพิกถอนบทบาทผู้ดูแลโปรเจกต์ ดูที่ส่วน[การมอบสิทธิ์ผู้ดูแลโปรเจกต์](#grant-project-admin)ในบทการจัดการ RBAC
 
@@ -22,7 +22,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 เนื่องจากสิทธิ์ผู้ดูแลโปรเจกต์จะถูกประเมินใหม่ตามโปรเจกต์ที่เลือก หน้าที่คุณสามารถใช้ได้จึงอาจแตกต่างกันไปในแต่ละโปรเจกต์ หากคุณเปิด URL หรือเลือกโปรเจกต์ที่คุณไม่มีสิทธิ์เข้าถึง จะมีหน้า **การเข้าถึงที่ไม่ได้รับอนุญาต** แสดงขึ้นพร้อมปุ่มที่พาคุณกลับไปยังหน้าแรกที่คุณสามารถใช้ได้
 :::
 
-![](../images/forbidden_page.png)
+![](../images/forbidden_page.webp)
 
 <a id="set-project-admin"></a>
 
@@ -32,7 +32,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 
 ในแต่ละแถวโปรเจกต์ คลิกปุ่ม **ตั้งค่าผู้ดูแลโปรเจกต์** เพื่อเปิดโมดอล
 
-![](../images/project_admin_set_admin_action.png)
+![](../images/project_admin_set_admin_action.webp)
 
 :::note
 การดำเนินการ **ตั้งค่าผู้ดูแลโปรเจกต์** พร้อมใช้งานสำหรับผู้ดูแลระบบระดับสูงบน**ตัวจัดการเวอร์ชัน 26.8.0 ขึ้นไป** จะถูกซ่อนไว้บนตัวจัดการเวอร์ชันเก่ากว่านี้ และถูกปิดใช้งานสำหรับโปรเจกต์คลังโมเดล
@@ -43,7 +43,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 - **ตัวเลือกผู้ใช้และปุ่มเพิ่ม**: ตัวเลือกแบบหลายรายการเพื่อเลือกผู้ใช้หนึ่งคนหรือมากกว่า และปุ่ม **เพิ่ม** เพื่อมอบสิทธิ์ผู้ดูแลโปรเจกต์ให้กับพวกเขาสำหรับโปรเจกต์ปัจจุบัน
 - **ตารางผู้ดูแลปัจจุบัน**: รายการผู้ดูแลปัจจุบันของโปรเจกต์ โดยแต่ละรายการมีการดำเนินการ **เพิกถอนสิทธิ์ผู้ดูแลระบบ** (X) เพื่อนำสิทธิ์ผู้ดูแลโปรเจกต์ของผู้ใช้นั้นออก
 
-![](../images/project_admin_set_admin_modal.png)
+![](../images/project_admin_set_admin_modal.webp)
 
 โมดอลจะแสดงการแจ้งเตือนสองรายการที่คุณควรอ่านก่อนมอบหมายหรือเพิกถอน:
 
@@ -65,11 +65,11 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 - **เซสชัน** — เซสชันการคำนวณที่ผู้ใช้ในโปรเจกต์ปัจจุบันเป็นเจ้าของ
 - **การปรับใช้** — การปรับใช้โมเดลที่โปรเจกต์ปัจจุบันเป็นเจ้าของ
 
-![=240px](../images/project_admin_sidebar.png)
+![=240px](../images/project_admin_sidebar.webp)
 
 ในหน้าผู้ดูแลโปรเจกต์ จะแสดงเฉพาะรายการภายใต้โปรเจกต์ที่เลือกด้วยตัวเลือกโปรเจกต์ที่ด้านบนเท่านั้น คุณสามารถตรวจสอบเนื้อหานี้ได้จากแบนเนอร์ที่ด้านบนของหน้า
 
-![](../images/project_admin_scope_alert.png)
+![](../images/project_admin_scope_alert.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
@@ -78,7 +78,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 
 รายการ **แดชบอร์ด** จะเปิดบอร์ดของการ์ดที่จำกัดขอบเขตไว้ที่โปรเจกต์ที่เลือก ได้แก่ **สถานะเซสชัน**, **เซสชันที่รอดำเนินการและเหตุผล**, **เซสชันที่ทำงานนาน**, **การจัดสรรทรัพยากร**, **การปรับใช้**, **เซสชันที่สร้าง**, **เซสชันตามสถานะ**, **โฟลเดอร์โปรเจกต์**, **ผู้ใช้โปรเจกต์** และ **บันทึกการตรวจสอบ** เลือกแถวใน **เซสชันที่รอดำเนินการและเหตุผล** เพื่อเปิดประวัติการจัดกำหนดการของเซสชันนั้น
 
-![](../images/project_admin_dashboard.png)
+![](../images/project_admin_dashboard.webp)
 
 บอร์ด การตั้งค่าการ์ด และตัวควบคุมการรีเฟรชทำงานเหมือนกับใน[แดชบอร์ด](#dashboard)ของผู้ใช้
 
@@ -88,7 +88,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 
 หน้า **ผู้ใช้** แสดงผู้ใช้ทุกคนที่เป็นสมาชิกของโปรเจกต์ที่เลือกอยู่ในปัจจุบัน ใช้หน้านี้เพื่อตรวจสอบสมาชิกในโปรเจกต์ได้อย่างรวดเร็ว ตัวอย่างเช่น เพื่อยืนยันว่าใครมีสิทธิ์เข้าถึงทรัพยากรของโปรเจกต์ หรือเพื่อระบุบัญชีที่ไม่ได้ใช้งาน
 
-![](../images/project_admin_users_page.png)
+![](../images/project_admin_users_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
@@ -110,7 +110,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 
 หน้า **เซสชัน** แสดงเซสชันการคำนวณที่ผู้ใช้ในโปรเจกต์ที่เลือกอยู่ในปัจจุบันเป็นเจ้าของ ใช้หน้านี้เพื่อเฝ้าติดตามภาระงานที่ใช้งานอยู่ ระบุเซสชันที่ทำงานเป็นเวลานาน หรือยุติเซสชันที่ไม่จำเป็นอีกต่อไป
 
-![](../images/project_admin_sessions_page.png)
+![](../images/project_admin_sessions_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
@@ -130,7 +130,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 4. หากต้องการ ให้เลือกช่องทำเครื่องหมาย **บังคับยุติ** เพื่อยุติหรือยกเลิกเซสชันโดยไม่คำนึงถึงสถานะปัจจุบัน การเปิดใช้งานตัวเลือกนี้จะแสดงคำเตือนและเปลี่ยนป้ายกำกับปุ่มยืนยันจาก **ยุติ** เป็น **บังคับยุติ**
 5. คลิกปุ่มยืนยันเพื่อยุติเซสชัน
 
-![=520px](../images/project_admin_terminate_session_modal.png)
+![=520px](../images/project_admin_terminate_session_modal.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
@@ -147,7 +147,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 
 หน้า **การปรับใช้** แสดงการปรับใช้โมเดลที่โปรเจกต์ที่เลือกอยู่ในปัจจุบันเป็นเจ้าของ ใช้หน้านี้เพื่อดูแลปลายทางการอนุมาน แก้ไขการตั้งค่าการปรับใช้ หรือลบการปรับใช้ที่ไม่ใช้งานแล้ว
 
-![](../images/project_admin_deployments_page.png)
+![](../images/project_admin_deployments_page.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
@@ -169,7 +169,7 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 - ใช้การดำเนินการ **แก้ไขป้ายกำกับ** เพื่อเพิ่ม เปลี่ยน หรือลบป้ายกำกับแบบคีย์-ค่าของการปรับใช้
 - คลิก**ไอคอนถังขยะ**เพื่อลบการปรับใช้ โมดอลยืนยันต้องการให้คุณพิมพ์ชื่อการปรับใช้ก่อนจึงจะดำเนินการลบ
 
-![](../images/project_admin_deployment_detail.png)
+![](../images/project_admin_deployment_detail.webp)
 <!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 สำหรับรายละเอียดเกี่ยวกับรีวิชัน, เรพลิกา และการกำหนดเส้นทางทราฟฟิกของการปรับใช้ ดูที่บท[การปรับใช้](#model-serving)

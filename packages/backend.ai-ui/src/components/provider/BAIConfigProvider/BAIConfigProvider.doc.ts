@@ -26,7 +26,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          "Pass the `backend.ai-ui/locale/*` module for the session language (import non-English ones on demand), so BUI strings, dayjs formatting and Astryx's `IntlMessageFormat` plurals/numbers/dates all follow it. The provider suspends until BUI's catalog for a non-English language has loaded, so keep it under a `Suspense` boundary.",
+          "Pass the `backend.ai-ui/locale/*` module for the session language, loaded on demand through `loadBAILocale` (`backend.ai-ui/locale/uiCommonMessages`), which adds ui-common's strings for that language, so BUI strings, dayjs formatting and Astryx's `IntlMessageFormat` plurals/numbers/dates all follow it. The provider suspends until BUI's catalog for a non-English language has loaded, so keep it under a `Suspense` boundary.",
       },
       {
         guidance: true,
@@ -90,7 +90,8 @@ export const docs = {
     },
     {
       label: 'Locale only',
-      code: `// const { default: ko_KR } = await import('backend.ai-ui/locale/ko_KR');
+      code: `// import { loadBAILocale } from 'backend.ai-ui/locale/uiCommonMessages';
+// const ko_KR = await loadBAILocale('ko', () => import('backend.ai-ui/locale/ko_KR'));
 <Suspense fallback={null}>
   <BAIConfigProvider locale={ko_KR}>
     <StoryComponent />

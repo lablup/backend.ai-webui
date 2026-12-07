@@ -93,7 +93,7 @@ Follow the user's explicit instructions.
 
 ### Step 5: Accept Screenshots Through the Visual-Change Gate
 
-`docs-toolkit accept:images` copies a capture when there is no existing image (`new`) or the existing one differs visibly (`changed`), and leaves the existing file untouched when the two look the same (`unchanged`):
+`docs-toolkit accept:images` copies a capture when there is no existing image (`new`) or the existing one differs visibly (`changed`), and leaves the existing file untouched when the two look the same (`unchanged`). An accepted capture is stored as lossless WebP (`foo.png` -> `foo.webp`, identical pixels), so pages reference `images/foo.webp`; keep capturing as `.png`.
 
 When the toolkit is a workspace package rather than an installed release, build it first (`pnpm --filter backend.ai-docs-toolkit build`); its `dist/` is not committed.
 
@@ -109,7 +109,7 @@ Add `--json` for the measured difference per file. **Never bypass the gate** wit
 
 **Verify per-language uniqueness:**
 ```bash
-md5 ./src/*/images/{filename}.png
+md5 ./src/*/images/{filename}.webp
 ```
 
 ### Step 6: Cleanup
@@ -142,7 +142,7 @@ md5 ./src/*/images/{filename}.png
 ## Screenshot Capture Guidelines
 
 ### File Naming
-- Use `snake_case` with `.png` extension
+- Capture as `snake_case.png`; the gate stores it as `snake_case.webp`
 - Descriptive names reflecting what the screenshot shows
 
 ### Capture Quality

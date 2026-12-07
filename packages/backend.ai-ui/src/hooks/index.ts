@@ -121,6 +121,7 @@ export {
 } from './useBAILogger';
 export type { LoggerPlugin, LogContext, BAILogger } from './useBAILogger';
 export { useEventNotStable } from './useEventNotStable';
+export { useLazyPaginatedQuery } from './usePaginatedQuery';
 export {
   default as useBAIInteractiveLogin,
   BAI_INTERACTIVE_LOGIN_DEFAULT_TIMEOUT_MS,
@@ -195,14 +196,15 @@ export {
 } from './useProjectResourceGroups';
 export type { ScalingGroupItem } from './useProjectResourceGroups';
 export {
-  isAutoMountFolderName,
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   mountableVFolderScope,
   notDeletedVFolderFilter,
   useSuspendedAutoMountedVFolders,
 } from './useMountableVFolders';
 export type {
   AutoMountedFolder,
+  AutoMountedVFoldersLoadError,
   VFolderFilter,
   VFolderMountScope,
   VFolderScope,

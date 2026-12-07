@@ -5,6 +5,7 @@
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
+import type { DeploymentCreatedLocationState } from '../../components/DeploymentSettingModal';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -20,6 +21,7 @@ import {
 } from '../../hooks/useWebUIMenuItems';
 import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
+import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAddRevisionModal, {
   type DeploymentAddRevisionModalCreatedRevision,
@@ -31,14 +33,17 @@ import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
+import { Code } from '@lablup/ui-common/Code';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
+import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
   BAIDeploymentStatus,
   BAIDeploymentStatusBadge,
   BAIFlex,
+  BAIModal,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
   isDeploymentInStoppedCategory,
@@ -55,7 +60,7 @@ import React, {
   useState,
   useTransition,
 } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
 
@@ -69,6 +74,73 @@ const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// An attribute, not a class: React rewrites `class` on re-render but leaves
+// attributes it does not render alone. `pending` while the page settles (it
+// carries the scroll margin), `active` while the CSS plays the highlight.
+const SECTION_ARRIVAL_ATTR = 'data-deployment-arrival';
+// The sections above load their own data after the page commits and grow,
+// pushing the target down. Scrolling on each change restarts the smooth scroll
+// mid-way, so wait until the layout has been still for SECTION_SETTLE_MS, then
+// scroll once and highlight when that scroll ends. The user taking over the
+// scroll skips straight to the highlight.
+const SECTION_SETTLE_MS = 300;
+const SECTION_FOLLOW_MAX_MS = 10_000;
+// `scrollend` is missing in older Safari and never fires when nothing moves.
+const SECTION_SCROLL_END_FALLBACK_MS = 1000;
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+
+const scrollToSectionWhenSettled = (
+  section: HTMLElement,
+  onArrived: () => void,
+): (() => void) => {
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let scrollEndTimer: ReturnType<typeof setTimeout> | undefined;
+  const stopWaiting = () => {
+    observer.disconnect();
+    clearTimeout(settleTimer);
+    clearTimeout(maxTimer);
+    USER_SCROLL_EVENTS.forEach((type) =>
+      window.removeEventListener(type, onUserScroll, true),
+    );
+  };
+  const stopScrolling = () => {
+    clearTimeout(scrollEndTimer);
+    document.removeEventListener('scrollend', arrive, true);
+  };
+  const arrive = () => {
+    stopScrolling();
+    onArrived();
+  };
+  const onUserScroll = () => {
+    stopWaiting();
+    arrive();
+  };
+  const scrollOnce = () => {
+    stopWaiting();
+    document.addEventListener('scrollend', arrive, { capture: true });
+    scrollEndTimer = setTimeout(arrive, SECTION_SCROLL_END_FALLBACK_MS);
+    scrollSectionIntoView(section);
+  };
+  const restartSettleTimer = () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(scrollOnce, SECTION_SETTLE_MS);
+  };
+  // Fires once on observe, which starts the first settle window.
+  const observer = new ResizeObserver(restartSettleTimer);
+  observer.observe(section.parentElement ?? section);
+  const maxTimer = setTimeout(scrollOnce, SECTION_FOLLOW_MAX_MS);
+  USER_SCROLL_EVENTS.forEach((type) =>
+    window.addEventListener(type, onUserScroll, {
+      capture: true,
+      passive: true,
+    }),
+  );
+  return () => {
+    stopWaiting();
+    stopScrolling();
+  };
 };
 
 const DeploymentDetailPage: React.FC = () => {
@@ -122,19 +194,53 @@ const DeploymentDetailPage: React.FC = () => {
 
   // Deep links scroll a section into view via the URL hash (e.g. the Chat token
   // selector's shortcut lands on `#access-tokens`).
-  const { hash } = useLocation();
-  const scrollToHashSection = useEffectEvent(() => {
+  const location = useLocation();
+  const { hash } = location;
+  // Set by DeploymentSettingModal on create, for that deployment only; the flag
+  // is dropped from history so a reload does not show the prompt again.
+  const createdState = location.state as DeploymentCreatedLocationState | null;
+  const [firstRevisionPromptFor, setFirstRevisionPromptFor] = useState<
+    string | null
+  >(() => (createdState?.offerFirstRevision ? deploymentId : null));
+  useEffect(() => {
+    if (createdState?.offerFirstRevision) {
+      const { offerFirstRevision: _, ...restState } = createdState;
+      webuiNavigate(location, {
+        replace: true,
+        state: Object.keys(restState).length > 0 ? restState : null,
+      });
+    }
+  }, [createdState, location, webuiNavigate]);
+  const findHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
       {
         '#revisions': revisionsSectionRef,
         '#access-tokens': accessTokensSectionRef,
       };
-    scrollSectionIntoView(sectionRefByHash[hash]?.current ?? null);
+    return sectionRefByHash[hash]?.current ?? null;
   });
   useEffect(() => {
-    scrollToHashSection();
-  }, [hash]);
+    const section = findHashSection();
+    if (!section) return;
+    const clearArrival = () => section.removeAttribute(SECTION_ARRIVAL_ATTR);
+    // Both events bubble from the card's children (spinners, skeletons).
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === section) clearArrival();
+    };
+    section.setAttribute(SECTION_ARRIVAL_ATTR, 'pending');
+    const stopFollowing = scrollToSectionWhenSettled(section, () =>
+      section.setAttribute(SECTION_ARRIVAL_ATTR, 'active'),
+    );
+    section.addEventListener('animationend', onAnimationEnd);
+    section.addEventListener('animationcancel', onAnimationEnd);
+    return () => {
+      stopFollowing();
+      section.removeEventListener('animationend', onAnimationEnd);
+      section.removeEventListener('animationcancel', onAnimationEnd);
+      clearArrival();
+    };
+  }, [hash, deploymentId]);
 
   // Fragment ref of the revision just created via the Add Revision modal.
   // When set, its detail drawer opens automatically so the user can confirm
@@ -272,6 +378,12 @@ const DeploymentDetailPage: React.FC = () => {
   const hasAccessTokens = (deployment.accessTokens?.count ?? 0) > 0;
   const isDeploymentDestroying =
     isDeploymentInStoppedCategory(deploymentStatus);
+  // Shared by the "no revision" banner and the post-create prompt.
+  const canOfferFirstRevision =
+    hasNoRevision && !isProjectMismatch && !isDeploymentDestroying;
+  if (firstRevisionPromptFor && !canOfferFirstRevision) {
+    setFirstRevisionPromptFor(null);
+  }
   const hasNoDesiredReplicas =
     (deployment.replicaState?.desiredReplicaCount ?? 0) === 0;
   const hasNoRunningReplicas =
@@ -418,29 +530,27 @@ const DeploymentDetailPage: React.FC = () => {
           stopping/stopped/terminated: its only call-to-action ("Add Revision")
           is already disabled in that state, so the warning is just noise the
           user cannot act on. */}
-      {hasNoRevision &&
-        !isProjectMismatch &&
-        !isDeploymentInStoppedCategory(deploymentStatus) && (
-          <Banner
-            role="alert"
-            status="warning"
-            title={t('deployment.NoCurrentRevisionDeployed')}
-            endContent={
-              <BAIButton
-                type="primary"
-                icon={<PlusIcon />}
-                // `action` (not `onClick`) wraps the open state update in
-                // `startTransition` so the page stays interactive while
-                // the modal mounts.
-                action={async () => {
-                  openAddRevision();
-                }}
-              >
-                {t('deployment.AddRevision')}
-              </BAIButton>
-            }
-          />
-        )}
+      {canOfferFirstRevision && (
+        <Banner
+          role="alert"
+          status="warning"
+          title={t('deployment.NoCurrentRevisionDeployed')}
+          endContent={
+            <BAIButton
+              type="primary"
+              icon={<PlusIcon />}
+              // `action` (not `onClick`) wraps the open state update in
+              // `startTransition` so the page stays interactive while
+              // the modal mounts.
+              action={async () => {
+                openAddRevision();
+              }}
+            >
+              {t('deployment.AddRevision')}
+            </BAIButton>
+          }
+        />
+      )}
       {isPrivateDeployment && (
         <Banner
           role="status"
@@ -513,6 +623,35 @@ const DeploymentDetailPage: React.FC = () => {
           scrollSectionIntoView(accessTokensSectionRef.current);
         }}
       />
+      <BAIUnmountAfterClose>
+        <BAIModal
+          width={520}
+          open={
+            firstRevisionPromptFor === deploymentId && canOfferFirstRevision
+          }
+          title={t('deployment.FirstRevisionPromptTitle')}
+          okText={t('deployment.AddRevision')}
+          cancelText={t('button.Later')}
+          onOk={() => {
+            setFirstRevisionPromptFor(null);
+            openAddRevision();
+          }}
+          onCancel={() => setFirstRevisionPromptFor(null)}
+        >
+          <BAIFlex direction="column" align="stretch" gap="xs">
+            <Text>
+              <Trans
+                i18nKey="deployment.FirstRevisionPromptCreated"
+                values={{ name: deploymentName ?? '' }}
+                components={{ code: <Code>{''}</Code> }}
+              />
+            </Text>
+            <Text color="secondary">
+              {t('deployment.FirstRevisionPromptWhatIsRevision')}
+            </Text>
+          </BAIFlex>
+        </BAIModal>
+      </BAIUnmountAfterClose>
       {/* No page-level Suspense boundary needed: the modal renders its chrome
           from a non-suspending `useFragment` and each lazy `*Select` (model
           folder / preset / runtime variant) catches its own suspense at the
