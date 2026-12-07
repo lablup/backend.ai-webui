@@ -240,7 +240,6 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
         ? getRuntimeParamDocUrl(runtimeVariant, param.key)
         : undefined;
     const meta = [
-      param.valueType.toLowerCase(),
       param.defaultValue
         ? t('modelService.RuntimeParamDefault', { value: param.defaultValue })
         : null,
@@ -271,6 +270,7 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
                 <ExternalLink size="1em" />
               </Link>
             ) : null}
+            <Token size="sm" label={param.valueType.toLowerCase()} />
             {param.category ? (
               <Token size="sm" label={formatCategoryLabel(param.category)} />
             ) : null}
@@ -287,11 +287,13 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
               {param.description}
             </BAIText>
           ) : null}
-          <div>
-            <BAIText type="secondary" size="sm">
-              {meta}
-            </BAIText>
-          </div>
+          {meta ? (
+            <div>
+              <BAIText type="secondary" size="sm">
+                {meta}
+              </BAIText>
+            </div>
+          ) : null}
         </div>
       </>
     );
