@@ -73,8 +73,47 @@ const scrollSectionIntoView = (el: HTMLElement | null) => {
 };
 
 // An attribute, not a class: React rewrites `class` on re-render but leaves
-// attributes it does not render alone. The CSS owns the timing.
+// attributes it does not render alone. `pending` while the page settles (it
+// carries the scroll margin), `active` while the CSS plays the highlight.
 const SECTION_ARRIVAL_ATTR = 'data-deployment-arrival';
+// The sections above load their own data after the page commits and grow,
+// pushing the target down. Re-align on every layout change until the page has
+// been still for SETTLE_MS (or the user takes over), then highlight.
+const SECTION_SETTLE_MS = 400;
+const SECTION_FOLLOW_MAX_MS = 10_000;
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+
+const followSectionUntilSettled = (
+  section: HTMLElement,
+  onSettled: () => void,
+): (() => void) => {
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(settleTimer);
+    clearTimeout(maxTimer);
+    USER_SCROLL_EVENTS.forEach((type) =>
+      window.removeEventListener(type, settle, true),
+    );
+  };
+  const settle = () => {
+    stop();
+    onSettled();
+  };
+  const realign = () => {
+    scrollSectionIntoView(section);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, SECTION_SETTLE_MS);
+  };
+  // Fires once on observe, which makes the first scroll.
+  const observer = new ResizeObserver(realign);
+  observer.observe(section.parentElement ?? section);
+  const maxTimer = setTimeout(settle, SECTION_FOLLOW_MAX_MS);
+  USER_SCROLL_EVENTS.forEach((type) =>
+    window.addEventListener(type, settle, { capture: true, passive: true }),
+  );
+  return stop;
+};
 
 const DeploymentDetailPage: React.FC = () => {
   'use memo';
@@ -128,30 +167,31 @@ const DeploymentDetailPage: React.FC = () => {
   // Deep links scroll a section into view via the URL hash (e.g. the Chat token
   // selector's shortcut lands on `#access-tokens`).
   const { hash } = useLocation();
-  const scrollToHashSection = useEffectEvent(() => {
+  const findHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
       {
         '#revisions': revisionsSectionRef,
         '#access-tokens': accessTokensSectionRef,
       };
-    const section = sectionRefByHash[hash]?.current ?? null;
-    // Set before scrolling so its `scroll-margin-top` keeps the ring in view.
-    section?.setAttribute(SECTION_ARRIVAL_ATTR, '');
-    scrollSectionIntoView(section);
-    return section;
+    return sectionRefByHash[hash]?.current ?? null;
   });
   useEffect(() => {
-    const section = scrollToHashSection();
+    const section = findHashSection();
     if (!section) return;
     const clearArrival = () => section.removeAttribute(SECTION_ARRIVAL_ATTR);
     // Both events bubble from the card's children (spinners, skeletons).
     const onAnimationEnd = (e: AnimationEvent) => {
       if (e.target === section) clearArrival();
     };
+    section.setAttribute(SECTION_ARRIVAL_ATTR, 'pending');
+    const stopFollowing = followSectionUntilSettled(section, () =>
+      section.setAttribute(SECTION_ARRIVAL_ATTR, 'active'),
+    );
     section.addEventListener('animationend', onAnimationEnd);
     section.addEventListener('animationcancel', onAnimationEnd);
     return () => {
+      stopFollowing();
       section.removeEventListener('animationend', onAnimationEnd);
       section.removeEventListener('animationcancel', onAnimationEnd);
       clearArrival();

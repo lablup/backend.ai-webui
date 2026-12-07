@@ -4,11 +4,15 @@
 
  Transient arrival highlight for a section reached through a URL hash
  (`#access-tokens`, `#revisions`). The ring follows the card's own radius;
- the page removes the attribute on `animationend`, so the timing lives here.
+ `pending` while the page settles, `active` while the ring plays; the page
+ removes the attribute on `animationend`, so the timing lives here.
 */
 @layer components {
   [data-deployment-arrival] {
     scroll-margin-top: var(--spacing-4);
+  }
+
+  [data-deployment-arrival='active'] {
     animation: deployment-section-arrival 1s var(--ease-standard) 0.3s 2;
   }
 
@@ -31,7 +35,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-deployment-arrival] {
+    [data-deployment-arrival='active'] {
       animation: deployment-section-arrival-static 2.3s step-end;
     }
   }
