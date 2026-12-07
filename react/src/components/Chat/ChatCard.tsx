@@ -6,6 +6,7 @@ import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import PureChatHeader from './ChatHeader';
 import PureChatInput from './ChatInput';
 import ChatMessages from './ChatMessages';
@@ -53,6 +54,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // Astryx `Card` has no `title`/`styles` slots, so the header/body split below
 // is hand-composed; callers pass only `style`.
 interface ChatCardProps {
+  project: ProjectContextOrNull;
   style?: React.CSSProperties;
   chat: ChatData;
   onUpdateChat?: (partialChat: DeepPartial<ChatData>) => void;
@@ -186,6 +188,7 @@ function createBaseURL(
 }
 
 const PureChatCard: React.FC<ChatCardProps> = ({
+  project,
   chat,
   onUpdateChat,
   closable,
@@ -493,6 +496,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         }}
       >
         <ChatHeader
+          project={project}
           // model
           models={models}
           modelId={modelId}

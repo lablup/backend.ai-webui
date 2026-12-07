@@ -36,8 +36,8 @@ import { App } from '../../app-shim';
 import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -73,6 +73,8 @@ export interface DeploymentSelectProps extends Omit<
   | 'isLabelHidden'
   | 'placeholder'
 > {
+  /** Lists only this project's deployments; `null` lists every project's (ADR 0001). */
+  project: ProjectContextOrNull;
   /** Plain key, as the antd `DeploymentSelect` exposes. */
   value?: string;
   onChange?: (value: string | undefined) => void;
@@ -86,7 +88,40 @@ export interface DeploymentSelectProps extends Omit<
 
 export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
 
+type BackendaiClient = ReturnType<typeof useSuspendedBackendaiClient>;
+
+/**
+ * Deployments chat can talk to: a RUNNING, traffic-active replica on manager
+ * 26.8.0+, not terminated on older ones; narrowed to `projectId` when given.
+ */
+export const chatDeploymentFilter = (
+  baiClient: BackendaiClient,
+  projectId?: string | null,
+  extra?: NonNullable<DeploymentSelectQuery['variables']['filter']>,
+): NonNullable<DeploymentSelectQuery['variables']['filter']> => {
+  const projectFilter = projectId
+    ? { projectId: { equals: projectId } }
+    : undefined;
+  return baiClient.isManagerVersionCompatibleWith('26.8.0')
+    ? {
+        replicas: {
+          some: {
+            status: { equals: 'RUNNING' },
+            trafficStatus: { equals: 'ACTIVE' },
+          },
+        },
+        ...extra,
+        ...projectFilter,
+      }
+    : {
+        status: { notIn: ['STOPPING', 'STOPPED'] },
+        ...extra,
+        ...projectFilter,
+      };
+};
+
 const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
+  project,
   fetchKey,
   showDetailPageButton: showInfoButton,
   isLoading,
@@ -116,33 +151,11 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const [searchStr, setSearchStr] = useState<string>('');
   const deferredSearchStr = useDeferredValue(searchStr);
 
-  const currentProject = useCurrentProjectValue();
-
-  // Same serving-replica and current-project filter as ChatPage: nested replica
-  // filter on manager 26.8.0+, lifecycle status on older ones.
-  const nameFilter = deferredSearchStr
-    ? { name: { iContains: deferredSearchStr } }
-    : undefined;
-  const projectFilter = currentProject.id
-    ? { projectId: { equals: currentProject.id } }
-    : undefined;
-  const deploymentFilter: DeploymentSelectQuery['variables']['filter'] =
-    baiClient.isManagerVersionCompatibleWith('26.8.0')
-      ? {
-          replicas: {
-            some: {
-              status: { equals: 'RUNNING' },
-              trafficStatus: { equals: 'ACTIVE' },
-            },
-          },
-          ...nameFilter,
-          ...projectFilter,
-        }
-      : {
-          status: { notIn: ['STOPPING', 'STOPPED'] },
-          ...nameFilter,
-          ...projectFilter,
-        };
+  const deploymentFilter = chatDeploymentFilter(
+    baiClient,
+    project?.id,
+    deferredSearchStr ? { name: { iContains: deferredSearchStr } } : undefined,
+  );
 
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
@@ -242,9 +255,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
   const isDifferentProject =
-    !!targetProjectId &&
-    !!currentProject.id &&
-    targetProjectId !== currentProject.id;
+    !!targetProjectId && !!project?.id && targetProjectId !== project.id;
 
   const { accessibleProjects } = useAccessibleProjects();
   const targetProject = isDifferentProject

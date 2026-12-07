@@ -242,6 +242,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
               <BAIFlex gap="xs" align="center">
                 <BAIFlex direction="column" align="stretch" style={{ flex: 1 }}>
                   <DeploymentSelect
+                    project={null}
                     value={deploymentId}
                     isLoading={isDeploymentLoading}
                     onChange={(id) => {

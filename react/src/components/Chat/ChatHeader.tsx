@@ -7,6 +7,7 @@ import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import AIAgentSelect from './AIAgentSelect';
 import {
   getCustomEndpointHost,
@@ -64,6 +65,7 @@ const SyncSwitch: React.FC<SyncSwitchProps> = ({ sync, onClick }) => {
 };
 
 interface ChatHeaderProps {
+  project: ProjectContextOrNull;
   showCompareMenuItem?: boolean;
   closable?: boolean;
   cloneable?: boolean;
@@ -92,6 +94,7 @@ interface ChatHeaderProps {
 }
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
+  project,
   showCompareMenuItem,
   closable,
   cloneable,
@@ -222,6 +225,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         )}
         {!agentBinding?.endpoint_url && (
           <DeploymentSelect
+            project={project}
             fetchKey={fetchKey}
             isLoading={isPendingDeploymentTransition}
             onChange={(id) => {

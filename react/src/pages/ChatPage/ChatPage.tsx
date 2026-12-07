@@ -14,11 +14,16 @@ import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
+import { chatDeploymentFilter } from '../../components/Chat/DeploymentSelect';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import {
+  toProjectContext,
+  type ProjectContextOrNull,
+} from '../../types/projectContext';
 import './ChatPage.css';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Card } from '@lablup/ui-common/Card';
@@ -44,13 +49,9 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useParams } from 'react-router-dom';
 
-function useDefaultDeploymentId() {
+function useDefaultDeploymentId(project: ProjectContextOrNull) {
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
-  const currentProject = useCurrentProjectValue();
-  const projectFilter = currentProject.id
-    ? { projectId: { equals: currentProject.id } }
-    : {};
 
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
@@ -65,21 +66,7 @@ function useDefaultDeploymentId() {
         }
       }
     `,
-    {
-      // A deployment of the current project with a RUNNING, traffic-active
-      // replica (manager 26.8.0+); older managers exclude terminated ones.
-      filter: baiClient.isManagerVersionCompatibleWith('26.8.0')
-        ? {
-            replicas: {
-              some: {
-                status: { equals: 'RUNNING' },
-                trafficStatus: { equals: 'ACTIVE' },
-              },
-            },
-            ...projectFilter,
-          }
-        : { status: { notIn: ['STOPPING', 'STOPPED'] }, ...projectFilter },
-    },
+    { filter: chatDeploymentFilter(baiClient, project?.id) },
   );
 
   return myDeployments?.edges[0]?.node?.entityId;
@@ -323,7 +310,9 @@ const PureChatPage = ({ id }: { id: string }) => {
   'use memo';
 
   const { t } = useTranslation();
-  const defaultDeploymentId = useDefaultDeploymentId();
+  // Page-level ambient narrowing (ADR 0001): chat lists the current project's deployments.
+  const project = toProjectContext(useCurrentProjectValue());
+  const defaultDeploymentId = useDefaultDeploymentId(project);
   const provider = useChatProviderData(defaultDeploymentId);
   const [openHistory, setOpenHistory] = useState(false);
   const [chatIntroAlertDismissed, setChatIntroAlertDismissed] =
@@ -448,6 +437,7 @@ const PureChatPage = ({ id }: { id: string }) => {
                     {_.map(chat.chats, (chatData) => (
                       <ChatCard
                         key={chatData.id}
+                        project={project}
                         chat={chatData}
                         onUpdateChat={(newChatProperties) => {
                           updateChatData(chatData.id, newChatProperties);
