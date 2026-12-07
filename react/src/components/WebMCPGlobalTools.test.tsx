@@ -35,6 +35,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock('./WebMCPImageListTool', () => ({ default: () => null }));
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks')>()),
   useSuspendedBackendaiClient: mocks.useSuspendedBackendaiClient,
