@@ -24,6 +24,10 @@
  *   - DeploymentAddRevisionModalAddMutation
  *       returns a canned success shape and lets a spec capture the outgoing
  *       `input` to assert FR-3205 command/shell semantics.
+ *   - useRuntimeParameterSchemaVariantsQuery /
+ *     useRuntimeParameterSchemaPresetsQuery
+ *       resolve the selected variant and give it one INT argument, so the
+ *       #11731 runtime-parameter specs do not depend on the live preset list.
  *
  * Convention mirrors `model-store-mock.ts`: base64 global ids (so `safeDecodeUuid`
  * / Relay store keys line up), `__typename` on every node, and each mock is a
@@ -169,6 +173,70 @@ export function variantDefaultModelDefinitionMock() {
       },
     },
   });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Runtime parameter schema (#11731, one-at-a-time runtime parameters)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const MOCK_RUNTIME_PARAM_FLAG = '--max-model-len';
+export const MOCK_RUNTIME_PARAM_LABEL = 'Max Model Length';
+const MOCK_RUNTIME_PRESET_UUID = '44444444-4444-4444-4444-444444444444';
+
+/**
+ * `useRuntimeParameterSchema` handlers: the variant resolves to the mocked
+ * node and defines one INT argument, so the parameter list does not depend on
+ * the presets the live server has.
+ */
+export function runtimeParameterSchemaMocks(variantName: string) {
+  return {
+    useRuntimeParameterSchemaVariantsQuery: () => ({
+      runtimeVariantsResult: {
+        edges: [
+          {
+            node: {
+              __typename: 'RuntimeVariant',
+              id: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
+              entityId: MOCK_RUNTIME_VARIANT_UUID,
+              name: variantName,
+            },
+          },
+        ],
+      },
+    }),
+    useRuntimeParameterSchemaPresetsQuery: () => ({
+      runtimeVariantPresetsResult: {
+        edges: [
+          {
+            node: {
+              __typename: 'RuntimeVariantPreset',
+              id: btoa(`RuntimeVariantPreset:${MOCK_RUNTIME_PRESET_UUID}`),
+              entityId: MOCK_RUNTIME_PRESET_UUID,
+              name: 'max_model_len',
+              description: 'Model context length.',
+              rank: 1,
+              category: 'model_loading',
+              displayName: MOCK_RUNTIME_PARAM_LABEL,
+              required: false,
+              targetSpec: {
+                presetTarget: 'ARGS',
+                valueType: 'INT',
+                defaultValue: '8192',
+                key: MOCK_RUNTIME_PARAM_FLAG,
+              },
+              uiOption: {
+                uiType: 'number_input',
+                slider: null,
+                number: { min: 1, max: null },
+                choices: null,
+                text: null,
+              },
+            },
+          },
+        ],
+      },
+    }),
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

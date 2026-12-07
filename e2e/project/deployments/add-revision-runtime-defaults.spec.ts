@@ -38,9 +38,12 @@ import {
   MOCK_DB_DEFAULT_MAX_RETRIES,
   MOCK_DB_DEFAULT_PORT,
   MOCK_MANUAL_IMAGE_REFERENCE,
+  MOCK_RUNTIME_PARAM_FLAG,
+  MOCK_RUNTIME_PARAM_LABEL,
   MOCK_VFOLDER_COMMAND,
   MOCK_VFOLDER_MAX_RETRIES,
   MOCK_VFOLDER_PORT,
+  runtimeParameterSchemaMocks,
   runtimeVariantSelectMocks,
   variantDefaultModelDefinitionMock,
 } from '../../mocks/serving/add-revision-mock';
@@ -539,6 +542,105 @@ test.describe(
           await cleanupDeploymentFixtures(page, { folderName });
         }
       }
+    });
+  },
+);
+
+test.describe(
+  'Model Serving — Add Revision runtime parameters added one at a time (#11731)',
+  { tag: ['@serving', '@deploy', '@functional', '@regression'] },
+  () => {
+    async function openVllmRuntimeParameters(
+      page: Page,
+      request: APIRequestContext,
+      name: string,
+    ) {
+      await loginWithVariantMocks(page, request, {
+        ...runtimeVariantSelectMocks('vllm', false),
+        ...runtimeParameterSchemaMocks('vllm'),
+      });
+      await createDeploymentAndOpenPage(page, name);
+      const modal = await openAddRevisionAdvanced(page);
+      await selectRuntimeVariant(page, modal, 'vllm');
+      const addInput = modal.getByRole('combobox', {
+        name: 'Add parameter',
+        exact: true,
+      });
+      await expect(addInput).toBeVisible({ timeout: 10000 });
+      return { modal, addInput };
+    }
+
+    test('Admin can add a runtime parameter by picking it from the search and see it in the resulting arguments', async ({
+      page,
+      request,
+    }) => {
+      const name = resources.name('deployment', 'e2e-gh11731-add-param');
+      const { modal, addInput } = await openVllmRuntimeParameters(
+        page,
+        request,
+        name,
+      );
+      await expect(
+        modal.getByText(
+          "No parameters added. The runtime's default values apply.",
+        ),
+      ).toBeVisible();
+
+      await addInput.fill(`${MOCK_RUNTIME_PARAM_FLAG} 4096`);
+      const option = page
+        .getByRole('option')
+        .filter({ hasText: MOCK_RUNTIME_PARAM_FLAG });
+      await expect(option).toBeVisible();
+      await expect(option).toContainText('Sets 4096');
+      await option.click();
+
+      await expect(
+        modal.getByRole('spinbutton', {
+          name: MOCK_RUNTIME_PARAM_LABEL,
+          exact: true,
+        }),
+      ).toHaveValue('4096');
+      await expect(addInput).toHaveValue('');
+      await expect(
+        modal.getByTestId('runtime-param-result-args'),
+      ).toContainText(`${MOCK_RUNTIME_PARAM_FLAG} 4096`);
+    });
+
+    test('Admin can add a custom argument for vLLM and sees a warning when typed arguments are left unapplied', async ({
+      page,
+      request,
+    }) => {
+      const name = resources.name('deployment', 'e2e-gh11731-custom-arg');
+      const { modal, addInput } = await openVllmRuntimeParameters(
+        page,
+        request,
+        name,
+      );
+
+      await addInput.fill('--e2e-custom-flag 3');
+      const customOption = page.getByRole('option', {
+        name: 'Add --e2e-custom-flag 3 as a custom argument',
+      });
+      await expect(customOption).toBeVisible();
+      await customOption.click();
+
+      await expect(
+        modal.getByRole('textbox', { name: '--e2e-custom-flag', exact: true }),
+      ).toHaveValue('3');
+      await expect(
+        modal.getByTestId('runtime-param-result-args'),
+      ).toContainText('--e2e-custom-flag 3');
+
+      const pendingWarning = modal.getByText(
+        'Arguments typed here are not applied yet: 1. Press Enter or Apply, or clear the input.',
+      );
+      await expect(pendingWarning).toHaveCount(0);
+      await addInput.fill('--e2e-pending-flag 1');
+      await addInput.blur();
+      await expect(pendingWarning).toBeVisible();
+      await expect(
+        modal.getByTestId('runtime-param-result-args'),
+      ).not.toContainText('--e2e-pending-flag');
     });
   },
 );
