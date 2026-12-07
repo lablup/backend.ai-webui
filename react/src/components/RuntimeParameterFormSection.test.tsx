@@ -251,7 +251,7 @@ describe('RuntimeParameterFormSection', () => {
     const { values, user } = setup();
     const input = screen.getByRole('combobox', { name: ADD_LABEL });
     await user.type(input, '--max-model-len 8192 --dtype half');
-    await user.tab();
+    await user.click(screen.getByRole('textbox', { name: 'Model' }));
 
     expect(
       await screen.findByText('modelService.RuntimeParamPendingInput'),
