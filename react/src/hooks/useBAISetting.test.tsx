@@ -3,9 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { jotaiStore } from '../components/DefaultProviders';
-import { clearMyAppConfigs, setMyAppConfigs } from './useAppConfig';
+import {
+  clearMyAppConfigs,
+  myAppConfigState,
+  setMyAppConfigs,
+} from './useAppConfig';
 import { useBAISettingUserState } from './useBAISetting';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'jotai';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -40,5 +44,29 @@ describe('account tour flags', () => {
       },
     ]);
     expect(readTourFlag()).toBe(true);
+  });
+
+  it('stays opened after a dismissal whose save was rolled back', () => {
+    const name = 'has_opened_tour_deployment_preset_validation';
+    setMyAppConfigs(jotaiStore, [
+      { configName: 'userConfig', config: { settings: {} } },
+    ]);
+    const { result, rerender } = renderHook(
+      () => useBAISettingUserState(name),
+      { wrapper },
+    );
+    expect(result.current[0]).toBeNull();
+
+    act(() => result.current[1](true));
+    // What the rollback of a failed `userConfig` write leaves behind.
+    act(() =>
+      jotaiStore.set(myAppConfigState, {
+        status: 'loaded',
+        configs: { userConfig: { settings: {} } },
+      }),
+    );
+    rerender();
+
+    expect(result.current[0]).toBe(true);
   });
 });

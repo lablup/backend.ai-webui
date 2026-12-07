@@ -144,24 +144,30 @@ const isAccountParam = (param: string) => {
 
 const TOUR_FLAG_PREFIX = 'has_opened_tour_';
 
+// Tours dismissed on this page. A failed save rolls the stored flag back, and
+// the tour must not reopen right after Done or X (#11772).
+const dismissedTourFlagsAtom = atom<Record<string, true>>({});
+
 const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
-      // Without the account document a dismissal cannot be stored, so a tour
-      // reads as already opened and never shows.
-      if (
-        name.startsWith(TOUR_FLAG_PREFIX) &&
-        get(myAppConfigState).status !== 'loaded'
-      )
-        return true;
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        // Without the account document a dismissal cannot be stored, so a
+        // tour reads as already opened and never shows.
+        if (get(myAppConfigState).status !== 'loaded') return true;
+        if (get(dismissedTourFlagsAtom)[name]) return true;
+      }
       return get(accountUserSettingsAtom)[name] ?? null;
     },
-    (get, _set, newValueOrUpdater: any) => {
+    (get, set, newValueOrUpdater: any) => {
       const current = get(accountUserSettingsAtom);
       const newValue =
         typeof newValueOrUpdater === 'function'
           ? newValueOrUpdater(current[name] ?? null)
           : newValueOrUpdater;
+      if (name.startsWith(TOUR_FLAG_PREFIX) && newValue === true) {
+        set(dismissedTourFlagsAtom, (prev) => ({ ...prev, [name]: true }));
+      }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (
         _.isEqual(current[name], newValue) &&
