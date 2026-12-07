@@ -28,7 +28,9 @@ import * as _ from 'lodash-es';
 
 /**
  * The page tools the assistant offers the model. A small model's context
- * cannot hold every list tool's description, so the list tools are left out.
+ * cannot hold every list tool's description, so the page list tools
+ * (`bai_list_visible_<noun>`) are left out; `bai_list_images` is offered
+ * because `bai_prepare_session` needs an exact image name.
  */
 export const ASSISTANT_PAGE_TOOLS = [
   'bai_whoami',
@@ -37,6 +39,7 @@ export const ASSISTANT_PAGE_TOOLS = [
   'bai_get_current_dashboard',
   'bai_prepare_dashboard',
   'bai_prepare_session',
+  'bai_list_images',
 ] as const;
 
 export const SEARCH_MANUAL_TOOL = 'search_manual';
