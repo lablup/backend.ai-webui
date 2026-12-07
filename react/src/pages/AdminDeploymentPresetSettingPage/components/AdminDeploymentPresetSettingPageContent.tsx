@@ -17,12 +17,20 @@ import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFo
 import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
 import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import RuntimeParameterFormSection, {
+  RUNTIME_CUSTOM_PARAMS_NAMESPACE,
+  RUNTIME_PARAM_INPUT_FIELD,
   RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
   type RuntimeParameterValues,
 } from '../../../components/RuntimeParameterFormSection';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance } from '../../../form-engine';
 import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCommand';
+import {
+  formatExtraArgs,
+  getExtraArgsEnvName,
+  type RuntimeArg,
+} from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient, useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
@@ -33,12 +41,14 @@ import {
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import {
   EMPTY_MODEL_SEED,
+  environWithCustomArgs,
   mergeURLFormValues,
   modelDefinitionToFormValue,
   resourceSlotsToFormValue,
   restoreBlankedEnvironValues,
   restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
+  splitExtraArgsFromEnviron,
 } from '../helper/presetFormValues';
 import ModelConfigItem from './AdminDeploymentPresetModelConfigItem';
 import {
@@ -73,7 +83,12 @@ import {
   ChevronsRight,
   PlusIcon,
 } from 'lucide-react';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import {
+  parseAsJson,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
 import React, {
   Suspense,
   useEffect,
@@ -127,6 +142,15 @@ export interface AdminDeploymentPresetSettingPageContentProps {
    */
   collectRuntimePresetValuesRef?: React.RefObject<
     () => RuntimeVariantPresetValueEntry[]
+  >;
+  /**
+   * Populated with a function that returns the env list to submit: the given
+   * list plus the custom arguments, in the runtime's extra-args variable.
+   */
+  mergeCustomArgsIntoEnvironRef?: React.RefObject<
+    (
+      environ: AdminDeploymentPresetFormValue['environ'],
+    ) => NonNullable<AdminDeploymentPresetFormValue['environ']>
   >;
   onCancel?: () => void;
   onSubmit?: () => Promise<void>;
@@ -242,6 +266,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   runtimeVariants = [],
   resourceSlotTypes = [],
   collectRuntimePresetValuesRef,
+  mergeCustomArgsIntoEnvironRef,
   onSubmit,
   isSubmitting,
 }) => {
@@ -471,6 +496,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       step: currentStepKey,
       formValues: formValuesFromURL,
       runtimeParams: runtimeParamsFromURL,
+      runtimeCustomArgs: runtimeCustomArgsFromURL,
     },
     setQuery,
   ] = useQueryStates({
@@ -483,6 +509,8 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     runtimeParams: parseAsJson<RuntimeVariantPresetValueEntry[]>(
       (v) => v as RuntimeVariantPresetValueEntry[],
     ).withDefault([] as RuntimeVariantPresetValueEntry[]),
+    // Custom arguments, as the extra-args string (create mode only).
+    runtimeCustomArgs: parseAsString.withDefault(''),
   });
 
   const currentStepIndex = STEP_KEYS.indexOf(currentStepKey);
@@ -516,12 +544,68 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
             (pv) => ({ presetId: pv.presetId, value: pv.value }),
           ) ?? undefined);
 
+  // The env var that carries custom arguments for a runtime variant, if any.
+  const extraArgsEnvNameOf = (variantId: string | null | undefined) => {
+    const variant = runtimeVariants.find((rt) => rt.entityId === variantId);
+    return resolvesReadsVfolderConfigFiles(variant)
+      ? undefined
+      : getExtraArgsEnvName(variant?.name);
+  };
+
+  // The saved preset's (edit) or the source revision's (create) env list, with
+  // the extra-args variable taken out to seed the custom argument rows.
+  const seedSource =
+    mode === 'edit'
+      ? preset && {
+          runtimeVariantId: preset.runtimeVariantId,
+          environ: preset.execution?.environ?.map((e) => ({
+            variable: e.key,
+            value: e.value,
+          })),
+        }
+      : sourceRevision && revisionToPresetFormValues(sourceRevision);
+  const seedExtraArgsEnvName = extraArgsEnvNameOf(seedSource?.runtimeVariantId);
+  const seedEnviron = splitExtraArgsFromEnviron(
+    seedSource?.environ ?? undefined,
+    seedExtraArgsEnvName,
+  );
+
+  const [initialCustomArgsFromURL] = useState(() => runtimeCustomArgsFromURL);
+  // `envName` undefined: from the URL, valid for whichever runtime is selected.
+  const initialCustomArgs: { envName?: string; value: string } | undefined =
+    mode === 'create' && initialCustomArgsFromURL
+      ? { value: initialCustomArgsFromURL }
+      : seedEnviron.extraArgs !== undefined
+        ? { envName: seedExtraArgsEnvName, value: seedEnviron.extraArgs }
+        : undefined;
+
   // Runtime parameter state. The values themselves live in the enclosing antd
   // form under the `runtimeParams` namespace (written by the section); only the
   // touched-keys set and the loaded preset groups are tracked here in refs so
   // they can be read at submit/review time without forcing re-renders.
   const runtimeParamTouchedKeysRef = useRef<Set<string>>(new Set());
   const runtimeParamGroupsRef = useRef<RuntimeParameterGroup[] | null>(null);
+  const runtimeCustomParamRowsRef = useRef<RuntimeCustomParamRow[]>([]);
+
+  // Custom argument rows as plain arguments; none when the selected runtime
+  // has no extra-args variable (the rows of a previous runtime may linger).
+  const collectRuntimeCustomArgs = (): RuntimeArg[] => {
+    if (!extraArgsEnvNameOf(form.getFieldValue('runtimeVariantId'))) return [];
+    return runtimeCustomParamRowsRef.current.map((row) => ({
+      name: row.name,
+      value:
+        (form.getFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]) as
+          string | undefined) ?? '',
+    }));
+  };
+  const mergeCustomArgsIntoEnviron = (
+    environ: AdminDeploymentPresetFormValue['environ'],
+  ) =>
+    environWithCustomArgs(
+      environ,
+      extraArgsEnvNameOf(form.getFieldValue('runtimeVariantId')),
+      collectRuntimeCustomArgs(),
+    );
 
   // Read the form's runtime parameter namespace (native-typed values) and
   // stringify each touched, non-empty value into the API's string encoding,
@@ -556,6 +640,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     if (collectRuntimePresetValuesRef) {
       collectRuntimePresetValuesRef.current = collectRuntimePresetValues;
     }
+    if (mergeCustomArgsIntoEnvironRef) {
+      mergeCustomArgsIntoEnvironRef.current = mergeCustomArgsIntoEnviron;
+    }
   });
 
   // Human-readable rows (label + value) for the touched, non-default runtime
@@ -568,16 +655,25 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     value: string;
   }> => {
     const groups = runtimeParamGroupsRef.current;
-    if (!groups) return [];
-    return collectTouchedRuntimePresetParams(
-      groups,
-      readRuntimeParamStringValues(),
-      runtimeParamTouchedKeysRef.current,
-    ).map(({ param, value }) => ({
-      key: param.key,
-      label: param.displayName ?? param.name,
-      value,
-    }));
+    const definedRows = groups
+      ? collectTouchedRuntimePresetParams(
+          groups,
+          readRuntimeParamStringValues(),
+          runtimeParamTouchedKeysRef.current,
+        ).map(({ param, value }) => ({
+          key: param.key,
+          label: param.displayName ?? param.name,
+          value,
+        }))
+      : [];
+    return [
+      ...definedRows,
+      ...collectRuntimeCustomArgs().map((arg, index) => ({
+        key: `custom:${index}`,
+        label: arg.name,
+        value: arg.value,
+      })),
+    ];
   };
 
   // Model definition is gated by a switch; when off the card shows only its
@@ -648,11 +744,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         ...resourceSlotsToFormValue(preset.resourceSlots),
         startupCommand: preset.execution?.startupCommand ?? undefined,
         bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
-        environ:
-          preset.execution?.environ?.map((e) => ({
-            variable: e.key,
-            value: e.value,
-          })) ?? [],
+        environ: seedEnviron.environ ?? [],
         resourceOpts:
           preset.resource?.resourceOpts?.map((o) => ({
             name: o.name,
@@ -679,13 +771,14 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         ? _.omitBy(
             {
               ...revisionToPresetFormValues(sourceRevision),
+              environ: seedEnviron.environ,
               ...(isSourceImageSelectable ? {} : { imageId: undefined }),
             },
             _.isUndefined,
           )
         : {}),
     };
-  }, [mode, preset, sourceRevision, isSourceImageSelectable]);
+  }, [mode, preset, sourceRevision, isSourceImageSelectable, seedEnviron]);
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
@@ -730,12 +823,15 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       setQuery(
         {
           formValues: _.omit(sanitizeFormValuesForURL(currentValue), [
-            // Runtime params are persisted separately below as { presetId,
-            // value } entries; exclude the raw form namespace to avoid
-            // double-storing and a conflicting restore path.
+            // Runtime params and custom arguments are persisted separately
+            // below; exclude the raw form namespaces to avoid double-storing
+            // and a conflicting restore path.
             RUNTIME_PARAMS_NAMESPACE,
+            RUNTIME_CUSTOM_PARAMS_NAMESPACE,
+            RUNTIME_PARAM_INPUT_FIELD,
           ]) as Partial<AdminDeploymentPresetFormValue>,
           runtimeParams: collectRuntimePresetValues(),
+          runtimeCustomArgs: formatExtraArgs(collectRuntimeCustomArgs()),
         },
         { history: 'replace' },
       );
@@ -957,7 +1053,19 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                           runtimeParamGroupsRef.current = groups;
                           syncFormToURL();
                         }}
+                        onCustomRowsChange={(rows) => {
+                          runtimeCustomParamRowsRef.current = rows;
+                          syncFormToURL();
+                        }}
                         initialPresetValues={initialRuntimePresetValues}
+                        initialCustomArgs={
+                          initialCustomArgs &&
+                          (!initialCustomArgs.envName ||
+                            initialCustomArgs.envName ===
+                              getExtraArgsEnvName(variantName))
+                            ? initialCustomArgs.value
+                            : undefined
+                        }
                       />
                     </Suspense>
                   </div>

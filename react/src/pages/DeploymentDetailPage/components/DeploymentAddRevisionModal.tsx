@@ -888,6 +888,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             deploymentRevisionPreset(id: $id) {
               id
               runtimeVariantId
+              runtimeVariant {
+                name
+              }
               cluster {
                 clusterMode
                 clusterSize
@@ -1049,6 +1052,20 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         const preset = await fetchPresetData(selectedPresetId);
         if (preset) {
           prefill = buildPrefillFromPreset(preset);
+          // The preset's extra-args variable becomes custom argument rows.
+          const envName = getExtraArgsEnvName(preset.runtimeVariant?.name);
+          const extraArgs = prefill.environ?.find(
+            (e) => e.variable === envName,
+          );
+          if (envName && extraArgs) {
+            prefill.environ = prefill.environ?.filter((e) => e !== extraArgs);
+          }
+          setInitialRuntimeCustomArgs(
+            envName && extraArgs
+              ? { envName, value: extraArgs.value }
+              : undefined,
+          );
+          setRuntimeParamsHydrationKey((key) => key + 1);
         }
       }
       if (presetValues.modelFolderId) {
