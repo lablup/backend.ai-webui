@@ -39,6 +39,7 @@ import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
+import { chatDeploymentFilter } from './chatDeploymentFilter';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -73,7 +74,7 @@ export interface DeploymentSelectProps extends Omit<
   | 'isLabelHidden'
   | 'placeholder'
 > {
-  /** Lists only this project's deployments; `null` lists every project's (ADR 0001). */
+  /** Lists only this project's deployments; `null` applies no project filter. */
   project: ProjectContextOrNull;
   /** Plain key, as the antd `DeploymentSelect` exposes. */
   value?: string;
@@ -87,38 +88,6 @@ export interface DeploymentSelectProps extends Omit<
 }
 
 export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
-
-type BackendaiClient = ReturnType<typeof useSuspendedBackendaiClient>;
-
-/**
- * Deployments chat can talk to: a RUNNING, traffic-active replica on manager
- * 26.8.0+, not terminated on older ones; narrowed to `projectId` when given.
- */
-export const chatDeploymentFilter = (
-  baiClient: BackendaiClient,
-  projectId?: string | null,
-  extra?: NonNullable<DeploymentSelectQuery['variables']['filter']>,
-): NonNullable<DeploymentSelectQuery['variables']['filter']> => {
-  const projectFilter = projectId
-    ? { projectId: { equals: projectId } }
-    : undefined;
-  return baiClient.isManagerVersionCompatibleWith('26.8.0')
-    ? {
-        replicas: {
-          some: {
-            status: { equals: 'RUNNING' },
-            trafficStatus: { equals: 'ACTIVE' },
-          },
-        },
-        ...extra,
-        ...projectFilter,
-      }
-    : {
-        status: { notIn: ['STOPPING', 'STOPPED'] },
-        ...extra,
-        ...projectFilter,
-      };
-};
 
 const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   project,

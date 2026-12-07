@@ -14,7 +14,7 @@ import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
-import { chatDeploymentFilter } from '../../components/Chat/DeploymentSelect';
+import { chatDeploymentFilter } from '../../components/Chat/chatDeploymentFilter';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
