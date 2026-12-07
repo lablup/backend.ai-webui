@@ -75,7 +75,7 @@ flowchart LR
 | `bai_prepare_<noun>`      | 생성·수정 form을 열고 값을 채운다. submit하지 않는다       | `bai_prepare_session`      |
 
 - **Noun**: `<noun>`은 snake_case 단수형이고, schema의 resource 이름을 쓴다(`session`, `vfolder`, `deployment`, `model_card`).
-- **App shell tools**: 특정 page에 속하지 않는 tool은 짧은 동사구로 이름을 짓는다. FR-4073이 `bai_whoami`, `bai_get_current_page`, `bai_navigate`를 app shell에 둔다.
+- **App shell tools**: 특정 page에 속하지 않는 tool은 짧은 동사구로 이름을 짓는다. FR-4073이 `bai_whoami`, `bai_get_current_page`, `bai_navigate`를 app shell에 두고, #11476이 `bai_list_images`를 더한다. 이 tool은 현재 project가 session에 쓸 수 있는 이미지를 tool이 불릴 때만 `scopedImagesV2`로 읽는다(scope: 다른 이미지 선택기처럼 현재 domain, 현재 project, public registry를 OR로 묶는다, ALIVE 이미지, launcher처럼 private 이미지와 다른 사용자가 session에서 commit한 이미지는 제외). 각 이미지는 `bai_prepare_session`이 받는 `registry/namespace:tag@architecture` 형식과 함께 열 수 있는 app(`ai.backend.service-ports`), tag의 version, 지원 accelerator, resource limit을 담는다. ImageV2에는 agent에 설치되었는지를 나타내는 field가 없어서(#10300), launcher의 이미지 선택기와 달리 아직 어느 agent도 받지 않은 이미지도 목록에 들어간다.
 - **Pending**: page가 새 page나 filter를 아직 불러오는 동안 화면의 행은 이전 결과다. 그동안 `bai_list_visible_<noun>`, `bai_get_<noun>_filter`, `bai_get_current_<noun>`의 결과에는 `pending: true`가 붙고, agent는 다시 부른다. page가 넘기는 값만으로는 부족하다. 같은 page 안의 `bai_navigate` 뒤에는 router의 search가 먼저 바뀌고, page의 URL 상태와 `useDeferredValue`는 아직 이전 view에 머물 수 있다. 그래서 `usePageReadTools`는 `window.location.search`가 행을 그린 search와 다를 때, 또는 URL에 있는 param이 page가 그린 view 상태와 다를 때(`viewLagsUrl`)도 `pending`을 붙인다. Users와 Credentials page는 같은 view를 새로 고치는 동안에도 `pending`을 보고하므로, `pending`은 다시 부르라는 뜻이지 view가 바뀌었다는 뜻이 아니다.
 - **Unique names**: tool 작성자는 같은 이름의 tool이 두 component에서 동시에 mount되지 않도록 등록 위치를 고른다. 브라우저가 중복 이름을 거절하면 `useWebMCPTool`은 `useBAILogger`로 경고만 남긴다. 이름에 project나 tab을 넣어 중복을 피하지 않는다.
 
@@ -96,6 +96,7 @@ flowchart LR
 - **Secrets stay out of the link**: `webui_url`은 form 값을 평문으로 싣고 채팅과 browser 기록을 거쳐 간다. 그래서 사람이 쓴 text를 받는 입력(`startupCommand` 등)의 설명은 비밀값을 넣지 말라고 적고, 비밀값은 사용자가 launcher의 환경 변수에 직접 넣게 한다. launcher도 사람이 입력한 form을 같은 방식으로 URL에 동기화하므로, 이 경고는 새 노출 경로가 아니라 그 link가 채팅으로 건너간다는 점에 대한 것이다.
 - **Next step**: `nextStep`은 결과로 무엇을 할지 말한다. `rejected`가 있으면 필드를 고쳐 다시 부르거나 적용되지 않은 값을 사용자에게 알리라고 하고, link를 넘기라고 하지 않는다. `rejected`에 image가 있으면 form은 이미 launcher가 고른 다른 image로 바뀐 상태이므로 이 문구가 그 사실도 함께 말한다.
 - **No extra data**: tool은 자기를 등록한 component가 화면에 그리는 data만 돌려준다. 권한 때문에 화면에 없는 field를 tool을 위해 더 가져오지 않는다.
+- **Catalog lookups**: 예외는 하나다. 사용자가 WebUI 어딘가에서 이미 고를 수 있는 목록을, tool이 불릴 때 읽기 전용으로 조회하는 경우다. 이 목록은 tool의 component가 화면에 그리지 않아도 된다. `bai_list_images`가 이렇게 session launcher의 이미지 선택지를 돌려주므로 agent는 이미지 이름을 추측하지 않는다. 이런 조회는 그 화면이 보여 주는 선택지를 읽되(그에 맞는 최신 query로 읽으므로, 그 query에 대응하는 filter가 없으면 목록이 조금 다를 수 있다), 그 화면이 사용자에게 보이지 않는 field는 돌려주지 않는다. 민감할 수 있는 data(다른 사용자, credential, secret, quota)는 이 예외에 들지 않으며, 그런 data와 모든 mutation은 위 규칙을 따른다.
 - **No login by URL**: `bai_navigate`는 `sToken`이나 `stoken` parameter가 붙은 경로를 거절한다(`path_not_allowed`). 이 parameter는 도착하는 것만으로 login을 시작하기 때문이다.
 
 ### 5. tool은 입력을 스스로 검사한다
