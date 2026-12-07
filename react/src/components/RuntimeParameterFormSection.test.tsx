@@ -129,6 +129,7 @@ describe('RuntimeParameterFormSection search', () => {
     renderSection();
     await userEvent.type(searchBox(), 'gpu');
     expect(screen.getByLabelText('Model Path')).toBeVisible();
+    expect(screen.getByLabelText('Max Model Length')).not.toBeVisible();
   });
 
   it('shows the no-match message even when touched rows stay visible', async () => {

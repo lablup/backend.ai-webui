@@ -362,7 +362,7 @@ const RuntimeParameterFormSection: React.FC<
           // Enter must not submit the form, and Escape clears the search
           // instead of closing the enclosing modal.
           if (e.key === 'Enter') e.preventDefault();
-          if (e.key === 'Escape' && searchKeyword) {
+          if (e.key === 'Escape' && isSearching && !e.nativeEvent.isComposing) {
             e.preventDefault();
             e.stopPropagation();
             clearSearch();
@@ -398,7 +398,7 @@ const RuntimeParameterFormSection: React.FC<
             align="stretch"
             gap="xs"
             style={{
-              display: isShown ? undefined : 'none',
+              display: isShown ? 'flex' : 'none',
               marginTop: isSearching ? 'var(--spacing-4)' : undefined,
             }}
           >
@@ -446,7 +446,7 @@ const ParameterGroupContent: React.FC<ParameterGroupContentProps> = ({
           ref={(element) => registerRow(param.key, element)}
           direction="column"
           align="stretch"
-          style={{ display: isParamVisible(param) ? undefined : 'none' }}
+          style={{ display: isParamVisible(param) ? 'flex' : 'none' }}
           onFocusCapture={() => onParamFocus?.(param.key)}
         >
           <ParameterControl
