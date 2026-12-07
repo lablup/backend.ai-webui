@@ -115,17 +115,31 @@ export async function servePluginPages(
           const response = await originalFetch(input, init);
           if (!response.ok) return response;
           const text = await response.clone().text();
-          const named = /^\s*apiDomainName\s*=\s*["']?([^"'\s#]+)/m.exec(text);
+          // Only `[general]` counts, as the app reads `general.apiDomainName`.
+          const header = /^[ \t]*\[general\][ \t]*$/m.exec(text);
+          const start = header ? header.index + header[0].length : -1;
+          const rest = header ? text.slice(start) : "";
+          const next = rest.search(/^[ \t]*\[/m);
+          const general = next >= 0 ? rest.slice(0, next) : rest;
+          const line = /^[ \t]*apiDomainName[ \t]*=(.*)$/m.exec(general);
+          const named = line?.[1]
+            .replace(/#.*$/, "")
+            .trim()
+            .replace(/^["']|["']$/g, "")
+            .trim();
           if (named) {
-            w.__e2eAgentPluginDomain = named[1];
+            w.__e2eAgentPluginDomain = named;
             return response;
           }
-          const served = /^\s*\[general\]\s*$/m.test(text)
-            ? text.replace(
-                /^(\s*\[general\]\s*)$/m,
-                `$1\napiDomainName = ${JSON.stringify(domain)}`,
-              )
-            : `[general]\napiDomainName = ${JSON.stringify(domain)}\n${text}`;
+          const domainLine = `apiDomainName = ${JSON.stringify(domain)}`;
+          const served = !header
+            ? `[general]\n${domainLine}\n${text}`
+            : line
+              ? // An empty value is replaced, never repeated (a duplicate key does not parse).
+                text.slice(0, start + line.index) +
+                domainLine +
+                text.slice(start + line.index + line[0].length)
+              : text.slice(0, start) + `\n${domainLine}` + text.slice(start);
           return new Response(served, {
             status: response.status,
             statusText: response.statusText,
