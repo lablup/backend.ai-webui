@@ -30,6 +30,7 @@ import {
 } from '../hooks/useRouteScope';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { useWebUIMenuItems } from '../hooks/useWebUIMenuItems';
+import WebMCPImageListTool from './WebMCPImageListTool';
 import {
   useBAIWebMCPActive,
   useWebMCPTool,
@@ -297,7 +298,7 @@ const WebMCPGlobalToolsRegistrar: React.FC = () => {
     }),
   );
 
-  return null;
+  return <WebMCPImageListTool />;
 };
 
 /** The app-shell WebMCP tools (ADR 0025). Mount inside a Suspense boundary: it waits for login. */
