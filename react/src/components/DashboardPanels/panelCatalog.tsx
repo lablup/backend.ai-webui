@@ -609,6 +609,11 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     },
     kind: 'custom',
     Component: NodeGpuUtilizationPanel,
+    detailLink: listLink(
+      'deployments',
+      { admin: 'webui.menu.PrometheusPreset' },
+      { tab: 'prometheus-preset' },
+    ),
     defaultSize: size(4, 3),
     minSize: size(2, 3),
     settings: ['range'],

@@ -6,7 +6,6 @@ import type { NodeGpuUtilizationPanelPresetsQuery } from '../../../__generated__
 import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
-import { useProjectPath } from '../../../hooks/useRouteScope';
 import PrometheusQueryPresetEditorModal from '../../PrometheusQueryPresetEditorModal';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
@@ -36,7 +35,6 @@ import {
 } from '@lablup/ui-common/lab';
 import {
   BAIFlex,
-  BAILink,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useUpdatableState,
@@ -230,7 +228,6 @@ const NodeGpuUtilization: React.FC<{
 }> = ({ timeRange, label, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const buildPath = useProjectPath();
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   // A created preset is a new list member, so the preset list refetches.
@@ -267,7 +264,7 @@ const NodeGpuUtilization: React.FC<{
     ),
   );
   if (!preset) {
-    // Only a superadmin can open the Prometheus Preset page.
+    // Only a superadmin can create a preset.
     return isSuperAdmin ? (
       <>
         <GpuUtilizationEmpty
@@ -275,19 +272,12 @@ const NodeGpuUtilization: React.FC<{
             metric: GPU_UTIL_METRIC,
           })}
           actions={
-            <>
-              <Button
-                size="sm"
-                icon={<Plus size="1em" />}
-                label={t('prometheusQueryPreset.CreatePreset')}
-                onClick={() => setIsCreateOpen(true)}
-              />
-              <BAILink
-                to={`${buildPath('deployments', { scope: 'admin' })}?tab=prometheus-preset`}
-              >
-                {t('webui.menu.PrometheusPreset')}
-              </BAILink>
-            </>
+            <Button
+              size="sm"
+              icon={<Plus size="1em" />}
+              label={t('prometheusQueryPreset.CreatePreset')}
+              onClick={() => setIsCreateOpen(true)}
+            />
           }
         />
         <BAIUnmountAfterClose>
