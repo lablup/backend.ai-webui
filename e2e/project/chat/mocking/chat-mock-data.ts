@@ -107,8 +107,8 @@ export function deploymentSelectQueryMockResponse() {
       },
     ],
   };
-  // A superadmin's select reads adminDeployments, everyone else's myDeployments.
-  return { myDeployments: deployments, adminDeployments: deployments };
+  // A superadmin's select reads scopedDeployments, everyone else's myDeployments.
+  return { myDeployments: deployments, scopedDeployments: deployments };
 }
 
 /**
@@ -136,8 +136,8 @@ export function deploymentSelectQueryTwoEndpointsMockResponse() {
       },
     ],
   };
-  // A superadmin's select reads adminDeployments, everyone else's myDeployments.
-  return { myDeployments: deployments, adminDeployments: deployments };
+  // A superadmin's select reads scopedDeployments, everyone else's myDeployments.
+  return { myDeployments: deployments, scopedDeployments: deployments };
 }
 
 /**

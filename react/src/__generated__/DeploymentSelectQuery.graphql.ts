@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e98356bedd92dfca0530508ba904d59f>>
+ * @generated SignedSource<<e4eadd070a7ce0407690f546ba2c1133>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -148,14 +148,23 @@ export type ScalingStateFilter = {
   notEquals?: ScalingState | null | undefined;
   notIn?: ReadonlyArray<ScalingState> | null | undefined;
 };
+export type DeploymentSearchScope = {
+  domain?: ReadonlyArray<UUIDScope> | null | undefined;
+  project?: ReadonlyArray<UUIDScope> | null | undefined;
+  user?: ReadonlyArray<UUIDScope> | null | undefined;
+};
+export type UUIDScope = {
+  value: string;
+};
 export type DeploymentSelectQuery$variables = {
   filter?: DeploymentFilter | null | undefined;
-  isSuperAdmin: boolean;
   limit: number;
   offset: number;
+  scope: DeploymentSearchScope;
+  useScope: boolean;
 };
 export type DeploymentSelectQuery$data = {
-  readonly adminDeployments?: {
+  readonly myDeployments?: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -167,7 +176,7 @@ export type DeploymentSelectQuery$data = {
       };
     }>;
   } | null | undefined;
-  readonly myDeployments?: {
+  readonly scopedDeployments?: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -194,36 +203,39 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "isSuperAdmin"
+  "name": "limit"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "offset"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "scope"
 },
-v4 = [
-  {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
-  {
-    "kind": "Variable",
-    "name": "limit",
-    "variableName": "limit"
-  },
-  {
-    "kind": "Variable",
-    "name": "offset",
-    "variableName": "offset"
-  }
-],
-v5 = [
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "useScope"
+},
+v5 = {
+  "kind": "Variable",
+  "name": "filter",
+  "variableName": "filter"
+},
+v6 = {
+  "kind": "Variable",
+  "name": "limit",
+  "variableName": "limit"
+},
+v7 = {
+  "kind": "Variable",
+  "name": "offset",
+  "variableName": "offset"
+},
+v8 = [
   {
     "alias": null,
     "args": null,
@@ -286,37 +298,50 @@ v5 = [
     "storageKey": null
   }
 ],
-v6 = [
+v9 = [
   {
-    "condition": "isSuperAdmin",
+    "condition": "useScope",
     "kind": "Condition",
     "passingValue": false,
     "selections": [
       {
         "alias": null,
-        "args": (v4/*: any*/),
+        "args": [
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v7/*: any*/)
+        ],
         "concreteType": "ModelDeploymentConnection",
         "kind": "LinkedField",
         "name": "myDeployments",
         "plural": false,
-        "selections": (v5/*: any*/),
+        "selections": (v8/*: any*/),
         "storageKey": null
       }
     ]
   },
   {
-    "condition": "isSuperAdmin",
+    "condition": "useScope",
     "kind": "Condition",
     "passingValue": true,
     "selections": [
       {
         "alias": null,
-        "args": (v4/*: any*/),
+        "args": [
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v7/*: any*/),
+          {
+            "kind": "Variable",
+            "name": "scope",
+            "variableName": "scope"
+          }
+        ],
         "concreteType": "ModelDeploymentConnection",
         "kind": "LinkedField",
-        "name": "adminDeployments",
+        "name": "scopedDeployments",
         "plural": false,
-        "selections": (v5/*: any*/),
+        "selections": (v8/*: any*/),
         "storageKey": null
       }
     ]
@@ -328,38 +353,40 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "DeploymentSelectQuery",
-    "selections": (v6/*: any*/),
+    "selections": (v9/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v3/*: any*/),
       (v2/*: any*/),
+      (v1/*: any*/),
       (v0/*: any*/),
-      (v1/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/)
     ],
     "kind": "Operation",
     "name": "DeploymentSelectQuery",
-    "selections": (v6/*: any*/)
+    "selections": (v9/*: any*/)
   },
   "params": {
-    "cacheID": "3cec7e79b2e4945595e789beb9901760",
+    "cacheID": "60ba186342226b21ea1df2f214951bbd",
     "id": null,
     "metadata": {},
     "name": "DeploymentSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n  $isSuperAdmin: Boolean!\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) @skip(if: $isSuperAdmin) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n  adminDeployments(offset: $offset, limit: $limit, filter: $filter) @include(if: $isSuperAdmin) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n  $scope: DeploymentSearchScope!\n  $useScope: Boolean!\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) @skip(if: $useScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n  scopedDeployments(scope: $scope, offset: $offset, limit: $limit, filter: $filter) @include(if: $useScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a0daf1b2f07943c1d8d280344c0b735b";
+(node as any).hash = "bce8dc68ebb1e50d9e4dea929dd736b9";
 
 export default node;

@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatPageQuery } from '../../__generated__/ChatPageQuery.graphql';
+import type { DeploymentSearchScope } from '../../__generated__/DeploymentSelectQuery.graphql';
 import ChatCard from '../../components/Chat/ChatCard';
 import {
   generateChatId,
@@ -16,7 +17,11 @@ import {
 } from '../../components/Chat/ChatModel';
 import { chatDeploymentFilter } from '../../components/Chat/chatDeploymentFilter';
 import WebUINavigate from '../../components/WebUINavigate';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import {
+  useCurrentDomain,
+  useSuspendedBackendaiClient,
+  useWebUINavigate,
+} from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
@@ -312,6 +317,15 @@ const PureChatPage = ({ id }: { id: string }) => {
   const { t } = useTranslation();
   // Page-level ambient narrowing (ADR 0001): chat lists the current project's deployments.
   const project = toProjectContext(useCurrentProjectValue());
+  // A superadmin may pick any deployment of the current domain (ADR 0012 scope).
+  const baiClient = useSuspendedBackendaiClient();
+  const currentDomain = useCurrentDomain();
+  const deploymentScope: DeploymentSearchScope | null =
+    baiClient.is_superadmin &&
+    currentDomain.id &&
+    baiClient.isManagerVersionCompatibleWith('26.9.0a4')
+      ? { domain: [{ value: currentDomain.id }] }
+      : null;
   const defaultDeploymentId = useDefaultDeploymentId(project);
   const provider = useChatProviderData(defaultDeploymentId);
   const [openHistory, setOpenHistory] = useState(false);
@@ -438,6 +452,7 @@ const PureChatPage = ({ id }: { id: string }) => {
                       <ChatCard
                         key={chatData.id}
                         project={project}
+                        deploymentScope={deploymentScope}
                         chat={chatData}
                         onUpdateChat={(newChatProperties) => {
                           updateChatData(chatData.id, newChatProperties);

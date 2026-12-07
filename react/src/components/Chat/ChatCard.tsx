@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
+import type { DeploymentSearchScope } from '../../__generated__/DeploymentSelectQuery.graphql';
 import { App } from '../../app-shim';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
@@ -55,6 +56,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // is hand-composed; callers pass only `style`.
 interface ChatCardProps {
   project: ProjectContextOrNull;
+  deploymentScope?: DeploymentSearchScope | null;
   style?: React.CSSProperties;
   chat: ChatData;
   onUpdateChat?: (partialChat: DeepPartial<ChatData>) => void;
@@ -189,6 +191,7 @@ function createBaseURL(
 
 const PureChatCard: React.FC<ChatCardProps> = ({
   project,
+  deploymentScope,
   chat,
   onUpdateChat,
   closable,
@@ -497,6 +500,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       >
         <ChatHeader
           project={project}
+          deploymentScope={deploymentScope}
           // model
           models={models}
           modelId={modelId}

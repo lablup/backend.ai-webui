@@ -30,18 +30,16 @@
   - P26-7 antd's `notFoundContent={<BAISkeleton variant="input".../>}`
     first-load placeholder is dropped — shared "No results" text instead.
 */
-import { DeploymentSelectQuery } from '../../__generated__/DeploymentSelectQuery.graphql';
+import {
+  DeploymentSelectQuery,
+  type DeploymentSearchScope,
+} from '../../__generated__/DeploymentSelectQuery.graphql';
 import { DeploymentSelectValueQuery } from '../../__generated__/DeploymentSelectValueQuery.graphql';
 import { App } from '../../app-shim';
 import { buildPath } from '../../helper/pathBuilder';
-import {
-  useCurrentDomainValue,
-  useSuspendedBackendaiClient,
-  useWebUINavigate,
-} from '../../hooks';
-import { useCurrentUserRole } from '../../hooks/backendai';
+import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
+import { useProjectPath } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
 import { chatDeploymentFilter } from './chatDeploymentFilter';
@@ -79,11 +77,13 @@ export interface DeploymentSelectProps extends Omit<
   | 'isLabelHidden'
   | 'placeholder'
 > {
-  /**
-   * Lists only this project's deployments; `null` applies no project filter.
-   * A superadmin always lists every deployment of the current domain.
-   */
+  /** Lists only this project's deployments; `null` applies no project filter. */
   project: ProjectContextOrNull;
+  /**
+   * When set, lists every deployment in this scope (ADR 0012) instead of the
+   * user's own deployments in `project`.
+   */
+  scope?: DeploymentSearchScope | null;
   /** Plain key, as the antd `DeploymentSelect` exposes. */
   value?: string;
   onChange?: (value: string | undefined) => void;
@@ -97,8 +97,12 @@ export interface DeploymentSelectProps extends Omit<
 
 export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
 
+const deploymentConnection = (result: DeploymentSelectQuery['response']) =>
+  result.scopedDeployments ?? result.myDeployments;
+
 const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   project,
+  scope,
   fetchKey,
   showDetailPageButton: showInfoButton,
   isLoading,
@@ -109,8 +113,6 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-  const isSuperAdmin = useCurrentUserRole() === 'superadmin';
-  const currentDomain = useCurrentDomainValue();
 
   const [controllableValue, setControllableValue] = useControllableValue<
     string | undefined
@@ -133,9 +135,11 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const nameFilter = deferredSearchStr
     ? { name: { iContains: deferredSearchStr } }
     : undefined;
-  const deploymentFilter = isSuperAdmin
-    ? chatDeploymentFilter(baiClient, null, nameFilter, currentDomain)
-    : chatDeploymentFilter(baiClient, project?.id, nameFilter);
+  const deploymentFilter = chatDeploymentFilter(
+    baiClient,
+    scope ? null : project?.id,
+    nameFilter,
+  );
 
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
@@ -160,72 +164,75 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       },
     );
 
-  const {
-    paginationData,
-    result: { myDeployments, adminDeployments },
-    loadNext,
-    isLoadingNext,
-  } = useLazyPaginatedQuery<
-    DeploymentSelectQuery,
-    NonNullable<
+  const { paginationData, result, loadNext, isLoadingNext } =
+    useLazyPaginatedQuery<
+      DeploymentSelectQuery,
       NonNullable<
-        DeploymentSelectQuery['response']['myDeployments']
-      >['edges'][number]
-    >['node']
-  >(
-    graphql`
-      query DeploymentSelectQuery(
-        $offset: Int!
-        $limit: Int!
-        $filter: DeploymentFilter
-        $isSuperAdmin: Boolean!
-      ) {
-        myDeployments(offset: $offset, limit: $limit, filter: $filter)
-          @skip(if: $isSuperAdmin) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              metadata {
-                name
+        NonNullable<
+          DeploymentSelectQuery['response']['myDeployments']
+        >['edges'][number]
+      >['node']
+    >(
+      graphql`
+        query DeploymentSelectQuery(
+          $offset: Int!
+          $limit: Int!
+          $filter: DeploymentFilter
+          $scope: DeploymentSearchScope!
+          $useScope: Boolean!
+        ) {
+          myDeployments(offset: $offset, limit: $limit, filter: $filter)
+            @skip(if: $useScope) {
+            count
+            edges {
+              node {
+                id
+                entityId
+                metadata {
+                  name
+                }
+              }
+            }
+          }
+          scopedDeployments(
+            scope: $scope
+            offset: $offset
+            limit: $limit
+            filter: $filter
+          ) @include(if: $useScope) {
+            count
+            edges {
+              node {
+                id
+                entityId
+                metadata {
+                  name
+                }
               }
             }
           }
         }
-        adminDeployments(offset: $offset, limit: $limit, filter: $filter)
-          @include(if: $isSuperAdmin) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              metadata {
-                name
-              }
-            }
-          }
-        }
-      }
-    `,
-    { limit: 10 },
-    { filter: deploymentFilter, isSuperAdmin },
-    {
-      fetchKey,
-      fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
-    },
-    {
-      getTotal: (result) =>
-        (result.adminDeployments ?? result.myDeployments)?.count,
-      getItem: (result) =>
-        (result.adminDeployments ?? result.myDeployments)?.edges?.map(
-          (edge) => edge?.node,
-        ),
-      getId: (node) => node?.entityId,
-    },
-  );
+      `,
+      { limit: 10 },
+      {
+        filter: deploymentFilter,
+        // A skipped field still needs a valid value for its non-null variable.
+        scope: scope ?? { domain: [] },
+        useScope: !!scope,
+      },
+      {
+        fetchKey,
+        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
+      },
+      {
+        getTotal: (result) => deploymentConnection(result)?.count,
+        getItem: (result) =>
+          deploymentConnection(result)?.edges?.map((edge) => edge?.node),
+        getId: (node) => node?.entityId,
+      },
+    );
 
-  const total = (adminDeployments ?? myDeployments)?.count ?? undefined;
+  const total = deploymentConnection(result)?.count ?? undefined;
   const options: Array<BAIComplexSelectOption> = _.compact(
     _.map(paginationData, (node) => {
       const value = node?.entityId;
@@ -249,12 +256,11 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
-  const routeScope = useRouteScope();
   const { modal } = App.useApp();
 
   const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
   const isDifferentProject =
-    !!targetProjectId && !!project?.id && targetProjectId !== project.id;
+    !!targetProjectId && targetProjectId !== project?.id;
 
   const { accessibleProjects } = useAccessibleProjects();
   const targetProject = isDifferentProject
@@ -263,12 +269,9 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
-    // The admin detail page is project-agnostic; it also serves a superadmin's
-    // pick from a project they are not a member of.
-    if (
-      routeScope === 'admin' ||
-      (isSuperAdmin && isDifferentProject && !targetProject?.name)
-    ) {
+    // A scoped pick may sit in a project the user cannot enter; the admin
+    // detail page is project-agnostic.
+    if (scope && isDifferentProject && !targetProject?.name) {
       webuiNavigate(buildPath('admin', `deployments/${controllableValue}`));
       return;
     }

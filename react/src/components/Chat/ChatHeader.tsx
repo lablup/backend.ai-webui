@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatHeader_Deployment$key } from '../../__generated__/ChatHeader_Deployment.graphql';
+import type { DeploymentSearchScope } from '../../__generated__/DeploymentSelectQuery.graphql';
 import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -66,6 +67,7 @@ const SyncSwitch: React.FC<SyncSwitchProps> = ({ sync, onClick }) => {
 
 interface ChatHeaderProps {
   project: ProjectContextOrNull;
+  deploymentScope?: DeploymentSearchScope | null;
   showCompareMenuItem?: boolean;
   closable?: boolean;
   cloneable?: boolean;
@@ -95,6 +97,7 @@ interface ChatHeaderProps {
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
   project,
+  deploymentScope,
   showCompareMenuItem,
   closable,
   cloneable,
@@ -226,6 +229,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         {!agentBinding?.endpoint_url && (
           <DeploymentSelect
             project={project}
+            scope={deploymentScope}
             fetchKey={fetchKey}
             isLoading={isPendingDeploymentTransition}
             onChange={(id) => {
