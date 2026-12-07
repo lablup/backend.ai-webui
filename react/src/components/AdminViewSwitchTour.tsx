@@ -11,9 +11,17 @@ import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { TourStep } from '@lablup/ui-common/lab';
 import { BAIModal } from 'backend.ai-ui';
+import { atom, useAtom } from 'jotai';
 import { CircleUserRound, LogIn } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+// Kept for the page's lifetime: the stored flag is rolled back when saving the
+// account settings fails, and a dismissed tour must not reopen then (#11772).
+const dismissedToursAtom = atom<{ admin: boolean; user: boolean }>({
+  admin: false,
+  user: false,
+});
 
 /**
  * Shows a superadmin, once each, where the user menu switches between the
@@ -31,11 +39,18 @@ const AdminViewSwitchTour: React.FC = () => {
   // The admin tour opens with a target-less intro, which a TourStep cannot
   // render (it anchors a Popover), so that step is a modal.
   const [isIntroDone, setIsIntroDone] = useState(false);
+  const [dismissedTours, setDismissedTours] = useAtom(dismissedToursAtom);
 
   const isAdminTour =
-    isSuperAdmin && scope === 'admin' && !hasOpenedBackToUserView;
+    isSuperAdmin &&
+    scope === 'admin' &&
+    !hasOpenedBackToUserView &&
+    !dismissedTours.admin;
   const isUserTour =
-    isSuperAdmin && scope === 'project' && !hasOpenedBackToAdminSettings;
+    isSuperAdmin &&
+    scope === 'project' &&
+    !hasOpenedBackToAdminSettings &&
+    !dismissedTours.user;
   const isIntroShown = isAdminTour && !isIntroDone;
   const isSpotlightActive = (isAdminTour && isIntroDone) || isUserTour;
 
@@ -45,8 +60,10 @@ const AdminViewSwitchTour: React.FC = () => {
 
   const dismiss = () => {
     if (isAdminTour) {
+      setDismissedTours((prev) => ({ ...prev, admin: true }));
       setHasOpenedBackToUserView(true);
     } else {
+      setDismissedTours((prev) => ({ ...prev, user: true }));
       setHasOpenedBackToAdminSettings(true);
     }
   };
