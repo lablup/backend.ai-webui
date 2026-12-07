@@ -58,6 +58,11 @@ const styles = stylex.create({
   optionHighlighted: {
     backgroundColor: colorVars['--color-overlay-hover'],
   },
+  verticalRule: {
+    width: '1px',
+    marginBlock: spacingVars['--spacing-1'],
+    backgroundColor: colorVars['--color-border'],
+  },
   optionBody: {
     flex: 1,
     minWidth: 0,
@@ -278,18 +283,19 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
               />
             ) : null}
           </BAIFlex>
-          {/* Second line: the description, with the default at its right. */}
+          {/* Second line: the description, then the default after a rule. */}
           {param.description || defaultText ? (
-            <BAIFlex gap="sm" justify="between" align="start">
-              <BAIText type="secondary" size="sm">
-                {param.description}
-              </BAIText>
+            <BAIFlex gap="xs" align="stretch" wrap="wrap">
+              {param.description ? (
+                <BAIText type="secondary" size="sm">
+                  {param.description}
+                </BAIText>
+              ) : null}
+              {param.description && defaultText ? (
+                <span aria-hidden {...stylex.props(styles.verticalRule)} />
+              ) : null}
               {defaultText ? (
-                <BAIText
-                  type="secondary"
-                  size="sm"
-                  style={{ flex: 'none', whiteSpace: 'nowrap' }}
-                >
+                <BAIText type="secondary" size="sm">
                   {defaultText}
                 </BAIText>
               ) : null}
