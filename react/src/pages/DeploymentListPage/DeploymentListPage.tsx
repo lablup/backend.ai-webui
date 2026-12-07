@@ -347,13 +347,8 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
               'currentRevisionNumber',
               'createdAt',
             ]);
-            return base
-              .filter((col) => allowedKeys.includes(col.key as string))
-              .sort(
-                (a, b) =>
-                  allowedKeys.indexOf(a.key as string) -
-                  allowedKeys.indexOf(b.key as string),
-              )
+            return allowedKeys
+              .flatMap((key) => base.filter((col) => col.key === key))
               .map((col) => {
                 let next = col;
                 if (col.key === 'name') {
