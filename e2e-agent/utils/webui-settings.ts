@@ -117,18 +117,23 @@ export function readUserSetting(browser: Browser, name: string) {
 
 /**
  * Stores account settings of the signed-in user, keeping the others; null
- * removes a setting.
+ * removes a setting. A name listed in `onlyIf` is written only while its
+ * stored value still equals that value, so a restore never undoes a change
+ * another run made after this one.
  */
 export function writeUserSettings(
   browser: Browser,
   values: Record<string, JsonValue>,
+  onlyIf: Record<string, JsonValue> = {},
 ) {
   return browser.evaluate(
     async ({
       values,
+      onlyIf,
       query,
     }: {
       values: Record<string, JsonValue>;
+      onlyIf: Record<string, JsonValue>;
       query: string;
     }) => {
       const client = (globalThis as any).backendaiclient;
@@ -136,10 +141,20 @@ export function writeUserSettings(
       const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
       const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
       const settings = { ...(config?.settings ?? {}) };
+      const written: string[] = [];
       for (const [name, value] of Object.entries(values)) {
+        if (
+          name in onlyIf &&
+          JSON.stringify(settings[name] ?? null) !==
+            JSON.stringify(onlyIf[name])
+        ) {
+          continue;
+        }
         if (value === null) delete settings[name];
         else settings[name] = value;
+        written.push(name);
       }
+      if (written.length === 0) return written;
       await client.query(
         `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
           myAtomicBulkUpsertAppConfigFragments(input: $input) { items { id } }
@@ -152,8 +167,8 @@ export function writeUserSettings(
           },
         },
       );
-      return null;
+      return written;
     },
-    { values, query: USER_CONFIG_QUERY },
+    { values, onlyIf, query: USER_CONFIG_QUERY },
   );
 }

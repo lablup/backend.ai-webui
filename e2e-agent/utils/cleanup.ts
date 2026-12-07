@@ -135,7 +135,10 @@ export const test = base.extend<{
   vfoldersToCleanup: string[];
   projectsToCleanup: string[];
   deploymentsToCleanup: string[];
-  userSettingsToRestore: Record<string, JsonValue>;
+  userSettingsToRestore: Record<
+    string,
+    { value: JsonValue; ifStill: JsonValue }
+  >;
 }>({
   sessionsToCleanup: async ({ app, browser }, use) => {
     const names: string[] = [];
@@ -211,16 +214,23 @@ export const test = base.extend<{
       console.log(`[cleanup] ${name}: ${result}`);
     }
   },
-  // Account settings a flow changes on the shared account, put back to the
-  // values the test read before it changed them.
+  // Account settings a flow changes on the shared account: `value` (read
+  // before the change) goes back only while the setting still holds `ifStill`.
   userSettingsToRestore: async ({ app, browser }, use) => {
-    const values: Record<string, JsonValue> = {};
-    await use(values);
-    if (Object.keys(values).length === 0) return;
+    const entries: Record<string, { value: JsonValue; ifStill: JsonValue }> =
+      {};
+    await use(entries);
+    if (Object.keys(entries).length === 0) return;
+    const values = Object.fromEntries(
+      Object.entries(entries).map(([name, e]) => [name, e.value]),
+    );
+    const onlyIf = Object.fromEntries(
+      Object.entries(entries).map(([name, e]) => [name, e.ifStill]),
+    );
     try {
       await ensureClient(app, browser);
-      await writeUserSettings(browser, values);
-      console.log(`[cleanup] user settings restored: ${Object.keys(values)}`);
+      const written = await writeUserSettings(browser, values, onlyIf);
+      console.log(`[cleanup] user settings restored: ${written}`);
     } catch (e) {
       console.log(`[cleanup] could not restore user settings: ${e}`);
     }

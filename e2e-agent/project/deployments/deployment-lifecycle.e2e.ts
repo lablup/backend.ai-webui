@@ -590,8 +590,10 @@ test(
     deploymentsToCleanup.push(name);
     await openStartPage(app, screen, browser);
     // Choosing a mode is stored on the shared account; put it back after.
-    userSettingsToRestore.deploymentRevisionCreationMode =
-      await readUserSetting(browser, "deploymentRevisionCreationMode");
+    userSettingsToRestore.deploymentRevisionCreationMode = {
+      value: await readUserSetting(browser, "deploymentRevisionCreationMode"),
+      ifStill: "custom",
+    };
 
     await createByAgent(agent, screen, browser, name);
 
@@ -740,8 +742,10 @@ test(
     await overrideWebUISettings(browser, { showNonInstalledImages: true });
     await openStartPage(app, screen, browser);
     // Choosing a mode is stored on the shared account; put it back after.
-    userSettingsToRestore.deploymentRevisionCreationMode =
-      await readUserSetting(browser, "deploymentRevisionCreationMode");
+    userSettingsToRestore.deploymentRevisionCreationMode = {
+      value: await readUserSetting(browser, "deploymentRevisionCreationMode"),
+      ifStill: "custom",
+    };
     await createModelFolder(browser, folder);
     const command = "python3 /models/mock_openai_server.py";
     const params = { folder: unique(folder), command };
