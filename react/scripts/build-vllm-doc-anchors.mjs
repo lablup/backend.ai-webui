@@ -16,14 +16,12 @@ const OUT = resolve(
   '../src/helper/vllmServeDocAnchors.json',
 );
 
-const decode = (text) =>
-  text
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&para;|¶/g, '')
-    .trim();
+// Flags are read out of a heading's text nodes by pattern; nothing from the
+// page is sanitized or decoded, and anything else in it is ignored.
+const FLAG_RE = /--[A-Za-z][\w.-]*/g;
+const ANCHOR_RE = /^-[\w.-]+$/;
+const flagsIn = (headingHtml) =>
+  headingHtml.split(/<[^>]*>/).flatMap((text) => text.match(FLAG_RE) ?? []);
 
 const res = await fetch(DOCS_URL, { headers: { 'User-Agent': 'curl/8.4.0' } });
 if (!res.ok) throw new Error(`${DOCS_URL} answered ${res.status}`);
@@ -33,8 +31,9 @@ const anchors = new Map();
 for (const [, id, body] of html.matchAll(
   /<h\d[^>]*id="(-[^"]*)"[^>]*>([\s\S]*?)<\/h\d>/g,
 )) {
-  for (const flag of decode(body).split(/\s*,\s*/)) {
-    if (flag.startsWith('--') && !anchors.has(flag)) anchors.set(flag, id);
+  if (!ANCHOR_RE.test(id)) continue;
+  for (const flag of flagsIn(body)) {
+    if (!anchors.has(flag)) anchors.set(flag, id);
   }
 }
 if (anchors.size === 0) throw new Error('no flag headings found; page changed');
