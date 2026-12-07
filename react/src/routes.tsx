@@ -547,6 +547,22 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             },
           },
           {
+            path: 'chat/:id?',
+            Component: () => {
+              useSuspendedBackendaiClient();
+              return (
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <ChatPage />
+                </Suspense>
+              );
+            },
+            handle: {
+              scope: 'projectAdmin',
+              menuKey: 'admin-chat',
+              labelKey: 'webui.menu.Chat',
+            },
+          },
+          {
             path: 'session',
             Component: () => {
               useSuspendedBackendaiClient();
@@ -760,6 +776,22 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           menuKey: 'admin-dashboard',
           access: 'superadmin',
           labelKey: 'webui.menu.Dashboard',
+        },
+      },
+      {
+        path: 'chat/:id?',
+        Component: () => {
+          useSuspendedBackendaiClient();
+          return (
+            <Suspense fallback={<BAISkeleton rows={4} />}>
+              <ChatPage />
+            </Suspense>
+          );
+        },
+        handle: {
+          scope: 'admin',
+          menuKey: 'admin-chat',
+          labelKey: 'webui.menu.Chat',
         },
       },
       {

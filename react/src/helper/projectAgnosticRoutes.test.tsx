@@ -139,6 +139,7 @@ describe('PROJECT_AGNOSTIC_PATHNAME_REGEX (FR-3414)', () => {
     '/admin/deployments/deployment-presets/new',
     '/admin/data',
     '/admin/dashboard',
+    '/admin/chat',
     // FR-3414 widening — canonical shapes
     '/admin/users',
     // FR-3415 widening
@@ -194,6 +195,7 @@ describe('PROJECT_AGNOSTIC_PATHNAME_REGEX (FR-3414)', () => {
     // The project admin dashboard, and the legacy path that redirects there or
     // to `/admin/dashboard` by role.
     '/project/default/admin/dashboard',
+    '/project/default/admin/chat',
     '/admin-dashboard',
     '/admin', // bare admin root redirects; not a scoped surface itself
     '/administrator',

@@ -83,6 +83,7 @@ export const VALID_MENU_KEYS = [
   'reservoir',
   'admin-deployments',
   'admin-dashboard',
+  'admin-chat',
   'admin-data',
   'project-admin-users',
   'project-admin-deployments',
@@ -112,6 +113,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
   'admin-deployments',
   'admin-serving', // legacy redirect path; treat as admin so goBackPath is not polluted
   'admin-dashboard',
+  'admin-chat',
   'admin-data',
   'project-admin-users',
   'project-admin-deployments',
@@ -133,6 +135,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
 // pages remain visible only to superadmins.
 const PROJECT_ADMIN_PAGE_KEYS = [
   'admin-dashboard',
+  'admin-chat',
   'project-admin-users',
   'project-admin-deployments',
   'project-admin-session',
@@ -145,6 +148,7 @@ export const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
 // Project-admin keys a superadmin also sees, at the route `resolveMenuKeyScopeFeature` picks.
 const SUPERADMIN_SHARED_PAGE_KEY_SET: ReadonlySet<string> = new Set([
   'admin-dashboard',
+  'admin-chat',
 ]);
 
 // Legacy flat path for a menu key (the pre-scope-aware URL, e.g. `/session`,
@@ -344,6 +348,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     // Superadmins and the current project's admins only; not domain admins.
     (isSuperAdmin || isCurrentProjectAdmin) &&
       createAdminMenuItem('admin-dashboard', 'none'),
+    createAdminMenuItem('admin-chat', 'none'),
     // --- Operations group ---
     createAdminMenuItem('credential', 'admin-operations'),
     createAdminMenuItem('project-admin-users', 'admin-operations'),
