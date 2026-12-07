@@ -15,6 +15,7 @@ import { adminOnly } from "../../utils/admin-part";
 import { skipAdminViewSwitchTours } from "../../utils/admin-view-tours";
 import {
   changedMarker,
+  currentDomain,
   readSavedAnnouncement,
   readSavedSetting,
   readSavedSettings,
@@ -87,6 +88,18 @@ async function openSystemSettings(
       `${scope} ${key} starts unsaved`,
     ).toBeUndefined();
   }
+}
+
+/**
+ * Loads the app fresh, so what follows reads the saved document at start-up
+ * rather than the state the change pushed into the running page.
+ */
+async function reloadFromDocuments(app: App, screen: Screen, browser: Browser) {
+  await app.open("/admin/system-settings");
+  await expect(settingGroup(screen, "session")).toBeVisible({
+    timeout: 60_000,
+  });
+  expect(await pageWasKept(browser).catch(() => false)).toBe(false);
 }
 
 /** A plain-text marker that is gone once the page reloads. */
@@ -478,10 +491,13 @@ test(
       { domainConfigSnapshot, publicConfigSnapshot },
       [["domain", "maskUserInfo"]],
     );
-    // The server cannot be made to refuse a write: the upsert is answered
-    // with a GraphQL error instead.
+    // The server cannot be made to refuse a write: the page's upsert is
+    // answered with a GraphQL error. Only the app's own mutation matches, so
+    // the fixture's restore still reaches the server.
     await browser.route("**/admin/gql**", async (route) => {
-      if ((route.request.postData ?? "").includes("UpsertAppConfigFragments")) {
+      if (
+        (route.request.postData ?? "").includes("useAppConfigUpsertMutation")
+      ) {
         await route.fulfill({
           status: 200,
           json: { data: null, errors: [{ message: "e2e: saving refused" }] },
@@ -603,6 +619,8 @@ test(
       [
         ["domain", "enableInteractiveLoginAccountSwitch"],
         ["public", "maskUserInfo"],
+        ["domain", "maskUserInfo"],
+        ["public", "enableInteractiveLoginAccountSwitch"],
       ],
     );
     // `enableInteractiveLoginAccountSwitch` is a public key and
@@ -679,6 +697,9 @@ test(
     await expect
       .poll(() => saved(browser, "domain", "hideAgents"), { timeout: 15_000 })
       .toBe(false);
+
+    await markPage(browser);
+    await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
       'Switch to the user console (user menu, "Switch to User Console") and look for "Agent Summary" in the sidebar',
@@ -814,6 +835,9 @@ test(
       })
       .toBe(1);
 
+    await markPage(browser);
+    await reloadFromDocuments(app, screen, browser);
+
     await agent.act(
       'Switch to the user console (user menu, "Switch to User Console") and open the "Sessions" page from the side menu. Only navigate: the page content is checked afterwards',
     );
@@ -876,6 +900,9 @@ test(
       })
       .toBe(false);
 
+    await markPage(browser);
+    await reloadFromDocuments(app, screen, browser);
+
     await agent.act(
       'Open the user menu in the header and look for "Downloads"',
     );
@@ -912,6 +939,9 @@ test(
         timeout: 15_000,
       })
       .toBe(false);
+
+    await markPage(browser);
+    await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
       'Switch to the user console (user menu, "Switch to User Console") and open the "Data" page. Only navigate: the page content is checked afterwards',
@@ -968,10 +998,21 @@ test(
     const modal = screen
       .getByRole("dialog")
       .filter({ hasText: "Edit Announcement" });
-    const otherKeys = (config: Record<string, unknown>) =>
-      Object.fromEntries(
-        Object.entries(config).filter(([key]) => key !== "settings"),
-      );
+    const { name: domainName } = await currentDomain(browser);
+    // Everything but the settings the page owns: `settings` of the domain
+    // document, `<domain>.settings` of the public one.
+    const otherKeys = (
+      config: Record<string, unknown>,
+      scope: SettingsScope,
+    ) => {
+      const copy = structuredClone(config) as Record<string, any>;
+      if (scope === "domain") delete copy.settings;
+      else if (copy[domainName] && typeof copy[domainName] === "object") {
+        delete copy[domainName].settings;
+        if (Object.keys(copy[domainName]).length === 0) delete copy[domainName];
+      }
+      return copy;
+    };
 
     await agent.act(
       'Press "Edit Announcement", type {title} into "Title" and press "Publish"',
@@ -996,12 +1037,12 @@ test(
       .poll(() => readSavedAnnouncement(browser), { timeout: 15_000 })
       .toMatchObject({ title });
     const domainAfter = await readAppConfig(browser, domainBefore);
-    expect(otherKeys(domainAfter.config)).toEqual(
-      otherKeys(domainBefore.config),
+    expect(otherKeys(domainAfter.config, "domain")).toEqual(
+      otherKeys(domainBefore.config, "domain"),
     );
     const publicAfter = await readAppConfig(browser, publicBefore);
-    expect(otherKeys(publicAfter.config)).toEqual(
-      otherKeys(publicBefore.config),
+    expect(otherKeys(publicAfter.config, "public")).toEqual(
+      otherKeys(publicBefore.config, "public"),
     );
 
     await agent.act('Press "Edit Announcement" to open the announcement again');
@@ -1159,6 +1200,9 @@ test(
       })
       .toBe(true);
 
+    await markPage(browser);
+    await reloadFromDocuments(app, screen, browser);
+
     await agent.act(
       'Open user settings (user menu in the header, "Preferences") and look for the theme family row',
     );
@@ -1258,6 +1302,9 @@ test(
         timeout: 15_000,
       })
       .toBe(0);
+
+    await markPage(browser);
+    await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
       'Open the "Diagnostics" page from the side menu. Only navigate: the page content is checked afterwards',
