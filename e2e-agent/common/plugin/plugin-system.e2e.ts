@@ -5,8 +5,10 @@ import {
   type TestPlugin,
   loadedPluginPages,
   openedWindows,
+  pluginLoaderDone,
   recordWindowOpen,
   servePluginPages,
+  watchPluginLoader,
 } from "../../utils/plugin";
 import { overrideWebUISettings } from "../../utils/webui-settings";
 
@@ -157,6 +159,7 @@ test(
   "Admin cannot see extra plugin menu when plugin.page is not set",
   admin,
   async ({ app, agent, screen, browser }) => {
+    await watchPluginLoader(browser);
     await app.open("/start");
     await expect(screen.getByTestId("user-dropdown-button")).toBeVisible({
       timeout: 30_000,
@@ -169,8 +172,11 @@ test(
     );
     await expect(menuLink(screen, /Data$/)).toBeVisible();
     await expect(menuLink(screen, "Open Backend.AI")).toBeHidden();
-    // No plugin loaded: the loader never registered a page.
-    await expect.poll(() => loadedPluginPages(browser)).toBeNull();
+    // The loader finished without registering a page.
+    await expect
+      .poll(() => pluginLoaderDone(browser), { timeout: 30_000 })
+      .toBe(true);
+    expect(await loadedPluginPages(browser)).toBeNull();
   },
 );
 
@@ -184,7 +190,7 @@ test(
     await openStart(app, screen, browser, []);
 
     await agent.act(
-      'With a plugin page whose script cannot be loaded, look for it and for "Dashboard" in the side menu. Only "Dashboard" is expected there; the broken plugin being absent is not a failure Only read the screen: do not navigate, reload or click anything.',
+      'With a plugin page whose script cannot be loaded, look for it and for "Dashboard" in the side menu. Only "Dashboard" is expected there; the broken plugin being absent is not a failure. Only read the screen: do not navigate, reload or click anything.',
       slow,
     );
     await expect(menuLink(screen, /broken-plugin/)).toBeHidden();
@@ -242,7 +248,7 @@ test(
     await openStart(app, screen, browser, ["admin-test-plugin"]);
 
     await agent.act(
-      'With the "admin-test-plugin" plugin page configured, look for "Admin Tool" in the side menu. It is an admin plugin and expected to be absent for this user; that is not a failure Only read the screen: do not navigate, reload or click anything.',
+      'With the "admin-test-plugin" plugin page configured, look for "Admin Tool" in the side menu. It is an admin plugin and expected to be absent for this user; that is not a failure. Only read the screen: do not navigate, reload or click anything.',
       slow,
     );
     await expect(menuLink(screen, /Data$/)).toBeVisible();
@@ -264,7 +270,7 @@ test(
     await openStart(app, screen, browser, ["test-plugin"]);
 
     await agent.act(
-      'With "test-plugin" configured and also in the menu blocklist, look for "Open Backend.AI" in the side menu. The blocklist is expected to hide it; its absence is not a failure Only read the screen: do not navigate, reload or click anything.',
+      'With "test-plugin" configured and also in the menu blocklist, look for "Open Backend.AI" in the side menu. The blocklist is expected to hide it; its absence is not a failure. Only read the screen: do not navigate, reload or click anything.',
       slow,
     );
     await expect(menuLink(screen, /Data$/)).toBeVisible();
@@ -286,7 +292,7 @@ test(
     await openStart(app, screen, browser, ["test-plugin"]);
 
     await agent.act(
-      'With "test-plugin" configured and "chat" in the menu blocklist, look for "Open Backend.AI" and "Chat" in the side menu. "Chat" is expected to be hidden by the blocklist; that is not a failure Only read the screen: do not navigate, reload or click anything.',
+      'With "test-plugin" configured and "chat" in the menu blocklist, look for "Open Backend.AI" and "Chat" in the side menu. "Chat" is expected to be hidden by the blocklist; that is not a failure. Only read the screen: do not navigate, reload or click anything.',
       slow,
     );
     await expect(menuLink(screen, "Open Backend.AI")).toBeVisible();
@@ -328,7 +334,7 @@ test(
     await openStart(app, screen, browser, ["plugin-a"]);
 
     await agent.act(
-      'With "plugin-a" and a plugin whose script cannot be loaded configured, look for both in the side menu. Only "Plugin A" is expected there; the broken plugin being absent is not a failure Only read the screen: do not navigate, reload or click anything.',
+      'With "plugin-a" and a plugin whose script cannot be loaded configured, look for both in the side menu. Only "Plugin A" is expected there; the broken plugin being absent is not a failure. Only read the screen: do not navigate, reload or click anything.',
       slow,
     );
     await expect(menuLink(screen, "Plugin A")).toBeVisible();

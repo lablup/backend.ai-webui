@@ -115,7 +115,11 @@ export async function servePluginPages(
           const response = await originalFetch(input, init);
           if (!response.ok) return response;
           const text = await response.clone().text();
-          if (/^\s*apiDomainName\s*=/m.test(text)) return response;
+          const named = /^\s*apiDomainName\s*=\s*["']?([^"'\s#]+)/m.exec(text);
+          if (named) {
+            w.__e2eAgentPluginDomain = named[1];
+            return response;
+          }
           const served = /^\s*\[general\]\s*$/m.test(text)
             ? text.replace(
                 /^(\s*\[general\]\s*)$/m,
@@ -153,7 +157,12 @@ export async function servePluginPages(
           configs.push(entry);
         }
         entry.config ??= {};
-        for (const name of new Set([domain, ...Object.keys(entry.config)])) {
+        const domains = [
+          domain,
+          w.__e2eAgentPluginDomain,
+          ...Object.keys(entry.config),
+        ].filter(Boolean);
+        for (const name of new Set(domains)) {
           const slice = entry.config[name] ?? {};
           entry.config[name] = {
             ...slice,
@@ -214,3 +223,20 @@ export const openedWindows = (browser: Browser) =>
         ) as Array<{ url: string; target?: string }>,
     )
     .catch(() => []);
+
+/**
+ * Notes the plugin loader's `backend-ai-plugin-loaded` event, sent also when no
+ * plugin is configured, from the next navigation on.
+ */
+export const watchPluginLoader = (browser: Browser) =>
+  browser.addInitScript(() => {
+    document.addEventListener("backend-ai-plugin-loaded", () => {
+      (window as any).__e2eAgentPluginLoaderDone = true;
+    });
+  });
+
+/** Whether the loader finished on this page, as {@link watchPluginLoader} saw it. */
+export const pluginLoaderDone = (browser: Browser) =>
+  browser
+    .evaluate(() => (window as any).__e2eAgentPluginLoaderDone === true)
+    .catch(() => false);
