@@ -318,8 +318,8 @@ describe('RuntimeParameterFormSection', () => {
     );
 
     expect(
-      await screen.findByText("--model 'my model' --dtype half"),
-    ).toBeInTheDocument();
+      await screen.findByTestId('runtime-param-result-args'),
+    ).toHaveTextContent("--model 'my model' --dtype half");
   });
 
   it('shows environment variables apart from the arguments, one a line', async () => {
@@ -329,11 +329,15 @@ describe('RuntimeParameterFormSection', () => {
       'HF_TOKEN=abc --dtype half{Enter}',
     );
 
-    expect(await screen.findByText('--dtype half')).toBeInTheDocument();
     expect(
-      screen.getByText('modelService.RuntimeParamResultEnv'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('HF_TOKEN=abc')).toBeInTheDocument();
+      await screen.findByTestId('runtime-param-result-args'),
+    ).toHaveTextContent('--dtype half');
+    expect(
+      screen.getByTestId('runtime-param-result-args'),
+    ).not.toHaveTextContent('HF_TOKEN');
+    expect(screen.getByTestId('runtime-param-result-env')).toHaveTextContent(
+      'HF_TOKEN=abc',
+    );
   });
 
   it('shows what the added parameters amount to', async () => {
@@ -344,10 +348,10 @@ describe('RuntimeParameterFormSection', () => {
     );
 
     expect(
-      await screen.findByText(
-        '--max-model-len 4096 --dtype half --api-server-count 4',
-      ),
-    ).toBeInTheDocument();
+      await screen.findByTestId('runtime-param-result-args'),
+    ).toHaveTextContent(
+      '--max-model-len 4096 --dtype half --api-server-count 4',
+    );
   });
 
   it('keeps a custom value plain in its row and quotes it in the result', async () => {
@@ -365,8 +369,8 @@ describe('RuntimeParameterFormSection', () => {
       'abc 123',
     );
     expect(
-      await screen.findByText("--new-custom 'abc 123'"),
-    ).toBeInTheDocument();
+      await screen.findByTestId('runtime-param-result-args'),
+    ).toHaveTextContent("--new-custom 'abc 123'");
   });
 
   it('restores custom arguments from the stored extra-args string', async () => {

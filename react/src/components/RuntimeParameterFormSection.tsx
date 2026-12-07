@@ -28,6 +28,7 @@ import RuntimeParameterAddInput, {
 } from './RuntimeParameterAddInput';
 import './RuntimeParameterFormSection.css';
 import './collapsible-section.css';
+import { CodeBlock } from '@lablup/ui-common/CodeBlock';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Link } from '@lablup/ui-common/Link';
@@ -85,9 +86,6 @@ const styles = stylex.create({
   },
   result: {
     marginTop: spacingVars['--spacing-3'],
-    padding: spacingVars['--spacing-3'],
-    borderRadius: radiusVars['--radius-element'],
-    backgroundColor: colorVars['--color-background-muted'],
   },
 });
 
@@ -793,33 +791,31 @@ const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
   return (
     <>
       {args ? (
-        <div {...stylex.props(styles.result)}>
-          <BAIText type="secondary" size="sm">
-            {t('modelService.RuntimeParamResult')}
-          </BAIText>
-          <div>
-            <BAIText monospace copyable style={{ wordBreak: 'break-all' }}>
-              {args}
-            </BAIText>
-          </div>
-        </div>
+        <CodeBlock
+          code={args}
+          language="bash"
+          title={t('modelService.RuntimeParamResult')}
+          data-testid="runtime-param-result-args"
+          hasLanguageLabel={false}
+          isWrapped
+          size="sm"
+          width="100%"
+          xstyle={styles.result}
+        />
       ) : null}
-      {/* Environment variables are not arguments: their own box, one a line. */}
+      {/* Environment variables are not arguments: their own block, one a line. */}
       {envs ? (
-        <div {...stylex.props(styles.result)}>
-          <BAIText type="secondary" size="sm">
-            {t('modelService.RuntimeParamResultEnv')}
-          </BAIText>
-          <div>
-            <BAIText
-              monospace
-              copyable={{ text: envs }}
-              style={{ wordBreak: 'break-all', whiteSpace: 'pre-line' }}
-            >
-              {envs}
-            </BAIText>
-          </div>
-        </div>
+        <CodeBlock
+          code={envs}
+          language="bash"
+          title={t('modelService.RuntimeParamResultEnv')}
+          data-testid="runtime-param-result-env"
+          hasLanguageLabel={false}
+          isWrapped
+          size="sm"
+          width="100%"
+          xstyle={styles.result}
+        />
       ) : null}
     </>
   );
