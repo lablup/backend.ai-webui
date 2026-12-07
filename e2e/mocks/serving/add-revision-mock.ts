@@ -172,6 +172,68 @@ export function variantDefaultModelDefinitionMock() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Runtime parameter schema (#11731, one-at-a-time runtime parameters)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const MOCK_RUNTIME_PARAM_FLAG = '--max-model-len';
+export const MOCK_RUNTIME_PARAM_LABEL = 'Max Model Length';
+const MOCK_RUNTIME_PRESET_UUID = '44444444-4444-4444-4444-444444444444';
+
+/**
+ * `useRuntimeParameterSchema` handlers: the variant resolves to the mocked
+ * node and defines one INT argument, so the parameter list does not depend on
+ * the presets the live server has.
+ */
+export function runtimeParameterSchemaMocks(variantName: string) {
+  return {
+    useRuntimeParameterSchemaVariantsQuery: () => ({
+      runtimeVariantsResult: {
+        edges: [
+          {
+            node: {
+              id: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
+              entityId: MOCK_RUNTIME_VARIANT_UUID,
+              name: variantName,
+            },
+          },
+        ],
+      },
+    }),
+    useRuntimeParameterSchemaPresetsQuery: () => ({
+      runtimeVariantPresetsResult: {
+        edges: [
+          {
+            node: {
+              id: btoa(`RuntimeVariantPreset:${MOCK_RUNTIME_PRESET_UUID}`),
+              entityId: MOCK_RUNTIME_PRESET_UUID,
+              name: 'max_model_len',
+              description: 'Model context length.',
+              rank: 1,
+              category: 'model_loading',
+              displayName: MOCK_RUNTIME_PARAM_LABEL,
+              required: false,
+              targetSpec: {
+                presetTarget: 'ARGS',
+                valueType: 'INT',
+                defaultValue: '8192',
+                key: MOCK_RUNTIME_PARAM_FLAG,
+              },
+              uiOption: {
+                uiType: 'number_input',
+                slider: null,
+                number: { min: 1, max: null },
+                choices: null,
+                text: null,
+              },
+            },
+          },
+        ],
+      },
+    }),
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Manual image resolver + add mutation
 // ─────────────────────────────────────────────────────────────────────────────
 
