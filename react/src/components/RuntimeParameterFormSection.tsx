@@ -197,7 +197,7 @@ const toFormValue = (
       return { value: Number(text), raw: false };
     case 'BOOL':
     case 'FLAG':
-      return { value: text === 'true', raw: false };
+      return { value: text === 'true' || text === '1', raw: false };
     default:
       return { value: text, raw: false };
   }

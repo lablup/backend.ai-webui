@@ -54,9 +54,9 @@ export function tokenizeArgs(input: string): string[] {
       quote = ch;
       current += ch;
     } else if (ch === '\\') {
-      // A single-line input turns a pasted backslash-newline into
-      // backslash-space; that, and a trailing backslash, is a separator.
-      if (i + 1 >= text.length || /\s/.test(text[i + 1])) {
+      // A lone backslash (a pasted backslash-newline flattened by a one-line
+      // input) or a trailing one is a separator; `my\ model` stays one word.
+      if (i + 1 >= text.length || (current === '' && /\s/.test(text[i + 1]))) {
         if (current) tokens.push(current);
         current = '';
       } else {
@@ -101,7 +101,7 @@ const unquoteToken = (token: string): string => {
       else out += ch;
     } else if (quote === '"') {
       if (ch === '"') quote = null;
-      else if (ch === '\\' && '"\\$`'.includes(token[i + 1] ?? '')) {
+      else if (ch === '\\' && '"\\'.includes(token[i + 1] ?? '')) {
         out += token[++i];
       } else out += ch;
     } else if (ch === '"' || ch === "'") {
@@ -261,8 +261,12 @@ export function checkRuntimeParamValue(
   if (value === '') return null;
   switch (param.valueType) {
     case 'BOOL':
-    case 'FLAG':
       return value === 'true' || value === 'false'
+        ? null
+        : { kind: 'notABoolean' };
+    case 'FLAG':
+      // The manager passes a flag for `true` or `1` and drops it otherwise.
+      return ['true', 'false', '1', '0'].includes(value)
         ? null
         : { kind: 'notABoolean' };
     case 'INT':

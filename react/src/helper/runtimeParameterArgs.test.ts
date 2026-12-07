@@ -82,6 +82,19 @@ describe('parseRuntimeArgs', () => {
     ]);
   });
 
+  it('keeps a backslash-escaped space inside its word, as shlex does', () => {
+    expect(
+      parseStoredExtraArgs('--served-model-name my\\ model --x 1'),
+    ).toEqual([
+      { name: '--served-model-name', value: 'my model' },
+      { name: '--x', value: '1' },
+    ]);
+  });
+
+  it('unescapes only a quote or a backslash inside double quotes', () => {
+    expect(unquoteArgValue('"a\\$b \\"c\\" \\\\"')).toBe('a\\$b "c" \\');
+  });
+
   it('starts an argument at a known env var name', () => {
     const knownNames = new Set(['HF_TOKEN']);
     expect(
@@ -231,6 +244,7 @@ describe('checkRuntimeParamValue', () => {
     expect(checkRuntimeParamValue(flag, 'yes')).toEqual({
       kind: 'notABoolean',
     });
+    expect(checkRuntimeParamValue(flag, '1')).toBeNull();
   });
 });
 
