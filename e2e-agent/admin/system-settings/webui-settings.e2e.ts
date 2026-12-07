@@ -95,11 +95,13 @@ async function openSystemSettings(
  * rather than the state the change pushed into the running page.
  */
 async function reloadFromDocuments(app: App, screen: Screen, browser: Browser) {
+  await markPage(browser);
   await app.open("/admin/system-settings");
   await expect(settingGroup(screen, "session")).toBeVisible({
     timeout: 60_000,
   });
-  expect(await pageWasKept(browser).catch(() => false)).toBe(false);
+  // A read that throws keeps polling, so only a settled page answers.
+  await expect.poll(() => pageWasKept(browser)).toBe(false);
 }
 
 /** A plain-text marker that is gone once the page reloads. */
@@ -698,7 +700,6 @@ test(
       .poll(() => saved(browser, "domain", "hideAgents"), { timeout: 15_000 })
       .toBe(false);
 
-    await markPage(browser);
     await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
@@ -835,7 +836,6 @@ test(
       })
       .toBe(1);
 
-    await markPage(browser);
     await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
@@ -900,7 +900,6 @@ test(
       })
       .toBe(false);
 
-    await markPage(browser);
     await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
@@ -940,7 +939,6 @@ test(
       })
       .toBe(false);
 
-    await markPage(browser);
     await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
@@ -999,17 +997,28 @@ test(
       .getByRole("dialog")
       .filter({ hasText: "Edit Announcement" });
     const { name: domainName } = await currentDomain(browser);
-    // Everything but the settings the page owns: `settings` of the domain
-    // document, `<domain>.settings` of the public one.
+    // Everything but the row keys (and the announcement this test publishes,
+    // checked on its own): `settings` of the domain document,
+    // `<domain>.settings` of the public one.
     const otherKeys = (
       config: Record<string, unknown>,
       scope: SettingsScope,
     ) => {
       const copy = structuredClone(config) as Record<string, any>;
-      if (scope === "domain") delete copy.settings;
-      else if (copy[domainName] && typeof copy[domainName] === "object") {
-        delete copy[domainName].settings;
-        if (Object.keys(copy[domainName]).length === 0) delete copy[domainName];
+      const holder = scope === "domain" ? copy : copy[domainName];
+      if (holder && typeof holder === "object" && holder.settings) {
+        for (const key of Object.keys(holder.settings)) {
+          if (OWNED_KEYS.has(key) || key === "announcement") {
+            delete holder.settings[key];
+          }
+        }
+        if (Object.keys(holder.settings).length === 0) delete holder.settings;
+        if (
+          scope === "public" &&
+          Object.keys(copy[domainName] ?? {}).length === 0
+        ) {
+          delete copy[domainName];
+        }
       }
       return copy;
     };
@@ -1031,6 +1040,9 @@ test(
     ).toBeHidden({ timeout: 15_000 });
     await expect
       .poll(() => savedRows(browser, "domain"), { timeout: 15_000 })
+      .toEqual({});
+    await expect
+      .poll(() => savedRows(browser, "public"), { timeout: 15_000 })
       .toEqual({});
     // The announcement beside the rows and every other sub-key are kept.
     await expect
@@ -1200,7 +1212,6 @@ test(
       })
       .toBe(true);
 
-    await markPage(browser);
     await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
@@ -1303,7 +1314,6 @@ test(
       })
       .toBe(0);
 
-    await markPage(browser);
     await reloadFromDocuments(app, screen, browser);
 
     await agent.act(
