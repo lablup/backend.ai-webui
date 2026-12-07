@@ -2563,6 +2563,8 @@
     "Ready": "sedia",
     "RevisionID": "ID Semakan",
     "RuntimeConfiguration": "Konfigurasi Runtime",
+    "RuntimeParamNoMatch": "Tiada parameter yang sepadan dengan carian.",
+    "RuntimeParamSearchPlaceholder": "Cari mengikut nama, bendera atau penerangan",
     "RuntimeParamTitle": "Parameter Runtime",
     "RuntimeParamUnchangedHint": "Parameter yang tidak berubah akan menggunakan nilai lalai runtime.",
     "RuntimeVariant": "Varian Masa Jalan Inferens",

@@ -2565,6 +2565,8 @@
     "Ready": "Sẵn sàng",
     "RevisionID": "ID phiên bản",
     "RuntimeConfiguration": "Cấu Hình Runtime",
+    "RuntimeParamNoMatch": "Không có tham số nào khớp với tìm kiếm.",
+    "RuntimeParamSearchPlaceholder": "Tìm theo tên, cờ hoặc mô tả",
     "RuntimeParamTitle": "Tham Số Runtime",
     "RuntimeParamUnchangedHint": "Các tham số không thay đổi sẽ sử dụng giá trị mặc định của runtime.",
     "RuntimeVariant": "Biến thể thời gian chạy suy luận",

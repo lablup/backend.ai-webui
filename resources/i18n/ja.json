@@ -2565,6 +2565,8 @@
     "Ready": "準備ができて",
     "RevisionID": "リビジョン ID",
     "RuntimeConfiguration": "ランタイム設定",
+    "RuntimeParamNoMatch": "検索に一致するパラメータはありません。",
+    "RuntimeParamSearchPlaceholder": "名前、フラグ、説明で検索",
     "RuntimeParamTitle": "ランタイムパラメータ",
     "RuntimeParamUnchangedHint": "変更されていないパラメータはランタイムのデフォルト値を使用します。",
     "RuntimeVariant": "推論ランタイム・バリアント",

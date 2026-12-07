@@ -2564,6 +2564,8 @@
     "Ready": "Бэлэн",
     "RevisionID": "Хувилбарын ID",
     "RuntimeConfiguration": "Runtime Тохиргоо",
+    "RuntimeParamNoMatch": "Хайлтад тохирох параметр алга.",
+    "RuntimeParamSearchPlaceholder": "Нэр, туг эсвэл тайлбараар хайх",
     "RuntimeParamTitle": "Runtime Параметрүүд",
     "RuntimeParamUnchangedHint": "Өөрчлөгдөөгүй параметрүүд runtime-ийн үндсэн утгуудыг ашиглана.",
     "RuntimeVariant": "Дүгнэлт Runtime Variant",

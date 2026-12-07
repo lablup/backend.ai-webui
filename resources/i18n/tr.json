@@ -2563,6 +2563,8 @@
     "Ready": "Hazır",
     "RevisionID": "Revizyon ID",
     "RuntimeConfiguration": "Çalışma Zamanı Yapılandırması",
+    "RuntimeParamNoMatch": "Aramayla eşleşen parametre yok.",
+    "RuntimeParamSearchPlaceholder": "Ad, bayrak veya açıklamaya göre ara",
     "RuntimeParamTitle": "Runtime Parametreleri",
     "RuntimeParamUnchangedHint": "Değiştirilmemiş parametreler runtime'ın varsayılan değerlerini kullanacaktır.",
     "RuntimeVariant": "Çıkarım Çalışma Zamanı Varyantı",

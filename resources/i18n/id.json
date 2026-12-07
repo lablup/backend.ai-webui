@@ -2566,6 +2566,8 @@
     "Ready": "Siap",
     "RevisionID": "ID Revisi",
     "RuntimeConfiguration": "Konfigurasi Runtime",
+    "RuntimeParamNoMatch": "Tidak ada parameter yang cocok dengan pencarian.",
+    "RuntimeParamSearchPlaceholder": "Cari berdasarkan nama, flag, atau deskripsi",
     "RuntimeParamTitle": "Parameter Runtime",
     "RuntimeParamUnchangedHint": "Parameter yang tidak diubah akan menggunakan nilai default runtime.",
     "RuntimeVariant": "Varian Runtime Inferensi",

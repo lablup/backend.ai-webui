@@ -2565,6 +2565,8 @@
     "Ready": "준비",
     "RevisionID": "리비전 ID",
     "RuntimeConfiguration": "런타임 구성",
+    "RuntimeParamNoMatch": "검색과 일치하는 파라미터가 없습니다.",
+    "RuntimeParamSearchPlaceholder": "이름, 플래그 또는 설명으로 검색",
     "RuntimeParamTitle": "런타임 파라미터",
     "RuntimeParamUnchangedHint": "변경하지 않은 파라미터는 런타임 기본값이 사용됩니다.",
     "RuntimeVariant": "인퍼런스 런타임 종류",

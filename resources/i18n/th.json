@@ -2555,6 +2555,8 @@
     "Ready": "พร้อม",
     "RevisionID": "รหัสรีวิชัน",
     "RuntimeConfiguration": "การกำหนดค่า Runtime",
+    "RuntimeParamNoMatch": "ไม่มีพารามิเตอร์ที่ตรงกับการค้นหา",
+    "RuntimeParamSearchPlaceholder": "ค้นหาตามชื่อ แฟล็ก หรือคำอธิบาย",
     "RuntimeParamTitle": "พารามิเตอร์ Runtime",
     "RuntimeParamUnchangedHint": "พารามิเตอร์ที่ไม่เปลี่ยนแปลงจะใช้ค่าเริ่มต้นของ runtime",
     "RuntimeVariant": "ตัวแปรรันไทม์การอนุมาน",

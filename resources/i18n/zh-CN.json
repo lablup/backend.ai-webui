@@ -2565,6 +2565,8 @@
     "Ready": "准备好",
     "RevisionID": "版本 ID",
     "RuntimeConfiguration": "运行时配置",
+    "RuntimeParamNoMatch": "没有与搜索匹配的参数。",
+    "RuntimeParamSearchPlaceholder": "按名称、标志或描述搜索",
     "RuntimeParamTitle": "Runtime 参数",
     "RuntimeParamUnchangedHint": "未更改的参数将使用 runtime 的默认值。",
     "RuntimeVariant": "推理运行时变量",

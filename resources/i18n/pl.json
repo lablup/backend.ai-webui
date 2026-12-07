@@ -2565,6 +2565,8 @@
     "Ready": "Gotowy",
     "RevisionID": "ID rewizji",
     "RuntimeConfiguration": "Konfiguracja Środowiska Uruchomieniowego",
+    "RuntimeParamNoMatch": "Żaden parametr nie pasuje do wyszukiwania.",
+    "RuntimeParamSearchPlaceholder": "Szukaj według nazwy, flagi lub opisu",
     "RuntimeParamTitle": "Parametry Runtime",
     "RuntimeParamUnchangedHint": "Niezmienione parametry będą używać domyślnych wartości runtime.",
     "RuntimeVariant": "Wariant środowiska uruchomieniowego wnioskowania",

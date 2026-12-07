@@ -2550,6 +2550,8 @@
     "Ready": "Ready",
     "RevisionID": "Revision ID",
     "RuntimeConfiguration": "Runtime Configuration",
+    "RuntimeParamNoMatch": "No parameters match the search.",
+    "RuntimeParamSearchPlaceholder": "Search by name, flag or description",
     "RuntimeParamTitle": "Runtime Parameters",
     "RuntimeParamUnchangedHint": "Unchanged parameters will use the runtime's default values.",
     "RuntimeVariant": "Inference Runtime Variant",

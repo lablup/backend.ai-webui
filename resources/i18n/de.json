@@ -2565,6 +2565,8 @@
     "Ready": "Bereit",
     "RevisionID": "Revisions-ID",
     "RuntimeConfiguration": "Laufzeitkonfiguration",
+    "RuntimeParamNoMatch": "Keine Parameter entsprechen der Suche.",
+    "RuntimeParamSearchPlaceholder": "Nach Name, Flag oder Beschreibung suchen",
     "RuntimeParamTitle": "Laufzeitparameter",
     "RuntimeParamUnchangedHint": "Unveränderte Parameter verwenden die Standardwerte der Laufzeit.",
     "RuntimeVariant": "Inferenz Laufzeitvariante",

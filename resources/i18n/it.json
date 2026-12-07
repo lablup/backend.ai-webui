@@ -2563,6 +2563,8 @@
     "Ready": "Pronto",
     "RevisionID": "ID revisione",
     "RuntimeConfiguration": "Configurazione Runtime",
+    "RuntimeParamNoMatch": "Nessun parametro corrisponde alla ricerca.",
+    "RuntimeParamSearchPlaceholder": "Cerca per nome, flag o descrizione",
     "RuntimeParamTitle": "Parametri di Runtime",
     "RuntimeParamUnchangedHint": "I parametri invariati utilizzeranno i valori predefiniti del runtime.",
     "RuntimeVariant": "Variante di runtime dell'inferenza",

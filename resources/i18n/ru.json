@@ -2563,6 +2563,8 @@
     "Ready": "Готовый",
     "RevisionID": "ID ревизии",
     "RuntimeConfiguration": "Конфигурация Среды Выполнения",
+    "RuntimeParamNoMatch": "Нет параметров, соответствующих поиску.",
+    "RuntimeParamSearchPlaceholder": "Поиск по имени, флагу или описанию",
     "RuntimeParamTitle": "Параметры Runtime",
     "RuntimeParamUnchangedHint": "Неизменённые параметры будут использовать значения по умолчанию runtime.",
     "RuntimeVariant": "Вариант времени выполнения вывода",

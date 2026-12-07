@@ -2563,6 +2563,8 @@
     "Ready": "Preparar",
     "RevisionID": "ID da revisão",
     "RuntimeConfiguration": "Configuração do Tempo de Execução",
+    "RuntimeParamNoMatch": "Nenhum parâmetro corresponde à pesquisa.",
+    "RuntimeParamSearchPlaceholder": "Pesquisar por nome, flag ou descrição",
     "RuntimeParamTitle": "Parâmetros de Runtime",
     "RuntimeParamUnchangedHint": "Parâmetros não alterados usarão os valores padrão do runtime.",
     "RuntimeVariant": "Variante de tempo de execução de inferência",

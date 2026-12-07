@@ -2563,6 +2563,8 @@
     "Ready": "Valmis",
     "RevisionID": "Revision-ID",
     "RuntimeConfiguration": "Suoritusaikainen Konfiguraatio",
+    "RuntimeParamNoMatch": "Hakua vastaavia parametreja ei ole.",
+    "RuntimeParamSearchPlaceholder": "Hae nimellä, lipulla tai kuvauksella",
     "RuntimeParamTitle": "Suoritusajan Parametrit",
     "RuntimeParamUnchangedHint": "Muuttumattomat parametrit käyttävät runtimen oletusarvoja.",
     "RuntimeVariant": "Päättelyn suoritusaikamuunnos",
