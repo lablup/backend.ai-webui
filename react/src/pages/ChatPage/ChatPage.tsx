@@ -14,8 +14,7 @@ import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
-import type { DeploymentSearchScope } from '../../components/Chat/DeploymentSelect';
-import { chatDeploymentFilter } from '../../components/Chat/chatDeploymentFilter';
+import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
 import WebUINavigate from '../../components/WebUINavigate';
 import {
   useCurrentDomain,
@@ -68,7 +67,23 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
         }
       }
     `,
-    { filter: chatDeploymentFilter(baiClient, project?.id) },
+    {
+      // A RUNNING, traffic-active replica on manager 26.8.0+, not terminated
+      // before (FR-3303); the user's own deployments in the URL project.
+      filter: {
+        ...(project?.id ? { projectId: { equals: project.id } } : undefined),
+        ...(baiClient.isManagerVersionCompatibleWith('26.8.0')
+          ? {
+              replicas: {
+                some: {
+                  status: { equals: 'RUNNING' },
+                  trafficStatus: { equals: 'ACTIVE' },
+                },
+              },
+            }
+          : { status: { notIn: ['STOPPING', 'STOPPED'] } }),
+      },
+    },
   );
 
   return myDeployments?.edges[0]?.node?.entityId;

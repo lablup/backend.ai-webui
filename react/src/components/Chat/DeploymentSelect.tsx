@@ -2,45 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- DeploymentSelect — ticket-27 Astryx sibling of `DeploymentSelect`
- (cn-oss-removal ticket 27, CONVERSION-BRIEF §2.A). Relay OFFSET pagination
- with scroll-driven `loadNext`, server-side search, `labelInValue`, single
- mode — the same recipe as `BAIUserSelect`, applied to an app-level
- (react/src) wrapper rather than a `backend.ai-ui` fragment.
-
- FRONTIER RULE: `DeploymentSelect` (antd-shaped `BAISelect`) is NOT touched
- and keeps serving `ChatHeader.tsx` until that call site is moved.
-
- PILOT-DECISIONs:
-  - The antd original welded the select and an info ("go to detail page")
-    IconButton into one `Space.Compact`-style bordered control — already
-    noted as dissolved to a plain gapped row in the antd file's own
-    PILOT-DECISION comment, since `BAISelect` (BUI) isn't a native Astryx
-    element. That dissolution carries over unchanged here; the info button
-    is a sibling of `BAIComplexSelect` inside the same `BAIFlex` row, not
-    nested inside it.
-  - The antd original's `onChange` forwarded a second `option` argument
-    carrying a `{ name, deploymentId, url }` "deployment" side-channel
-    object (built from the option list). No real consumer reads it —
-    `ChatHeader.tsx` passes `onChange={(id) => onChangeDeployment?.(id)}`,
-    using only the plain id. `BAIComplexSelect`'s `onChange` only ever
-    reports the `labelInValue`-shaped selection (P26-3/P26-4: no
-    `optionRender`/arbitrary option passthrough), so that side-channel is
-    dropped here rather than reconstructed.
-  - P26-7 antd's `notFoundContent={<BAISkeleton variant="input".../>}`
-    first-load placeholder is dropped — shared "No results" text instead.
+ The chat deployment picker without a list query: `MyDeploymentSelect` and
+ `ScopedDeploymentSelect` fetch the deployments and render this. The info
+ button sits beside the select in a gapped row, not welded into it.
 */
-import {
-  DeploymentSelectQuery,
-  type DeploymentSearchScope,
-} from '../../__generated__/DeploymentSelectQuery.graphql';
 import { DeploymentSelectValueQuery } from '../../__generated__/DeploymentSelectValueQuery.graphql';
 import { App } from '../../app-shim';
+import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
-import { chatDeploymentFilter } from './chatDeploymentFilter';
-import { useDeploymentDetailTarget } from './useDeploymentDetailTarget';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -50,42 +23,26 @@ import {
   BAIComplexSelect,
   BAIFlex,
   toGlobalId,
-  type BAIComplexSelectOption,
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
   type BAILabeledValue,
   useControllableValue,
-  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { InfoIcon, LinkIcon, PencilIcon } from 'lucide-react';
-import React, { useDeferredValue, useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export interface DeploymentSelectProps extends Omit<
   BAIComplexSelectProps,
-  | 'options'
-  | 'value'
-  | 'onChange'
-  | 'searchValue'
-  | 'onSearch'
-  | 'total'
-  | 'label'
-  | 'isLabelHidden'
-  | 'placeholder'
+  'value' | 'onChange' | 'label' | 'isLabelHidden' | 'placeholder'
 > {
-  /** Lists only this project's deployments; `null` applies no project filter. */
+  /** The page's project; the info button confirms before leaving it. */
   project: ProjectContextOrNull;
-  /**
-   * When set, lists every deployment in this scope (ADR 0012) instead of the
-   * user's own deployments in `project`.
-   */
-  scope?: DeploymentSearchScope | null;
   /** Plain key, as the antd `DeploymentSelect` exposes. */
   value?: string;
   onChange?: (value: string | undefined) => void;
-  fetchKey?: string;
   showDetailPageButton?: boolean;
   /** When set, the trigger shows this custom endpoint instead of a deployment. */
   customEndpointURL?: string;
@@ -93,21 +50,25 @@ export interface DeploymentSelectProps extends Omit<
   onSelectCustomEndpoint?: () => void;
 }
 
-export type { DeploymentSearchScope };
+/** Props of the selects that fetch the list and render `DeploymentSelect`. */
+export type DeploymentListSelectProps = Omit<
+  DeploymentSelectProps,
+  | 'options'
+  | 'total'
+  | 'searchValue'
+  | 'onSearch'
+  | 'endReached'
+  | 'isLoadingNext'
+> & { fetchKey?: string };
 
 export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
 
-const deploymentConnection = (result: DeploymentSelectQuery['response']) =>
-  result.scopedDeployments ?? result.myDeployments;
-
 const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   project,
-  scope,
-  fetchKey,
   showDetailPageButton: showInfoButton,
-  isLoading,
   customEndpointURL,
   onSelectCustomEndpoint,
+  total,
   ...selectProps
 }) => {
   'use memo';
@@ -120,26 +81,6 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
     valuePropName: 'value',
     trigger: 'onChange',
   });
-  const [controllableOpen, setControllableOpen] = useControllableValue<boolean>(
-    selectProps as Record<string, unknown>,
-    {
-      valuePropName: 'open',
-      trigger: 'onOpenChange',
-      defaultValuePropName: 'defaultOpen',
-    },
-  );
-  const deferredOpen = useDeferredValue(controllableOpen);
-  const [searchStr, setSearchStr] = useState<string>('');
-  const deferredSearchStr = useDeferredValue(searchStr);
-
-  const nameFilter = deferredSearchStr
-    ? { name: { iContains: deferredSearchStr } }
-    : undefined;
-  const deploymentFilter = chatDeploymentFilter(
-    baiClient,
-    scope ? null : project?.id,
-    nameFilter,
-  );
 
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
@@ -164,87 +105,6 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       },
     );
 
-  const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
-      DeploymentSelectQuery,
-      NonNullable<
-        NonNullable<
-          DeploymentSelectQuery['response']['myDeployments']
-        >['edges'][number]
-      >['node']
-    >(
-      graphql`
-        query DeploymentSelectQuery(
-          $offset: Int!
-          $limit: Int!
-          $filter: DeploymentFilter
-          $scope: DeploymentSearchScope!
-          $useScope: Boolean!
-          $noScope: Boolean!
-        ) {
-          myDeployments(offset: $offset, limit: $limit, filter: $filter)
-            @skip(if: $useScope) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
-            }
-          }
-          scopedDeployments(
-            scope: $scope
-            offset: $offset
-            limit: $limit
-            filter: $filter
-          ) @include(if: $useScope) @skipOnClient(if: $noScope) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
-            }
-          }
-        }
-      `,
-      { limit: 10 },
-      {
-        filter: deploymentFilter,
-        // `@skipOnClient` drops the field and `$scope` from the request, so
-        // managers without `DeploymentSearchScope` never see the type.
-        scope: scope ?? { domain: [] },
-        useScope: !!scope,
-        noScope: !scope,
-      },
-      {
-        fetchKey,
-        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
-      },
-      {
-        getTotal: (result) => deploymentConnection(result)?.count,
-        getItem: (result) =>
-          deploymentConnection(result)?.edges?.map((edge) => edge?.node),
-        getId: (node) => node?.entityId,
-      },
-    );
-
-  const total = deploymentConnection(result)?.count ?? undefined;
-  const options: Array<BAIComplexSelectOption> = _.compact(
-    _.map(paginationData, (node) => {
-      const value = node?.entityId;
-      return value && node?.metadata.name
-        ? { value, label: node.metadata.name }
-        : null;
-    }),
-  );
-
   const labeledValue: BAIComplexSelectValue = customEndpointURL
     ? ({
         label: getCustomEndpointHost(customEndpointURL) ?? customEndpointURL,
@@ -258,29 +118,46 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       : null;
 
   const webuiNavigate = useWebUINavigate();
-  const resolveDetailTarget = useDeploymentDetailTarget();
+  const routeScope = useRouteScope();
+  const buildProjectPath = useProjectPath();
+  const { accessibleProjects, personalProject } = useAccessibleProjects();
   const { modal } = App.useApp();
 
+  // The admin console's detail route is superadmin-only: a superadmin opens it
+  // there, or for a deployment outside their projects; everyone else opens the
+  // deployment's own project page.
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
-    const target = resolveDetailTarget(
-      controllableValue,
-      selectedDeployment?.metadata.projectId,
-      project?.id,
-    );
-    if (!target.otherProjectName) {
-      webuiNavigate(target.path);
+    const feature = `deployments/${controllableValue}`;
+    const deploymentProjectId = selectedDeployment?.metadata.projectId;
+    const targetProject = deploymentProjectId
+      ? [...(accessibleProjects ?? []), personalProject].find(
+          (p) => p?.id === deploymentProjectId,
+        )
+      : undefined;
+    if (
+      baiClient.is_superadmin &&
+      (routeScope === 'admin' || (!!deploymentProjectId && !targetProject))
+    ) {
+      webuiNavigate(buildPath('admin', feature));
       return;
     }
+    if (!targetProject?.name || targetProject.id === project?.id) {
+      webuiNavigate(
+        buildProjectPath(feature, {
+          scope: routeScope === 'admin' ? 'project' : undefined,
+        }),
+      );
+      return;
+    }
+    const projectName = targetProject.name;
     modal.confirm({
       title: t('deployment.SwitchProjectConfirmTitle'),
-      content: t('deployment.SwitchProjectConfirmContent', {
-        projectName: target.otherProjectName,
-      }),
+      content: t('deployment.SwitchProjectConfirmContent', { projectName }),
       okText: t('button.Confirm'),
       cancelText: t('button.Cancel'),
       onOk: () => {
-        webuiNavigate(target.path);
+        webuiNavigate(buildPath('project', feature, projectName));
       },
     });
   };
@@ -293,10 +170,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
           isLabelHidden
           placeholder={t('chatui.SelectEndpoint')}
           {...selectProps}
-          isLoading={isLoading || searchStr !== deferredSearchStr}
-          isLoadingNext={isLoadingNext}
           total={total}
-          options={options}
           value={labeledValue}
           onChange={(next) => {
             const value = _.isArray(next) ? next[0]?.value : next?.value;
@@ -330,10 +204,6 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
                 )
               : undefined
           }
-          searchValue={searchStr}
-          onSearch={setSearchStr}
-          onOpenChange={setControllableOpen}
-          endReached={loadNext}
         />
         {showInfoButton && customEndpointURL ? (
           <Tooltip content={t('chatui.customEndpoint.Edit')}>

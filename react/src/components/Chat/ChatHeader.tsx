@@ -15,11 +15,15 @@ import {
   type ChatParameters,
 } from './ChatModel';
 import ChatParametersButton from './ChatParametersButton';
-import DeploymentSelect, {
+import type {
+  DeploymentListSelectProps,
   DeploymentSelectProps,
-  type DeploymentSearchScope,
 } from './DeploymentSelect';
 import ModelSelect from './ModelSelect';
+import MyDeploymentSelect from './MyDeploymentSelect';
+import ScopedDeploymentSelect, {
+  type DeploymentSearchScope,
+} from './ScopedDeploymentSelect';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -194,6 +198,21 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { getEndpointBinding } = useAIAgent();
   const agentBinding = agent ? getEndpointBinding(agent.id) : undefined;
 
+  const deploymentSelectProps: DeploymentListSelectProps = {
+    project,
+    fetchKey,
+    isLoading: isPendingDeploymentTransition,
+    onChange: (id) => {
+      startDeploymentTransition(() => {
+        onChangeDeployment?.(id);
+      });
+    },
+    value: deploymentId,
+    showDetailPageButton: true,
+    customEndpointURL,
+    onSelectCustomEndpoint,
+  };
+
   return (
     <BAIFlex
       direction="row"
@@ -228,23 +247,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             }}
           />
         )}
-        {!agentBinding?.endpoint_url && (
-          <DeploymentSelect
-            project={project}
-            scope={deploymentScope}
-            fetchKey={fetchKey}
-            isLoading={isPendingDeploymentTransition}
-            onChange={(id) => {
-              startDeploymentTransition(() => {
-                onChangeDeployment?.(id);
-              });
-            }}
-            value={deploymentId}
-            showDetailPageButton
-            customEndpointURL={customEndpointURL}
-            onSelectCustomEndpoint={onSelectCustomEndpoint}
-          />
-        )}
+        {!agentBinding?.endpoint_url &&
+          (deploymentScope ? (
+            <ScopedDeploymentSelect
+              scope={deploymentScope}
+              {...deploymentSelectProps}
+            />
+          ) : (
+            <MyDeploymentSelect {...deploymentSelectProps} />
+          ))}
         {!isEmpty(models) && (
           <ModelSelect
             models={models}

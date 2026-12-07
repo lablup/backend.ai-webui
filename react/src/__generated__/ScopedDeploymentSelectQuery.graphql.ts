@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1f4685dfdc1d736a2c80cdd0f2e95461>>
+ * @generated SignedSource<<7bc5fba5b831a6fde46f8dbd2c585faf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,14 @@ export type ReplicaHealthStatus = "DEGRADED" | "HEALTHY" | "NOT_CHECKED" | "UNHE
 export type ReplicaStatus = "FAILED_TO_START" | "PROVISIONING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type ScalingState = "SCALING" | "STABLE" | "%future added value";
 export type TrafficStatus = "ACTIVE" | "INACTIVE" | "%future added value";
+export type DeploymentSearchScope = {
+  domain?: ReadonlyArray<UUIDScope> | null | undefined;
+  project?: ReadonlyArray<UUIDScope> | null | undefined;
+  user?: ReadonlyArray<UUIDScope> | null | undefined;
+};
+export type UUIDScope = {
+  value: string;
+};
 export type DeploymentFilter = {
   AND?: ReadonlyArray<DeploymentFilter> | null | undefined;
   NOT?: ReadonlyArray<DeploymentFilter> | null | undefined;
@@ -148,36 +156,14 @@ export type ScalingStateFilter = {
   notEquals?: ScalingState | null | undefined;
   notIn?: ReadonlyArray<ScalingState> | null | undefined;
 };
-export type DeploymentSearchScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
-};
-export type DeploymentSelectQuery$variables = {
+export type ScopedDeploymentSelectQuery$variables = {
   filter?: DeploymentFilter | null | undefined;
   limit: number;
-  noScope: boolean;
   offset: number;
   scope: DeploymentSearchScope;
-  useScope: boolean;
 };
-export type DeploymentSelectQuery$data = {
-  readonly myDeployments?: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly metadata: {
-          readonly name: string;
-        };
-      };
-    }>;
-  } | null | undefined;
-  readonly scopedDeployments?: {
+export type ScopedDeploymentSelectQuery$data = {
+  readonly scopedDeployments: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -190,9 +176,9 @@ export type DeploymentSelectQuery$data = {
     }>;
   } | null | undefined;
 };
-export type DeploymentSelectQuery = {
-  response: DeploymentSelectQuery$data;
-  variables: DeploymentSelectQuery$variables;
+export type ScopedDeploymentSelectQuery = {
+  response: ScopedDeploymentSelectQuery$data;
+  variables: ScopedDeploymentSelectQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -209,89 +195,96 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "noScope"
+  "name": "offset"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
-},
-v4 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
   "name": "scope"
 },
-v5 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "useScope"
-},
-v6 = {
-  "kind": "Variable",
-  "name": "filter",
-  "variableName": "filter"
-},
-v7 = {
-  "kind": "Variable",
-  "name": "limit",
-  "variableName": "limit"
-},
-v8 = {
-  "kind": "Variable",
-  "name": "offset",
-  "variableName": "offset"
-},
-v9 = [
+v4 = [
   {
     "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "count",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ModelDeploymentEdge",
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "filter",
+        "variableName": "filter"
+      },
+      {
+        "kind": "Variable",
+        "name": "limit",
+        "variableName": "limit"
+      },
+      {
+        "kind": "Variable",
+        "name": "offset",
+        "variableName": "offset"
+      },
+      {
+        "kind": "Variable",
+        "name": "scope",
+        "variableName": "scope"
+      }
+    ],
+    "concreteType": "ModelDeploymentConnection",
     "kind": "LinkedField",
-    "name": "edges",
-    "plural": true,
+    "name": "scopedDeployments",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelDeployment",
+        "kind": "ScalarField",
+        "name": "count",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ModelDeploymentEdge",
         "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
+        "name": "edges",
+        "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ModelDeploymentMetadata",
+            "concreteType": "ModelDeployment",
             "kind": "LinkedField",
-            "name": "metadata",
+            "name": "node",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "name",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ModelDeploymentMetadata",
+                "kind": "LinkedField",
+                "name": "metadata",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "name",
+                    "storageKey": null
+                  }
+                ],
                 "storageKey": null
               }
             ],
@@ -303,55 +296,6 @@ v9 = [
     ],
     "storageKey": null
   }
-],
-v10 = [
-  {
-    "condition": "useScope",
-    "kind": "Condition",
-    "passingValue": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": [
-          (v6/*: any*/),
-          (v7/*: any*/),
-          (v8/*: any*/)
-        ],
-        "concreteType": "ModelDeploymentConnection",
-        "kind": "LinkedField",
-        "name": "myDeployments",
-        "plural": false,
-        "selections": (v9/*: any*/),
-        "storageKey": null
-      }
-    ]
-  },
-  {
-    "condition": "useScope",
-    "kind": "Condition",
-    "passingValue": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": [
-          (v6/*: any*/),
-          (v7/*: any*/),
-          (v8/*: any*/),
-          {
-            "kind": "Variable",
-            "name": "scope",
-            "variableName": "scope"
-          }
-        ],
-        "concreteType": "ModelDeploymentConnection",
-        "kind": "LinkedField",
-        "name": "scopedDeployments",
-        "plural": false,
-        "selections": (v9/*: any*/),
-        "storageKey": null
-      }
-    ]
-  }
 ];
 return {
   "fragment": {
@@ -359,14 +303,12 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/),
-      (v5/*: any*/)
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "DeploymentSelectQuery",
-    "selections": (v10/*: any*/),
+    "name": "ScopedDeploymentSelectQuery",
+    "selections": (v4/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -374,27 +316,25 @@ return {
   "operation": {
     "argumentDefinitions": [
       (v3/*: any*/),
+      (v2/*: any*/),
       (v1/*: any*/),
-      (v0/*: any*/),
-      (v4/*: any*/),
-      (v5/*: any*/),
-      (v2/*: any*/)
+      (v0/*: any*/)
     ],
     "kind": "Operation",
-    "name": "DeploymentSelectQuery",
-    "selections": (v10/*: any*/)
+    "name": "ScopedDeploymentSelectQuery",
+    "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "af1dd3f38d7143a9ed2ecacdf7424c74",
+    "cacheID": "e0413a9ad4ec774ef5d4536cc28cf442",
     "id": null,
     "metadata": {},
-    "name": "DeploymentSelectQuery",
+    "name": "ScopedDeploymentSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n  $scope: DeploymentSearchScope!\n  $useScope: Boolean!\n  $noScope: Boolean!\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) @skip(if: $useScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n  scopedDeployments(scope: $scope, offset: $offset, limit: $limit, filter: $filter) @include(if: $useScope) @skipOnClient(if: $noScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ScopedDeploymentSelectQuery(\n  $scope: DeploymentSearchScope!\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n) {\n  scopedDeployments(scope: $scope, offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9e6f8f61eb830138776dbd0d93daa371";
+(node as any).hash = "6bcaa47f0816c8eba9aa1c500663315f";
 
 export default node;

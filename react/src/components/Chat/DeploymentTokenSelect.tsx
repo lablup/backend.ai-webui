@@ -7,8 +7,11 @@ import type {
   DeploymentTokenSelectQuery$data,
 } from '../../__generated__/DeploymentTokenSelectQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
+import { buildPath } from '../../helper/pathBuilder';
+import { useSuspendedBackendaiClient } from '../../hooks';
+import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import WebUILink from '../WebUILink';
-import { useDeploymentDetailTarget } from './useDeploymentDetailTarget';
 import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -107,12 +110,30 @@ const DeploymentTokenSelectWithQuery: React.FC<
     { fetchPolicy: 'store-and-network' },
   );
 
-  const resolveDetailTarget = useDeploymentDetailTarget();
-  const tokenSettingsPath = resolveDetailTarget(
-    deploymentId,
-    deployment.ok ? deployment.value?.metadata.projectId : undefined,
-    currentProjectId,
-  ).path;
+  const baiClient = useSuspendedBackendaiClient();
+  const routeScope = useRouteScope();
+  const buildProjectPath = useProjectPath();
+  const { accessibleProjects, personalProject } = useAccessibleProjects();
+  // Same detail page as DeploymentSelect's info button: the admin console's
+  // (superadmin-only) or the deployment's own project's.
+  const feature = `deployments/${deploymentId}`;
+  const deploymentProjectId = deployment.ok
+    ? deployment.value?.metadata.projectId
+    : undefined;
+  const targetProject = deploymentProjectId
+    ? [...(accessibleProjects ?? []), personalProject].find(
+        (p) => p?.id === deploymentProjectId,
+      )
+    : undefined;
+  const tokenSettingsPath =
+    baiClient.is_superadmin &&
+    (routeScope === 'admin' || (!!deploymentProjectId && !targetProject))
+      ? buildPath('admin', feature)
+      : targetProject?.name && targetProject.id !== currentProjectId
+        ? buildPath('project', feature, targetProject.name)
+        : buildProjectPath(feature, {
+            scope: routeScope === 'admin' ? 'project' : undefined,
+          });
 
   // Tokens share the eyJhbGci… header, so options show the differing tail.
   const validTokens = getValidTokenOptions(deployment);

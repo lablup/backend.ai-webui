@@ -21,7 +21,7 @@ import {
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
-import type { DeploymentSearchScope } from './DeploymentSelect';
+import type { DeploymentSearchScope } from './ScopedDeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,

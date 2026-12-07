@@ -8,8 +8,8 @@ import { Form } from '../../form-engine';
 import { useWebUINavigate } from '../../hooks';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useProjectPath } from '../../hooks/useRouteScope';
-import DeploymentSelect from '../Chat/DeploymentSelect';
 import DeploymentTokenSelect from '../Chat/DeploymentTokenSelect';
+import MyDeploymentSelect from '../Chat/MyDeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
@@ -241,14 +241,14 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
             <Form.Item label={t('webuiAssistant.Deployment')} required>
               <BAIFlex gap="xs" align="center">
                 <BAIFlex direction="column" align="stretch" style={{ flex: 1 }}>
-                  <DeploymentSelect
+                  <MyDeploymentSelect
                     project={null}
                     value={deploymentId}
                     isLoading={isDeploymentLoading}
                     onChange={(id) => {
                       // The same deployment's endpoint does not change, so it would never be reported again.
                       if (id === deploymentId) return;
-                      // A transition keeps the modal on screen while DeploymentSelect's value query loads.
+                      // A transition keeps the modal on screen while the select's value query loads.
                       startDeploymentTransition(() => {
                         setDeploymentId(id);
                         setToken(undefined);

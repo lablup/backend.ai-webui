@@ -89,55 +89,55 @@ export function chatPageQueryTwoEndpointsMockResponse() {
 }
 
 /**
- * Returns the deployment list for DeploymentSelectQuery (single deployment).
- * Includes all fields required by DeploymentSelectQuery: count, metadata.name,
+ * Returns the deployment list for MyDeploymentSelectQuery (single deployment).
+ * Includes all fields required by MyDeploymentSelectQuery: count, metadata.name,
  * networkAccess.endpointUrl.
  */
 export function deploymentSelectQueryMockResponse() {
-  const deployments = {
-    count: 1,
-    edges: [
-      {
-        node: {
-          id: MOCK_DEPLOYMENT_GLOBAL_ID,
-          entityId: MOCK_ENDPOINT_UUID,
-          metadata: { name: 'mock-endpoint' },
-          networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
+  return {
+    myDeployments: {
+      count: 1,
+      edges: [
+        {
+          node: {
+            id: MOCK_DEPLOYMENT_GLOBAL_ID,
+            entityId: MOCK_ENDPOINT_UUID,
+            metadata: { name: 'mock-endpoint' },
+            networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
+          },
         },
-      },
-    ],
+      ],
+    },
   };
-  // A superadmin's select reads scopedDeployments, everyone else's myDeployments.
-  return { myDeployments: deployments, scopedDeployments: deployments };
 }
 
 /**
- * Returns two deployments for DeploymentSelectQuery (two-endpoint multi-pane tests).
+ * Returns two deployments for MyDeploymentSelectQuery (two-endpoint multi-pane tests).
  */
 export function deploymentSelectQueryTwoEndpointsMockResponse() {
-  const deployments = {
-    count: 2,
-    edges: [
-      {
-        node: {
-          id: MOCK_DEPLOYMENT_GLOBAL_ID,
-          entityId: MOCK_ENDPOINT_UUID,
-          metadata: { name: 'mock-endpoint' },
-          networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
+  return {
+    myDeployments: {
+      count: 2,
+      edges: [
+        {
+          node: {
+            id: MOCK_DEPLOYMENT_GLOBAL_ID,
+            entityId: MOCK_ENDPOINT_UUID,
+            metadata: { name: 'mock-endpoint' },
+            networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
+          },
         },
-      },
-      {
-        node: {
-          id: MOCK_DEPLOYMENT_GLOBAL_ID_B,
-          entityId: MOCK_ENDPOINT_UUID_B,
-          metadata: { name: 'mock-endpoint-b' },
-          networkAccess: { endpointUrl: MOCK_ENDPOINT_URL_B },
+        {
+          node: {
+            id: MOCK_DEPLOYMENT_GLOBAL_ID_B,
+            entityId: MOCK_ENDPOINT_UUID_B,
+            metadata: { name: 'mock-endpoint-b' },
+            networkAccess: { endpointUrl: MOCK_ENDPOINT_URL_B },
+          },
         },
-      },
-    ],
+      ],
+    },
   };
-  // A superadmin's select reads scopedDeployments, everyone else's myDeployments.
-  return { myDeployments: deployments, scopedDeployments: deployments };
 }
 
 /**
@@ -248,7 +248,6 @@ export function deploymentTokenSelectQueryMockResponse(deploymentId: string) {
     deployment: {
       id: deploymentId,
       entityId: entityIdOf(deploymentId),
-      metadata: { projectId: '00000000-0000-0000-0000-000000000000' },
       accessTokens: { edges: [] },
     },
   };
@@ -352,7 +351,7 @@ export async function setupChatPage(
   await setupGraphQLMocks(page, {
     ChatPageQuery: () => chatPageQueryMockResponse(),
     ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-    DeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
+    MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
     DeploymentSelectValueQuery: (vars) =>
       deploymentSelectValueQueryMockResponse(vars.deploymentId),
     DeploymentTokenSelectQuery: (vars) =>
@@ -383,7 +382,7 @@ export async function setupChatPage(
 
 /**
  * Setup variant for two-endpoint multi-pane tests.
- * DeploymentSelectQuery returns both deployments; completions requests are
+ * MyDeploymentSelectQuery returns both deployments; completions requests are
  * differentiated by URL (alpha vs beta prefix).
  */
 export async function setupChatPageWithTwoEndpoints(
@@ -399,7 +398,7 @@ export async function setupChatPageWithTwoEndpoints(
   await setupGraphQLMocks(page, {
     ChatPageQuery: () => chatPageQueryMockResponse(),
     ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-    DeploymentSelectQuery: () =>
+    MyDeploymentSelectQuery: () =>
       deploymentSelectQueryTwoEndpointsMockResponse(),
     DeploymentSelectValueQuery: (vars) =>
       deploymentSelectValueQueryMockResponse(vars.deploymentId),
