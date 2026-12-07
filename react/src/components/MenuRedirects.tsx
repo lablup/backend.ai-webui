@@ -84,12 +84,14 @@ export const ScopeIndexRedirect: React.FC<{
   );
 };
 
-/** Legacy `/admin-dashboard`: superadmins go to `/admin/dashboard`, others to the project admin one. */
-export const AdminDashboardRedirect: React.FC = () => {
+/** Legacy `/admin-dashboard` and `/admin-chat`: superadmins go to the `/admin` route, others to the project admin one. */
+export const AdminSharedPageRedirect: React.FC<{
+  featureKey: 'dashboard' | 'chat';
+}> = ({ featureKey }) => {
   'use memo';
   return useEffectiveAdminRole() === 'superadmin' ? (
-    <AdminRedirect featureKey="dashboard" />
+    <AdminRedirect featureKey={featureKey} />
   ) : (
-    <ProjectScopedRedirect scope="projectAdmin" featureKey="dashboard" />
+    <ProjectScopedRedirect scope="projectAdmin" featureKey={featureKey} />
   );
 };

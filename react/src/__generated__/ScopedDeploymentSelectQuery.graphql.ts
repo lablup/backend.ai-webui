@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f3e264df2c18f1ed6ad7d9008310503c>>
+ * @generated SignedSource<<7bc5fba5b831a6fde46f8dbd2c585faf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,14 @@ export type ReplicaHealthStatus = "DEGRADED" | "HEALTHY" | "NOT_CHECKED" | "UNHE
 export type ReplicaStatus = "FAILED_TO_START" | "PROVISIONING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type ScalingState = "SCALING" | "STABLE" | "%future added value";
 export type TrafficStatus = "ACTIVE" | "INACTIVE" | "%future added value";
+export type DeploymentSearchScope = {
+  domain?: ReadonlyArray<UUIDScope> | null | undefined;
+  project?: ReadonlyArray<UUIDScope> | null | undefined;
+  user?: ReadonlyArray<UUIDScope> | null | undefined;
+};
+export type UUIDScope = {
+  value: string;
+};
 export type DeploymentFilter = {
   AND?: ReadonlyArray<DeploymentFilter> | null | undefined;
   NOT?: ReadonlyArray<DeploymentFilter> | null | undefined;
@@ -148,13 +156,14 @@ export type ScalingStateFilter = {
   notEquals?: ScalingState | null | undefined;
   notIn?: ReadonlyArray<ScalingState> | null | undefined;
 };
-export type DeploymentSelectQuery$variables = {
+export type ScopedDeploymentSelectQuery$variables = {
   filter?: DeploymentFilter | null | undefined;
   limit: number;
   offset: number;
+  scope: DeploymentSearchScope;
 };
-export type DeploymentSelectQuery$data = {
-  readonly myDeployments: {
+export type ScopedDeploymentSelectQuery$data = {
+  readonly scopedDeployments: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -167,9 +176,9 @@ export type DeploymentSelectQuery$data = {
     }>;
   } | null | undefined;
 };
-export type DeploymentSelectQuery = {
-  response: DeploymentSelectQuery$data;
-  variables: DeploymentSelectQuery$variables;
+export type ScopedDeploymentSelectQuery = {
+  response: ScopedDeploymentSelectQuery$data;
+  variables: ScopedDeploymentSelectQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -188,7 +197,12 @@ v2 = {
   "kind": "LocalArgument",
   "name": "offset"
 },
-v3 = [
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scope"
+},
+v4 = [
   {
     "alias": null,
     "args": [
@@ -206,11 +220,16 @@ v3 = [
         "kind": "Variable",
         "name": "offset",
         "variableName": "offset"
+      },
+      {
+        "kind": "Variable",
+        "name": "scope",
+        "variableName": "scope"
       }
     ],
     "concreteType": "ModelDeploymentConnection",
     "kind": "LinkedField",
-    "name": "myDeployments",
+    "name": "scopedDeployments",
     "plural": false,
     "selections": [
       {
@@ -283,37 +302,39 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "DeploymentSelectQuery",
-    "selections": (v3/*: any*/),
+    "name": "ScopedDeploymentSelectQuery",
+    "selections": (v4/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v3/*: any*/),
       (v2/*: any*/),
       (v1/*: any*/),
       (v0/*: any*/)
     ],
     "kind": "Operation",
-    "name": "DeploymentSelectQuery",
-    "selections": (v3/*: any*/)
+    "name": "ScopedDeploymentSelectQuery",
+    "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "4d462e963b4c908eb4fba25c64d25058",
+    "cacheID": "e0413a9ad4ec774ef5d4536cc28cf442",
     "id": null,
     "metadata": {},
-    "name": "DeploymentSelectQuery",
+    "name": "ScopedDeploymentSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ScopedDeploymentSelectQuery(\n  $scope: DeploymentSearchScope!\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n) {\n  scopedDeployments(scope: $scope, offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7ce831086b06d535d7c61398ad58d14d";
+(node as any).hash = "6bcaa47f0816c8eba9aa1c500663315f";
 
 export default node;

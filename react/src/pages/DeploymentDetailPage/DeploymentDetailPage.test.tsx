@@ -99,6 +99,7 @@ vi.mock('../../hooks/useRouteScope', async (importOriginal) => {
     ...originalModule,
     useProjectPath: () => (path: string) => `/${path}`,
     useActiveProjectName: () => 'ambient-project-name',
+    useRouteScope: () => 'project',
   };
 });
 

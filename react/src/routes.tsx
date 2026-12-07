@@ -106,8 +106,8 @@ const RootRedirect = React.lazy(() =>
 const ScopeIndexRedirect = React.lazy(() =>
   loadMenuRedirects().then((m) => ({ default: m.ScopeIndexRedirect })),
 );
-const AdminDashboardRedirect = React.lazy(() =>
-  loadMenuRedirects().then((m) => ({ default: m.AdminDashboardRedirect })),
+const AdminSharedPageRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.AdminSharedPageRedirect })),
 );
 const AdminRedirect = React.lazy(() =>
   loadLegacyRedirects().then((m) => ({ default: m.AdminRedirect })),
@@ -547,6 +547,22 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             },
           },
           {
+            path: 'chat/:id?',
+            Component: () => {
+              useSuspendedBackendaiClient();
+              return (
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <ChatPage />
+                </Suspense>
+              );
+            },
+            handle: {
+              scope: 'projectAdmin',
+              menuKey: 'admin-chat',
+              labelKey: 'webui.menu.Chat',
+            },
+          },
+          {
             path: 'session',
             Component: () => {
               useSuspendedBackendaiClient();
@@ -760,6 +776,23 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           menuKey: 'admin-dashboard',
           access: 'superadmin',
           labelKey: 'webui.menu.Dashboard',
+        },
+      },
+      {
+        path: 'chat/:id?',
+        Component: () => {
+          useSuspendedBackendaiClient();
+          return (
+            <Suspense fallback={<BAISkeleton rows={4} />}>
+              <ChatPage />
+            </Suspense>
+          );
+        },
+        handle: {
+          scope: 'admin',
+          menuKey: 'admin-chat',
+          access: 'superadmin',
+          labelKey: 'webui.menu.Chat',
         },
       },
       {
@@ -1298,8 +1331,13 @@ export const mainLayoutChildRoutes: RouteObject[] = [
   },
   {
     path: '/admin-dashboard',
-    Component: AdminDashboardRedirect,
+    Component: () => <AdminSharedPageRedirect featureKey="dashboard" />,
     handle: { labelKey: 'webui.menu.Dashboard' },
+  },
+  {
+    path: '/admin-chat',
+    Component: () => <AdminSharedPageRedirect featureKey="chat" />,
+    handle: { labelKey: 'webui.menu.Chat' },
   },
   {
     path: '/credential',
