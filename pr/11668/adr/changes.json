@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-11667-node-gpu-utilization-card",
   "baseSha": "30c6640af97767a406b27f38bdde7d3226aff3b4",
-  "headSha": "cb8c9f2ba1f96606c057d4da329627a7948d7011",
+  "headSha": "9ec739737c4abd4a7fb3df3b9f03a25321e7e1c7",
   "adrs": [
     {
       "id": "0027",
