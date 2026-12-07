@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11616-splash-parallel",
+  "baseSha": "9c9be432121f06779bed23f1e23a53a47a2c363a",
+  "headSha": "ee6988443b692bface57e5deba825acd86f64e8b",
+  "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

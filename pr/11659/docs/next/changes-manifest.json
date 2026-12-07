@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-03T16:01:32.605Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 2,
+        "added": 0,
+        "modified": 2,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "Project Admin Features",
+          "status": "modified",
+          "url": "next/en/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "39e3c11e6679",
+            "82902d605a18"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 2,
+        "added": 0,
+        "modified": 2,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "プロジェクト管理者機能",
+          "status": "modified",
+          "url": "next/ja/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "7de7fe9e4f37",
+            "0f5131956a83"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 2,
+        "added": 0,
+        "modified": 2,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "프로젝트 관리자 기능",
+          "status": "modified",
+          "url": "next/ko/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "30ec746ee0ec",
+            "ca801bc5b311"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 2,
+        "added": 0,
+        "modified": 2,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "ฟีเจอร์ผู้ดูแลโปรเจกต์",
+          "status": "modified",
+          "url": "next/th/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/project_admin/project_admin.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "7374a443294c",
+            "9ea59857d304"
+          ]
+        }
+      ]
+    }
+  }
+}

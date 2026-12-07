@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "feat/gh-11667-node-gpu-utilization-card",
+  "baseSha": "2fcbb415bce4103b4155b7b5ebac24ceacc03448",
+  "headSha": "dcd708d550c7149d69c307522043656e3382662a",
+  "adrs": [
+    {
+      "id": "0027",
+      "status": "modified",
+      "title": "Dashboard refresh bar and per-card settings",
+      "files": {
+        "en": {
+          "path": "adr/0027-dashboard-filter-bar.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0027-dashboard-filter-bar.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
