@@ -7,15 +7,12 @@ import {
 } from "../../utils/admin-view-tours";
 import { test } from "../../utils/cleanup";
 
-// The agent model is slow on these pages; a step gets 5 minutes, not the default 3.
-const slowModel = { timeout: 300_000 };
-
 const adminUrl = /\/admin\//;
 const userViewUrl = /^(?!.*\/admin(\/|$|\?))/;
 
 test(
   "the superadmin lands on the admin settings and follows the first-use tour back to the user view",
-  { session: "admin", timeout: 1_800_000 },
+  { session: "admin", timeout: 300_000 },
   async ({ app, agent, browser, screen }) => {
     const intro = screen.getByRole("dialog", "The superadmin view has changed");
     // A tour step is a labelled section (ui-common TourStep), not a dialog.
@@ -48,30 +45,27 @@ test(
 
       await agent.act(
         'Read the "The superadmin view has changed" dialog and press "Next"',
-        slowModel,
       );
       await expect(intro).toBeHidden({ timeout: 15_000 });
       await expect(userViewTour).toBeVisible({ timeout: 15_000 });
 
       await agent.act(
         'Read the "Switching to the user view" tour and press "Done"',
-        slowModel,
       );
       await expect(userViewTour).toBeHidden({ timeout: 15_000 });
       await expect
         .poll(() => storedFlag(TOUR_SETTINGS[0]), { timeout: 15_000 })
         .toBe(true);
 
-      await agent.act("Open the user menu in the header", slowModel);
+      await agent.act("Open the user menu in the header");
       await expect(switchToUser).toBeVisible({ timeout: 15_000 });
 
-      await agent.act('Choose "Switch to User Console"', slowModel);
+      await agent.act('Choose "Switch to User Console"');
       await expect(browser).toHaveURL(userViewUrl, { timeout: 15_000 });
       await expect(adminSettingsTour).toBeVisible({ timeout: 15_000 });
 
       await agent.act(
         'Read the "Returning to the admin settings" tour and press "Done"',
-        slowModel,
       );
       await expect(adminSettingsTour).toBeHidden({ timeout: 15_000 });
       await expect
@@ -86,7 +80,7 @@ test(
 
 test(
   "the superadmin opens the admin settings from the header user menu",
-  { session: "admin", timeout: 1_800_000 },
+  { session: "admin", timeout: 300_000 },
   async ({ app, agent, browser, screen }) => {
     const switchToAdmin = screen.getByRole(
       "menuitem",
@@ -102,10 +96,10 @@ test(
       timeout: 30_000,
     });
 
-    await agent.act("Open the user menu in the header", slowModel);
+    await agent.act("Open the user menu in the header");
     await expect(switchToAdmin).toBeVisible({ timeout: 15_000 });
 
-    await agent.act('Choose "Switch to Admin Console"', slowModel);
+    await agent.act('Choose "Switch to Admin Console"');
     await expect(browser).toHaveURL(adminUrl, { timeout: 15_000 });
     await expect(switchToAdmin).toBeHidden({ timeout: 15_000 });
     await expect(screen.getByRole("link", "Projects")).toBeVisible({
@@ -116,7 +110,7 @@ test(
 
 test(
   "the superadmin returns to the user view from the header user menu",
-  { session: "admin", timeout: 1_800_000 },
+  { session: "admin", timeout: 300_000 },
   async ({ app, agent, browser, screen }) => {
     const switchToAdmin = screen.getByRole(
       "menuitem",
@@ -133,17 +127,17 @@ test(
       timeout: 30_000,
     });
 
-    await agent.act("Open the user menu in the header", slowModel);
+    await agent.act("Open the user menu in the header");
     await expect(switchToAdmin).toBeVisible({ timeout: 15_000 });
 
-    await agent.act('Choose "Switch to Admin Console"', slowModel);
+    await agent.act('Choose "Switch to Admin Console"');
     await expect(browser).toHaveURL(adminUrl, { timeout: 15_000 });
     await expect(switchToAdmin).toBeHidden({ timeout: 15_000 });
 
-    await agent.act("Open the user menu in the header", slowModel);
+    await agent.act("Open the user menu in the header");
     await expect(switchToUser).toBeVisible({ timeout: 15_000 });
 
-    await agent.act('Choose "Switch to User Console"', slowModel);
+    await agent.act('Choose "Switch to User Console"');
     await expect(browser).toHaveURL(/\/project\/[^/]+\/dashboard/, {
       timeout: 15_000,
     });
