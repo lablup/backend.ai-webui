@@ -52,12 +52,6 @@ export const docs = {
         'react-router destination. Optional here (react-router requires it), and its presence is what selects the router-Link branch.',
     },
     {
-      name: 'href',
-      type: 'string',
-      description:
-        'External destination for the Astryx branch, such as a deployment endpoint. Ignored when a `to` is given.',
-    },
-    {
       name: 'type',
       type: "'hover' | 'disabled'",
       description:

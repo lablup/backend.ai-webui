@@ -13,7 +13,6 @@ import BAIDeploymentStatusBadge, {
 import BAIDoubleBadge from '../BAIDoubleBadge';
 import BAIFlex from '../BAIFlex';
 import BAIId from '../BAIId';
-import BAILink from '../BAILink';
 import BAIText from '../BAIText';
 import {
   BAIColumnType,
@@ -401,10 +400,12 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
             return <Text color="secondary">-</Text>;
           }
           return (
-            <BAIText copyable={{ text: url }} style={{ maxWidth: 240 }}>
-              <BAILink href={url} target="_blank" rel="noreferrer" ellipsis>
-                {url}
-              </BAILink>
+            <BAIText
+              copyable
+              ellipsis={{ tooltip: url }}
+              style={{ maxWidth: 240 }}
+            >
+              {url}
             </BAIText>
           );
         },

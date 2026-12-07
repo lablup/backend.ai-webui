@@ -45,8 +45,6 @@ export interface BAILinkProps extends Omit<LinkProps, 'to'> {
   type?: 'hover' | 'disabled' | undefined;
   icon?: React.ReactNode;
   to?: LinkProps['to'];
-  /** An external destination; used only when `to` is absent. */
-  href?: string;
   ellipsis?: boolean | { tooltip?: string };
   children?: string | React.ReactNode;
 }
