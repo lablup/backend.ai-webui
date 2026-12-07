@@ -170,6 +170,38 @@ describe('RuntimeParameterFormSection', () => {
     expect(values().runtimeCustomParams[customRows.current[0].id]).toBe('4');
   });
 
+  it('offers the raw-value switch on a select, not on a typing control', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--max-model-len 8192 --dtype half{Enter}',
+    );
+
+    await screen.findByRole('spinbutton', { name: 'Max Context Length' });
+    expect(
+      screen.getAllByRole('button', {
+        name: 'modelService.RuntimeParamUseRawValue',
+      }),
+    ).toHaveLength(1);
+  });
+
+  it('keeps a way back to the control for a number typed as text', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--max-model-len abc{Enter}',
+    );
+
+    expect(
+      await screen.findByRole('textbox', { name: 'Max Context Length' }),
+    ).toHaveValue('abc');
+    expect(
+      screen.getByRole('button', {
+        name: 'modelService.RuntimeParamUseControl',
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('shows what the added parameters amount to', async () => {
     const { user } = setup();
     await user.type(

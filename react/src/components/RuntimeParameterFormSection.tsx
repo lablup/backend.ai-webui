@@ -858,7 +858,10 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
     >
       <BAIFlex gap="xs" align="center">
         <div style={{ flex: 1, minWidth: 0 }}>{renderControl()}</div>
-        {uiType !== 'text_input' && uiType !== 'checkbox' ? (
+        {/* A typing control already takes any value; the switch is for the
+            ones that cannot (slider, select), and for getting back from a
+            value that put the row into raw mode. */}
+        {uiType === 'slider' || uiType === 'select' || isRaw ? (
           <IconButton
             variant="ghost"
             size="sm"
