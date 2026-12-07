@@ -1,9 +1,7 @@
 import { test } from "@e2e-dev/web";
 
-// #10647: the create modal offers no mount permission (every folder starts
-// read-only for shared users); the folder's default mount permission is edited in
-// the share modal's folder settings card. A folder made in the UI is owned by the
-// project, so its creator also sees their own Mount Permission row in the explorer.
+// #10647: new folders start read-only for shared users (default edited in the share
+// modal); the creator of a UI-made, project-owned folder still sees their own row.
 const draft = {
   session: "admin",
   tags: ["draft"],
@@ -22,7 +20,7 @@ test(
     );
     await agent.act("Open the new folder from its name link");
     await agent.act(
-      'Read the folder details, which list "Ownership" and a "Mount Permission" row with your own level, then press "Close"',
+      'Read the folder details, which list "Ownership" and a "Mount Permission" row reading "Read & Write", then press "Close"',
     );
   },
 );
