@@ -4,10 +4,8 @@ navTitle: Dashboard
 
 # Dashboard
 
-The **Dashboard** is the page you land on after signing in. It is made up of
-cards, and some of them are shortcuts to the tasks you usually start with.
-Each one names a task, describes it in a sentence, and has a button that
-starts it:
+On the dashboard, you can see key metrics at a glance and start frequently
+performed tasks right away.
 
 - **Start Interactive Session**:
     Click **Start Session** to open the session launcher, where you pick an
