@@ -35,6 +35,18 @@ if (process.env.NODE_ENV === 'development') {
         theme: {
           toolbar: { enabled: false },
         },
+        options: {
+          activationKey: /Mac|iPhone|iPad|iPod/i.test(
+            navigator.platform || navigator.userAgent,
+          )
+            ? (evt: KeyboardEvent) =>
+                evt.metaKey &&
+                evt.ctrlKey &&
+                !evt.shiftKey &&
+                !evt.altKey &&
+                (evt.code === 'KeyC' || evt.key?.toLowerCase() === 'c')
+            : undefined,
+        },
       });
     })
     .catch((error) => {

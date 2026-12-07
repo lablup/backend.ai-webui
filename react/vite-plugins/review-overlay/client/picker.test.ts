@@ -259,6 +259,23 @@ describe('the picker still tracks react-grab s activation', () => {
 // The overlay has no button any more, so this chord IS the entry point on a
 // page where react-grab never loaded.
 describe('the fallback hotkey', () => {
+  it('takes only ⌘⌃C on a Mac, so ⌘C stays copy', () => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    expect(isReactGrabChord(chord())).toBe(true);
+    expect(isReactGrabChord(chord({ ctrlKey: false }))).toBe(false);
+    expect(isReactGrabChord(chord({ metaKey: false }))).toBe(false);
+    expect(isReactGrabChord(chord({ shiftKey: true }))).toBe(false);
+    expect(isReactGrabChord(chord({ altKey: true }))).toBe(false);
+    vi.restoreAllMocks();
+  });
+
+  it('takes ⌃C elsewhere', () => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Linux x86_64');
+    expect(isReactGrabChord(chord({ metaKey: false }))).toBe(true);
+    expect(isReactGrabChord(chord({ ctrlKey: false }))).toBe(false);
+    vi.restoreAllMocks();
+  });
+
   it('matches react-grab s own chord and nothing else', () => {
     expect(isReactGrabChord(chord())).toBe(true);
     expect(isReactGrabChord(chord({ code: '', key: 'C' }))).toBe(true);

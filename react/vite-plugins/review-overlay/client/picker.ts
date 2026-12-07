@@ -40,7 +40,7 @@ export interface PickerCallbacks {
    */
   expectReactGrab?: boolean;
   /**
-   * `false` for a host that cannot afford to shadow ⌘C/Ctrl+C — on a page the
+   * `false` for a host that cannot afford to shadow ⌘⌃C/Ctrl+C — on a page the
    * overlay does not own, swallowing it breaks copying. That host brings its
    * own entry point (`OverlayHandle.startPick`).
    */
@@ -57,16 +57,16 @@ export const isMac = (): boolean =>
   /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
 /**
- * react-grab 0.1.50's own activation test (`gr` in its core bundle): the
- * platform modifier — ⌘ on a Mac, ⌃ everywhere else — plus C, no shift, no alt.
+ * The pick chord react-grab is given in `react/src/index.tsx`: ⌘⌃C on a Mac,
+ * its default ⌃C everywhere else, no shift, no alt.
  */
 export function isReactGrabChord(evt: KeyboardEvent): boolean {
   if (evt.shiftKey || evt.altKey) return false;
-  if (!(isMac() ? evt.metaKey : evt.ctrlKey)) return false;
+  if (!(isMac() ? evt.metaKey && evt.ctrlKey : evt.ctrlKey)) return false;
   return evt.code === 'KeyC' || evt.key?.toLowerCase() === 'c';
 }
 
-/** react-grab does not activate inside a field either; ⌘C there is copy. */
+/** react-grab does not activate inside a field either. */
 export const isEditable = (node: EventTarget | null): boolean =>
   node instanceof HTMLElement &&
   (node.isContentEditable ||
