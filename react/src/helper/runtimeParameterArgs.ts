@@ -51,8 +51,15 @@ export function tokenizeArgs(input: string): string[] {
     } else if (ch === '"' || ch === "'") {
       quote = ch;
       current += ch;
-    } else if (ch === '\\' && i + 1 < text.length) {
-      current += ch + text[++i];
+    } else if (ch === '\\') {
+      // A single-line input turns a pasted backslash-newline into
+      // backslash-space; that, and a trailing backslash, is a separator.
+      if (i + 1 >= text.length || /\s/.test(text[i + 1])) {
+        if (current) tokens.push(current);
+        current = '';
+      } else {
+        current += ch + text[++i];
+      }
     } else if (/\s/.test(ch)) {
       if (current) tokens.push(current);
       current = '';

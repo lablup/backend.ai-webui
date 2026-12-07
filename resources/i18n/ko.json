@@ -2583,6 +2583,7 @@
     "RuntimeParamEmpty": "추가한 파라미터가 없습니다. 런타임 기본값이 사용됩니다.",
     "RuntimeParamNoMatch": "일치하는 파라미터가 없습니다.",
     "RuntimeParamNotDefined": "{{name}}은(는) 이 런타임에 정의되어 있지 않습니다.",
+    "RuntimeParamPendingInput": "아직 적용하지 않은 인자가 {{count}}개 있습니다. Enter 또는 적용을 눌러 반영하거나 입력을 지워주세요.",
     "RuntimeParamRemove": "{{name}} 제거",
     "RuntimeParamResult": "적용될 인자",
     "RuntimeParamTagNew": "신규",

@@ -2583,6 +2583,7 @@
     "RuntimeParamEmpty": "尚未添加参数。将使用 runtime 的默认值。",
     "RuntimeParamNoMatch": "没有匹配的参数。",
     "RuntimeParamNotDefined": "此 runtime 未定义 {{name}}。",
+    "RuntimeParamPendingInput": "此处输入的参数尚未应用：{{count}} 个。请按 Enter 或“应用”，或清空输入。",
     "RuntimeParamRemove": "移除 {{name}}",
     "RuntimeParamResult": "最终应用的参数",
     "RuntimeParamTagNew": "新增",

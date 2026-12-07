@@ -2568,6 +2568,7 @@
     "RuntimeParamEmpty": "No parameters added. The runtime's default values apply.",
     "RuntimeParamNoMatch": "No matching parameter.",
     "RuntimeParamNotDefined": "{{name}} is not defined for this runtime.",
+    "RuntimeParamPendingInput": "Arguments typed here are not applied yet: {{count}}. Press Enter or Apply, or clear the input.",
     "RuntimeParamRemove": "Remove {{name}}",
     "RuntimeParamResult": "Resulting arguments",
     "RuntimeParamTagNew": "New",

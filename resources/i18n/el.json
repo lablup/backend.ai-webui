@@ -2581,6 +2581,7 @@
     "RuntimeParamEmpty": "Δεν έχουν προστεθεί παράμετροι. Ισχύουν οι προεπιλεγμένες τιμές του χρόνου εκτέλεσης.",
     "RuntimeParamNoMatch": "Δεν βρέθηκε παράμετρος που να ταιριάζει.",
     "RuntimeParamNotDefined": "Το {{name}} δεν ορίζεται για αυτόν τον χρόνο εκτέλεσης.",
+    "RuntimeParamPendingInput": "Τα ορίσματα που πληκτρολογήθηκαν εδώ δεν έχουν εφαρμοστεί ακόμη: {{count}}. Πατήστε Enter ή «Εφαρμογή», ή καθαρίστε το πεδίο.",
     "RuntimeParamRemove": "Αφαίρεση του {{name}}",
     "RuntimeParamResult": "Τελικά ορίσματα",
     "RuntimeParamTagNew": "Νέο",

@@ -247,6 +247,76 @@ describe('RuntimeParameterFormSection', () => {
     expect(customRows.current).toHaveLength(1);
   });
 
+  it('reports arguments left in the input when the field is left', async () => {
+    const { values, user } = setup();
+    const input = screen.getByRole('combobox', { name: ADD_LABEL });
+    await user.type(input, '--max-model-len 8192 --dtype half');
+    await user.tab();
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamPendingInput'),
+    ).toBeInTheDocument();
+    expect(values().runtimeParams?.['--max-model-len']).toBeUndefined();
+
+    await user.click(
+      screen.getByRole('button', { name: 'modelService.RuntimeParamApply' }),
+    );
+    await waitFor(() =>
+      expect(values().runtimeParams['--max-model-len']).toBe(8192),
+    );
+    expect(
+      screen.queryByText('modelService.RuntimeParamPendingInput'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('leaves search text in the input alone', async () => {
+    const { user } = setup();
+    await user.type(screen.getByRole('combobox', { name: ADD_LABEL }), 'cache');
+    await user.tab();
+
+    expect(
+      screen.queryByText('modelService.RuntimeParamPendingInput'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('adds the option picked with the arrow keys from an empty input', async () => {
+    const { touched, user } = setup();
+    await user.click(screen.getByRole('combobox', { name: ADD_LABEL }));
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    await waitFor(() =>
+      expect(touched.current.has('--max-model-len')).toBe(true),
+    );
+  });
+
+  it('previews a flag named twice in one batch as new, then update', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--max-model-len 1024 --max-model-len 2048',
+    );
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamTagNew'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('modelService.RuntimeParamTagUpdate'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1024 → 2048')).toBeInTheDocument();
+  });
+
+  it('quotes a value with a space in the resulting arguments', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--model "my model" --dtype half{Enter}',
+    );
+
+    expect(
+      await screen.findByText('--model "my model" --dtype half'),
+    ).toBeInTheDocument();
+  });
+
   it('shows what the added parameters amount to', async () => {
     const { user } = setup();
     await user.type(

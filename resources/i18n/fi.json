@@ -2581,6 +2581,7 @@
     "RuntimeParamEmpty": "Parametreja ei ole lisätty. Käytössä ovat runtimen oletusarvot.",
     "RuntimeParamNoMatch": "Vastaavaa parametria ei löytynyt.",
     "RuntimeParamNotDefined": "{{name}} ei ole määritelty tälle runtimelle.",
+    "RuntimeParamPendingInput": "Tähän kirjoitettuja argumentteja ei ole vielä otettu käyttöön: {{count}}. Paina Enter tai Käytä, tai tyhjennä kenttä.",
     "RuntimeParamRemove": "Poista {{name}}",
     "RuntimeParamResult": "Lopulliset argumentit",
     "RuntimeParamTagNew": "Uusi",

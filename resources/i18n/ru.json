@@ -2581,6 +2581,7 @@
     "RuntimeParamEmpty": "Параметры не добавлены. Применяются значения по умолчанию runtime.",
     "RuntimeParamNoMatch": "Подходящих параметров нет.",
     "RuntimeParamNotDefined": "{{name}} не определён для этого runtime.",
+    "RuntimeParamPendingInput": "Введённые здесь аргументы ещё не применены: {{count}}. Нажмите Enter или «Применить» либо очистите поле.",
     "RuntimeParamRemove": "Удалить {{name}}",
     "RuntimeParamResult": "Итоговые аргументы",
     "RuntimeParamTagNew": "Новый",

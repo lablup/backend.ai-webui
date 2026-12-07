@@ -113,6 +113,15 @@ interface RuntimeParameterAddInputProps {
     args: ReadonlyArray<RuntimeArg>,
   ) => RuntimeParamBatchPreviewEntry[];
   onApply: (args: ReadonlyArray<RuntimeArg>) => void;
+  /** Injected by `Form.Item`: the text typed and not applied yet. */
+  value?: string;
+  /** Injected by `Form.Item`. */
+  onChange?: (value: string) => void;
+  /** Injected by `Form.Item`, so leaving the field runs its rules. */
+  onBlur?: () => void;
+  onFocus?: () => void;
+  /** Injected by `Form.Item`. */
+  id?: string;
 }
 
 type SingleOption =
@@ -140,11 +149,21 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
   allowCustom,
   describeBatch,
   onApply,
+  value,
+  onChange,
+  onBlur,
+  onFocus,
+  id,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const listboxId = useId();
-  const [query, setQuery] = useState('');
+  const [innerQuery, setInnerQuery] = useState('');
+  const query = value ?? innerQuery;
+  const setQuery = (next: string) => {
+    setInnerQuery(next);
+    onChange?.(next);
+  };
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [anchorWidth, setAnchorWidth] = useState<number | null>(null);
   const composingRef = useRef(false);
@@ -232,10 +251,11 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
       if (applicableCount > 0) apply(parsed);
       return;
     }
-    if (!trimmed) return;
     const highlighted = options[highlightedIndex];
     if (highlighted) {
       applyOption(highlighted);
+    } else if (!trimmed) {
+      return;
     } else if (exactParam) {
       applyOption({ type: 'param', param: exactParam });
     } else if (showCustomOption && (typedValue || matches.length === 0)) {
@@ -412,7 +432,7 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
           aria-selected={index === highlightedIndex}
           tabIndex={-1}
           onClick={() => applyOption(option)}
-          onMouseEnter={() => setHighlightedIndex(index)}
+          onMouseMove={() => setHighlightedIndex(index)}
           {...stylex.props(
             styles.option,
             index === highlightedIndex && styles.optionHighlighted,
@@ -468,76 +488,96 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
       }}
       {...stylex.props(styles.anchor)}
     >
-      <BAITextInput
-        ref={(el) => {
-          inputElRef.current = el;
-        }}
-        type="text"
-        value={query}
-        onChange={(next) => {
-          setQuery(next);
-          setHighlightedIndex(-1);
-          showList();
-        }}
-        aria-label={t('modelService.RuntimeParamAddLabel')}
-        placeholder={t('modelService.RuntimeParamAddPlaceholder')}
-        width="100%"
-        role="combobox"
-        aria-expanded={popover.isOpen}
-        aria-controls={listboxId}
-        aria-autocomplete="list"
-        aria-activedescendant={
-          popover.isOpen && !isBatch && options[highlightedIndex]
-            ? getItemId(highlightedIndex)
-            : undefined
-        }
-        onFocus={() => {
-          if (suppressFocusOpenRef.current) return;
-          showList();
-        }}
-        onPointerDown={() => {
-          pointerActiveRef.current = true;
-          document.addEventListener(
-            'click',
-            () => {
-              pointerActiveRef.current = false;
-            },
-            { once: true },
-          );
-        }}
-        onBlur={(e) => {
-          if (!popover.isOpen) return;
-          const next = e.relatedTarget as Node | null;
-          const popoverEl = document.getElementById(popover.id);
-          if (next && popoverEl?.contains(next)) return;
-          popover.hide();
-        }}
-        onCompositionStart={() => {
-          composingRef.current = true;
-        }}
-        onCompositionEnd={() => {
-          composingRef.current = false;
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' && !isBatch) {
-            e.preventDefault();
-            if (!popover.isOpen) showList();
-            setHighlightedIndex((i) => (i + 1 >= options.length ? 0 : i + 1));
-          } else if (e.key === 'ArrowUp' && !isBatch) {
-            e.preventDefault();
-            setHighlightedIndex((i) => (i <= 0 ? options.length - 1 : i - 1));
-          } else if (e.key === 'Enter') {
-            // Never let Enter submit the surrounding form from this input.
-            e.preventDefault();
-            if (composingRef.current) return;
-            handleEnter();
-          } else if (e.key === 'Escape' && popover.isOpen) {
-            e.preventDefault();
-            e.stopPropagation();
-            popover.hide();
-          }
-        }}
-      />
+      <BAIFlex gap="xs" align="center">
+        <div {...stylex.props(styles.optionBody)}>
+          <BAITextInput
+            ref={(el) => {
+              inputElRef.current = el;
+            }}
+            id={id}
+            type="text"
+            value={query}
+            onChange={(next) => {
+              setQuery(next);
+              setHighlightedIndex(-1);
+              showList();
+            }}
+            aria-label={t('modelService.RuntimeParamAddLabel')}
+            placeholder={t('modelService.RuntimeParamAddPlaceholder')}
+            width="100%"
+            role="combobox"
+            aria-expanded={popover.isOpen}
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              popover.isOpen && !isBatch && options[highlightedIndex]
+                ? getItemId(highlightedIndex)
+                : undefined
+            }
+            onFocus={() => {
+              onFocus?.();
+              if (suppressFocusOpenRef.current) return;
+              showList();
+            }}
+            onPointerDown={() => {
+              pointerActiveRef.current = true;
+              document.addEventListener(
+                'click',
+                () => {
+                  pointerActiveRef.current = false;
+                },
+                { once: true },
+              );
+            }}
+            onBlur={(e) => {
+              const next = e.relatedTarget as Node | null;
+              const popoverEl = document.getElementById(popover.id);
+              if (next && popoverEl?.contains(next)) return;
+              if (popover.isOpen) popover.hide();
+              onBlur?.();
+            }}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              composingRef.current = false;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown' && !isBatch) {
+                e.preventDefault();
+                if (!popover.isOpen) showList();
+                setHighlightedIndex((i) =>
+                  i + 1 >= options.length ? 0 : i + 1,
+                );
+              } else if (e.key === 'ArrowUp' && !isBatch) {
+                e.preventDefault();
+                setHighlightedIndex((i) =>
+                  i <= 0 ? options.length - 1 : i - 1,
+                );
+              } else if (e.key === 'Enter') {
+                // Never let Enter submit the surrounding form from this input.
+                e.preventDefault();
+                if (composingRef.current) return;
+                handleEnter();
+              } else if (e.key === 'Escape' && popover.isOpen) {
+                e.preventDefault();
+                e.stopPropagation();
+                popover.hide();
+              }
+            }}
+          />
+        </div>
+        {/* Stays when the popup is closed, so typed arguments left in the
+            input still have a visible way in. */}
+        {parsed.length > 0 && !(isBatch && popover.isOpen) ? (
+          <BAIButton
+            onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
+            onClick={handleEnter}
+          >
+            {t('modelService.RuntimeParamApply')}
+          </BAIButton>
+        ) : null}
+      </BAIFlex>
       {popover.render(popupContent, {
         placement: 'below',
         alignment: 'start',

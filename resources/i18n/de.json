@@ -2583,6 +2583,7 @@
     "RuntimeParamEmpty": "Keine Parameter hinzugefügt. Es gelten die Standardwerte der Laufzeit.",
     "RuntimeParamNoMatch": "Kein passender Parameter.",
     "RuntimeParamNotDefined": "{{name}} ist für diese Laufzeit nicht definiert.",
+    "RuntimeParamPendingInput": "Hier eingegebene Argumente sind noch nicht übernommen: {{count}}. Drücken Sie Enter oder „Anwenden“, oder leeren Sie die Eingabe.",
     "RuntimeParamRemove": "{{name}} entfernen",
     "RuntimeParamResult": "Resultierende Argumente",
     "RuntimeParamTagNew": "Neu",

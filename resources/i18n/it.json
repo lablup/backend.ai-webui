@@ -2581,6 +2581,7 @@
     "RuntimeParamEmpty": "Nessun parametro aggiunto. Si applicano i valori predefiniti del runtime.",
     "RuntimeParamNoMatch": "Nessun parametro corrispondente.",
     "RuntimeParamNotDefined": "{{name}} non è definito per questo runtime.",
+    "RuntimeParamPendingInput": "Gli argomenti digitati qui non sono ancora applicati: {{count}}. Premi Invio o Applica, oppure svuota il campo.",
     "RuntimeParamRemove": "Rimuovi {{name}}",
     "RuntimeParamResult": "Argomenti risultanti",
     "RuntimeParamTagNew": "Nuovo",

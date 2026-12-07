@@ -72,6 +72,14 @@ describe('parseRuntimeArgs', () => {
     ]);
   });
 
+  it('reads a backslash before whitespace, or at the end, as a separator', () => {
+    // A single-line input turns a pasted backslash-newline into this.
+    expect(parseRuntimeArgs('--model Qwen3 \\  --port   8000 \\')).toEqual([
+      { name: '--model', value: 'Qwen3' },
+      { name: '--port', value: '8000' },
+    ]);
+  });
+
   it('starts an argument at a known env var name', () => {
     const knownNames = new Set(['HF_TOKEN']);
     expect(

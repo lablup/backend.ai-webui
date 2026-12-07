@@ -2583,6 +2583,7 @@
     "RuntimeParamEmpty": "追加されたパラメータはありません。ランタイムのデフォルト値が適用されます。",
     "RuntimeParamNoMatch": "一致するパラメータがありません。",
     "RuntimeParamNotDefined": "{{name}} はこのランタイムでは定義されていません。",
+    "RuntimeParamPendingInput": "適用されていない引数が{{count}}個あります。Enterキーまたは「適用」で反映するか、入力を消去してください。",
     "RuntimeParamRemove": "{{name}} を削除",
     "RuntimeParamResult": "適用される引数",
     "RuntimeParamTagNew": "新規",

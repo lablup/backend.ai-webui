@@ -2583,6 +2583,7 @@
     "RuntimeParamEmpty": "Chưa thêm tham số nào. Giá trị mặc định của runtime được áp dụng.",
     "RuntimeParamNoMatch": "Không có tham số phù hợp.",
     "RuntimeParamNotDefined": "{{name}} không được định nghĩa cho runtime này.",
+    "RuntimeParamPendingInput": "Các đối số nhập ở đây chưa được áp dụng: {{count}}. Nhấn Enter hoặc Áp dụng, hoặc xóa nội dung nhập.",
     "RuntimeParamRemove": "Xóa {{name}}",
     "RuntimeParamResult": "Các đối số kết quả",
     "RuntimeParamTagNew": "Mới",

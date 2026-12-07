@@ -2584,6 +2584,7 @@
     "RuntimeParamEmpty": "Belum ada parameter yang ditambahkan. Nilai default runtime berlaku.",
     "RuntimeParamNoMatch": "Tidak ada parameter yang cocok.",
     "RuntimeParamNotDefined": "{{name}} tidak didefinisikan untuk runtime ini.",
+    "RuntimeParamPendingInput": "Argumen yang diketik di sini belum diterapkan: {{count}}. Tekan Enter atau Terapkan, atau kosongkan input.",
     "RuntimeParamRemove": "Hapus {{name}}",
     "RuntimeParamResult": "Argumen yang dihasilkan",
     "RuntimeParamTagNew": "Baru",

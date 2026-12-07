@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form } from '../form-engine';
+import { formatShellCommand } from '../helper/parseCliCommand';
 import {
   type RuntimeArg,
   type RuntimeParamValueIssue,
@@ -107,6 +108,9 @@ export const RUNTIME_PARAMS_NAMESPACE = 'runtimeParams';
 /** Form name path for custom argument values, keyed by row id. */
 export const RUNTIME_CUSTOM_PARAMS_NAMESPACE = 'runtimeCustomParams';
 
+/** Form field holding the add input's text; never sent. */
+const RUNTIME_PARAM_INPUT_FIELD = 'runtimeParamInput';
+
 /** A custom argument row; its value is `runtimeCustomParams[id]`. */
 export interface RuntimeCustomParamRow {
   id: string;
@@ -152,6 +156,13 @@ const sliderSeed = (param: RuntimeVariantPresetDef): string => {
     ? String(fallback)
     : String(min);
 };
+
+/**
+ * The value typed for a defined parameter, without its shell quoting. With a
+ * quote left open there is nothing to unquote, and the text is kept as typed.
+ */
+const typedValueOf = (arg: RuntimeArg): string =>
+  hasUnbalancedQuotes(arg.value) ? arg.value : unquoteArgValue(arg.value);
 
 const valueToText = (value: unknown): string =>
   value === undefined || value === null ? '' : String(value);
@@ -363,6 +374,9 @@ const RuntimeParameterFormSection: React.FC<
       }
     }
     // Replace both namespaces so values of a previous variant do not leak.
+    form.setFields([
+      { name: RUNTIME_PARAM_INPUT_FIELD, value: '', errors: [] },
+    ]);
     form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, values);
     form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, customValues);
     setRows(nextRows);
@@ -382,6 +396,12 @@ const RuntimeParameterFormSection: React.FC<
     setValidationTick((tick) => tick + 1);
   };
 
+  const clearPendingInput = () => {
+    form.setFields([
+      { name: RUNTIME_PARAM_INPUT_FIELD, value: '', errors: [] },
+    ]);
+  };
+
   const applyArgs = (args: ReadonlyArray<RuntimeArg>) => {
     const nextRows = [...rows];
     const nextRaw = new Set(rawKeys);
@@ -396,7 +416,7 @@ const RuntimeParameterFormSection: React.FC<
           RUNTIME_PARAMS_NAMESPACE,
           param.key,
         ];
-        const typed = unquoteArgValue(arg.value);
+        const typed = typedValueOf(arg);
         const exists = nextRows.some(
           (row) => row.type === 'param' && row.key === param.key,
         );
@@ -456,64 +476,63 @@ const RuntimeParameterFormSection: React.FC<
 
     setRows(nextRows);
     setRawKeys(nextRaw);
-    setLastResult({ added, updated });
+    setLastResult(added + updated > 0 ? { added, updated } : null);
+    clearPendingInput();
     scheduleValidation(toValidate);
   };
 
   const describeBatch = (
     args: ReadonlyArray<RuntimeArg>,
-  ): RuntimeParamBatchPreviewEntry[] =>
-    args.map((arg) => {
+  ): RuntimeParamBatchPreviewEntry[] => {
+    // Values earlier entries of this batch would leave, so a flag named twice
+    // reads as new, then update, as applying it does.
+    const pending = new Map<string, string>();
+    return args.map((arg) => {
       const param = paramByKey.get(arg.name);
+      const existing = param
+        ? rows.find((row) => row.type === 'param' && row.key === param.key)
+        : rows.find((row) => row.type === 'custom' && row.name === arg.name);
+      const pendingKey = `${param ? 'param' : 'custom'}:${arg.name}`;
+      const exists = !!existing || pending.has(pendingKey);
+      const stored = !existing
+        ? ''
+        : existing.type === 'param'
+          ? form.getFieldValue([RUNTIME_PARAMS_NAMESPACE, existing.key])
+          : form.getFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, existing.id]);
+      const current = pending.get(pendingKey) ?? valueToText(stored);
+      const text = param ? typedValueOf(arg) : arg.value;
+      const changes = exists && text !== '' && text !== current;
+      if (text !== '' || !exists) pending.set(pendingKey, text);
+      const change = changes && current !== '' ? `${current} → ${text}` : text;
+      const openQuote = hasUnbalancedQuotes(arg.value)
+        ? t('modelService.RuntimeParamUnbalancedQuotes')
+        : undefined;
       if (param) {
-        const text = unquoteArgValue(arg.value);
-        const exists = rows.some(
-          (row) => row.type === 'param' && row.key === param.key,
-        );
-        const current = valueToText(
-          form.getFieldValue([RUNTIME_PARAMS_NAMESPACE, param.key]),
-        );
-        const changes = exists && text !== '' && text !== current;
         const issue = checkRuntimeParamValue(param, text);
         return {
           name: arg.name,
           label: param.description ?? undefined,
-          change: changes && current !== '' ? `${current} → ${text}` : text,
+          change,
           tag: !exists ? 'new' : changes ? 'update' : 'noChange',
           isCustom: false,
-          warning: issue ? issueMessage(issue) : undefined,
+          warning: openQuote ?? (issue ? issueMessage(issue) : undefined),
         };
       }
-      const existing = rows.find(
-        (row) => row.type === 'custom' && row.name === arg.name,
-      );
-      const current =
-        existing?.type === 'custom'
-          ? valueToText(
-              form.getFieldValue([
-                RUNTIME_CUSTOM_PARAMS_NAMESPACE,
-                existing.id,
-              ]),
-            )
-          : '';
-      const changes = !!existing && arg.value !== '' && arg.value !== current;
       return {
         name: arg.name,
-        change:
-          changes && current !== '' ? `${current} → ${arg.value}` : arg.value,
+        change,
         tag: !allowCustom
           ? 'unsupported'
-          : !existing
+          : !exists
             ? 'new'
             : changes
               ? 'update'
               : 'noChange',
         isCustom: true,
-        warning: hasUnbalancedQuotes(arg.value)
-          ? t('modelService.RuntimeParamUnbalancedQuotes')
-          : undefined,
+        warning: openQuote,
       };
     });
+  };
 
   const toggleRaw = (param: RuntimeVariantPresetDef) => {
     const namePath: [string, string] = [RUNTIME_PARAMS_NAMESPACE, param.key];
@@ -548,6 +567,7 @@ const RuntimeParameterFormSection: React.FC<
   };
 
   const handleReset = () => {
+    clearPendingInput();
     form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, {});
     form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, {});
     setRows(requiredRows());
@@ -609,18 +629,43 @@ const RuntimeParameterFormSection: React.FC<
           />
         ) : null;
       })}
-      <RuntimeParameterAddInput
-        runtimeVariant={runtimeVariant}
-        params={params}
-        addedKeys={
-          new Set(
-            rows.flatMap((row) => (row.type === 'param' ? [row.key] : [])),
-          )
-        }
-        allowCustom={allowCustom}
-        describeBatch={describeBatch}
-        onApply={applyArgs}
-      />
+      {/* Arguments typed here and not applied are not part of the revision;
+          leaving them in the input is an error, on blur and on submit. */}
+      <Form.Item
+        name={RUNTIME_PARAM_INPUT_FIELD}
+        validateTrigger="onBlur"
+        rules={[
+          {
+            validator: async (_rule: unknown, current: unknown) => {
+              const count = parseRuntimeArgs(valueToText(current), {
+                knownNames: new Set(paramByKey.keys()),
+              }).length;
+              if (count > 0) {
+                throw new Error(
+                  t('modelService.RuntimeParamPendingInput', { count }),
+                );
+              }
+            },
+          },
+        ]}
+        style={{ marginBottom: 0 }}
+      >
+        <RuntimeParameterAddInput
+          runtimeVariant={runtimeVariant}
+          params={params}
+          addedKeys={
+            new Set(
+              rows.flatMap((row) => (row.type === 'param' ? [row.key] : [])),
+            )
+          }
+          allowCustom={allowCustom}
+          describeBatch={describeBatch}
+          onApply={applyArgs}
+          onFocus={() =>
+            form.setFields([{ name: RUNTIME_PARAM_INPUT_FIELD, errors: [] }])
+          }
+        />
+      </Form.Item>
       <div style={{ marginTop: token('--spacing-2') }}>
         {lastResult ? (
           <div role="status">
@@ -730,10 +775,12 @@ const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
     const text = valueToText(defined?.[row.key]);
     if (!param || text === '') continue;
     if (param.presetTarget === 'ENV') {
-      envParts.push(`${param.key}=${text}`);
-    } else if (!isBooleanParam(param)) {
-      argParts.push(`${param.key} ${text}`);
-    } else if (text === 'true') {
+      envParts.push(`${param.key}=${formatShellCommand([text])}`);
+    } else if (param.valueType !== 'FLAG') {
+      argParts.push(`${param.key} ${formatShellCommand([text])}`);
+    } else if (['true', '1'].includes(text.trim().toLowerCase())) {
+      // The manager passes a flag only for these values; anything else,
+      // a warned-about "yes" included, leaves the flag out.
       argParts.push(param.key);
     }
   }
@@ -795,6 +842,7 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
           value={value}
           onChange={onChange}
           valueDisplay="none"
+          formatValue={(next: number) => next.toFixed(decimals)}
           containerClassName="bai-runtime-param-slider"
           marks={[
             { value: min, label: String(min) },
