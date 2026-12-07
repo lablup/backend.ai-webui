@@ -37,11 +37,10 @@ export const pickGpuUtilPreset = <
   ) ?? null;
 
 /**
- * Groups by node only when the preset allows it; the manager rejects any other label,
- * and rejects options without both lists (`filter_labels` must be a list).
+ * Groups by node only when the preset allows it; the manager rejects any other label.
+ * Both lists are always sent: managers up to 26.10.0a15 reject an omitted `filterLabels`
+ * (BAI-2098, fixed by lablup/backend.ai#17614), and an empty list works on every version.
  */
-// TODO(needs-backend): BAI-2098 - drop the empty `filterLabels` once the manager
-// accepts an omitted `filterLabels` (the SDL marks it optional).
 export const gpuUtilGroupOptions = (
   allowedGroupLabels: ReadonlyArray<string>,
 ): { filterLabels: []; groupLabels: Array<string> } => ({
