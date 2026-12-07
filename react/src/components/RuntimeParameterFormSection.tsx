@@ -21,10 +21,10 @@ import {
   RuntimeVariantPresetValueEntry,
   useRuntimeParameterSchema,
 } from '../hooks/useRuntimeParameterSchema';
-import InputNumberWithSlider from './InputNumberWithSlider';
 import RuntimeParameterAddInput, {
   type RuntimeParamBatchPreviewEntry,
 } from './RuntimeParameterAddInput';
+import './RuntimeParameterFormSection.css';
 import './collapsible-section.css';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -44,6 +44,7 @@ import {
   BAICheckboxInput,
   BAINumberInput,
   BAISelect,
+  BAISlider,
   BAIText,
   BAITextInput,
 } from 'backend.ai-ui';
@@ -134,6 +135,22 @@ const getEffectiveUIType = (param: RuntimeVariantPresetDef): PresetUIType => {
   )
     ? uiType
     : 'text_input';
+};
+
+/**
+ * A slider always shows a thumb, so a slider row never sits without a value:
+ * it starts at the server's default, or at the minimum when there is none.
+ */
+const sliderSeed = (param: RuntimeVariantPresetDef): string => {
+  const min = param.slider?.min ?? 0;
+  const max = param.slider?.max ?? 100;
+  const fallback = Number(param.defaultValue);
+  return param.defaultValue !== null &&
+    Number.isFinite(fallback) &&
+    fallback >= min &&
+    fallback <= max
+    ? String(fallback)
+    : String(min);
 };
 
 const valueToText = (value: unknown): string =>
@@ -311,6 +328,15 @@ const RuntimeParameterFormSection: React.FC<
         nextRows.push({ type: 'param', key: param.key });
       }
     }
+    for (const param of params) {
+      if (
+        param.required &&
+        values[param.key] === undefined &&
+        getEffectiveUIType(param) === 'slider'
+      ) {
+        values[param.key] = Number(sliderSeed(param));
+      }
+    }
     const customValues: RuntimeCustomParamValues = {};
     if (allowCustom && initialCustomArgs) {
       for (const arg of parseRuntimeArgs(initialCustomArgs, {
@@ -374,9 +400,15 @@ const RuntimeParameterFormSection: React.FC<
         const exists = nextRows.some(
           (row) => row.type === 'param' && row.key === param.key,
         );
-        // Adding a flag with no value means turning it on.
+        // Added with no value: a flag is turned on, a slider starts at its seed.
         const text =
-          typed === '' && !exists && isBooleanParam(param) ? 'true' : typed;
+          typed !== '' || exists
+            ? typed
+            : isBooleanParam(param)
+              ? 'true'
+              : getEffectiveUIType(param) === 'slider'
+                ? sliderSeed(param)
+                : '';
         if (!exists) {
           nextRows.push({ type: 'param', key: param.key });
           added += 1;
@@ -488,7 +520,11 @@ const RuntimeParameterFormSection: React.FC<
     const text = valueToText(form.getFieldValue(namePath));
     const nextRaw = new Set(rawKeys);
     if (rawKeys.has(param.key)) {
-      form.setFieldValue(namePath, toFormValue(param, text).value);
+      const next =
+        text === '' && getEffectiveUIType(param) === 'slider'
+          ? sliderSeed(param)
+          : text;
+      form.setFieldValue(namePath, toFormValue(param, next).value);
       nextRaw.delete(param.key);
     } else {
       form.setFieldValue(namePath, text === '' ? undefined : text);
@@ -771,15 +807,20 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
         const max = param.slider?.max ?? 100;
         return (
           <Form.Item name={namePath} noStyle rules={rules}>
-            <InputNumberWithSlider
+            {/* No number box beside it: the raw-value switch is the way to
+                type a value. */}
+            <BAISlider
+              aria-label={label}
+              width="100%"
               min={min}
               max={max}
               step={param.slider?.step ?? 1}
-              allowClear={!param.required}
-              label={label}
-              inputContainerMinWidth={190}
-              inputNumberProps={{ placeholder: defaultPlaceholder }}
-              sliderProps={{ marks: { [min]: min, [max]: max } }}
+              valueDisplay="text"
+              containerClassName="bai-runtime-param-slider"
+              marks={[
+                { value: min, label: String(min) },
+                { value: max, label: String(max) },
+              ]}
             />
           </Form.Item>
         );
@@ -804,7 +845,6 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
         return (
           <Form.Item name={namePath} noStyle rules={rules}>
             <BAISelect
-              showSearch={false}
               aria-label={label}
               allowClear
               placeholder={

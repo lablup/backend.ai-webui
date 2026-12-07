@@ -76,6 +76,14 @@ const GROUPS: RuntimeParameterGroup[] = [
         },
       }),
       param({ key: '--model', displayName: 'Model', required: true }),
+      param({
+        key: '--gpu-memory-utilization',
+        displayName: 'GPU Memory Utilization',
+        valueType: 'FLOAT',
+        defaultValue: '0.9',
+        uiType: 'slider',
+        slider: { min: 0.1, max: 1, step: 0.05 },
+      }),
     ],
   },
 ];
@@ -200,6 +208,24 @@ describe('RuntimeParameterFormSection', () => {
         name: 'modelService.RuntimeParamUseControl',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('draws a slider parameter as a slider alone, starting at the default', async () => {
+    const { values, user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--gpu-memory-utilization{Enter}',
+    );
+
+    await waitFor(() =>
+      expect(values().runtimeParams['--gpu-memory-utilization']).toBe(0.9),
+    );
+    expect(
+      screen.getByRole('slider', { name: 'GPU Memory Utilization' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('spinbutton', { name: 'GPU Memory Utilization' }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows what the added parameters amount to', async () => {
