@@ -34,9 +34,14 @@ import { DeploymentSelectQuery } from '../../__generated__/DeploymentSelectQuery
 import { DeploymentSelectValueQuery } from '../../__generated__/DeploymentSelectValueQuery.graphql';
 import { App } from '../../app-shim';
 import { buildPath } from '../../helper/pathBuilder';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import {
+  useCurrentDomainValue,
+  useSuspendedBackendaiClient,
+  useWebUINavigate,
+} from '../../hooks';
+import { useCurrentUserRole } from '../../hooks/backendai';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useProjectPath } from '../../hooks/useRouteScope';
+import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { getCustomEndpointHost } from './ChatModel';
 import { chatDeploymentFilter } from './chatDeploymentFilter';
@@ -74,7 +79,10 @@ export interface DeploymentSelectProps extends Omit<
   | 'isLabelHidden'
   | 'placeholder'
 > {
-  /** Lists only this project's deployments; `null` applies no project filter. */
+  /**
+   * Lists only this project's deployments; `null` applies no project filter.
+   * A superadmin always lists every deployment of the current domain.
+   */
   project: ProjectContextOrNull;
   /** Plain key, as the antd `DeploymentSelect` exposes. */
   value?: string;
@@ -101,6 +109,8 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
+  const isSuperAdmin = useCurrentUserRole() === 'superadmin';
+  const currentDomain = useCurrentDomainValue();
 
   const [controllableValue, setControllableValue] = useControllableValue<
     string | undefined
@@ -120,11 +130,12 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const [searchStr, setSearchStr] = useState<string>('');
   const deferredSearchStr = useDeferredValue(searchStr);
 
-  const deploymentFilter = chatDeploymentFilter(
-    baiClient,
-    project?.id,
-    deferredSearchStr ? { name: { iContains: deferredSearchStr } } : undefined,
-  );
+  const nameFilter = deferredSearchStr
+    ? { name: { iContains: deferredSearchStr } }
+    : undefined;
+  const deploymentFilter = isSuperAdmin
+    ? chatDeploymentFilter(baiClient, null, nameFilter, currentDomain)
+    : chatDeploymentFilter(baiClient, project?.id, nameFilter);
 
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
@@ -151,7 +162,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const {
     paginationData,
-    result: { myDeployments },
+    result: { myDeployments, adminDeployments },
     loadNext,
     isLoadingNext,
   } = useLazyPaginatedQuery<
@@ -167,8 +178,23 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
         $offset: Int!
         $limit: Int!
         $filter: DeploymentFilter
+        $isSuperAdmin: Boolean!
       ) {
-        myDeployments(offset: $offset, limit: $limit, filter: $filter) {
+        myDeployments(offset: $offset, limit: $limit, filter: $filter)
+          @skip(if: $isSuperAdmin) {
+          count
+          edges {
+            node {
+              id
+              entityId
+              metadata {
+                name
+              }
+            }
+          }
+        }
+        adminDeployments(offset: $offset, limit: $limit, filter: $filter)
+          @include(if: $isSuperAdmin) {
           count
           edges {
             node {
@@ -183,20 +209,23 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       }
     `,
     { limit: 10 },
-    { filter: deploymentFilter },
+    { filter: deploymentFilter, isSuperAdmin },
     {
       fetchKey,
       fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
     },
     {
-      getTotal: (result) => result.myDeployments?.count,
+      getTotal: (result) =>
+        (result.adminDeployments ?? result.myDeployments)?.count,
       getItem: (result) =>
-        result.myDeployments?.edges?.map((edge) => edge?.node),
+        (result.adminDeployments ?? result.myDeployments)?.edges?.map(
+          (edge) => edge?.node,
+        ),
       getId: (node) => node?.entityId,
     },
   );
 
-  const total = myDeployments?.count ?? undefined;
+  const total = (adminDeployments ?? myDeployments)?.count ?? undefined;
   const options: Array<BAIComplexSelectOption> = _.compact(
     _.map(paginationData, (node) => {
       const value = node?.entityId;
@@ -220,6 +249,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
+  const routeScope = useRouteScope();
   const { modal } = App.useApp();
 
   const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
@@ -233,6 +263,15 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
+    // The admin detail page is project-agnostic; it also serves a superadmin's
+    // pick from a project they are not a member of.
+    if (
+      routeScope === 'admin' ||
+      (isSuperAdmin && isDifferentProject && !targetProject?.name)
+    ) {
+      webuiNavigate(buildPath('admin', `deployments/${controllableValue}`));
+      return;
+    }
     if (!isDifferentProject || !targetProject?.name) {
       webuiNavigate(buildProjectPath(`deployments/${controllableValue}`));
       return;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f3e264df2c18f1ed6ad7d9008310503c>>
+ * @generated SignedSource<<e98356bedd92dfca0530508ba904d59f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -150,11 +150,24 @@ export type ScalingStateFilter = {
 };
 export type DeploymentSelectQuery$variables = {
   filter?: DeploymentFilter | null | undefined;
+  isSuperAdmin: boolean;
   limit: number;
   offset: number;
 };
 export type DeploymentSelectQuery$data = {
-  readonly myDeployments: {
+  readonly adminDeployments?: {
+    readonly count: number;
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly entityId: string;
+        readonly id: string;
+        readonly metadata: {
+          readonly name: string;
+        };
+      };
+    }>;
+  } | null | undefined;
+  readonly myDeployments?: {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -181,91 +194,86 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "isSuperAdmin"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "limit"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "offset"
 },
-v3 = [
+v4 = [
+  {
+    "kind": "Variable",
+    "name": "filter",
+    "variableName": "filter"
+  },
+  {
+    "kind": "Variable",
+    "name": "limit",
+    "variableName": "limit"
+  },
+  {
+    "kind": "Variable",
+    "name": "offset",
+    "variableName": "offset"
+  }
+],
+v5 = [
   {
     "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "filter"
-      },
-      {
-        "kind": "Variable",
-        "name": "limit",
-        "variableName": "limit"
-      },
-      {
-        "kind": "Variable",
-        "name": "offset",
-        "variableName": "offset"
-      }
-    ],
-    "concreteType": "ModelDeploymentConnection",
+    "args": null,
+    "kind": "ScalarField",
+    "name": "count",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "ModelDeploymentEdge",
     "kind": "LinkedField",
-    "name": "myDeployments",
-    "plural": false,
+    "name": "edges",
+    "plural": true,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "count",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ModelDeploymentEdge",
+        "concreteType": "ModelDeployment",
         "kind": "LinkedField",
-        "name": "edges",
-        "plural": true,
+        "name": "node",
+        "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelDeployment",
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ModelDeploymentMetadata",
             "kind": "LinkedField",
-            "name": "node",
+            "name": "metadata",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ModelDeploymentMetadata",
-                "kind": "LinkedField",
-                "name": "metadata",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
+                "name": "name",
                 "storageKey": null
               }
             ],
@@ -277,43 +285,81 @@ v3 = [
     ],
     "storageKey": null
   }
+],
+v6 = [
+  {
+    "condition": "isSuperAdmin",
+    "kind": "Condition",
+    "passingValue": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": (v4/*: any*/),
+        "concreteType": "ModelDeploymentConnection",
+        "kind": "LinkedField",
+        "name": "myDeployments",
+        "plural": false,
+        "selections": (v5/*: any*/),
+        "storageKey": null
+      }
+    ]
+  },
+  {
+    "condition": "isSuperAdmin",
+    "kind": "Condition",
+    "passingValue": true,
+    "selections": [
+      {
+        "alias": null,
+        "args": (v4/*: any*/),
+        "concreteType": "ModelDeploymentConnection",
+        "kind": "LinkedField",
+        "name": "adminDeployments",
+        "plural": false,
+        "selections": (v5/*: any*/),
+        "storageKey": null
+      }
+    ]
+  }
 ];
 return {
   "fragment": {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "DeploymentSelectQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v6/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v3/*: any*/),
       (v2/*: any*/),
-      (v1/*: any*/),
-      (v0/*: any*/)
+      (v0/*: any*/),
+      (v1/*: any*/)
     ],
     "kind": "Operation",
     "name": "DeploymentSelectQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v6/*: any*/)
   },
   "params": {
-    "cacheID": "4d462e963b4c908eb4fba25c64d25058",
+    "cacheID": "3cec7e79b2e4945595e789beb9901760",
     "id": null,
     "metadata": {},
     "name": "DeploymentSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n  $isSuperAdmin: Boolean!\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) @skip(if: $isSuperAdmin) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n  adminDeployments(offset: $offset, limit: $limit, filter: $filter) @include(if: $isSuperAdmin) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7ce831086b06d535d7c61398ad58d14d";
+(node as any).hash = "a0daf1b2f07943c1d8d280344c0b735b";
 
 export default node;
