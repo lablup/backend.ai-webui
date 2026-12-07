@@ -597,8 +597,8 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     group: 'resource',
     titleKey: 'dashboard.card.NodeGpuUtilization',
     requires: {
-      // Cluster-wide node data on every page (ADR 0027): only the Agent Summary switches gate
-      // it for non-superadmins, since the manager does not restrict the preset query by role.
+      // Cluster-wide node data on every page (ADR 0027): the Agent Summary switches gate it for
+      // non-superadmins; only the latest manager also refuses the result query by role.
       hidden: (config, role) =>
         role !== 'superadmin' &&
         (!!config.hideAgents ||
