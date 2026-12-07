@@ -97,7 +97,7 @@ test(
     const original = cpu?.min;
     expect(original).toMatch(/^\d+$/);
     // Stay inside the slot's bounds: the dialog keeps and sends its max.
-    const max = Number(cpu?.max ?? Infinity);
+    const max = Number(cpu?.max) || Infinity;
     const changed = String(
       Number(original) + 1 <= max ? Number(original) + 1 : Number(original) - 1,
     );
@@ -162,7 +162,8 @@ test(
         .split(",")
         .map((e) => e.trim())
         .filter(Boolean);
-    const appCount = entries(original).length;
+    // The dialog shows one row per raw comma-separated item.
+    const appCount = (original as string).split(",").length;
     await expect(
       dialog.getByRole("textbox", `App Name ${appCount + 1}`),
     ).toHaveValue(added.app);
@@ -589,8 +590,10 @@ test(
             .clone()
             .json()
             .catch(() => null);
+          const input = JSON.parse(body)?.variables?.input ?? {};
           w.__e2eScans.push({
-            canonical: JSON.parse(body)?.variables?.input?.canonical ?? null,
+            canonical: input.canonical ?? null,
+            architecture: input.architecture ?? null,
             ok: Boolean(json?.data?.adminScanImage?.item),
           });
         }
@@ -605,11 +608,22 @@ test(
     await expect(row.getByRole("button", "Rescan")).toBeVisible();
 
     await agent.act('Press "Rescan" on the first image row, an ALIVE image');
+    // Only the pinned image was snapshotted, so every scan must be of it.
+    const scanned = {
+      canonical: image.canonical,
+      architecture: image.architecture,
+      ok: true,
+    };
     await expect
-      .poll(() => browser.evaluate(() => (window as any).__e2eScans), {
+      .poll(() => browser.evaluate(() => (window as any).__e2eScans.length), {
         timeout: 90_000,
       })
-      .toContainEqual({ canonical: image.canonical, ok: true });
+      .toBeGreaterThan(0);
+    const scans = await browser.evaluate(() => (window as any).__e2eScans);
+    for (const scan of scans) expect(scan).toEqual(scanned);
+    await expect
+      .poll(() => readImage(browser, image.imageId), { timeout: 15_000 })
+      .not.toBeNull();
   },
 );
 
