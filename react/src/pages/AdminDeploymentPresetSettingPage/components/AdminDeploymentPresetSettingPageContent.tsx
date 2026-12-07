@@ -36,6 +36,7 @@ import {
   modelDefinitionToFormValue,
   resourceSlotsToFormValue,
   restoreBlankedEnvironValues,
+  restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
 } from '../helper/presetFormValues';
 import ModelConfigItem from './AdminDeploymentPresetModelConfigItem';
@@ -659,6 +660,10 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         environ: restoreBlankedEnvironValues(
           merged.environ,
           initialValues.environ,
+        ),
+        modelDefinition: restoreBlankedPreStartArgs(
+          merged.modelDefinition,
+          initialValues.modelDefinition,
         ),
       });
     }

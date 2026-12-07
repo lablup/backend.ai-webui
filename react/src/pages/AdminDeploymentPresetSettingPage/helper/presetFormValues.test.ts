@@ -8,6 +8,7 @@ import {
   modelDefinitionToFormValue,
   resourceSlotsToFormValue,
   restoreBlankedEnvironValues,
+  restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
   type RevisionPresetSource,
 } from './presetFormValues';
@@ -235,5 +236,51 @@ describe('mergeURLFormValues', () => {
     expect(merged.modelDefinition.models[0].service.preStartActions).toEqual([
       { action: 'b' },
     ]);
+  });
+});
+
+describe('restoreBlankedPreStartArgs', () => {
+  const source = {
+    enabled: true,
+    models: [
+      {
+        service: {
+          preStartActions: [
+            { action: 'run', args: '{"a":1}' },
+            { action: 'copy', args: '{"b":2}' },
+          ],
+        },
+      },
+    ],
+  };
+  const withActions = (
+    preStartActions: Array<{ action: string; args: string }>,
+  ) => ({ enabled: true, models: [{ service: { preStartActions } }] });
+
+  it('restores blanked args whose action still matches', () => {
+    expect(
+      restoreBlankedPreStartArgs(
+        withActions([
+          { action: 'run', args: '' },
+          { action: 'copy', args: '' },
+        ]),
+        source,
+      ),
+    ).toEqual(source);
+  });
+
+  it('keeps edited args and actions that no longer match', () => {
+    const edited = withActions([
+      { action: 'run', args: '{"a":9}' },
+      { action: 'other', args: '' },
+    ]);
+    expect(restoreBlankedPreStartArgs(edited, source)).toEqual(edited);
+  });
+
+  it('leaves the definition alone when the source has no actions', () => {
+    const definition = withActions([{ action: 'run', args: '' }]);
+    expect(
+      restoreBlankedPreStartArgs(definition, { enabled: false, models: [{}] }),
+    ).toBe(definition);
   });
 });

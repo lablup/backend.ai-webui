@@ -271,6 +271,36 @@ export const restoreBlankedEnvironValues = (
   );
 };
 
+/** The URL blanks pre-start action args too; restore them the same way. */
+export const restoreBlankedPreStartArgs = (
+  modelDefinition: ModelDefinitionFormValue | undefined,
+  source: ModelDefinitionFormValue | undefined,
+): ModelDefinitionFormValue | undefined => {
+  const model = modelDefinition?.models?.[0];
+  const actions = model?.service?.preStartActions;
+  const sourceActions = source?.models?.[0]?.service?.preStartActions;
+  if (!modelDefinition || !model || !actions || !sourceActions?.length) {
+    return modelDefinition;
+  }
+  return {
+    ...modelDefinition,
+    models: [
+      {
+        ...model,
+        service: {
+          ...model.service,
+          preStartActions: actions.map((a, i) =>
+            a && a.args === '' && sourceActions[i]?.action === a.action
+              ? { ...a, args: sourceActions[i].args }
+              : a,
+          ),
+        },
+      },
+      ...(modelDefinition.models?.slice(1) ?? []),
+    ],
+  };
+};
+
 /**
  * Create-mode URL restore. A list from the URL replaces the default one, so an
  * entry removed from a seeded list stays removed. `modelDefinition.models` is a
