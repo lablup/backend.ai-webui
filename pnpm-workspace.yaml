@@ -96,8 +96,8 @@ minimumReleaseAge: 10080
 
 # Exclude packages that must be installable before they age out of the
 # `minimumReleaseAge` quarantine. Remove entries once they exceed 7 days.
-# A pnpm pin younger than 7 days needs `pnpm@<v>` and every `@pnpm/exe*@<v>`
-# here, or provisioning it fails (the 16 entries #9447 added for 12.4.0).
+# A `packageManager` pin younger than 7 days is quarantined too: list
+# `pnpm@<v>` and its `@pnpm/exe*@<v>` packages here until it ages out.
 minimumReleaseAgeExclude:
   # Astryx Lab canary (to-astryx, ticket 18): MIGRATION-SPEC §1-④ decided
   # canary adoption with an exact pin; canary releases never age past the
