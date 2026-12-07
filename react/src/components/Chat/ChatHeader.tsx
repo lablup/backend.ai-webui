@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatHeader_Deployment$key } from '../../__generated__/ChatHeader_Deployment.graphql';
-import type { DeploymentSearchScope } from '../../__generated__/DeploymentSelectQuery.graphql';
 import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -16,7 +15,10 @@ import {
   type ChatParameters,
 } from './ChatModel';
 import ChatParametersButton from './ChatParametersButton';
-import DeploymentSelect, { DeploymentSelectProps } from './DeploymentSelect';
+import DeploymentSelect, {
+  DeploymentSelectProps,
+  type DeploymentSearchScope,
+} from './DeploymentSelect';
 import ModelSelect from './ModelSelect';
 import {
   DropdownMenu,

@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
-import type { DeploymentSearchScope } from '../../__generated__/DeploymentSelectQuery.graphql';
 import { App } from '../../app-shim';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
@@ -22,6 +21,7 @@ import {
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
+import type { DeploymentSearchScope } from './DeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,

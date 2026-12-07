@@ -95,6 +95,8 @@ export interface DeploymentSelectProps extends Omit<
   onSelectCustomEndpoint?: () => void;
 }
 
+export type { DeploymentSearchScope };
+
 export const CUSTOM_ENDPOINT_OPTION_VALUE = '__custom_endpoint__';
 
 const deploymentConnection = (result: DeploymentSelectQuery['response']) =>
@@ -180,6 +182,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
           $filter: DeploymentFilter
           $scope: DeploymentSearchScope!
           $useScope: Boolean!
+          $noScope: Boolean!
         ) {
           myDeployments(offset: $offset, limit: $limit, filter: $filter)
             @skip(if: $useScope) {
@@ -199,7 +202,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
             offset: $offset
             limit: $limit
             filter: $filter
-          ) @include(if: $useScope) {
+          ) @include(if: $useScope) @skipOnClient(if: $noScope) {
             count
             edges {
               node {
@@ -216,9 +219,11 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       { limit: 10 },
       {
         filter: deploymentFilter,
-        // A skipped field still needs a valid value for its non-null variable.
+        // `@skipOnClient` drops the field and `$scope` from the request, so
+        // managers without `DeploymentSearchScope` never see the type.
         scope: scope ?? { domain: [] },
         useScope: !!scope,
+        noScope: !scope,
       },
       {
         fetchKey,

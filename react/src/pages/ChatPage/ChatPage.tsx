@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatPageQuery } from '../../__generated__/ChatPageQuery.graphql';
-import type { DeploymentSearchScope } from '../../__generated__/DeploymentSelectQuery.graphql';
 import ChatCard from '../../components/Chat/ChatCard';
 import {
   generateChatId,
@@ -15,6 +14,7 @@ import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
+import type { DeploymentSearchScope } from '../../components/Chat/DeploymentSelect';
 import { chatDeploymentFilter } from '../../components/Chat/chatDeploymentFilter';
 import WebUINavigate from '../../components/WebUINavigate';
 import {

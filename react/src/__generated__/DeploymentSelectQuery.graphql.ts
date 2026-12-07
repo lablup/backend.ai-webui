@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e4eadd070a7ce0407690f546ba2c1133>>
+ * @generated SignedSource<<1f4685dfdc1d736a2c80cdd0f2e95461>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -159,6 +159,7 @@ export type UUIDScope = {
 export type DeploymentSelectQuery$variables = {
   filter?: DeploymentFilter | null | undefined;
   limit: number;
+  noScope: boolean;
   offset: number;
   scope: DeploymentSearchScope;
   useScope: boolean;
@@ -208,34 +209,39 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "noScope"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "offset"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "useScope"
+  "name": "scope"
 },
 v5 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "useScope"
+},
+v6 = {
   "kind": "Variable",
   "name": "filter",
   "variableName": "filter"
 },
-v6 = {
+v7 = {
   "kind": "Variable",
   "name": "limit",
   "variableName": "limit"
 },
-v7 = {
+v8 = {
   "kind": "Variable",
   "name": "offset",
   "variableName": "offset"
 },
-v8 = [
+v9 = [
   {
     "alias": null,
     "args": null,
@@ -298,7 +304,7 @@ v8 = [
     "storageKey": null
   }
 ],
-v9 = [
+v10 = [
   {
     "condition": "useScope",
     "kind": "Condition",
@@ -307,15 +313,15 @@ v9 = [
       {
         "alias": null,
         "args": [
-          (v5/*: any*/),
           (v6/*: any*/),
-          (v7/*: any*/)
+          (v7/*: any*/),
+          (v8/*: any*/)
         ],
         "concreteType": "ModelDeploymentConnection",
         "kind": "LinkedField",
         "name": "myDeployments",
         "plural": false,
-        "selections": (v8/*: any*/),
+        "selections": (v9/*: any*/),
         "storageKey": null
       }
     ]
@@ -328,9 +334,9 @@ v9 = [
       {
         "alias": null,
         "args": [
-          (v5/*: any*/),
           (v6/*: any*/),
           (v7/*: any*/),
+          (v8/*: any*/),
           {
             "kind": "Variable",
             "name": "scope",
@@ -341,7 +347,7 @@ v9 = [
         "kind": "LinkedField",
         "name": "scopedDeployments",
         "plural": false,
-        "selections": (v8/*: any*/),
+        "selections": (v9/*: any*/),
         "storageKey": null
       }
     ]
@@ -354,39 +360,41 @@ return {
       (v1/*: any*/),
       (v2/*: any*/),
       (v3/*: any*/),
-      (v4/*: any*/)
+      (v4/*: any*/),
+      (v5/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "DeploymentSelectQuery",
-    "selections": (v9/*: any*/),
+    "selections": (v10/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v2/*: any*/),
+      (v3/*: any*/),
       (v1/*: any*/),
       (v0/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/)
+      (v4/*: any*/),
+      (v5/*: any*/),
+      (v2/*: any*/)
     ],
     "kind": "Operation",
     "name": "DeploymentSelectQuery",
-    "selections": (v9/*: any*/)
+    "selections": (v10/*: any*/)
   },
   "params": {
-    "cacheID": "60ba186342226b21ea1df2f214951bbd",
+    "cacheID": "af1dd3f38d7143a9ed2ecacdf7424c74",
     "id": null,
     "metadata": {},
     "name": "DeploymentSelectQuery",
     "operationKind": "query",
-    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n  $scope: DeploymentSearchScope!\n  $useScope: Boolean!\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) @skip(if: $useScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n  scopedDeployments(scope: $scope, offset: $offset, limit: $limit, filter: $filter) @include(if: $useScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentSelectQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n  $scope: DeploymentSearchScope!\n  $useScope: Boolean!\n  $noScope: Boolean!\n) {\n  myDeployments(offset: $offset, limit: $limit, filter: $filter) @skip(if: $useScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n  scopedDeployments(scope: $scope, offset: $offset, limit: $limit, filter: $filter) @include(if: $useScope) @skipOnClient(if: $noScope) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "bce8dc68ebb1e50d9e4dea929dd736b9";
+(node as any).hash = "9e6f8f61eb830138776dbd0d93daa371";
 
 export default node;
