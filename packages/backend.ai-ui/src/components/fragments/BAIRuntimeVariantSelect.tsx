@@ -1,24 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIRuntimeVariantSelect — ticket-27 Astryx sibling of
- `BAIRuntimeVariantSelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIRuntimeVariantSelect` is NOT touched. It keeps serving every unmigrated
- call site until this wrapper's last consumer is converted. This file's OUTER
- value contract is deliberately the same plain key (`string | undefined`) the
- antd wrapper exposes today — `labelInValue` lives strictly between this
- wrapper and `BAIComplexSelect`.
-
- Single-value only: the antd original never handled `mode="multiple"` in its
- `onChange`, so this sibling keeps that same single-value assumption.
-
- PILOT-DECISIONs: none. The antd original used no `optionRender` /
- `labelRender` / `onClickVFolder`-style rich rendering, so there is nothing
- beyond the standard `notFoundContent={<Skeleton.Input/>}` drop (P26-7) to
- record here.
 */
 import { BAIRuntimeVariantSelectPaginatedQuery } from '../../__generated__/BAIRuntimeVariantSelectPaginatedQuery.graphql';
 import { BAIRuntimeVariantSelectValueQuery } from '../../__generated__/BAIRuntimeVariantSelectValueQuery.graphql';
@@ -278,6 +260,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
       {...selectProps}
       isLoading={
         isLoading ||
+        (!!controllableOpen && !deferredOpen) ||
         controllableValue !== deferredControllableValue ||
         searchStr !== debouncedDeferredValue ||
         isPendingRefetch

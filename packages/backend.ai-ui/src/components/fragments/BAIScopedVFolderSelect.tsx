@@ -249,8 +249,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
       },
       {
         fetchKey,
-        fetchPolicy:
-          deferredOpen && hasScope ? 'store-and-network' : 'store-only',
+        fetchPolicy: deferredOpen && hasScope ? 'network-only' : 'store-only',
       },
       {
         getTotal: (data) => data.scopedVFoldersV2?.count ?? undefined,

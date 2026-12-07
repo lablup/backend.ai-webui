@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BAIAppProvider } from 'backend.ai-ui';
+import { BAIApp } from 'backend.ai-ui';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -260,14 +260,14 @@ const renderButton = (
       <QueryClientProvider client={queryClient}>
         {/* Mounts the app-shim modal host, which the SFTP failure modal
             renders into. */}
-        <BAIAppProvider>
+        <BAIApp>
           <Suspense fallback={null}>
             <TestRenderer
               project={project}
               noProjectTooltip={noProjectTooltip}
             />
           </Suspense>
-        </BAIAppProvider>
+        </BAIApp>
       </QueryClientProvider>
     </RelayEnvironmentProvider>,
   );

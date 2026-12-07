@@ -27,8 +27,7 @@ type GlobalSearchPaletteButtonProps = Pick<
  * once, by `WebUIHeader`. Like `BAINotificationButton`, the band's on-dark
  * context sits on the BUTTON via `data-astryx-media`, never on a wrapper: the
  * tooltip panel and the palette's `<dialog>` render as inline siblings and
- * would inherit a `MediaTheme` wrapper's forced scheme. The tooltip's `Kbd` is
- * coloured by the theme's tooltip block, not by a wrapper (FR-3726).
+ * would inherit a `MediaTheme` wrapper's forced scheme.
  */
 const GlobalSearchPaletteButton: React.FC<GlobalSearchPaletteButtonProps> = ({
   ...props

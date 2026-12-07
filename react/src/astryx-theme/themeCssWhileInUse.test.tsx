@@ -12,9 +12,9 @@ import {
   useCustomThemeConfig,
 } from '../hooks/useCustomThemeConfig';
 import { ThemeModeProvider } from '../hooks/useThemeMode';
-import AstryxBrandTheme from './AstryxBrandTheme';
+import WebUIThemeProvider from './WebUIThemeProvider';
 import { resolveRoleTheme } from './resolveRoleTheme';
-import { Theme as AstryxTheme, useTheme } from '@lablup/ui-common/theme';
+import { useWebUIThemes } from './useWebUIThemes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -56,17 +56,22 @@ const themeNamesWithoutCss = () => {
   );
 };
 
-// Stands in for `SystemAdminScopeTheme`: one `Theme` whose role swaps.
+// Stands in for the shell's `WebUIThemeProvider` in `MainLayout`.
 const ShellTheme = ({ role }: { role: 'brand' | 'admin' }) => {
-  const { rawThemeConfig, activeThemeFamily } = useCustomThemeConfig();
-  const { mode } = useTheme();
+  const themes = useWebUIThemes();
   return (
-    <AstryxTheme
-      theme={resolveRoleTheme(rawThemeConfig?.theme, role, activeThemeFamily)}
-      mode={mode}
-    >
+    <WebUIThemeProvider theme={themes[role]}>
       <span data-testid="shell" />
-    </AstryxTheme>
+    </WebUIThemeProvider>
+  );
+};
+
+const AppTheme = ({ children }: { children: React.ReactNode }) => {
+  const { brand } = useWebUIThemes();
+  return (
+    <WebUIThemeProvider theme={brand} mode="light">
+      {children}
+    </WebUIThemeProvider>
   );
 };
 
@@ -82,10 +87,10 @@ const FamilyButton = ({ family }: { family: string }) => {
 
 const App = ({ shellRole }: { shellRole: 'brand' | 'admin' }) => (
   <ThemeModeProvider>
-    <AstryxBrandTheme mode="light">
+    <AppTheme>
       <FamilyButton family="bliss" />
       <ShellTheme role={shellRole} />
-    </AstryxBrandTheme>
+    </AppTheme>
   </ThemeModeProvider>
 );
 

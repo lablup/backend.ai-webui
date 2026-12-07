@@ -13,6 +13,10 @@ import BAIScopedVFolderSelect, {
   type ScopedVFolderResolution,
 } from './BAIScopedVFolderSelect';
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 // `team-config` is auto-mounted, so `optionFilter` keeps it out of the options and
@@ -78,5 +82,66 @@ describe('BAIScopedVFolderSelect value lookup', () => {
       resolved: [],
       unresolved: [coldArchive.id],
     });
+  });
+});
+
+describe('BAIScopedVFolderSelect options', () => {
+  it('shows the loading state, not the empty state, until the open fetch returns', async () => {
+    const environment = createMockEnvironment();
+    const folder = mockMountFolders[0];
+    const user = userEvent.setup();
+
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback="Suspended">
+          <BAIScopedVFolderSelect
+            label="Folders"
+            scope={MOCK_MOUNT_SCOPE}
+            filter={mountableVFolderFilter(MOCK_MOUNTABLE_HOSTS)}
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+    await flush();
+
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+
+    const operation = environment.mock.findOperation(
+      (op) => op.request.node.params.name === 'BAIScopedVFolderSelectQuery',
+    );
+    await act(async () => {
+      environment.mock.resolve(
+        operation,
+        MockPayloadGenerator.generate(operation, {
+          Query: () => ({
+            scopedVFoldersV2: {
+              count: 1,
+              edges: [
+                {
+                  node: {
+                    entityId: folder.id,
+                    host: folder.host,
+                    metadata: {
+                      name: folder.name,
+                      usageMode: folder.usageMode,
+                      createdAt: folder.createdAt,
+                    },
+                    mountPermission: folder.permission,
+                    ownership: { creatorEmail: folder.creatorEmail },
+                  },
+                },
+              ],
+            },
+          }),
+        }),
+      );
+    });
+    await flush();
+
+    expect(screen.getByText(folder.name)).toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 });

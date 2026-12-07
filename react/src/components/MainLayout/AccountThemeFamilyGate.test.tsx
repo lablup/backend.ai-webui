@@ -2,8 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import AstryxBrandTheme from '../../astryx-theme/AstryxBrandTheme';
+import WebUIThemeProvider from '../../astryx-theme/WebUIThemeProvider';
 import { resolveRoleTheme } from '../../astryx-theme/resolveRoleTheme';
+import { useWebUIThemes } from '../../astryx-theme/useWebUIThemes';
 import type { BAIAppearanceConfig } from '../../helper/customThemeConfig';
 import {
   THEME_FAMILY_STORAGE_KEY,
@@ -11,7 +12,6 @@ import {
 } from '../../hooks/useCustomThemeConfig';
 import { ThemeModeProvider } from '../../hooks/useThemeMode';
 import AccountThemeFamilyGate from './AccountThemeFamilyGate';
-import { Theme as AstryxTheme, useTheme } from '@lablup/ui-common/theme';
 import { act, render, screen } from '@testing-library/react';
 import { Suspense, use, useEffect, useInsertionEffect } from 'react';
 
@@ -63,17 +63,22 @@ const signInWith = (
 const mirror = (family: string) =>
   localStorage.setItem(THEME_FAMILY_STORAGE_KEY, JSON.stringify(family));
 
-// Stands in for `SystemAdminScopeTheme`: one `Theme` whose role swaps.
+// Stands in for the shell's `WebUIThemeProvider` in `MainLayout`.
 const ShellTheme = ({ role }: { role: 'brand' | 'admin' }) => {
-  const { rawThemeConfig, activeThemeFamily } = useCustomThemeConfig();
-  const { mode } = useTheme();
+  const themes = useWebUIThemes();
   return (
-    <AstryxTheme
-      theme={resolveRoleTheme(rawThemeConfig?.theme, role, activeThemeFamily)}
-      mode={mode}
-    >
+    <WebUIThemeProvider theme={themes[role]}>
       <span data-testid="shell" />
-    </AstryxTheme>
+    </WebUIThemeProvider>
+  );
+};
+
+const AppTheme = ({ children }: { children: React.ReactNode }) => {
+  const { brand } = useWebUIThemes();
+  return (
+    <WebUIThemeProvider theme={brand} mode="light">
+      {children}
+    </WebUIThemeProvider>
   );
 };
 
@@ -85,13 +90,13 @@ const App = ({
   shell: React.ReactNode;
 }) => (
   <ThemeModeProvider>
-    <AstryxBrandTheme mode="light">
+    <AppTheme>
       {isSignedIn && (
         <Suspense fallback={null}>
           <AccountThemeFamilyGate>{shell}</AccountThemeFamilyGate>
         </Suspense>
       )}
-    </AstryxBrandTheme>
+    </AppTheme>
   </ThemeModeProvider>
 );
 

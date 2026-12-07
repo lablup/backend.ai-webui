@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { AstryxReverseTheme } from '../../astryx-theme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
 import BAISider from '../BAISider';
 import SiderToggleButton from '../SiderToggleButton';
@@ -80,16 +80,17 @@ export const useSiderThemeReversed = (): boolean => {
 
 /**
  * Applies the operator's `theme.siderMode` override — a nested `<Theme>` with the
- * inverted resolved mode (`AstryxReverseTheme`).
+ * inverted resolved mode (`WebUIThemeProvider mode="invert"`).
  */
 const WebUISiderWithCustomTheme: React.FC<WebUISiderProps> = (props) => {
   'use memo';
   const shouldReverse = useSiderThemeReversed();
+  const { brand } = useWebUIThemes();
 
   return shouldReverse ? (
-    <AstryxReverseTheme>
+    <WebUIThemeProvider theme={brand} mode="invert">
       <WebUISider {...props} />
-    </AstryxReverseTheme>
+    </WebUIThemeProvider>
   ) : (
     <WebUISider {...props} />
   );
