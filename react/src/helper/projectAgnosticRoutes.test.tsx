@@ -197,6 +197,7 @@ describe('PROJECT_AGNOSTIC_PATHNAME_REGEX (FR-3414)', () => {
     '/project/default/admin/dashboard',
     '/project/default/admin/chat',
     '/admin-dashboard',
+    '/admin-chat',
     '/admin', // bare admin root redirects; not a scoped surface itself
     '/administrator',
     '/admin-sessionish',

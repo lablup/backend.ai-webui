@@ -36,8 +36,7 @@ import { App } from '../../app-shim';
 import { buildPath } from '../../helper/pathBuilder';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
-import { useProjectPath } from '../../hooks/useRouteScope';
+import { useProjectPath, useUrlProjectName } from '../../hooks/useRouteScope';
 import { getCustomEndpointHost } from './ChatModel';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -228,23 +227,23 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
 
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
-  const currentProject = useCurrentProjectValue();
+  // Absent on the admin console, whose deployment detail is not project-scoped.
+  const urlProjectName = useUrlProjectName();
   const { modal } = App.useApp();
 
   const targetProjectId = selectedDeployment?.metadata.projectId ?? null;
-  const isDifferentProject =
-    !!targetProjectId &&
-    !!currentProject.id &&
-    targetProjectId !== currentProject.id;
-
   const { accessibleProjects } = useAccessibleProjects();
-  const targetProject = isDifferentProject
+  const targetProject = targetProjectId
     ? accessibleProjects?.find((project) => project?.id === targetProjectId)
     : undefined;
+  const isDifferentProject =
+    !!urlProjectName &&
+    !!targetProject?.name &&
+    targetProject.name !== urlProjectName;
 
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
-    if (!isDifferentProject || !targetProject?.name) {
+    if (!isDifferentProject) {
       webuiNavigate(buildProjectPath(`deployments/${controllableValue}`));
       return;
     }

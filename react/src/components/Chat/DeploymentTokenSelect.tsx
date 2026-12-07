@@ -7,6 +7,7 @@ import type {
   DeploymentTokenSelectQuery$data,
 } from '../../__generated__/DeploymentTokenSelectQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
+import { useProjectPath } from '../../hooks/useRouteScope';
 import WebUILink from '../WebUILink';
 import { Code } from '@lablup/ui-common/Code';
 import { Text } from '@lablup/ui-common/Text';
@@ -68,6 +69,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
 > = ({ deploymentId, style, loading, ...props }) => {
   'use memo';
   const { t } = useTranslation();
+  const buildProjectPath = useProjectPath();
   const [controllableValue, setControllableValue] =
     useControllableValue<string>(props);
   const { deployment } = useLazyLoadQuery<DeploymentTokenSelectQuery>(
@@ -152,7 +154,7 @@ const DeploymentTokenSelectWithQuery: React.FC<
         loading={loading}
       />
       <WebUILink
-        to={`/deployments/${deploymentId}#access-tokens`}
+        to={`${buildProjectPath(`deployments/${deploymentId}`)}#access-tokens`}
         aria-label={t('deployment.AccessTokenSettings')}
         style={{ flexShrink: 0, display: 'inline-flex' }}
       >

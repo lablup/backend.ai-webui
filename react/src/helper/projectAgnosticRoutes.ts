@@ -30,9 +30,10 @@
  * `useCurrentProject -> useRouteScope -> useCurrentProject` import cycle -- and
  * its module-init TDZ hazard -- that a direct hook-to-hook import would create.
  *
- * `admin-dashboard` also names the project admin dashboard
- * (`/project/:projectName/admin/dashboard`), which is project-scoped: only its
- * `/admin` route belongs here, so the hook also checks the route scope.
+ * `admin-dashboard` and `admin-chat` also name project admin pages
+ * (`/project/:projectName/admin/dashboard`, `.../admin/chat`), which are
+ * project-scoped: only their `/admin` routes belong here, so the hook also
+ * checks the route scope.
  */
 
 /**
