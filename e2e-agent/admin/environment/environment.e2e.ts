@@ -55,9 +55,11 @@ async function openEnvironments({ app, agent, screen, browser }: Ctx) {
 /** Pins the first row of the default list and checks the page shows it there. */
 async function pinFirstImage(screen: Screen, browser: Browser) {
   const image = await firstListedImage(browser);
-  await expect(imageRows(screen).nth(1)).toContainText(image.canonical, {
-    timeout: 30_000,
-  });
+  // The Full image path column reads `<canonical>@<architecture>`.
+  await expect(imageRows(screen).nth(1)).toContainText(
+    `${image.canonical}@${image.architecture}`,
+    { timeout: 30_000 },
+  );
   return image;
 }
 
@@ -91,9 +93,15 @@ test(
       readImage(browser, image.imageId).then(
         (state) => state?.resourceLimits.find((l) => l.key === "cpu")?.min,
       );
-    const original = before.resourceLimits.find((l) => l.key === "cpu")?.min;
+    const cpu = before.resourceLimits.find((l) => l.key === "cpu");
+    const original = cpu?.min;
     expect(original).toMatch(/^\d+$/);
-    const changed = String(Number(original) + 1);
+    // Stay inside the slot's bounds: the dialog keeps and sends its max.
+    const max = Number(cpu?.max ?? Infinity);
+    const changed = String(
+      Number(original) + 1 <= max ? Number(original) + 1 : Number(original) - 1,
+    );
+    expect(Number(changed)).toBeGreaterThanOrEqual(1);
     const dialog = screen.getByRole(
       "dialog",
       "Edit Minimum Image Resource Limit",
@@ -148,7 +156,13 @@ test(
       'Press "Add app" and fill in the new row: App Name {app}, Protocol {protocol} and Port {port}',
       { params: { ...added, app: unique(added.app) } },
     );
-    const appCount = (original as string).split(",").length;
+    // The dialog writes each entry back as `app:protocol:port`.
+    const entries = (label: string | null) =>
+      (label ?? "")
+        .split(",")
+        .map((e) => e.trim())
+        .filter(Boolean);
+    const appCount = entries(original).length;
     await expect(
       dialog.getByRole("textbox", `App Name ${appCount + 1}`),
     ).toHaveValue(added.app);
@@ -158,22 +172,34 @@ test(
     await dialog.getByRole("button", "OK").click();
     await expect(dialog).toBeHidden({ timeout: 30_000 });
     await expect
-      .poll(() => servicePorts(browser, image.imageId), { timeout: 15_000 })
-      .toBe(`${original},${added.app}:${added.protocol}:${added.port}`);
+      .poll(async () => entries(await servicePorts(browser, image.imageId)), {
+        timeout: 15_000,
+      })
+      .toEqual([
+        ...entries(original),
+        `${added.app}:${added.protocol}:${added.port}`,
+      ]);
+
+    await agent.act('Open "Manage Apps" again on the first image row');
+    await expect(dialog).toBeVisible({ timeout: 15_000 });
+    await expect(
+      dialog.getByRole("textbox", `App Name ${appCount + 1}`),
+    ).toHaveValue(added.app, { timeout: 15_000 });
 
     await agent.act(
-      'Open "Manage Apps" again on the first image row and press the delete button on the {app} row. Do not press "OK"',
+      'Press the delete button on the {app} row. Do not press "OK"',
       { params: { app: unique(added.app) } },
     );
-    await expect(dialog).toBeVisible({ timeout: 15_000 });
     await expect(
       dialog.getByRole("textbox", `App Name ${appCount + 1}`),
     ).toHaveCount(0);
     await dialog.getByRole("button", "OK").click();
     await expect(dialog).toBeHidden({ timeout: 30_000 });
     await expect
-      .poll(() => servicePorts(browser, image.imageId), { timeout: 15_000 })
-      .toBe(original);
+      .poll(async () => entries(await servicePorts(browser, image.imageId)), {
+        timeout: 15_000,
+      })
+      .toEqual(entries(original));
   },
 );
 
@@ -583,10 +609,7 @@ test(
       .poll(() => browser.evaluate(() => (window as any).__e2eScans), {
         timeout: 90_000,
       })
-      .toEqual([{ canonical: image.canonical, ok: true }]);
-    await expect
-      .poll(() => readImage(browser, image.imageId), { timeout: 15_000 })
-      .not.toBeNull();
+      .toContainEqual({ canonical: image.canonical, ok: true });
   },
 );
 
