@@ -90,7 +90,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
   return (
     <BAIFlex direction="column" gap="lg" align="stretch">
       <BAIFlex justify="between">
-        <BAIFlex direction="column" align="stretch">
+        <BAIFlex direction="column" align="start">
           {/* Not an <h3>: Astryx has no copyable Heading, so the legacy
               Title renders as large text with the shared copy control. */}
           <BAIText
