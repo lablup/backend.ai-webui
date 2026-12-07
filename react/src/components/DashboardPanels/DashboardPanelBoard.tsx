@@ -505,14 +505,18 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
             }
           />
         ) : null}
-        {/* BAIUnmountAfterClose reads `open` off its direct child, so it wraps the modal itself. */}
-        <WithResourceGroups scope={filters.scope} fallback={null}>
-          <BAIUnmountAfterClose>
+        {/* Mounted from the click until after-close (`settingsPanelId`), under the cards' scope key. */}
+        {settingsTarget ? (
+          <WithResourceGroups
+            key={scopeKey}
+            scope={filters.scope}
+            fallback={null}
+          >
             <PanelSettingsModal
-              open={isSettingsOpen && !!settingsTarget}
-              title={settingsTarget?.title ?? ''}
-              definition={settingsTarget?.definition ?? { kind: 'custom' }}
-              settings={settingsTarget?.settings}
+              open={isSettingsOpen}
+              title={settingsTarget.title}
+              definition={settingsTarget.definition}
+              settings={settingsTarget.settings}
               onSubmit={(settings) => {
                 if (settingsPanelId)
                   updatePanelSettings(settingsPanelId, settings);
@@ -520,8 +524,8 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
               onRequestClose={() => setIsSettingsOpen(false)}
               afterClose={() => setSettingsPanelId(null)}
             />
-          </BAIUnmountAfterClose>
-        </WithResourceGroups>
+          </WithResourceGroups>
+        ) : null}
         {/* Unmounted after the close animation, so each open starts fresh: two
           consecutive Adds would otherwise share the preview-driven state. */}
         <BAIUnmountAfterClose>

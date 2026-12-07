@@ -1,0 +1,170 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import { dashboardEditModeAtom } from '../dashboardEditModeAtom';
+import type { DashboardEditSiderProps } from './DashboardEditSider';
+import DashboardPanelBoard from './DashboardPanelBoard';
+import type { DashboardPageQueryRefs, PanelDefinition } from './types';
+import type { UseDashboardBoardResult } from './useDashboardBoard';
+import '@testing-library/jest-dom';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createStore, Provider } from 'jotai';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('react-i18next', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-i18next')>();
+  return {
+    ...actual,
+    useTranslation: () => ({
+      t: (key: string, options?: { name?: string }) =>
+        options?.name ? `${key} ${options.name}` : key,
+    }),
+  };
+});
+
+const SETTINGS_PANEL_ID = 'sessions-created';
+
+// The board's data and layout are not under test: only the settings entry point is.
+vi.mock('./useDashboardBoard', () => ({
+  useDashboardBoard: () =>
+    ({
+      boardItems: [],
+      onLayoutChange: () => {},
+      catalogEntries: [],
+      activeKeys: new Set<string>(),
+      deniedKeys: new Set<string>(),
+      setPanelsActive: () => {},
+      customPanels: [],
+      availableResources: [],
+      gridEnabled: false,
+      addCustomPanel: () => {},
+      updateCustomPanel: () => {},
+      removePanel: () => {},
+      resetLayout: () => {},
+      settingsTargetOf: (id: string) =>
+        id === SETTINGS_PANEL_ID
+          ? {
+              title: 'Sessions Created',
+              definition: {
+                kind: 'preset',
+                settings: ['range'],
+              } as unknown as PanelDefinition,
+            }
+          : null,
+      updatePanelSettings: () => {},
+      boards: { activeBoard: { id: 'board-1' } },
+      assistantCards: [],
+      assistantPanels: [],
+      savedAssistantCards: [],
+      savedAssistantPanels: [],
+      blockedByPreview: () => false,
+      applyAssistantActions: () => {},
+    }) as unknown as UseDashboardBoardResult,
+}));
+
+vi.mock('./useDashboardFilters', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./useDashboardFilters')>();
+  return {
+    ...actual,
+    useDashboardFilters: () => ({
+      page: 'project',
+      scope: { kind: 'mine', projectId: 'p-url' },
+      refresh: 'off',
+      setRefresh: () => {},
+      project: null,
+      currentProjectId: null,
+    }),
+  };
+});
+
+// The real provider suspends on the manager; the modal's place under it is what matters here.
+vi.mock('./DashboardResourceGroups', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('./DashboardResourceGroups')>();
+  return {
+    ...actual,
+    DashboardResourceGroupsProvider: ({
+      children,
+    }: {
+      children: React.ReactNode;
+    }) => <>{children}</>,
+  };
+});
+
+vi.mock('./DashboardEditSider', () => ({
+  default: ({ onRequestSettings }: DashboardEditSiderProps) => (
+    <button type="button" onClick={() => onRequestSettings(SETTINGS_PANEL_ID)}>
+      open settings
+    </button>
+  ),
+}));
+
+vi.mock('./DashboardFilterBar', () => ({ default: () => null }));
+
+vi.mock('./DashboardRefreshContext', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('./DashboardRefreshContext')>();
+  return { ...actual, useBoardItemVisibility: () => {} };
+});
+
+vi.mock('./useResetOnLeavingPath', () => ({
+  useResetOnLeavingPath: () => {},
+}));
+
+vi.mock('backend.ai-ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('backend.ai-ui')>();
+  return {
+    ...actual,
+    BAIBoard: () => null,
+    BAIOverlayScrollbar: () => null,
+    useWebMCPTool: () => {},
+  };
+});
+
+const renderBoardInEditMode = () => {
+  const store = createStore();
+  store.set(dashboardEditModeAtom, true);
+  return render(
+    <NuqsTestingAdapter>
+      <Provider store={store}>
+        <DashboardPanelBoard
+          page="project"
+          project={null}
+          catalog={[]}
+          isRefetching={false}
+          queryRefs={{} as DashboardPageQueryRefs}
+        />
+      </Provider>
+    </NuqsTestingAdapter>,
+  );
+};
+
+describe('DashboardPanelBoard card settings', () => {
+  it('opens the default card settings modal from the edit sider', async () => {
+    const user = userEvent.setup();
+    renderBoardInEditMode();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'open settings' }));
+
+    expect(
+      await screen.findByRole('dialog', { name: /Sessions Created/ }),
+    ).toBeVisible();
+  });
+
+  it('unmounts the modal after it closes', async () => {
+    const user = userEvent.setup();
+    renderBoardInEditMode();
+    await user.click(screen.getByRole('button', { name: 'open settings' }));
+    await screen.findByRole('dialog');
+
+    await user.click(screen.getByRole('button', { name: /button\.Cancel/ }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+  });
+});
