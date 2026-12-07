@@ -321,17 +321,14 @@ const PureChatPage = ({ id }: { id: string }) => {
   // The route decides which deployments chat lists (ADR 0012 scopes): every
   // deployment of the domain in the admin console, of the project in the
   // project admin pages, and the user's own in the project otherwise.
-  const baiClient = useSuspendedBackendaiClient();
   const currentDomain = useCurrentDomain();
   const routeScope = useRouteScope();
   const deploymentScope: DeploymentSearchScope | null =
-    !baiClient.isManagerVersionCompatibleWith('26.9.0a4')
-      ? null
-      : routeScope === 'admin' && currentDomain.id
-        ? { domain: [{ value: currentDomain.id }] }
-        : routeScope === 'projectAdmin' && project?.id
-          ? { project: [{ value: project.id }] }
-          : null;
+    routeScope === 'admin' && currentDomain.id
+      ? { domain: [{ value: currentDomain.id }] }
+      : routeScope === 'projectAdmin' && project?.id
+        ? { project: [{ value: project.id }] }
+        : null;
   const defaultDeploymentId = useDefaultDeploymentId(project);
   const provider = useChatProviderData(defaultDeploymentId);
   const [openHistory, setOpenHistory] = useState(false);
