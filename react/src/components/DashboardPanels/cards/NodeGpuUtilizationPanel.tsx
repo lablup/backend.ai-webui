@@ -23,10 +23,10 @@ import {
   toNodeGpuRows,
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Icon } from '@lablup/ui-common/Icon';
-import { Text } from '@lablup/ui-common/Text';
 import {
   Chart,
   ChartAxis,
@@ -35,14 +35,13 @@ import {
   useChartColors,
 } from '@lablup/ui-common/lab';
 import {
-  BAIFlex,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useFetchKey,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Circle, Inbox, Plus } from 'lucide-react';
+import { Inbox, Plus } from 'lucide-react';
 import React, {
   useDeferredValue,
   useEffect,
@@ -199,26 +198,21 @@ const GpuUtilizationChart: React.FC<{
           ))}
           <ChartTooltip
             render={(datum) => (
-              <BAIFlex direction="column" align="start">
-                <Text type="supporting">
-                  {dayjs(Number(datum.x)).format('lll')}
-                </Text>
-                {series.map(({ name }, index) => {
+              <ChartTooltipSurface
+                title={dayjs(Number(datum.x)).format('lll')}
+                items={series.flatMap(({ name }, index) => {
                   const value = datum[seriesKey(index)];
-                  return typeof value === 'number' ? (
-                    <BAIFlex key={seriesKey(index)} gap="xs" align="center">
-                      {/* The swatch takes the line's data colour, which no token carries. */}
-                      <Circle
-                        size={10}
-                        fill={colorOf(index)}
-                        color={colorOf(index)}
-                        aria-hidden
-                      />
-                      <Text>{`${name}: ${_.round(value, 1)}%`}</Text>
-                    </BAIFlex>
-                  ) : null;
+                  return typeof value === 'number'
+                    ? [
+                        {
+                          name,
+                          value: `${_.round(value, 1)}%`,
+                          color: colorOf(index),
+                        },
+                      ]
+                    : [];
                 })}
-              </BAIFlex>
+              />
             )}
           />
         </Chart>
