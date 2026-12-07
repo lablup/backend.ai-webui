@@ -77,42 +77,66 @@ const scrollSectionIntoView = (el: HTMLElement | null) => {
 // carries the scroll margin), `active` while the CSS plays the highlight.
 const SECTION_ARRIVAL_ATTR = 'data-deployment-arrival';
 // The sections above load their own data after the page commits and grow,
-// pushing the target down. Re-align on every layout change until the page has
-// been still for SETTLE_MS (or the user takes over), then highlight.
-const SECTION_SETTLE_MS = 400;
+// pushing the target down. Scrolling on each change restarts the smooth scroll
+// mid-way, so wait until the layout has been still for SECTION_SETTLE_MS, then
+// scroll once and highlight when that scroll ends. The user taking over the
+// scroll skips straight to the highlight.
+const SECTION_SETTLE_MS = 300;
 const SECTION_FOLLOW_MAX_MS = 10_000;
+// `scrollend` is missing in older Safari and never fires when nothing moves.
+const SECTION_SCROLL_END_FALLBACK_MS = 1000;
 const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 
-const followSectionUntilSettled = (
+const scrollToSectionWhenSettled = (
   section: HTMLElement,
-  onSettled: () => void,
+  onArrived: () => void,
 ): (() => void) => {
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
-  const stop = () => {
+  let scrollEndTimer: ReturnType<typeof setTimeout> | undefined;
+  const stopWaiting = () => {
     observer.disconnect();
     clearTimeout(settleTimer);
     clearTimeout(maxTimer);
     USER_SCROLL_EVENTS.forEach((type) =>
-      window.removeEventListener(type, settle, true),
+      window.removeEventListener(type, onUserScroll, true),
     );
   };
-  const settle = () => {
-    stop();
-    onSettled();
+  const stopScrolling = () => {
+    clearTimeout(scrollEndTimer);
+    document.removeEventListener('scrollend', arrive, true);
   };
-  const realign = () => {
+  const arrive = () => {
+    stopScrolling();
+    onArrived();
+  };
+  const onUserScroll = () => {
+    stopWaiting();
+    arrive();
+  };
+  const scrollOnce = () => {
+    stopWaiting();
+    document.addEventListener('scrollend', arrive, { capture: true });
+    scrollEndTimer = setTimeout(arrive, SECTION_SCROLL_END_FALLBACK_MS);
     scrollSectionIntoView(section);
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, SECTION_SETTLE_MS);
   };
-  // Fires once on observe, which makes the first scroll.
-  const observer = new ResizeObserver(realign);
+  const restartSettleTimer = () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(scrollOnce, SECTION_SETTLE_MS);
+  };
+  // Fires once on observe, which starts the first settle window.
+  const observer = new ResizeObserver(restartSettleTimer);
   observer.observe(section.parentElement ?? section);
-  const maxTimer = setTimeout(settle, SECTION_FOLLOW_MAX_MS);
+  const maxTimer = setTimeout(scrollOnce, SECTION_FOLLOW_MAX_MS);
   USER_SCROLL_EVENTS.forEach((type) =>
-    window.addEventListener(type, settle, { capture: true, passive: true }),
+    window.addEventListener(type, onUserScroll, {
+      capture: true,
+      passive: true,
+    }),
   );
-  return stop;
+  return () => {
+    stopWaiting();
+    stopScrolling();
+  };
 };
 
 const DeploymentDetailPage: React.FC = () => {
@@ -185,7 +209,7 @@ const DeploymentDetailPage: React.FC = () => {
       if (e.target === section) clearArrival();
     };
     section.setAttribute(SECTION_ARRIVAL_ATTR, 'pending');
-    const stopFollowing = followSectionUntilSettled(section, () =>
+    const stopFollowing = scrollToSectionWhenSettled(section, () =>
       section.setAttribute(SECTION_ARRIVAL_ATTR, 'active'),
     );
     section.addEventListener('animationend', onAnimationEnd);
