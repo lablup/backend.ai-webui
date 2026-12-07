@@ -4,6 +4,7 @@ import { E2E_REGISTRY_PREFIX, test } from "../../utils/admin-cleanup";
 import {
   createRegistry,
   readRegistry,
+  registryList,
   registryNames,
   updateRegistry,
 } from "../../utils/admin-environment";
@@ -63,6 +64,11 @@ async function openRegistriesTab({ app, agent, screen, browser }: Ctx) {
     { timeout: 15_000 },
   );
   await expect(screen.getByRole("table")).toBeVisible({ timeout: 30_000 });
+  // The row checks read page 1 (20 rows, no fixed order).
+  expect(
+    (await registryNames(browser)).length,
+    "these tests expect every registry on the first page of the list",
+  ).toBeLessThanOrEqual(20);
 }
 
 // ported from: e2e/environment/registry.spec.ts › Admin can see the registry table with all expected columns
@@ -295,7 +301,12 @@ test(
   { session: "admin", timeout: 300_000 },
   async ({ app, agent, screen, browser }) => {
     await openRegistriesTab({ app, agent, screen, browser });
-    const countBefore = (await registryNames(browser)).length;
+    // Other admin-part tests create and purge e2e-agent-registry-* ones.
+    const stable = async () =>
+      (await registryNames(browser)).filter(
+        (n) => !n.startsWith(E2E_REGISTRY_PREFIX),
+      );
+    const before = await stable();
 
     await agent.act(
       'Press "Add Registry" and open the "Allowed Projects" field, without saving',
@@ -306,9 +317,7 @@ test(
     await expect(
       dialog.getByRole("checkbox", /Allow access from all projects/),
     ).toHaveCount(0);
-    await expect
-      .poll(async () => (await registryNames(browser)).length)
-      .toBe(countBefore);
+    await expect.poll(stable).toEqual(before);
   },
 );
 
@@ -511,14 +520,23 @@ test(
 
 /** Part of an existing registry's name, and a registry name it does not match. */
 async function partialNameFilter(browser: Browser) {
-  const names = (await registryNames(browser)).filter(
-    (n) => !n.startsWith("e2e-"),
+  const list = (await registryList(browser)).filter(
+    (r) => !r.name.startsWith("e2e-"),
   );
-  for (const name of names) {
+  const lower = (s: string) => s.toLowerCase();
+  for (const { name } of list) {
     const value = name.slice(0, 2);
-    const anchor = names.find(
-      (n) => !n.toLowerCase().includes(value.toLowerCase()),
-    );
+    const matches = list.filter((r) => lower(r.name).includes(lower(value)));
+    // The anchor must not appear in the text of a row the filter keeps.
+    const anchor = list.find(
+      (r) =>
+        !lower(r.name).includes(lower(value)) &&
+        !matches.some(
+          (m) =>
+            lower(m.name).includes(lower(r.name)) ||
+            lower(m.url).includes(lower(r.name)),
+        ),
+    )?.name;
     if (anchor) return { value, matching: name, anchor };
   }
   throw new Error("needs two registries whose names differ in their start");

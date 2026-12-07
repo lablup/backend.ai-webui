@@ -57,21 +57,27 @@ export function readRegistry(
   }, name);
 }
 
-/** Names of every registry, for read-only list checks. */
-export function registryNames(browser: Browser): Promise<string[]> {
+/** Every registry's name and URL, for read-only list checks. */
+export function registryList(
+  browser: Browser,
+): Promise<{ name: string; url: string }[]> {
   return browser.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
       `query { adminContainerRegistriesV2(limit: 100, offset: 0) {
-        edges { node { registryName } }
+        edges { node { registryName url } }
       } }`,
       {},
     );
     return (data?.adminContainerRegistriesV2?.edges ?? [])
-      .map((e: any) => e?.node?.registryName)
-      .filter((n: unknown): n is string => typeof n === "string");
+      .map((e: any) => e?.node)
+      .filter((n: any) => typeof n?.registryName === "string")
+      .map((n: any) => ({ name: n.registryName, url: String(n.url ?? "") }));
   });
 }
+
+export const registryNames = (browser: Browser): Promise<string[]> =>
+  registryList(browser).then((list) => list.map((r) => r.name));
 
 /**
  * Creates a docker registry the test owns, as the Add Registry dialog does
