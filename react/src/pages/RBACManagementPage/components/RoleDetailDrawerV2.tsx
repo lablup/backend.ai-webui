@@ -13,6 +13,7 @@ import {
   BAISkeleton,
   BAIFetchKeyButton,
   BAIFlex,
+  BAIUnmountAfterClose,
   useFetchKey,
 } from 'backend.ai-ui';
 import { SquarePenIcon } from 'lucide-react';
@@ -107,13 +108,18 @@ const RoleDetailDrawerV2: React.FC<RoleDetailDrawerV2Props> = ({
         {role && (
           <BAIFlex direction="column" gap="sm" align="stretch">
             <RoleDetailDrawerContentV2 roleNodeFrgmt={role} />
-            <RoleFormModal
-              open={isEditModalOpen}
-              roleNodeFrgmt={role}
-              onRequestClose={() => {
-                setIsEditModalOpen(false);
-              }}
-            />
+            {/* The modal's own query suspends here, not into the drawer skeleton. */}
+            <Suspense fallback={null}>
+              <BAIUnmountAfterClose>
+                <RoleFormModal
+                  open={isEditModalOpen}
+                  roleNodeFrgmt={role}
+                  onRequestClose={() => {
+                    setIsEditModalOpen(false);
+                  }}
+                />
+              </BAIUnmountAfterClose>
+            </Suspense>
           </BAIFlex>
         )}
       </Suspense>

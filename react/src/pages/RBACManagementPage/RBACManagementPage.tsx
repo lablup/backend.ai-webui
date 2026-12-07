@@ -512,15 +512,20 @@ const RoleListTab: React.FC = () => {
           }}
         />
       </BAIFlex>
-      <RoleFormModal
-        open={isCreateModalOpen}
-        onRequestClose={(success) => {
-          setIsCreateModalOpen(false);
-          if (success) {
-            updateFetchKey();
-          }
-        }}
-      />
+      {/* The modal's own query suspends here, not into the page fallback. */}
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
+          <RoleFormModal
+            open={isCreateModalOpen}
+            onRequestClose={(success) => {
+              setIsCreateModalOpen(false);
+              if (success) {
+                updateFetchKey();
+              }
+            }}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
       <BAIUnmountAfterClose>
         <RoleDetailDrawerV2
           open={!!selectedRole}

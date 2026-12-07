@@ -68,6 +68,8 @@ const SignoutModal: React.FC<SignoutModalProps> = ({
       centered
       width={450}
       open={open}
+      // Stays mounted so the sign-out callbacks still run after a close; only the form resets.
+      unmountOnClose
       onOk={handleOk}
       okText={t('login.LeaveService')}
       okButtonProps={{ danger: true }}
