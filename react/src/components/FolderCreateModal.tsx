@@ -468,50 +468,45 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
             />
           </Suspense>
         ) : null}
-        {hasNotices ? (
-          <VStack align="stretch" gap={5} padding={5}>
-            {canCreateInSharedProject !== undefined ? (
-              <Banner
-                role="status"
-                status={canCreateInSharedProject ? 'info' : 'warning'}
-                title={
-                  canCreateInSharedProject
-                    ? t('data.folders.SharedProjectFolderVisibleToMembers', {
-                        projectName: effectiveProject?.name,
-                      })
-                    : t('data.folders.NoPermissionToCreateFolderInProject')
-                }
-                endContent={
-                  personalProject?.name ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      label={t(
-                        'data.folders.FolderCreationOpenPersonalProject',
-                      )}
-                      onClick={() => {
-                        window.open(
-                          buildPath('project', 'data', personalProject.name),
-                          '_blank',
-                          'noopener,noreferrer',
-                        );
-                      }}
-                    />
-                  ) : undefined
-                }
-              />
-            ) : null}
-            {alertMessage ? (
-              <Banner role="alert" status="warning" title={alertMessage} />
-            ) : null}
-          </VStack>
-        ) : null}
-
-        <VStack
-          align="stretch"
-          paddingInline={5}
-          paddingBlockStart={hasNotices ? 0 : 5}
-        >
+        <VStack align="stretch" gap={5}>
+          {hasNotices ? (
+            <VStack align="stretch" gap={5}>
+              {canCreateInSharedProject !== undefined ? (
+                <Banner
+                  role="status"
+                  status={canCreateInSharedProject ? 'info' : 'warning'}
+                  title={
+                    canCreateInSharedProject
+                      ? t('data.folders.SharedProjectFolderVisibleToMembers', {
+                          projectName: effectiveProject?.name,
+                        })
+                      : t('data.folders.NoPermissionToCreateFolderInProject')
+                  }
+                  endContent={
+                    personalProject?.name ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        label={t(
+                          'data.folders.FolderCreationOpenPersonalProject',
+                        )}
+                        onClick={() => {
+                          window.open(
+                            buildPath('project', 'data', personalProject.name),
+                            '_blank',
+                            'noopener,noreferrer',
+                          );
+                        }}
+                      />
+                    ) : undefined
+                  }
+                />
+              ) : null}
+              {alertMessage ? (
+                <Banner role="alert" status="warning" title={alertMessage} />
+              ) : null}
+            </VStack>
+          ) : null}
           <Form
             ref={formRef}
             initialValues={mergedInitialValues}
