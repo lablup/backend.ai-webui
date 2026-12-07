@@ -806,7 +806,8 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
         monospace
         style={{ width: `${valueChars}ch`, textAlign: 'right', flex: 'none' }}
       >
-        {value}
+        {/* Fixed decimals, so the digits do not shift while dragging. */}
+        {typeof value === 'number' ? value.toFixed(decimals) : value}
       </BAIText>
     </BAIFlex>
   );
