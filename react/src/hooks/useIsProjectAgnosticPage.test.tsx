@@ -34,6 +34,7 @@ describe('useIsProjectAgnosticPage (FR-3413, widened in FR-3414 and FR-3415)', (
       'admin-deployments',
       'admin-data',
       'admin-dashboard',
+      'admin-chat',
       'credential',
       'environment',
       'resource-policy',
@@ -74,6 +75,8 @@ describe('useIsProjectAgnosticPage (FR-3413, widened in FR-3414 and FR-3415)', (
     ['/admin/system-settings', 'system-settings'],
     ['/admin/information', 'information'],
     ['/admin/dashboard', 'admin-dashboard'],
+    ['/admin/chat', 'admin-chat'],
+    ['/admin/chat/some-chat-id', 'admin-chat'],
   ])('is true on the handle-marked admin route %s', (path, menuKey) => {
     renderAt(path, [
       {
@@ -110,6 +113,11 @@ describe('useIsProjectAgnosticPage (FR-3413, widened in FR-3414 and FR-3415)', (
     [
       '/project/default/admin/dashboard',
       { scope: 'projectAdmin', menuKey: 'admin-dashboard' },
+    ],
+    // Same menu key as `/admin/chat`, but project-scoped.
+    [
+      '/project/default/admin/chat',
+      { scope: 'projectAdmin', menuKey: 'admin-chat' },
     ],
   ])('is false on the project-dependent route %s', (path, handle) => {
     renderAt(path, [{ path, element: <Probe />, handle }]);

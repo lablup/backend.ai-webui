@@ -1252,7 +1252,7 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 | Basic Information card, revision tabs, Replicas / Auto-scaling sections, Access Tokens disabled without a revision | ✅     | `Admin can view the Basic Information and empty-state sections of a newly created deployment`               |
 | Edit deployment — Desired Replicas save persists; Cancel does not                                                  | ✅     | `Admin can update a deployment's Desired Replicas via the Edit modal`                                       |
 | Revision History tab — URL tab param, filter, table structure, empty state                                         | ✅     | `Admin can view the Revision History tab structure`                                                         |
-| "Deployment is ready" banner + "Test in Chat" → `/chat?endpointId=` (status/replicas mocked over a real shell)     | ✅     | `admin sees the "Deployment is ready" banner …` / `admin can open the chat page from "Test in Chat" …`      |
+| "Deployment is ready" banner + "Test in Chat" → `/chat?deploymentId=` (status/replicas mocked over a real shell)   | ✅     | `admin sees the "Deployment is ready" banner …` / `admin can open the chat page from "Test in Chat" …`      |
 | Replica warnings (desired 0 / none running) replace the ready banner; hidden once stopped                          | ✅     | `admin sees a warning instead of the ready banner when …` / `admin does not see the replica warning once …` |
 | "No revision is deployed" hidden once stopped; "Test in Chat" hidden when chat is blocklisted                      | ✅     | `admin does not see the "No revision is deployed" warning …` / `admin cannot see "Test in Chat" …`          |
 
