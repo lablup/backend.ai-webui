@@ -9,6 +9,8 @@ import {
 // probe is answered here, as e2e/project/settings/webui-assistant.spec.ts does.
 const MOCK_BASE_URL = "https://e2e-webui-assistant.example.com/v1";
 const MOCK_MODEL = "e2e-agent-mock-model";
+// The e2e-agent model can take over a minute per call.
+const ACT_TIMEOUT = 300_000;
 
 test(
   "the user turns on the WebUI Assistant, connects it to a deployment and asks a question",
@@ -36,7 +38,7 @@ test(
 
 test(
   "the user connects the WebUI Assistant to a custom OpenAI-compatible endpoint",
-  { session: "user", timeout: 600_000 },
+  { session: "user", timeout: 1_500_000 },
   async ({ app, agent, screen, browser, assistantConnectionRestore }) => {
     const corsHeaders = {
       "access-control-allow-origin": "*",
@@ -72,24 +74,29 @@ test(
 
     await agent.act(
       'Press the "Open WebUI Assistant" button in the header once and leave the "Connect WebUI Assistant" dialog it opens open',
+      { timeout: ACT_TIMEOUT },
     );
     const modal = screen.getByRole("dialog", "Connect WebUI Assistant");
     await expect(modal).toBeVisible({ timeout: 15_000 });
 
     await agent.act(
       'In the "Connect WebUI Assistant" dialog, switch to "Custom endpoint"',
+      { timeout: ACT_TIMEOUT },
     );
     await expect(modal.getByRole("radio", "Custom endpoint")).toBeChecked();
     await expect(modal.getByRole("textbox", "Base URL")).toBeVisible();
 
     await agent.act('Enter {url} in "Base URL" and {key} in "API key"', {
       params: { url: MOCK_BASE_URL, key: unique("e2e-agent-mock-key") },
+      timeout: ACT_TIMEOUT,
     });
     await expect(modal.getByRole("textbox", "Base URL")).toHaveValue(
       MOCK_BASE_URL,
     );
 
-    await agent.act('Press "Connect" in the "Connect WebUI Assistant" dialog');
+    await agent.act('Press "Connect" in the "Connect WebUI Assistant" dialog', {
+      timeout: ACT_TIMEOUT,
+    });
     await expect(modal).toBeHidden({ timeout: 15_000 });
     await expect(
       screen
