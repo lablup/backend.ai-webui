@@ -57,22 +57,28 @@ export function readRegistry(
   }, name);
 }
 
-/** Every registry's name and URL, for read-only list checks. */
+/** Every registry with the fields its list row shows, for read-only list checks. */
 export function registryList(
   browser: Browser,
-): Promise<{ name: string; url: string }[]> {
+): Promise<{ name: string; url: string; rowText: string }[]> {
   return browser.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
       `query { adminContainerRegistriesV2(limit: 100, offset: 0) {
-        edges { node { registryName url } }
+        edges { node { registryName url type project username } }
       } }`,
       {},
     );
     return (data?.adminContainerRegistriesV2?.edges ?? [])
       .map((e: any) => e?.node)
       .filter((n: any) => typeof n?.registryName === "string")
-      .map((n: any) => ({ name: n.registryName, url: String(n.url ?? "") }));
+      .map((n: any) => ({
+        name: n.registryName,
+        url: String(n.url ?? ""),
+        rowText: [n.registryName, n.url, n.type, n.project, n.username]
+          .filter(Boolean)
+          .join(" "),
+      }));
   });
 }
 

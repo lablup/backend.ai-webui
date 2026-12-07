@@ -64,11 +64,15 @@ async function openRegistriesTab({ app, agent, screen, browser }: Ctx) {
     { timeout: 15_000 },
   );
   await expect(screen.getByRole("table")).toBeVisible({ timeout: 30_000 });
-  // The row checks read page 1 (20 rows, no fixed order).
+  // The row checks read page 1 (20 rows, no fixed order); one row is left
+  // for the registry a test creates.
+  const permanent = (await registryNames(browser)).filter(
+    (n) => !n.startsWith(E2E_REGISTRY_PREFIX),
+  );
   expect(
-    (await registryNames(browser)).length,
+    permanent.length,
     "these tests expect every registry on the first page of the list",
-  ).toBeLessThanOrEqual(20);
+  ).toBeLessThanOrEqual(19);
 }
 
 // ported from: e2e/environment/registry.spec.ts › Admin can see the registry table with all expected columns
@@ -303,9 +307,9 @@ test(
     await openRegistriesTab({ app, agent, screen, browser });
     // Other admin-part tests create and purge e2e-agent-registry-* ones.
     const stable = async () =>
-      (await registryNames(browser)).filter(
-        (n) => !n.startsWith(E2E_REGISTRY_PREFIX),
-      );
+      (await registryNames(browser))
+        .filter((n) => !n.startsWith(E2E_REGISTRY_PREFIX))
+        .sort();
     const before = await stable();
 
     await agent.act(
@@ -531,15 +535,13 @@ async function partialNameFilter(browser: Browser) {
     const anchor = list.find(
       (r) =>
         !lower(r.name).includes(lower(value)) &&
-        !matches.some(
-          (m) =>
-            lower(m.name).includes(lower(r.name)) ||
-            lower(m.url).includes(lower(r.name)),
-        ),
+        !matches.some((m) => lower(m.rowText).includes(lower(r.name))),
     )?.name;
     if (anchor) return { value, matching: name, anchor };
   }
-  throw new Error("needs two registries whose names differ in their start");
+  throw new Error(
+    "needs a registry whose name appears in no row that a two-letter prefix filter keeps",
+  );
 }
 
 // ported from: e2e/environment/registry.spec.ts › Admin can filter registries by name using a partial text value
