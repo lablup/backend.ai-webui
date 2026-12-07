@@ -62,14 +62,17 @@ const GPU_UTIL_PRESET_SOURCE = GPU_UTIL_SOURCES[0];
 const GpuUtilizationEmpty: React.FC<{
   title: string;
   actions?: React.ReactNode;
-}> = ({ title, actions }) => (
-  <EmptyState
-    isCompact
-    icon={<Icon icon={Inbox} size="lg" color="secondary" />}
-    title={title}
-    actions={actions}
-  />
-);
+}> = ({ title, actions }) => {
+  'use memo';
+  return (
+    <EmptyState
+      isCompact
+      icon={<Icon icon={Inbox} size="lg" color="secondary" />}
+      title={title}
+      actions={actions}
+    />
+  );
+};
 
 /** A field's value; a failure other than a denial throws, so the card shows its error state. */
 const readOrThrow = <T,>(
