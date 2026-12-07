@@ -98,7 +98,9 @@ test.describe(
       const statusTabs = agentList.getByRole('radiogroup');
       const connectedTab = statusTabs.getByRole('radio', { name: 'Connected' });
       const inactiveTab = statusTabs.getByRole('radio', { name: 'Inactive' });
-      await expect(connectedTab).toBeVisible();
+      // First test of a cold run: the lazy app shell and the page chunk can
+      // take well over the default 5s before the agent list mounts.
+      await expect(connectedTab).toBeVisible({ timeout: 30000 });
       await expect(inactiveTab).toBeChecked();
       await expect(
         statusTabs.getByRole('radio', { name: 'Terminated' }),
