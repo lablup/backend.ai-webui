@@ -156,9 +156,10 @@ const GpuUtilizationChart: React.FC<{
   const xEnd = new Date(deferred.variables.timeRange.end).getTime();
   const spansDays = xEnd - xStart > DAY_MS;
   // A preset that sums per-GPU values can pass 100.
-  const yMax = Math.max(
+  const yMax = series.reduce(
+    (max, { points }) =>
+      points.reduce((pointMax, { value }) => Math.max(pointMax, value), max),
     100,
-    ...series.flatMap(({ points }) => points.map(({ value }) => value)),
   );
 
   return (
