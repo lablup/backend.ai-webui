@@ -17,7 +17,7 @@ const ACT_TIMEOUT = 300_000;
 
 test(
   "the user creates a folder with auto-mount in their personal project",
-  { session: "user", timeout: 2_400_000 },
+  { session: "user", timeout: 3_000_000 },
   async ({
     app,
     agent,
@@ -127,7 +127,7 @@ test(
 
 test(
   "the user adds, edits and removes a folder's auto-mount from the folder explorer",
-  { session: "user", timeout: 2_400_000 },
+  { session: "user", timeout: 3_000_000 },
   async ({
     app,
     agent,

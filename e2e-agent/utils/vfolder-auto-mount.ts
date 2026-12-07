@@ -113,10 +113,23 @@ export const test = base.extend<{ autoMountsToCleanup: string[] }>({
       return;
     }
     for (const name of names) {
-      const autoMount = await vfolderAutoMount(browser, name);
-      const result = autoMount
-        ? await deleteAutoMount(browser, autoMount.id)
-        : "no auto-mount";
+      let autoMount = await vfolderAutoMount(browser, name);
+      // undefined is "could not tell" (page mid-navigation, or no folder):
+      // retry once on a ready client before treating it as nothing to remove.
+      if (autoMount === undefined) {
+        await ensureClient(app, browser).catch(() => {});
+        autoMount = await vfolderAutoMount(browser, name);
+      }
+      let result: string;
+      if (autoMount) {
+        result = await deleteAutoMount(browser, autoMount.id);
+      } else if (autoMount === null) {
+        result = "no auto-mount";
+      } else {
+        result = (await vfolderInfo(browser, name))
+          ? "failed: could not read the folder's auto-mount"
+          : "no folder";
+      }
       console.log(`[cleanup] auto-mount of ${name}: ${result}`);
     }
   },
