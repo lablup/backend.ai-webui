@@ -10,8 +10,15 @@
 // service-worker precache limit, which would break the release build. The
 // authenticated shell (MainLayout and the route tree, loaded when a sign-in
 // starts) is reported beside it, not budgeted.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import { join, posix, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 // Measured 2026-12-02 on Vite 8.3.4 (#11566): 24 chunks, 2.18 MB raw,
@@ -33,14 +40,6 @@ export const PRECACHE_LIMIT_BYTES = 5 * 1024 * 1024;
 // Chunks named after the shell's and the route tree's modules (lazyMainLayout.ts).
 const SHELL_ROOTS =
   /^assets\/(?:MainLayout|ProjectScopeLayout|AdminScopeLayout|RouteAccessGuard|MenuRedirects|legacyRedirects)-[\w-]+\.js$/;
-
-const args = process.argv.slice(2);
-const flag = (name, fallback) => {
-  const i = args.indexOf(name);
-  return i === -1 ? fallback : args[i + 1];
-};
-const buildDir = resolve(flag("--build", "react/build"));
-const json = args.includes("--json");
 
 const STATIC_IMPORT =
   /(?:^|[;}\s])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?["'](\.{1,2}\/[^"']+\.js)["']/g;
@@ -67,7 +66,9 @@ function eagerChunks(dir, html) {
   )?.[1];
   if (!entry) throw new Error(`no module script in ${join(dir, "index.html")}`);
   const preloads = [
-    ...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="\/?([^"]+\.js)"/g),
+    ...html.matchAll(
+      /<link[^>]+rel="modulepreload"[^>]+href="\/?([^"]+\.js)"/g,
+    ),
   ].map((m) => m[1]);
   return { entry, files: staticClosure(dir, [entry, ...preloads]) };
 }
@@ -133,40 +134,53 @@ export function measure(dir) {
   };
 }
 
-const mb = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
-const result = measure(buildDir);
-const failures = [
-  result.eagerBytes > result.budget &&
-    `raw ${mb(result.eagerBytes)} > budget ${mb(result.budget)}`,
-  result.eagerGzipBytes > result.gzipBudget &&
-    `gzip ${mb(result.eagerGzipBytes)} > budget ${mb(result.gzipBudget)}`,
-  result.eagerChunkCount > result.chunkBudget &&
-    `${result.eagerChunkCount} chunks > budget ${result.chunkBudget}`,
-  ...result.overPrecacheLimit.map(
-    (c) =>
-      `OVER the ${mb(PRECACHE_LIMIT_BYTES)} precache limit: ${c.file} ${mb(c.bytes)}`,
-  ),
-].filter(Boolean);
-const over = failures.length > 0;
-if (json) {
-  console.log(JSON.stringify({ ...result, over, failures }, null, 2));
-} else {
-  console.log(
-    `login page JS: ${result.eagerChunkCount} chunks (budget ${result.chunkBudget}), ` +
-      `${mb(result.eagerBytes)} raw (budget ${mb(result.budget)}), ` +
-      `${mb(result.eagerGzipBytes)} gzip (budget ${mb(result.gzipBudget)}), ` +
-      `${mb(result.eagerBrotliBytes)} brotli — ${over ? "OVER" : "ok"}`,
-  );
-  for (const f of failures) console.log(`  ${f}`);
-  console.log(`entry ${result.entry}: ${mb(result.entryBytes)}`);
-  console.log(
-    `authenticated shell beyond the login set (not budgeted): ${result.shell.chunkCount} chunks, ` +
-      `${mb(result.shell.bytes)} raw, ${mb(result.shell.gzipBytes)} gzip, ${mb(result.shell.brotliBytes)} brotli`,
-  );
-  console.log(
-    `total JS ${mb(result.totalJsBytes)} in ${result.chunkCount} chunks; largest login-page chunks:`,
-  );
-  for (const c of result.largestEager)
-    console.log(`  ${mb(c.bytes).padStart(9)}  ${c.file}`);
+if (
+  process.argv[1] &&
+  existsSync(process.argv[1]) &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
+  const args = process.argv.slice(2);
+  const flag = (name, fallback) => {
+    const i = args.indexOf(name);
+    return i === -1 ? fallback : args[i + 1];
+  };
+  const buildDir = resolve(flag("--build", "react/build"));
+  const json = args.includes("--json");
+  const mb = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
+  const result = measure(buildDir);
+  const failures = [
+    result.eagerBytes > result.budget &&
+      `raw ${mb(result.eagerBytes)} > budget ${mb(result.budget)}`,
+    result.eagerGzipBytes > result.gzipBudget &&
+      `gzip ${mb(result.eagerGzipBytes)} > budget ${mb(result.gzipBudget)}`,
+    result.eagerChunkCount > result.chunkBudget &&
+      `${result.eagerChunkCount} chunks > budget ${result.chunkBudget}`,
+    ...result.overPrecacheLimit.map(
+      (c) =>
+        `OVER the ${mb(PRECACHE_LIMIT_BYTES)} precache limit: ${c.file} ${mb(c.bytes)}`,
+    ),
+  ].filter(Boolean);
+  const over = failures.length > 0;
+  if (json) {
+    console.log(JSON.stringify({ ...result, over, failures }, null, 2));
+  } else {
+    console.log(
+      `login page JS: ${result.eagerChunkCount} chunks (budget ${result.chunkBudget}), ` +
+        `${mb(result.eagerBytes)} raw (budget ${mb(result.budget)}), ` +
+        `${mb(result.eagerGzipBytes)} gzip (budget ${mb(result.gzipBudget)}), ` +
+        `${mb(result.eagerBrotliBytes)} brotli — ${over ? "OVER" : "ok"}`,
+    );
+    for (const f of failures) console.log(`  ${f}`);
+    console.log(`entry ${result.entry}: ${mb(result.entryBytes)}`);
+    console.log(
+      `authenticated shell beyond the login set (not budgeted): ${result.shell.chunkCount} chunks, ` +
+        `${mb(result.shell.bytes)} raw, ${mb(result.shell.gzipBytes)} gzip, ${mb(result.shell.brotliBytes)} brotli`,
+    );
+    console.log(
+      `total JS ${mb(result.totalJsBytes)} in ${result.chunkCount} chunks; largest login-page chunks:`,
+    );
+    for (const c of result.largestEager)
+      console.log(`  ${mb(c.bytes).padStart(9)}  ${c.file}`);
+  }
+  process.exit(over ? 1 : 0);
 }
-process.exit(over ? 1 : 0);
