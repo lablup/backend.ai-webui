@@ -702,8 +702,8 @@ export const baiR32DefaultBrandH10lscusTheme = {
     },
     "tooltip": {
       "base": {
-        "backgroundColor": "light-dark(rgba(0,0,0,0.85), #424242)",
         "--chart-tooltip-background": "light-dark(rgba(0,0,0,0.85), #424242)",
+        "backgroundColor": "var(--chart-tooltip-background)",
         "color": "#FFFFFF",
         "textAlign": "start",
         "whiteSpace": "normal",

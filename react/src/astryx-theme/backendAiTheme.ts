@@ -941,9 +941,9 @@ const ANTD_HOVER_PARITY = {
   // stands off the surface; ui-common renders its content on the dark side.
   tooltip: {
     base: {
-      backgroundColor: 'light-dark(rgba(0,0,0,0.85), #424242)',
-      // ui-common's chart tooltip surface paints this variable, not background-color.
+      // One value for Tooltip and ui-common's chart tooltip surface, which paints this variable.
       '--chart-tooltip-background': 'light-dark(rgba(0,0,0,0.85), #424242)',
+      backgroundColor: 'var(--chart-tooltip-background)',
       color: '#FFFFFF',
       // Pin the alignment so the bubble never inherits `text-align` from its
       // trigger's context — a `<button>` trigger (SegmentedControl) leaks its

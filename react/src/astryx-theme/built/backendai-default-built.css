@@ -834,8 +834,8 @@
   }
 
   .astryx-tooltip {
-    background-color: light-dark(rgba(0,0,0,0.85), #424242);
     --chart-tooltip-background: light-dark(rgba(0,0,0,0.85), #424242);
+    background-color: var(--chart-tooltip-background);
     color: #FFFFFF;
     text-align: start;
     white-space: normal;

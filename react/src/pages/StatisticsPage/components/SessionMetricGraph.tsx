@@ -13,8 +13,8 @@ import {
 } from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
+import { ChartTooltipContent } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
-import { ChartTooltipContent } from '@lablup/ui-common/components/ChartTooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIBoardItemTitle,
