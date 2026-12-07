@@ -263,13 +263,9 @@ const RuntimeParameterFormSection: React.FC<
         )
       : [],
   );
-  // Touched rows stay visible during a search, and so do required ones: a
-  // hidden required row would fail validation where nobody can see it.
+  // A search shows only its matches; clearing it brings every row back.
   const isParamVisible = (param: RuntimeVariantPresetDef) =>
-    !isSearching ||
-    matchingKeys.has(param.key) ||
-    touchedKeys.has(param.key) ||
-    param.required;
+    !isSearching || matchingKeys.has(param.key);
 
   const clearSearch = () => {
     setSearchKeyword('');

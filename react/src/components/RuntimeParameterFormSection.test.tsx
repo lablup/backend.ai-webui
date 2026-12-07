@@ -117,29 +117,21 @@ describe('RuntimeParameterFormSection search', () => {
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
-  it('keeps a parameter the user changed visible during a search', async () => {
+  it('shows only matches, hiding changed and required parameters that do not match', async () => {
     renderSection();
     await userEvent.type(screen.getByLabelText('Data Type'), 'bfloat16');
     await userEvent.type(searchBox(), 'gpu');
-    expect(screen.getByLabelText('Data Type')).toBeVisible();
-    expect(screen.getByLabelText('Max Model Length')).not.toBeVisible();
+    expect(screen.getByLabelText('GPU Memory')).toBeVisible();
+    expect(screen.getByLabelText('Data Type')).not.toBeVisible();
+    expect(screen.getByLabelText('Model Path')).not.toBeVisible();
   });
 
-  it('keeps required parameters visible during a search', async () => {
+  it('brings every row of the active tab back when the search is cleared', async () => {
     renderSection();
     await userEvent.type(searchBox(), 'gpu');
+    await userEvent.clear(searchBox());
     expect(screen.getByLabelText('Model Path')).toBeVisible();
-    expect(screen.getByLabelText('Max Model Length')).not.toBeVisible();
-  });
-
-  it('shows the no-match message even when touched rows stay visible', async () => {
-    renderSection();
-    await userEvent.type(screen.getByLabelText('Data Type'), 'bfloat16');
-    await userEvent.type(searchBox(), 'no-such-flag');
     expect(screen.getByLabelText('Data Type')).toBeVisible();
-    expect(
-      screen.getByText('modelService.RuntimeParamNoMatch'),
-    ).toBeInTheDocument();
   });
 
   it('clears the search on Escape without letting the key through', async () => {
