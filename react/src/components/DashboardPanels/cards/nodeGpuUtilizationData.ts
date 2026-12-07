@@ -6,47 +6,94 @@ import type { PrometheusQueryPresetFormValues } from '../../PrometheusQueryPrese
 import type { DateTimeWindow } from '../timeRange';
 import * as _ from 'lodash-es';
 
-/** The dcgm-exporter metric the GPU utilization card charts. */
-export const GPU_UTIL_METRIC = 'DCGM_FI_DEV_GPU_UTIL';
+/** A metric the card can chart, and how a preset over it is recognised. */
+export interface GpuUtilSource {
+  /** What the card's texts call the metric. */
+  readonly label: string;
+  readonly metricName: string;
+  /** The label that names a node. */
+  readonly nodeLabel: string;
+  /** Whether a preset's template selects GPU utilization out of {@link metricName}. */
+  readonly selectsGpuUtil: (queryTemplate: string) => boolean;
+}
 
-/** The label dcgm-exporter names a node by. */
-const HOSTNAME_LABEL = 'Hostname';
+/** The metrics the card charts, in order of preference. */
+export const GPU_UTIL_SOURCES: ReadonlyArray<GpuUtilSource> = [
+  {
+    // Every agent exports it; `cuda_util` is percent 0-100.
+    label: 'backendai_device_utilization (cuda_util)',
+    metricName: 'backendai_device_utilization',
+    nodeLabel: 'agent_id',
+    selectsGpuUtil: (queryTemplate) =>
+      /device_metric_name\s*=\s*["']cuda_util["']/.test(queryTemplate),
+  },
+  {
+    label: 'DCGM_FI_DEV_GPU_UTIL',
+    metricName: 'DCGM_FI_DEV_GPU_UTIL',
+    nodeLabel: 'Hostname',
+    selectsGpuUtil: () => true,
+  },
+];
 
-/** A working preset over {@link GPU_UTIL_METRIC}, per node, for the create modal to prefill; `${{ }}` needs the latest manager. */
+const [AGENT_SOURCE] = GPU_UTIL_SOURCES;
+
+/** A working preset over the agent metric, per node, for the create modal to prefill; `${{ }}` needs the latest manager. */
 export const GPU_UTIL_PRESET_PREFILL = {
-  name: 'dcgm-gpu-utilization-by-node',
-  metricName: GPU_UTIL_METRIC,
-  queryTemplate: `avg by (\${{group_by}})(${GPU_UTIL_METRIC}{\${{labels}}})`,
-  filterLabels: [HOSTNAME_LABEL],
-  groupLabels: [HOSTNAME_LABEL],
+  name: 'backendai-gpu-utilization-by-node',
+  description: 'GPU utilization per node from the Backend.AI agents',
+  metricName: AGENT_SOURCE.metricName,
+  // `${{labels}}` renders empty or as matchers; PromQL accepts the comma left before `}`.
+  queryTemplate: `avg by (\${{group_by}})(${AGENT_SOURCE.metricName}{device_metric_name="cuda_util",value_type="current",\${{labels}}})`,
+  filterLabels: [AGENT_SOURCE.nodeLabel],
+  groupLabels: [AGENT_SOURCE.nodeLabel],
 } satisfies PrometheusQueryPresetFormValues;
 
-/** dcgm-exporter scrapes every 30 seconds, so a finer step repeats samples. */
+/** Prometheus scrapes these metrics every 20 to 30 seconds, so a finer step repeats samples. */
 const MIN_GPU_UTIL_STEP_SECONDS = 30;
 const GPU_UTIL_POINTS = 120;
 
-/** The preset the card runs: the lowest-ranked one over {@link GPU_UTIL_METRIC}. */
+/**
+ * The preset the card runs and the metric it charts: the lowest-ranked preset over any
+ * source, the earlier source on a tie.
+ */
 export const pickGpuUtilPreset = <
-  P extends { readonly metricName: string; readonly rank: number },
+  P extends {
+    readonly metricName: string;
+    readonly queryTemplate: string;
+    readonly rank: number;
+  },
 >(
   presets: ReadonlyArray<P>,
-): P | null =>
-  _.minBy(
-    presets.filter((preset) => preset.metricName === GPU_UTIL_METRIC),
-    'rank',
-  ) ?? null;
+): { preset: P; source: GpuUtilSource } | null => {
+  const candidates = presets.flatMap((preset) => {
+    const sourceIndex = GPU_UTIL_SOURCES.findIndex(
+      (source) =>
+        source.metricName === preset.metricName &&
+        source.selectsGpuUtil(preset.queryTemplate),
+    );
+    return sourceIndex < 0 ? [] : [{ preset, sourceIndex }];
+  });
+  const best = _.sortBy(candidates, [
+    ({ preset }) => preset.rank,
+    'sourceIndex',
+  ])[0];
+  return best
+    ? { preset: best.preset, source: GPU_UTIL_SOURCES[best.sourceIndex] }
+    : null;
+};
 
 /**
- * Groups by node only when the preset allows it; the manager rejects any other label.
- * Both lists are always sent: managers up to 26.10.0a15 reject an omitted `filterLabels`
- * (BAI-2098, fixed by lablup/backend.ai#17614), and an empty list works on every version.
+ * Groups by node only when the preset allows the source's node label; the manager rejects
+ * any other label. Both lists are always sent: managers up to 26.10.0a15 reject an omitted
+ * `filterLabels` (BAI-2098, fixed by lablup/backend.ai#17614), and an empty list works on every version.
  */
 export const gpuUtilGroupOptions = (
   allowedGroupLabels: ReadonlyArray<string>,
+  source: GpuUtilSource,
 ): { filterLabels: []; groupLabels: Array<string> } => ({
   filterLabels: [],
-  groupLabels: allowedGroupLabels.includes(HOSTNAME_LABEL)
-    ? [HOSTNAME_LABEL]
+  groupLabels: allowedGroupLabels.includes(source.nodeLabel)
+    ? [source.nodeLabel]
     : [],
 });
 
@@ -75,8 +122,11 @@ export interface NodeGpuSeries {
   points: Array<{ timestamp: number; value: number }>;
 }
 
-const hostnameOf = (labels: MetricResult['metric']): string | undefined =>
-  labels.find(({ key }) => key === HOSTNAME_LABEL)?.value || undefined;
+const labelValue = (
+  labels: MetricResult['metric'],
+  key: string,
+): string | undefined =>
+  labels.find((label) => label.key === key)?.value || undefined;
 
 /** The other labels as `key=value`, else the metric name. */
 const labelName = (
@@ -90,12 +140,12 @@ const labelName = (
 };
 
 /**
- * A preset result as lines, named by Hostname when no other line shares it and by
- * the other labels otherwise; non-numeric samples and lines left without any are dropped.
+ * A preset result as lines, named by the source's node label when no other line shares it
+ * and by the other labels otherwise; non-numeric samples and lines left without any are dropped.
  */
 export const toNodeGpuSeries = (
   result: ReadonlyArray<MetricResult>,
-  metricName: string,
+  { metricName, nodeLabel }: GpuUtilSource,
 ): Array<NodeGpuSeries> => {
   const lines = result
     .map(({ metric, values }) => ({
@@ -108,15 +158,15 @@ export const toNodeGpuSeries = (
         .filter(({ value }) => Number.isFinite(value)),
     }))
     .filter(({ points }) => points.length > 0);
-  const hostnameCounts = _.countBy(lines, ({ metric }) => hostnameOf(metric));
+  const nodeCounts = _.countBy(lines, ({ metric }) =>
+    labelValue(metric, nodeLabel),
+  );
   return _.sortBy(
     lines.map(({ metric, points }) => {
-      const hostname = hostnameOf(metric);
+      const node = labelValue(metric, nodeLabel);
       return {
         name:
-          hostname && hostnameCounts[hostname] === 1
-            ? hostname
-            : labelName(metric, metricName),
+          node && nodeCounts[node] === 1 ? node : labelName(metric, metricName),
         points,
       };
     }),

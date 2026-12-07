@@ -922,7 +922,6 @@
       "FailuresOnly": "실패만 보기",
       "FolderLimit": "한도: {{max}}개",
       "FoldersByUsageMode": "사용 방식별 폴더",
-      "GpuUtilizationPresetDescription": "dcgm-exporter의 {{metric}}로 본 노드별 GPU 사용률(%)입니다.",
       "Healthy": "정상",
       "Insufficient": "자원 부족",
       "LatestSchedulingReason": "최근 스케줄링 사유",

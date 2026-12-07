@@ -13,8 +13,9 @@ import { readPrimary } from '../panelPermission';
 import type { DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import {
-  GPU_UTIL_METRIC,
   GPU_UTIL_PRESET_PREFILL,
+  GPU_UTIL_SOURCES,
+  type GpuUtilSource,
   gpuUtilGroupOptions,
   gpuUtilStep,
   pickGpuUtilPreset,
@@ -42,12 +43,20 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Circle, Inbox, Plus } from 'lucide-react';
-import React, { useDeferredValue, useState } from 'react';
+import React, {
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { Result } from 'relay-runtime';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The source the Create Preset prefill charts, which the texts name while no preset is found. */
+const GPU_UTIL_PRESET_SOURCE = GPU_UTIL_SOURCES[0];
 
 /** The compact empty state a BAITable draws, so the card's empty states match the other cards. */
 const GpuUtilizationEmpty: React.FC<{
@@ -74,19 +83,12 @@ const readOrThrow = <T,>(
 
 const GpuUtilizationChart: React.FC<{
   presetId: string;
-  metricName: string;
+  source: GpuUtilSource;
   allowedGroupLabels: ReadonlyArray<string>;
   timeRange: DateTimeWindow;
   label: string;
   fetchKey: string;
-}> = ({
-  presetId,
-  metricName,
-  allowedGroupLabels,
-  timeRange,
-  label,
-  fetchKey,
-}) => {
+}> = ({ presetId, source, allowedGroupLabels, timeRange, label, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
@@ -101,7 +103,7 @@ const GpuUtilizationChart: React.FC<{
         end: timeRange.before,
         step: gpuUtilStep(timeRange),
       },
-      options: gpuUtilGroupOptions(allowedGroupLabels),
+      options: gpuUtilGroupOptions(allowedGroupLabels, source),
     },
   });
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
@@ -140,7 +142,7 @@ const GpuUtilizationChart: React.FC<{
   if (result && result.status !== 'success') {
     throw new Error(`Prometheus reported status ${result.status}`);
   }
-  const series = result ? toNodeGpuSeries(result.result, metricName) : [];
+  const series = result ? toNodeGpuSeries(result.result, source) : [];
   if (series.length === 0) {
     return (
       <GpuUtilizationEmpty title={t('dashboard.card.NoGpuUtilizationData')} />
@@ -225,7 +227,9 @@ const NodeGpuUtilization: React.FC<{
   timeRange: DateTimeWindow;
   label: string;
   fetchKey: string;
-}> = ({ timeRange, label, fetchKey }) => {
+  /** Called with the source of the preset charted, or null when there is none. */
+  onSourceChange: (source: GpuUtilSource | null) => void;
+}> = ({ timeRange, label, fetchKey, onSourceChange }) => {
   'use memo';
   const { t } = useTranslation();
   const isSuperAdmin = useCurrentUserRole() === 'superadmin';
@@ -240,6 +244,7 @@ const NodeGpuUtilization: React.FC<{
             node {
               entityId
               metricName
+              queryTemplate
               rank
               options {
                 groupLabels
@@ -255,7 +260,7 @@ const NodeGpuUtilization: React.FC<{
       fetchKey: `${fetchKey}-${presetsFetchKey}`,
     },
   );
-  const preset = pickGpuUtilPreset(
+  const picked = pickGpuUtilPreset(
     filterOutNullAndUndefined(
       readOrThrow(
         data.prometheusQueryPresets,
@@ -263,13 +268,16 @@ const NodeGpuUtilization: React.FC<{
       )?.edges.map((edge) => edge?.node),
     ),
   );
-  if (!preset) {
+  const source = picked?.source ?? null;
+  const reportSource = useEffectEvent(() => onSourceChange(source));
+  useEffect(() => reportSource(), [source]);
+  if (!picked) {
     // Only a superadmin can create a preset.
     return isSuperAdmin ? (
       <>
         <GpuUtilizationEmpty
           title={t('dashboard.card.NoGpuUtilizationPreset', {
-            metric: GPU_UTIL_METRIC,
+            metric: GPU_UTIL_PRESET_SOURCE.label,
           })}
           actions={
             <Button
@@ -283,12 +291,7 @@ const NodeGpuUtilization: React.FC<{
         <BAIUnmountAfterClose>
           <PrometheusQueryPresetEditorModal
             open={isCreatingPreset}
-            initialValues={{
-              ...GPU_UTIL_PRESET_PREFILL,
-              description: t('dashboard.card.GpuUtilizationPresetDescription', {
-                metric: GPU_UTIL_METRIC,
-              }),
-            }}
+            initialValues={GPU_UTIL_PRESET_PREFILL}
             onRequestClose={(success) => {
               setIsCreatingPreset(false);
               if (success) updatePresetsFetchKey();
@@ -299,16 +302,16 @@ const NodeGpuUtilization: React.FC<{
     ) : (
       <GpuUtilizationEmpty
         title={t('dashboard.card.NoGpuUtilizationPresetAskAdmin', {
-          metric: GPU_UTIL_METRIC,
+          metric: GPU_UTIL_PRESET_SOURCE.label,
         })}
       />
     );
   }
   return (
     <GpuUtilizationChart
-      presetId={preset.entityId}
-      metricName={preset.metricName}
-      allowedGroupLabels={preset.options.groupLabels}
+      presetId={picked.preset.entityId}
+      source={picked.source}
+      allowedGroupLabels={picked.preset.options.groupLabels}
       timeRange={timeRange}
       label={label}
       fetchKey={fetchKey}
@@ -316,7 +319,7 @@ const NodeGpuUtilization: React.FC<{
   );
 };
 
-/** Each node's GPU utilization over the card's range, from the dcgm-exporter query preset. */
+/** Each node's GPU utilization over the card's range, from a query preset over a {@link GPU_UTIL_SOURCES} metric. */
 const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
@@ -324,11 +327,14 @@ const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
   'use memo';
   const { t } = useTranslation();
   const title = t('dashboard.card.NodeGpuUtilization');
+  const [chartedSource, setChartedSource] = useState<GpuUtilSource | null>(
+    null,
+  );
   return (
     <MemberCard
       title={title}
       tooltip={t('dashboard.card.NodeGpuUtilizationTooltip', {
-        metric: GPU_UTIL_METRIC,
+        metric: (chartedSource ?? GPU_UTIL_PRESET_SOURCE).label,
       })}
       fetchKey={fetchKey}
     >
@@ -337,6 +343,7 @@ const NodeGpuUtilizationPanel: React.FC<PanelComponentProps> = ({
           timeRange={vars.timeRange}
           label={title}
           fetchKey={key}
+          onSourceChange={setChartedSource}
         />
       )}
     </MemberCard>

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<86bfe8312d5cd8b2de7e2d404a40e7b0>>
+ * @generated SignedSource<<5597b7ecfa2298867010bfb006fd60e4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,6 +22,7 @@ export type NodeGpuUtilizationPanelPresetsQuery$data = {
         readonly options: {
           readonly groupLabels: ReadonlyArray<string>;
         };
+        readonly queryTemplate: string;
         readonly rank: number;
       };
     }>;
@@ -65,10 +66,17 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "rank",
+  "name": "queryTemplate",
   "storageKey": null
 },
 v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "rank",
+  "storageKey": null
+},
+v6 = {
   "alias": null,
   "args": null,
   "concreteType": "QueryDefinitionOptions",
@@ -122,7 +130,8 @@ return {
                     (v2/*: any*/),
                     (v3/*: any*/),
                     (v4/*: any*/),
-                    (v5/*: any*/)
+                    (v5/*: any*/),
+                    (v6/*: any*/)
                   ],
                   "storageKey": null
                 }
@@ -172,6 +181,7 @@ return {
                   (v3/*: any*/),
                   (v4/*: any*/),
                   (v5/*: any*/),
+                  (v6/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -191,16 +201,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "32c0647ea650deefbfe0851252686235",
+    "cacheID": "319f6b035a5f128c2529d7e379c49c2d",
     "id": null,
     "metadata": {},
     "name": "NodeGpuUtilizationPanelPresetsQuery",
     "operationKind": "query",
-    "text": "query NodeGpuUtilizationPanelPresetsQuery(\n  $limit: Int!\n) {\n  prometheusQueryPresets(limit: $limit) {\n    edges {\n      node {\n        entityId\n        metricName\n        rank\n        options {\n          groupLabels\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query NodeGpuUtilizationPanelPresetsQuery(\n  $limit: Int!\n) {\n  prometheusQueryPresets(limit: $limit) {\n    edges {\n      node {\n        entityId\n        metricName\n        queryTemplate\n        rank\n        options {\n          groupLabels\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0c74870b85e9c0f71a6f9489c0e60271";
+(node as any).hash = "c402fe8cd9d7d318e2aec3f9045bf198";
 
 export default node;

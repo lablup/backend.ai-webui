@@ -922,7 +922,6 @@
       "FailuresOnly": "Tampilkan kegagalan saja",
       "FolderLimit": "Batas: {{max}}",
       "FoldersByUsageMode": "Folder per mode penggunaan",
-      "GpuUtilizationPresetDescription": "Pemakaian GPU per node (%) dari {{metric}} milik dcgm-exporter.",
       "Healthy": "Sehat",
       "Insufficient": "Sumber daya tidak cukup",
       "LatestSchedulingReason": "Alasan penjadwalan terakhir",

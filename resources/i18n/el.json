@@ -922,7 +922,6 @@
       "FailuresOnly": "Μόνο αποτυχίες",
       "FolderLimit": "Όριο: {{max}}",
       "FoldersByUsageMode": "Φάκελοι ανά λειτουργία χρήσης",
-      "GpuUtilizationPresetDescription": "Χρήση GPU ανά κόμβο (%) από το {{metric}} του dcgm-exporter.",
       "Healthy": "Υγιές",
       "Insufficient": "Ανεπαρκείς πόροι",
       "LatestSchedulingReason": "Τελευταία αιτία χρονοπρογραμματισμού",

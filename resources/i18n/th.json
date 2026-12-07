@@ -919,7 +919,6 @@
       "FailuresOnly": "แสดงเฉพาะที่ล้มเหลว",
       "FolderLimit": "ขีดจำกัด: {{max}}",
       "FoldersByUsageMode": "โฟลเดอร์ตามโหมดการใช้งาน",
-      "GpuUtilizationPresetDescription": "การใช้งาน GPU ของแต่ละโหนด (%) จาก {{metric}} ของ dcgm-exporter",
       "Healthy": "ปกติ",
       "Insufficient": "ทรัพยากรไม่พอ",
       "LatestSchedulingReason": "เหตุผลการจัดตารางล่าสุด",

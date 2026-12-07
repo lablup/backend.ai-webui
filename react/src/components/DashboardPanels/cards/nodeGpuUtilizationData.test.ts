@@ -3,8 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  GPU_UTIL_METRIC,
   GPU_UTIL_PRESET_PREFILL,
+  GPU_UTIL_SOURCES,
   gpuUtilGroupOptions,
   gpuUtilStep,
   pickGpuUtilPreset,
@@ -13,49 +13,127 @@ import {
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
 
+const [AGENT, DCGM] = GPU_UTIL_SOURCES;
+const AGENT_CUDA_TEMPLATE =
+  'avg by (${{group_by}})(backendai_device_utilization{device_metric_name="cuda_util",value_type="current",${{labels}}})';
+const DCGM_TEMPLATE =
+  'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})';
+
 describe('GPU_UTIL_PRESET_PREFILL', () => {
-  it('averages the dcgm metric per Hostname and is the preset the card picks', () => {
-    expect(GPU_UTIL_PRESET_PREFILL).toMatchObject({
-      metricName: 'DCGM_FI_DEV_GPU_UTIL',
-      queryTemplate:
-        'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})',
-      filterLabels: ['Hostname'],
-      groupLabels: ['Hostname'],
+  it('averages the agent cuda_util metric per agent and is the preset the card picks', () => {
+    expect(GPU_UTIL_PRESET_PREFILL).toEqual({
+      name: 'backendai-gpu-utilization-by-node',
+      description: 'GPU utilization per node from the Backend.AI agents',
+      metricName: 'backendai_device_utilization',
+      queryTemplate: AGENT_CUDA_TEMPLATE,
+      filterLabels: ['agent_id'],
+      groupLabels: ['agent_id'],
     });
+    const picked = pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_PREFILL, rank: 0 }]);
+    expect(picked?.source.metricName).toBe('backendai_device_utilization');
     expect(
-      pickGpuUtilPreset([{ ...GPU_UTIL_PRESET_PREFILL, rank: 0 }]),
-    ).not.toBeNull();
-    expect(gpuUtilGroupOptions(GPU_UTIL_PRESET_PREFILL.groupLabels)).toEqual({
-      filterLabels: [],
-      groupLabels: ['Hostname'],
-    });
+      gpuUtilGroupOptions(GPU_UTIL_PRESET_PREFILL.groupLabels, picked!.source),
+    ).toEqual({ filterLabels: [], groupLabels: ['agent_id'] });
   });
 });
 
 describe('pickGpuUtilPreset', () => {
-  it('picks the lowest-ranked preset over the dcgm GPU utilization metric', () => {
-    const presets = [
-      { id: 'mem', metricName: 'DCGM_FI_DEV_FB_USED', rank: 0 },
-      { id: 'second', metricName: GPU_UTIL_METRIC, rank: 5 },
-      { id: 'first', metricName: GPU_UTIL_METRIC, rank: 2 },
-    ];
-    expect(pickGpuUtilPreset(presets)?.id).toBe('first');
+  it('picks an agent preset that selects cuda_util', () => {
+    const picked = pickGpuUtilPreset([
+      {
+        id: 'agent',
+        metricName: 'backendai_device_utilization',
+        queryTemplate: AGENT_CUDA_TEMPLATE,
+        rank: 0,
+      },
+    ]);
+    expect(picked?.preset.id).toBe('agent');
+    expect(picked?.source.nodeLabel).toBe('agent_id');
   });
 
-  it('finds none when no preset charts the metric', () => {
+  it('skips an agent preset over another device metric', () => {
     expect(
-      pickGpuUtilPreset([{ metricName: 'container_cpu_used', rank: 0 }]),
+      pickGpuUtilPreset([
+        {
+          metricName: 'backendai_device_utilization',
+          queryTemplate:
+            'avg by (${{group_by}})(backendai_device_utilization{device_metric_name="cpu_util",${{labels}}})',
+          rank: 0,
+        },
+      ]),
+    ).toBeNull();
+  });
+
+  it('picks the lowest-ranked preset over the dcgm GPU utilization metric', () => {
+    const picked = pickGpuUtilPreset([
+      {
+        id: 'mem',
+        metricName: 'DCGM_FI_DEV_FB_USED',
+        queryTemplate: '',
+        rank: 0,
+      },
+      {
+        id: 'second',
+        metricName: 'DCGM_FI_DEV_GPU_UTIL',
+        queryTemplate: DCGM_TEMPLATE,
+        rank: 5,
+      },
+      {
+        id: 'first',
+        metricName: 'DCGM_FI_DEV_GPU_UTIL',
+        queryTemplate: DCGM_TEMPLATE,
+        rank: 2,
+      },
+    ]);
+    expect(picked?.preset.id).toBe('first');
+    expect(picked?.source.nodeLabel).toBe('Hostname');
+  });
+
+  it('takes the lower rank across sources, and the agent preset on a tie', () => {
+    const dcgm = {
+      id: 'dcgm',
+      metricName: 'DCGM_FI_DEV_GPU_UTIL',
+      queryTemplate: DCGM_TEMPLATE,
+    };
+    const agent = {
+      id: 'agent',
+      metricName: 'backendai_device_utilization',
+      queryTemplate: AGENT_CUDA_TEMPLATE,
+    };
+    expect(
+      pickGpuUtilPreset([
+        { ...agent, rank: 3 },
+        { ...dcgm, rank: 1 },
+      ])?.preset.id,
+    ).toBe('dcgm');
+    expect(
+      pickGpuUtilPreset([
+        { ...dcgm, rank: 1 },
+        { ...agent, rank: 1 },
+      ])?.preset.id,
+    ).toBe('agent');
+  });
+
+  it('finds none when no preset charts GPU utilization', () => {
+    expect(
+      pickGpuUtilPreset([
+        { metricName: 'container_cpu_used', queryTemplate: '', rank: 0 },
+      ]),
     ).toBeNull();
   });
 });
 
 describe('gpuUtilGroupOptions', () => {
-  it('groups by node only when the preset allows the Hostname label', () => {
-    expect(gpuUtilGroupOptions(['gpu', 'Hostname'])).toEqual({
+  it('groups by the source node label only when the preset allows it', () => {
+    expect(gpuUtilGroupOptions(['gpu', 'Hostname'], DCGM)).toEqual({
       filterLabels: [],
       groupLabels: ['Hostname'],
     });
-    expect(gpuUtilGroupOptions(['gpu'])).toEqual({
+    expect(gpuUtilGroupOptions(['agent_id'], AGENT)).toEqual({
+      filterLabels: [],
+      groupLabels: ['agent_id'],
+    });
+    expect(gpuUtilGroupOptions(['Hostname'], AGENT)).toEqual({
       filterLabels: [],
       groupLabels: [],
     });
@@ -75,13 +153,27 @@ describe('gpuUtilStep', () => {
     expect(gpuUtilStep(windowOf(24 * 7))).toBe('5040s');
   });
 
-  it('never steps below the 30 second dcgm scrape interval', () => {
+  it('never steps below 30 seconds', () => {
     expect(gpuUtilStep(windowOf(1))).toBe('30s');
   });
 });
 
 describe('toNodeGpuSeries', () => {
   const sample = (timestamp: number, value: string) => ({ timestamp, value });
+
+  it('names a line by its agent_id label for the agent metric', () => {
+    expect(
+      toNodeGpuSeries(
+        [
+          {
+            metric: [{ key: 'agent_id', value: 'i-00000bf6' }],
+            values: [sample(1_700_000_000, '12')],
+          },
+        ],
+        AGENT,
+      ).map(({ name }) => name),
+    ).toEqual(['i-00000bf6']);
+  });
 
   it('names a line by its Hostname label and reads values in epoch ms', () => {
     expect(
@@ -95,7 +187,7 @@ describe('toNodeGpuSeries', () => {
             values: [sample(1_700_000_000, '42.5')],
           },
         ],
-        GPU_UTIL_METRIC,
+        DCGM,
       ),
     ).toEqual([
       {
@@ -110,7 +202,7 @@ describe('toNodeGpuSeries', () => {
       [
         {
           metric: [
-            { key: '__name__', value: GPU_UTIL_METRIC },
+            { key: '__name__', value: 'DCGM_FI_DEV_GPU_UTIL' },
             { key: 'instance', value: '10.0.0.1:9400' },
             { key: 'gpu', value: '1' },
           ],
@@ -118,10 +210,10 @@ describe('toNodeGpuSeries', () => {
         },
         { metric: [], values: [sample(1, '2')] },
       ],
-      GPU_UTIL_METRIC,
+      DCGM,
     );
     expect(series.map(({ name }) => name)).toEqual([
-      GPU_UTIL_METRIC,
+      'DCGM_FI_DEV_GPU_UTIL',
       'instance=10.0.0.1:9400, gpu=1',
     ]);
   });
@@ -135,7 +227,7 @@ describe('toNodeGpuSeries', () => {
         ],
         values: [sample(1, '1')],
       })),
-      GPU_UTIL_METRIC,
+      DCGM,
     );
     expect(series.map(({ name }) => name)).toEqual([
       'Hostname=gpu-01, gpu=0',
@@ -152,7 +244,7 @@ describe('toNodeGpuSeries', () => {
         ],
         values: [sample(1, gpu === '0' ? '1' : 'NaN')],
       })),
-      GPU_UTIL_METRIC,
+      DCGM,
     );
     expect(series.map(({ name }) => name)).toEqual(['gpu-01']);
   });
@@ -169,7 +261,7 @@ describe('toNodeGpuSeries', () => {
           values: [sample(1, 'NaN')],
         },
       ],
-      GPU_UTIL_METRIC,
+      DCGM,
     );
     expect(series).toEqual([
       { name: 'a', points: [{ timestamp: 3000, value: 7 }] },
@@ -182,7 +274,7 @@ describe('toNodeGpuSeries', () => {
         metric: [{ key: 'Hostname', value: host }],
         values: [sample(1, '1')],
       })),
-      GPU_UTIL_METRIC,
+      DCGM,
     );
     expect(series.map(({ name }) => name)).toEqual(['gpu-a', 'gpu-b']);
   });
