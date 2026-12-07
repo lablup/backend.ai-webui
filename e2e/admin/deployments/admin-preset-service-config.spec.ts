@@ -45,10 +45,17 @@ import {
   adminPresetResourceSlotTypesMock,
   adminPresetRuntimeVariantsMock,
   adminPresetSelectedRuntimeVariantMock,
+  adminPresetSourceImageMock,
+  adminPresetSourceRevisionMock,
+  deploymentWithRevisionMocks,
   MOCK_IMAGE_OPTION_LABEL,
   MOCK_IMAGE_OPTION_ROW_NAME,
+  type MockSourceRevision,
 } from '../../mocks/serving/admin-preset-mock';
-import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
+import {
+  setupGraphQLMocks,
+  type GraphQLMockMap,
+} from '../../mocks/session/graphql-interceptor';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import {
   test,
@@ -715,6 +722,163 @@ test.describe(
       expect(service.preStartActions).toEqual([
         { action: 'warm_cache', args: { size: 128 } },
       ]);
+    });
+  },
+);
+
+/**
+ * Stub the create page's own ops plus the source-revision lookup, so the
+ * prefilled form only references the mocked variant and image. The create
+ * mutation is stubbed too: no preset other admins can pick is ever saved.
+ */
+async function mockPresetPageFromRevision(
+  page: Page,
+  source: MockSourceRevision | null,
+  extraMocks: GraphQLMockMap = {},
+): Promise<void> {
+  await setupGraphQLMocks(page, {
+    ...extraMocks,
+    AdminDeploymentPresetSettingPageRuntimeVariantsQuery:
+      adminPresetRuntimeVariantsMock(),
+    AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery:
+      adminPresetSelectedRuntimeVariantMock(),
+    AdminDeploymentPresetSettingPageResourceSlotTypesQuery:
+      adminPresetResourceSlotTypesMock(),
+    ...adminPresetImageSelectMocks(),
+    AdminDeploymentPresetSettingPageSourceRevisionQuery:
+      adminPresetSourceRevisionMock(source),
+    AdminDeploymentPresetSettingPageContentSourceImageQuery:
+      adminPresetSourceImageMock(),
+    AdminDeploymentPresetSettingPageCreateMutation:
+      adminPresetCreateMutationMock({ input: null }),
+  });
+}
+
+test.describe(
+  'Admin Deployment Preset — create from a revision (#11669)',
+  { tag: ['@serving', '@deploy', '@functional', '@regression'] },
+  () => {
+    test('Superadmin can open a preset form prefilled from a deployment revision', async ({
+      page,
+      request,
+    }) => {
+      // The deployment, its history and the source revision are all mocked:
+      // a real one needs a schedulable resource group on the admin server.
+      const id = crypto.randomUUID();
+      const name = `e2e-gh11669-source-${Date.now()}`;
+      const revisionId = crypto.randomUUID();
+      const source: MockSourceRevision = {
+        revisionId,
+        revisionNumber: 1,
+        deploymentId: id,
+        deploymentName: name,
+        environ: [{ name: 'E2E_SOURCE_VAR', value: 'from-revision' }],
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '2' },
+          { slotName: 'mem', quantity: String(8 * 1024 ** 3) },
+        ],
+      };
+      await installPresetFlagOverride(page);
+      await loginAsAdmin(page, request);
+      await mockPresetPageFromRevision(
+        page,
+        source,
+        deploymentWithRevisionMocks({
+          deploymentId: id,
+          deploymentName: name,
+          revisionId,
+          revisionNumber: 1,
+        }),
+      );
+
+      await navigateTo(page, `admin/deployments/${id}`);
+      await page
+        .getByRole('button', { name: 'Revision History', exact: true })
+        .click();
+      const row = page.getByRole('row').filter({ hasText: '#1' });
+      await expect(row).toBeVisible({ timeout: 30_000 });
+      await row.getByRole('button', { name: 'More actions' }).click();
+      await page
+        .getByRole('menuitem', { name: 'Create preset from this' })
+        .click();
+
+      await expect(page).toHaveURL(
+        /\/admin\/deployments\/deployment-presets\/new\?sourceRevisionId=[0-9a-f-]{36}/,
+        { timeout: 15_000 },
+      );
+      expect(new URL(page.url()).searchParams.get('sourceRevisionId')).toBe(
+        revisionId,
+      );
+
+      await expect(
+        page.getByText(`Prefilled from revision #1 of deployment "${name}".`, {
+          exact: false,
+        }),
+      ).toBeVisible({ timeout: 15_000 });
+
+      await expect(
+        page.getByRole('textbox', { name: 'Name', exact: true }),
+      ).toHaveValue(`${name}-rev1`);
+      await expect(page.getByRole('button', { name: 'Runtime' })).toContainText(
+        'custom',
+      );
+      await expect(
+        page.getByRole('combobox', { name: 'Image', exact: true }),
+      ).toContainText(MOCK_IMAGE_OPTION_LABEL, { timeout: 15_000 });
+      const resourcesCard = page.locator('#preset-form-card-resources');
+      await expect(
+        resourcesCard.getByRole('spinbutton', { name: 'CPU', exact: true }),
+      ).toHaveValue('2');
+      await expect(
+        resourcesCard.getByRole('spinbutton', {
+          name: 'Select Select',
+          exact: true,
+        }),
+      ).toHaveValue('8');
+      // Environment variables live on the Model & Execution step.
+      await page
+        .getByRole('button', { name: 'Go to step 2: Model & Execution' })
+        .click();
+      await expect(
+        page.getByRole('combobox', { name: 'Variable 1', exact: true }),
+      ).toHaveValue('E2E_SOURCE_VAR');
+      await expect(
+        page.getByRole('textbox', { name: 'Value 1', exact: true }),
+      ).toHaveValue('from-revision');
+    });
+  },
+);
+
+test.describe(
+  'Admin Deployment Preset — unloadable source revision (#11669)',
+  { tag: ['@serving', '@deploy', '@functional', '@regression'] },
+  () => {
+    test('Superadmin sees a warning when the source revision cannot be loaded', async ({
+      page,
+      request,
+    }) => {
+      await installPresetFlagOverride(page);
+      await loginAsAdmin(page, request);
+      await mockPresetPageFromRevision(page, null);
+
+      await navigateTo(
+        page,
+        `admin/deployments/deployment-presets/new?sourceRevisionId=${crypto.randomUUID()}`,
+      );
+
+      await expect(
+        page.getByText(
+          'The source revision could not be loaded. The form starts empty.',
+          { exact: true },
+        ),
+      ).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(/^Prefilled from revision/)).toHaveCount(0);
+      await expect(
+        page.getByRole('textbox', { name: 'Name', exact: true }),
+      ).toHaveValue('');
+      await expect(
+        page.getByRole('button', { name: 'Runtime' }),
+      ).not.toContainText('custom');
     });
   },
 );

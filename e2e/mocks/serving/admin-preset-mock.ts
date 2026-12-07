@@ -217,3 +217,208 @@ export function buildCreatedPreset(): Record<string, unknown> {
     modelDefinition: null,
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Source revision ("Create preset from this", #11669)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface MockSourceRevision {
+  /** Raw UUID of the revision the URL's `sourceRevisionId` names. */
+  revisionId: string;
+  revisionNumber: number;
+  /** Raw UUID of the revision's deployment. */
+  deploymentId: string;
+  deploymentName: string;
+  environ: Array<{ name: string; value: string }>;
+  /** Resource slots as the manager returns them (mem in bytes). */
+  resourceSlots: Array<{ slotName: string; quantity: string }>;
+}
+
+/**
+ * `AdminDeploymentPresetSettingPageSourceRevisionQuery` handler. Returns a
+ * revision on the mocked `custom` variant and mocked image, so the prefilled
+ * form only references options the other preset mocks resolve. `null` answers
+ * the query as if the revision does not exist.
+ */
+export function adminPresetSourceRevisionMock(
+  source: MockSourceRevision | null,
+) {
+  return (variables: Record<string, any>) => {
+    if (variables?.skip || !source) return { revision: null };
+    return {
+      revision: {
+        __typename: 'ModelRevision',
+        id: btoa(`ModelRevision:${source.revisionId}`),
+        revisionNumber: source.revisionNumber,
+        clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
+        resourceConfig: { resourceOpts: { entries: [] } },
+        resourceSlots: source.resourceSlots,
+        modelRuntimeConfig: {
+          runtimeVariantId: MOCK_RUNTIME_VARIANT_UUID,
+          environ: { entries: source.environ },
+          runtimeVariantPresetValues: [],
+        },
+        modelDefinition: null,
+        imageV2: {
+          __typename: 'ImageV2',
+          id: btoa(`ImageV2:${MOCK_IMAGE_UUID}`),
+          entityId: MOCK_IMAGE_UUID,
+        },
+        deployment: {
+          __typename: 'ModelDeployment',
+          id: btoa(`ModelDeployment:${source.deploymentId}`),
+          metadata: { name: source.deploymentName },
+          networkAccess: { openToPublic: false },
+          replicaState: { replicaCount: 1, desiredReplicaCount: 1 },
+        },
+      },
+    };
+  };
+}
+
+/**
+ * `AdminDeploymentPresetSettingPageContentSourceImageQuery` handler: the
+ * mocked image is inside the image select's scope, so the form seeds it.
+ */
+export function adminPresetSourceImageMock() {
+  return (variables: Record<string, any>) =>
+    variables?.skip
+      ? { scopedImagesV2: null }
+      : {
+          scopedImagesV2: {
+            edges: [
+              {
+                node: {
+                  __typename: 'ImageV2',
+                  id: btoa(`ImageV2:${MOCK_IMAGE_UUID}`),
+                  entityId: MOCK_IMAGE_UUID,
+                },
+              },
+            ],
+          },
+        };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Deployment detail page with one revision in its history (#11669)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface MockDeploymentWithRevision {
+  /** Raw UUID the `/admin/deployments/:id` route takes. */
+  deploymentId: string;
+  deploymentName: string;
+  /** Raw UUID of the single revision in the history. */
+  revisionId: string;
+  revisionNumber: number;
+}
+
+/**
+ * Stubs the deployment detail page (`DeploymentDetailPageQuery`, its replica,
+ * access token and auto-scaling cards, and the revision history list) with one
+ * deployment holding one revision, so the history row's actions render without
+ * a live deployment. The deployment has no current revision and no replicas.
+ */
+export function deploymentWithRevisionMocks(mock: MockDeploymentWithRevision) {
+  const deploymentGlobalId = btoa(`ModelDeployment:${mock.deploymentId}`);
+  const revisionGlobalId = btoa(`ModelRevision:${mock.revisionId}`);
+  const creator = {
+    __typename: 'UserV2',
+    id: btoa('UserV2:00000000-0000-0000-0000-0000000000e2'),
+    entityId: '00000000-0000-0000-0000-0000000000e2',
+    basicInfo: { email: 'e2e-mock@lablup.com' },
+  };
+  const project = {
+    __typename: 'ProjectV2',
+    id: btoa('ProjectV2:00000000-0000-0000-0000-0000000000e3'),
+    basicInfo: { name: 'e2e-mock-project', type: 'GENERAL' },
+  };
+  const deployment = {
+    __typename: 'ModelDeployment',
+    id: deploymentGlobalId,
+    entityId: mock.deploymentId,
+    metadata: {
+      name: mock.deploymentName,
+      status: 'READY',
+      projectId: '00000000-0000-0000-0000-0000000000e3',
+      domainName: 'default',
+      resourceGroupName: 'default',
+      tags: [],
+      projectV2: project,
+    },
+    networkAccess: { openToPublic: false, endpointUrl: null },
+    replicaState: { replicaCount: 0, desiredReplicaCount: 0 },
+    runningReplicas: { count: 0 },
+    accessTokens: { count: 0 },
+    currentRevision: null,
+    deployingRevision: null,
+    creator,
+    entityLabels: { edges: [] },
+  };
+  const revision = {
+    __typename: 'ModelRevision',
+    id: revisionGlobalId,
+    fieldId: mock.revisionId,
+    revisionNumber: mock.revisionNumber,
+    revisionPresetId: null,
+    createdAt: '2026-12-01T00:00:00+00:00',
+    clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
+    resourceSlots: [
+      { slotName: 'cpu', quantity: '1' },
+      { slotName: 'mem', quantity: String(1024 ** 3) },
+    ],
+    resourceConfig: { resourceOpts: { entries: [] } },
+    extraMounts: [],
+    modelRuntimeConfig: {
+      runtimeVariantId: MOCK_RUNTIME_VARIANT_UUID,
+      runtimeVariant: {
+        __typename: 'RuntimeVariant',
+        id: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
+        name: 'custom',
+        readsVfolderConfigFiles: true,
+        inferenceRuntimeConfig: null,
+      },
+      environ: { entries: [] },
+      runtimeVariantPresetValues: [],
+    },
+    modelMountConfig: {
+      vfolderId: null,
+      vfolder: null,
+      mountDestination: '/models',
+      definitionPath: null,
+      subpath: null,
+    },
+    modelDefinition: null,
+    imageV2: {
+      __typename: 'ImageV2',
+      id: btoa(`ImageV2:${MOCK_IMAGE_UUID}`),
+      identity: {
+        canonicalName: MOCK_IMAGE_CANONICAL_NAME,
+        architecture: MOCK_IMAGE_ARCHITECTURE,
+      },
+      metadata: { tags: [], labels: [] },
+    },
+  };
+  const emptyConnection = { count: 0, edges: [] };
+  return {
+    DeploymentDetailPageQuery: () => ({ deployment }),
+    DeploymentReplicasCardListQuery: () => ({
+      deployment: { id: deploymentGlobalId, replicas: emptyConnection },
+    }),
+    DeploymentAccessTokensCardListQuery: () => ({
+      deployment: { id: deploymentGlobalId, accessTokens: emptyConnection },
+    }),
+    DeploymentAutoScalingCardListQuery: () => ({
+      deployment: { id: deploymentGlobalId, autoScalingRules: emptyConnection },
+    }),
+    DeploymentRevisionHistoryTabListQuery: () => ({
+      deployment: {
+        __typename: 'ModelDeployment',
+        id: deploymentGlobalId,
+        currentRevisionId: null,
+        deployingRevisionId: null,
+        currentRevision: null,
+        revisionHistory: { count: 1, edges: [{ node: revision }] },
+      },
+    }),
+  };
+}
