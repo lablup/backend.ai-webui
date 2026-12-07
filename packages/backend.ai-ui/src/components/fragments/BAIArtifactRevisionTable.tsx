@@ -21,9 +21,25 @@ export type ArtifactRevision = NonNullable<
   NonNullable<BAIArtifactRevisionTableArtifactRevisionFragment$data>[number]
 >;
 
+// Each key snake_cases + uppercases into an `ArtifactRevisionOrderField` value, so the
+// caller can hand the emitted order string straight to `convertToOrderBy`.
+export const availableArtifactRevisionSorterKeys = [
+  'version',
+  'status',
+  'size',
+  'updatedAt',
+] as const;
+export const availableArtifactRevisionSorterValues = [
+  ...availableArtifactRevisionSorterKeys,
+  ...availableArtifactRevisionSorterKeys.map((key) => `-${key}` as const),
+] as const;
+const isEnableSorter = (key: string) => {
+  return _.includes(availableArtifactRevisionSorterKeys, key);
+};
+
 export interface BAIArtifactRevisionTableProps extends Omit<
   BAITableProps<ArtifactRevision>,
-  'dataSource' | 'columns' | 'rowKey'
+  'dataSource' | 'columns' | 'rowKey' | 'onChangeOrder'
 > {
   artifactRevisionFrgmt: BAIArtifactRevisionTableArtifactRevisionFragment$key;
   latestRevisionFrgmt:
@@ -31,17 +47,21 @@ export interface BAIArtifactRevisionTableProps extends Omit<
   customizeColumns?: (
     baseColumns: BAIColumnType<ArtifactRevision>[],
   ) => BAIColumnType<ArtifactRevision>[];
+  disableSorter?: boolean;
+  onChangeOrder?: (
+    order: (typeof availableArtifactRevisionSorterValues)[number] | null,
+  ) => void;
 }
 
 const BAIArtifactRevisionTable = ({
   artifactRevisionFrgmt,
   latestRevisionFrgmt,
   customizeColumns,
+  disableSorter,
+  onChangeOrder,
   ...tableProps
 }: BAIArtifactRevisionTableProps) => {
   const { t } = useBAIi18n();
-  // Revisions are paginated on the server, so columns sort only when the caller drives the order.
-  const isSortable = !!tableProps.onChangeOrder;
 
   const artifactRevision =
     useFragment<BAIArtifactRevisionTableArtifactRevisionFragment$key>(
@@ -76,7 +96,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Version'),
         dataIndex: 'version',
         key: 'version',
-        sorter: isSortable,
+        sorter: isEnableSorter('version'),
         render: (version: string, record: ArtifactRevision) => (
           <div>
             <BAIFlex align="center" gap={'xs'}>
@@ -97,7 +117,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Status'),
         dataIndex: 'status',
         key: 'status',
-        sorter: isSortable,
+        sorter: isEnableSorter('status'),
         render: (_value: string, record: ArtifactRevision) => {
           return <BAIArtifactStatusBadge artifactRevisionFrgmt={record} />;
         },
@@ -106,7 +126,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactRevisionTable.Size'),
         dataIndex: 'size',
         key: 'size',
-        sorter: isSortable,
+        sorter: isEnableSorter('size'),
         render: (size: number) => {
           if (!size) return <BAIText monospace>N/A</BAIText>;
           return (
@@ -120,7 +140,7 @@ const BAIArtifactRevisionTable = ({
         title: t('comp:BAIArtifactTable.Updated'),
         dataIndex: 'updatedAt',
         key: 'updatedAt',
-        sorter: isSortable,
+        sorter: isEnableSorter('updatedAt'),
         render: (updated_at: string) =>
           updated_at ? (
             <BAIText type="secondary" title={dayjs(updated_at).toString()}>
@@ -131,6 +151,7 @@ const BAIArtifactRevisionTable = ({
           ),
       },
     ]),
+    (column) => (disableSorter ? _.omit(column, 'sorter') : column),
   );
 
   const allColumns = customizeColumns
@@ -147,6 +168,12 @@ const BAIArtifactRevisionTable = ({
       resizable
       columns={allColumns}
       dataSource={artifactRevision}
+      onChangeOrder={(order) => {
+        onChangeOrder?.(
+          (order as (typeof availableArtifactRevisionSorterValues)[number]) ||
+            null,
+        );
+      }}
       {...tableProps}
     ></BAITable>
   );

@@ -290,16 +290,14 @@ const DeploymentAccessTokensCard: React.FC<DeploymentAccessTokensCardProps> = ({
 // the BAICard header above can remain visible while the list suspends.
 // ---------------------------------------------------------------------------
 
-type AccessTokenSorterKey = 'createdAt' | 'expiresAt';
+const availableAccessTokenSorterKeys = ['createdAt', 'expiresAt'] as const;
+type AccessTokenSorterKey = (typeof availableAccessTokenSorterKeys)[number];
 type AccessTokenOrderValue = AccessTokenSorterKey | `-${AccessTokenSorterKey}`;
+const isEnableSorter = (key: string) =>
+  _.includes(availableAccessTokenSorterKeys, key);
 const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
   { field: 'CREATED_AT', direction: 'DESC' },
-  { field: 'FIELD_ID', direction: 'ASC' },
 ];
-const isAccessTokenOrderValue = (
-  value: string | undefined,
-): value is AccessTokenOrderValue =>
-  _.includes(['createdAt', '-createdAt', 'expiresAt', '-expiresAt'], value);
 
 interface DeploymentAccessTokensTableProps {
   deploymentId: string;
@@ -339,23 +337,17 @@ const DeploymentAccessTokensTable: React.FC<
     tablePaginationOption,
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
-  const [order, setOrder] = useState<AccessTokenOrderValue | null>(
-    '-createdAt',
-  );
+  // The query falls back to the default order; the table shows only a chosen one,
+  // so its sort cycle can reach ascending instead of snapping back to the default.
+  const [order, setOrder] = useState<AccessTokenOrderValue | null>(null);
   const queryVariables = {
     deploymentId,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
-    // The default order and then the unique id break ties, so offset pages stay stable.
-    orderBy: _.uniqBy(
-      [
-        ...(convertToOrderBy<AccessTokenOrderBy>(order) ?? []),
-        ...DEFAULT_ACCESS_TOKEN_ORDER_BY,
-      ],
-      'field',
-    ),
+    orderBy:
+      convertToOrderBy<AccessTokenOrderBy>(order) ??
+      DEFAULT_ACCESS_TOKEN_ORDER_BY,
   };
-  // Keeps the current rows on screen while a new page or order loads.
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
   const { deployment: listData } =
@@ -418,7 +410,7 @@ const DeploymentAccessTokensTable: React.FC<
         loading={
           isPendingRefetch ||
           isDeletingToken ||
-          !_.isEqual(deferredQueryVariables, queryVariables)
+          deferredQueryVariables !== queryVariables
         }
         dataSource={accessTokens}
         pagination={{
@@ -432,9 +424,9 @@ const DeploymentAccessTokensTable: React.FC<
           },
         }}
         resizable
-        order={order}
+        order={order ?? undefined}
         onChangeOrder={(nextOrder) => {
-          setOrder(isAccessTokenOrderValue(nextOrder) ? nextOrder : null);
+          setOrder((nextOrder as AccessTokenOrderValue) ?? null);
           setTablePaginationOption({ current: 1 });
         }}
         columns={[
@@ -480,7 +472,7 @@ const DeploymentAccessTokensTable: React.FC<
           },
           {
             key: 'createdAt',
-            sorter: true,
+            sorter: isEnableSorter('createdAt'),
             title: t('deployment.CreatedAt'),
             dataIndex: 'createdAt',
             render: (_text, row) =>
@@ -488,7 +480,7 @@ const DeploymentAccessTokensTable: React.FC<
           },
           {
             key: 'expiresAt',
-            sorter: true,
+            sorter: isEnableSorter('expiresAt'),
             title: t('deployment.accessToken.Expiration'),
             dataIndex: 'expiresAt',
             render: (_text, row) =>

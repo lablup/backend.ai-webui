@@ -244,10 +244,8 @@ const DeploymentPageOf: React.FC<
   }
 };
 
-const DEFAULT_ORDER: DeploymentOrderValue = '-createdAt';
 const DEFAULT_ORDER_BY: ReadonlyArray<DeploymentOrderBy> = [
   { field: 'CREATED_AT', direction: 'DESC' },
-  { field: 'ENTITY_ID', direction: 'ASC' },
 ];
 
 const DeploymentList: React.FC<{
@@ -263,9 +261,9 @@ const DeploymentList: React.FC<{
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 5 });
   useResetPageOn(scope, setTablePaginationOption);
-  const [order, setOrder] = useState<DeploymentOrderValue | null>(
-    DEFAULT_ORDER,
-  );
+  // The query falls back to the default order; the table shows only a chosen one,
+  // so its sort cycle can reach ascending instead of snapping back to the default.
+  const [order, setOrder] = useState<DeploymentOrderValue | null>(null);
   const view = {
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
@@ -281,14 +279,10 @@ const DeploymentList: React.FC<{
       fetchKey={fetchKey}
       limit={deferredView.limit}
       offset={deferredView.offset}
-      // The default order and then the unique id break ties, so offset pages stay stable.
-      orderBy={_.uniqBy(
-        [
-          ...(convertToOrderBy<DeploymentOrderBy>(deferredView.order) ?? []),
-          ...DEFAULT_ORDER_BY,
-        ],
-        'field',
-      )}
+      orderBy={
+        convertToOrderBy<DeploymentOrderBy>(deferredView.order) ??
+        DEFAULT_ORDER_BY
+      }
       withDetails={deferredView.withDetails}
     >
       {({ nodes, total }) => (

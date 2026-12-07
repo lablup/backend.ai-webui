@@ -26,6 +26,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   ArtifactRevision,
+  availableArtifactRevisionSorterValues,
   BAIArtifactRevisionDeleteButton,
   BAIArtifactRevisionDownloadButton,
   BAIArtifactRevisionTable,
@@ -60,11 +61,6 @@ import { useParams } from 'react-router-dom';
 
 dayjs.extend(relativeTime);
 
-const revisionSorterKeys = ['version', 'status', 'size', 'updatedAt'] as const;
-const revisionSorterValues = [
-  ...revisionSorterKeys,
-  ...revisionSorterKeys.map((key) => `-${key}` as const),
-] as const;
 const DEFAULT_REVISION_ORDER_BY: ReadonlyArray<ArtifactRevisionOrderBy> = [
   { field: 'VERSION', direction: 'DESC' },
   { field: 'UPDATED_AT', direction: 'DESC' },
@@ -103,7 +99,7 @@ const ReservoirArtifactDetailPage = () => {
       filter: parseAsJson<ArtifactRevisionFilter>(
         (value) => value as ArtifactRevisionFilter,
       ).withDefault({}),
-      order: parseAsStringLiteral(revisionSorterValues),
+      order: parseAsStringLiteral(availableArtifactRevisionSorterValues),
     },
     { history: 'replace' },
   );
@@ -122,14 +118,9 @@ const ReservoirArtifactDetailPage = () => {
     offset: baiPaginationOption.offset,
     limit: baiPaginationOption.limit,
     filter: JSON.parse(jsonStringFilter || '{}'),
-    // The default order breaks ties (a version is unique per artifact), so offset pages stay stable.
-    orderBy: _.uniqBy(
-      [
-        ...(convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ?? []),
-        ...DEFAULT_REVISION_ORDER_BY,
-      ],
-      'field',
-    ),
+    orderBy:
+      convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ??
+      DEFAULT_REVISION_ORDER_BY,
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
@@ -561,12 +552,10 @@ const ReservoirArtifactDetailPage = () => {
               artifact?.revisions?.edges?.map((e) => e.node),
             )}
             latestRevisionFrgmt={artifact?.latestVersion?.edges[0]?.node}
-            loading={!_.isEqual(deferredQueryVariables, queryVariables)}
+            loading={deferredQueryVariables !== queryVariables}
             order={queryParams.order}
             onChangeOrder={(order) => {
-              setQuery({
-                order: (order as (typeof revisionSorterValues)[number]) ?? null,
-              });
+              setQuery({ order: order ?? null });
               setTablePaginationOption({ current: 1 });
             }}
             pagination={{
