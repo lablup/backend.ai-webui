@@ -3,11 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { RelayEnvironment } from '../RelayEnvironment';
-// antd `App.useApp()` drop-in backed by Astryx (to-astryx ticket 04). It used
-// to sit INSIDE antd's own <App> so a partially-migrated tree kept working;
-// with the final switch it is the ONLY message/modal/notification host left.
-import { BAIAppProvider } from '../app-shim';
-import AstryxBrandTheme from '../astryx-theme/AstryxBrandTheme';
+import { BAIApp } from '../app-shim';
+import { useWebUIThemes, WebUIThemeProvider } from '../astryx-theme';
 import { FormConfigProvider } from '../form-engine';
 import { isActAsDebugMode } from '../helper/actAs';
 import { preloadBuiLocale, useBuiLocale } from '../helper/bui-language';
@@ -20,6 +17,7 @@ import {
 } from '../hooks';
 import { useDeviceMetaData, useImageMetaData } from '../hooks/backendai';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import { useThemeMode } from '../hooks/useThemeMode';
 import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
@@ -264,6 +262,7 @@ export const RoutingEventHandler = () => {
 export const DefaultProvidersForReactRoot: React.FC<{
   children?: React.ReactNode;
 }> = ({ children }) => {
+  'use memo';
   const [lang] = useCurrentLanguage();
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -273,26 +272,18 @@ export const DefaultProvidersForReactRoot: React.FC<{
   );
 
   const currentLocale = useBuiLocale(lang);
+  const { brand } = useWebUIThemes();
+  const { isDarkMode } = useThemeMode();
 
   return (
     <>
       {RelayEnvironment && (
         <RelayEnvironmentProvider environment={RelayEnvironment}>
           <QueryClientProvider client={queryClient}>
-            {/* to-astryx ticket 24 — the app-wide Astryx `<Theme>`, and
-                since the final switch the app's ONLY theme provider.
-
-                It was introduced wrapping an antd `ConfigProvider` because
-                the two libraries' dark switches were independent (MAPPING §5:
-                antd's `algorithm` vs Astryx's `data-astryx-theme` /
-                `data-theme`), so both had to be driven from one source of
-                truth or converted regions painted light inside a dark page.
-                The antd half is now gone — `ConfigProvider`'s `theme`,
-                `algorithm`, `csp`, `modal`, `drawer` and `tag` props all
-                configured antd components that no longer exist. `mode` still
-                comes from `useThemeMode`, which remains the source of truth
-                and is what `<Theme>` syncs onto `<html>`. */}
-            <AstryxBrandTheme>
+            <WebUIThemeProvider
+              theme={brand}
+              mode={isDarkMode ? 'dark' : 'light'}
+            >
               {/* Now a pure locale + client provider: Astryx's
                     `InternationalizationProvider`, BUI's i18next instance,
                     dayjs's locale and the Backend.AI client context. Its antd
@@ -345,7 +336,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                    * unchanged. See FR-2986 / packages/backend.ai-ui/src/hooks/
                    * useBAIi18n.ts.
                    */}
-                  <BAIAppProvider message={messageConfig} toast={toastConfig}>
+                  <BAIApp message={messageConfig} toast={toastConfig}>
                     <BAIMetaDataProviderWrapper>
                       {/* Single app-wide notification renderer. Lives outside
                             the Suspense below so toasts work on every route and
@@ -387,10 +378,10 @@ export const DefaultProvidersForReactRoot: React.FC<{
                         {/* </BrowserRouter> */}
                       </Suspense>
                     </BAIMetaDataProviderWrapper>
-                  </BAIAppProvider>
+                  </BAIApp>
                 </FormConfigProvider>
               </BAIConfigProvider>
-            </AstryxBrandTheme>
+            </WebUIThemeProvider>
           </QueryClientProvider>
         </RelayEnvironmentProvider>
       )}

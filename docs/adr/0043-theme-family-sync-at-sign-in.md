@@ -4,7 +4,7 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- After a sign-in with another account, the [theme providers](#glossary) of the [shell](#glossary) kept the previous account's [theme family](#glossary) (#11437). Giving them the new family in the commit that already holds the shell makes `SystemAdminScopeTheme` the owner of the brand theme's CSS, and the admin console then loses that CSS.
+- After a sign-in with another account, the [theme providers](#glossary) of the [shell](#glossary) kept the previous account's [theme family](#glossary) (#11437). Giving them the new family in the commit that already holds the shell makes the shell's `WebUIThemeProvider` the owner of the brand theme's CSS, and the admin console then loses that CSS.
 - `createGlobalStorageStateHook` in `react/src/hooks/useLocalStorageGlobalState.tsx` keeps the value of a storage key in a Jotai atom. Every component that calls the created hook reads that atom, so a value written from a mount effect reaches the components that mount in the same commit.
 - `AccountThemeFamilyGate` in `react/src/components/MainLayout/AccountThemeFamilyGate.tsx` writes the account's `userConfig.themeFamily` into the [family mirror](#glossary). It renders the shell one commit after the app-level theme provider rendered that family, so the app-level provider injects the CSS of a brand [runtime theme](#glossary).
 - The theme providers keep their places in the tree, and neither Astryx nor `@lablup/ui-common` changes.
@@ -14,14 +14,14 @@
 
 - **Theme family**: The appearance document lists the families under `theme.families`, and a user picks one in User Settings. The account keeps the choice in `userConfig.themeFamily` ([ADR 0033](0033-scoped-and-merged-app-config-hooks.md)).
 - **Family mirror**: `react/src/hooks/useCustomThemeConfig.tsx` keeps a copy of the choice in localStorage under `backendaiwebui.settings.themeFamily`, and in sessionStorage in an act-as tab ([ADR 0035](0035-personal-settings-in-the-user-app-config.md)). The boot script in `index.html` reads the copy before React renders. The copy survives logout, so the next account starts with the previous account's family.
-- **Theme providers**: `AstryxBrandTheme` in `DefaultProvidersForReactRoot` is the app-level `<Theme>`. `SystemAdminScopeTheme` in `MainLayout` wraps the shell in a second `<Theme>`, whose role is `admin` on the admin console and `brand` elsewhere. `AstryxAdminTheme` and `AstryxReverseTheme` wrap regions inside the shell.
-- **Theme names**: Each provider resolves its theme with `resolveRoleTheme`, and `computeThemeName` names the theme `bai-r<rev>-<family>-<role>-h<hash>`. On the user console the app-level provider and `SystemAdminScopeTheme` therefore use the same theme name.
+- **Theme providers**: The `WebUIThemeProvider` in `DefaultProvidersForReactRoot` is the app-level `<Theme>`, with the `brand` role. The shell's `WebUIThemeProvider` in `MainLayout` wraps the shell in a second `<Theme>`, whose role is `admin` on the admin console and `brand` elsewhere. `MainLayout` takes both themes from `useWebUIThemes` above the gate, and the element mounts under the gate. Further `WebUIThemeProvider` elements, with the `admin` role or `mode="invert"`, wrap regions inside the shell.
+- **Theme names**: `useWebUIThemes` resolves each role's theme with `resolveRoleTheme`, and `computeThemeName` names the theme `bai-r<rev>-<family>-<role>-h<hash>`. On the user console the app-level provider and the shell's `WebUIThemeProvider` therefore use the same theme name.
 - **Precompiled theme**: The brand theme of the shipped `default` family is precompiled (`builtBackendAiBrandTheme`), and no `<Theme>` injects its CSS. Every other theme is a runtime theme.
 - **First injector**: In Astryx 0.7.11, the version `@lablup/ui-common` pins, `useThemeStyleInjection` in `Theme` injects a runtime theme's CSS from the first `<Theme>` that uses the theme's name. Every later `<Theme>` with that name skips the injection.
 - **Removal**: The `<Theme>` that injected the CSS removes it when its `theme` prop changes or when it unmounts, also while other `<Theme>`s still use the name.
 - **Effect order**: Within one commit React runs a descendant's insertion effect before its ancestor's, so the descendant is the first injector.
 - **Stale family**: `DismissSplashOnMount` wrote the account's family into the mirror from a mount effect. The earlier hook announced a write through a DOM event, and each caller added its listener in `useEffect`. The shell's theme providers mounted in the same commit as `DismissSplashOnMount`, so they had no listener yet and kept the previous account's family.
-- **Lost brand CSS**: Once every caller shares one value, a write made while the shell is mounted switches the app-level provider and `SystemAdminScopeTheme` to the new family in one commit. `SystemAdminScopeTheme` is the descendant, so it injects the brand CSS. On the admin console it switches to the admin theme and removes the brand CSS, which the app-level provider still uses for `<html>`, `NotificationHost` and the components `routes.tsx` renders beside `MainLayout`, such as `FolderExplorerOpener` and `FileUploadManager`.
+- **Lost brand CSS**: Once every caller shares one value, a write made while the shell is mounted switches the app-level provider and the shell's `WebUIThemeProvider` to the new family in one commit. The shell's provider is the descendant, so it injects the brand CSS. On the admin console it switches to the admin theme and removes the brand CSS, which the app-level provider still uses for `<html>`, `NotificationHost` and the components `routes.tsx` renders beside `MainLayout`, such as `FolderExplorerOpener` and `FileUploadManager`.
 
 ## Diagram
 
@@ -31,8 +31,8 @@ sequenceDiagram
   participant gate as AccountThemeFamilyGate
   participant atom as Family mirror atom
   participant storage as localStorage or sessionStorage
-  participant app as AstryxBrandTheme
-  participant shell as Shell with SystemAdminScopeTheme
+  participant app as App-level WebUIThemeProvider
+  participant shell as Shell with its WebUIThemeProvider
   signin->>gate: client ready, userConfig.themeFamily loaded
   Note over gate: Commit 1 mounts the gate without the shell
   gate->>atom: effect writes the account's family
@@ -63,8 +63,8 @@ sequenceDiagram
 
 ### 2. `AccountThemeFamilyGate` writes the mirror
 
-- **Place**: `MainLayout` renders the gate inside its `<Suspense>`, around `DismissSplashOnMount`, `PrefetchLabelableEntityTypes` and `SystemAdminScopeTheme`. The gate takes only `children`.
-- **Routes without the gate**: Only the `/` route renders `MainLayout`. The routes `/interactive-login`, `/cli-login`, `/edu-applauncher` and `/applauncher` render no gate, and their `AstryxBrandTheme` keeps the mirrored family.
+- **Place**: `MainLayout` renders the gate inside its `<Suspense>`, around `DismissSplashOnMount`, `PrefetchLabelableEntityTypes` and the shell's `WebUIThemeProvider`. The gate takes only `children`.
+- **Routes without the gate**: Only the `/` route renders `MainLayout`. The routes `/interactive-login`, `/cli-login`, `/edu-applauncher` and `/applauncher` render no gate, and their app-level `WebUIThemeProvider` keeps the mirrored family.
 - **Wait**: The gate calls `useSuspendedBackendaiClient`, so it renders after sign-in filled `myAppConfigState` (ADR 0033). `DismissSplashOnMount` and `PrefetchLabelableEntityTypes` render under it and need no wait of their own.
 - **Mirror access**: `useThemeFamilyMirror()` returns `readonly [string | undefined, (next: string | undefined) => void]`. The value is the family as stored, before `useCustomThemeConfig` falls back to `default` for a family the appearance document lacks.
 - **Write**: The gate compares the mirror with `useMyAppConfig('userConfig', 'themeFamily')`. When the read status that `useMyAppConfig` returns as its fourth item is `loaded` and the two differ, an effect writes the account's family, or `undefined` when the account has none.
@@ -75,21 +75,21 @@ sequenceDiagram
 ### 3. The shell mounts one commit after the family matches
 
 - **Flag**: The gate renders its children only while its state `isShellAllowed` is true. The state starts true when the mirror already holds the account's family, or when the read status is not `loaded`.
-- **Later commit**: Otherwise an effect sets the flag after the commit in which the gate rendered the mirror equal to the account's family. The app-level `AstryxBrandTheme` reads the same atom and switches in that commit, so it has injected the brand CSS before the shell's providers mount.
+- **Later commit**: Otherwise an effect sets the flag after the commit in which the gate rendered the mirror equal to the account's family. The app-level `WebUIThemeProvider` takes its theme from `useWebUIThemes`, which reads the same atom, and switches in that commit, so it has injected the brand CSS before the shell's providers mount.
 - **Transition**: The effect sets the flag inside `startTransition`, so a shell that suspends on its first render does not make the `<Suspense>` around the gate show its fallback again.
 - **One direction**: The flag never returns to false, so a later difference between `userConfig.themeFamily` and the mirror does not unmount the shell.
 
 ### 4. Rules for code near the gate
 
 - **No theme in the gate**: `AccountThemeFamilyGate` renders no `<Theme>`. A `<Theme>` there would switch family in the same commit as the app-level provider and inject the brand CSS.
-- **Themes outside the gate**: On the `/` route, `AstryxBrandTheme` in `DefaultProvidersForReactRoot` is the only `<Theme>` that `react/src` renders outside the gate. `MainLayout` above the gate, `LoginView` and the components `routes.tsx` renders beside `MainLayout` render none.
+- **Themes outside the gate**: On the `/` route, the `WebUIThemeProvider` in `DefaultProvidersForReactRoot` is the only `<Theme>` that `react/src` renders outside the gate. `MainLayout` above the gate, `LoginView` and the components `routes.tsx` renders beside `MainLayout` render none; `MainLayout` calls `useWebUIThemes` there but renders its `WebUIThemeProvider` inside the gate.
 - **Mirror writers**: Only the gate, through `useThemeFamilyMirror`, and `UserSettingsGeneralPane`, through `setActiveThemeFamily`, write the mirror. Code that needs the family reads `useCustomThemeConfig`.
 - **Enforcement**: No lint rule checks these three rules; review does.
 
 ## Rejected alternatives
 
-- **Atom-backed hook alone**: The hook change by itself gives every provider the account's family. It is rejected because the shell then mounts before the write, so `SystemAdminScopeTheme` injects the brand CSS and removes it on the admin console.
-- **Role in the app-level theme**: The app-level `<Theme>` takes its role from the route scope and `SystemAdminScopeTheme` is removed, which leaves one provider at the app level. It is rejected because the app-level `<Theme>` then injects the admin CSS on the admin console and removes it when the route changes to a project admin page, where a nested `AstryxAdminTheme` still uses it.
+- **Atom-backed hook alone**: The hook change by itself gives every provider the account's family. It is rejected because the shell then mounts before the write, so the shell's `WebUIThemeProvider` injects the brand CSS and removes it on the admin console.
+- **Role in the app-level theme**: The app-level `<Theme>` takes its role from the route scope and the shell's `WebUIThemeProvider` is removed, which leaves one provider at the app level. It is rejected because the app-level `<Theme>` then injects the admin CSS on the admin console and removes it when the route changes to a project admin page, where a nested `WebUIThemeProvider` with the `admin` role still uses it.
 - **CSS-holding theme**: An empty `<Theme>` mounted first for each theme name would inject the CSS and never switch. It is rejected because it works only while it mounts before every other user of each name, which nothing checks, and because it builds themes a user may never see.
 - **Reference-counted injection**: Astryx 0.7.12 counts the `<Theme>`s that use a theme name and removes the CSS with the last one, which removes the ordering constraint in every case. It is rejected for this change because the WebUI gets that version only when `@lablup/ui-common` moves its Astryx pin, which this repository cannot do alone (#11472).
 - **`atomWithStorage` from jotai**: `atomWithStorage` with a storage adapter that has no `subscribe` would replace the hand-written atom with fewer lines. It is rejected because it reads the storage again whenever the atom gets its first subscriber, which drops a value the storage refused, and because it keeps the caller's value instead of its JSON round trip. Keeping both behaviours would move the same code into the adapter.
@@ -118,7 +118,7 @@ sequenceDiagram
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | theme family        | A theme family is one named set of theme seeds in the appearance document, such as `default` or `stained`, that a user picks in User Settings.                                                           |
 | family mirror       | The family mirror is the copy of the account's theme family in localStorage or sessionStorage that `index.html` reads before React renders. ADR 0035 and the code comments also call it the FOUC mirror. |
-| theme provider      | A theme provider is a component that renders an Astryx `<Theme>`, such as `AstryxBrandTheme` or `SystemAdminScopeTheme`.                                                                                 |
+| theme provider      | A theme provider is a component that renders an Astryx `<Theme>`, such as `WebUIThemeProvider`.                                                                                                          |
 | shell               | The shell is everything `MainLayout` renders inside `AccountThemeFamilyGate`: `BAIAppShell` with the header, the sider and the routed page.                                                              |
 | appearance document | The appearance document is the domain's saved `appearance` slice, or the shipped `resources/theme.json` when the domain saved none (`useRawCustomThemeConfig`).                                          |
 | runtime theme       | A runtime theme is a theme built in the browser from the appearance document, whose CSS Astryx injects into the document instead of loading a precompiled file.                                          |

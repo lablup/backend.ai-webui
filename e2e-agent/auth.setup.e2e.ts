@@ -13,3 +13,12 @@ test.setup(
     await session.save("admin");
   },
 );
+
+test.setup(
+  "sign in as user",
+  { sessions: ["user"] },
+  async ({ app, screen, session }) => {
+    await signIn(app, screen, credentials.user("user"), apiEndpoint);
+    await session.save("user");
+  },
+);

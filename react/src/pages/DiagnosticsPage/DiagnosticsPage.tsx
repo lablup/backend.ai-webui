@@ -4,7 +4,6 @@
  */
 import { message } from '../../app-shim';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import ErrorBoundaryWithNullFallback from '../../components/ErrorBoundaryWithNullFallback';
 import { diagnosticText } from '../../diagnostics/diagnosticText';
 import { downloadCSV, escapeCsvValue } from '../../helper/csv-util';
 import { DiagnosticResult } from '../../types/diagnostics';
@@ -27,6 +26,7 @@ import {
 import { Download, EllipsisVertical, RotateCw } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { Suspense, useCallback, useRef, useState, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 type SectionKey = 'csp' | 'storage' | 'endpoint' | 'config' | 'appConfig';
@@ -154,7 +154,10 @@ const DiagnosticsPage = () => {
       key: 'csp' as SectionKey,
       label: t('diagnostics.ContentSecurityPolicy'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton />}>
             <CspDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -163,14 +166,17 @@ const DiagnosticsPage = () => {
               onResultsChange={onCspResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       ),
     },
     {
       key: 'storage' as SectionKey,
       label: t('diagnostics.StorageProxy'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton />}>
             <StorageProxyDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -179,14 +185,17 @@ const DiagnosticsPage = () => {
               onResultsChange={onStorageResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       ),
     },
     {
       key: 'endpoint' as SectionKey,
       label: t('diagnostics.EndpointConnectivity'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton />}>
             <EndpointDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -195,14 +204,17 @@ const DiagnosticsPage = () => {
               onResultsChange={onEndpointResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       ),
     },
     {
       key: 'config' as SectionKey,
       label: t('diagnostics.WebServerConfig'),
       children: (
-        <ErrorBoundaryWithNullFallback>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <Suspense fallback={<BAISkeleton />}>
             <WebServerConfigDiagnosticsSection
               hidePassed={showOnlyFailed}
@@ -211,7 +223,7 @@ const DiagnosticsPage = () => {
               onResultsChange={onConfigResultsChange}
             />
           </Suspense>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       ),
     },
     {

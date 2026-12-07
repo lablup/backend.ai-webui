@@ -74,15 +74,11 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
   // of the trigger, not through a portal, so a `MediaTheme` wrapper around the
   // trigger reaches their panels too. The band context therefore sits on the
   // trigger BUTTON only, via `data-astryx-media` (QA-FINDINGS Q-10). The
-  // tooltip's `Kbd` is coloured by the tooltip block of `ANTD_HOVER_PARITY`,
-  // not by a `MediaTheme` wrapper — the dark palette's `--color-neutral`
-  // equals the bubble (FR-3726).
+  // tooltip's content gets its own media context from ui-common's `Tooltip`.
   const bandMediaMode = isDarkMode ? 'light' : 'dark';
 
   return (
     <>
-      {/* antd `Tooltip title` -> `content`; `placement="left"` -> `"start"`
-          (Astryx uses logical placements — MAPPING §4). */}
       <Tooltip
         content={
           <>
@@ -91,12 +87,6 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
         }
         placement="start"
       >
-        {/* antd icon-only `Button type="text"` -> `IconButton
-            variant="ghost"`, which requires the accessible name antd let
-            this button ship without (P8). The `Badge dot` overlay is
-            MAPPING §3.8's NONE branch, already self-built once as
-            `BAIBadgeCount`; antd `color="red"` becomes
-            `variant="error"` (the closed-enum equivalent). */}
         <IconButton
           // `data-astryx-media` IS `MediaTheme`'s whole mechanism, applied at
           // element scope so the sibling tooltip panel cannot inherit it.

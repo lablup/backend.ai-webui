@@ -10,7 +10,6 @@ import {
 import DevReviewRouteLabel, {
   isDevReviewOverlayEnabled,
 } from './components/DevReviewRouteLabel';
-import ErrorBoundaryWithNullFallback from './components/ErrorBoundaryWithNullFallback';
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
 import MainLayoutLoader from './components/MainLayout/MainLayoutLoader';
@@ -38,6 +37,7 @@ import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
 import { useSetAtom } from 'jotai';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { Suspense, useEffect } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { RouteObject, useParams } from 'react-router-dom';
 
@@ -1718,17 +1718,26 @@ export const routes: RouteObject[] = [
             {/* Renders nothing unless WebMCP is on; its chunk waits for login. */}
             <Suspense fallback={null}>
               <AfterSignIn>
-                <ErrorBoundaryWithNullFallback>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <WebMCPGlobalTools />
-                </ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
               </AfterSignIn>
             </Suspense>
-            <ErrorBoundaryWithNullFallback>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <RoutingEventHandler />
-            </ErrorBoundaryWithNullFallback>
-            <ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <RouteDocumentTitle />
-            </ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
                 plugin. Built bundles: only where VITE_REVIEW_OVERLAY_BUILD
@@ -1742,34 +1751,55 @@ export const routes: RouteObject[] = [
                 : import.meta.env.VITE_REVIEW_OVERLAY_BUILD === '1' ||
                   import.meta.env.VITE_REVIEW_OVERLAY_BUILD === 'true'
             ) ? (
-              <ErrorBoundaryWithNullFallback>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                fallback={null}
+              >
                 <DevReviewRouteLabel />
-              </ErrorBoundaryWithNullFallback>
+              </ErrorBoundary>
             ) : null}
-            <ErrorBoundaryWithNullFallback>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <ProductAnalyticsGate />
-            </ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
             <Suspense>
-              <ErrorBoundaryWithNullFallback>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                fallback={null}
+              >
                 <AutoDiagnosticsEffect />
-              </ErrorBoundaryWithNullFallback>
+              </ErrorBoundary>
             </Suspense>
             <Suspense fallback={null}>
               <AfterSignIn>
                 {/* Mounted only after sign-in, as when it shared a boundary
                     with the client-suspending openers below. */}
-                <ErrorBoundaryWithNullFallback>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <LoginView />
-                </ErrorBoundaryWithNullFallback>
-                <ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <FolderExplorerOpener />
-                </ErrorBoundaryWithNullFallback>
-                <ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <FolderInvitationResponseModalOpener />
-                </ErrorBoundaryWithNullFallback>
-                <ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <FileUploadManager />
-                </ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
               </AfterSignIn>
             </Suspense>
             {/* Its own boundary: the opener suspends on the client, and
@@ -1777,9 +1807,12 @@ export const routes: RouteObject[] = [
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
               <AfterSignIn>
-                <ErrorBoundaryWithNullFallback>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <UserSettingsModalOpener />
-                </ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
               </AfterSignIn>
             </Suspense>
           </STokenGuard>

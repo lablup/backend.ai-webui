@@ -2,6 +2,7 @@ import {
   base,
   bailinkEllipsisRestriction,
   iconGlyphRestrictions,
+  nullFallbackErrorBoundaryRestrictions,
   react,
 } from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
@@ -145,6 +146,7 @@ const restrictedSyntax = [
   ...astryxDynamicImportBan,
   ...posthogDynamicImportBan,
   bailinkEllipsisRestriction,
+  ...nullFallbackErrorBoundaryRestrictions,
 ];
 
 export default [
@@ -192,10 +194,7 @@ export default [
       // at. Values that must vary at runtime go through CSS custom properties
       // set inline or via `element.style.setProperty` (CSSOM writes are not
       // intercepted by CSP).
-      'no-restricted-syntax': [
-        'error',
-        ...restrictedSyntax,
-      ],
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
     },
   },
 

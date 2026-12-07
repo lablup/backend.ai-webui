@@ -8,7 +8,7 @@ import type { VFolderAutoMountMetadataSectionTestQuery } from '../__generated__/
 import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
-import { BAIAppProvider } from 'backend.ai-ui';
+import { BAIApp } from 'backend.ai-ui';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -81,11 +81,11 @@ const renderSection = ({
   });
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <BAIAppProvider>
+      <BAIApp>
         <Suspense fallback={null}>
           <TestRenderer />
         </Suspense>
-      </BAIAppProvider>
+      </BAIApp>
     </RelayEnvironmentProvider>,
   );
   return { permissionVariables };

@@ -27,7 +27,7 @@ flowchart LR
     lobe["@lobehub/icons와 @lobehub/fluent-emoji"]
   end
   subgraph bui["packages/backend.ai-ui/src"]
-    appshim["app-shim/<br/>App, message, modal, BAIAppProvider"]
+    appshim["app-shim/<br/>App, message, modal, BAIApp"]
     iconshim["icons/iconShim.tsx와 BAI*Icon 파일"]
     hooks["hooks/<br/>useToggle, useControllableValue, ..."]
     table["components/Table/BAITable.tsx"]
@@ -90,7 +90,7 @@ flowchart LR
 ### 4. 명령형 피드백
 
 - **Call shape**: `App.useApp()`, `useApp()`, `message`, `modal.confirm` / `modal.error` / `modal.info` / `modal.warning` / `modal.success`는 antd의 call shape와 반환값을 유지한다. 이것들은 ui-common을 거쳐 Astryx component를 그리는 `packages/backend.ai-ui/src/app-shim/`에서 온다.
-- **Import path**: `backend.ai-ui`가 app-shim을 export한다. `react/src/app-shim/index.tsx`가 그것을 re-export하고, `react/src`의 파일은 그 디렉터리(`../app-shim`)에서 import한다. `react/src/components/DefaultProviders.tsx`에 mount된 `BAIAppProvider`가 toast와 modal을 띄운다.
+- **Import path**: `backend.ai-ui`가 app-shim을 export한다. `react/src/app-shim/index.tsx`가 그것을 re-export하고, `react/src`의 파일은 그 디렉터리(`../app-shim`)에서 import한다. `react/src/components/DefaultProviders.tsx`에 mount된 루트 `BAIApp`이 toast와 modal을 띄우고, 중첩된 `BAIApp`은 그 안에서 연 `App.useApp().modal` 대화상자를 띄워 그 영역의 테마를 따르게 한다.
 - **Tier rule**: 어떤 action이 어떤 확인 방식을 쓰는지는 `.claude/rules/destructive-confirmation.md`가 정한다. 클릭 한 번으로 끝나는 `modal.confirm`은 되돌릴 수 있는 action에만 쓴다.
 
 ### 5. runtime style engine 없는 스타일링

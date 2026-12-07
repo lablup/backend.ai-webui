@@ -4,7 +4,7 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
-import { BAIAppProvider } from '../../../app-shim';
+import { BAIApp } from '../../../app-shim';
 import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
 import UpdateResourceGroupsModal from './UpdateResourceGroupsModal';
 import '@testing-library/jest-dom';
@@ -67,7 +67,7 @@ const renderModal = (sftpProxyMap: SFTPProxyMapState) => {
   const onRequestClose = vi.fn();
   const tree = (map: SFTPProxyMapState) => (
     <RelayEnvironmentProvider environment={environment}>
-      <BAIAppProvider>
+      <BAIApp>
         <Suspense fallback={null}>
           <UpdateResourceGroupsModal
             open
@@ -76,7 +76,7 @@ const renderModal = (sftpProxyMap: SFTPProxyMapState) => {
             onRequestClose={onRequestClose}
           />
         </Suspense>
-      </BAIAppProvider>
+      </BAIApp>
     </RelayEnvironmentProvider>
   );
   const { rerender } = render(tree(sftpProxyMap));

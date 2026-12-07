@@ -19,9 +19,11 @@
  fully isolated behind the jotai store in `useBAINotification.tsx` and
  migrates independently (answers/07 §2).
 
- Mount `<BAIAppProvider>` once at the app root (DefaultProviders). It owns
+ Mount the root `<BAIApp>` at the app root (DefaultProviders). It owns
  Astryx's `LayerProvider` (toast viewport + layer stacking), the toast bridge
- registration, and the imperative-modal host.
+ registration, and the root imperative-modal host. A nested `<BAIApp>` adds a
+ modal host for its region, so `App.useApp().modal` dialogs opened inside it
+ take that region's context (theme), as antd's nested `<App>` does.
 */
 import {
   registerBridge,
@@ -29,7 +31,14 @@ import {
   type AppShimMessageConfig,
 } from './bridge';
 import { message, type MessageApi } from './message';
-import { AppShimModalHost, modal, type ModalApi } from './modal';
+import {
+  AppShimModalHost,
+  createModalStore,
+  modal,
+  rootModalStore,
+  type ModalApi,
+  type ModalStore,
+} from './modal';
 import { LayerProvider, type LayerToastConfig } from '@lablup/ui-common/Layer';
 import {
   MODAL_LIVE_ATTRIBUTE,
@@ -37,9 +46,12 @@ import {
 } from '@lablup/ui-common/Modal';
 import { useToast } from '@lablup/ui-common/Toast';
 import React, {
+  createContext,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 
@@ -60,23 +72,31 @@ export interface AppShimApi {
   modal: ModalApi;
 }
 
-const APP_API: AppShimApi = { message, modal };
+interface BAIAppScope {
+  store: ModalStore;
+  api: AppShimApi;
+}
+
+function createScope(store: ModalStore): BAIAppScope {
+  return { store, api: { message, modal: store.api } };
+}
+
+const ROOT_SCOPE = createScope(rootModalStore);
+
+const BAIAppContext = createContext<BAIAppScope | null>(null);
 
 /** Drop-in for antd's `App.useApp()`. */
 export function useApp(): AppShimApi {
   'use memo';
-  return APP_API;
+  return (useContext(BAIAppContext) ?? ROOT_SCOPE).api;
 }
-
-/** `import { App } from '../app-shim'` — same call shape as antd's. */
-export const App = { useApp };
 
 // Dev-only handle so imperative flows can be driven and asserted from the
 // browser console / Playwright without a backend (e.g. the login screen's
 // `modal.confirm` branch requires a 409 from a live server to trigger).
 // Tree-shaken out of production builds.
 if (import.meta.env.DEV && typeof window !== 'undefined') {
-  (window as { __baiAppShim?: AppShimApi }).__baiAppShim = APP_API;
+  (window as { __baiAppShim?: AppShimApi }).__baiAppShim = ROOT_SCOPE.api;
 }
 
 /* ---------------------------------------------------------------- provider */
@@ -137,30 +157,47 @@ const ToastViewportLiveMark: React.FC = () => {
   return <template ref={anchorRef} data-bai-toast-viewport-anchor="" />;
 };
 
-export interface BAIAppProviderProps {
+export interface BAIAppProps {
   children?: ReactNode;
-  /** antd `AppProps['message']`-shaped global message config. */
+  /** antd `AppProps['message']`-shaped global message config; root `BAIApp` only. */
   message?: AppShimMessageConfig;
-  /** Astryx toast viewport config (position, maxVisible, inset). */
+  /** Astryx toast viewport config (position, maxVisible, inset); root `BAIApp` only. */
   toast?: LayerToastConfig;
 }
 
-/**
- * Mount once, at the app root, inside any theme provider. Owns Astryx's
- * `LayerProvider`, the toast bridge, and the imperative-modal host.
- */
-export const BAIAppProvider: React.FC<BAIAppProviderProps> = ({
+const BAIAppComponent: React.FC<BAIAppProps> = ({
   children,
   message: messageConfig,
   toast,
 }) => {
   'use memo';
+  const parentScope = useContext(BAIAppContext);
+  const [nestedScope] = useState(() =>
+    parentScope ? createScope(createModalStore()) : null,
+  );
+
+  if (nestedScope) {
+    return (
+      <BAIAppContext.Provider value={nestedScope}>
+        <AppShimModalHost store={nestedScope.store} />
+        {children}
+      </BAIAppContext.Provider>
+    );
+  }
+
   return (
-    <LayerProvider toast={toast}>
-      <BAIAppBridgeMount messageConfig={messageConfig} />
-      <AppShimModalHost />
-      {children}
-      <ToastViewportLiveMark />
-    </LayerProvider>
+    <BAIAppContext.Provider value={ROOT_SCOPE}>
+      <LayerProvider toast={toast}>
+        <BAIAppBridgeMount messageConfig={messageConfig} />
+        <AppShimModalHost store={ROOT_SCOPE.store} />
+        {children}
+        <ToastViewportLiveMark />
+      </LayerProvider>
+    </BAIAppContext.Provider>
   );
 };
+
+export const BAIApp = Object.assign(BAIAppComponent, { useApp });
+
+/** `import { App } from '../app-shim'` — same call shape as antd's. */
+export const App = BAIApp;

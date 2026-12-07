@@ -5,13 +5,13 @@
 import DashboardPanelBoard from '../../components/DashboardPanels/DashboardPanelBoard';
 import { DashboardRefreshProvider } from '../../components/DashboardPanels/DashboardRefreshContext';
 import { PANEL_CATALOG } from '../../components/DashboardPanels/panelCatalog';
-import ErrorBoundaryWithNullFallback from '../../components/ErrorBoundaryWithNullFallback';
 import FolderInvitationNotifier from '../../components/FolderInvitationNotifier';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import StartFromURLDeepLinkOpener from '../../components/StartFromURLDeepLinkOpener';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 
 /** The member dashboard: every card owns its query and follows the filter bar. */
 const DashboardPage: React.FC = () => {
@@ -34,11 +34,14 @@ const DashboardPage: React.FC = () => {
       {/* The session cards and the custom session panels open the drawer through `sessionDetail`. */}
       <SessionDetailAndContainerLogOpenerLegacy project={project} />
       <StartFromURLDeepLinkOpener />
-      <ErrorBoundaryWithNullFallback>
+      <ErrorBoundary
+        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+        fallback={null}
+      >
         <Suspense fallback={null}>
           <FolderInvitationNotifier project={project} />
         </Suspense>
-      </ErrorBoundaryWithNullFallback>
+      </ErrorBoundary>
     </DashboardRefreshProvider>
   );
 };

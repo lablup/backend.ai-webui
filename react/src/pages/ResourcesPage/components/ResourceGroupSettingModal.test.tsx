@@ -5,7 +5,7 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import type { ResourceGroupSettingModalTestQuery } from '../../../__generated__/ResourceGroupSettingModalTestQuery.graphql';
-import { BAIAppProvider } from '../../../app-shim';
+import { BAIApp } from '../../../app-shim';
 import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -160,11 +160,11 @@ const renderEditModal = ({
   const tree = (map?: SFTPProxyMapState) => (
     <QueryClientProvider client={new QueryClient()}>
       <RelayEnvironmentProvider environment={environment}>
-        <BAIAppProvider>
+        <BAIApp>
           <Suspense fallback={null}>
             <EditModalHost sftpProxyMap={map} />
           </Suspense>
-        </BAIAppProvider>
+        </BAIApp>
       </RelayEnvironmentProvider>
     </QueryClientProvider>
   );

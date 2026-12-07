@@ -577,7 +577,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               rgb(255,255,255) dark against antd's `colorInfo` #028DF2/#0387BF.
               The closed enum still has no colour slot, but `className` does:
               `--color-text-accent` on this route resolves through
-              `AstryxAdminTheme` to #028DF2/#0387bf, i.e. `colorInfo` exactly,
+              the admin `WebUIThemeProvider` to #028DF2/#0387bf, i.e. `colorInfo` exactly,
               so the class restores the tint without a per-route read. The
               `type="text"` hover wash (`colorBgTextHover` rgba(0,0,0,0.06)) is
               already what Astryx's ghost `:hover` paints, so it is untouched.

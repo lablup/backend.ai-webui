@@ -525,7 +525,7 @@ const preview: Preview = {
 
 ```typescript
 // packages/backend.ai-ui/.storybook/decorators.tsx (simplified)
-import { BAIAppProvider } from '../src/app-shim';
+import { BAIApp } from '../src/app-shim';
 import BAIConfigProvider from '../src/components/provider/BAIConfigProvider/BAIConfigProvider';
 import { FormConfigProvider } from '../src/form-engine';
 import { Theme as AstryxThemeProvider } from '@lablup/ui-common/theme';
@@ -537,7 +537,7 @@ const GlobalConfigProvider = ({ locale, themeStyle, isDarkMode, children }) => (
   >
     <BAIConfigProvider locale={localeModules[locale] ?? { lang: locale }}>
       <FormConfigProvider>
-        <BAIAppProvider>{children}</BAIAppProvider>
+        <BAIApp>{children}</BAIApp>
       </FormConfigProvider>
     </BAIConfigProvider>
   </AstryxThemeProvider>
