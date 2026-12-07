@@ -24,6 +24,10 @@
  *   - DeploymentAddRevisionModalAddMutation
  *       returns a canned success shape and lets a spec capture the outgoing
  *       `input` to assert FR-3205 command/shell semantics.
+ *   - useRuntimeParameterSchemaVariantsQuery /
+ *     useRuntimeParameterSchemaPresetsQuery
+ *       resolve the selected variant and give it one INT argument, so the
+ *       #11731 runtime-parameter specs do not depend on the live preset list.
  *
  * Convention mirrors `model-store-mock.ts`: base64 global ids (so `safeDecodeUuid`
  * / Relay store keys line up), `__typename` on every node, and each mock is a
@@ -191,6 +195,7 @@ export function runtimeParameterSchemaMocks(variantName: string) {
         edges: [
           {
             node: {
+              __typename: 'RuntimeVariant',
               id: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
               entityId: MOCK_RUNTIME_VARIANT_UUID,
               name: variantName,
@@ -204,6 +209,7 @@ export function runtimeParameterSchemaMocks(variantName: string) {
         edges: [
           {
             node: {
+              __typename: 'RuntimeVariantPreset',
               id: btoa(`RuntimeVariantPreset:${MOCK_RUNTIME_PRESET_UUID}`),
               entityId: MOCK_RUNTIME_PRESET_UUID,
               name: 'max_model_len',
