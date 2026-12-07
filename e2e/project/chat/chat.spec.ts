@@ -13,10 +13,11 @@ import {
   deploymentSelectValueQueryMockResponse,
   deploymentTokenSelectQueryMockResponse,
   makeSseResponse,
+  scopedDeploymentSelectQueryMockResponse,
   modelsApiMockResponse,
   MOCK_MODEL_ID,
 } from './mocking/chat-mock-data';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Basic Chat Flow (Single Pane)
@@ -1039,3 +1040,141 @@ test.describe('Chat Parameters', { tag: ['@chat', '@functional'] }, () => {
     await expect(popover).toHaveCount(0, { timeout: 5000 });
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. Chat from the admin menu (/admin/chat, /project/:name/admin/chat)
+// ─────────────────────────────────────────────────────────────────────────────
+
+test.describe(
+  'Chat from the Admin Menu',
+  { tag: ['@regression', '@chat', '@functional'] },
+  () => {
+    const escapeRegExp = (value: string) =>
+      value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // The scope each ScopedDeploymentSelectQuery request asked for.
+    let requestedScopes: Array<Record<string, unknown>> = [];
+
+    test.beforeEach(async ({ page, request }) => {
+      requestedScopes = [];
+      // The superadmin intro tours otherwise cover the admin pages.
+      await page.addInitScript(() => {
+        localStorage.removeItem('backendaiwebui.cache.chat_history');
+        localStorage.setItem(
+          'backendaiwebui.settings.user.has_opened_tour_back_to_user_view',
+          'true',
+        );
+        localStorage.setItem(
+          'backendaiwebui.settings.user.has_opened_tour_back_to_admin_settings',
+          'true',
+        );
+      });
+      await loginAsAdmin(page, request);
+
+      await setupGraphQLMocks(page, {
+        ChatPageQuery: () => chatPageQueryMockResponse(),
+        ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
+        ScopedDeploymentSelectQuery: (vars) => {
+          requestedScopes.push(vars.scope);
+          return scopedDeploymentSelectQueryMockResponse();
+        },
+        DeploymentSelectValueQuery: (vars) =>
+          deploymentSelectValueQueryMockResponse(vars.deploymentId),
+        DeploymentTokenSelectQuery: (vars) =>
+          deploymentTokenSelectQueryMockResponse(vars.deploymentId),
+      });
+      await page.route('**/v1/models', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(modelsApiMockResponse(MOCK_MODEL_ID)),
+        });
+      });
+    });
+
+    const expectScopedDeploymentOptions = async (page: Page) => {
+      await expect(page.getByLabel('Type your message here...')).toBeVisible({
+        timeout: 15000,
+      });
+      const deploymentTrigger = page.getByRole('combobox', {
+        name: 'Deployment',
+        exact: true,
+      });
+      await expect(deploymentTrigger).toHaveText('mock-endpoint', {
+        timeout: 10000,
+      });
+      await deploymentTrigger.click();
+      // Both deployments of the scope, including one the admin does not own.
+      await expect(
+        page.getByRole('option', { name: 'mock-endpoint', exact: true }),
+      ).toBeVisible({ timeout: 10000 });
+      await expect(
+        page.getByRole('option', { name: 'mock-endpoint-b', exact: true }),
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
+    };
+
+    test('Superadmin can open Chat from the admin console menu and see the domain deployments', async ({
+      page,
+    }) => {
+      // 1. Open the admin console
+      await navigateTo(page, 'admin/dashboard');
+      await expect(page).toHaveURL(/\/admin\/dashboard/);
+
+      // 2. Click Chat under the Playground group of the side menu
+      const playground = page
+        .getByRole('navigation', { name: 'Side navigation' })
+        .getByRole('group', { name: 'Playground' });
+      await playground.getByRole('link', { name: 'Chat', exact: true }).click();
+      await expect(page).toHaveURL(/\/admin\/chat(\/|\?|$)/, {
+        timeout: 15000,
+      });
+
+      // 3. The admin console has no ambient project: no project selector
+      await expect(
+        page.getByRole('button', { name: 'Select Project' }),
+      ).toHaveCount(0);
+
+      // 4. The deployment select lists the domain's deployments
+      await expectScopedDeploymentOptions(page);
+      expect(requestedScopes.length).toBeGreaterThan(0);
+      expect(requestedScopes.at(-1)).toEqual({
+        domain: [{ value: expect.any(String) }],
+      });
+    });
+
+    test('Project admin can open Chat from the project admin menu and see the project deployments', async ({
+      page,
+    }) => {
+      // 1. Find the current project, then open its project admin pages
+      await navigateTo(page, 'summary');
+      await expect(page).toHaveURL(/\/project\/[^/]+\/dashboard/, {
+        timeout: 15000,
+      });
+      const projectName =
+        new URL(page.url()).pathname.match(/^\/project\/([^/]+)\//)?.[1] ?? '';
+      expect(projectName).not.toBe('');
+      await navigateTo(page, `project/${projectName}/admin/dashboard`);
+      await expect(page).toHaveURL(
+        new RegExp(`/project/${escapeRegExp(projectName)}/admin/dashboard`),
+      );
+
+      // 2. Click Chat under the Playground group of the side menu
+      const playground = page
+        .getByRole('navigation', { name: 'Side navigation' })
+        .getByRole('group', { name: 'Playground' });
+      await playground.getByRole('link', { name: 'Chat', exact: true }).click();
+      await expect(page).toHaveURL(
+        new RegExp(`/project/${escapeRegExp(projectName)}/admin/chat(/|\\?|$)`),
+        { timeout: 15000 },
+      );
+
+      // 3. The deployment select lists every deployment of the project
+      await expectScopedDeploymentOptions(page);
+      expect(requestedScopes.length).toBeGreaterThan(0);
+      expect(requestedScopes.at(-1)).toEqual({
+        project: [{ value: expect.any(String) }],
+      });
+    });
+  },
+);

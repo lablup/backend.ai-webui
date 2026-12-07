@@ -141,6 +141,16 @@ export function deploymentSelectQueryTwoEndpointsMockResponse() {
 }
 
 /**
+ * Returns two deployments for ScopedDeploymentSelectQuery, the list the admin
+ * menu's Chat shows (every deployment of the domain or project, not only the
+ * user's own).
+ */
+export function scopedDeploymentSelectQueryMockResponse() {
+  const { myDeployments } = deploymentSelectQueryTwoEndpointsMockResponse();
+  return { scopedDeployments: myDeployments };
+}
+
+/**
  * Returns deployment detail for ChatCardQuery.
  *
  * IMPORTANT: ChatCardQuery uses `@catch` in Relay, but that is a client-side
@@ -248,6 +258,9 @@ export function deploymentTokenSelectQueryMockResponse(deploymentId: string) {
     deployment: {
       id: deploymentId,
       entityId: entityIdOf(deploymentId),
+      // Shares the `metadata` record with DeploymentSelectValueQuery; leaving
+      // it out nulls that record and crashes the deployment select.
+      metadata: { projectId: '00000000-0000-0000-0000-000000000000' },
       accessTokens: { edges: [] },
     },
   };
