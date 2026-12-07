@@ -159,6 +159,7 @@ overrides:
   "yaml@^1": ^1.10.3 # stack overflow on deeply nested YAML (#292)
   lodash: ^4.18.0 # _.template RCE + _.unset prototype pollution (#321, #322 high)
   "cross-spawn@^7": ^7.1.2 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh high, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1); 7.1.1 breaks %~dp0 in .cmd shims
+  "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
 
 patchedDependencies:
   "@astryxdesign/core@0.6.2": react/patches/@astryxdesign__core@0.6.2.patch
