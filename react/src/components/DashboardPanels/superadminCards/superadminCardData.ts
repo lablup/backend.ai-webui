@@ -5,7 +5,6 @@
 import type { AuditLogFilter } from '../../../__generated__/FailuresByEntityTypePanelQuery.graphql';
 import { AUDIT_FAILURE_STATUSES } from '../memberCards/memberCardData';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
-import * as _ from 'lodash-es';
 
 /** Scheduling results that mean an attempt did not place the session, in donut order. */
 export const SCHEDULING_FAILURE_RESULTS = [
