@@ -115,16 +115,25 @@ test(
       original as string,
     );
 
-    await agent.act('Change the CPU value to {cpu} and press "Save"', {
+    const cpuField = dialog.getByRole("spinbutton", "CPU");
+    // The agent cannot observe the dialog closing after "Save" (blocked on
+    // the admin server), so the save is a plain click after it edits.
+    await agent.act('Change the CPU value to {cpu}. Do not press "Save"', {
       params: { cpu: changed },
     });
-    await expect(dialog).toBeHidden({ timeout: 15_000 });
+    await expect(cpuField).toHaveValue(changed);
+    await dialog.getByRole("button", "Save").click();
+    await expect(dialog).toBeHidden({ timeout: 30_000 });
     await expect.poll(cpuMin, { timeout: 15_000 }).toBe(changed);
 
     await agent.act(
-      'Open the same dialog again on the first image row, restore the CPU value to {cpu} and press "Save"',
+      'Open the same dialog again on the first image row and restore the CPU value to {cpu}. Do not press "Save"',
       { params: { cpu: original as string } },
     );
+    await expect(cpuField).toHaveValue(original as string, {
+      timeout: 15_000,
+    });
+    await dialog.getByRole("button", "Save").click();
     await expect(dialog).toBeHidden({ timeout: 30_000 });
     await expect.poll(cpuMin, { timeout: 15_000 }).toBe(original);
   },
