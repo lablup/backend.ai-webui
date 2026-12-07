@@ -94,50 +94,50 @@ export function chatPageQueryTwoEndpointsMockResponse() {
  * networkAccess.endpointUrl.
  */
 export function deploymentSelectQueryMockResponse() {
-  return {
-    myDeployments: {
-      count: 1,
-      edges: [
-        {
-          node: {
-            id: MOCK_DEPLOYMENT_GLOBAL_ID,
-            entityId: MOCK_ENDPOINT_UUID,
-            metadata: { name: 'mock-endpoint' },
-            networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
-          },
+  const deployments = {
+    count: 1,
+    edges: [
+      {
+        node: {
+          id: MOCK_DEPLOYMENT_GLOBAL_ID,
+          entityId: MOCK_ENDPOINT_UUID,
+          metadata: { name: 'mock-endpoint' },
+          networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
         },
-      ],
-    },
+      },
+    ],
   };
+  // A superadmin's select reads adminDeployments, everyone else's myDeployments.
+  return { myDeployments: deployments, adminDeployments: deployments };
 }
 
 /**
  * Returns two deployments for DeploymentSelectQuery (two-endpoint multi-pane tests).
  */
 export function deploymentSelectQueryTwoEndpointsMockResponse() {
-  return {
-    myDeployments: {
-      count: 2,
-      edges: [
-        {
-          node: {
-            id: MOCK_DEPLOYMENT_GLOBAL_ID,
-            entityId: MOCK_ENDPOINT_UUID,
-            metadata: { name: 'mock-endpoint' },
-            networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
-          },
+  const deployments = {
+    count: 2,
+    edges: [
+      {
+        node: {
+          id: MOCK_DEPLOYMENT_GLOBAL_ID,
+          entityId: MOCK_ENDPOINT_UUID,
+          metadata: { name: 'mock-endpoint' },
+          networkAccess: { endpointUrl: MOCK_ENDPOINT_URL },
         },
-        {
-          node: {
-            id: MOCK_DEPLOYMENT_GLOBAL_ID_B,
-            entityId: MOCK_ENDPOINT_UUID_B,
-            metadata: { name: 'mock-endpoint-b' },
-            networkAccess: { endpointUrl: MOCK_ENDPOINT_URL_B },
-          },
+      },
+      {
+        node: {
+          id: MOCK_DEPLOYMENT_GLOBAL_ID_B,
+          entityId: MOCK_ENDPOINT_UUID_B,
+          metadata: { name: 'mock-endpoint-b' },
+          networkAccess: { endpointUrl: MOCK_ENDPOINT_URL_B },
         },
-      ],
-    },
+      },
+    ],
   };
+  // A superadmin's select reads adminDeployments, everyone else's myDeployments.
+  return { myDeployments: deployments, adminDeployments: deployments };
 }
 
 /**
