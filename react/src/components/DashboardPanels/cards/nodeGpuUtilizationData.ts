@@ -19,7 +19,6 @@ const GPU_UTIL_POINTS = 120;
 /** A working dcgm-exporter preset the card offers to create; `${{ }}` needs the latest manager. */
 export const GPU_UTIL_PRESET_VALUES = {
   name: 'dcgm-gpu-utilization',
-  description: `Per-node GPU utilization (%) from dcgm-exporter's ${GPU_UTIL_METRIC}.`,
   metricName: GPU_UTIL_METRIC,
   queryTemplate: `avg by (\${{group_by}})(${GPU_UTIL_METRIC}{\${{labels}}})`,
   filterLabels: [HOSTNAME_LABEL],

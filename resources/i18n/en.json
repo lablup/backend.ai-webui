@@ -908,6 +908,7 @@
       "FailuresOnly": "Show failures only",
       "FolderLimit": "Limit: {{max}}",
       "FoldersByUsageMode": "Folders by Usage Mode",
+      "GpuUtilizationPresetDescription": "Per-node GPU utilization (%) from dcgm-exporter's {{metric}}.",
       "Healthy": "Healthy",
       "Insufficient": "Not enough resources",
       "LatestSchedulingReason": "Latest Scheduling Reason",

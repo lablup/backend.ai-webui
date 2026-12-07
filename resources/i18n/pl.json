@@ -921,6 +921,7 @@
       "FailuresOnly": "Pokaż tylko niepowodzenia",
       "FolderLimit": "Limit: {{max}}",
       "FoldersByUsageMode": "Foldery według trybu użytkowania",
+      "GpuUtilizationPresetDescription": "Wykorzystanie GPU na węzeł (%) z metryki {{metric}} dcgm-exportera.",
       "Healthy": "Sprawny",
       "Insufficient": "Za mało zasobów",
       "LatestSchedulingReason": "Ostatni powód planowania",

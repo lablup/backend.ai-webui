@@ -283,7 +283,12 @@ const NodeGpuUtilization: React.FC<{
         <BAIUnmountAfterClose>
           <PrometheusQueryPresetEditorModal
             open={isCreateOpen}
-            createValues={GPU_UTIL_PRESET_VALUES}
+            createValues={{
+              ...GPU_UTIL_PRESET_VALUES,
+              description: t('dashboard.card.GpuUtilizationPresetDescription', {
+                metric: GPU_UTIL_METRIC,
+              }),
+            }}
             onRequestClose={(success) => {
               setIsCreateOpen(false);
               if (success) updateCreatedKey();
