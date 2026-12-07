@@ -479,10 +479,12 @@ const ConfigurationsSettingList = () => {
         onRequestClose={toggleOverlayNetworkModal}
         open={isOpenOverlayNetworkModal}
       />
-      <SchedulerSettingModal
-        onRequestClose={toggleSchedulerModal}
-        open={isOpenSchedulerModal}
-      />
+      <BAIUnmountAfterClose>
+        <SchedulerSettingModal
+          onRequestClose={toggleSchedulerModal}
+          open={isOpenSchedulerModal}
+        />
+      </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <OpenIDConnectSettingModal
           onRequestClose={toggleOpenIDModal}

@@ -15,7 +15,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import { colorVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { useToggle } from 'backend.ai-ui';
+import { BAIUnmountAfterClose, useToggle } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -63,10 +63,12 @@ const WebUISiderFooter: React.FC = () => {
         open={isOpenAboutBackendAIModal}
         onRequestClose={toggleAboutBackendAIModal}
       />
-      <SignoutModal
-        open={isOpenSignoutModal}
-        onRequestClose={toggleSignoutModal}
-      />
+      <BAIUnmountAfterClose>
+        <SignoutModal
+          open={isOpenSignoutModal}
+          onRequestClose={toggleSignoutModal}
+        />
+      </BAIUnmountAfterClose>
     </>
   );
 

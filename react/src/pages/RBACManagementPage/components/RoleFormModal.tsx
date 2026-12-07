@@ -462,6 +462,8 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
       onCancel={() => onRequestClose(false)}
       confirmLoading={isInFlightCreateRole || isInFlightUpdateRole}
       maskClosable={false}
+      // The component stays mounted to keep its permission matrix query; only the form resets.
+      unmountOnClose
       {...baiModalProps}
     >
       <Form

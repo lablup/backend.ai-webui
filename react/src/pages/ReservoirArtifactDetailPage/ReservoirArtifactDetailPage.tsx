@@ -40,9 +40,10 @@ import {
   BAIMetadataList,
   BAIPullingArtifactRevisionAlert,
   BAIText,
-  INITIAL_FETCH_KEY,
+  BAIUnmountAfterClose,
   convertToDecimalUnit,
   filterOutNullAndUndefined,
+  INITIAL_FETCH_KEY,
   useIsLabelableEntityType,
   useUpdatableState,
 } from 'backend.ai-ui';
@@ -710,76 +711,78 @@ const ReservoirArtifactDetailPage = () => {
         }}
         open={!!artifact && !_.isEmpty(selectedDeleteRevisions)}
       />
-      <ImportArtifactRevisionToFolderModal
-        selectedArtifactRevisionFrgmt={selectedImportRevisions}
-        // ADR-0001 (FR-3415): every model-store project is handed to the
-        // modal so it can pick the destination in-modal. It used to read the
-        // ambient project — and offer a confirmation that WROTE the global
-        // selection — which an admin surface must never do.
-        modelStoreProjectsFrgmt={filterOutNullAndUndefined(groups ?? [])}
-        onOk={(_e, tasks, vfolderId) => {
-          setSelectedImportRevisions([]);
-          updateFetchKey();
-          tasks.forEach((task) => {
-            upsertNotification({
-              message: t(
-                'importArtifactRevisionToFolderModal.ImportingArtifact',
-                {
-                  name: task.artifact.name,
-                  version: task.version,
-                },
-              ),
-              type: 'info',
-              open: true,
-              duration: 0,
-              backgroundTask: {
-                status: 'pending',
-                taskId: task.taskId,
-                promise: null,
-                percent: 0,
-                onChange: {
-                  resolved: (_data, _notification) => {
-                    return {
-                      type: 'success',
-                      message: t(
-                        'importArtifactRevisionToFolderModal.SuccessfullyImportedArtifact',
+      <BAIUnmountAfterClose>
+        <ImportArtifactRevisionToFolderModal
+          selectedArtifactRevisionFrgmt={selectedImportRevisions}
+          // ADR-0001 (FR-3415): every model-store project is handed to the
+          // modal so it can pick the destination in-modal. It used to read the
+          // ambient project — and offer a confirmation that WROTE the global
+          // selection — which an admin surface must never do.
+          modelStoreProjectsFrgmt={filterOutNullAndUndefined(groups ?? [])}
+          onOk={(_e, tasks, vfolderId) => {
+            setSelectedImportRevisions([]);
+            updateFetchKey();
+            tasks.forEach((task) => {
+              upsertNotification({
+                message: t(
+                  'importArtifactRevisionToFolderModal.ImportingArtifact',
+                  {
+                    name: task.artifact.name,
+                    version: task.version,
+                  },
+                ),
+                type: 'info',
+                open: true,
+                duration: 0,
+                backgroundTask: {
+                  status: 'pending',
+                  taskId: task.taskId,
+                  promise: null,
+                  percent: 0,
+                  onChange: {
+                    resolved: (_data, _notification) => {
+                      return {
+                        type: 'success',
+                        message: t(
+                          'importArtifactRevisionToFolderModal.SuccessfullyImportedArtifact',
+                          {
+                            name: task.artifact.name,
+                            version: task.version,
+                          },
+                        ),
+                        showIcon: true,
+                        toText: vfolderId
+                          ? t('data.folders.OpenAFolder')
+                          : t('reservoirPage.GoToArtifact'),
+                        to: vfolderId
+                          ? {
+                              search: new URLSearchParams({
+                                folder: vfolderId,
+                              }).toString(),
+                            }
+                          : `/reservoir/${task.artifact.id}`,
+                      };
+                    },
+                    rejected: (_data, _notification) => {
+                      return t(
+                        'importArtifactRevisionToFolderModal.FailedToImportArtifact',
                         {
                           name: task.artifact.name,
                           version: task.version,
                         },
-                      ),
-                      showIcon: true,
-                      toText: vfolderId
-                        ? t('data.folders.OpenAFolder')
-                        : t('reservoirPage.GoToArtifact'),
-                      to: vfolderId
-                        ? {
-                            search: new URLSearchParams({
-                              folder: vfolderId,
-                            }).toString(),
-                          }
-                        : `/reservoir/${task.artifact.id}`,
-                    };
-                  },
-                  rejected: (_data, _notification) => {
-                    return t(
-                      'importArtifactRevisionToFolderModal.FailedToImportArtifact',
-                      {
-                        name: task.artifact.name,
-                        version: task.version,
-                      },
-                    );
+                      );
+                    },
                   },
                 },
-              },
+              });
             });
-          });
-        }}
-        onCancel={() => {
-          setSelectedImportRevisions([]);
-        }}
-        open={!!artifact && !_.isEmpty(selectedImportRevisions)}
-      />
+          }}
+          onCancel={() => {
+            setSelectedImportRevisions([]);
+          }}
+          open={!!artifact && !_.isEmpty(selectedImportRevisions)}
+        />
+      </BAIUnmountAfterClose>
     </div>
   );
 };

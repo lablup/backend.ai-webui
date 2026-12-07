@@ -83,6 +83,8 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
   return (
     <BAIModal
       {...modalProps}
+      // The component stays mounted to keep its resource group query; only the form resets.
+      unmountOnClose
       title={t('agent.AgentSetting')}
       onCancel={() => onRequestClose()}
       width={400}
