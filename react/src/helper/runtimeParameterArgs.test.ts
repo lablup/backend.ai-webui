@@ -10,7 +10,9 @@ import {
   getRuntimeParamDocUrl,
   hasUnbalancedQuotes,
   matchRuntimeParams,
+  mergeExtraArgsEnv,
   parseRuntimeArgs,
+  splitExtraArgsEnv,
   unquoteArgValue,
 } from './runtimeParameterArgs';
 import { describe, expect, it } from 'vitest';
@@ -238,5 +240,58 @@ describe('runtime capabilities', () => {
     );
     expect(getRuntimeParamDocUrl('vllm', 'HF_TOKEN')).toBeUndefined();
     expect(getRuntimeParamDocUrl('sglang', '--dtype')).toBeUndefined();
+  });
+});
+
+describe('extra-args env var', () => {
+  const entries = [
+    { name: 'HF_TOKEN', value: 'abc' },
+    { name: 'VLLM_EXTRA_ARGS', value: '--api-server-count 4' },
+  ];
+
+  it('takes the variable out of the loaded env entries', () => {
+    expect(splitExtraArgsEnv(entries, 'VLLM_EXTRA_ARGS')).toEqual({
+      extraArgs: '--api-server-count 4',
+      rest: [{ name: 'HF_TOKEN', value: 'abc' }],
+    });
+  });
+
+  it('leaves the entries alone for a runtime without the variable', () => {
+    expect(splitExtraArgsEnv(entries, undefined)).toEqual({
+      extraArgs: undefined,
+      rest: entries,
+    });
+    expect(splitExtraArgsEnv(entries, 'SGLANG_EXTRA_ARGS')).toEqual({
+      extraArgs: undefined,
+      rest: entries,
+    });
+  });
+
+  it('sends the custom arguments in the variable', () => {
+    expect(
+      mergeExtraArgsEnv({ HF_TOKEN: 'abc' }, 'VLLM_EXTRA_ARGS', [
+        { name: '--api-server-count', value: '4' },
+        { name: '--headless', value: '' },
+      ]),
+    ).toEqual({
+      HF_TOKEN: 'abc',
+      VLLM_EXTRA_ARGS: '--api-server-count 4 --headless',
+    });
+  });
+
+  it('appends them after a value entered by hand', () => {
+    expect(
+      mergeExtraArgsEnv({ VLLM_EXTRA_ARGS: ' --seed 1 ' }, 'VLLM_EXTRA_ARGS', [
+        { name: '--headless', value: '' },
+      ]),
+    ).toEqual({ VLLM_EXTRA_ARGS: '--seed 1 --headless' });
+  });
+
+  it('changes nothing without custom arguments or without the variable', () => {
+    const environ = { VLLM_EXTRA_ARGS: '--seed 1' };
+    expect(mergeExtraArgsEnv(environ, 'VLLM_EXTRA_ARGS', [])).toEqual(environ);
+    expect(
+      mergeExtraArgsEnv(environ, undefined, [{ name: '--a', value: '1' }]),
+    ).toEqual(environ);
   });
 });

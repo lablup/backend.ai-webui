@@ -182,6 +182,18 @@ describe('RuntimeParameterFormSection', () => {
     expect(values().runtimeCustomParams[customRows.current[1].id]).toBe('');
   });
 
+  it('restores a defined flag found in the extra-args string as its defined row', async () => {
+    const { values, touched, customRows } = setup({
+      initialCustomArgs: '--dtype half --api-server-count 4',
+    });
+
+    await waitFor(() => expect(values().runtimeParams['--dtype']).toBe('half'));
+    expect(touched.current.has('--dtype')).toBe(true);
+    expect(customRows.current.map((row) => row.name)).toEqual([
+      '--api-server-count',
+    ]);
+  });
+
   it('does not add an undefined name on a runtime without an extra-args variable', async () => {
     const { customRows, user } = setup({ runtimeVariant: 'nim' });
     await user.type(

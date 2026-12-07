@@ -66,8 +66,9 @@ import {
   type ParsedModelDefinition,
 } from '../../../helper/parseModelDefinitionYaml';
 import {
-  formatExtraArgs,
   getExtraArgsEnvName,
+  mergeExtraArgsEnv,
+  splitExtraArgsEnv,
 } from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
@@ -789,9 +790,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   >(undefined);
   // The source revision's extra-args env var, shown as custom argument rows
   // instead of an Environment Variables entry.
+  // Kept with the env var it came from, so a switch to another runtime does
+  // not carry it over.
   const [initialRuntimeCustomArgs, setInitialRuntimeCustomArgs] = useState<
-    string | undefined
+    { envName: string; value: string } | undefined
   >(undefined);
+  // Bumped on every prefill: the section hydrates on mount, and a prefill with
+  // the same runtime already selected must hydrate again.
+  const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
 
   // The preset "empty state" probe runs as a side-effect fetchQuery rather
   // than part of the main `useLazyLoadQuery`, because reading the count
@@ -1159,12 +1165,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     const extraArgsEnvName = readsVfolderConfigFiles
       ? undefined
       : getExtraArgsEnvName(variantName);
-    const environEntries = rev.modelRuntimeConfig?.environ?.entries ?? [];
+    const { extraArgs, rest: environEntries } = splitExtraArgsEnv(
+      rev.modelRuntimeConfig?.environ?.entries ?? [],
+      extraArgsEnvName,
+    );
     setInitialRuntimeCustomArgs(
-      extraArgsEnvName
-        ? environEntries.find((e) => e.name === extraArgsEnvName)?.value
+      extraArgsEnvName && extraArgs !== undefined
+        ? { envName: extraArgsEnvName, value: extraArgs }
         : undefined,
     );
+    setRuntimeParamsHydrationKey((key) => key + 1);
 
     customForm.setFieldsValue({
       cluster_mode:
@@ -1240,9 +1250,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         : undefined,
       // EnvVarFormList stores entries as { variable, value } — translate
       // from the GraphQL `{ name, value }` shape on prefill.
-      environ: environEntries
-        .filter((e) => e.name !== extraArgsEnvName)
-        .map((e) => ({ variable: e.name, value: e.value })),
+      environ: environEntries.map((e) => ({
+        variable: e.name,
+        value: e.value,
+      })),
       // Health check prefill applies to every runtime variant and mode
       // (FR-3068): the checkbox + fields reflect the source revision's
       // health-check override regardless of how the definition is provided.
@@ -1636,25 +1647,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     const extraArgsEnvName = readsVfolderConfigFiles
       ? undefined
       : getExtraArgsEnvName(variantName);
-    if (extraArgsEnvName) {
-      const customArgs = formatExtraArgs(
+    const environEntries = Object.entries(
+      mergeExtraArgsEnv(
+        environRecord,
+        extraArgsEnvName,
         runtimeCustomParamRowsRef.current.map((row) => ({
           name: row.name,
           value: values.runtimeCustomParams?.[row.id] ?? '',
         })),
-      );
-      if (customArgs) {
-        environRecord[extraArgsEnvName] = [
-          environRecord[extraArgsEnvName]?.trim(),
-          customArgs,
-        ]
-          .filter(Boolean)
-          .join(' ');
-      }
-    }
-    const environEntries = Object.entries(environRecord).map(
-      ([name, value]) => ({ name, value }),
-    );
+      ),
+    ).map(([name, value]) => ({ name, value }));
 
     // Health check is opt-in via the explicit checkbox (FR-3068), shown for
     // every runtime variant and definition mode; blank fields are left to the
@@ -2627,6 +2629,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 <div style={{ marginBottom: token('--spacing-5') }}>
                   <Suspense fallback={null}>
                     <RuntimeParameterFormSection
+                      key={runtimeParamsHydrationKey}
                       runtimeVariant={variantName}
                       onTouchedKeysChange={(keys) => {
                         runtimeParamTouchedKeysRef.current = keys;
@@ -2639,7 +2642,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                         runtimeCustomParamRowsRef.current = rows;
                       }}
                       initialPresetValues={initialRuntimePresetValues}
-                      initialCustomArgs={initialRuntimeCustomArgs}
+                      initialCustomArgs={
+                        initialRuntimeCustomArgs &&
+                        initialRuntimeCustomArgs.envName ===
+                          getExtraArgsEnvName(variantName)
+                          ? initialRuntimeCustomArgs.value
+                          : undefined
+                      }
                     />
                   </Suspense>
                 </div>

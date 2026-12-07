@@ -302,7 +302,13 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
   };
 
   const popupContent = isBatch ? (
-    <div>
+    <div
+      id={listboxId}
+      role="group"
+      aria-label={t('modelService.RuntimeParamBatchTitle', {
+        count: batchPreview.length,
+      })}
+    >
       <div {...stylex.props(styles.list)}>
         <div {...stylex.props(styles.note)}>
           <BAIText type="secondary" size="sm">

@@ -272,6 +272,21 @@ const RuntimeParameterFormSection: React.FC<
       for (const arg of parseRuntimeArgs(initialCustomArgs, {
         keepPositional: true,
       })) {
+        // A defined flag written into the variable by hand becomes its
+        // defined row, so adding it again cannot send the flag twice.
+        const param = paramByKey.get(arg.name);
+        const text = param ? unquoteArgValue(arg.value) : '';
+        if (
+          param &&
+          (text !== '' || isBooleanParam(param)) &&
+          !nextRows.some((r) => r.type === 'param' && r.key === param.key)
+        ) {
+          const converted = toFormValue(param, text === '' ? 'true' : text);
+          values[param.key] = converted.value;
+          if (converted.raw) nextRaw.add(param.key);
+          nextRows.push({ type: 'param', key: param.key });
+          continue;
+        }
         const id = nextCustomId();
         customValues[id] = arg.value;
         nextRows.push({ type: 'custom', id, name: arg.name });

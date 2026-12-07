@@ -132,6 +132,38 @@ export function formatExtraArgs(args: ReadonlyArray<RuntimeArg>): string {
     .join(' ');
 }
 
+/**
+ * Take the runtime's extra-args variable out of a revision's env entries, so
+ * it is shown as custom argument rows instead of an environment variable.
+ */
+export function splitExtraArgsEnv<T extends { name: string; value: string }>(
+  entries: ReadonlyArray<T>,
+  envName: string | undefined,
+): { extraArgs: string | undefined; rest: T[] } {
+  if (!envName) return { extraArgs: undefined, rest: [...entries] };
+  return {
+    extraArgs: entries.find((entry) => entry.name === envName)?.value,
+    rest: entries.filter((entry) => entry.name !== envName),
+  };
+}
+
+/**
+ * The env record to submit: custom arguments go into the runtime's extra-args
+ * variable, after anything the user put in that variable by hand.
+ */
+export function mergeExtraArgsEnv(
+  environ: Readonly<Record<string, string>>,
+  envName: string | undefined,
+  args: ReadonlyArray<RuntimeArg>,
+): Record<string, string> {
+  const customArgs = envName ? formatExtraArgs(args) : '';
+  if (!envName || !customArgs) return { ...environ };
+  return {
+    ...environ,
+    [envName]: [environ[envName]?.trim(), customArgs].filter(Boolean).join(' '),
+  };
+}
+
 export type RuntimeParamValueIssue =
   | { kind: 'notAnOption'; options: string[] }
   | { kind: 'notANumber' }
