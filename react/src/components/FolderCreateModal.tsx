@@ -179,7 +179,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   const skipSharedFolderConfirm = !!skipSharedFolderConfirmValue;
   const [isSharedConfirmOpen, setIsSharedConfirmOpen] = useState(false);
   const [dontAskAgain, setDontAskAgain] = useState(false);
-  const [isConfirmPending, setIsConfirmPending] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
   const { upsertNotification } = useSetBAINotification();
@@ -785,32 +784,21 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         open={isSharedConfirmOpen}
         title={t('data.CreateANewStorageFolder')}
         okText={t('data.Create')}
-        confirmLoading={isConfirmPending}
         unmountOnClose
         onCancel={() => {
           setIsSharedConfirmOpen(false);
           setDontAskAgain(false);
         }}
         onOk={async () => {
-          setIsConfirmPending(true);
-          try {
-            if (dontAskAgain) {
-              // A failed preference write must not block the creation.
-              await setSkipSharedFolderConfirm(true).catch((error) =>
-                logger.error(error),
-              );
-            }
-          } finally {
-            setIsConfirmPending(false);
+          if (dontAskAgain) {
+            // A failed preference write must not block the creation.
+            await setSkipSharedFolderConfirm(true).catch((error) =>
+              logger.error(error),
+            );
           }
           setIsSharedConfirmOpen(false);
-          // The creation modal's Create button carries the loading state.
           setIsCreating(true);
-          try {
-            await handleOk();
-          } finally {
-            setIsCreating(false);
-          }
+          void handleOk().finally(() => setIsCreating(false));
         }}
         {...({ 'data-testid': 'shared-folder-confirm-modal' } as object)}
       >

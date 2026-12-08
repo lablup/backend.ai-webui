@@ -258,10 +258,8 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
     try {
       values = await form.validateFields();
     } catch {
-      // BAIModal calls onOk without awaiting it, so letting this reject would
-      // surface as an unhandled rejection. The rejection carries no
-      // information we act on: the form has already marked the offending
-      // fields and the modal stays open, which IS the feedback.
+      // The form has already marked the offending fields and the modal stays
+      // open; letting this reject would only surface as an unhandled rejection.
       return;
     }
     onSubmit({

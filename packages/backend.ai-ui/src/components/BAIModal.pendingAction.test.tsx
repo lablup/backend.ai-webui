@@ -6,6 +6,7 @@ import BAIDeleteConfirmModal from './BAIDeleteConfirmModal';
 import BAIModal from './BAIModal';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -164,5 +165,55 @@ describe('BAIModal close requests while OK is busy', () => {
     );
     await closeEveryWay();
     expect(onCancel).not.toHaveBeenCalled();
+  });
+});
+
+describe('BAIModal footer render function', () => {
+  const Harness = () => {
+    const [count, setCount] = useState(0);
+    return (
+      <>
+        <button onClick={() => setCount((value) => value + 1)}>
+          bump {count}
+        </button>
+        <BAIModal
+          open
+          title="Settings"
+          okText="Save"
+          okButtonProps={{ disabled: false }}
+          onOk={() => new Promise<void>(() => undefined)}
+          footer={(_originNode, { OkBtn, CancelBtn }) => (
+            <>
+              <CancelBtn />
+              <OkBtn />
+            </>
+          )}
+        >
+          <span>Inside {count}</span>
+        </BAIModal>
+      </>
+    );
+  };
+
+  it('draws no footer when the function returns null', () => {
+    render(
+      <BAIModal open title="Settings" footer={() => null}>
+        <span>Inside</span>
+      </BAIModal>,
+    );
+    expect(document.querySelector('.bai-modal__footer')).toBeNull();
+  });
+
+  it('keeps the OK button mounted and pending when the caller re-renders', async () => {
+    render(<Harness />);
+    const ok = screen.getByRole('button', { name: 'Save' });
+    await userEvent.click(ok);
+    expect(ok).toHaveAttribute('aria-busy', 'true');
+
+    await act(async () => {
+      screen.getByText(/^bump/).click();
+    });
+    expect(screen.getByRole('button', { name: 'Save' })).toBe(ok);
+    expect(ok).toHaveAttribute('aria-busy', 'true');
   });
 });

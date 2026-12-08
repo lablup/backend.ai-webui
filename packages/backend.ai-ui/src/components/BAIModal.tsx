@@ -123,8 +123,14 @@ const FooterButtonsContext = createContext<{
   ok: React.ReactNode;
   cancel: React.ReactNode;
 }>({ ok: null, cancel: null });
-const OkBtn: React.FC = () => use(FooterButtonsContext).ok;
-const CancelBtn: React.FC = () => use(FooterButtonsContext).cancel;
+const OkBtn: React.FC = () => {
+  'use memo';
+  return use(FooterButtonsContext).ok;
+};
+const CancelBtn: React.FC = () => {
+  'use memo';
+  return use(FooterButtonsContext).cancel;
+};
 
 /** antd `ButtonType` → Astryx `ButtonVariant`. */
 function toButtonVariant(
@@ -597,21 +603,22 @@ const BAIModal: React.FC<BAIModalProps> = ({
     </HStack>
   );
 
+  const renderedFooter =
+    typeof footer === 'function'
+      ? (footer as BAIModalFooterRender)(generatedFooter, { OkBtn, CancelBtn })
+      : null;
   const resolvedFooter =
-    footer === undefined ? (
-      generatedFooter
-    ) : typeof footer === 'function' ? (
-      <FooterButtonsContext
-        value={{ ok: okButtonNode, cancel: cancelButtonNode }}
-      >
-        {(footer as BAIModalFooterRender)(generatedFooter, {
-          OkBtn,
-          CancelBtn,
-        })}
-      </FooterButtonsContext>
-    ) : (
-      footer
-    );
+    footer === undefined
+      ? generatedFooter
+      : typeof footer === 'function'
+        ? renderedFooter && (
+            <FooterButtonsContext
+              value={{ ok: okButtonNode, cancel: cancelButtonNode }}
+            >
+              {renderedFooter}
+            </FooterButtonsContext>
+          )
+        : footer;
 
   // ------------------------------------------------------------------ header
   const windowControls = hasWindowControls ? (

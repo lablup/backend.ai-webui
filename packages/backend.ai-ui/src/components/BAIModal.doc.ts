@@ -157,8 +157,9 @@ export const docs = {
     },
     {
       name: 'onOk',
-      type: '(e: React.MouseEvent<HTMLButtonElement>) => void',
-      description: 'Click handler for the generated OK button.',
+      type: '(e: React.MouseEvent<HTMLButtonElement>) => void | Promise<unknown>',
+      description:
+        'Click handler for the generated OK button. While a returned promise is pending the OK button is loading and the modal cannot be closed; a rejection clears both and leaves the modal open.',
     },
     {
       name: 'okText',
@@ -181,17 +182,19 @@ export const docs = {
       name: 'okButtonProps',
       type: 'BAIModalActionButtonProps',
       description:
-        'Applied to the OK button: danger, disabled, loading, icon, htmlType, form, style and className are honoured.',
+        'Applied to the OK button: danger, disabled, loading, block, icon, htmlType, form, style, className and data-testid are honoured. loading shows the spinner without blocking close.',
     },
     {
       name: 'cancelButtonProps',
       type: 'BAIModalActionButtonProps',
-      description: 'The same options applied to the Cancel button.',
+      description:
+        'Applied to the Cancel button: danger, disabled, loading, icon, style and className are honoured.',
     },
     {
       name: 'confirmLoading',
       type: 'boolean',
-      description: 'Puts the OK button into its loading state.',
+      description:
+        'Puts the OK button into its loading state and blocks closing: Cancel is disabled and the close icon, Escape and the backdrop are ignored.',
     },
     {
       name: 'maskClosable',
