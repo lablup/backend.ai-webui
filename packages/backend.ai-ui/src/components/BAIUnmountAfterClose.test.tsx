@@ -390,6 +390,28 @@ describe('BAIUnmountAfterClose', () => {
       }
     });
 
+    it('names a React.memo child by its inner component', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const MemoWrapper = React.memo(function ModalWrapper() {
+        return null;
+      });
+      try {
+        render(
+          <BAIUnmountAfterClose>
+            <MemoWrapper />
+          </BAIUnmountAfterClose>,
+        );
+
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            'its direct child <ModalWrapper> has neither',
+          ),
+        );
+      } finally {
+        errorSpy.mockRestore();
+      }
+    });
+
     it('does not report a child that passes open, even when it is undefined', () => {
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       try {
