@@ -3827,6 +3827,7 @@
     "DescWarboySupport": "Gunakan dukungan Furiosa Warboy",
     "EnterpriseFeatures": "Fitur Perusahaan",
     "EnvConfigWillDisappear": "Variabel dan nilai lingkungan yang belum disimpan akan hilang.",
+    "FailedToLoadResourceSlots": "Tidak dapat memuat slot sumber daya. Pengaturan akselerator di bawah mungkin tidak mencerminkan instalasi ini.",
     "FailedToSaveSettings": "Gagal menyimpan pengaturan.",
     "FifoOnly": "Saat ini, perubahan hanya dimungkinkan jika penjadwalnya adalah FIFO.",
     "FractionalGPU": "GPU pecahan",

@@ -3825,6 +3825,7 @@
     "DescWarboySupport": "使用 Furiosa Warboy 支持",
     "EnterpriseFeatures": "企业特色",
     "EnvConfigWillDisappear": "任何未保存的环境变量和价值都将消失。",
+    "FailedToLoadResourceSlots": "无法加载资源槽。下方的加速器设置可能与当前安装不一致。",
     "FailedToSaveSettings": "无法保存设置。",
     "FifoOnly": "目前，只有在调度程序为 FIFO 时才能进行更改。",
     "FractionalGPU": "分数 GPU",

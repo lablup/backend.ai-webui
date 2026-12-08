@@ -14,11 +14,12 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import {
   BAIUnmountAfterClose,
+  useErrorMessageResolver,
   useToggle,
   type KnownAcceleratorResourceSlotName,
 } from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type SchedulerType = 'fifo' | 'lifo' | 'drf' | 'fair-share';
@@ -122,6 +123,7 @@ const resourcesSlots: Record<
 };
 
 const ConfigurationsSettingList = () => {
+  'use memo';
   const { t } = useTranslation();
   const [isOpenOverlayNetworkModal, { toggle: toggleOverlayNetworkModal }] =
     useToggle(false);
@@ -131,9 +133,11 @@ const ConfigurationsSettingList = () => {
   const [options, setOptions] = useState<BAIConfigurationsSetting>({
     ...defaultConfigurationsSettings,
   });
+  const [resourceSlotsError, setResourceSlotsError] = useState<unknown>(null);
 
   const baiClient = useSuspendedBackendaiClient();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   const updatePulling = async () => {
     const { result } = await baiClient.setting.get('docker/image/auto_pull');
@@ -166,27 +170,51 @@ const ConfigurationsSettingList = () => {
   };
 
   const updateResourceSlots = () =>
-    baiClient.get_resource_slots().then((response) => {
-      setOptions((prev) => ({
-        ...prev,
-        ...Object.fromEntries(
-          Object.entries(resourcesSlots).map(([slotName, settingKey]) => [
-            settingKey,
-            slotName in response,
-          ]),
-        ),
-      }));
-    });
+    baiClient
+      .get_resource_slots()
+      .then((response) => {
+        setResourceSlotsError(null);
+        setOptions((prev) => ({
+          ...prev,
+          ...Object.fromEntries(
+            Object.entries(resourcesSlots).map(([slotName, settingKey]) => [
+              settingKey,
+              slotName in response,
+            ]),
+          ),
+        }));
+      })
+      .catch((error: unknown) => {
+        setResourceSlotsError(error);
+      });
 
-  const updateSettings = () => {
-    return Promise.all([updatePulling(), updateResourceSlots()]);
-  };
+  const loadSettings = useEffectEvent(() => {
+    updatePulling().catch((error: unknown) => {
+      message.error(getErrorMessage(error));
+    });
+    updateResourceSlots();
+  });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-only settings fetch; setState only runs in the async response callbacks
-    updateSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    loadSettings();
   }, []);
+
+  // Unchecked accelerator rows would read as "not installed" when the slot list failed to load.
+  const fixedSetupBanner = resourceSlotsError ? (
+    <Banner
+      role="alert"
+      status="error"
+      title={t('settings.FailedToLoadResourceSlots')}
+      description={getErrorMessage(resourceSlotsError)}
+    />
+  ) : (
+    <Banner
+      role="status"
+      title={t('settings.NoteAboutFixedSetup')}
+      status="info"
+    />
+  );
 
   const settingGroupList: SettingGroup[] = [
     {
@@ -269,13 +297,7 @@ const ConfigurationsSettingList = () => {
     {
       'data-testid': 'settings-plugins',
       title: t('settings.Plugins'),
-      description: (
-        <Banner
-          role="status"
-          title={t('settings.NoteAboutFixedSetup')}
-          status="info"
-        />
-      ),
+      description: fixedSetupBanner,
       settingItems: [
         {
           type: 'checkbox',
@@ -312,13 +334,7 @@ const ConfigurationsSettingList = () => {
     {
       'data-testid': 'settings-enterprise',
       title: t('settings.EnterpriseFeatures'),
-      description: (
-        <Banner
-          role="status"
-          title={t('settings.NoteAboutFixedSetup')}
-          status="info"
-        />
-      ),
+      description: fixedSetupBanner,
       settingItems: [
         {
           type: 'checkbox',

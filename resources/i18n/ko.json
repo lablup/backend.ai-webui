@@ -3826,6 +3826,7 @@
     "DescWarboySupport": "Furiosa Warboy 가속기를 사용합니다.",
     "EnterpriseFeatures": "엔터프라이즈 기능",
     "EnvConfigWillDisappear": "저장되지 않은 환경 변수 설정값은 사라집니다.",
+    "FailedToLoadResourceSlots": "리소스 슬롯을 불러오지 못했습니다. 아래 가속기 설정은 현재 설치 상태와 다를 수 있습니다.",
     "FailedToSaveSettings": "저장에 실패했습니다.",
     "FifoOnly": "현재는 스케줄러가 FIFO일 때만 변경 가능합니다.",
     "FractionalGPU": "부분 GPU 가상화",
