@@ -9,8 +9,9 @@
  *   node scripts/ui-common-pin.mjs --check --release [pnpm-workspace.yaml]
  *                                                     # exit 1 unless plain X.Y.Z
  *
- * A pin installs, runs `ui-common upgrade --from <old>` when the version moved
- * forward, and regenerates both UI-COMMON agent blocks. A `pr-<n>` preview or a
+ * A pin installs, runs `ui-common upgrade` from the old pin (a canary or a
+ * preview counts as its base version) when the version moved forward, and
+ * regenerates both UI-COMMON agent blocks. A `pr-<n>` preview or a
  * local pin is for verifying an unmerged ui-common change and must not reach
  * main; `--check` (CI, verify.sh) enforces that. A stable webui tag pins a
  * plain X.Y.Z ui-common release, not a canary or a prerelease;
@@ -159,8 +160,30 @@ export function releaseProblem(spec) {
   return null;
 }
 
-/** semver precedence, enough for ui-common's versions. */
+// A canary or preview build: the base it was cut from, then the build marker.
+const BUILD = /^(.+?)([.-])(?:canary|pr-\d+)-(\d{14})-[0-9a-f]+$/;
+
+/**
+ * The version `ui-common upgrade --from` starts at for a pin: a build counts as
+ * its base, so a step it may have skipped runs again (steps are idempotent).
+ * A build on a plain base hangs off the patch after the last release.
+ */
+export function upgradeFrom(spec) {
+  const build = BUILD.exec(spec);
+  if (!build) return spec;
+  return build[2] === "." ? build[1] : `${build[1]}-0`;
+}
+
+/**
+ * semver precedence, enough for ui-common's versions. Builds of one base order
+ * by build time: `canary` and `pr-<n>` are labels, not versions.
+ */
 export function compareVersions(a, b) {
+  const ba = BUILD.exec(a);
+  const bb = BUILD.exec(b);
+  if (ba && bb && ba[1] === bb[1] && ba[2] === bb[2] && ba[3] !== bb[3]) {
+    return ba[3] < bb[3] ? -1 : 1;
+  }
   const split = (v) => {
     const [core, pre] = v.split(/-(.*)/s);
     return {
@@ -322,7 +345,16 @@ function pin(target, dir) {
       );
     }
     run("pnpm", ["install"]);
-    if (isExactVersion(oldSpec) && compareVersions(specs[0], oldSpec) > 0) {
+    const from = isExactVersion(oldSpec) ? upgradeFrom(oldSpec) : null;
+    if (specs[0] === oldSpec) {
+      console.log("ui-common upgrade skipped: the pin did not move.");
+    } else if (!from || compareVersions(specs[0], from) <= 0) {
+      console.log(
+        `ui-common upgrade skipped: ${specs[0]} is not after ${from ?? oldSpec}. ` +
+          "Run `pnpm --prefix ./react exec ui-common upgrade --from <version> src " +
+          "../packages/backend.ai-ui/src` if codemods are due.",
+      );
+    } else {
       // backend.ai-ui imports ui-common too; one run covers both sources.
       run("pnpm", [
         "--prefix",
@@ -331,7 +363,7 @@ function pin(target, dir) {
         "ui-common",
         "upgrade",
         "--from",
-        oldSpec,
+        from,
         "src",
         "../packages/backend.ai-ui/src",
       ]);

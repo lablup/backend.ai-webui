@@ -11,6 +11,7 @@ import {
   readLocal,
   readPins,
   releaseProblem,
+  upgradeFrom,
   writeLocal,
   writePins,
 } from "./ui-common-pin.mjs";
@@ -138,6 +139,44 @@ describe("compareVersions", () => {
     const canary = "0.2.1-canary-20261203030622-22151b641";
     expect(compareVersions(canary, "0.2.0")).toBeGreaterThan(0);
     expect(compareVersions("0.2.1", canary)).toBeGreaterThan(0);
+  });
+
+  it("orders builds of one base by build time, not by label", () => {
+    const preview = "0.2.0-alpha.22.pr-185-20261202052415-192303bac";
+    const canary = "0.2.0-alpha.22.canary-20261203000000-abcdef123";
+    expect(compareVersions(canary, preview)).toBeGreaterThan(0);
+    expect(compareVersions(preview, canary)).toBeLessThan(0);
+    const older = "0.2.1-canary-20261201000000-abcdef123";
+    expect(
+      compareVersions("0.2.1-pr-78-20261202000000-612c52626", older),
+    ).toBeGreaterThan(0);
+    expect(compareVersions("0.2.0-alpha.23", preview)).toBeGreaterThan(0);
+  });
+});
+
+describe("upgradeFrom", () => {
+  it("starts a build's upgrade at its base", () => {
+    expect(upgradeFrom("0.2.0-alpha.22")).toBe("0.2.0-alpha.22");
+    expect(
+      upgradeFrom("0.2.0-alpha.22.pr-185-20261202052415-192303bac"),
+    ).toBe("0.2.0-alpha.22");
+    expect(upgradeFrom("0.2.1-canary-20261203030622-22151b641")).toBe(
+      "0.2.1-0",
+    );
+  });
+
+  it("runs the upgrade when a preview is repinned to the canary", () => {
+    const preview = "0.2.0-alpha.22.pr-185-20261202052415-192303bac";
+    const canary = "0.2.0-alpha.22.canary-20261203000000-abcdef123";
+    expect(compareVersions(canary, upgradeFrom(preview))).toBeGreaterThan(0);
+    const plain = "0.2.1-pr-78-20261204000000-612c52626";
+    expect(
+      compareVersions(
+        "0.2.1-canary-20261203030622-22151b641",
+        upgradeFrom(plain),
+      ),
+    ).toBeGreaterThan(0);
+    expect(compareVersions("0.2.0", upgradeFrom(plain))).toBeLessThan(0);
   });
 });
 
