@@ -438,40 +438,40 @@ const AdminDeployment = ({
               ),
           }}
           tableSettings={tableSettings}
-          // Drop the replicas / currentRevisionId / preferredDomainName /
-          // strategyType columns entirely and show `owner` by default,
-          // alongside name/currentRevisionNumber/status/replicaSummary/
-          // model/createdAt.
+          // Same order as the user deployment list, plus owner and the admin
+          // columns (#11759).
           customizeColumns={(base) => {
             const allowedKeys = [
               'name',
-              'currentRevisionNumber',
               'status',
-              'labels',
+              'endpointUrl',
+              'openToPublic',
               'replicaSummary',
               'model',
+              'currentRevisionNumber',
               'createdAt',
               'owner',
+              'labels',
               'id',
-              'endpointUrl',
               'updatedAt',
-              'openToPublic',
               'resourceGroup',
               'domainName',
               'projectId',
             ];
             const defaultVisibleKeys = new Set([
               'name',
-              'currentRevisionNumber',
               'status',
-              'labels',
+              'endpointUrl',
+              'openToPublic',
               'replicaSummary',
               'model',
+              'currentRevisionNumber',
               'createdAt',
               'owner',
+              'labels',
             ]);
-            return base
-              .filter((col) => allowedKeys.includes(col.key as string))
+            return allowedKeys
+              .flatMap((key) => base.filter((col) => col.key === key))
               .map((col) => {
                 if (col.key === 'name') {
                   return {
