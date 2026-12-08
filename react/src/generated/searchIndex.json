@@ -3122,7 +3122,7 @@
           "groupId": "settings-enterprise",
           "descriptionKeys": [
             "settings.DescIPUSupport",
-            "settings.RequireTPUPlugin"
+            "settings.RequireIPUPlugin"
           ]
         },
         {
@@ -3189,7 +3189,8 @@
           "groupKey": "settings.Plugins",
           "groupId": "settings-plugins",
           "descriptionKeys": [
-            "settings.DescRocmGPUSupport"
+            "settings.DescRocmGPUSupport",
+            "settings.RequireROCmPlugin"
           ]
         },
         {

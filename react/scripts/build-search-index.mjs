@@ -503,7 +503,9 @@ function structuredSurfaces(file, src) {
       if (itemsNode) {
         const groupTitle = tCallKey(propOf(node, 'title'));
         const groupId = textOfString(propOf(node, 'data-testid'));
-        for (const item of objectElements(asArrayLiteral(itemsNode))) {
+        const items =
+          asArrayLiteral(itemsNode) ?? localArrayOf(sf, itemsNode);
+        for (const item of objectElements(items)) {
           const titleKey = tCallKey(propOf(item, 'title'));
           if (!titleKey) continue;
           rawSettings.push({
@@ -630,6 +632,14 @@ function resolveArrayArg(sf, arg) {
   return null;
 }
 
+/** `rows` / `rows.map(fn)` / `rows.filter(fn)` -> the same-file `const rows = [...]`. */
+function localArrayOf(sf, node) {
+  let n = node;
+  while (n && ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression))
+    n = n.expression.expression;
+  return n && ts.isIdentifier(n) ? findArrayDecl(sf, n.text) : null;
+}
+
 /** `const NAME = [...] as const` declared anywhere in `sf`. */
 function findArrayDecl(sf, name) {
   let found = null;
@@ -643,7 +653,9 @@ function findArrayDecl(sf, name) {
       let init = x.initializer;
       while (
         init &&
-        (ts.isAsExpression(init) || ts.isParenthesizedExpression(init))
+        (ts.isAsExpression(init) ||
+          ts.isSatisfiesExpression(init) ||
+          ts.isParenthesizedExpression(init))
       )
         init = init.expression;
       if (ts.isArrayLiteralExpression(init)) found = init;
