@@ -9,6 +9,8 @@ Licensed under LGPL-3.0-or-later
 export interface SessionResources {
   group_name?: string;
   domain?: string;
+  /** The project by id; never together with `group_name`. */
+  project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';
   cluster_size: number;
