@@ -1,4 +1,4 @@
-import { type Browser, test as webTest } from "@e2e-dev/web";
+import type { Browser } from "@e2e-dev/web";
 import { type Agent, type App, type Screen, expect, unique } from "e2e";
 import { readImage, test } from "../../utils/admin-cleanup";
 import { firstListedImage, servicePorts } from "../../utils/admin-environment";
@@ -500,27 +500,6 @@ test(
     });
     await expect(filterBar(screen).getByText(value)).toBeVisible();
     await expect(noData(screen)).toBeVisible({ timeout: 30_000 });
-  },
-);
-
-// ported from: e2e/environment/environment.spec.ts › Superadmin can import an image from a canonical reference
-webTest(
-  "Superadmin can import an image from a canonical reference",
-  {
-    session: "admin",
-    tags: ["draft"],
-    skip: "draft: importing registers an image (server-global) from a registry the admin server must have registered and reachable; the imported row has no e2e- name, so the admin-part sweep cannot find a leftover. Needs an e2e-owned registry with a pullable image, and a journaled purge, before it can run",
-  },
-  async ({ app, agent }) => {
-    await app.open("/start");
-    await agent.act("Open the user menu in the header");
-    await agent.act('Choose "Switch to Admin Console"');
-    await agent.act('Open "Environments" from the side menu');
-    await agent.act('Open the "Import Image" dialog');
-    await agent.act(
-      "Enter a canonical image reference from a registered registry and choose its architecture",
-    );
-    await agent.act('Press "Import Image"');
   },
 );
 
