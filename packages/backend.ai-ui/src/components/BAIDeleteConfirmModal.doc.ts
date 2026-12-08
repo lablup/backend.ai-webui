@@ -147,9 +147,9 @@ export const docs = {
     },
     {
       name: 'onOk',
-      type: '(e: React.MouseEvent<HTMLElement>) => void',
+      type: '(e: React.MouseEvent<HTMLElement>) => void | Promise<unknown>',
       description:
-        'Runs the deletion. Called only once the gate is satisfied; the typed text is cleared first.',
+        'Runs the deletion. Called only once the gate is satisfied; the typed text is cleared first. While a returned promise is pending the danger button is loading; a rejection clears it and leaves the modal open. Closing is not blocked meanwhile.',
     },
     {
       name: 'onCancel',
