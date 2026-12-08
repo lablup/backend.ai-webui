@@ -254,9 +254,13 @@ export const useStartSession = () => {
 
     // `projectName` (explicit project contract, FR-3412) wins over the ambient
     // current project; name and id always come from the same one.
-    const targetProject = values.projectName
-      ? { name: values.projectName, id: values.projectId }
-      : { name: currentProject.name, id: currentProject.id };
+    const targetProject =
+      values.projectName && values.projectName !== currentProject.name
+        ? { name: values.projectName, id: values.projectId }
+        : {
+            name: values.projectName || currentProject.name,
+            id: values.projectId || currentProject.id,
+          };
     // The manager refuses a request that names the project both ways.
     const projectParams =
       targetProject.id && baiClient.isManagerVersionCompatibleWith('26.10.0a16')
