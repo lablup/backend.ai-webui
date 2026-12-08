@@ -1320,17 +1320,14 @@ const LoginView: React.FC<{
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      // Typing credentials is intent enough; the download overlaps the typing.
-      if (waitForMainLayout) preloadAfterSignIn();
-      // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
-      if (e.key === 'Enter' && !isLoading) {
-        handleLogin();
-      }
-    },
-    [handleLogin, isLoading, waitForMainLayout],
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Typing credentials is intent enough; the download overlaps the typing.
+    if (waitForMainLayout) preloadAfterSignIn();
+    // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
+    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+      handleLogin();
+    }
+  };
 
   const handleSAMLLogin = useCallback(() => {
     const ep = apiEndpoint.trim();
