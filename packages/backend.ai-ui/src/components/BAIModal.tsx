@@ -43,7 +43,6 @@ import '../styles/zIndexLadder';
 import './BAIModal.css';
 import BAISkeleton from './BAISkeleton';
 import { Button } from '@lablup/ui-common/Button';
-import { Icon } from '@lablup/ui-common/Icon';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import {
   Layout,
@@ -711,7 +710,6 @@ const BAIModal: React.FC<BAIModalProps> = ({
             icon={<X size="1em" />}
             variant="ghost"
             size="sm"
-            isDisabled={isCloseBlocked}
             onClick={(e) =>
               handleCancel(e as unknown as React.MouseEvent<HTMLButtonElement>)
             }
@@ -726,24 +724,9 @@ const BAIModal: React.FC<BAIModalProps> = ({
       // are a node; the cast keeps the header's title-id and close wiring.
       title={(decoratedTitle ?? '') as unknown as string}
       subtitle={subtitle}
-      endContent={
-        showClose && isCloseBlocked ? (
-          <>
-            {windowControls}
-            <Button
-              variant="ghost"
-              label={closeLabel ?? t('general.button.Close')}
-              icon={<Icon icon="close" color="inherit" />}
-              isIconOnly
-              isDisabled
-            />
-          </>
-        ) : (
-          windowControls
-        )
-      }
+      endContent={windowControls}
       onOpenChange={
-        showClose && !isCloseBlocked
+        showClose
           ? (next) => {
               if (!next) void handleCancel();
             }
