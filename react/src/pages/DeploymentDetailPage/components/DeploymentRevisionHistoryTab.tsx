@@ -79,7 +79,13 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import React, { Suspense, useEffect, useState, useTransition } from 'react';
+import React, {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
@@ -314,8 +320,11 @@ const DeploymentRevisionHistoryTab: React.FC<
   const [applyTarget, setApplyTarget] = useState<{
     revision: RollbackTarget;
     closesDrawer: boolean;
+    fieldIds: string[];
     isLoaded: boolean;
   } | null>(null);
+  // The revision whose pair fetch may still answer; a cancel clears it.
+  const applyRequestRef = useRef<string | null>(null);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.DeploymentRevisionHistoryTab',
@@ -574,35 +583,52 @@ const DeploymentRevisionHistoryTab: React.FC<
     });
   };
 
-  const applyFieldIdsOf = (revision: RollbackTarget) =>
-    _.compact([currentRevisionId, revision.fieldId]);
-
   // Fetch the pair first: the review opens as a loading modal, and a failed
   // read closes it with a message instead of reaching the tab's boundary.
   const openApplyReview = (revision: RollbackTarget, closesDrawer: boolean) => {
-    setApplyTarget({ revision, closesDrawer, isLoaded: false });
+    // Captured now, so a poll that moves the current revision keeps the fetched variables.
+    const fieldIds = _.compact([currentRevisionId, revision.fieldId]);
+    applyRequestRef.current = revision.id;
+    setApplyTarget({ revision, closesDrawer, fieldIds, isLoaded: false });
     fetchQuery<DeploymentRevisionHistoryTabComparePairQuery>(
       relayEnvironment,
       revisionPairQuery,
-      revisionPairVariables(deploymentId, applyFieldIdsOf(revision)),
+      revisionPairVariables(deploymentId, fieldIds),
       { fetchPolicy: 'network-only' },
     )
       .toPromise()
-      .then(() =>
-        setApplyTarget((prev) =>
-          prev?.revision.id === revision.id
-            ? { ...prev, isLoaded: true }
-            : prev,
-        ),
-      )
+      .then(() => {
+        if (applyRequestRef.current !== revision.id) return;
+        setApplyTarget((prev) => (prev ? { ...prev, isLoaded: true } : prev));
+      })
       .catch((error) => {
+        if (applyRequestRef.current !== revision.id) return;
         logger.error(error);
         message.error(error?.message || t('general.ErrorOccurred'));
-        setApplyTarget((prev) =>
-          prev?.revision.id === revision.id ? null : prev,
-        );
+        closeApplyReview();
       });
   };
+
+  const closeApplyReview = () => {
+    applyRequestRef.current = null;
+    setApplyTarget(null);
+  };
+
+  const applyLoadingModal = (
+    <RevisionChangesConfirmModal
+      open
+      loading
+      title={t('deployment.ApplyRevision')}
+      rows={[]}
+      leftTitle=""
+      rightTitle=""
+      rollsOut={false}
+      okText={t('deployment.Apply')}
+      okButtonProps={{ disabled: true }}
+      onOk={() => {}}
+      onCancel={closeApplyReview}
+    />
+  );
 
   // Every branch that blocks Apply names itself, so none of them can go silent.
   const applyDisabledReasonOf = (fieldId: string, recordId: string) =>
@@ -1144,42 +1170,12 @@ const DeploymentRevisionHistoryTab: React.FC<
           </Suspense>
         </ErrorBoundary>
       ) : null}
-      {applyTarget && !applyTarget.isLoaded ? (
-        <RevisionChangesConfirmModal
-          open
-          loading
-          title={t('deployment.ApplyRevision')}
-          rows={[]}
-          leftTitle=""
-          rightTitle=""
-          rollsOut={false}
-          okText={t('deployment.Apply')}
-          okButtonProps={{ disabled: true }}
-          onOk={() => {}}
-          onCancel={() => setApplyTarget(null)}
-        />
-      ) : null}
+      {applyTarget && !applyTarget.isLoaded ? applyLoadingModal : null}
       {applyTarget?.isLoaded ? (
-        <Suspense
-          fallback={
-            <RevisionChangesConfirmModal
-              open
-              loading
-              title={t('deployment.ApplyRevision')}
-              rows={[]}
-              leftTitle=""
-              rightTitle=""
-              rollsOut={false}
-              okText={t('deployment.Apply')}
-              okButtonProps={{ disabled: true }}
-              onOk={() => {}}
-              onCancel={() => setApplyTarget(null)}
-            />
-          }
-        >
+        <Suspense fallback={applyLoadingModal}>
           <RevisionApplyChanges
             key={applyTarget.revision.id}
-            fieldIds={applyFieldIdsOf(applyTarget.revision)}
+            fieldIds={applyTarget.fieldIds}
             deploymentId={deploymentId}
             currentRevisionId={currentRevisionId}
             target={applyTarget.revision}
@@ -1187,9 +1183,9 @@ const DeploymentRevisionHistoryTab: React.FC<
               const success = await handleRollback(applyTarget.revision);
               if (!success) return;
               if (applyTarget.closesDrawer) setDrawerRevision(null);
-              setApplyTarget(null);
+              closeApplyReview();
             }}
-            onCancel={() => setApplyTarget(null)}
+            onCancel={closeApplyReview}
           />
         </Suspense>
       ) : null}

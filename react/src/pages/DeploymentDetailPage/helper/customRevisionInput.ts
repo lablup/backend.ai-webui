@@ -262,8 +262,10 @@ export const withSettingsTheFormDrops = (
   const keptAccelerator = (revision.resourceSlots ?? []).find(
     (slot) => slot.slotName !== 'cpu' && slot.slotName !== 'mem',
   )?.slotName;
+  // A zero quantity or an empty value carries nothing, so dropping it is no loss.
   const droppedSlots = (revision.resourceSlots ?? []).filter(
     (slot) =>
+      Number(slot.quantity) > 0 &&
       slot.slotName !== 'cpu' &&
       slot.slotName !== 'mem' &&
       slot.slotName !== keptAccelerator &&
@@ -271,7 +273,13 @@ export const withSettingsTheFormDrops = (
   );
   const droppedOpts = (
     revision.resourceConfig?.resourceOpts?.entries ?? []
-  ).filter((entry) => entry?.name && entry.name !== 'shmem');
+  ).filter(
+    (entry) =>
+      entry?.name &&
+      entry.name !== 'shmem' &&
+      entry.value != null &&
+      entry.value !== '',
+  );
   const droppedModels = (revision.modelDefinition?.models ?? []).slice(1);
   if (
     droppedSlots.length === 0 &&
