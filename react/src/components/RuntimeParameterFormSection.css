@@ -1,0 +1,11 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+*/
+
+/* Astryx puts a margin under a slider with mark labels, on top of the padding
+   that already holds them; in a row that margin is dead space. `Slider` has
+   no prop for it. */
+.bai-runtime-param-slider .astryx-slider {
+  margin-bottom: 0;
+}

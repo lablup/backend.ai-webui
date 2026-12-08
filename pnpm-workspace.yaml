@@ -18,8 +18,8 @@ catalog:
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
   # main may pin a canary; a stable webui tag pins a plain X.Y.Z release
   # (`scripts/ui-common-pin.mjs --check --release`, create-release).
-  "@lablup/ui-common": 0.2.1-canary-20261204045206-f75afdadf
-  "@lablup/ui-common-cli": 0.2.1-canary-20261204045206-f75afdadf
+  "@lablup/ui-common": 0.2.1
+  "@lablup/ui-common-cli": 0.2.1
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
   "@eslint/js": ^9.39.5
@@ -96,6 +96,8 @@ minimumReleaseAge: 10080
 
 # Exclude packages that must be installable before they age out of the
 # `minimumReleaseAge` quarantine. Remove entries once they exceed 7 days.
+# A `packageManager` pin younger than 7 days is quarantined too: list
+# `pnpm@<v>` and its `@pnpm/exe*@<v>` packages here until it ages out.
 minimumReleaseAgeExclude:
   # Astryx Lab canary (to-astryx, ticket 18): MIGRATION-SPEC §1-④ decided
   # canary adoption with an exact pin; canary releases never age past the
@@ -124,35 +126,10 @@ minimumReleaseAgeExclude:
   # in 4.7.9 (GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f) that fail the
   # dependency audit gate. Remove after 2026-10-12.
   - handlebars@4.7.10
-  # cross-spawn 7.1.0: published 2026-11-28, inside the 7-day window at
-  # adoption time. First release patching GHSA-ghv9-86vm-4v8m (critical) in
-  # 7.0.6, which fails the dependency audit gate. Remove after 2026-12-05.
-  - cross-spawn@7.1.0
   # tar 8.0.5: published 2026-12-02, inside the 7-day window at adoption time.
   # 8.0.0 patches GHSA-25mm-r35j-6hgm (high), but 8.0.2 is the minimum safe
   # version (GHSA-7c32-79xj-j3jp, high, < 8.0.2). Remove after 2026-12-09.
   - tar@8.0.5
-  # pnpm 12.4.0 is this repo's own `packageManager` pin: published 2026-09-08,
-  # inside the 7-day window at adoption time. Without these, a contributor
-  # still on pnpm 12.3.4 cannot provision the pin at all — 12.3.4 fetches the
-  # package manager as `@pnpm/exe` + its platform packages, and every one of
-  # them fails ERR_PNPM_NO_MATURE_MATCHING_VERSION. Remove after 2026-09-15.
-  - "pnpm@12.4.0"
-  - "@pnpm/exe@12.4.0"
-  - "@pnpm/exe.android-arm64@12.4.0"
-  - "@pnpm/exe.android-x64@12.4.0"
-  - "@pnpm/exe.darwin-arm64@12.4.0"
-  - "@pnpm/exe.darwin-x64@12.4.0"
-  - "@pnpm/exe.freebsd-x64@12.4.0"
-  - "@pnpm/exe.linux-arm64@12.4.0"
-  - "@pnpm/exe.linux-arm64-musl@12.4.0"
-  - "@pnpm/exe.linux-ppc64@12.4.0"
-  - "@pnpm/exe.linux-riscv64@12.4.0"
-  - "@pnpm/exe.linux-s390x@12.4.0"
-  - "@pnpm/exe.linux-x64@12.4.0"
-  - "@pnpm/exe.linux-x64-musl@12.4.0"
-  - "@pnpm/exe.win32-arm64@12.4.0"
-  - "@pnpm/exe.win32-x64@12.4.0"
 minimumReleaseAgeIgnoreMissingTime: false
 resolutionMode: time-based
 
@@ -227,7 +204,7 @@ overrides:
   "brace-expansion@^5": ^5.0.12 # same (#417, #515, #518 high, #521)
   "browserslist@^4": ^4.28.7 # prototype write via custom stats (#473 high)
   "compression@^1": ^1.8.2 # memory leak on premature close (#524 high); serve pins 1.8.1
-  "cross-spawn@^7": ^7.1.0 # command injection spawning batch files on Windows (GHSA-ghv9-86vm-4v8m critical)
+  "cross-spawn@^7": ^7.1.1 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1)
   "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
   # #11307. An optional peer of vitest that nothing here uses. A fresh
   # resolution leaves it out, but a branch carrying an older lockfile keeps
