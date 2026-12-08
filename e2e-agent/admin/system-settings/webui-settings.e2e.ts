@@ -27,12 +27,6 @@ import {
 } from "../../utils/system-settings";
 
 // ported from: e2e/admin/system-settings/webui-settings.spec.ts
-const draft = {
-  session: "admin",
-  tags: ["draft"],
-  skip: "draft: act-only flow from #10941, awaiting completion by automation",
-};
-
 // Every completed test here writes the domain or public `settings` document,
 // so it runs only on the dedicated admin server (E2E_PART=admin, one worker):
 // both documents are captured before the first change and the fixtures put
@@ -1156,68 +1150,6 @@ test(
 );
 
 test(
-  "session launcher keys from the domain document",
-  {
-    ...draft,
-    skip: "draft: needs an image that exists on the admin server for the default session image, and the launcher checks (manual image field, preopen port limit) were not completed yet",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act(
-      'Turn on "Custom image" and set "Maximum preopen ports" and "Default session image"',
-    );
-    await agent.act(
-      "Open the session launcher and read its image and port fields",
-    );
-  },
-);
-
-test(
-  "allowCustomResourceAllocation off hides custom allocation and showNonInstalledImages off filters installed images",
-  {
-    ...draft,
-    skip: "draft: the launcher's preset selector and image request checks were not completed yet",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act(
-      'Turn off "Custom resource allocation" and "Show non-installed images"',
-    );
-    await agent.act(
-      "Open the session launcher and read the resource and image options",
-    );
-  },
-);
-
-test(
-  "folder explorer keys from the domain document",
-  {
-    ...draft,
-    skip: "draft: needs a folder with a sub-folder, an upload over the limit and intercepted SFTP / file browser session requests; not completed yet",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act(
-      'Turn on "Show file sizes in the folder explorer" and set "Single upload file size"',
-    );
-    await agent.act("Open a folder in the folder explorer and read its rows");
-  },
-);
-
-test(
-  "defaultImportEnvironment is the environment of an imported notebook",
-  {
-    ...draft,
-    skip: "draft: needs an image that exists on the admin server to set as the default import environment; not completed yet",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act('Set "Default import environment"');
-    await agent.act("Import a notebook from a URL on the start page");
-  },
-);
-
-test(
   "storageWarningThreshold from the domain document turns the diagnostics warning on",
   writer,
   async ({
@@ -1263,43 +1195,5 @@ test(
     await expect(
       screen.getByText(/Storage Volume High Usage/).first(),
     ).toBeVisible({ timeout: 60_000 });
-  },
-);
-
-for (const enabled of [true, false]) {
-  test(
-    `app launcher and commit controls follow the domain document (${enabled ? "all on" : "all off"})`,
-    {
-      ...draft,
-      skip: "draft: needs a running compute session on the admin server (created and terminated by the test); not completed yet",
-    },
-    async ({ app, agent }) => {
-      await app.open("/admin/system-settings");
-      await agent.act(
-        enabled
-          ? 'Turn on "Public app access", "Preferred port", "Show TCP apps" and "Enable container commit"'
-          : 'Turn off "Public app access", "Preferred port", "Show TCP apps" and "Enable container commit"',
-      );
-      await agent.act(
-        "Open a running session's app launcher and its commit control",
-      );
-    },
-  );
-}
-
-test(
-  "maxShmPerContainer from the domain document caps the launcher shared memory",
-  {
-    ...draft,
-    skip: "draft: the launcher's custom allocation and shared memory slider checks were not completed yet",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act(
-      'Turn on "Custom resource allocation", set "Maximum shared memory per session" to 1 and press Enter',
-    );
-    await agent.act(
-      "Open the session launcher, choose a custom allocation with 4 GiB memory, turn off automatic shared memory and read the largest Shared Memory value",
-    );
   },
 );
