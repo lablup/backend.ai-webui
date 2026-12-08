@@ -1324,11 +1324,12 @@ const LoginView: React.FC<{
     (e: React.KeyboardEvent) => {
       // Typing credentials is intent enough; the download overlaps the typing.
       if (waitForMainLayout) preloadAfterSignIn();
-      if (e.key === 'Enter') {
+      // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
+      if (e.key === 'Enter' && !isLoading) {
         handleLogin();
       }
     },
-    [handleLogin, waitForMainLayout],
+    [handleLogin, isLoading, waitForMainLayout],
   );
 
   const handleSAMLLogin = useCallback(() => {
