@@ -109,7 +109,7 @@ export const selectProjectResourceGroups = (
  * `BAIProjectResourceGroupSelect` and any caller that needs to reason about
  * the available resource groups (e.g. to decide whether to show a selector or
  * auto-deploy). Both call sites use the same React Query key so a single
- * network request is made per `projectName`.
+ * network request is made per project (`projectName` and `options.projectId`).
  *
  * If `projectName` is empty/falsy, the hook short-circuits and returns an
  * empty list without issuing any network request — callers that haven't yet
@@ -122,9 +122,8 @@ export const useProjectResourceGroups = (
   'use memo';
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
   const baiClient = useConnectedBAIClient();
-  // The manager refuses a request that names the project both ways.
   const projectId =
-    options?.projectId && baiClient.supportsProjectIdParam?.()
+    options?.projectId && baiClient.isManagerVersionCompatibleWith('26.10.0a16')
       ? options.projectId
       : undefined;
 

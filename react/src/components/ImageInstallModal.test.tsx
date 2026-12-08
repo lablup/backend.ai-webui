@@ -106,6 +106,7 @@ vi.mock('../hooks', async (importOriginal) => {
       current_group: 'ambient-project-name',
       current_group_id: () => 'ambient-project-id',
       _config: { domainName: 'default' },
+      isManagerVersionCompatibleWith: () => false,
       get_resource_slots: () => Promise.resolve({ cpu: 'count', mem: 'bytes' }),
       image: { install: mockInstall },
     }),

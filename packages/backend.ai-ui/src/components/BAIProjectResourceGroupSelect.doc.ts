@@ -58,6 +58,12 @@ export const docs = {
       required: true,
     },
     {
+      name: 'projectId',
+      type: 'string | null',
+      description:
+        'Id of the same project. On manager 26.10.0a16 or later the list is requested by this id instead of the name, so a superadmin gets the groups of a project in another domain or one they are not a member of. Pass it whenever the id is known.',
+    },
+    {
       name: 'autoSelectDefault',
       type: 'boolean',
       description:

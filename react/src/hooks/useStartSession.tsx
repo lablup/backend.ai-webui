@@ -252,6 +252,20 @@ export const useStartSession = () => {
       ? generateSessionId()
       : values.sessionName;
 
+    // `projectName` (explicit project contract, FR-3412) wins over the ambient
+    // current project; name and id always come from the same one.
+    const targetProject = values.projectName
+      ? { name: values.projectName, id: values.projectId }
+      : { name: currentProject.name, id: currentProject.id };
+    // The manager refuses a request that names the project both ways.
+    const projectParams =
+      targetProject.id && baiClient.isManagerVersionCompatibleWith('26.10.0a16')
+        ? { project_id: targetProject.id }
+        : {
+            group_name: targetProject.name || undefined,
+            domain: baiClient._config.domainName,
+          };
+
     const sessionInfo: CreateSessionInfo = {
       // Basic session information
       sessionName: sessionName,
@@ -259,17 +273,7 @@ export const useStartSession = () => {
       architecture,
       resources: {
         enqueueOnly: true,
-        // `projectName` (explicit project contract, FR-3412) wins over the
-        // ambient current project.
-        group_name: values.projectName || currentProject.name || undefined,
-        domain: baiClient._config.domainName,
-        // The client sends this instead of the name when the manager takes it.
-        project_id:
-          values.projectId ||
-          (!values.projectName || values.projectName === currentProject.name
-            ? currentProject.id
-            : undefined) ||
-          undefined,
+        ...projectParams,
 
         // Session configuration
         type: values.sessionType,

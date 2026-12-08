@@ -33,13 +33,11 @@ export class ScalingGroup {
 
   /**
    * @param {string} group - Project (group) name in the caller's domain
-   * @param {string} projectId - Project id, sent instead of `group` when the manager takes it
+   * @param {string} projectId - Project id, sent instead of `group` when given
+   *   (manager 26.10.0a16+; the caller checks the version)
    */
   async list(group = 'default', projectId?: string): Promise<any> {
-    const params = this.client._pickProjectParam(
-      { group, project_id: projectId },
-      ['group'],
-    );
+    const params = projectId ? { project_id: projectId } : { group };
     const queryString = `/scaling-groups?${new URLSearchParams(params).toString()}`;
     const rqst = this.client.newSignedRequest('GET', queryString, null, null);
     return this.client._wrapWithPromise(rqst);
@@ -53,10 +51,7 @@ export class ScalingGroup {
    * @param {string} groupId - Project (group) ID
    */
   async getWsproxyVersion(scalingGroup, groupId): Promise<any> {
-    const params = this.client.supportsProjectIdParam()
-      ? { project_id: groupId }
-      : { group: groupId };
-    const url = `/scaling-groups/${scalingGroup}/wsproxy-version?${new URLSearchParams(params).toString()}`;
+    const url = `/scaling-groups/${scalingGroup}/wsproxy-version?${new URLSearchParams({ group: groupId }).toString()}`;
     const rqst = this.client.newSignedRequest('GET', url, null, null);
     return this.client._wrapWithPromise(rqst);
   }
