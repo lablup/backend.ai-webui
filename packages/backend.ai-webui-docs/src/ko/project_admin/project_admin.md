@@ -58,14 +58,16 @@ navTitle: 프로젝트 관리자 기능
 
 ## 프로젝트 관리자 사이드바
 
-프로젝트 관리자 권한을 가진 프로젝트를 선택하면 사이드바에 **프로젝트 설정** 항목이 표시됩니다. 이 항목을 선택하면 사이드바가 프로젝트 관리 메뉴로 전환되며, **대시보드** 항목과 해당 프로젝트를 관리하기 위한 세 개의 항목이 담긴 **운영** 섹션이 표시됩니다:
+프로젝트 관리자 권한을 가진 프로젝트를 선택하면 사이드바에 **프로젝트 설정** 항목이 표시됩니다. 이 항목을 선택하면 사이드바가 프로젝트 관리 메뉴로 전환되며, 해당 프로젝트를 관리하기 위한 다음 항목들이 표시됩니다:
 
 - **대시보드** — 현재 프로젝트의 개요
+- **채팅** — [채팅 페이지](#chat-page). 현재 프로젝트에서 서비스 중인 배포를 모두 선택할 수 있습니다
 - **사용자** — 현재 프로젝트의 구성원
 - **세션** — 현재 프로젝트의 사용자들이 소유한 연산 세션
 - **배포** — 현재 프로젝트가 소유한 모델 배포
 
 ![=240px](../images/project_admin_sidebar.webp)
+<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 프로젝트 관리자 페이지에서는 상단의 프로젝트 선택기로 선택한 프로젝트 하위의 항목들만 표기됩니다. 이 내용은 페이지 상단의 배너를 통해 확인할 수 있습니다.
 
