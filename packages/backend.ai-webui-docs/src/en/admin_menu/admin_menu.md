@@ -710,7 +710,7 @@ Additional columns are hidden by default and can be shown using the column-setti
       * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`).
       * **Description**: A short summary of the preset's intended use.
       * **Runtime** (required): The runtime variant (for example, vLLM, SGLang, or Custom).
-      * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset, organized in tabs — for example, **Model Loading**, **Resource Memory**, and **Serving Performance**. Required parameters are marked with a red asterisk (★) next to the label, and the save button stays disabled until every required parameter is filled in — including required parameters on tabs you have not visited yet.
+      * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values.
       * **Image** (required): The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`), which helps distinguish images by CPU architecture on mixed-architecture clusters.
    - **Resources**: Resource slots (CPU, memory, GPU), shared memory, and resource options (key/value pairs).
    - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
