@@ -3222,6 +3222,16 @@
           ]
         },
         {
+          "key": "settings.TenstorrentN300Support",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescTenstorrentN300Support",
+            "settings.RequireTenstorrentN300Plugin"
+          ]
+        },
+        {
           "key": "settings.WarboySupport",
           "tab": "configurations",
           "groupKey": "settings.EnterpriseFeatures",

@@ -47,6 +47,7 @@ const defaultConfigurationsSettings: BAIConfigurationsSetting = {
   warboy: false,
   rngd: false,
   hyperaccel_lpu: false,
+  tt_n300: false,
   xpu_gpu: false,
   xpu_fgpu: false,
   schedulerType: 'fifo',
@@ -73,6 +74,7 @@ interface BAIConfigurationsSetting {
   warboy: boolean;
   rngd: boolean;
   hyperaccel_lpu: boolean;
+  tt_n300: boolean;
   xpu_gpu: boolean;
   xpu_fgpu: boolean;
   network: NetworkOptions;
@@ -522,6 +524,22 @@ const ConfigurationsSettingList = () => {
           ),
           value: options.xpu_fgpu,
           defaultValue: defaultConfigurationsSettings.xpu_fgpu,
+          checkboxProps: {
+            disabled: true,
+          },
+        },
+        {
+          type: 'checkbox',
+          title: t('settings.TenstorrentN300Support'),
+          description: (
+            <>
+              {t('settings.DescTenstorrentN300Support')}
+              <br />
+              {t('settings.RequireTenstorrentN300Plugin')}
+            </>
+          ),
+          value: options.tt_n300,
+          defaultValue: defaultConfigurationsSettings.tt_n300,
           checkboxProps: {
             disabled: true,
           },
