@@ -82,10 +82,10 @@ export type Artifact =
 
 // Each key snake_cases + uppercases into an `ArtifactOrderField` value, so the
 // caller can hand the emitted order string straight to `convertToOrderBy`.
+// No `size`: the server ignores `ArtifactOrderField.SIZE` since 26.9.0 (a size belongs to a revision).
 export const availableArtifactSorterKeys = [
   'name',
   'type',
-  'size',
   'scannedAt',
   'updatedAt',
 ] as const;
