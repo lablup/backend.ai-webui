@@ -106,7 +106,6 @@ vi.mock('../hooks', async (importOriginal) => {
       current_group: 'ambient-project-name',
       current_group_id: () => 'ambient-project-id',
       _config: { domainName: 'default' },
-      isManagerVersionCompatibleWith: () => false,
       get_resource_slots: () => Promise.resolve({ cpu: 'count', mem: 'bytes' }),
       image: { install: mockInstall },
     }),
@@ -438,10 +437,12 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
       expect(mockInstall).toHaveBeenCalledTimes(1);
     });
     const [, , imageResource] = mockInstall.mock.calls[0] as any[];
-    expect(imageResource.group_name).toBe('alpha-project-name');
+    expect(imageResource.project_id).toBe('alpha-project-id');
+    // The manager refuses a request that names the project both ways.
+    expect(imageResource).not.toHaveProperty('group_name');
     expect(imageResource.config.scaling_group).toBe('alpha-rg');
     // Decoys: the ambient project and the removed hardcoded resource group.
-    expect(imageResource.group_name).not.toBe('ambient-project-name');
+    expect(imageResource.project_id).not.toBe('ambient-project-id');
     expect(imageResource.config.scaling_group).not.toBe('default');
   });
 
@@ -459,7 +460,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
       expect(mockInstall).toHaveBeenCalledTimes(1);
     });
     const [, , imageResource] = mockInstall.mock.calls[0] as any[];
-    expect(imageResource.group_name).toBe('beta-project-name');
+    expect(imageResource.project_id).toBe('beta-project-id');
     expect(imageResource.config.scaling_group).toBe('beta-rg');
     expect(imageResource.config.scaling_group).not.toBe('alpha-rg');
   });

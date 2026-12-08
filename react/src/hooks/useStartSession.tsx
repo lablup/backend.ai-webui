@@ -262,13 +262,12 @@ export const useStartSession = () => {
             id: values.projectId || currentProject.id,
           };
     // The manager refuses a request that names the project both ways.
-    const projectParams =
-      targetProject.id && baiClient.isManagerVersionCompatibleWith('26.10.0a16')
-        ? { project_id: targetProject.id }
-        : {
-            group_name: targetProject.name || undefined,
-            domain: baiClient._config.domainName,
-          };
+    const projectParams = targetProject.id
+      ? { project_id: targetProject.id }
+      : {
+          group_name: targetProject.name || undefined,
+          domain: baiClient._config.domainName,
+        };
 
     const sessionInfo: CreateSessionInfo = {
       // Basic session information
