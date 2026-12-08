@@ -34,7 +34,6 @@ export class ScalingGroup {
   /**
    * @param {string} group - Project (group) name in the caller's domain
    * @param {string} projectId - Project id, sent instead of `group` when given
-   *   (manager 26.10.0a16+; the caller checks the version)
    */
   async list(group = 'default', projectId?: string): Promise<any> {
     const params = projectId ? { project_id: projectId } : { group };

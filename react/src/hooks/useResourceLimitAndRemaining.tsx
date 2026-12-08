@@ -114,7 +114,7 @@ export type ResourceAllocation = {
 
 interface Props {
   currentProjectName: string;
-  /** Id of `currentProjectName`; sent instead of the name on manager 26.10.0a16+. */
+  /** Id of `currentProjectName`; sent instead of the name when given. */
   currentProjectId?: string | null;
   currentImage?: Image;
   currentResourceGroup?: string;
@@ -185,11 +185,9 @@ export const useResourceLimitAndRemaining = ({
         group?: string;
         project_id?: string;
         scaling_group?: string;
-      } =
-        currentProjectId &&
-        baiClient.isManagerVersionCompatibleWith('26.10.0a16')
-          ? { project_id: currentProjectId }
-          : { group: currentProjectName };
+      } = currentProjectId
+        ? { project_id: currentProjectId }
+        : { group: currentProjectName };
 
       const validResourceGroupNames =
         accessibleResourceGroupNames ?? _.map(nonSftpResourceGroups, 'name');

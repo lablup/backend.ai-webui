@@ -47,9 +47,8 @@ vi.mock('react-i18next', async () => {
 });
 
 // The preset check is the REST side of the contract: the hook must call it
-// with the PASSED project's name as `group`.
+// with the PASSED project's id as `project_id`.
 const mockResourcePresetCheck = vi.fn().mockResolvedValue(null);
-let mockManagerTakesProjectId = false;
 
 vi.mock('../../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../../hooks')>();
@@ -57,7 +56,6 @@ vi.mock('../../hooks', async (importOriginal) => {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       resourcePreset: { check: mockResourcePresetCheck },
-      isManagerVersionCompatibleWith: () => mockManagerTakesProjectId,
     }),
   };
 });
@@ -186,7 +184,6 @@ const renderFormItems = ({
 describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
   afterEach(() => {
     mockResourcePresetCheck.mockClear();
-    mockManagerTakesProjectId = false;
   });
 
   it('scopes the accessible resource-group query to exactly the passed project', async () => {
@@ -227,27 +224,13 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
     await waitFor(() => {
       expect(mockResourcePresetCheck).toHaveBeenCalled();
     });
-    expect(mockResourcePresetCheck).toHaveBeenCalledWith(
-      expect.objectContaining({
-        group: 'passed-project-name',
-        scaling_group: 'mock-rg',
-      }),
-    );
-    expect(mockResourcePresetCheck).not.toHaveBeenCalledWith(
-      expect.objectContaining({ group: 'ambient-project-name' }),
-    );
-  });
-
-  it('checks presets by the passed project id alone on a manager that takes project_id', async () => {
-    mockManagerTakesProjectId = true;
-    renderFormItems();
-
-    await waitFor(() => {
-      expect(mockResourcePresetCheck).toHaveBeenCalled();
-    });
+    // By id alone: the manager refuses a request that also carries `group`.
     expect(mockResourcePresetCheck).toHaveBeenCalledWith({
       project_id: 'passed-project-id',
       scaling_group: 'mock-rg',
     });
+    expect(mockResourcePresetCheck).not.toHaveBeenCalledWith(
+      expect.objectContaining({ project_id: 'ambient-project-id' }),
+    );
   });
 });
