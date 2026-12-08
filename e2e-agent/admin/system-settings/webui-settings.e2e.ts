@@ -158,19 +158,6 @@ test(
 );
 
 test(
-  "domain admin cannot open System Settings",
-  {
-    ...draft,
-    skip: "draft: needs a domain-admin account; e2e.config.ts declares only admin and user, and signing in as another account in the shared admin browser session is not set up",
-  },
-  async ({ app, agent }) => {
-    await app.open("/start");
-    await agent.act("Sign out and sign in with a domain admin account");
-    await agent.act('Open the "System Settings" page by its address');
-  },
-);
-
-test(
   "a checkbox row saves on change and its reset removes the saved key",
   writer,
   async ({
@@ -532,21 +519,6 @@ test(
 );
 
 test(
-  "a value in the domain document overrides the default for every domain key",
-  {
-    ...draft,
-    skip: "draft: the first step asks the agent to change about 45 rows one by one, which it cannot do reliably; a decision is needed (for example JSON Config import or an API write) before it is completed",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act("Change every row outside the Sign-in group");
-    await agent.act(
-      "Sign out, sign in again and read the System Settings rows",
-    );
-  },
-);
-
-test(
   "a wrong-typed value or an absent key keeps the default",
   writer,
   async ({
@@ -644,33 +616,6 @@ test(
     ).toBeVisible();
     await expect(confirm).not.toContainText("***");
     await expect(browser).toHaveURL(/\/interactive-login/);
-  },
-);
-
-test(
-  "a value in the public document overrides the default on the login page before sign-in",
-  {
-    ...draft,
-    skip: "draft: needs the login page with the public slice (the original set config.toml apiDomainName and signed out); signing out here ends the admin session the rest of the run reuses",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act(
-      'Turn on "API key sign-in" and "Password reset", and pick both SSO vendors',
-    );
-    await agent.act("Sign out and read the login page");
-  },
-);
-
-test(
-  "a key absent from the public document keeps the login page default",
-  {
-    ...draft,
-    skip: "draft: needs the login page with the public slice (the original set config.toml apiDomainName and signed out); signing out here ends the admin session the rest of the run reuses",
-  },
-  async ({ app, agent }) => {
-    await app.open("/start");
-    await agent.act("Sign out and read the login page options");
   },
 );
 
@@ -956,20 +901,6 @@ test(
       timeout: 30_000,
     });
     await expect(screen.getByRole("radio", "Models")).toHaveCount(0);
-  },
-);
-
-test(
-  "plugin paths from the public document load the login plugin and the page plugin",
-  {
-    ...draft,
-    skip: "draft: the last step signs out to read the login page, which ends the admin session the rest of the run reuses; the plugin scripts also need serving (the original fulfilled them from e2e/common/plugin)",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act('Set "Login plugin path" and "Page plugin paths"');
-    await agent.act("Reload the page and look for the plugin's page menu");
-    await agent.act("Sign out and read the login page");
   },
 );
 
@@ -1332,19 +1263,6 @@ test(
     await expect(
       screen.getByText(/Storage Volume High Usage/).first(),
     ).toBeVisible({ timeout: 60_000 });
-  },
-);
-
-test(
-  "allowSignupWithoutConfirmation from the public document controls the invitation token field",
-  {
-    ...draft,
-    skip: "draft: needs sign-up enabled in config.toml (the original set general.signupSupport) and a signed-out login page; signing out ends the admin session the rest of the run reuses",
-  },
-  async ({ app, agent }) => {
-    await app.open("/admin/system-settings");
-    await agent.act('Turn on "Auto-approve sign-ups"');
-    await agent.act("Sign out and open the sign-up dialog");
   },
 );
 
