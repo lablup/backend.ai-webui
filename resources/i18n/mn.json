@@ -1066,6 +1066,7 @@
       "Last24Hours": "Сүүлийн 24 цаг",
       "Last7Days": "Сүүлийн 7 хоног",
       "ResourceGroupsDescription": "Сонгоогүй бол: {{default}}",
+      "ResourceGroupsUnavailable": "Нөөцийн бүлгүүдийг ачаалж чадсангүй. Дахин оролдохын тулд энэ цонхыг хаагаад дахин нээнэ үү.",
       "TimeRange": "Хугацааны муж"
     }
   },

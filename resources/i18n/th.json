@@ -1063,6 +1063,7 @@
       "Last24Hours": "24 ชั่วโมงที่ผ่านมา",
       "Last7Days": "7 วันที่ผ่านมา",
       "ResourceGroupsDescription": "หากไม่ได้เลือก: {{default}}",
+      "ResourceGroupsUnavailable": "ไม่สามารถโหลดกลุ่มทรัพยากรได้ ปิดแล้วเปิดกล่องโต้ตอบนี้อีกครั้งเพื่อลองใหม่",
       "TimeRange": "ช่วงเวลา"
     }
   },

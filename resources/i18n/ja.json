@@ -1066,6 +1066,7 @@
       "Last24Hours": "過去24時間",
       "Last7Days": "過去7日間",
       "ResourceGroupsDescription": "未選択の場合: {{default}}",
+      "ResourceGroupsUnavailable": "リソースグループを読み込めませんでした。このダイアログを閉じて開き直し、もう一度お試しください。",
       "TimeRange": "期間"
     }
   },

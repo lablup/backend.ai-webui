@@ -1066,6 +1066,7 @@
       "Last24Hours": "Ostatnie 24 godziny",
       "Last7Days": "Ostatnie 7 dni",
       "ResourceGroupsDescription": "Jeśli nic nie wybrano: {{default}}",
+      "ResourceGroupsUnavailable": "Nie udało się wczytać grup zasobów. Zamknij i ponownie otwórz to okno, aby spróbować ponownie.",
       "TimeRange": "Zakres czasu"
     }
   },

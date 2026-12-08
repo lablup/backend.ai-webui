@@ -45,13 +45,22 @@ export interface BAIScopedResourceGroupSelectProps extends Omit<
   filter?: BAIScopedResourceGroupSelectFilter;
   open?: boolean;
   defaultOpen?: boolean;
+  /** A new value makes the next open fetch again instead of reusing a failed result. */
+  fetchKey?: string;
 }
 
 const PAGE_SIZE = 20;
 
 const BAIScopedResourceGroupSelect: React.FC<
   BAIScopedResourceGroupSelectProps
-> = ({ scope, filter, multiple = false, isLoading, ...selectProps }) => {
+> = ({
+  scope,
+  filter,
+  fetchKey,
+  multiple = false,
+  isLoading,
+  ...selectProps
+}) => {
   'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
@@ -115,6 +124,7 @@ const BAIScopedResourceGroupSelect: React.FC<
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
+        fetchKey,
       },
       {
         getTotal: (r) => r.scopedResourceGroups?.count ?? undefined,

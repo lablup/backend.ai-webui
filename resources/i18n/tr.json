@@ -1066,6 +1066,7 @@
       "Last24Hours": "Son 24 saat",
       "Last7Days": "Son 7 gün",
       "ResourceGroupsDescription": "Hiçbiri seçilmezse: {{default}}",
+      "ResourceGroupsUnavailable": "Kaynak grupları yüklenemedi. Tekrar denemek için bu iletişim kutusunu kapatıp yeniden açın.",
       "TimeRange": "Zaman aralığı"
     }
   },

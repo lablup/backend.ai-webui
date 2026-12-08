@@ -516,10 +516,11 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
                 title={settingsTarget?.title ?? ''}
                 definition={settingsTarget?.definition ?? { kind: 'custom' }}
                 settings={settingsTarget?.settings}
-                onSubmit={(settings) => {
-                  if (settingsPanelId)
-                    updatePanelSettings(settingsPanelId, settings);
-                }}
+                onSubmit={(settings) =>
+                  settingsPanelId
+                    ? updatePanelSettings(settingsPanelId, settings)
+                    : false
+                }
                 onRequestClose={() => setIsSettingsOpen(false)}
                 afterClose={() => setSettingsPanelId(null)}
               />

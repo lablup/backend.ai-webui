@@ -1066,6 +1066,7 @@
       "Last24Hours": "24 giờ qua",
       "Last7Days": "7 ngày qua",
       "ResourceGroupsDescription": "Nếu không chọn: {{default}}",
+      "ResourceGroupsUnavailable": "Không thể tải các nhóm tài nguyên. Hãy đóng và mở lại hộp thoại này để thử lại.",
       "TimeRange": "Khoảng thời gian"
     }
   },

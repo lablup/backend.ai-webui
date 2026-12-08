@@ -54,7 +54,7 @@ vi.mock('./useDashboardBoard', () => ({
               } as unknown as PanelDefinition,
             }
           : null,
-      updatePanelSettings: () => {},
+      updatePanelSettings: () => true,
       boards: { activeBoard: { id: 'board-1' } },
       assistantCards: [],
       assistantPanels: [],

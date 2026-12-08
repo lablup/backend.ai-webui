@@ -1066,6 +1066,7 @@
       "Last24Hours": "Ultime 24 ore",
       "Last7Days": "Ultimi 7 giorni",
       "ResourceGroupsDescription": "Se non ne selezioni nessuno: {{default}}",
+      "ResourceGroupsUnavailable": "Impossibile caricare i gruppi di risorse. Chiudi e riapri questa finestra per riprovare.",
       "TimeRange": "Intervallo di tempo"
     }
   },
