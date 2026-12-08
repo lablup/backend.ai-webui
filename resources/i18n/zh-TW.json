@@ -3866,7 +3866,7 @@
     "RequireRNGDPlugin": "需要 Backend.AI RNGD 插件。",
     "RequireRebel100Plugin": "需要 Backend.AI Rebel100 外掛程式。",
     "RequireTPUPlugin": "需要啟用/綁定 Cloud TPU 的 GCP 上的資源節點。",
-    "RequireTenstorrentN300Plugin": "需要 Backend.AI Tenstorrent n300 插件。",
+    "RequireTenstorrentN300Plugin": "需要 Backend.AI Tenstorrent n300 外掛程式。",
     "RequireWarboyPlugin": "需要 Backend.AI Warboy 插件。",
     "Scaling": "縮放",
     "Scheduler": "調度器",
