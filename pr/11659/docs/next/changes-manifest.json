@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-03T16:01:32.605Z",
+  "generatedAt": "2026-12-08T00:19:31.319Z",
   "languages": [
     "en",
     "ja",
@@ -13,10 +13,10 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 2,
-        "added": 0,
+        "changes": 5,
+        "added": 2,
         "modified": 2,
-        "removed": 0,
+        "removed": 1,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -29,14 +29,17 @@
           "url": "next/en/project_admin.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
           "counts": {
-            "added": 0,
+            "added": 2,
             "modified": 2,
-            "removed": 0,
+            "removed": 1,
             "images": 1,
-            "total": 2
+            "total": 5
           },
           "fingerprints": [
-            "39e3c11e6679",
+            "c73f2e22ca66",
+            "1fc0f18138a1",
+            "51bbb30bded1",
+            "1b529ab66107",
             "82902d605a18"
           ]
         }
@@ -45,10 +48,10 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 2,
-        "added": 0,
+        "changes": 5,
+        "added": 2,
         "modified": 2,
-        "removed": 0,
+        "removed": 1,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -61,14 +64,17 @@
           "url": "next/ja/project_admin.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
           "counts": {
-            "added": 0,
+            "added": 2,
             "modified": 2,
-            "removed": 0,
+            "removed": 1,
             "images": 1,
-            "total": 2
+            "total": 5
           },
           "fingerprints": [
-            "7de7fe9e4f37",
+            "208b419e76b9",
+            "b55b1cfecfa3",
+            "64842ea05775",
+            "ac184e7176f8",
             "0f5131956a83"
           ]
         }
@@ -77,10 +83,10 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 2,
-        "added": 0,
+        "changes": 5,
+        "added": 2,
         "modified": 2,
-        "removed": 0,
+        "removed": 1,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -93,14 +99,17 @@
           "url": "next/ko/project_admin.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md",
           "counts": {
-            "added": 0,
+            "added": 2,
             "modified": 2,
-            "removed": 0,
+            "removed": 1,
             "images": 1,
-            "total": 2
+            "total": 5
           },
           "fingerprints": [
-            "30ec746ee0ec",
+            "d020611479e0",
+            "250011395e1e",
+            "46b7f5f0435c",
+            "55a05b594177",
             "ca801bc5b311"
           ]
         }
@@ -109,10 +118,10 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 2,
-        "added": 0,
+        "changes": 5,
+        "added": 2,
         "modified": 2,
-        "removed": 0,
+        "removed": 1,
         "images": 1,
         "newPages": 0,
         "deletedPages": 0
@@ -125,14 +134,17 @@
           "url": "next/th/project_admin.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/project_admin/project_admin.md",
           "counts": {
-            "added": 0,
+            "added": 2,
             "modified": 2,
-            "removed": 0,
+            "removed": 1,
             "images": 1,
-            "total": 2
+            "total": 5
           },
           "fingerprints": [
-            "7374a443294c",
+            "5584df85f7ef",
+            "2dcf2f9b8544",
+            "70786f22fc34",
+            "c507bf52bd4f",
             "9ea59857d304"
           ]
         }

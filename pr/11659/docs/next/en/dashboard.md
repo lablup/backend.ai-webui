@@ -4,10 +4,8 @@ navTitle: Dashboard
 
 # Dashboard
 
-The **Dashboard** is the page you land on after signing in. It is made up of
-cards, and the cards at the top are shortcuts to the tasks you usually start
-with. Each one names a task, describes it in a sentence, and has a button that
-starts it:
+On the dashboard, you can see key metrics at a glance and start frequently
+performed tasks right away.
 
 - **Start Interactive Session**:
     Click **Start Session** to open the session launcher, where you pick an
@@ -37,13 +35,14 @@ starts it:
 
 ![](images/dashboard.webp)
 
-The cards below them summarize your sessions, resource usage and recent
-activity in the current project:
+The other cards summarize your sessions, resource usage and recent activity in
+the current project:
 
 - **My Sessions**:
     Shows your sessions in the current project by status,
     and the active ones by session type such as *Interactive*, *Batch*,
-    *Inference*, and *Upload*.
+    *Inference*, and *Upload*. Click a status or a session type to list the
+    matching sessions.
 
 - **My Recent Sessions**:
     Lists the sessions you created most recently, newest first.

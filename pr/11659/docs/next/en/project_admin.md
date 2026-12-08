@@ -58,14 +58,16 @@ When you add several users at once, any that fail are surfaced through an error 
 
 ## The Project Admin sidebar
 
-When you select a project in which you are a project admin, the sidebar shows a **Project Settings** entry. Selecting it switches the sidebar to the project management menu, which lists a **Dashboard** entry and an **Operations** section with three entries dedicated to managing that project:
+When you select a project in which you are a project admin, the sidebar shows a **Project Settings** entry. Selecting it switches the sidebar to the project management menu, whose entries are dedicated to managing that project:
 
 - **Dashboard** — an overview of the current project
+- **Chat** — the [Chat Page](chat.md#chat-page), where you can select any serving deployment of the current project
 - **Users** — the members of the current project
 - **Sessions** — the compute sessions owned by users in the current project
 - **Deployments** — the model deployments owned by the current project
 
 ![=240px](images/project_admin_sidebar.webp)
+<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 On the project-admin pages, only the items under the project selected with the project selector at the top are shown. You can check this through the banner at the top of the page.
 
@@ -76,7 +78,7 @@ On the project-admin pages, only the items under the project selected with the p
 
 ## Dashboard
 
-The **Dashboard** entry opens a board of cards scoped to the selected project: **Session Status**, **Pending Sessions**, **Long-running Sessions**, **Resource Allocation**, **Deployments**, **Sessions Created**, **Sessions by Status**, **Project Folders**, **Project Users**, and **Audit Log**. Select a row in **Pending Sessions** to open that session's scheduling history.
+Project administrators can view an overview of the project at a glance from the Dashboard menu in the admin sidebar and freely configure which cards to display in the edit sidebar.
 
 ![](images/project_admin_dashboard.webp)
 
