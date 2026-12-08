@@ -1,0 +1,24 @@
+diff --git a/dist/cjs/index.js b/dist/cjs/index.js
+index 8a453223110d02fddf1ebf4bacf6600b511415ad..cd7483595ed8a6a9898b91e653d63a29355764a2 100644
+--- a/dist/cjs/index.js
++++ b/dist/cjs/index.js
+@@ -6917,6 +6917,7 @@ var VariableSizeList = /*#__PURE__*/createListComponent({
+     var estimatedTotalSize = getEstimatedTotalSize(props, instanceProps);
+     var maxOffset = Math.max(0, Math.min(estimatedTotalSize - size, itemMetadata.offset));
+     var minOffset = Math.max(0, itemMetadata.offset - size + itemMetadata.size + scrollbarSize);
++    if (minOffset > maxOffset) maxOffset = minOffset;
+ 
+     if (align === 'smart') {
+       if (scrollOffset >= minOffset - size && scrollOffset <= maxOffset + size) {
+diff --git a/dist/esm/index.js b/dist/esm/index.js
+index 5156a01f139ec4f2a5236ada73cd7e072929a09b..46a601e32f15ad0936e63046e6272f1b9e73f2cd 100644
+--- a/dist/esm/index.js
++++ b/dist/esm/index.js
+@@ -6909,6 +6909,7 @@ var VariableSizeList = /*#__PURE__*/createListComponent({
+     var estimatedTotalSize = getEstimatedTotalSize(props, instanceProps);
+     var maxOffset = Math.max(0, Math.min(estimatedTotalSize - size, itemMetadata.offset));
+     var minOffset = Math.max(0, itemMetadata.offset - size + itemMetadata.size + scrollbarSize);
++    if (minOffset > maxOffset) maxOffset = minOffset;
+ 
+     if (align === 'smart') {
+       if (scrollOffset >= minOffset - size && scrollOffset <= maxOffset + size) {
