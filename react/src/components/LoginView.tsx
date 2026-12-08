@@ -1184,14 +1184,13 @@ const LoginView: React.FC<{
     },
   ];
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        handleLogin();
-      }
-    },
-    [handleLogin],
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // The links and buttons of the form stay focusable during a login, so Enter
+    // still reaches here.
+    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+      handleLogin();
+    }
+  };
 
   // An SSO sign-in comes back as a page load, which an unconfirmed logout would
   // stop at the login panel, so do not leave for one until it is confirmed.
