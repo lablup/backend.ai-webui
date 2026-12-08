@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dad5fab603f5a51e96c8b1ff69f2d9ef>>
+ * @generated SignedSource<<19ff50d66e9855d62569130c1a35e553>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -79,6 +79,10 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
     } | null | undefined;
     readonly runtimeVariantId: string;
     readonly runtimeVariantPresetValues: ReadonlyArray<{
+      readonly preset: {
+        readonly displayName: string | null | undefined;
+        readonly name: string;
+      } | null | undefined;
       readonly presetId: string;
       readonly value: string;
     }>;
@@ -341,7 +345,26 @@ return {
               "name": "presetId",
               "storageKey": null
             },
-            (v1/*: any*/)
+            (v1/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "RuntimeVariantPreset",
+              "kind": "LinkedField",
+              "name": "preset",
+              "plural": false,
+              "selections": [
+                (v0/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "displayName",
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
           ],
           "storageKey": null
         }
@@ -579,6 +602,6 @@ return {
 };
 })();
 
-(node as any).hash = "e23028b634ac7a1e1ac9dd2d9a7a88bf";
+(node as any).hash = "9388fea38945b6108c7f20a568a35061";
 
 export default node;

@@ -5,6 +5,7 @@
 import type {
   DeploymentAddRevisionModalAddMutation,
   DeploymentAddRevisionModalAddMutation$data,
+  DeploymentAddRevisionModalAddMutation$variables,
 } from '../../../__generated__/DeploymentAddRevisionModalAddMutation.graphql';
 import type { DeploymentAddRevisionModalCardDetailQuery } from '../../../__generated__/DeploymentAddRevisionModalCardDetailQuery.graphql';
 import type { DeploymentAddRevisionModalManualImageQuery } from '../../../__generated__/DeploymentAddRevisionModalManualImageQuery.graphql';
@@ -56,11 +57,9 @@ import { convertToBinaryUnit } from '../../../helper';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
-  resolveCommandShell,
   type CommandExecutionMode,
 } from '../../../helper/modelServiceCommand';
 import { queryWithinOpenModal } from '../../../helper/openModalRoot';
-import { tokenizeShellCommand } from '../../../helper/parseCliCommand';
 import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
@@ -84,11 +83,17 @@ import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContextOrNull } from '../../../types/projectContext';
 import {
+  buildCustomRevisionParts,
+  customFormToDiffInput,
+} from '../helper/customRevisionInput';
+import { diffRevisions, type RevisionDiffRow } from '../helper/revisionDiff';
+import {
   effectiveTensorParallelValue,
   findTensorParallelParam,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
 import ModelCardSelect from './ModelCardSelect';
+import RevisionChangesConfirmModal from './RevisionChangesConfirmModal';
 import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -108,6 +113,7 @@ import {
   BAIModal,
   BAIModalProps,
   BAIRuntimeVariantSelect,
+  BAIUnmountAfterClose,
   BAISkeleton,
   BAIVFolderMountConfigInput,
   BAIScopedVFolderSelect,
@@ -117,7 +123,6 @@ import {
   mountDestinationToInput,
   mountableVFolderScope,
   notDeletedVFolderFilter,
-  resolveVFolderMounts,
   safeDecodeUuid,
   toGlobalId,
   toLocalId,
@@ -258,14 +263,10 @@ export const prefillDefinitionPath = (
   isHidden: boolean,
 ): string | undefined => (isHidden ? undefined : path || undefined);
 
-/** The path a revision sends; `null` lets the server use model-definition.yaml. */
-export const definitionPathToSubmit = (
-  value: string | undefined,
-  options: { readsVfolderConfigFiles: boolean; isHidden: boolean },
-): string | null =>
-  options.readsVfolderConfigFiles && !options.isHidden
-    ? value?.trim() || null
-    : null;
+export { definitionPathToSubmit } from '../helper/customRevisionInput';
+
+type AddRevisionInput =
+  DeploymentAddRevisionModalAddMutation$variables['input'];
 
 // Suspense-wrapped side query that resolves the selected runtime variant's DB
 // `defaultModelDefinition` baseline (FR-3205/FR-3342) and pushes the parsed
@@ -569,6 +570,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         runtimeVariantPresetValues {
           presetId
           value
+          preset {
+            name
+            displayName
+          }
         }
       }
       modelMountConfig {
@@ -697,6 +702,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // (Custom mode) is an async pre-step before the mutation; surface it in the
   // submit button loading state alongside `isAddInFlight`.
   const [isResolvingImage, setIsResolvingImage] = useState(false);
+  // A validated Custom submit waiting on its changes review.
+  const [pendingCustomSubmit, setPendingCustomSubmit] = useState<{
+    input: AddRevisionInput;
+    rows: RevisionDiffRow[];
+  } | null>(null);
+  // Folder UUID → name, as the model folder select resolves its value.
+  const [modelFolderNames, setModelFolderNames] = useState<
+    Record<string, string>
+  >({});
 
   const [mode, setMode] = useBAISettingUserState(
     'deploymentRevisionCreationMode',
@@ -1089,7 +1103,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // revision passed in via `sourceRevisionFrgmt`) and push them into the
   // Custom antd Form. The React Compiler handles memoization under the
   // `'use memo'` directive so a plain function suffices.
-  const applyRevisionToCustomForm = (rev: RevisionPrefillData) => {
+  // The Custom form values a revision prefills, also the baseline the
+  // changes review compares the submitted values against.
+  const revisionToCustomFormValues = (rev: RevisionPrefillData) => {
     const slots = rev.resourceSlots ?? [];
     const cpuSlot = slots.find((s) => s.slotName === 'cpu');
     const memSlot = slots.find((s) => s.slotName === 'mem');
@@ -1112,17 +1128,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     const readsVfolderConfigFiles =
       rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles ??
       variantName === 'custom';
-    // Seed `runtimeVariantMap` so submit and any other consumers can resolve
-    // `runtimeVariantId → { name, readsVfolderConfigFiles }` immediately,
-    // without waiting for `BAIRuntimeVariantSelect`'s point lookup to
-    // finish.
-    const variantId = rev.modelRuntimeConfig?.runtimeVariantId;
-    if (variantId && variantName) {
-      setRuntimeVariantMap((prev) => ({
-        ...prev,
-        [variantId]: { name: variantName, readsVfolderConfigFiles },
-      }));
-    }
     const service = rev.modelDefinition?.models?.[0]?.service;
     // A disabled source revision carries `enable: false`; treat that as
     // "no health check" for prefill so form fields stay empty.
@@ -1150,18 +1155,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       startCommand: service?.startCommand,
     });
 
-    // Hydrate the runtime-parameter section from the revision's preset values
-    // (non-custom variants). Preset values are their own field now — no longer
-    // encoded into `environ` / EXTRA_ARGS — so we feed them through directly,
-    // keyed by preset id.
-    if (!readsVfolderConfigFiles && variantName) {
-      const presetValues = rev.modelRuntimeConfig?.runtimeVariantPresetValues;
-      setInitialRuntimePresetValues(
-        presetValues && presetValues.length > 0
-          ? presetValues.map((p) => ({ presetId: p.presetId, value: p.value }))
-          : undefined,
-      );
-    }
     const extraArgsEnvName = readsVfolderConfigFiles
       ? undefined
       : getExtraArgsEnvName(variantName);
@@ -1169,14 +1162,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       rev.modelRuntimeConfig?.environ?.entries ?? [],
       extraArgsEnvName,
     );
-    setInitialRuntimeCustomArgs(
-      extraArgsEnvName && extraArgs !== undefined
-        ? { envName: extraArgsEnvName, value: extraArgs }
-        : undefined,
-    );
-    setRuntimeParamsHydrationKey((key) => key + 1);
-
-    customForm.setFieldsValue({
+    const values: Partial<FormValues> = {
       cluster_mode:
         rev.clusterConfig?.mode === 'SINGLE_NODE'
           ? 'single-node'
@@ -1242,11 +1228,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       // of the environment selector and ultimately populates
       // `environments.image.id`.
       environments: rev.imageV2?.identity?.canonicalName
-        ? {
+        ? ({
             version: rev.imageV2.identity.architecture
               ? `${rev.imageV2.identity.canonicalName}@${rev.imageV2.identity.architecture}`
               : rev.imageV2.identity.canonicalName,
-          }
+          } as FormValues['environments'])
         : undefined,
       // EnvVarFormList stores entries as { variable, value } — translate
       // from the GraphQL `{ name, value }` shape on prefill.
@@ -1281,7 +1267,57 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             port: service.port,
           }
         : {}),
-    });
+    };
+    return {
+      values,
+      variantName,
+      readsVfolderConfigFiles,
+      extraArgsEnvName,
+      extraArgs,
+    };
+  };
+
+  // Push a revision's values into the Custom form ("Load current revision",
+  // or the source revision passed in via `sourceRevisionFrgmt`).
+  const applyRevisionToCustomForm = (rev: RevisionPrefillData) => {
+    const {
+      values,
+      variantName,
+      readsVfolderConfigFiles,
+      extraArgsEnvName,
+      extraArgs,
+    } = revisionToCustomFormValues(rev);
+    // Seed `runtimeVariantMap` so submit and any other consumers can resolve
+    // `runtimeVariantId → { name, readsVfolderConfigFiles }` immediately,
+    // without waiting for `BAIRuntimeVariantSelect`'s point lookup to
+    // finish.
+    const variantId = rev.modelRuntimeConfig?.runtimeVariantId;
+    if (variantId && variantName) {
+      setRuntimeVariantMap((prev) => ({
+        ...prev,
+        [variantId]: { name: variantName, readsVfolderConfigFiles },
+      }));
+    }
+    // Hydrate the runtime-parameter section from the revision's preset values
+    // (non-custom variants). Preset values are their own field now — no longer
+    // encoded into `environ` / EXTRA_ARGS — so we feed them through directly,
+    // keyed by preset id.
+    if (!readsVfolderConfigFiles && variantName) {
+      const presetValues = rev.modelRuntimeConfig?.runtimeVariantPresetValues;
+      setInitialRuntimePresetValues(
+        presetValues && presetValues.length > 0
+          ? presetValues.map((p) => ({ presetId: p.presetId, value: p.value }))
+          : undefined,
+      );
+    }
+    setInitialRuntimeCustomArgs(
+      extraArgsEnvName && extraArgs !== undefined
+        ? { envName: extraArgsEnvName, value: extraArgs }
+        : undefined,
+    );
+    setRuntimeParamsHydrationKey((key) => key + 1);
+
+    customForm.setFieldsValue(values as FormValues);
   };
 
   // One-shot consumption of preset-transfer prefill when the user transitions
@@ -1585,65 +1621,25 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       return;
     }
 
-    const slotEntries: { resourceType: string; quantity: string }[] = [
-      { resourceType: 'cpu', quantity: String(values.resource.cpu) },
-      { resourceType: 'mem', quantity: values.resource.mem },
-    ];
-    if (
-      values.resource.acceleratorType &&
-      values.resource.accelerator &&
-      values.resource.accelerator > 0
-    ) {
-      slotEntries.push({
-        resourceType: values.resource.acceleratorType,
-        quantity: String(values.resource.accelerator),
-      });
-    }
-
-    const optsEntries: { name: string; value: string }[] = [];
-    if (values.resource.shmem) {
-      optsEntries.push({ name: 'shmem', value: values.resource.shmem });
-    }
-
-    const clusterMode =
-      values.cluster_mode === 'single-node' ||
-      (values.cluster_mode === 'multi-node' && values.cluster_size === 1)
-        ? 'SINGLE_NODE'
-        : 'MULTI_NODE';
-
-    const extraMounts = resolveVFolderMounts(values.extraVFolderMounts).map(
-      (mount) => ({
-        vfolderId: mount.vfolderId,
-        mountDestination: mount.mountDestination,
-        ...(mount.subpath ? { subpath: mount.subpath } : {}),
-      }),
-    );
-
     const variant = runtimeVariantMap[values.runtimeVariantId];
     const variantName = variant?.name ?? '';
-    // `readsVfolderConfigFiles` (26.8.0+) drives whether this variant reads the
-    // vfolder config files (command / modelDefinition override). On pre-26.8.0
-    // managers the field is stripped → undefined, so fall back to the legacy
-    // `name === 'custom'` heuristic — NEVER `?? false` — to preserve behavior.
+    // `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
+    // undefined; fall back to `name === 'custom'`, never `?? false`.
     const readsVfolderConfigFiles =
       variant?.readsVfolderConfigFiles ?? variantName === 'custom';
+    const partsOptions = {
+      readsVfolderConfigFiles,
+      supportsCommandShell,
+      hideModelDefinitionPath,
+    };
+    const parts = buildCustomRevisionParts(values, partsOptions);
 
-    // Resolve the model folder's mount destination + subpath from the plain
-    // inputs beneath the folder selector (FR-3205). An empty destination falls
-    // back to the conventional `/models` model mount root.
-    const selectedModelFolderUuid = toLocalId(values.modelFolderId);
-    const modelMountDestination =
-      values.modelMountDestination?.trim() || '/models';
-    const modelMountSubpath = values.modelSubpath?.trim() || null;
-
-    // `environ` now carries ONLY the user's manual Environment Variables —
-    // runtime-variant preset values are no longer merged in here.
+    // `environ` carries only the user's Environment Variables; custom arguments
+    // travel in the runtime's extra-args env var, after anything set by hand.
     const environRecord: Record<string, string> = {};
     for (const { variable, value } of values.environ ?? []) {
       if (variable) environRecord[variable] = value;
     }
-    // Custom arguments travel in the runtime's extra-args env var, after
-    // anything the user put in that variable by hand.
     const extraArgsEnvName = readsVfolderConfigFiles
       ? undefined
       : getExtraArgsEnvName(variantName);
@@ -1658,179 +1654,150 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       ),
     ).map(([name, value]) => ({ name, value }));
 
-    // Health check is opt-in via the explicit checkbox (FR-3068), shown for
-    // every runtime variant and definition mode; blank fields are left to the
-    // manager's defaults. For non-command modes (non-custom runtimes and
-    // custom+file) we send a minimal modelDefinition override containing only
-    // the health check when enabled.
-    const healthCheckEnabled = !!values.enableHealthCheck;
-    const healthCheck = (() => {
-      const configuredFields = _.omitBy(
-        {
-          path: values.healthCheck?.path,
-          interval: values.healthCheck?.interval,
-          maxRetries: values.healthCheck?.maxRetries,
-          maxWaitTime: values.healthCheck?.maxWaitTime,
-          initialDelay: values.healthCheck?.initialDelay,
-          expectedStatusCode: values.healthCheck?.expectedStatusCode,
-        },
-        // Blank fields are omitted so the manager applies its defaults.
-        (v) => v === null || v === undefined || v === '',
-      );
-      // Always send the object so the server can seed defaults.
-      return healthCheckEnabled
-        ? { enable: true, ...configuredFields }
-        : { enable: false };
-    })();
-
-    // Runtime-variant preset values are their own list (kept out of `environ`),
-    // sent via `modelRuntimeConfig.runtimeVariantPresetValues`. Only collected
-    // for variants that do NOT read the vfolder config files.
+    // Preset values are their own list, kept out of `environ`.
     const runtimeVariantPresetValues = readsVfolderConfigFiles
       ? []
       : collectRuntimeVariantPresetValues(values.runtimeParams);
 
-    // Start Command (FR-3205): when the command/shell path is enabled (26.8.0+
-    // by client policy) send the user's raw command string in
-    // `command` plus a `shell` derived from the Execution mode (Shell →
-    // selected shell, Exec → null). On older managers fall back to the
-    // deprecated tokenized `startCommand`. Never send both — the backend
-    // prefers `command`.
-    const rawCommand = values.startCommand ?? '';
-    const commandServiceFields = supportsCommandShell
-      ? {
-          command: rawCommand,
-          shell: resolveCommandShell({
-            execution: values.execution,
-            shell: values.shell,
-          }),
-        }
-      : { startCommand: tokenizeShellCommand(rawCommand) };
-
-    // Pre-start actions from the form (FR-3205). Parse the JSON `args` string
-    // for each entry; fallback to `{}` on invalid JSON.
-    const preStartActions = (values.preStartActions ?? [])
-      .filter((a) => a.action)
-      .map((a) => ({
-        action: a.action,
-        args: (() => {
-          try {
-            return JSON.parse(a.args || '{}');
-          } catch {
-            return {};
-          }
-        })(),
-      }));
-
-    // Build the model definition from the service config fields. Custom
-    // variants (readsVfolderConfigFiles) expose command/port; all variants
-    // expose health check and pre-start actions. The definition is sent
-    // whenever any service field has data — not just when a command is typed.
-    const hasServiceConfig =
-      readsVfolderConfigFiles && (values.startCommand || values.port != null);
-    const hasHealthOrPreStart =
-      healthCheckEnabled || preStartActions.length > 0;
-
-    const modelDefinition = hasServiceConfig
-      ? {
-          models: [
-            {
-              name: 'model',
-              modelPath: modelMountDestination,
-              service: {
-                preStartActions,
-                ...commandServiceFields,
-                port: values.port ?? 8000,
-                healthCheck,
-              },
-            },
-          ],
-        }
-      : hasHealthOrPreStart
-        ? {
-            models: [
-              {
-                service: {
-                  healthCheck,
-                  ...(preStartActions.length > 0 ? { preStartActions } : {}),
-                },
-              },
-            ],
-          }
-        : null;
-
-    commitAdd({
-      variables: {
-        input: {
-          deploymentId: deployment?.entityId ?? '',
-          clusterConfig: {
-            mode: clusterMode,
-            size: values.cluster_size,
-          },
-          resourceConfig: {
-            resourceSlots: { entries: slotEntries },
-            resourceOpts:
-              optsEntries.length > 0 ? { entries: optsEntries } : null,
-          },
-          image: { id: decodedImageId },
-          modelRuntimeConfig: {
-            runtimeVariantId: values.runtimeVariantId,
-            environ:
-              environEntries.length > 0 ? { entries: environEntries } : null,
-            // Preset values are sent as their own field, keyed by preset id —
-            // NOT folded into `environ`.
-            runtimeVariantPresetValues:
-              runtimeVariantPresetValues.length > 0
-                ? runtimeVariantPresetValues
-                : null,
-          },
-          modelMountConfig: {
-            vfolderId: selectedModelFolderUuid,
-            mountDestination: modelMountDestination,
-            // Only variants that read the vfolder config files expose this
-            // field; anything left in the form store for the others is not
-            // theirs to send.
-            definitionPath: definitionPathToSubmit(values.definitionPath, {
-              readsVfolderConfigFiles,
-              isHidden: hideModelDefinitionPath,
-            }),
-            // `subpath` mounts a subfolder inside the model vfolder.
-            subpath: modelMountSubpath,
-          },
-          modelDefinition,
-          extraMounts: extraMounts.length > 0 ? extraMounts : null,
-          options: { autoActivate },
-        },
+    const input: AddRevisionInput = {
+      deploymentId: deployment?.entityId ?? '',
+      clusterConfig: {
+        mode: parts.clusterMode,
+        size: values.cluster_size,
       },
-      onCompleted: (response, errors) => {
-        if (errors && errors.length > 0) {
-          const err = errors[0];
-          const isInProgress = err?.message?.includes(
+      resourceConfig: {
+        resourceSlots: { entries: parts.slotEntries },
+        resourceOpts:
+          parts.optsEntries.length > 0 ? { entries: parts.optsEntries } : null,
+      },
+      image: { id: decodedImageId },
+      modelRuntimeConfig: {
+        runtimeVariantId: values.runtimeVariantId,
+        environ: environEntries.length > 0 ? { entries: environEntries } : null,
+        runtimeVariantPresetValues:
+          runtimeVariantPresetValues.length > 0
+            ? runtimeVariantPresetValues
+            : null,
+      },
+      modelMountConfig: {
+        vfolderId: parts.modelFolderId ?? '',
+        mountDestination: parts.modelMountDestination,
+        definitionPath: parts.definitionPath,
+        subpath: parts.modelMountSubpath,
+      },
+      modelDefinition: parts.modelDefinition,
+      extraMounts:
+        parts.extraMounts.length > 0
+          ? parts.extraMounts.map((mount) => ({
+              vfolderId: mount.vfolderId,
+              mountDestination: mount.mountDestination,
+              ...(mount.subpath ? { subpath: mount.subpath } : {}),
+            }))
+          : null,
+      options: { autoActivate },
+    };
+
+    if (!currentRevision) {
+      commitCustomInput(input);
+      return;
+    }
+
+    // Both sides go through the form conversion, so only real edits differ.
+    const presetLabels = presetLabelsOf(currentRevision);
+    const baseline = revisionToCustomFormValues(currentRevision);
+    const currentImage = toImageFullName(currentRevision.imageV2?.identity);
+    const isSameImage =
+      !!currentRevision.imageV2?.id &&
+      safeDecodeUuid(currentRevision.imageV2.id) === decodedImageId;
+    const baselineDiffInput = customFormToDiffInput(baseline.values, {
+      readsVfolderConfigFiles: baseline.readsVfolderConfigFiles,
+      supportsCommandShell,
+      hideModelDefinitionPath,
+      image: currentImage,
+      resourceGroupName: deployment?.metadata?.resourceGroupName,
+      runtimeVariantName: baseline.variantName,
+      modelFolderName: currentRevision.modelMountConfig?.vfolder?.name,
+      environ: (currentRevision.modelRuntimeConfig?.environ?.entries ?? []).map(
+        (entry) => ({ name: entry.name, value: entry.value }),
+      ),
+      presetValues:
+        currentRevision.modelRuntimeConfig?.runtimeVariantPresetValues ?? [],
+      presetLabels,
+    });
+    const submittedDiffInput = customFormToDiffInput(values, {
+      ...partsOptions,
+      image: isSameImage
+        ? currentImage
+        : manualImageName || values.environments?.version,
+      resourceGroupName: deployment?.metadata?.resourceGroupName,
+      runtimeVariantName: variantName,
+      modelFolderName:
+        (parts.modelFolderId && modelFolderNames[parts.modelFolderId]) ||
+        (parts.modelFolderId === currentRevision.modelMountConfig?.vfolderId
+          ? currentRevision.modelMountConfig?.vfolder?.name
+          : undefined),
+      environ: environEntries,
+      presetValues: runtimeVariantPresetValues,
+      presetLabels,
+    });
+    setPendingCustomSubmit({
+      input,
+      rows: diffRevisions(baselineDiffInput, submittedDiffInput),
+    });
+  };
+
+  // Preset id → label, from the runtime parameter section and the current revision.
+  const presetLabelsOf = (rev: RevisionPrefillData): Record<string, string> => {
+    const labels: Record<string, string> = {};
+    for (const entry of rev.modelRuntimeConfig?.runtimeVariantPresetValues ??
+      []) {
+      const label = entry.preset?.displayName || entry.preset?.name;
+      if (label) labels[entry.presetId] = label;
+    }
+    for (const group of runtimeParamGroupsRef.current ?? []) {
+      for (const param of group.params) {
+        labels[param.entityId] = param.displayName || param.name || param.key;
+      }
+    }
+    return labels;
+  };
+
+  const commitCustomInput = (input: AddRevisionInput) =>
+    new Promise<void>((resolve) => {
+      commitAdd({
+        variables: { input },
+        onCompleted: (response, errors) => {
+          resolve();
+          if (errors && errors.length > 0) {
+            const err = errors[0];
+            const isInProgress = err?.message?.includes(
+              'Another deployment is already in progress',
+            );
+            message.error(
+              isInProgress
+                ? t('deployment.AnotherDeploymentInProgress')
+                : (err?.message ?? t('general.ErrorOccurred')),
+            );
+            return;
+          }
+          setPendingCustomSubmit(null);
+          customForm.resetFields();
+          message.success(t('deployment.RevisionAdded'));
+          onRequestClose(true, response.addModelRevision?.revision);
+        },
+        onError: (err) => {
+          resolve();
+          const isInProgress = err.message?.includes(
             'Another deployment is already in progress',
           );
           message.error(
             isInProgress
               ? t('deployment.AnotherDeploymentInProgress')
-              : (err?.message ?? t('general.ErrorOccurred')),
+              : (err.message ?? t('general.ErrorOccurred')),
           );
-          return;
-        }
-        customForm.resetFields();
-        message.success(t('deployment.RevisionAdded'));
-        onRequestClose(true, response.addModelRevision?.revision);
-      },
-      onError: (err) => {
-        const isInProgress = err.message?.includes(
-          'Another deployment is already in progress',
-        );
-        message.error(
-          isInProgress
-            ? t('deployment.AnotherDeploymentInProgress')
-            : (err.message ?? t('general.ErrorOccurred')),
-        );
-      },
+        },
+      });
     });
-  };
 
   const handlePresetFinish = (values: PresetFormValues): void => {
     // Preset mode adds a revision to the current deployment using the
@@ -2491,6 +2458,18 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                       // A subpath belongs to the folder it was picked from.
                       customForm.setFieldValue('modelSubpath', undefined);
                     }}
+                    onResolve={({ resolved }) => {
+                      if (resolved.length === 0) return;
+                      setModelFolderNames((prev) => ({
+                        ...prev,
+                        ..._.fromPairs(
+                          resolved.map((folder) => [
+                            folder.entityId,
+                            folder.name,
+                          ]),
+                        ),
+                      }));
+                    }}
                   />
                 </BAIFormItem>
               </Suspense>
@@ -2866,6 +2845,29 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
         }}
       />
+      <BAIUnmountAfterClose>
+        <RevisionChangesConfirmModal
+          open={!!pendingCustomSubmit}
+          title={t('deployment.ReviewChanges')}
+          rows={pendingCustomSubmit?.rows ?? []}
+          leftTitle={t('deployment.CurrentRevision')}
+          rightTitle={t('deployment.NewRevision')}
+          description={
+            autoActivate
+              ? t('deployment.AddRevisionReviewDescription')
+              : t('deployment.AddRevisionReviewDescriptionWithoutApply')
+          }
+          rollsOut={autoActivate}
+          okText={t('deployment.AddRevision')}
+          confirmLoading={isAddInFlight}
+          onOk={() => {
+            if (pendingCustomSubmit) {
+              void commitCustomInput(pendingCustomSubmit.input);
+            }
+          }}
+          onCancel={() => setPendingCustomSubmit(null)}
+        />
+      </BAIUnmountAfterClose>
     </BAIModal>
   );
 };

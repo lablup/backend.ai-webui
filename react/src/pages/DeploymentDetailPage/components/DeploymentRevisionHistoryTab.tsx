@@ -2,7 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentRevisionCompareDrawer_revision$key } from '../../../__generated__/DeploymentRevisionCompareDrawer_revision.graphql';
 import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
+import { DeploymentRevisionHistoryTabApplyPairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabApplyPairQuery.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
   DeploymentRevisionHistoryTabListQuery,
@@ -21,8 +23,12 @@ import {
 } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { diffRevisions } from '../helper/revisionDiff';
 import DeploymentAddRevisionModal from './DeploymentAddRevisionModal';
-import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
+import DeploymentRevisionCompareDrawer, {
+  revisionCompareFragment,
+} from './DeploymentRevisionCompareDrawer';
+import RevisionChangesConfirmModal from './RevisionChangesConfirmModal';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
@@ -38,7 +44,6 @@ import {
   BAIGraphQLPropertyFilter,
   BAIId,
   BAINameActionCell,
-  BAIPopconfirm,
   BAIQuestionIconWithTooltip,
   BAISelectionLabel,
   BAITable,
@@ -189,6 +194,85 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   );
 };
 
+interface RevisionApplyChangesProps {
+  deploymentId: string;
+  currentRevisionId?: string | null;
+  target: RollbackTarget;
+  onApply: () => Promise<unknown>;
+  onCancel: () => void;
+}
+
+/** Apply's confirm step: what the target changes against the current revision. */
+const RevisionApplyChanges: React.FC<RevisionApplyChangesProps> = ({
+  deploymentId,
+  currentRevisionId,
+  target,
+  onApply,
+  onCancel,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const [isApplying, setIsApplying] = useState(false);
+  const fieldIds = _.compact([currentRevisionId, target.fieldId]);
+  const { deployment } =
+    useLazyLoadQuery<DeploymentRevisionHistoryTabApplyPairQuery>(
+      graphql`
+        query DeploymentRevisionHistoryTabApplyPairQuery(
+          $deploymentId: ID!
+          $filter: ModelRevisionFilter
+        ) {
+          deployment(id: $deploymentId) {
+            revisionHistory(filter: $filter, limit: 2) {
+              edges {
+                node {
+                  fieldId
+                  ...DeploymentRevisionCompareDrawer_revision
+                }
+              }
+            }
+          }
+        }
+      `,
+      { deploymentId, filter: { fieldId: { in: fieldIds } } },
+      { fetchPolicy: 'store-and-network' },
+    );
+  const revisions = filterOutNullAndUndefined(
+    _.map(deployment?.revisionHistory?.edges, 'node'),
+  );
+  const current = useFragment<DeploymentRevisionCompareDrawer_revision$key>(
+    revisionCompareFragment,
+    _.find(revisions, { fieldId: currentRevisionId ?? '' }) ?? null,
+  );
+  const next = useFragment<DeploymentRevisionCompareDrawer_revision$key>(
+    revisionCompareFragment,
+    _.find(revisions, { fieldId: target.fieldId }) ?? null,
+  );
+  return (
+    <RevisionChangesConfirmModal
+      open
+      title={t('deployment.ApplyRevision')}
+      description={t('deployment.ApplyRevisionReviewDescription', {
+        revisionNumber: target.revisionNumber,
+      })}
+      rows={diffRevisions(current, next)}
+      leftTitle={
+        current
+          ? `#${current.revisionNumber} (${t('deployment.Current')})`
+          : t('deployment.CurrentRevision')
+      }
+      rightTitle={`#${target.revisionNumber}`}
+      rollsOut
+      okText={t('deployment.Apply')}
+      confirmLoading={isApplying}
+      onOk={() => {
+        setIsApplying(true);
+        void onApply().finally(() => setIsApplying(false));
+      }}
+      onCancel={onCancel}
+    />
+  );
+};
+
 /**
  * Revision history tab for a model deployment detail page.
  *
@@ -230,6 +314,11 @@ const DeploymentRevisionHistoryTab: React.FC<
   const [selectedRevisions, setSelectedRevisions] = useState<RevisionNode[]>(
     [],
   );
+  // The revision whose Apply is waiting on its changes review.
+  const [applyTarget, setApplyTarget] = useState<{
+    revision: RollbackTarget;
+    closesDrawer: boolean;
+  } | null>(null);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.DeploymentRevisionHistoryTab',
@@ -604,19 +693,8 @@ const DeploymentRevisionHistoryTab: React.FC<
                 disabled: deployDisabledReason
                   ? { reason: deployDisabledReason }
                   : false,
-                popConfirm: {
-                  title: t('deployment.ApplyRevision'),
-                  description: t('deployment.ApplyConfirm', {
-                    revisionNumber: record.revisionNumber,
-                  }),
-                  okText: t('deployment.Apply'),
-                  cancelText: t('button.Cancel'),
-                  okButtonProps: {
-                    danger: true,
-                  },
-                  onConfirm: () => {
-                    void handleRollback(record);
-                  },
+                onClick: () => {
+                  setApplyTarget({ revision: record, closesDrawer: false });
                 },
               },
               {
@@ -857,35 +935,20 @@ const DeploymentRevisionHistoryTab: React.FC<
           extra={
             drawerRevision ? (
               <ButtonGroup label={t('general.Control')}>
-                {/* Render-prop form: a ButtonGroup member must be the button
-                    itself, and the element form wraps it in an anchor div. */}
-                <BAIPopconfirm
-                  title={t('deployment.ApplyRevision')}
-                  description={t('deployment.ApplyConfirm', {
-                    revisionNumber: drawerRevision.frgmt.revisionNumber,
-                  })}
-                  okText={t('deployment.Apply')}
-                  cancelText={t('button.Cancel')}
-                  isDanger
-                  onConfirm={async () => {
-                    const success = await handleRollback(drawerRevision.frgmt);
-                    if (success) setDrawerRevision(null);
-                  }}
-                >
-                  {(triggerProps) => (
-                    <Button
-                      {...triggerProps}
-                      // A disabled primary keeps its orange fill; a disabled secondary does not.
-                      variant={
-                        drawerApplyDisabledReason ? 'secondary' : 'primary'
-                      }
-                      icon={<CirclePlay size="1em" />}
-                      label={t('deployment.Apply')}
-                      isDisabled={!!drawerApplyDisabledReason}
-                      tooltip={drawerApplyDisabledReason}
-                    />
-                  )}
-                </BAIPopconfirm>
+                <Button
+                  // A disabled primary keeps its orange fill; a disabled secondary does not.
+                  variant={drawerApplyDisabledReason ? 'secondary' : 'primary'}
+                  icon={<CirclePlay size="1em" />}
+                  label={t('deployment.Apply')}
+                  isDisabled={!!drawerApplyDisabledReason}
+                  tooltip={drawerApplyDisabledReason}
+                  onClick={() =>
+                    setApplyTarget({
+                      revision: drawerRevision.frgmt,
+                      closesDrawer: true,
+                    })
+                  }
+                />
                 {/* TODO: "AddNewRevisionFromThis" is the only menu item.
                     Disable the entire button when stopped. When more items
                     are added, disable per-item instead. */}
@@ -1058,6 +1121,23 @@ const DeploymentRevisionHistoryTab: React.FC<
             />
           </Suspense>
         </ErrorBoundary>
+      ) : null}
+      {applyTarget ? (
+        <Suspense fallback={null}>
+          <RevisionApplyChanges
+            key={applyTarget.revision.id}
+            deploymentId={deploymentId}
+            currentRevisionId={currentRevisionId}
+            target={applyTarget.revision}
+            onApply={async () => {
+              const success = await handleRollback(applyTarget.revision);
+              if (!success) return;
+              if (applyTarget.closesDrawer) setDrawerRevision(null);
+              setApplyTarget(null);
+            }}
+            onCancel={() => setApplyTarget(null)}
+          />
+        </Suspense>
       ) : null}
       {/* Local Suspense around the lazily-mounted modal so its lazy form
           selects (preset / vfolder / runtime variant `useLazyLoadQuery`)
