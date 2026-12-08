@@ -8,10 +8,12 @@ import { Component, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const SCROLLBAR_SIZE = 15;
-const SEARCH_BAR_HEIGHT = 45;
 const ROW_HEIGHT = 19;
 const LINE_COUNT = 50;
 const CONTENT_HEIGHT = ROW_HEIGHT * (LINE_COUNT + 1);
+const LOG_TEXT = Array.from({ length: LINE_COUNT }, (_, i) => `line ${i}`).join(
+  '\n',
+);
 
 class CatchError extends Component<
   { onError: (error: Error) => void; children: ReactNode },
@@ -30,32 +32,23 @@ class CatchError extends Component<
 }
 
 const renderLogAtListHeight = async (listHeight: number) => {
-  const containerHeight = listHeight + SEARCH_BAR_HEIGHT;
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(
-    containerHeight,
+    listHeight,
   );
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
     800 - SCROLLBAR_SIZE,
   );
   vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(3000);
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-    height: containerHeight,
-    width: 800,
-  } as DOMRect);
 
   const onError = vi.fn();
-  const text = Array.from({ length: LINE_COUNT }, (_, i) => `line ${i}`).join(
-    '\n',
-  );
   render(
     <CatchError onError={onError}>
       <ScrollFollow
         startFollowing
         render={({ follow, onScroll }) => (
           <LazyLog
-            enableSearch
-            text={text}
+            text={LOG_TEXT}
             extraLines={1}
             follow={follow}
             onScroll={onScroll}
