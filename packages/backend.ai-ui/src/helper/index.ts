@@ -330,6 +330,7 @@ type KnownGlobalIdType =
   | 'UserNode'
   | 'ProjectNode'
   | 'ModelDeployment'
+  | 'ModelRevision'
   | 'ImageV2'
   | 'ContainerRegistryNode';
 

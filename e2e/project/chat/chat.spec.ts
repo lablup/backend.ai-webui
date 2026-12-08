@@ -155,7 +155,7 @@ test.describe('Basic Chat Flow', { tag: ['@chat', '@functional'] }, () => {
     await setupGraphQLMocks(page, {
       ChatPageQuery: () => chatPageQueryMockResponse(),
       ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-      DeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
+      MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
       DeploymentSelectValueQuery: (vars) =>
         deploymentSelectValueQueryMockResponse(vars.deploymentId),
       DeploymentTokenSelectQuery: (vars) =>
@@ -628,7 +628,7 @@ test.describe(
       await setupGraphQLMocks(page, {
         ChatPageQuery: () => chatPageQueryMockResponse(),
         ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-        DeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
+        MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
         DeploymentSelectValueQuery: (vars) =>
           deploymentSelectValueQueryMockResponse(vars.deploymentId),
         DeploymentTokenSelectQuery: (vars) =>
@@ -681,7 +681,7 @@ test.describe(
         ChatPageQuery: () => chatPageQueryMockResponse(),
         ChatCardQuery: (vars) =>
           chatCardQueryNullUrlMockResponse(vars.deploymentId),
-        DeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
+        MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
         // Same `deployment(id:)` record as ChatCardQuery: a valid URL here
         // would overwrite the mocked null URL in the Relay store.
         DeploymentSelectValueQuery: (vars) => {
@@ -739,7 +739,7 @@ test.describe(
       await setupGraphQLMocks(page, {
         ChatPageQuery: () => chatPageQueryMockResponse(),
         ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-        DeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
+        MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
         DeploymentSelectValueQuery: (vars) =>
           deploymentSelectValueQueryMockResponse(vars.deploymentId),
         DeploymentTokenSelectQuery: (vars) =>

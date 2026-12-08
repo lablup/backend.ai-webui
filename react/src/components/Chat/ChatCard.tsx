@@ -6,6 +6,7 @@ import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import PureChatHeader from './ChatHeader';
 import PureChatInput from './ChatInput';
 import ChatMessages from './ChatMessages';
@@ -20,6 +21,7 @@ import {
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
+import type { DeploymentSearchScope } from './ScopedDeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
@@ -53,6 +55,8 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // Astryx `Card` has no `title`/`styles` slots, so the header/body split below
 // is hand-composed; callers pass only `style`.
 interface ChatCardProps {
+  project: ProjectContextOrNull;
+  deploymentScope?: DeploymentSearchScope | null;
   style?: React.CSSProperties;
   chat: ChatData;
   onUpdateChat?: (partialChat: DeepPartial<ChatData>) => void;
@@ -186,6 +190,8 @@ function createBaseURL(
 }
 
 const PureChatCard: React.FC<ChatCardProps> = ({
+  project,
+  deploymentScope,
   chat,
   onUpdateChat,
   closable,
@@ -493,6 +499,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         }}
       >
         <ChatHeader
+          project={project}
+          deploymentScope={deploymentScope}
           // model
           models={models}
           modelId={modelId}
@@ -622,6 +630,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             basePath={chat.provider.basePath}
             token={effectiveApiKey}
             deploymentId={deploymentId}
+            currentProjectId={project?.id}
             loading={isPendingUpdate || isLoadingModels}
             hasNoDesiredReplicas={hasNoDesiredReplicas}
             onSubmit={(data) => {

@@ -32,6 +32,7 @@ import BAIImageWithFallback from './BAIImageWithFallback';
 import NumberWithUnit from './BAINumberWithUnit';
 import BAIText from './BAIText';
 import {
+  knownAcceleratorResourceSlotNames,
   ResourceSlotName,
   useBAIIconPath,
   useBAIResourceSlots,
@@ -197,7 +198,8 @@ const knownDeviceIcons = {
 
 // The Intel XPU plugin reports `gpu1`, which is the CUDA logo in the host icon
 // directory; any other icon the server names for the slot still wins.
-const INTEL_XPU_SLOTS = ['xpu.device', 'xpu.shares'];
+const INTEL_XPU_SLOTS: ReadonlyArray<string> =
+  knownAcceleratorResourceSlotNames.filter((name) => name.startsWith('xpu.'));
 const resolveDisplayIcon = (type: string, displayIcon?: string) =>
   INTEL_XPU_SLOTS.includes(type) && (!displayIcon || displayIcon === 'gpu1')
     ? 'intel'

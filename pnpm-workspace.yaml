@@ -18,8 +18,8 @@ catalog:
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
   # main may pin a canary; a stable webui tag pins a plain X.Y.Z release
   # (`scripts/ui-common-pin.mjs --check --release`, create-release).
-  "@lablup/ui-common": 0.2.1-canary-20261207045141-fa5ee770e
-  "@lablup/ui-common-cli": 0.2.1-canary-20261207045141-fa5ee770e
+  "@lablup/ui-common": 0.2.2-canary-20261208010518-26752c021
+  "@lablup/ui-common-cli": 0.2.2-canary-20261208010518-26752c021
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
   "@eslint/js": ^9.39.5
@@ -216,5 +216,6 @@ overrides:
   "e2e>zod": ^4.6.6 # GHSA-mrhx-c7xc-m3w5 (high)
 
 patchedDependencies:
+  "@melloware/react-logviewer@5.3.2": react/patches/@melloware__react-logviewer@5.3.2.patch
   portless@0.16.0: react/patches/portless@0.16.0.patch
   relay-runtime@20.1.1: react/patches/relay-runtime@20.1.1.patch
