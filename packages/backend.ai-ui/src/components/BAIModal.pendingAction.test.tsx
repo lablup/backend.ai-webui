@@ -121,7 +121,9 @@ describe('BAIModal close requests while OK is busy', () => {
     expect(cancel).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(cancel);
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: /close/i }));
+    const close = screen.getByRole('button', { name: /close/i });
+    expect(close).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(close);
   };
 
   it('ignores them while the onOk promise is pending', async () => {

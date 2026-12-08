@@ -395,7 +395,9 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     expect(cancel).toHaveAttribute('aria-disabled', 'true');
     await user.click(cancel);
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Close' }));
+    const closeIcon = screen.getByRole('button', { name: /Close$/ });
+    expect(closeIcon).toHaveAttribute('aria-disabled', 'true');
+    await user.click(closeIcon);
     expect(onRequestClose).not.toHaveBeenCalled();
   });
 

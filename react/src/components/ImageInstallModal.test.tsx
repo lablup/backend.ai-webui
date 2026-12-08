@@ -635,7 +635,9 @@ describe('ImageInstallModal in-flight behaviour while installing (FR-3415)', () 
       .closest('button');
     expect(cancelButton).toHaveAttribute('aria-disabled', 'true');
     expect(cancelButton).not.toHaveAttribute('aria-busy');
-    await user.click(screen.getByRole('button', { name: 'Close' }));
+    const closeIcon = screen.getByRole('button', { name: /Close$/ });
+    expect(closeIcon).toHaveAttribute('aria-disabled', 'true');
+    await user.click(closeIcon);
     await user.keyboard('{Escape}');
     expect(onRequestClose).not.toHaveBeenCalled();
 
