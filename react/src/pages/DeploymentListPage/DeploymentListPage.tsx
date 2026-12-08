@@ -320,36 +320,35 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
             columnOverrides,
             onColumnOverridesChange: setColumnOverrides,
           }}
-          // Mirror the column set the legacy `DeploymentList` (mode="user")
-          // exposed: drop admin-only keys (owner / projectId / domainName) and
-          // newly-introduced keys (replicas / currentRevisionId /
-          // preferredDomainName / strategyType), and restore the original
-          // default-visible set.
+          // Drop admin-only and newer keys, and order the rest by what a
+          // deployer checks first: status, endpoint, visibility (#11759).
           customizeColumns={(base) => {
             const allowedKeys = [
               'name',
-              'currentRevisionNumber',
               'status',
-              'labels',
+              'endpointUrl',
+              'openToPublic',
               'replicaSummary',
               'model',
+              'currentRevisionNumber',
               'createdAt',
+              'labels',
               'id',
-              'endpointUrl',
               'updatedAt',
-              'openToPublic',
               'resourceGroup',
             ];
             const defaultVisibleKeys = new Set([
               'name',
-              'currentRevisionNumber',
               'status',
+              'endpointUrl',
+              'openToPublic',
               'replicaSummary',
               'model',
+              'currentRevisionNumber',
               'createdAt',
             ]);
-            return base
-              .filter((col) => allowedKeys.includes(col.key as string))
+            return allowedKeys
+              .flatMap((key) => base.filter((col) => col.key === key))
               .map((col) => {
                 let next = col;
                 if (col.key === 'name') {
