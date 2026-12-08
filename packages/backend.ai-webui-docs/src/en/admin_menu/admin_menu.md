@@ -671,73 +671,111 @@ A Deployment Preset captures the defaults of a model deployment so that:
 - **End users** can pick a preset when deploying a model from the Data page (via the *Create New Deployment with Preset* flow) and skip filling in advanced fields manually.
 - **Operators** can ensure that production deployments use consistent resource allocations, runtimes, and visibility defaults across the organization.
 
-When a deployment is created from a preset, the preset's values pre-populate the deployment fields. Users can still review and adjust those fields before confirming the deployment.
+A deployment created from a preset uses the preset's values. To adjust them for one deployment, add a revision in **Advanced Mode** from the Deployments page, where the preset's values pre-fill the form (see [Using a preset when deploying a model](#using-a-preset-when-deploying-a-model)).
 
 Each preset stores the following deployment defaults:
 
-- **Basic Info**: Name, description, runtime variant, and image.
-- **Runtime Parameters**: Serving-framework parameters for vLLM or SGLang runtimes (not shown for the Custom runtime).
+- **Basic Info**: Name, description, and runtime variant.
+- **Image**: The container image to deploy, shown in `<canonicalName>@<architecture>` format.
+- **Runtime Parameters**: Serving-framework parameters for vLLM or SGLang runtimes (not shown for the Custom runtime). The parameters themselves are defined on the **Runtime Parameters** tab; see [Manage runtime parameters](#runtime-variant-presets).
 - **Resources**: Resource slots (CPU, memory, GPU), shared memory (SHM), and resource options.
 - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
-- **Model & Execution**: Startup command, bootstrap script, and environment variables.
-- **Model Definition** (optional): Model name, model path, service configuration (port, startup command, pre-start actions), Health Check, and metadata.
-- **Deployment**: Replica count, revision history limit, and the *Open to Public* visibility default.
+- **Execution**: Startup command, environment variables, and bootstrap script.
+- **Service Configuration**: Execution mode (Shell or Exec), shell, command, and port — stored for runtimes that read their configuration from the model folder, such as Custom.
+- **Deployment Defaults**: Replica count, revision history limit, and the *Open to Public* visibility default.
+- **Health Check**: Optional periodic health check, gated behind an *Enable Health Check* toggle.
+- **Pre-Start Actions**: Actions to run before the model service starts.
+- **Model Definition** (optional): The served model's name and path, plus optional metadata.
 
 <a id="managing-deployment-presets"></a>
 
 ### Managing deployment presets
 
-Only administrators can create, edit, or delete deployment presets. Administrators manage them from the **Deployment Presets** tab on the Admin Deployments page.
+Only administrators can create, edit, or delete deployment presets. Administrators manage them from the **Deployment Presets** tab on the Admin Deployments page (`/admin/deployments`).
 
 ![](../images/admin_deployment_preset_list.webp)
 
 The list view shows each preset with its key fields. From this list, administrators can:
 
 - Filter presets by name or runtime.
+- Click a label in the **Labels** column to filter the list to presets that carry the same label.
 - Open a preset's detail view to inspect its full configuration.
 - Create, edit, or delete a preset.
 
-The following columns are visible by default: **Name** (with inline edit and delete actions), **Runtime**, **Image** (displayed in `<canonicalName>@<architecture>` format and copyable), **Replicas**, **Created At**, and **Modified At**.
+The following columns are visible by default: **Name** (with inline edit and delete actions), **Runtime**, **Rank** (display ordering among presets of the same runtime; lower values appear first, and the column is sortable), **Image** (displayed in `<canonicalName>@<architecture>` format and copyable), **Replicas**, **Created At**, **Modified At**, and **Labels** (shown only when the server supports labels on deployment presets).
 
 Additional columns are hidden by default and can be shown using the column-settings gear button (⚙) at the right of the table header: **Description**, **Startup Command**, **Cluster**, **Strategy**, **Open to Public** (shown as a Public/Private tag), and **Revision History Limit**. Your column choices are persisted per browser across sessions.
 
 #### Create a deployment preset
 
-1. Click the **Create Preset** button at the top right of the preset list.
-2. Fill in the fields in the *Create Preset* dialog. The dialog is organized into the following cards, presented across two steps:
+1. Click the **Create Preset** button at the top right of the preset list. This opens the preset form at `/admin/deployments/deployment-presets/new`.
+2. Fill in the fields. The form is a three-step wizard — **Basic Info**, **Model & Execution**, and **Review** — with the step list on the right and **Previous** / **Next** navigation at the bottom. Use **Skip to Review** to jump straight to the last step.
+
+   The **Basic Info** step contains the following cards:
 
    - **Basic Info**:
-      * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`).
+      * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`). The name cannot contain whitespace.
       * **Description**: A short summary of the preset's intended use.
       * **Runtime** (required): The runtime variant (for example, vLLM, SGLang, or Custom).
       * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values.
+      * **Service Configuration** (appears when the selected runtime reads its configuration from the model folder, such as Custom): **Execution** (**Shell** or **Exec**), **Shell**, **Command** / **Command (argv)**, and **Port** — the same fields as the Add Revision modal, described in [Service configuration](#service-configuration) on the Deployments page. Leaving **Port** blank makes deployments created from this preset inherit the runtime variant's default port.
+      * **Health Check**: An **Enable Health Check** toggle, which is **off** by default. When you turn it on, the health check fields appear: Path, Interval, Max Retries, Max Wait Time, Expected Status Code, and Startup Grace Period. Each field is optional — a field left blank keeps its default value.
+      * **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** and **Args (JSON)**.
       * **Image** (required): The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`), which helps distinguish images by CPU architecture on mixed-architecture clusters.
-   - **Resources**: Resource slots (CPU, memory, GPU), shared memory, and resource options (key/value pairs).
-   - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
+   - **Resources**: Resource slots (CPU, memory, GPU), shared memory, resource options (key/value pairs), cluster mode, and cluster size. New presets default to **Single Node**. Selecting **Multi Node** shows the warning *"If multi-node is not configured on the cluster, sessions created from this preset will fail to start."* — the warning does not block saving, so choose Multi Node only when your cluster is set up for it.
    - **Deployment**:
       * **Replica Count** (required): Default number of replicas created from this preset.
       * **Revision History Limit**: Number of past revisions kept for each deployment created from this preset.
       * **Open to Public**: A checkbox controlling whether the endpoint of deployments created from this preset is reachable without an access token by default.
+
+   The **Model & Execution** step contains the following cards:
+
    - **Model & Execution**: **Startup Command**, bootstrap script, and environment variables. The Startup Command field shows a shell-syntax hint (`Shell syntax: /bin/bash -c "cmd1; cmd2"`) because the command is executed as `/bin/bash -c <command>`. This means you can use shell operators such as `;`, `|`, and `&&` directly in the field.
-   - **Model Definition** (optional): Enable the toggle to configure a structured model definition. When enabled:
-      * **Model Name** and **Model Path**: The model identifier and its location in the container.
-      * **Service Configuration**: Port, shell, startup command, and pre-start actions.
-      * **Health Check**: An **Enable Health Check** toggle, which is **off** by default. When the toggle is off, the health check fields are hidden. When you turn it on, the health check fields appear and become configurable: Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period.
-      * **Metadata**: Author, title, version, task, category, and other descriptive fields.
+   - **Model Definition** (optional): A switch in the card header turns the model definition on. When it is on, fill in **Model Name** and **Model Path** — both required — and, optionally, expand the **Metadata** section for the served model's title, author, version, license, description, task, category, architecture, framework, and labels.
 
    ![=800px](../images/deployment_preset_create_modal.webp)
 
-3. Click **Create Preset** to save. A success notification confirms the preset has been created.
+   ![=768px](../images/deployment_preset_service_configuration.webp)
+
+   :::note[Startup Command is not the Command]
+   **Startup Command** (Model & Execution card) prepares the environment before the model framework starts — installing packages, fetching assets, writing config files (for example, `pip install vllm`). **Command** (**Command (argv)** in Exec mode, in the Service Configuration fields) starts the model serving process itself (for example, `vllm serve /models --tp 2`). The placeholder text on each field shows an example of the right kind of command.
+   :::
+
+   :::note[Older managers]
+   On a manager that cannot store Service Configuration on its own, the **Service Configuration**, **Health Check**, and **Pre-Start Actions** fields appear inside the **Model Definition** card instead of on the Basic Info step, and are saved only when the model definition is turned on.
+   :::
+
+3. On the **Review** step, check the summary and click **Create** to save. A success notification confirms the preset has been created.
 
 :::tip
-If a required field is missing or invalid, the **Create Preset** button stays disabled until the error is resolved. Required fields show inline validation messages as you type.
+If a required field is missing or invalid, the **Create** button on the Review step stays disabled until the error is resolved. The Review card that contains the offending field is outlined in red with an error icon next to its **Edit** link, and the step it belongs to is marked as failed in the step list — so you can see which step to go back to even for a field on a step you have not visited. Required fields show inline validation messages as you type.
 :::
+
+<a id="preset-review-step"></a>
+
+#### The Review step
+
+The last step of the wizard is a read-only summary that mirrors every earlier step, grouped into the same cards you filled in. Each card has an **Edit** link that takes you back to the matching step and scrolls to that card.
+
+The **Basic Info** card summarizes, in the order the fields appear on step 1:
+
+- **Name**
+- **Description** (only when the preset has one)
+- **Runtime**: The runtime variant the preset uses, shown as its display name.
+- **Image**: In `<canonicalName>@<architecture>` format.
+- **Runtime Parameters** (only for a non-Custom runtime with configured values)
+- **Shell**, **Command**, and **Port**: The service configuration values, shown only for a runtime that reads its configuration from the model folder. **Shell** is omitted in Exec mode, because no shell is used then.
+- **Enable Health Check**, followed by the configured health check values when it is enabled.
+
+The remaining cards summarize **Resources** (resource slots, resource options, cluster mode, cluster size), **Deployment** (replica count, revision history limit, Open to Public), and **Model & Execution** (startup command, bootstrap script, environment variables, and the model definition when enabled).
+
+![=800px](../images/deployment_preset_review_step.webp)
 
 #### Edit a deployment preset
 
-1. From the preset list, open the action menu on the preset row (or open the preset's detail view) and select **Edit Preset**.
-2. The *Edit Preset* dialog opens with the preset's current values pre-filled. The available sections are identical to the *Create Preset* dialog.
-3. Adjust the fields as needed, then click **Edit Preset** to save your changes.
+1. From the preset list, click the edit button in the preset's **Name** cell.
+2. The preset form opens at `/admin/deployments/deployment-presets/{presetId}/edit` with the preset's current values pre-filled. The steps and cards are identical to the create flow.
+3. Adjust the fields as needed. On the **Review** step, confirm the summary — including the **Runtime** row — and click **Save** to store your changes.
 
 ![](../images/deployment_preset_edit_wizard.webp)
 
@@ -745,7 +783,7 @@ Editing a preset only changes the defaults for **future** deployments. Existing 
 
 #### Delete a deployment preset
 
-1. From the preset list (or the preset's detail view), open the action menu on the preset and select **Delete Preset**.
+1. From the preset list, click the delete button in the preset's **Name** cell.
 2. A typed-confirmation dialog appears asking you to type the preset's name to confirm. The **OK** button stays disabled until the typed value matches the preset name exactly.
 3. Type the preset's name, then click **OK** to confirm.
 
@@ -773,6 +811,71 @@ The **Deployment Preset Detail** view shows every field that the preset will app
 - When health check is disabled: the card shows **Disabled**.
 
 For advanced configuration, go to the Deployments page and create a new deployment manually. The revision-add modal offers two modes: **Preset Mode** (applies the preset directly) and **Advanced Mode**, where the deployment launcher opens pre-filled with the preset's values so you can review and adjust every field — image, runtime variant, resource group, resource slots, shared memory, resource options, cluster mode, cluster size, startup command, environment variables, replica count, revision history limit, and **Open to Public** visibility — before confirming. Editing a field in **Advanced Mode** does **not** modify the underlying preset; it only changes the values used for that one deployment.
+
+<a id="runtime-variant-presets"></a>
+
+### Manage runtime parameters
+
+The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the parameters that users can add in the **Runtime Parameters** section when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
+
+![](../images/runtime_variant_preset_list.webp)
+
+Above the table sit a property filter (**Name**, **Runtime**), a refresh button, and the **Create Parameter** button. The **Runtime** value is chosen from a dropdown of the runtimes defined on this server instead of being typed as an ID, and the resulting filter tag shows the runtime's name. The following columns are shown by default:
+
+- **Name**: The parameter's name. This column also carries the per-row edit and delete buttons.
+- **Runtime Variant (ID)**: The runtime the parameter belongs to, shown as the runtime's name followed by its ID in parentheses. The ID has a copy button next to it.
+- **Parameter Target**: How the value reaches the container — **Environment Variable** or **Command-line Argument**.
+- **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**.
+- **UI Type**: The control this parameter is rendered with in the deployment form — **Text Input**, **Number Input**, **Checkbox**, **Select**, or **Slider**. A control that this version of the WebUI does not recognize is shown as its stored value, and `-` means no control is configured. In the deployment form, a parameter whose configured control cannot render its value type falls back to a plain text input.
+- **Key**: The environment variable name or command-line argument the value is passed as.
+- **Default Value**: The value the runtime uses when the user leaves the parameter unchanged.
+- **Required**: Whether the parameter must be supplied when a revision is built from this runtime.
+- **Rank**: Display ordering among parameters of the same runtime. Lower values are shown first.
+- **Created At**: When the parameter was created.
+
+**Description**, **Category**, **Display Name**, and **Modified At** are hidden by default and can be shown with the column visibility gear button (⚙) at the right of the table header.
+
+#### Create or edit a runtime parameter
+
+Click **Create Parameter** above the table to open the **Create Parameter** modal, or the edit button on a row to open **Edit Parameter** with the current values pre-filled. The runtime variant of an existing parameter cannot be changed.
+
+![=720px](../images/deployment_create_parameter_modal.webp)
+
+The modal contains the following fields, in the order they appear:
+
+- **Runtime Variant**: The runtime this parameter belongs to. Required.
+- **Name**: A readable name for the parameter, for example `Tensor Parallel Size`. Required.
+- **Description**: What the parameter controls and how it affects inference behavior. Shown as the field's tooltip in the deployment form.
+- **Category**: The UI category used to group related parameters. In the deployment form, the category is shown as a tag next to the parameter in the **Runtime Parameters** search list. The field is free text; categories already in use are offered as suggestions.
+- **Display Name**: The human-readable label shown in place of the parameter name in the deployment form.
+- **Parameter Target**: **Environment Variable** or **Command-line Argument**. Required.
+- **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**. Required. Choose the value type before the **UI Type** below: changing it clears the selected control, because a control picked for the previous type may no longer be able to render the new one.
+- **UI Type**: The control used to render this parameter in the deployment form. Leave it empty to render the parameter as a plain text input. Only the controls that can render the selected **Value Type** can be chosen; the others are disabled. Choosing a type reveals its own settings:
+   * **Text Input** (String, Integer, Float): **Input Placeholder** — the hint text shown while the field is empty.
+   * **Number Input** (Integer, Float): **Minimum** and **Maximum**. A value outside the range is reported as a validation error on the deployment form.
+   * **Checkbox** (Boolean, Flag): No additional settings.
+   * **Select** (String): **Choices** — one **Value** / **Label** row per option. Click **Add Choice** to add a row and the trash button to remove one; at least one choice is required.
+   * **Slider** (Integer, Float): **Minimum** and **Maximum** (both required, and the maximum must be greater than the minimum) and **Step**, the increment the slider moves by (defaults to `1`).
+- **Key**: The environment variable name or command-line argument the value is passed as, for example `TENSOR_PARALLEL_SIZE`. Required.
+- **Default Value**: The value the runtime uses when the user leaves the parameter unchanged. It is shown as the field's placeholder in the deployment form rather than pre-filled, so a required parameter still asks for an explicit value.
+- **Requirement**: Select the **Required** checkbox to make users supply this parameter when they build a revision. A required parameter is already listed in the deployment form's **Runtime Parameters** section, marked with a red asterisk (*), and the form cannot be submitted until it has a value.
+- **Rank** *(edit only)*: Display ordering among parameters of the same runtime. Lower values are shown first.
+
+:::note
+A parameter that was stored with a control and a value type that do not fit each other — for example one created through the API — opens with a warning that the saved value type cannot be rendered by the saved UI type, and the offending field is marked with **The selected UI type cannot render this value type.** Change either half to resolve it before saving.
+
+On a server that does not offer the **UI Type** field, the pairing is enforced from the other side: the control already stored on the parameter restricts which **Value Type** entries you can choose.
+:::
+
+Click `Create` (or `Save` when editing) to store the parameter. A notification confirms that the runtime parameter has been created or updated, and the list refreshes.
+
+#### Delete a runtime parameter
+
+Click the delete button on the parameter row. A typed-confirmation dialog appears asking you to type the parameter's name; the **Delete** button stays disabled until the typed value matches exactly.
+
+:::danger
+Deleting a runtime parameter is **irreversible**. The parameter disappears from the **Runtime Parameters** section of every deployment form that uses this runtime variant.
+:::
 
 <a id="manage-resource-policy"></a>
 
