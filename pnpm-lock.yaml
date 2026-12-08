@@ -418,6 +418,7 @@ overrides:
   e2e>zod: ^4.6.6
 
 patchedDependencies:
+  '@melloware/react-logviewer@5.3.2': 55de1ba86c716cac12f25f8ca65cf90f654dca19cc5718de7fb4346244b4ecf0
   portless@0.16.0: 91ce12aa7bbef12bc8475c836bda5c8300829a8177012a5435c1ce75ce7bbf2b
   relay-runtime@20.1.1: cc791a2ea160bc7c87571401d2f1430d50527847c44039d45579a5bfa60effa6
 
@@ -1055,7 +1056,7 @@ importers:
         version: 0.2.2-canary-20261208010518-26752c021(@astryxdesign/cli@0.7.17(@astryxdesign/core@0.7.17(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.17-canary.g4493a3c(@astryxdesign/core@0.7.17(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@melloware/react-logviewer':
         specifier: ^5.3.2
-        version: 5.3.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 5.3.2(patch_hash=55de1ba86c716cac12f25f8ca65cf90f654dca19cc5718de7fb4346244b4ecf0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@microsoft/fetch-event-source':
         specifier: ^2.0.1
         version: 2.0.1
@@ -13535,7 +13536,7 @@ snapshots:
       '@types/react': 19.3.0
       react: 19.3.1
 
-  '@melloware/react-logviewer@5.3.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@melloware/react-logviewer@5.3.2(patch_hash=55de1ba86c716cac12f25f8ca65cf90f654dca19cc5718de7fb4346244b4ecf0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       hotkeys-js: 3.13.15
       mitt: 3.0.1
