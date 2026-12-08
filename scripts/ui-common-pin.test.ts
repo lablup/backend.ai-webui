@@ -7,11 +7,11 @@ import {
   isCanary,
   isExactVersion,
   isPreview,
+  pinNote,
   pinProblem,
   readLocal,
   readPins,
   releaseProblem,
-  sameBaseBuilds,
   upgradeFrom,
   upgradePlan,
   writeLocal,
@@ -158,7 +158,10 @@ describe("upgradeFrom", () => {
       "0.2.1-0",
     );
     expect(upgradeFrom("0.2.0-alpha.0.canary-20261203030622-22151b641")).toBe(
-      "0.2.0-0",
+      "0.2.0-alpha",
+    );
+    expect(upgradeFrom("0.2.0-rc.0.canary-20261203030622-22151b641")).toBe(
+      "0.2.0-rc",
     );
   });
 });
@@ -198,16 +201,26 @@ describe("upgradePlan", () => {
   });
 });
 
-describe("sameBaseBuilds", () => {
-  it("pairs builds of one base only", () => {
-    const preview = "0.2.0-alpha.22.pr-185-20261202052415-192303bac";
-    const canary = "0.2.0-alpha.22.canary-20261203000000-abcdef123";
-    expect(sameBaseBuilds(preview, canary)).toBe(true);
-    expect(sameBaseBuilds(canary, canary)).toBe(false);
-    expect(sameBaseBuilds(canary, "0.2.0-alpha.22")).toBe(false);
-    expect(
-      sameBaseBuilds(canary, "0.2.0-alpha.23.canary-20261203000000-abcdef123"),
-    ).toBe(false);
+describe("pinNote", () => {
+  const preview = "0.2.0-alpha.22.pr-185-20261202052415-192303bac";
+  const canary = "0.2.0-alpha.22.canary-20261203000000-abcdef123";
+  const later = "0.2.0-alpha.22.canary-20261208010518-26752c021";
+
+  it("warns when a preview is replaced by another build of its base", () => {
+    expect(pinNote(preview, canary)).toMatch(/lablup\/ui-common#185/);
+    expect(pinNote(preview, later)).toMatch(/lablup\/ui-common#185/);
+  });
+
+  it("stays quiet on a routine canary bump and warns on a step back", () => {
+    expect(pinNote(canary, later)).toBeNull();
+    expect(pinNote(later, canary)).toMatch(/built before/);
+  });
+
+  it("treats a build as leading to its release", () => {
+    expect(pinNote(canary, "0.2.0-alpha.22")).toBeNull();
+    expect(pinNote(canary, "0.2.0-alpha.21")).toMatch(/sorts before/);
+    expect(pinNote("0.2.0-alpha.22", "0.2.0-alpha.21")).toMatch(/sorts before/);
+    expect(pinNote("0.2.0-alpha.21", canary)).toBeNull();
   });
 });
 

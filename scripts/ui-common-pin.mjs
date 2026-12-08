@@ -116,20 +116,26 @@ export function writeLocal(text, specs) {
 }
 
 // `0.2.0-alpha.19.pr-78-…` on a prerelease base, `0.2.1-pr-78-…` on a plain one.
-// Groups: base, separator, `pr-<n>`'s n (none for a canary), commit.
 const BUILD = /^(.+?)([.-])(?:canary|pr-(\d+))-\d{14}-([0-9a-f]+)$/;
+
+/** A canary or preview build's parts, or null for anything else. */
+export function parseBuild(spec) {
+  const m = BUILD.exec(spec);
+  if (!m) return null;
+  return { base: m[1], separator: m[2], pr: m[3] ?? null, commit: m[4] };
+}
 
 export function isExactVersion(spec) {
   return /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(spec);
 }
 
 export function isPreview(spec) {
-  return BUILD.exec(spec)?.[3] !== undefined;
+  return !!parseBuild(spec)?.pr;
 }
 
 export function isCanary(spec) {
-  const build = BUILD.exec(spec);
-  return !!build && build[3] === undefined;
+  const build = parseBuild(spec);
+  return !!build && !build.pr;
 }
 
 /** Why a pin must not merge, or null when it may. */
@@ -137,8 +143,9 @@ export function pinProblem(spec) {
   if (/^(file|link):/.test(spec)) {
     return `${spec} is a local build of a ui-common checkout`;
   }
-  if (isPreview(spec)) {
-    return `${spec} is the preview of lablup/ui-common#${BUILD.exec(spec)[3]}, which may not have merged`;
+  const build = parseBuild(spec);
+  if (build?.pr) {
+    return `${spec} is the preview of lablup/ui-common#${build.pr}, which may not have merged`;
   }
   if (!isExactVersion(spec)) {
     return `${spec} is not an exact version`;
@@ -150,8 +157,9 @@ export function pinProblem(spec) {
 export function releaseProblem(spec) {
   const problem = pinProblem(spec);
   if (problem) return problem;
-  if (isCanary(spec)) {
-    return `${spec} is a canary of lablup/ui-common@${BUILD.exec(spec)[4]}, not a release`;
+  const build = parseBuild(spec);
+  if (build) {
+    return `${spec} is a canary of lablup/ui-common@${build.commit}, not a release`;
   }
   if (!/^\d+\.\d+\.\d+$/.test(spec)) {
     return `${spec} is a prerelease, not a plain X.Y.Z release`;
@@ -162,20 +170,22 @@ export function releaseProblem(spec) {
 /**
  * The version `ui-common upgrade --from` (exclusive) starts after for a pin. A
  * build counts as just below the release it leads to, so the steps keyed at that
- * release run again (steps are idempotent): a plain-base build leads to its base
- * (`0.2.1-pr-…` → `0.2.1-0`), a prerelease-base one was cut after a prepare PR
- * bumped to its base (`0.2.0-alpha.22.canary-…` → `0.2.0-alpha.21`).
+ * release run again (registry steps are idempotent): a plain-base build leads to
+ * its base (`0.2.1-pr-…` → `0.2.1-0`), a prerelease-base one was cut after a
+ * prepare PR bumped to its base (`0.2.0-alpha.22.canary-…` → `0.2.0-alpha.21`).
  */
 export function upgradeFrom(spec) {
-  const build = BUILD.exec(spec);
+  const build = parseBuild(spec);
   if (!build) return spec;
-  const [, base, separator] = build;
-  const [core, pre] = base.split(/-(.*)/s);
-  if (separator === "-" || !pre) return `${core}-0`;
+  const [core, pre] = build.base.split(/-(.*)/s);
+  if (build.separator === "-" || !pre) return `${core}-0`;
   const ids = pre.split(".");
   const last = ids.at(-1);
-  if (!/^\d+$/.test(last) || Number(last) === 0) return `${core}-0`;
-  return `${core}-${[...ids.slice(0, -1), Number(last) - 1].join(".")}`;
+  if (/^\d+$/.test(last) && Number(last) > 0) {
+    return `${core}-${[...ids.slice(0, -1), Number(last) - 1].join(".")}`;
+  }
+  // `rc.0` → `rc`, which sorts just below it.
+  return ids.length > 1 ? `${core}-${ids.slice(0, -1).join(".")}` : `${core}-0`;
 }
 
 /**
@@ -199,11 +209,28 @@ export function upgradePlan(oldSpec, newSpec) {
   return { from, reason: null };
 }
 
-/** Two builds of one base: neither is known to carry the other's change. */
-export function sameBaseBuilds(a, b) {
-  const x = BUILD.exec(a);
-  const y = BUILD.exec(b);
-  return !!x && !!y && a !== b && x[1] === y[1];
+/**
+ * The warning a move from `oldSpec` to `newSpec` deserves, or null. A preview
+ * replaced by another build of its base may lack the preview's change whatever
+ * their build times; otherwise the warning is for a move backwards, where a
+ * build stands just below the release it leads to (`upgradeFrom`).
+ */
+export function pinNote(oldSpec, newSpec) {
+  if (newSpec === oldSpec || !isExactVersion(oldSpec)) return null;
+  const before = parseBuild(oldSpec);
+  const after = parseBuild(newSpec);
+  if (before && after && before.base === after.base) {
+    if (before.pr && after.pr !== before.pr) {
+      return `${newSpec} is not the preview of lablup/ui-common#${before.pr}; make sure it carries that change.`;
+    }
+    // Same label: the build time orders them.
+    return compareVersions(newSpec, oldSpec) < 0
+      ? `${newSpec} was built before ${oldSpec}; make sure it carries every change the old pin had.`
+      : null;
+  }
+  return compareVersions(newSpec, upgradeFrom(oldSpec)) <= 0
+    ? `${newSpec} sorts before ${oldSpec}; make sure it carries every change the old pin had.`
+    : null;
 }
 
 /** semver precedence, enough for ui-common's versions. */
@@ -363,18 +390,8 @@ function pin(target, dir) {
     const specs = resolveRegistry(target);
     writeFileSync(WORKSPACE, writeLocal(writePins(before, specs), null));
     console.log(`ui-common: ${oldSpec} → ${specs[0]}`);
-    if (sameBaseBuilds(specs[0], oldSpec)) {
-      console.log(
-        `Note: ${specs[0]} and ${oldSpec} are builds of one version; make sure ${specs[0]} carries every change the old pin had.`,
-      );
-    } else if (
-      isExactVersion(oldSpec) &&
-      compareVersions(specs[0], oldSpec) < 0
-    ) {
-      console.log(
-        `Note: ${specs[0]} sorts before ${oldSpec}; make sure it carries every change the old pin had.`,
-      );
-    }
+    const note = pinNote(oldSpec, specs[0]);
+    if (note) console.log(`Note: ${note}`);
     run("pnpm", ["install"]);
     const { from, reason } = upgradePlan(oldSpec, specs[0]);
     if (!from) {
