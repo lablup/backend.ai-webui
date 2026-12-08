@@ -1,4 +1,13 @@
+import useBAILogger from '../hooks/useBAILogger';
 import React, { useState, useEffect } from 'react';
+
+const getElementTypeName = (type: unknown): string => {
+  if (typeof type === 'string') return type;
+  // Suspense, Fragment and friends are symbols (`react.suspense`).
+  if (typeof type === 'symbol') return type.description ?? 'Unknown';
+  const named = (type ?? {}) as { displayName?: string; name?: string };
+  return named.displayName || named.name || 'Unknown';
+};
 
 export interface BAIUnmountAfterCloseChildProps {
   open?: boolean;
@@ -25,8 +34,23 @@ interface BAIUnmountModalAfterCloseProps {
 const BAIUnmountAfterClose: React.FC<BAIUnmountModalAfterCloseProps> = ({
   children,
 }) => {
+  'use memo';
+  const { logger } = useBAILogger();
   const childElement = React.Children.only(children);
   const isOpen = childElement.props.open ?? childElement.props.isOpen;
+
+  // JSX children are typed as `ReactElement<any>`, so the child type cannot
+  // enforce this; a wrapper between this and the modal would never mount it.
+  const hasOpenProp =
+    'open' in childElement.props || 'isOpen' in childElement.props;
+  const childName = getElementTypeName(childElement.type);
+  useEffect(() => {
+    if (!hasOpenProp) {
+      logger.error(
+        `BAIUnmountAfterClose: its direct child <${childName}> has neither an \`open\` nor an \`isOpen\` prop, so it is never rendered. Put the modal or drawer itself directly inside BAIUnmountAfterClose.`,
+      );
+    }
+  }, [hasOpenProp, childName, logger]);
 
   // Initialized from `isOpen` so a child that mounts open is not unmounted
   // before its effect runs.
