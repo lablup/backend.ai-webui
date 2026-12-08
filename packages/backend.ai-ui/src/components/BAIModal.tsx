@@ -262,6 +262,7 @@ export interface BAIModalProps extends Omit<
    * footer plus the `OkBtn` / `CancelBtn` components.
    */
   footer?: React.ReactNode | BAIModalFooterRender;
+  /** A returned promise keeps OK loading and blocks closing until it settles. */
   onOk?: (e: React.MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
   okText?: React.ReactNode;
   cancelText?: React.ReactNode;
@@ -269,7 +270,7 @@ export interface BAIModalProps extends Omit<
     'primary' | 'danger' | 'default' | 'dashed' | 'link' | 'text' | 'ghost';
   okButtonProps?: BAIModalActionButtonProps;
   cancelButtonProps?: BAIModalActionButtonProps;
-  /** Puts the OK button into its loading state. */
+  /** Puts the OK button into its loading state and blocks closing. */
   confirmLoading?: boolean;
 
   /* ------------------------------------------------------------- dismissal */

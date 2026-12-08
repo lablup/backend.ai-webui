@@ -182,13 +182,13 @@ export const docs = {
       name: 'okButtonProps',
       type: 'BAIModalActionButtonProps',
       description:
-        'Applied to the OK button: danger, disabled, loading, block, icon, htmlType, form, style, className and data-testid are honoured. loading shows the spinner without blocking close.',
+        'Applied to the OK button: type, danger, disabled, loading, block, icon, htmlType, form, style, className and data-testid are honoured. loading must be true (the delay form is ignored) and shows the spinner without blocking close.',
     },
     {
       name: 'cancelButtonProps',
       type: 'BAIModalActionButtonProps',
       description:
-        'Applied to the Cancel button: danger, disabled, loading, icon, style and className are honoured.',
+        'Applied to the Cancel button: type, danger, disabled, loading, icon, style and className are honoured. loading must be true.',
     },
     {
       name: 'confirmLoading',
