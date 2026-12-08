@@ -3822,6 +3822,7 @@
     "DescWarboySupport": "Gunakan sokongan Furiosa Warboy",
     "EnterpriseFeatures": "Ciri Perusahaan",
     "EnvConfigWillDisappear": "Mana -mana pemboleh ubah dan nilai persekitaran yang tidak disimpan akan hilang.",
+    "FailedToLoadResourceSlots": "Tidak dapat memuatkan slot sumber. Tetapan pemecut di bawah mungkin tidak mencerminkan pemasangan ini.",
     "FailedToSaveSettings": "Gagal menyimpan tetapan.",
     "FifoOnly": "Pada masa ini, perubahan hanya dapat dilakukan ketika penjadual adalah FIFO.",
     "FractionalGPU": "GPU pecahan",

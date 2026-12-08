@@ -3824,6 +3824,7 @@
     "DescWarboySupport": "Sử dụng hỗ trợ Furiosa Warboy",
     "EnterpriseFeatures": "Tính năng doanh nghiệp",
     "EnvConfigWillDisappear": "Bất kỳ biến môi trường chưa được lưu và giá trị sẽ biến mất.",
+    "FailedToLoadResourceSlots": "Không thể tải các khe tài nguyên. Cài đặt bộ tăng tốc bên dưới có thể không phản ánh bản cài đặt này.",
     "FailedToSaveSettings": "Không thể lưu cài đặt.",
     "FifoOnly": "Hiện tại, các thay đổi chỉ có thể thực hiện được khi bộ lập lịch là FIFO.",
     "FractionalGPU": "GPU phân số",
