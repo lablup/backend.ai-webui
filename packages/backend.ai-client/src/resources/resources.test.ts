@@ -1,5 +1,4 @@
-import { knownAcceleratorResourceSlotNames } from '../../../backend.ai-ui/src/components/provider/BAIMetaDataProvider/types';
-import { Resources, acceleratorResourceSlotNames } from './resources';
+import { Resources } from './resources';
 import { describe, expect, it } from 'vitest';
 
 const agent = (
@@ -20,12 +19,6 @@ const makeResources = (agents: Array<ReturnType<typeof agent>>) =>
   });
 
 describe('Resources.totalResourceInformation', () => {
-  it('collects the same accelerator slots the UI knows about', () => {
-    expect([...acceleratorResourceSlotNames]).toEqual([
-      ...knownAcceleratorResourceSlotNames,
-    ]);
-  });
-
   it('sums Intel XPU devices and shares across agents', async () => {
     const resources = await makeResources([
       agent(

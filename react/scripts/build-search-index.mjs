@@ -632,10 +632,18 @@ function resolveArrayArg(sf, arg) {
   return null;
 }
 
-/** `rows` / `rows.map(fn)` / `rows.filter(fn)` -> the same-file `const rows = [...]`. */
+/**
+ * `rows` / `rows.map(fn)` -> the same-file `const rows = [...]`. Not `.filter`:
+ * it may drop rows at runtime, and an indexed row that never renders is a dead link.
+ */
 function localArrayOf(sf, node) {
   let n = node;
-  while (n && ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression))
+  if (
+    n &&
+    ts.isCallExpression(n) &&
+    ts.isPropertyAccessExpression(n.expression) &&
+    n.expression.name.text === 'map'
+  )
     n = n.expression.expression;
   return n && ts.isIdentifier(n) ? findArrayDecl(sf, n.text) : null;
 }

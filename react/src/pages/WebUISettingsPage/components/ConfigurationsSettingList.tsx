@@ -20,7 +20,7 @@ import {
   type KnownAcceleratorResourceSlotName,
 } from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
-import { Fragment, useEffect, useEffectEvent, useState } from 'react';
+import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type SchedulerType = 'fifo' | 'lifo' | 'drf' | 'fair-share';
@@ -149,8 +149,11 @@ const ConfigurationsSettingList = () => {
     updateResourceSlots();
   });
 
+  // StrictMode runs mount effects twice; load once so a failure is reported once.
+  const hasLoadedRef = useRef(false);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount-only settings fetch; setState only runs in the async response callbacks
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
     loadSettings();
   }, []);
 
