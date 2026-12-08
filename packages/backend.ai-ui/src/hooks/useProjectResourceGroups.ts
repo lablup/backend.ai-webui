@@ -1,3 +1,4 @@
+import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useBAISignedRequestWithPromise } from './useBAISignedRequestWithPromise';
 import * as _ from 'lodash-es';
@@ -65,8 +66,8 @@ interface UseProjectResourceGroupsOptions {
    */
   includeSFTPResourceGroups?: boolean;
   /**
-   * Id of `projectName`, sent instead of the name when given, so a superadmin
-   * can list the groups of a project of another domain.
+   * Id of `projectName`, sent instead of the name when the manager takes it,
+   * so a superadmin can list the groups of a project of another domain.
    */
   projectId?: string | null;
 }
@@ -120,7 +121,11 @@ export const useProjectResourceGroups = (
 ) => {
   'use memo';
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
-  const projectId = options?.projectId || undefined;
+  const baiClient = useConnectedBAIClient();
+  const projectId =
+    options?.projectId && baiClient.isManagerVersionCompatibleWith('26.10.0a16')
+      ? options.projectId
+      : undefined;
 
   const { data } = useSuspenseTanQuery<ProjectResourceGroupsQueryResult>({
     queryKey: ['ResourceGroupSelectQuery', projectName, projectId],

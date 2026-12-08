@@ -135,12 +135,12 @@ const meta: Meta<typeof BAIProjectResourceGroupSelect> = {
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | \`projectName\` | \`string\` | **required** | Project name to fetch resource groups for |
-| \`projectId\` | \`string or null\` | - | Project id; sent instead of the name when given |
+| \`projectId\` | \`string or null\` | - | Project id; sent instead of the name on manager 26.10.0a16+ |
 | \`autoSelectDefault\` | \`boolean\` | \`false\` | Auto-select 'default' or first resource group |
 | \`filter\` | \`(name: string) => boolean\` | - | Custom filter function for resource groups |
 
 ## Features
-- Fetches scaling groups from \`/scaling-groups?group={projectName}\` (\`?project_id={projectId}\` when \`projectId\` is given)
+- Fetches scaling groups from \`/scaling-groups?group={projectName}\` (\`?project_id={projectId}\` on manager 26.10.0a16+ when \`projectId\` is given)
 - Fetches volume info from \`/folders/_/hosts\`
 - Automatically filters out SFTP-only resource groups
 - Auto-selection with \`autoSelectDefault\` prop

@@ -71,6 +71,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
 
   const handleClick = async () => {
     if (!chosenProject || !chosenResourceGroup) return;
+    const installProjectName = chosenProject.name;
     const installResourceGroup = chosenResourceGroup;
 
     setIsInstalling(true);
@@ -98,7 +99,13 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           ) ?? '320m'; // 320m = 256m + 64m
 
         const imageResource: SessionResources = {
-          project_id: chosenProject.id,
+          // The manager refuses a request that names the project both ways.
+          ...(baiClient.isManagerVersionCompatibleWith('26.10.0a16')
+            ? { project_id: chosenProject.id }
+            : {
+                group_name: installProjectName,
+                domain: baiClient._config.domainName,
+              }),
           type: 'batch',
           cluster_mode: 'single-node',
           cluster_size: 1,

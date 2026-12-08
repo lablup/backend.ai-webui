@@ -130,7 +130,7 @@ vi.mock('../hooks/useRouteScope', async (importOriginal) => {
 });
 
 // Decoy ambient project: the button must never target it. If it did, the
-// `project_id` assertion below would surface `ambient-project-id`.
+// `group_name` assertion below would surface `ambient-project-name`.
 vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useCurrentProject')>();
@@ -336,8 +336,7 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const resources = mockCreateIfNotExists.mock.calls[0][2];
     // The session is created in exactly the passed project, on the
     // per-project SFTP scaling group.
-    expect(resources.project_id).toBe('passed-project-id');
-    expect(resources).not.toHaveProperty('group_name');
+    expect(resources.group_name).toBe('passed-project-name');
     expect(resources.config.scaling_group).toBe('project-sftp-rg');
   });
 

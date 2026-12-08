@@ -184,7 +184,9 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
   const [resourceGroupsResult, vhostInfoResult] = await Promise.allSettled([
     client.scalingGroup.list(
       currentProject.name,
-      currentProject.id,
+      client.isManagerVersionCompatibleWith('26.10.0a16')
+        ? currentProject.id
+        : undefined,
     ) as Promise<ScalingGroupsResponse>,
     client.vfolder.list_hosts(currentProject.id) as Promise<VHostInfo>,
   ]);

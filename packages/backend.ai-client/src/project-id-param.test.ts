@@ -24,14 +24,6 @@ describe('naming the project by project_id', () => {
     expect(lastCall()?.[1]).toBe('/scaling-groups?group=p');
   });
 
-  it('asks the app proxy version of a resource group by project_id', async () => {
-    const { client, lastCall } = makeClient();
-    await client.scalingGroup.getWsproxyVersion('rg', 'p-1');
-    expect(lastCall()?.[1]).toBe(
-      '/scaling-groups/rg/wsproxy-version?project_id=p-1',
-    );
-  });
-
   it('forwards project_id to create-from-template', async () => {
     const { client, lastCall } = makeClient();
     await client.createSessionFromTemplate('tpl', null, 'sess', {

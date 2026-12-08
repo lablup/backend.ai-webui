@@ -122,7 +122,7 @@ type SessionLauncherFormData = Omit<
 export interface SessionResources {
   group_name?: string;
   domain?: string;
-  /** Sent instead of `group_name` / `domain`. */
+  /** Sent instead of `group_name` / `domain` when the manager takes it. */
   project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';

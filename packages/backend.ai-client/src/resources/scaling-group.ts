@@ -34,6 +34,7 @@ export class ScalingGroup {
   /**
    * @param {string} group - Project (group) name in the caller's domain
    * @param {string} projectId - Project id, sent instead of `group` when given
+   *   (manager 26.10.0a16+; the caller checks the version)
    */
   async list(group = 'default', projectId?: string): Promise<any> {
     const params = projectId ? { project_id: projectId } : { group };
@@ -47,10 +48,10 @@ export class ScalingGroup {
    * (NEW) manager version 21.09.
    *
    * @param {string} scalingGroup - Scaling group name
-   * @param {string} projectId - Project id
+   * @param {string} groupId - Project (group) ID
    */
-  async getWsproxyVersion(scalingGroup, projectId): Promise<any> {
-    const url = `/scaling-groups/${scalingGroup}/wsproxy-version?${new URLSearchParams({ project_id: projectId }).toString()}`;
+  async getWsproxyVersion(scalingGroup, groupId): Promise<any> {
+    const url = `/scaling-groups/${scalingGroup}/wsproxy-version?${new URLSearchParams({ group: groupId }).toString()}`;
     const rqst = this.client.newSignedRequest('GET', url, null, null);
     return this.client._wrapWithPromise(rqst);
   }

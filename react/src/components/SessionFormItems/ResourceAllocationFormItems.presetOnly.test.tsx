@@ -52,6 +52,7 @@ vi.mock('../../hooks', async (importOriginal) => {
     useSuspendedBackendaiClient: () => ({
       _config: {},
       resourcePreset: { check: vi.fn().mockResolvedValue(null) },
+      isManagerVersionCompatibleWith: () => false,
     }),
   };
 });
