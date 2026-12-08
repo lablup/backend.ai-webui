@@ -12,7 +12,11 @@ import OverlayNetworkSettingModal from './OverlayNetworkSettingModal';
 import SchedulerSettingModal from './SchedulerSettingModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { BAIUnmountAfterClose, useToggle } from 'backend.ai-ui';
+import {
+  BAIUnmountAfterClose,
+  useToggle,
+  type KnownAcceleratorResourceSlotName,
+} from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +47,8 @@ const defaultConfigurationsSettings: BAIConfigurationsSetting = {
   warboy: false,
   rngd: false,
   hyperaccel_lpu: false,
+  xpu_gpu: false,
+  xpu_fgpu: false,
   schedulerType: 'fifo',
   scheduler: {
     num_retries_to_skip: '0',
@@ -67,13 +73,16 @@ interface BAIConfigurationsSetting {
   warboy: boolean;
   rngd: boolean;
   hyperaccel_lpu: boolean;
+  xpu_gpu: boolean;
+  xpu_fgpu: boolean;
   network: NetworkOptions;
   [key: string]: any;
 }
 
-const resourcesSlots: {
-  [key: string]: keyof BAIConfigurationsSetting;
-} = {
+const resourcesSlots: Record<
+  KnownAcceleratorResourceSlotName,
+  keyof BAIConfigurationsSetting
+> = {
   'cuda.device': 'cuda_gpu',
   'cuda.shares': 'cuda_fgpu',
   'rocm.device': 'rocm_gpu',
@@ -83,10 +92,13 @@ const resourcesSlots: {
   'atom-plus.device': 'atom_plus',
   'atom-max.device': 'atom_max',
   'rebel100.device': 'rebel100',
+  'gaudi2.device': 'gaudi2',
   'warboy.device': 'warboy',
   'rngd.device': 'rngd',
   'hyperaccel-lpu.device': 'hyperaccel_lpu',
   'tt-n300.device': 'tt_n300',
+  'xpu.device': 'xpu_gpu',
+  'xpu.shares': 'xpu_fgpu',
 };
 
 const ConfigurationsSettingList = () => {
@@ -138,9 +150,9 @@ const ConfigurationsSettingList = () => {
       setOptions((prev) => ({
         ...prev,
         ...Object.fromEntries(
-          Object.keys(resourcesSlots).map((key) => [
-            resourcesSlots[key],
-            key in response,
+          Object.entries(resourcesSlots).map(([slotName, settingKey]) => [
+            settingKey,
+            slotName in response,
           ]),
         ),
       }));
@@ -460,6 +472,24 @@ const ConfigurationsSettingList = () => {
           ),
           value: options.hyperaccel_lpu,
           defaultValue: defaultConfigurationsSettings.hyperaccel_lpu,
+          checkboxProps: {
+            disabled: true,
+          },
+        },
+        {
+          type: 'checkbox',
+          title: t('settings.IntelXPUSupport'),
+          description: (
+            <>
+              {t('settings.DescIntelXPUSupport')}
+              <br />
+              {t('settings.RequireIntelXPUPlugin')}
+            </>
+          ),
+          value: options.xpu_gpu || options.xpu_fgpu,
+          defaultValue:
+            defaultConfigurationsSettings.xpu_gpu ||
+            defaultConfigurationsSettings.xpu_fgpu,
           checkboxProps: {
             disabled: true,
           },
