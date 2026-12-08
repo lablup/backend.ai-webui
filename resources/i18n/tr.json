@@ -1576,6 +1576,7 @@
     "Resources": "Kaynaklar",
     "Result": "Sonuç",
     "ReviewChanges": "Değişiklikleri İncele",
+    "ReviewNoChanges": "Geçerli revizyondan farklı bir ayar yok.",
     "Revision": "Revizyon",
     "RevisionAdded": "Revizyon eklendi.",
     "RevisionDetail": "Revision Detayı",

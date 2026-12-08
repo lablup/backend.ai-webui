@@ -68,7 +68,7 @@ const RevisionChangesConfirmModal: React.FC<
           ) : null}
         </BAIFlex>
         {changedRows.length === 0 ? (
-          <Text color="secondary">{t('deployment.CompareNoDifferences')}</Text>
+          <Text color="secondary">{t('deployment.ReviewNoChanges')}</Text>
         ) : (
           <RevisionDiffTables
             rows={changedRows}

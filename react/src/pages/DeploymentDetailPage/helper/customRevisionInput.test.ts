@@ -135,3 +135,11 @@ describe('diffRevisions model folder', () => {
     expect([row.left, row.right]).toEqual(['llama (a)', 'llama (b)']);
   });
 });
+
+describe('customFormToDiffInput definition path', () => {
+  it('reads no path as model-definition.yaml for a config-reading variant', () => {
+    expect(
+      changedRows({ ...values, definitionPath: 'model-definition.yaml' }),
+    ).toEqual([]);
+  });
+});

@@ -1576,6 +1576,7 @@
     "Resources": "リソース",
     "Result": "結果",
     "ReviewChanges": "変更内容の確認",
+    "ReviewNoChanges": "現在のリビジョンと異なる設定はありません。",
     "Revision": "リビジョン",
     "RevisionAdded": "リビジョンが追加されました。",
     "RevisionDetail": "Revision 詳細",

@@ -1572,6 +1572,7 @@
     "Resources": "ทรัพยากร",
     "Result": "ผลลัพธ์",
     "ReviewChanges": "ตรวจสอบการเปลี่ยนแปลง",
+    "ReviewNoChanges": "ไม่มีการตั้งค่าที่ต่างจากรีวิชันปัจจุบัน",
     "Revision": "รีวิชัน",
     "RevisionAdded": "เพิ่ม Revision เรียบร้อยแล้ว",
     "RevisionDetail": "รายละเอียด Revision",

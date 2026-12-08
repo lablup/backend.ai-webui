@@ -10,6 +10,8 @@ import type { RevisionDiffInput } from './revisionDiff';
 import { resolveVFolderMounts, toLocalId } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
+const DEFAULT_DEFINITION_PATH = 'model-definition.yaml';
+
 /** The path a revision sends; `null` lets the server use model-definition.yaml. */
 export const definitionPathToSubmit = (
   value: string | undefined,
@@ -227,7 +229,11 @@ export const customFormToDiffInput = (
     modelMountConfig: {
       vfolderId: parts.modelFolderId,
       mountDestination: parts.modelMountDestination,
-      definitionPath: parts.definitionPath,
+      // A variant that reads the folder's config files reads model-definition.yaml
+      // when no path is sent, so no path and that name are the same setting.
+      definitionPath:
+        parts.definitionPath ??
+        (context.readsVfolderConfigFiles ? DEFAULT_DEFINITION_PATH : null),
       subpath: parts.modelMountSubpath,
       vfolder: { name: context.modelFolderName },
     },

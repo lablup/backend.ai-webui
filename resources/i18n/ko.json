@@ -1576,6 +1576,7 @@
     "Resources": "리소스",
     "Result": "결과",
     "ReviewChanges": "변경 사항 확인",
+    "ReviewNoChanges": "현재 리비전과 다른 설정이 없습니다.",
     "Revision": "리비전",
     "RevisionAdded": "리비전이 추가되었습니다.",
     "RevisionDetail": "리비전 상세",

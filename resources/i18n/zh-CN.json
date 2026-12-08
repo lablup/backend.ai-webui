@@ -1576,6 +1576,7 @@
     "Resources": "资源",
     "Result": "结果",
     "ReviewChanges": "查看更改",
+    "ReviewNoChanges": "没有与当前修订版本不同的设置。",
     "Revision": "修订版",
     "RevisionAdded": "Revision 已添加。",
     "RevisionDetail": "Revision 详情",

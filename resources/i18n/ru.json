@@ -1576,6 +1576,7 @@
     "Resources": "Ресурсы",
     "Result": "Результат",
     "ReviewChanges": "Проверка изменений",
+    "ReviewNoChanges": "Нет настроек, отличающихся от текущей ревизии.",
     "Revision": "Ревизия",
     "RevisionAdded": "Ревизия была добавлена.",
     "RevisionDetail": "Детали Revision",

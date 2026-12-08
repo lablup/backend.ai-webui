@@ -1576,6 +1576,7 @@
     "Resources": "risorse",
     "Result": "Risultato",
     "ReviewChanges": "Controlla le modifiche",
+    "ReviewNoChanges": "Nessuna impostazione differisce dalla revisione attuale.",
     "Revision": "Revisione",
     "RevisionAdded": "La revisione è stata aggiunta.",
     "RevisionDetail": "Dettaglio Revision",

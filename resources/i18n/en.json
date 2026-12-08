@@ -1563,6 +1563,7 @@
     "Resources": "Resources",
     "Result": "Result",
     "ReviewChanges": "Review Changes",
+    "ReviewNoChanges": "No setting differs from the current revision.",
     "Revision": "Revision",
     "RevisionAdded": "Revision has been added.",
     "RevisionDetail": "Revision Detail",

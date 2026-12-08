@@ -1576,6 +1576,7 @@
     "Resources": "Resurssit",
     "Result": "Tulos",
     "ReviewChanges": "Tarkista muutokset",
+    "ReviewNoChanges": "Mikään asetus ei poikkea nykyisestä versiosta.",
     "Revision": "Revisio",
     "RevisionAdded": "Revisio on lisätty.",
     "RevisionDetail": "Revision-tiedot",
