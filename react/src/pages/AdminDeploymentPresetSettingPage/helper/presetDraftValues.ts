@@ -13,8 +13,13 @@ export interface PresetDraftValues {
   environ: Record<string, string>;
   /** Runtime parameter values, by preset id. */
   runtimeParams: Record<string, string>;
-  /** Custom argument values, by argument name. */
-  customArgs: Record<string, string>;
+  /** Custom arguments in row order; a name can repeat. */
+  customArgs: PresetDraftArg[];
+}
+
+interface PresetDraftArg {
+  name: string;
+  value: string;
 }
 
 const STORAGE_KEY = 'backendaiwebui.adminDeploymentPresetDraft';
@@ -28,6 +33,35 @@ const toStringRecord = (value: unknown): Record<string, string> =>
       )
     : {};
 
+const toArgList = (value: unknown): PresetDraftArg[] =>
+  Array.isArray(value)
+    ? value.flatMap((item) =>
+        typeof item?.name === 'string' && typeof item?.value === 'string'
+          ? [{ name: item.name, value: item.value }]
+          : [],
+      )
+    : [];
+
+/**
+ * Values for custom argument names, taken from the first source that has the
+ * name. A repeated name takes its sources' values in order.
+ */
+export const restoreCustomArgValues = (
+  names: ReadonlyArray<string>,
+  ...sources: ReadonlyArray<ReadonlyArray<PresetDraftArg> | undefined>
+): PresetDraftArg[] => {
+  const seen = new Map<string, number>();
+  return names.map((name) => {
+    const occurrence = seen.get(name) ?? 0;
+    seen.set(name, occurrence + 1);
+    for (const source of sources) {
+      const match = source?.filter((arg) => arg.name === name)[occurrence];
+      if (match) return { name, value: match.value };
+    }
+    return { name, value: '' };
+  });
+};
+
 export const readPresetDraftValues = (): PresetDraftValues | null => {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -38,7 +72,7 @@ export const readPresetDraftValues = (): PresetDraftValues | null => {
     return {
       environ: toStringRecord(parsed?.environ),
       runtimeParams: toStringRecord(parsed?.runtimeParams),
-      customArgs: toStringRecord(parsed?.customArgs),
+      customArgs: toArgList(parsed?.customArgs),
     };
   } catch {
     return null;

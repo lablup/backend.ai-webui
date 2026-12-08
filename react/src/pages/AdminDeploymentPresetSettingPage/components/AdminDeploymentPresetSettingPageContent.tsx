@@ -43,6 +43,7 @@ import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import {
   clearPresetDraftValues,
   readPresetDraftValues,
+  restoreCustomArgValues,
   writePresetDraftValues,
 } from '../helper/presetDraftValues';
 import {
@@ -292,6 +293,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         runtimeVariantId
         runtimeVariant {
           name
+          readsVfolderConfigFiles @since(version: "26.8.0")
         }
         cluster {
           clusterMode
@@ -392,6 +394,10 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         }
         modelRuntimeConfig {
           runtimeVariantId
+          runtimeVariant {
+            name
+            readsVfolderConfigFiles @since(version: "26.8.0")
+          }
           environ {
             entries {
               name
@@ -512,9 +518,8 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       (v) => v as RuntimeVariantPresetValueEntry[],
     ).withDefault([] as RuntimeVariantPresetValueEntry[]),
     // Custom argument names (create mode only); the values are not in the URL.
-    runtimeCustomArgNames: parseAsJson<string[]>(
-      (v) => v as string[],
-    ).withDefault([] as string[]),
+    // No default: an empty list means every row was removed.
+    runtimeCustomArgNames: parseAsJson<string[]>((v) => v as string[]),
   });
 
   const currentStepIndex = STEP_KEYS.indexOf(currentStepKey);
@@ -582,7 +587,16 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           })),
         }
       : sourceRevision && revisionToPresetFormValues(sourceRevision);
-  const seedExtraArgsEnvName = extraArgsEnvNameOf(seedSource?.runtimeVariantId);
+  // Read from the fragment, not from `runtimeVariants`: that list can resolve
+  // the variant a render late, after the form took its initial env list.
+  const seedVariant =
+    mode === 'edit'
+      ? preset?.runtimeVariant
+      : sourceRevision?.modelRuntimeConfig?.runtimeVariant;
+  const seedExtraArgsEnvName =
+    (seedVariant?.readsVfolderConfigFiles ?? seedVariant?.name === 'custom')
+      ? undefined
+      : getExtraArgsEnvName(seedVariant?.name);
   const seedEnviron = splitExtraArgsFromEnviron(
     seedSource?.environ ?? undefined,
     seedExtraArgsEnvName,
@@ -594,16 +608,14 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const sourceCustomArgs = parseStoredExtraArgs(seedEnviron.extraArgs ?? '');
   // `envName` undefined: from the URL, valid for whichever runtime is selected.
   const initialCustomArgs: { envName?: string; value: string } | undefined =
-    mode === 'create' && initialCustomArgNamesFromURL.length > 0
+    mode === 'create' && initialCustomArgNamesFromURL
       ? {
           value: formatExtraArgs(
-            initialCustomArgNamesFromURL.map((name) => ({
-              name,
-              value:
-                draftValues?.customArgs[name] ??
-                sourceCustomArgs.find((arg) => arg.name === name)?.value ??
-                '',
-            })),
+            restoreCustomArgValues(
+              initialCustomArgNamesFromURL,
+              draftValues?.customArgs,
+              sourceCustomArgs,
+            ),
           ),
         }
       : seedEnviron.extraArgs !== undefined
@@ -880,9 +892,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         runtimeParams: Object.fromEntries(
           runtimePresetValues.map((pv) => [pv.presetId, pv.value]),
         ),
-        customArgs: Object.fromEntries(
-          customArgs.map((arg) => [arg.name, arg.value]),
-        ),
+        customArgs,
       });
       setQuery(
         {

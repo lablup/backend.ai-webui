@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b1f72cf7f250f20da94f5d857a1f91e3>>
+ * @generated SignedSource<<c26111bc1a970ea66d58c6f35da9054c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -44,6 +44,7 @@ export type DeploymentAddRevisionModalSelectedPresetQuery$data = {
     }> | null | undefined;
     readonly runtimeVariant: {
       readonly name: string;
+      readonly readsVfolderConfigFiles: boolean;
     } | null | undefined;
     readonly runtimeVariantId: string;
   } | null | undefined;
@@ -92,6 +93,13 @@ v4 = {
 v5 = {
   "alias": null,
   "args": null,
+  "kind": "ScalarField",
+  "name": "readsVfolderConfigFiles",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
   "concreteType": "PresetClusterSpec",
   "kind": "LinkedField",
   "name": "cluster",
@@ -114,14 +122,14 @@ v5 = {
   ],
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "concreteType": "PresetExecutionSpec",
@@ -144,14 +152,14 @@ v7 = {
           "name": "key",
           "storageKey": null
         },
-        (v6/*: any*/)
+        (v7/*: any*/)
       ],
       "storageKey": null
     }
   ],
   "storageKey": null
 },
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "concreteType": "ImageV2",
@@ -188,7 +196,7 @@ v8 = {
   ],
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "concreteType": "PresetResourceAllocation",
@@ -205,14 +213,14 @@ v9 = {
       "plural": true,
       "selections": [
         (v4/*: any*/),
-        (v6/*: any*/)
+        (v7/*: any*/)
       ],
       "storageKey": null
     }
   ],
   "storageKey": null
 },
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "concreteType": "AllocatedResourceSlot",
@@ -262,15 +270,16 @@ return {
             "name": "runtimeVariant",
             "plural": false,
             "selections": [
-              (v4/*: any*/)
+              (v4/*: any*/),
+              (v5/*: any*/)
             ],
             "storageKey": null
           },
-          (v5/*: any*/),
-          (v7/*: any*/),
+          (v6/*: any*/),
           (v8/*: any*/),
           (v9/*: any*/),
-          (v10/*: any*/)
+          (v10/*: any*/),
+          (v11/*: any*/)
         ],
         "storageKey": null
       }
@@ -303,31 +312,32 @@ return {
             "plural": false,
             "selections": [
               (v4/*: any*/),
+              (v5/*: any*/),
               (v2/*: any*/)
             ],
             "storageKey": null
           },
-          (v5/*: any*/),
-          (v7/*: any*/),
+          (v6/*: any*/),
           (v8/*: any*/),
           (v9/*: any*/),
-          (v10/*: any*/)
+          (v10/*: any*/),
+          (v11/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "9ba031e715c68c2924b770f7dfed9940",
+    "cacheID": "1ed3295f48aa1a77f7bfaf743d1243e6",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalSelectedPresetQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalSelectedPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    runtimeVariantId\n    runtimeVariant {\n      name\n      id\n    }\n    cluster {\n      clusterMode\n      clusterSize\n    }\n    execution {\n      environ {\n        key\n        value\n      }\n    }\n    image {\n      id\n      identity {\n        canonicalName\n        architecture\n      }\n    }\n    resource {\n      resourceOpts {\n        name\n        value\n      }\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalSelectedPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles @since(version: \"26.8.0\")\n      id\n    }\n    cluster {\n      clusterMode\n      clusterSize\n    }\n    execution {\n      environ {\n        key\n        value\n      }\n    }\n    image {\n      id\n      identity {\n        canonicalName\n        architecture\n      }\n    }\n    resource {\n      resourceOpts {\n        name\n        value\n      }\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6f22fd3be43b6fca47945f0643d6f0dc";
+(node as any).hash = "fd4757cced4bc106684039c1b2f42923";
 
 export default node;
