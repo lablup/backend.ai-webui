@@ -114,6 +114,8 @@ export type ResourceAllocation = {
 
 interface Props {
   currentProjectName: string;
+  /** Id of `currentProjectName`; sent instead of the name when given. */
+  currentProjectId?: string | null;
   currentImage?: Image;
   currentResourceGroup?: string;
   currentResourceGroupFrgmtForLimit?: useResourceLimitAndRemainingFragment$key | null;
@@ -137,6 +139,7 @@ export const useResourceLimitAndRemaining = ({
   currentResourceGroup = '',
   currentResourceGroupFrgmtForLimit: currentResourceGroupFrgmt = null,
   currentProjectName,
+  currentProjectId,
   ignorePerContainerConfig = false,
   fetchKey,
   accessibleResourceGroupNames,
@@ -172,13 +175,19 @@ export const useResourceLimitAndRemaining = ({
     queryKey: [
       'check-presets',
       currentProjectName,
+      currentProjectId,
       currentResourceGroup,
       fetchKey,
     ],
     queryFn: () => {
-      const params: { group: string; scaling_group?: string } = {
-        group: currentProjectName,
-      };
+      // The manager refuses a request that names the project both ways.
+      const params: {
+        group?: string;
+        project_id?: string;
+        scaling_group?: string;
+      } = currentProjectId
+        ? { project_id: currentProjectId }
+        : { group: currentProjectName };
 
       const validResourceGroupNames =
         accessibleResourceGroupNames ?? _.map(nonSftpResourceGroups, 'name');
