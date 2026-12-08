@@ -199,14 +199,18 @@ const ConfigurationsSettingList = () => {
   }, []);
 
   // Unchecked accelerator rows would read as "not installed" when the slot list failed to load.
-  const fixedSetupBanner = resourceSlotsError ? (
-    <Banner
-      role="alert"
-      status="error"
-      title={t('settings.FailedToLoadResourceSlots')}
-      description={getErrorMessage(resourceSlotsError)}
-    />
-  ) : (
+  // Only the first group's banner is a live region, so one failure is announced once.
+  const renderResourceSlotsError = (isLiveRegion: boolean) =>
+    resourceSlotsError ? (
+      <Banner
+        role={isLiveRegion ? 'alert' : undefined}
+        status="error"
+        title={t('settings.FailedToLoadResourceSlots')}
+        description={getErrorMessage(resourceSlotsError)}
+      />
+    ) : undefined;
+
+  const fixedSetupNote = (
     <Banner
       role="status"
       title={t('settings.NoteAboutFixedSetup')}
@@ -295,7 +299,8 @@ const ConfigurationsSettingList = () => {
     {
       'data-testid': 'settings-plugins',
       title: t('settings.Plugins'),
-      description: fixedSetupBanner,
+      description: fixedSetupNote,
+      alert: renderResourceSlotsError(true),
       settingItems: [
         {
           type: 'checkbox',
@@ -332,7 +337,8 @@ const ConfigurationsSettingList = () => {
     {
       'data-testid': 'settings-enterprise',
       title: t('settings.EnterpriseFeatures'),
-      description: fixedSetupBanner,
+      description: fixedSetupNote,
+      alert: renderResourceSlotsError(false),
       settingItems: [
         {
           type: 'checkbox',
