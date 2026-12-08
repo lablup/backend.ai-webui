@@ -1053,7 +1053,7 @@
       "Last24Hours": "Last 24 hours",
       "Last7Days": "Last 7 days",
       "ResourceGroupsDescription": "If none is selected: {{default}}",
-      "ResourceGroupsUnavailable": "Couldn't load the resource groups. Close and reopen this dialog to try again.",
+      "ResourceGroupsUnavailable": "Couldn't load the resource groups.",
       "TimeRange": "Time range"
     }
   },

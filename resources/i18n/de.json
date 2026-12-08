@@ -1066,7 +1066,7 @@
       "Last24Hours": "Letzte 24 Stunden",
       "Last7Days": "Letzte 7 Tage",
       "ResourceGroupsDescription": "Ohne Auswahl: {{default}}",
-      "ResourceGroupsUnavailable": "Die Ressourcengruppen konnten nicht geladen werden. Schließen Sie diesen Dialog und öffnen Sie ihn erneut, um es noch einmal zu versuchen.",
+      "ResourceGroupsUnavailable": "Die Ressourcengruppen konnten nicht geladen werden.",
       "TimeRange": "Zeitraum"
     }
   },

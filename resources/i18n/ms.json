@@ -1066,7 +1066,7 @@
       "Last24Hours": "24 jam lepas",
       "Last7Days": "7 hari lepas",
       "ResourceGroupsDescription": "Jika tiada yang dipilih: {{default}}",
-      "ResourceGroupsUnavailable": "Tidak dapat memuatkan kumpulan sumber. Tutup dan buka semula dialog ini untuk mencuba lagi.",
+      "ResourceGroupsUnavailable": "Tidak dapat memuatkan kumpulan sumber.",
       "TimeRange": "Julat masa"
     }
   },

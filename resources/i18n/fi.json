@@ -1066,7 +1066,7 @@
       "Last24Hours": "Viimeiset 24 tuntia",
       "Last7Days": "Viimeiset 7 päivää",
       "ResourceGroupsDescription": "Jos mitään ei valita: {{default}}",
-      "ResourceGroupsUnavailable": "Resurssiryhmiä ei voitu ladata. Sulje tämä ikkuna ja avaa se uudelleen yrittääksesi uudelleen.",
+      "ResourceGroupsUnavailable": "Resurssiryhmiä ei voitu ladata.",
       "TimeRange": "Aikaväli"
     }
   },

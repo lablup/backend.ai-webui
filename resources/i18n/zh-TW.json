@@ -1066,7 +1066,7 @@
       "Last24Hours": "最近 24 小時",
       "Last7Days": "最近 7 天",
       "ResourceGroupsDescription": "未選擇時：{{default}}",
-      "ResourceGroupsUnavailable": "無法載入資源群組。請關閉並重新開啟此對話框以重試。",
+      "ResourceGroupsUnavailable": "無法載入資源群組。",
       "TimeRange": "時間範圍"
     }
   },

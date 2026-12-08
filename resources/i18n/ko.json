@@ -1066,7 +1066,7 @@
       "Last24Hours": "최근 24시간",
       "Last7Days": "최근 7일",
       "ResourceGroupsDescription": "선택하지 않으면: {{default}}",
-      "ResourceGroupsUnavailable": "자원 그룹을 불러오지 못했습니다. 이 창을 닫았다가 다시 열어 다시 시도하세요.",
+      "ResourceGroupsUnavailable": "자원 그룹을 불러오지 못했습니다.",
       "TimeRange": "기간"
     }
   },

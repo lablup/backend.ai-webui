@@ -1066,7 +1066,7 @@
       "Last24Hours": "Últimas 24 horas",
       "Last7Days": "Últimos 7 días",
       "ResourceGroupsDescription": "Si no se selecciona ninguno: {{default}}",
-      "ResourceGroupsUnavailable": "No se pudieron cargar los grupos de recursos. Cierre y vuelva a abrir este cuadro de diálogo para intentarlo de nuevo.",
+      "ResourceGroupsUnavailable": "No se pudieron cargar los grupos de recursos.",
       "TimeRange": "Intervalo de tiempo"
     }
   },
