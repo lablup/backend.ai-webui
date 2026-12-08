@@ -7,14 +7,14 @@
  */
 
 /**
- * bai-r31-default-brand-h10lscus theme — built by `astryx theme build`
+ * bai-r32-default-brand-h10lscus theme — built by `astryx theme build`
  * Import the CSS file alongside this module:
  *
- *   import { baiR31DefaultBrandH10lscusTheme } from './bai-r31-default-brand-h10lscus';
+ *   import { baiR32DefaultBrandH10lscusTheme } from './bai-r32-default-brand-h10lscus';
  *   import './backendai-default-built.css';
  */
-export const baiR31DefaultBrandH10lscusTheme = {
-  name: 'bai-r31-default-brand-h10lscus',
+export const baiR32DefaultBrandH10lscusTheme = {
+  name: 'bai-r32-default-brand-h10lscus',
   __built: true,
   tokens: {
     "--font-size-4xs": "0.375rem",
@@ -245,7 +245,7 @@ export const baiR31DefaultBrandH10lscusTheme = {
   __localTokenOwners: {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral"
   },
-  __localTokenLineage: ["neutral","bai-r31-default-brand-h10lscus"],
+  __localTokenLineage: ["neutral","bai-r32-default-brand-h10lscus"],
   components: {
     "heading": {
       "level:1": {
@@ -702,7 +702,8 @@ export const baiR31DefaultBrandH10lscusTheme = {
     },
     "tooltip": {
       "base": {
-        "backgroundColor": "light-dark(rgba(0,0,0,0.85), #424242)",
+        "--chart-tooltip-background": "light-dark(rgba(0,0,0,0.85), #424242)",
+        "backgroundColor": "var(--chart-tooltip-background)",
         "color": "#FFFFFF",
         "textAlign": "start",
         "whiteSpace": "normal",
