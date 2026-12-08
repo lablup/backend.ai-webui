@@ -29,6 +29,7 @@ import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCom
 import {
   formatExtraArgs,
   getExtraArgsEnvName,
+  parseStoredExtraArgs,
   type RuntimeArg,
 } from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient, useCurrentDomain } from '../../../hooks';
@@ -39,6 +40,11 @@ import {
   type RuntimeVariantPresetValueEntry,
 } from '../../../hooks/useRuntimeParameterSchema';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
+import {
+  clearPresetDraftValues,
+  readPresetDraftValues,
+  writePresetDraftValues,
+} from '../helper/presetDraftValues';
 import {
   EMPTY_MODEL_SEED,
   environWithCustomArgs,
@@ -83,12 +89,7 @@ import {
   ChevronsRight,
   PlusIcon,
 } from 'lucide-react';
-import {
-  parseAsJson,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from 'nuqs';
+import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, {
   Suspense,
   useEffect,
@@ -496,7 +497,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       step: currentStepKey,
       formValues: formValuesFromURL,
       runtimeParams: runtimeParamsFromURL,
-      runtimeCustomArgs: runtimeCustomArgsFromURL,
+      runtimeCustomArgNames: runtimeCustomArgNamesFromURL,
     },
     setQuery,
   ] = useQueryStates({
@@ -505,12 +506,15 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       (v) => v as Partial<AdminDeploymentPresetFormValue>,
     ).withDefault({} as Partial<AdminDeploymentPresetFormValue>),
     // Runtime-variant preset values ({ presetId, value }) live outside the antd
-    // form, so they get their own URL key (create mode only).
+    // form, so they get their own URL key (create mode only). The values are
+    // blanked; `presetDraftValues` keeps them.
     runtimeParams: parseAsJson<RuntimeVariantPresetValueEntry[]>(
       (v) => v as RuntimeVariantPresetValueEntry[],
     ).withDefault([] as RuntimeVariantPresetValueEntry[]),
-    // Custom arguments, as the extra-args string (create mode only).
-    runtimeCustomArgs: parseAsString.withDefault(''),
+    // Custom argument names (create mode only); the values are not in the URL.
+    runtimeCustomArgNames: parseAsJson<string[]>(
+      (v) => v as string[],
+    ).withDefault([] as string[]),
   });
 
   const currentStepIndex = STEP_KEYS.indexOf(currentStepKey);
@@ -526,6 +530,14 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   // Later edits flow through the section's own state and re-write the URL, so
   // re-seeding from the live URL value would fight the user's input.
   const [initialRuntimeParamsFromURL] = useState(() => runtimeParamsFromURL);
+  // Values the URL does not carry, as they were when this tab last synced.
+  const [draftValues] = useState(() =>
+    mode === 'create' ? readPresetDraftValues() : null,
+  );
+  const sourceRuntimePresetValues =
+    sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues?.map(
+      (pv) => ({ presetId: pv.presetId, value: pv.value }),
+    ) ?? undefined;
 
   // Seed the runtime parameters section: in edit mode from the preset's saved
   // values, in create mode from the URL snapshot. Both are `{ presetId, value
@@ -539,10 +551,16 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           value: pv.value,
         })) ?? undefined)
       : initialRuntimeParamsFromURL.length > 0
-        ? initialRuntimeParamsFromURL
-        : (sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues?.map(
-            (pv) => ({ presetId: pv.presetId, value: pv.value }),
-          ) ?? undefined);
+        ? initialRuntimeParamsFromURL.map((pv) => ({
+            presetId: pv.presetId,
+            value:
+              draftValues?.runtimeParams[pv.presetId] ??
+              sourceRuntimePresetValues?.find(
+                (source) => source.presetId === pv.presetId,
+              )?.value ??
+              pv.value,
+          }))
+        : sourceRuntimePresetValues;
 
   // The env var that carries custom arguments for a runtime variant, if any.
   const extraArgsEnvNameOf = (variantId: string | null | undefined) => {
@@ -570,11 +588,24 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     seedExtraArgsEnvName,
   );
 
-  const [initialCustomArgsFromURL] = useState(() => runtimeCustomArgsFromURL);
+  const [initialCustomArgNamesFromURL] = useState(
+    () => runtimeCustomArgNamesFromURL,
+  );
+  const sourceCustomArgs = parseStoredExtraArgs(seedEnviron.extraArgs ?? '');
   // `envName` undefined: from the URL, valid for whichever runtime is selected.
   const initialCustomArgs: { envName?: string; value: string } | undefined =
-    mode === 'create' && initialCustomArgsFromURL
-      ? { value: initialCustomArgsFromURL }
+    mode === 'create' && initialCustomArgNamesFromURL.length > 0
+      ? {
+          value: formatExtraArgs(
+            initialCustomArgNamesFromURL.map((name) => ({
+              name,
+              value:
+                draftValues?.customArgs[name] ??
+                sourceCustomArgs.find((arg) => arg.name === name)?.value ??
+                '',
+            })),
+          ),
+        }
       : seedEnviron.extraArgs !== undefined
         ? { envName: seedExtraArgsEnvName, value: seedEnviron.extraArgs }
         : undefined;
@@ -796,7 +827,12 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       form.setFieldsValue({
         ...merged,
         environ: restoreBlankedEnvironValues(
-          merged.environ,
+          restoreBlankedEnvironValues(
+            merged.environ,
+            Object.entries(draftValues?.environ ?? {}).map(
+              ([variable, value]) => ({ variable, value }),
+            ),
+          ),
           initialValues.environ,
         ),
         modelDefinition: restoreBlankedPreStartArgs(
@@ -811,15 +847,43 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     applyInitialValues();
   }, [preset]);
 
-  // Debounced URL sync — create mode only. Strips secret-prone values
-  // (env-var values, model command/args) via sanitizeFormValuesForURL so a
-  // shared link restores the layout without leaking secrets. Also persists
-  // runtime-variant preset values (read from the refs) so a shared/reloaded
-  // URL restores the configured runtime parameters.
+  // Debounced URL sync, create mode only. The URL keeps the layout; values that
+  // may hold a secret (env vars, runtime parameters, custom arguments) go to
+  // `presetDraftValues` instead, so a reload restores them and a link does not.
+  // The debounced sync can fire after the page is left; it must not write then.
+  const isUnmountedRef = useRef(false);
+  useEffect(() => {
+    isUnmountedRef.current = false;
+    // StrictMode's extra cleanup clears the storage; put the snapshot back.
+    if (draftValues) writePresetDraftValues(draftValues);
+    return () => {
+      isUnmountedRef.current = true;
+      clearPresetDraftValues();
+    };
+  }, [draftValues]);
+
   const { run: syncFormToURL } = useDebounceFn(
     () => {
-      if (mode !== 'create') return;
+      if (mode !== 'create' || isUnmountedRef.current) return;
       const currentValue = form.getFieldsValue();
+      const runtimePresetValues = collectRuntimePresetValues();
+      const customArgs = collectRuntimeCustomArgs();
+      writePresetDraftValues({
+        environ: Object.fromEntries(
+          (
+            (currentValue.environ ??
+              []) as AdminDeploymentPresetFormValue['environ'] & object
+          )
+            .filter((e) => e?.variable)
+            .map((e) => [e.variable, e.value ?? '']),
+        ),
+        runtimeParams: Object.fromEntries(
+          runtimePresetValues.map((pv) => [pv.presetId, pv.value]),
+        ),
+        customArgs: Object.fromEntries(
+          customArgs.map((arg) => [arg.name, arg.value]),
+        ),
+      });
       setQuery(
         {
           formValues: _.omit(sanitizeFormValuesForURL(currentValue), [
@@ -830,8 +894,11 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
             RUNTIME_CUSTOM_PARAMS_NAMESPACE,
             RUNTIME_PARAM_INPUT_FIELD,
           ]) as Partial<AdminDeploymentPresetFormValue>,
-          runtimeParams: collectRuntimePresetValues(),
-          runtimeCustomArgs: formatExtraArgs(collectRuntimeCustomArgs()),
+          runtimeParams: runtimePresetValues.map((pv) => ({
+            presetId: pv.presetId,
+            value: '',
+          })),
+          runtimeCustomArgNames: customArgs.map((arg) => arg.name),
         },
         { history: 'replace' },
       );
