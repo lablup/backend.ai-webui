@@ -382,29 +382,7 @@ describe('BAIUnmountAfterClose', () => {
         expect(screen.queryByTestId('modal-content')).not.toBeInTheDocument();
         expect(errorSpy).toHaveBeenCalledWith(
           expect.stringContaining(
-            'BAIUnmountAfterClose: its direct child <react.suspense> has neither',
-          ),
-        );
-      } finally {
-        errorSpy.mockRestore();
-      }
-    });
-
-    it('names a React.memo child by its inner component', () => {
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const MemoWrapper = React.memo(function ModalWrapper() {
-        return null;
-      });
-      try {
-        render(
-          <BAIUnmountAfterClose>
-            <MemoWrapper />
-          </BAIUnmountAfterClose>,
-        );
-
-        expect(errorSpy).toHaveBeenCalledWith(
-          expect.stringContaining(
-            'its direct child <ModalWrapper> has neither',
+            'BAIUnmountAfterClose: its direct child has neither',
           ),
         );
       } finally {
