@@ -1,3 +1,4 @@
+import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useBAISignedRequestWithPromise } from './useBAISignedRequestWithPromise';
 import * as _ from 'lodash-es';
@@ -64,6 +65,11 @@ interface UseProjectResourceGroupsOptions {
    * (FR-3996).
    */
   includeSFTPResourceGroups?: boolean;
+  /**
+   * Id of `projectName`, sent instead of the name when the manager takes it,
+   * so a superadmin can list the groups of a project of another domain.
+   */
+  projectId?: string | null;
 }
 
 /**
@@ -115,9 +121,15 @@ export const useProjectResourceGroups = (
 ) => {
   'use memo';
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
+  const baiClient = useConnectedBAIClient();
+  // The manager refuses a request that names the project both ways.
+  const projectId =
+    options?.projectId && baiClient.supportsProjectIdParam?.()
+      ? options.projectId
+      : undefined;
 
   const { data } = useSuspenseTanQuery<ProjectResourceGroupsQueryResult>({
-    queryKey: ['ResourceGroupSelectQuery', projectName],
+    queryKey: ['ResourceGroupSelectQuery', projectName, projectId],
     queryFn: async () => {
       // Short-circuit when there is no project context yet — avoids hitting
       // `/scaling-groups?group=` and `/folders/_/hosts` with an unscoped query.
@@ -125,7 +137,11 @@ export const useProjectResourceGroups = (
         return null;
       }
       const search = new URLSearchParams();
-      search.set('group', projectName);
+      if (projectId) {
+        search.set('project_id', projectId);
+      } else {
+        search.set('group', projectName);
+      }
       // Run both fetches concurrently but discriminate failures: a host-info
       // failure is tagged with `StorageHostFetchError` so a dedicated boundary
       // can surface it, while a scaling-groups failure is re-thrown as-is and

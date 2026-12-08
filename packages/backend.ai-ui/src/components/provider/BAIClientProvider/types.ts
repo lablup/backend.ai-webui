@@ -1,6 +1,8 @@
 // Backend.AI Client Interface
 export interface BAIClient {
   isManagerVersionCompatibleWith: (version: string) => boolean;
+  /** Whether the manager names a project by `project_id` on the REST API. */
+  supportsProjectIdParam?: () => boolean;
   vfolder: {
     info: (name: string) => Promise<vfolderInfo>;
     list: (path: string) => Promise<any>;

@@ -27,12 +27,13 @@ export class ResourcePreset {
 
   /**
    * Return the GraphQL Promise object containing resource preset checking result.
+   * A `project_id` in `param` replaces `group` when the manager takes it.
    */
-  async check(param = null): Promise<any> {
+  async check(param: Record<string, unknown> | null = null): Promise<any> {
     let rqst = this.client.newSignedRequest(
       'POST',
       `${this.urlPrefix}/check-presets`,
-      param,
+      param ? this.client._pickProjectParam(param, ['group']) : param,
     );
     return this.client._wrapWithPromise(rqst);
   }

@@ -100,6 +100,8 @@ export type StartSessionValue =
        * sanctioned interim state until they are converted.
        */
       projectName?: string;
+      /** Id of `projectName`; the manager takes it for a project of any domain. */
+      projectId?: string;
     };
 
 // Type for minimum required values (all fields except those with defaults are required)
@@ -219,6 +221,7 @@ export const useStartSession = () => {
       mergedValue as SessionLauncherFormValue & {
         dependencies?: string[];
         projectName?: string;
+        projectId?: string;
       },
     );
   };
@@ -226,6 +229,7 @@ export const useStartSession = () => {
     values: SessionLauncherFormValue & {
       dependencies?: string[];
       projectName?: string;
+      projectId?: string;
     },
   ) => {
     // A manual image (the `allowManualImageNameForSession` escape hatch) is
@@ -259,6 +263,13 @@ export const useStartSession = () => {
         // ambient current project.
         group_name: values.projectName || currentProject.name || undefined,
         domain: baiClient._config.domainName,
+        // The client sends this instead of the name when the manager takes it.
+        project_id:
+          values.projectId ||
+          (!values.projectName || values.projectName === currentProject.name
+            ? currentProject.id
+            : undefined) ||
+          undefined,
 
         // Session configuration
         type: values.sessionType,

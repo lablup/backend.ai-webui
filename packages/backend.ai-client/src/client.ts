@@ -712,6 +712,32 @@ export class Client {
   }
 
   /**
+   * Whether the manager names a project by `project_id` on session creation,
+   * `check-presets` and the scaling-group REST API (lablup/backend.ai#17580,
+   * #17581, #17597). It refuses a request that gives both a name and an id.
+   */
+  supportsProjectIdParam(): boolean {
+    return this.isManagerVersionCompatibleWith('26.10.0a16');
+  }
+
+  /**
+   * Keep exactly one way of naming the project in `params`: `project_id` when
+   * the manager takes it and one is given, otherwise the name keys.
+   */
+  _pickProjectParam<T extends Record<string, unknown>>(
+    params: T,
+    nameKeys: string[],
+  ): T {
+    const picked: Record<string, unknown> = { ...params };
+    if (picked.project_id && this.supportsProjectIdParam()) {
+      nameKeys.forEach((key) => delete picked[key]);
+    } else {
+      delete picked.project_id;
+    }
+    return picked as T;
+  }
+
+  /**
    * Return if api is compatible with given version.
    */
   isAPIVersionCompatibleWith(version: string | null): boolean {
@@ -1140,12 +1166,15 @@ export class Client {
     ) {
       sessionId = this.generateSessionId();
     }
-    const params = {
-      lang: kernelType,
-      clientSessionToken: sessionId,
-      architecture: architecture,
-      ...resources,
-    };
+    const params = this._pickProjectParam(
+      {
+        lang: kernelType,
+        clientSessionToken: sessionId,
+        architecture: architecture,
+        ...resources,
+      },
+      ['group_name', 'domain'],
+    );
     let rqst;
     if (this._apiVersionMajor !== null && Number(this._apiVersionMajor) < 5) {
       // For V3/V4 API compatibility
@@ -1232,6 +1261,9 @@ export class Client {
       if (resources['domain']) {
         params['domain'] = resources['domain'];
       }
+      if (resources['project_id']) {
+        params['project_id'] = resources['project_id'];
+      }
       if (resources['type']) {
         params['type'] = resources['type'];
       }
@@ -1283,7 +1315,7 @@ export class Client {
     const rqst = this.newSignedRequest(
       'POST',
       `${this.kernelPrefix}/_/create-from-template`,
-      params,
+      this._pickProjectParam(params, ['group_name', 'domain']),
       null,
     );
     return this._wrapWithPromise(rqst, false, null, timeout);
