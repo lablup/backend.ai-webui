@@ -498,6 +498,22 @@ const ConfigurationsSettingList = () => {
         },
         {
           type: 'checkbox',
+          title: t('settings.TenstorrentN300Support'),
+          description: (
+            <>
+              {t('settings.DescTenstorrentN300Support')}
+              <br />
+              {t('settings.RequireTenstorrentN300Plugin')}
+            </>
+          ),
+          value: options.tt_n300,
+          defaultValue: defaultConfigurationsSettings.tt_n300,
+          checkboxProps: {
+            disabled: true,
+          },
+        },
+        {
+          type: 'checkbox',
           title: t('settings.IntelXPUSupport'),
           description: (
             <>
@@ -524,22 +540,6 @@ const ConfigurationsSettingList = () => {
           ),
           value: options.xpu_fgpu,
           defaultValue: defaultConfigurationsSettings.xpu_fgpu,
-          checkboxProps: {
-            disabled: true,
-          },
-        },
-        {
-          type: 'checkbox',
-          title: t('settings.TenstorrentN300Support'),
-          description: (
-            <>
-              {t('settings.DescTenstorrentN300Support')}
-              <br />
-              {t('settings.RequireTenstorrentN300Plugin')}
-            </>
-          ),
-          value: options.tt_n300,
-          defaultValue: defaultConfigurationsSettings.tt_n300,
           checkboxProps: {
             disabled: true,
           },
