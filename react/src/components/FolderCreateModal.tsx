@@ -396,36 +396,24 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         title={t('data.CreateANewStorageFolder')}
         maskClosable={false}
         unmountOnClose
-        footer={
-          <HStack justify="end" gap={2}>
-            <Button
-              variant="secondary"
-              label={t('button.Cancel')}
-              onClick={() => {
-                onRequestClose();
-              }}
-            />
-            <Button
-              variant="primary"
-              label={t('data.Create')}
-              isDisabled={canCreateInSharedProject === false}
-              isLoading={isCreating}
-              clickAction={async () => {
-                if (canCreateInSharedProject && !skipSharedFolderConfirm) {
-                  // Ask only once the form is valid; inline errors show otherwise.
-                  const isValid = await formRef.current
-                    ?.validateFields()
-                    .then(() => true)
-                    .catch(() => false);
-                  if (isValid) setIsSharedConfirmOpen(true);
-                  return;
-                }
-                await handleOk();
-              }}
-              {...({ 'data-testid': 'create-folder-button' } as object)}
-            />
-          </HStack>
-        }
+        okText={t('data.Create')}
+        okButtonProps={{
+          disabled: canCreateInSharedProject === false,
+          'data-testid': 'create-folder-button',
+        }}
+        confirmLoading={isCreating}
+        onOk={async () => {
+          if (canCreateInSharedProject && !skipSharedFolderConfirm) {
+            // Ask only once the form is valid; inline errors show otherwise.
+            const isValid = await formRef.current
+              ?.validateFields()
+              .then(() => true)
+              .catch(() => false);
+            if (isValid) setIsSharedConfirmOpen(true);
+            return;
+          }
+          await handleOk();
+        }}
         width={MODAL_WIDTH}
         {...modalProps}
         afterOpenChange={(nowOpen) => {

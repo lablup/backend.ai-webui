@@ -1443,16 +1443,13 @@ const LoginView: React.FC<{
       <BAIModal
         open={isBlockPanelOpen && blockMessage !== ''}
         title={blockType || undefined}
-        footer={
-          <Button
-            width="100%"
-            onClick={() => {
-              setIsBlockPanelOpen(false);
-              open();
-            }}
-            label={t('login.CancelLogin')}
-          />
-        }
+        okText={t('login.CancelLogin')}
+        okButtonProps={{ type: 'default', block: true }}
+        onOk={() => {
+          setIsBlockPanelOpen(false);
+          open();
+        }}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         mask={{ closable: false }}
       >

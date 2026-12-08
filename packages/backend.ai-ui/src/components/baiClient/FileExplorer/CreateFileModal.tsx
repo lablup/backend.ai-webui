@@ -113,18 +113,10 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
   return (
     <BAIModal
       title={t('comp:FileExplorer.CreateANewFile')}
-      onCancel={() => {
-        if (!isCreating) {
-          onRequestClose(false);
-        }
-      }}
+      onCancel={() => onRequestClose(false)}
       okText={t('general.button.Create')}
       onOk={createFile}
-      okButtonProps={{ loading: isCreating }}
-      cancelButtonProps={{ disabled: isCreating }}
-      closable={!isCreating}
-      maskClosable={!isCreating}
-      keyboard={!isCreating}
+      confirmLoading={isCreating}
       {...modalProps}
       width={400}
     >

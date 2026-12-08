@@ -100,7 +100,9 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
       title={t('webuiSettings.JsonConfig')}
       width={800}
       onCancel={onCancel}
-      footer={
+      okText={t('button.Apply')}
+      onOk={apply}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <BAIFlex direction="row" justify="between" gap="xs">
           <BAIFlex gap="sm">
             <input
@@ -133,19 +135,11 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
             />
           </BAIFlex>
           <BAIFlex gap="sm">
-            <Button
-              variant="secondary"
-              label={t('button.Cancel')}
-              onClick={onCancel}
-            />
-            <Button
-              variant="primary"
-              label={t('button.Apply')}
-              onClick={apply}
-            />
+            <CancelBtn />
+            <OkBtn />
           </BAIFlex>
         </BAIFlex>
-      }
+      )}
     >
       <BAIFlex direction="column" align="stretch" gap="md">
         <BAIAlert

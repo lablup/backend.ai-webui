@@ -61,7 +61,14 @@ import {
   Maximize,
   Minus,
 } from 'lucide-react';
-import React, { isValidElement, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  isValidElement,
+  use,
+  useEffect,
+  useOptimistic,
+  useState,
+} from 'react';
 
 export type WindowState = 'default' | 'minimized' | 'maximized' | 'fullscreen';
 export type WindowAction = 'minimize' | 'maximize' | 'fullscreen';
@@ -95,6 +102,7 @@ export type BAIModalFooterRender = (
 export interface BAIModalActionButtonProps {
   danger?: boolean;
   disabled?: boolean;
+  block?: boolean;
   loading?: boolean | { delay?: number };
   icon?: React.ReactNode;
   autoFocus?: boolean;
@@ -105,10 +113,18 @@ export interface BAIModalActionButtonProps {
   style?: React.CSSProperties;
   className?: string;
   id?: string;
+  'data-testid'?: string;
   title?: string;
   tabIndex?: number;
   onClick?: React.MouseEventHandler<HTMLElement>;
 }
+
+const FooterButtonsContext = createContext<{
+  ok: React.ReactNode;
+  cancel: React.ReactNode;
+}>({ ok: null, cancel: null });
+const OkBtn: React.FC = () => use(FooterButtonsContext).ok;
+const CancelBtn: React.FC = () => use(FooterButtonsContext).cancel;
 
 /** antd `ButtonType` → Astryx `ButtonVariant`. */
 function toButtonVariant(
@@ -240,7 +256,7 @@ export interface BAIModalProps extends Omit<
    * footer plus the `OkBtn` / `CancelBtn` components.
    */
   footer?: React.ReactNode | BAIModalFooterRender;
-  onOk?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onOk?: (e: React.MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
   okText?: React.ReactNode;
   cancelText?: React.ReactNode;
   okType?:
@@ -444,7 +460,11 @@ const BAIModal: React.FC<BAIModalProps> = ({
     onWindowStateChange?.(newState);
   };
 
+  const [isOkPending, setIsOkPending] = useOptimistic(false);
+  const isCloseBlocked = confirmLoading || isOkPending;
+
   const handleCancel = async (e?: BAIModalCancelEvent) => {
+    if (isCloseBlocked) return;
     if (confirmBeforeClose && onConfirmClose) {
       try {
         const result = await Promise.resolve(onConfirmClose());
@@ -517,13 +537,8 @@ const BAIModal: React.FC<BAIModalProps> = ({
   const okLabel = toText(okText) || 'OK';
   const cancelLabel = toText(cancelText) || t('general.button.Cancel');
 
-  // NOTE: these are *elements*, not components. Rendering the generated footer
-  // through inline `React.FC`s gives every render a fresh component identity,
-  // which makes React unmount and re-create the buttons on each keystroke — a
-  // detached node then keeps the stale `disabled` attribute, exactly the
-  // failure `destructiveConfirmFlow.test.tsx` catches. The `OkBtn`/`CancelBtn`
-  // component pair below exists only to satisfy antd's `footer` render-function
-  // signature (zero call sites use it today).
+  // Elements, not inline components: a fresh component identity per render
+  // would remount the buttons (`destructiveConfirmFlow.test.tsx`).
   const okButtonNode = (
     <Button
       label={okLabel}
@@ -533,13 +548,22 @@ const BAIModal: React.FC<BAIModalProps> = ({
           : toButtonVariant(okButtonProps?.type, 'primary')
       }
       isLoading={confirmLoading || okButtonProps?.loading === true}
+      width={okButtonProps?.block ? '100%' : undefined}
       isDisabled={okButtonProps?.disabled}
       icon={okButtonProps?.icon}
       type={okButtonProps?.htmlType}
       form={okButtonProps?.form}
       style={okButtonProps?.style}
       className={okButtonProps?.className}
-      onClick={(e) => onOk?.(e as React.MouseEvent<HTMLButtonElement>)}
+      data-testid={okButtonProps?.['data-testid']}
+      clickAction={async (e) => {
+        setIsOkPending(true);
+        try {
+          await onOk?.(e);
+        } catch (error) {
+          void Promise.reject(error);
+        }
+      }}
     >
       {typeof okText === 'string' || okText == null ? undefined : okText}
     </Button>
@@ -553,7 +577,7 @@ const BAIModal: React.FC<BAIModalProps> = ({
           ? 'destructive'
           : toButtonVariant(cancelButtonProps?.type, 'secondary')
       }
-      isDisabled={cancelButtonProps?.disabled}
+      isDisabled={cancelButtonProps?.disabled || isCloseBlocked}
       isLoading={cancelButtonProps?.loading === true}
       icon={cancelButtonProps?.icon}
       style={cancelButtonProps?.style}
@@ -574,14 +598,20 @@ const BAIModal: React.FC<BAIModalProps> = ({
   );
 
   const resolvedFooter =
-    footer === undefined
-      ? generatedFooter
-      : typeof footer === 'function'
-        ? (footer as BAIModalFooterRender)(generatedFooter, {
-            OkBtn: () => okButtonNode,
-            CancelBtn: () => cancelButtonNode,
-          })
-        : footer;
+    footer === undefined ? (
+      generatedFooter
+    ) : typeof footer === 'function' ? (
+      <FooterButtonsContext
+        value={{ ok: okButtonNode, cancel: cancelButtonNode }}
+      >
+        {(footer as BAIModalFooterRender)(generatedFooter, {
+          OkBtn,
+          CancelBtn,
+        })}
+      </FooterButtonsContext>
+    ) : (
+      footer
+    );
 
   // ------------------------------------------------------------------ header
   const windowControls = hasWindowControls ? (

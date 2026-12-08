@@ -11,7 +11,6 @@ import { useCurrentDomainValue, useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
-import { Button } from '@lablup/ui-common/Button';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -19,8 +18,6 @@ import {
   BAINumberInput,
   BAITagsInput,
   BAITextInput,
-  BAIButton,
-  BAIFlex,
   BAIModal,
   BAIModalProps,
   BAIProjectResourceGroupSelect,
@@ -283,21 +280,8 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
       onCancel={() => onRequestClose(false)}
       width={520}
       confirmLoading={isCreating || isUpdating}
-      footer={
-        <BAIFlex justify="end" gap="xs">
-          <Button
-            label={t('button.Cancel')}
-            onClick={() => onRequestClose(false)}
-          />
-          <BAIButton
-            type="primary"
-            loading={isCreating || isUpdating}
-            onClick={handleOk}
-          >
-            {deployment ? t('button.Save') : t('button.Create')}
-          </BAIButton>
-        </BAIFlex>
-      }
+      okText={deployment ? t('button.Save') : t('button.Create')}
+      onOk={handleOk}
     >
       <Suspense fallback={<BAISkeleton />}>
         <Form<FormValues>

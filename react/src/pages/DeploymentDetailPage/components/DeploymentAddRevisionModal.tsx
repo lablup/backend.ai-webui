@@ -1996,10 +1996,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       maxHeight={
         effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
       }
-      footer={
+      okText={t('deployment.AddRevision')}
+      okButtonProps={{
+        disabled:
+          (effectiveMode === 'preset' && hasNoPresets) || !deploymentProject,
+      }}
+      onOk={handleOk}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
-          {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange
-              receives the boolean value directly (no CheckboxChangeEvent). */}
           <BAICheckboxInput
             value={autoActivate}
             onChange={(next) => setAutoActivate(next)}
@@ -2008,23 +2012,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             {t('deployment.AutoApply')}
           </BAICheckboxInput>
           <BAIFlex direction="row" align="center" gap="xs">
-            <Button
-              label={t('button.Cancel')}
-              onClick={() => onRequestClose()}
-            />
-            <Button
-              variant="primary"
-              label={t('deployment.AddRevision')}
-              isLoading={isAddInFlight || isResolvingImage}
-              onClick={handleOk}
-              isDisabled={
-                (effectiveMode === 'preset' && hasNoPresets) ||
-                !deploymentProject
-              }
-            />
+            <CancelBtn />
+            <OkBtn />
           </BAIFlex>
         </BAIFlex>
-      }
+      )}
       onCancel={() => onRequestClose()}
       confirmLoading={isAddInFlight || isResolvingImage}
       {...restModalProps}

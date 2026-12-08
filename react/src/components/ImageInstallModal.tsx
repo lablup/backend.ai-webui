@@ -54,7 +54,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
   const [chosenResourceGroup, setChosenResourceGroup] = useState<
     string | undefined
   >(undefined);
-  const [isInstalling, setIsInstalling] = useState(false);
 
   const mapImages = () => {
     let hasInstalledImage = false;
@@ -74,7 +73,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
     const installProjectName = chosenProject.name;
     const installResourceGroup = chosenResourceGroup;
 
-    setIsInstalling(true);
     try {
       const installPromises = imagesToInstall.map(async (image, index) => {
         const imageName = `${image?.registry}/${image?.namespace}:${image?.tag}`;
@@ -212,7 +210,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
         await upsertSessionNotification(successCreations);
       }
     } finally {
-      setIsInstalling(false);
       onRequestClose();
     }
   };
@@ -221,13 +218,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
     <BAIModal
       {...modalProps}
       maskClosable={false}
-      closable={!isInstalling}
-      cancelButtonProps={{ disabled: isInstalling }}
-      confirmLoading={isInstalling}
-      onCancel={() => {
-        if (isInstalling) return;
-        onRequestClose();
-      }}
+      onCancel={() => onRequestClose()}
       title={t('environment.CheckImageInstallation')}
       okText={t('environment.Install')}
       okButtonProps={{ disabled: !canInstall }}
