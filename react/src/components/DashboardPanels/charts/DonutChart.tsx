@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DonutRow } from '../memberCards/memberCardData';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { HStack } from '@lablup/ui-common/HStack';
 import { Text } from '@lablup/ui-common/Text';
 import { VStack } from '@lablup/ui-common/VStack';
@@ -313,11 +314,13 @@ const DonutChart: React.FC<DonutChartProps> = ({
                 <RadialTooltip
                   highlight={false}
                   render={(datum) => (
-                    <BAIFlex direction="column" align="start">
-                      <Text weight="semibold">{datum.label}</Text>
-                      <Text>{`${columnLabels.value}: ${datum.value.toLocaleString()}`}</Text>
-                      <Text>{`${columnLabels.percent}: ${chartRows[datum.index]?.percent ?? 0}%`}</Text>
-                    </BAIFlex>
+                    <ChartTooltipSurface>
+                      <BAIFlex direction="column" align="start">
+                        <Text weight="semibold">{datum.label}</Text>
+                        <Text>{`${columnLabels.value}: ${datum.value.toLocaleString()}`}</Text>
+                        <Text>{`${columnLabels.percent}: ${chartRows[datum.index]?.percent ?? 0}%`}</Text>
+                      </BAIFlex>
+                    </ChartTooltipSurface>
                   )}
                 />
               </RadialChart>

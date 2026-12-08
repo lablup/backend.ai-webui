@@ -41,6 +41,7 @@ import {
 } from './types';
 import { useAuditLogQueryScope } from './useAuditLogQueryScope';
 import { useDashboardQueryScope } from './useDashboardFilters';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { Text } from '@lablup/ui-common/Text';
 import { VStack } from '@lablup/ui-common/VStack';
 import {
@@ -1173,10 +1174,12 @@ const CountChart: React.FC<{
           )}
           <ChartTooltip
             render={(datum) => (
-              <BAIFlex direction="column" align="start">
-                <Text type="supporting">{String(datum.tooltip)}</Text>
-                <Text>{`${t('dashboard.card.Count')}: ${String(datum.countText)}`}</Text>
-              </BAIFlex>
+              <ChartTooltipSurface>
+                <BAIFlex direction="column" align="start">
+                  <Text type="supporting">{String(datum.tooltip)}</Text>
+                  <Text>{`${t('dashboard.card.Count')}: ${String(datum.countText)}`}</Text>
+                </BAIFlex>
+              </ChartTooltipSurface>
             )}
           />
         </Chart>

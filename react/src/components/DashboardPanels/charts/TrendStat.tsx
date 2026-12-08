@@ -5,6 +5,7 @@
 import { previousWindow, type CountDelta } from '../countAliases';
 import type { DateTimeWindow } from '../timeRange';
 import { formatBucketSpan } from './bucketSpan';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { Text } from '@lablup/ui-common/Text';
 import {
   Chart,
@@ -71,12 +72,14 @@ const TrendStat: React.FC<TrendStatProps> = ({
         <ChartLine dataKey="value" color={color} strokeWidth={1.5} />
         <ChartTooltip
           render={(datum) => (
-            <BAIFlex direction="column" align="start">
-              {datum.span ? (
-                <Text type="supporting">{String(datum.span)}</Text>
-              ) : null}
-              <Text>{`${statProps.label}: ${datum.value}`}</Text>
-            </BAIFlex>
+            <ChartTooltipSurface>
+              <BAIFlex direction="column" align="start">
+                {datum.span ? (
+                  <Text type="supporting">{String(datum.span)}</Text>
+                ) : null}
+                <Text>{`${statProps.label}: ${datum.value}`}</Text>
+              </BAIFlex>
+            </ChartTooltipSurface>
           )}
         />
       </Chart>
