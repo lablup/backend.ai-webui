@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Integer yang semakin meningkat diberikan kepada setiap petikan konfigurasi mengikut urutan ia dicipta. Nombor yang lebih rendah adalah revisi yang lebih lama.",
     "RevisionNumberWithID": "Revisi (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "Alamat dan port titik akhir kekal sama semasa replika ditukar melalui kemas kini berperingkat.",
+    "RolloutKeepsEndpoint": "Alamat dan port titik akhir kekal sama semasa semakan baharu dilancarkan.",
     "Running": "Sedang berjalan",
     "RuntimeVariant": "Runtime",
     "RuntimeVariantTooltip": "Runtime serving yang menjalankan model (cth. vLLM, SGLang). Pilih Kustom untuk menentukan arahan mula anda sendiri.",

@@ -196,7 +196,7 @@ const DeploymentRevisionCompareDrawer: React.FC<
                   revisionNumber: right.revisionNumber,
                 })}
                 <Text color="secondary">
-                  {t('deployment.RollingUpdateKeepsEndpoint')}
+                  {t('deployment.RolloutKeepsEndpoint')}
                 </Text>
               </BAIFlex>
             }

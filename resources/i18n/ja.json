@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "各設定スナップショットに作成順に割り当てられる増加する整数です。数値が小さいほど古いRevisionです。",
     "RevisionNumberWithID": "リビジョン (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "ローリングアップデートでレプリカが切り替わる間も、エンドポイントのアドレスとポートは変わりません。",
+    "RolloutKeepsEndpoint": "新しいリビジョンの展開中も、エンドポイントのアドレスとポートは変わりません。",
     "Running": "実行中",
     "RuntimeVariant": "ランタイム",
     "RuntimeVariantTooltip": "モデルを実行するサービングランタイム（例：vLLM、SGLang）。独自の起動コマンドを定義するにはカスタムを選択してください。",

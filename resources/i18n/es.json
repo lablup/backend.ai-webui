@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Un entero incremental asignado a cada instantánea de configuración en el orden en que fue creada. Los números más bajos corresponden a revisiones más antiguas.",
     "RevisionNumberWithID": "Revisión (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "La dirección y el puerto del endpoint no cambian mientras las réplicas se sustituyen mediante una actualización gradual.",
+    "RolloutKeepsEndpoint": "La dirección y el puerto del endpoint no cambian mientras se despliega la nueva revisión.",
     "Running": "En ejecución",
     "RuntimeVariant": "Tiempo de ejecución",
     "RuntimeVariantTooltip": "El runtime de servicio que ejecuta el modelo (p. ej., vLLM, SGLang). Elija Personalizado para definir su propio comando de inicio.",

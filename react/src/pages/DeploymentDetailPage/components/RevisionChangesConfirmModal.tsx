@@ -53,10 +53,7 @@ const RevisionChangesConfirmModal: React.FC<
       <BAIFlex direction="column" align="stretch" gap="md">
         {description ? <Text>{description}</Text> : null}
         {rollsOut ? (
-          <Banner
-            status="info"
-            title={t('deployment.RollingUpdateKeepsEndpoint')}
-          />
+          <Banner status="info" title={t('deployment.RolloutKeepsEndpoint')} />
         ) : null}
         <BAIFlex gap="md" align="center" justify="between" wrap="wrap">
           <Text color="secondary">

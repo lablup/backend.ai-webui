@@ -4,7 +4,6 @@
  */
 import type { DeploymentRevisionCompareDrawer_revision$key } from '../../../__generated__/DeploymentRevisionCompareDrawer_revision.graphql';
 import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
-import { DeploymentRevisionHistoryTabApplyPairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabApplyPairQuery.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
   DeploymentRevisionHistoryTabListQuery,
@@ -84,10 +83,12 @@ import React, { Suspense, useEffect, useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
+  fetchQuery,
   graphql,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  useRelayEnvironment,
 } from 'react-relay';
 
 type RevisionNode = NonNullable<
@@ -131,6 +132,32 @@ interface RevisionCompareFromUrlProps {
   onClose: () => void;
 }
 
+// Two revisions by field id, for the compare drawer and Apply's changes review.
+const revisionPairQuery = graphql`
+  query DeploymentRevisionHistoryTabComparePairQuery(
+    $deploymentId: ID!
+    $filter: ModelRevisionFilter
+  ) {
+    deployment(id: $deploymentId) {
+      revisionHistory(filter: $filter, limit: 2) {
+        edges {
+          node {
+            id
+            fieldId
+            revisionNumber
+            ...DeploymentRevisionCompareDrawer_revision
+          }
+        }
+      }
+    }
+  }
+`;
+
+const revisionPairVariables = (
+  deploymentId: string,
+  fieldIds: ReadonlyArray<string>,
+) => ({ deploymentId, filter: { fieldId: { in: [...fieldIds] } } });
+
 /** Reads the pair named in the URL, so it opens whether or not it is on the visible page. */
 const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   deploymentId,
@@ -143,26 +170,8 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
   'use memo';
   const { deployment } =
     useLazyLoadQuery<DeploymentRevisionHistoryTabComparePairQuery>(
-      graphql`
-        query DeploymentRevisionHistoryTabComparePairQuery(
-          $deploymentId: ID!
-          $filter: ModelRevisionFilter
-        ) {
-          deployment(id: $deploymentId) {
-            revisionHistory(filter: $filter, limit: 2) {
-              edges {
-                node {
-                  id
-                  fieldId
-                  revisionNumber
-                  ...DeploymentRevisionCompareDrawer_revision
-                }
-              }
-            }
-          }
-        }
-      `,
-      { deploymentId, filter: { fieldId: { in: [...fieldIds] } } },
+      revisionPairQuery,
+      revisionPairVariables(deploymentId, fieldIds),
       { fetchPolicy: 'store-and-network' },
     );
   const revisions = filterOutNullAndUndefined(
@@ -195,6 +204,7 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
 };
 
 interface RevisionApplyChangesProps {
+  fieldIds: ReadonlyArray<string>;
   deploymentId: string;
   currentRevisionId?: string | null;
   target: RollbackTarget;
@@ -204,6 +214,7 @@ interface RevisionApplyChangesProps {
 
 /** Apply's confirm step: what the target changes against the current revision. */
 const RevisionApplyChanges: React.FC<RevisionApplyChangesProps> = ({
+  fieldIds,
   deploymentId,
   currentRevisionId,
   target,
@@ -213,28 +224,12 @@ const RevisionApplyChanges: React.FC<RevisionApplyChangesProps> = ({
   'use memo';
   const { t } = useTranslation();
   const [isApplying, setIsApplying] = useState(false);
-  const fieldIds = _.compact([currentRevisionId, target.fieldId]);
+  // The tab fetched the pair before opening this, so the store answers.
   const { deployment } =
-    useLazyLoadQuery<DeploymentRevisionHistoryTabApplyPairQuery>(
-      graphql`
-        query DeploymentRevisionHistoryTabApplyPairQuery(
-          $deploymentId: ID!
-          $filter: ModelRevisionFilter
-        ) {
-          deployment(id: $deploymentId) {
-            revisionHistory(filter: $filter, limit: 2) {
-              edges {
-                node {
-                  fieldId
-                  ...DeploymentRevisionCompareDrawer_revision
-                }
-              }
-            }
-          }
-        }
-      `,
-      { deploymentId, filter: { fieldId: { in: fieldIds } } },
-      { fetchPolicy: 'store-and-network' },
+    useLazyLoadQuery<DeploymentRevisionHistoryTabComparePairQuery>(
+      revisionPairQuery,
+      revisionPairVariables(deploymentId, fieldIds),
+      { fetchPolicy: 'store-or-network' },
     );
   const revisions = filterOutNullAndUndefined(
     _.map(deployment?.revisionHistory?.edges, 'node'),
@@ -292,6 +287,7 @@ const DeploymentRevisionHistoryTab: React.FC<
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
+  const relayEnvironment = useRelayEnvironment();
   const webuiNavigate = useWebUINavigate();
   const currentUserRole = useCurrentUserRole();
   const [isPending, startTransition] = useTransition();
@@ -318,6 +314,7 @@ const DeploymentRevisionHistoryTab: React.FC<
   const [applyTarget, setApplyTarget] = useState<{
     revision: RollbackTarget;
     closesDrawer: boolean;
+    isLoaded: boolean;
   } | null>(null);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
@@ -577,6 +574,36 @@ const DeploymentRevisionHistoryTab: React.FC<
     });
   };
 
+  const applyFieldIdsOf = (revision: RollbackTarget) =>
+    _.compact([currentRevisionId, revision.fieldId]);
+
+  // Fetch the pair first: the review opens as a loading modal, and a failed
+  // read closes it with a message instead of reaching the tab's boundary.
+  const openApplyReview = (revision: RollbackTarget, closesDrawer: boolean) => {
+    setApplyTarget({ revision, closesDrawer, isLoaded: false });
+    fetchQuery<DeploymentRevisionHistoryTabComparePairQuery>(
+      relayEnvironment,
+      revisionPairQuery,
+      revisionPairVariables(deploymentId, applyFieldIdsOf(revision)),
+      { fetchPolicy: 'network-only' },
+    )
+      .toPromise()
+      .then(() =>
+        setApplyTarget((prev) =>
+          prev?.revision.id === revision.id
+            ? { ...prev, isLoaded: true }
+            : prev,
+        ),
+      )
+      .catch((error) => {
+        logger.error(error);
+        message.error(error?.message || t('general.ErrorOccurred'));
+        setApplyTarget((prev) =>
+          prev?.revision.id === revision.id ? null : prev,
+        );
+      });
+  };
+
   // Every branch that blocks Apply names itself, so none of them can go silent.
   const applyDisabledReasonOf = (fieldId: string, recordId: string) =>
     fieldId === currentRevisionId || fieldId === deployingRevisionId
@@ -694,7 +721,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                   ? { reason: deployDisabledReason }
                   : false,
                 onClick: () => {
-                  setApplyTarget({ revision: record, closesDrawer: false });
+                  openApplyReview(record, false);
                 },
               },
               {
@@ -942,12 +969,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                   label={t('deployment.Apply')}
                   isDisabled={!!drawerApplyDisabledReason}
                   tooltip={drawerApplyDisabledReason}
-                  onClick={() =>
-                    setApplyTarget({
-                      revision: drawerRevision.frgmt,
-                      closesDrawer: true,
-                    })
-                  }
+                  onClick={() => openApplyReview(drawerRevision.frgmt, true)}
                 />
                 {/* TODO: "AddNewRevisionFromThis" is the only menu item.
                     Disable the entire button when stopped. When more items
@@ -1122,10 +1144,42 @@ const DeploymentRevisionHistoryTab: React.FC<
           </Suspense>
         </ErrorBoundary>
       ) : null}
-      {applyTarget ? (
-        <Suspense fallback={null}>
+      {applyTarget && !applyTarget.isLoaded ? (
+        <RevisionChangesConfirmModal
+          open
+          loading
+          title={t('deployment.ApplyRevision')}
+          rows={[]}
+          leftTitle=""
+          rightTitle=""
+          rollsOut={false}
+          okText={t('deployment.Apply')}
+          okButtonProps={{ disabled: true }}
+          onOk={() => {}}
+          onCancel={() => setApplyTarget(null)}
+        />
+      ) : null}
+      {applyTarget?.isLoaded ? (
+        <Suspense
+          fallback={
+            <RevisionChangesConfirmModal
+              open
+              loading
+              title={t('deployment.ApplyRevision')}
+              rows={[]}
+              leftTitle=""
+              rightTitle=""
+              rollsOut={false}
+              okText={t('deployment.Apply')}
+              okButtonProps={{ disabled: true }}
+              onOk={() => {}}
+              onCancel={() => setApplyTarget(null)}
+            />
+          }
+        >
           <RevisionApplyChanges
             key={applyTarget.revision.id}
+            fieldIds={applyFieldIdsOf(applyTarget.revision)}
             deploymentId={deploymentId}
             currentRevisionId={currentRevisionId}
             target={applyTarget.revision}

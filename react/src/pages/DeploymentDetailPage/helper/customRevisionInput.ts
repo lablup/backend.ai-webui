@@ -244,3 +244,64 @@ export const customFormToDiffInput = (
     modelDefinition: parts.modelDefinition,
   };
 };
+
+/**
+ * Adds to a form-built baseline what the Custom form cannot carry over from
+ * the revision: resource slots past the first accelerator, resource options
+ * other than shmem, and models after the first. The submitted input has none
+ * of them, so the review lists them as removed instead of hiding the loss.
+ */
+export const withSettingsTheFormDrops = (
+  baseline: RevisionDiffInput,
+  revision: RevisionDiffInput,
+): RevisionDiffInput => {
+  const formSlotNames = new Set(
+    (baseline.resourceSlots ?? []).map((slot) => slot.slotName),
+  );
+  // The form keeps cpu, mem and the first other slot, as its prefill does.
+  const keptAccelerator = (revision.resourceSlots ?? []).find(
+    (slot) => slot.slotName !== 'cpu' && slot.slotName !== 'mem',
+  )?.slotName;
+  const droppedSlots = (revision.resourceSlots ?? []).filter(
+    (slot) =>
+      slot.slotName !== 'cpu' &&
+      slot.slotName !== 'mem' &&
+      slot.slotName !== keptAccelerator &&
+      !formSlotNames.has(slot.slotName),
+  );
+  const droppedOpts = (
+    revision.resourceConfig?.resourceOpts?.entries ?? []
+  ).filter((entry) => entry?.name && entry.name !== 'shmem');
+  const droppedModels = (revision.modelDefinition?.models ?? []).slice(1);
+  if (
+    droppedSlots.length === 0 &&
+    droppedOpts.length === 0 &&
+    droppedModels.length === 0
+  ) {
+    return baseline;
+  }
+  const baselineModels = baseline.modelDefinition?.models ?? [];
+  return {
+    ...baseline,
+    resourceSlots: [...(baseline.resourceSlots ?? []), ...droppedSlots],
+    resourceConfig: {
+      ...baseline.resourceConfig,
+      resourceOpts: {
+        entries: [
+          ...(baseline.resourceConfig?.resourceOpts?.entries ?? []),
+          ...droppedOpts,
+        ],
+      },
+    },
+    modelDefinition:
+      droppedModels.length > 0
+        ? {
+            models: [
+              // Models pair by position, so the first slot stays taken.
+              baselineModels[0] ?? {},
+              ...droppedModels,
+            ],
+          }
+        : baseline.modelDefinition,
+  };
+};

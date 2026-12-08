@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Một số nguyên tăng dần được gán cho mỗi snapshot cấu hình theo thứ tự tạo ra. Các số nhỏ hơn tương ứng với các revision cũ hơn.",
     "RevisionNumberWithID": "Bản sửa đổi (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "Địa chỉ và cổng của endpoint giữ nguyên trong khi các bản sao được thay thế bằng cập nhật cuốn chiếu.",
+    "RolloutKeepsEndpoint": "Địa chỉ và cổng của endpoint giữ nguyên trong khi bản sửa đổi mới được triển khai.",
     "Running": "Đang chạy",
     "RuntimeVariant": "Thời gian chạy",
     "RuntimeVariantTooltip": "Runtime phục vụ chạy mô hình (vd. vLLM, SGLang). Chọn Tùy chỉnh để định nghĩa lệnh khởi động của riêng bạn.",

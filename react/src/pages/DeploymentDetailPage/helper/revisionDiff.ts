@@ -396,12 +396,21 @@ export const diffRevisions = (
 
   const leftMount = left?.modelMountConfig;
   const rightMount = right?.modelMountConfig;
-  push(
-    'mounts',
-    'modelFolder',
-    toText(leftMount?.vfolder?.name || leftMount?.vfolderId),
-    toText(rightMount?.vfolder?.name || rightMount?.vfolderId),
-  );
+  // Two different folders can share a name; the id then tells them apart.
+  const isOtherFolderSameName =
+    !!leftMount?.vfolderId &&
+    !!rightMount?.vfolderId &&
+    leftMount.vfolderId.replaceAll('-', '') !==
+      rightMount.vfolderId.replaceAll('-', '') &&
+    !!leftMount.vfolder?.name &&
+    leftMount.vfolder.name === rightMount.vfolder?.name;
+  const folderText = (mount: typeof leftMount) =>
+    toText(
+      mount?.vfolder?.name && isOtherFolderSameName
+        ? `${mount.vfolder.name} (${mount.vfolderId})`
+        : mount?.vfolder?.name || mount?.vfolderId,
+    );
+  push('mounts', 'modelFolder', folderText(leftMount), folderText(rightMount));
   push(
     'mounts',
     'mountDestination',

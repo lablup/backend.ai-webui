@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Kasvava kokonaisluku, joka on osoitettu jokaiselle konfiguraatiovedokselle luomisjärjestyksessä. Pienemmät numerot ovat vanhempia revisioita.",
     "RevisionNumberWithID": "Revisio (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "Päätepisteen osoite ja portti pysyvät samoina, kun replikat vaihdetaan liukuvalla päivityksellä.",
+    "RolloutKeepsEndpoint": "Päätepisteen osoite ja portti pysyvät samoina, kun uusi versio otetaan käyttöön.",
     "Running": "Käynnissä",
     "RuntimeVariant": "Suoritusaika",
     "RuntimeVariantTooltip": "Palveleva suoritusaika, joka ajaa mallia (esim. vLLM, SGLang). Valitse Mukautettu määrittääksesi oman käynnistyskomennon.",

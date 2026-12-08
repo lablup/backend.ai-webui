@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "按创建顺序分配给每个配置快照的递增整数。数字越小表示 Revision 越旧。",
     "RevisionNumberWithID": "修订版 (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "在滚动更新切换副本期间，端点地址和端口保持不变。",
+    "RolloutKeepsEndpoint": "新修订版本上线期间，端点地址和端口保持不变。",
     "Running": "运行中",
     "RuntimeVariant": "运行时",
     "RuntimeVariantTooltip": "运行模型的服务运行时（如 vLLM、SGLang）。选择自定义以定义您自己的启动命令。",

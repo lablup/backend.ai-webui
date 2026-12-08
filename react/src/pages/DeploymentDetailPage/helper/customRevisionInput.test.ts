@@ -6,6 +6,7 @@ import type { FormValues } from '../components/DeploymentAddRevisionModal';
 import {
   customFormToDiffInput,
   definitionPathToSubmit,
+  withSettingsTheFormDrops,
   type CustomRevisionDiffContext,
 } from './customRevisionInput';
 import { diffRevisions } from './revisionDiff';
@@ -89,5 +90,48 @@ describe('definitionPathToSubmit', () => {
         readsVfolderConfigFiles: false,
       }),
     ).toBeNull();
+  });
+});
+
+describe('withSettingsTheFormDrops', () => {
+  it('lists what the form cannot carry over as removed', () => {
+    const baseline = customFormToDiffInput(values, context);
+    const revision = {
+      resourceSlots: [
+        { slotName: 'cpu', quantity: '4' },
+        { slotName: 'cuda.shares', quantity: '1' },
+        { slotName: 'cuda.device', quantity: '1' },
+      ],
+      resourceConfig: {
+        resourceOpts: {
+          entries: [
+            { name: 'shmem', value: '1g' },
+            { name: 'ulimit', value: '1024' },
+          ],
+        },
+      },
+      modelDefinition: {
+        models: [{ name: 'model' }, { name: 'second', modelPath: '/b' }],
+      },
+    };
+    const rows = diffRevisions(
+      withSettingsTheFormDrops(baseline, revision),
+      customFormToDiffInput(values, context),
+    ).filter((row) => row.status !== 'same');
+    expect(rows.every((row) => row.status === 'removed')).toBe(true);
+    expect(rows.map((row) => row.name)).toEqual(
+      expect.arrayContaining(['cuda.device', 'ulimit', 'second']),
+    );
+  });
+});
+
+describe('diffRevisions model folder', () => {
+  it('tells two folders with the same name apart', () => {
+    const [row] = diffRevisions(
+      { modelMountConfig: { vfolderId: 'a', vfolder: { name: 'llama' } } },
+      { modelMountConfig: { vfolderId: 'b', vfolder: { name: 'llama' } } },
+    ).filter((r) => r.field === 'modelFolder');
+    expect(row.status).toBe('changed');
+    expect([row.left, row.right]).toEqual(['llama (a)', 'llama (b)']);
   });
 });

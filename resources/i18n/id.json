@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Bilangan bulat yang bertambah secara berurutan ditetapkan ke setiap snapshot konfigurasi sesuai urutan pembuatannya. Angka yang lebih kecil menunjukkan revisi yang lebih lama.",
     "RevisionNumberWithID": "Revisi (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "Alamat dan port endpoint tetap sama selama replika diganti melalui pembaruan bertahap.",
+    "RolloutKeepsEndpoint": "Alamat dan port endpoint tetap sama selama revisi baru diluncurkan.",
     "Running": "Berjalan",
     "RuntimeVariant": "Runtime",
     "RuntimeVariantTooltip": "Runtime serving yang menjalankan model (mis. vLLM, SGLang). Pilih Kustom untuk mendefinisikan perintah mulai Anda sendiri.",

@@ -65,8 +65,10 @@ import {
   type ParsedModelDefinition,
 } from '../../../helper/parseModelDefinitionYaml';
 import {
+  formatExtraArgs,
   getExtraArgsEnvName,
   mergeExtraArgsEnv,
+  parseStoredExtraArgs,
   splitExtraArgsEnv,
 } from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
@@ -85,6 +87,7 @@ import type { ProjectContextOrNull } from '../../../types/projectContext';
 import {
   buildCustomRevisionParts,
   customFormToDiffInput,
+  withSettingsTheFormDrops,
 } from '../helper/customRevisionInput';
 import { diffRevisions, type RevisionDiffRow } from '../helper/revisionDiff';
 import {
@@ -404,6 +407,20 @@ const ModelCardDetailLoader: React.FC<{
 const toModelFolderUuid = (globalId: string) =>
   convertToUUID(toLocalId(globalId));
 
+// The extra-args variable in the form it is submitted, so a stored
+// `--flag=value` and the form's `--flag value` read the same.
+const normalizeExtraArgsEnv = (
+  entries: ReadonlyArray<{ name: string; value: string }>,
+  envName: string | undefined,
+) =>
+  entries.map((entry) => ({
+    name: entry.name,
+    value:
+      entry.name === envName
+        ? formatExtraArgs(parseStoredExtraArgs(entry.value))
+        : entry.value,
+  }));
+
 // The forms hold the `VirtualFolderNode` global id; the select takes the folder UUID.
 const modelFolderFieldAdapter = {
   getValueProps: (globalId?: string | null) => ({
@@ -702,7 +719,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // (Custom mode) is an async pre-step before the mutation; surface it in the
   // submit button loading state alongside `isAddInFlight`.
   const [isResolvingImage, setIsResolvingImage] = useState(false);
-  // A validated Custom submit waiting on its changes review.
+  // A validated Custom submit and its changes review; kept after close so the
+  // closing modal keeps its rows.
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [pendingCustomSubmit, setPendingCustomSubmit] = useState<{
     input: AddRevisionInput;
     rows: RevisionDiffRow[];
@@ -1704,12 +1723,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
     // Both sides go through the form conversion, so only real edits differ.
     const presetLabels = presetLabelsOf(currentRevision);
+    const presetDefaults = presetDefaultsOf();
+    const withoutDefaults = (
+      entries: ReadonlyArray<{ presetId: string; value?: string | null }>,
+    ) =>
+      entries.filter(
+        (entry) =>
+          presetDefaults[entry.presetId] == null ||
+          presetDefaults[entry.presetId] !== entry.value,
+      );
     const baseline = revisionToCustomFormValues(currentRevision);
     const currentImage = toImageFullName(currentRevision.imageV2?.identity);
     const isSameImage =
       !!currentRevision.imageV2?.id &&
       safeDecodeUuid(currentRevision.imageV2.id) === decodedImageId;
-    const baselineDiffInput = customFormToDiffInput(baseline.values, {
+    const formBaseline = customFormToDiffInput(baseline.values, {
       readsVfolderConfigFiles: baseline.readsVfolderConfigFiles,
       supportsCommandShell,
       hideModelDefinitionPath,
@@ -1717,13 +1745,22 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       resourceGroupName: deployment?.metadata?.resourceGroupName,
       runtimeVariantName: baseline.variantName,
       modelFolderName: currentRevision.modelMountConfig?.vfolder?.name,
-      environ: (currentRevision.modelRuntimeConfig?.environ?.entries ?? []).map(
-        (entry) => ({ name: entry.name, value: entry.value }),
+      environ: normalizeExtraArgsEnv(
+        currentRevision.modelRuntimeConfig?.environ?.entries ?? [],
+        baseline.extraArgsEnvName,
       ),
-      presetValues:
+      presetValues: withoutDefaults(
         currentRevision.modelRuntimeConfig?.runtimeVariantPresetValues ?? [],
+      ),
       presetLabels,
     });
+    const baselineDiffInput = withSettingsTheFormDrops(
+      formBaseline,
+      currentRevision,
+    );
+    const submittedFolderUuid = values.modelFolderId
+      ? toModelFolderUuid(values.modelFolderId)
+      : '';
     const submittedDiffInput = customFormToDiffInput(values, {
       ...partsOptions,
       image: isSameImage
@@ -1732,18 +1769,31 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       resourceGroupName: deployment?.metadata?.resourceGroupName,
       runtimeVariantName: variantName,
       modelFolderName:
-        (parts.modelFolderId && modelFolderNames[parts.modelFolderId]) ||
-        (parts.modelFolderId === currentRevision.modelMountConfig?.vfolderId
+        modelFolderNames[submittedFolderUuid] ||
+        (submittedFolderUuid ===
+        convertToUUID(currentRevision.modelMountConfig?.vfolderId ?? '')
           ? currentRevision.modelMountConfig?.vfolder?.name
           : undefined),
-      environ: environEntries,
-      presetValues: runtimeVariantPresetValues,
+      environ: normalizeExtraArgsEnv(environEntries, extraArgsEnvName),
+      presetValues: withoutDefaults(runtimeVariantPresetValues),
       presetLabels,
     });
     setPendingCustomSubmit({
       input,
       rows: diffRevisions(baselineDiffInput, submittedDiffInput),
     });
+    setIsReviewOpen(true);
+  };
+
+  // Preset id → default value, so a value equal to its default reads the same as none.
+  const presetDefaultsOf = (): Record<string, string | null> => {
+    const defaults: Record<string, string | null> = {};
+    for (const group of runtimeParamGroupsRef.current ?? []) {
+      for (const param of group.params) {
+        defaults[param.entityId] = param.defaultValue;
+      }
+    }
+    return defaults;
   };
 
   // Preset id → label, from the runtime parameter section and the current revision.
@@ -1762,6 +1812,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     return labels;
   };
 
+  const showAddError = (errorMessage?: string | null) =>
+    message.error(
+      errorMessage?.includes('Another deployment is already in progress')
+        ? t('deployment.AnotherDeploymentInProgress')
+        : (errorMessage ?? t('general.ErrorOccurred')),
+    );
+
   const commitCustomInput = (input: AddRevisionInput) =>
     new Promise<void>((resolve) => {
       commitAdd({
@@ -1769,32 +1826,17 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         onCompleted: (response, errors) => {
           resolve();
           if (errors && errors.length > 0) {
-            const err = errors[0];
-            const isInProgress = err?.message?.includes(
-              'Another deployment is already in progress',
-            );
-            message.error(
-              isInProgress
-                ? t('deployment.AnotherDeploymentInProgress')
-                : (err?.message ?? t('general.ErrorOccurred')),
-            );
+            showAddError(errors[0]?.message);
             return;
           }
-          setPendingCustomSubmit(null);
+          setIsReviewOpen(false);
           customForm.resetFields();
           message.success(t('deployment.RevisionAdded'));
           onRequestClose(true, response.addModelRevision?.revision);
         },
         onError: (err) => {
           resolve();
-          const isInProgress = err.message?.includes(
-            'Another deployment is already in progress',
-          );
-          message.error(
-            isInProgress
-              ? t('deployment.AnotherDeploymentInProgress')
-              : (err.message ?? t('general.ErrorOccurred')),
-          );
+          showAddError(err.message);
         },
       });
     });
@@ -2464,7 +2506,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                         ...prev,
                         ..._.fromPairs(
                           resolved.map((folder) => [
-                            folder.entityId,
+                            convertToUUID(folder.entityId),
                             folder.name,
                           ]),
                         ),
@@ -2847,7 +2889,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       />
       <BAIUnmountAfterClose>
         <RevisionChangesConfirmModal
-          open={!!pendingCustomSubmit}
+          open={isReviewOpen}
           title={t('deployment.ReviewChanges')}
           rows={pendingCustomSubmit?.rows ?? []}
           leftTitle={t('deployment.CurrentRevision')}
@@ -2865,7 +2907,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               void commitCustomInput(pendingCustomSubmit.input);
             }
           }}
-          onCancel={() => setPendingCustomSubmit(null)}
+          onCancel={() => setIsReviewOpen(false)}
         />
       </BAIUnmountAfterClose>
     </BAIModal>

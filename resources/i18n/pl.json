@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Rosnąca liczba całkowita przypisana do każdej migawki konfiguracji w kolejności jej tworzenia. Niższe numery oznaczają starsze rewizje.",
     "RevisionNumberWithID": "Rewizja (ID)",
     "Revisions": "Revision",
-    "RollingUpdateKeepsEndpoint": "Adres i port punktu końcowego pozostają bez zmian, gdy repliki są wymieniane w aktualizacji kroczącej.",
+    "RolloutKeepsEndpoint": "Adres i port punktu końcowego pozostają bez zmian podczas wdrażania nowej rewizji.",
     "Running": "Uruchomiony",
     "RuntimeVariant": "Środowisko uruchomieniowe",
     "RuntimeVariantTooltip": "Środowisko uruchomieniowe obsługujące model (np. vLLM, SGLang). Wybierz Niestandardowe, aby zdefiniować własne polecenie uruchamiania.",

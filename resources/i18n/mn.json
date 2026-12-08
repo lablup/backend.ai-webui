@@ -1586,7 +1586,7 @@
     "RevisionNumberTooltip": "Тохиргооны агшин зургийг үүсгэсэн дарааллаар нь бүрт олгогдох нэмэгдэж буй бүхэл тоо. Бага тоо нь хуучин revision-г илэрхийлнэ.",
     "RevisionNumberWithID": "Хувилбар (ID)",
     "Revisions": "Revision-ууд",
-    "RollingUpdateKeepsEndpoint": "Үе шаттай шинэчлэлээр репликүүд солигдох үед төгсгөлийн цэгийн хаяг, порт өөрчлөгдөхгүй.",
+    "RolloutKeepsEndpoint": "Шинэ хувилбарыг нэвтрүүлэх үед төгсгөлийн цэгийн хаяг, порт өөрчлөгдөхгүй.",
     "Running": "Ажиллаж байна",
     "RuntimeVariant": "Runtime",
     "RuntimeVariantTooltip": "Загварыг ажиллуулдаг serving runtime (жн: vLLM, SGLang). Өөрийн эхлүүлэх командыг тодорхойлохын тулд Захиалгат-г сонгоно уу.",
