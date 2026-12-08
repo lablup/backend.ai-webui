@@ -72,14 +72,10 @@ const TrendStat: React.FC<TrendStatProps> = ({
         <ChartLine dataKey="value" color={color} strokeWidth={1.5} />
         <ChartTooltip
           render={(datum) => (
-            <ChartTooltipSurface>
-              <BAIFlex direction="column" align="start">
-                {datum.span ? (
-                  <Text type="supporting">{String(datum.span)}</Text>
-                ) : null}
-                <Text>{`${statProps.label}: ${datum.value}`}</Text>
-              </BAIFlex>
-            </ChartTooltipSurface>
+            <ChartTooltipSurface
+              title={datum.span ? String(datum.span) : undefined}
+              items={[{ name: statProps.label, value: String(datum.value) }]}
+            />
           )}
         />
       </Chart>

@@ -42,7 +42,6 @@ import {
 import { useAuditLogQueryScope } from './useAuditLogQueryScope';
 import { useDashboardQueryScope } from './useDashboardFilters';
 import { ChartTooltipSurface } from '@lablup/ui-common';
-import { Text } from '@lablup/ui-common/Text';
 import { VStack } from '@lablup/ui-common/VStack';
 import {
   Chart,
@@ -59,12 +58,7 @@ import {
 } from '@lablup/ui-common/lab';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import {
-  BAIFlex,
-  BAIModal,
-  BAISkeleton,
-  BAIUnmountAfterClose,
-} from 'backend.ai-ui';
+import { BAIModal, BAISkeleton, BAIUnmountAfterClose } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
@@ -1174,12 +1168,15 @@ const CountChart: React.FC<{
           )}
           <ChartTooltip
             render={(datum) => (
-              <ChartTooltipSurface>
-                <BAIFlex direction="column" align="start">
-                  <Text type="supporting">{String(datum.tooltip)}</Text>
-                  <Text>{`${t('dashboard.card.Count')}: ${String(datum.countText)}`}</Text>
-                </BAIFlex>
-              </ChartTooltipSurface>
+              <ChartTooltipSurface
+                title={String(datum.tooltip)}
+                items={[
+                  {
+                    name: t('dashboard.card.Count'),
+                    value: String(datum.countText),
+                  },
+                ]}
+              />
             )}
           />
         </Chart>

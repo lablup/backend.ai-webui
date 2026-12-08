@@ -13,7 +13,11 @@ export {
 } from './BAIImageNodeSimpleTagV2';
 export type { BAIImageTagFact } from './BAIImageNodeSimpleTagV2';
 export type { BAIImageNodeSimpleTagV2Props } from './BAIImageNodeSimpleTagV2';
-export { default as BAIArtifactRevisionTable } from './BAIArtifactRevisionTable';
+export {
+  default as BAIArtifactRevisionTable,
+  availableArtifactRevisionSorterKeys,
+  availableArtifactRevisionSorterValues,
+} from './BAIArtifactRevisionTable';
 export type {
   BAIArtifactRevisionTableProps,
   ArtifactRevision,
