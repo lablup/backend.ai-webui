@@ -79,9 +79,27 @@ interface BAIConfigurationsSetting {
   [key: string]: any;
 }
 
+type AcceleratorSettingKey =
+  | 'cuda_gpu'
+  | 'cuda_fgpu'
+  | 'rocm_gpu'
+  | 'tpu'
+  | 'ipu'
+  | 'atom'
+  | 'atom_plus'
+  | 'atom_max'
+  | 'rebel100'
+  | 'gaudi2'
+  | 'warboy'
+  | 'rngd'
+  | 'hyperaccel_lpu'
+  | 'tt_n300'
+  | 'xpu_gpu'
+  | 'xpu_fgpu';
+
 const resourcesSlots: Record<
   KnownAcceleratorResourceSlotName,
-  keyof BAIConfigurationsSetting
+  AcceleratorSettingKey
 > = {
   'cuda.device': 'cuda_gpu',
   'cuda.shares': 'cuda_fgpu',
@@ -486,10 +504,24 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireIntelXPUPlugin')}
             </>
           ),
-          value: options.xpu_gpu || options.xpu_fgpu,
-          defaultValue:
-            defaultConfigurationsSettings.xpu_gpu ||
-            defaultConfigurationsSettings.xpu_fgpu,
+          value: options.xpu_gpu,
+          defaultValue: defaultConfigurationsSettings.xpu_gpu,
+          checkboxProps: {
+            disabled: true,
+          },
+        },
+        {
+          type: 'checkbox',
+          title: t('settings.IntelFractionalXPU'),
+          description: (
+            <>
+              {t('settings.DescIntelFractionalXPU')}
+              <br />
+              {t('settings.RequireIntelXPUPlugin')}
+            </>
+          ),
+          value: options.xpu_fgpu,
+          defaultValue: defaultConfigurationsSettings.xpu_fgpu,
           checkboxProps: {
             disabled: true,
           },

@@ -3135,6 +3135,16 @@
           ]
         },
         {
+          "key": "settings.IntelFractionalXPU",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescIntelFractionalXPU",
+            "settings.RequireIntelXPUPlugin"
+          ]
+        },
+        {
           "key": "settings.IntelXPUSupport",
           "tab": "configurations",
           "groupKey": "settings.EnterpriseFeatures",
