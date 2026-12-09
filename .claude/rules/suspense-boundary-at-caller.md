@@ -68,8 +68,9 @@ const AuthorIcon = (props) => {
 
 ## Enforcement
 
-`suspenseRootRestriction` in `packages/eslint-config-bai/react.js` (wired into
-`react/eslint.config.js` and inherited by `packages/backend.ai-ui`) flags a top-level function in a
+`suspenseRootRestriction` in `packages/eslint-config-bai/react.js` (wired into the UI-source
+blocks of `react/eslint.config.js` and `packages/backend.ai-ui/eslint.config.js`; tests, stories
+and `.storybook/` are not checked) flags a top-level function in a
 file whose returned or arrow-body element is `<Suspense>`, directly, after `?:` / `&&`, inside
 `if` / `switch` / `try`, or through `React.memo` / `forwardRef`. Review covers what the selector
 cannot see; a passing lint is not permission to wrap.

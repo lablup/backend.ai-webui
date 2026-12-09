@@ -121,7 +121,6 @@ export const react = [
         },
         bailinkEllipsisRestriction,
         ...nullFallbackErrorBoundaryRestrictions,
-        suspenseRootRestriction,
       ],
     },
   },
