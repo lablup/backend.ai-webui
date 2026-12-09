@@ -10,6 +10,11 @@ import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
 import jsoncParser from 'jsonc-eslint-parser';
 
+const crossPackageRelativeImportBan = {
+  regex: '\\.\\./packages/',
+  message:
+    "Import workspace packages by name ('backend.ai-ui', 'backend.ai-client'), not by a relative path into packages/. A new entry point goes in the package's exports.",
+};
 // Shared base for `no-restricted-imports` so the per-file allowlist blocks
 // below can re-declare the rule (flat-config rule configs replace, not merge)
 // without duplicating these entries.
@@ -18,6 +23,12 @@ const baseRestrictedImportPatterns = [
   {
     group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
   },
+  {
+    group: ['backend.ai-client/*'],
+    message:
+      "Import from 'backend.ai-client' only. A new entry point goes in the package's exports.",
+  },
+  crossPackageRelativeImportBan,
   // ADR 0009: Astryx is reached only through its @lablup/ui-common mirror.
   {
     group: ['@astryxdesign/*'],
@@ -335,6 +346,28 @@ export default [
         'error',
         {
           patterns: [...baseRestrictedImportPatterns, setCurrentProjectBan],
+          paths: restrictedImportPaths,
+        },
+      ],
+    },
+  },
+
+  {
+    files: [
+      'vite.config.ts',
+      'src/helper/totpErrorType.test.ts',
+      'src/hooks/useBackendAIAppLauncher.errors.test.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...restrictedImportPatterns.filter(
+              (pattern) => pattern !== crossPackageRelativeImportBan,
+            ),
+            setCurrentProjectBan,
+          ],
           paths: restrictedImportPaths,
         },
       ],
