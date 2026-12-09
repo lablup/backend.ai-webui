@@ -944,7 +944,6 @@
       "NoFailures": "无失败",
       "NoGpuUtilizationData": "所选时间段内没有 GPU 利用率数据。",
       "NoGpuUtilizationPreset": "添加 {{metric}} 的 Prometheus 查询预设以查看 GPU 利用率。",
-      "NoGpuUtilizationPresetAskAdmin": "尚未设置 GPU 利用率。请联系管理员添加 {{metric}} 的 Prometheus 查询预设。",
       "NoProject": "选择项目以查看此卡片。",
       "NoResourceGroup": "未选择资源组。",
       "NoSchedulingFailures": "无调度失败",

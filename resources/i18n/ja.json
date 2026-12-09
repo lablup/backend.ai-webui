@@ -944,7 +944,6 @@
       "NoFailures": "失敗なし",
       "NoGpuUtilizationData": "選択した期間のGPU使用率データがありません。",
       "NoGpuUtilizationPreset": "GPU使用率を表示するには、{{metric}} のPrometheusクエリプリセットを追加してください。",
-      "NoGpuUtilizationPresetAskAdmin": "GPU使用率が設定されていません。{{metric}} のPrometheusクエリプリセットを追加するよう管理者に依頼してください。",
       "NoProject": "このカードを表示するにはプロジェクトを選択してください。",
       "NoResourceGroup": "リソースグループが選択されていません。",
       "NoSchedulingFailures": "スケジューリングの失敗なし",

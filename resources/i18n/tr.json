@@ -944,7 +944,6 @@
       "NoFailures": "Hata yok",
       "NoGpuUtilizationData": "Seçilen dönem için GPU kullanım verisi yok.",
       "NoGpuUtilizationPreset": "GPU kullanımını görmek için {{metric}} için bir Prometheus sorgu ön ayarı ekleyin.",
-      "NoGpuUtilizationPresetAskAdmin": "GPU kullanımı ayarlanmamış. Yöneticinizden {{metric}} için bir Prometheus sorgu ön ayarı eklemesini isteyin.",
       "NoProject": "Bu kartı görmek için bir proje seçin.",
       "NoResourceGroup": "Kaynak grubu seçilmedi.",
       "NoSchedulingFailures": "Zamanlama hatası yok",

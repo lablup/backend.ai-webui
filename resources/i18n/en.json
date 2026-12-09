@@ -931,7 +931,6 @@
       "NoFailures": "No failures",
       "NoGpuUtilizationData": "No GPU utilization data for the selected period.",
       "NoGpuUtilizationPreset": "Add a Prometheus query preset for {{metric}} to see GPU utilization.",
-      "NoGpuUtilizationPresetAskAdmin": "GPU utilization is not set up. Ask your administrator to add a Prometheus query preset for {{metric}}.",
       "NoProject": "Select a project to see this card.",
       "NoResourceGroup": "No resource group is selected.",
       "NoSchedulingFailures": "No scheduling failures",

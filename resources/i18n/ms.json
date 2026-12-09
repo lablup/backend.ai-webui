@@ -944,7 +944,6 @@
       "NoFailures": "Tiada kegagalan",
       "NoGpuUtilizationData": "Tiada data penggunaan GPU untuk tempoh yang dipilih.",
       "NoGpuUtilizationPreset": "Tambah pratetap pertanyaan Prometheus untuk {{metric}} untuk melihat penggunaan GPU.",
-      "NoGpuUtilizationPresetAskAdmin": "Penggunaan GPU belum disediakan. Minta pentadbir anda menambah pratetap pertanyaan Prometheus untuk {{metric}}.",
       "NoProject": "Pilih projek untuk melihat kad ini.",
       "NoResourceGroup": "Tiada kumpulan sumber dipilih.",
       "NoSchedulingFailures": "Tiada kegagalan penjadualan",

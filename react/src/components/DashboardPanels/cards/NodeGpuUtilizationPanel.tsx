@@ -5,7 +5,6 @@
 import type { NodeGpuUtilizationPanelPresetsQuery } from '../../../__generated__/NodeGpuUtilizationPanelPresetsQuery.graphql';
 import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
-import { useCurrentUserRole } from '../../../hooks/backendai';
 import PrometheusQueryPresetEditorModal from '../../PrometheusQueryPresetEditorModal';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
@@ -230,7 +229,6 @@ const NodeGpuUtilization: React.FC<{
 }> = ({ timeRange, label, fetchKey, onSourceChange }) => {
   'use memo';
   const { t } = useTranslation();
-  const isSuperAdmin = useCurrentUserRole() === 'superadmin';
   const [isCreatingPreset, setIsCreatingPreset] = useState(false);
   // A created preset is a new list member the store cannot know about, so the list refetches.
   const [presetsFetchKey, updatePresetsFetchKey] = useFetchKey();
@@ -270,8 +268,7 @@ const NodeGpuUtilization: React.FC<{
   const reportSource = useEffectEvent(() => onSourceChange(source));
   useEffect(() => reportSource(), [source]);
   if (!picked) {
-    // Only a superadmin can create a preset.
-    return isSuperAdmin ? (
+    return (
       <>
         <GpuUtilizationEmpty
           title={t('dashboard.card.NoGpuUtilizationPreset', {
@@ -302,12 +299,6 @@ const NodeGpuUtilization: React.FC<{
           />
         </BAIUnmountAfterClose>
       </>
-    ) : (
-      <GpuUtilizationEmpty
-        title={t('dashboard.card.NoGpuUtilizationPresetAskAdmin', {
-          metric: GPU_UTIL_PRESET_SOURCE.label,
-        })}
-      />
     );
   }
   return (

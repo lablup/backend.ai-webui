@@ -944,7 +944,6 @@
       "NoFailures": "Алдаа байхгүй",
       "NoGpuUtilizationData": "Сонгосон хугацаанд GPU ашиглалтын өгөгдөл алга.",
       "NoGpuUtilizationPreset": "GPU ашиглалтыг харахын тулд {{metric}}-д зориулсан Prometheus асуулгын урьдчилсан тохиргоо нэмнэ үү.",
-      "NoGpuUtilizationPresetAskAdmin": "GPU ашиглалт тохируулагдаагүй байна. {{metric}}-д зориулсан Prometheus асуулгын урьдчилсан тохиргоо нэмэхийг администратороосоо хүснэ үү.",
       "NoProject": "Энэ картыг харахын тулд төсөл сонгоно уу.",
       "NoResourceGroup": "Нөөцийн бүлэг сонгоогүй байна.",
       "NoSchedulingFailures": "Хуваарилалтын алдаа байхгүй",

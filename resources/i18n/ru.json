@@ -944,7 +944,6 @@
       "NoFailures": "Нет сбоев",
       "NoGpuUtilizationData": "Нет данных о загрузке GPU за выбранный период.",
       "NoGpuUtilizationPreset": "Добавьте шаблон Prometheus для {{metric}}, чтобы видеть загрузку GPU.",
-      "NoGpuUtilizationPresetAskAdmin": "Загрузка GPU не настроена. Попросите администратора добавить шаблон Prometheus для {{metric}}.",
       "NoProject": "Выберите проект, чтобы увидеть эту карточку.",
       "NoResourceGroup": "Группа ресурсов не выбрана.",
       "NoSchedulingFailures": "Нет сбоев планирования",

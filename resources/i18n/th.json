@@ -941,7 +941,6 @@
       "NoFailures": "ไม่มีความล้มเหลว",
       "NoGpuUtilizationData": "ไม่มีข้อมูลการใช้งาน GPU สำหรับช่วงเวลาที่เลือก",
       "NoGpuUtilizationPreset": "เพิ่มพรีเซต Prometheus สำหรับ {{metric}} เพื่อดูการใช้งาน GPU",
-      "NoGpuUtilizationPresetAskAdmin": "ยังไม่ได้ตั้งค่าการใช้งาน GPU โปรดขอให้ผู้ดูแลระบบเพิ่มพรีเซต Prometheus สำหรับ {{metric}}",
       "NoProject": "เลือกโปรเจกต์เพื่อดูการ์ดนี้",
       "NoResourceGroup": "ยังไม่ได้เลือกกลุ่มทรัพยากร",
       "NoSchedulingFailures": "ไม่มีความล้มเหลวในการจัดตาราง",
