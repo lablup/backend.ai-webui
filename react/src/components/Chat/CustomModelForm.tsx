@@ -12,7 +12,7 @@ import { useTheme } from '@lablup/ui-common/theme';
 import useResizeObserver from '@react-hook/resize-observer';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
 import { RotateCw } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type CustomModelFormValues = {
@@ -49,8 +49,22 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [shrinkControlSize, setShrinkControlSize] = useState<boolean>(true);
+  const applyContentWidth = (width: number) => {
+    setShrinkControlSize(width < 480);
+  };
+  // The observer reports a frame late; measure once before the first paint.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const { paddingLeft, paddingRight } = getComputedStyle(container);
+    applyContentWidth(
+      container.clientWidth -
+        parseFloat(paddingLeft) -
+        parseFloat(paddingRight),
+    );
+  }, []);
   useResizeObserver(containerRef, ({ contentRect }) => {
-    setShrinkControlSize(contentRect.width < 480);
+    applyContentWidth(contentRect.width);
   });
 
   return (
