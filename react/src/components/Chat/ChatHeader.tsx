@@ -46,6 +46,7 @@ import {
 } from 'lucide-react';
 import React, {
   startTransition,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -248,11 +249,13 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         header.clientWidth,
     );
   };
-  // Every render, before paint: a select appearing changes the fit too.
+  // Once before the first paint, then only when the header or the selects resize.
+  const fitOnMount = useEffectEvent(fitActions);
   useLayoutEffect(() => {
-    fitActions();
-  });
+    fitOnMount();
+  }, []);
   useResizeObserver(headerRef, fitActions);
+  useResizeObserver(selectsRef, fitActions);
 
   return (
     <BAIFlex
@@ -273,8 +276,9 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         wrap="wrap"
         align="start"
         gap="xs"
+        // Content-sized, so its ResizeObserver fires when a select appears.
         style={{
-          flexGrow: 1,
+          flexGrow: 0,
           flexShrink: 1,
           flexBasis: 'auto',
         }}
@@ -316,7 +320,11 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           />
         )}
       </BAIFlex>
-      <BAIFlex ref={actionsRef} gap="xs" style={{ zIndex: 1, flexShrink: 0 }}>
+      <BAIFlex
+        ref={actionsRef}
+        gap="xs"
+        style={{ zIndex: 1, flexShrink: 0, marginInlineStart: 'auto' }}
+      >
         {closable && (
           <SyncSwitch
             sync={sync}
