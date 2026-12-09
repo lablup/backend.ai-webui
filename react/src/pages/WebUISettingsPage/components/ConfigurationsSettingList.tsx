@@ -6,6 +6,8 @@ import { App } from '../../../app-shim';
 import SettingList, { SettingGroup } from '../../../components/SettingList';
 import WebUILink from '../../../components/WebUILink';
 import { useSuspendedBackendaiClient } from '../../../hooks';
+import { useResourceSlots } from '../../../hooks/backendai';
+import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
 import { SETTING_ARRIVAL_PARAM } from '../../../hooks/useSettingArrival';
 import OpenIDConnectSettingModal from './OpenIDConnectSettingModal';
 import OverlayNetworkSettingModal from './OverlayNetworkSettingModal';
@@ -18,107 +20,17 @@ import {
   type KnownAcceleratorResourceSlotName,
 } from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type SchedulerType = 'fifo' | 'lifo' | 'drf' | 'fair-share';
-export type ImagePullingBehavior = 'digest' | 'tag' | 'none';
-export type SchedulerOptions = {
-  num_retries_to_skip: string;
-  [key: string]: string;
-};
-export type NetworkOptions = {
-  mtu: string;
-  [key: string]: string;
-};
+type ImagePullingBehavior = 'digest' | 'tag' | 'none';
 
-const defaultConfigurationsSettings: BAIConfigurationsSetting = {
-  image_pulling_behavior: 'digest',
-  cuda_gpu: false,
-  cuda_fgpu: false,
-  rocm_gpu: false,
-  tpu: false,
-  ipu: false,
-  atom: false,
-  atom_plus: false,
-  atom_max: false,
-  rebel100: false,
-  gaudi2: false,
-  warboy: false,
-  rngd: false,
-  hyperaccel_lpu: false,
-  tt_n300: false,
-  xpu_gpu: false,
-  xpu_fgpu: false,
-  schedulerType: 'fifo',
-  scheduler: {
-    num_retries_to_skip: '0',
-  },
-  network: {
-    mtu: '',
-  },
-};
+const DEFAULT_IMAGE_PULLING_BEHAVIOR: ImagePullingBehavior = 'digest';
 
-interface BAIConfigurationsSetting {
-  image_pulling_behavior: ImagePullingBehavior;
-  cuda_gpu: boolean;
-  cuda_fgpu: boolean;
-  rocm_gpu: boolean;
-  tpu: boolean;
-  ipu: boolean;
-  atom: boolean;
-  atom_plus: boolean;
-  atom_max: boolean;
-  rebel100: boolean;
-  gaudi2: boolean;
-  warboy: boolean;
-  rngd: boolean;
-  hyperaccel_lpu: boolean;
-  tt_n300: boolean;
-  xpu_gpu: boolean;
-  xpu_fgpu: boolean;
-  network: NetworkOptions;
-  [key: string]: any;
-}
-
-type AcceleratorSettingKey =
-  | 'cuda_gpu'
-  | 'cuda_fgpu'
-  | 'rocm_gpu'
-  | 'tpu'
-  | 'ipu'
-  | 'atom'
-  | 'atom_plus'
-  | 'atom_max'
-  | 'rebel100'
-  | 'gaudi2'
-  | 'warboy'
-  | 'rngd'
-  | 'hyperaccel_lpu'
-  | 'tt_n300'
-  | 'xpu_gpu'
-  | 'xpu_fgpu';
-
-const resourcesSlots: Record<
-  KnownAcceleratorResourceSlotName,
-  AcceleratorSettingKey
-> = {
-  'cuda.device': 'cuda_gpu',
-  'cuda.shares': 'cuda_fgpu',
-  'rocm.device': 'rocm_gpu',
-  'tpu.device': 'tpu',
-  'ipu.device': 'ipu',
-  'atom.device': 'atom',
-  'atom-plus.device': 'atom_plus',
-  'atom-max.device': 'atom_max',
-  'rebel100.device': 'rebel100',
-  'gaudi2.device': 'gaudi2',
-  'warboy.device': 'warboy',
-  'rngd.device': 'rngd',
-  'hyperaccel-lpu.device': 'hyperaccel_lpu',
-  'tt-n300.device': 'tt_n300',
-  'xpu.device': 'xpu_gpu',
-  'xpu.shares': 'xpu_fgpu',
+// An unset key (`null`) means the manager's default, digest.
+const toImagePullingBehavior = (value: string | null): ImagePullingBehavior => {
+  if (value === null || value === 'digest') return 'digest';
+  return value === 'tag' ? 'tag' : 'none';
 };
 
 const ConfigurationsSettingList = () => {
@@ -129,74 +41,43 @@ const ConfigurationsSettingList = () => {
   const [isOpenSchedulerModal, { toggle: toggleSchedulerModal }] =
     useToggle(false);
   const [isOpenOpenIDModal, { toggle: toggleOpenIDModal }] = useToggle(false);
-  const [options, setOptions] = useState<BAIConfigurationsSetting>({
-    ...defaultConfigurationsSettings,
-  });
-
-  const [loadError, setLoadError] = useState<unknown>(null);
 
   const baiClient = useSuspendedBackendaiClient();
   const { message } = App.useApp();
 
-  const updatePulling = async () => {
-    const { result } = await baiClient.setting.get('docker/image/auto_pull');
-    if (result === null || result === 'digest') {
-      setOptions((prev) => ({ ...prev, image_pulling_behavior: 'digest' }));
-    } else if (result === 'tag') {
-      setOptions((prev) => ({ ...prev, image_pulling_behavior: 'tag' }));
-    } else {
-      setOptions((prev) => ({ ...prev, image_pulling_behavior: 'none' }));
-    }
-  };
-
-  const setImagePullingBehavior = async (value: ImagePullingBehavior) => {
-    if (value !== options.image_pulling_behavior) {
-      try {
-        const { result } = await baiClient.setting.set(
+  // Both reads suspend, and a failed one throws to the tab's BAIErrorBoundary (ADR 0049).
+  const [resourceSlots] = useResourceSlots();
+  const isInstalled = (slotName: KnownAcceleratorResourceSlotName) =>
+    slotName in resourceSlots;
+  const { data: imagePullingBehavior, refetch: refetchImagePullingBehavior } =
+    useSuspenseTanQuery<ImagePullingBehavior>({
+      queryKey: ['ConfigurationsSettingList', 'imagePullingBehavior'],
+      queryFn: async () => {
+        const { result } = await baiClient.setting.get(
           'docker/image/auto_pull',
-          value,
         );
-        if (result === 'ok') {
-          updatePulling();
-          message.success(t('notification.SuccessfullyUpdated'));
-        } else {
-          message.error(t('settings.FailedToSaveSettings'));
-        }
-      } catch {
-        message.error(t('settings.FailedToSaveSettings'));
-      }
-    }
-  };
-
-  const updateResourceSlots = () =>
-    baiClient.get_resource_slots().then((response) => {
-      setOptions((prev) => ({
-        ...prev,
-        ...Object.fromEntries(
-          Object.entries(resourcesSlots).map(([slotName, settingKey]) => [
-            settingKey,
-            slotName in response,
-          ]),
-        ),
-      }));
+        return toImagePullingBehavior(result);
+      },
+      staleTime: 0,
     });
 
-  const loadSettings = useEffectEvent(() => {
-    updatePulling().catch(setLoadError);
-    updateResourceSlots().catch(setLoadError);
-  });
-
-  // StrictMode runs mount effects twice; load once so each read is requested once.
-  const hasLoadedRef = useRef(false);
-  useEffect(() => {
-    if (hasLoadedRef.current) return;
-    hasLoadedRef.current = true;
-    loadSettings();
-  }, []);
-
-  // A failed read is a 5xx or network error the tab cannot explain: hand it to the tab's
-  // BAIErrorBoundary (ADR 0049), whose retry remounts this list and reads again.
-  if (loadError) throw loadError;
+  const setImagePullingBehavior = async (value: ImagePullingBehavior) => {
+    if (value === imagePullingBehavior) return;
+    try {
+      const { result } = await baiClient.setting.set(
+        'docker/image/auto_pull',
+        value,
+      );
+      if (result === 'ok') {
+        await refetchImagePullingBehavior();
+        message.success(t('notification.SuccessfullyUpdated'));
+      } else {
+        message.error(t('settings.FailedToSaveSettings'));
+      }
+    } catch {
+      message.error(t('settings.FailedToSaveSettings'));
+    }
+  };
 
   const settingGroupList: SettingGroup[] = [
     {
@@ -214,8 +95,8 @@ const ConfigurationsSettingList = () => {
               { label: t('settings.image.None'), value: 'none' },
             ],
           },
-          defaultValue: defaultConfigurationsSettings.image_pulling_behavior,
-          value: options.image_pulling_behavior,
+          defaultValue: DEFAULT_IMAGE_PULLING_BEHAVIOR,
+          value: imagePullingBehavior,
           onChange: (value) =>
             setImagePullingBehavior(value as ImagePullingBehavior),
         },
@@ -293,7 +174,7 @@ const ConfigurationsSettingList = () => {
           description: (
             <>
               {t('settings.DescCudaGPUSupport')}{' '}
-              {options.cuda_fgpu && (
+              {isInstalled('cuda.shares') && (
                 <>
                   <br />
                   {t('settings.CUDAGPUdisabledByFGPUsupport')}
@@ -301,8 +182,8 @@ const ConfigurationsSettingList = () => {
               )}
             </>
           ),
-          value: options.cuda_gpu,
-          defaultValue: defaultConfigurationsSettings.cuda_gpu,
+          value: isInstalled('cuda.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -311,8 +192,8 @@ const ConfigurationsSettingList = () => {
           type: 'checkbox',
           title: t('settings.ROCMGPUSupport'),
           description: t('settings.DescRocmGPUSupport'),
-          value: options.rocm_gpu,
-          defaultValue: defaultConfigurationsSettings.rocm_gpu,
+          value: isInstalled('rocm.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -340,8 +221,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireFGPUPlugin')}
             </>
           ),
-          value: options.cuda_fgpu,
-          defaultValue: defaultConfigurationsSettings.cuda_fgpu,
+          value: isInstalled('cuda.shares'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -356,8 +237,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireTPUPlugin')}
             </>
           ),
-          value: options.tpu,
-          defaultValue: defaultConfigurationsSettings.tpu,
+          value: isInstalled('tpu.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -372,8 +253,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireIPUPlugin')}
             </>
           ),
-          value: options.ipu,
-          defaultValue: defaultConfigurationsSettings.ipu,
+          value: isInstalled('ipu.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -388,8 +269,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireATOMPlugin')}
             </>
           ),
-          value: options.atom,
-          defaultValue: defaultConfigurationsSettings.atom,
+          value: isInstalled('atom.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -404,8 +285,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireATOMPlusPlugin')}
             </>
           ),
-          value: options.atom_plus,
-          defaultValue: defaultConfigurationsSettings.atom_plus,
+          value: isInstalled('atom-plus.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -420,8 +301,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireATOMMaxPlugin')}
             </>
           ),
-          value: options.atom_max,
-          defaultValue: defaultConfigurationsSettings.atom_max,
+          value: isInstalled('atom-max.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -436,8 +317,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireRebel100Plugin')}
             </>
           ),
-          value: options.rebel100,
-          defaultValue: defaultConfigurationsSettings.rebel100,
+          value: isInstalled('rebel100.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -452,8 +333,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireGaudi2Plugin')}
             </>
           ),
-          value: options.gaudi2,
-          defaultValue: defaultConfigurationsSettings.gaudi2,
+          value: isInstalled('gaudi2.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -468,8 +349,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireWarboyPlugin')}
             </>
           ),
-          value: options.warboy,
-          defaultValue: defaultConfigurationsSettings.warboy,
+          value: isInstalled('warboy.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -484,8 +365,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireRNGDPlugin')}
             </>
           ),
-          value: options.rngd,
-          defaultValue: defaultConfigurationsSettings.rngd,
+          value: isInstalled('rngd.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -500,8 +381,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireHyperaccelLPUPlugin')}
             </>
           ),
-          value: options.hyperaccel_lpu,
-          defaultValue: defaultConfigurationsSettings.hyperaccel_lpu,
+          value: isInstalled('hyperaccel-lpu.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -516,8 +397,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireTenstorrentN300Plugin')}
             </>
           ),
-          value: options.tt_n300,
-          defaultValue: defaultConfigurationsSettings.tt_n300,
+          value: isInstalled('tt-n300.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -532,8 +413,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireIntelXPUPlugin')}
             </>
           ),
-          value: options.xpu_gpu,
-          defaultValue: defaultConfigurationsSettings.xpu_gpu,
+          value: isInstalled('xpu.device'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
@@ -548,8 +429,8 @@ const ConfigurationsSettingList = () => {
               {t('settings.RequireIntelXPUPlugin')}
             </>
           ),
-          value: options.xpu_fgpu,
-          defaultValue: defaultConfigurationsSettings.xpu_fgpu,
+          value: isInstalled('xpu.shares'),
+          defaultValue: false,
           checkboxProps: {
             disabled: true,
           },
