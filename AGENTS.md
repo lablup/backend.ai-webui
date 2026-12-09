@@ -97,6 +97,7 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 - Use `BAIButton` `action` prop for async operations (auto loading state). Reach for Astryx first, then a `BAI*` wrapper when it adds real behaviour; never introduce a new Ant Design import.
 - Follow Relay fragment architecture: query orchestrator (useLazyLoadQuery) + fragment component (useFragment).
 - Fragment prop naming: `queryRef` for Query types, `{typeName}Frgmt` for others.
+- Suspense (ADR 0050): a component never wraps its own output in `<Suspense>` — not in any return shape, not through another component or helper in its file. Whoever renders it places the boundary. No new `eslint-disable` for `suspenseRootRestriction` (`.claude/rules/suspense-boundary-at-caller.md`).
 - Use `useBAILogger` instead of `console.log`. Never give an error boundary a `null` fallback (ESLint error): a card or tab panel gets `BAIErrorBoundary`, everything else lets the error propagate, and an expected error is handled in the component (ADR 0049, `.claude/rules/error-boundary-fallback.md`).
 - Use Jotai for global state, Relay for GraphQL state.
 - Forms (ADR 0040): `<Form ref={formRef}>` by default; keep `Form.useForm()` only when the instance is read during render outside the `<Form>` or the input must survive a brief unmount (`.claude/rules/form-store-ownership.md`).

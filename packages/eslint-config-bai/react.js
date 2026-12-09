@@ -11,6 +11,44 @@ export const bailinkEllipsisRestriction = {
     '`textOverflow` in a BAILink\'s `style` cannot ellipsize a link rendered as a button (no `to`, or `type="disabled"`) — its text lives in an inner element. Use the `ellipsis` prop instead (FR-3686).',
 };
 
+const suspenseRoot = "JSXElement[openingElement.name.name='Suspense']";
+const fnExpr = ":matches(ArrowFunctionExpression, FunctionExpression)";
+const componentDeclarators = [
+  "Program > VariableDeclaration",
+  "Program > ExportNamedDeclaration > VariableDeclaration",
+].map((d) => `${d} > VariableDeclarator`);
+const componentExprs = [
+  ...componentDeclarators,
+  "Program > ExportDefaultDeclaration",
+].flatMap((parent) => [
+  `${parent} > ${fnExpr}`,
+  `${parent} > CallExpression > ${fnExpr}`,
+  `${parent} > CallExpression > CallExpression > ${fnExpr}`,
+]);
+const componentFunctions = [
+  ...componentExprs,
+  "Program > FunctionDeclaration",
+  "Program > ExportNamedDeclaration > FunctionDeclaration",
+  "Program > ExportDefaultDeclaration > FunctionDeclaration",
+];
+const componentOutputs = [
+  ...componentExprs,
+  ...componentFunctions.flatMap((fn) => [
+    `${fn} > BlockStatement > ReturnStatement`,
+    `${fn} > BlockStatement > :matches(IfStatement, SwitchStatement, TryStatement) ReturnStatement`,
+  ]),
+];
+export const suspenseRootRestriction = {
+  selector: componentOutputs
+    .flatMap((output) => [
+      `${output} > ${suspenseRoot}`,
+      `${output} > :matches(ConditionalExpression, LogicalExpression) > ${suspenseRoot}`,
+    ])
+    .join(", "),
+  message:
+    "A component must not wrap its own output in <Suspense>, in any return shape or through another component in its file. Export the component that suspends and let each caller place the boundary (ADR 0050).",
+};
+
 const nullFallbackMessage =
   "An error boundary must not render null. Handle an expected error inside the component, or let an unexpected one reach a boundary with a visible fallback (ADR 0049, docs/adr/0049-error-boundary-fallback-policy.md).";
 const fallbackPropFunction =
@@ -82,6 +120,7 @@ export const react = [
         },
         bailinkEllipsisRestriction,
         ...nullFallbackErrorBoundaryRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },

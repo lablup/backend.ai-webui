@@ -58,6 +58,7 @@ const BAINodeNotificationItem: React.FC<{
 
   if (node?.__typename === 'ComputeSessionNode') {
     return (
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
       <Suspense
         fallback={
           <BAINotificationItem

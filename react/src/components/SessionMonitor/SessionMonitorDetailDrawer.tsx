@@ -23,6 +23,7 @@ const SessionMonitorDetailDrawer: React.FC<SessionMonitorDetailDrawerProps> = ({
 }) => {
   'use memo';
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={null}>
       <BAIUnmountAfterClose>
         <SessionDetailDrawer

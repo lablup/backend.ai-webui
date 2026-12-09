@@ -90,6 +90,7 @@ export const ResourceTableBody: React.FC<
     }));
 
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={<BAISkeleton />}>
       {/* Keyed by the query-shaping config so a descriptor edit (filter/order)
             resets pagination AND retries out of a stuck error state. */}

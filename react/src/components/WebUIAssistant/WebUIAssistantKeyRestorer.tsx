@@ -27,6 +27,7 @@ const WebUIAssistantKeyRestorer: React.FC<{
 
   const { deploymentId } = connection;
   return deploymentId ? (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={null}>
       <DeploymentTokenRestorer deploymentId={deploymentId} />
     </Suspense>

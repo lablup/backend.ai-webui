@@ -438,6 +438,7 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
 };
 
 const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
+  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
   <Suspense fallback={null}>
     <HostQuotaTriggerInner {...props} />
   </Suspense>

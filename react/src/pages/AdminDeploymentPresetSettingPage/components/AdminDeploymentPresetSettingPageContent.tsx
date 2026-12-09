@@ -153,6 +153,7 @@ const ImageSelectField: React.FC<{
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense
       fallback={
         <BAISelect

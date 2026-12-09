@@ -91,6 +91,7 @@ const SwitchToProjectButton: React.FC<SwitchToProjectButtonProps> = ({
     return <SwitchToProjectButtonView projectName={projectName} {...props} />;
   }
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={<BAIButton type="link" size="small" loading />}>
       <SwitchToProjectButtonWithQuery {...props} />
     </Suspense>
