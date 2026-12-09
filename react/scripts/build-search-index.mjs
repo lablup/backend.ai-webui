@@ -503,9 +503,7 @@ function structuredSurfaces(file, src) {
       if (itemsNode) {
         const groupTitle = tCallKey(propOf(node, 'title'));
         const groupId = textOfString(propOf(node, 'data-testid'));
-        const items =
-          asArrayLiteral(itemsNode) ?? localArrayOf(sf, itemsNode);
-        for (const item of objectElements(items)) {
+        for (const item of objectElements(asArrayLiteral(itemsNode))) {
           const titleKey = tCallKey(propOf(item, 'title'));
           if (!titleKey) continue;
           rawSettings.push({
@@ -632,22 +630,6 @@ function resolveArrayArg(sf, arg) {
   return null;
 }
 
-/**
- * `rows` / `rows.map(fn)` -> the same-file `const rows = [...]`. Not `.filter`:
- * it may drop rows at runtime, and an indexed row that never renders is a dead link.
- */
-function localArrayOf(sf, node) {
-  let n = node;
-  if (
-    n &&
-    ts.isCallExpression(n) &&
-    ts.isPropertyAccessExpression(n.expression) &&
-    n.expression.name.text === 'map'
-  )
-    n = n.expression.expression;
-  return n && ts.isIdentifier(n) ? findArrayDecl(sf, n.text) : null;
-}
-
 /** `const NAME = [...] as const` declared anywhere in `sf`. */
 function findArrayDecl(sf, name) {
   let found = null;
@@ -661,9 +643,7 @@ function findArrayDecl(sf, name) {
       let init = x.initializer;
       while (
         init &&
-        (ts.isAsExpression(init) ||
-          ts.isSatisfiesExpression(init) ||
-          ts.isParenthesizedExpression(init))
+        (ts.isAsExpression(init) || ts.isParenthesizedExpression(init))
       )
         init = init.expression;
       if (ts.isArrayLiteralExpression(init)) found = init;
