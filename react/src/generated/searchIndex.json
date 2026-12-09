@@ -3274,7 +3274,6 @@
         "settings.Config",
         "settings.ConfigPerJobSchduler",
         "settings.ConfigPerJobSchdulerDescription",
-        "settings.FailedToLoadResourceSlots",
         "settings.FailedToSaveSettings",
         "settings.FifoOnly",
         "settings.MTUDescription",

@@ -15,7 +15,6 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import {
   BAIUnmountAfterClose,
-  useErrorMessageResolver,
   useToggle,
   type KnownAcceleratorResourceSlotName,
 } from 'backend.ai-ui';
@@ -87,11 +86,10 @@ const ConfigurationsSettingList = () => {
   const [options, setOptions] = useState<ConfigurationsSetting>({
     ...defaultConfigurationsSettings,
   });
-  const [resourceSlotsError, setResourceSlotsError] = useState<unknown>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
 
   const baiClient = useSuspendedBackendaiClient();
   const { message } = App.useApp();
-  const { getErrorMessage } = useErrorMessageResolver();
 
   const updatePulling = async () => {
     const { result } = await baiClient.setting.get('docker/image/auto_pull');
@@ -124,32 +122,24 @@ const ConfigurationsSettingList = () => {
   };
 
   const updateResourceSlots = () =>
-    baiClient
-      .get_resource_slots()
-      .then((response) => {
-        setResourceSlotsError(null);
-        setOptions((prev) => ({
-          ...prev,
-          ...Object.fromEntries(
-            Object.entries(resourcesSlots).map(([slotName, settingKey]) => [
-              settingKey,
-              slotName in response,
-            ]),
-          ),
-        }));
-      })
-      .catch((error: unknown) => {
-        setResourceSlotsError(error);
-      });
+    baiClient.get_resource_slots().then((response) => {
+      setOptions((prev) => ({
+        ...prev,
+        ...Object.fromEntries(
+          Object.entries(resourcesSlots).map(([slotName, settingKey]) => [
+            settingKey,
+            slotName in response,
+          ]),
+        ),
+      }));
+    });
 
   const loadSettings = useEffectEvent(() => {
-    updatePulling().catch((error: unknown) => {
-      message.error(getErrorMessage(error));
-    });
-    updateResourceSlots();
+    updatePulling().catch(setLoadError);
+    updateResourceSlots().catch(setLoadError);
   });
 
-  // StrictMode runs mount effects twice; load once so a failure is reported once.
+  // StrictMode runs mount effects twice; load once so each read is requested once.
   const hasLoadedRef = useRef(false);
   useEffect(() => {
     if (hasLoadedRef.current) return;
@@ -157,23 +147,9 @@ const ConfigurationsSettingList = () => {
     loadSettings();
   }, []);
 
-  // Handled here, not by the tab's error boundary: the other groups do not need the slot list.
-  // Only the first group's banner is a live region, so one failure is announced once.
-  const renderResourceSlotsError = (isLiveRegion: boolean) =>
-    resourceSlotsError ? (
-      <Banner
-        role={isLiveRegion ? 'alert' : undefined}
-        status="error"
-        title={t('settings.FailedToLoadResourceSlots')}
-        description={getErrorMessage(resourceSlotsError)}
-        endContent={
-          <Button
-            label={t('button.Retry')}
-            clickAction={() => updateResourceSlots()}
-          />
-        }
-      />
-    ) : undefined;
+  // A failed read is a 5xx or network error the tab cannot explain: hand it to the tab's
+  // BAIErrorBoundary (ADR 0049), whose retry remounts this list and reads again.
+  if (loadError) throw loadError;
 
   const fixedSetupNote = (
     <Banner
@@ -337,8 +313,6 @@ const ConfigurationsSettingList = () => {
     defaultValue: defaultConfigurationsSettings[settingKey],
     checkboxProps: {
       disabled: true,
-      // Unchecked would read as "not installed" while the slot list failed to load.
-      isIndeterminate: !!resourceSlotsError,
     },
   });
 
@@ -424,14 +398,12 @@ const ConfigurationsSettingList = () => {
       'data-testid': 'settings-plugins',
       title: t('settings.Plugins'),
       description: fixedSetupNote,
-      alert: renderResourceSlotsError(true),
       settingItems: pluginAcceleratorRows.map(toAcceleratorItem),
     },
     {
       'data-testid': 'settings-enterprise',
       title: t('settings.EnterpriseFeatures'),
       description: fixedSetupNote,
-      alert: renderResourceSlotsError(false),
       settingItems: enterpriseAcceleratorRows.map(toAcceleratorItem),
     },
   ];

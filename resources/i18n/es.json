@@ -3823,7 +3823,6 @@
     "DescWarboySupport": "Usa el apoyo de Furiosa Warboy",
     "EnterpriseFeatures": "Características de la empresa",
     "EnvConfigWillDisappear": "Cualquier variable y valor de entorno no salvado desaparecerá.",
-    "FailedToLoadResourceSlots": "No se pudieron cargar las ranuras de recursos. Es posible que la configuración de aceleradores de abajo no refleje esta instalación.",
     "FailedToSaveSettings": "No se pudo guardar la configuración.",
     "FifoOnly": "Actualmente, los cambios sólo son posibles cuando el planificador es FIFO.",
     "FractionalGPU": "GPU fraccionaria",

@@ -3823,7 +3823,6 @@
     "DescWarboySupport": "Utilizzare il supporto del Warboy Furiosa",
     "EnterpriseFeatures": "Funzionalità aziendali",
     "EnvConfigWillDisappear": "Qualsiasi variabile e valore dell'ambiente non salvato scomparirà.",
-    "FailedToLoadResourceSlots": "Impossibile caricare gli slot delle risorse. Le impostazioni degli acceleratori qui sotto potrebbero non corrispondere a questa installazione.",
     "FailedToSaveSettings": "Impossibile salvare le impostazioni.",
     "FifoOnly": "Attualmente, le modifiche sono possibili solo quando lo scheduler è FIFO.",
     "FractionalGPU": "GPU frazionata",
