@@ -171,10 +171,7 @@ const ConfigurationsSettingList = () => {
     {
       settingKey: 'rocm_gpu',
       title: t('settings.ROCMGPUSupport'),
-      description: [
-        t('settings.DescRocmGPUSupport'),
-        t('settings.RequireROCmPlugin'),
-      ],
+      description: [t('settings.DescRocmGPUSupport')],
     },
   ] satisfies AcceleratorRow[];
 
@@ -296,25 +293,32 @@ const ConfigurationsSettingList = () => {
     settingKey,
     title,
     description,
-  }: AcceleratorRow): SettingItemProps => ({
-    type: 'checkbox',
-    title,
-    description: (
-      <>
-        {description.filter(Boolean).map((line, index) => (
-          <Fragment key={index}>
-            {index > 0 && <br />}
-            {line}
-          </Fragment>
-        ))}
-      </>
-    ),
-    value: options[settingKey],
-    defaultValue: defaultConfigurationsSettings[settingKey],
-    checkboxProps: {
-      disabled: true,
-    },
-  });
+  }: AcceleratorRow): SettingItemProps => {
+    const lines = description.filter((line): line is string => !!line);
+    return {
+      type: 'checkbox',
+      title,
+      // A one-line description stays a string so the tab's search box can match it.
+      description:
+        lines.length === 1 ? (
+          lines[0]
+        ) : (
+          <>
+            {lines.map((line, index) => (
+              <Fragment key={index}>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
+          </>
+        ),
+      value: options[settingKey],
+      defaultValue: defaultConfigurationsSettings[settingKey],
+      checkboxProps: {
+        disabled: true,
+      },
+    };
+  };
 
   const settingGroupList: SettingGroup[] = [
     {

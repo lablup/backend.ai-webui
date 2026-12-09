@@ -35,23 +35,6 @@ import React, {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** The visible text of a setting's title or description, so a JSX description is searchable too. */
-const nodeText = (node: ReactNode): string => {
-  if (node === null || node === undefined || typeof node === 'boolean') {
-    return '';
-  }
-  if (typeof node === 'string' || typeof node === 'number') {
-    return String(node);
-  }
-  if (Array.isArray(node)) {
-    return node.map(nodeText).join(' ');
-  }
-  if (React.isValidElement<{ children?: ReactNode }>(node)) {
-    return nodeText(node.props.children);
-  }
-  return '';
-};
-
 // Frame budget for the settings shell (astryx docs layout — pick the shell and
 // budget its regions in px before writing content). The legacy left tab rail
 // was `tabBarStyle={{ minWidth: 200 }}` and grew to fit its labels;
@@ -224,7 +207,7 @@ const SettingList: React.FC<SettingPageProps> = ({
 
   const searchedItemFilter = (item: SettingItemProps) => {
     return [item.title, item.description]
-      .map((val) => nodeText(val).toLowerCase())
+      .map((val) => (typeof val === 'string' ? val.toLowerCase() : ''))
       .some((val) => val.includes(searchValue.toLowerCase()));
   };
 

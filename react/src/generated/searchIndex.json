@@ -3189,8 +3189,7 @@
           "groupKey": "settings.Plugins",
           "groupId": "settings-plugins",
           "descriptionKeys": [
-            "settings.DescRocmGPUSupport",
-            "settings.RequireROCmPlugin"
+            "settings.DescRocmGPUSupport"
           ]
         },
         {
