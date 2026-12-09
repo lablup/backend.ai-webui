@@ -10,7 +10,7 @@
 
 ## Context
 
-- **Self-wrapping components**: 제한이 들어올 때 `react/src`의 31곳과 Storybook harness의 1곳이 컴포넌트 자기 출력을 `<Suspense>`로 감싸 반환했다(#11528). 대부분은 한 쌍이었다. suspend하는 `FooInner`나 `FooContent`와, 본문 전체가 `<Suspense fallback={…}><FooInner {...props} /></Suspense>`인 export된 `Foo`다. 나머지는 `switch` case 안이나 삼항 연산자 뒤에 boundary를 두었다.
+- **Self-wrapping components**: 제한이 들어올 때 `react/src`의 32곳과 Storybook harness의 1곳이 컴포넌트 자기 출력을 `<Suspense>`로 감싸 반환했다(#11528). 대부분은 한 쌍이었다. suspend하는 `FooInner`나 `FooContent`와, 본문 전체가 `<Suspense fallback={…}><FooInner {...props} /></Suspense>`인 export된 `Foo`다. 나머지는 `switch` case 안이나 삼항 연산자 뒤에 boundary를 두었다.
 - **What the caller loses**: 호출하는 쪽은 `Foo`가 suspend한다는 것을 알 수 없고, fallback이나 boundary 위치를 고를 수 없으며, 이미 가진 boundary 안에 boundary가 하나 더 생긴다. `Inner` 쌍둥이는 boundary를 두려고만 존재한다.
 - **Existing convention**: `.claude/rules/use-bai-card.md`는 이미 카드의 boundary를 `BAICard` 안에 두고, 그 위치는 카드를 렌더링하는 페이지가 정한다. `react/src/routes.tsx`의 route boundary도 페이지가 아니라 route table이 둔다.
 
@@ -56,7 +56,7 @@ flowchart TB
 ## 대안과 기각 사유
 
 - **Keep the self-wrapping pair and document it**: 호출하는 쪽에 boundary가 필요 없다. 기각했다. 호출하는 쪽은 여전히 fallback을 고를 수 없고 컴포넌트가 suspend한다는 것도 알 수 없으며, 추가 boundary가 호출하는 쪽의 boundary 안에 남는다.
-- **Fix every existing place in the same change**: 트리에 disable이 남지 않는다. 기각했다. boundary 32개를 한 번에 옮기면 한 리뷰에서 여러 화면의 로딩 상태가 바뀐다. 각 boundary는 그 컴포넌트를 다음에 바꿀 때 옮긴다.
+- **Fix every existing place in the same change**: 트리에 disable이 남지 않는다. 기각했다. boundary 33개를 한 번에 옮기면 한 리뷰에서 여러 화면의 로딩 상태가 바뀐다. 각 boundary는 그 컴포넌트를 다음에 바꿀 때 옮긴다.
 - **A custom ESLint rule that follows the wrapped element to a same-file component**: 진짜 wrapper만 잡고 중첩 함수도 볼 수 있다. 지금은 기각했다. `no-restricted-syntax`가 관리할 plugin 없이 트리의 모든 모양을 다루고, 보지 못하는 것은 Decision 2에 적어 두었다.
 - **Review-only convention**: lint를 바꾸지 않는다. 기각했다. 이 패턴은 리뷰에서 아무도 막지 못한 채 서른 곳 넘게 퍼졌다.
 

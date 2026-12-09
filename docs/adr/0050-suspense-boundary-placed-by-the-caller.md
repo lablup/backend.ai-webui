@@ -10,7 +10,7 @@
 
 ## Context
 
-- **Self-wrapping components**: When the restriction landed, 31 places in `react/src` and one in the Storybook harness returned `<Suspense>` around a component's own output (#11528). Most were a pair: a `FooInner` or `FooContent` that suspends, and an exported `Foo` whose whole body is `<Suspense fallback={…}><FooInner {...props} /></Suspense>`. Others put the boundary in a `switch` case or after a ternary.
+- **Self-wrapping components**: When the restriction landed, 32 places in `react/src` and one in the Storybook harness returned `<Suspense>` around a component's own output (#11528). Most were a pair: a `FooInner` or `FooContent` that suspends, and an exported `Foo` whose whole body is `<Suspense fallback={…}><FooInner {...props} /></Suspense>`. Others put the boundary in a `switch` case or after a ternary.
 - **What the caller loses**: The caller cannot see that `Foo` suspends, cannot choose the fallback or where the boundary sits, and gets a boundary nested inside the one it already has. The `Inner` twin exists only to host the boundary.
 - **Existing convention**: `.claude/rules/use-bai-card.md` already puts a card's boundary inside the `BAICard`, placed by the page that renders the card. Route boundaries in `react/src/routes.tsx` are placed by the route table, not by the page.
 
@@ -56,7 +56,7 @@ flowchart TB
 ## Rejected alternatives
 
 - **Keep the self-wrapping pair and document it**: the caller would not need a boundary. Rejected, because the caller still cannot choose the fallback or see that the component suspends, and the extra boundary stays nested inside the caller's.
-- **Fix every existing place in the same change**: the tree would carry no disable. Rejected, because moving 32 boundaries changes loading states across many screens in one review; each one moves when its component is next changed.
+- **Fix every existing place in the same change**: the tree would carry no disable. Rejected, because moving 33 boundaries changes loading states across many screens in one review; each one moves when its component is next changed.
 - **A custom ESLint rule that follows the wrapped element to a same-file component**: it could flag only true wrappers and see nested functions. Rejected for now, because `no-restricted-syntax` covers every shape in the tree with no plugin to maintain, and what it does not see is listed in Decision 2.
 - **Review-only convention**: no lint change. Rejected, because the pattern spread to more than thirty places without anyone stopping it in review.
 
