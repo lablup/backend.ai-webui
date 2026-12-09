@@ -86,7 +86,7 @@ export interface OverlayHostOptions {
   bootHash?: string;
   /**
    * Whether the overlay may claim keyboard shortcuts on the page at all: the
-   * ⌘C/Ctrl+C pick chord, the ⌘⇧H cards chord, and guided mode's bare `n` /
+   * ⌘⌃C/Ctrl+C pick chord, the ⌘⇧H cards chord, and guided mode's bare `n` /
    * `p` / `v` / `m` / `c` / `[` / `]`. Default `true`. A host that does not
    * own the page answers `false` and drives the overlay through the handle
    * instead — `c` is "create" on the sites this overlay now visits.
