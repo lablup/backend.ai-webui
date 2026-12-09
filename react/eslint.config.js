@@ -353,11 +353,7 @@ export default [
   },
 
   {
-    files: [
-      'vite.config.ts',
-      'src/helper/totpErrorType.test.ts',
-      'src/hooks/useBackendAIAppLauncher.errors.test.ts',
-    ],
+    files: ['vite.config.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
