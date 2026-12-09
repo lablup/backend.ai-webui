@@ -5,7 +5,8 @@
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { MemoryRouter } from 'react-router-dom';
@@ -89,6 +90,26 @@ describe('ConfigurationsSettingList', () => {
 
     expect(await findCheckbox('ROCMGPUSupport')).toBeChecked();
     expect(await findCheckbox('TPU$')).not.toBeChecked();
+  });
+
+  // A slot added to the known list without a row here fails this, as Gaudi 2 and n300 did.
+  it('shows one checked row for every known accelerator slot', async () => {
+    getResourceSlots.mockResolvedValue(
+      Object.fromEntries(
+        knownAcceleratorResourceSlotNames.map((slotName) => [
+          slotName,
+          'count',
+        ]),
+      ),
+    );
+    renderTab();
+
+    await findCheckbox('ROCMGPUSupport');
+    const checkboxes = ['settings-plugins', 'settings-enterprise'].flatMap(
+      (groupId) => within(screen.getByTestId(groupId)).getAllByRole('checkbox'),
+    );
+    expect(checkboxes).toHaveLength(knownAcceleratorResourceSlotNames.length);
+    for (const checkbox of checkboxes) expect(checkbox).toBeChecked();
   });
 
   it('hands a failed slot read to the tab boundary instead of unchecked rows', async () => {
