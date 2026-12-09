@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-11528-no-suspense-wrapped-exports",
-  "baseSha": "3f71f9b4ced45a0202274055c295154b8c191831",
-  "headSha": "65b0d980eb39864c01ccfe553112bb1f8893c9da",
+  "baseSha": "3a06c66ca49a3fd513c51c85f883f4ae705e9b5d",
+  "headSha": "3cb05266e284c884d1dfc097f4b171a001e42208",
   "adrs": [
     {
       "id": "0022",
