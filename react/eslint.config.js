@@ -4,6 +4,7 @@ import {
   iconGlyphRestrictions,
   nullFallbackErrorBoundaryRestrictions,
   react,
+  suspenseRootRestriction,
 } from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
@@ -147,6 +148,7 @@ const restrictedSyntax = [
   ...posthogDynamicImportBan,
   bailinkEllipsisRestriction,
   ...nullFallbackErrorBoundaryRestrictions,
+  suspenseRootRestriction,
 ];
 
 export default [

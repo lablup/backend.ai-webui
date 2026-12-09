@@ -35,6 +35,7 @@ const SanitizedHtmlContent: React.FC<SanitizedHtmlProps> = ({
 const SanitizedHtml: React.FC<SanitizedHtmlProps> = ({ html, ...props }) => {
   'use memo';
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={<div {...props} />}>
       <SanitizedHtmlContent html={html} {...props} />
     </Suspense>
