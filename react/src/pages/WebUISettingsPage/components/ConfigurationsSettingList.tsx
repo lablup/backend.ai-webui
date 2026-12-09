@@ -14,6 +14,7 @@ import OverlayNetworkSettingModal from './OverlayNetworkSettingModal';
 import SchedulerSettingModal from './SchedulerSettingModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BAIUnmountAfterClose,
   useToggle,
@@ -49,9 +50,14 @@ const ConfigurationsSettingList = () => {
   const [resourceSlots] = useResourceSlots();
   const isInstalled = (slotName: KnownAcceleratorResourceSlotName) =>
     slotName in resourceSlots;
-  const { data: imagePullingBehavior, refetch: refetchImagePullingBehavior } =
+  const queryClient = useQueryClient();
+  const imagePullingBehaviorQueryKey = [
+    'ConfigurationsSettingList',
+    'imagePullingBehavior',
+  ];
+  const { data: imagePullingBehavior } =
     useSuspenseTanQuery<ImagePullingBehavior>({
-      queryKey: ['ConfigurationsSettingList', 'imagePullingBehavior'],
+      queryKey: imagePullingBehaviorQueryKey,
       queryFn: async () => {
         const { result } = await baiClient.setting.get(
           'docker/image/auto_pull',
@@ -69,7 +75,8 @@ const ConfigurationsSettingList = () => {
         value,
       );
       if (result === 'ok') {
-        await refetchImagePullingBehavior();
+        // The manager accepted the value, so it is the stored one; no re-read to fail.
+        queryClient.setQueryData(imagePullingBehaviorQueryKey, value);
         message.success(t('notification.SuccessfullyUpdated'));
       } else {
         message.error(t('settings.FailedToSaveSettings'));

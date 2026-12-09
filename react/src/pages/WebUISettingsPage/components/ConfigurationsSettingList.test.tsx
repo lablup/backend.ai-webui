@@ -5,7 +5,7 @@
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -39,11 +39,12 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 
 const getResourceSlots = vi.fn();
 const getSetting = vi.fn();
+const setSetting = vi.fn();
 vi.mock('../../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks')>()),
   useSuspendedBackendaiClient: () => ({
     get_resource_slots: getResourceSlots,
-    setting: { get: getSetting, set: vi.fn() },
+    setting: { get: getSetting, set: setSetting },
   }),
 }));
 
@@ -81,6 +82,7 @@ describe('ConfigurationsSettingList', () => {
     getResourceSlots.mockReset();
     getSetting.mockReset();
     getSetting.mockResolvedValue({ result: 'tag' });
+    setSetting.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -126,5 +128,26 @@ describe('ConfigurationsSettingList', () => {
     renderTab();
 
     expect(await screen.findByText('tab error')).toBeVisible();
+  });
+
+  it('shows a saved image pull rule without reading it again', async () => {
+    getResourceSlots.mockResolvedValue({});
+    setSetting.mockResolvedValue({ result: 'ok' });
+    renderTab();
+
+    const select = await screen.findByRole('combobox', {
+      name: 'settings.ImagePullBehavior',
+    });
+    expect(select).toHaveTextContent('settings.image.Tag');
+    fireEvent.click(select);
+    fireEvent.click(
+      await screen.findByRole('option', { name: 'settings.image.None' }),
+    );
+
+    expect(setSetting).toHaveBeenCalledWith('docker/image/auto_pull', 'none');
+    await vi.waitFor(() =>
+      expect(select).toHaveTextContent('settings.image.None'),
+    );
+    expect(getSetting).toHaveBeenCalledTimes(1);
   });
 });
