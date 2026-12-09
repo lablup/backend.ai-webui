@@ -122,7 +122,7 @@ flowchart LR
 - **Undocumented client fields**: tool은 `ready`, `newSignedRequest`와 그 결과의 `uri`, `requestTimeout`, `_config.connectionMode`, `isManagerVersionCompatibleWith`에 의존한다. `Panel.tsx`가 이 타입을 손으로 선언하므로, `backend.ai-client`가 바뀌어도 type-checking은 잡지 못한다.
 - **Every dev page load runs the wrapper**: dev server에서는 panel을 열지 않아도 app의 모든 `fetch`가 wrapper를 지난다. production build는 바뀌지 않는다.
 - **Credentials in the tab's storage**: log는 API key mode의 서명된 `Authorization` header를 포함한 request header와 response body를 "Preserve log"가 켜져 있으면 tab이 살아 있는 동안 `sessionStorage`에 둔다.
-- **Verification gap**: `scripts/verify.sh`는 이 package를 검사하지 않고, 1항과 3항을 강제하는 lint 규칙도 없다. tool 작성자가 손으로 검사한다.
+- **Verification gap**: `scripts/verify.sh`는 이 package를 검사하지 않는다. `react/eslint.config.js`의 `no-restricted-imports`는 `vite.config.ts`를 뺀 `react/`의 모든 파일에서 `packages/`로 들어가는 상대 경로 static import를 막으며, 이것이 1항의 "No link from the app"을 검사한다. 1항의 나머지와 3항을 강제하는 lint 규칙은 없고, tool 작성자가 손으로 검사한다.
 
 ## 출처
 

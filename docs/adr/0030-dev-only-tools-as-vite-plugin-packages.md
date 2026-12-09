@@ -122,7 +122,7 @@ flowchart LR
 - **Undocumented client fields**: The tool depends on `ready`, `newSignedRequest` and the `uri` it returns, `requestTimeout`, `_config.connectionMode`, and `isManagerVersionCompatibleWith`. `Panel.tsx` declares their types by hand, so type-checking does not catch a change in `backend.ai-client`.
 - **Every dev page load runs the wrapper**: on the dev server every app `fetch` passes through it, whether or not the panel is ever opened. A production build is unchanged.
 - **Credentials in the tab's storage**: the log keeps request headers, including the signed `Authorization` header in API-key mode, and response bodies in `sessionStorage` for the tab's lifetime while "Preserve log" is on.
-- **Verification gap**: `scripts/verify.sh` does not cover this package, and no lint rule enforces sections 1 and 3. The tool's authors check it by hand.
+- **Verification gap**: `scripts/verify.sh` does not cover this package. The `no-restricted-imports` rule in `react/eslint.config.js` blocks a static import by relative path into `packages/` from every file in `react/` except `vite.config.ts`, which covers "No link from the app" in section 1. No lint rule enforces the rest of section 1 or section 3, and the tool's authors check those by hand.
 
 ## Sources
 
