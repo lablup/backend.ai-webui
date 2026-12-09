@@ -17,6 +17,7 @@ export interface ChatParametersButtonProps {
     parameters: ChatParameters,
   ) => void;
   size?: 'sm' | 'md';
+  isIconOnly?: boolean;
 }
 
 /** The parameters button and its popover, shared by the chat page and the WebUI Assistant. */
@@ -25,6 +26,7 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
   usingParameters,
   onChangeParameter,
   size,
+  isIconOnly,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -46,6 +48,8 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
         variant="secondary"
         size={size}
         label={t('chatui.chat.parameter.Title')}
+        isIconOnly={isIconOnly}
+        tooltip={isIconOnly ? t('chatui.chat.parameter.Title') : undefined}
         icon={
           <SlidersHorizontal
             style={{

@@ -32,6 +32,7 @@ import {
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
+import useResizeObserver from '@react-hook/resize-observer';
 import { BAIFlex, filterOutEmpty } from 'backend.ai-ui';
 import { isEmpty } from 'lodash-es';
 import {
@@ -43,7 +44,7 @@ import {
   ToggleRightIcon,
   X,
 } from 'lucide-react';
-import React, { startTransition, useTransition } from 'react';
+import React, { startTransition, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -127,6 +128,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   onChangeParameter,
   onClearMessage,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const webuiNavigate = useWebUINavigate();
@@ -214,8 +216,18 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     onSelectCustomEndpoint,
   };
 
+  // Below this width the labelled actions no longer fit beside the selects.
+  const [headerElement, setHeaderElement] = useState<HTMLDivElement | null>(
+    null,
+  );
+  const [isCompact, setIsCompact] = useState(false);
+  useResizeObserver(headerElement, ({ contentRect }) => {
+    setIsCompact(contentRect.width < 480);
+  });
+
   return (
     <BAIFlex
+      ref={setHeaderElement}
       direction="row"
       justify="start"
       wrap="wrap"
@@ -286,6 +298,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           />
         )}
         <ChatParametersButton
+          isIconOnly={isCompact}
           parameters={parameters}
           usingParameters={usingParameters}
           onChangeParameter={(usingParameters, parameters) => {
@@ -298,6 +311,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           <Button
             variant="secondary"
             label={t('chatui.CreateCompareChat')}
+            isIconOnly={isCompact}
+            tooltip={isCompact ? t('chatui.CreateCompareChat') : undefined}
             onClick={() => onAddChat?.()}
             icon={<ArrowRightLeftIcon size="1em" />}
           />
