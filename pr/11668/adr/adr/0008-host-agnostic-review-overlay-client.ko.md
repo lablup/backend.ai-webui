@@ -15,7 +15,7 @@
 
 review overlay는 화면의 element를 집어 note를 달고, 그 pin 전체를 `#bai=v3` link 하나로 복사하는 dev 도구다. link의 문법과 codec은 ADR 0002가, 구현한 session이 남기는 walkthrough stop은 ADR 0004가 정한다. 지금 이 client는 Web UI dev server와 nightly static build 두 곳에서만 돈다.
 
-Lablup Jira Helper chrome extension이 같은 pin을 임의의 site 위에서 찍고, 같은 link를 임의의 site 위에서 열려고 한다. client가 dev server에 대해 갖고 있던 가정은 네 가지다. `/__review/state` endpoint가 같은 origin에 있다는 것, react-grab이 page에 올라온다는 것, page가 Astryx `--color-*` token을 정의한다는 것, 그리고 이 page는 overlay가 주인이므로 ⌘C를 가져가고 fragment를 따라 이동해도 된다는 것이다. content script 안에서는 넷 다 성립하지 않는다.
+Lablup Jira Helper chrome extension이 같은 pin을 임의의 site 위에서 찍고, 같은 link를 임의의 site 위에서 열려고 한다. client가 dev server에 대해 갖고 있던 가정은 네 가지다. `/__review/state` endpoint가 같은 origin에 있다는 것, react-grab이 page에 올라온다는 것, page가 Astryx `--color-*` token을 정의한다는 것, 그리고 이 page는 overlay가 주인이므로 page의 key를 가져가고 fragment를 따라 이동해도 된다는 것이다. content script 안에서는 넷 다 성립하지 않는다.
 
 [**OverlayHostOptions**](#용어)는 그 네 가지를 포함한 일곱 항목이 전부 optional인 평범한 option 객체다. plugin system도 아니고 rendering을 추상화하는 layer도 아니다. host가 답하지 않은 항목은 기본값, 즉 오늘의 Web UI 동작이 된다.
 
@@ -60,7 +60,7 @@ host가 넘기는 `OverlayHostOptions`는 항목이 전부 optional이고, `boot
 |---|---|---|
 | `state` | `client/state.ts`의 `readEmbeddedState`와 `fetchServerState` | built document의 JSON block을 먼저 읽고, 없으면 `/__review/state`를 부른다 |
 | `bootHash` | `location.hash` | pin을 읽어 오는 fragment |
-| `pageChords` | `true` | overlay가 page의 key를 가져간다: pick mode의 ⌘C/Ctrl+C, card를 접는 ⌘⇧H, guided mode의 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]` |
+| `pageChords` | `true` | overlay가 page의 key를 가져간다: pick mode의 ⌘⌃C(Mac)·Ctrl+C(그 밖), card를 접는 ⌘⇧H, guided mode의 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]` |
 | `autoNavigate` | `true` | link의 pin이 전부 다른 page에 있으면 `location.assign`으로 그 page로 간다 |
 | `palette` | `'inherit'` | overlay의 색을 page의 `--color-*` token에서 읽는다 |
 | `marker` | `''` | shadow host의 `data-bai-review-overlay` 값 |
@@ -85,7 +85,7 @@ extension 고유의 코드는 전부 vendored directory 바깥의 host adapter�
 
 | option | extension 값 | 이유 |
 |---|---|---|
-| `pageChords` | `false` | `picker.ts`의 chord는 shift도 alt도 없는 ⌘C/Ctrl+C이고, guided mode는 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]`를 `preventDefault`한다. 임의의 site에서 이것을 가져가면 사용자가 글자를 복사할 수 없고, `c`는 GitHub과 Jira에서 "새로 만들기"다. extension은 popup button과 `chrome.commands` command에서 `handle.startPick()`을 부른다. |
+| `pageChords` | `false` | `picker.ts`의 chord는 shift도 alt도 없는 ⌘⌃C(Mac)·Ctrl+C(그 밖)이고, guided mode는 맨 `n`·`p`·`v`·`m`·`c`·`[`·`]`를 `preventDefault`한다. 임의의 site에서 이것을 가져가면 사용자가 글자를 복사할 수 없고, `c`는 GitHub과 Jira에서 "새로 만들기"다. extension은 popup button과 `chrome.commands` command에서 `handle.startPick()`을 부른다. |
 | `autoNavigate` | `false` | 남이 만든 link를 여는 것이 extension의 기본 사용 방식이므로, 조작된 fragment가 독자를 같은 origin의 다른 경로로 옮기게 두지 않는다. pin은 그대로 set에 합쳐지고, dock의 "go"와 guided mode의 `›`는 사용자가 overlay의 chrome을 눌러야 하는 것이라 그대로 동작한다. guided mode가 stop 사이를 옮기는 `location.assign`은 이 option이 아니라 `pageChords`가 막는다: `pageChords: false`면 맨 `n`이 붙지 않으므로 그 이동은 click으로만 시작한다. |
 | `palette` | `'own'` | `--color-text-primary` 같은 이름은 흔하고, site마다 뜻이 다르다. `'own'`은 shadow root 안에서 literal light palette와 `prefers-color-scheme` dark palette를 정의하고 page의 custom property를 하나도 읽지 않는다. |
 | `marker` | `'extension'` | 한 page에 native overlay와 extension overlay 둘 중 무엇이 떠 있는지 구분한다. |
