@@ -24,6 +24,7 @@ import MyDeploymentSelect from './MyDeploymentSelect';
 import ScopedDeploymentSelect, {
   type DeploymentSearchScope,
 } from './ScopedDeploymentSelect';
+import { Button } from '@lablup/ui-common/Button';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -294,14 +295,12 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           }}
         />
         {cloneable && (
-          <Tooltip content={t('chatui.CreateCompareChat')}>
-            <IconButton
-              variant="ghost"
-              label={t('chatui.CreateCompareChat')}
-              onClick={() => onAddChat?.()}
-              icon={<ArrowRightLeftIcon />}
-            />
-          </Tooltip>
+          <Button
+            variant="ghost"
+            label={t('chatui.CreateCompareChat')}
+            onClick={() => onAddChat?.()}
+            icon={<ArrowRightLeftIcon size="1em" />}
+          />
         )}
         <DropdownMenu
           items={items}

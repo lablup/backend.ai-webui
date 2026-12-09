@@ -1005,7 +1005,7 @@ test.describe('Chat Parameters', { tag: ['@chat', '@functional'] }, () => {
       timeout: 10000,
     });
 
-    // The parameters trigger is a `SlidersHorizontal` IconButton labelled
+    // The parameters trigger is a `SlidersHorizontal` icon + text Button labelled
     // t('chatui.chat.parameter.Title') = "Parameters" (ChatHeader.tsx); the
     // antd icon-derived name 'control' is gone.
     const parametersButton = page.getByRole('button', { name: 'Parameters' });

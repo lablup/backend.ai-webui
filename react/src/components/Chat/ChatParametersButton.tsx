@@ -4,9 +4,8 @@
  */
 import type { ChatParameters } from './ChatModel';
 import { ChatParametersSliders } from './ChatParametersSliders';
-import { IconButton } from '@lablup/ui-common/IconButton';
+import { Button } from '@lablup/ui-common/Button';
 import { Popover } from '@lablup/ui-common/Popover';
-import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,7 +19,7 @@ export interface ChatParametersButtonProps {
   size?: 'sm' | 'md';
 }
 
-/** The sliders icon button and its parameter popover, shared by the chat page and the WebUI Assistant. */
+/** The parameters button and its popover, shared by the chat page and the WebUI Assistant. */
 const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
   parameters,
   usingParameters,
@@ -43,21 +42,19 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
       alignment="end"
       style={{ padding: 'var(--spacing-2)' }}
     >
-      <Tooltip content={t('chatui.chat.parameter.Title')}>
-        <IconButton
-          variant="ghost"
-          size={size}
-          label={t('chatui.chat.parameter.Title')}
-          icon={
-            <SlidersHorizontal
-              style={{
-                color: usingParameters ? 'var(--color-accent)' : undefined,
-              }}
-              size="1em"
-            />
-          }
-        />
-      </Tooltip>
+      <Button
+        variant="ghost"
+        size={size}
+        label={t('chatui.chat.parameter.Title')}
+        icon={
+          <SlidersHorizontal
+            style={{
+              color: usingParameters ? 'var(--color-accent)' : undefined,
+            }}
+            size="1em"
+          />
+        }
+      />
     </Popover>
   );
 };
