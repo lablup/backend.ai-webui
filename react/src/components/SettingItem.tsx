@@ -43,7 +43,11 @@ type CheckboxSettingItemProps = BaseSettingItemProps & {
   onChange?: (value?: boolean) => void;
   // PILOT-DECISION: narrowed from `Omit<CheckboxProps,...>` to the one field
   // every call site in this area actually passes (grepped, P1) — `disabled`.
-  checkboxProps?: { disabled?: boolean };
+  checkboxProps?: {
+    disabled?: boolean;
+    /** Shows the box as neither checked nor unchecked, for a value that could not be read. */
+    isIndeterminate?: boolean;
+  };
   selectProps?: never;
 };
 
@@ -199,7 +203,7 @@ const SettingItem: React.FC<SettingItemProps> = ({
         <BAIFlex direction="row" gap="sm" align="start">
           <BAICheckboxInput
             aria-label={title}
-            value={!!value}
+            value={checkboxProps?.isIndeterminate ? 'indeterminate' : !!value}
             disabled={checkboxProps?.disabled}
             onChange={(checked) => onChange?.(checked)}
           />

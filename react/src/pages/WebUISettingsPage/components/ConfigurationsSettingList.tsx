@@ -157,7 +157,7 @@ const ConfigurationsSettingList = () => {
     loadSettings();
   }, []);
 
-  // Unchecked accelerator rows would read as "not installed" when the slot list failed to load.
+  // Handled here, not by the tab's error boundary: the other groups do not need the slot list.
   // Only the first group's banner is a live region, so one failure is announced once.
   const renderResourceSlotsError = (isLiveRegion: boolean) =>
     resourceSlotsError ? (
@@ -166,6 +166,12 @@ const ConfigurationsSettingList = () => {
         status="error"
         title={t('settings.FailedToLoadResourceSlots')}
         description={getErrorMessage(resourceSlotsError)}
+        endContent={
+          <Button
+            label={t('button.Retry')}
+            clickAction={() => updateResourceSlots()}
+          />
+        }
       />
     ) : undefined;
 
@@ -331,6 +337,8 @@ const ConfigurationsSettingList = () => {
     defaultValue: defaultConfigurationsSettings[settingKey],
     checkboxProps: {
       disabled: true,
+      // Unchecked would read as "not installed" while the slot list failed to load.
+      isIndeterminate: !!resourceSlotsError,
     },
   });
 
