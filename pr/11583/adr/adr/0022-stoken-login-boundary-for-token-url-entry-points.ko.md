@@ -1,5 +1,7 @@
 # 0022 — sToken login boundary for token URL entry points
 
+> Decision 6 "Own Suspense"는 [ADR 0050](0050-suspense-boundary-placed-by-the-caller.ko.md)이 고쳤다
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
@@ -119,7 +121,7 @@ sequenceDiagram
 
 - **Hook**: boundary는 `useResolvedApiEndpoint()`(`react/src/hooks/useResolvedApiEndpoint.ts`)로 API endpoint를 읽는다. 이 hook은 suspend한 뒤 `config.toml`의 `general.apiEndpoint`를 돌려주고, config에 값이 없으면 `localStorage('backendaiwebui.api_endpoint')`를 돌려준다.
 - **No prop**: `STokenLoginBoundaryProps`에는 `apiEndpoint` prop이 없다. boundary는 `tokenLogin`과 `connectViaGQL`에 넘길 login config를 위해서만 `loginConfigState`를 읽고, endpoint는 거기서 읽지 않는다. token 진입점은 `LoginView`가 endpoint를 atom이나 `localStorage`에 쓰기 전에 실행되기 때문이다.
-- **Own Suspense**: `STokenLoginBoundary`는 안쪽 component를 `<Suspense fallback={props.fallback ?? <DefaultFallback />}>`로 감싼다. 그래서 caller는 endpoint를 위해 바깥 Suspense를 둘 필요가 없다.
+- **Own Suspense**: `STokenLoginBoundary`는 안쪽 component를 `<Suspense fallback={props.fallback ?? <DefaultFallback />}>`로 감싼다. 그래서 caller는 endpoint를 위해 바깥 Suspense를 둘 필요가 없다. ADR 0050에 따른 grandfathered 위치다. 다음에 이 component를 바꿀 때 boundary를 같은 fallback으로 `react/src/routes.tsx`의 caller로 옮긴다.
 - **Config bootstrap**: boundary는 login하기 전에 `initializeConfigOnce(store, logger)`를 await한다. 그래야 `config.toml`의 webserver flag가 client에 닿는다. `initializeConfigOnce`가 throw하면 boundary는 경고를 남기고 `getDefaultLoginConfig()`로 login한다. boundary는 `loadConfigFromWebServer`를 부르지 않는다. API endpoint가 다른 origin에 있는 caller는 `onSuccess`에서 그 함수를 부른다.
 
 ### 7. login 순서와 기존 session 경로

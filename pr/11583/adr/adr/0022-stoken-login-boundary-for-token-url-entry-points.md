@@ -1,5 +1,7 @@
 # 0022 — sToken login boundary for token URL entry points
 
+> Decision 6 "Own Suspense" amended by [ADR 0050](0050-suspense-boundary-placed-by-the-caller.md)
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -119,7 +121,7 @@ sequenceDiagram
 
 - **Hook**: The boundary reads the API endpoint with `useResolvedApiEndpoint()` (`react/src/hooks/useResolvedApiEndpoint.ts`). The hook suspends, then returns `config.toml` `general.apiEndpoint`, or `localStorage('backendaiwebui.api_endpoint')` when the config has none.
 - **No prop**: `STokenLoginBoundaryProps` has no `apiEndpoint` prop. The boundary reads `loginConfigState` only for the login config it passes to `tokenLogin` and `connectViaGQL`, never for the endpoint, because the token entry points run before `LoginView` has written the endpoint to the atom or to `localStorage`.
-- **Own Suspense**: `STokenLoginBoundary` wraps its inner component in `<Suspense fallback={props.fallback ?? <DefaultFallback />}>`, so a caller does not need an outer Suspense for the endpoint.
+- **Own Suspense**: `STokenLoginBoundary` wraps its inner component in `<Suspense fallback={props.fallback ?? <DefaultFallback />}>`, so a caller does not need an outer Suspense for the endpoint. This is a grandfathered site under ADR 0050: the next change to the component moves the boundary, with the same fallback, to its callers in `react/src/routes.tsx`.
 - **Config bootstrap**: Before it logs in, the boundary awaits `initializeConfigOnce(store, logger)`, so that webserver flags from `config.toml` reach the client. When `initializeConfigOnce` throws, the boundary logs a warning and logs in with `getDefaultLoginConfig()`. It does not call `loadConfigFromWebServer`; a caller whose API endpoint lives on another origin calls it from `onSuccess`.
 
 ### 7. Login order and the existing-session path
