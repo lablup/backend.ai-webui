@@ -43,7 +43,7 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
       style={{ padding: 'var(--spacing-2)' }}
     >
       <Button
-        variant="ghost"
+        variant="secondary"
         size={size}
         label={t('chatui.chat.parameter.Title')}
         icon={

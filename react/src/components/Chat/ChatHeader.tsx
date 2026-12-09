@@ -296,7 +296,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         />
         {cloneable && (
           <Button
-            variant="ghost"
+            variant="secondary"
             label={t('chatui.CreateCompareChat')}
             onClick={() => onAddChat?.()}
             icon={<ArrowRightLeftIcon size="1em" />}
