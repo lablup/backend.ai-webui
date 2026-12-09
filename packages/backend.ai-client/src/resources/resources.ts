@@ -1,6 +1,6 @@
 // @ts-nocheck
 /** Accelerator slots whose totals and usage `totalResourceInformation()` collects. */
-export const acceleratorResourceSlotNames = [
+const acceleratorResourceSlotNames = [
   'cuda.device',
   'cuda.shares',
   'rocm.device',
