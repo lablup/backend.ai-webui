@@ -78,9 +78,6 @@ export function getAIErrorMessage(error: unknown): string {
   }
 }
 
-/** Below this width a chat card lays its header and forms out compactly. */
-export const CHAT_CARD_COMPACT_WIDTH = 480;
-
 export const DEFAULT_CHAT_PARAMETERS = {
   maxOutputTokens: 4096,
   temperature: 0.7,

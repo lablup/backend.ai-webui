@@ -5,7 +5,6 @@
 // `Form`/`FormInstance` state engine stays (SHIM); visuals are BAIFormItem.
 import { Form, type FormInstance } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
-import { CHAT_CARD_COMPACT_WIDTH } from './ChatModel';
 import DeploymentTokenSelect from './DeploymentTokenSelect';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -52,7 +51,7 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   const [shrinkControlSize, setShrinkControlSize] = useState<boolean>(true);
   // eslint-disable-next-line react-hooks/refs
   useResizeObserver(containerRef.current, ({ contentRect }) => {
-    setShrinkControlSize(contentRect.width < CHAT_CARD_COMPACT_WIDTH);
+    setShrinkControlSize(contentRect.width < 480);
   });
 
   return (

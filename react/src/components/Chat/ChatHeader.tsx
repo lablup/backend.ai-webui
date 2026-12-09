@@ -10,7 +10,6 @@ import { useProjectPath } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import AIAgentSelect from './AIAgentSelect';
 import {
-  CHAT_CARD_COMPACT_WIDTH,
   getCustomEndpointHost,
   type ChatModel,
   type ChatParameters,
@@ -224,17 +223,36 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   };
 
   const headerRef = useRef<HTMLDivElement>(null);
+  const selectsRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const labelledActionsWidthRef = useRef(0);
   const [isCompact, setIsCompact] = useState(false);
-  // Measured before the first paint, so a narrow card never flashes the labels.
-  useLayoutEffect(() => {
-    const width = headerRef.current?.getBoundingClientRect().width;
-    if (width !== undefined) {
-      setIsCompact(width < CHAT_CARD_COMPACT_WIDTH);
+
+  // Icon-only whenever the labelled actions would not fit on the selects' row.
+  const fitActions = () => {
+    const header = headerRef.current;
+    const selects = selectsRef.current;
+    const actions = actionsRef.current;
+    if (!header || !selects || !actions) return;
+    if (!isCompact) {
+      labelledActionsWidthRef.current = actions.offsetWidth;
     }
-  }, []);
-  useResizeObserver(headerRef, ({ contentRect }) => {
-    setIsCompact(contentRect.width < CHAT_CARD_COMPACT_WIDTH);
+    const selectItems = Array.from(selects.children) as HTMLElement[];
+    const selectsGap = parseFloat(getComputedStyle(selects).columnGap) || 0;
+    const selectsWidth =
+      selectItems.reduce((sum, item) => sum + item.offsetWidth, 0) +
+      selectsGap * Math.max(selectItems.length - 1, 0);
+    const headerGap = parseFloat(getComputedStyle(header).columnGap) || 0;
+    setIsCompact(
+      selectsWidth + headerGap + labelledActionsWidthRef.current >
+        header.clientWidth,
+    );
+  };
+  // Every render, before paint: a select appearing changes the fit too.
+  useLayoutEffect(() => {
+    fitActions();
   });
+  useResizeObserver(headerRef, fitActions);
 
   return (
     <BAIFlex
@@ -251,6 +269,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       }}
     >
       <BAIFlex
+        ref={selectsRef}
         wrap="wrap"
         align="start"
         gap="xs"
@@ -297,7 +316,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           />
         )}
       </BAIFlex>
-      <BAIFlex gap="xs" style={{ zIndex: 1 }}>
+      <BAIFlex ref={actionsRef} gap="xs" style={{ zIndex: 1, flexShrink: 0 }}>
         {closable && (
           <SyncSwitch
             sync={sync}
