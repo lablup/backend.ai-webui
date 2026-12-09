@@ -41,14 +41,15 @@ const componentOutputs = [
   ]),
 ];
 export const suspenseRootRestriction = {
-  selector: componentOutputs
-    .flatMap((output) => [
+  selector: [
+    ...componentOutputs.flatMap((output) => [
       `${output} > ${suspenseRoot}`,
       `${output} > :matches(ConditionalExpression, LogicalExpression) > ${suspenseRoot}`,
-    ])
-    .join(", "),
+    ]),
+    "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='Suspense'][local.name!='Suspense']",
+  ].join(", "),
   message:
-    "A component must not wrap its own output in <Suspense>, in any return shape or through another component in its file. Export the component that suspends and let each caller place the boundary (ADR 0050).",
+    "A component must not wrap its own output in <Suspense>, in any return shape, through another component in its file, or under a renamed Suspense import. Export the component that suspends and let each caller place the boundary (ADR 0050).",
 };
 
 const nullFallbackMessage =
