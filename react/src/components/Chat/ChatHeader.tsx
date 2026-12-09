@@ -44,14 +44,7 @@ import {
   ToggleRightIcon,
   X,
 } from 'lucide-react';
-import React, {
-  startTransition,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import React, { startTransition, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -249,13 +242,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         header.clientWidth,
     );
   };
-  // Once before the first paint, then only when the header or the selects resize.
-  const fitOnMount = useEffectEvent(fitActions);
-  useLayoutEffect(() => {
-    fitOnMount();
-  }, []);
   useResizeObserver(headerRef, fitActions);
-  useResizeObserver(selectsRef, fitActions);
 
   return (
     <BAIFlex
@@ -276,9 +263,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         wrap="wrap"
         align="start"
         gap="xs"
-        // Content-sized, so its ResizeObserver fires when a select appears.
         style={{
-          flexGrow: 0,
+          flexGrow: 1,
           flexShrink: 1,
           flexBasis: 'auto',
         }}
@@ -320,11 +306,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           />
         )}
       </BAIFlex>
-      <BAIFlex
-        ref={actionsRef}
-        gap="xs"
-        style={{ zIndex: 1, flexShrink: 0, marginInlineStart: 'auto' }}
-      >
+      <BAIFlex ref={actionsRef} gap="xs" style={{ zIndex: 1, flexShrink: 0 }}>
         {closable && (
           <SyncSwitch
             sync={sync}
