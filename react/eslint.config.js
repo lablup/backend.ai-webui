@@ -148,7 +148,6 @@ const restrictedSyntax = [
   ...posthogDynamicImportBan,
   bailinkEllipsisRestriction,
   ...nullFallbackErrorBoundaryRestrictions,
-  suspenseRootRestriction,
 ];
 
 export default [
@@ -217,6 +216,7 @@ export default [
         'error',
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },
