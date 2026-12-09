@@ -52,6 +52,7 @@ flowchart TB
 - **Grandfathered disables**: 제한이 들어올 때 잡힌 모든 곳에는 `<Suspense>` 앞 줄에 `// eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)`이 붙어 있다. 코드 자체는 바꾸지 않았다.
 - **No new disables**: 새 코드는 이 제한에 대한 disable을 이 이유로든 다른 이유로든 추가하지 않는다.
 - **Retiring one**: 다른 이유로 grandfathered 컴포넌트를 건드리는 변경은 그 boundary를 호출하는 쪽으로 옮기고 disable을 지운다.
+- **Amended ADRs**: grandfathered 위치 두 곳은 그 자체로 결정이었다. 이 결정은 [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md) Decision 6 "Own Suspense"(`STokenLoginBoundary`)와 [ADR 0039](0039-posthog-analytics-behind-the-domain-app-config.ko.md) Decision 1 "Mount point"(`ProductAnalyticsGate`)를 고친다. 둘 다 그 component를 다음에 바꿀 때까지 그대로 두고, 그때 다른 grandfathered 위치처럼 boundary를 호출하는 쪽으로 옮긴다.
 
 ## 대안과 기각 사유
 
@@ -74,7 +75,7 @@ flowchart TB
 - `.claude/rules/use-bai-card.md` — 카드 본문 boundary 관례.
 - 2026-12-07 결정.
 
-관련: [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md) (공유 ESLint config가 그 import 제한도 담는다).
+관련: [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md) (공유 ESLint config가 그 import 제한도 담는다), [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md)와 [ADR 0039](0039-posthog-analytics-behind-the-domain-app-config.ko.md) (Decision 3이 고친다).
 
 ## 용어
 

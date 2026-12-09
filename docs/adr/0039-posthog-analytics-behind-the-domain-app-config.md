@@ -1,5 +1,7 @@
 # 0039 — PostHog analytics behind the domain app config
 
+> Decision 1 "Mount point" amended by [ADR 0050](0050-suspense-boundary-placed-by-the-caller.md)
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -46,7 +48,7 @@ flowchart TD
 ### 1. Lazy chunk behind the app config
 
 - **Gate**: `ProductAnalyticsGate` in `react/src/routes.tsx` reads `domainConfig.analytics` and renders `React.lazy(() => import('./components/ProductAnalytics'))` only when the values pass section 2, passing them as the `apiKey` and `apiHost` props. Otherwise it renders `null`, and the browser never requests the chunk.
-- **Mount point**: the element of the `/` route mounts the gate inside an `ErrorBoundary` with a `null` fallback (an existing site kept under ADR 0049), and the gate wraps the lazy component in `Suspense fallback={null}`. The app config is empty before sign-in, so screens before sign-in, the login screen included, are not collected.
+- **Mount point**: the element of the `/` route mounts the gate inside an `ErrorBoundary` with a `null` fallback (an existing site kept under ADR 0049), and the gate wraps the lazy component in `Suspense fallback={null}` (a grandfathered site under ADR 0050: the next change to the gate moves the boundary to the route element). The app config is empty before sign-in, so screens before sign-in, the login screen included, are not collected.
 - **Failure isolation**: `ProductAnalytics` renders `null`. When the chunk fails to load or init throws, that boundary empties only that spot.
 
 ### 2. Connection settings
