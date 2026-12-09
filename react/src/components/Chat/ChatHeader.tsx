@@ -274,7 +274,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           />
         )}
       </BAIFlex>
-      <BAIFlex style={{ zIndex: 1 }}>
+      <BAIFlex gap="xs" style={{ zIndex: 1 }}>
         {closable && (
           <SyncSwitch
             sync={sync}
