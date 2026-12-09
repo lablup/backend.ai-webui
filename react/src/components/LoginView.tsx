@@ -955,40 +955,48 @@ const LoginView: React.FC<{
 
     setIsLoading(true);
 
-    if ((globalThis as Record<string, unknown>).isElectron) {
-      await loadConfigFromWebServer(ep);
-    }
-
-    if (connectionMode === 'SESSION') {
-      const userId = (form.getFieldValue('user_id') || '').trim();
-      const password = form.getFieldValue('password') || '';
-
-      if (
-        !userId ||
-        userId === 'undefined' ||
-        !password ||
-        password === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+    // Callers do not await this, so a throw here would leave the form locked.
+    try {
+      if ((globalThis as Record<string, unknown>).isElectron) {
+        await loadConfigFromWebServer(ep);
       }
-      await connectUsingSession(true, ep, isReloginAfterPasswordChange);
-    } else {
-      const apiKey = form.getFieldValue('api_key') || '';
-      const secretKey = form.getFieldValue('secret_key') || '';
 
-      if (
-        !apiKey ||
-        apiKey === 'undefined' ||
-        !secretKey ||
-        secretKey === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+      if (connectionMode === 'SESSION') {
+        const userId = (form.getFieldValue('user_id') || '').trim();
+        const password = form.getFieldValue('password') || '';
+
+        if (
+          !userId ||
+          userId === 'undefined' ||
+          !password ||
+          password === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingSession(true, ep, isReloginAfterPasswordChange);
+      } else {
+        const apiKey = form.getFieldValue('api_key') || '';
+        const secretKey = form.getFieldValue('secret_key') || '';
+
+        if (
+          !apiKey ||
+          apiKey === 'undefined' ||
+          !secretKey ||
+          secretKey === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingAPI(true, ep);
       }
-      await connectUsingAPI(true, ep);
+    } catch (err) {
+      logger.error('[LoginView] login attempt failed', err);
+      open();
+      setIsLoading(false);
+      notification(t('error.LoginFailed'));
     }
   }, [
     loginConfig,
@@ -998,6 +1006,8 @@ const LoginView: React.FC<{
     connectUsingSession,
     connectUsingAPI,
     notification,
+    open,
+    logger,
     t,
   ]);
 
