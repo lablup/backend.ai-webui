@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11838-no-cross-package-imports",
+  "baseSha": "8c07324400fb4163e6e8b4f5ea00f487231a5108",
+  "headSha": "3d620b91dcfaa942fda3990c23fc98f94448333f",
+  "adrs": [
+    {
+      "id": "0036",
+      "status": "modified",
+      "title": "Component unit test conventions",
+      "files": {
+        "en": {
+          "path": "adr/0036-component-unit-test-conventions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0036-component-unit-test-conventions.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
