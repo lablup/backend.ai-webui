@@ -20,7 +20,7 @@ export interface ChatParametersButtonProps {
   isIconOnly?: boolean;
 }
 
-/** The parameters button and its popover, shared by the chat page and the WebUI Assistant. */
+/** The parameters button and its popover. */
 const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
   parameters,
   usingParameters,

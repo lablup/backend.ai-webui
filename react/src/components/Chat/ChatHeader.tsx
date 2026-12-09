@@ -10,6 +10,7 @@ import { useProjectPath } from '../../hooks/useRouteScope';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import AIAgentSelect from './AIAgentSelect';
 import {
+  CHAT_CARD_COMPACT_WIDTH,
   getCustomEndpointHost,
   type ChatModel,
   type ChatParameters,
@@ -44,7 +45,13 @@ import {
   ToggleRightIcon,
   X,
 } from 'lucide-react';
-import React, { startTransition, useState, useTransition } from 'react';
+import React, {
+  startTransition,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -216,18 +223,22 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     onSelectCustomEndpoint,
   };
 
-  // Below this width the labelled actions no longer fit beside the selects.
-  const [headerElement, setHeaderElement] = useState<HTMLDivElement | null>(
-    null,
-  );
+  const headerRef = useRef<HTMLDivElement>(null);
   const [isCompact, setIsCompact] = useState(false);
-  useResizeObserver(headerElement, ({ contentRect }) => {
-    setIsCompact(contentRect.width < 480);
+  // Measured before the first paint, so a narrow card never flashes the labels.
+  useLayoutEffect(() => {
+    const width = headerRef.current?.getBoundingClientRect().width;
+    if (width !== undefined) {
+      setIsCompact(width < CHAT_CARD_COMPACT_WIDTH);
+    }
+  }, []);
+  useResizeObserver(headerRef, ({ contentRect }) => {
+    setIsCompact(contentRect.width < CHAT_CARD_COMPACT_WIDTH);
   });
 
   return (
     <BAIFlex
-      ref={setHeaderElement}
+      ref={headerRef}
       direction="row"
       justify="start"
       wrap="wrap"
