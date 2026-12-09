@@ -2,8 +2,38 @@
   "base": "main",
   "head": "chore/gh-11838-no-cross-package-imports",
   "baseSha": "8c07324400fb4163e6e8b4f5ea00f487231a5108",
-  "headSha": "3d620b91dcfaa942fda3990c23fc98f94448333f",
+  "headSha": "df71b6b502aa1cce6effd602b18069baf40c3cb1",
   "adrs": [
+    {
+      "id": "0013",
+      "status": "modified",
+      "title": "Source export condition for backend.ai-ui",
+      "files": {
+        "en": {
+          "path": "adr/0013-source-export-condition-for-backend-ai-ui.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0013-source-export-condition-for-backend-ai-ui.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0030",
+      "status": "modified",
+      "title": "Dev-only tools as Vite plugin packages",
+      "files": {
+        "en": {
+          "path": "adr/0030-dev-only-tools-as-vite-plugin-packages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0030-dev-only-tools-as-vite-plugin-packages.ko.md",
+          "status": "modified"
+        }
+      }
+    },
     {
       "id": "0036",
       "status": "modified",
@@ -21,7 +51,7 @@
     }
   ],
   "architecture": {
-    "en": "unchanged",
-    "ko": "unchanged"
+    "en": "modified",
+    "ko": "modified"
   }
 }
