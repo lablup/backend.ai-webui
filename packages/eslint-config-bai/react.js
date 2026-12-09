@@ -11,7 +11,8 @@ export const bailinkEllipsisRestriction = {
     '`textOverflow` in a BAILink\'s `style` cannot ellipsize a link rendered as a button (no `to`, or `type="disabled"`) — its text lives in an inner element. Use the `ellipsis` prop instead (FR-3686).',
 };
 
-const suspenseRoot = "JSXElement[openingElement.name.name='Suspense']";
+const suspenseRoot =
+  "JSXElement:matches([openingElement.name.name='Suspense'], [openingElement.name.property.name='Suspense'])";
 const fnExpr = ":matches(ArrowFunctionExpression, FunctionExpression)";
 const componentDeclarators = [
   "Program > VariableDeclaration",
