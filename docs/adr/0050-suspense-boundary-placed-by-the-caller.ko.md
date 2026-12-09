@@ -44,7 +44,7 @@ flowchart TB
 | Export         | `packages/eslint-config-bai/react.js`의 `suspenseRootRestriction`, `packages/eslint-config-bai/index.js`에서 다시 export                                                                                                                        |
 | 연결된 곳      | 공유 `react` config의 `no-restricted-syntax` 목록(그래서 `packages/backend.ai-ui/eslint.config.js`가 물려받는다)과, 자기 `no-restricted-syntax` 목록이 공유 목록을 대신하는 `react/eslint.config.js`                                            |
 | 검사하는 함수  | 최상위 `function` 선언(일반, `export`, `export default`), 그리고 최상위 `const` / `export const` 초기값이나 `export default` 값인 함수·화살표 함수 표현식. 직접이든 최대 두 번의 호출 인자로든(`React.memo(…)`, `memo(forwardRef(…))`) 해당한다 |
-| 잡는 것        | 화살표 함수 본문인 `<Suspense>`, 또는 본문 최상위나 `if`, `switch`, `try` 안에서 반환되는 `<Suspense>`. 직접이든 `?:`나 `&&` / `\|\|`의 한쪽 가지로든 해당한다                                                                                  |
+| 잡는 것        | 화살표 함수 본문인 `<Suspense>`, 또는 본문 최상위나 `if`, `switch`, `try` 안(그 안에 중첩된 함수는 제외)에서 반환되는 `<Suspense>`. 직접이든 `?:`나 `&&` / `\|\|`의 한쪽 가지로든 해당한다                                                      |
 | 보지 못하는 것 | 다른 함수 안에서 정의되거나 callback으로 넘기는 함수. Decision 1에 따라 리뷰가 맡는다                                                                                                                                                           |
 
 ### 3. 제한 이전의 코드

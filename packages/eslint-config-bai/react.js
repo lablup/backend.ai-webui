@@ -31,11 +31,12 @@ const componentFunctions = [
   "Program > ExportNamedDeclaration > FunctionDeclaration",
   "Program > ExportDefaultDeclaration > FunctionDeclaration",
 ];
+const controlFlow = ":matches(IfStatement, SwitchStatement, TryStatement)";
 const componentOutputs = [
   ...componentExprs,
   ...componentFunctions.flatMap((fn) => [
     `${fn} > BlockStatement > ReturnStatement`,
-    `${fn} > BlockStatement > :matches(IfStatement, SwitchStatement, TryStatement) ReturnStatement`,
+    `${fn} > BlockStatement > ${controlFlow} ReturnStatement:not(${fn} > BlockStatement > ${controlFlow} :function ReturnStatement)`,
   ]),
 ];
 export const suspenseRootRestriction = {
