@@ -57,9 +57,9 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   decides on its own to skip, or a path no manager in the supported range reaches. Also a
   function, inner component or hook split out only to remove repetition: a name that hides a
   branch or a side effect, a `renderX()` or component defined inside a component body, or a
-  hook wrapped around a query for no reason but that several places run it. Report these even though behaviour
-  does not change. (`.github/instructions/react.instructions.md` — Composition;
-  `.claude/rules/extracting-functions-and-hooks.md`.)
+  hook wrapped around a query for no reason but that several places run it. Report these even
+  though behaviour does not change. (`.github/instructions/react.instructions.md` —
+  Composition; `.claude/rules/extracting-functions-and-hooks.md`.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 
