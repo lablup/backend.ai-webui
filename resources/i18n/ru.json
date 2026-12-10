@@ -1066,6 +1066,7 @@
       "Last24Hours": "Последние 24 часа",
       "Last7Days": "Последние 7 дней",
       "ResourceGroupsDescription": "Если ничего не выбрано: {{default}}",
+      "ResourceGroupsUnavailable": "Не удалось загрузить группы ресурсов.",
       "TimeRange": "Период"
     }
   },

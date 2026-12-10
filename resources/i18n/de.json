@@ -1066,6 +1066,7 @@
       "Last24Hours": "Letzte 24 Stunden",
       "Last7Days": "Letzte 7 Tage",
       "ResourceGroupsDescription": "Ohne Auswahl: {{default}}",
+      "ResourceGroupsUnavailable": "Die Ressourcengruppen konnten nicht geladen werden.",
       "TimeRange": "Zeitraum"
     }
   },

@@ -56,6 +56,7 @@ import {
   BAIOverlayScrollbar,
   BAISkeleton,
   BAIUnmountAfterClose,
+  useDateISOState,
   useWebMCPTool,
   type BAIBoardProps,
 } from 'backend.ai-ui';
@@ -111,16 +112,17 @@ const firstShownCardOf = (actions: ReadonlyArray<DashboardAssistantAction>) =>
 /** The page's allowed resource groups under a boundary of its own. */
 const WithResourceGroups: React.FC<{
   scope: DashboardScope;
+  fetchKey?: string;
   fallback: React.ReactNode;
   children: React.ReactNode;
-}> = ({ scope, fallback, children }) => (
+}> = ({ scope, fetchKey, fallback, children }) => (
   // A failed lookup leaves the cards on their saved groups instead of failing the page.
   <ErrorBoundary
     fallbackRender={() => children}
-    resetKeys={[JSON.stringify(scope)]}
+    resetKeys={[JSON.stringify(scope), fetchKey]}
   >
     <Suspense fallback={fallback}>
-      <DashboardResourceGroupsProvider scope={scope}>
+      <DashboardResourceGroupsProvider scope={scope} fetchKey={fetchKey}>
         {children}
       </DashboardResourceGroupsProvider>
     </Suspense>
@@ -151,6 +153,8 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
   // The id outlives `open` until after-close, so the closing modal keeps its content.
   const [settingsPanelId, setSettingsPanelId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Renewed on each open, so a lookup that failed is fetched again.
+  const [settingsFetchKey, updateSettingsFetchKey] = useDateISOState();
   const boardContainerRef = useRef<HTMLDivElement>(null);
   const boardScrollRef = useRef<HTMLDivElement>(null);
   // A WebUI Assistant proposal the board previews until Apply or Discard.
@@ -491,6 +495,7 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
             settingsTargetOf={settingsTargetOf}
             onRequestSettings={(panelId) => {
               if (blockedByPreview()) return;
+              updateSettingsFetchKey();
               setSettingsPanelId(panelId);
               setIsSettingsOpen(true);
             }}
@@ -508,7 +513,11 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
         {/* Mounted from the click until after-close, so a closed modal holds no lookup.
           Unkeyed: a scope change must not remount an open modal and drop its input. */}
         {settingsPanelId ? (
-          <WithResourceGroups scope={filters.scope} fallback={null}>
+          <WithResourceGroups
+            scope={filters.scope}
+            fetchKey={settingsFetchKey}
+            fallback={null}
+          >
             {/* BAIUnmountAfterClose reads `open` off its direct child: keep the modal directly under it. */}
             <BAIUnmountAfterClose>
               <PanelSettingsModal
@@ -516,10 +525,11 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
                 title={settingsTarget?.title ?? ''}
                 definition={settingsTarget?.definition ?? { kind: 'custom' }}
                 settings={settingsTarget?.settings}
-                onSubmit={(settings) => {
-                  if (settingsPanelId)
-                    updatePanelSettings(settingsPanelId, settings);
-                }}
+                onSubmit={(settings) =>
+                  settingsPanelId
+                    ? updatePanelSettings(settingsPanelId, settings)
+                    : false
+                }
                 onRequestClose={() => setIsSettingsOpen(false)}
                 afterClose={() => setSettingsPanelId(null)}
               />

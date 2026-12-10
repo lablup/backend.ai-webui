@@ -1066,6 +1066,7 @@
       "Last24Hours": "24 jam terakhir",
       "Last7Days": "7 hari terakhir",
       "ResourceGroupsDescription": "Jika tidak ada yang dipilih: {{default}}",
+      "ResourceGroupsUnavailable": "Tidak dapat memuat grup sumber daya.",
       "TimeRange": "Rentang waktu"
     }
   },

@@ -1066,6 +1066,7 @@
       "Last24Hours": "最近 24 小时",
       "Last7Days": "最近 7 天",
       "ResourceGroupsDescription": "未选择时：{{default}}",
+      "ResourceGroupsUnavailable": "无法加载资源组。",
       "TimeRange": "时间范围"
     }
   },

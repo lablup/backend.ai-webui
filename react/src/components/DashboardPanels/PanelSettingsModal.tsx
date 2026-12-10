@@ -10,13 +10,16 @@ import { DEFAULT_RANGE, hasSetting, maxRangeDaysOf } from './panelSettings';
 import type { PanelDefinition, PanelSettings } from './types';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIAlert,
   BAIFlex,
   BAIModal,
   BAIScopedResourceGroupSelect,
   BAISelect,
+  useDateISOState,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 interface SettingsFormValues {
@@ -30,7 +33,8 @@ export interface PanelSettingsModalProps {
   title: string;
   definition: Pick<PanelDefinition, 'settings' | 'kind' | 'maxRangeDays'>;
   settings?: PanelSettings;
-  onSubmit: (settings: PanelSettings | undefined) => void;
+  /** Returns false when the save was refused; the modal then stays open. */
+  onSubmit: (settings: PanelSettings | undefined) => boolean;
   onRequestClose: () => void;
   afterClose?: () => void;
 }
@@ -50,6 +54,19 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
   const [form] = Form.useForm<SettingsFormValues>();
   // The page's allowed groups, never the header's (ADR 0027).
   const resourceGroups = useDashboardResourceGroups();
+  // The modal mounts per open, so each open fetches the picker's list again.
+  const [resourceGroupFetchKey] = useDateISOState();
+  const [hasPickerFailed, setHasPickerFailed] = useState(false);
+  // With the picker gone, `preserve={false}` would save the card without its resource group.
+  const isResourceGroupUnavailable =
+    hasSetting(definition, 'resourceGroup') &&
+    (!resourceGroups || hasPickerFailed);
+  const resourceGroupsUnavailableAlert = (
+    <BAIAlert
+      type="error"
+      title={t('dashboard.settings.ResourceGroupsUnavailable')}
+    />
+  );
   // A custom panel reads every resource group by default; a built-in card the page's default group.
   const resourceGroupDefault =
     definition.kind === 'preset'
@@ -68,7 +85,9 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
       okText={t('button.Save')}
       onCancel={onRequestClose}
       afterClose={afterClose}
+      okButtonProps={{ disabled: isResourceGroupUnavailable }}
       onOk={async () => {
+        if (isResourceGroupUnavailable) return;
         const values = await form.validateFields().catch(() => undefined);
         if (!values) return;
         const { resourceGroup, range = DEFAULT_RANGE } = values;
@@ -80,8 +99,7 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
             ? { range }
             : {}),
         };
-        onSubmit(_.isEmpty(next) ? undefined : next);
-        onRequestClose();
+        if (onSubmit(_.isEmpty(next) ? undefined : next)) onRequestClose();
       }}
     >
       <BAIFlex direction="column" align="stretch" gap="md">
@@ -98,28 +116,39 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
           }}
         >
           {hasSetting(definition, 'resourceGroup') ? (
-            // Form.Item binds value/onChange to its direct child, so Suspense stays outside it.
-            <Suspense
-              fallback={
-                <BAIFormItem extra={resourceGroupsExtra}>
-                  <BAISelect loading disabled />
-                </BAIFormItem>
-              }
-            >
-              <BAIFormItem
-                name="resourceGroup"
-                // The selector renders its own field label.
-                extra={resourceGroupsExtra}
+            !resourceGroups ? (
+              resourceGroupsUnavailableAlert
+            ) : (
+              // The picker's query reports a failed load only by throwing (ADR 0049, expected error).
+              <ErrorBoundary
+                fallbackRender={() => resourceGroupsUnavailableAlert}
+                onError={() => setHasPickerFailed(true)}
               >
-                <BAIScopedResourceGroupSelect
-                  label={t('dashboard.settings.DefaultResourceGroup')}
-                  placeholder={resourceGroupDefault}
-                  scope={resourceGroups?.scope ?? { project: [] }}
-                  filter={resourceGroups?.filter}
-                  allowClear
-                />
-              </BAIFormItem>
-            </Suspense>
+                {/* Form.Item binds value/onChange to its direct child, so Suspense stays outside it. */}
+                <Suspense
+                  fallback={
+                    <BAIFormItem extra={resourceGroupsExtra}>
+                      <BAISelect loading disabled />
+                    </BAIFormItem>
+                  }
+                >
+                  <BAIFormItem
+                    name="resourceGroup"
+                    // The selector renders its own field label.
+                    extra={resourceGroupsExtra}
+                  >
+                    <BAIScopedResourceGroupSelect
+                      label={t('dashboard.settings.DefaultResourceGroup')}
+                      placeholder={resourceGroupDefault}
+                      scope={resourceGroups.scope}
+                      filter={resourceGroups.filter}
+                      fetchKey={resourceGroupFetchKey}
+                      allowClear
+                    />
+                  </BAIFormItem>
+                </Suspense>
+              </ErrorBoundary>
+            )
           ) : null}
           {hasSetting(definition, 'range') ? (
             <BAIFormItem
