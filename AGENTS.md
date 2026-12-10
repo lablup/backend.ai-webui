@@ -63,7 +63,7 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
     - A stack submitted in one sitting gets one walkthrough per layer with on-screen changes: the top layer's server serves the lower ones (their heads are contained in it), so mint each lower layer with `/walkthrough <pr>` (`walkthrough` section 1a) against that same server — no second boot. The same command serves a PR opened by another session or on another day, from any checkout.
     - When the PR is done with, `advertise.sh stop --app <name>` after killing the server (`dev-server` section 5); a server nobody stopped is a ~1 GB process and a boot record every reader has to distrust (FR-3993).
     - The skill list is fixed when a session starts: a session that began before a skill landed on `main` needs `/reload-plugins` (or a fresh session) before this step can call it — observed on 2026-09-18, when `walkthrough` appeared only after the reload.
-- Follow the GitHub Stacked PRs strategy. Write work by appropriately stacking individual PRs.
+- Follow the GitHub Stacked PRs strategy. Write work by appropriately stacking individual PRs. Each layer resolves an issue of its own: split the work into sub-issues first, one per layer, and start each PR body with its own `Resolves #N` (`REVIEW.md`, Scope).
 - When amending a PR with significant changes, update the PR description to reflect the new scope. Minor fixes don't need description updates, but new features, deleted files, or changed approach should be reflected.
 - **GitHub Project**: https://github.com/orgs/lablup/projects/41 (lablup/41) — Iteration = sprint
 

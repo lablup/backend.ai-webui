@@ -19,11 +19,17 @@ review and hard to track afterwards. Report both:
 
 A PR resolves one issue in full, with `Resolves #N`. A PR that does only part of an issue
 (`Part of #N`) or names no issue is reported: the part it does gets a sub-issue of its own, and
-the PR resolves that. A PR an automation opens (a version bump, the manual update) needs no issue.
+the PR resolves that. A layer of a stack is a PR like any other, with a sub-issue of its own.
+Two kinds of PR need no issue: one an automation opens (a version bump, the manual update), and
+a backport of merged PRs to a release branch.
 
 The finding names the issue sentence and the files outside it. A change an ADR or a rule in
 force asks for in a file the PR already edits (`Form.useForm()` to a form ref, a trimmed comment
 block, an antd-era idiom converted) is in scope.
+
+The review keeps to the same scope. Do not ask for a fix the issue does not cover: a rewrite of
+code the PR did not change, a wider refactor, a feature next to the fix. A defect found outside
+the scope is tagged Pre-existing and goes to a follow-up issue.
 
 ## What failure looks like in this repository
 
@@ -74,9 +80,10 @@ Report these. Each points at the rule that defines it; cite the rule in the find
 Every finding names a file and line in the diff and says how to show it fails — the query that
 returns nothing, the route a non-admin can open, the key `en.json` does not have, the issue
 sentence no changed line answers. A guess from a name ("this looks like it might…") is not a
-finding. If you cannot point at the line, do not post. One exception: a requirement of the issue
-the diff leaves undone has no changed line. Quote the issue sentence instead, post it in the
-summary, and tag it Important, not Pre-existing.
+finding. If you cannot point at the line, do not post. One exception: a Scope finding with no
+changed line (a requirement left undone, a `Part of #N` body, no issue named). Quote the issue
+sentence or the PR body line instead, post it in the summary, and tag it Important, not
+Pre-existing.
 
 ## What not to post
 
