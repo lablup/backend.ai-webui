@@ -35,17 +35,19 @@ If the selected deployment belongs to a project other than the currently active 
 
 ### Which deployments are listed
 
-The **Deployment** dropdown does not offer every deployment in the project — only the ones that can answer a message right now. A deployment is offered when at least one of its replicas is currently serving traffic: the replica's **Lifecycle Status** is *Running* and its **Traffic Status** is *Active*. Both conditions have to hold, because the two statuses are independent axes — a *Running* replica may have been taken out of rotation, and a replica marked *Active* may no longer be running. The replica status axes are described in the [Deployments](deployment.md#model-serving) chapter.
+The **Deployment** dropdown offers your own deployments in the current project, and only the ones that can answer a message right now. A deployment is offered when at least one of its replicas is currently serving traffic: the replica's **Lifecycle Status** is *Running* and its **Traffic Status** is *Active*. Both conditions have to hold, because the two statuses are independent axes — a *Running* replica may have been taken out of rotation, and a replica marked *Active* may no longer be running. The replica status axes are described in the [Deployments](deployment.md#model-serving) chapter.
 
 Because availability is judged per replica rather than per deployment, a deployment stays available while a new revision is rolling out. After you apply a new revision, its inference session may stay pending for a while — for example, while it waits for resources — but the previous revision's replica keeps serving during that time. The deployment therefore remains in the dropdown, and you can keep chatting with the replica that is still alive.
 
 A deployment that is not serving anything is not offered: for example, one that has been stopped, or whose desired replica count is 0. A deployment that a chat card already has selected stays selected and keeps its name in the field even when it is no longer offered, so you can always see which deployment the card is pointing at and read the warnings described below.
 
+Administrators also have **Chat** in the admin console menu, where the page works the same way but lists more deployments: a project admin's dropdown offers every serving deployment of the project, and a superadmin's every serving deployment in the domain.
+
 <a id="connect-custom-endpoint"></a>
 
-### Connecting a custom endpoint
+### Connecting a custom deployment
 
-You can also chat with an OpenAI-compatible service that is not deployed on Backend.AI. Select **Connect a custom endpoint…** in the **Deployment** dropdown, enter the service's **Base URL** and, if the service requires one, an **API key**, then click **Connect**. The chat card then lists the models that service offers, and **Edit custom endpoint** reopens the form so you can change the address or the key.
+You can also chat with an OpenAI-compatible service that is not deployed on Backend.AI. Select **Connect a custom deployment…** in the **Deployment** dropdown, enter the service's **Base URL** and, if the service requires one, an **API key**, then click **Connect**. The chat card then lists the models that service offers, and **Edit custom deployment** reopens the form so you can change the address or the key.
 
 ![](images/chat_custom_endpoint_form.webp)
 

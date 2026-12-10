@@ -18,6 +18,6 @@ Backend.AI™에 대한 저작권은 Lablup Inc.에서 소유하고 있습니다
 
 ©2015-2026 Lablup Inc. All rights reserved.
 
-문서 버전: v26.11.0-alpha.0 (0c1895f).2026.12.07
+문서 버전: v26.11.0-alpha.0 (0777761).2026.12.10
 
-Last Updated (Year/Month/Day): 2026/12/07
+Last Updated (Year/Month/Day): 2026/12/10
