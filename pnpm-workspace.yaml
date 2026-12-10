@@ -180,6 +180,7 @@ overrides:
   # Scoped to pkg, the only tar consumer: tar 8 changed the stream API, and pkg
   # loads it on every run but only calls extract({ file }), which 8.x keeps.
   "@yao-pkg/pkg>tar": ^8.0.5 # file smuggling, crash on PAX headers (#406, #425; GHSA-23hp-3jrh-7fpw critical); sync extraction stall (#553)
+  unzipper: ^0.12.4 # Zip Slip arbitrary file write, sibling-prefix bypass (GHSA-2756-j7rr-9464, #577 high); @yao-pkg/pkg ranges ^0.12.3
   "brace-expansion@^1": ^1.1.21 # exponential / recursive expansion DoS (#523)
   "brace-expansion@^2": ^2.1.7 # same (#420, #516, #519 high, #522)
   "brace-expansion@^5": ^5.0.12 # same (#417, #515, #518 high, #521)
