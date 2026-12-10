@@ -44,6 +44,7 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 const ResourceGroupSelect: React.FC<BAIResourceGroupSelectProps> = (props) => {
   'use memo';
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={<BAISelect {...props} loading disabled />}>
       <BAIResourceGroupSelect {...props} />
     </Suspense>

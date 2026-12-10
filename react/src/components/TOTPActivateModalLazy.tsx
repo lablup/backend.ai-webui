@@ -18,6 +18,7 @@ const TOTPActivateModalLazy: React.FC<TOTPActivateModalProps> = (props) => {
     return null;
   }
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={null}>
       <TOTPActivateModal {...props} />
     </Suspense>

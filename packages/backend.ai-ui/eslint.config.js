@@ -1,4 +1,9 @@
-import { base, iconGlyphRestrictions, react } from "eslint-config-bai";
+import {
+  base,
+  iconGlyphRestrictions,
+  react,
+  suspenseRootRestriction,
+} from "eslint-config-bai";
 import jsonSchemaValidator from "eslint-plugin-json-schema-validator";
 import storybookPlugin from "eslint-plugin-storybook";
 import jsoncParser from "jsonc-eslint-parser";
@@ -165,6 +170,7 @@ export default [
         ...baseRestrictedSyntax,
         ...astryxDynamicImportBan,
         ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },

@@ -206,6 +206,7 @@ const AuthorIcon: React.FC<AuthorIconProps> = ({
   if (!findAuthorIconLoader(author)) return null;
 
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
     <Suspense fallback={null}>
       <SuspendingIcon
         author={author}
