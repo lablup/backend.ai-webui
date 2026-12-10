@@ -56,7 +56,8 @@ const CopyButton: React.FC<CopyButtonProps> = ({
 
   return (
     <Tooltip
-      content={isDisabled ? undefined : statusLabel}
+      content={statusLabel}
+      isEnabled={!isDisabled}
       isOpen={isCopied ? true : undefined}
     >
       <CopyToClipboard text={copyable?.text || ''} onCopy={handleCopy}>

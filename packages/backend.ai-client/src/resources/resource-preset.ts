@@ -28,7 +28,7 @@ export class ResourcePreset {
   /**
    * Return the GraphQL Promise object containing resource preset checking result.
    */
-  async check(param = null): Promise<any> {
+  async check(param: Record<string, unknown> | null = null): Promise<any> {
     let rqst = this.client.newSignedRequest(
       'POST',
       `${this.urlPrefix}/check-presets`,

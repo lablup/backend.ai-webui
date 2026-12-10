@@ -162,49 +162,19 @@ chmod +x /setup.sh; vllm serve /models
 
 `vLLM` または `SGLang` ランタイムバリアントを選択すると、サービス構成セクションの代わりに **ランタイムパラメータ** セクションが表示されます。このセクションでは、設定ファイルを手動で編集することなくサービングフレームワークを構成できます。
 
-パラメータはタブで区切られたカテゴリ別に構成されています。使用可能なタブの一覧はランタイムバリアントによって異なります。
+このセクションは空の状態で始まり、追加しなかったパラメータにはランタイムのデフォルト値が適用されます。必要なパラメータは **パラメータを追加** の入力欄から 1 つずつ追加します。フラグまたは名前の後に値を入力して Enter を押すか、複数の `--flag value` 引数をまとめて貼り付けることができます。**適用される引数** および **適用される環境変数** のブロックで、追加したパラメータがランタイムに渡す内容を確認できます。
 
-:::note
-変更されていないパラメータはランタイムのデフォルト値を使用します。
-:::
+`vLLM` および `SGLang` では、サーバーで定義されていない名前は **カスタム** 引数として追加され、入力したままランタイムに渡されます。
 
 :::note[必須パラメータ]
-管理者は個々のパラメータを必須としてマークできます。必須パラメータはラベルの横に赤いアスタリスク（★）で示されます。必須パラメータが空のままフォームを送信しようとするとブロックされ、未訪問のタブにあるフィールドでもインラインバリデーションエラーが表示されます。
+管理者は個々のパラメータを必須としてマークできます。必須パラメータはセクションに自動的に追加され、値を入力するまで Revision を作成できません。
 :::
 
 **ヘルスチェックを有効化**
 
 **ヘルスチェックを有効化** と **起動前アクション** のフィールドはランタイムパラメータセクションの下にあり、[ヘルスチェックと起動前アクション](#health-check-and-pre-start-actions) で説明したとおりに動作します。`Custom` バリアントと同様に、`vLLM` や `SGLang` でも表示されます。
 
-**vLLM ランタイムパラメータ**
-
-![](../images/service_launcher_runtime_params_vllm.webp)
-
-vLLM は次のパラメータタブを提供します: **Model Loading**、**Resource Memory**、**Serving Performance**、**Multimodal**、**Tool Reasoning** など。
-
-**Model Loading** タブの主要フィールド:
-
-- **Model**: 使用するモデルの名前またはパスです。
-- **DType**: モデルの重みと計算のデータ型です（例: `Auto`、`float16`、`bfloat16`）。
-- **Quantization**: モデルの量子化方式です（例: `awq`、`gptq`、`fp8`）。
-- **Max Model Length**: モデルが処理できる最大コンテキスト長（トークン数）です。
-- **Served Model Name**: API エンドポイントで公開するモデル名です。
-- **Trust Remote Code**: モデルリポジトリのカスタムモデルコードの実行を許可します。
-
-**SGLang ランタイムパラメータ**
-
-![](../images/service_launcher_runtime_params_sglang.webp)
-
-SGLang は次のパラメータタブを提供します: **Model Loading**、**Resource Memory**、**Serving Performance**、**Tool Reasoning** など。
-
-**Model Loading** タブの主要フィールド:
-
-- **Model**: 使用するモデルの名前またはパスです。
-- **DType**: モデルの重みと計算のデータ型です（例: `Auto`、`float16`、`bfloat16`）。
-- **Quantization**: モデルの量子化方式です（例: `awq`、`gptq`、`fp8`）。
-- **Context Length**: モデルが処理できる最大コンテキスト長です。
-- **Served Model Name**: API エンドポイントで公開するモデル名です。
-- **Trust Remote Code**: モデルリポジトリのカスタムモデルコードの実行を許可します。
+<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
 
 `vLLM` および `SGLang` ランタイムバリアントは、**環境** セクションに次の環境変数を事前入力します。
 
@@ -601,6 +571,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 - **デプロイ**: クリックすると確認ダイアログが開きます。確認後、選択した Revision が現在の Revision となり、デプロイメントは新しい設定でトラフィックの処理を開始します。以前の Revision は履歴に保持されます。
 - **この Revision を基に Revision を作成**: その他メニューから選択できます。該当する Revision の設定が事前入力された状態で Revision 追加モーダルが開き、すばやく修正・再デプロイできます。
+- **このリビジョンからプリセットを作成**: スーパー管理者の場合、その他メニューから選択できます。その Revision の値が事前入力された [デプロイメントプリセット](#deployment-presets) の作成画面が開くので、必要な値だけ変更して新しいプリセットとして保存できます。
 
 2 つの Revision の差分を確認するには、チェックボックスで 2 行を選択して **比較** をクリックするか、行のその他メニューから **現在のリビジョンと比較** を選択します。**リビジョンの比較** ドロワーには、2 つの Revision 間で異なる設定が領域ごとにまとめて表示されます。**変更なしを表示** を有効にするとすべての設定が表示され、**#N を適用** は現在の Revision と比較している Revision を適用します。
 

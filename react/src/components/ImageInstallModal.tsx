@@ -70,7 +70,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
 
   const handleClick = async () => {
     if (!chosenProject || !chosenResourceGroup) return;
-    const installProjectName = chosenProject.name;
     const installResourceGroup = chosenResourceGroup;
 
     try {
@@ -97,8 +96,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           ) ?? '320m'; // 320m = 256m + 64m
 
         const imageResource: SessionResources = {
-          group_name: installProjectName,
-          domain: baiClient._config.domainName,
+          project_id: chosenProject.id,
           type: 'batch',
           cluster_mode: 'single-node',
           cluster_size: 1,
@@ -268,6 +266,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
                 key={chosenProject?.id ?? 'no-project'}
                 data-testid="image-install-resource-group-select"
                 projectName={chosenProject?.name ?? ''}
+                projectId={chosenProject?.id}
                 disabled={!chosenProject}
                 value={chosenResourceGroup}
                 onChange={(value) => setChosenResourceGroup(value)}

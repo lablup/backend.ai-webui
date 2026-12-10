@@ -361,6 +361,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             >
               <BAIProjectResourceGroupSelect
                 projectName={project?.name ?? ''}
+                projectId={project?.id}
                 autoSelectDefault
                 style={{ width: '100%' }}
               />

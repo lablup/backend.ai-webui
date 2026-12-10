@@ -4,9 +4,8 @@
  */
 import type { ChatParameters } from './ChatModel';
 import { ChatParametersSliders } from './ChatParametersSliders';
-import { IconButton } from '@lablup/ui-common/IconButton';
+import { Button } from '@lablup/ui-common/Button';
 import { Popover } from '@lablup/ui-common/Popover';
-import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,14 +17,16 @@ export interface ChatParametersButtonProps {
     parameters: ChatParameters,
   ) => void;
   size?: 'sm' | 'md';
+  isIconOnly?: boolean;
 }
 
-/** The sliders icon button and its parameter popover, shared by the chat page and the WebUI Assistant. */
+/** The parameters button and its popover. */
 const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
   parameters,
   usingParameters,
   onChangeParameter,
   size,
+  isIconOnly,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -43,21 +44,21 @@ const ChatParametersButton: React.FC<ChatParametersButtonProps> = ({
       alignment="end"
       style={{ padding: 'var(--spacing-2)' }}
     >
-      <Tooltip content={t('chatui.chat.parameter.Title')}>
-        <IconButton
-          variant="ghost"
-          size={size}
-          label={t('chatui.chat.parameter.Title')}
-          icon={
-            <SlidersHorizontal
-              style={{
-                color: usingParameters ? 'var(--color-accent)' : undefined,
-              }}
-              size="1em"
-            />
-          }
-        />
-      </Tooltip>
+      <Button
+        variant="secondary"
+        size={size}
+        label={t('chatui.chat.parameter.Title')}
+        isIconOnly={isIconOnly}
+        tooltip={isIconOnly ? t('chatui.chat.parameter.Title') : undefined}
+        icon={
+          <SlidersHorizontal
+            style={{
+              color: usingParameters ? 'var(--color-accent)' : undefined,
+            }}
+            size="1em"
+          />
+        }
+      />
     </Popover>
   );
 };

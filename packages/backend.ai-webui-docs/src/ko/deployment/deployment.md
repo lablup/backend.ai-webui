@@ -162,41 +162,15 @@ chmod +x /setup.sh; vllm serve /models
 
 `vLLM` 또는 `SGLang` 런타임 변형을 선택하면, 서비스 구성 섹션 대신 **런타임 파라미터** 섹션이 나타납니다. 이 섹션에서는 구성 파일을 수동으로 편집하지 않고도 서빙 프레임워크를 구성할 수 있습니다.
 
-파라미터는 탭으로 구분된 카테고리별로 구성됩니다. 사용 가능한 탭 목록은 런타임 변형에 따라 다릅니다.
+이 섹션은 비어 있는 상태로 시작하며, 추가하지 않은 파라미터는 런타임 기본값이 사용됩니다. **파라미터 추가** 입력란에서 필요한 파라미터를 하나씩 추가합니다. 플래그나 이름 뒤에 값을 입력하고 Enter를 누르거나, 여러 개의 `--flag value` 인자를 한 번에 붙여넣을 수 있습니다. **적용될 인자** 및 **적용될 환경 변수** 블록에서 추가한 파라미터가 런타임에 전달하는 내용을 확인할 수 있습니다.
 
-:::note
-변경하지 않은 파라미터는 런타임의 기본값이 사용됩니다.
+`vLLM` 및 `SGLang` 에서는 서버에 정의되지 않은 이름이 **커스텀** 인자로 추가되어 입력한 그대로 런타임에 전달됩니다.
+
+:::note[필수 파라미터]
+관리자는 개별 파라미터를 필수로 지정할 수 있습니다. 필수 파라미터는 섹션에 자동으로 추가되며, 값을 입력하지 않으면 리비전을 생성할 수 없습니다.
 :::
 
-**vLLM 런타임 파라미터**
-
-![](../images/service_launcher_runtime_params_vllm.webp)
-
-vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning** 등.
-
-**Model Loading** 탭의 주요 필드:
-
-- **Model**: 사용할 모델의 이름 또는 경로입니다.
-- **DType**: 모델 가중치 및 연산의 데이터 타입입니다 (예: `Auto`, `float16`, `bfloat16`).
-- **Quantization**: 모델 양자화 방식입니다 (예: `awq`, `gptq`, `fp8`).
-- **Max Model Length**: 모델이 처리할 수 있는 최대 컨텍스트 길이(토큰 수)입니다.
-- **Served Model Name**: API 엔드포인트에서 노출할 모델 이름입니다.
-- **Trust Remote Code**: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.
-
-**SGLang 런타임 파라미터**
-
-![](../images/service_launcher_runtime_params_sglang.webp)
-
-SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** 등.
-
-**Model Loading** 탭의 주요 필드:
-
-- **Model**: 사용할 모델의 이름 또는 경로입니다.
-- **DType**: 모델 가중치 및 연산의 데이터 타입입니다 (예: `Auto`, `float16`, `bfloat16`).
-- **Quantization**: 모델 양자화 방식입니다 (예: `awq`, `gptq`, `fp8`).
-- **Context Length**: 모델이 처리할 수 있는 최대 컨텍스트 길이입니다.
-- **Served Model Name**: API 엔드포인트에서 노출할 모델 이름입니다.
-- **Trust Remote Code**: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.
+<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
 
 **헬스 체크 활성화**
 
@@ -586,6 +560,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 - **적용**: 클릭하면 확인 대화상자가 열립니다. 확인하면 선택한 리비전이 현재 리비전이 되고, 배포는 새 설정으로 트래픽을 처리하기 시작합니다. 이전 리비전은 히스토리에 보존됩니다.
 - **이 리비전 기반으로 리비전 생성**: 더보기 메뉴에서 선택할 수 있습니다. 해당 리비전의 설정을 미리 채운 상태로 리비전 추가 모달을 열어 빠르게 수정·재배포할 수 있습니다.
+- **이 리비전으로 프리셋 생성**: 슈퍼 관리자인 경우 더보기 메뉴에서 선택할 수 있습니다. 해당 리비전의 값이 미리 채워진 [배포 프리셋](#deployment-presets) 작성 화면이 열리므로, 필요한 값만 변경한 뒤 새 프리셋으로 저장할 수 있습니다.
 
 두 리비전의 차이를 확인하려면 체크박스로 두 행을 선택하고 **비교** 를 클릭하거나, 행의 더보기 메뉴에서 **현재 리비전과 비교** 를 선택합니다. **리비전 비교** 드로어는 두 리비전 간에 다른 설정을 영역별로 묶어 보여줍니다. **변경 없는 항목 표시** 를 켜면 모든 설정이 표시되고, **#N 적용** 은 현재 리비전과 비교한 리비전을 적용합니다.
 
