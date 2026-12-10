@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { PrometheusCategorySelectQuery } from '../../../__generated__/PrometheusCategorySelectQuery.graphql';
+import { PrometheusCategorySelectQuery } from '../__generated__/PrometheusCategorySelectQuery.graphql';
 import { BAISelect, BAISelectProps } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';

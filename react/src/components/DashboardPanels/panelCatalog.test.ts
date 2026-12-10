@@ -5,7 +5,11 @@
 import { addPanel, catalogFor, sanitizeBoard, seedBoard } from './boardModel';
 import { PANEL_CATALOG } from './panelCatalog';
 import { resourceKeys } from './resourceRegistry';
-import type { PanelCatalogContext, PanelPage } from './types';
+import type {
+  PanelCatalogConfig,
+  PanelCatalogContext,
+  PanelPage,
+} from './types';
 
 const keysFor = (context: PanelCatalogContext) =>
   catalogFor(PANEL_CATALOG, context).map((entry) => entry.definition.key);
@@ -122,6 +126,7 @@ describe('PANEL_CATALOG', () => {
         'topFailureCauses',
         'failuresByEntityType',
         'projectAuditLog',
+        'nodeGpuUtilization',
       ],
     ],
   ])('seeds the %s board with its default cards', (page, keys) => {
@@ -233,9 +238,45 @@ describe('catalogFor on the real catalog', () => {
       expect.arrayContaining([
         'agentStats',
         'activeAgents',
+        'nodeGpuUtilization',
         'resource.vfolder',
       ]),
     );
+  });
+
+  describe('node GPU utilization card', () => {
+    const NODE_GPU = 'nodeGpuUtilization';
+    const PAGES = ['project', 'projectAdmin', 'admin'] as const;
+
+    it.each(['user', 'admin', 'monitor'] as const)(
+      'is never offered to a %s, whom the manager refuses the preset result',
+      (role) => {
+        PAGES.forEach((page) =>
+          expect(keysFor({ page, role, config: {} })).not.toContain(NODE_GPU),
+        );
+      },
+    );
+
+    it.each<[string, PanelCatalogConfig]>([
+      ['none', {}],
+      ['hideAgents', { hideAgents: true }],
+      ['agent-summary in blockList', { blockList: ['agent-summary'] }],
+      ['agent-summary in inactiveList', { inactiveList: ['agent-summary'] }],
+    ])(
+      'is offered to a superadmin on every page under %s',
+      (_label, config) => {
+        PAGES.forEach((page) =>
+          expect(keysFor({ page, role: 'superadmin', config })).toContain(
+            NODE_GPU,
+          ),
+        );
+      },
+    );
+
+    it('follows Agent Stats in the superadmin sider', () => {
+      const keys = keysFor({ page: 'admin', role: 'superadmin', config: {} });
+      expect(keys[keys.indexOf('agentStats') + 1]).toBe(NODE_GPU);
+    });
   });
 
   it('places the resource group capacity card on the project admin board', () => {
@@ -265,6 +306,14 @@ describe('catalogFor on the real catalog', () => {
     expect(board.knownKeys).toEqual(expect.arrayContaining(catalogOnly));
     const placed = board.panels.map((panel) => panel.id);
     for (const key of catalogOnly) expect(placed).not.toContain(key);
+  });
+
+  it('places the node GPU utilization card on a new superadmin board only', () => {
+    const placed = (page: PanelPage) =>
+      seedBoard(PANEL_CATALOG, page).panels.map((panel) => panel.id);
+    expect(placed('admin')).toContain('nodeGpuUtilization');
+    expect(placed('project')).not.toContain('nodeGpuUtilization');
+    expect(placed('projectAdmin')).not.toContain('nodeGpuUtilization');
   });
 
   it('places the shared admin cards on the project admin board but keeps their catalog-only ones off the superadmin board', () => {

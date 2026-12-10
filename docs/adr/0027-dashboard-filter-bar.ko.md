@@ -5,7 +5,7 @@
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
 - 대시보드 page의 [대시보드 바](#용어)는 보드 탭과 자동 새로고침 control 하나만 둔다. 바는 언제 다시 읽을지만 정하고, 무엇을 읽을지는 정하지 않는다.
-- 카드가 읽는 범위는 page가 정한다. 일반 사용자 page는 헤더 프로젝트에서 자기 데이터, 프로젝트 관리자 page는 URL 경로의 프로젝트, superadmin page는 현재 도메인 전체다. superadmin도 도메인을 고르지 않는다([ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.ko.md)). 감사 로그 카드는 예외로, superadmin page에서 cluster의 모든 기록을 읽는다("Cluster audit log").
+- 카드가 읽는 범위는 page가 정한다. 일반 사용자 page는 헤더 프로젝트에서 자기 데이터, 프로젝트 관리자 page는 URL 경로의 프로젝트, superadmin page는 현재 도메인 전체다. superadmin도 도메인을 고르지 않는다([ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.ko.md)). 감사 로그 카드는 예외로, superadmin page에서 cluster의 모든 기록을 읽는다("Cluster audit log"). 노드 GPU 사용률 카드도 예외로, 모든 page에서 cluster의 모든 노드의 GPU 사용률을 읽는다("Cluster node GPU utilization").
 - 자원 그룹과 기간은 [카드 설정](#용어)이다. 자원 그룹이나 기간에 따라 값이 달라지는 카드만 설정을 갖는다. 저장되는 기본값은 편집 모드에서 고치고, 보기 모드에서도 카드 머리의 picker로 그 카드의 값을 잠시 바꿀 수 있다. 바에는 일부 카드만 따르는 전역 filter가 없다.
 - 대시보드는 헤더의 현재 자원 그룹을 읽지 않는다. 카드의 자원 그룹 선택지는 page의 URL 프로젝트(superadmin page는 현재 도메인)가 쓸 수 있는 자원 그룹이고, 설정이 없거나 더 쓸 수 없는 카드는 그 목록의 이름 순 첫 자원 그룹을 읽는다.
 - 자동 새로고침은 page마다 하나다. 바의 refresh control이 간격(기본 1분)마다 tick을 보내고, tick은 화면에 보이는 모든 카드를 함께 다시 읽는다. 카드마다 정한 최소 간격은 없다. control을 누르면 모든 카드를 바로 다시 읽는다. 카드에는 자기 refresh 버튼이 없다.
@@ -84,6 +84,7 @@ sequenceDiagram
 - **Page project**: page가 `DashboardPanelBoard`에 `project`(`ProjectContextOrNull`)를 넘긴다. 일반 사용자 page와 프로젝트 관리자 page는 URL 경로의 프로젝트(`useUrlProjectValidity`), superadmin page는 `null`이다. 헤더의 현재 프로젝트는 URL을 effect로 따라가므로 읽지 않는다. 카드와 패널 modal은 `DashboardFilterContext`에서 `useDashboardProject`로 읽고, 사용자 정의 패널 query는 `useDashboardQueryScope`가 주는 프로젝트를, 그것이 `null`이면 현재 도메인을 범위로 쓴다(ADR 0001).
 - **Current domain**: `useDashboardFilters`가 `useCurrentDomain()`의 `{ id, name }`을 `domain`으로 넘긴다.
 - **Cluster audit log**: superadmin page에서 감사 로그를 읽는 카드와 사용자 정의 패널은 `adminAuditLogsV2`로 cluster의 모든 기록을 읽는다. 사용자가 실행하지 않은 시스템 기록(scheduler, 전역 설정 기록)도 포함한다. page는 이를 빈 scope(`CLUSTER_AUDIT_SCOPE`)로 표시하고, 감사 로그 쿼리마다 같은 alias를 쓰는 `adminAuditLogsV2` 판이 있다. 이 방식이 대체한 도메인 scope(도메인, 그 프로젝트, `triggeredUser`로 넣은 그 사용자)는 페이지당 약 1초가 걸렸고(대체 후 0.2초), superadmin 보드 하나의 감사 로그 집계가 줄을 서서 표 한 페이지가 수십 초씩 걸렸다(sujin, 매니저 26.10.0a9, 2026-11-17: 도메인 scope 44,966건, cluster 전체 64,726건, 도메인 entity만 729건).
+- **Cluster node GPU utilization**: 노드 GPU 사용률 카드(`nodeGpuUtilization`, `cards/NodeGpuUtilizationPanel.tsx`)는 일반 사용자, 프로젝트 관리자, superadmin page에서 제공되고, 어느 page에서나 같은 cluster 전체 데이터를 읽는다. 카드는 GPU 사용률을 그리는 Prometheus query preset 중 rank가 가장 낮은 것을 `prometheusQueryPresetResult`로 실행하고, 노드마다 선을 하나씩 그린다. 이런 preset은 모든 Backend.AI agent가 내보내는 agent metric `backendai_device_utilization`에서 `device_metric_name="cuda_util"`을 고르거나, dcgm-exporter metric `DCGM_FI_DEV_GPU_UTIL`을 읽는다. rank가 같으면 agent metric을 쓴다. 선 이름은 agent metric이면 `agent_id`, dcgm-exporter면 `Hostname` label이다. 카드의 프리셋 생성 버튼은 agent metric preset을 미리 채운다. page의 `DashboardScope`는 이 범위를 좁히지 않는다. 최신 매니저는 `prometheusQueryPresetResult`를 superadmin과 monitor 역할 계정에게만 실행하고, 도메인 관리자, 프로젝트 관리자, 일반 사용자는 거절한다(backend.ai #17501, BAI-1744, 2026-12-03). catalog는 `hideAgents`와 Agent Summary 메뉴 설정과 상관없이 superadmin에게만 카드를 제공한다(`requires.role: 'superadmin'`). 매니저가 거절할 카드를 보여 주지도, 매니저가 응답할 카드를 숨기지도 않는다. 이 카드는 monitor 역할을 고려하지 않는다. 인증된 모든 사용자에게 응답하는 이전 매니저에서는 이 catalog 규칙이 유일한 보호 장치다. catalog를 거치지 않는 client는 어떤 계정으로도 모든 노드의 hostname과 GPU 사용률을 읽는다.
 - **Board vars**: 보드의 `vars`(`DashboardBoardVars`)는 `{ refresh }` 하나다. `sanitizeBoardVars`는 예전 보드에 남은 `project`, `rg`, `range`를 버리고, `REFRESH_OPTIONS`에 없는 `refresh`를 `1m`으로 바꾼다. 이미 간격을 고른 보드는 그 값을 유지한다.
 
 ### 3. 자원 그룹과 기간은 카드 설정이다
@@ -152,6 +153,8 @@ sequenceDiagram
 - **Edit-mode-only settings**: 카드 설정 control을 편집 모드에만 둔다. 보기 모드의 카드가 단순해진다. 기각한다. 다른 자원 그룹이나 기간을 잠깐 보려면 편집 모드에 들어가 보드의 저장값을 바꿔야 하고, 보기 모드에서는 카드가 어느 자원 그룹과 기간을 읽는지 보이지 않는다.
 - **Domain audit scope**: superadmin 감사 로그 카드가 현재 도메인, 그 프로젝트, 그 사용자로 `scopedAuditLogsV2`를 읽는다. 2026-11-06부터 적용했다가 대체한다(2026-11-17). superadmin에게 필요한 시스템 기록을 감추고, 읽을 때마다 도메인의 프로젝트와 사용자 id를 보내 superadmin 보드를 느리게 만든다. 도메인 entity scope만 쓰는 방식은 도메인 자체에 대한 기록만 읽어(44,966건 중 729건) 대안이 되지 않는다.
 - **Domain entity scope alone**: 감사 로그 카드가 현재 도메인 하나만 scope로 읽는다. 기각한다. 그 scope에는 도메인의 세션, 폴더, 배포 기록이 빠져 카드가 실제 활동 대부분을 보여 주지 못한다.
+- **Superadmin-only node GPU card**: 노드 GPU 사용률 카드를 다른 노드 카드처럼 superadmin page에만 둔다. 기각한다(2026-12-04). superadmin도 프로젝트 page와 프로젝트 관리자 page를 열고, 거기에 카드를 추가할 수 있다.
+- **Agent Summary menu key**: 노드 GPU 사용률 카드를 `requires.menuKey: 'agent-summary'`로 거른다. 기각한다. menu key는 모든 역할에게서 카드를 빼므로 superadmin page에서도 카드가 사라진다.
 - **Domain picker**: superadmin 바에 도메인 multi-select를 둔다. 기각한다. [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.ko.md)가 모든 역할의 읽기를 현재 도메인의 `scoped*` field로 정했다.
 - **Scheduler timer**: scheduler가 자기 timer로 tick하고 버튼은 간격만 고른다. 기각한다. `BAIFetchKeyButton`은 간격을 고르면 자기 timer를 돌리므로 timer가 둘이 되고, 버튼의 countdown과 실제 refresh가 어긋난다.
 - **Permission pre-check**: 카드를 그리기 전에 `myAtomicBulkScopePermissions` 같은 요청으로 카드마다 권한을 묻는다. 거부된 카드가 잠깐도 그려지지 않는다. 기각한다. 카드마다 요청이 늘고, 카드가 읽는 field와 권한 entity를 짝지은 표를 클라이언트가 따로 관리해야 한다. 응답의 오류 code가 같은 사실을 추가 요청 없이 알려 준다.
@@ -162,6 +165,7 @@ sequenceDiagram
 
 - **Visible card scope**: 설정을 적은 카드는 보기 모드에서도 머리의 picker에 지금 읽는 자원 그룹과 기간을 보여 준다. 편집 모드의 사이드 패널은 저장된 기본값을 보여 준다.
 - **Superadmin audit log range**: superadmin 감사 로그 카드는 사용자가 실행하지 않은 시스템 기록을 보여 주고, 다중 도메인 cluster에서는 다른 도메인의 기록도 보여 준다. 이웃 카드는 현재 도메인만 센다.
+- **Node data outside the superadmin page**: 카드는 어느 대시보드에서나 superadmin만 본다. 일반 사용자, 프로젝트 관리자, 도메인 관리자에게는 `hideAgents`가 꺼져 있어도 제공하지 않는다. 최신 매니저가 그들의 결과 쿼리를 거절하기 때문이다.
 - **No shareable filter links**: 링크는 page와 프로젝트만 나른다. 카드 설정은 보드에 저장되므로 같은 계정은 어느 기기에서나 같은 값을 본다.
 - **Unmigrated cards**: 이 결정이 들어간 시점의 기존 카드는 `scope`와 `vars`를 읽지 않고 page query와 헤더 값을 쓴다. 고정 카드 중 설정을 적은 카드도 아직 없다.
 - **No domain limit for members**: "My Total Resource Usage"의 한도에는 도메인 한도가 빠진다. 도메인 한도가 사용자, 프로젝트 한도나 자원 그룹 여유분보다 작으면 실제로 할당할 수 있는 양보다 큰 한도를 보인다.
@@ -170,7 +174,7 @@ sequenceDiagram
 
 ## 출처
 
-- #10422 (epic), #10582, #9839, #7843, 2026-10-26 회의, 2026-10-29 결정(카드 하나의 refresh 주기, 기본 1분, 카드마다 자원 그룹 하나), 2026-10-30 결정(보기 모드의 카드 머리 picker), 2026-11-03 결정(읽을 수 없는 카드 숨김, 설정이 좁힌 카드와 사용자 정의 패널은 안내, 대시보드 자원 그룹은 헤더와 독립이고 기본은 URL 프로젝트의 첫 자원 그룹, "My Total Resource Usage"는 자원 그룹이 제공하는 slot만), 2026-11-06 결정(superadmin 감사 로그는 현재 도메인만 읽음), 2026-11-17 결정(superadmin 감사 로그는 cluster의 모든 기록을 읽음).
+- #10422 (epic), #10582, #9839, #7843, 2026-10-26 회의, 2026-10-29 결정(카드 하나의 refresh 주기, 기본 1분, 카드마다 자원 그룹 하나), 2026-10-30 결정(보기 모드의 카드 머리 picker), 2026-11-03 결정(읽을 수 없는 카드 숨김, 설정이 좁힌 카드와 사용자 정의 패널은 안내, 대시보드 자원 그룹은 헤더와 독립이고 기본은 URL 프로젝트의 첫 자원 그룹, "My Total Resource Usage"는 자원 그룹이 제공하는 slot만), 2026-11-06 결정(superadmin 감사 로그는 현재 도메인만 읽음), 2026-11-17 결정(superadmin 감사 로그는 cluster의 모든 기록을 읽음), 2026-12-04 결정(노드 GPU 사용률 카드는 모든 page에 두고, superadmin이 아닌 사용자에게는 Agent Summary 메뉴를 쓸 수 있을 때만 제공, #11667), 2026-12-09 결정(매니저의 BAI-1744에 맞춰 카드는 superadmin에게만 제공).
 - #10422의 role-based dashboard 제안(기간과 갱신, 저장과 마이그레이션).
 - 관련: [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.ko.md), [ADR 0026](0026-dashboard-boards-in-manager-app-config.ko.md).
 
