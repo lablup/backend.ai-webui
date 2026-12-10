@@ -719,7 +719,7 @@ Additional columns are hidden by default and can be shown using the column-setti
       * **Runtime** (required): The runtime variant (for example, vLLM, SGLang, or Custom).
       * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values.
       * **Service Configuration** (appears when the selected runtime reads its configuration from the model folder, such as Custom): **Execution** (**Shell** or **Exec**), **Shell**, **Command** / **Command (argv)**, and **Port** — the same fields as the Add Revision modal, described in [Service configuration](deployment.md#service-configuration) on the Deployments page. Leaving **Port** blank makes deployments created from this preset inherit the runtime variant's default port.
-      * **Health Check**: An **Enable Health Check** toggle, which is **off** by default. When you turn it on, the health check fields appear: Path, Interval, Max Retries, Max Wait Time, Expected Status Code, and Startup Grace Period. Each field is optional — a field left blank keeps its default value.
+      * **Health Check**: An **Enable Health Check** toggle, which is **off** by default. When you turn it on, the health check fields appear: Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period. Each field is optional — a field left blank keeps its default value.
       * **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** and **Args (JSON)**.
       * **Image** (required): The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`), which helps distinguish images by CPU architecture on mixed-architecture clusters.
    - **Resources**: Resource slots (CPU, memory, GPU), shared memory, resource options (key/value pairs), cluster mode, and cluster size. New presets default to **Single Node**. Selecting **Multi Node** shows the warning *"If multi-node is not configured on the cluster, sessions created from this preset will fail to start."* — the warning does not block saving, so choose Multi Node only when your cluster is set up for it.
@@ -737,15 +737,15 @@ Additional columns are hidden by default and can be shown using the column-setti
 
    ![=768px](images/deployment_preset_service_configuration.webp)
 
-   :::note[Startup Command is not the Command]
-   **Startup Command** (Model & Execution card) prepares the environment before the model framework starts — installing packages, fetching assets, writing config files (for example, `pip install vllm`). **Command** (**Command (argv)** in Exec mode, in the Service Configuration fields) starts the model serving process itself (for example, `vllm serve /models --tp 2`). The placeholder text on each field shows an example of the right kind of command.
-   :::
-
-   :::note[Older managers]
-   On a manager that cannot store Service Configuration on its own, the **Service Configuration**, **Health Check**, and **Pre-Start Actions** fields appear inside the **Model Definition** card instead of on the Basic Info step, and are saved only when the model definition is turned on.
-   :::
-
 3. On the **Review** step, check the summary and click **Create** to save. A success notification confirms the preset has been created.
+
+:::note[Startup Command is not the Command]
+**Startup Command** (Model & Execution card) prepares the environment before the model framework starts — installing packages, fetching assets, writing config files (for example, `pip install vllm`). **Command** (**Command (argv)** in Exec mode, in the Service Configuration fields) starts the model serving process itself (for example, `vllm serve /models --tp 2`). The placeholder text on each field shows an example of the right kind of command.
+:::
+
+:::note[Older managers]
+On a manager that cannot store Service Configuration on its own, the **Service Configuration**, **Health Check**, and **Pre-Start Actions** fields appear inside the **Model Definition** card instead of on the Basic Info step, and are saved only when the model definition is turned on.
+:::
 
 :::tip
 If a required field is missing or invalid, the **Create** button on the Review step stays disabled until the error is resolved. The Review card that contains the offending field is outlined in red with an error icon next to its **Edit** link, and the step it belongs to is marked as failed in the step list — so you can see which step to go back to even for a field on a step you have not visited. Required fields show inline validation messages as you type.
