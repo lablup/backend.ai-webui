@@ -37,12 +37,14 @@ opens it anyway (#10101, #10279, #10368).
 7. **A hook is for a behaviour**: something the component does or keeps track
    of, with state, an effect or a mutation behind one name
    (`useUnblockUserLogin`). A query inside such a hook is fine.
-8. **Do not wrap a query in a hook because several places run it.** Each
-   component declares the data it reads in its own fragment or query.
-9. **A hook whose only content is a query** is right only when it returns data
-   with a meaning the raw response does not have
-   (`useCurrentUserProjectRoles` returns `projectAdminIds`). When it would
-   return the response unchanged, write the query in the component.
+8. **A query that several places run is rarely a reason for a hook.** Each
+   component can declare the data it reads in its own fragment or query, so
+   ask first whether the hook is needed at all.
+9. **A hook made for a query does one of two things.** It returns data with a
+   meaning the raw response does not have (`useCurrentUserProjectRoles`
+   returns `projectAdminIds`), or it returns the response as it came and
+   leaves the formatting to its callers. It does not reshape the response for
+   one caller.
 
 ## How to decide
 
