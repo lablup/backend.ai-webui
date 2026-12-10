@@ -47,7 +47,7 @@ vi.mock('react-i18next', async () => {
 });
 
 // The preset check is the REST side of the contract: the hook must call it
-// with the PASSED project's name as `group`.
+// with the PASSED project's id as `project_id`.
 const mockResourcePresetCheck = vi.fn().mockResolvedValue(null);
 
 vi.mock('../../hooks', async (importOriginal) => {
@@ -224,14 +224,13 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
     await waitFor(() => {
       expect(mockResourcePresetCheck).toHaveBeenCalled();
     });
-    expect(mockResourcePresetCheck).toHaveBeenCalledWith(
-      expect.objectContaining({
-        group: 'passed-project-name',
-        scaling_group: 'mock-rg',
-      }),
-    );
+    // By id alone: the manager refuses a request that also carries `group`.
+    expect(mockResourcePresetCheck).toHaveBeenCalledWith({
+      project_id: 'passed-project-id',
+      scaling_group: 'mock-rg',
+    });
     expect(mockResourcePresetCheck).not.toHaveBeenCalledWith(
-      expect.objectContaining({ group: 'ambient-project-name' }),
+      expect.objectContaining({ project_id: 'ambient-project-id' }),
     );
   });
 });

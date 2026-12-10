@@ -3149,7 +3149,7 @@
           "groupId": "settings-enterprise",
           "descriptionKeys": [
             "settings.DescIPUSupport",
-            "settings.RequireTPUPlugin"
+            "settings.RequireIPUPlugin"
           ]
         },
         {
@@ -3159,6 +3159,26 @@
           "groupId": "settings-general",
           "descriptionKeys": [
             "settings.DescImagePullBehavior"
+          ]
+        },
+        {
+          "key": "settings.IntelFractionalXPU",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescIntelFractionalXPU",
+            "settings.RequireIntelXPUPlugin"
+          ]
+        },
+        {
+          "key": "settings.IntelXPUSupport",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescIntelXPUSupport",
+            "settings.RequireIntelXPUPlugin"
           ]
         },
         {
@@ -3226,6 +3246,16 @@
           "descriptionKeys": [
             "settings.DescTPU",
             "settings.RequireTPUPlugin"
+          ]
+        },
+        {
+          "key": "settings.TenstorrentN300Support",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescTenstorrentN300Support",
+            "settings.RequireTenstorrentN300Plugin"
           ]
         },
         {

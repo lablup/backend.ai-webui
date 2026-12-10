@@ -15,6 +15,7 @@ import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   ImageMetaData,
   ResourceSlotDetail,
+  type ResourceSlotName,
   useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
@@ -22,31 +23,15 @@ import {
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
 
-export const baseResourceSlotNames = ['cpu', 'mem'] as const;
-export type BaseResourceSlotName = (typeof baseResourceSlotNames)[number];
-export const knownAcceleratorResourceSlotNames = [
-  'cuda.device',
-  'cuda.shares',
-  'rocm.device',
-  'tpu.device',
-  'ipu.device',
-  'atom.device',
-  'atom-plus.device',
-  'atom-max.device',
-  'rebel100.device',
-  'gaudi2.device',
-  'warboy.device',
-  'rngd.device',
-  'hyperaccel-lpu.device',
-  'tt-n300.device',
-  'xpu.device',
-  'xpu.shares',
-] as const;
-export type KnownAcceleratorResourceSlotName =
-  (typeof knownAcceleratorResourceSlotNames)[number];
-
-export type ResourceSlotName =
-  BaseResourceSlotName | KnownAcceleratorResourceSlotName;
+export {
+  baseResourceSlotNames,
+  knownAcceleratorResourceSlotNames,
+} from 'backend.ai-ui';
+export type {
+  BaseResourceSlotName,
+  KnownAcceleratorResourceSlotName,
+  ResourceSlotName,
+} from 'backend.ai-ui';
 export interface QuotaScope {
   id: string;
   quota_scope_id: string;

@@ -12,6 +12,6 @@
   "devDependencies": {
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "monaco-editor": "^0.55.1"
+    "monaco-editor": "^0.58.0"
   }
 }

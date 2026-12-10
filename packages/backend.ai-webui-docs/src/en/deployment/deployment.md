@@ -162,49 +162,19 @@ The path to the model definition file itself lives in the **Advanced Settings** 
 
 When you select the `vLLM` or `SGLang` runtime variant, a **Runtime Parameters** section appears in place of the Service Configuration section. This section lets you configure the serving framework without editing configuration files manually.
 
-Parameters are organized into tab-separated categories. The available tabs vary by runtime variant.
+The section starts out empty, and parameters you do not add keep the runtime's default values. Add the parameters you need one at a time in the **Add parameter** input: type the flag or name followed by its value and press Enter, or paste several `--flag value` arguments at once. The **Resulting arguments** and **Resulting environment variables** blocks show what the added parameters pass to the runtime.
 
-:::note
-Unchanged parameters use the runtime's default values.
-:::
+For `vLLM` and `SGLang`, a name the server does not define is added as a **Custom** argument and passed to the runtime as typed.
 
 :::note[Required parameters]
-Administrators can mark individual parameters as required. Required parameters are indicated by a red asterisk (★) next to the label. Submitting the form with an empty required parameter is blocked — the field shows an inline validation error even if the parameter is on an unvisited tab.
+Administrators can mark individual parameters as required. A required parameter is added to the section for you, and the revision cannot be created until you give it a value.
 :::
 
 **Enable Health Check**
 
 The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runtime Parameters section and work exactly as described in [Health check and pre-start actions](#health-check-and-pre-start-actions) — they are shown for `vLLM` and `SGLang` just as they are for the `Custom` variant.
 
-**vLLM Runtime Parameters**
-
-![](../images/service_launcher_runtime_params_vllm.webp)
-
-vLLM provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
-
-- **Model**: The name or path of the model to use.
-- **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
-- **Quantization**: The model quantization method (for example, `awq`, `gptq`, `fp8`).
-- **Max Model Length**: The maximum context length (number of tokens) the model can process.
-- **Served Model Name**: The model name to expose at the API endpoint.
-- **Trust Remote Code**: Allows execution of custom model code from the model repository.
-
-**SGLang Runtime Parameters**
-
-![](../images/service_launcher_runtime_params_sglang.webp)
-
-SGLang provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
-
-- **Model**: The name or path of the model to use.
-- **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
-- **Quantization**: The model quantization method (for example, `awq`, `gptq`, `fp8`).
-- **Context Length**: The maximum context length the model can process.
-- **Served Model Name**: The model name to expose at the API endpoint.
-- **Trust Remote Code**: Allows execution of custom model code from the model repository.
+<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
 
 In addition to runtime parameters, the `vLLM` and `SGLang` runtime variants pre-populate specific environment variables in the **Environments** section:
 
@@ -611,6 +581,7 @@ Each row has an **Apply** button and a **More** menu.
 
 - **Apply**: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.
 - **New revision based on this**: Available from the **More** menu. It opens the Add Revision modal pre-filled with that revision's settings, so you can quickly modify and redeploy it.
+- **Create preset from this**: Available from the **More** menu for superadmins. It opens the [deployment preset](#deployment-presets) form prefilled with that revision's values, so you can change what you need and save it as a new preset.
 
 To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
 

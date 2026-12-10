@@ -7,6 +7,30 @@ review bot, or a person. Build, architecture and component conventions live in `
 Backend.AI WebUI is a React 19 + Astryx (imported through `@lablup/ui-common`, never
 `@astryxdesign/*`) + Relay 20 application. Ant Design is not a dependency.
 
+## Scope: the PR does what its issue asks, and no more
+
+Read the issue the PR resolves before the diff. A change the title does not announce is hard to
+review and hard to track afterwards. Report both:
+
+- **A requirement of the issue the diff leaves undone.**
+- **A change the issue and the PR title do not lead a reader to expect**: a refactor of the
+  component around a small bug fix, a rename or a move, a second fix, a dependency bump. Such a
+  change goes to its own PR, or to a layer below in the stack.
+
+A PR resolves one issue in full, with `Resolves #N`. A PR that does only part of an issue
+(`Part of #N`) or names no issue is reported: the part it does gets a sub-issue of its own, and
+the PR resolves that. A layer of a stack is a PR like any other, with a sub-issue of its own.
+Two kinds of PR need no issue: one an automation opens (a version bump, the manual update), and
+a backport of merged PRs to a release branch.
+
+The finding names the issue sentence and the files outside it. A change an ADR or a rule in
+force asks for in a file the PR already edits (`Form.useForm()` to a form ref, a trimmed comment
+block, an antd-era idiom converted) is in scope.
+
+The review keeps to the same scope. Do not ask for a fix the issue does not cover: a rewrite of
+code the PR did not change, a wider refactor, a feature next to the fix. A defect found outside
+the scope is tagged Pre-existing and goes to a follow-up issue.
+
 ## What failure looks like in this repository
 
 Report these. Each points at the rule that defines it; cite the rule in the finding.
@@ -42,17 +66,24 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   only on High-tier PRs, so a Medium-tier reviewer checks these themselves.
 - **A layer the change did not need.** A new component, wrapper or hook doing an existing one's
   job, a hook or type rewritten when one exists, a data hook that reformats its response or
-  decides on its own to skip, or a path no manager in the supported range reaches. Report these
-  even though behaviour does not change. (`.github/instructions/react.instructions.md` —
-  Composition.)
+  decides on its own to skip, or a path no manager in the supported range reaches. Also a
+  function, inner component or hook split out only to remove repetition: a name that hides a
+  branch or a side effect, or a `renderX()` or component defined inside a component body.
+  Report these even though behaviour does not change.
+  (`.github/instructions/react.instructions.md` — Composition;
+  `.claude/rules/extracting-functions-and-hooks.md`.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 
 ## Evidence rule
 
 Every finding names a file and line in the diff and says how to show it fails — the query that
-returns nothing, the route a non-admin can open, the key `en.json` does not have. A guess from a
-name ("this looks like it might…") is not a finding. If you cannot point at the line, do not post.
+returns nothing, the route a non-admin can open, the key `en.json` does not have, the issue
+sentence no changed line answers. A guess from a name ("this looks like it might…") is not a
+finding. If you cannot point at the line, do not post. One exception: a Scope finding with no
+changed line (a requirement left undone, a `Part of #N` body, no issue named). Quote the issue
+sentence or the PR body line instead, post it in the summary, and tag it Important, not
+Pre-existing.
 
 ## What not to post
 

@@ -49,8 +49,7 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [shrinkControlSize, setShrinkControlSize] = useState<boolean>(true);
-  // eslint-disable-next-line react-hooks/refs
-  useResizeObserver(containerRef.current, ({ contentRect }) => {
+  useResizeObserver(containerRef, ({ contentRect }) => {
     setShrinkControlSize(contentRect.width < 480);
   });
 

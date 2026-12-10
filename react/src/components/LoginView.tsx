@@ -1074,40 +1074,48 @@ const LoginView: React.FC<{
 
     setIsLoading(true);
 
-    if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
-      await loadConfigFromWebServer(ep);
-    }
-
-    if (effectiveConnectionMode === 'SESSION') {
-      const userId = (form.getFieldValue('user_id') || '').trim();
-      const password = form.getFieldValue('password') || '';
-
-      if (
-        !userId ||
-        userId === 'undefined' ||
-        !password ||
-        password === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+    // Callers do not await this, so a throw here would leave the form locked.
+    try {
+      if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
+        await loadConfigFromWebServer(ep);
       }
-      await connectUsingSession(true, ep, isReloginAfterPasswordChange);
-    } else {
-      const apiKey = form.getFieldValue('api_key') || '';
-      const secretKey = form.getFieldValue('secret_key') || '';
 
-      if (
-        !apiKey ||
-        apiKey === 'undefined' ||
-        !secretKey ||
-        secretKey === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+      if (effectiveConnectionMode === 'SESSION') {
+        const userId = (form.getFieldValue('user_id') || '').trim();
+        const password = form.getFieldValue('password') || '';
+
+        if (
+          !userId ||
+          userId === 'undefined' ||
+          !password ||
+          password === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingSession(true, ep, isReloginAfterPasswordChange);
+      } else {
+        const apiKey = form.getFieldValue('api_key') || '';
+        const secretKey = form.getFieldValue('secret_key') || '';
+
+        if (
+          !apiKey ||
+          apiKey === 'undefined' ||
+          !secretKey ||
+          secretKey === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingAPI(true, ep);
       }
-      await connectUsingAPI(true, ep);
+    } catch (err) {
+      logger.error('[LoginView] login attempt failed', err);
+      open();
+      setIsLoading(false);
+      notification(t('error.LoginFailed'));
     }
   }, [
     form,
@@ -1118,6 +1126,8 @@ const LoginView: React.FC<{
     connectUsingSession,
     connectUsingAPI,
     notification,
+    open,
+    logger,
     t,
   ]);
 
@@ -1320,16 +1330,14 @@ const LoginView: React.FC<{
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      // Typing credentials is intent enough; the download overlaps the typing.
-      if (waitForMainLayout) preloadAfterSignIn();
-      if (e.key === 'Enter') {
-        handleLogin();
-      }
-    },
-    [handleLogin, waitForMainLayout],
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Typing credentials is intent enough; the download overlaps the typing.
+    if (waitForMainLayout) preloadAfterSignIn();
+    // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
+    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+      handleLogin();
+    }
+  };
 
   const handleSAMLLogin = useCallback(() => {
     const ep = apiEndpoint.trim();
@@ -1447,8 +1455,11 @@ const LoginView: React.FC<{
           <Button
             width="100%"
             onClick={() => {
+              // Drop the attempt still in flight so its result cannot reopen a panel.
+              loginAttemptRef.current += 1;
               setIsBlockPanelOpen(false);
               open();
+              setIsLoading(false);
             }}
             label={t('login.CancelLogin')}
           />
