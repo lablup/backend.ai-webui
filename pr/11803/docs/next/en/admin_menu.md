@@ -748,26 +748,14 @@ On a manager that cannot store Service Configuration on its own, the **Service C
 :::
 
 :::tip
-If a required field is missing or invalid, the **Create** button on the Review step stays disabled until the error is resolved. The Review card that contains the offending field is outlined in red with an error icon next to its **Edit** link, and the step it belongs to is marked as failed in the step list — so you can see which step to go back to even for a field on a step you have not visited. Required fields show inline validation messages as you type.
+If a required field is missing or invalid, the **Create** button on the Review step stays disabled until the error is resolved. Required fields show inline validation messages as you type.
 :::
 
 <a id="preset-review-step"></a>
 
 #### The Review step
 
-The last step of the wizard is a read-only summary that mirrors every earlier step, grouped into the same cards you filled in. Each card has an **Edit** link that takes you back to the matching step and scrolls to that card.
-
-The **Basic Info** card summarizes, in the order the fields appear on step 1:
-
-- **Name**
-- **Description** (only when the preset has one)
-- **Runtime**: The runtime variant the preset uses, shown as its display name.
-- **Image**: In `<canonicalName>@<architecture>` format.
-- **Runtime Parameters** (only for a non-Custom runtime with configured values)
-- **Shell**, **Command**, and **Port**: The service configuration values, shown only for a runtime that reads its configuration from the model folder. **Shell** is omitted in Exec mode, because no shell is used then.
-- **Enable Health Check**, followed by the configured health check values when it is enabled.
-
-The remaining cards summarize **Resources** (resource slots, resource options, cluster mode, cluster size), **Deployment** (replica count, revision history limit, Open to Public), and **Model & Execution** (startup command, bootstrap script, environment variables, and the model definition when enabled).
+The last step shows a summary of what you entered, grouped into the same cards as the earlier steps, so you can check it before saving. If a value is missing or invalid, the card that contains it is marked with an error; click **Edit** on that card to go back and enter it again.
 
 ![=800px](images/deployment_preset_review_step.webp)
 
