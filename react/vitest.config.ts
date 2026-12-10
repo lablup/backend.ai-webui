@@ -37,10 +37,12 @@ export default defineConfig({
       { find: /^src\//, replacement: reactSrc + '/' },
       // Same as vite.config.ts, so tests run the module the build ships.
       { find: /^react-relay$/, replacement: 'react-relay/hooks' },
-      // `backend.ai-client` is mocked in tests (see __test__/backendAiClient.mock.js).
       {
         find: /^backend\.ai-client$/,
-        replacement: resolve(__dirname, '__test__/backendAiClient.mock.js'),
+        replacement: resolve(
+          projectRoot,
+          'packages/backend.ai-client/src/index.ts',
+        ),
       },
       // Existing `.svg` (plain import, not SVGR `?react`) module mock.
       // SVGR `?react` imports are handled by `vite-plugin-svgr` below.
