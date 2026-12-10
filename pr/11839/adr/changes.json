@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-11838-no-cross-package-imports",
-  "baseSha": "8c07324400fb4163e6e8b4f5ea00f487231a5108",
-  "headSha": "df71b6b502aa1cce6effd602b18069baf40c3cb1",
+  "baseSha": "e1b620cdf47068e6ebc7163e1ccd2d017f75fd6a",
+  "headSha": "c0328ae1e7ee84e1e1053f8100f594cfa4d1eff4",
   "adrs": [
     {
       "id": "0013",
