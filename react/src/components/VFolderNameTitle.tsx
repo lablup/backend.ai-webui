@@ -28,7 +28,11 @@ const VFolderNameTitle: React.FC<{
     // rhythm belongs to the frame, not to the heading ("frame first"), and no
     // live surface renders this component today — only its Relay fragment is
     // spread (FolderExplorerHeader / FolderExplorerModal).
-    <Tooltip content={vfolderNode?.name} {...props}>
+    <Tooltip
+      content={vfolderNode?.name}
+      isEnabled={!!vfolderNode?.name}
+      {...props}
+    >
       <Heading level={3} maxLines={1}>
         {vfolderNode?.name}
       </Heading>
