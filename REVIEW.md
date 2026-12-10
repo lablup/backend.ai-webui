@@ -7,16 +7,22 @@ review bot, or a person. Build, architecture and component conventions live in `
 Backend.AI WebUI is a React 19 + Astryx (imported through `@lablup/ui-common`, never
 `@astryxdesign/*`) + Relay 20 application. Ant Design is not a dependency.
 
+## Scope: the PR does what its issue asks, and no more
+
+Read the issue the PR resolves before the diff. Report both:
+
+- **A requirement of the issue the diff leaves undone.**
+- **A change the issue and the PR title do not lead a reader to expect**: a refactor of the
+  component around a small bug fix, a rename or a move, a second fix, a dependency bump. Such a
+  change goes to its own PR, or to a layer below in the stack.
+
+The finding names the issue sentence and the files outside it. A change the fix cannot work
+without is in scope when the PR body says why.
+
 ## What failure looks like in this repository
 
 Report these. Each points at the rule that defines it; cite the rule in the finding.
 
-- **The PR does not match its issue.** Read the issue the PR resolves before the diff. Report a
-  requirement of the issue the diff leaves undone, and a change the issue and the PR title do
-  not lead a reader to expect: a refactor of the component around a small bug fix, a rename
-  or a move, a second fix, a dependency bump. Such a change goes to its own PR, or to a layer
-  below in the stack; the finding names the issue sentence and the files outside it. A change
-  the fix cannot work without is in scope when the PR body says why.
 - **A component renders wrong or not at all.** A fragment spread missing from the parent query,
   a field read that the fragment does not select, a component or hook body without `'use memo'`
   as its first statement, or a Suspense boundary that hides a card header or flashes the fallback
