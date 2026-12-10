@@ -27,10 +27,9 @@ import { webuiEndpoint } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Minimal ping + existing-session probes so the boundary reaches
- * `token_login` where test-specific responses are fulfilled. Kept local
- * to the EduAppLauncher spec to avoid cross-module coupling with the
- * auth spec's mocks.
+ * Mock answer for the manager version read (`GET /func/`) after sign-in.
+ * Kept local to the EduAppLauncher spec to avoid cross-module coupling with
+ * the auth spec's mocks.
  */
 const MOCK_SERVER_VERSION = {
   manager: '25.0.0',
@@ -68,8 +67,8 @@ async function installConfigMock(page: Page): Promise<void> {
 }
 
 /**
- * Install the config.toml mock, ping probe, and existing-session probe so
- * the boundary reaches `token_login`. Individual tests register
+ * Install the config.toml mock, the version read, and a refused session
+ * probe so the boundary reaches `token_login`. Individual tests register
  * `**\/server/token-login` on top of this to drive the flow they care about.
  *
  * Also installs a `config.toml` mock so that `useResolvedApiEndpoint`
@@ -78,8 +77,7 @@ async function installConfigMock(page: Page): Promise<void> {
  */
 async function installBoundaryProbeMocks(page: Page): Promise<void> {
   await installConfigMock(page);
-  // `/func/health` is the reachability probe; `/func/` answers the version.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
       return;

@@ -6,6 +6,7 @@ import { RelayEnvironment } from '../RelayEnvironment';
 import myUserQueryNode from '../__generated__/loginSessionAuthMyUserQuery.graphql';
 import {
   LoginBootstrapIncompleteError,
+  probeLoginSession,
   type LoginBootstrap,
 } from './loginBootstrap';
 import { getDefaultLoginConfig } from './loginConfig';
@@ -14,6 +15,7 @@ import {
   LoginProbeCancelledError,
   connectViaGQL,
   escapeLoginProbe,
+  probeLoginSessionForLogin,
   probeManager,
 } from './loginSessionAuth';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -22,6 +24,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
   fetchAndParseConfig: vi.fn(),
+}));
+vi.mock('./loginBootstrap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./loginBootstrap')>()),
+  probeLoginSession: vi.fn(),
 }));
 vi.mock('../components/DefaultProviders', async () => ({
   jotaiStore: (await import('jotai')).createStore(),
@@ -448,6 +454,57 @@ describe('probeManager (dev build)', () => {
     expect(err).not.toBeInstanceOf(LoginProbeCancelledError);
     expect(escapeLoginProbe()).toBe(false);
   });
+});
+
+describe('probeLoginSessionForLogin (dev build)', () => {
+  const mockedProbeLoginSession = vi.mocked(probeLoginSession);
+
+  afterEach(() => {
+    mockedProbeLoginSession.mockReset();
+    sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('returns what the login check returns', async () => {
+    mockedProbeLoginSession.mockResolvedValue(null);
+    await expect(probeLoginSessionForLogin({})).resolves.toBeNull();
+    expect(escapeLoginProbe()).toBe(false);
+  });
+
+  it('rejects with the escape error when Backspace abandons it', async () => {
+    mockedProbeLoginSession.mockReturnValue(new Promise(() => {}));
+    const settled = probeLoginSessionForLogin({}).then(
+      () => 'resolved',
+      (err: unknown) => err,
+    );
+    expect(escapeLoginProbe()).toBe(true);
+    expect(await settled).toBeInstanceOf(LoginProbeCancelledError);
+  });
+
+  it('checks reachability through probeManager after an HTTP failure', async () => {
+    const client = { probeServer: vi.fn().mockResolvedValue(undefined) };
+    mockedProbeLoginSession.mockImplementation(async (_, checkReachable) => {
+      await checkReachable?.();
+      return null;
+    });
+    await expect(probeLoginSessionForLogin(client)).resolves.toBeNull();
+    expect(client.probeServer).toHaveBeenCalledWith(expect.any(AbortSignal));
+  });
+
+  it.each([
+    ['502', { statusCode: 502 }],
+    ['504', { statusCode: 504 }],
+    ['down', expect.any(TypeError)],
+  ])(
+    'fails as ?mockManager=%s with no answer, without sending the check',
+    async (mode, expected) => {
+      window.history.replaceState({}, '', `/?mockManager=${mode}`);
+      const err = await probeLoginSessionForLogin({}).catch((e: unknown) => e);
+      expect(err).not.toBeInstanceOf(LoginBootstrapIncompleteError);
+      expect(err).toMatchObject(expected);
+      expect(mockedProbeLoginSession).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {
