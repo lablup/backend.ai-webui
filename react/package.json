@@ -42,7 +42,7 @@
     "lucide-react": "catalog:",
     "markdown-to-jsx": "^9.10.2",
     "marked": "catalog:",
-    "monaco-editor": "^0.55.1",
+    "monaco-editor": "^0.58.0",
     "nanoid": "^5.1.16",
     "nuqs": "^2.9.5",
     "p-queue": "^8.1.1",
