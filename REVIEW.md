@@ -11,6 +11,12 @@ Backend.AI WebUI is a React 19 + Astryx (imported through `@lablup/ui-common`, n
 
 Report these. Each points at the rule that defines it; cite the rule in the finding.
 
+- **The PR does not match its issue.** Read the issue the PR resolves before the diff. Report a
+  requirement of the issue the diff leaves undone, and a change the issue and the PR title do
+  not lead a reader to expect: a refactor of the component around a small bug fix, a rename
+  or a move, a second fix, a dependency bump. Such a change goes to its own PR, or to a layer
+  below in the stack; the finding names the issue sentence and the files outside it. A change
+  the fix cannot work without is in scope when the PR body says why.
 - **A component renders wrong or not at all.** A fragment spread missing from the parent query,
   a field read that the fragment does not select, a component or hook body without `'use memo'`
   as its first statement, or a Suspense boundary that hides a card header or flashes the fallback
@@ -42,17 +48,21 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   only on High-tier PRs, so a Medium-tier reviewer checks these themselves.
 - **A layer the change did not need.** A new component, wrapper or hook doing an existing one's
   job, a hook or type rewritten when one exists, a data hook that reformats its response or
-  decides on its own to skip, or a path no manager in the supported range reaches. Report these
-  even though behaviour does not change. (`.github/instructions/react.instructions.md` —
-  Composition.)
+  decides on its own to skip, or a path no manager in the supported range reaches. Also a
+  function, inner component or hook split out only to remove repetition: a name that hides a
+  branch or a side effect, a `renderX()` or component defined inside a component body, or a
+  hook that only wraps a query and returns its response. Report these even though behaviour
+  does not change. (`.github/instructions/react.instructions.md` — Composition;
+  `.claude/rules/extracting-functions-and-hooks.md`.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 
 ## Evidence rule
 
 Every finding names a file and line in the diff and says how to show it fails — the query that
-returns nothing, the route a non-admin can open, the key `en.json` does not have. A guess from a
-name ("this looks like it might…") is not a finding. If you cannot point at the line, do not post.
+returns nothing, the route a non-admin can open, the key `en.json` does not have, the issue
+sentence no changed line answers. A guess from a name ("this looks like it might…") is not a
+finding. If you cannot point at the line, do not post.
 
 ## What not to post
 

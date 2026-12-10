@@ -173,6 +173,10 @@ interfaces, enum members.
   props a new component adds are the ones call sites need (`columns`, `addButton`); it does
   not re-expose what it renders inside, such as the `Form.List` and `formItemProps` that
   #10444 was asked to drop. Base props and `...rest` follow `component-props-extension.md`.
+- Before moving code out of a component into a function, an inner component or a hook,
+  read `.claude/rules/extracting-functions-and-hooks.md`. Repetition is not a reason: a
+  function is general and fully described by its name, a hook is a behaviour, and a query
+  is not wrapped in a hook because several places run it.
 - Reuse what exists before writing it: the current-domain hooks (`useCurrentDomain().id`
   for the domain id scoped V2 queries take, `useCurrentDomainValue` for its name),
   Relay-generated types and existing option types (`SelectorOptionData['disabled']`), and
