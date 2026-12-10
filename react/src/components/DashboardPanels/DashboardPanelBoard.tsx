@@ -119,7 +119,7 @@ const WithResourceGroups: React.FC<{
   // A failed lookup leaves the cards on their saved groups instead of failing the page.
   <ErrorBoundary
     fallbackRender={() => children}
-    resetKeys={[JSON.stringify(scope)]}
+    resetKeys={[JSON.stringify(scope), fetchKey]}
   >
     <Suspense fallback={fallback}>
       <DashboardResourceGroupsProvider scope={scope} fetchKey={fetchKey}>
