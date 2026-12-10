@@ -18,8 +18,8 @@ catalog:
   # The library and its CLI release in lockstep; pin both exactly (ADR 0009).
   # main may pin a canary; a stable webui tag pins a plain X.Y.Z release
   # (`scripts/ui-common-pin.mjs --check --release`, create-release).
-  "@lablup/ui-common": 0.2.1
-  "@lablup/ui-common-cli": 0.2.1
+  "@lablup/ui-common": 0.2.2-canary-20261208010518-26752c021
+  "@lablup/ui-common-cli": 0.2.2-canary-20261208010518-26752c021
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
   "@eslint/js": ^9.39.5
@@ -104,28 +104,11 @@ minimumReleaseAgeExclude:
   # quarantine window by design, so the exclusion is permanent while the
   # pin exists. Tarball-verified build (MAPPING.md header).
   - "@astryxdesign/lab@0.7.17-canary.g4493a3c"
-  # lucide-react 1.70.0: the floor ui-common's canaries since 2026-11-10
-  # require; published 2026-11-06. Remove after 2026-11-13.
-  - "lucide-react@1.70.0"
   # ui-common is Lablup's own package, pinned exactly and moved on purpose:
   # its canaries and PR previews are installed the day they are published
   # (scripts/ui-common-pin.mjs), so it is excluded by name, permanently.
   - "@lablup/ui-common"
   - "@lablup/ui-common-cli"
-  # @yao-pkg/pkg 6.24.0 → pkg-fetch 3.6.7 is the first release that builds the
-  # local proxy on Node 22.23.4 (October 2026 security release); published
-  # 2026-10-23. Remove after 2026-10-30.
-  - "@yao-pkg/pkg@6.24.0"
-  - "@yao-pkg/pkg-fetch@3.6.7"
-  # Electron 44.10.0: the first 44.x release bundling Node 24.22.1 (October
-  # 2026 Node.js security release), published 2026-10-27. Remove after
-  # 2026-11-03.
-  - "electron@44.10.0"
-  # handlebars 4.7.10: published 2026-10-05, inside the 7-day window at
-  # adoption time. It is the first release patching two critical advisories
-  # in 4.7.9 (GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f) that fail the
-  # dependency audit gate. Remove after 2026-10-12.
-  - handlebars@4.7.10
   # tar 8.0.5: published 2026-12-02, inside the 7-day window at adoption time.
   # 8.0.0 patches GHSA-25mm-r35j-6hgm (high), but 8.0.2 is the minimum safe
   # version (GHSA-7c32-79xj-j3jp, high, < 8.0.2). Remove after 2026-12-09.
@@ -162,8 +145,6 @@ overrides:
   js-cookie: ^3.0.7 # GHSA-… prototype hijack (alert #385)
   mermaid: ^11.15.0 # HTML/CSS injection + DoS (alerts #379–382)
   serialize-javascript: ^7.1.3 # RCE via RegExp.flags, CPU DoS (#279, #386); XSS via unescaped </script (#540)
-  "uuid@^11": ^11.1.1 # buffer bounds check (#387) v11 line
-  "uuid@^13": ^13.0.1 # buffer bounds check (#374) v13 line
   dompurify: ^3.5.0 # SAFE_FOR_TEMPLATES / IN_PLACE bypasses (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr; GHSA-hrxw-jjj6-2g2j high, <3.5.0); aligns monaco-editor's copy with the catalog
   # FR-4149. fast-uri ships in the bundle via `ajv` (latest 8.20.0 still
   # ranges ^3.0.1). Was ^3.1.2 under the dev-only block (FR-3014).
@@ -216,5 +197,6 @@ overrides:
   "e2e>zod": ^4.6.6 # GHSA-mrhx-c7xc-m3w5 (high)
 
 patchedDependencies:
+  "@melloware/react-logviewer@5.3.2": react/patches/@melloware__react-logviewer@5.3.2.patch
   portless@0.16.0: react/patches/portless@0.16.0.patch
   relay-runtime@20.1.1: react/patches/relay-runtime@20.1.1.patch

@@ -31,7 +31,6 @@ const availableUserV2SorterKeys = [
   'email',
   'username',
   'status',
-  'projectName',
   'createdAt',
   'modifiedAt',
 ] as const;

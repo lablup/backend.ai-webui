@@ -365,6 +365,54 @@ describe('BAIUnmountAfterClose', () => {
     });
   });
 
+  describe('Child without open / isOpen', () => {
+    it('reports a wrapper placed between it and the modal', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        render(
+          <BAIUnmountAfterClose>
+            <React.Suspense fallback={null}>
+              <Modal open={true} title="Test Modal">
+                <div data-testid="modal-content">Modal Content</div>
+              </Modal>
+            </React.Suspense>
+          </BAIUnmountAfterClose>,
+        );
+
+        expect(screen.queryByTestId('modal-content')).not.toBeInTheDocument();
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            'BAIUnmountAfterClose: its direct child has neither',
+          ),
+        );
+      } finally {
+        errorSpy.mockRestore();
+      }
+    });
+
+    it('does not report a child that passes open, even when it is undefined', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        render(
+          <BAIUnmountAfterClose>
+            <Modal open={undefined} title="Test Modal" />
+          </BAIUnmountAfterClose>,
+        );
+        render(
+          <BAIUnmountAfterClose>
+            <Drawer isOpen={false} />
+          </BAIUnmountAfterClose>,
+        );
+
+        expect(errorSpy).not.toHaveBeenCalledWith(
+          expect.stringContaining('BAIUnmountAfterClose:'),
+        );
+      } finally {
+        errorSpy.mockRestore();
+      }
+    });
+  });
+
   describe('Performance and Re-rendering', () => {
     it('should not cause unnecessary re-renders when open prop stays true', () => {
       const renderCounter = vi.fn();

@@ -100,6 +100,8 @@ export type StartSessionValue =
        * sanctioned interim state until they are converted.
        */
       projectName?: string;
+      /** Id of `projectName`; the manager takes it for a project of any domain. */
+      projectId?: string;
     };
 
 // Type for minimum required values (all fields except those with defaults are required)
@@ -219,6 +221,7 @@ export const useStartSession = () => {
       mergedValue as SessionLauncherFormValue & {
         dependencies?: string[];
         projectName?: string;
+        projectId?: string;
       },
     );
   };
@@ -226,6 +229,7 @@ export const useStartSession = () => {
     values: SessionLauncherFormValue & {
       dependencies?: string[];
       projectName?: string;
+      projectId?: string;
     },
   ) => {
     // A manual image (the `allowManualImageNameForSession` escape hatch) is
@@ -248,6 +252,23 @@ export const useStartSession = () => {
       ? generateSessionId()
       : values.sessionName;
 
+    // `projectName` (explicit project contract, FR-3412) wins over the ambient
+    // current project; name and id always come from the same one.
+    const targetProject =
+      values.projectName && values.projectName !== currentProject.name
+        ? { name: values.projectName, id: values.projectId }
+        : {
+            name: values.projectName || currentProject.name,
+            id: values.projectId || currentProject.id,
+          };
+    // The manager refuses a request that names the project both ways.
+    const projectParams = targetProject.id
+      ? { project_id: targetProject.id }
+      : {
+          group_name: targetProject.name || undefined,
+          domain: baiClient._config.domainName,
+        };
+
     const sessionInfo: CreateSessionInfo = {
       // Basic session information
       sessionName: sessionName,
@@ -255,10 +276,7 @@ export const useStartSession = () => {
       architecture,
       resources: {
         enqueueOnly: true,
-        // `projectName` (explicit project contract, FR-3412) wins over the
-        // ambient current project.
-        group_name: values.projectName || currentProject.name || undefined,
-        domain: baiClient._config.domainName,
+        ...projectParams,
 
         // Session configuration
         type: values.sessionType,
