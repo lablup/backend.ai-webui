@@ -7,7 +7,6 @@ import BAIFormItem from '../../../components/BAIFormItem';
 // Ticket 34: `Form` is the self-hosted engine (was the antd SHIM).
 import { Form } from '../../../form-engine';
 import { useAnonymousBackendaiClient } from '../../../hooks';
-import { Button } from '@lablup/ui-common/Button';
 import { BAIFlex, BAIModal, BAITextInput } from 'backend.ai-ui';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -91,14 +90,10 @@ const EmailVerificationView: React.FC<EmailVerificationViewProps> = ({
       <BAIModal
         open={verificationState === 'success'}
         title={t('signUp.EmailVerified')}
-        footer={
-          <Button
-            variant="primary"
-            width="100%"
-            onClick={redirectToLoginPage}
-            label={t('login.Login')}
-          />
-        }
+        okText={t('login.Login')}
+        okButtonProps={{ block: true }}
+        onOk={redirectToLoginPage}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         maskClosable={false}
         afterClose={redirectToLoginPage}
@@ -111,16 +106,10 @@ const EmailVerificationView: React.FC<EmailVerificationViewProps> = ({
       <BAIModal
         open={verificationState === 'failed'}
         title={t('signUp.EmailVerificationFailed')}
-        footer={
-          <Button
-            variant="primary"
-            width="100%"
-            clickAction={async () => {
-              await handleResendVerification();
-            }}
-            label={t('signUp.SendEmail')}
-          />
-        }
+        okText={t('signUp.SendEmail')}
+        okButtonProps={{ block: true }}
+        onOk={handleResendVerification}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         maskClosable={false}
         afterClose={redirectToLoginPage}

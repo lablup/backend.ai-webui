@@ -4,7 +4,6 @@
  */
 import { App } from '../../../app-shim';
 import { type ActAsTarget, openActAsTab } from '../../../helper/actAs';
-import { Button } from '@lablup/ui-common/Button';
 import { HStack } from '@lablup/ui-common/Stack';
 import {
   BAICheckboxInput,
@@ -64,25 +63,20 @@ const ActAsConfirmModal: React.FC<ActAsConfirmModalProps> = ({
       title={t('actAs.ConfirmTitle', {
         name: shownTarget?.name || shownTarget?.email,
       })}
-      footer={
+      okText={t('actAs.OpenInNewTab')}
+      cancelText={t('button.Cancel')}
+      onOk={openTab}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <HStack justify="between" align="center" gap={2}>
           <BAICheckboxInput value={debug} onChange={setDebug}>
             {t('actAs.DebugMode')}
           </BAICheckboxInput>
           <HStack justify="end" gap={2}>
-            <Button
-              variant="secondary"
-              label={t('button.Cancel')}
-              onClick={onRequestClose}
-            />
-            <Button
-              variant="primary"
-              label={t('actAs.OpenInNewTab')}
-              onClick={openTab}
-            />
+            <CancelBtn />
+            <OkBtn />
           </HStack>
         </HStack>
-      }
+      )}
     >
       <BAIText>
         {t('actAs.ConfirmDescription', { email: shownTarget?.email })}

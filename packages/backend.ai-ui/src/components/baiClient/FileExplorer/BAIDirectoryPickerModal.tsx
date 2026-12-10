@@ -4,7 +4,6 @@
  */
 import { BAIDirectoryPickerModalQuery } from '../../../__generated__/BAIDirectoryPickerModalQuery.graphql';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
-import BAIButton from '../../BAIButton';
 import BAIFlex from '../../BAIFlex';
 import BAIModal, { BAIModalProps } from '../../BAIModal';
 import BAIText from '../../BAIText';
@@ -116,22 +115,19 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
       onCancel={() => {
         onRequestClose();
       }}
-      footer={
+      okText={t('comp:VFolderPathPicker.SelectThisLocation')}
+      onOk={() => {
+        onRequestClose(toSubPath(currentPath));
+      }}
+      footer={(_originNode, { OkBtn }) => (
         <BAIFlex justify="between" align="center" gap="sm">
           <BAIText type="secondary" ellipsis style={{ maxWidth: 460 }}>
             {t('comp:VFolderPathPicker.SelectedPath')}:&nbsp;
             <BAIText code>/{toSubPath(currentPath)}</BAIText>
           </BAIText>
-          <BAIButton
-            type="primary"
-            onClick={() => {
-              onRequestClose(toSubPath(currentPath));
-            }}
-          >
-            {t('comp:VFolderPathPicker.SelectThisLocation')}
-          </BAIButton>
+          <OkBtn />
         </BAIFlex>
-      }
+      )}
       {...modalProps}
     >
       <BAIFileExplorer

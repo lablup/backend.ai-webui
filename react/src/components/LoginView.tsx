@@ -1451,19 +1451,16 @@ const LoginView: React.FC<{
       <BAIModal
         open={isBlockPanelOpen && blockMessage !== ''}
         title={blockType || undefined}
-        footer={
-          <Button
-            width="100%"
-            onClick={() => {
-              // Drop the attempt still in flight so its result cannot reopen a panel.
-              loginAttemptRef.current += 1;
-              setIsBlockPanelOpen(false);
-              open();
-              setIsLoading(false);
-            }}
-            label={t('login.CancelLogin')}
-          />
-        }
+        okText={t('login.CancelLogin')}
+        okButtonProps={{ type: 'default', block: true }}
+        onOk={() => {
+          // Drop the attempt still in flight so its result cannot reopen a panel.
+          loginAttemptRef.current += 1;
+          setIsBlockPanelOpen(false);
+          open();
+          setIsLoading(false);
+        }}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         mask={{ closable: false }}
       >

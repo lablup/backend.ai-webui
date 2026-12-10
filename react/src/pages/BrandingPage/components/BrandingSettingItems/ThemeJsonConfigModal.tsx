@@ -82,7 +82,43 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       {...modalProps}
       onCancel={onRequestClose}
       width={800}
-      footer={
+      okText={t('button.OK')}
+      onOk={async () => {
+        let parsedValue;
+        try {
+          parsedValue = JSON.parse(editorValue);
+        } catch (error) {
+          logger.warn('Invalid JSON format in theme config', error);
+          message.error(t('theme.CannotApplyInvalidJsonConfig'));
+          return;
+        }
+        // A pasted v1 document is only converted here; the next OK runs
+        // the converted draft through the v2 gate below.
+        const migrated = migrateV1AppearanceConfig(parsedValue);
+        if (migrated) {
+          setEditorValue(JSON.stringify(migrated, null, 2));
+          message.info(t('theme.ConvertedV1ThemeConfig'));
+          return;
+        }
+        if (hasSchemaErrors()) {
+          message.error(t('theme.CannotApplyInvalidJsonConfig'));
+          return;
+        }
+        // The Monaco markers are advisory (the schema fetch can fail);
+        // this is the gate every draft passes before it is stored.
+        const validated = pickValidAppearanceConfig(
+          parsedValue,
+          'the JSON editor',
+        );
+        if (!validated) {
+          message.error(t('theme.CannotApplyInvalidJsonConfig'));
+          return;
+        }
+        setPreviewThemeConfig(validated);
+        message.success(t('theme.JsonConfigAppliedSuccessfully'));
+        onRequestClose();
+      }}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <BAIFlex direction="row" justify="between" gap="xs">
           <BAIFlex gap="sm">
             {/* Self-built hidden-input picker (MAPPING §3.12: FileInput
@@ -159,53 +195,11 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
             />
           </BAIFlex>
           <BAIFlex gap="sm">
-            <Button
-              variant="secondary"
-              label={t('button.Cancel')}
-              onClick={onRequestClose}
-            />
-            <Button
-              variant="primary"
-              label={t('button.OK')}
-              clickAction={async () => {
-                let parsedValue;
-                try {
-                  parsedValue = JSON.parse(editorValue);
-                } catch (error) {
-                  logger.warn('Invalid JSON format in theme config', error);
-                  message.error(t('theme.CannotApplyInvalidJsonConfig'));
-                  return;
-                }
-                // A pasted v1 document is only converted here; the next OK runs
-                // the converted draft through the v2 gate below.
-                const migrated = migrateV1AppearanceConfig(parsedValue);
-                if (migrated) {
-                  setEditorValue(JSON.stringify(migrated, null, 2));
-                  message.info(t('theme.ConvertedV1ThemeConfig'));
-                  return;
-                }
-                if (hasSchemaErrors()) {
-                  message.error(t('theme.CannotApplyInvalidJsonConfig'));
-                  return;
-                }
-                // The Monaco markers are advisory (the schema fetch can fail);
-                // this is the gate every draft passes before it is stored.
-                const validated = pickValidAppearanceConfig(
-                  parsedValue,
-                  'the JSON editor',
-                );
-                if (!validated) {
-                  message.error(t('theme.CannotApplyInvalidJsonConfig'));
-                  return;
-                }
-                setPreviewThemeConfig(validated);
-                message.success(t('theme.JsonConfigAppliedSuccessfully'));
-                onRequestClose();
-              }}
-            />
+            <CancelBtn />
+            <OkBtn />
           </BAIFlex>
         </BAIFlex>
-      }
+      )}
       styles={{
         body: {
           // set maximum height for monaco editor. It is same as BAIModal body maxHeight

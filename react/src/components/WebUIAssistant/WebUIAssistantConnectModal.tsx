@@ -172,7 +172,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     }
   };
 
-  // BAIModal does not await onOk, so the pending state and failures stay in here.
   const connectDeployment = async () => {
     const baseURL = deploymentURL;
     if (!deploymentId || !baseURL || isConnecting) return;
@@ -210,9 +209,11 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
             !endpointURL ||
             isDeploymentLoading ||
             (needsToken && !token)),
+        loading: isConnecting,
       }}
-      confirmLoading={isConnecting}
-      onOk={isCustom ? connectCustom : connectDeployment}
+      onOk={() => {
+        void (isCustom ? connectCustom() : connectDeployment());
+      }}
       onCancel={close}
       {...modalProps}
     >
