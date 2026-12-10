@@ -175,8 +175,9 @@ interfaces, enum members.
   #10444 was asked to drop. Base props and `...rest` follow `component-props-extension.md`.
 - Before moving code out of a component into a function, an inner component or a hook,
   read `.claude/rules/extracting-functions-and-hooks.md`. Repetition is not a reason: a
-  function is general and fully described by its name, a hook is a behaviour, and a query
-  is not wrapped in a hook because several places run it.
+  function is general and fully described by its name, and a hook is a behaviour. A query
+  that several places run is rarely a reason for a hook; when one is made, it returns the
+  response as it came.
 - Reuse what exists before writing it: the current-domain hooks (`useCurrentDomain().id`
   for the domain id scoped V2 queries take, `useCurrentDomainValue` for its name),
   Relay-generated types and existing option types (`SelectorOptionData['disabled']`), and

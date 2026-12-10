@@ -17,7 +17,13 @@ review and hard to track afterwards. Report both:
   component around a small bug fix, a rename or a move, a second fix, a dependency bump. Such a
   change goes to its own PR, or to a layer below in the stack.
 
-The finding names the issue sentence and the files outside it.
+A PR resolves one issue in full, with `Resolves #N`. A PR that does only part of an issue
+(`Part of #N`) or names no issue is reported: the part it does gets a sub-issue of its own, and
+the PR resolves that. A PR an automation opens (a version bump, the manual update) needs no issue.
+
+The finding names the issue sentence and the files outside it. A change an ADR or a rule in
+force asks for in a file the PR already edits (`Form.useForm()` to a form ref, a trimmed comment
+block, an antd-era idiom converted) is in scope.
 
 ## What failure looks like in this repository
 
@@ -56,10 +62,10 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   job, a hook or type rewritten when one exists, a data hook that reformats its response or
   decides on its own to skip, or a path no manager in the supported range reaches. Also a
   function, inner component or hook split out only to remove repetition: a name that hides a
-  branch or a side effect, a `renderX()` or component defined inside a component body, or a
-  hook wrapped around a query for no reason but that several places run it. Report these even
-  though behaviour does not change. (`.github/instructions/react.instructions.md` —
-  Composition; `.claude/rules/extracting-functions-and-hooks.md`.)
+  branch or a side effect, or a `renderX()` or component defined inside a component body.
+  Report these even though behaviour does not change.
+  (`.github/instructions/react.instructions.md` — Composition;
+  `.claude/rules/extracting-functions-and-hooks.md`.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 
@@ -68,7 +74,9 @@ Report these. Each points at the rule that defines it; cite the rule in the find
 Every finding names a file and line in the diff and says how to show it fails — the query that
 returns nothing, the route a non-admin can open, the key `en.json` does not have, the issue
 sentence no changed line answers. A guess from a name ("this looks like it might…") is not a
-finding. If you cannot point at the line, do not post.
+finding. If you cannot point at the line, do not post. One exception: a requirement of the issue
+the diff leaves undone has no changed line. Quote the issue sentence instead, post it in the
+summary, and tag it Important, not Pre-existing.
 
 ## What not to post
 

@@ -50,10 +50,11 @@ Cases from review:
    component can declare the data it reads in its own fragment or query, so
    ask first whether the hook is needed at all.
 9. **A hook made for a query does one of two things.** It returns data with a
-   meaning the raw response does not have (`useCurrentUserProjectRoles`
-   returns `projectAdminIds`), or it returns the response as it came and
-   leaves the formatting to its callers. It does not reshape the response for
-   one caller.
+   meaning the raw response does not have: a new fact worked out from it
+   (`useCurrentUserProjectRoles` returns `projectAdminIds`, the projects the
+   user administers). Or it returns the response as it came. Changing only
+   the shape of the same data (lower-casing, renaming fields, mapping for one
+   caller) is formatting, and callers do it.
 
 ## Pattern
 
@@ -125,7 +126,8 @@ One "no" means the code stays inline.
   `render`?
 - Would a reader who sees only the name predict every branch and side effect
   in the body?
-- For a hook: is it a behaviour, or data with a new meaning?
+- For a hook: is it a behaviour? (A hook made for a query follows rules 8
+  and 9 instead.)
 
 ## Related
 
