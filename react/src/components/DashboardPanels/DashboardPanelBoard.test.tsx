@@ -87,10 +87,16 @@ vi.mock('./DashboardResourceGroups', async (importOriginal) => {
   return {
     ...actual,
     DashboardResourceGroupsProvider: ({
+      fetchKey,
       children,
     }: {
+      fetchKey?: string;
       children: React.ReactNode;
-    }) => <div data-testid="resource-groups-lookup">{children}</div>,
+    }) => (
+      <div data-testid="resource-groups-lookup" data-fetch-key={fetchKey}>
+        {children}
+      </div>
+    ),
   };
 });
 
@@ -179,5 +185,28 @@ describe('DashboardPanelBoard card settings', () => {
     expect(
       screen.queryByTestId('resource-groups-lookup'),
     ).not.toBeInTheDocument();
+  });
+
+  it('gives the lookup a new fetch key on each open', async () => {
+    const user = userEvent.setup();
+    renderBoardInEditMode();
+    const openAndReadFetchKey = async () => {
+      await user.click(screen.getByRole('button', { name: 'open settings' }));
+      await screen.findByRole('dialog');
+      return screen.getByTestId('resource-groups-lookup').dataset.fetchKey;
+    };
+
+    const firstKey = await openAndReadFetchKey();
+    await user.click(screen.getByRole('button', { name: /button\.Cancel/ }));
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('resource-groups-lookup'),
+      ).not.toBeInTheDocument(),
+    );
+    const secondKey = await openAndReadFetchKey();
+
+    expect(firstKey).toBeTruthy();
+    expect(secondKey).toBeTruthy();
+    expect(secondKey).not.toBe(firstKey);
   });
 });
