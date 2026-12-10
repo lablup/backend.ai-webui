@@ -108,7 +108,7 @@ export const RUNTIME_PARAMS_NAMESPACE = 'runtimeParams';
 export const RUNTIME_CUSTOM_PARAMS_NAMESPACE = 'runtimeCustomParams';
 
 /** Form field holding the add input's text; never sent. */
-const RUNTIME_PARAM_INPUT_FIELD = 'runtimeParamInput';
+export const RUNTIME_PARAM_INPUT_FIELD = 'runtimeParamInput';
 
 /** A custom argument row; its value is `runtimeCustomParams[id]`. */
 export interface RuntimeCustomParamRow {
@@ -308,6 +308,14 @@ const RuntimeParameterFormSection: React.FC<
   useEffect(() => {
     notifyRows();
   }, [rows]);
+
+  // An unmounted section has no rows; a parent that reads them later (a
+  // debounced URL sync) must not see the last ones.
+  const clearRows = useEffectEvent(() => {
+    onTouchedKeysChange?.(new Set());
+    onCustomRowsChange?.([]);
+  });
+  useEffect(() => () => clearRows(), []);
 
   useEffect(() => {
     const names = pendingValidationRef.current;

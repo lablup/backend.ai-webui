@@ -4,12 +4,14 @@
  */
 import {
   EMPTY_MODEL_SEED,
+  environWithCustomArgs,
   mergeURLFormValues,
   modelDefinitionToFormValue,
   resourceSlotsToFormValue,
   restoreBlankedEnvironValues,
   restoreBlankedPreStartArgs,
   revisionToPresetFormValues,
+  splitExtraArgsFromEnviron,
   type RevisionPresetSource,
 } from './presetFormValues';
 
@@ -282,5 +284,71 @@ describe('restoreBlankedPreStartArgs', () => {
     expect(
       restoreBlankedPreStartArgs(definition, { enabled: false, models: [{}] }),
     ).toBe(definition);
+  });
+});
+
+describe('splitExtraArgsFromEnviron', () => {
+  const environ = [
+    { variable: 'HF_HOME', value: '/models/hf' },
+    { variable: 'VLLM_EXTRA_ARGS', value: '--enforce-eager' },
+  ];
+
+  it('takes the extra-args variable out of the env list', () => {
+    expect(splitExtraArgsFromEnviron(environ, 'VLLM_EXTRA_ARGS')).toEqual({
+      extraArgs: '--enforce-eager',
+      environ: [{ variable: 'HF_HOME', value: '/models/hf' }],
+    });
+  });
+
+  it('leaves the list alone for a runtime without an extra-args variable', () => {
+    expect(splitExtraArgsFromEnviron(environ, undefined)).toEqual({
+      extraArgs: undefined,
+      environ,
+    });
+  });
+});
+
+describe('environWithCustomArgs', () => {
+  const args = [
+    { name: '--enforce-eager', value: '' },
+    { name: '--new-custom', value: 'abc 123' },
+  ];
+
+  it('adds the extra-args variable after the other variables', () => {
+    expect(
+      environWithCustomArgs(
+        [{ variable: 'HF_HOME', value: '/models/hf' }],
+        'VLLM_EXTRA_ARGS',
+        args,
+      ),
+    ).toEqual([
+      { variable: 'HF_HOME', value: '/models/hf' },
+      {
+        variable: 'VLLM_EXTRA_ARGS',
+        value: "--enforce-eager --new-custom 'abc 123'",
+      },
+    ]);
+  });
+
+  it('appends to an extra-args variable written by hand', () => {
+    expect(
+      environWithCustomArgs(
+        [{ variable: 'VLLM_EXTRA_ARGS', value: '--seed 1' }],
+        'VLLM_EXTRA_ARGS',
+        args,
+      ),
+    ).toEqual([
+      {
+        variable: 'VLLM_EXTRA_ARGS',
+        value: "--seed 1 --enforce-eager --new-custom 'abc 123'",
+      },
+    ]);
+  });
+
+  it('returns the list unchanged without custom arguments or a variable', () => {
+    const environ = [{ variable: 'HF_HOME', value: '/models/hf' }];
+    expect(environWithCustomArgs(environ, 'VLLM_EXTRA_ARGS', [])).toBe(environ);
+    expect(environWithCustomArgs(environ, undefined, args)).toBe(environ);
+    expect(environWithCustomArgs(undefined, 'VLLM_EXTRA_ARGS', [])).toEqual([]);
   });
 });

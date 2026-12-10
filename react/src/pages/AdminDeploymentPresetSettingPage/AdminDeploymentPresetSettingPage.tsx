@@ -222,6 +222,9 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const collectRuntimePresetValuesRef = useRef<
     () => RuntimeVariantPresetValueEntry[]
   >(() => []);
+  const mergeCustomArgsIntoEnvironRef = useRef(
+    (environ: AdminDeploymentPresetFormValue['environ']) => environ ?? [],
+  );
 
   // Fetch preset in edit mode (@skip avoids the request in create mode).
   const { deploymentRevisionPreset: presetFrgmt } =
@@ -466,6 +469,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     if (!valid) return;
     const values: AdminDeploymentPresetFormValue = form.getFieldsValue(true);
     const presetValues = collectRuntimePresetValuesRef.current();
+    const environ = mergeCustomArgsIntoEnvironRef.current(values.environ);
 
     // Resolve whether the selected variant reads vfolder config files so
     // buildModelDefinitionInput can exclude stale command/port data.
@@ -493,7 +497,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             // to null in UpdateDeploymentRevisionPresetInput, which means
             // "leave unchanged" — collapsing an empty list to null would
             // silently drop the user's deletion. (FR-3127)
-            environ: (values.environ ?? []).map((e) => ({
+            environ: environ.map((e) => ({
               key: e.variable,
               value: e.value,
             })),
@@ -537,8 +541,8 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             clusterSize: values.clusterSize!,
             startupCommand: values.startupCommand ?? null,
             bootstrapScript: values.bootstrapScript ?? null,
-            environ: values.environ?.length
-              ? values.environ.map((e) => ({
+            environ: environ.length
+              ? environ.map((e) => ({
                   key: e.variable,
                   value: e.value,
                 }))
@@ -631,6 +635,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         runtimeVariants={runtimeVariantList}
         resourceSlotTypes={resourceSlotTypeList}
         collectRuntimePresetValuesRef={collectRuntimePresetValuesRef}
+        mergeCustomArgsIntoEnvironRef={mergeCustomArgsIntoEnvironRef}
         onCancel={navigateToList}
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
