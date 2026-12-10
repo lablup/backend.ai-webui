@@ -9,15 +9,15 @@ Backend.AI WebUI is a React 19 + Astryx (imported through `@lablup/ui-common`, n
 
 ## Scope: the PR does what its issue asks, and no more
 
-Read the issue the PR resolves before the diff. Report both:
+Read the issue the PR resolves before the diff. A change the title does not announce is hard to
+review and hard to track afterwards. Report both:
 
 - **A requirement of the issue the diff leaves undone.**
 - **A change the issue and the PR title do not lead a reader to expect**: a refactor of the
   component around a small bug fix, a rename or a move, a second fix, a dependency bump. Such a
   change goes to its own PR, or to a layer below in the stack.
 
-The finding names the issue sentence and the files outside it. A change the fix cannot work
-without is in scope when the PR body says why.
+The finding names the issue sentence and the files outside it.
 
 ## What failure looks like in this repository
 
