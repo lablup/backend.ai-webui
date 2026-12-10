@@ -6,9 +6,18 @@ repeated, long or easier to test is not that meaning.**
 
 ## Why
 
-Every extraction puts a name between the reader and the code. A name that
-exists only to remove repetition hides what the component does, and the reader
-opens it anyway (#10101, #10279, #10368).
+Every extraction puts a name between the reader and the code. A good name
+removes the need to open the body. A name that exists only to remove
+repetition hides what the component does, and the reader opens it anyway.
+Cases from review:
+
+- A one-line `<Token>` render became its own component, two files shared a
+  label list through a `use…Options()` hook, and a helper was split out of a
+  cell only to give it a unit test. All three went back inline (#10368).
+- A modal's mutation result went through `showFailure` / `errorsOf` /
+  `settle`. Sibling modals handle it inline in `onCompleted` / `onError`
+  (#10101).
+- A shared query hook parsed its response for one caller (#10279).
 
 ## Rules
 
@@ -45,6 +54,68 @@ opens it anyway (#10101, #10279, #10368).
    returns `projectAdminIds`), or it returns the response as it came and
    leaves the formatting to its callers. It does not reshape the response for
    one caller.
+
+## Pattern
+
+### ❌ Wrong — an inner render function to remove repeated JSX
+
+```tsx
+const renderRow = (label: string, value: ReactNode) => (
+  <BAIFlex justify="between">
+    <BAIText type="secondary">{label}</BAIText>
+    {value}
+  </BAIFlex>
+);
+return (
+  <>
+    {renderRow(
+      t("session.Status"),
+      <SessionStatusBadge sessionFrgmt={session} />,
+    )}
+    {renderRow(t("session.Owner"), session.owner?.email)}
+  </>
+);
+```
+
+### ✅ Correct — the rows written out with an existing component
+
+```tsx
+<BAIMetadataList>
+  <BAIMetadataListItem label={t("session.Status")}>
+    <SessionStatusBadge sessionFrgmt={session} />
+  </BAIMetadataListItem>
+  <BAIMetadataListItem label={t("session.Owner")}>
+    {session.owner?.email}
+  </BAIMetadataListItem>
+</BAIMetadataList>
+```
+
+### ❌ Wrong — a name that hides a branch and a side effect
+
+```tsx
+const handleResult = (errors) => {
+  if (errors?.[0]) return message.error(errors[0].message);
+  message.success(t("notification.SuccessfullyUpdated"));
+  onRequestClose(true);
+};
+commitUpdate({ variables, onCompleted: (_, errors) => handleResult(errors) });
+```
+
+### ✅ Correct — the result handled where the mutation is committed
+
+```tsx
+commitUpdate({
+  variables,
+  onCompleted: (_, errors) => {
+    if (errors?.[0]) {
+      message.error(errors[0].message);
+      return;
+    }
+    message.success(t("notification.SuccessfullyUpdated"));
+    onRequestClose(true);
+  },
+});
+```
 
 ## How to decide
 
