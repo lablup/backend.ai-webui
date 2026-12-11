@@ -2,7 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { WEBUI_SETTING_DEFINITIONS } from '../../../helper/webuiSettings';
+import { getDefaultLoginConfig } from '../../../helper/loginConfig';
+import {
+  readWebUISettingFromState,
+  WEBUI_SETTING_DEFINITIONS,
+} from '../../../helper/webuiSettings';
 import { parseSettingsJson, toSettingsJson } from './settingsJson';
 import { describe, expect, it } from 'vitest';
 
@@ -40,6 +44,31 @@ describe('parseSettingsJson', () => {
     for (const { definition, value } of result.values) {
       expect(value).toEqual(sample(definition.key));
     }
+  });
+
+  it('reads back the defaults, as the page shows them with nothing saved', () => {
+    const defaults = getDefaultLoginConfig();
+    const text = JSON.stringify(
+      toSettingsJson((d) => readWebUISettingFromState(defaults, d)),
+    );
+    const result = parseSettingsJson(text);
+    if (!result.ok) throw new Error(JSON.stringify(result));
+    expect(result.skipped).toEqual([]);
+    for (const { definition, value } of result.values) {
+      expect(value).toEqual(readWebUISettingFromState(defaults, definition));
+    }
+  });
+
+  it('takes null only for a setting that can be unset', () => {
+    const result = parseSettingsJson('{"public": {"manualUrl": null}}');
+    if (!result.ok) throw new Error(JSON.stringify(result));
+    expect(result.values.map((v) => [v.definition.key, v.value])).toEqual([
+      ['manualUrl', null],
+    ]);
+    expect(parseSettingsJson('{"public": {"ssoRealmName": null}}')).toEqual({
+      ok: false,
+      issues: [{ path: 'public.ssoRealmName', reason: 'invalid' }],
+    });
   });
 
   it('sets only the keys the document names', () => {
