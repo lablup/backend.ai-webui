@@ -464,12 +464,13 @@ Data page without any invitation procedure.
 
 ![](../images/admin_serving_page.webp)
 
-The Admin Deployments page has up to four tabs:
+The Admin Deployments page has up to five tabs:
 
 - **Deployments**: Displays the deployment list across all projects.
 - **Model Store Management**: See the [Admin Model Store Management](#admin-model-store-management) section below.
 - **Prometheus Preset**: Lets administrators manage reusable Prometheus query presets. See the [Prometheus Query Presets](#prometheus-query-presets) section below.
 - **Deployment Presets**: Lets administrators manage reusable deployment presets that end users can apply when deploying a model. See the [Deployment Presets](#deployment-presets) section below.
+- **Runtime Parameters**: Lets administrators define the individual parameters that each runtime exposes to users when they add a deployment revision. See the [Manage runtime parameters](#runtime-variant-presets) section below.
 
 Each deployment's key-value labels appear in the **Labels** column. Use the row's **Edit labels** action to change them.
 
