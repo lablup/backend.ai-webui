@@ -1148,7 +1148,6 @@
       "EditFile": "Edytuj plik",
       "EditFileUnsavedChangesDescription": "Twoje zmiany zostaną utracone, jeśli ich nie zapiszesz.",
       "EditFileUnsavedChangesTitle": "Czy chcesz zapisać zmiany wprowadzone w {{fileName}}?",
-      "EditFileValidationIssues": "Ten plik zawiera problemy z walidacją",
       "EmptyFilesAndFoldersAreNotUploaded": "Puste pliki i foldery nie są przesyłane.",
       "EnterEmailAddress": "Wprowadź adres e-mail",
       "ExecuteFileBrowser": "Uruchom przeglądarkę plików",
@@ -2190,6 +2189,7 @@
     "UpdatedAt": "Zaktualizowano",
     "User": "Użytkownik",
     "Username": "Nazwa Użytkownika",
+    "ValidationIssues": "Występują problemy z walidacją",
     "Value": "Wartość",
     "ValueRequired": "Wprowadź {{ imię }}",
     "validation": {
@@ -4761,7 +4761,6 @@
     "JsonIssueInvalid": "{{key}}: nieprawidłowy typ lub wartość",
     "JsonIssueNotInteger": "{{key}}: musi być liczbą całkowitą",
     "JsonIssueUnknown": "{{key}}: nieobsługiwane ustawienie",
-    "JsonIssues": "Tych wpisów nie można zastosować:",
     "JsonLoaded": "Zmieniono {{count}} ustawień.",
     "JsonUnknownSkipped": "Te wpisy nie są obsługiwane i zostały pominięte:",
     "ManualUrl": "Adres URL podręcznika użytkownika",

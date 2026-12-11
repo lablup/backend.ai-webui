@@ -1148,7 +1148,6 @@
       "EditFile": "Editar ficheiro",
       "EditFileUnsavedChangesDescription": "As suas alterações serão perdidas se não as guardar.",
       "EditFileUnsavedChangesTitle": "Deseja guardar as alterações que fez em {{fileName}}?",
-      "EditFileValidationIssues": "Este ficheiro tem problemas de validação",
       "EmptyFilesAndFoldersAreNotUploaded": "Ficheiros vazios e pastas vazias não são carregados",
       "EnterEmailAddress": "Insira o endereço de e-mail",
       "ExecuteFileBrowser": "Executar o navegador de arquivos",
@@ -2191,6 +2190,7 @@
     "UpdatedAt": "Atualizado em",
     "User": "Usuário",
     "Username": "Nome do usuário",
+    "ValidationIssues": "Existem problemas de validação",
     "Value": "Valor",
     "ValueRequired": "Introduzir {{ name }}",
     "validation": {
@@ -4760,7 +4760,6 @@
     "JsonIssueInvalid": "{{key}}: tipo ou valor incorreto",
     "JsonIssueNotInteger": "{{key}}: tem de ser um número inteiro",
     "JsonIssueUnknown": "{{key}}: definição não suportada",
-    "JsonIssues": "Estas entradas não podem ser aplicadas:",
     "JsonLoaded": "{{count}} definições alteradas.",
     "JsonUnknownSkipped": "Estas entradas não são suportadas e foram ignoradas:",
     "ManualUrl": "URL do manual do utilizador",

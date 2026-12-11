@@ -1148,7 +1148,6 @@
       "EditFile": "編輯檔案",
       "EditFileUnsavedChangesDescription": "如果您不儲存，您的變更將會遺失。",
       "EditFileUnsavedChangesTitle": "您要儲存對 {{fileName}} 所做的變更嗎？",
-      "EditFileValidationIssues": "此檔案有驗證問題",
       "EmptyFilesAndFoldersAreNotUploaded": "不上传空文件和空文件夹",
       "EnterEmailAddress": "請輸入電郵地址",
       "ExecuteFileBrowser": "執行文件瀏覽器",
@@ -2192,6 +2191,7 @@
     "UpdatedAt": "更新時間",
     "User": "使用者",
     "Username": "用戶名",
+    "ValidationIssues": "存在驗證問題",
     "Value": "值",
     "ValueRequired": "請輸入 {{ name }}",
     "validation": {
@@ -4762,7 +4762,6 @@
     "JsonIssueInvalid": "{{key}}：類型或值不正確",
     "JsonIssueNotInteger": "{{key}}: 必須是整數",
     "JsonIssueUnknown": "{{key}}：不支援的設定",
-    "JsonIssues": "以下項目無法套用：",
     "JsonLoaded": "已變更 {{count}} 項設定。",
     "JsonUnknownSkipped": "以下項目不受支援，已略過：",
     "ManualUrl": "使用者手冊 URL",

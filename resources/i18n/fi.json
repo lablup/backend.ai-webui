@@ -1148,7 +1148,6 @@
       "EditFile": "Muokkaa tiedostoa",
       "EditFileUnsavedChangesDescription": "Muutoksesi menetetään, jos et tallenna niitä.",
       "EditFileUnsavedChangesTitle": "Haluatko tallentaa tiedostoon {{fileName}} tekemäsi muutokset?",
-      "EditFileValidationIssues": "Tässä tiedostossa on vahvistusongelmia",
       "EmptyFilesAndFoldersAreNotUploaded": "Tyhjiä tiedostoja ja kansioita ei ladata.",
       "EnterEmailAddress": "Syötä sähköpostiosoite",
       "ExecuteFileBrowser": "Suorita filebrowser",
@@ -2189,6 +2188,7 @@
     "UpdatedAt": "Päivitetty",
     "User": "Käyttäjä",
     "Username": "Käyttäjätunnus",
+    "ValidationIssues": "Vahvistusongelmia havaittu",
     "Value": "Arvo",
     "ValueRequired": "Kirjoita {{ nimi }}",
     "validation": {
@@ -4759,7 +4759,6 @@
     "JsonIssueInvalid": "{{key}}: väärä tyyppi tai arvo",
     "JsonIssueNotInteger": "{{key}}: on oltava kokonaisluku",
     "JsonIssueUnknown": "{{key}}: asetusta ei tueta",
-    "JsonIssues": "Näitä kohtia ei voi käyttää:",
     "JsonLoaded": "{{count}} asetusta muutettu.",
     "JsonUnknownSkipped": "Näitä kohteita ei tueta, joten ne jätettiin pois:",
     "ManualUrl": "Käyttöoppaan URL-osoite",

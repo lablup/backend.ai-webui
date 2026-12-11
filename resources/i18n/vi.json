@@ -1148,7 +1148,6 @@
       "EditFile": "Chỉnh sửa tệp",
       "EditFileUnsavedChangesDescription": "Các thay đổi của bạn sẽ bị mất nếu bạn không lưu chúng.",
       "EditFileUnsavedChangesTitle": "Bạn có muốn lưu các thay đổi bạn đã thực hiện đối với {{fileName}} không?",
-      "EditFileValidationIssues": "Tệp này có vấn đề về xác thực",
       "EmptyFilesAndFoldersAreNotUploaded": "Các tập tin trống và thư mục trống không được tải lên",
       "EnterEmailAddress": "Nhập địa chỉ email",
       "ExecuteFileBrowser": "Thực thi trình duyệt tệp",
@@ -2191,6 +2190,7 @@
     "UpdatedAt": "Cập nhật lúc",
     "User": "Người dùng",
     "Username": "tên tài khoản",
+    "ValidationIssues": "Có vấn đề về xác thực",
     "Value": "Giá trị",
     "ValueRequired": "Vui lòng nhập {{name}}",
     "validation": {
@@ -4760,7 +4760,6 @@
     "JsonIssueInvalid": "{{key}}: sai kiểu hoặc giá trị",
     "JsonIssueNotInteger": "{{key}}: phải là số nguyên",
     "JsonIssueUnknown": "{{key}}: cài đặt không được hỗ trợ",
-    "JsonIssues": "Không thể áp dụng các mục sau:",
     "JsonLoaded": "Đã thay đổi {{count}} cài đặt.",
     "JsonUnknownSkipped": "Các mục sau không được hỗ trợ và đã bị bỏ qua:",
     "ManualUrl": "URL hướng dẫn sử dụng",

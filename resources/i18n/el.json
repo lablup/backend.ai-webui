@@ -1148,7 +1148,6 @@
       "EditFile": "Επεξεργασία αρχείου",
       "EditFileUnsavedChangesDescription": "Οι αλλαγές σας θα χαθούν εάν δεν τις αποθηκεύσετε.",
       "EditFileUnsavedChangesTitle": "Θέλετε να αποθηκεύσετε τις αλλαγές που κάνατε στο {{fileName}};",
-      "EditFileValidationIssues": "Αυτό το αρχείο έχει προβλήματα επικύρωσης",
       "EmptyFilesAndFoldersAreNotUploaded": "Τα κενά αρχεία και οι κενοί φάκελοι δεν μεταφορτώνονται",
       "EnterEmailAddress": "Εισάγετε ηλεκτρονική διεύθυνση",
       "ExecuteFileBrowser": "Εκτελέστε πρόγραμμα περιήγησης αρχείων",
@@ -2189,6 +2188,7 @@
     "UpdatedAt": "Ενημερώθηκε στις",
     "User": "Χρήστης",
     "Username": "Όνομα χρήστη",
+    "ValidationIssues": "Υπάρχουν προβλήματα επικύρωσης",
     "Value": "Τιμή",
     "ValueRequired": "Παρακαλώ εισάγετε {{ όνομα }}",
     "validation": {
@@ -4758,7 +4758,6 @@
     "JsonIssueInvalid": "{{key}}: λάθος τύπος ή τιμή",
     "JsonIssueNotInteger": "{{key}}: πρέπει να είναι ακέραιος αριθμός",
     "JsonIssueUnknown": "{{key}}: μη υποστηριζόμενη ρύθμιση",
-    "JsonIssues": "Αυτές οι καταχωρίσεις δεν μπορούν να εφαρμοστούν:",
     "JsonLoaded": "Άλλαξαν {{count}} ρυθμίσεις.",
     "JsonUnknownSkipped": "Αυτές οι καταχωρίσεις δεν υποστηρίζονται και παραλείφθηκαν:",
     "ManualUrl": "URL εγχειριδίου χρήστη",

@@ -1135,7 +1135,6 @@
       "EditFile": "Edit File",
       "EditFileUnsavedChangesDescription": "Your changes will be lost if you don't save them.",
       "EditFileUnsavedChangesTitle": "Do you want to save the changes you made to {{fileName}}?",
-      "EditFileValidationIssues": "This file has validation issues",
       "EmptyFilesAndFoldersAreNotUploaded": "Empty files and empty folders are not uploaded",
       "EnterEmailAddress": "Enter email address",
       "ExecuteFileBrowser": "Execute filebrowser",
@@ -2176,6 +2175,7 @@
     "UpdatedAt": "Updated At",
     "User": "User",
     "Username": "Username",
+    "ValidationIssues": "There are validation issues",
     "Value": "Value",
     "ValueRequired": "Please enter {{ name }}",
     "validation": {
@@ -4743,7 +4743,6 @@
     "JsonIssueInvalid": "{{key}}: wrong type or value",
     "JsonIssueNotInteger": "{{key}}: must be a whole number",
     "JsonIssueUnknown": "{{key}}: unsupported setting",
-    "JsonIssues": "These entries cannot be applied:",
     "JsonLoaded": "Changed {{count}} settings.",
     "JsonUnknownSkipped": "These entries are not supported and were left out:",
     "ManualUrl": "User manual URL",

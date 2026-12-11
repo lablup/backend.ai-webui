@@ -1148,7 +1148,6 @@
       "EditFile": "Edit fail",
       "EditFileUnsavedChangesDescription": "Perubahan anda akan hilang jika anda tidak menyimpannya.",
       "EditFileUnsavedChangesTitle": "Adakah anda ingin menyimpan perubahan yang anda buat pada {{fileName}}?",
-      "EditFileValidationIssues": "Fail ini mempunyai isu pengesahan",
       "EmptyFilesAndFoldersAreNotUploaded": "Fail kosong dan folder kosong tidak dimuat naik",
       "EnterEmailAddress": "Masukkan alamat email",
       "ExecuteFileBrowser": "Laksanakan penyaring data",
@@ -2189,6 +2188,7 @@
     "UpdatedAt": "Dikemas Kini Pada",
     "User": "Pengguna",
     "Username": "Nama pengguna",
+    "ValidationIssues": "Terdapat isu pengesahan",
     "Value": "Nilai",
     "ValueRequired": "Sila masukkan {{name}}",
     "validation": {
@@ -4758,7 +4758,6 @@
     "JsonIssueInvalid": "{{key}}: jenis atau nilai salah",
     "JsonIssueNotInteger": "{{key}}: mesti nombor bulat",
     "JsonIssueUnknown": "{{key}}: tetapan tidak disokong",
-    "JsonIssues": "Entri ini tidak boleh digunakan:",
     "JsonLoaded": "{{count}} tetapan ditukar.",
     "JsonUnknownSkipped": "Entri berikut tidak disokong dan telah ditinggalkan:",
     "ManualUrl": "URL manual pengguna",

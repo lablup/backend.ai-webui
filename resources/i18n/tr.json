@@ -1148,7 +1148,6 @@
       "EditFile": "Dosyayı düzenle",
       "EditFileUnsavedChangesDescription": "Kaydetmezseniz değişiklikleriniz kaybolacak.",
       "EditFileUnsavedChangesTitle": "{{fileName}} dosyasında yaptığınız değişiklikleri kaydetmek istiyor musunuz?",
-      "EditFileValidationIssues": "Bu dosyada doğrulama sorunları var",
       "EmptyFilesAndFoldersAreNotUploaded": "Boş dosyalar ve boş klasörler yüklenmez",
       "EnterEmailAddress": "Email adresini gir",
       "ExecuteFileBrowser": "Dosya tarayıcısını çalıştır",
@@ -2189,6 +2188,7 @@
     "UpdatedAt": "Güncellenme Tarihi",
     "User": "Kullanıcı",
     "Username": "Kullanıcı adı",
+    "ValidationIssues": "Doğrulama sorunları var",
     "Value": "Değer",
     "ValueRequired": "Lütfen {{ name }} girin",
     "validation": {
@@ -4758,7 +4758,6 @@
     "JsonIssueInvalid": "{{key}}: yanlış tür veya değer",
     "JsonIssueNotInteger": "{{key}}: tam sayı olmalıdır",
     "JsonIssueUnknown": "{{key}}: desteklenmeyen ayar",
-    "JsonIssues": "Bu girdiler uygulanamaz:",
     "JsonLoaded": "{{count}} ayar değiştirildi.",
     "JsonUnknownSkipped": "Bu girdiler desteklenmiyor ve atlandı:",
     "ManualUrl": "Kullanım kılavuzu URL'si",

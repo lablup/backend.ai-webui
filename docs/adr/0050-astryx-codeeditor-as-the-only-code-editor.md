@@ -44,8 +44,11 @@ flowchart LR
 
 - **Validator**: `validateTextAgainstSchema` in `react/src/helper/schemaValidator.ts` parses JSON, YAML, or TOML text with `JSON.parse`, `yaml`, or `smol-toml` and checks it against a JSON Schema with `ajv`. Each `SchemaIssue` carries the line of the first key of its path.
 - **Schema load failure**: a schema that cannot be fetched does not block the submit. The caller logs a warning and goes on.
+- **Presentation**: a modal in `react/src` shows the issues with `ValidationIssueAlert` (`react/src/components/ValidationIssueAlert.tsx`), placed directly above the editor and cleared when the text changes. A dialog that lists issues uses `ValidationIssueList` from the same file. Each issue is one row, with its line number when known. The issues are not repeated in a toast.
+- **Block or confirm**: each modal decides. A modal that blocks shows the alert and stays open; a modal that lets the user go on asks with `modal.confirm`.
 - **Folder files**: `VFolderTextFileEditorModal` validates `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml` when the user saves. When the file has issues, `modal.confirm` lists them and the file is saved only after the user confirms.
-- **Theme JSON**: `ThemeJsonConfigModal` validates against `/resources/theme.schema.json` on OK and on export. An issue blocks both, and an error banner lists the issues.
+- **Theme JSON**: `ThemeJsonConfigModal` validates against `/resources/theme.schema.json` on OK and on export. An issue blocks both.
+- **System Settings JSON**: `SettingsJsonModal` checks the text with `parseSettingsJson` on Apply. An issue blocks it.
 - **GraphQL devtools**: `Panel.tsx` validates a query against the checkout's schema when the user runs it. It holds the query back once and sends it on the second run, because the manager's schema can differ from the checkout's.
 
 ### 4. The devtools package uses the same editor

@@ -1145,7 +1145,6 @@
       "EditFile": "แก้ไขไฟล์",
       "EditFileUnsavedChangesDescription": "การเปลี่ยนแปลงของคุณจะสูญหายหากคุณไม่บันทึก",
       "EditFileUnsavedChangesTitle": "คุณต้องการบันทึกการเปลี่ยนแปลงที่คุณทำใน {{fileName}} หรือไม่?",
-      "EditFileValidationIssues": "ไฟล์นี้มีปัญหาในการตรวจสอบ",
       "EmptyFilesAndFoldersAreNotUploaded": "ไฟล์ว่างและโฟลเดอร์ว่างจะไม่ถูกอัปโหลด",
       "EnterEmailAddress": "ป้อนที่อยู่อีเมล",
       "ExecuteFileBrowser": "เรียกใช้เบราว์เซอร์ไฟล์",
@@ -2181,6 +2180,7 @@
     "UpdatedAt": "อัปเดตเมื่อ",
     "User": "ผู้ใช้",
     "Username": "ชื่อผู้ใช้",
+    "ValidationIssues": "พบปัญหาในการตรวจสอบ",
     "Value": "ค่า",
     "ValueRequired": "โปรดป้อน {{name}}",
     "validation": {
@@ -4745,7 +4745,6 @@
     "JsonIssueInvalid": "{{key}}: ชนิดหรือค่าไม่ถูกต้อง",
     "JsonIssueNotInteger": "{{key}}: ต้องเป็นจำนวนเต็ม",
     "JsonIssueUnknown": "{{key}}: การตั้งค่าที่ไม่รองรับ",
-    "JsonIssues": "รายการต่อไปนี้ใช้ไม่ได้:",
     "JsonLoaded": "เปลี่ยนการตั้งค่า {{count}} รายการแล้ว",
     "JsonUnknownSkipped": "รายการต่อไปนี้ไม่รองรับและถูกข้ามไป:",
     "ManualUrl": "URL คู่มือผู้ใช้",
