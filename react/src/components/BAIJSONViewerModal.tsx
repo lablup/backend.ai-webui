@@ -55,6 +55,9 @@ const BAIJSONViewerModal: React.FC<BAIJSONViewerModalProps> = ({
         )}
         {description}
         <BAICodeEditor
+          label={
+            typeof modalProps.title === 'string' ? modalProps.title : 'JSON'
+          }
           value={formattedJson}
           language={'json'}
           editable={false}

@@ -1,0 +1,18 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+*/
+
+/* Unlayered on purpose: compiled StyleX is unlayered, so a layered rule could
+   not override CodeEditor's own `white-space` / `min-height`. */
+
+/* Fill the fixed-height box, so a click below the last line focuses the editor. */
+.bai-code-editor [role='textbox'] {
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
+.bai-code-editor--wrap [role='textbox'] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
