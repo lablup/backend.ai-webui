@@ -15,14 +15,14 @@ navTitle: コンピュートセッション
 ユーザーアカウントでログインした後、左側のサイドバーで「セッション」をクリックします。
 「セッション」ページでは、新しいセッションを開始したり、既に実行中のセッションを使用・管理することができます。
 
-![](../images/sessions_page.png)
+![](../images/sessions_page.webp)
 
 セッションリストの構成と絞り込みの方法については、
 [セッションリストの表示](#session-list-view-and-refresh)を参照してください。
 
 新しいコンピュートセッションを開始するには、「セッション開始」ボタンをクリックします。
 
-![](../images/launch_session_type.png)
+![](../images/launch_session_type.webp)
 
 <a id="session-type"></a>
 
@@ -56,7 +56,7 @@ navTitle: コンピュートセッション
     - バッチタイプのコンピュートセッションでは、「タイムアウト時間」も設定できます。
       タイムアウト時間を設定すると、指定した時間を超過した場合にセッションが自動的に終了します。
 
-    ![](../images/session_type_batch.png)
+    ![](../images/session_type_batch.webp)
 
 <a id="session-naming-rule"></a>
 
@@ -68,14 +68,14 @@ navTitle: コンピュートセッション
 他のユーザーのためにセッションを作成する場合は、スーパー管理者は
 ユーザー管理ページの**このユーザーとして利用**を使用します。
 
-![](../images/admin_user_act_as_menu.png)
+![](../images/admin_user_act_as_menu.webp)
 
 操作を確認すると、選択したユーザーの権限と画面で動作する新しいタブが開きます。
 そのタブで作成したセッションはそのユーザーのものになり、
 操作内容は両方のアカウントで監査ログに記録されます。
 **利用を終了**をクリックすると、自分のアカウントに戻ります。
 
-![](../images/act_as_banner.png)
+![](../images/act_as_banner.webp)
 
 <a id="environments-and-resource-allocation"></a>
 
@@ -86,7 +86,7 @@ navTitle: コンピュートセッション
 追加設定なしでセッションを作成したい場合は、「レビューへスキップ」ボタンを押してください。
 この場合、他のページの設定はすべて既定値が使用されます。
 
-  ![=708px](../images/launch_session_environments_and_resource.png)
+  ![=708px](../images/launch_session_environments_and_resource.webp)
 
 ### 実行環境
 
@@ -104,7 +104,7 @@ navTitle: コンピュートセッション
   この機能では、環境変数設定ダイアログに変数名と値を入力することで、
   `PATH`などの任意の環境変数を追加できます。
 
-  ![=700px](../images/launch_session_environments.png)
+  ![=700px](../images/launch_session_environments.webp)
 
 ### リソース割り当て
 
@@ -121,7 +121,7 @@ navTitle: コンピュートセッション
   リソースセットが事前に定義されています。管理者は、よく使われるリソース設定を事前に定義できます。
   数値入力を調整するか、スライダーを動かすことで、ユーザーは希望する量のリソースを割り当てることができます。
 
-  ![=700px](../images/launch_session_resource.png)
+  ![=700px](../images/launch_session_resource.webp)
 
   各項目の意味は次のとおりです。
   「案内(ヘルプ)」ボタン（?）をクリックすると、詳細な情報を確認できます。
@@ -139,7 +139,7 @@ navTitle: コンピュートセッション
   * AIアクセラレータ: AIアクセラレータ（GPUまたはNPU）は、機械学習に関わる行列/ベクトル演算に適しています。
     AIアクセラレータは、トレーニング/推論アルゴリズムを桁違いに高速化し、
     実行時間を数週間から数日に短縮します。
-  ![=700px](../images/launch_session_resource_2.png)
+  ![=700px](../images/launch_session_resource_2.webp)
 
 :::note
 一部のAIアクセラレータは**ユニファイドメモリ**を使用します。専用のメモリを個別に
@@ -158,9 +158,9 @@ navTitle: コンピュートセッション
   * エージェントの選択: 割り当てるエージェントを選択します。既定では、エージェントはスケジューラーによって自動的に選択されます。
     エージェントセレクターには、各エージェントで実際に利用可能なリソース量が表示されます。
     現在、この機能はシングルノード、シングルコンテナ環境でのみサポートされています。
-  * クラスターモード: 1つのコンピュートセッションをエージェントにどのように配置するかを選択します。**シングルノード**を選択すると、メインノードとすべてのワーカーノードが1つのエージェント（物理ノードまたは仮想マシン）に配置され、**マルチノード**を選択すると、1つのメインノードと1つ以上のワーカーノードが複数のエージェントに分割して配置されます。各オプションの横にある（`?`）アイコンにカーソルを合わせると、簡単な説明が表示されます。モードを選択した後、スライダーまたは数値入力で**クラスターサイズ**を指定します。シングルノードモードではサイズは1つのエージェント上に作成される**コンテナ**数を表し、マルチノードモードでは複数のエージェントに分散される**ノード**数を表します。スライダーの*残りリソース*マークは、現在割り当てられているリソースですぐに起動できる最大サイズを示します。より大きなサイズを選択することもできますが、十分なリソースが空くまでセッションが保留状態になる場合があります。サイズが1のマルチノードセッションは、シングルノードセッションとして作成されます。詳細については、[Backend.AIクラスターコンピュートセッションの概要](#backendai-cluster-compute-session)を参照してください。
+  * クラスターモード: 1つのコンピュートセッションをエージェントにどのように配置するかを選択します。**シングルノード**を選択すると、メインノードとすべてのワーカーノードが1つのエージェント（物理ノードまたは仮想マシン）に配置され、**マルチノード**を選択すると、1つのメインノードと1つ以上のワーカーノードが複数のエージェントに分割して配置されます。各オプションの横にある（`?`）アイコンにカーソルを合わせると、簡単な説明が表示されます。モードを選択した後、スライダーまたは数値入力で**クラスターサイズ**を指定します。シングルノードモードではサイズは1つのエージェント上に作成される**コンテナ**数を表し、マルチノードモードでは複数のエージェントに分散される**ノード**数を表します。現在利用可能なリソースですぐに起動できるサイズより大きなサイズを指定することもできますが、十分なリソースが空くまでセッションが保留状態になる場合があります。サイズが1のマルチノードセッションは、シングルノードセッションとして作成されます。詳細については、[Backend.AIクラスターコンピュートセッションの概要](#backendai-cluster-compute-session)を参照してください。
 
-    ![=652px](../images/cluster_mode.png)
+    ![=652px](../images/cluster_mode.webp)
 
 :::note
 エージェント選択機能は、サーバー環境によっては利用できない場合があります。
@@ -175,7 +175,7 @@ navTitle: コンピュートセッション
   異常に多くのスレッドが生成されて、パフォーマンスが大幅に低下する場合があります。
   この問題を解決するには、スレッド数を1または2に設定するとよいでしょう。
 
-![=700px](../images/session_hpc_optimization.png)
+![=700px](../images/session_hpc_optimization.webp)
 
 <a id="data-and-storage"></a>
 <a id="session-mounts"></a>
@@ -189,7 +189,7 @@ navTitle: コンピュートセッション
 ただし、マウントされたフォルダに保存されたデータは保持されます。
 これらのフォルダのデータは、別のコンピュートセッションを作成する際にマウントして再利用することもできます。
 
-![=700px](../images/launch_session_data.png)
+![=700px](../images/launch_session_data.webp)
 
 ユーザーは、フォルダセレクタで、コンピュートセッションにマウントする
 ストレージフォルダを指定できます。
@@ -209,10 +209,10 @@ navTitle: コンピュートセッション
 フォルダ名をクリックすると、フォルダエクスプローラーを使用できます。詳細については、
 [フォルダの探索](#explore-folder)セクションを参照してください。
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
-自動的にマウントされるフォルダは、行の下に「自動マウントフォルダ」として表示されます。
-これらを選択する必要はありません。
+[自動マウント](#automount-folder)が設定されたフォルダは、行の下に
+「自動マウントフォルダ」として表示されます。これらを選択する必要はありません。
 
 :::note
 共有が解除されるなどの理由で、選択したフォルダをマウントできなくなった場合、
@@ -230,7 +230,7 @@ navTitle: コンピュートセッション
   詳細については、[セッション作成前に事前開放ポートを追加する方法](#set-preopen-ports)を参照してください。
 
 
-![=700px](../images/launch_session_network.png)
+![=700px](../images/launch_session_network.webp)
 
 <a id="confirm-and-launch"></a>
 
@@ -245,7 +245,7 @@ navTitle: コンピュートセッション
 設定を確認したら、ユーザーは「ローンチ」ボタンをクリックしてセッションを起動できます。
 各カード右上の**編集**ボタンをクリックすると、関連ページに移動します。
 
-![=708px](../images/launch_session_confirm.png)
+![=708px](../images/launch_session_confirm.webp)
 
 同一の設定で複数のセッションを一度に起動するには、「ローンチ」ボタンの隣にある
 その他(`...`)アイコンをクリックしてドロップダウンメニューを開き、
@@ -253,9 +253,9 @@ navTitle: コンピュートセッション
 設定できます。各セッションはフォームに表示されたリソースで独立して作成されます。
 「ローンチ」ボタンを単にクリックした場合は、既定で 1 つのセッションのみが起動します。
 
-![](../images/session_start_multiple_dropdown.png)
+![](../images/session_start_multiple_dropdown.webp)
 
-![=750px](../images/session_start_dropdown.png)
+![=750px](../images/session_start_dropdown.webp)
 
 :::note
 同時セッション起動はシステムによって制限されます。要求された合計が残りのセッション
@@ -266,26 +266,26 @@ navTitle: コンピュートセッション
 設定に問題がある場合は、次のようにエラーメッセージが表示されます。
 この場合、ユーザーは設定を編集できます。
 
-![=700px](../images/launch_session_error_card.png)
+![=700px](../images/launch_session_error_card.webp)
 
 「ローンチ」ボタンをクリックすると、マウントされたフォルダがないことを示す警告ダイアログが表示されます。
 フォルダのマウントが不要な場合は、警告を無視してダイアログの「スタート」ボタンをクリックして進むことができます。
 
-![=400px](../images/no_folder_notification_dialog.png)
+![=400px](../images/no_folder_notification_dialog.webp)
 
 新しいコンピュートセッションが**実行中**タブに追加されると、画面右下に通知が表示されます。
 通知の左下にはセッションのステータスが表示され、右下にはアプリダイアログを開くボタン、
 ターミナルの起動、コンテナログの表示、セッション終了のボタンが含まれています。
 ヘッダーの**通知**をクリックすると、このセッション作成通知を再度表示することもできます。
 
-![](../images/session_created.png)
+![](../images/session_created.webp)
 
 
-![=384px](../images/session_notification.png)
+![=384px](../images/session_notification.webp)
 
 一番左のアプリダイアログボタンをクリックすると、利用可能なアプリサービスを確認できます。
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 
 ### 最近の履歴
@@ -294,9 +294,9 @@ navTitle: コンピュートセッション
 「セッションランチャー」ページは、セッションを作成するためのさまざまなオプションを提供します。
 `最近の履歴`機能は、以前に作成したセッションの情報を記憶します。
 
-![](../images/recent_history.png)
+![](../images/recent_history.webp)
 
-![](../images/recent_history_modal.png)
+![](../images/recent_history_modal.webp)
 
 `最近の履歴`モーダルには、最新の5つのセッションの情報が保存されます。
 セッション名をクリックすると、セッション作成の最終ステップである「レビューと開始」ページに移動します。
@@ -333,7 +333,7 @@ navTitle: コンピュートセッション
 **終了セッション** の切り替え、プロパティフィルターを使用するため、リストを絞り込んでから
 表示を切り替えることができます。
 
-![](../images/session_resource_grid.png)
+![](../images/session_resource_grid.webp)
 
 グリッドでは、各セッションが小さなセルの集まった1枚のプレートとして表示され、セルの色は
 そのセッションのリアルタイムの利用率を表します。利用率が50%未満の場合は通常の色、50%以上
@@ -381,14 +381,14 @@ navTitle: コンピュートセッション
 
 「カーネル」の「ホスト名」の横にある「ログ」ボタンをクリックすると、そのカーネルのログを直接確認できます。
 
-![=799px](../images/session_detail.png)
+![=799px](../images/session_detail.webp)
 
 Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッションに対して追加情報を提供します。
 利用可能な場合は、「情報」ボタンをクリックして詳細を確認できます。
 
 セッション詳細パネルのセッションステータスタグの横に時計アイコンボタンが表示されます。このアイコンをクリックすると、セッションのスケジュール履歴モーダルが開き、そのセッションに対してシステムが行ったすべてのスケジューリング決定の詳細ログを確認できます。詳細については、[セッションのスケジュール履歴](#session-scheduling-history)セクションを参照してください。
 
-![](../images/session_scheduling_history_button.png)
+![](../images/session_scheduling_history_button.webp)
 
 <a id="preemption-statuses"></a>
 
@@ -418,7 +418,7 @@ Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッ�
 
 セッションのスケジュール履歴モーダルは、コンピュートセッションの内部スケジューリングライフサイクルを透明に表示します。セッションが経たすべてのスケジューリングフェーズの詳細な記録を表示し、ステータス遷移、結果、リトライ回数、発生したエラーなどの情報を含みます。この機能は、セッションが遅延している理由、`PENDING`状態に留まっている理由、または開始に失敗した理由を理解するのに特に役立ちます。
 
-![](../images/session_scheduling_history_modal.png)
+![](../images/session_scheduling_history_modal.webp)
 
 #### フィルターバー
 
@@ -459,7 +459,7 @@ Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッ�
 
 一部の履歴レコードには詳細なサブステップが含まれています。サブステップがある場合、行の左側に展開矢印が表示されます。クリックすると、そのスケジューリングフェーズの個別のサブステップを表示するネストされたテーブルが表示されます。
 
-![](../images/session_scheduling_history_substeps.png)
+![](../images/session_scheduling_history_substeps.webp)
 
 サブステップテーブルには、以下のカラムが含まれます：
 
@@ -490,7 +490,7 @@ Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッ�
 
 **監査ログ**タブは、セッション詳細パネルの下部に**カーネル**タブと並んで表示されます。セッションに対して実行されたすべてのアクション（ステータス変更、リソース変更、管理操作など）の時系列記録と、各アクションを誰がいつ実行したかを提供します。
 
-![=799px](../images/session_audit_log.png)
+![=799px](../images/session_audit_log.webp)
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 :::note
@@ -504,15 +504,17 @@ Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッ�
 - **トリガー元**: アクションを開始したアクターのメールアドレスとアカウントID
 - **クライアントIP**: アクションを要求したIPアドレス。サーバーが報告したまま表示され、管理者のクライアントIPマスキングポリシーによっては一部がマスクされ、記録されていない場合は`-`と表示されます
 - **操作**: 実行されたアクションの種類（例：セッション作成、終了、リソース変更）
-- **ステータス**: アクションの結果（`SUCCESS`、`ERROR`、`RUNNING`、`DENIED`、または`UNKNOWN`）。`DENIED`は、エラーで失敗したのではなく、ポリシーによって意図的に拒否されたことを意味します
+- **アクション**: 記録を書き込んだアクションの名前
+- **結果**: アクションの結果（**成功**、**失敗**、**拒否**、**実行中**、または**不明**）。**拒否**は、エラーで失敗したのではなく、ポリシーによって意図的に拒否されたことを意味します
 - **時刻**: アクションが発生した日時
 
 #### 監査ログのフィルター
 
 テーブル上部のフィルターバーを使用して、ログエントリを絞り込むことができます：
 
-- **ステータス**: アクションの結果でフィルタリング（`SUCCESS`、`ERROR`、`RUNNING`、`UNKNOWN`）
+- **結果**: アクションの結果でフィルタリング（**成功**、**失敗**、**拒否**、**実行中**、**不明**）
 - **操作**: 操作名またはキーワードで検索
+- **アクション**: アクション名またはキーワードで検索
 - **トリガー元**: アクターIDで検索
 - **時刻**: 日付範囲ピッカーでフィルタリング
 
@@ -526,7 +528,7 @@ Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッ�
 セッション詳細パネル右上の最初のアイコンをクリックすると、アプリランチャーが開き、
 そのセッションで利用可能なアプリサービスが表示されます。
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 
 :::note
@@ -552,7 +554,7 @@ Backend.AIは、`PENDING`、`TERMINATED`、または`CANCELLED`状態のセッ�
 
 Jupyter Notebookをクリックしてみましょう。
 
-![](../images/jupyter_app.png)
+![](../images/jupyter_app.webp)
 
 新しいウィンドウが開き、Jupyter Notebookが実行されていることが確認できます。
 このNotebookは実行中のコンピュートセッション内で作成されており、ボタンをクリックするだけで簡単に使用できます。
@@ -560,25 +562,22 @@ Jupyter Notebookをクリックしてみましょう。
 別途パッケージをインストールする必要はありません。
 Jupyter Notebookの詳しい使い方については、Jupyter Notebookの公式ドキュメントを参照してください。
 
-Notebookのファイルエクスプローラーにある`id_container`ファイルには、SSHの秘密鍵が含まれています。
-必要に応じて、ユーザーはこれをダウンロードし、コンテナへのSSH/SFTP接続に使用できます。
-
 右上の「NEW」ボタンをクリックして「Notebook for Backend.AI」を選択すると、
 ユーザーがコードを入力できるipynbウィンドウが表示されます。
 
-![=404px](../images/backendai_notebook_menu.png)
+![=404px](../images/backendai_notebook_menu.webp)
 
 このウィンドウでは、ユーザーはセッションが提供する環境を使用して、任意のコードを入力して実行できます。
 コードは、コンピュートセッションが実際に作成されているBackend.AIのノードで実行され、
 ローカルマシン上に別途環境を構成する必要はありません。
 
-![](../images/notebook_code_execution.png)
+![](../images/notebook_code_execution.webp)
 
 ウィンドウを閉じると、Notebookファイルエクスプローラーで`Untitled.ipynb`ファイルを確認できます。
 ここで作成されたファイルは、セッションが終了すると削除される点に注意してください。
 セッションが終了した後もファイルを保存する方法については、データとストレージフォルダセクションで説明しています。
 
-![](../images/untitled_ipynb_created.png)
+![](../images/untitled_ipynb_created.webp)
 
 
 ## ウェブターミナルを使う
@@ -590,7 +589,7 @@ Notebookのファイルエクスプローラーにある`id_container`ファイ�
 Jupyter Notebookで作成した`Untitled.ipynb`ファイルが、`ls`コマンドでも一覧に表示されていることが確認できます。
 これは、両方のアプリが同じコンテナ環境で実行されていることを示しています。
 
-![](../images/session_terminal.png)
+![](../images/session_terminal.webp)
 
 ここで作成したファイルは、Jupyter Notebookでもすぐに確認できます。逆に、Jupyter Notebookで
 ファイルに加えた変更も、ターミナルからすぐに確認できます。これは、同じコンピュートセッション内で
@@ -605,7 +604,7 @@ TensorBoardやJupyter LabなどのWebベースのサービスを利用できま�
 セッション詳細パネルで`コンテナログを見る`アイコンをクリックすると、
 コンピュートセッションのログを確認できます。
 
-![](../images/session_log.png)
+![](../images/session_log.webp)
 
 ログウィンドウのログ表示領域の上には、次のコントロールが用意されています。
 
@@ -624,7 +623,7 @@ TensorBoardやJupyter LabなどのWebベースのサービスを利用できま�
 セッション名を変更します。
 新しいセッション名も[セッション名の命名規則](#session-naming-rule)に従う必要があります。
 
-![](../images/session_renaming.png)
+![](../images/session_renaming.webp)
 
 
 <a id="delete_session"></a>
@@ -635,7 +634,7 @@ TensorBoardやJupyter LabなどのWebベースのサービスを利用できま�
 コンピュートセッションが終了すると同時にセッション内のフォルダのデータは削除されるため、
 データはマウントされたフォルダに移動するか、最初からマウントされたフォルダにアップロードすることをお勧めします。
 
-![=520px](../images/session_destroy_dialog.png)
+![=520px](../images/session_destroy_dialog.webp)
 
 <a id="idleness-checks"></a>
 
@@ -650,7 +649,7 @@ Backend.AIは、コンピュートセッションの自動ガベージコレク�
 セッションが実行中で、いずれかのアイドルチェックに残り時間が表示されているときに現れます。
 残り時間が数日でも数分でも同じように表示されます。
 
-![=718px](../images/idle_checks_column.png)
+![=718px](../images/idle_checks_column.webp)
 
 各アイドルチェッカーの意味は次のとおりです。**リクレイム状態** ラベルの横にある疑問符（`?`）
 アイコンをクリックすると、各項目の詳細な説明が記載されたダイアログが開きます。
@@ -729,9 +728,9 @@ Backend.AIは、コンピュートセッションの自動ガベージコレク�
 バッジと同じ色になります。残り時間のタグが赤いセッションが、まさに回収の対象です。一方、残り時間に十分な余裕がある間は、バッジがすでにリスクのある
 レベルを示していてもタグには色が付きません。
 
-![](../images/session_reclamation_status_column.png)
+![](../images/session_reclamation_status_column.webp)
 
-![=683px](../images/session_reclamation_status_popover.png)
+![=683px](../images/session_reclamation_status_popover.webp)
 
 <a id="how-to-add-environment-variable-before-creating-a-session"></a>
 
@@ -744,7 +743,7 @@ Backend.AIは、コンピュートセッションの自動ガベージコレク�
 環境変数を追加するには、「＋ 環境変数を追加」ボタンをクリックするだけです。
 また、削除したい行の「-」ボタンをクリックすることで、環境変数を削除できます。
 
-![=700px](../images/launch_session_env.png)
+![=700px](../images/launch_session_env.webp)
 
 入力フィールドの同じ行に変数名と値を記述できます。
 
@@ -758,7 +757,7 @@ Backend.AIは、コンテナ起動時の事前開放ポート設定をサポー�
 
 事前開放ポートを追加するには、カンマ（,）またはスペースで区切って複数の値を入力するだけです。
 
-![=700px](../images/preopen-ports-config.png)
+![=700px](../images/preopen-ports-config.webp)
 
 セッション作成ページの4ページ目では、ユーザーは記述した事前開放ポートを追加、更新、削除できます。
 詳細については、「案内(ヘルプ)」ボタン（?）をクリックしてください。
@@ -767,7 +766,7 @@ Backend.AIは、コンテナ起動時の事前開放ポート設定をサポー�
 ユーザーは複数のポートをカンマ（,）で区切って指定できます。
 設定した事前開放ポートは、セッションのアプリランチャーで確認できます。
 
-![](../images/session_app_launcher.png)
+![](../images/session_app_launcher.webp)
 
 
 :::note
@@ -788,7 +787,7 @@ Backend.AIは「セッションをイメージに変換」機能をサポート�
 セッション名を入力すると、ユーザーはセッションを新しいイメージに変換できます。
 セッション名は4～32文字で、英数字、ハイフン（`-`）、アンダースコア（`_`）のみ使用できます。
 
-![](../images/push_session_to_customized_image.png)
+![](../images/push_session_to_customized_image.webp)
 
 入力フィールドにセッション名を入力した後、「PUSH SESSION TO CUSTOMIZED IMAGE」ボタンをクリックします。
 この方法で作成したカスタマイズイメージは、今後のセッション作成時に使用できます。
@@ -817,11 +816,11 @@ Backend.AIは「セッションをイメージに変換」機能をサポート�
 このイメージは他のユーザーには公開されず、現在のセッションの状態をそのまま引き続き使用したい場合に便利です。
 変換されたイメージには`Customized<セッション名>`というタグが付けられます。
 
-![=674px](../images/select_customized_image.png)
+![=674px](../images/select_customized_image.webp)
 
 今後のセッション作成のために実行環境名を手動で入力するには、コピーアイコンをクリックしてください。
 
-![=512px](../images/copy_customized_image.png)
+![=512px](../images/copy_customized_image.webp)
 
 
 ## ウェブターミナルの高度な使い方
@@ -891,7 +890,7 @@ tmuxの主な利点は、1つのターミナルウィンドウで複数のシェ
 ユーザーは上下キーでシェル間を移動できます。カーソルを`0:`のシェルに置き、
 Enterキーを押して選択します。
 
-![](../images/tmux_multi_session_pane.png)
+![](../images/tmux_multi_session_pane.webp)
 
 このように、ユーザーはウェブターミナル内で複数のシェル環境を使用できます。
 現在のシェルを終了するには、`exit`コマンドを入力するか、

@@ -2,7 +2,7 @@
 
 Operational checklist for the release manager. This file documents what to
 do _during_ a release that goes beyond "tag the commit". Background and
-design decisions live in the spec docs under `.specs/` (at the repo root);
+design decisions live in ADR 0023 (`docs/adr/0023-multi-version-docs-site-from-source-archive-branches.md` at the repo root);
 this file is the short, testable checklist.
 
 ---
@@ -88,6 +88,21 @@ job once the underlying issue is fixed.
 > reverted in PR #7061 (FR-2734); keep the template as-is.
 
 Workflow file: `.github/workflows/package.yml` (job: `build_docs`).
+
+#### Offline manual bundle
+
+After the PDFs, the same job builds the manual for air-gapped sites
+(`pnpm --filter backend.ai-webui-docs run build:bundle`) and attaches it as
+`backend.ai-webui-docs-<version>.zip` (no `v` in `<version>`, like the WebUI
+bundle). Confirm it is on the release page next to the PDFs. It holds this
+release's manual only, under `<label>/<lang>/` (`<label>` is `MAJOR.MINOR`,
+or `next` for a prerelease) plus a root `index.html` that opens it, and links
+to no other version or to the public site.
+
+The bundle step runs after the PDF upload, so a bundle failure leaves the
+PDFs attached and fails the job; a PDF failure does not skip the bundle. Fix the cause and rerun the job; the
+`webui-docs-bundle` workflow artifact keeps the zip of every run, dry runs
+included.
 
 ### 3. Update `versions:` in `docs-toolkit.config.yaml` on `main`
 
@@ -201,7 +216,7 @@ rejected as part of FR-2729 / FR-2710 F6:
 
 ## See also
 
-- Spec: `.specs/FR-2729-webui-docs-multi-version-deployment/spec.md` (FR-9)
+- ADR 0023: `docs/adr/0023-multi-version-docs-site-from-source-archive-branches.md`
 - Workflow: `.github/workflows/docs-archive-orphan-branch.yml`
 - Workflow: `.github/workflows/package.yml` (job `build_docs`)
 - Config: `packages/backend.ai-webui-docs/docs-toolkit.config.yaml`

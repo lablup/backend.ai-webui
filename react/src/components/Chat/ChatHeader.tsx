@@ -7,36 +7,44 @@ import { useWebUINavigate } from '../../hooks';
 import { AIAgent, useAIAgent } from '../../hooks/useAIAgent';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import AIAgentSelect from './AIAgentSelect';
 import {
   getCustomEndpointHost,
   type ChatModel,
   type ChatParameters,
 } from './ChatModel';
-import { ChatParametersSliders } from './ChatParametersSliders';
-import DeploymentSelect, { DeploymentSelectProps } from './DeploymentSelect';
+import ChatParametersButton from './ChatParametersButton';
+import type {
+  DeploymentListSelectProps,
+  DeploymentSelectProps,
+} from './DeploymentSelect';
 import ModelSelect from './ModelSelect';
+import MyDeploymentSelect from './MyDeploymentSelect';
+import ScopedDeploymentSelect, {
+  type DeploymentSearchScope,
+} from './ScopedDeploymentSelect';
+import { Button } from '@lablup/ui-common/Button';
 import {
   DropdownMenu,
   type DropdownMenuOption,
 } from '@lablup/ui-common/DropdownMenu';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { Popover } from '@lablup/ui-common/Popover';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, filterOutEmpty, toLocalId } from 'backend.ai-ui';
+import useResizeObserver from '@react-hook/resize-observer';
+import { BAIFlex, filterOutEmpty } from 'backend.ai-ui';
 import { isEmpty } from 'lodash-es';
 import {
   ArrowRightLeftIcon,
   EllipsisVertical,
   EraserIcon,
   ScaleIcon,
-  SlidersHorizontal,
   ToggleLeftIcon,
   ToggleRightIcon,
   X,
 } from 'lucide-react';
-import React, { startTransition, useTransition } from 'react';
+import React, { startTransition, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -66,6 +74,8 @@ const SyncSwitch: React.FC<SyncSwitchProps> = ({ sync, onClick }) => {
 };
 
 interface ChatHeaderProps {
+  project: ProjectContextOrNull;
+  deploymentScope?: DeploymentSearchScope | null;
   showCompareMenuItem?: boolean;
   closable?: boolean;
   cloneable?: boolean;
@@ -94,6 +104,8 @@ interface ChatHeaderProps {
 }
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
+  project,
+  deploymentScope,
   showCompareMenuItem,
   closable,
   cloneable,
@@ -116,6 +128,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   onChangeParameter,
   onClearMessage,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const webuiNavigate = useWebUINavigate();
@@ -130,6 +143,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     graphql`
       fragment ChatHeader_Deployment on ModelDeployment {
         id
+        entityId
         metadata {
           name
         }
@@ -138,9 +152,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     deploymentFrgmt,
   );
   // The `deployments` chatting tab and DeploymentSelect both address a
-  // deployment by its local UUID, while the Strawberry node exposes the global
-  // Relay ID.
-  const deploymentId = deployment?.id ? toLocalId(deployment.id) : undefined;
+  // deployment by its local UUID.
+  const deploymentId = deployment?.entityId;
 
   // The deployments "chatting" tab addresses a deployment, not a URL.
   const canCompare = showCompareMenuItem && !customEndpointURL;
@@ -188,8 +201,52 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { getEndpointBinding } = useAIAgent();
   const agentBinding = agent ? getEndpointBinding(agent.id) : undefined;
 
+  const deploymentSelectProps: DeploymentListSelectProps = {
+    project,
+    fetchKey,
+    isLoading: isPendingDeploymentTransition,
+    onChange: (id) => {
+      startDeploymentTransition(() => {
+        onChangeDeployment?.(id);
+      });
+    },
+    value: deploymentId,
+    showDetailPageButton: true,
+    customEndpointURL,
+    onSelectCustomEndpoint,
+  };
+
+  const headerRef = useRef<HTMLDivElement>(null);
+  const selectsRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const labelledActionsWidthRef = useRef(0);
+  const [isCompact, setIsCompact] = useState(false);
+
+  // Icon-only whenever the labelled actions would not fit on the selects' row.
+  const fitActions = () => {
+    const header = headerRef.current;
+    const selects = selectsRef.current;
+    const actions = actionsRef.current;
+    if (!header || !selects || !actions) return;
+    if (!isCompact) {
+      labelledActionsWidthRef.current = actions.offsetWidth;
+    }
+    const selectItems = Array.from(selects.children) as HTMLElement[];
+    const selectsGap = parseFloat(getComputedStyle(selects).columnGap) || 0;
+    const selectsWidth =
+      selectItems.reduce((sum, item) => sum + item.offsetWidth, 0) +
+      selectsGap * Math.max(selectItems.length - 1, 0);
+    const headerGap = parseFloat(getComputedStyle(header).columnGap) || 0;
+    setIsCompact(
+      selectsWidth + headerGap + labelledActionsWidthRef.current >
+        header.clientWidth,
+    );
+  };
+  useResizeObserver(headerRef, fitActions);
+
   return (
     <BAIFlex
+      ref={headerRef}
       direction="row"
       justify="start"
       wrap="wrap"
@@ -202,6 +259,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       }}
     >
       <BAIFlex
+        ref={selectsRef}
         wrap="wrap"
         align="start"
         gap="xs"
@@ -222,21 +280,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             }}
           />
         )}
-        {!agentBinding?.endpoint_url && (
-          <DeploymentSelect
-            fetchKey={fetchKey}
-            isLoading={isPendingDeploymentTransition}
-            onChange={(id) => {
-              startDeploymentTransition(() => {
-                onChangeDeployment?.(id);
-              });
-            }}
-            value={deploymentId}
-            showDetailPageButton
-            customEndpointURL={customEndpointURL}
-            onSelectCustomEndpoint={onSelectCustomEndpoint}
-          />
-        )}
+        {!agentBinding?.endpoint_url &&
+          (deploymentScope ? (
+            <ScopedDeploymentSelect
+              scope={deploymentScope}
+              {...deploymentSelectProps}
+            />
+          ) : (
+            <MyDeploymentSelect {...deploymentSelectProps} />
+          ))}
         {!isEmpty(models) && (
           <ModelSelect
             models={models}
@@ -254,7 +306,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           />
         )}
       </BAIFlex>
-      <BAIFlex style={{ zIndex: 1 }}>
+      <BAIFlex ref={actionsRef} gap="xs" style={{ zIndex: 1, flexShrink: 0 }}>
         {closable && (
           <SyncSwitch
             sync={sync}
@@ -265,48 +317,25 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             }}
           />
         )}
-        <Popover
-          content={
-            <ChatParametersSliders
-              parameters={parameters}
-              usingParameters={usingParameters}
-              onChangeParameter={(usingParameters, parameters) => {
-                startTransition(() => {
-                  onChangeParameter(usingParameters, parameters);
-                });
-              }}
-            />
-          }
-          placement="below"
-          alignment="end"
-          style={{
-            padding: token('--spacing-2'),
+        <ChatParametersButton
+          isIconOnly={isCompact}
+          parameters={parameters}
+          usingParameters={usingParameters}
+          onChangeParameter={(usingParameters, parameters) => {
+            startTransition(() => {
+              onChangeParameter(usingParameters, parameters);
+            });
           }}
-        >
-          <Tooltip content={t('chatui.chat.parameter.Title')}>
-            <IconButton
-              variant="ghost"
-              label={t('chatui.chat.parameter.Title')}
-              icon={
-                <SlidersHorizontal
-                  style={{
-                    color: usingParameters ? 'var(--color-accent)' : undefined,
-                  }}
-                  size="1em"
-                />
-              }
-            />
-          </Tooltip>
-        </Popover>
+        />
         {cloneable && (
-          <Tooltip content={t('chatui.CreateCompareChat')}>
-            <IconButton
-              variant="ghost"
-              label={t('chatui.CreateCompareChat')}
-              onClick={() => onAddChat?.()}
-              icon={<ArrowRightLeftIcon />}
-            />
-          </Tooltip>
+          <Button
+            variant="secondary"
+            label={t('chatui.CreateCompareChat')}
+            isIconOnly={isCompact}
+            tooltip={isCompact ? t('chatui.CreateCompareChat') : undefined}
+            onClick={() => onAddChat?.()}
+            icon={<ArrowRightLeftIcon size="1em" />}
+          />
         )}
         <DropdownMenu
           items={items}

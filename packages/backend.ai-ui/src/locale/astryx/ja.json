@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "{label}の時刻",
   "@astryx.dialog.close": "閉じる",
   "@astryx.dropdownMenu.label": "メニュー",
+  "@astryx.field.labelTooltip": "{label}について",
   "@astryx.field.optional": "任意",
   "@astryx.field.required": "必須",
   "@astryx.fileInput.clearLabel": "{label} をクリア",

@@ -16,7 +16,6 @@ import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting'
 import AliasedImageTagTokens from './AliasedImageTagTokens';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
-import { TextInput } from '@lablup/ui-common/TextInput';
 import {
   BAIDeleteConfirmModal,
   BAIFlex,
@@ -26,9 +25,12 @@ import {
   filterOutNullAndUndefined,
   type BAIColumnType,
   type BAIColumnsType,
-  useToggle,
   useUpdatableState,
   BAITextHighlighter,
+  BAITextInput,
+  toLocalId,
+  useErrorMessageResolver,
+  useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
@@ -43,9 +45,9 @@ export type CommittedImage = NonNullable<
 const CustomizedImageList: React.FC = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
 
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
   const [isRefetchPending, startRefetchTransition] = useTransition();
   const [customizedImageListFetchKey, updateCustomizedImageListFetchKey] =
     useUpdatableState('initial-fetch');
@@ -59,6 +61,8 @@ const CustomizedImageList: React.FC = () => {
   );
   const [, { tagAlias }] = useBackendAIImageMetaData();
 
+  // TODO(needs-backend): #10300 ImageV2 has no registry, tag, version or base image name, so
+  // `myImagesV2(filter: { customized: true })` cannot fill these columns yet.
   const { customized_images } = useLazyLoadQuery<CustomizedImageListQuery>(
     graphql`
       query CustomizedImageListQuery {
@@ -97,10 +101,11 @@ const CustomizedImageList: React.FC = () => {
 
   const [commitForget, isInFlightForget] =
     useMutation<CustomizedImageListForgetMutation>(graphql`
-      mutation CustomizedImageListForgetMutation($id: String!) {
-        forget_image_by_id(image_id: $id) {
-          ok
-          msg
+      mutation CustomizedImageListForgetMutation($id: UUID!) {
+        deleteImage(id: $id) {
+          item {
+            id
+          }
         }
       }
     `);
@@ -297,7 +302,7 @@ const CustomizedImageList: React.FC = () => {
               hasClear; label is required and visually hidden (P2/P8). The
               filter input is uncontrolled in the original, so the local
               search state stays the source of truth here too. */}
-          <TextInput
+          <BAITextInput
             aria-label={t('environment.SearchImages')}
             value={imageSearchInput}
             hasClear
@@ -338,16 +343,14 @@ const CustomizedImageList: React.FC = () => {
                 variant="ghost"
                 icon={<Settings size="1em" />}
                 label={t('table.SettingTable')}
-                onClick={() => {
-                  toggleColumnSettingModal();
-                }}
+                {...columnSetting.triggerProps}
               />
             ),
           }}
         />
       </BAIFlex>
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -356,7 +359,7 @@ const CustomizedImageList: React.FC = () => {
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={columns}
         hiddenColumnKeys={hiddenColumnKeys}
@@ -404,15 +407,8 @@ const CustomizedImageList: React.FC = () => {
                   return;
                 }
                 commitForget({
-                  variables: { id: imageToDelete.id },
-                  onCompleted: (res, errors) => {
-                    if (
-                      !_.isNil(res.forget_image_by_id) &&
-                      !res.forget_image_by_id.ok
-                    ) {
-                      message.error(res.forget_image_by_id.msg);
-                      return;
-                    }
+                  variables: { id: toLocalId(imageToDelete.id) },
+                  onCompleted: (_res, errors) => {
                     if (errors && errors?.length > 0) {
                       const errorMsgList = _.map(
                         errors,
@@ -432,9 +428,12 @@ const CustomizedImageList: React.FC = () => {
                     );
                     setImageToDelete(null);
                   },
-                  onError: () => {
+                  onError: (error) => {
                     message.error(
-                      t('environment.FailedToDeleteCustomizedImage'),
+                      getErrorMessage(
+                        error,
+                        t('environment.FailedToDeleteCustomizedImage'),
+                      ),
                     );
                   },
                 });

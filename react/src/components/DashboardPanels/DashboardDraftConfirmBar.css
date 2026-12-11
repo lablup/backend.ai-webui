@@ -1,0 +1,31 @@
+/* Bottom right, left of an open right-side drawer. */
+@layer components {
+  .dashboard-draft-confirm-bar {
+    position: fixed;
+    inset-block-end: calc(var(--spacing-6) + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: calc(var(--spacing-6) + env(safe-area-inset-right, 0px));
+    z-index: var(--bai-z-assistant);
+    max-width: calc(100vw - var(--spacing-6) * 2);
+    background: var(--color-background-surface);
+    border-radius: var(--radius-container);
+    box-shadow: var(--shadow-high);
+  }
+
+  /* An open drawer (the assistant's or the notifications') takes the right edge; the bar moves left of it. */
+  :root:has(.main-layout-main-content.notification-drawer-open)
+    .dashboard-draft-confirm-bar {
+    inset-inline-end: calc(
+      var(--webui-notification-drawer-width) + var(--spacing-6)
+    );
+  }
+
+  :root:has(.main-layout-main-content.assistant-docked)
+    .dashboard-draft-confirm-bar {
+    inset-inline-end: calc(
+      var(--webui-assistant-drawer-width) + var(--spacing-6)
+    );
+    max-width: calc(
+      100vw - var(--webui-assistant-drawer-width) - var(--spacing-6) * 2
+    );
+  }
+}

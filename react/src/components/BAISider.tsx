@@ -24,8 +24,8 @@
                            owns the state, incl. the `[` shortcut, and draws
                            its own hover-revealed toggle)
    breakpoint="md"      -> the caller's `useBAIBreakpoint()` effect
-                           (RESPONSIVE-POLICY R3; Astryx has no breakpoint
-                           system, MAPPING §3.9)
+                           (ADR 0020 R3; Astryx has no breakpoint
+                           system)
    trigger={null}       -> `hasButton: false`
    children             -> split into SideNav's `header` / `children` /
                            `footer` slots, which is what the hand-rolled
@@ -36,7 +36,7 @@
  - The nested `ConfigProvider algorithm={darkAlgorithm}` that gave the sider
    an independent light/dark polarity: the Astryx equivalent is a nested
    `<Theme mode>`, and the caller (`WebUISider`) owns that decision via
-   `AstryxReverseTheme`, so this shell no longer re-themes anything (P11).
+   `WebUIThemeProvider mode="invert"`, so this shell no longer re-themes anything (P11).
  - `boxShadow: '0px 0px 10px rgba(0,0,0,0.10)'` on the rail — kept, because
    it is the only thing separating the sider from the content column in the
    light theme, and it is a plain CSS value, not an antd token.

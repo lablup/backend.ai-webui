@@ -14,7 +14,7 @@ language, desktop notifications, SSH keypair management, shell scripts, and
 experimental features. You can also review the client-side logs, the login
 sessions currently signed in to your account, and your login history.
 
-![=175px](../images/preferences.png)
+![=175px](../images/preferences.webp)
 
 The dialog is organized into four categories, listed down its left side:
 **General**, **Logs**, **Login Sessions**, and **Login History**. On a narrow
@@ -25,7 +25,7 @@ button to return to the list.
 
 ## General
 
-![](../images/user_settings_page.png)
+![](../images/user_settings_page.webp)
 
 The General category contains all preference settings organized into groups:
 **Preferences**, **Shell Environments**, and **Experimental features**. Every
@@ -77,7 +77,7 @@ setting lets you pick one of the built-in themes that ship with the product:
 The selected theme is applied immediately, and the choice is remembered for your
 account. Click the setting's reset button to go back to **Default**.
 
-![](../images/user_settings_theme.png)
+![](../images/user_settings_theme.webp)
 
 :::note
 The **Theme** setting appears only when your administrator has enabled theme
@@ -140,18 +140,12 @@ A notification window pops up when a new WebUI version is detected. It works
 only in an environment where Internet access is available. If the feature is
 automatically disabled, clicking the toggle again will resume update checks.
 
-### Auto logout
-
-Log out automatically when all Backend.AI WebUI pages are closed except for
-pages created to run apps in a session (e.g. Jupyter Notebook, web terminal,
-etc.).
-
 ### My keypair information
 
 Every user has at least one keypair. You can view your access key and secret key
 by clicking the `Config` button. Remember that only one main access keypair exists.
 
-![](../images/my_keypair_management.png)
+![](../images/my_keypair_management.webp)
 
 At the top of the dialog, the **Main Access Key** banner shows your current main
 access key. Click the copy icon next to it to copy the key to your clipboard.
@@ -186,7 +180,7 @@ Click the **Issue New Keypair** button to create a new keypair. After the
 keypair is issued, the **Keypair Credential Information** dialog appears, showing
 the new credentials one time only.
 
-![=640px](../images/keypair_credential_info.png)
+![=640px](../images/keypair_credential_info.webp)
 
 The dialog reveals the following values, each with a copy button:
 
@@ -211,7 +205,7 @@ For each active keypair, the **Controls** column provides these actions:
   appears before the change is applied. The current main access key already in
   use does not show this action.
 
-  ![](../images/keypair_set_as_main_confirm.png)
+  ![](../images/keypair_set_as_main_confirm.webp)
 
 - **Deactivate**: Deactivate the keypair so it can no longer be used. A
   confirmation prompt appears before the keypair is deactivated. The main access
@@ -241,7 +235,7 @@ deleted. To prevent accidental deletion, you must type **Permanently Delete**
 into the confirmation field before the delete is allowed.
 :::
 
-![=548px](../images/keypair_delete_confirm.png)
+![=548px](../images/keypair_delete_confirm.webp)
 
 <a id="user-ssh-keypair-management"></a>
 
@@ -250,37 +244,22 @@ into the confirmation field before the delete is allowed.
 When using the WebUI app, you can create SSH/SFTP connections directly to a
 compute session. Once you sign up for Backend.AI, a public keypair is
 provided. If you click the button on the right of the SSH Keypair Management
-section, the following dialog appears. The existing SSH public key is shown
-under the **Current public key** label; click the copy button next to the
-label to copy it. You can update the SSH keypair by clicking the `Generate`
-button at the bottom of the dialog. SSH public/private keys are randomly
-generated and stored as user information. Please note that the secret key
-cannot be checked again unless it is saved manually immediately after
-creation.
+section, the following dialog appears. The **Public Key** field shows the SSH
+public key currently registered, and you can edit it directly.
 
-![=528px](../images/ssh_keypair_dialog.png)
+![=520px](../images/ssh_keypair_dialog.webp)
 
 :::note
 Backend.AI uses SSH keypair based on OpenSSH. On Windows, you may need to convert
 this into a PPK key.
 :::
 
-Backend.AI WebUI supports adding your own SSH keypair to provide flexibility
-such as accessing a private repository. To add your own SSH keypair, click the
-`Enter Manually` button. You will then see two text areas labeled **Public Key**
-and **Private Key**.
-
-![=528px](../images/add_ssh_keypair_manually_dialog.png)
-
-Enter the keys and click the `Save` button. When the keypair is registered
-successfully, the message *"SSH Keypair has been successfully registered."* is
-displayed, the dialog closes, and you can access your Backend.AI session using
-your own key. If the server rejects the keypair -- for example when a key is
-malformed or the public and private keys do not match -- the dialog stays open
-and shows the error message returned by the server, so you can correct the
-keys and save again.
-
-![=528px](../images/ssh_keypair_dialog_after.png)
+To change the key, enter your own SSH public key in the **Public Key** field and
+click the `Save` button. When the key is registered successfully, the message
+*"SSH Keypair has been successfully registered."* is displayed and the dialog
+closes. If the server rejects the key, the dialog stays open and shows the
+error message returned by the server, so you can correct the key and save
+again.
 
 ### Max concurrent file upload limit
 
@@ -292,7 +271,7 @@ File Explorer. You can select a value between 2 and 5. The default value is 2.
 If you want to execute a one-time script just after your compute session
 starts, write down the contents here.
 
-![](../images/edit_bootstrap_script.png)
+![](../images/edit_bootstrap_script.webp)
 
 :::note
 The compute session will remain in the `PREPARING` status until the bootstrap
@@ -318,7 +297,7 @@ dialog, or open the arrow next to it and select `Save Without Close` to save
 while keeping the dialog open. The buttons on the left of the dialog delete the
 script or reset your unsaved changes.
 
-![](../images/edit_user_config_script.png)
+![](../images/edit_user_config_script.webp)
 
 <a id="experimental-features"></a>
 
@@ -327,22 +306,15 @@ script or reset your unsaved changes.
 Access new experimental features early -- these may change or be removed in
 future updates. Each feature is turned on with its **Enabled** checkbox.
 
-![](../images/experimental_features.png)
-<!-- TODO: Recapture without the removed "Command palette" row (#10546) -->
+![](../images/experimental_features.webp)
 
 - **AI Agents**: Enable the AI Agents feature, which provides agent-based AI
   capabilities within the WebUI. When turned on, AI agent functionality becomes
   available for use in your sessions.
-- **Custom dashboard panels**: Lets you add your own custom panels to the
-  Dashboard page, each showing a data source you choose, narrowed by a
-  condition you define. The panels appear only while this feature is enabled;
-  turning it off later hides them without deleting them, and turning it back
-  on restores them exactly as they were. See
-  [Custom Panels](#custom-panels) for how to add and manage them.
 - **Import from Hugging Face**: Adds an **Import Hugging Face Model** tab to the
-  **Start From URL** dialog on the Start page, so you can import a model from
-  Hugging Face directly into a model folder. The tab appears only when model
-  deployment is also available in your installation.
+  dialog opened by the Dashboard's **Start From URL** card, so you can import a
+  model from Hugging Face directly into a model folder. The tab appears only
+  when model deployment is also available in your installation.
 - **Session resource grid view**: Adds a **View mode** toggle -- **Table** or
   **Grid** -- above the session list on the Sessions page, on the Admin
   Session page, and on the **Sessions** tab of the **Agent Info** drawer on
@@ -350,6 +322,14 @@ future updates. Each feature is turned on with its **Enabled** checkbox.
   colored by the session's live resource utilization. The toggle appears only
   while this feature is enabled; for the grid's own controls, see
   [Session List View](#session-list-view-and-refresh).
+- **WebUI Assistant**: Adds a chat panel button to the top bar that guides you
+  through using the WebUI, based on this user manual. The first time you open
+  the panel, you connect it to a chat model deployment or to an
+  OpenAI-compatible endpoint. The chat assistant goes beyond guidance and can
+  act on the WebUI directly. It opens the page you ask for and fills in the
+  session launcher in advance so that you can check it before launching. When
+  it proposes a dashboard layout, it first previews it on the board before
+  anything is actually applied.
 
 <a id="logs-tab"></a>
 
@@ -360,7 +340,7 @@ this category to find out more about errors that occurred.
 You can search and filter error logs, refresh the list, and clear all logs by
 clicking the **Clear Logs** button at the top right.
 
-![](../images/user_log.png)
+![](../images/user_log.webp)
 
 :::note
 If you only have one page logged in, clicking the **Refresh** button may not
@@ -374,7 +354,7 @@ If you want to hide or show certain columns, click the gear icon at the bottom
 right of the table. A dialog will appear where you can select the columns you
 want to see.
 
-![=420px](../images/logs_table_setting.png)
+![=420px](../images/logs_table_setting.webp)
 
 <a id="login-sessions-tab"></a>
 
@@ -385,7 +365,7 @@ account â€” one entry for every place where you are signed in to Backend.AI. Use
 it to review where your account is in use and to sign out a session you no
 longer need.
 
-![](../images/login_sessions_tab.png)
+![](../images/login_sessions_tab.webp)
 
 The table includes the following columns:
 
@@ -435,7 +415,7 @@ The Login History category shows the login attempts recorded for your account â€
 successful sign-ins, failed attempts, and login session events such as logout or
 expiry. This category is read-only; there are no actions on the rows.
 
-![](../images/login_history_tab.png)
+![](../images/login_history_tab.webp)
 
 The table includes the following columns:
 

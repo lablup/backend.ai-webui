@@ -3,7 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { UserDropdownMenuQuery } from '../__generated__/UserDropdownMenuQuery.graphql';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
+import { maskUserIdentity } from '../helper';
+import { useWebUINavigate } from '../hooks';
 import {
   useCurrentUserInfo,
   useCurrentUserRole,
@@ -14,14 +15,14 @@ import { useEffectiveAdminRole } from '../hooks/useCurrentUserProjectRoles';
 import { useOpenHelp } from '../hooks/useHelpURL';
 import { useActiveProjectName, useRouteScope } from '../hooks/useRouteScope';
 import { useThemeMode } from '../hooks/useThemeMode';
+import { useUserSettingsModal } from '../hooks/useUserSettingsModal';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import {
   getPathFromMenuKey,
   useWebUIMenuItems,
 } from '../hooks/useWebUIMenuItems';
 import AboutBackendAIModal from './AboutBackendAIModal';
-import AdminViewSwitchTour from './AdminViewSwitchTour';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
-import { useUserSettingsModal } from './UserSettingsModalOpener';
+import { preloadUserSettingsModal } from './lazyUserSettingsModal';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -29,6 +30,7 @@ import {
 import {
   BAIUnmountAfterClose,
   filterOutEmpty,
+  lazyWithPreload,
   useFetchKey,
   useToggle,
   useBAIBreakpoint,
@@ -49,15 +51,9 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import React, { CSSProperties, Suspense, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-
-// The download page's code view pulls shiki; load it when the modal opens.
-const DownloadModal = React.lazy(() => import('./DownloadModal'));
-
-const UserProfileSettingModal = React.lazy(
-  () => import('./UserProfileSettingModal'),
-);
 
 // PILOT-DECISION: antd `Dropdown menu={{items}} trigger={['click']}` →
 // Astryx `DropdownMenu items` (MAPPING §3.7 — the `menu={{items}}` branch;
@@ -72,6 +68,18 @@ const UserProfileSettingModal = React.lazy(
 // (`getByText('My Account')`, `getByText('Log Out')`) and only anchors on
 // `user-dropdown-button`, which rides on `DropdownMenu`'s own `data-testid`
 // prop — see the call site for why it cannot go inside `button`.
+// Overlays load on first open; the tour only for superadmins.
+const AdminViewSwitchTour = React.lazy(() => import('./AdminViewSwitchTour'));
+const DownloadModal = React.lazy(() => import('./DownloadModal'));
+const [UserProfileSettingModal, preloadUserProfileSettingModal] =
+  lazyWithPreload(() => import('./UserProfileSettingModal'));
+// The menu's two modals, fetched when the menu is about to open, so a click
+// on their item finds them loaded.
+const preloadMenuModals = () => {
+  preloadUserProfileSettingModal().catch(() => {});
+  preloadUserSettingsModal().catch(() => {});
+};
+
 const UserDropdownMenu: React.FC<{
   style?: CSSProperties;
   /** Adds the theme toggle and help, which the header hides on mobile. */
@@ -83,7 +91,7 @@ const UserDropdownMenu: React.FC<{
   const screens = useBAIBreakpoint();
   const { isDarkMode, setThemeMode } = useThemeMode();
   const openHelp = useOpenHelp();
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [isOpenUserSettingModal, { set: setIsOpenUserSettingModal }] =
     useToggle(false);
@@ -102,9 +110,7 @@ const UserDropdownMenu: React.FC<{
   // A project admin's admin menu is project-scoped; the sider's Project
   // Settings item serves it, so this entry is for system admins only.
   const systemAdminMenuItem =
-    effectiveAdminRole === 'superadmin' || effectiveAdminRole === 'domainAdmin'
-      ? firstAvailableAdminMenuItem
-      : null;
+    effectiveAdminRole === 'superadmin' ? firstAvailableAdminMenuItem : null;
 
   // The settings surface is a modal over the current page, not a route.
   const { open: openUserSettings } = useUserSettingsModal();
@@ -121,7 +127,7 @@ const UserDropdownMenu: React.FC<{
             basicInfo {
               fullName
             }
-            ...UserProfileSettingModalFragment
+            ...UserProfileSettingModalBodyFragment
           }
           myClientIp {
             clientIp
@@ -139,10 +145,13 @@ const UserDropdownMenu: React.FC<{
 
   const currentClientIp = myClientIp?.clientIp;
 
-  const displayName =
+  const shown = (value: string) =>
+    loginConfig.maskUserInfo ? maskUserIdentity(value) : value;
+  const displayName = shown(
     _.trim(user?.basicInfo?.fullName ?? '').length > 0
       ? (user?.basicInfo?.fullName ?? '')
-      : userInfo.email;
+      : userInfo.email,
+  );
 
   // The three leading rows (name / email / role) are read-only identity
   // display; antd expressed that with `disabled` + a `cursor: default` style
@@ -155,7 +164,7 @@ const UserDropdownMenu: React.FC<{
       isDisabled: true,
     },
     {
-      label: userInfo.email,
+      label: shown(userInfo.email),
       icon: <Mail size="1em" />,
       isDisabled: true,
     },
@@ -177,7 +186,11 @@ const UserDropdownMenu: React.FC<{
             icon: <ArrowLeftRight size="1em" />,
             onClick: () => {
               webuiNavigate(
-                getPathFromMenuKey(systemAdminMenuItem.key, activeProjectName),
+                systemAdminMenuItem.to ??
+                  getPathFromMenuKey(
+                    systemAdminMenuItem.key,
+                    activeProjectName,
+                  ),
               );
             },
           }),
@@ -210,13 +223,14 @@ const UserDropdownMenu: React.FC<{
       icon: isDarkMode ? <Sun size="1em" /> : <Moon size="1em" />,
       onClick: () => setThemeMode(isDarkMode ? 'light' : 'dark'),
     },
-    includesHeaderActions && {
-      label: t('webui.menu.Help'),
-      icon: <CircleHelp size="1em" />,
-      onClick: openHelp,
-    },
-    (baiClient._config.allowAppDownloadPanel ||
-      baiClient._config.allowCLIDownloadPanel) && {
+    includesHeaderActions &&
+      openHelp && {
+        label: t('webui.menu.Help'),
+        icon: <CircleHelp size="1em" />,
+        onClick: openHelp,
+      },
+    (loginConfig.allowAppDownloadPanel ||
+      loginConfig.allowCLIDownloadPanel) && {
       label: t('summary.Downloads'),
       icon: <Download size="1em" />,
       onClick: () => toggleDownloadModal(),
@@ -302,17 +316,25 @@ const UserDropdownMenu: React.FC<{
           isIconOnly: !screens.xl,
           label: _.truncate(displayName, { length: 30 }),
           style,
+          onPointerEnter: preloadMenuModals,
+          onFocus: preloadMenuModals,
         }}
         items={items}
+        onOpenChange={(isOpen) => {
+          if (isOpen) preloadMenuModals();
+        }}
       />
       {/* The overlays are page-level surfaces but still DOM descendants of the
           band row, which sets an inherited `color` for its own content;
           `display: contents` + `--color-text-primary` re-establishes the page
           text colour without adding a layout box. */}
       <div style={{ display: 'contents', color: 'var(--color-text-primary)' }}>
-        <ErrorBoundaryWithNullFallback>
-          <AdminViewSwitchTour />
-          <Suspense>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
+          <Suspense fallback={null}>
+            {effectiveAdminRole === 'superadmin' && <AdminViewSwitchTour />}
             {isOpenUserSettingModal && (
               <BAIUnmountAfterClose>
                 <UserProfileSettingModal
@@ -331,22 +353,20 @@ const UserDropdownMenu: React.FC<{
                 />
               </BAIUnmountAfterClose>
             )}
-          </Suspense>
-          <Suspense fallback={null}>
             <BAIUnmountAfterClose>
               <DownloadModal
                 open={isDownloadModalOpen}
                 onRequestClose={() => toggleDownloadModal()}
               />
             </BAIUnmountAfterClose>
+            <BAIUnmountAfterClose>
+              <AboutBackendAIModal
+                open={isOpenAboutBAIModal}
+                onRequestClose={toggleAboutBAIModal}
+              />
+            </BAIUnmountAfterClose>
           </Suspense>
-          <BAIUnmountAfterClose>
-            <AboutBackendAIModal
-              open={isOpenAboutBAIModal}
-              onRequestClose={toggleAboutBAIModal}
-            />
-          </BAIUnmountAfterClose>
-        </ErrorBoundaryWithNullFallback>
+        </ErrorBoundary>
       </div>
     </>
   );

@@ -5,8 +5,8 @@
 import { addNumberWithUnits } from '../helper';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { usePainKiller } from '../hooks/usePainKiller';
-import { useStartSession } from '../hooks/useStartSession';
-import type { SessionResources } from '../pages/SessionLauncherPage';
+import { useSessionCreationNotification } from '../hooks/useStartSession';
+import type { SessionResources } from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { ProjectContextOrNull } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
 import { EnvironmentImage } from './ImageList';
@@ -32,39 +32,8 @@ interface ImageInstallModalInterface extends BAIModalProps {
   setInstallingImages: Dispatch<SetStateAction<string[]>>;
 }
 
-/**
- * Installing an image is NOT "installing into a project". It enqueues a
- * throwaway batch session whose only job is to pull the image
- * (`startupCommand: 'echo "Image is installed"'`, `enqueueOnly: true`). The
- * pull happens on the AGENT the scheduler binds that kernel to
- * (`sokovan/scheduler/launcher/launcher.py` -> agent RPC `check_and_pull`), and
- * the project never reaches agent-selection code at all.
- *
- * So the two axes this modal asks for differ in kind:
- *
- * - **Resource group** - the axis that actually decides WHERE the image lands,
- *   because it decides which agents the kernel can be bound to. This used to be
- *   hardcoded to `'default'`, which made the real target invisible and
- *   hard-failed with `InvalidAPIParameters: Scaling group 'default' is not
- *   accessible` on any deployment with no reachable group by that name.
- * - **Project** - a permission gate on which resource groups are reachable,
- *   plus the session's owner / accounting bucket.
- *
- * Both are explicit, required choices with no silent default: the point of
- * FR-3415 is that an operator-visible action never resolves its target from
- * something the operator cannot see.
- *
- * This modal deliberately does NOT inherit the image list's project filter.
- * The list filter answers "which images am I looking at"; this modal answers
- * "where does the install session run". Coupling them would make the user
- * change a *filter* in order to enable an *action*.
- *
- * The caller is responsible for wrapping this component in
- * `BAIUnmountAfterClose` (see `ImageList.tsx`) - that is what resets the
- * project / resource-group state on every fresh open (by fully unmounting
- * this component between opens) while still letting the modal play its close
- * animation instead of vanishing instantly.
- */
+// Project and resource group are explicit choices with no default and are not
+// inherited from the list's project filter (FR-3415, ADR 0001).
 const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
   onRequestClose,
   selectedRows,
@@ -75,10 +44,8 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
 
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-  const { upsertSessionNotification } = useStartSession();
+  const { upsertSessionNotification } = useSessionCreationNotification();
   const painKiller = usePainKiller();
-  // antd List `pagination` -> standalone Astryx Pagination (MAPPING.md §4
-  // List: built-in pagination has no destination); page size 5 as before.
   const [listPage, setListPage] = useState(1);
   const LIST_PAGE_SIZE = 5;
 
@@ -87,11 +54,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
   const [chosenResourceGroup, setChosenResourceGroup] = useState<
     string | undefined
   >(undefined);
-  // Tracks the in-flight install request. While true, the OK button shows a
-  // loading state (`confirmLoading`) and the modal refuses to be dismissed
-  // (`closable`/`cancelButtonProps`) so it can't vanish before the requests
-  // settle.
-  const [isInstalling, setIsInstalling] = useState(false);
 
   const mapImages = () => {
     let hasInstalledImage = false;
@@ -108,10 +70,8 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
 
   const handleClick = async () => {
     if (!chosenProject || !chosenResourceGroup) return;
-    const installProjectName = chosenProject.name;
     const installResourceGroup = chosenResourceGroup;
 
-    setIsInstalling(true);
     try {
       const installPromises = imagesToInstall.map(async (image, index) => {
         const imageName = `${image?.registry}/${image?.namespace}:${image?.tag}`;
@@ -136,8 +96,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           ) ?? '320m'; // 320m = 256m + 64m
 
         const imageResource: SessionResources = {
-          group_name: installProjectName,
-          domain: baiClient._config.domainName,
+          project_id: chosenProject.id,
           type: 'batch',
           cluster_mode: 'single-node',
           cluster_size: 1,
@@ -157,8 +116,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
             resource_opts: {
               shmem,
             },
-            // The agent that pulls the image is picked from this resource
-            // group's agents - never a hardcoded `'default'`.
             scaling_group: installResourceGroup,
           },
         };
@@ -191,11 +148,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           };
         }
 
-        // A stable prefix marks this as an install session at a glance; the
-        // per-image index + random suffix keeps N images installed in one
-        // action from colliding. Deliberately does NOT embed the image name -
-        // that's already visible on the image list, and image names are long
-        // and contain characters (`/`, `:`) that session names can't hold.
+        // Image names contain `/` and `:`, which session names cannot hold.
         const installSessionName = `install-image-${generateRandomString(8)}-${index}`;
 
         try {
@@ -211,11 +164,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
             session: {
               sessionId: result?.sessionId,
               sessionName: installSessionName,
-              // The install endpoint's response carries no service-port info
-              // (it's a throwaway batch session with no exposed app) -
-              // `upsertSessionNotification` only reads `.sessionId`, so an
-              // empty array satisfies its declared contract without inventing
-              // data.
               servicePorts: [],
             },
           };
@@ -234,9 +182,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
         }
       });
 
-      // `Promise.allSettled` never rejects, so every install outcome - success
-      // or failure - is accounted for here; one image's failure can never
-      // strand the modal open waiting on a promise that never resolves.
       const results = await Promise.allSettled(installPromises);
       const succeeded = results.filter(
         (
@@ -254,26 +199,15 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
       setInstallingImages(succeeded.map((result) => result.value.imageId));
 
       if (succeeded.length > 0) {
-        // Standard session-creation notification (FR-3415): each installed
-        // image gets its own persistent notification carrying the actual
-        // session node, replacing the old 2-second toast that tracked
-        // nothing. One failure among several installs must not suppress the
-        // others' notifications, hence building this from `succeeded` rather
-        // than short-circuiting on the first rejection.
         const successCreations: Parameters<
           typeof upsertSessionNotification
         >[0] = succeeded.map((result) => ({
           status: 'fulfilled',
           value: result.value.session,
         }));
-        // Awaited (it is a quick Relay fetch) so the notifications are
-        // already on screen by the time the modal closes below.
         await upsertSessionNotification(successCreations);
       }
     } finally {
-      // Always clear the in-flight flag and close - including when every
-      // install failed - so the modal can never get stuck open.
-      setIsInstalling(false);
       onRequestClose();
     }
   };
@@ -282,17 +216,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
     <BAIModal
       {...modalProps}
       maskClosable={false}
-      // While a request is in flight, remove every dismissal affordance so
-      // the modal can't be closed out from under it: no close icon, and the
-      // Cancel button is disabled. `onCancel` also short-circuits so a
-      // keyboard Esc can't sneak a close through either.
-      closable={!isInstalling}
-      cancelButtonProps={{ disabled: isInstalling }}
-      confirmLoading={isInstalling}
-      onCancel={() => {
-        if (isInstalling) return;
-        onRequestClose();
-      }}
+      onCancel={() => onRequestClose()}
       title={t('environment.CheckImageInstallation')}
       okText={t('environment.Install')}
       okButtonProps={{ disabled: !canInstall }}
@@ -301,26 +225,16 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
       <BAIFlex direction="column" gap="md" align="start">
         {hasInstalledImage ? t('environment.InstalledImagesAreExcluded') : null}
         <Text>{t('environment.DescInstallRunsSession')}</Text>
-        {/* Both selectors are unconditional: the image list's project filter
-            says which images are on screen, not where the install session
-            runs. */}
         <div style={{ width: '100%' }}>
           <BAIFormItem
             label={t('environment.InstallSessionProject')}
             tooltip={t('environment.InstallSessionProjectTooltip')}
             required
           >
-            {/* The Suspense boundary swallows BAIFormItem's injected props, so
-                the values are held in local state instead of the form. */}
+            {/* Suspense swallows BAIFormItem's injected props; values live in local state. */}
             <Suspense fallback={<BAISkeleton variant="input" />}>
-              {/* Deliberately NOT `ProjectSelectForAdminPage`: without
-                  `disableDefaultFilter` this lists MEMBER projects only
-                  (`ProjectSelect.tsx`). The manager would let a superadmin or
-                  domain admin spawn in any active project of the domain
-                  (`manager/utils.py` `query_userinfo`), but the session is
-                  created as the admin's OWN session and the session list is
-                  project-scoped - a project they do not belong to would
-                  produce a session they can neither see nor clean up. */}
+              {/* Member projects only: a session in a non-member project could
+                  not be seen or cleaned up by the admin who owns it. */}
               <ProjectSelect
                 data-testid="image-install-project-select"
                 domain={baiClient._config.domainName}
@@ -334,9 +248,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
                         }
                       : null,
                   );
-                  // Resource groups are reachable per project, so a group
-                  // picked for the previous project may not be reachable from
-                  // the new one. Drop it and make the operator choose again.
+                  // Resource groups are reachable per project.
                   setChosenResourceGroup(undefined);
                 }}
               />
@@ -349,14 +261,12 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
             style={{ marginBottom: 0 }}
           >
             <Suspense fallback={<BAISkeleton variant="input" />}>
-              {/* Project-scoped, so it can only offer groups that pass the
-                  manager's `query_allowed_sgroups` check. `autoSelectDefault`
-                  is deliberately OFF - silently picking `default` would
-                  reintroduce the very invisible choice this change removes. */}
+              {/* No autoSelectDefault: the target must be an explicit choice (FR-3415). */}
               <BAIProjectResourceGroupSelect
                 key={chosenProject?.id ?? 'no-project'}
                 data-testid="image-install-resource-group-select"
                 projectName={chosenProject?.name ?? ''}
+                projectId={chosenProject?.id}
                 disabled={!chosenProject}
                 value={chosenResourceGroup}
                 onChange={(value) => setChosenResourceGroup(value)}
@@ -388,9 +298,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
                   ))}
                 </List>
                 {imageNames.length > LIST_PAGE_SIZE ? (
-                  // PILOT-DECISION: antd's `showTotal` ("Total N items")
-                  // becomes Pagination variant="count" (x-y of N) —
-                  // equivalent information, Astryx's own phrasing.
                   <Pagination
                     page={listPage}
                     onChange={setListPage}

@@ -5,7 +5,6 @@
 import { ModelCardDrawerFragment$key } from '../__generated__/ModelCardDrawerFragment.graphql';
 import { ModelCardDrawerQuery } from '../__generated__/ModelCardDrawerQuery.graphql';
 import { useBackendAIImageMetaData } from '../hooks';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ModelBrandIcon from './ModelBrandIcon';
 import ModelCardDeployModal from './ModelCardDeployModal';
@@ -19,19 +18,21 @@ import { Token } from '@lablup/ui-common/Token';
 import {
   BAICard,
   BAIDrawer,
+  BAIEntityLabelTargetCell,
   BAISkeleton,
   BAIFlex,
   BAILink,
   BAIMetadataList,
   BAIResourceNumberWithIcon,
   BAIUnmountAfterClose,
-  toLocalId,
+  useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Landmark, File } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import React, { Suspense, useDeferredValue, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -55,6 +56,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   const [imageMetaData] = useBackendAIImageMetaData();
   const { generateFolderPath } = useFolderExplorerOpener();
   const [deployModalOpen, setDeployModalOpen] = useState(false);
+  const isLabelable = useIsLabelableEntityType('model_card');
 
   // Defer `open` so the lazy query only fires once the drawer has actually
   // committed to opening. `loading={deferredOpen !== open}` then lets the
@@ -90,6 +92,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
     graphql`
       fragment ModelCardDrawerFragment on ModelCardV2 {
         id
+        entityId
         name
         metadata {
           title
@@ -112,6 +115,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
         updatedAt
         vfolder {
           id
+          entityId
           metadata {
             name
           }
@@ -262,7 +266,10 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     </MetadataListItem>
                     <MetadataListItem label={t('modelStore.ModelFolder')}>
                       {modelCard.vfolder?.id ? (
-                        <ErrorBoundaryWithNullFallback>
+                        <ErrorBoundary
+                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                          fallback={null}
+                        >
                           <Suspense
                             fallback={
                               <BAISkeleton variant="input" size="small" />
@@ -271,7 +278,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                             <BAILink
                               type="hover"
                               to={generateFolderPath(
-                                toLocalId(modelCard.vfolder.id),
+                                modelCard.vfolder.entityId,
                               )}
                             >
                               <BAIFlex gap="xs" align="center">
@@ -282,7 +289,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                               </BAIFlex>
                             </BAILink>
                           </Suspense>
-                        </ErrorBoundaryWithNullFallback>
+                        </ErrorBoundary>
                       ) : (
                         '-'
                       )}
@@ -301,6 +308,15 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                           </BAIFlex>
                         </MetadataListItem>
                       )}
+                    {isLabelable && (
+                      <MetadataListItem label={t('entityLabel.Labels')}>
+                        <BAIEntityLabelTargetCell
+                          entityType="model_card"
+                          entityId={modelCard.entityId}
+                          name={modelCard.name ?? undefined}
+                        />
+                      </MetadataListItem>
+                    )}
                   </BAIMetadataList>
                 </BAICard>
 

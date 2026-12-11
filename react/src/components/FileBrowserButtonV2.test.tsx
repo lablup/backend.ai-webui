@@ -104,7 +104,7 @@ vi.mock('../hooks/useRouteScope', async (importOriginal) => {
 });
 
 // Decoy ambient project: the button must never target it. If it did, the
-// `group_name` assertion below would surface `ambient-project-name`.
+// `project_id` assertion below would surface `ambient-project-id`.
 vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useCurrentProject')>();
@@ -242,7 +242,8 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     const launchButton = await screen.findByRole('button', {
       name: /ExecuteFileBrowser/,
     });
-    expect(launchButton).toBeDisabled();
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(launchButton).not.toHaveAttribute('aria-busy');
 
     // The reason is the page-provided tooltip — the component itself never
     // knows why the project is absent.
@@ -265,7 +266,9 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     const launchButton = await screen.findByRole('button', {
       name: /ExecuteFileBrowser/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // The storage-host permission lookup is keyed to the passed project id,
     // never the ambient decoy.
@@ -281,6 +284,7 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     await waitFor(() => expect(mockCreateIfNotExists).toHaveBeenCalled());
     const resources = mockCreateIfNotExists.mock.calls[0][2];
     // The session is created in exactly the passed project.
-    expect(resources.group_name).toBe('passed-project-name');
+    expect(resources.project_id).toBe('passed-project-id');
+    expect(resources).not.toHaveProperty('group_name');
   });
 });

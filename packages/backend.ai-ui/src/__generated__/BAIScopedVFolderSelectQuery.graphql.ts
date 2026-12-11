@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fbd913fd714c9e38ad6ba9d6d70df19d>>
+ * @generated SignedSource<<4a61439aea803120c93ca9836093ceeb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,8 +9,10 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type MountPermission = "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
+export type VFolderAutoMountScopeType = "PROJECT" | "USER" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type VFolderOperationStatus = "CLONING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
+export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 export type VFolderScope = {
   domain?: ReadonlyArray<UUIDScope> | null | undefined;
@@ -24,6 +26,7 @@ export type VFolderFilter = {
   AND?: ReadonlyArray<VFolderFilter> | null | undefined;
   NOT?: ReadonlyArray<VFolderFilter> | null | undefined;
   OR?: ReadonlyArray<VFolderFilter> | null | undefined;
+  autoMounts?: VFolderAutoMountNestedFilter | null | undefined;
   cloneable?: boolean | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
@@ -85,6 +88,7 @@ export type EntityLabelFilter = {
   OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
@@ -93,6 +97,45 @@ export type UUIDFilter = {
   in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type VFolderAutoMountNestedFilter = {
+  every?: VFolderAutoMountFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: VFolderAutoMountFilter | null | undefined;
+  some?: VFolderAutoMountFilter | null | undefined;
+};
+export type VFolderAutoMountFilter = {
+  AND?: ReadonlyArray<VFolderAutoMountFilter> | null | undefined;
+  NOT?: ReadonlyArray<VFolderAutoMountFilter> | null | undefined;
+  OR?: ReadonlyArray<VFolderAutoMountFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deletedAt?: NullableDateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  mountDestination?: StringFilter | null | undefined;
+  mountPermission?: VFolderAutoMountPermissionFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
+  scopeType?: VFolderAutoMountScopeTypeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  vfolderId?: UUIDFilter | null | undefined;
+};
+export type VFolderAutoMountScopeTypeFilter = {
+  equals?: VFolderAutoMountScopeType | null | undefined;
+  in?: ReadonlyArray<VFolderAutoMountScopeType> | null | undefined;
+  notEquals?: VFolderAutoMountScopeType | null | undefined;
+  notIn?: ReadonlyArray<VFolderAutoMountScopeType> | null | undefined;
+};
+export type VFolderAutoMountPermissionFilter = {
+  equals?: MountPermission | null | undefined;
+  in?: ReadonlyArray<MountPermission> | null | undefined;
+  notEquals?: MountPermission | null | undefined;
+  notIn?: ReadonlyArray<MountPermission> | null | undefined;
+};
+export type NullableDateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  isNull?: boolean | null | undefined;
+  notEquals?: string | null | undefined;
 };
 export type BAIScopedVFolderSelectQuery$variables = {
   filter?: VFolderFilter | null | undefined;
@@ -105,9 +148,6 @@ export type BAIScopedVFolderSelectQuery$data = {
     readonly count: number;
     readonly edges: ReadonlyArray<{
       readonly node: {
-        readonly accessControl: {
-          readonly permission: VFolderMountPermission;
-        };
         readonly entityId: string;
         readonly host: string;
         readonly metadata: {
@@ -115,6 +155,7 @@ export type BAIScopedVFolderSelectQuery$data = {
           readonly name: string;
           readonly usageMode: VFolderUsageMode;
         };
+        readonly mountPermission: VFolderMountPermission | null | undefined;
         readonly ownership: {
           readonly creatorEmail: string | null | undefined;
         };
@@ -236,19 +277,8 @@ v8 = {
 v9 = {
   "alias": null,
   "args": null,
-  "concreteType": "VFolderAccessControlInfo",
-  "kind": "LinkedField",
-  "name": "accessControl",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "permission",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "mountPermission",
   "storageKey": null
 },
 v10 = {
@@ -384,16 +414,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f8503b094ad7ec0fa9b12716124861dc",
+    "cacheID": "735e95dd01123f4a67a1aeb1fe48837c",
     "id": null,
     "metadata": {},
     "name": "BAIScopedVFolderSelectQuery",
     "operationKind": "query",
-    "text": "query BAIScopedVFolderSelectQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: CREATED_AT, direction: DESC}]) {\n    count\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n          usageMode\n          createdAt\n        }\n        accessControl {\n          permission\n        }\n        ownership {\n          creatorEmail\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedVFolderSelectQuery(\n  $scope: VFolderScope!\n  $filter: VFolderFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: CREATED_AT, direction: DESC}]) {\n    count\n    edges {\n      node {\n        entityId\n        host\n        metadata {\n          name\n          usageMode\n          createdAt\n        }\n        mountPermission\n        ownership {\n          creatorEmail\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8175ce72d83449756845852dfc7fe0f0";
+(node as any).hash = "fc97a8ae18ba3cea57ac40b59b4c77bc";
 
 export default node;

@@ -1,5 +1,5 @@
 ---
-applyTo: "react/**/*.tsx,react/**/*.ts"
+applyTo: "react/**/*.tsx,react/**/*.ts,packages/backend.ai-ui/src/**/*.tsx,packages/backend.ai-ui/src/**/*.ts"
 ---
 
 # React Guidelines for Backend.AI WebUI
@@ -10,7 +10,7 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
 
 ## React Compiler — `'use memo'`
 
-- `babel-plugin-react-compiler` runs in **annotation mode**: memoization happens only in
+- The React Compiler (Oxc, through `@vitejs/plugin-react`) runs in **annotation mode**: memoization happens only in
   function bodies that start with `'use memo'`.
 - Add `'use memo'` as the **first statement of every component body and every custom hook
   body** (function bodies, not files). Never remove, rename, or backtick an existing one.
@@ -46,6 +46,7 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
   tokens cannot express goes in a **co-located `.css` file** the component imports, written
   with `var(--…)` Astryx custom properties. No raw hex / px.
 - Use `BAIFlex` for layout (`direction="row" | "column"`, `gap`), not a hand-rolled flex div.
+- Draw icons with `lucide-react` (`size="1em"`) and keyboard keys with `Kbd` / `BAIText keyboard`, never a symbol character such as `⏎ ✓ ⚠ ⌘` the text fonts do not cover (`.claude/rules/icons-not-font-glyphs.md`).
 
 ### Shims — same call shape, different import
 
@@ -54,16 +55,19 @@ form engine (`@lablup/ui-common/Form` via the `form-engine` alias). Adjust
 the `../` depth to the file; the same specifiers exist on both sides of the workspace
 (`react/src/*` re-exports the implementation in `packages/backend.ai-ui/src/*`).
 
-| Was | Now (host `react/src/**` and BUI `packages/backend.ai-ui/src/**`) |
-|---|---|
-| `import { App } from 'antd'` | `import { App } from '../app-shim'` |
-| `import { Form } from 'antd'` | `import { Form } from '../form-engine'` |
+| Was                           | Now (host `react/src/**` and BUI `packages/backend.ai-ui/src/**`) |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `import { App } from 'antd'`  | `import { App } from '../app-shim'`                               |
+| `import { Form } from 'antd'` | `import { Form } from '../form-engine'`                           |
 
 - `App.useApp()` gives `{ message, modal }` with antd's exact call shape — `modal.confirm()`
   for throwaway confirmations, `message.*` for toasts. There is **no `notification`** on the
   shim; long-running notifications are the Jotai store in
-  `react/src/hooks/useBAINotification.tsx`. `<BAIAppProvider>` is mounted once in
-  `DefaultProviders`.
+  `react/src/hooks/useBAINotification.tsx`. The root `<BAIApp>` is mounted in
+  `DefaultProviders`; a nested `<BAIApp>` renders the `modal` dialogs opened inside it, so
+  they keep that region's theme. `MainLayout` nests one inside the shell theme in every
+  scope (so switching consoles does not remount the shell) and one inside the admin body
+  theme.
 - The antd `theme.useToken()` has no shim any more (FR-3605): read a token with
   `useTheme().token('--color-text-secondary')` from `@lablup/ui-common/theme`, or better,
   write `'var(--color-text-secondary)'` straight into the style. Use tokens, never
@@ -92,6 +96,12 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
   comments follow `.claude/rules/comment-density.md`: only what the code cannot say, ≤2
   lines by default, with the reasoning in the commit body and the PR instead.
 
+## Forms (ADR 0040)
+
+- Reach a form through `<Form ref={formRef}>` by default; keep `Form.useForm()` only when the
+  instance is read during render outside the `<Form>` or the input must survive a brief
+  unmount. Full rule: `.claude/rules/form-store-ownership.md`.
+
 ## Relay
 
 - **Architecture**: split the query orchestrator (`useLazyLoadQuery`, owns fetch policy and
@@ -105,6 +115,20 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 - Export the "one row" type so consumers don't re-derive it:
   `export type UserNodeInList = NonNullable<BAIUserNodesFragment$data[number]>;`
 - Pagination argument modes are mutually exclusive — see `.claude/rules/graphql-pagination.md`.
+- **Local ids**: when a type exposes `entityId` (or `fieldId` when it has no `entityId`),
+  select it and use it for values, filters, mutation inputs and React keys. Do not add new
+  `toLocalId(node.id)`, `row_id` or nested `{ id }` decoding for such a type (#10494).
+  A type with neither field keeps the existing approach.
+- **Bulk mutations**: a `partialBulk*` mutation reports each item. Select the success
+  list's ids and the failure list with its id and `message` (the field names differ per
+  payload: read the schema, do not assume `successes`/`failed { id }`). All succeeded →
+  `message.success`. Some failed → `message.error` with the count, keep the failed items
+  selected for a retry, and list them in `BAIBulkErrorModal`. The request itself rejected →
+  list every requested item as failed in the same modal. An `atomicBulk*` mutation succeeds
+  or fails as a whole: one success path, one error path (`onCompleted` errors and a null
+  payload, `onError`), no per-item UI. After any success, refetch when list membership
+  changed (see the `relay-mutation-store-updates` skill). References:
+  `RoleAssignmentTab.tsx` (partial), `FairShareWeightSettingModal.tsx` (atomic).
 - `@since` / `@sinceMultiple` / `@deprecatedSince` / `@deprecatedSinceMultiple` /
   `@skipOnClient` in `graphql` tags are
   **client-side** directives defined in `data/client-directives.graphql` and stripped at
@@ -116,13 +140,13 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 
 ## Naming
 
-| Kind | Convention |
-|---|---|
-| Shared component under `packages/backend.ai-ui/` | `BAI*` (`BAIButton`, `BAIFlex`, `BAIUserNodes`) |
-| Relay-backed table bound to a GraphQL type | `*Nodes` (`SessionNodes`, `VFolderNodes`) — colocates a `@relay(plural: true)` fragment |
-| Top-level route component in `react/src/pages/` | `*Page` (`AdminComputeSessionListPage`) |
-| Modal / drawer shell | `*Modal` / `*Drawer` |
-| Reusable group of `Form.Item`s | `*FormItems` (`ResourceAllocationFormItems`) |
+| Kind                                             | Convention                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared component under `packages/backend.ai-ui/` | `BAI*` (`BAIButton`, `BAIFlex`, `BAIUserNodes`)                                                                                                                                                                                                                                                                              |
+| Relay-backed table bound to a GraphQL type       | `*Nodes` (`SessionNodes`, `VFolderNodes`) — colocates a `@relay(plural: true)` fragment                                                                                                                                                                                                                                      |
+| Top-level route component                        | `react/src/pages/<Name>Page/<Name>Page.tsx` (tests in `<Name>Page.test.tsx`, no `index.tsx` barrel; importers name the file); the folder carries the route component's name (`SchedulerPage/`), its page-only code sits in `components/` / `hooks/` / `helper/` beside it, and its `CLAUDE.md` describes the page (ADR 0024) |
+| Modal / drawer shell                             | `*Modal` / `*Drawer`                                                                                                                                                                                                                                                                                                         |
+| Reusable group of `Form.Item`s                   | `*FormItems` (`ResourceAllocationFormItems`)                                                                                                                                                                                                                                                                                 |
 
 Callback props: `onChange` (never `setValue` — migrated away in FR-1720), `onChangeOrder`,
 `onRequestClose`, `customizeColumns`. Boolean props are descriptive, not `isXxx`
@@ -140,6 +164,35 @@ interfaces, enum members.
   re-exporting a whole upstream props type.
 - Jotai for global state, Relay for GraphQL-backed state, React Context only for simple
   non-persisted UI state. Compose instead of drilling props 3+ levels.
+- When a change fits an existing component, change that component: swap only what changed
+  and keep its structure, instead of adding a wrapper or splitting out a sibling that does
+  the same job (#10050, #10051, #11268). A new component is right when it has a job no
+  existing one has: a different user task, a different data source, or a piece several
+  places will share. A `BAI*` adapter over a ui-common or Astryx component is such a case
+  (`.claude/rules/bui-component-home.md`), and a ui-common defect is fixed upstream. The
+  props a new component adds are the ones call sites need (`columns`, `addButton`); it does
+  not re-expose what it renders inside, such as the `Form.List` and `formItemProps` that
+  #10444 was asked to drop. Base props and `...rest` follow `component-props-extension.md`.
+- Before moving code out of a component into a function, an inner component or a hook,
+  read `.claude/rules/extracting-functions-and-hooks.md`. Repetition is not a reason: a
+  function is general and fully described by its name, and a hook is a behaviour. A query
+  that several places run is rarely a reason for a hook; when one is made, it returns a new
+  fact worked out from the response or the response as it came, never the same data
+  reshaped.
+- Reuse what exists before writing it: the current-domain hooks (`useCurrentDomain().id`
+  for the domain id scoped V2 queries take, `useCurrentDomainValue` for its name),
+  Relay-generated types and existing option types (`SelectorOptionData['disabled']`), and
+  globals such as `globalThis.isElectron` (#10050, #10309, #10496, #9752). The current
+  project is not one of them: leaf components take it as a `project` prop (ADR 0001).
+- A data hook returns the response as it came and takes explicit options (`skip`, a boolean
+  flag). Callers do the formatting (lower-casing, mapping), and a caller's reason to skip
+  comes in as an option instead of being inferred inside the hook (#10278, #10279,
+  #10496). A manager version check stays in the hook that uses the field (ADR 0010).
+- Remove a path for a value no manager in the supported range sends any more, or a query
+  the code no longer needs (#10046, #10051); the range runs from the floor to the branch's
+  own line (ADR 0011). Whether a version gate is added, kept or removed follows ADR 0010
+  and ADR 0011 (`pnpm run dev-env compat` lists the removable ones); a review bot asking
+  for a gate or a legacy fallback is checked against them, not followed as is.
 
 ## Async actions and refetching
 
@@ -169,8 +222,11 @@ interfaces, enum members.
   The logger is disabled in production automatically and supports `withContext`.
 - **No empty `catch {}`** — it trips the security scanner. Either log via `logger.error`, or
   make the ignore explicit: `catch { return undefined; }`.
-- Use the pre-defined boundaries: `BAIErrorBoundary` (user-facing fallback) and
-  `ErrorBoundaryWithNullFallback` (silent). Do not write new error boundary components.
+- No error boundary renders `null` (ESLint error, ADR 0049). A card or tab panel gets
+  `BAIErrorBoundary`; modals, drawers, inline pieces, helpers and banners have no
+  boundary of their own and let the error propagate; an error the component expects
+  is handled in the component with a visible state. Detail:
+  `.claude/rules/error-boundary-fallback.md`.
 
 ## File conventions
 
@@ -210,8 +266,16 @@ templates — copy the nearest one and adapt.
       component's props via `Omit<>` with `...rest` forwarded.
 - [ ] Relay: orchestrator/fragment split, `queryRef` / `{typeName}Frgmt` naming, `$key`
       types, colocated fragments, single pagination mode.
+- [ ] A change that fits an existing component, hook or type extends it rather than
+      duplicating it; a new one, a `BAI*` adapter over ui-common included, has a job of
+      its own (see Composition).
+- [ ] Data hooks return raw data and take explicit options; version gates follow
+      ADR 0010 / ADR 0011.
 - [ ] `BAIButton action` for async work; `useFetchKey` where refetch is needed;
       `BAIUnmountAfterClose` around form-bearing modals/drawers.
+- [ ] Forms (ADR 0040): `<Form ref={formRef}>` by default. Every new `Form.useForm()` is one
+      of the rule 2 cases in `.claude/rules/form-store-ownership.md` (render-time read outside the `<Form>`, or input that
+      must survive a brief unmount).
 - [ ] i18n: correct hook for the package (`useTranslation` vs `useBAIi18n`), no hard-coded
       user-facing strings.
 - [ ] `useBAILogger` instead of `console.*`; no empty catch; pre-defined error boundaries.

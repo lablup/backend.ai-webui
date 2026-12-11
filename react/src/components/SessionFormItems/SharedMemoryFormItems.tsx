@@ -5,22 +5,21 @@
 import { Form } from '../../form-engine';
 import { compareNumberWithUnits, convertToBinaryUnit } from '../../helper';
 import type { MergedResourceAllocationFormValue } from './ResourceAllocationFormItems';
-import { Switch } from '@lablup/ui-common/Switch';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIDynamicUnitInputNumber,
   BAIDynamicUnitInputNumberProps,
   BAIFlex,
   BAIQuestionIconWithTooltip,
+  BAISwitch,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 /**
- * The auto/manual shared-memory toggle. A local adapter rather than the shared
- * `AstryxFormSwitch`, because the visible label flips with the state. The two
- * `Form.Item` contracts are honoured inline.
+ * The auto/manual shared-memory toggle, local because the visible label flips
+ * with the state.
  */
 const AutomaticShmemSwitch: React.FC<{
   autoLabel: string;
@@ -33,7 +32,7 @@ const AutomaticShmemSwitch: React.FC<{
 }> = ({ autoLabel, manualLabel, onToggle, checked, onChange }) => {
   'use memo';
   return (
-    <Switch
+    <BAISwitch
       size="sm"
       value={checked ?? false}
       onChange={(next) => {
@@ -42,12 +41,14 @@ const AutomaticShmemSwitch: React.FC<{
       }}
     >
       {checked ? autoLabel : manualLabel}
-    </Switch>
+    </BAISwitch>
   );
 };
 
 interface SharedMemoryFormItemsProps {
   min?: string;
+  /** The shmem cap (`resourceLimits.shmem.max`); the current memory caps it further. */
+  max?: string;
   onChangeResourceShmem?: BAIDynamicUnitInputNumberProps['onChange'];
   /**
    * antd `SwitchProps['onChange']` was `(checked, event) => void`; Astryx
@@ -59,9 +60,11 @@ interface SharedMemoryFormItemsProps {
 
 const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
   min,
+  max,
   onChangeResourceShmem,
   onChangeAutomaticShmem,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -228,6 +231,22 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                         }
                       },
                     },
+                    {
+                      validator: async (_rule, value: string) => {
+                        if (
+                          getFieldValue('enabledAutomaticShmem') ||
+                          !max ||
+                          _.isEmpty(value) ||
+                          compareNumberWithUnits(value, max) <= 0
+                        ) {
+                          return Promise.resolve();
+                        }
+                        throw t('general.MaxValueNotification', {
+                          name: t('resourcePreset.SharedMemory'),
+                          max: _.toUpper(max) + 'iB',
+                        });
+                      },
+                    },
                   ]}
                 >
                   <BAIDynamicUnitInputNumber
@@ -235,7 +254,11 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                     min={min}
                     size="small"
                     addonPrefix={'SHM'}
-                    max={getFieldValue(['resource', 'mem']) || '0g'}
+                    label={t('resourcePreset.SharedMemory')}
+                    isLabelHidden
+                    max={
+                      max && compareNumberWithUnits(max, mem) < 0 ? max : mem
+                    }
                     onChange={onChangeResourceShmem}
                   />
                 </Form.Item>

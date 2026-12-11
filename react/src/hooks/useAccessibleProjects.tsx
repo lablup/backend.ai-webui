@@ -2,9 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentDomainValue, useSuspendedBackendaiClient } from '.';
+import { useCurrentDomainValue } from '.';
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
 import { useCurrentUserRole } from './backendai';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { FetchPolicy } from 'relay-runtime';
@@ -34,8 +35,8 @@ interface UseAccessibleProjectsOptions {
  *
  * URL project validation (`useUrlProjectValidity`) and the header's
  * unselected-state check consume this hook instead of the login-time
- * `baiClient.groups` list, which only contains GENERAL-type projects and
- * therefore disagreed with the selector for model-store projects.
+ * `baiClient.groups` list, which holds only the starting project (never the
+ * model store) and therefore disagreed with the selector.
  *
  * RBAC role assignments are deliberately NOT consulted (decision on
  * FR-3388): whatever the selector offers is considered enterable.
@@ -44,10 +45,10 @@ export const useAccessibleProjects = (
   options?: UseAccessibleProjectsOptions,
 ) => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const currentDomainName = useCurrentDomainValue();
   const userRole = useCurrentUserRole();
-  const blockList = baiClient?._config?.blockList ?? null;
+  const blockList = loginConfig.blockList ?? null;
 
   const domainName = options?.domain ?? currentDomainName;
   // Membership comes from `ProjectV2`: legacy `UserGroup.id` is the same raw
@@ -116,4 +117,11 @@ export const useAccessibleProjects = (
     : undefined;
 
   return { groups, accessibleProjects, personalProject };
+};
+
+/** Whether `projectId` is the current user's own personal project. */
+export const useIsPersonalProject = (projectId?: string | null) => {
+  'use memo';
+  const { personalProject } = useAccessibleProjects();
+  return !!projectId && personalProject?.id === projectId;
 };

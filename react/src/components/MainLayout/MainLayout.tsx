@@ -2,21 +2,19 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  AstryxAdminTheme,
-  AstryxReverseTheme,
-  resolveRoleTheme,
-} from '../../astryx-theme';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import { BAIApp } from '../../app-shim';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
+import { useWebUINavigate } from '../../hooks';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
-import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
 import useKeyboardShortcut from '../../hooks/useKeyboardShortcut';
 import { useLogoutEventListeners } from '../../hooks/useLogout';
 import { useRouteAccessDecision } from '../../hooks/useRouteAccess';
 import { useCurrentMenuKey, useRouteScope } from '../../hooks/useRouteScope';
-import { useSiderCollapsedState } from '../../hooks/useShellPanels';
+import {
+  useSiderCollapsedState,
+  webUIAssistantDrawerOpenState,
+} from '../../hooks/useShellPanels';
 import { useSetupWebUIPluginEffect } from '../../hooks/useWebUIPluginState';
 import ActAsBanner from '../ActAsBanner';
 import AnnouncementBanner from '../AnnouncementBanner';
@@ -24,7 +22,6 @@ import BAIContentWithDrawerArea from '../BAIContentWithDrawerArea';
 import BAIErrorBoundary from '../BAIErrorBoundary';
 import { SIDER_WIDTH } from '../BAISider';
 import DevApiEndpointMismatchAlert from '../DevApiEndpointMismatchAlert';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
 import NetworkStatusBanner from '../NetworkStatusBanner';
 import NoResourceGroupAlert from '../NoResourceGroupAlert';
 import PasswordChangeRequestAlert from '../PasswordChangeRequestAlert';
@@ -32,15 +29,16 @@ import PluginLoader from '../PluginLoader';
 import ProjectAdminScopeAlert from '../ProjectAdminScopeAlert';
 import SessionMonitorWatcher from '../SessionMonitor/SessionMonitorWatcher';
 import ThemePreviewModeAlert from '../ThemePreviewModeAlert';
-import { DRAWER_WIDTH } from '../WEBUINotificationDrawer';
+import { DRAWER_WIDTH } from '../WEBUINotificationDrawer.constants';
 import WebUIBreadcrumb from '../WebUIBreadcrumb';
+import AccountThemeFamilyGate from './AccountThemeFamilyGate';
 import './MainLayout.css';
 import WebUIHeader from './WebUIHeader';
 import WebUISider, { useSiderThemeReversed } from './WebUISider';
 import WebUISiderFooter from './WebUISiderFooter';
 import WebUISiderLogo from './WebUISiderLogo';
 import WebUISiderNavigation from './WebUISiderNavigation';
-import { Theme as AstryxTheme, useTheme } from '@lablup/ui-common/theme';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAI_Z_INDEX,
   BAIAppShell,
@@ -48,20 +46,25 @@ import {
   BAIOverlayScrollbar,
   BAIResourceSlotsProvider,
   BAISkeleton,
+  useBAIBreakpoint,
   useLabelableEntityTypes,
 } from 'backend.ai-ui';
-import { atom, useSetAtom } from 'jotai';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import * as _ from 'lodash-es';
 import React, {
   Suspense,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useMatches, useLocation } from 'react-router-dom';
+
+const WebUIAssistant = React.lazy(
+  () => import('../WebUIAssistant/WebUIAssistant'),
+);
 
 export const mainContentDivRefState = atom<React.RefObject<HTMLElement | null>>(
   {
@@ -84,6 +87,10 @@ function MainLayout() {
   // Lifted to Jotai so the search palette's "Toggle sidebar" action drives the
   // same state as the `[` shortcut.
   const [sideCollapsed, setSideCollapsed] = useSiderCollapsedState();
+  // Below xl an open WebUI Assistant drawer takes its room from the sidebar, which shows compact meanwhile.
+  const isAssistantDrawerOpen = useAtomValue(webUIAssistantDrawerOpenState);
+  const { xl } = useBAIBreakpoint();
+  const isSiderCompact = sideCollapsed || (isAssistantDrawerOpen && !xl);
   // The operator's `theme.siderMode` polarity override applies to the drawer's
   // navigation surface too.
   const shouldReverse = useSiderThemeReversed();
@@ -115,6 +122,7 @@ function MainLayout() {
 
   const { token } = useTheme();
   const isSystemAdminScope = useRouteScope() === 'admin';
+  const { brand, admin } = useWebUIThemes();
   const contentScrollFlexRef = useRef<HTMLDivElement>(null);
   const setMainContentDivRefState = useSetAtom(mainContentDivRefState);
   useEffect(() => {
@@ -156,199 +164,249 @@ function MainLayout() {
   return (
     <>
       <CSSTokenVariables />
+      {/* The gate suspends until sign-in has applied the domain settings, so
+          nothing below mounts before then: pages need no wait of their own. */}
       <Suspense fallback={null}>
-        <DismissSplashOnMount />
-        <PrefetchLabelableEntityTypes />
-        <SystemAdminScopeTheme isSystemAdminScope={isSystemAdminScope}>
-          <BAIAppShell
-            data-testid={pageTestId}
-            // `wash` paints `--color-background-body` behind nav and content.
-            // The `body`/splash backdrop is the same VALUE but declared as a
-            // literal (index.html) — the token is unusable before the brand
-            // theme registers; see the note in index.html's critical <style>.
-            variant="wash"
-            contentPadding={0}
-            pathname={location.pathname}
-            banner={
-              <>
-                <ActAsBanner />
-                <ErrorBoundaryWithNullFallback>
-                  <Suspense fallback={null}>
-                    <AnnouncementBanner />
-                  </Suspense>
-                </ErrorBoundaryWithNullFallback>
-              </>
-            }
-            sideNav={
-              <WebUISider
-                collapsed={sideCollapsed}
-                onCollapse={(collapsed, type) => {
-                  type === 'clickTrigger' && setSideCollapsed(collapsed);
-                }}
-              />
-            }
-            drawer={{
-              'data-testid': 'webui-mobile-nav',
-              header: <WebUISiderLogo />,
-              label: t('webui.menu.Menu'),
-              // The rail's own width, so a menu row is the same size on both
-              // surfaces.
-              width: SIDER_WIDTH,
-              wrap: (drawer) =>
-                shouldReverse ? (
-                  <AstryxReverseTheme>{drawer}</AstryxReverseTheme>
-                ) : (
-                  drawer
-                ),
-              children: (
-                <>
-                  <WebUISiderNavigation />
-                  <WebUISiderFooter />
-                </>
-              ),
-            }}
-          >
-            <BAIContentWithDrawerArea drawerWidth={DRAWER_WIDTH}>
-              <BAIErrorBoundary>
-                {/* The header sits above the scroll column, not inside it, so a
-                  trackpad overscroll bounces the content but never the header. */}
-                <div
-                  style={{
-                    position: 'relative',
-                    zIndex: BAI_Z_INDEX.appHeader,
-                  }}
-                >
-                  <Suspense
-                    fallback={
-                      <div
-                        style={{
-                          height: 'var(--webui-header-height)',
-                          backgroundColor: token(
-                            isSystemAdminScope
-                              ? '--header-bg-admin'
-                              : '--header-bg',
-                          ),
-                        }}
-                      />
-                    }
-                  >
-                    <WebUIHeader />
-                  </Suspense>
-                  {/* Alert components pinned under the header */}
-                  <ErrorBoundaryWithNullFallback>
-                    <Suspense fallback={null}>
-                      <NetworkStatusBanner />
-                    </Suspense>
-                  </ErrorBoundaryWithNullFallback>
-                  <ErrorBoundaryWithNullFallback>
-                    <Suspense fallback={null}>
-                      <SessionMonitorWatcher />
-                    </Suspense>
-                  </ErrorBoundaryWithNullFallback>
-                </div>
-                {/* Anchors the overlay scrollbar's track to the scroll column. */}
-                <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
-                  <BAIFlex
-                    ref={contentScrollFlexRef}
-                    direction="column"
-                    align="stretch"
-                    // Stable hook for e2e and page-level styles. The native
-                    // scrollbar is hidden by `BAIOverlayScrollbar` below.
-                    className="main-layout-content-scroll"
-                    style={{
-                      paddingLeft: token('--spacing-6'),
-                      paddingRight: token('--spacing-6'),
-                      paddingBottom: token('--spacing-3'),
-                      height: '100%',
-                      overflow: 'auto',
+        <AccountThemeFamilyGate>
+          <DismissSplashOnMount />
+          <PrefetchLabelableEntityTypes />
+          <WebUIThemeProvider theme={isSystemAdminScope ? admin : brand}>
+            <BAIApp>
+              <BAIAppShell
+                data-testid={pageTestId}
+                // `wash` paints `--color-background-body` behind nav and content.
+                // The `body`/splash backdrop is the same VALUE but declared as a
+                // literal (index.html) — the token is unusable before the brand
+                // theme registers; see the note in index.html's critical <style>.
+                variant="wash"
+                contentPadding={0}
+                pathname={location.pathname}
+                banner={
+                  <>
+                    <ActAsBanner />
+                    <ErrorBoundary
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                      fallback={null}
+                    >
+                      <Suspense fallback={null}>
+                        <AnnouncementBanner />
+                      </Suspense>
+                    </ErrorBoundary>
+                  </>
+                }
+                sideNav={
+                  <WebUISider
+                    collapsed={isSiderCompact}
+                    onCollapse={(collapsed, type) => {
+                      type === 'clickTrigger' && setSideCollapsed(collapsed);
                     }}
-                  >
-                    {/* Non sticky Alert components */}
-                    <Suspense fallback={<div style={{ minHeight: '0px' }} />}>
-                      <BAIFlex
-                        direction="column"
-                        gap={'sm'}
-                        align="stretch"
-                        className="main-layout-alert-wrapper"
+                  />
+                }
+                drawer={{
+                  'data-testid': 'webui-mobile-nav',
+                  header: <WebUISiderLogo />,
+                  label: t('webui.menu.Menu'),
+                  // The rail's own width, so a menu row is the same size on both
+                  // surfaces.
+                  width: SIDER_WIDTH,
+                  wrap: (drawer) =>
+                    shouldReverse ? (
+                      <WebUIThemeProvider theme={brand} mode="invert">
+                        {drawer}
+                      </WebUIThemeProvider>
+                    ) : (
+                      drawer
+                    ),
+                  children: (
+                    <>
+                      <WebUISiderNavigation />
+                      <WebUISiderFooter />
+                    </>
+                  ),
+                }}
+              >
+                <BAIContentWithDrawerArea drawerWidth={DRAWER_WIDTH}>
+                  <BAIErrorBoundary>
+                    {/* The header sits above the scroll column, not inside it, so a
+                  trackpad overscroll bounces the content but never the header. */}
+                    <div
+                      style={{
+                        position: 'relative',
+                        zIndex: BAI_Z_INDEX.appHeader,
+                      }}
+                    >
+                      <Suspense
+                        fallback={
+                          <div
+                            style={{
+                              height: 'var(--webui-header-height)',
+                              backgroundColor: token(
+                                isSystemAdminScope
+                                  ? '--header-bg-admin'
+                                  : '--header-bg',
+                              ),
+                            }}
+                          />
+                        }
                       >
-                        {/* Dev-only: warn when the connected backend differs from
+                        <WebUIHeader />
+                      </Suspense>
+                      {/* Alert components pinned under the header */}
+                      <ErrorBoundary
+                        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                        fallback={null}
+                      >
+                        <Suspense fallback={null}>
+                          <NetworkStatusBanner />
+                        </Suspense>
+                      </ErrorBoundary>
+                      <ErrorBoundary
+                        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                        fallback={null}
+                      >
+                        <Suspense fallback={null}>
+                          <SessionMonitorWatcher />
+                        </Suspense>
+                      </ErrorBoundary>
+                    </div>
+                    {/* Anchors the overlay scrollbar's track to the scroll column. */}
+                    <div
+                      style={{ position: 'relative', flex: 1, minHeight: 0 }}
+                    >
+                      <BAIFlex
+                        ref={contentScrollFlexRef}
+                        direction="column"
+                        align="stretch"
+                        // Stable hook for e2e and page-level styles. The native
+                        // scrollbar is hidden by `BAIOverlayScrollbar` below.
+                        className="main-layout-content-scroll"
+                        style={{
+                          paddingLeft: token('--spacing-6'),
+                          paddingRight: token('--spacing-6'),
+                          paddingBottom: token('--spacing-3'),
+                          height: '100%',
+                          overflow: 'auto',
+                        }}
+                      >
+                        {/* Non sticky Alert components */}
+                        <Suspense
+                          fallback={<div style={{ minHeight: '0px' }} />}
+                        >
+                          <BAIFlex
+                            direction="column"
+                            gap={'sm'}
+                            align="stretch"
+                            className="main-layout-alert-wrapper"
+                          >
+                            {/* Dev-only: warn when the connected backend differs from
                         VITE_DEFAULT_API_ENDPOINT. Guarded by import.meta.env.DEV
                         so it is dead-code eliminated from production builds. */}
-                        {import.meta.env.DEV && (
-                          <ErrorBoundaryWithNullFallback>
-                            <DevApiEndpointMismatchAlert />
-                          </ErrorBoundaryWithNullFallback>
-                        )}
-                        <ErrorBoundaryWithNullFallback>
-                          <ThemePreviewModeAlert />
-                        </ErrorBoundaryWithNullFallback>
-                        <ErrorBoundaryWithNullFallback>
-                          <ProjectAdminScopeAlert />
-                        </ErrorBoundaryWithNullFallback>
-                        <ErrorBoundaryWithNullFallback>
-                          <NoResourceGroupAlert />
-                        </ErrorBoundaryWithNullFallback>
-                        <ErrorBoundaryWithNullFallback>
-                          <PasswordChangeRequestAlert
-                            showIcon
-                            icon={undefined}
-                            banner={false}
-                            closable
-                          />
-                        </ErrorBoundaryWithNullFallback>
-                      </BAIFlex>
-                    </Suspense>
-                    {/* Owns the breadcrumb AND the Outlet, so it is on screen for
+                            {import.meta.env.DEV && (
+                              <ErrorBoundary
+                                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                                fallback={null}
+                              >
+                                <DevApiEndpointMismatchAlert />
+                              </ErrorBoundary>
+                            )}
+                            <ErrorBoundary
+                              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                              fallback={null}
+                            >
+                              <ThemePreviewModeAlert />
+                            </ErrorBoundary>
+                            <ErrorBoundary
+                              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                              fallback={null}
+                            >
+                              <ProjectAdminScopeAlert />
+                            </ErrorBoundary>
+                            <ErrorBoundary
+                              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                              fallback={null}
+                            >
+                              <NoResourceGroupAlert />
+                            </ErrorBoundary>
+                            <ErrorBoundary
+                              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                              fallback={null}
+                            >
+                              <PasswordChangeRequestAlert
+                                showIcon
+                                icon={undefined}
+                                banner={false}
+                                closable
+                              />
+                            </ErrorBoundary>
+                          </BAIFlex>
+                        </Suspense>
+                        {/* Owns the breadcrumb AND the Outlet, so it is on screen for
                     the whole lazy-route fetch. With no fallback that window
                     rendered nothing — the shell with an empty body. */}
-                    <Suspense fallback={<BAISkeleton rows={4} />}>
-                      <ErrorBoundaryWithNullFallback>
-                        <RouteAccessBreadcrumbGate>
-                          {isHiddenBreadcrumb ? (
-                            <div
-                              style={{
-                                marginBottom: token('--spacing-5'),
-                              }}
-                            />
-                          ) : (
-                            <WebUIBreadcrumb
-                              style={{
-                                marginBottom: token('--spacing-5'),
-                                marginLeft: `calc(${token('--spacing-6')} * -1)`,
-                                marginRight: `calc(${token('--spacing-6')} * -1)`,
-                              }}
-                            />
-                          )}
-                        </RouteAccessBreadcrumbGate>
-                      </ErrorBoundaryWithNullFallback>
-                      {/* Fills the viewport space left below header/alerts/
+                        <Suspense fallback={<BAISkeleton rows={4} />}>
+                          <ErrorBoundary
+                            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                            fallback={null}
+                          >
+                            <RouteAccessBreadcrumbGate>
+                              {isHiddenBreadcrumb ? (
+                                <div
+                                  style={{
+                                    marginBottom: token('--spacing-5'),
+                                  }}
+                                />
+                              ) : (
+                                <WebUIBreadcrumb
+                                  style={{
+                                    marginBottom: token('--spacing-5'),
+                                    marginLeft: `calc(${token('--spacing-6')} * -1)`,
+                                    marginRight: `calc(${token('--spacing-6')} * -1)`,
+                                  }}
+                                />
+                              )}
+                            </RouteAccessBreadcrumbGate>
+                          </ErrorBoundary>
+                          {/* Fills the viewport space left below header/alerts/
                       breadcrumb so route-error screens (RouteErrorContent
                       `flex: 1`) center in the Outlet area, identically in
                       every scope. Taller pages still grow and scroll. */}
-                      <BAIFlex
-                        direction="column"
-                        align="stretch"
-                        style={{ flexGrow: 1 }}
-                      >
-                        <BAIErrorBoundary>
-                          <AutoAdminPrimaryColorProvider>
-                            <ResourceSlotsWrapper>
-                              <Outlet />
-                            </ResourceSlotsWrapper>
-                          </AutoAdminPrimaryColorProvider>
-                        </BAIErrorBoundary>
+                          <BAIFlex
+                            direction="column"
+                            align="stretch"
+                            style={{ flexGrow: 1 }}
+                          >
+                            <BAIErrorBoundary>
+                              <AutoAdminPrimaryColorProvider>
+                                <ResourceSlotsWrapper>
+                                  <Outlet />
+                                </ResourceSlotsWrapper>
+                              </AutoAdminPrimaryColorProvider>
+                            </BAIErrorBoundary>
+                          </BAIFlex>
+                        </Suspense>
+                        <ErrorBoundary
+                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                          fallback={null}
+                        >
+                          <PluginLoader />
+                        </ErrorBoundary>
                       </BAIFlex>
-                    </Suspense>
-                    <ErrorBoundaryWithNullFallback>
-                      <PluginLoader />
-                    </ErrorBoundaryWithNullFallback>
-                  </BAIFlex>
-                  <BAIOverlayScrollbar targetRef={contentScrollFlexRef} />
-                </div>
-              </BAIErrorBoundary>
-            </BAIContentWithDrawerArea>
-          </BAIAppShell>
-        </SystemAdminScopeTheme>
+                      <BAIOverlayScrollbar targetRef={contentScrollFlexRef} />
+                    </div>
+                    <ErrorBoundary
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                      fallback={null}
+                    >
+                      <Suspense fallback={null}>
+                        <WebUIAssistant />
+                      </Suspense>
+                    </ErrorBoundary>
+                  </BAIErrorBoundary>
+                </BAIContentWithDrawerArea>
+              </BAIAppShell>
+            </BAIApp>
+          </WebUIThemeProvider>
+        </AccountThemeFamilyGate>
       </Suspense>
     </>
   );
@@ -392,34 +450,6 @@ const RouteAccessBreadcrumbGate = ({
   return children;
 };
 
-/**
- * The whole shell (header, sider, overlays) takes the admin accent on the
- * system admin pages. One `Theme` whose theme swaps, so switching scopes does
- * not remount the shell; `mode` is re-passed for the reason in
- * `AstryxAdminTheme`.
- */
-const SystemAdminScopeTheme = ({
-  isSystemAdminScope,
-  children,
-}: {
-  isSystemAdminScope: boolean;
-  children: React.ReactNode;
-}) => {
-  'use memo';
-  const { rawThemeConfig, activeThemeFamily } = useCustomThemeConfig();
-  const { mode } = useTheme();
-  const theme = resolveRoleTheme(
-    rawThemeConfig?.theme,
-    isSystemAdminScope ? 'admin' : 'brand',
-    activeThemeFamily,
-  );
-  return (
-    <AstryxTheme theme={theme} mode={mode}>
-      {children}
-    </AstryxTheme>
-  );
-};
-
 const AutoAdminPrimaryColorProvider = ({
   children,
 }: {
@@ -434,12 +464,12 @@ const AutoAdminPrimaryColorProvider = ({
   // scope-prefixed routes and independent of which admin menu items the
   // current user's role happens to surface.
   const isAdminScope = useRouteScope() !== 'project';
+  const { admin } = useWebUIThemes();
   if (isAdminScope) {
     return (
-      // `AstryxAdminTheme` is the whole accent swap — the antd
-      // `ConfigProvider` + `App` pairing it replaced went away with the final
-      // switch (FR-3482 tickets 04/35).
-      <AstryxAdminTheme>{children}</AstryxAdminTheme>
+      <WebUIThemeProvider theme={admin}>
+        <BAIApp>{children}</BAIApp>
+      </WebUIThemeProvider>
     );
   }
 
@@ -505,29 +535,13 @@ export const CSSTokenVariables = () => {
 };
 
 /**
- * Dismisses the HTML splash overlay when mounted.
- * Suspends on the client itself rather than relying on a sibling to hold the
- * boundary: below the `md` breakpoint the sider renders into AppShell's drawer
- * (its own `Suspense`), so nothing else in this boundary suspends and the
- * splash was torn down before login had even finished.
- *
- * Also suspends on the signed-in user's `userConfig.themeFamily` and copies
- * it into the localStorage mirror BEFORE the splash goes, so the account's
- * family is what the page reveals (FR-3834). The mirror survives logout; the
- * next login overrides it here.
+ * Dismisses the HTML splash overlay when mounted. Mounts with the shell under
+ * `AccountThemeFamilyGate`, which suspends until sign-in finished, so the
+ * splash goes only after the account's theme family is applied.
  */
 const DismissSplashOnMount = () => {
   'use memo';
-  useSuspendedBackendaiClient();
-  const userConfigFamily = useMyAppConfig<string>('themeFamily');
-  const { setActiveThemeFamily } = useCustomThemeConfig();
-  const syncThemeFamilyMirror = useEffectEvent(() => {
-    setActiveThemeFamily(
-      typeof userConfigFamily === 'string' ? userConfigFamily : undefined,
-    );
-  });
   useEffect(() => {
-    syncThemeFamilyMirror();
     (globalThis as any).__dismissSplash?.();
     (globalThis as any).__mainLayoutReady = true;
     document.dispatchEvent(new CustomEvent('main-layout-ready'));
@@ -541,7 +555,6 @@ const DismissSplashOnMount = () => {
 // Asks `entityTypes` once after login; label UIs read the cached answer.
 const PrefetchLabelableEntityTypes = () => {
   'use memo';
-  useSuspendedBackendaiClient();
   useLabelableEntityTypes();
   return null;
 };

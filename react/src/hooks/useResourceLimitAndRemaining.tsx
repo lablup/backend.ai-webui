@@ -10,6 +10,7 @@ import { addNumberWithUnits, convertToBinaryUnit } from '../helper';
 import { ResourceSlotName, useResourceSlots } from '../hooks/backendai';
 import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useResourceGroupsForCurrentProject } from './useCurrentProject';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import * as _ from 'lodash-es';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -30,6 +31,18 @@ export const isMatchingMaxPerContainer = (configName: string, key: string) => {
   }
   return false;
 };
+/**
+ * The shmem cap in `g` from `maxShmPerContainer` (GiB); 0 or less, or a
+ * non-number, sets no cap. The memory bound is the current `mem`, applied by
+ * the shmem input and its validator, so a group's `mem.max` never moves the cap.
+ */
+export const getShmemMaxLimit = (
+  maxShmPerContainer: unknown,
+): string | undefined =>
+  _.isFinite(maxShmPerContainer) && (maxShmPerContainer as number) > 0
+    ? `${maxShmPerContainer}g`
+    : undefined;
+
 export interface MergedResourceLimits {
   accelerators: {
     [key: string]:
@@ -101,6 +114,8 @@ export type ResourceAllocation = {
 
 interface Props {
   currentProjectName: string;
+  /** Id of `currentProjectName`; sent instead of the name when given. */
+  currentProjectId?: string | null;
   currentImage?: Image;
   currentResourceGroup?: string;
   currentResourceGroupFrgmtForLimit?: useResourceLimitAndRemainingFragment$key | null;
@@ -124,11 +139,13 @@ export const useResourceLimitAndRemaining = ({
   currentResourceGroup = '',
   currentResourceGroupFrgmtForLimit: currentResourceGroupFrgmt = null,
   currentProjectName,
+  currentProjectId,
   ignorePerContainerConfig = false,
   fetchKey,
   accessibleResourceGroupNames,
 }: Props) => {
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const [resourceSlots] = useResourceSlots();
   const acceleratorSlots = _.omit(resourceSlots, ['cpu', 'mem', 'shmem']);
   const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
@@ -158,13 +175,19 @@ export const useResourceLimitAndRemaining = ({
     queryKey: [
       'check-presets',
       currentProjectName,
+      currentProjectId,
       currentResourceGroup,
       fetchKey,
     ],
     queryFn: () => {
-      const params: { group: string; scaling_group?: string } = {
-        group: currentProjectName,
-      };
+      // The manager refuses a request that names the project both ways.
+      const params: {
+        group?: string;
+        project_id?: string;
+        scaling_group?: string;
+      } = currentProjectId
+        ? { project_id: currentProjectId }
+        : { group: currentProjectName };
 
       const validResourceGroupNames =
         accessibleResourceGroupNames ?? _.map(nonSftpResourceGroups, 'name');
@@ -258,15 +281,11 @@ export const useResourceLimitAndRemaining = ({
       },
     ),
   };
-  const perContainerConfigs = useMemo(
-    () =>
-      _.omitBy(baiClient._config, (_value, key) => {
-        return !maxPerContainerRegex.test(key);
-      }) as {
-        [key: string]: number;
-      },
-    [baiClient._config],
-  );
+  const perContainerConfigs = _.omitBy(loginConfig, (_value, key) => {
+    return !maxPerContainerRegex.test(key);
+  }) as {
+    [key: string]: number;
+  };
 
   // Helper function to create resource limits with optional resource group limits
   const createResourceLimits = (
@@ -285,7 +304,7 @@ export const useResourceLimitAndRemaining = ({
             max: _.min([
               ignorePerContainerConfig
                 ? undefined
-                : baiClient._config.maxCPUCoresPerContainer,
+                : loginConfig.maxCPUCoresPerContainer,
               limitParser(checkPresetInfo?.keypair_limits.cpu),
               limitParser(checkPresetInfo?.group_limits.cpu),
               includeResourceGroupLimits
@@ -315,7 +334,7 @@ export const useResourceLimitAndRemaining = ({
               const minValue = _.min([
                 ignorePerContainerConfig
                   ? undefined
-                  : baiClient._config.maxMemoryPerContainer,
+                  : loginConfig.maxMemoryPerContainer,
                 limitParser(checkPresetInfo?.keypair_limits.mem) &&
                   convertToBinaryUnit(
                     limitParser(checkPresetInfo?.keypair_limits.mem) + '',
@@ -346,7 +365,7 @@ export const useResourceLimitAndRemaining = ({
         const perContainerLimit =
           _.find(perContainerConfigs, (_configValue, configName) => {
             return isMatchingMaxPerContainer(configName, key);
-          }) ?? baiClient._config.maxCUDADevicesPerContainer; // NOTE: Fallback to maxCUDADevicesPerContainer if no specific config found
+          }) ?? loginConfig.maxCUDADevicesPerContainer; // NOTE: Fallback to maxCUDADevicesPerContainer if no specific config found
 
         result[key] = {
           min: parseInt(
@@ -376,6 +395,16 @@ export const useResourceLimitAndRemaining = ({
       },
       {} as MergedResourceLimits['accelerators'],
     ),
+    shmem:
+      resourceSlots?.mem === undefined
+        ? undefined
+        : {
+            max: getShmemMaxLimit(
+              ignorePerContainerConfig
+                ? undefined
+                : loginConfig.maxShmPerContainer,
+            ),
+          },
   });
 
   const resourceLimits = createResourceLimits(true);

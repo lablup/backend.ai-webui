@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The name column of a table row: an optional leading icon, the row title (plain text, a react-router link via `to`, or a click handler via `onTitleClick`), and a set of row actions on the right. The actions render as small icon buttons and collapse into an Astryx DropdownMenu (…) as the column narrows — a ResizeObserver measures the cell and moves the ones that no longer fit into the menu, so a narrow table never clips its actions. An action carrying `popConfirm` is gated by an anchored Astryx Popover confirm while it is a visible button, and falls back to `modal.confirm` with the same copy once it overflows into the menu.',
+      'The name column of a table row: an optional leading icon, the row title (plain text, a react-router link via `to`, or a click handler via `onTitleClick`), and a set of row actions on the right. The actions render as small icon buttons and collapse into an Astryx DropdownMenu (…) as the column narrows — a ResizeObserver measures the cell and moves the ones that no longer fit into the menu, so a narrow table never clips its actions. The cell never folds a single icon action into the menu by itself, since the More button would take as much width; when a menu-only action already shows the More button, folding proceeds as usual. An action carrying `popConfirm` is gated by an anchored Astryx Popover confirm while it is a visible button, and falls back to `modal.confirm` with the same copy once it overflows into the menu.',
     bestPractices: [
       {
         guidance: true,
@@ -31,7 +31,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Disable an action with `disabled: { reason }` rather than a bare `true` — the reason becomes the button tooltip and is appended to the label once the action overflows into the more menu. `true` disables it silently, which the type makes a deliberate choice.',
+          'Disable an action with `disabled: { reason }` rather than a bare `true` — the reason becomes the button tooltip and stays a tooltip on the label of the menu row once the action overflows into the more menu. `true` disables it silently, which the type makes a deliberate choice.',
       },
       {
         guidance: true,

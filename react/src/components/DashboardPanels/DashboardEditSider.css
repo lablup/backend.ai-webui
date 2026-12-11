@@ -1,0 +1,10 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+/* Spans the editing board's height and scrolls its own checklist. */
+.dashboard-edit-sider {
+  overflow-y: auto;
+  /* Keeps the checklist clear of its own scrollbar. */
+  scrollbar-gutter: stable;
+}

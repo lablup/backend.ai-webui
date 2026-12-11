@@ -1,0 +1,29 @@
+/* A card the WebUI Assistant points at: hovered in a proposal, or just changed. */
+.dashboard-panel-board__assistant-target {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  transition: outline-color 0.2s;
+}
+
+/* While editing, the board and the sider fill the space below the breadcrumb
+   and scroll on their own, so the sider never moves with the page. `contain`
+   keeps the board's height from growing the scroll column. */
+.dashboard-panel-board--editing {
+  flex: 1 1 0;
+  min-height: 0;
+  contain: size;
+}
+
+.dashboard-panel-board__viewport {
+  position: relative;
+}
+
+.dashboard-panel-board--editing .dashboard-panel-board__viewport {
+  flex: 1;
+  min-height: 0;
+}
+
+.dashboard-panel-board--editing .dashboard-panel-board__scroll {
+  height: 100%;
+  overflow-y: auto;
+}

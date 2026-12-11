@@ -1,4 +1,3 @@
-const packager = require('@electron/packager');
 const clc = require("cli-color");
 const { program, Option } = require('commander');
 
@@ -20,9 +19,9 @@ let baseOptions = {
   asar: true,
   junk: true,
   overwrite: true,
+  // Packager matches each entry as an unanchored regex and already ignores /.git.
   ignore: [
-    '.git',
-    '.git(ignore|modules)',
+    '/\\.git(ignore|modules)$',
     'node_modules/@electron/packager'
   ],
   platform: 'darwin',
@@ -72,18 +71,10 @@ if (selectedOptions.doSign === true && (args[0] === 'mas' || args[0] === 'darwin
     console.log(clc.red('[ERROR]') + '--sign-apple-id, --sign-apple-id-password, --sign-identity parameter is required when code signing macOS application.');
     process.exit(-1);
   }
+  // Per-file entitlements and hardened runtime are @electron/osx-sign's defaults.
   options.osxSign = {
     identity: selectedOptions.signIdentity,
-    'hardened-runtime': true,
-    'signature-flags': 'library',
     keychain: selectedOptions.signKeychain,
-  }
-  if (args[0] === 'mas') {
-    options.osxSign.entitlements = 'entitlements-mas.plist'
-    options.osxSign['entitlements-inherit'] = 'entitlements-mas.plist'
-  } else {
-    options.osxSign.entitlements = 'entitlements.plist'
-    options.osxSign['entitlements-inherit'] = 'entitlements.plist'
   }
 
   options.osxNotarize = {
@@ -99,6 +90,7 @@ if (selectedOptions.doSign === true && (args[0] === 'mas' || args[0] === 'darwin
 }
 
 const run = async () => {
+  const { packager } = await import('@electron/packager');
   console.log(clc.blue('\n[BUILD]') + ' Now packaging for ' + clc.yellow(options.platform) + ' with ' + clc.yellow(options.arch) + ' architecture.\n');
   await packager(options);
   console.log(clc.blue('\n[BUILD]') + ' Done.\n');

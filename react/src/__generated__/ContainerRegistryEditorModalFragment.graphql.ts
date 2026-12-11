@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8f1db80865ad94052aa5e38e080d9f42>>
+ * @generated SignedSource<<6eef0d0b71b14d79338d1da75d873cb5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,7 +25,6 @@ export type ContainerRegistryEditorModalFragment$data = {
   } | null | undefined;
   readonly extra: string | null | undefined;
   readonly id: string;
-  readonly is_global: boolean | null | undefined;
   readonly name: string | null | undefined;
   readonly project: string | null | undefined;
   readonly registry_name: string;
@@ -124,13 +123,6 @@ return {
     },
     {
       "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "is_global",
-      "storageKey": null
-    },
-    {
-      "alias": null,
       "args": [
         {
           "kind": "Literal",
@@ -192,6 +184,6 @@ return {
 };
 })();
 
-(node as any).hash = "0502cfcae07401fa05bc0d8bea6005fa";
+(node as any).hash = "f81fc62c37c6ab992a6d51d0bdb8b059";
 
 export default node;

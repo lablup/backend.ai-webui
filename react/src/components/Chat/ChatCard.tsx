@@ -6,6 +6,7 @@ import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
+import type { ProjectContextOrNull } from '../../types/projectContext';
 import PureChatHeader from './ChatHeader';
 import PureChatInput from './ChatInput';
 import ChatMessages from './ChatMessages';
@@ -20,6 +21,7 @@ import {
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
+import type { DeploymentSearchScope } from './ScopedDeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
@@ -41,7 +43,6 @@ import {
   BAIFlex,
   BAILogger,
   toGlobalId,
-  toLocalId,
   useBAILogger,
   useEventNotStable,
   useUpdatableState,
@@ -51,13 +52,11 @@ import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// PILOT-DECISION: the antd `CardProps` extension is gone — grepping every
-// call site (ChatPage's PureChatCard usage, ModelCardChat) shows only
-// `style` was ever passed externally; `title`/`styles`/`className`/`ref`
-// were internal to this component. Astryx `Card` (MAPPING.md §5.1) is a bare
-// container, so the header/body split below is hand-composed instead of
-// threaded through Card's (nonexistent) `title`/`styles` slots.
+// Astryx `Card` has no `title`/`styles` slots, so the header/body split below
+// is hand-composed; callers pass only `style`.
 interface ChatCardProps {
+  project: ProjectContextOrNull;
+  deploymentScope?: DeploymentSearchScope | null;
   style?: React.CSSProperties;
   chat: ChatData;
   onUpdateChat?: (partialChat: DeepPartial<ChatData>) => void;
@@ -191,6 +190,8 @@ function createBaseURL(
 }
 
 const PureChatCard: React.FC<ChatCardProps> = ({
+  project,
+  deploymentScope,
   chat,
   onUpdateChat,
   closable,
@@ -212,6 +213,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       query ChatCardQuery($deploymentId: ID!) {
         deployment(id: $deploymentId) @catch {
           id
+          entityId
           networkAccess {
             endpointUrl
           }
@@ -244,7 +246,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     deployment?.replicaState.desiredReplicaCount === 0;
   // Consumers below address the deployment by its local UUID, as the chat
   // provider and the `deploymentId` URL param do.
-  const deploymentId = deployment?.id ? toLocalId(deployment.id) : undefined;
+  const deploymentId = deployment?.entityId;
 
   const { token } = useTheme();
 
@@ -497,6 +499,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         }}
       >
         <ChatHeader
+          project={project}
+          deploymentScope={deploymentScope}
           // model
           models={models}
           modelId={modelId}
@@ -555,6 +559,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             onRemoveChat?.(chat);
           }}
           onClearMessage={() => {
+            stop();
             onClearMessage?.(chat);
             setMessages([]);
           }}
@@ -625,6 +630,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             basePath={chat.provider.basePath}
             token={effectiveApiKey}
             deploymentId={deploymentId}
+            currentProjectId={project?.id}
             loading={isPendingUpdate || isLoadingModels}
             hasNoDesiredReplicas={hasNoDesiredReplicas}
             onSubmit={(data) => {

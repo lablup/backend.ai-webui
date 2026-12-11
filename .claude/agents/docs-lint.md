@@ -149,7 +149,7 @@ Apply a whitelist read from `packages/backend.ai-webui-docs/.docs-lint-ignore-md
 
 **3b. i18n key drift heuristic**:
 
-For each `![](images/<file>.png)` reference in `src/en/**/*.md`:
+For each `![](images/<file>.webp)` reference in `src/en/**/*.md`:
 
 1. Capture the surrounding ±20 lines as `context`.
 2. Extract short noun-phrase candidates from `context` — uppercase tokens, button-like words, words followed by "button" or "dialog" or "menu". This is a coarse heuristic.
@@ -164,14 +164,14 @@ For each `![](images/<file>.png)` reference in `src/en/**/*.md`:
    ```
    Compare to the image's last commit time:
    ```bash
-   git log -1 --format=%cI -- packages/backend.ai-webui-docs/src/en/images/<file>.png
+   git log -1 --format=%cI -- packages/backend.ai-webui-docs/src/en/images/<file>.webp
    ```
 5. If the i18n entry is **newer** than the image, flag as a stale candidate. Report which phrase matched, which line, and the two timestamps so the reviewer can sanity-check the heuristic.
 
 Both signals: report as **candidates** (not confirmed). Format:
 
 ```
-- session_launch_dialog.png — signal: MD5-collision (4-way identical) + i18n-drift (key `session.LaunchSession` modified 2026-04-22, image last touched 2025-11-08)
+- session_launch_dialog.webp — signal: MD5-collision (4-way identical) + i18n-drift (key `session.LaunchSession` modified 2026-04-22, image last touched 2025-11-08)
 ```
 
 ### 4. Broken cross-ref / image link

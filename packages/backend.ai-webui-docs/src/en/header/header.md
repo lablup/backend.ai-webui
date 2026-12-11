@@ -7,7 +7,7 @@ navTitle: Top Bar
 
 The top bar includes various features that support use of the WebUI.
 
-![](../images/header.png)
+![](../images/header.webp)
 
 <a id="project-selector"></a>
 
@@ -16,6 +16,7 @@ The top bar includes various features that support use of the WebUI.
 
 Users can switch between projects using the project selector provided in the top bar.
 By default, the project that the user currently belongs to is selected.
+You can access your personal project by selecting **My Project**.
 Since each project may have different resource policies, switching projects may also change the available resource policies.
 
 The selector lists the projects you can access. If you open an address that names a
@@ -23,7 +24,7 @@ project which does not exist or which you cannot access, the project selector
 shows no selection and the page explains what happened instead of silently
 switching you to another project.
 
-![](../images/project_not_found_or_no_access.png)
+![](../images/project_not_found_or_no_access.webp)
 
 - The message reads `Project ‘<name>’ was not found or you don’t have access to it.`
 - Below it, a hint asks you to select an accessible project from the project
@@ -72,7 +73,7 @@ page tab, or setting item without leaving the keyboard.
 Click the button, or press `Ctrl-K` (`Cmd-K` on macOS), to open the palette. The
 shortcut works even while the cursor is in an input field.
 
-![=640px](../images/global_search_palette.png)
+![=640px](../images/global_search_palette.webp)
 
 Type in the search field, whose placeholder reads `Search pages, tabs, and
 settings`, to look up pages, page tabs, and setting items at once. A result that
@@ -106,7 +107,7 @@ appears in the top bar only while the **Session monitor** item under
 **Experimental features** on the User Settings page is enabled.
 :::
 
-![=618px](../images/session_monitor_popover.png)
+![=618px](../images/session_monitor_popover.webp)
 
 When the idle-termination item is turned on in those settings, you also receive
 a notification 30 and 10 minutes before an idle check terminates one of your
@@ -123,7 +124,7 @@ When background tasks are running, such as creating a compute session,
 you can check the jobs here.
 Press the shortcut key (`]`) to open and close the notification area.
 
-![](../images/notification_collapse.png)
+![](../images/notification_collapse.webp)
 
 <a id="theme-mode"></a>
 
@@ -132,7 +133,14 @@ Press the shortcut key (`]`) to open and close the notification area.
 
 You can change the display mode of the WebUI via the light/dark mode button.
 
-![](../images/theme_mode.png)
+![](../images/theme_mode.webp)
+
+:::note
+While the **WebUI Assistant** item under **Experimental features** on the User
+Settings page is enabled, the WebUI Assistant button takes this button's place,
+and you can switch the display mode from the search palette's `Appearance`
+actions instead.
+:::
 
 <a id="help"></a>
 
@@ -159,7 +167,7 @@ small screens.
 
 Click the user icon on the right side of the top bar to see the user menu.
 
-![=177px](../images/user_drop_down.png)
+![=212px](../images/user_drop_down.webp)
 
 At the top of the dropdown, the following user information is displayed for
 reference. These items are not clickable.
@@ -170,6 +178,8 @@ reference. These items are not clickable.
 
 Below the user information, the following action items are available.
 
+- `Switch to Admin Console` / `Switch to User Console`: For superadmins, moves
+  between the user pages and the administration pages.
 - `About Backend.AI`: Displays information such as the version of Backend.AI WebUI,
   license type, etc.
 - `My Account`: Check and update information of the current logged-in user.
@@ -186,7 +196,7 @@ Below the user information, the following action items are available.
 
 If you click `My Account`, the My Account Information dialog appears.
 
-![](../images/my_account_information.png)
+![](../images/my_account_information.webp)
 
 Each item has the following meaning. Enter the desired value and click the
 `Update` button to update your information.
@@ -214,7 +224,7 @@ In that case, please contact the administrator of your system.
 
 If you activate the `2FA Enabled` switch, the following dialog appears.
 
-![=520px](../images/2fa_setup.png)
+![=520px](../images/2fa_setup.webp)
 
 Turn on the 2FA application you use and scan the QR code or manually enter the verification
 code. There are many 2FA-enabled applications, such as Google Authenticator, 2STP, 1Password,
@@ -226,11 +236,11 @@ Then enter the 6-digit code from the item added to your 2FA application into the
 When you log in later, if you enter an email and password, an additional field appears asking
 for the OTP code.
 
-![](../images/ask_otp_when_login.png)
+![](../images/ask_otp_when_login.webp)
 
 To log in, you must open the 2FA application and enter a 6-digit code in the One-time password field.
 
-![=408px](../images/remove_2fa.png)
+![=408px](../images/remove_2fa.webp)
 
 If you want to disable 2FA, turn off the `2FA Enabled` switch and click the confirm button in the
 following dialog.
@@ -242,13 +252,13 @@ following dialog.
 Selecting `Downloads` opens a dialog with one tab for each download the
 administrator has enabled: `Desktop App` and `CLI`.
 
-![=520px](../images/downloads_desktop_app_tab.png)
+![=520px](../images/downloads_desktop_app_tab.webp)
 
 On the `Desktop App` tab, select your operating system in the **OS** field, then
 click the button for your CPU architecture to start the download. The
 stand-alone app gives you the same WebUI outside a browser.
 
-![=520px](../images/downloads_cli_tab.png)
+![=520px](../images/downloads_cli_tab.webp)
 
 The `CLI` tab offers two ways to start using the command-line client:
 
@@ -269,3 +279,23 @@ credentials. Replace `<your-access-key>` and `<your-secret-key>` with your own
 keypair before running it. The snippet also pins Python 3.13, which the client
 requires.
 :::
+
+<a id="announcement-banner"></a>
+
+## Announcement banner
+
+If your system administrator has published an announcement, it appears as a
+banner at the top of every page. The announcement supports Markdown formatting
+and may contain important notices about system maintenance, updates, or usage
+guidelines.
+
+The banner shows the announcement's title. When the announcement has a message,
+click **See Details** to reveal it and **Hide Details** to collapse it again.
+
+Click the close icon to dismiss the banner. It stays hidden for the rest of the
+current browser session, and appears again when your administrator publishes a
+new or changed announcement.
+
+For superadmins, the banner also carries an **Edit** button that opens the Edit
+Announcement dialog, so an announcement can be edited from any page. For
+details, refer to the [System announcement](#system-announcement) section.

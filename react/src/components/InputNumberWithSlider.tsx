@@ -9,19 +9,25 @@
  Astryx's `NumberInput` REJECTS an out-of-range entry (`parseNumberInput`
  returns null past either bound) rather than clamping it, so `onBlur` reads the
  raw field text — the only surviving trace — and clamps from there.
+
+ It shows its Form.Item's errors and warnings right under the number input. That
+ copy is aria-hidden; the CSS hides the item's own list visually and leaves it
+ to assistive tech.
 */
+import { FormItemInputContext } from '../form-engine';
 import useControllableState_deprecated from '../hooks/useControllableState';
 import './InputNumberWithSlider.css';
 import { InputGroup } from '@lablup/ui-common/InputGroup';
-import { NumberInput } from '@lablup/ui-common/NumberInput';
-import { Slider } from '@lablup/ui-common/Slider';
-import { BAIFlex } from 'backend.ai-ui';
+import { BAIFlex, BAINumberInput, BAISlider } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** antd-shaped position-keyed marks map — frozen for the call sites. */
+/**
+ * antd-shaped position-keyed marks map — frozen for the call sites. A mark's
+ * `style` reaches only a node label; string and number labels ignore it.
+ */
 type SliderMarks = Record<
   string | number,
   ReactNode | { style?: CSSProperties; label?: ReactNode }
@@ -142,6 +148,8 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { errors = [], warnings = [] } = useContext(FormItemInputContext);
+  const hasStatusMessages = errors.length > 0 || warnings.length > 0;
   const [value, setValue] = useControllableState_deprecated(otherProps);
 
   // `'empty'` renders the control as disabled with no value, handle, or marks.
@@ -163,13 +171,13 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const sliderMin = min ?? 0;
   const sliderMax = max ?? 100;
 
-  // Marks above `max` are dropped (a remaining-marker can outrun a lowered
-  // limit); empty mode shows none at all.
+  // Astryx does not clamp mark positions, so marks outside the rail are
+  // dropped; empty mode shows none at all.
   const marks = isEmptyMode
     ? []
     : _.filter(
         normalizeMarks(sliderProps?.marks),
-        (mark) => !_.isNumber(max) || mark.value <= max,
+        (mark) => mark.value >= sliderMin && mark.value <= sliderMax,
       );
   // Astryx draws every tick; it renders only the labels it can (strings).
   const astryxMarks = _.map(marks, (mark) => ({
@@ -185,7 +193,7 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const formatter = sliderProps?.tooltip?.formatter;
 
   return (
-    <BAIFlex direction="row" gap={'md'} style={style}>
+    <BAIFlex direction="row" gap={'md'} align="start" style={style}>
       <BAIFlex
         style={{ flex: 2, minWidth: inputContainerMinWidth }}
         align="stretch"
@@ -196,12 +204,14 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           isLabelHidden
           isDisabled={isDisabled}
         >
-          <NumberInput
+          <BAINumberInput
             aria-label={accessibleLabel}
             max={max}
             min={min}
             step={step ?? undefined}
             hasNumberSteppers
+            // Without allowClear an emptied field keeps its number, so a clear button would do nothing.
+            hasClear={!!allowClear}
             disabled={isDisabled}
             value={displayValue ?? null}
             placeholder={inputNumberProps?.placeholder}
@@ -264,8 +274,33 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           />
           {inputNumberProps?.addonAfter}
         </InputGroup>
+        {hasStatusMessages && (
+          <div
+            className="uic-form-item__explain bai-input-slider__explain"
+            aria-hidden="true"
+          >
+            {_.map(errors, (message, i) => (
+              <div key={`e-${i}`} className="uic-form-item__explain-error">
+                {message}
+              </div>
+            ))}
+            {_.map(warnings, (message, i) => (
+              <div key={`w-${i}`} className="uic-form-item__explain-warning">
+                {message}
+              </div>
+            ))}
+          </div>
+        )}
       </BAIFlex>
-      <BAIFlex direction="column" align="stretch" style={{ flex: 3 }}>
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        // Centres the 20px slider thumb on the input, whatever sits below either.
+        style={{
+          flex: 3,
+          paddingTop: 'calc((var(--size-element-md) - 20px) / 2)',
+        }}
+      >
         {/* The positioning context the marks overlay is measured against. The
             Astryx slider's track container fills it edge to edge, which is
             what makes `percent%` land on the same pixel as Astryx's own
@@ -275,7 +310,7 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
             isEmptyMode ? 'bai-slider bai-slider--empty' : 'bai-slider'
           }
         >
-          <Slider
+          <BAISlider
             aria-label={accessibleLabel}
             width="100%"
             max={sliderMax}

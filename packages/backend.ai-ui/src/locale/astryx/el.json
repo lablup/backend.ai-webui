@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "Ώρα για {label}",
   "@astryx.dialog.close": "Κλείσιμο",
   "@astryx.dropdownMenu.label": "Μενού",
+  "@astryx.field.labelTooltip": "Σχετικά με {label}",
   "@astryx.field.optional": "Προαιρετικό",
   "@astryx.field.required": "Υποχρεωτικό",
   "@astryx.fileInput.clearLabel": "Εκκαθάριση {label}",

@@ -11,7 +11,7 @@ navTitle: Login
 When you launch the WebUI, the login dialog appears. If you haven't signed up
 yet, click the `Sign up` link at the bottom of the dialog.
 
-![](../images/login_dialog.png)
+![](../images/login_dialog.webp)
 
 Enter the required information, read and agree to the Terms of Service /
 Privacy Policy, and click the `Sign up` button. Depending on your system settings,
@@ -20,8 +20,7 @@ be sent to verify that the email is yours. If the verification email is sent, yo
 will need to read the email and click the link inside to pass verification
 before you can log in with your account.
 
-![=400px](../images/signup_dialog.png)
-
+![=400px](../images/signup_dialog.webp)
 
 :::note
 Depending on the server configuration and plugin settings, signing up by
@@ -41,7 +40,7 @@ character(s).
 
 Enter your email (or username) and password, then click the `Login` button.
 
-![](../images/login_dialog.png)
+![](../images/login_dialog.webp)
 
 :::note
 The login screen displays an animated Diagonal Weave background pattern behind the
@@ -109,7 +108,7 @@ SSO login options are only visible when enabled by your system administrator.
 If two-factor authentication (2FA) is enabled for your account, an additional
 OTP (One-Time Password) field appears after you enter your email and password.
 
-![](../images/ask_otp_when_login.png)
+![](../images/ask_otp_when_login.webp)
 
 Open your authenticator application (such as Google Authenticator, 1Password,
 or Bitwarden) and enter the 6-digit code in the OTP field to complete login.
@@ -149,19 +148,18 @@ and consider changing your password.
 :::
 
 After logging in, you can check the information of the current resource usage on
-the Start page.
+the Dashboard.
 
 By clicking the user icon in the upper-right corner, you will see the user menu.
 You can log out by selecting the `Log Out` menu item.
 
-![=175px](../images/signout_button.png)
+![=175px](../images/signout_button.webp)
 
 :::note
 If your system has a login session timer enabled, you will be automatically
 logged out when the timer expires. For details, see the
 [Login Session Timer](#login-session-timer) section in Top Bar Features.
 :::
-
 
 <a id="when-you-forgot-your-password"></a>
 
@@ -172,20 +170,12 @@ then the `Change` link on the login panel. A dialog will appear where you can
 enter your email address to receive a password change link. Follow the
 instructions in the email to reset your password.
 
-![=520px](../images/forgot_password_panel.png)
+![=520px](../images/forgot_password_panel.webp)
 
 :::note
 Depending on the server configuration, the password change feature may not be
 available. In that case, contact your administrator.
 :::
-
-:::warning
-If login failure occurs more than 10 times consecutively, access
-to the endpoint is temporarily restricted for 20 minutes for security
-reasons. If the access restriction continues after 20 minutes, please contact
-your system administrator.
-:::
-
 
 <a id="sidebar-menus"></a>
 
@@ -194,10 +184,6 @@ your system administrator.
 <a id="menus-available-to-your-role"></a>
 
 ### Menus available to your role
-
-The sidebar lists only the pages you are allowed to open. Every user sees the
-general menu groups; the **Administration** groups appear in addition for
-superadmins and domain admins.
 
 Project-admin entries are evaluated against **the currently selected project**,
 not against your account as a whole. The project you are working in is
@@ -219,8 +205,7 @@ Click it to significantly reduce the width of the sidebar, giving you a wider vi
 Clicking it again will return the sidebar to its original width.
 You can also use the shortcut key ( `[` ) to toggle between the narrow and original sidebar widths.
 
-
-![=268px](../images/menu_collapse.png)
+![=268px](../images/menu_collapse.webp)
 
 <a id="pages-you-cannot-open"></a>
 
@@ -234,7 +219,7 @@ it, and offers a button that takes you to the first page that is available to
 you. The sidebar falls back to the general menu at the same time, so you can keep
 navigating without logging out.
 
-![](../images/unauthorized_access_page.png)
+![](../images/unauthorized_access_page.webp)
 
 :::note
 Seeing this page does not mean something is wrong with your account. It means the

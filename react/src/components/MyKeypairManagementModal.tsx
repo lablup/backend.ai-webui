@@ -16,7 +16,6 @@ import { convertToOrderBy } from '../helper';
 import { csvLiteral, downloadCSV, escapeCsvValue } from '../helper/csv-util';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
-import BAIRadioGroup from './BAIRadioGroup';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -31,6 +30,8 @@ import {
   BAIModal,
   BAIModalProps,
   BAIPopconfirm,
+  BAISegmentedControl,
+  BAISegmentedControlItem,
   BAITable,
   BAIText,
   INITIAL_FETCH_KEY,
@@ -403,25 +404,28 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
             wrap="wrap"
             style={{ marginBottom: token('--spacing-3') }}
           >
-            <BAIFlex gap="xs" align="start" wrap="wrap">
-              <BAIRadioGroup
+            <BAIFlex
+              gap="xs"
+              align="start"
+              wrap="wrap"
+              style={{ flexShrink: 1 }}
+            >
+              <BAISegmentedControl
                 value={activeFilter}
-                onChange={(e) => {
-                  setActiveFilter(e.target.value);
+                onChange={(value) => {
+                  setActiveFilter(value as ActiveFilter);
                   setTablePaginationOption({ current: 1 });
                 }}
-                optionType="button"
-                options={[
-                  {
-                    label: t('general.Active'),
-                    value: 'active',
-                  },
-                  {
-                    label: t('general.Inactive'),
-                    value: 'inactive',
-                  },
-                ]}
-              />
+              >
+                <BAISegmentedControlItem
+                  value="active"
+                  label={t('general.Active')}
+                />
+                <BAISegmentedControlItem
+                  value="inactive"
+                  label={t('general.Inactive')}
+                />
+              </BAISegmentedControl>
               <BAIGraphQLPropertyFilter
                 filterProperties={[
                   {
@@ -676,20 +680,18 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         keyboard={false}
         onCancel={() => setCredentialResult(null)}
         width={640}
-        footer={
+        okText={t('credential.DownloadCSV')}
+        okButtonProps={{ icon: <DownloadIcon size="1em" /> }}
+        onOk={() => {
+          if (credentialResult) {
+            downloadCredentialCSV(credentialResult);
+          }
+        }}
+        footer={(_originNode, { OkBtn }) => (
           <BAIFlex justify="end">
-            <Button
-              variant="primary"
-              icon={<DownloadIcon size="1em" />}
-              label={t('credential.DownloadCSV')}
-              onClick={() => {
-                if (credentialResult) {
-                  downloadCredentialCSV(credentialResult);
-                }
-              }}
-            />
+            <OkBtn />
           </BAIFlex>
-        }
+        )}
       >
         <BAIFlex direction="column" gap="sm">
           <Banner
@@ -714,7 +716,12 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
           </BAIFlex>
           <BAIFlex direction="column" gap="xs">
             <BAIText type="secondary">{t('credential.SecretKey')}</BAIText>
-            <BAIText copyable code ellipsis={{ tooltip: true }}>
+            <BAIText
+              copyable
+              code
+              ellipsis={{ tooltip: true }}
+              className="ph-no-capture"
+            >
               {credentialResult?.secretKey}
             </BAIText>
           </BAIFlex>

@@ -21,26 +21,23 @@ Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP
 ถัดไป กล่องโต้ตอบที่มีข้อมูลการเชื่อมต่อ SSH/SFTP จะปรากฏขึ้น
 กล่องโต้ตอบนี้แสดงค่า **ผู้ใช้ (User)**, **เจ้าภาพ (Host)** และ **ท่าเรือ (Port)**
 ที่ใช้ในการเชื่อมต่อ พร้อมด้วยตัวอย่างคำสั่ง `sftp`, `scp` และ `rsync`
-ที่พร้อมใช้งาน และปุ่ม **ดาวน์โหลดคีย์ SSH** ที่บันทึกไฟล์ `id_container`
-ลงในเครื่องในพื้นที่
-ไฟล์นี้เป็นคีย์ส่วนตัว SSH ที่สร้างขึ้นโดยอัตโนมัติ แทนที่จะใช้
-ปุ่มดังกล่าว คุณยังสามารถดาวน์โหลดไฟล์ `id_container` ที่อยู่ภายใต้
-`/home/work/` ด้วยเทอร์มินัลเว็บหรือ Jupyter Notebook ของคุณได้ คีย์ SSH
-ที่สร้างขึ้นโดยอัตโนมัติอาจเปลี่ยนแปลงเมื่อมีการสร้างเซสชันใหม่ ในกรณีนั้น ต้อง
-ดาวน์โหลดใหม่อีกครั้ง
+ที่พร้อมใช้งาน การเชื่อมต่อจะใช้คีย์แพร์ SSH ของคุณเอง ก่อนสร้างเซสชัน
+ให้ลงทะเบียนคีย์สาธารณะใน[การจัดการคู่คีย์ SSH](#user-ssh-keypair-management)
+ของหน้าการตั้งค่าผู้ใช้ และเก็บคีย์ส่วนตัวที่คู่กันไว้ในเครื่องในพื้นที่
 
-![=800px](../images/SSH_SFTP_connection.png)
+![=800px](../images/SSH_SFTP_connection.webp)
+<!-- TODO: Recapture the dialog without the Download SSH Key button -->
 
-![](../images/sftp_app.png)
+![](../images/sftp_app.webp)
 
 ให้ใช้ที่อยู่สำหรับการเชื่อมต่อจากช่องโฮสต์และพอร์ตในกล่องโต้ตอบนี้เสมอ
 ค่าเหล่านี้ขึ้นอยู่กับวิธีที่คุณใช้งาน Backend.AI
 หากไม่สามารถระบุข้อมูลการเชื่อมต่อได้ กล่องโต้ตอบจะไม่เปิดขึ้นเลย
 และจะมีการแจ้งเตือนข้อผิดพลาดอธิบายเหตุผล ดูที่ [ข้อผิดพลาดในการเชื่อมต่อ](#connection-errors)
 
-หากต้องการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณด้วยคีย์ส่วนตัว SSH ที่ดาวน์โหลดมา คุณ
+หากต้องการเชื่อมต่อ SSH ไปยังเซสชันการคำนวณด้วยคีย์ส่วนตัว SSH ของคุณ คุณ
 เรียกใช้คำสั่งต่อไปนี้ในสภาพแวดล้อมเชลล์ คุณควรเขียน
-เส้นทางไปยังไฟล์ `id_container` ที่ดาวน์โหลดมาหลังตัวเลือก `-i`
+เส้นทางไปยังไฟล์คีย์ส่วนตัวของคุณหลังตัวเลือก `-i`
 หมายเลขพอร์ตที่แสดงในกล่องโต้ตอบหลังตัวเลือก `-p`
 และใช้โฮสต์ที่แสดงในกล่องโต้ตอบเป็นที่อยู่สำหรับการเชื่อมต่อ ผู้ใช้ภายในเซสชันการคำนวณ
 โดยปกติจะถูกตั้งค่าเป็น `work` แต่หากเซสชันของคุณใช้บัญชีอื่น ส่วน `work`
@@ -51,7 +48,7 @@ Backend.AI สนับสนุนการเชื่อมต่อ SSH/SFTP
 
 ```shellsession
 $ ssh \
-    -i ~/.ssh/id_container -p 30722 \
+    -i ~/.ssh/id_ed25519 -p 30722 \
     -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null \
     work@127.0.0.1
@@ -60,7 +57,7 @@ f310e8dbce83:~$
 ```
 
 การเชื่อมต่อด้วย SFTP ก็เกือบจะเหมือนกัน หลังจากเรียกใช้ไคลเอ็นต์ SFTP และ
-ตั้งค่าวิธีการเชื่อมต่อด้วยคีย์สาธารณะ เพียงระบุ `id_container`
+ตั้งค่าวิธีการเชื่อมต่อด้วยคีย์สาธารณะ เพียงระบุไฟล์คีย์ส่วนตัวของคุณ
 เป็นคีย์ส่วนตัว SSH ไคลเอ็นต์ FTP แต่ละตัวอาจใช้วิธีที่แตกต่างกัน ดังนั้นให้ดู
 คู่มือของไคลเอ็นต์ FTP แต่ละตัวสำหรับรายละเอียด
 
@@ -77,18 +74,15 @@ f310e8dbce83:~$
 :::
 
 :::note
-หากคุณต้องการใช้คีย์แพร์ SSH ของคุณเองแทน `id_container` ให้สร้าง
-โฟลเดอร์ประเภท user ชื่อ `.ssh` หากคุณสร้างไฟล์ `authorized_keys` ใน
-โฟลเดอร์นั้นและเพิ่มเนื้อหาของคีย์สาธารณะ SSH ของคุณ คุณสามารถ
-เชื่อมต่อด้วย SSH/SFTP ผ่านคีย์ส่วนตัว SSH ของคุณเองได้โดยไม่ต้อง
-ดาวน์โหลด `id_container` หลังจากสร้างเซสชันการคำนวณ
+หากคุณสร้างโฟลเดอร์ประเภท user ชื่อ `.ssh` และเพิ่มคีย์สาธารณะลงในไฟล์
+`authorized_keys` ในโฟลเดอร์นั้น คุณก็สามารถเชื่อมต่อด้วยคีย์ที่เพิ่มไว้ได้เช่นกัน
 :::
 
 :::note
 หากคุณได้รับข้อความเตือนต่อไปนี้ ให้ลองอีกครั้งหลังจากเปลี่ยน
-สิทธิ์ของ `id_container` เป็น 600 (`chmod 600 <id_container path>`)
+สิทธิ์ของไฟล์คีย์ส่วนตัวเป็น 600 (`chmod 600 "<private key path>"`)
 
-![](../images/bad_permissions.png)
+![](../images/bad_permissions.webp)
 :::
 
 <a id="connection-errors"></a>
@@ -125,37 +119,37 @@ https://wiki.filezilla-project.org/Howto เพื่อให้อธิบา
 จะอธิบายวิธีการเชื่อมต่อ SFTP ผ่านไคลเอ็นต์ FileZilla บน Windows
 
 ดูที่วิธีการเชื่อมต่อบน Linux/Mac สร้างเซสชันการคำนวณ ตรวจสอบ
-พอร์ตการเชื่อมต่อ และดาวน์โหลด `id_container` `id_container` เป็นคีย์
-แบบ OpenSSH ดังนั้นหากคุณใช้ไคลเอ็นต์ที่รองรับเฉพาะ Windows หรือคีย์ประเภท ppk
+พอร์ตการเชื่อมต่อ และเตรียมคีย์ส่วนตัวของคีย์แพร์ที่คุณลงทะเบียนไว้ในการตั้งค่าผู้ใช้
+หากคีย์ส่วนตัวเป็นคีย์แบบ OpenSSH และคุณใช้ไคลเอ็นต์ที่รองรับเฉพาะ Windows หรือคีย์ประเภท ppk
 คุณต้องแปลงคีย์ ที่นี่เราจะแปลงผ่านโปรแกรม PuTTYgen
 ที่ติดตั้งพร้อมกับ PuTTY หลังจากเรียกใช้ PuTTYgen คลิกที่ import key ในเมนู
-Conversions เลือกไฟล์ `id_container` ที่ดาวน์โหลดมาจากกล่องโต้ตอบเปิดไฟล์
-คลิกปุ่ม Save private key ของ PuTTYGen และบันทึกไฟล์ด้วย
-ชื่อ `id_container.ppk`
+Conversions เลือกไฟล์คีย์ส่วนตัวของคุณจากกล่องโต้ตอบเปิดไฟล์
+คลิกปุ่ม Save private key ของ PuTTYGen และบันทึกเป็นไฟล์ `.ppk`
+(เช่น `my_key.ppk`)
 
-![](../images/puttygen_conversion.png)
+![](../images/puttygen_conversion.webp)
 
 หลังจากเรียกใช้ไคลเอ็นต์ FileZilla แล้ว ให้ไปที่ Settings-Connection-SFTP
-และลงทะเบียนไฟล์คีย์ `id_container.ppk` (`id_container` สำหรับไคลเอ็นต์
+และลงทะเบียนไฟล์คีย์ `.ppk` ที่แปลงแล้ว (ไฟล์คีย์ส่วนตัวเดิมสำหรับไคลเอ็นต์
 ที่รองรับ OpenSSH)
 
-![=628px](../images/filezilla_setting.png)
+![=628px](../images/filezilla_setting.webp)
 
 เปิด Site Manager สร้างไซต์ใหม่ และป้อนข้อมูลการเชื่อมต่อตาม
 ด้านล่าง
 
-![=798px](../images/filezilla_site_setting.png)
+![=798px](../images/filezilla_site_setting.webp)
 
 เมื่อเชื่อมต่อกับคอนเทนเนอร์เป็นครั้งแรก อาจมีป๊อปอัปยืนยัน
 ต่อไปนี้ปรากฏขึ้น คลิกปุ่ม OK เพื่อบันทึกคีย์โฮสต์
 
-![=501px](../images/unknown_host_key.png)
+![=501px](../images/unknown_host_key.webp)
 
 หลังจากครู่หนึ่ง คุณจะเห็นว่าการเชื่อมต่อถูกสร้างขึ้นดังต่อไปนี้
 ตอนนี้คุณสามารถถ่ายโอนไฟล์ขนาดใหญ่ไปยัง `/home/work/` หรือโฟลเดอร์จัดเก็บที่เมานต์อื่น
 ผ่านการเชื่อมต่อ SFTP นี้ได้
 
-![](../images/filezilla_connection_established.png)
+![](../images/filezilla_connection_established.webp)
 
 <a id="for-visual-studio-code"></a>
 
@@ -170,14 +164,14 @@ Backend.AI รองรับการพัฒนาด้วย Visual Studio 
 
 ลิงก์: https://aka.ms/vscode-remote/download/extension
 
-![](../images/vscode_install_remote_ssh.png)
+![](../images/vscode_install_remote_ssh.webp)
 
 หลังจากติดตั้งส่วนขยายแล้ว คุณควรกำหนดค่าการเชื่อมต่อ SSH สำหรับ
 เซสชันการคำนวณ ในกล่องโต้ตอบ VSCode Remote Connection คลิกปุ่มไอคอนคัดลอก
 เพื่อคัดลอกรหัสผ่าน SSH ระยะไกลของ Visual Studio Code นอกจากนี้
 ให้จดจำโฮสต์และหมายเลขพอร์ตที่แสดงในกล่องโต้ตอบ
 
-![=418px](../images/download_ssh_key.png)
+![=418px](../images/download_ssh_key.webp)
 
 จากนั้น ตั้งค่าไฟล์ SSH config แก้ไขไฟล์ `~/.ssh/config` (สำหรับ Linux/Mac)
 หรือ `C:\Users\[ชื่อผู้ใช้]\.ssh\config` (สำหรับ Windows) และเพิ่มบล็อกต่อไปนี้
@@ -196,28 +190,28 @@ UserKnownHostsFile /dev/null
 
 ตอนนี้ใน Visual Studio Code ให้เลือก `Command Palette...` จากเมนู `View`
 
-![](../images/vscode_view_commandpalett.png)
+![](../images/vscode_view_commandpalett.webp)
 
 Visual Studio Code สามารถตรวจจับประเภทของโฮสต์ที่คุณกำลังเชื่อมต่อได้
 โดยอัตโนมัติ เลือก `Remote-SSH: Connect to Host...`
 
-![](../images/vscode_remote_ssh_connect.png)
+![](../images/vscode_remote_ssh_connect.webp)
 
 คุณจะเห็นรายการโฮสต์ใน `.ssh/config` โปรดเลือกโฮสต์ที่จะ
 เชื่อมต่อ ในกรณีนี้ คือ `vscode`
 
-![](../images/vscode_remote_ssh_select_host.png)
+![](../images/vscode_remote_ssh_select_host.webp)
 
 การเลือกชื่อโฮสต์จะนำคุณไปสู่การเข้าถึงเซสชันการคำนวณระยะไกล
 หลังจากเชื่อมต่อแล้ว คุณจะเห็นหน้าต่างว่าง คุณสามารถดูแถบสถานะได้เสมอ
 เพื่อดูว่าคุณเชื่อมต่อกับโฮสต์ใดอยู่
 
-![=333px](../images/vscode_connect_finish.png)
+![=333px](../images/vscode_connect_finish.webp)
 
 จากนั้นคุณสามารถเปิดโฟลเดอร์หรือพื้นที่ทำงานใด ๆ บนโฮสต์ระยะไกลได้โดยการเข้าถึงเมนู `File >
 Open...` หรือ `File > Open Workspace...` เหมือนที่คุณทำตามปกติ!
 
-![=614px](../images/vscode_connected_host_file_open.png)
+![=614px](../images/vscode_connected_host_file_open.webp)
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>
 
@@ -253,7 +247,7 @@ docker pull lablup/backend.ai-client:${VERSION}
 เวอร์ชันของเซิร์ฟเวอร์ Backend.AI สามารถพบได้ในเมนู "About Backend.AI" ที่
 ปรากฏขึ้นเมื่อคุณคลิกที่ไอคอนรูปคนที่มุมขวาบนของ Web UI
 
-![=350px](../images/check_backend_server_version.png)
+![=350px](../images/check_backend_server_version.webp)
 
 เรียกใช้อิมเมจ Docker ด้วยคำสั่งต่อไปนี้:
 
@@ -380,7 +374,7 @@ $ backend.ai ssh ibnFmWim-session
 work@main1[ibnFmWim-session]:~$
 ```
 
-หากคุณต้องการดาวน์โหลดไฟล์คีย์ SSH และเรียกใช้คำสั่ง ssh อย่างชัดเจน คุณ
+หากคุณต้องการเรียกใช้คำสั่ง ssh อย่างชัดเจนด้วยคีย์ส่วนตัว SSH ของคุณเอง คุณ
 จำเป็นต้องเรียกใช้คำสั่งต่อไปนี้ก่อนเพื่อเริ่มต้นบริการพร็อกซีในพื้นที่ที่
 ถ่ายทอดการเชื่อมต่อจากเครื่องในพื้นที่ไปยังเซสชันการคำนวณ คุณสามารถ
 ระบุพอร์ต (9922) ที่จะใช้บนเครื่องในพื้นที่ได้ด้วยตัวเลือก b
@@ -391,18 +385,9 @@ $ backend.ai app ibnFmWim-session sshd -b 9922
 tcp://127.0.0.1:9922
 ```
 
-เปิดหน้าต่างเทอร์มินัลใหม่บนเครื่องในพื้นที่ของคุณ ย้ายไปยังไดเรกทอรี
-การทำงานที่มีไฟล์ `.env` อยู่ และดาวน์โหลดคีย์ SSH
-ที่สร้างขึ้นโดยอัตโนมัติในเซสชันการคำนวณ
-
-```shellsession
-$ source .venv/bin/activate  # เปิดใช้งานสภาพแวดล้อมเสมือน Python อีกครั้ง เนื่องจากเป็นเทอร์มินัลคนละอัน
-$ backend.ai session download ibnFmWim-session id_container
-Downloading files: 3.58kbytes [00:00, 352kbytes/s]
-✓ Downloaded to /*/client.
-```
-
-คุณสามารถใช้คีย์ที่ดาวน์โหลดมาเพื่อ SSH ดังต่อไปนี้ เนื่องจากคุณเริ่มต้นพร็อกซี
+เปิดหน้าต่างเทอร์มินัลใหม่บนเครื่องในพื้นที่ของคุณ แล้วใช้คีย์ส่วนตัวของคีย์แพร์
+ที่คุณลงทะเบียนไว้ใน[การจัดการคู่คีย์ SSH](#user-ssh-keypair-management)
+เพื่อ SSH ดังต่อไปนี้ เนื่องจากคุณเริ่มต้นพร็อกซี
 ในพื้นที่บนพอร์ต 9922 ที่อยู่การเชื่อมต่อควรเป็น 127.0.0.1 และพอร์ต
 ควรเป็น 9922 ใช้บัญชีผู้ใช้ `work` สำหรับการเชื่อมต่อ
 
@@ -410,7 +395,7 @@ Downloading files: 3.58kbytes [00:00, 352kbytes/s]
 $ ssh \
 -o StrictHostKeyChecking=no \
 -o UserKnownHostsFile=/dev/null \
--i ./id_container \
+-i ~/.ssh/id_ed25519 \
 -p 9922 \
 work@127.0.0.1
 Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.
@@ -425,7 +410,7 @@ work@
 $ scp \
 -o StrictHostKeyChecking=no \
 -o UserKnownHostsFile=/dev/null \
--i ./id_container \
+-i ~/.ssh/id_ed25519 \
 -P 9922 \
 test_file.xlsx work@127.0.0.1:/home/work/myfolder/
 Warning: Permanently added '[127.0.0.1]:9922' (RSA) to the list of known hosts.

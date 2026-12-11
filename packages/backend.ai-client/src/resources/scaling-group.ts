@@ -18,8 +18,6 @@ export class ScalingGroup {
         'description',
         'is_active',
         'created_at',
-        'driver',
-        'driver_opts',
         'scheduler',
         'scheduler_opts',
         'wsproxy_addr',
@@ -33,13 +31,14 @@ export class ScalingGroup {
     }
   }
 
-  async list(group = 'default'): Promise<any> {
-    const queryString = `/scaling-groups?${new URLSearchParams({ group: group }).toString()}`;
+  /**
+   * @param {string} group - Project (group) name in the caller's domain
+   * @param {string} projectId - Project id, sent instead of `group` when given
+   */
+  async list(group = 'default', projectId?: string): Promise<any> {
+    const params = projectId ? { project_id: projectId } : { group };
+    const queryString = `/scaling-groups?${new URLSearchParams(params).toString()}`;
     const rqst = this.client.newSignedRequest('GET', queryString, null, null);
-    //const result = await this.client._wrapWithPromise(rqst);
-    //console.log("test");
-    //console.log(result);
-    //return result;
     return this.client._wrapWithPromise(rqst);
   }
 
@@ -48,10 +47,10 @@ export class ScalingGroup {
    * (NEW) manager version 21.09.
    *
    * @param {string} scalingGroup - Scaling group name
-   * @param {string} groupId - Project (group) ID
+   * @param {string} projectId - Project id
    */
-  async getWsproxyVersion(scalingGroup, groupId): Promise<any> {
-    const url = `/scaling-groups/${scalingGroup}/wsproxy-version?${new URLSearchParams({ group: groupId }).toString()}`;
+  async getWsproxyVersion(scalingGroup, projectId): Promise<any> {
+    const url = `/scaling-groups/${scalingGroup}/wsproxy-version?${new URLSearchParams({ project_id: projectId }).toString()}`;
     const rqst = this.client.newSignedRequest('GET', url, null, null);
     return this.client._wrapWithPromise(rqst);
   }
@@ -64,8 +63,7 @@ export class ScalingGroup {
    * {
    *   'description': String          // description of scaling group
    *   'is_active': Boolean           // active status of scaling group
-   *   'driver': String
-   *   'driver_opts': JSONString
+   *   'driver': String               // required by the schema; the manager ignores it
    *   'scheduler': String
    *   'scheduler_opts': JSONString   // NEW in manager 22.03
    *   'wsproxy_addr': String         // NEW in manager 21.09
@@ -115,8 +113,6 @@ export class ScalingGroup {
    *   'description': String          // description of scaling group
    *   'is_active': Boolean           // active status of scaling group
    *   'is_public': Boolean
-   *   'driver': String
-   *   'driver_opts': JSONString
    *   'scheduler': String
    *   'scheduler_opts': JSONString   // NEW in manager 22.03
    *   'wsproxy_addr': String         // NEW in manager 21.09

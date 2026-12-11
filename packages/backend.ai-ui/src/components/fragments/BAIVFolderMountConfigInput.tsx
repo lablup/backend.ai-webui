@@ -4,6 +4,7 @@ import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import {
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   useSuspendedAutoMountedVFolders,
   type AutoMountedFolder,
   type VFolderFilter,
@@ -16,6 +17,7 @@ import BAIFlex from '../BAIFlex';
 import BAILink from '../BAILink';
 import BAIQuestionIconWithTooltip from '../BAIQuestionIconWithTooltip';
 import BAIText from '../BAIText';
+import BAITextInput from '../BAITextInput';
 import BAIVFolderIdenticon from '../BAIVFolderIdenticon';
 import BAIVFolderPathPicker from '../baiClient/FileExplorer/BAIVFolderPathPicker';
 import BAIScopedVFolderSelect, {
@@ -24,13 +26,18 @@ import BAIScopedVFolderSelect, {
 } from './BAIScopedVFolderSelect';
 import './BAIVFolderMountConfigInput.css';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
-import { TextInput } from '@lablup/ui-common/TextInput';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { ArrowRight, PlusIcon, RotateCw, XIcon } from 'lucide-react';
-import React, { useImperativeHandle, useRef, useTransition } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useTransition,
+} from 'react';
 import type { LinkProps } from 'react-router-dom';
 
 export type { AutoMountedFolder };
@@ -90,6 +97,8 @@ export interface BAIVFolderMountConfigInputProps {
    * when this is given, because the modal lives in the host app.
    */
   onClickCreateFolder?: () => void;
+  /** Shows each directory's size in the explorer; the host passes its setting. */
+  isDirectorySizeVisible?: boolean;
   ref?: React.Ref<BAIVFolderMountConfigInputRef>;
 }
 
@@ -140,7 +149,9 @@ export interface VFolderMountConfigStatusOptions {
   /** Base path prepended to a relative alias input. */
   aliasBasePath?: string;
   /** Auto-mounted folders, included in the overlap check. */
-  autoMountedFolders?: ReadonlyArray<Pick<AutoMountedFolder, 'name'>>;
+  autoMountedFolders?: ReadonlyArray<
+    Pick<AutoMountedFolder, 'name' | 'mountDestination'>
+  >;
 }
 
 export interface VFolderMountConfigEntryStatus {
@@ -158,6 +169,13 @@ export interface VFolderMountConfigEntryStatus {
  * Exported so a consumer can gate a form on validity or translate the error
  * kinds itself.
  */
+const normalizeMountPath = (path: string) =>
+  path
+    .replace(/\/+/g, '/')
+    .replace(/\/(\.\/)+/g, '/')
+    .replace(/\/\.$/, '')
+    .replace(/(.)\/$/, '$1');
+
 export const getVFolderMountConfigStatuses = (
   value: VFolderMountConfigValue[] | undefined,
   options?: VFolderMountConfigStatusOptions,
@@ -167,17 +185,25 @@ export const getVFolderMountConfigStatuses = (
 
   const mountDestinationByVFolderId: Record<string, string> = {};
   entries.forEach((entry) => {
-    mountDestinationByVFolderId[entry.vfolderId] = inputToMountDestination(
-      entry.name || entry.vfolderId,
-      entry.mountDestination,
-      basePath,
+    mountDestinationByVFolderId[entry.vfolderId] = normalizeMountPath(
+      inputToMountDestination(
+        entry.name || entry.vfolderId,
+        entry.mountDestination,
+        basePath,
+      ),
     );
   });
-  // Auto-mounted folders occupy their default mount path; include them so a
-  // user alias colliding with an auto-mounted folder counts as an overlap.
+  // Auto-mounted folders occupy their set or default mount path; include them
+  // so a user alias colliding with an auto-mounted folder counts as an overlap.
   const autoMountDestinations = new Set(
     (options?.autoMountedFolders ?? []).map((folder) =>
-      inputToMountDestination(folder.name, '', basePath),
+      normalizeMountPath(
+        inputToMountDestination(
+          folder.name,
+          folder.mountDestination ?? '',
+          basePath,
+        ),
+      ),
     ),
   );
   const destinationCounts = _.countBy([
@@ -321,6 +347,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
   aliasBasePath = DEFAULT_ALIAS_BASE_PATH,
   folderExplorerPath,
   onClickCreateFolder,
+  isDirectorySizeVisible = false,
   ref,
   ...props
 }) => {
@@ -334,8 +361,11 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
   );
   const selectRef = useRef<BAIScopedVFolderSelectRef>(null);
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  const { autoMountedFolders, refetch: refetchAutoMountedFolders } =
-    useSuspendedAutoMountedVFolders({ scope, mountableHosts });
+  const {
+    autoMountedFolders,
+    loadError: autoMountedFoldersLoadError,
+    refetch: refetchAutoMountedFolders,
+  } = useSuspendedAutoMountedVFolders({ scope, mountableHosts });
 
   const refetch = () => {
     startRefetchTransition(() => {
@@ -350,6 +380,23 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
     aliasBasePath,
     autoMountedFolders,
   });
+
+  const autoMountedIds = _.map(autoMountedFolders, 'vfolderId');
+  const autoMountedInValueKey = _.intersection(
+    _.map(mountConfigs, 'vfolderId'),
+    autoMountedIds,
+  ).join();
+  const removeAutoMountedFromValue = useEffectEvent(() => {
+    setValue((prev) =>
+      prev.filter((entry) => !autoMountedIds.includes(entry.vfolderId)),
+    );
+    message.warning(
+      t('comp:BAIVFolderMountConfigInput.AutoMountedFoldersRemoved'),
+    );
+  });
+  useEffect(() => {
+    if (autoMountedInValueKey) removeAutoMountedFromValue();
+  }, [autoMountedInValueKey]);
 
   // A value restored from a template or a URL can name a folder this user and
   // project cannot mount, or carry no name. Drop the former with a warning
@@ -410,16 +457,15 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
           placeholder={t('comp:BAIVFolderMountConfigInput.SelectFolder')}
           scope={scope}
           filter={mountableVFolderFilter(mountableHosts)}
-          // Dotfile folders are mounted by the session itself, so never offered.
+          // Folders the session mounts itself are never offered.
           optionFilter={{
             AND: _.compact([
               { status: { equals: 'READY' } },
-              { name: { notStartsWith: '.' } },
+              notAutoMountedVFolderFilter(scope),
               filter,
             ]),
           }}
-          // The server refuses to mount a folder whose mount level is NONE.
-          isFolderDisabled={(folder) => folder.permission === 'NONE'}
+          disableUnmountable
           value={mountConfigs.map((entry) => entry.vfolderId)}
           fallbackLabels={_.fromPairs(
             _.compact(
@@ -545,6 +591,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
                         allowClear
                         disabled={disabled}
                         vfolderUuid={entry.vfolderId}
+                        isDirectorySizeVisible={isDirectorySizeVisible}
                         value={entry.subpath}
                         onChange={(next) =>
                           updateEntry({ subpath: next ?? '' })
@@ -570,7 +617,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
                     }
                     style={{ marginBottom: 0, minWidth: 0 }}
                   >
-                    <TextInput
+                    <BAITextInput
                       aria-label={t(
                         'comp:BAIVFolderMountConfigInput.AliasPlaceholder',
                       )}
@@ -619,6 +666,13 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
             })}
           </div>
         </BAICard>
+      )}
+      {autoMountedFoldersLoadError && (
+        <BAIText type="warning">
+          {autoMountedFoldersLoadError === 'forbidden'
+            ? t('comp:BAIVFolderMountConfigInput.AutoMountedFoldersForbidden')
+            : t('comp:BAIVFolderMountConfigInput.AutoMountedFoldersLoadFailed')}
+        </BAIText>
       )}
       {autoMountedFolders.length > 0 && (
         <BAIFlex gap="xxs" align="center" wrap="wrap">

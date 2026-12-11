@@ -12,12 +12,13 @@
  - antd `Tabs` becomes the converted `BAITabs` wrapper (renders the active
    panel itself). The `type={xl ? 'card' : 'line'}` visual split is intact:
    QA2-A gave `BAITabs` a real card variant, so both looks exist again.
- - `Grid.useBreakpoint` becomes `useBAIBreakpoint` (RESPONSIVE-POLICY R2).
+ - `Grid.useBreakpoint` becomes `useBAIBreakpoint` (ADR 0020 R3).
  - The `createStyles` block (`.ant-modal-title` width) is deleted — dead CSS
    once the modal is no longer antd (P6).
  - `BAIFileExplorer` / `ScopedAuditLog` / `BAILink` stay BUI (frontier:
    tickets 25/28 own their internals).
 */
+import { FolderExplorerModalV2OwnershipFragment$key } from '../__generated__/FolderExplorerModalV2OwnershipFragment.graphql';
 import { FolderExplorerModalV2OwnershipProjectQuery } from '../__generated__/FolderExplorerModalV2OwnershipProjectQuery.graphql';
 import { FolderExplorerModalV2Query } from '../__generated__/FolderExplorerModalV2Query.graphql';
 import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__generated__/ScopedAuditLogQuery.graphql';
@@ -28,15 +29,16 @@ import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFileUploadManager } from './FileUploadManager';
 import type { RcFile } from './FileUploadManager';
 import FolderExplorerHeaderV2 from './FolderExplorerHeaderV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
+import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import VFolderNodeDescriptionV2 from './VFolderNodeDescriptionV2';
 import VFolderTextFileEditorModal from './VFolderTextFileEditorModal';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -64,8 +66,14 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useQueryLoader } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useQueryLoader,
+} from 'react-relay';
 
 /**
  * Height cap for the explorer dialog. The legacy modal derived its own from
@@ -120,11 +128,31 @@ interface FolderExplorerProps extends Omit<
 // `vfolderV2.ownership.project` runs, so a personal project is recognised even
 // when the caller holds no project role on it (FR-3983).
 const OwnershipProjectBanner: React.FC<{
-  projectId: string;
-  projectName?: string | null;
-}> = ({ projectId, projectName }) => {
+  vfolderNodeFrgmt: FolderExplorerModalV2OwnershipFragment$key;
+}> = ({ vfolderNodeFrgmt }) => {
   'use memo';
   const { t } = useTranslation();
+  // Read in a fragment of its own: a share recipient can read the folder but
+  // not its owning project, and the query's `@catch(to: RESULT)` would turn
+  // that field error into a failed node — Relay 20 lets an inner catch's
+  // errors bubble, marked handled, into the outer result (#10647).
+  const { ownership } = useFragment(
+    graphql`
+      fragment FolderExplorerModalV2OwnershipFragment on VFolder {
+        ownership {
+          projectId
+          project @catch(to: NULL) {
+            basicInfo {
+              name
+            }
+          }
+        }
+      }
+    `,
+    vfolderNodeFrgmt,
+  );
+  const projectId = ownership.projectId ?? '';
+  const projectName = ownership.project?.basicInfo?.name;
   const { group_node } =
     useLazyLoadQuery<FolderExplorerModalV2OwnershipProjectQuery>(
       graphql`
@@ -174,19 +202,17 @@ const useFolderExplorerQuery = (vfolderID: string) => {
           unmanagedPath
           host
           id
+          entityId
           metadata {
             name
           }
           permissions @since(version: "26.9.0rc1")
           ownership {
             projectId
-            project {
-              basicInfo {
-                name
-              }
-            }
           }
+          ...FolderExplorerModalV2OwnershipFragment
           ...FolderExplorerHeaderV2Fragment
+          ...VFolderAutoMountMetadataSectionFragment
           ...VFolderNodeDescriptionV2Fragment
         }
       }
@@ -255,6 +281,7 @@ const FolderExplorerBody: React.FC<{
 
   const [fetchKey, updateFetchKey] = useFetchKey();
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const currentDomain = useCurrentDomainValue();
   const { pageProject } = usePageProject();
   const currentUserAccessKey = baiClient?._config?.accessKey;
@@ -372,7 +399,7 @@ const FolderExplorerBody: React.FC<{
   };
 
   const { uploadStatus, uploadFiles } = useFileUploadManager(
-    vfolderNode?.id,
+    vfolderNode?.entityId,
     folderName || undefined,
   );
   // Polling to update fetchKey when there are pending uploads
@@ -389,20 +416,37 @@ const FolderExplorerBody: React.FC<{
     }
   }, [uploadStatus, updateFetchKey]);
 
-  // Changing the folder's contents needs the folder's `UPDATE` bit plus the
-  // storage host permission matching the operation (FR-4140).
+  // Each content action needs the folder permission bit the manager checks
+  // for it (upload and mkdir are CREATE, rename is UPDATE, delete is
+  // SOFT_DELETE) plus the storage host permission matching the operation
+  // (FR-4140, #10647).
   const hostPermissions = unitedAllowedPermissionByVolume[folderHost];
-  const canUpdateContent = _.includes(vfolderNode?.permissions, 'UPDATE');
-  const hasContentPermission = (hostPermission: string) =>
-    canUpdateContent && _.includes(hostPermissions, hostPermission);
+  const hasContentPermission = (
+    permissionBit: 'CREATE' | 'UPDATE' | 'SOFT_DELETE',
+    hostPermission: string,
+  ) =>
+    _.includes(vfolderNode?.permissions, permissionBit) &&
+    _.includes(hostPermissions, hostPermission);
   const hasDownloadContentPermission = _.includes(
     hostPermissions,
     'download-file',
   );
-  const hasUploadContentPermission = hasContentPermission('upload-file');
-  const hasCreateContentPermission = hasContentPermission('create-vfolder');
-  const hasDeleteContentPermission = hasContentPermission('delete-vfolder');
-  const hasModifyContentPermission = hasContentPermission('modify-vfolder');
+  const hasUploadContentPermission = hasContentPermission(
+    'CREATE',
+    'upload-file',
+  );
+  const hasCreateContentPermission = hasContentPermission(
+    'CREATE',
+    'create-vfolder',
+  );
+  const hasDeleteContentPermission = hasContentPermission(
+    'SOFT_DELETE',
+    'delete-vfolder',
+  );
+  const hasModifyContentPermission = hasContentPermission(
+    'UPDATE',
+    'modify-vfolder',
+  );
   // TODO: Skip permission check due to inaccurate API response. Update when API is fixed.
   const hasNoPermissions = false;
 
@@ -417,6 +461,7 @@ const FolderExplorerBody: React.FC<{
       ref={fileExplorerRef}
       targetVFolderId={vfolderID}
       targetVFolderName={folderName ?? 'folder'}
+      isDirectorySizeVisible={loginConfig.isDirectorySizeVisible}
       deletingFilePaths={deletingFilePaths}
       fetchKey={fetchKey}
       onUpload={(files: RcFile[], currentPath: string) => {
@@ -519,11 +564,16 @@ const FolderExplorerBody: React.FC<{
           key: 'metadata',
           label: t('explorer.Metadata'),
           children: (
-            <div style={infoPanelPanelStyle}>
+            <VStack gap={5} align="stretch" style={infoPanelPanelStyle}>
               {vfolderNode ? (
                 <VFolderNodeDescriptionV2 vfolderNodeFrgmt={vfolderNode} />
               ) : null}
-            </div>
+              {vfolderNode ? (
+                <BAIErrorBoundary>
+                  <VFolderAutoMountMetadataSection vfolderFrgmt={vfolderNode} />
+                </BAIErrorBoundary>
+              ) : null}
+            </VStack>
           ),
         },
         {
@@ -586,14 +636,14 @@ const FolderExplorerBody: React.FC<{
         ) : pageProject !== null &&
           pageProject.id !== vfolderNode?.ownership?.projectId &&
           !!vfolderNode?.ownership?.projectId ? (
-          <ErrorBoundaryWithNullFallback>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+          >
             <Suspense fallback={null}>
-              <OwnershipProjectBanner
-                projectId={vfolderNode.ownership.projectId}
-                projectName={vfolderNode.ownership.project?.basicInfo?.name}
-              />
+              <OwnershipProjectBanner vfolderNodeFrgmt={vfolderNode} />
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         ) : null}
 
         {isFolderReadable && !hasNoPermissions ? (
@@ -728,7 +778,11 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
           },
         }}
         headerContent={
-          <ErrorBoundaryWithNullFallback key={shownVFolderID}>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+            key={shownVFolderID}
+          >
             <Suspense
               fallback={
                 <BAISkeleton
@@ -744,7 +798,7 @@ const FolderExplorerModalV2: React.FC<FolderExplorerProps> = ({
                 <span />
               )}
             </Suspense>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         }
         closeLabel={t('button.Close')}
         bodyRef={bodyRef}

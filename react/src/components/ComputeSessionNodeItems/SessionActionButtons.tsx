@@ -7,11 +7,10 @@ import {
   SessionActionButtonsFragment$key,
 } from '../../__generated__/SessionActionButtonsFragment.graphql';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import { useBackendAIAppLauncher } from '../../hooks/useBackendAIAppLauncher';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import AppLauncherModal from './AppLauncherModal';
 import ContainerCommitModal from './ContainerCommitModal';
 import ContainerLogModal from './ContainerLogModalLazy';
@@ -34,6 +33,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -109,7 +109,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   onAction,
 }) => {
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();
 
   const session = useFragment(
@@ -176,7 +176,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
     }
 
     // If containerCommit feature is disabled in the config, hide the button
-    if (!baiClient._config.enableContainerCommit && key === 'containerCommit') {
+    if (!loginConfig.enableContainerCommit && key === 'containerCommit') {
       return false;
     }
     return !hiddenButtons.has(key);
@@ -377,7 +377,10 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
 
       <Suspense fallback={null}>
         {isVisible('appLauncher') && (
-          <ErrorBoundaryWithNullFallback>
+          <ErrorBoundary
+            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+            fallback={null}
+          >
             <BAIUnmountAfterClose>
               <AppLauncherModal
                 sessionFrgmt={session}
@@ -387,7 +390,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
                 }}
               />
             </BAIUnmountAfterClose>
-          </ErrorBoundaryWithNullFallback>
+          </ErrorBoundary>
         )}
         {isVisible('logs') && (
           <BAIUnmountAfterClose>

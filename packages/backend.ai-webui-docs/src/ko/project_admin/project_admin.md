@@ -14,8 +14,7 @@ navTitle: 프로젝트 관리자 기능
 
 헤더의 프로젝트 드롭다운을 열면 프로젝트 관리자 권한을 가진 프로젝트에는 이름 옆에 방패 모양의 배지가 표시됩니다. 배지 위에 마우스를 올리면 **프로젝트 관리자** 툴팁이 나타나며, 해당 프로젝트를 선택하면 아래에 설명된 프로젝트 관리자용 사이드바 항목들이 표시됩니다.
 
-![=262px](../images/header_project_selector_with_admin_badge.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![=262px](../images/header_project_selector_with_admin_badge.webp)
 
 헤더의 프로젝트 선택기에서 다른 프로젝트로 전환하면 사용자의 역할이 다시 평가됩니다. 동일한 사용자가 한 로그인 세션 내에서 어떤 프로젝트에서는 프로젝트 관리자로, 다른 프로젝트에서는 일반 사용자로 동작할 수 있습니다. 프로젝트 관리자 역할을 부여하고 회수하는 방법은 RBAC 관리 장의 [프로젝트 관리자 권한 부여](#grant-project-admin) 섹션을 참고하세요.
 
@@ -23,8 +22,7 @@ navTitle: 프로젝트 관리자 기능
 프로젝트 관리자 권한은 선택한 프로젝트마다 다시 평가되므로 사용할 수 있는 페이지가 프로젝트에 따라 달라질 수 있습니다. 권한이 없는 URL을 열거나 권한이 없는 프로젝트를 선택하면 **허가되지 않은 접근입니다.** 페이지가 표시되며, 처음 사용할 수 있는 페이지로 돌아가는 버튼이 함께 제공됩니다.
 :::
 
-![](../images/forbidden_page.png)
-<!-- TODO(screenshot): recapture while logged in as a user who lacks project-admin rights on the requested project. This image was captured with the superadmin account. -->
+![](../images/forbidden_page.webp)
 
 <a id="set-project-admin"></a>
 
@@ -34,7 +32,7 @@ navTitle: 프로젝트 관리자 기능
 
 각 프로젝트 행에서 **프로젝트 관리자 권한 설정** 버튼을 클릭하여 모달을 엽니다.
 
-![](../images/project_admin_set_admin_action.png)
+![](../images/project_admin_set_admin_action.webp)
 
 :::note
 **프로젝트 관리자 권한 설정** 동작은 **매니저 26.8.0 이상**의 슈퍼 관리자에게 제공됩니다. 이전 버전의 매니저에서는 표시되지 않으며, 모델 스토어 프로젝트에서는 비활성화됩니다.
@@ -45,7 +43,7 @@ navTitle: 프로젝트 관리자 기능
 - **사용자 선택 및 추가**: 한 명 이상의 사용자를 선택하는 다중 선택기와, 현재 프로젝트에 대한 프로젝트 관리자 권한을 부여하는 **추가** 버튼입니다.
 - **현재 관리자 테이블**: 프로젝트의 현재 관리자 목록으로, 각 항목에는 해당 사용자의 프로젝트 관리자 권한을 제거하는 **관리자 권한 해제**(X) 동작이 있습니다.
 
-![](../images/project_admin_set_admin_modal.png)
+![](../images/project_admin_set_admin_modal.webp)
 
 이 모달에는 할당하거나 회수하기 전에 읽어야 하는 두 개의 알림이 표시됩니다:
 
@@ -60,31 +58,31 @@ navTitle: 프로젝트 관리자 기능
 
 ## 프로젝트 관리자 사이드바
 
-프로젝트 관리자 권한을 가진 프로젝트를 선택하면 사이드바에 **프로젝트 설정** 항목이 표시됩니다. 이 항목을 선택하면 사이드바가 프로젝트 관리 메뉴로 전환되며, **운영** 섹션에 해당 프로젝트를 관리하기 위한 네 개의 항목이 표시됩니다:
+프로젝트 관리자 권한을 가진 프로젝트를 선택하면 사이드바에 **프로젝트 설정** 항목이 표시됩니다. 이 항목을 선택하면 사이드바가 프로젝트 관리 메뉴로 전환되며, 해당 프로젝트를 관리하기 위한 다음 항목들이 표시됩니다:
 
+- **대시보드** — 현재 프로젝트의 개요
+- **채팅** — [채팅 페이지](#chat-page). 현재 프로젝트에서 서비스 중인 배포를 모두 선택할 수 있습니다
 - **사용자** — 현재 프로젝트의 구성원
-- **데이터** — 현재 프로젝트가 소유한 스토리지 폴더
 - **세션** — 현재 프로젝트의 사용자들이 소유한 연산 세션
 - **배포** — 현재 프로젝트가 소유한 모델 배포
 
-![=240px](../images/project_admin_sidebar.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![=240px](../images/project_admin_sidebar.webp)
+<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 프로젝트 관리자 페이지에서는 상단의 프로젝트 선택기로 선택한 프로젝트 하위의 항목들만 표기됩니다. 이 내용은 페이지 상단의 배너를 통해 확인할 수 있습니다.
 
-![](../images/project_admin_scope_alert.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![](../images/project_admin_scope_alert.webp)
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
-<a id="refreshing-project-admin-pages"></a>
+<a id="project-admin-dashboard"></a>
 
-## 프로젝트 관리자 페이지 새로고침
+## 대시보드
 
-프로젝트 관리자 페이지에서는 동일한 새로고침 버튼을 제공합니다. 새로고침 버튼을 클릭하면 테이블 목록을 갱신할 수 있습니다.
+프로젝트 관리자는 관리자 사이드바의 대시보드 메뉴에서 해당 프로젝트의 전체 현황을 한눈에 확인할 수 있으며, 표시할 카드는 편집 사이드바에서 자유롭게 구성할 수 있습니다.
 
-새로고침 버튼 옆의 드롭다운 버튼을 클릭하면 **자동 새로고침** 메뉴가 열리며, 자동 새로고침 주기를 선택할 수 있습니다.
+![](../images/project_admin_dashboard.webp)
 
-![=94px](../images/project_admin_auto_refresh_menu.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+보드, 카드 설정, 새로고침 컨트롤은 사용자 [대시보드](#dashboard)와 동일하게 동작합니다.
 
 <a id="users"></a>
 
@@ -92,8 +90,8 @@ navTitle: 프로젝트 관리자 기능
 
 **사용자** 페이지에는 현재 선택된 프로젝트에 속한 모든 사용자가 표시됩니다. 이 페이지를 사용하면 프로젝트의 멤버를 한눈에 검토할 수 있습니다. 예를 들어 프로젝트 리소스에 접근 가능한 사용자를 확인하거나 비활성 계정을 식별할 수 있습니다.
 
-![](../images/project_admin_users_page.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![](../images/project_admin_users_page.webp)
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
@@ -104,56 +102,9 @@ navTitle: 프로젝트 관리자 기능
 
 <a id="data"></a>
 
-## 데이터
+## 스토리지 폴더
 
-**데이터** 페이지에는 현재 선택된 프로젝트가 소유한 스토리지 폴더(vfolder)가 표시됩니다. 이 페이지에서 프로젝트 공유 폴더를 생성하거나, 실수로 삭제된 폴더를 복원하거나, 더 이상 보관할 필요가 없는 폴더를 영구 삭제할 수 있습니다.
-
-![](../images/project_admin_data_page.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
-
-페이지는 다음 컨트롤을 제공합니다:
-
-- **활성 / 휴지통** 탭: 현재 활성 폴더와 소프트 삭제된 폴더 사이를 전환합니다. 각 탭에는 포함된 폴더 수를 나타내는 개수 배지가 표시됩니다.
-- **모드 필터**: 폴더 사용 모드별로 필터링합니다 — **전체**, **일반**, **파이프라인**, **자동 마운트**, **모델**.
-
-   **파이프라인**과 **모델** 옵션은 배포에서 해당 기능이 활성화된 경우에만 표시됩니다 — **파이프라인**은 FastTrack 파이프라인 엔드포인트, **모델**은 모델 폴더가 활성화되어 있어야 합니다.
-
-- **속성 필터**: 표준 스토리지 폴더 속성 필터를 사용하여 목록을 필터링합니다.
-
-폴더의 **라벨 편집** 작업으로 해당 폴더에 키-값 라벨을 지정할 수 있으며, 여러 폴더를 선택한 뒤 **라벨 추가**를 클릭하면 한 번에 라벨을 지정할 수 있습니다.
-
-### 폴더 생성
-
-이 페이지에서 새 폴더를 생성하려면:
-
-1. 페이지 오른쪽 상단의 **폴더 생성** 버튼을 클릭합니다.
-2. 생성 모달에서 폴더 정보를 입력합니다.
-3. **생성**을 클릭하여 폴더를 생성합니다.
-
-![=650px](../images/project_admin_create_folder_modal.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
-
-:::info
-프로젝트 관리자용 데이터 페이지에서 생성한 폴더는 항상 **프로젝트 폴더**입니다. 생성 모달에는 폴더 유형을 선택하는 항목이 없으며, 이를 명확히 알리는 다음 메시지가 표시됩니다:
-
-> 프로젝트 관리자용 데이터 페이지에서는 프로젝트 폴더로 생성됩니다.
-:::
-
-폴더 사용 모드, 권한, 할당량에 대한 자세한 내용은 [스토리지 폴더](#vfolders) 장을 참고하세요.
-
-### 폴더 복원 또는 영구 삭제
-
-**휴지통** 탭으로 전환하면 소프트 삭제된 폴더를 확인할 수 있습니다. 행 체크박스로 하나 이상의 폴더를 선택한 다음, 선택 개수 옆에 나타나는 헤더 작업 버튼을 사용합니다:
-
-- **복구**: 선택한 폴더를 활성 탭으로 되돌립니다.
-- **영구 삭제**: 선택한 폴더를 완전히 제거합니다. 이 작업은 되돌릴 수 없으며, 확인을 위해 폴더 이름을 직접 입력해야 합니다.
-
-![](../images/project_admin_data_deleted_tab.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
-
-:::danger
-스토리지 폴더를 영구 삭제하면 모든 콘텐츠가 제거되며 되돌릴 수 없습니다. 확인 모달에서는 삭제 버튼이 활성화되기 전에 폴더 이름을 정확히 입력해야 합니다.
-:::
+프로젝트의 스토리지 폴더는 해당 프로젝트를 선택한 상태에서 **데이터** 페이지를 통해 관리합니다. 폴더 사용 모드, 권한, 할당량에 대한 자세한 내용은 [스토리지 폴더](#vfolders) 장을 참고하세요.
 
 <a id="sessions"></a>
 
@@ -161,8 +112,8 @@ navTitle: 프로젝트 관리자 기능
 
 **세션** 페이지에는 현재 선택된 프로젝트의 사용자들이 소유한 연산 세션이 표시됩니다. 이 페이지에서 활성 워크로드를 모니터링하거나, 장시간 실행 중인 세션을 식별하거나, 더 이상 필요하지 않은 세션을 종료할 수 있습니다.
 
-![](../images/project_admin_sessions_page.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![](../images/project_admin_sessions_page.webp)
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
@@ -181,8 +132,8 @@ navTitle: 프로젝트 관리자 기능
 4. 필요한 경우 **강제 종료** 체크박스를 선택하여 현재 상태와 상관없이 세션을 종료하거나 취소합니다. 이 옵션을 활성화하면 경고가 표시되고 확인 버튼 레이블이 **종료**에서 **강제 종료**로 변경됩니다.
 5. 확인 버튼을 클릭하여 세션을 종료합니다.
 
-![=520px](../images/project_admin_terminate_session_modal.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![=520px](../images/project_admin_terminate_session_modal.webp)
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
 **강제 종료**는 세션이 멈춰 있고 비정상적으로 오랫동안 상태가 변하지 않을 때만 사용하세요. 강제 종료는 에이전트에 있는 실제 컨테이너를 삭제하지 않으므로, 이후 수동으로 컨테이너를 정리해야 할 수 있습니다.
@@ -198,8 +149,8 @@ navTitle: 프로젝트 관리자 기능
 
 **배포** 페이지에는 현재 선택된 프로젝트가 소유한 모델 배포가 표시됩니다. 이 페이지에서 추론 엔드포인트를 관리하거나, 배포 설정을 편집하거나, 더 이상 사용하지 않는 배포를 제거할 수 있습니다.
 
-![](../images/project_admin_deployments_page.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![](../images/project_admin_deployments_page.webp)
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
@@ -220,7 +171,7 @@ navTitle: 프로젝트 관리자 기능
 - **라벨 편집** 작업으로 배포의 키-값 라벨을 추가, 변경, 삭제할 수 있습니다.
 - **휴지통 아이콘**을 클릭하면 배포를 삭제할 수 있습니다. 삭제를 수행하려면 확인 모달에서 배포 이름을 직접 입력해야 합니다.
 
-![](../images/project_admin_deployment_detail.png)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin. This image was captured with the superadmin account; the project-admin fixture account cannot load the WebUI on the capture backend (the manager denies it `app_config` read). -->
+![](../images/project_admin_deployment_detail.webp)
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 배포 리비전, 복제본, 트래픽 라우팅에 대한 자세한 내용은 [배포](#model-serving) 장을 참고하세요.

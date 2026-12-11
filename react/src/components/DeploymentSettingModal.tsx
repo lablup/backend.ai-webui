@@ -11,23 +11,17 @@ import { useCurrentDomainValue, useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
-import {
-  AstryxFormNumberInput,
-  AstryxFormTagsInput,
-  AstryxFormTextInput,
-} from './astryxFormControls';
-import { Button } from '@lablup/ui-common/Button';
-import { CheckboxInput } from '@lablup/ui-common/CheckboxInput';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAIButton,
-  BAIFlex,
+  BAICheckboxInput,
+  BAINumberInput,
+  BAITagsInput,
+  BAITextInput,
   BAIModal,
   BAIModalProps,
   BAIProjectResourceGroupSelect,
   BAISkeleton,
-  toLocalId,
 } from 'backend.ai-ui';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,6 +68,10 @@ export type DeploymentSettingModalProps = BAIModalProps & {
   onRequestClose: (success: boolean) => void;
 } & DeploymentSettingModalProjectProps;
 
+// Route sessions are named `{deployment name}-{route UUID}` (+37 chars) and the
+// manager stores session names in VARCHAR(128): 128 - 37 = 91.
+const DEPLOYMENT_NAME_MAX_LENGTH = 91;
+
 // Bridge for `BAIFormItem name="openToPublic" valuePropName="checked"`: the
 // form engine injects `checked` + `onChange`, Astryx CheckboxInput wants
 // `value` + value-first `onChange`.
@@ -85,15 +83,20 @@ const PublicCheckbox: React.FC<{
 }> = ({ checked, onChange, label, disabled }) => {
   'use memo';
   return (
-    <CheckboxInput
+    <BAICheckboxInput
       value={checked ?? false}
       onChange={(next) => onChange?.(next)}
       disabled={disabled}
     >
       {label}
-    </CheckboxInput>
+    </BAICheckboxInput>
   );
 };
+
+/** Router state the detail page reads right after a create. */
+export interface DeploymentCreatedLocationState {
+  offerFirstRevision?: boolean;
+}
 
 const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   deploymentFrgmt,
@@ -114,6 +117,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
     graphql`
       fragment DeploymentSettingModal_deployment on ModelDeployment {
         id
+        entityId
         metadata {
           name
           tags
@@ -123,6 +127,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
           openToPublic
         }
         replicaState {
+          replicaCount
           desiredReplicaCount
         }
       }
@@ -140,6 +145,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         createModelDeployment(input: $input) {
           deployment {
             id
+            entityId
           }
         }
       }
@@ -163,6 +169,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
               openToPublic
             }
             replicaState {
+              replicaCount
               desiredReplicaCount
             }
           }
@@ -178,7 +185,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
           commitUpdate({
             variables: {
               input: {
-                id: toLocalId(deployment.id) ?? deployment.id,
+                id: deployment.entityId,
                 name: values.name,
                 tags: values.tags?.length ? values.tags : null,
                 openToPublic: values.openToPublic,
@@ -243,10 +250,13 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
                 message.error(t('deployment.FailedToCreateDeployment'));
                 return;
               }
-              const newId = toLocalId(createModelDeployment.deployment.id);
+              const newId = createModelDeployment.deployment.entityId;
               message.success(t('deployment.DeploymentCreated'));
               onRequestClose(true);
-              navigate(buildProjectPath(`deployments/${newId}`));
+              const state: DeploymentCreatedLocationState = {
+                offerFirstRevision: true,
+              };
+              navigate(buildProjectPath(`deployments/${newId}`), { state });
             },
             onError: (err) => {
               message.error(
@@ -270,21 +280,8 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
       onCancel={() => onRequestClose(false)}
       width={520}
       confirmLoading={isCreating || isUpdating}
-      footer={
-        <BAIFlex justify="end" gap="xs">
-          <Button
-            label={t('button.Cancel')}
-            onClick={() => onRequestClose(false)}
-          />
-          <BAIButton
-            type="primary"
-            loading={isCreating || isUpdating}
-            onClick={handleOk}
-          >
-            {deployment ? t('button.Save') : t('button.Create')}
-          </BAIButton>
-        </BAIFlex>
-      }
+      okText={deployment ? t('button.Save') : t('button.Create')}
+      onOk={handleOk}
     >
       <Suspense fallback={<BAISkeleton />}>
         <Form<FormValues>
@@ -302,8 +299,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
                       .filter(Boolean),
                   ),
                   openToPublic: deployment.networkAccess.openToPublic ?? false,
-                  replicaCount:
-                    deployment.replicaState?.desiredReplicaCount ?? 1,
+                  replicaCount: deployment.replicaState?.replicaCount ?? 1,
                 }
               : { openToPublic: false, replicaCount: 1, tags: [] }
           }
@@ -313,10 +309,26 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             name="name"
             label={t('deployment.DeploymentName')}
             tooltip={t('deployment.DeploymentNameTooltip')}
-            rules={[{ required: true, message: t('deployment.NameRequired') }]}
+            rules={[
+              { required: true, message: t('deployment.NameRequired') },
+              {
+                // An existing over-long name stays saveable, so other fields can
+                // still be edited; only a new or changed name is capped.
+                validator: (_rule: unknown, value?: string) =>
+                  !value ||
+                  value === deployment?.metadata.name ||
+                  [...value].length <= DEPLOYMENT_NAME_MAX_LENGTH
+                    ? Promise.resolve()
+                    : Promise.reject(
+                        t('deployment.NameMaxLength', {
+                          max: DEPLOYMENT_NAME_MAX_LENGTH,
+                        }),
+                      ),
+              },
+            ]}
           >
-            <AstryxFormTextInput
-              label={t('deployment.DeploymentName')}
+            <BAITextInput
+              aria-label={t('deployment.DeploymentName')}
               placeholder={t('deployment.NamePlaceholder')}
             />
           </BAIFormItem>
@@ -349,6 +361,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             >
               <BAIProjectResourceGroupSelect
                 projectName={project?.name ?? ''}
+                projectId={project?.id}
                 autoSelectDefault
                 style={{ width: '100%' }}
               />
@@ -365,8 +378,9 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
               },
             ]}
           >
-            <AstryxFormNumberInput
-              label={t('deployment.DesiredReplicas')}
+            <BAINumberInput
+              width="100%"
+              aria-label={t('deployment.DesiredReplicas')}
               min={deployment ? 0 : 1}
             />
           </BAIFormItem>
@@ -375,12 +389,10 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             label={t('deployment.Tags')}
             tooltip={t('deployment.TagsTooltip')}
           >
-            {/* The shared adapter, not a local Tokenizer bridge: it is the
-                same component, and it carries `tokenSeparators`, which this
-                field's own placeholder ("Enter tags, separated by commas")
-                promises. */}
-            <AstryxFormTagsInput
-              label={t('deployment.Tags')}
+            {/* `tokenSeparators` is what the placeholder ("Enter tags,
+                separated by commas") promises. */}
+            <BAITagsInput
+              aria-label={t('deployment.Tags')}
               placeholder={t('deployment.TagsPlaceholder')}
               tokenSeparators={[',', ' ']}
             />

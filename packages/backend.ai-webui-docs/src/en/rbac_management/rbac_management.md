@@ -8,11 +8,11 @@ navTitle: RBAC Management
 
 RBAC (Role-Based Access Control) Management allows superadmins to define roles with fine-grained permissions and assign them to users. With RBAC, you can control which actions specific users are allowed to perform on various resources throughout the Backend.AI system.
 
-To access the RBAC Management page, click **RBAC Management** in the **Admin Settings** section of the sidebar menu.
+To access the RBAC Management page, choose **Switch to Admin Console** in the user menu, then click **RBAC Management** in the sidebar.
 
 The page has two tabs: **Roles** and **Presets**.
 
-![](../images/rbac_role_list_page.png)
+![](../images/rbac_role_list_page.webp)
 
 <a id="role-list"></a>
 
@@ -62,7 +62,7 @@ To create a new custom role:
    - **Target** (required): Choose the specific entity within that scope type. A role is bound to exactly one scope.
 3. Click **OK** to create the role
 
-![](../images/rbac_create_role_modal.png)
+![](../images/rbac_create_role_modal.webp)
 
 :::info
 The **Scope Type** and **Target** you define when creating a role do not grant any permissions on their own. Instead, they pre-define the **Scope Type / Target** that becomes available when you later add [permissions](#manage-permissions) to this role. In other words, role creation only narrows down the scope type and target this role's permissions can use — each permission can then be configured only within the scope type and target defined here.
@@ -87,7 +87,7 @@ The drawer header displays the role name and provides an **Edit** button for cus
 
 Below the metadata, two tabs are available: **Permissions** and **Role Assignments**. The **Permissions** tab is selected by default.
 
-![](../images/rbac_role_detail_drawer.png)
+![](../images/rbac_role_detail_drawer.webp)
 
 ### Edit a role
 
@@ -101,7 +101,7 @@ To edit a custom role's name, description, or auto-assignment setting:
    - **Auto Assign**: When enabled, the role is automatically granted to users added to a scope the role is registered in.
 4. Click **OK** to save the changes
 
-![](../images/rbac_edit_role_modal.png)
+![](../images/rbac_edit_role_modal.webp)
 
 :::note
 The Edit button is only available for Custom roles. System roles cannot have their name or description modified. The scope cannot be modified after role creation in either case.
@@ -117,7 +117,7 @@ The **Permissions** tab in the role detail drawer lists one row per permission t
 
 To change the role's permissions, tick or untick the checkboxes and click **Save**.
 
-![](../images/rbac_permissions_tab.png)
+![](../images/rbac_permissions_tab.webp)
 
 The permissions of a system role are read-only here. They follow the [role preset](#role-presets) the role was created from; click **View Presets** to open the presets.
 
@@ -142,11 +142,11 @@ Here are some common permission configurations. The **Scope Type / Target** colu
 
 The **Presets** tab lists the role presets that system roles are created from.
 
-![](../images/rbac_presets_tab.png)
+![](../images/rbac_presets_tab.webp)
 
 To edit a preset's permissions, click the preset name to open its detail drawer, tick or untick the checkboxes in the **Read** / **Write** grid, and click **Save**.
 
-![](../images/rbac_preset_detail_drawer.png)
+![](../images/rbac_preset_detail_drawer.webp)
 
 :::warning
 Editing preset permissions also changes the permissions of all system roles created from this preset.
@@ -158,7 +158,7 @@ Editing preset permissions also changes the permissions of all system roles crea
 
 The **Role Assignments** tab in the role detail drawer shows which users are assigned to the role.
 
-![](../images/rbac_assignments_tab.png)
+![](../images/rbac_assignments_tab.webp)
 
 <a id="add-users-to-a-role"></a>
 
@@ -170,11 +170,11 @@ The **Role Assignments** tab in the role detail drawer shows which users are ass
 4. Select one or more users using the checkboxes
 5. Click **Add** to assign the selected users to the role
 
-![](../images/rbac_add_user_modal.png)
+![](../images/rbac_add_user_modal.webp)
 
 Adding users is a bulk operation — you can select several users in a single pass and assign them all at once. If some assignments fail, the modal stays open and a bulk-error modal lists each failed user with an error message and success and failure counts. The users that were assigned successfully are cleared from the selection, so only the failed users remain selected and you can click **Add** again to retry just those.
 
-<!-- ![](../images/rbac_assign_user_partial_failure.png) -->
+<!-- ![](../images/rbac_assign_user_partial_failure.webp) -->
 <!-- TODO: Capture the Add User modal with the bulk-error modal listing failed assignments -->
 
 <a id="system-roles-and-assignment-restrictions"></a>
@@ -183,7 +183,7 @@ Adding users is a bulk operation — you can select several users in a single pa
 
 The system-generated project-admin role (whose **Source** is **System**) cannot have users assigned or revoked directly from the Role Assignments tab. The tab shows a warning alert, **Roles automatically created by the system cannot have users directly assigned or unassigned.**, and the assignment table is read-only (the **Add User** and revoke controls are hidden).
 
-![=800px](../images/rbac_system_role_assignments_readonly.png)
+![=800px](../images/rbac_system_role_assignments_readonly.webp)
 
 To manage who administers a project, use **Set Project Admin** on the Project page instead. See [Set Project Admin](#set-project-admin) in the Project Admin Features chapter and [Grant Project Admin authority](#grant-project-admin) below.
 
@@ -198,7 +198,7 @@ To revoke a single user:
 1. In the **Role Assignments** tab, hover over the user row and click the revoke (trash) icon next to the user.
 2. A **Revoke User** confirmation modal opens. Review the listed user(s) and click **Revoke User** to confirm, or **Cancel** to dismiss.
 
-![=520px](../images/rbac_revoke_confirm_modal.png)
+![=520px](../images/rbac_revoke_confirm_modal.webp)
 
 To revoke multiple users at once:
 
@@ -206,7 +206,7 @@ To revoke multiple users at once:
 2. Click the bulk **Revoke User** button (trash icon) that appears once one or more rows are selected.
 3. In the **Revoke User** confirmation modal, review the listed users and click **Revoke User** to confirm, or **Cancel** to dismiss.
 
-![](../images/rbac_bulk_revoke_selection.png)
+![](../images/rbac_bulk_revoke_selection.webp)
 
 Revoking a user removes only that user's assignment to this role; the role itself and its other assignments remain unchanged.
 
@@ -220,10 +220,10 @@ Revoking a role assignment can be reversed by re-adding the user to the role fro
 
 Creating a project also creates a dedicated project-admin role bound to that project. A user assigned to this role gains [Project Admin](#project-admin-features) authority over that specific project — they can manage the project's users, sessions, deployments, and storage folders without holding system-wide superadmin privileges.
 
-![](../images/rbac_project_admin_role_in_list.png)
+![](../images/rbac_project_admin_role_in_list.webp)
 
 Grant and revoke project admin through the **Set Project Admin** one-click flow on the **Project** admin page, described in [Set Project Admin](#set-project-admin) in the Project Admin Features chapter. The project-admin role is a system role, so its Role Assignments tab here is **read-only** and provided for inspection — you can still open the role to review who currently holds project admin. The **Set Project Admin** modal also links back to this role's detail drawer through its RBAC shortcut.
 
-![=800px](../images/rbac_project_admin_role_detail.png)
+![=800px](../images/rbac_project_admin_role_detail.webp)
 
 Once granted, the user gains Project Admin authority immediately. The next time they open the header's project dropdown they will see the project-admin badge next to the corresponding project, and the project-admin sidebar entries described in the [Project Admin Features](#project-admin-features) chapter.

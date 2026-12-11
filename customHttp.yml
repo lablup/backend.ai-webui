@@ -52,6 +52,11 @@ applications:
     customHeaders:
       - pattern: "**"
         headers:
+          # Public static manual, no credentials: lets the WebUI Assistant and
+          # AI agents read the .md pages, llms.txt and search-index.json
+          # cross-origin.
+          - key: "Access-Control-Allow-Origin"
+            value: "*"
           - key: "Strict-Transport-Security"
             value: "max-age=31536000; includeSubDomains"
           - key: "X-Frame-Options"

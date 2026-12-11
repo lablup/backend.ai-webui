@@ -8,9 +8,8 @@ import BAIFormItem from '../BAIFormItem';
 import InputNumberWithSlider from '../InputNumberWithSlider';
 import { DEFAULT_CHAT_PARAMETERS, type ChatParameters } from './ChatModel';
 import { Divider } from '@lablup/ui-common/Divider';
-import { Switch } from '@lablup/ui-common/Switch';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
+import { BAIFlex, BAIQuestionIconWithTooltip, BAISwitch } from 'backend.ai-ui';
 import { t } from 'i18next';
 import { useRef } from 'react';
 
@@ -64,8 +63,8 @@ export const ChatParameterSliderFormItem = ({
         max={max}
         step={step ?? null}
         // Astryx `NumberInput`'s min-content (~246px) exceeds this popover's
-        // width, so without this the `flex: 3` slider collapses to 0.
-        inputContainerMinWidth={0}
+        // width; 128px still fits Max Tokens' 5-digit maximum (16384) beside its clear and step controls.
+        inputContainerMinWidth={128}
       />
     </BAIFormItem>
   );
@@ -165,7 +164,7 @@ export const ChatParametersSliders = ({
         <Text style={{ fontSize: 'var(--font-size-lg)' }}>
           {t('chatui.chat.parameter.Title')}
         </Text>
-        <Switch
+        <BAISwitch
           value={usingParameters}
           aria-label={t('chatui.chat.parameter.Title')}
           onChange={() => {

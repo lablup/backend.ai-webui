@@ -10,7 +10,7 @@
  RECORDED SUBSTITUTION: this RTL test reproduces the exact post-ticket-11
  wiring of those call sites — `BAIDeleteConfirmModal` (the shipped
  typed-confirmation component, per answers/07 §2 the real successor of the
- `BAIConfirmModalWithInput` rule example) rendered inside `BAIAppProvider`,
+ `BAIConfirmModalWithInput` rule example) rendered inside `BAIApp`,
  with an `onOk` that reports through the shim's `message.success` the way
  DeleteForeverVFolderModalV2 and friends do after the codemod.
 
@@ -22,7 +22,7 @@
     context anywhere in the tree).
 */
 import BAIDeleteConfirmModal from '../components/BAIDeleteConfirmModal';
-import { BAIAppProvider, message } from './index';
+import { BAIApp, message } from './index';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -36,7 +36,7 @@ describe('typed-confirm destructive flow through the app-shim', () => {
     });
 
     render(
-      <BAIAppProvider>
+      <BAIApp>
         <BAIDeleteConfirmModal
           open
           items={[{ key: 'vf-1', label: 'my-folder' }]}
@@ -44,19 +44,27 @@ describe('typed-confirm destructive flow through the app-shim', () => {
           onOk={handleOk}
           onCancel={vi.fn()}
         />
-      </BAIAppProvider>,
+      </BAIApp>,
     );
 
+    // A disabled Astryx Button is aria-disabled and keeps its Tab stop, so the
+    // gate is also checked by pressing it.
     const okButton = screen.getByRole('button', { name: /delete/i });
-    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
+    await user.click(okButton);
+    expect(handleOk).not.toHaveBeenCalled();
 
     const input = screen.getByRole('textbox');
     await user.type(input, 'wrong-name');
-    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAttribute('aria-disabled', 'true');
+    expect(okButton).not.toHaveAttribute('aria-busy');
+    await user.click(okButton);
+    expect(handleOk).not.toHaveBeenCalled();
 
     await user.clear(input);
     await user.type(input, 'my-folder');
-    expect(okButton).toBeEnabled();
+    expect(okButton).not.toHaveAttribute('aria-disabled');
 
     await user.click(okButton);
     expect(handleOk).toHaveBeenCalledTimes(1);

@@ -49,6 +49,9 @@ export class Resources {
     this.resources['atom-max.device'] = {};
     this.resources['atom-max.device'].total = 0;
     this.resources['atom-max.device'].used = 0;
+    this.resources['rebel100.device'] = {};
+    this.resources['rebel100.device'].total = 0;
+    this.resources['rebel100.device'].used = 0;
     this.resources['gaudi2.device'] = {};
     this.resources['gaudi2.device'].total = 0;
     this.resources['gaudi2.device'].used = 0;
@@ -64,6 +67,12 @@ export class Resources {
     this.resources['tt-n300.device'] = {};
     this.resources['tt-n300.device'].total = 0;
     this.resources['tt-n300.device'].used = 0;
+    this.resources['xpu.device'] = {};
+    this.resources['xpu.device'].total = 0;
+    this.resources['xpu.device'].used = 0;
+    this.resources['xpu.shares'] = {};
+    this.resources['xpu.shares'].total = 0;
+    this.resources['xpu.shares'].used = 0;
 
     this.resources.agents = {};
     this.resources.agents.total = 0;
@@ -209,6 +218,16 @@ export class Resources {
                 parseInt(this.resources['atom-max.device'].used) +
                 Math.floor(Number(occupied_slots['atom-max.device']));
             }
+            if ('rebel100.device' in available_slots) {
+              this.resources['rebel100.device'].total =
+                parseInt(this.resources['rebel100.device'].total) +
+                Math.floor(Number(available_slots['rebel100.device']));
+            }
+            if ('rebel100.device' in occupied_slots) {
+              this.resources['rebel100.device'].used =
+                parseInt(this.resources['rebel100.device'].used) +
+                Math.floor(Number(occupied_slots['rebel100.device']));
+            }
             if ('gaudi2.device' in available_slots) {
               this.resources['gaudi2.device'].total =
                 parseInt(this.resources['gaudi2.device'].total) +
@@ -258,6 +277,26 @@ export class Resources {
               this.resources['tt-n300.device'].used =
                 parseInt(this.resources['tt-n300.device'].used) +
                 Math.floor(Number(occupied_slots['tt-n300.device']));
+            }
+            if ('xpu.device' in available_slots) {
+              this.resources['xpu.device'].total =
+                parseInt(this.resources['xpu.device'].total) +
+                Math.floor(Number(available_slots['xpu.device']));
+            }
+            if ('xpu.device' in occupied_slots) {
+              this.resources['xpu.device'].used =
+                parseInt(this.resources['xpu.device'].used) +
+                Math.floor(Number(occupied_slots['xpu.device']));
+            }
+            if ('xpu.shares' in available_slots) {
+              this.resources['xpu.shares'].total =
+                parseFloat(this.resources['xpu.shares'].total) +
+                parseFloat(available_slots['xpu.shares']);
+            }
+            if ('xpu.shares' in occupied_slots) {
+              this.resources['xpu.shares'].used =
+                parseFloat(this.resources['xpu.shares'].used) +
+                parseFloat(occupied_slots['xpu.shares']);
             }
 
             if (isNaN(this.resources.cpu.used)) {

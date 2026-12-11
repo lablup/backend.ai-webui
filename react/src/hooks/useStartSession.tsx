@@ -13,13 +13,14 @@ import {
 import type {
   SessionLauncherFormValue,
   SessionResources,
-} from '../pages/SessionLauncherPage';
+} from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { useSetBAINotification } from './useBAINotification';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupState,
 } from './useCurrentProject';
 import { useResolveImageReference } from './useDefaultImagesWithFallback';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   generateRandomString,
   toGlobalId,
@@ -99,6 +100,8 @@ export type StartSessionValue =
        * sanctioned interim state until they are converted.
        */
       projectName?: string;
+      /** Id of `projectName`; the manager takes it for a project of any domain. */
+      projectId?: string;
     };
 
 // Type for minimum required values (all fields except those with defaults are required)
@@ -122,16 +125,65 @@ export type StartSessionResults = {
   rejected?: PromiseRejectedResult[];
 };
 
+export const useSessionCreationNotification = () => {
+  'use memo';
+
+  const { upsertNotification } = useSetBAINotification();
+  const relayEnv = useRelayEnvironment();
+
+  const upsertSessionNotification = async (
+    successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
+    upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
+  ) => {
+    const promises = _.map(successCreations, (creation) => {
+      const session = creation.value;
+      return fetchQuery<useStartSessionCreationQuery>(
+        relayEnv,
+        graphql`
+          query useStartSessionCreationQuery($id: GlobalIDField!) {
+            compute_session_node(id: $id) {
+              ...BAINodeNotificationItemFragment
+            }
+          }
+        `,
+        {
+          id: toGlobalId('ComputeSessionNode', session.sessionId),
+        },
+      )
+        .toPromise()
+        .then((queryResult) => {
+          const createdSession = queryResult?.compute_session_node ?? null;
+
+          if (createdSession) {
+            upsertNotification(
+              {
+                key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
+                node: createdSession,
+                open: true,
+                duration: 0,
+                ...upsertNotificationOverrides?.[0],
+              },
+              upsertNotificationOverrides?.[1],
+            );
+          }
+        });
+    });
+    return Promise.allSettled(promises);
+  };
+
+  return { upsertSessionNotification };
+};
+
 export const useStartSession = () => {
   'use memo';
 
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
-  const { upsertNotification } = useSetBAINotification();
+  const { upsertSessionNotification } = useSessionCreationNotification();
 
-  const relayEnv = useRelayEnvironment();
   const resolveImageReference = useResolveImageReference();
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [currentGlobalResourceGroup] = useCurrentResourceGroupState();
 
@@ -152,9 +204,9 @@ export const useStartSession = () => {
     },
     envvars: [],
     // set default_session_environment only if set
-    ...(baiClient._config?.default_session_environment && {
+    ...(loginConfig.default_session_environment && {
       environments: normalizeEnvironmentFormat(
-        baiClient._config.default_session_environment,
+        loginConfig.default_session_environment,
       ),
     }),
     ..._.omit(RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, ['resource']),
@@ -169,6 +221,7 @@ export const useStartSession = () => {
       mergedValue as SessionLauncherFormValue & {
         dependencies?: string[];
         projectName?: string;
+        projectId?: string;
       },
     );
   };
@@ -176,6 +229,7 @@ export const useStartSession = () => {
     values: SessionLauncherFormValue & {
       dependencies?: string[];
       projectName?: string;
+      projectId?: string;
     },
   ) => {
     // A manual image (the `allowManualImageNameForSession` escape hatch) is
@@ -198,6 +252,23 @@ export const useStartSession = () => {
       ? generateSessionId()
       : values.sessionName;
 
+    // `projectName` (explicit project contract, FR-3412) wins over the ambient
+    // current project; name and id always come from the same one.
+    const targetProject =
+      values.projectName && values.projectName !== currentProject.name
+        ? { name: values.projectName, id: values.projectId }
+        : {
+            name: values.projectName || currentProject.name,
+            id: values.projectId || currentProject.id,
+          };
+    // The manager refuses a request that names the project both ways.
+    const projectParams = targetProject.id
+      ? { project_id: targetProject.id }
+      : {
+          group_name: targetProject.name || undefined,
+          domain: baiClient._config.domainName,
+        };
+
     const sessionInfo: CreateSessionInfo = {
       // Basic session information
       sessionName: sessionName,
@@ -205,10 +276,7 @@ export const useStartSession = () => {
       architecture,
       resources: {
         enqueueOnly: true,
-        // `projectName` (explicit project contract, FR-3412) wins over the
-        // ambient current project.
-        group_name: values.projectName || currentProject.name || undefined,
-        domain: baiClient._config.domainName,
+        ...projectParams,
 
         // Session configuration
         type: values.sessionType,
@@ -305,7 +373,7 @@ export const useStartSession = () => {
           preopen_ports: transformPortValuesToNumbers(values.ports),
 
           // Agent selection (optional)
-          ...(!baiClient?._config?.hideAgents &&
+          ...(!loginConfig.hideAgents &&
           values.agent !== undefined &&
           !_.isEqual(_.castArray(values.agent), ['auto'])
             ? {
@@ -358,46 +426,6 @@ export const useStartSession = () => {
         return results;
       },
     );
-  };
-
-  const upsertSessionNotification = async (
-    successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
-    upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
-  ) => {
-    const promises = _.map(successCreations, (creation) => {
-      const session = creation.value;
-      return fetchQuery<useStartSessionCreationQuery>(
-        relayEnv,
-        graphql`
-          query useStartSessionCreationQuery($id: GlobalIDField!) {
-            compute_session_node(id: $id) {
-              ...BAINodeNotificationItemFragment
-            }
-          }
-        `,
-        {
-          id: toGlobalId('ComputeSessionNode', session.sessionId),
-        },
-      )
-        .toPromise()
-        .then((queryResult) => {
-          const createdSession = queryResult?.compute_session_node ?? null;
-
-          if (createdSession) {
-            upsertNotification(
-              {
-                key: `${SESSION_LAUNCHER_NOTI_PREFIX}${session.sessionId}`,
-                node: createdSession,
-                open: true,
-                duration: 0,
-                ...upsertNotificationOverrides?.[0],
-              },
-              upsertNotificationOverrides?.[1],
-            );
-          }
-        });
-    });
-    return Promise.allSettled(promises);
   };
 
   return {

@@ -4,7 +4,6 @@
  */
 import { BAIDirectoryPickerModalQuery } from '../../../__generated__/BAIDirectoryPickerModalQuery.graphql';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
-import BAIButton from '../../BAIButton';
 import BAIFlex from '../../BAIFlex';
 import BAIModal, { BAIModalProps } from '../../BAIModal';
 import BAIText from '../../BAIText';
@@ -57,6 +56,8 @@ export interface BAIDirectoryPickerModalProps extends Omit<
   defaultPath?: string;
   /** Called with the chosen sub path, or `undefined` when cancelled. */
   onRequestClose: (selectedSubPath?: string) => void;
+  /** Shows each directory's size in the explorer; the host passes its setting. */
+  isDirectorySizeVisible?: boolean;
 }
 
 /**
@@ -76,6 +77,7 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
   queryRef,
   defaultPath,
   onRequestClose,
+  isDirectorySizeVisible = false,
   ...modalProps
 }) => {
   'use memo';
@@ -113,26 +115,24 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
       onCancel={() => {
         onRequestClose();
       }}
-      footer={
+      okText={t('comp:VFolderPathPicker.SelectThisLocation')}
+      onOk={() => {
+        onRequestClose(toSubPath(currentPath));
+      }}
+      footer={(_originNode, { OkBtn }) => (
         <BAIFlex justify="between" align="center" gap="sm">
           <BAIText type="secondary" ellipsis style={{ maxWidth: 460 }}>
             {t('comp:VFolderPathPicker.SelectedPath')}:&nbsp;
             <BAIText code>/{toSubPath(currentPath)}</BAIText>
           </BAIText>
-          <BAIButton
-            type="primary"
-            onClick={() => {
-              onRequestClose(toSubPath(currentPath));
-            }}
-          >
-            {t('comp:VFolderPathPicker.SelectThisLocation')}
-          </BAIButton>
+          <OkBtn />
         </BAIFlex>
-      }
+      )}
       {...modalProps}
     >
       <BAIFileExplorer
         mode="directoryPicker"
+        isDirectorySizeVisible={isDirectorySizeVisible}
         targetVFolderId={vfolderUuid}
         targetVFolderName={folderName ?? undefined}
         defaultPath={toExplorerPath(defaultPath ?? '')}

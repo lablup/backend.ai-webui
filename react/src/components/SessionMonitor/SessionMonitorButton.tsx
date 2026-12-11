@@ -10,7 +10,6 @@ import {
   sessionMonitorSummaryAtom,
 } from '../../hooks/useSessionMonitor';
 import { useThemeMode } from '../../hooks/useThemeMode';
-import ErrorBoundaryWithNullFallback from '../ErrorBoundaryWithNullFallback';
 import SessionMonitorAllocationSummary from './SessionMonitorAllocationSummary';
 import SessionMonitorDetailDrawer from './SessionMonitorDetailDrawer';
 import { Button } from '@lablup/ui-common/Button';
@@ -22,6 +21,7 @@ import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { Hourglass } from 'lucide-react';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 // The popover body (session list, settings pane) loads when first opened.
@@ -131,7 +131,10 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
         onOpenChange={setIsOpen}
         content={
           isOpen ? (
-            <ErrorBoundaryWithNullFallback>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <Suspense
                 fallback={
                   <div style={{ width: 560, padding: 16 }}>
@@ -147,7 +150,7 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
                   }}
                 />
               </Suspense>
-            </ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
           ) : (
             <span />
           )
@@ -192,16 +195,17 @@ const SessionMonitorButton: React.FC<SessionMonitorButtonProps> = (props) => {
                 </ChipItem>
               )}
               {summary?.allocated && (
-                <ErrorBoundaryWithNullFallback>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
                   <Suspense fallback={null}>
-                    <BAIFlex direction="row" align="center" gap="xs">
-                      <SessionMonitorAllocationSummary
-                        allocated={summary.allocated}
-                        separator={<Separator />}
-                      />
-                    </BAIFlex>
+                    <SessionMonitorAllocationSummary
+                      allocated={summary.allocated}
+                      separator={<Separator />}
+                    />
                   </Suspense>
-                </ErrorBoundaryWithNullFallback>
+                </ErrorBoundary>
               )}
               {showsIdle && tick && (
                 <ChipItem>

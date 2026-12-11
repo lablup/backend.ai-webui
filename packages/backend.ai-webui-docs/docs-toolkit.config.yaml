@@ -60,11 +60,16 @@ versions:
   - label: "next"
     source:
       kind: workspace
+  - label: "26.10"
+    source:
+      kind: archive-branch
+      ref: docs-archive/26.10
+    latest: true
+    pdfTag: "v26.10.0"
   - label: "26.9"
     source:
       kind: archive-branch
       ref: docs-archive/26.9
-    latest: true
     pdfTag: "v26.9.0"
   - label: "26.8"
     source:
@@ -166,6 +171,7 @@ agents:
   styleGuideFile: "DOCUMENTATION-STYLE-GUIDE.md"
   translationGuideFile: "TRANSLATION-GUIDE.md"
   screenshotGuideFile: "SCREENSHOT-GUIDELINES.md"
+  imagesPullCommand: "pnpm --filter backend.ai-webui-docs run images:pull"
   app:
     baseUrl: "http://localhost:9081"
     routes:

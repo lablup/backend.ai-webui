@@ -17,7 +17,7 @@
  *    `runtimeVariantId`/`imageId` are resolved dynamically by name — they
  *    are per-cluster UUIDs.
  *  - The model folder is created through the same UI helpers the vfolder
- *    specs use, then seeded with `e2e/serving/fixtures/` (a GPU-free mock
+ *    specs use, then seeded with `e2e/fixtures/serving/` (a GPU-free mock
  *    OpenAI server, its model-definition.yaml, and a `start.sh` shim so the
  *    folder is startable under both this helper's own startup command and
  *    the common `bash /models/start.sh` convention of hand-made presets).
@@ -42,7 +42,7 @@ import { expect, Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
-const FIXTURES_DIR = path.join(__dirname, '..', 'serving', 'fixtures');
+const FIXTURES_DIR = path.join(__dirname, '..', 'fixtures', 'serving');
 
 /**
  * The runtime variant / image / resources the provisioned preset uses. These
@@ -77,7 +77,8 @@ export function escapeForRegExp(value: string): string {
 /**
  * Creates a deployment shell from the /deployments list page. Caller must
  * already be on /deployments. Creating a deployment auto-navigates directly
- * to its detail page, so this resolves once that page has loaded.
+ * to its detail page, so this resolves once that page has loaded and its
+ * first-revision prompt is dismissed.
  */
 export async function createDeploymentShell(
   page: Page,
@@ -91,6 +92,19 @@ export async function createDeploymentShell(
   await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({
     timeout: 20000,
   });
+  // The detail page offers the first revision right after creation (#11499),
+  // unless the deployment already has one; dismiss it only when it shows.
+  const prompt = page.getByRole('dialog', {
+    name: 'Add a revision to start serving',
+  });
+  const isPromptShown = await prompt
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (isPromptShown) {
+    await prompt.getByRole('button', { name: 'Later', exact: true }).click();
+    await expect(prompt).toBeHidden();
+  }
 }
 
 /**
@@ -659,9 +673,9 @@ export async function cleanupDeploymentFixtures(
  * cluster, as every provisioned `e2e-dfx-*` name is.
  *
  * Both fields are `BAIComplexSelect`-backed (BAIAvailablePresetSelect /
- * BAIVFolderSelect): the Astryx ComplexSelector's field trigger is a
- * plain `<button>` whose accessible name is the field label
- * (`aria-haspopup="dialog"`, NOT a combobox), and its popup is a
+ * BAIScopedVFolderSelect): the Astryx ComplexSelector's field trigger is a
+ * `role="combobox"` named by the field label (`aria-haspopup="dialog"`), and
+ * its popup is a
  * `role="dialog"` (aria-labelled with the same field label) hosting a search
  * `TextInput` with `role="combobox"` named "Search options"
  * (ui-common `uic.PagedSelector.searchOptions`, FR-3603 / #8914) plus a
@@ -673,7 +687,7 @@ export async function cleanupDeploymentFixtures(
  * settle gate AND the selection in one step (a click on the named row cannot
  * land on a stale neighbor the way blind keyboard-Enter could). The option
  * name is matched as a substring because the rows carry extra content in
- * their accessible name (e.g. the folder id in the description slot). The
+ * their accessible name (e.g. the folder details in the description slot). The
  * closing assertion reads the trigger, which renders the selected label once
  * the selection committed.
  */
@@ -682,7 +696,7 @@ export async function selectRevisionModalOption(
   fieldLabel: string,
   optionName: string,
 ): Promise<void> {
-  await page.getByRole('button', { name: fieldLabel, exact: true }).click();
+  await page.getByRole('combobox', { name: fieldLabel, exact: true }).click();
   const popup = page.getByRole('dialog', { name: fieldLabel, exact: true });
   await expect(popup).toBeVisible({ timeout: 10000 });
   await popup
@@ -693,6 +707,6 @@ export async function selectRevisionModalOption(
   await option.click();
   await expect(popup).toBeHidden({ timeout: 5000 });
   await expect(
-    page.getByRole('button', { name: fieldLabel, exact: true }),
+    page.getByRole('combobox', { name: fieldLabel, exact: true }),
   ).toContainText(optionName, { timeout: 5000 });
 }

@@ -11,11 +11,9 @@ import {
 } from '../helper/userSettingsModal';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useWebUIMenuItems } from '../hooks/useWebUIMenuItems';
-import { parseAsString, useQueryState } from 'nuqs';
-import React, { Suspense, useEffect } from 'react';
+import { LazyUserSettingsModal } from './lazyUserSettingsModal';
+import { Suspense, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-
-const UserSettingsModal = React.lazy(() => import('./UserSettingsModal'));
 
 /**
  * Mounts the user-settings modal app-wide and drives it from `?settings=`, so
@@ -72,7 +70,7 @@ const UserSettingsModalOpener = () => {
 
   return (
     <Suspense fallback={null}>
-      <UserSettingsModal
+      <LazyUserSettingsModal
         category={category}
         onCategoryChange={setCategory}
         onRequestClose={close}
@@ -82,17 +80,3 @@ const UserSettingsModalOpener = () => {
 };
 
 export default UserSettingsModalOpener;
-
-/** Entry point for in-app triggers. Pushes, so Back closes the modal. */
-export const useUserSettingsModal = () => {
-  'use memo';
-  const [, setRawCategory] = useQueryState(
-    USER_SETTINGS_PARAM,
-    parseAsString.withOptions({ history: 'push' }),
-  );
-
-  return {
-    open: (category: UserSettingsCategory = 'general') =>
-      setRawCategory(category),
-  };
-};

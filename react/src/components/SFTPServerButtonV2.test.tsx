@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BAIAppProvider } from 'backend.ai-ui';
+import { BAIApp } from 'backend.ai-ui';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -130,7 +130,7 @@ vi.mock('../hooks/useRouteScope', async (importOriginal) => {
 });
 
 // Decoy ambient project: the button must never target it. If it did, the
-// `group_name` assertion below would surface `ambient-project-name`.
+// `project_id` assertion below would surface `ambient-project-id`.
 vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useCurrentProject')>();
@@ -260,14 +260,14 @@ const renderButton = (
       <QueryClientProvider client={queryClient}>
         {/* Mounts the app-shim modal host, which the SFTP failure modal
             renders into. */}
-        <BAIAppProvider>
+        <BAIApp>
           <Suspense fallback={null}>
             <TestRenderer
               project={project}
               noProjectTooltip={noProjectTooltip}
             />
           </Suspense>
-        </BAIAppProvider>
+        </BAIApp>
       </QueryClientProvider>
     </RelayEnvironmentProvider>,
   );
@@ -287,7 +287,8 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    expect(launchButton).toBeDisabled();
+    expect(launchButton).toHaveAttribute('aria-disabled', 'true');
+    expect(launchButton).not.toHaveAttribute('aria-busy');
     // Disabled means no data fetch at all: no per-project vhost lookup.
     expect(mockListHosts).not.toHaveBeenCalled();
 
@@ -312,7 +313,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // Volume-host info is fetched per passed project (not the ambient
     // derived atom, which the decoy above would surface as
@@ -333,7 +336,8 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const resources = mockCreateIfNotExists.mock.calls[0][2];
     // The session is created in exactly the passed project, on the
     // per-project SFTP scaling group.
-    expect(resources.group_name).toBe('passed-project-name');
+    expect(resources.project_id).toBe('passed-project-id');
+    expect(resources).not.toHaveProperty('group_name');
     expect(resources.config.scaling_group).toBe('project-sftp-rg');
   });
 
@@ -347,7 +351,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
 
     // The dropdown trigger is the second button in the compact group.
     const menuTrigger = launchButton
@@ -382,7 +388,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    await waitFor(() => expect(launchButton).toBeEnabled());
+    await waitFor(() =>
+      expect(launchButton).not.toHaveAttribute('aria-disabled'),
+    );
     await user.click(launchButton);
 
     expect(

@@ -4,44 +4,29 @@
  */
 import { UserResourcePolicySelectQuery } from '../__generated__/UserResourcePolicySelectQuery.graphql';
 import { localeCompare } from '../helper';
-import { AstryxFormSelector } from './astryxFormControls';
+import { BAISelect } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
- * PILOT-DECISION: the props no longer `extend SelectProps` (antd). MAPPING
- * §3.1 puts a small, single-shot, statically-fetched option list on `Selector`
- * — here through the shared `AstryxFormSelector` adapter, because all three
- * call sites render this inside a `BAIFormItem` (UpdateUsersModal,
- * UserSettingModal, BulkCreateUserFromCSVModal). The interface below is the
- * grepped union of what those three actually pass — `allowClear`, `value`,
- * `onChange`, `placeholder`, `style` — plus what `Form.Item` injects. The
- * antd `style={{width:'100%'}}` becomes the adapter's `width`, which is
- * already its default.
+ * PILOT-DECISION: the props no longer `extend SelectProps` (antd); they are
+ * the union of what the three call sites pass (UpdateUsersModal,
+ * UserSettingModal, BulkCreateUserFromCSVModal) plus what `Form.Item` injects.
  */
 interface Props {
   /** Injected by `Form.Item`. */
   value?: string;
   /** Injected by `Form.Item`. */
   onChange?: (value: string | undefined) => void;
-  /** antd spelling of Astryx's `hasClear`. */
   allowClear?: boolean;
   placeholder?: string;
   disabled?: boolean;
-  /**
-   * Kept so `BulkCreateUserFromCSVModal` (a sibling partition's file) stays at
-   * zero diff. Astryx `Selector` accepts `style` through `BaseProps`, and the
-   * one live value — `{width: '100%'}` — is already the adapter's default.
-   */
   style?: React.CSSProperties;
+  'aria-label'?: string;
 }
 
-const UserResourcePolicySelect: React.FC<Props> = ({
-  onChange,
-  allowClear,
-  ...selectProps
-}) => {
+const UserResourcePolicySelect: React.FC<Props> = (selectProps) => {
   'use memo';
   const { t } = useTranslation();
   const { user_resource_policies } =
@@ -59,7 +44,6 @@ const UserResourcePolicySelect: React.FC<Props> = ({
             max_quota_scope_size
             # ---------------- END ---------------------
             max_customized_image_count
-            ...UserResourcePolicySettingModalFragment
           }
         }
       `,
@@ -70,14 +54,11 @@ const UserResourcePolicySelect: React.FC<Props> = ({
     );
 
   return (
-    <AstryxFormSelector
-      // `showSearch` -> `hasSearch`: user_resource_policy has no server-side
-      // filter, so the search stays client-side exactly as before.
-      hasSearch
-      hasClear={allowClear}
-      label={t('resourcePolicy.ResourcePolicy')}
+    <BAISelect
+      // user_resource_policy has no server-side filter, so the search stays
+      // client-side.
+      aria-label={t('resourcePolicy.ResourcePolicy')}
       placeholder={t('credential.SelectPolicy')}
-      onChange={(next) => onChange?.(next ?? undefined)}
       options={_.map(user_resource_policies, (policy) => {
         return {
           value: policy?.name ?? '',

@@ -15,14 +15,14 @@ This document will cover how to query and create container-based compute session
 After logging in with a user account, click `Sessions` on the left sidebar.
 'Sessions' page lets you start new sessions or use and manage existing running sessions.
 
-![](../images/sessions_page.png)
+![](../images/sessions_page.webp)
 
 For how the list is organized and filtered, see
 [Session List View](#session-list-view-and-refresh).
 
 Click the `Start Session` button to start a new compute session.
 
-![](../images/launch_session_type.png)
+![](../images/launch_session_type.webp)
 
 <a id="session-type"></a>
 
@@ -58,7 +58,7 @@ If needed, setting the name of the session (optional) is also available.
     - Users can also set the 'Timeout Duration' of a batch-type compute session.
       When users set the timeout duration, The session will automatically terminate if the specified time is exceeded.
 
-    ![](../images/session_type_batch.png)
+    ![](../images/session_type_batch.webp)
 
 <a id="session-naming-rule"></a>
 
@@ -71,14 +71,14 @@ If needed, setting the name of the session (optional) is also available.
 To create a session on behalf of another user, a superadmin uses the
 **Use as this user** action on the Users page.
 
-![](../images/admin_user_act_as_menu.png)
+![](../images/admin_user_act_as_menu.webp)
 
 Confirming it opens a new tab that works with the selected user's permissions
 and view, so a session you start there belongs to that user, and the audit log
 records the work under both accounts. Click **Exit** to return to your own
 account.
 
-![](../images/act_as_banner.png)
+![](../images/act_as_banner.webp)
 
 <a id="environments-and-resource-allocation"></a>
 
@@ -90,7 +90,7 @@ to proceed to the next page. If you want to create a session without any further
 settings, press the `Skip to review` button. In this case, settings on the
 other pages will all use the default values.
 
-  ![=708px](../images/launch_session_environments_and_resource.png)
+  ![=708px](../images/launch_session_environments_and_resource.webp)
 
 ### Environments
 
@@ -109,7 +109,7 @@ refer to the following:
   in session launching. In this feature, users can add any envs such as `PATH` by filling out
   variable name and value in environment configuration dialog.
 
-  ![=700px](../images/launch_session_environments.png)
+  ![=700px](../images/launch_session_environments.webp)
 
 ### Resource Allocation
 
@@ -127,7 +127,7 @@ refer to the following:
   define frequently used resource settings in advance. By adjusting the numerical
   input or sliding the slider, users can allocate the desired amount of resources.
 
-  ![=700px](../images/launch_session_resource.png)
+  ![=700px](../images/launch_session_resource.webp)
 
   The meaning of each item is as follows.
   Clicking the `Help (?)` button will also give more information.
@@ -147,7 +147,7 @@ refer to the following:
     matrix/vector computations involved in machine learning. AI accelerators speed
     up training / inference algorithms by orders of magnitude, reducing running
     times from weeks to days.
-  ![=700px](../images/launch_session_resource_2.png)
+  ![=700px](../images/launch_session_resource_2.webp)
 
 :::note
 Some AI accelerators use **unified memory** — they do not have their own dedicated
@@ -173,15 +173,14 @@ dropdown menu on the **Confirm and Launch** step. See
     (`?`) icon next to each option for a short description. After choosing a
     mode, set the **Cluster Size** with the slider or number input: in
     Single Node mode the size counts **containers** on one agent, and in
-    Multi Node mode it counts **nodes** spread across agents. The *remaining*
-    mark on the slider shows the largest size that can start immediately with
-    the resources currently allocated — a larger size is allowed, but the
-    session may stay pending until enough resources free up. A Multi Node
+    Multi Node mode it counts **nodes** spread across agents. You can set a size
+    larger than the currently available resources allow, but the session may
+    stay pending until enough resources free up. A Multi Node
     session with a size of 1 is created as a Single Node session. For more
     information, refer to the
     [Overview of Backend.AI cluster compute session](#backendai-cluster-compute-session).
 
-    ![=652px](../images/cluster_mode.png)
+    ![=652px](../images/cluster_mode.webp)
 
 :::note
 The Agent Select feature may not be available depending on the server environment.
@@ -197,7 +196,7 @@ The Agent Select feature may not be available depending on the server environmen
   resulting in an abnormally large number of threads and significant performance degradation.
   To resolve this issue, setting the number of threads to 1 or 2 would work.
 
-![=700px](../images/session_hpc_optimization.png)
+![=700px](../images/session_hpc_optimization.webp)
 
 <a id="data-and-storage"></a>
 <a id="session-mounts"></a>
@@ -211,7 +210,7 @@ When a compute session is destroyed, data deletion is set to default.
 However, data stored in the mounted folders will survive.
 Data in those folders can also be reused by mounting it when creating another compute session.
 
-![=700px](../images/launch_session_data.png)
+![=700px](../images/launch_session_data.webp)
 
 Users can specify the storage folders to mount in the compute session with the
 folder selector.
@@ -225,17 +224,17 @@ Each selected folder is listed as a row with two path fields:
    is mounted. Leave it empty to mount the folder on `/home/work/<folder name>`,
    enter an absolute path to mount it on that path, or enter a relative path to
    mount it under `/home/work/`. A path that overlaps another mounted folder or an
-   automount folder is reported as an error, and the session cannot be launched
+   auto-mounted folder is reported as an error, and the session cannot be launched
    until the overlap is resolved.
 
 Click the remove (`X`) button at the end of a row to drop that folder from the
 mount list. Folder explorer can be used by clicking folder name. For further
 information, please refer [Explore Folder](#explore-folder) section.
 
-![](../images/folder_explorer.png)
+![](../images/folder_explorer.webp)
 
-Folders that are mounted automatically are listed as `Automount Folders` below
-the rows. They do not need to be selected.
+Folders with an [auto-mount setting](#automount-folder) are listed as
+`Automount Folders` below the rows. They do not need to be selected.
 
 :::note
 If a folder in the selection can no longer be mounted, for example when its
@@ -254,7 +253,7 @@ On this page, Network configuration can be done such as Preopen Ports.
   compute session. Refer to the [How to add preopen ports before session creation](#set-preopen-ports) for further information.
 
 
-![=700px](../images/launch_session_network.png)
+![=700px](../images/launch_session_network.webp)
 
 <a id="confirm-and-launch"></a>
 
@@ -270,7 +269,7 @@ environment variables set on the previous pages, preopen ports, etc.,
 Review the settings, then click the `Launch` button to launch the session.
 Click the `Edit` button located at the top right of each card to redirect to relevant page.
 
-![=708px](../images/launch_session_confirm.png)
+![=708px](../images/launch_session_confirm.webp)
 
 To launch more than one session at once with the same configuration, click the
 more (`...`) icon next to the `Launch` button to open its dropdown menu and
@@ -279,9 +278,9 @@ select **Launch Multiple Sessions**. A dialog appears where you can set the
 the resources shown on the form. The single-click `Launch` action still starts
 one session by default.
 
-![](../images/session_start_multiple_dropdown.png)
+![](../images/session_start_multiple_dropdown.webp)
 
-![=750px](../images/session_start_dropdown.png)
+![=750px](../images/session_start_dropdown.webp)
 
 :::note
 Concurrent session launch is capped by the system; if the requested total
@@ -292,26 +291,26 @@ be queued until resources become available.
 If there is an issue with the settings, an error message will be displayed as follows.
 Users can edit their settings when this happens.
 
-![=700px](../images/launch_session_error_card.png)
+![=700px](../images/launch_session_error_card.webp)
 
 When you click the `Launch` button, a warning dialog appears stating that there are no mounted folders.
 If folder mounting is not required, you can ignore the warning and click the `Start` button in the dialog to proceed.
 
-![=400px](../images/no_folder_notification_dialog.png)
+![=400px](../images/no_folder_notification_dialog.webp)
 
 When a new compute session is added in the **Running** tab, a notification appears at the bottom-right corner of the screen.
 The bottom-left area of the notification displays the session status, while the bottom-right area includes buttons for opening the app dialog,
 launching the terminal, viewing container logs, and terminating the session.
 You can also view this session creation notification by clicking **Notifications** in the header.
 
-![](../images/session_created.png)
+![](../images/session_created.webp)
 
 
-![=384px](../images/session_notification.png)
+![=384px](../images/session_notification.webp)
 
 By clicking the app dialog button on the far left, you can view the available app services.
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 
 ### Recent History
@@ -320,9 +319,9 @@ By clicking the app dialog button on the far left, you can view the available ap
 'Session Launcher' page provides a set of options for creating sessions. The
 `Recent History` feature remembers information about previously created sessions.
 
-![](../images/recent_history.png)
+![](../images/recent_history.webp)
 
-![](../images/recent_history_modal.png)
+![](../images/recent_history_modal.webp)
 
 The `Recent History` modal stores information about the five most recently created sessions.
 Clicking a session name takes you to the 'Confirm and Launch' page, which is the final step of session creation.
@@ -362,7 +361,7 @@ feature on. The grid uses the same type tabs, **Running** / **Finished** switch,
 and property filter as the table, so you can narrow the list first and then
 switch the view mode.
 
-![](../images/session_resource_grid.png)
+![](../images/session_resource_grid.webp)
 
 In the grid, each session is drawn as a plate of small cells whose color
 reflects the live utilization of the session: a neutral fill below 50%,
@@ -414,7 +413,7 @@ elapsed time, agent, cluster mode, resource usage including network I/O, and ker
 
 Click the `Log` button next to the `Hostname` in `Kernels` to view the logs of that kernel directly.
 
-![=799px](../images/session_detail.png)
+![=799px](../images/session_detail.webp)
 
 Backend.AI provides additional information for sessions in `PENDING`, `TERMINATED`, or `CANCELLED` states.
 Click the `Info` button to check the details when available.
@@ -424,7 +423,7 @@ in the session detail panel. Clicking this icon opens the Session Scheduling His
 a detailed log of all scheduling decisions the system made for the session. For more information, refer to
 the [Session Scheduling History](#session-scheduling-history) section.
 
-![](../images/session_scheduling_history_button.png)
+![](../images/session_scheduling_history_button.webp)
 
 <a id="preemption-statuses"></a>
 
@@ -465,7 +464,7 @@ compute session. It displays a detailed record of every scheduling phase the ses
 including status transitions, results, retry attempts, and any errors encountered. This is particularly
 useful for understanding why a session is delayed, stuck in `PENDING`, or has failed to start.
 
-![](../images/session_scheduling_history_modal.png)
+![](../images/session_scheduling_history_modal.webp)
 
 #### Filter bar
 
@@ -511,7 +510,7 @@ Some history records contain detailed sub-steps. When sub-steps are available, a
 on the left side of the row. Click it to reveal a nested table showing the individual sub-steps of
 that scheduling phase.
 
-![](../images/session_scheduling_history_substeps.png)
+![](../images/session_scheduling_history_substeps.webp)
 
 The sub-steps table includes the following columns:
 
@@ -545,7 +544,7 @@ tab. It provides a chronological record of every action taken on the session —
 changes, resource modifications, and administrative operations — along with who triggered each
 action and when.
 
-![=799px](../images/session_audit_log.png)
+![=799px](../images/session_audit_log.webp)
 <!-- TODO: Capture screenshot showing the Client IP column (FR-3661) -->
 
 :::note
@@ -563,8 +562,9 @@ The Audit Log table includes the following columns:
   or `-` when it was not recorded
 - **Operation**: The type of action performed (for example, session creation, termination, or
   resource change)
-- **Status**: The outcome of the action (`SUCCESS`, `ERROR`, `RUNNING`, `DENIED`, or
-  `UNKNOWN`). `DENIED` means the action was deliberately rejected by policy rather than
+- **Action**: The name of the action that wrote the record
+- **Result**: The outcome of the action (**Success**, **Failed**, **Denied**, **Running**, or
+  **Unknown**). **Denied** means the action was deliberately rejected by policy rather than
   having failed with an error
 - **Time**: When the action occurred
 
@@ -572,8 +572,9 @@ The Audit Log table includes the following columns:
 
 Use the filter bar above the table to narrow down the log entries:
 
-- **Status**: Filter by action outcome (`SUCCESS`, `ERROR`, `RUNNING`, `UNKNOWN`)
+- **Result**: Filter by action outcome (**Success**, **Failed**, **Denied**, **Running**, **Unknown**)
 - **Operation**: Search by operation name or keyword
+- **Action**: Search by action name or keyword
 - **Triggered By**: Search by actor ID
 - **Time**: Filter by a date-range picker
 
@@ -588,7 +589,7 @@ Let's look at how to use and manage an already running compute session.
 Click the first icon in the upper-right corner of the session detail panel to open the app launcher, which shows
 the app services available for that session.
 
-![=450px](../images/app_dialog.png)
+![=450px](../images/app_dialog.webp)
 
 
 :::note
@@ -616,7 +617,7 @@ Depending on the system configuration, these options may not be shown.
 
 Let's click on Jupyter Notebook.
 
-![](../images/jupyter_app.png)
+![](../images/jupyter_app.webp)
 
 Pop up windows will show that Jupyter Notebook is running. This
 notebook was created inside a running compute session and can be used easily
@@ -625,27 +626,23 @@ library provided by the computation session can be used as it is. For detailed
 instructions on how to use Jupyter Notebook, please refer to the official Jupyter Notebook
 documentation.
 
-`id_container file` in the notebook's file explorer, contains a private
-SSH key. If necessary, users can download it and use it for SSH / SFTP access to
-the container.
-
 Click the `NEW` button at the top right and select the Notebook for Backend.AI,
 then the ipynb window appears where users can enter their own code.
 
-![=404px](../images/backendai_notebook_menu.png)
+![=404px](../images/backendai_notebook_menu.webp)
 
 In this window, users can enter and execute any code that they want by using the
 environment that session provides. The code is executed on one of the
 Backend.AI nodes where the compute session is actually created and there is no
 need to configure a separate environment on the local machine.
 
-![](../images/notebook_code_execution.png)
+![](../images/notebook_code_execution.webp)
 
 When window is closed, `Untitled.ipynb` file can be founded in the notebook file explorer.
 Note that the files created here are deleted when session is terminated. The way to preserve those files even
 after the session is terminated is described in the Data & Storage Folders section.
 
-![](../images/untitled_ipynb_created.png)
+![](../images/untitled_ipynb_created.webp)
 
 
 ## Use web terminal
@@ -657,7 +654,7 @@ If familiar with the commands, users can easily run various Linux commands. `Unt
 can be found in Jupyter Notebook, which is listed with the `ls` command. This shows that both apps
 are running in the same container environment.
 
-![](../images/session_terminal.png)
+![](../images/session_terminal.webp)
 
 Files created here can also be immediately seen in the Jupyter Notebook as well. Conversely, changes made to files in Jupyter
 Notebook can also be checked right from the terminal. This is because they are using the same files in the same compute session.
@@ -671,7 +668,7 @@ Lab, etc., depending on the type of environments provided by the compute session
 Users can view the log of the compute session by clicking the `See Container Logs`
 icon in the session detail panel.
 
-![](../images/session_log.png)
+![](../images/session_log.webp)
 
 The log window provides the following controls above the log view:
 
@@ -691,7 +688,7 @@ Name of the active session can be changed. Click the `Edit` button in the sessio
 panel to change the session name.
 New session name should also follow the [the authoring rule](#session-naming-rule).
 
-![](../images/session_renaming.png)
+![](../images/session_renaming.webp)
 
 
 <a id="delete_session"></a>
@@ -704,7 +701,7 @@ session is deleted as soon as the compute session ends, it is recommended to
 move the data to the mounted folder or upload it to the mounted folder from the
 beginning.
 
-![=520px](../images/session_destroy_dialog.png)
+![=520px](../images/session_destroy_dialog.webp)
 
 <a id="idleness-checks"></a>
 
@@ -720,7 +717,7 @@ would terminate the session. The row appears while the session is running and at
 least one of its idle checks has a countdown, whether that countdown still has
 days to go or only minutes.
 
-![=718px](../images/idle_checks_column.png)
+![=718px](../images/idle_checks_column.webp)
 
 The meaning of idle checkers are as follows. Click the question-mark (`?`) icon
 next to the **Reclamation Status** label to open a dialog with the full
@@ -809,9 +806,9 @@ it takes on the same color as the badge, so a countdown shown in red belongs to 
 session about to be reclaimed. While there is still plenty of time left, the tag
 stays plain even if the badge already shows a risk level.
 
-![](../images/session_reclamation_status_column.png)
+![](../images/session_reclamation_status_column.webp)
 
-![=649px](../images/session_reclamation_status_popover.png)
+![=649px](../images/session_reclamation_status_popover.webp)
 
 <a id="how-to-add-environment-variable-before-creating-a-session"></a>
 
@@ -824,7 +821,7 @@ variable name and value in environment configuration dialog.
 To add environment variable, simply click `+ Add environment variables` button of the Variable.
 Also, you can remove the variable by clicking `-` button of the row that you want to get rid of.
 
-![=700px](../images/launch_session_env.png)
+![=700px](../images/launch_session_env.webp)
 
 You can write down variable name and value in the same line of the input fields.
 
@@ -838,7 +835,7 @@ separate images when you want to expose the serving port.
 
 To add preopen ports, simply enter multiple values separated by either a comma (,) or a space.
 
-![=700px](../images/preopen-ports-config.png)
+![=700px](../images/preopen-ports-config.webp)
 
 On the fourth page of the session creation page, users can add, update and delete written preopen ports. To see more detailed
 information, please click the `Help (?)` button.
@@ -846,7 +843,7 @@ information, please click the `Help (?)` button.
 Users can put port numbers in between 1024 ~ 65535, to the input fields. Then, press `Enter`. Users can specify multiple ports, separated by commas (,).
 Users can check the configured preopen ports in the session app launcher.
 
-![](../images/session_app_launcher.png)
+![](../images/session_app_launcher.webp)
 
 
 :::note
@@ -866,7 +863,7 @@ to open a dialog displaying the session information. After entering the session 
 a new image. The session name must be 4 to 32 characters long and can only contain alphanumeric letters, hyphens (`-`),
 or underscores (`_`).
 
-![](../images/push_session_to_customized_image.png)
+![](../images/push_session_to_customized_image.webp)
 
 After filling out session name in the input field, click the `PUSH SESSION TO CUSTOMIZED IMAGE` button.
 The customized image created in this way can be used in future session creations. However, directories
@@ -893,11 +890,11 @@ Converting an ongoing session into an image allows users to select this image fr
 when creating a new session. This image is not exposed to other users and is useful for continuing to use the current session
 state as is. The converted image is tagged with `Customized<session name>`.
 
-![=674px](../images/select_customized_image.png)
+![=674px](../images/select_customized_image.webp)
 
 To manually enter the environment name for future session creation, please click the copy icon.
 
-![=512px](../images/copy_customized_image.png)
+![=512px](../images/copy_customized_image.webp)
 
 
 ## Advanced web terminal usage
@@ -973,7 +970,7 @@ starting with `1:` is the one just created. Users can move between shells
 using the up/down keys. Place the cursor on the shell `0:` and press the Enter
 key to select it.
 
-![](../images/tmux_multi_session_pane.png)
+![](../images/tmux_multi_session_pane.webp)
 
 In this way, users can use multiple shell environments within a web terminal. To exit or terminate the
 current shell, just enter `exit` command or press `Ctrl-B x` key and then

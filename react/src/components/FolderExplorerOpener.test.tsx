@@ -4,14 +4,14 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import FolderExplorerOpener, {
   useFolderExplorerOpener,
 } from './FolderExplorerOpener';
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense, startTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import {
   Link,
   RouterProvider,
@@ -76,9 +76,12 @@ const renderOpener = () => {
           <Page />
           {/* The app mounts the opener the same way (routes.tsx). */}
           <Suspense fallback={null}>
-            <ErrorBoundaryWithNullFallback>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <FolderExplorerOpener />
-            </ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
           </Suspense>
         </>
       ),
@@ -86,7 +89,7 @@ const renderOpener = () => {
   ]);
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
 };

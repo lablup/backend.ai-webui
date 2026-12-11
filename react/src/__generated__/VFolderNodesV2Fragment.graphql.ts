@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6340b494825faf82e51f3b43daab83ad>>
+ * @generated SignedSource<<93d400510565b81c474e03bc389fc34d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type VFolderOperationStatus = "CLONING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
+export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
 export type VFolderOwnershipType = "GROUP" | "USER" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -67,7 +67,7 @@ export type VFolderNodesV2Fragment$data = ReadonlyArray<{
     };
   } | null | undefined;
   readonly vfolderStatus: VFolderOperationStatus;
-  readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "SharedFolderPermissionInfoModalV2Fragment" | "VFolderNodeIdenticonV2Fragment" | "VFolderPermissionCellV2Fragment">;
+  readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "InviteFolderSettingModalFragment" | "SharedFolderPermissionInfoModalV2Fragment" | "VFolderNodeIdenticonV2Fragment" | "VFolderNodesV2AutoMountCellFragment">;
   readonly " $fragmentType": "VFolderNodesV2Fragment";
 } | null | undefined>;
 export type VFolderNodesV2Fragment$key = ReadonlyArray<{
@@ -388,7 +388,7 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "VFolderPermissionCellV2Fragment"
+      "name": "VFolderNodesV2AutoMountCellFragment"
     },
     {
       "args": null,
@@ -399,6 +399,11 @@ return {
       "args": null,
       "kind": "FragmentSpread",
       "name": "SharedFolderPermissionInfoModalV2Fragment"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "InviteFolderSettingModalFragment"
     },
     {
       "args": null,
@@ -427,6 +432,6 @@ return {
 };
 })();
 
-(node as any).hash = "607ae67fd5df169ab6c7203a711c087e";
+(node as any).hash = "2b4995a2c4adca84fc48a970202a3ac0";
 
 export default node;

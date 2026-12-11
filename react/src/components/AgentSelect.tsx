@@ -31,7 +31,6 @@
     `fallbackToAuto` is what resets it.
 */
 import { AgentSelectPaginatedQuery } from '../__generated__/AgentSelectPaginatedQuery.graphql';
-import { useLazyPaginatedQuery } from '../hooks/usePaginatedQuery';
 import {
   BAIComplexSelect,
   BAIFlex,
@@ -42,6 +41,7 @@ import {
   type BAIComplexSelectValue,
   type BAILabeledValue,
   useControllableValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, {
@@ -108,7 +108,8 @@ const AgentSelect: React.FC<Props> = ({
   const multiple = mode === 'multiple';
 
   // Offset pages accumulate as the popup scrolls (`endReached` -> `loadNext`);
-  // a new search string or resource group starts over from page one.
+  // a new search string, resource group or refetch starts over from page one.
+  // TODO(needs-backend): #11077 agentsV2 is superadmin-only; the launcher shows this to every role.
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyPaginatedQuery<AgentSelectPaginatedQuery, AgentSummaryItem>(
       graphql`

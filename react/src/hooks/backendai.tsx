@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
-import { maskString } from '../helper';
+import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
 import {
   useSuspenseTanQuery,
@@ -11,9 +11,11 @@ import {
   useTanQuery,
 } from './reactQueryAlias';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
+import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   ImageMetaData,
   ResourceSlotDetail,
+  type ResourceSlotName,
   useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
@@ -21,28 +23,15 @@ import {
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
 
-export const baseResourceSlotNames = ['cpu', 'mem'] as const;
-export type BaseResourceSlotName = (typeof baseResourceSlotNames)[number];
-export const knownAcceleratorResourceSlotNames = [
-  'cuda.device',
-  'cuda.shares',
-  'rocm.device',
-  'tpu.device',
-  'ipu.device',
-  'atom.device',
-  'atom-plus.device',
-  'atom-max.device',
-  'gaudi2.device',
-  'warboy.device',
-  'rngd.device',
-  'hyperaccel-lpu.device',
-  'tt-n300.device',
-] as const;
-export type KnownAcceleratorResourceSlotName =
-  (typeof knownAcceleratorResourceSlotNames)[number];
-
-export type ResourceSlotName =
-  BaseResourceSlotName | KnownAcceleratorResourceSlotName;
+export {
+  baseResourceSlotNames,
+  knownAcceleratorResourceSlotNames,
+} from 'backend.ai-ui';
+export type {
+  BaseResourceSlotName,
+  KnownAcceleratorResourceSlotName,
+  ResourceSlotName,
+} from 'backend.ai-ui';
 export interface QuotaScope {
   id: string;
   quota_scope_id: string;
@@ -152,7 +141,9 @@ export type mutationOptions<T> = {
 };
 
 export const useCurrentUserInfo = () => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
 
   const [userInfo, _setUserInfo] = useState<UserInfo>({
     full_name: baiClient.full_name,
@@ -161,22 +152,11 @@ export const useCurrentUserInfo = () => {
   });
 
   const getUsername = () => {
-    let name: string =
+    const name: string =
       _.trim(userInfo.full_name).length > 0
         ? userInfo.full_name
         : userInfo.email;
-    // mask username only when the configuration is enabled
-    if (baiClient._config.maskUserInfo) {
-      const maskStartIdx = 2;
-      const emailPattern =
-        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-      const isEmail: boolean = emailPattern.test(name);
-      const maskLength = isEmail
-        ? name.split('@')[0].length - maskStartIdx
-        : name.length - maskStartIdx;
-      name = maskString(name, '*', maskStartIdx, maskLength);
-    }
-    return name;
+    return loginConfig.maskUserInfo ? maskUserIdentity(name) : name;
   };
 
   useEffect(() => {

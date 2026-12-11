@@ -112,6 +112,7 @@ agents:
       label: English
   terminologyFile: "TERMINOLOGY.md"
   styleGuideFile: "STYLE-GUIDE.md"
+  imagesPullCommand: "pnpm run images:pull" # images in Git LFS: the screenshot agent runs this first
 ```
 
 ## CLI Commands
@@ -126,6 +127,8 @@ agents:
 | `docs-toolkit diff:web` | Diff two website builds and mark the changed blocks |
 | `docs-toolkit init` | Scaffold a new documentation project |
 | `docs-toolkit agents` | Generate Claude AI agent files from templates |
+| `docs-toolkit accept:images` | Store re-captured PNG screenshots in an images directory, as lossless WebP, only where they visibly changed (`--from`, `--to`, `--force <file>`, `--format <webp\|png>`, `--dry-run`, `--json`; needs `sharp`) |
+| `docs-toolkit image:size` | Print the pixel size of PNG / WebP files (`<width>x<height>  <file>`) |
 | `docs-toolkit help` | Show the CLI help message |
 
 ### Common Options
@@ -161,6 +164,7 @@ Notes:
 - `pdf --chapters` limits the build to the listed chapter names (default: all chapters).
 - `pdf --note` prints a short note on the cover page (e.g. `"Draft — internal review"`).
 - `build:web --strict` (default) fails the build on broken links; `--no-strict` downgrades them to warnings.
+- `accept:images` stores a capture `foo.png` as `foo.webp` (lossless: identical pixels, about a third of the bytes), so pages reference `images/foo.webp`. `--format png` copies the capture unchanged. It refuses to write `foo.webp` next to an existing `foo.png`, and with `--format png` to write `foo.png` next to an existing `foo.webp`.
 - `build:web --optimize-images` generates `.webp` variants for PNGs over 50 KB and wraps them in `<picture>`; `--optimize-images-avif` adds `.avif` variants. Both require the optional `sharp` peer dependency.
 - Default ports: `preview` → `3456`, `preview:html` → `3457`, `serve:web` → `3458`.
 - `diff:web` compares two `dist/web` roots at markdown-block level and writes into the head build: a `<slug>.changes.json` sidecar per page, a `changes-manifest.json` per channel, `base-images/` copies of the replaced images, and the `pr-preview` overlay that marks the changed blocks in the browser. The overlay's popover takes a comment per change (kept in the browser's `localStorage`, scoped to the deployment); the change navigator copies every comment of the preview — reference block plus quoted note, in reading order — as one PR comment. Every built page carries the navigator, the language index included, and its panel lists every pin of the language being read: a row opens that pin on its own page, so what changed is reachable from wherever the reviewer landed. `--json` prints the manifest to stdout (the summary then goes to stderr).

@@ -10,73 +10,72 @@ import {
 import DevReviewRouteLabel, {
   isDevReviewOverlayEnabled,
 } from './components/DevReviewRouteLabel';
-import ErrorBoundaryWithNullFallback from './components/ErrorBoundaryWithNullFallback';
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
-import AdminScopeLayout from './components/MainLayout/AdminScopeLayout';
-import MainLayout from './components/MainLayout/MainLayout';
-import ProjectScopeLayout from './components/MainLayout/ProjectScopeLayout';
-import RouteAccessGuard from './components/RouteAccessGuard';
+import MainLayoutLoader from './components/MainLayout/MainLayoutLoader';
+import RouteDocumentTitle from './components/RouteDocumentTitle';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
-import { STokenLoginBoundary } from './components/STokenLoginBoundary';
 import StorageHostFetchErrorBoundary from './components/StorageHostFetchErrorBoundary';
 import UserSettingsRouteRedirect from './components/UserSettingsRouteRedirect';
 import WebUINavigate from './components/WebUINavigate';
+import { getActAsTarget } from './helper/actAs';
 import { persistPostLoginState } from './helper/loginSessionAuth';
 import { useSuspendedBackendaiClient } from './hooks';
-import {
-  diagnosticsBadgeSeverityAtom,
-  useAutoDiagnostics,
-} from './hooks/useAutoDiagnostics';
+import { diagnosticsBadgeSeverityAtom } from './hooks/diagnosticsBadgeSeverity';
+import { useMyAppConfig } from './hooks/useAppConfig';
 import { useBAISettingUserState } from './hooks/useBAISetting';
 import { useCurrentProjectValue } from './hooks/useCurrentProject';
-import { useEffectiveAdminRole } from './hooks/useCurrentUserProjectRoles';
 import { LogoutEventHandler } from './hooks/useLogout';
-import { useActiveProjectName } from './hooks/useRouteScope';
 import { useSToken } from './hooks/useSToken';
-import {
-  useWebUIMenuItems,
-  getPathFromMenuKey,
-} from './hooks/useWebUIMenuItems';
 import { pluginApiEndpointState } from './hooks/useWebUIPluginState';
-import { AdminRedirect, ProjectScopedRedirect } from './legacyRedirects';
-import Page404 from './pages/Page404';
-import UnknownRoutePage from './pages/UnknownRoutePage';
+import Page404 from './pages/Page404/Page404';
+import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
+import { preloadAfterSignIn } from './preload';
 import { toProjectContext } from './types/projectContext';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
 import { useSetAtom } from 'jotai';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { Suspense, useEffect } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { RouteObject, useParams } from 'react-router-dom';
 
 const ComputeSessionListPage = React.lazy(
-  () => import('./pages/ComputeSessionListPage'),
+  () => import('./pages/ComputeSessionListPage/ComputeSessionListPage'),
 );
 const VFolderNodeListPage = React.lazy(
-  () => import('./pages/VFolderNodeListPage'),
+  () => import('./pages/VFolderNodeListPage/VFolderNodeListPage'),
 );
 
-const Information = React.lazy(() => import('./components/Information'));
-const StartPage = React.lazy(() => import('./pages/StartPage'));
+const InformationPage = React.lazy(
+  () => import('./pages/InformationPage/InformationPage'),
+);
 // Astryx/StyleX foundation probe (to-astryx ticket 01).
 const AstryxStylexProbePage = React.lazy(
-  () => import('./pages/AstryxStylexProbePage'),
+  () => import('./pages/AstryxStylexProbePage/AstryxStylexProbePage'),
 );
-const DashboardPage = React.lazy(() => import('./pages/DashboardPage'));
+const DashboardPage = React.lazy(
+  () => import('./pages/DashboardPage/DashboardPage'),
+);
 const AdminDashboardPage = React.lazy(
-  () => import('./pages/AdminDashboardPage'),
+  () => import('./pages/AdminDashboardPage/AdminDashboardPage'),
 );
-const EnvironmentPage = React.lazy(() => import('./pages/EnvironmentPage'));
-const MyEnvironmentPage = React.lazy(() => import('./pages/MyEnvironmentPage'));
+const EnvironmentPage = React.lazy(
+  () => import('./pages/EnvironmentPage/EnvironmentPage'),
+);
+const MyEnvironmentPage = React.lazy(
+  () => import('./pages/MyEnvironmentPage/MyEnvironmentPage'),
+);
 const SessionLauncherPage = React.lazy(
-  () => import('./pages/SessionLauncherPage'),
+  () => import('./pages/SessionLauncherPage/SessionLauncherPage'),
 );
 const ResourcePolicyPage = React.lazy(
-  () => import('./pages/ResourcePolicyPage'),
+  () => import('./pages/ResourcePolicyPage/ResourcePolicyPage'),
 );
-const ResourcesPage = React.lazy(() => import('./pages/ResourcesPage'));
+const ResourcesPage = React.lazy(
+  () => import('./pages/ResourcesPage/ResourcesPage'),
+);
 const FolderExplorerOpener = React.lazy(
   () => import('./components/FolderExplorerOpener'),
 );
@@ -86,162 +85,151 @@ const FolderInvitationResponseModalOpener = React.lazy(
 const FileUploadManager = React.lazy(
   () => import('./components/FileUploadManager'),
 );
+// The route tree's own elements, preloaded with the shell (lazyMainLayout).
+const AdminScopeLayout = React.lazy(
+  () => import('./components/MainLayout/AdminScopeLayout'),
+);
+const ProjectScopeLayout = React.lazy(
+  () => import('./components/MainLayout/ProjectScopeLayout'),
+);
+const RouteAccessGuard = React.lazy(
+  () => import('./components/RouteAccessGuard'),
+);
+const loadMenuRedirects = () => import('./components/MenuRedirects');
+const loadLegacyRedirects = () => import('./legacyRedirects');
+const DefaultMenuRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.DefaultMenuRedirect })),
+);
+const RootRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.RootRedirect })),
+);
+const ScopeIndexRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.ScopeIndexRedirect })),
+);
+const AdminSharedPageRedirect = React.lazy(() =>
+  loadMenuRedirects().then((m) => ({ default: m.AdminSharedPageRedirect })),
+);
+const AdminRedirect = React.lazy(() =>
+  loadLegacyRedirects().then((m) => ({ default: m.AdminRedirect })),
+);
+const ProjectScopedRedirect = React.lazy(() =>
+  loadLegacyRedirects().then((m) => ({ default: m.ProjectScopedRedirect })),
+);
+const ProjectStartRedirect = React.lazy(() =>
+  loadLegacyRedirects().then((m) => ({ default: m.ProjectStartRedirect })),
+);
+// Only an sToken URL renders it.
+const STokenLoginBoundary = React.lazy(() =>
+  import('./components/STokenLoginBoundary').then((m) => ({
+    default: m.STokenLoginBoundary,
+  })),
+);
+
+const WebMCPGlobalTools = React.lazy(
+  () => import('./components/WebMCPGlobalTools'),
+);
+// Superadmin only; runs after the shell is up.
+const AutoDiagnosticsRunner = React.lazy(
+  () => import('./components/AutoDiagnosticsRunner'),
+);
 const UserSettingsModalOpener = React.lazy(
   () => import('./components/UserSettingsModalOpener'),
 );
 
 const DeploymentListPage = React.lazy(
-  () => import('./pages/DeploymentListPage'),
+  () => import('./pages/DeploymentListPage/DeploymentListPage'),
 );
 const DeploymentDetailPage = React.lazy(
-  () => import('./pages/DeploymentDetailPage'),
+  () => import('./pages/DeploymentDetailPage/DeploymentDetailPage'),
 );
 const AdminDeploymentPage = React.lazy(
-  () => import('./pages/AdminDeploymentPage'),
+  () => import('./pages/AdminDeploymentPage/AdminDeploymentPage'),
 );
-const CliLoginPage = React.lazy(() => import('./pages/CliLoginPage'));
+const CliLoginPage = React.lazy(
+  () => import('./pages/CliLoginPage/CliLoginPage'),
+);
 const InteractiveLoginPage = React.lazy(
-  () => import('./pages/InteractiveLoginPage'),
+  () => import('./pages/InteractiveLoginPage/InteractiveLoginPage'),
 );
-const AdminUsersPage = React.lazy(() => import('./pages/AdminUsersPage'));
+const AdminUsersPage = React.lazy(
+  () => import('./pages/AdminUsersPage/AdminUsersPage'),
+);
 
-const AgentSummaryPage = React.lazy(() => import('./pages/AgentSummaryPage'));
-const MaintenancePage = React.lazy(() => import('./pages/MaintenancePage'));
-const DiagnosticsPage = React.lazy(() => import('./pages/DiagnosticsPage'));
-const StatisticsPage = React.lazy(() => import('./pages/StatisticsPage'));
-const ConfigurationsPage = React.lazy(
-  () => import('./pages/ConfigurationsPage'),
+const AgentSummaryPage = React.lazy(
+  () => import('./pages/AgentSummaryPage/AgentSummaryPage'),
+);
+const MaintenancePage = React.lazy(
+  () => import('./pages/MaintenancePage/MaintenancePage'),
+);
+const DiagnosticsPage = React.lazy(
+  () => import('./pages/DiagnosticsPage/DiagnosticsPage'),
+);
+const StatisticsPage = React.lazy(
+  () => import('./pages/StatisticsPage/StatisticsPage'),
 );
 const SessionDetailAndContainerLogOpenerLegacy = React.lazy(
   () => import('./components/SessionDetailAndContainerLogOpenerLegacy'),
 );
-const ProjectPage = React.lazy(() => import('./pages/ProjectPage'));
+const ProjectPage = React.lazy(() => import('./pages/ProjectPage/ProjectPage'));
+const ProductAnalytics = React.lazy(
+  () => import('./components/ProductAnalytics'),
+);
 
-const ChatPage = React.lazy(() => import('./pages/ChatPage'));
+const ChatPage = React.lazy(() => import('./pages/ChatPage/ChatPage'));
 
-const AIAgentPage = React.lazy(() => import('./pages/AIAgentPage'));
-const ReservoirPage = React.lazy(() => import('./pages/ReservoirPage'));
+const AIAgentPage = React.lazy(() => import('./pages/AIAgentPage/AIAgentPage'));
+const ReservoirPage = React.lazy(
+  () => import('./pages/ReservoirPage/ReservoirPage'),
+);
 const ReservoirArtifactDetailPage = React.lazy(
-  () => import('./pages/ReservoirArtifactDetailPage'),
+  () =>
+    import('./pages/ReservoirArtifactDetailPage/ReservoirArtifactDetailPage'),
 );
 
-const SchedulerPage = React.lazy(() => import('./pages/SchedulerPage'));
-const BrandingPage = React.lazy(() => import('./pages/BrandingPage'));
-const RBACManagementPage = React.lazy(
-  () => import('./pages/RBACManagementPage'),
+const SchedulerPage = React.lazy(
+  () => import('./pages/SchedulerPage/SchedulerPage'),
 );
-const AdminSessionPage = React.lazy(() => import('./pages/AdminSessionPage'));
+const BrandingPage = React.lazy(
+  () => import('./pages/BrandingPage/BrandingPage'),
+);
+const WebUISettingsPage = React.lazy(
+  () => import('./pages/WebUISettingsPage/WebUISettingsPage'),
+);
+const RBACManagementPage = React.lazy(
+  () => import('./pages/RBACManagementPage/RBACManagementPage'),
+);
+const AdminSessionPage = React.lazy(
+  () => import('./pages/AdminSessionPage/AdminSessionPage'),
+);
 const AdminDeploymentPresetSettingPage = React.lazy(
-  () => import('./pages/AdminDeploymentPresetSettingPage'),
+  () =>
+    import('./pages/AdminDeploymentPresetSettingPage/AdminDeploymentPresetSettingPage'),
 );
 const AdminVFolderNodeListPage = React.lazy(
-  () => import('./pages/AdminVFolderNodeListPage'),
+  () => import('./pages/AdminVFolderNodeListPage/AdminVFolderNodeListPage'),
 );
 const ProjectAdminUsersPage = React.lazy(
-  () => import('./pages/ProjectAdminUsersPage'),
-);
-const ProjectAdminDataPage = React.lazy(
-  () => import('./pages/ProjectAdminDataPage'),
+  () => import('./pages/ProjectAdminUsersPage/ProjectAdminUsersPage'),
 );
 const ProjectAdminDeploymentsPage = React.lazy(
-  () => import('./pages/ProjectAdminDeploymentsPage'),
+  () =>
+    import('./pages/ProjectAdminDeploymentsPage/ProjectAdminDeploymentsPage'),
 );
 const ProjectAdminSessionPage = React.lazy(
-  () => import('./pages/ProjectAdminSessionPage'),
+  () => import('./pages/ProjectAdminSessionPage/ProjectAdminSessionPage'),
 );
 const EmailVerificationPage = React.lazy(
-  () => import('./pages/EmailVerificationPage'),
+  () => import('./pages/EmailVerificationPage/EmailVerificationPage'),
 );
 const ChangePasswordPage = React.lazy(
-  () => import('./pages/ChangePasswordPage'),
+  () => import('./pages/ChangePasswordPage/ChangePasswordPage'),
 );
 const EduAppLauncherPage = React.lazy(
-  () => import('./pages/EduAppLauncherPage'),
+  () => import('./pages/EduAppLauncherPage/EduAppLauncherPage'),
 );
 const ModelStoreListPageV2 = React.lazy(
-  () => import('./pages/ModelStoreListPageV2'),
+  () => import('./pages/ModelStoreListPageV2/ModelStoreListPageV2'),
 );
-
-const DefaultMenuRedirect: React.FC = () => {
-  const { defaultMenuPath } = useWebUIMenuItems();
-  return <WebUINavigate to={defaultMenuPath} replace />;
-};
-
-/** The app root: a superadmin lands on the system admin pages. */
-const RootRedirect: React.FC = () => {
-  'use memo';
-  const { defaultMenuPath, firstAvailableAdminMenuItem } = useWebUIMenuItems();
-  const isSuperAdmin = useEffectiveAdminRole() === 'superadmin';
-  return (
-    <WebUINavigate
-      to={
-        isSuperAdmin && firstAvailableAdminMenuItem
-          ? getPathFromMenuKey(firstAvailableAdminMenuItem.key)
-          : defaultMenuPath
-      }
-      replace
-    />
-  );
-};
-
-/**
- * Index redirect for the bare scope roots `/admin` and
- * `/project/:name/admin`: send the user to the first menu item valid in that
- * scope, mirroring what `DefaultMenuRedirect` does for `/` (and for
- * `/project/:name`, which reuses `DefaultMenuRedirect` directly since its
- * target is the first *general* menu item).
- */
-const ScopeIndexRedirect: React.FC<{ scope: 'admin' | 'projectAdmin' }> = ({
-  scope,
-}) => {
-  'use memo';
-  const {
-    firstAvailableAdminMenuItem,
-    firstAvailableProjectAdminMenuKey,
-    defaultMenuPath,
-  } = useWebUIMenuItems();
-  const activeProjectName = useActiveProjectName();
-
-  if (scope === 'projectAdmin') {
-    // First project-admin page in sider order, already narrowed by the
-    // config blocklist / inactive-list (so a hidden Users page falls through
-    // to Data, etc.). Only super/domain admins and project admins of the
-    // URL project reach this element (RouteAccessGuard enforces
-    // `access: 'projectAdmin'`). When the config hides every project-admin
-    // page, fall back to the user's general default page.
-    return (
-      <WebUINavigate
-        to={
-          firstAvailableProjectAdminMenuKey
-            ? getPathFromMenuKey(
-                firstAvailableProjectAdminMenuKey,
-                activeProjectName,
-              )
-            : defaultMenuPath
-        }
-        replace
-      />
-    );
-  }
-
-  // `/admin`: first admin menu item. Only super/domain admins reach this
-  // element (RouteAccessGuard enforces the subtree's 'admin' requirement),
-  // so an admin menu item always exists; defaultMenuPath is a defensive
-  // fallback only.
-  return (
-    <WebUINavigate
-      to={
-        firstAvailableAdminMenuItem?.key
-          ? getPathFromMenuKey(
-              firstAvailableAdminMenuItem.key,
-              activeProjectName,
-            )
-          : defaultMenuPath
-      }
-      replace
-    />
-  );
-};
 
 /**
  * MainLayout children routes - these are the actual page routes
@@ -293,17 +281,10 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: { hideBreadcrumb: true },
       },
       {
+        // The Start page is retired; its actions are dashboard cards.
         path: 'start',
-        element: (
-          <Suspense fallback={<BAISkeleton rows={4} />}>
-            <StartPage />
-          </Suspense>
-        ),
-        handle: {
-          scope: 'project',
-          menuKey: 'start',
-          labelKey: 'webui.menu.Start',
-        },
+        Component: ProjectStartRedirect,
+        handle: { scope: 'project' },
       },
       {
         path: 'dashboard',
@@ -524,7 +505,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               <AIAgentPage />
             </Suspense>
           ) : (
-            <WebUINavigate to={'/start'} replace />
+            <WebUINavigate to={'/dashboard'} replace />
           );
         },
         handle: {
@@ -536,8 +517,8 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       // --- project-admin scope: /project/:projectName/admin/* ---
       {
         path: 'admin',
-        // Subtree default (FR-3383): project-admin pages need super/domain
-        // admin or project-admin rights over the URL project.
+        // Subtree default (FR-3383): project-admin pages need superadmin
+        // or project-admin rights over the URL project.
         handle: { access: 'projectAdmin' },
         children: [
           // Bare `/project/:name/admin` -> first project-admin menu item.
@@ -548,6 +529,38 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             path: '*',
             handle: { hideBreadcrumb: true, notFound: true },
             Component: UnknownRoutePage,
+          },
+          {
+            // Domain admins reach it by URL through the subtree default; the menu hides it.
+            path: 'dashboard',
+            Component: () => (
+              <BAIErrorBoundary>
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <AdminDashboardPage page="projectAdmin" />
+                </Suspense>
+              </BAIErrorBoundary>
+            ),
+            handle: {
+              scope: 'projectAdmin',
+              menuKey: 'admin-dashboard',
+              labelKey: 'webui.menu.Dashboard',
+            },
+          },
+          {
+            path: 'chat/:id?',
+            Component: () => {
+              useSuspendedBackendaiClient();
+              return (
+                <Suspense fallback={<BAISkeleton rows={4} />}>
+                  <ChatPage />
+                </Suspense>
+              );
+            },
+            handle: {
+              scope: 'projectAdmin',
+              menuKey: 'admin-chat',
+              labelKey: 'webui.menu.Chat',
+            },
           },
           {
             path: 'session',
@@ -604,22 +617,6 @@ export const mainLayoutChildRoutes: RouteObject[] = [
             ],
           },
           {
-            path: 'data',
-            Component: () => {
-              useSuspendedBackendaiClient();
-              return (
-                <Suspense fallback={<BAISkeleton rows={4} />}>
-                  <ProjectAdminDataPage />
-                </Suspense>
-              );
-            },
-            handle: {
-              scope: 'projectAdmin',
-              menuKey: 'project-data',
-              labelKey: 'webui.menu.Data',
-            },
-          },
-          {
             path: 'users',
             Component: () => {
               useSuspendedBackendaiClient();
@@ -646,13 +643,13 @@ export const mainLayoutChildRoutes: RouteObject[] = [
   {
     path: 'admin',
     element: <AdminScopeLayout />,
-    // Subtree default (FR-3383): global admin pages need super/domain admin.
+    // Subtree default (FR-3383): global admin pages need superadmin.
     // Superadmin-only leaves override with `access: 'superadmin'`.
     handle: { access: 'admin' },
     children: [
       // Bare `/admin` -> first admin menu item. Inherits the subtree's
       // 'admin' requirement, so the /admin namespace (including its root) is
-      // super/domain-admin only — project admins get the forbidden page.
+      // superadmin only — project admins get the forbidden page.
       { index: true, element: <ScopeIndexRedirect scope="admin" /> },
       // Router-owned 404: any URL unmatched within this scope falls here
       // (plugin-aware — see UnknownRoutePage).
@@ -767,20 +764,35 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       },
       {
         path: 'dashboard',
-        Component: () => {
-          return (
-            <BAIErrorBoundary>
-              <Suspense fallback={<BAISkeleton rows={4} />}>
-                <AdminDashboardPage />
-              </Suspense>
-            </BAIErrorBoundary>
-          );
-        },
+        Component: () => (
+          <BAIErrorBoundary>
+            <Suspense fallback={<BAISkeleton rows={4} />}>
+              <AdminDashboardPage page="admin" />
+            </Suspense>
+          </BAIErrorBoundary>
+        ),
         handle: {
           scope: 'admin',
           menuKey: 'admin-dashboard',
           access: 'superadmin',
-          labelKey: 'webui.menu.AdminDashboard',
+          labelKey: 'webui.menu.Dashboard',
+        },
+      },
+      {
+        path: 'chat/:id?',
+        Component: () => {
+          useSuspendedBackendaiClient();
+          return (
+            <Suspense fallback={<BAISkeleton rows={4} />}>
+              <ChatPage />
+            </Suspense>
+          );
+        },
+        handle: {
+          scope: 'admin',
+          menuKey: 'admin-chat',
+          access: 'superadmin',
+          labelKey: 'webui.menu.Chat',
         },
       },
       {
@@ -908,17 +920,19 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         },
       },
       {
+        // Configurations lives in the System Settings page (#10684); the
+        // old URL keeps its menu key so the block list and 401 still apply.
         path: 'settings',
         element: (
-          <Suspense fallback={<BAISkeleton rows={4} />}>
-            <ConfigurationsPage />
-          </Suspense>
+          <WebUINavigate
+            to="/admin/system-settings?tab=configurations"
+            replace
+          />
         ),
         handle: {
           scope: 'admin',
           menuKey: 'settings',
           access: 'superadmin',
-          labelKey: 'webui.menu.Configurations',
         },
       },
       {
@@ -978,10 +992,24 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         },
       },
       {
+        path: 'system-settings',
+        element: (
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <WebUISettingsPage />
+          </Suspense>
+        ),
+        handle: {
+          scope: 'admin',
+          menuKey: 'system-settings',
+          access: 'superadmin',
+          labelKey: 'webui.menu.SystemSettings',
+        },
+      },
+      {
         path: 'information',
         element: (
           <Suspense fallback={<BAISkeleton rows={4} />}>
-            <Information />
+            <InformationPage />
           </Suspense>
         ),
         handle: {
@@ -1000,14 +1028,14 @@ export const mainLayoutChildRoutes: RouteObject[] = [
   //
   // Class A (static admin): no runtime project needed.
   // Class B (runtime project): inject the current project NAME via
-  // `useActiveProjectName()`; fall back to `/start` when none is resolvable.
+  // `useActiveProjectName()`; render the "no accessible projects" notice when none is resolvable.
   // --- Class B: user (project) scope ---
   {
     path: '/start',
     Component: () => (
-      <ProjectScopedRedirect scope="project" featureKey="start" />
+      <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
-    handle: { labelKey: 'webui.menu.Start' },
+    handle: { labelKey: 'webui.menu.Dashboard' },
   },
   {
     path: '/dashboard',
@@ -1177,17 +1205,17 @@ export const mainLayoutChildRoutes: RouteObject[] = [
     ),
     handle: { labelKey: 'webui.menu.AIAgents' },
   },
-  // legacy aliases that historically pointed at /start
+  // legacy aliases that historically pointed at /start; the dashboard opens their import links
   {
     path: '/import',
     Component: () => (
-      <ProjectScopedRedirect scope="project" featureKey="start" />
+      <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
   },
   {
     path: '/github',
     Component: () => (
-      <ProjectScopedRedirect scope="project" featureKey="start" />
+      <ProjectScopedRedirect scope="project" featureKey="dashboard" />
     ),
   },
   // --- Class B: project-admin scope ---
@@ -1197,13 +1225,6 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       <ProjectScopedRedirect scope="projectAdmin" featureKey="session" />
     ),
     handle: { labelKey: 'webui.menu.ProjectSessions' },
-  },
-  {
-    path: '/project-data',
-    Component: () => (
-      <ProjectScopedRedirect scope="projectAdmin" featureKey="data" />
-    ),
-    handle: { labelKey: 'webui.menu.Data' },
   },
   {
     path: '/project-admin-users',
@@ -1310,8 +1331,13 @@ export const mainLayoutChildRoutes: RouteObject[] = [
   },
   {
     path: '/admin-dashboard',
-    Component: () => <AdminRedirect featureKey="dashboard" />,
-    handle: { labelKey: 'webui.menu.AdminDashboard' },
+    Component: () => <AdminSharedPageRedirect featureKey="dashboard" />,
+    handle: { labelKey: 'webui.menu.Dashboard' },
+  },
+  {
+    path: '/admin-chat',
+    Component: () => <AdminSharedPageRedirect featureKey="chat" />,
+    handle: { labelKey: 'webui.menu.Chat' },
   },
   {
     path: '/credential',
@@ -1444,29 +1470,68 @@ const AutoDiagnosticsEffect = () => {
   return isSuperAdmin ? <AutoDiagnosticsRunner /> : null;
 };
 
-const AutoDiagnosticsRunner = () => {
+const isHttpsUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const ProductAnalyticsGate = () => {
   'use memo';
-  useAutoDiagnostics();
-  return null;
+  const [analyticsConfig] = useMyAppConfig<{
+    posthogKey?: unknown;
+    posthogHost?: unknown;
+  }>('domainConfig', 'analytics');
+  const apiKey = analyticsConfig?.posthogKey;
+  const apiHost = analyticsConfig?.posthogHost;
+
+  if (
+    typeof apiKey !== 'string' ||
+    !apiKey.trim() ||
+    !isHttpsUrl(apiHost) ||
+    getActAsTarget()
+  ) {
+    return null;
+  }
+  return (
+    <Suspense fallback={null}>
+      <ProductAnalytics apiKey={apiKey} apiHost={apiHost} />
+    </Suspense>
+  );
+};
+
+/** Suspends until sign-in, so lazy children are not fetched for the login page. */
+const AfterSignIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  'use memo';
+  useSuspendedBackendaiClient();
+  return <>{children}</>;
 };
 
 /**
  * Route-level gate that delegates to `STokenLoginBoundary` when an sToken
  * is present in the URL (transparently passes through otherwise). Sourced
  * here so the regular `LoginView` + `MainLayout` tree never re-reads the
- * URL query for authentication — see the spec "URL 파라미터 파싱 규약
- * (nuqs)" section for the invariant.
+ * URL query for authentication (ADR 0022).
  *
  * On boundary success, the route-level `onSuccess` persists the login
- * state (`last_login`, `login_attempt`, saved-credential cleanup,
- * `api_endpoint`, `client.ready`) and nulls both `sToken` / `stoken` keys
+ * state (saved-credential cleanup, `api_endpoint`, `client.ready`) and nulls both `sToken` / `stoken` keys
  * from the URL via the nuqs setter so the token doesn't leak into browser
  * history or referer headers.
  */
-const STokenGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const STokenGuard: React.FC<{
+  children: React.ReactNode;
+  /** Starts the shell download alongside the token login. */
+  preloadShell?: boolean;
+}> = ({ children, preloadShell = false }) => {
   'use memo';
   const [sToken, clearSToken] = useSToken();
   const setPluginApiEndpoint = useSetAtom(pluginApiEndpointState);
+  useEffect(() => {
+    if (sToken && preloadShell) preloadAfterSignIn();
+  }, [sToken, preloadShell]);
   if (!sToken) {
     return <>{children}</>;
   }
@@ -1677,15 +1742,40 @@ export const routes: RouteObject[] = [
     element: (
       <BAIErrorBoundary>
         <DefaultProvidersForReactRoot>
-          <STokenGuard>
+          <STokenGuard preloadShell>
             <Suspense>
               <LoginView />
             </Suspense>
-            {/*FYI, MainLayout has ErrorBoundaryWithNullFallback for <Outlet/> */}
-            <MainLayout />
-            <ErrorBoundaryWithNullFallback>
+            {/* Signed-out visitors never load the shell; LoginView stays up
+                until MainLayout dispatches `main-layout-ready`. */}
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                <MainLayoutLoader />
+              </AfterSignIn>
+            </Suspense>
+            {/* Renders nothing unless WebMCP is on; its chunk waits for login. */}
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <WebMCPGlobalTools />
+                </ErrorBoundary>
+              </AfterSignIn>
+            </Suspense>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
               <RoutingEventHandler />
-            </ErrorBoundaryWithNullFallback>
+            </ErrorBoundary>
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
+              <RouteDocumentTitle />
+            </ErrorBoundary>
             {/* Handoff to the review overlay (FR-3811). Dev servers: on
                 unless VITE_DEV_REVIEW_OVERLAY opts out, as in the Vite
                 plugin. Built bundles: only where VITE_REVIEW_OVERLAY_BUILD
@@ -1699,36 +1789,69 @@ export const routes: RouteObject[] = [
                 : import.meta.env.VITE_REVIEW_OVERLAY_BUILD === '1' ||
                   import.meta.env.VITE_REVIEW_OVERLAY_BUILD === 'true'
             ) ? (
-              <ErrorBoundaryWithNullFallback>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                fallback={null}
+              >
                 <DevReviewRouteLabel />
-              </ErrorBoundaryWithNullFallback>
+              </ErrorBoundary>
             ) : null}
+            <ErrorBoundary
+              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+              fallback={null}
+            >
+              <ProductAnalyticsGate />
+            </ErrorBoundary>
             <Suspense>
-              <ErrorBoundaryWithNullFallback>
+              <ErrorBoundary
+                // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                fallback={null}
+              >
                 <AutoDiagnosticsEffect />
-              </ErrorBoundaryWithNullFallback>
+              </ErrorBoundary>
             </Suspense>
-            <Suspense>
-              <ErrorBoundaryWithNullFallback>
-                <LoginView />
-              </ErrorBoundaryWithNullFallback>
-              <ErrorBoundaryWithNullFallback>
-                <FolderExplorerOpener />
-              </ErrorBoundaryWithNullFallback>
-              <ErrorBoundaryWithNullFallback>
-                <FolderInvitationResponseModalOpener />
-              </ErrorBoundaryWithNullFallback>
-              <ErrorBoundaryWithNullFallback>
-                <FileUploadManager />
-              </ErrorBoundaryWithNullFallback>
+            <Suspense fallback={null}>
+              <AfterSignIn>
+                {/* Mounted only after sign-in, as when it shared a boundary
+                    with the client-suspending openers below. */}
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <LoginView />
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <FolderExplorerOpener />
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <FolderInvitationResponseModalOpener />
+                </ErrorBoundary>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <FileUploadManager />
+                </ErrorBoundary>
+              </AfterSignIn>
             </Suspense>
             {/* Its own boundary: the opener suspends on the client, and
                 sharing the block above would unmount `FileUploadManager`
                 and drop in-flight uploads. */}
             <Suspense fallback={null}>
-              <ErrorBoundaryWithNullFallback>
-                <UserSettingsModalOpener />
-              </ErrorBoundaryWithNullFallback>
+              <AfterSignIn>
+                <ErrorBoundary
+                  // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                  fallback={null}
+                >
+                  <UserSettingsModalOpener />
+                </ErrorBoundary>
+              </AfterSignIn>
             </Suspense>
           </STokenGuard>
         </DefaultProvidersForReactRoot>
