@@ -217,7 +217,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     },
   });
 
-  // A definition file that does not match its schema is not saved.
+  // A definition file with schema issues is saved only after a confirmation.
   const save = async () => {
     const mapping = fileInfo ? definitionSchemaMap[fileInfo.name] : undefined;
     let issues: SchemaIssue[] = [];
@@ -234,24 +234,29 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       }
     }
     if (issues.length > 0) {
-      modal.error({
-        title: t('data.explorer.EditFileValidationFailed'),
+      const isConfirmed = await modal.confirm({
+        title: t('data.explorer.EditFileValidationIssues'),
         content: (
-          <BAIFlex direction="column" align="stretch" gap="xxs">
-            {issues.map((issue, index) => (
-              <BAIText key={index}>
-                {issue.line === undefined
-                  ? issue.message
-                  : t('general.LineNumberMessage', {
-                      line: issue.line,
-                      message: issue.message,
-                    })}
-              </BAIText>
-            ))}
+          <BAIFlex direction="column" align="stretch" gap="sm">
+            <BAIFlex direction="column" align="stretch" gap="xxs">
+              {issues.map((issue, index) => (
+                <BAIText key={index}>
+                  {issue.line === undefined
+                    ? issue.message
+                    : t('general.LineNumberMessage', {
+                        line: issue.line,
+                        message: issue.message,
+                      })}
+                </BAIText>
+              ))}
+            </BAIFlex>
+            <BAIText>{t('dialog.ask.DoYouWantToProceed')}</BAIText>
           </BAIFlex>
         ),
+        okText: t('button.Save'),
+        closable: true,
       });
-      return;
+      if (!isConfirmed) return;
     }
     saveMutation.mutate();
   };

@@ -1148,7 +1148,7 @@
       "EditFile": "Edit fail",
       "EditFileUnsavedChangesDescription": "Perubahan anda akan hilang jika anda tidak menyimpannya.",
       "EditFileUnsavedChangesTitle": "Adakah anda ingin menyimpan perubahan yang anda buat pada {{fileName}}?",
-      "EditFileValidationFailed": "Fail tidak sepadan dengan skemanya, jadi ia tidak disimpan.",
+      "EditFileValidationIssues": "Fail ini mempunyai isu pengesahan",
       "EmptyFilesAndFoldersAreNotUploaded": "Fail kosong dan folder kosong tidak dimuat naik",
       "EnterEmailAddress": "Masukkan alamat email",
       "ExecuteFileBrowser": "Laksanakan penyaring data",

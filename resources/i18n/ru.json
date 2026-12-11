@@ -1148,7 +1148,7 @@
       "EditFile": "Редактировать файл",
       "EditFileUnsavedChangesDescription": "Ваши изменения будут потеряны, если вы не сохраните их.",
       "EditFileUnsavedChangesTitle": "Вы хотите сохранить изменения, внесённые в {{fileName}}?",
-      "EditFileValidationFailed": "Файл не соответствует своей схеме, поэтому он не был сохранён.",
+      "EditFileValidationIssues": "В этом файле есть ошибки проверки",
       "EmptyFilesAndFoldersAreNotUploaded": "Пустые файлы и пустые папки не загружаются",
       "EnterEmailAddress": "Введите адрес электронной почты",
       "ExecuteFileBrowser": "Запустить файловый браузер",
