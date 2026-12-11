@@ -25,8 +25,10 @@ import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  BAIFlex,
   BAISkeleton,
   BAIModal,
+  BAIText,
   type BAIModalProps,
   VFolderFile,
   convertToDecimalUnit,
@@ -100,7 +102,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   'use memo';
 
   const { t } = useTranslation();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const { logger } = useBAILogger();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
@@ -110,12 +112,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   // `undefined` until the first edit: the editor then shows the loaded file.
   const [draft, setDraft] = useState<string>();
   const isDirty = draft !== undefined;
-  // Issues of the last save attempt, with the text they were found in: saving
-  // that same text again goes through.
-  const [validation, setValidation] = useState<{
-    text: string;
-    issues: SchemaIssue[];
-  }>();
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
 
   const filePath =
@@ -221,25 +217,42 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     },
   });
 
-  // Definition files are checked against their schema on save. Issues do not
-  // block: they are shown once, and a second save of the same text goes through.
+  // A definition file that does not match its schema is not saved.
   const save = async () => {
-    const text = draft ?? fileContent ?? '';
     const mapping = fileInfo ? definitionSchemaMap[fileInfo.name] : undefined;
-    if (mapping && validation?.text !== text) {
-      let issues: SchemaIssue[] = [];
+    let issues: SchemaIssue[] = [];
+    if (mapping) {
       try {
         const schema = await fetchJsonSchema(mapping.schemaUrl);
-        issues = await validateTextAgainstSchema(text, mapping.type, schema);
+        issues = await validateTextAgainstSchema(
+          draft ?? fileContent ?? '',
+          mapping.type,
+          schema,
+        );
       } catch (error) {
         logger.warn('Schema validation could not run', error);
       }
-      if (issues.length > 0) {
-        setValidation({ text, issues });
-        return;
-      }
     }
-    setValidation(undefined);
+    if (issues.length > 0) {
+      modal.error({
+        title: t('data.explorer.EditFileValidationFailed'),
+        content: (
+          <BAIFlex direction="column" align="stretch" gap="xxs">
+            {issues.map((issue, index) => (
+              <BAIText key={index}>
+                {issue.line === undefined
+                  ? issue.message
+                  : t('general.LineNumberMessage', {
+                      line: issue.line,
+                      message: issue.message,
+                    })}
+              </BAIText>
+            ))}
+          </BAIFlex>
+        ),
+      });
+      return;
+    }
     saveMutation.mutate();
   };
 
@@ -328,24 +341,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       {...modalProps}
     >
       <VStack gap={5} align="stretch" style={{ height: 'calc(100vh - 220px)' }}>
-        {validation && (
-          <Banner
-            role="alert"
-            status="warning"
-            title={t('data.explorer.EditFileValidationIssues')}
-            description={validation.issues
-              .map((issue) =>
-                issue.line === undefined
-                  ? issue.message
-                  : t('general.LineNumberMessage', {
-                      line: issue.line,
-                      message: issue.message,
-                    }),
-              )
-              .join('\n')}
-            style={{ flexShrink: 0, whiteSpace: 'pre-line' }}
-          />
-        )}
         {loadError ? (
           <Banner
             role="alert"

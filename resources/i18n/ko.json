@@ -1148,7 +1148,7 @@
       "EditFile": "파일 편집",
       "EditFileUnsavedChangesDescription": "저장하지 않으면 변경 사항이 손실됩니다.",
       "EditFileUnsavedChangesTitle": "{{fileName}}의 변경 사항을 저장하시겠습니까?",
-      "EditFileValidationIssues": "이 파일에 검증 문제가 있습니다. 그대로 저장하려면 저장을 다시 선택하세요.",
+      "EditFileValidationFailed": "파일이 스키마와 맞지 않아 저장하지 않았습니다.",
       "EmptyFilesAndFoldersAreNotUploaded": "빈 파일과 빈 폴더들은 업로드되지 않습니다.",
       "EnterEmailAddress": "이메일 주소를 입력하세요",
       "ExecuteFileBrowser": "파일브라우저 실행",

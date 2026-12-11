@@ -1148,7 +1148,7 @@
       "EditFile": "Editar arquivo",
       "EditFileUnsavedChangesDescription": "Suas alterações serão perdidas se você não as salvar.",
       "EditFileUnsavedChangesTitle": "Deseja salvar as alterações que você fez em {{fileName}}?",
-      "EditFileValidationIssues": "Este arquivo tem problemas de validação. Selecione \"Salvar\" novamente para salvá-lo mesmo assim.",
+      "EditFileValidationFailed": "O arquivo não corresponde ao esquema e, por isso, não foi salvo.",
       "EmptyFilesAndFoldersAreNotUploaded": "Ficheiros vazios e pastas vazias não são carregados",
       "EnterEmailAddress": "Insira o endereço de e-mail",
       "ExecuteFileBrowser": "Executar o navegador de arquivos",

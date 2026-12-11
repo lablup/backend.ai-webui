@@ -1148,7 +1148,7 @@
       "EditFile": "ファイルを編集",
       "EditFileUnsavedChangesDescription": "保存しないと変更が失われます。",
       "EditFileUnsavedChangesTitle": "{{fileName}} に加えた変更を保存しますか？",
-      "EditFileValidationIssues": "このファイルには検証上の問題があります。このまま保存するには、もう一度「保存」を選択してください。",
+      "EditFileValidationFailed": "ファイルがスキーマに一致しないため、保存されませんでした。",
       "EmptyFilesAndFoldersAreNotUploaded": "空のファイルや空のフォルダはアップロードされません。",
       "EnterEmailAddress": "メールアドレスを入力してください",
       "ExecuteFileBrowser": "ファイルブラウザを実行する",

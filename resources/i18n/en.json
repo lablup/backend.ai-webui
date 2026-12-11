@@ -1135,7 +1135,7 @@
       "EditFile": "Edit File",
       "EditFileUnsavedChangesDescription": "Your changes will be lost if you don't save them.",
       "EditFileUnsavedChangesTitle": "Do you want to save the changes you made to {{fileName}}?",
-      "EditFileValidationIssues": "This file has validation issues. Select Save again to save it anyway.",
+      "EditFileValidationFailed": "This file does not match its schema, so it was not saved.",
       "EmptyFilesAndFoldersAreNotUploaded": "Empty files and empty folders are not uploaded",
       "EnterEmailAddress": "Enter email address",
       "ExecuteFileBrowser": "Execute filebrowser",

@@ -1148,7 +1148,7 @@
       "EditFile": "Muokkaa tiedostoa",
       "EditFileUnsavedChangesDescription": "Muutoksesi menetetään, jos et tallenna niitä.",
       "EditFileUnsavedChangesTitle": "Haluatko tallentaa tiedostoon {{fileName}} tekemäsi muutokset?",
-      "EditFileValidationIssues": "Tässä tiedostossa on vahvistusongelmia. Tallenna se silti valitsemalla ”Tallenna” uudelleen.",
+      "EditFileValidationFailed": "Tiedosto ei vastaa skeemaansa, joten sitä ei tallennettu.",
       "EmptyFilesAndFoldersAreNotUploaded": "Tyhjiä tiedostoja ja kansioita ei ladata.",
       "EnterEmailAddress": "Syötä sähköpostiosoite",
       "ExecuteFileBrowser": "Suorita filebrowser",
