@@ -2,46 +2,28 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { loadMonacoEditor } from '../helper/monacoEditor';
+import { codeTokenizerFor } from '../helper/codeLanguage';
 import useControllableState_deprecated from '../hooks/useControllableState';
-import { useThemeMode } from '../hooks/useThemeMode';
-import { VStack } from '@lablup/ui-common/Stack';
-import { useTheme } from '@lablup/ui-common/theme';
-import type { EditorProps } from '@monaco-editor/react';
-import { BAISkeleton } from 'backend.ai-ui';
-import React, { Suspense } from 'react';
+import './BAICodeEditor.css';
+import { CodeEditor, type CodeEditorProps } from '@lablup/ui-common/lab';
+import React from 'react';
 
-const MonacoEditor: React.LazyExoticComponent<React.FC<EditorProps>> =
-  React.lazy(() =>
-    loadMonacoEditor().then((module) => ({
-      default: module.Editor as React.FC<EditorProps>,
-    })),
-  );
-
-// Language alias preserved from the previous codemirror-based API so existing
-// call sites keep working. Extend as needed when adding new languages.
-export type BAICodeEditorLanguage =
-  'json' | 'sh' | 'yaml' | 'toml' | 'markdown';
-
-const MONACO_LANGUAGE_MAP: Record<BAICodeEditorLanguage, string> = {
-  json: 'json',
-  sh: 'shell',
-  yaml: 'yaml',
-  toml: 'plaintext',
-  markdown: 'markdown',
-};
-
-interface BAICodeEditorProps extends Omit<
-  EditorProps,
-  'language' | 'value' | 'onChange'
+export interface BAICodeEditorProps extends Omit<
+  CodeEditorProps,
+  | 'value'
+  | 'onChange'
+  | 'isReadOnly'
+  | 'hasLineNumbers'
+  | 'tokenizer'
+  | 'maxHeight'
 > {
   value?: string;
   onChange?: (value: string) => void;
-  language?: BAICodeEditorLanguage;
   editable?: boolean;
   showLineNumbers?: boolean;
+  /** Wraps long lines. Line numbers are hidden: the gutter has one row per line. */
   lineWrapping?: boolean;
-  style?: React.CSSProperties;
+  height?: number | string;
 }
 
 const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
@@ -52,64 +34,36 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   showLineNumbers = true,
   lineWrapping = false,
   height = 200,
+  className,
   style,
-  options,
-  ...editorProps
+  ...codeEditorProps
 }) => {
   'use memo';
-  const { isDarkMode } = useThemeMode();
-  const { token } = useTheme();
 
-  const [script, setScript] = useControllableState_deprecated<string>({
+  const [text, setText] = useControllableState_deprecated<string>({
     defaultValue: '',
     value,
     onChange,
   });
 
-  // Padding goes on the wrapper: BAISkeleton spreads `style` onto every bar.
-  // The fixed height keeps the area from jumping when Monaco mounts.
-  const loadingFallback = (
-    <VStack
-      width="100%"
-      height={height}
-      paddingInline={4}
-      paddingBlock={3}
-      vAlign="start"
-    >
-      <BAISkeleton />
-    </VStack>
-  );
-
   return (
-    <div
-      style={{
-        border: `1px solid ${token('--color-border-emphasized')}`,
-        borderRadius: token('--radius-inner'),
-        overflow: 'hidden',
-        ...style,
-      }}
-    >
-      <Suspense fallback={loadingFallback}>
-        <MonacoEditor
-          language={MONACO_LANGUAGE_MAP[language]}
-          height={height}
-          theme={isDarkMode ? 'vs-dark' : 'vs'}
-          value={script}
-          onChange={(v: string | undefined) => setScript(v ?? '')}
-          loading={loadingFallback}
-          options={{
-            readOnly: !editable,
-            lineNumbers: showLineNumbers ? 'on' : 'off',
-            wordWrap: lineWrapping ? 'on' : 'off',
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            fixedOverflowWidgets: true,
-            ...options,
-          }}
-          {...editorProps}
-        />
-      </Suspense>
-    </div>
+    <CodeEditor
+      {...codeEditorProps}
+      className={[
+        'bai-code-editor',
+        lineWrapping && 'bai-code-editor--wrap',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={{ height, ...style }}
+      value={text ?? ''}
+      onChange={setText}
+      language={language}
+      tokenizer={codeTokenizerFor(language)}
+      isReadOnly={!editable}
+      hasLineNumbers={showLineNumbers && !lineWrapping}
+    />
   );
 };
 

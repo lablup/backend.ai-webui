@@ -587,23 +587,6 @@ function cspBundleNoncePlugin(): Plugin {
 }
 
 /**
- * Serve the Monaco AMD runtime at `/resources/monaco/vs/*` from
- * `react/node_modules/monaco-editor/min/vs/*` during dev. Mirrors the
- * `static` directory entry that lived in the deleted `react/craco.config.cjs`.
- *
- * `@monaco-editor/react` resolves the URL prefix via
- *   loader.config({ paths: { vs: '/resources/monaco/vs' } })
- * (see `react/src/helper/monacoEditor.ts`). Self-hosting keeps Monaco
- * working in offline / air-gapped deployments where jsDelivr is unreachable.
- *
- * Production is unchanged: the root `copymonaco` script (`package.json:32`)
- * copies the same tree into `build/web/resources/monaco/vs/`.
- *
- * `min/vs` is Monaco's prebuilt AMD bundle — used here rather than the ESM
- * tree because `@monaco-editor/react` consumes the AMD form to keep the
- * Monaco worker chunks intact for runtime lazy-loading.
- */
-/**
  * Gzip-compress every dev-server response. Vite's dev server does NOT compress
  * by default — source modules, optimized dep bundles, even multi-MB chunks all
  * go over the wire raw. On a local LAN that's fine; on a high-RTT remote
@@ -620,7 +603,7 @@ function cspBundleNoncePlugin(): Plugin {
  * in registration order, and compression needs to wrap the response stream
  * before any later middleware writes to it (it hooks `res.write` /
  * `res.end`). Placing it first means everything downstream — projectRoot
- * static, Monaco static, Vite's own internal middlewares — flows through
+ * static, Vite's own internal middlewares — flows through
  * the gzip transform.
  *
  * Portless passes through `Content-Encoding` unchanged (verified via curl),
@@ -660,37 +643,6 @@ function devLinkedDepSourcemapPlugin(): Plugin {
         code: `${code}\n//# sourceMappingURL=${file}.map`,
         map: { mappings: '' },
       };
-    },
-  };
-}
-
-function monacoStaticPlugin(): Plugin {
-  const monacoRoot = resolve(__dirname, 'node_modules/monaco-editor/min/vs');
-  const URL_PREFIX = '/resources/monaco/vs/';
-
-  return {
-    name: 'bai-monaco-static',
-    apply: 'serve',
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        if (!req.url) return next();
-        const url = req.url.split('?')[0];
-        if (!url.startsWith(URL_PREFIX)) return next();
-
-        const filePath = resolveUnder(monacoRoot, url.slice(URL_PREFIX.length));
-        if (!filePath) {
-          res.statusCode = 403;
-          res.end();
-          return;
-        }
-        if (!existsSync(filePath) || !statSync(filePath).isFile()) {
-          return next();
-        }
-        const mime =
-          MIME[extname(filePath).toLowerCase()] ?? 'application/octet-stream';
-        res.setHeader('Content-Type', mime);
-        createReadStream(filePath).pipe(res);
-      });
     },
   };
 }
@@ -1076,15 +1028,12 @@ export default defineConfig(({ command, mode }) => {
 
     plugins: [
       // Must run before @vitejs/plugin-react so we own the HTML transform
-      // and the index.html resolution. Monaco's narrower prefix is matched
-      // first so the more general projectRoot middleware never has to
-      // reach into the filesystem for a `/resources/monaco/vs/*` request.
+      // and the index.html resolution.
       // Compression must come first so its res.write/res.end hooks wrap
       // every downstream middleware's writes (see comment on the plugin).
       devCompressionPlugin(),
       devLinkedDepSourcemapPlugin(),
       umdWithoutAmd(),
-      monacoStaticPlugin(),
       projectRootStaticPlugin(devCspHeaders),
       cspBundleNoncePlugin(),
       devAssetsReloadPlugin(),

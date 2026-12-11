@@ -3,33 +3,23 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../../../app-shim';
+import BAICodeEditor from '../../../../components/BAICodeEditor';
 import { migrateV1AppearanceConfig } from '../../../../helper/appearanceConfigV1';
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
-import { loadMonacoEditor } from '../../../../helper/monacoEditor';
+import {
+  fetchJsonSchema,
+  validateTextAgainstSchema,
+  type SchemaIssue,
+} from '../../../../helper/schemaValidator';
 import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
-import { useThemeMode } from '../../../../hooks/useThemeMode';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { useTheme } from '@lablup/ui-common/theme';
-import type { Monaco } from '@monaco-editor/react';
-import {
-  BAIFlex,
-  BAIModal,
-  BAIModalProps,
-  BAISkeleton,
-  useBAILogger,
-} from 'backend.ai-ui';
+import { BAIFlex, BAIModal, BAIModalProps, useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';
-import React, { Suspense, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const MonacoEditor = React.lazy(() =>
-  loadMonacoEditor().then((module) => ({
-    default: module.Editor,
-  })),
-);
 
 interface ThemeJsonConfigModalProps extends BAIModalProps {
   onRequestClose: () => void;
@@ -42,39 +32,29 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   'use memo';
 
   const { t } = useTranslation();
-  const { token } = useTheme();
   const { message } = App.useApp();
-  const { isDarkMode } = useThemeMode();
   const { themeConfig, setPreviewThemeConfig } = usePreviewThemeConfig();
   const { logger } = useBAILogger();
 
   const [editorValue, setEditorValue] = useState(
     JSON.stringify(themeConfig ?? {}, null, 2) ?? '',
   );
-  const monacoRef = useRef<Monaco | null>(null);
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
+  const [schemaIssues, setSchemaIssues] = useState<SchemaIssue[]>([]);
 
-  // Warnings (e.g. a deprecated key) are advisory; only errors block a draft.
-  const hasSchemaErrors = () => {
-    const monaco = monacoRef.current;
-    return _.some(
-      monaco?.editor.getModelMarkers({}),
-      (marker) => marker.severity === monaco?.MarkerSeverity.Error,
-    );
+  // Any schema violation blocks a draft. A schema that cannot be fetched does
+  // not: `pickValidAppearanceConfig` is still the gate every draft passes.
+  const findSchemaIssues = async () => {
+    let issues: SchemaIssue[] = [];
+    try {
+      const schema = await fetchJsonSchema('/resources/theme.schema.json');
+      issues = await validateTextAgainstSchema(editorValue, 'json', schema);
+    } catch (error) {
+      logger.warn('Theme schema validation could not run', error);
+    }
+    setSchemaIssues(issues);
+    return issues;
   };
-
-  const skeletonWithPadding = (
-    <div
-      style={{
-        alignSelf: 'start',
-        paddingInline: token('--spacing-4'),
-        paddingBlock: token('--spacing-3'),
-        width: '100%',
-      }}
-    >
-      <BAISkeleton rows={6} />
-    </div>
-  );
 
   return (
     <BAIModal
@@ -100,12 +80,10 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
-        if (hasSchemaErrors()) {
+        if ((await findSchemaIssues()).length > 0) {
           message.error(t('theme.CannotApplyInvalidJsonConfig'));
           return;
         }
-        // The Monaco markers are advisory (the schema fetch can fail);
-        // this is the gate every draft passes before it is stored.
         const validated = pickValidAppearanceConfig(
           parsedValue,
           'the JSON editor',
@@ -135,7 +113,6 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                 e.target.value = '';
                 if (!file) return;
                 // Separate error handling for file read errors vs JSON parse errors.
-                // Schema validation errors are shown in the Monaco editor.
                 let content: string;
                 try {
                   content = await file.text();
@@ -173,7 +150,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               clickAction={async () => {
                 if (_.isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
-                } else if (hasSchemaErrors()) {
+                } else if ((await findSchemaIssues()).length > 0) {
                   message.error(t('theme.CannotApplyInvalidJsonConfig'));
                 } else {
                   // Export the editor value, not the stored document.
@@ -202,7 +179,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       )}
       styles={{
         body: {
-          // set maximum height for monaco editor. It is same as BAIModal body maxHeight
+          // Same as BAIModal's body maxHeight, so the editor fills the body.
           height: 'calc(100vh - 69px - 57px - 48px)',
           display: 'flex',
           flexDirection: 'column',
@@ -221,55 +198,34 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         title={t('theme.ThemeJsonConfigurationDesc')}
         style={{ flexShrink: 0 }}
       />
-      <Suspense fallback={skeletonWithPadding}>
-        <MonacoEditor
-          language="json"
-          height={'100%'}
-          theme={isDarkMode ? 'vs-dark' : 'vs'}
-          value={editorValue}
-          onChange={(v) => setEditorValue(v ?? '')}
-          options={{
-            minimap: { enabled: false },
-            fixedOverflowWidgets: true,
-          }}
-          loading={skeletonWithPadding}
-          beforeMount={async (monaco) => {
-            const loadSchema = async (url: string) => {
-              const response = await fetch(url);
-              if (!response.ok) {
-                throw new Error(
-                  `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
-                );
-              }
-              return response
-                .json()
-                .then((schema) => schema)
-                .catch((error) => {
-                  throw new Error(
-                    `Invalid JSON schema at ${url}: ${error.message}`,
-                  );
-                });
-            };
-
-            const themeSchema = await loadSchema(
-              '/resources/theme.schema.json',
-            );
-            monacoRef.current = monaco;
-            monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
-              validate: true,
-              schemaValidation: 'error',
-              schemas: [
-                {
-                  // Schema URIs must match Monaco's inmemory model path resolution for $ref to work
-                  uri: 'inmemory://model/theme.schema.json',
-                  fileMatch: ['*'],
-                  schema: themeSchema,
-                },
-              ],
-            });
-          }}
+      {schemaIssues.length > 0 && (
+        <Banner
+          role="alert"
+          container="section"
+          status="error"
+          title={t('theme.CannotApplyInvalidJsonConfig')}
+          description={schemaIssues
+            .map((issue) =>
+              issue.line === undefined
+                ? issue.message
+                : t('general.LineNumberMessage', {
+                    line: issue.line,
+                    message: issue.message,
+                  }),
+            )
+            .join('\n')}
+          style={{ flexShrink: 0, whiteSpace: 'pre-line' }}
         />
-      </Suspense>
+      )}
+      <BAICodeEditor
+        label={t('theme.ThemeJsonConfiguration')}
+        language="json"
+        editable
+        height="100%"
+        style={{ flex: 1, minHeight: 0, border: 'none', borderRadius: 0 }}
+        value={editorValue}
+        onChange={setEditorValue}
+      />
     </BAIModal>
   );
 };
