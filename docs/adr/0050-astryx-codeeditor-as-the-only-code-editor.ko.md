@@ -71,6 +71,7 @@ flowchart LR
 - **Highlighting limit**: `@astryxdesign/lab` 0.7.17에서 `CodeEditor`는 2,000자 이상인 text에 대해 `tokenizer` prop을 무시하므로, `codeTokenizerFor`가 다루는 language의 그 길이 text에는 `react/`와 devtools panel 모두에서 색이 입혀지지 않는다.
 - **Large text**: `CodeEditor`는 text 전체를 렌더링한다. Chromium에서 1.16 MB JSON 문서에 키 하나를 입력하는 데 150~220 ms가 걸렸다(Playwright, #11858에서 측정).
 - **Devtools undo**: devtools panel은 `BAICodeEditor`의 history 없이 `CodeEditor`를 쓰므로, Tab, Enter, auto-close된 bracket 뒤의 undo는 text를 일부만 되돌린다.
+- **Validation under a strict policy**: `ajv`는 `new Function`으로 validator를 만들므로, `'unsafe-eval'`이 없는 `script-src`에서는 3절의 validator를 만들 수 없고 text는 검사 없이 저장되거나 적용된다(#11864).
 - **Content security policy**: app에서 `worker-src`의 `blob:`가 필요하다고 알려진 것이 더 이상 없다. `react/vite.config.ts`와 `CSP.md`의 policy에는 아직 들어 있고, 이를 지우는 일은 `CSP.md`의 smoke check를 거치는 별도의 변경이다.
 
 ## 출처
