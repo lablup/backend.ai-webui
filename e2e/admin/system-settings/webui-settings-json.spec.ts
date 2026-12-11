@@ -128,7 +128,7 @@ test.describe(
           .getByRole('button', { name: 'Apply', exact: true })
           .click();
         await expect(
-          dialog.getByText('These entries cannot be applied:'),
+          dialog.getByText('There are validation issues'),
         ).toBeVisible();
         const issues = dialog.getByTestId('webui-settings-json-issues');
         await expect(issues).toContainText(
