@@ -43,6 +43,12 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const [schemaIssues, setSchemaIssues] = useState<SchemaIssue[]>([]);
 
+  // The issues describe the text they were found in, so new text drops them.
+  const replaceEditorValue = (next: string) => {
+    setEditorValue(next);
+    setSchemaIssues([]);
+  };
+
   // Any schema violation blocks a draft. A schema that cannot be fetched does
   // not: `pickValidAppearanceConfig` is still the gate every draft passes.
   const findSchemaIssues = async () => {
@@ -82,7 +88,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         // the converted draft through the v2 gate below.
         const migrated = migrateV1AppearanceConfig(parsedValue);
         if (migrated) {
-          setEditorValue(JSON.stringify(migrated, null, 2));
+          replaceEditorValue(JSON.stringify(migrated, null, 2));
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
@@ -130,13 +136,15 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   // An operator's pre-FR-3605 theme.json arrives in the v1
                   // shape; it is converted rather than left to fail the schema.
                   const migrated = migrateV1AppearanceConfig(parsed);
-                  setEditorValue(JSON.stringify(migrated ?? parsed, null, 2));
+                  replaceEditorValue(
+                    JSON.stringify(migrated ?? parsed, null, 2),
+                  );
                   if (migrated) {
                     message.info(t('theme.ConvertedV1ThemeConfig'));
                   }
                 } catch (error) {
                   // Invalid JSON format - still load content into editor for user to fix
-                  setEditorValue(content);
+                  replaceEditorValue(content);
                   message.error(t('theme.InvalidJsonFileAlert'));
                   logger.warn('Invalid JSON format in imported file', error);
                 }
@@ -211,10 +219,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         height="100%"
         style={{ flex: 1, minHeight: 0, border: 'none', borderRadius: 0 }}
         value={editorValue}
-        onChange={(next) => {
-          setEditorValue(next);
-          setSchemaIssues([]);
-        }}
+        onChange={replaceEditorValue}
       />
     </BAIModal>
   );
