@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./react-DlPsW1c0.js";import{l as n,u as r}from"./translatingContext-DfZEF__1.js";function i(){return(0,a.use)(n).locale}var a;function o(){return(o=e((()=>{a=t(),r()})))()}export{i as n,o as t};
