@@ -1148,7 +1148,6 @@
       "EditFile": "Modifier le fichier",
       "EditFileUnsavedChangesDescription": "Vos modifications seront perdues si vous ne les enregistrez pas.",
       "EditFileUnsavedChangesTitle": "Voulez-vous enregistrer les modifications apportées à {{fileName}} ?",
-      "EditFileValidationIssues": "Ce fichier présente des problèmes de validation",
       "EmptyFilesAndFoldersAreNotUploaded": "Les fichiers et dossiers vides ne sont pas téléchargés.",
       "EnterEmailAddress": "Entrer l'adresse e-mail",
       "ExecuteFileBrowser": "Exécuter le navigateur de fichiers",
@@ -2190,6 +2189,7 @@
     "UpdatedAt": "Mis à jour le",
     "User": "Utilisateur",
     "Username": "Nom d'utilisateur",
+    "ValidationIssues": "Il y a des problèmes de validation",
     "Value": "Valeur",
     "ValueRequired": "Veuillez saisir {{ nom }}",
     "validation": {
@@ -4761,7 +4761,6 @@
     "JsonIssueInvalid": "{{key}} : type ou valeur incorrect",
     "JsonIssueNotInteger": "{{key}} : doit être un nombre entier",
     "JsonIssueUnknown": "{{key}} : paramètre non pris en charge",
-    "JsonIssues": "Ces entrées ne peuvent pas être appliquées :",
     "JsonLoaded": "{{count}} paramètres modifiés.",
     "JsonUnknownSkipped": "Ces entrées ne sont pas prises en charge et ont été ignorées :",
     "ManualUrl": "URL du manuel utilisateur",

@@ -1148,7 +1148,6 @@
       "EditFile": "Edit file",
       "EditFileUnsavedChangesDescription": "Perubahan Anda akan hilang jika tidak disimpan.",
       "EditFileUnsavedChangesTitle": "Apakah Anda ingin menyimpan perubahan yang Anda buat pada {{fileName}}?",
-      "EditFileValidationIssues": "File ini memiliki masalah validasi",
       "EmptyFilesAndFoldersAreNotUploaded": "File kosong dan folder kosong tidak diunggah",
       "EnterEmailAddress": "Masukkan alamat e-mail",
       "ExecuteFileBrowser": "Jalankan file browser",
@@ -2192,6 +2191,7 @@
     "UpdatedAt": "Diperbarui Pada",
     "User": "Pengguna",
     "Username": "Nama pengguna",
+    "ValidationIssues": "Terdapat masalah validasi",
     "Value": "Nilai",
     "ValueRequired": "Silakan masukkan {{ nama }}",
     "validation": {
@@ -4762,7 +4762,6 @@
     "JsonIssueInvalid": "{{key}}: tipe atau nilai salah",
     "JsonIssueNotInteger": "{{key}}: harus berupa bilangan bulat",
     "JsonIssueUnknown": "{{key}}: pengaturan tidak didukung",
-    "JsonIssues": "Entri berikut tidak dapat diterapkan:",
     "JsonLoaded": "{{count}} pengaturan diubah.",
     "JsonUnknownSkipped": "Entri berikut tidak didukung dan dilewati:",
     "ManualUrl": "URL panduan pengguna",

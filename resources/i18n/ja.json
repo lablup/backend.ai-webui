@@ -1148,7 +1148,6 @@
       "EditFile": "ファイルを編集",
       "EditFileUnsavedChangesDescription": "保存しないと変更が失われます。",
       "EditFileUnsavedChangesTitle": "{{fileName}} に加えた変更を保存しますか？",
-      "EditFileValidationIssues": "このファイルには検証上の問題があります",
       "EmptyFilesAndFoldersAreNotUploaded": "空のファイルや空のフォルダはアップロードされません。",
       "EnterEmailAddress": "メールアドレスを入力してください",
       "ExecuteFileBrowser": "ファイルブラウザを実行する",
@@ -2191,6 +2190,7 @@
     "UpdatedAt": "更新日時",
     "User": "ユーザー",
     "Username": "ユーザー名",
+    "ValidationIssues": "検証上の問題があります",
     "Value": "値",
     "ValueRequired": "名前}}を入力してください。",
     "validation": {
@@ -4760,7 +4760,6 @@
     "JsonIssueInvalid": "{{key}}: 型または値が正しくありません",
     "JsonIssueNotInteger": "{{key}}: 整数である必要があります",
     "JsonIssueUnknown": "{{key}}: サポートされていない設定",
-    "JsonIssues": "次の項目は適用できません:",
     "JsonLoaded": "{{count}} 件の設定を変更しました。",
     "JsonUnknownSkipped": "次の項目はサポートされていないため除外しました:",
     "ManualUrl": "ユーザーマニュアル URL",

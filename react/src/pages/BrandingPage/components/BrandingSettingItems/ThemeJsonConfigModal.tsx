@@ -4,6 +4,7 @@
  */
 import { App } from '../../../../app-shim';
 import BAICodeEditor from '../../../../components/BAICodeEditor';
+import ValidationIssueAlert from '../../../../components/ValidationIssueAlert';
 import { migrateV1AppearanceConfig } from '../../../../helper/appearanceConfigV1';
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
@@ -42,6 +43,12 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const [schemaIssues, setSchemaIssues] = useState<SchemaIssue[]>([]);
 
+  // The issues describe the text they were found in, so new text drops them.
+  const replaceEditorValue = (next: string) => {
+    setEditorValue(next);
+    setSchemaIssues([]);
+  };
+
   // Any schema violation blocks a draft. A schema that cannot be fetched does
   // not: `pickValidAppearanceConfig` is still the gate every draft passes.
   const findSchemaIssues = async () => {
@@ -69,21 +76,23 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           parsedValue = JSON.parse(editorValue);
         } catch (error) {
           logger.warn('Invalid JSON format in theme config', error);
-          message.error(t('theme.CannotApplyInvalidJsonConfig'));
+          setSchemaIssues([
+            {
+              kind: 'syntax',
+              message: error instanceof Error ? error.message : String(error),
+            },
+          ]);
           return;
         }
         // A pasted v1 document is only converted here; the next OK runs
         // the converted draft through the v2 gate below.
         const migrated = migrateV1AppearanceConfig(parsedValue);
         if (migrated) {
-          setEditorValue(JSON.stringify(migrated, null, 2));
+          replaceEditorValue(JSON.stringify(migrated, null, 2));
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
-        if ((await findSchemaIssues()).length > 0) {
-          message.error(t('theme.CannotApplyInvalidJsonConfig'));
-          return;
-        }
+        if ((await findSchemaIssues()).length > 0) return;
         const validated = pickValidAppearanceConfig(
           parsedValue,
           'the JSON editor',
@@ -127,13 +136,15 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   // An operator's pre-FR-3605 theme.json arrives in the v1
                   // shape; it is converted rather than left to fail the schema.
                   const migrated = migrateV1AppearanceConfig(parsed);
-                  setEditorValue(JSON.stringify(migrated ?? parsed, null, 2));
+                  replaceEditorValue(
+                    JSON.stringify(migrated ?? parsed, null, 2),
+                  );
                   if (migrated) {
                     message.info(t('theme.ConvertedV1ThemeConfig'));
                   }
                 } catch (error) {
                   // Invalid JSON format - still load content into editor for user to fix
-                  setEditorValue(content);
+                  replaceEditorValue(content);
                   message.error(t('theme.InvalidJsonFileAlert'));
                   logger.warn('Invalid JSON format in imported file', error);
                 }
@@ -150,9 +161,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               clickAction={async () => {
                 if (_.isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
-                } else if ((await findSchemaIssues()).length > 0) {
-                  message.error(t('theme.CannotApplyInvalidJsonConfig'));
-                } else {
+                } else if ((await findSchemaIssues()).length === 0) {
                   // Export the editor value, not the stored document.
                   let parsedValue;
                   try {
@@ -198,25 +207,11 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         title={t('theme.ThemeJsonConfigurationDesc')}
         style={{ flexShrink: 0 }}
       />
-      {schemaIssues.length > 0 && (
-        <Banner
-          role="alert"
-          container="section"
-          status="error"
-          title={t('theme.CannotApplyInvalidJsonConfig')}
-          description={schemaIssues
-            .map((issue) =>
-              issue.line === undefined
-                ? issue.message
-                : t('general.LineNumberMessage', {
-                    line: issue.line,
-                    message: issue.message,
-                  }),
-            )
-            .join('\n')}
-          style={{ flexShrink: 0, whiteSpace: 'pre-line' }}
-        />
-      )}
+      <ValidationIssueAlert
+        banner
+        issues={schemaIssues}
+        style={{ flexShrink: 0 }}
+      />
       <BAICodeEditor
         label={t('theme.ThemeJsonConfiguration')}
         language="json"
@@ -224,7 +219,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         height="100%"
         style={{ flex: 1, minHeight: 0, border: 'none', borderRadius: 0 }}
         value={editorValue}
-        onChange={setEditorValue}
+        onChange={replaceEditorValue}
       />
     </BAIModal>
   );

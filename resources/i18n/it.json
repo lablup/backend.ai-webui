@@ -1148,7 +1148,6 @@
       "EditFile": "Modifica file",
       "EditFileUnsavedChangesDescription": "Le modifiche andranno perse se non vengono salvate.",
       "EditFileUnsavedChangesTitle": "Vuoi salvare le modifiche apportate a {{fileName}}?",
-      "EditFileValidationIssues": "Questo file presenta problemi di convalida",
       "EmptyFilesAndFoldersAreNotUploaded": "I file vuoti e le cartelle vuote non vengono caricati",
       "EnterEmailAddress": "Inserisci l'indirizzo email",
       "ExecuteFileBrowser": "Esegui filebrowser",
@@ -2189,6 +2188,7 @@
     "UpdatedAt": "Aggiornato il",
     "User": "Utente",
     "Username": "Nome utente",
+    "ValidationIssues": "Sono presenti problemi di convalida",
     "Value": "Valore",
     "ValueRequired": "Inserisci {{ name }}",
     "validation": {
@@ -4758,7 +4758,6 @@
     "JsonIssueInvalid": "{{key}}: tipo o valore errato",
     "JsonIssueNotInteger": "{{key}}: deve essere un numero intero",
     "JsonIssueUnknown": "{{key}}: impostazione non supportata",
-    "JsonIssues": "Queste voci non possono essere applicate:",
     "JsonLoaded": "{{count}} impostazioni modificate.",
     "JsonUnknownSkipped": "Queste voci non sono supportate e sono state escluse:",
     "ManualUrl": "URL del manuale utente",

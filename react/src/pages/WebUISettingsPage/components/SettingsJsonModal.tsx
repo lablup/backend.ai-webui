@@ -4,6 +4,7 @@
  */
 import { App } from '../../../app-shim';
 import BAICodeEditor from '../../../components/BAICodeEditor';
+import ValidationIssueAlert from '../../../components/ValidationIssueAlert';
 import { downloadBlob } from '../../../helper/csv-util';
 import type { WebUISettingDefinition } from '../../../helper/webuiSettings';
 import {
@@ -147,6 +148,27 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
           showIcon
           title={t('webuiSettings.JsonConfigDesc')}
         />
+        <ValidationIssueAlert
+          data-testid="webui-settings-json-issues"
+          issues={
+            parseError
+              ? [
+                  {
+                    message: t('webuiSettings.JsonInvalid', {
+                      error: parseError,
+                    }),
+                  },
+                ]
+              : issues.map(({ path, reason }) => ({
+                  message:
+                    reason === 'unknown'
+                      ? t('webuiSettings.JsonIssueUnknown', { key: path })
+                      : reason === 'notInteger'
+                        ? t('webuiSettings.JsonIssueNotInteger', { key: path })
+                        : t('webuiSettings.JsonIssueInvalid', { key: path }),
+                }))
+          }
+        />
         <BAICodeEditor
           label={t('webuiSettings.JsonConfig')}
           language="json"
@@ -155,37 +177,6 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
           value={text}
           onChange={edit}
         />
-        {parseError && (
-          <BAIAlert
-            type="error"
-            showIcon
-            title={t('webuiSettings.JsonInvalid', { error: parseError })}
-          />
-        )}
-        {issues.length > 0 && (
-          <BAIAlert
-            type="error"
-            showIcon
-            title={t('webuiSettings.JsonIssues')}
-            description={
-              <BAIFlex
-                direction="column"
-                align="stretch"
-                data-testid="webui-settings-json-issues"
-              >
-                {issues.map(({ path, reason }) => (
-                  <Text key={path}>
-                    {reason === 'unknown'
-                      ? t('webuiSettings.JsonIssueUnknown', { key: path })
-                      : reason === 'notInteger'
-                        ? t('webuiSettings.JsonIssueNotInteger', { key: path })
-                        : t('webuiSettings.JsonIssueInvalid', { key: path })}
-                  </Text>
-                ))}
-              </BAIFlex>
-            }
-          />
-        )}
       </BAIFlex>
     </BAIModal>
   );

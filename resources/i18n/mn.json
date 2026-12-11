@@ -1148,7 +1148,6 @@
       "EditFile": "Файл засах",
       "EditFileUnsavedChangesDescription": "Хадгалахгүй бол таны өөрчлөлтүүд алдагдах болно.",
       "EditFileUnsavedChangesTitle": "{{fileName}} файлд хийсэн өөрчлөлтүүдийг хадгалах уу?",
-      "EditFileValidationIssues": "Энэ файлд баталгаажуулалтын асуудал байна",
       "EmptyFilesAndFoldersAreNotUploaded": "Хоосон файлууд болон хоосон фолдеруудыг байршуулаагүй",
       "EnterEmailAddress": "Цахим хаягаа оруулна уу",
       "ExecuteFileBrowser": "Файл хөтөчийг ажиллуулна уу",
@@ -2190,6 +2189,7 @@
     "UpdatedAt": "Шинэчлэгдсэн огноо",
     "User": "Хэрэглэгч",
     "Username": "Хэрэглэгчийн нэр",
+    "ValidationIssues": "Баталгаажуулалтын асуудал байна",
     "Value": "Утга",
     "ValueRequired": "{{Нэр}}}}",
     "validation": {
@@ -4760,7 +4760,6 @@
     "JsonIssueInvalid": "{{key}}: төрөл эсвэл утга буруу",
     "JsonIssueNotInteger": "{{key}}: бүхэл тоо байх ёстой",
     "JsonIssueUnknown": "{{key}}: дэмжигдээгүй тохиргоо",
-    "JsonIssues": "Эдгээр зүйлийг хэрэглэх боломжгүй:",
     "JsonLoaded": "{{count}} тохиргоо өөрчлөгдлөө.",
     "JsonUnknownSkipped": "Дараах зүйлс дэмжигдээгүй тул орхигдлоо:",
     "ManualUrl": "Хэрэглэгчийн гарын авлагын URL",

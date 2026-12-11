@@ -1148,7 +1148,6 @@
       "EditFile": "파일 편집",
       "EditFileUnsavedChangesDescription": "저장하지 않으면 변경 사항이 손실됩니다.",
       "EditFileUnsavedChangesTitle": "{{fileName}}의 변경 사항을 저장하시겠습니까?",
-      "EditFileValidationIssues": "파일에 검증 문제가 있습니다",
       "EmptyFilesAndFoldersAreNotUploaded": "빈 파일과 빈 폴더들은 업로드되지 않습니다.",
       "EnterEmailAddress": "이메일 주소를 입력하세요",
       "ExecuteFileBrowser": "파일브라우저 실행",
@@ -2191,6 +2190,7 @@
     "UpdatedAt": "수정일",
     "User": "사용자",
     "Username": "사용자 이름",
+    "ValidationIssues": "검증 문제가 있습니다",
     "Value": "값",
     "ValueRequired": "{{ name }} 값을 입력해 주세요",
     "validation": {
@@ -4761,7 +4761,6 @@
     "JsonIssueInvalid": "{{key}}: 타입이나 값이 맞지 않음",
     "JsonIssueNotInteger": "{{key}}: 정수여야 함",
     "JsonIssueUnknown": "{{key}}: 미지원 설정",
-    "JsonIssues": "다음 항목은 적용할 수 없습니다:",
     "JsonLoaded": "설정 {{count}}개를 변경했습니다.",
     "JsonUnknownSkipped": "다음 항목은 지원하지 않아 제외했습니다:",
     "ManualUrl": "사용자 매뉴얼 URL",

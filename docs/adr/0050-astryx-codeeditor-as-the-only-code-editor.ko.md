@@ -44,8 +44,11 @@ flowchart LR
 
 - **Validator**: `react/src/helper/schemaValidator.ts`의 `validateTextAgainstSchema`는 JSON, YAML, TOML text를 `JSON.parse`, `yaml`, `smol-toml`로 parse하고 `ajv`로 JSON Schema와 대조한다. 각 `SchemaIssue`에는 그 path의 첫 key가 있는 line이 붙는다.
 - **Schema load failure**: schema를 fetch하지 못해도 제출을 막지 않는다. 호출하는 쪽이 warning을 log하고 진행한다.
+- **Presentation**: `react/src`의 modal은 issue를 `ValidationIssueAlert`(`react/src/components/ValidationIssueAlert.tsx`)로 보여준다. 위치는 editor 바로 위이고, text가 바뀌면 지운다. issue 목록을 보여주는 dialog는 같은 file의 `ValidationIssueList`를 쓴다. issue 하나가 한 row이고, line number를 알면 함께 보여준다. issue를 toast로 반복하지 않는다.
+- **Block or confirm**: modal마다 정한다. 막는 modal은 alert를 보여주고 열린 채로 남는다. 진행을 허용하는 modal은 `modal.confirm`으로 묻는다.
 - **Folder files**: `VFolderTextFileEditorModal`은 사용자가 저장할 때 `model-definition.yaml`, `model-definition.yml`, `service-definition.toml`을 검증한다. issue가 있으면 `modal.confirm`이 issue 목록을 보여주고, 사용자가 확인한 뒤에만 저장한다.
-- **Theme JSON**: `ThemeJsonConfigModal`은 OK와 export 시점에 `/resources/theme.schema.json`과 대조한다. issue가 있으면 둘 다 막고 error banner가 issue 목록을 보여준다.
+- **Theme JSON**: `ThemeJsonConfigModal`은 OK와 export 시점에 `/resources/theme.schema.json`과 대조한다. issue가 있으면 둘 다 막는다.
+- **System Settings JSON**: `SettingsJsonModal`은 Apply 시점에 `parseSettingsJson`으로 text를 검사한다. issue가 있으면 막는다.
 - **GraphQL devtools**: `Panel.tsx`는 사용자가 query를 실행할 때 checkout의 schema와 대조한다. manager의 schema가 checkout의 schema와 다를 수 있으므로 query를 한 번 보류하고, 두 번째 실행에서 보낸다.
 
 ### 4. devtools package도 같은 editor를 쓴다
