@@ -1145,7 +1145,7 @@
       "EditFile": "แก้ไขไฟล์",
       "EditFileUnsavedChangesDescription": "การเปลี่ยนแปลงของคุณจะสูญหายหากคุณไม่บันทึก",
       "EditFileUnsavedChangesTitle": "คุณต้องการบันทึกการเปลี่ยนแปลงที่คุณทำใน {{fileName}} หรือไม่?",
-      "EditFileValidationIssues": "ไฟล์นี้มีปัญหาในการตรวจสอบ เลือก \"บันทึก\" อีกครั้งเพื่อบันทึกต่อไป",
+      "EditFileValidationFailed": "ไฟล์ไม่ตรงกับสคีมา จึงไม่ได้บันทึก",
       "EmptyFilesAndFoldersAreNotUploaded": "ไฟล์ว่างและโฟลเดอร์ว่างจะไม่ถูกอัปโหลด",
       "EnterEmailAddress": "ป้อนที่อยู่อีเมล",
       "ExecuteFileBrowser": "เรียกใช้เบราว์เซอร์ไฟล์",

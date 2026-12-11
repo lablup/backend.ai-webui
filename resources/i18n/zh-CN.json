@@ -1148,7 +1148,7 @@
       "EditFile": "编辑文件",
       "EditFileUnsavedChangesDescription": "如果您不保存，您的更改将会丢失。",
       "EditFileUnsavedChangesTitle": "您要保存对 {{fileName}} 所做的更改吗？",
-      "EditFileValidationIssues": "此文件存在验证问题。如仍要保存，请再次选择“保存”。",
+      "EditFileValidationFailed": "文件与其架构不匹配，因此未保存。",
       "EmptyFilesAndFoldersAreNotUploaded": "不上传空文件和空文件夹",
       "EnterEmailAddress": "请输入电邮地址",
       "ExecuteFileBrowser": "执行文件浏览器",

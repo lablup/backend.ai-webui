@@ -1148,7 +1148,7 @@
       "EditFile": "Edytuj plik",
       "EditFileUnsavedChangesDescription": "Twoje zmiany zostaną utracone, jeśli ich nie zapiszesz.",
       "EditFileUnsavedChangesTitle": "Czy chcesz zapisać zmiany wprowadzone w {{fileName}}?",
-      "EditFileValidationIssues": "Ten plik zawiera problemy z walidacją. Wybierz ponownie „Zapisz”, aby mimo to go zapisać.",
+      "EditFileValidationFailed": "Plik nie jest zgodny ze swoim schematem, dlatego nie został zapisany.",
       "EmptyFilesAndFoldersAreNotUploaded": "Puste pliki i foldery nie są przesyłane.",
       "EnterEmailAddress": "Wprowadź adres e-mail",
       "ExecuteFileBrowser": "Uruchom przeglądarkę plików",

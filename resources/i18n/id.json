@@ -1148,7 +1148,7 @@
       "EditFile": "Edit file",
       "EditFileUnsavedChangesDescription": "Perubahan Anda akan hilang jika tidak disimpan.",
       "EditFileUnsavedChangesTitle": "Apakah Anda ingin menyimpan perubahan yang Anda buat pada {{fileName}}?",
-      "EditFileValidationIssues": "File ini memiliki masalah validasi. Pilih \"Simpan\" lagi untuk tetap menyimpannya.",
+      "EditFileValidationFailed": "File tidak sesuai dengan skemanya, sehingga tidak disimpan.",
       "EmptyFilesAndFoldersAreNotUploaded": "File kosong dan folder kosong tidak diunggah",
       "EnterEmailAddress": "Masukkan alamat e-mail",
       "ExecuteFileBrowser": "Jalankan file browser",

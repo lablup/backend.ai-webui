@@ -1148,7 +1148,7 @@
       "EditFile": "Файл засах",
       "EditFileUnsavedChangesDescription": "Хадгалахгүй бол таны өөрчлөлтүүд алдагдах болно.",
       "EditFileUnsavedChangesTitle": "{{fileName}} файлд хийсэн өөрчлөлтүүдийг хадгалах уу?",
-      "EditFileValidationIssues": "Энэ файлд баталгаажуулалтын асуудал байна. Гэсэн ч хадгалахын тулд \"Хадгалах\"-г дахин сонгоно уу.",
+      "EditFileValidationFailed": "Файл схемтэйгээ тохирохгүй байгаа тул хадгалагдсангүй.",
       "EmptyFilesAndFoldersAreNotUploaded": "Хоосон файлууд болон хоосон фолдеруудыг байршуулаагүй",
       "EnterEmailAddress": "Цахим хаягаа оруулна уу",
       "ExecuteFileBrowser": "Файл хөтөчийг ажиллуулна уу",

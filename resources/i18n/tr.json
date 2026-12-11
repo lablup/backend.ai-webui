@@ -1148,7 +1148,7 @@
       "EditFile": "Dosyayı düzenle",
       "EditFileUnsavedChangesDescription": "Kaydetmezseniz değişiklikleriniz kaybolacak.",
       "EditFileUnsavedChangesTitle": "{{fileName}} dosyasında yaptığınız değişiklikleri kaydetmek istiyor musunuz?",
-      "EditFileValidationIssues": "Bu dosyada doğrulama sorunları var. Yine de kaydetmek için \"Kaydet\" seçeneğini yeniden seçin.",
+      "EditFileValidationFailed": "Dosya şemasıyla eşleşmediği için kaydedilmedi.",
       "EmptyFilesAndFoldersAreNotUploaded": "Boş dosyalar ve boş klasörler yüklenmez",
       "EnterEmailAddress": "Email adresini gir",
       "ExecuteFileBrowser": "Dosya tarayıcısını çalıştır",
