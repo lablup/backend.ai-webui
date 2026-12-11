@@ -38,6 +38,7 @@ import {
   BAIEntitySharePermissionSelector,
   type BAIEntitySharePermissionBit,
   type BAIEntitySharePermissionPreset,
+  BAIField,
   BAIModal,
   type BAIModalProps,
   BAIMetadataList,
@@ -819,7 +820,7 @@ const InviteFolderSettingModalBody: React.FC<{
               />
             </StackItem>
             <StackItem size="static">
-              <Field
+              <BAIField
                 label={t('data.folders.MountPermission')}
                 labelTooltip={t('data.folders.MountPermissionDesc')}
                 inputID={mountLevelInputId}
@@ -837,7 +838,7 @@ const InviteFolderSettingModalBody: React.FC<{
                   onChange={(next) => setMountLevel(next as MountLevel)}
                   disabled={mountsAtDefault}
                 />
-              </Field>
+              </BAIField>
             </StackItem>
             <StackItem size="static">
               <BAIButton type="primary" action={handleInvite}>

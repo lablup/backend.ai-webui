@@ -11,6 +11,7 @@
 import { useControllableValue } from '../hooks';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import './BAIEntitySharePermissionSelector.css';
+import BAIField, { type BAIFieldProps } from './BAIField';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -18,7 +19,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSubMenu,
 } from '@lablup/ui-common/DropdownMenu';
-import { Field, type FieldProps } from '@lablup/ui-common/Field';
 import * as _ from 'lodash-es';
 import React, { useId } from 'react';
 
@@ -109,7 +109,7 @@ export const useEntitySharePermissionLabels = () => {
 };
 
 export interface BAIEntitySharePermissionSelectorProps extends Omit<
-  FieldProps,
+  BAIFieldProps,
   | 'children'
   | 'inputID'
   | 'labelID'
@@ -179,7 +179,7 @@ const BAIEntitySharePermissionSelector: React.FC<
   };
 
   return (
-    <Field
+    <BAIField
       inputID={inputID}
       isDisabled={isDisabled}
       isLabelHidden={isLabelHidden}
@@ -238,7 +238,7 @@ const BAIEntitySharePermissionSelector: React.FC<
           })}
         </DropdownMenuSubMenu>
       </DropdownMenu>
-    </Field>
+    </BAIField>
   );
 };
 
