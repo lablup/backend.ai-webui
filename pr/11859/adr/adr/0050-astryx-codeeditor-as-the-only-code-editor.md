@@ -44,7 +44,7 @@ flowchart LR
 
 - **Validator**: `validateTextAgainstSchema` in `react/src/helper/schemaValidator.ts` parses JSON, YAML, or TOML text with `JSON.parse`, `yaml`, or `smol-toml` and checks it against a JSON Schema with `ajv`. Each `SchemaIssue` carries the line of the first key of its path.
 - **Schema load failure**: a schema that cannot be fetched does not block the submit. The caller logs a warning and goes on.
-- **Folder files**: `VFolderTextFileEditorModal` validates `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml` when the user saves. An issue blocks the save, and `modal.error` lists the issues.
+- **Folder files**: `VFolderTextFileEditorModal` validates `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml` when the user saves. When the file has issues, `modal.confirm` lists them and the file is saved only after the user confirms.
 - **Theme JSON**: `ThemeJsonConfigModal` validates against `/resources/theme.schema.json` on OK and on export. An issue blocks both, and an error banner lists the issues.
 - **GraphQL devtools**: `Panel.tsx` validates a query against the checkout's schema when the user runs it. It holds the query back once and sends it on the second run, because the manager's schema can differ from the checkout's.
 
