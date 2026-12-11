@@ -31,6 +31,7 @@ flowchart LR
 - **Wrapped component**: `react/src/components/BAICodeEditor.tsx` renders `CodeEditor` and extends `CodeEditorProps`. It takes `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, and `ref`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`). `lineWrapping` hides the line numbers.
 - **Required label**: `label` is required because `CodeEditor` uses it as the accessible name of the text box.
 - **Undo history**: `BAICodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. `CodeEditor` writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A `value` the component did not produce starts a new history.
+- **Key handling**: `BAICodeEditor` handles four keys before `CodeEditor` does. Enter at the end of the text keeps a final newline after the new line, a typed closing bracket or quote moves the caret over the one already there, a key pressed during IME composition is left to the browser, and the first Escape stays in the editor so that Escape then Tab leaves it without closing the modal around it.
 - **Style overrides**: `BAICodeEditor.css` holds the two overrides props cannot express: the text box fills a fixed height, and `lineWrapping` wraps long lines. The rules are unlayered because compiled StyleX is unlayered.
 
 ### 2. A language is a name, resolved in `helper/codeLanguage.ts`
