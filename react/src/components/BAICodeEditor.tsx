@@ -32,27 +32,34 @@ export interface BAICodeEditorProps extends Omit<
   height?: number | string;
 }
 
-interface HistoryEntry {
-  text: string;
-  caret: number;
-}
-
 // Edits closer together than this are one undo step.
 const HISTORY_COALESCE_MS = 400;
 const HISTORY_LIMIT = 500;
 
+const AUTO_CLOSE_PAIRS: Record<string, string> = {
+  '(': ')',
+  '[': ']',
+  '{': '}',
+  '"': '"',
+  "'": "'",
+  '`': '`',
+};
+const CLOSING_CHARACTERS = new Set(Object.values(AUTO_CLOSE_PAIRS));
+const QUOTE_CHARACTERS = new Set(['"', "'", '`']);
+
 const textboxOf = (root: HTMLElement | null) =>
   root?.querySelector<HTMLElement>('[role="textbox"]') ?? null;
 
-const caretOffsetIn = (textbox: HTMLElement): number => {
+const selectionOffsetsIn = (textbox: HTMLElement): [number, number] | null => {
   const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0) return 0;
+  if (!selection || selection.rangeCount === 0) return null;
   const range = selection.getRangeAt(0);
-  if (!textbox.contains(range.endContainer)) return 0;
+  if (!textbox.contains(range.startContainer)) return null;
   const before = range.cloneRange();
   before.selectNodeContents(textbox);
-  before.setEnd(range.endContainer, range.endOffset);
-  return before.toString().length;
+  before.setEnd(range.startContainer, range.startOffset);
+  const start = before.toString().length;
+  return [start, start + range.toString().length];
 };
 
 const placeCaretIn = (textbox: HTMLElement, offset: number) => {
@@ -80,6 +87,21 @@ const placeCaretIn = (textbox: HTMLElement, offset: number) => {
   selection.addRange(range);
 };
 
+// The end of the part of `to` that differs from `from`: where the caret
+// belongs after an undo or redo that turns `from` into `to`.
+const changeEndIn = (from: string, to: string): number => {
+  const limit = Math.min(from.length, to.length);
+  let prefix = 0;
+  while (prefix < limit && from[prefix] === to[prefix]) prefix += 1;
+  let suffix = 0;
+  while (
+    suffix < limit - prefix &&
+    from[from.length - 1 - suffix] === to[to.length - 1 - suffix]
+  )
+    suffix += 1;
+  return to.length - suffix;
+};
+
 const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   value,
   onChange,
@@ -101,31 +123,28 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   });
   const currentText = text ?? '';
 
-  // CodeEditor's Tab, Enter and bracket auto-close write to the DOM directly,
-  // which the browser's own undo stack does not record: a native undo after
-  // them leaves the text half-reverted. So this component keeps the history.
+  // CodeEditor's Tab and bracket auto-close write to the DOM directly, which
+  // the browser's own undo stack does not record: a native undo after them
+  // leaves the text half-reverted. So this component keeps the history.
   const rootRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<{
-    entries: HistoryEntry[];
+    entries: string[];
     index: number;
     lastEditAt: number;
-  }>({ entries: [{ text: currentText, caret: 0 }], index: 0, lastEditAt: 0 });
+  }>({ entries: [currentText], index: 0, lastEditAt: 0 });
   const pendingCaretRef = useRef<number | null>(null);
+  const isEscapeArmedRef = useRef(false);
 
   // A value this component did not produce (a loaded file, a form reset)
   // starts a new history.
   useEffect(() => {
     const history = historyRef.current;
-    if (history.entries[history.index].text !== currentText) {
-      historyRef.current = {
-        entries: [{ text: currentText, caret: 0 }],
-        index: 0,
-        lastEditAt: 0,
-      };
+    if (history.entries[history.index] !== currentText) {
+      historyRef.current = { entries: [currentText], index: 0, lastEditAt: 0 };
     }
   }, [currentText]);
 
-  // Runs after CodeEditor's own layout effect has written the restored text.
+  // Runs after CodeEditor's own layout effect has written the new text.
   useLayoutEffect(() => {
     const textbox = textboxOf(rootRef.current);
     if (pendingCaretRef.current !== null && textbox) {
@@ -136,8 +155,6 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
 
   const handleChange = (next: string) => {
     const history = historyRef.current;
-    const textbox = textboxOf(rootRef.current);
-    const entry = { text: next, caret: textbox ? caretOffsetIn(textbox) : 0 };
     const now = Date.now();
     const isSameBurst =
       history.index > 0 && now - history.lastEditAt < HISTORY_COALESCE_MS;
@@ -146,7 +163,7 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
         0,
         isSameBurst ? history.index : history.index + 1,
       ),
-      entry,
+      next,
     ].slice(-HISTORY_LIMIT);
     history.index = history.entries.length - 1;
     history.lastEditAt = now;
@@ -155,23 +172,79 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
 
   const travel = (step: -1 | 1) => {
     const history = historyRef.current;
-    const entry = history.entries[history.index + step];
-    if (!entry) return;
+    const target = history.entries[history.index + step];
+    if (target === undefined) return;
+    pendingCaretRef.current = changeEndIn(
+      history.entries[history.index],
+      target,
+    );
     history.index += step;
     history.lastEditAt = 0;
-    pendingCaretRef.current = entry.caret;
-    setText(entry.text);
+    setText(target);
   };
 
+  // Enter, a typed closing character and IME keys are handled here, before
+  // CodeEditor's own key handler, which gets each of them wrong (#11859).
   const handleKeyDownCapture = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!editable || event.altKey || !(event.metaKey || event.ctrlKey)) return;
+    if (!editable) return;
+    if (event.key !== 'Escape') isEscapeArmedRef.current = false;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      event.stopPropagation();
+      return;
+    }
     const key = event.key.toLowerCase();
-    const isUndo = key === 'z' && !event.shiftKey;
-    const isRedo = (key === 'z' && event.shiftKey) || key === 'y';
-    if (!isUndo && !isRedo) return;
+    if (event.metaKey || event.ctrlKey) {
+      const isUndo = key === 'z' && !event.shiftKey;
+      const isRedo = (key === 'z' && event.shiftKey) || key === 'y';
+      if (event.altKey || (!isUndo && !isRedo)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      travel(isUndo ? -1 : 1);
+      return;
+    }
+    if (event.altKey) return;
+    const textbox = textboxOf(rootRef.current);
+    const offsets = textbox && selectionOffsetsIn(textbox);
+    if (!textbox || !offsets) return;
+    const [start, end] = offsets;
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      const before = currentText.slice(0, start);
+      const after = currentText.slice(end);
+      const indent =
+        before.slice(before.lastIndexOf('\n') + 1).match(/^\s*/)?.[0] ?? '';
+      // A newline that ends the text gets no line of its own in the browser,
+      // so the text keeps one more after it.
+      pendingCaretRef.current = before.length + 1 + indent.length;
+      handleChange(`${before}\n${indent}${after === '' ? '\n' : after}`);
+      return;
+    }
+    if (start !== end) return;
+    if (CLOSING_CHARACTERS.has(event.key) && currentText[start] === event.key) {
+      event.preventDefault();
+      event.stopPropagation();
+      placeCaretIn(textbox, start + 1);
+      return;
+    }
+    // A quote after a word character is an apostrophe or a closing quote:
+    // the browser inserts it and CodeEditor does not add a second one.
+    if (
+      QUOTE_CHARACTERS.has(event.key) &&
+      /\w/.test(currentText[start - 1] ?? '')
+    ) {
+      event.stopPropagation();
+    }
+  };
+
+  // CodeEditor's hint is "Escape, then Tab" to leave the editor. The first
+  // Escape stays in the editor so the modal around it does not close on it.
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!editable || event.key !== 'Escape' || isEscapeArmedRef.current) return;
+    isEscapeArmedRef.current = true;
     event.preventDefault();
     event.stopPropagation();
-    travel(isUndo ? -1 : 1);
   };
 
   // Undo and redo from the browser's Edit menu arrive as `beforeinput` only.
@@ -205,8 +278,10 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
         .join(' ')}
       style={{ height, ...style }}
       value={currentText}
-      onChange={handleChange}
+      // Deleting everything leaves the newline the Enter handler keeps last.
+      onChange={(next) => handleChange(next === '\n' ? '' : next)}
       onKeyDownCapture={handleKeyDownCapture}
+      onKeyDown={handleKeyDown}
       language={language}
       tokenizer={codeTokenizerFor(language)}
       isReadOnly={!editable}

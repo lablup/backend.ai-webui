@@ -31,6 +31,7 @@ flowchart LR
 - **Wrapped component**: `react/src/components/BAICodeEditor.tsx`는 `CodeEditor`를 렌더링하고 `CodeEditorProps`를 확장한다. `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, `ref`를 빼고, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`)로 바꿔 받는다. `lineWrapping`은 line number를 숨긴다.
 - **Required label**: `CodeEditor`가 `label`을 text box의 accessible name으로 쓰기 때문에 `label`은 필수다.
 - **Undo history**: `BAICodeEditor`는 undo와 redo history를 직접 보관하고 Cmd/Ctrl+Z를 직접 처리한다. `CodeEditor`는 Tab, Enter, bracket auto-close를 DOM에 직접 쓰는데, browser의 undo stack은 그 쓰기를 기록하지 않는다. component가 만들지 않은 `value`가 들어오면 history를 새로 시작한다.
+- **Key handling**: `BAICodeEditor`는 key 네 가지를 `CodeEditor`보다 먼저 처리한다. text 끝에서 Enter를 누르면 새 line 뒤에 마지막 newline을 하나 더 두고, 닫는 bracket이나 quote를 입력하면 이미 있는 문자 위로 caret을 옮기며, IME 조합 중에 누른 key는 browser에 맡기고, 첫 Escape는 editor 안에 머물러서 Escape 다음 Tab으로 둘러싼 modal을 닫지 않고 editor를 벗어날 수 있다.
 - **Style overrides**: `BAICodeEditor.css`는 prop으로 표현할 수 없는 override 두 가지를 담는다. text box가 고정 높이를 채우는 것과 `lineWrapping`이 긴 줄을 줄바꿈하는 것이다. compile된 StyleX가 layer 밖에 있으므로 이 rule들도 layer 밖에 둔다.
 
 ### 2. language는 이름이고, `helper/codeLanguage.ts`가 해석한다

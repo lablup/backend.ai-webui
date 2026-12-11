@@ -529,6 +529,8 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
   const [schemaError, setSchemaError] = useState<string | null>(null);
   const queryEditorRef = useRef<HTMLDivElement>(null);
   const schemaEditorRef = useRef<HTMLDivElement>(null);
+  // Set while run() waits for the schema, before `isRunning` can be.
+  const isCheckingSchemaRef = useRef(false);
   // The query whose schema errors were last reported: running it again sends it.
   const reportedQueryRef = useRef<string | null>(null);
 
@@ -600,7 +602,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
   const selected = entries.find((entry) => entry.id === selectedId);
 
   const run = async () => {
-    if (isRunning) return;
+    if (isRunning || isCheckingSchemaRef.current) return;
     const time = Date.now();
     const startedAt = performance.now();
     const sentQuery = query;
@@ -653,7 +655,12 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
     // The checkout's schema can differ from the manager's, so schema errors
     // hold a query back once only.
     if (reportedQueryRef.current !== sentQuery) {
-      const schema = await loadSchema().catch(() => null);
+      isCheckingSchemaRef.current = true;
+      const schema = await loadSchema()
+        .catch(() => null)
+        .finally(() => {
+          isCheckingSchemaRef.current = false;
+        });
       const errors = schema ? schemaErrors(sentQuery, schema) : [];
       if (errors.length > 0) {
         reportedQueryRef.current = sentQuery;
