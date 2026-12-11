@@ -1148,7 +1148,7 @@
       "EditFile": "Datei bearbeiten",
       "EditFileUnsavedChangesDescription": "Ihre Änderungen gehen verloren, wenn Sie sie nicht speichern.",
       "EditFileUnsavedChangesTitle": "Möchten Sie die Änderungen speichern, die Sie an {{fileName}} vorgenommen haben?",
-      "EditFileValidationFailed": "Die Datei entspricht nicht ihrem Schema und wurde daher nicht gespeichert.",
+      "EditFileValidationIssues": "Diese Datei enthält Validierungsprobleme",
       "EmptyFilesAndFoldersAreNotUploaded": "Leere Dateien und leere Verzeichnisse werden nicht hochgeladen",
       "EnterEmailAddress": "E-Mail Adresse eingeben",
       "ExecuteFileBrowser": "Dateibrowser ausführen",

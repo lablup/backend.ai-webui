@@ -1148,7 +1148,7 @@
       "EditFile": "Chỉnh sửa tệp",
       "EditFileUnsavedChangesDescription": "Các thay đổi của bạn sẽ bị mất nếu bạn không lưu chúng.",
       "EditFileUnsavedChangesTitle": "Bạn có muốn lưu các thay đổi bạn đã thực hiện đối với {{fileName}} không?",
-      "EditFileValidationFailed": "Tệp không khớp với lược đồ của nó nên chưa được lưu.",
+      "EditFileValidationIssues": "Tệp này có vấn đề về xác thực",
       "EmptyFilesAndFoldersAreNotUploaded": "Các tập tin trống và thư mục trống không được tải lên",
       "EnterEmailAddress": "Nhập địa chỉ email",
       "ExecuteFileBrowser": "Thực thi trình duyệt tệp",
