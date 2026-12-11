@@ -2004,7 +2004,7 @@
     "ContainerId": "Konttitunnus",
     "ContainerLogs": "Säiliölokit",
     "ContainerLogsNotReadyYet": "Säiliölokeja ei ole vielä saatavilla",
-    "ContainerLogsNotReadyYetDescription": "Säiliötä ei ole vielä liitetty agenttiin. Lokit näkyvät, kun istunto alkaa.",
+    "ContainerLogsNotReadyYetDescription": "Säiliö ei ole vielä valmis. Lokit näkyvät, kun istunto alkaa.",
     "FailedToLoadContainerLogs": "Säiliölokien lataaminen epäonnistui",
     "Hostname": "Isäntänimi",
     "Kernel": "Ytimen",

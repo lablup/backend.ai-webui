@@ -2005,7 +2005,7 @@
     "ContainerId": "Контейнер ID",
     "ContainerLogs": "Савны бүртгэл",
     "ContainerLogsNotReadyYet": "Савны бүртгэл одоогоор байхгүй байна",
-    "ContainerLogsNotReadyYetDescription": "Савыг одоогоор агентад хуваарилаагүй байна. Сесси эхэлсний дараа бүртгэл харагдана.",
+    "ContainerLogsNotReadyYetDescription": "Сав хараахан бэлэн болоогүй байна. Сесси эхэлсний дараа бүртгэл харагдана.",
     "FailedToLoadContainerLogs": "Савны бүртгэлийг ачаалж чадсангүй",
     "Hostname": "Хотийнгуу нэр",
     "Kernel": "Цөм",

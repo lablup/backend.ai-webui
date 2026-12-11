@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e8f6805e6c4612c2b7daf480f7b259ae>>
+ * @generated SignedSource<<c0512abbf14fa44b10aec2f811a941c2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -50,6 +50,13 @@ v3 = {
   "args": null,
   "kind": "ScalarField",
   "name": "row_id",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "status",
   "storageKey": null
 };
 return {
@@ -102,13 +109,7 @@ return {
             "name": "name",
             "storageKey": null
           },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          },
+          (v4/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -142,6 +143,7 @@ return {
                     "selections": [
                       (v2/*: any*/),
                       (v3/*: any*/),
+                      (v4/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -185,12 +187,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "89fc3e7f92ccd61c1a3e682390072ccb",
+    "cacheID": "24cfdb05a90fcc5572aacb340b8f2f24",
     "id": null,
     "metadata": {},
     "name": "ContainerLogModalWithLazyQueryLoaderQuery",
     "operationKind": "query",
-    "text": "query ContainerLogModalWithLazyQueryLoaderQuery(\n  $sessionId: GlobalIDField!\n) {\n  compute_session_node(id: $sessionId) {\n    ...ContainerLogModalFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  status\n  access_key\n  kernel_nodes {\n    edges {\n      node {\n        id\n        row_id\n        container_id\n        cluster_idx\n        cluster_role\n        cluster_hostname\n      }\n    }\n  }\n}\n"
+    "text": "query ContainerLogModalWithLazyQueryLoaderQuery(\n  $sessionId: GlobalIDField!\n) {\n  compute_session_node(id: $sessionId) {\n    ...ContainerLogModalFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  status\n  access_key\n  kernel_nodes {\n    edges {\n      node {\n        id\n        row_id\n        status\n        container_id\n        cluster_idx\n        cluster_role\n        cluster_hostname\n      }\n    }\n  }\n}\n"
   }
 };
 })();

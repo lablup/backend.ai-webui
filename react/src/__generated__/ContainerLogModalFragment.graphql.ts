@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66a61c644fe59873f6f6aadc24084384>>
+ * @generated SignedSource<<78647fe6a527b740b154372278776974>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,6 +22,7 @@ export type ContainerLogModalFragment$data = {
         readonly container_id: string | null | undefined;
         readonly id: string;
         readonly row_id: string | null | undefined;
+        readonly status: string | null | undefined;
       } | null | undefined;
     } | null | undefined>;
   } | null | undefined;
@@ -49,6 +50,13 @@ v1 = {
   "kind": "ScalarField",
   "name": "row_id",
   "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "status",
+  "storageKey": null
 };
 return {
   "argumentDefinitions": [],
@@ -69,13 +77,7 @@ return {
       "name": "name",
       "storageKey": null
     },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "status",
-      "storageKey": null
-    },
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -109,6 +111,7 @@ return {
               "selections": [
                 (v0/*: any*/),
                 (v1/*: any*/),
+                (v2/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -152,6 +155,6 @@ return {
 };
 })();
 
-(node as any).hash = "d40a1bc5857025c2f0e25dbf1a3c8cea";
+(node as any).hash = "5c7f120ca20f012d6d2c7ae54746d07d";
 
 export default node;

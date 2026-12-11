@@ -4,6 +4,7 @@
  */
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
 import { downloadBlob } from '../../helper/csv-util';
+import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useMemoWithPrevious } from '../../hooks/useMemoWithPrevious';
@@ -70,6 +71,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             node {
               id
               row_id
+              status
               container_id
               cluster_idx
               cluster_role
@@ -88,6 +90,11 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
       _.find(kernelNodes, (e) => e?.cluster_role === 'main')?.row_id ||
       kernelNodes[0]?.row_id,
   );
+  // The manager gives a kernel its container in the write that makes it
+  // RUNNING, so before that there is no log to ask for.
+  const selectedKernelStatus =
+    _.find(kernelNodes, (e) => e?.row_id === selectedKernelId)?.status ?? '';
+  const isKernelBeforeRunning = isNotYetAllocatedSession(selectedKernelStatus);
 
   const {
     data: logs,
@@ -105,13 +112,15 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
       session?.access_key,
       selectedKernelId,
       modalProps.open,
+      isKernelBeforeRunning,
     ],
     queryFn: async () => {
       if (
         !modalProps.open ||
         !session?.row_id ||
         !session?.access_key ||
-        !selectedKernelId
+        !selectedKernelId ||
+        isKernelBeforeRunning
       ) {
         return '';
       }
@@ -130,11 +139,15 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   if (isError && heldError !== error) setHeldError(error);
   else if (heldError && !isError && !isFetching) setHeldError(null);
   const displayedError = isError ? error : heldError;
-  // A kernel not yet scheduled onto an agent is an expected state, not a
-  // failure — the info alert below is a placeholder until it is assigned.
-  const isKernelNotAssignedYet =
-    (displayedError as { error_code?: string } | null)?.error_code ===
-    'agent_read_not-found';
+  // The kernel can return to PENDING before the session data refreshes; a
+  // kernel that ended without a container gets the same answer and is a failure.
+  const isContainerNotReady =
+    isKernelBeforeRunning ||
+    ((displayedError as { error_code?: string } | null)?.error_code ===
+      'session-kernel_read_not-ready' &&
+      !['TERMINATING', 'TERMINATED', 'CANCELLED', 'ERROR'].includes(
+        selectedKernelStatus,
+      ));
 
   const [lastLineNumbers, { resetPrevious: resetPreviousLineNumber }] =
     useMemoWithPrevious(() => logs?.split('\n').length || 0, [logs]);
@@ -260,22 +273,20 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
           />
         </BAIFlex>
 
-        {displayedError ? (
-          isKernelNotAssignedYet ? (
-            <BAIAlert
-              type="info"
-              style={{ alignSelf: 'stretch' }}
-              title={t('kernel.ContainerLogsNotReadyYet')}
-              description={t('kernel.ContainerLogsNotReadyYetDescription')}
-            />
-          ) : (
-            <BAIAlert
-              type="error"
-              style={{ alignSelf: 'stretch' }}
-              title={t('kernel.FailedToLoadContainerLogs')}
-              description={getErrorMessage(displayedError)}
-            />
-          )
+        {isContainerNotReady ? (
+          <BAIAlert
+            type="info"
+            style={{ alignSelf: 'stretch' }}
+            title={t('kernel.ContainerLogsNotReadyYet')}
+            description={t('kernel.ContainerLogsNotReadyYetDescription')}
+          />
+        ) : displayedError ? (
+          <BAIAlert
+            type="error"
+            style={{ alignSelf: 'stretch' }}
+            title={t('kernel.FailedToLoadContainerLogs')}
+            description={getErrorMessage(displayedError)}
+          />
         ) : null}
 
         <div

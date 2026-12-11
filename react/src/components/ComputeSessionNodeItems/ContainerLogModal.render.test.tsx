@@ -16,6 +16,8 @@ import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const kernelStatus = vi.hoisted(() => ({ current: 'RUNNING' }));
+
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key }),
@@ -35,6 +37,7 @@ vi.mock('react-relay', async (importOriginal) => ({
           node: {
             id: 'kernel-node-id',
             row_id: '01a08403-eacd-704d-9b18-068bc0fc7642',
+            status: kernelStatus.current,
             container_id: 'container-id',
             cluster_idx: 0,
             cluster_role: 'main',
@@ -97,34 +100,35 @@ const serverError = {
 
 /**
  * The exact object `Client._wrapWithPromise` throws for the manager's
- * `agent_read_not-found` problem+json body — the answer while the session's
- * kernel is not scheduled onto an agent yet.
+ * `session-kernel_read_not-ready` problem+json body: the answer for a kernel
+ * that has no container.
  */
-const notAssignedError = {
+const notReadyError = {
   isError: true,
-  type: 'https://api.backend.ai/probs/agent-read-not-found',
-  statusCode: 404,
-  statusText: 'Not Found',
-  title: '404 Not Found - ',
+  type: 'https://api.backend.ai/probs/server-error',
+  statusCode: 400,
+  statusText: 'Bad Request',
+  title: '400 Bad Request - Kernel not ready.',
   message:
-    'server responded failure: 404 - Kernel has not been assigned to an agent.',
-  description: 'Kernel has not been assigned to an agent.',
-  error_code: 'agent_read_not-found',
+    'server responded failure: 400 Bad Request - Kernel of the session has no container',
+  description: 'Kernel of the session has no container',
+  error_code: 'session-kernel_read_not-ready',
 };
 
-const renderModal = () =>
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      <ContainerLogModal open sessionFrgmt={{} as never} />
-    </QueryClientProvider>,
-  );
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+const modal = () => (
+  <QueryClientProvider client={queryClient}>
+    <ContainerLogModal open sessionFrgmt={{} as never} />
+  </QueryClientProvider>
+);
+const renderModal = () => render(modal());
 
 afterEach(() => {
   vi.clearAllMocks();
+  queryClient.clear();
+  kernelStatus.current = 'RUNNING';
 });
 
 describe('ContainerLogModal', () => {
@@ -182,8 +186,8 @@ describe('ContainerLogModal', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the not-assigned notice instead of the failure banner while the kernel has no agent', async () => {
-    getLogs.mockRejectedValue(notAssignedError);
+  it('shows the not-ready notice without asking for logs while the kernel is before RUNNING', async () => {
+    kernelStatus.current = 'PULLING';
     renderModal();
 
     await waitFor(() => {
@@ -194,16 +198,34 @@ describe('ContainerLogModal', () => {
     expect(
       screen.getByText('kernel.ContainerLogsNotReadyYetDescription'),
     ).toBeInTheDocument();
-    // The failure banner and the raw manager message are for real failures.
-    expect(
-      screen.queryByText('kernel.FailedToLoadContainerLogs'),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/agent_read_not-found/)).not.toBeInTheDocument();
+    expect(getLogs).not.toHaveBeenCalled();
   });
 
-  it('picks the logs up automatically once the container is assigned', async () => {
-    getLogs.mockRejectedValueOnce(notAssignedError);
+  it('asks for the logs once the kernel is RUNNING', async () => {
+    kernelStatus.current = 'CREATING';
     getLogs.mockResolvedValue({ result: { logs: 'hello from the container' } });
+    const { rerender } = renderModal();
+    await waitFor(() => {
+      expect(
+        screen.getByText('kernel.ContainerLogsNotReadyYet'),
+      ).toBeInTheDocument();
+    });
+
+    kernelStatus.current = 'RUNNING';
+    rerender(modal());
+
+    await waitFor(() => {
+      expect(screen.getByTestId('log-body')).toHaveTextContent(
+        'hello from the container',
+      );
+    });
+    expect(
+      screen.queryByText('kernel.ContainerLogsNotReadyYet'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the not-ready notice when the manager says the kernel lost its container before the session data refreshed', async () => {
+    getLogs.mockRejectedValue(notReadyError);
     renderModal();
 
     await waitFor(() => {
@@ -211,12 +233,20 @@ describe('ContainerLogModal', () => {
         screen.getByText('kernel.ContainerLogsNotReadyYet'),
       ).toBeInTheDocument();
     });
+    expect(
+      screen.queryByText('kernel.FailedToLoadContainerLogs'),
+    ).not.toBeInTheDocument();
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+  it('keeps the failure banner for a kernel that ended without a container', async () => {
+    kernelStatus.current = 'CANCELLED';
+    getLogs.mockRejectedValue(notReadyError);
+    renderModal();
+
     await waitFor(() => {
-      expect(screen.getByTestId('log-body')).toHaveTextContent(
-        'hello from the container',
-      );
+      expect(
+        screen.getByText('kernel.FailedToLoadContainerLogs'),
+      ).toBeInTheDocument();
     });
     expect(
       screen.queryByText('kernel.ContainerLogsNotReadyYet'),

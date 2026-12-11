@@ -2006,7 +2006,7 @@
     "ContainerId": "Container -ID",
     "ContainerLogs": "Containerprotokolle",
     "ContainerLogsNotReadyYet": "Containerprotokolle noch nicht verfügbar",
-    "ContainerLogsNotReadyYetDescription": "Der Container wurde noch keinem Agenten zugewiesen. Die Protokolle erscheinen, sobald die Sitzung startet.",
+    "ContainerLogsNotReadyYetDescription": "Der Container ist noch nicht bereit. Die Protokolle erscheinen, sobald die Sitzung startet.",
     "FailedToLoadContainerLogs": "Containerprotokolle konnten nicht geladen werden",
     "Hostname": "Hostname",
     "Kernel": "Kernel",
