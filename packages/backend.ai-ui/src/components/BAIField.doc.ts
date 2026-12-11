@@ -37,7 +37,7 @@ export const docs = {
     },
     {
       name: 'labelTooltip',
-      type: 'ReactNode',
+      type: 'string',
       description: 'Help shown from a question icon after the label.',
     },
     {

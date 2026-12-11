@@ -110,4 +110,23 @@ describe('BAIField', () => {
       copies.filter((el) => !el.closest('[aria-hidden="true"]')),
     ).toHaveLength(1);
   });
+
+  it('still activates the control when text outside the label is selected', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <p>Other text</p>
+        <BAIField label="Permission" labelTooltip="What it allows" inputID="p">
+          <input id="p" onClick={onClick} />
+        </BAIField>
+      </>,
+    );
+    document.getSelection()!.selectAllChildren(screen.getByText('Other text'));
+    screen
+      .getAllByText('Permission')
+      .find((el) => el.closest('[aria-hidden="true"]'))!
+      .click();
+    document.getSelection()!.removeAllRanges();
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

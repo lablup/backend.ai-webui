@@ -11,10 +11,7 @@ import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import React from 'react';
 
-export interface BAIFieldProps extends Omit<FieldProps, 'labelTooltip'> {
-  /** Help shown from a question icon after the label. */
-  labelTooltip?: React.ReactNode;
-}
+export type BAIFieldProps = FieldProps;
 
 const BAIField: React.FC<BAIFieldProps> = ({
   labelTooltip,
@@ -57,9 +54,7 @@ const BAIField: React.FC<BAIFieldProps> = ({
         {...rootProps}
         {...fieldProps}
         // A hidden label has no row for the icon; Field keeps its own button.
-        labelTooltip={
-          typeof labelTooltip === 'string' ? labelTooltip : undefined
-        }
+        labelTooltip={labelTooltip}
       >
         {children}
       </Field>
@@ -80,9 +75,14 @@ const BAIField: React.FC<BAIFieldProps> = ({
           isOptional={isOptional}
           isRequired={isRequired}
           labelIcon={labelIcon}
-          onClick={() => {
+          onClick={(e) => {
             // As a native label: selecting its text does not activate.
-            if (isDisabled || !document.getSelection()?.isCollapsed) return;
+            const selection = document.getSelection();
+            const selectsLabel =
+              !!selection &&
+              !selection.isCollapsed &&
+              e.currentTarget.contains(selection.anchorNode);
+            if (isDisabled || selectsLabel) return;
             const control = document.getElementById(inputID);
             control?.focus();
             control?.click();
