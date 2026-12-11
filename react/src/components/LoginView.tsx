@@ -47,6 +47,10 @@ import {
 } from '../helper/loginConfig';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
+  isLoginInputKeyDown,
+  isLoginSubmitKeyDown,
+} from '../helper/loginFormKeyDown';
+import {
   LoginProbeCancelledError,
   connectViaGQL,
   createBackendAIClient,
@@ -278,6 +282,8 @@ const LoginView: React.FC<{
   // Dev-only Backspace bumps this to cancel the login in flight; each step compares
   // the value it started with after every await and drops a stale result.
   const loginAttemptRef = useRef(0);
+  // The typing-time preload starts once, not on every keystroke.
+  const hasPreloadedOnTypingRef = useRef(false);
 
   // Reset force-login approval when credentials or endpoint change
   const watchedUserId = Form.useWatch('user_id', form);
@@ -1332,9 +1338,16 @@ const LoginView: React.FC<{
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     // Typing credentials is intent enough; the download overlaps the typing.
-    if (waitForMainLayout) preloadAfterSignIn();
+    if (
+      waitForMainLayout &&
+      !hasPreloadedOnTypingRef.current &&
+      isLoginInputKeyDown(e)
+    ) {
+      hasPreloadedOnTypingRef.current = true;
+      preloadAfterSignIn();
+    }
     // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
-    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+    if (isLoginSubmitKeyDown(e) && !isLoading) {
       handleLogin();
     }
   };
