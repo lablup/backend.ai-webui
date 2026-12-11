@@ -1,0 +1,27 @@
+{
+  "base": "refactor/gh-11858-replace-monaco-with-astryx-codeeditor",
+  "head": "refactor/gh-11865-unify-validation-issues",
+  "baseSha": "86fbf983b52453eeec23a05ec18d850fe4a54b7d",
+  "headSha": "0032dbb69d1928c2bd59e42a76b81bfb7060af59",
+  "adrs": [
+    {
+      "id": "0050",
+      "status": "modified",
+      "title": "Astryx CodeEditor as the only code editor",
+      "files": {
+        "en": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
