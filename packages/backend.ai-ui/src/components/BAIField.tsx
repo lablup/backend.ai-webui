@@ -18,33 +18,58 @@ export interface BAIFieldProps extends Omit<FieldProps, 'labelTooltip'> {
 
 const BAIField: React.FC<BAIFieldProps> = ({
   labelTooltip,
-  width,
+  label,
+  inputID,
+  labelID,
+  isGroupLabel,
+  isLabelHidden,
+  description,
+  descriptionID,
+  isDisabled,
+  isOptional,
+  isRequired,
+  labelIcon,
+  status,
+  statusVariant,
   children,
-  ...fieldProps
+  ...rootProps
 }) => {
   'use memo';
-  if (!labelTooltip || fieldProps.isLabelHidden) {
+  const fieldProps = {
+    label,
+    inputID,
+    labelID,
+    isGroupLabel,
+    isLabelHidden,
+    description,
+    descriptionID,
+    isDisabled,
+    isOptional,
+    isRequired,
+    labelIcon,
+    status,
+    statusVariant,
+  };
+
+  if (!labelTooltip || isLabelHidden) {
     return (
-      <Field width={width} {...fieldProps}>
+      <Field
+        {...rootProps}
+        {...fieldProps}
+        // A hidden label has no row for the icon; Field keeps its own button.
+        labelTooltip={
+          typeof labelTooltip === 'string' ? labelTooltip : undefined
+        }
+      >
         {children}
       </Field>
     );
   }
 
-  const {
-    label,
-    inputID,
-    description,
-    isDisabled,
-    isOptional,
-    isRequired,
-    labelIcon,
-  } = fieldProps;
-
   // `Field.label` is a string, so the visible label row is drawn here and
   // Field keeps its own label for assistive technology only.
   return (
-    <VStack gap={1} align="stretch" width={width}>
+    <VStack gap={1} align="stretch" {...rootProps}>
       <HStack gap={1} align="center">
         <FieldLabel
           aria-hidden
@@ -56,7 +81,8 @@ const BAIField: React.FC<BAIFieldProps> = ({
           isRequired={isRequired}
           labelIcon={labelIcon}
           onClick={() => {
-            if (isDisabled) return;
+            // As a native label: selecting its text does not activate.
+            if (isDisabled || !document.getSelection()?.isCollapsed) return;
             const control = document.getElementById(inputID);
             control?.focus();
             control?.click();
