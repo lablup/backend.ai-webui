@@ -40,11 +40,6 @@ export const docs = {
       type: 'string',
       description: 'Help shown from a question icon after the label.',
     },
-    {
-      name: 'width',
-      type: 'number | string',
-      description: 'Width of the whole field, label row included.',
-    },
   ],
   examples: [
     {
