@@ -47,6 +47,11 @@ const AUTO_CLOSE_PAIRS: Record<string, string> = {
 const CLOSING_CHARACTERS = new Set(Object.values(AUTO_CLOSE_PAIRS));
 const QUOTE_CHARACTERS = new Set(['"', "'", '`']);
 
+// A quote after a word character is an apostrophe or a closing quote: the
+// browser inserts it and CodeEditor must not add a second one.
+const isQuoteAfterWord = (key: string, text: string, caret: number) =>
+  QUOTE_CHARACTERS.has(key) && /\w/.test(text[caret - 1] ?? '');
+
 const textboxOf = (root: HTMLElement | null) =>
   root?.querySelector<HTMLElement>('[role="textbox"]') ?? null;
 
@@ -187,32 +192,49 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   // CodeEditor's own key handler, which gets each of them wrong (#11859).
   const handleKeyDownCapture = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!editable) return;
+    const wasEscapeArmed = isEscapeArmedRef.current;
     if (event.key !== 'Escape') isEscapeArmedRef.current = false;
     if (event.nativeEvent.isComposing || event.keyCode === 229) {
       event.stopPropagation();
       return;
     }
-    const key = event.key.toLowerCase();
-    if (event.metaKey || event.ctrlKey) {
+    const textbox = textboxOf(rootRef.current);
+    // CodeEditor ends its "Escape, then Tab" mode on the next key it sees, so
+    // a key stopped here is followed by one it does see.
+    const stopForCodeEditor = () => {
+      event.stopPropagation();
+      if (wasEscapeArmed) {
+        textbox?.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Unidentified', bubbles: true }),
+        );
+      }
+    };
+    // AltGr arrives as Ctrl+Alt on Windows and types brackets on many layouts.
+    if ((event.metaKey || event.ctrlKey) && !event.altKey) {
+      const key = event.key.toLowerCase();
       const isUndo = key === 'z' && !event.shiftKey;
       const isRedo = (key === 'z' && event.shiftKey) || key === 'y';
-      if (event.altKey || (!isUndo && !isRedo)) return;
+      if (!isUndo && !isRedo) return;
       event.preventDefault();
-      event.stopPropagation();
+      stopForCodeEditor();
       travel(isUndo ? -1 : 1);
       return;
     }
-    if (event.altKey) return;
-    const textbox = textboxOf(rootRef.current);
     const offsets = textbox && selectionOffsetsIn(textbox);
     if (!textbox || !offsets) return;
     const [start, end] = offsets;
 
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !event.altKey) {
       event.preventDefault();
-      event.stopPropagation();
-      const before = currentText.slice(0, start);
-      const after = currentText.slice(end);
+      stopForCodeEditor();
+      // The browser shows a caret after the final newline at the end of the
+      // line before it, so Enter there breaks that line.
+      const isAfterFinalNewline =
+        start === end &&
+        start === currentText.length &&
+        currentText.endsWith('\n');
+      const before = currentText.slice(0, isAfterFinalNewline ? -1 : start);
+      const after = isAfterFinalNewline ? '\n' : currentText.slice(end);
       const indent =
         before.slice(before.lastIndexOf('\n') + 1).match(/^\s*/)?.[0] ?? '';
       // A newline that ends the text gets no line of its own in the browser,
@@ -221,21 +243,26 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
       handleChange(`${before}\n${indent}${after === '' ? '\n' : after}`);
       return;
     }
-    if (start !== end) return;
-    if (CLOSING_CHARACTERS.has(event.key) && currentText[start] === event.key) {
-      event.preventDefault();
-      event.stopPropagation();
-      placeCaretIn(textbox, start + 1);
+    if (start !== end || currentText[start] === undefined) {
+      if (start === end && isQuoteAfterWord(event.key, currentText, start))
+        stopForCodeEditor();
       return;
     }
-    // A quote after a word character is an apostrophe or a closing quote:
-    // the browser inserts it and CodeEditor does not add a second one.
-    if (
-      QUOTE_CHARACTERS.has(event.key) &&
-      /\w/.test(currentText[start - 1] ?? '')
-    ) {
-      event.stopPropagation();
+    const isQuote = QUOTE_CHARACTERS.has(event.key);
+    const previous = currentText[start - 1] ?? '';
+    if (CLOSING_CHARACTERS.has(event.key) && currentText[start] === event.key) {
+      // A quote in front of the same quote is typed over only inside a pair;
+      // at the start of a word it opens a new one, without auto-closing.
+      if (!isQuote || /\S/.test(previous)) {
+        event.preventDefault();
+        stopForCodeEditor();
+        placeCaretIn(textbox, start + 1);
+      } else {
+        stopForCodeEditor();
+      }
+      return;
     }
+    if (isQuoteAfterWord(event.key, currentText, start)) stopForCodeEditor();
   };
 
   // CodeEditor's hint is "Escape, then Tab" to leave the editor. The first
