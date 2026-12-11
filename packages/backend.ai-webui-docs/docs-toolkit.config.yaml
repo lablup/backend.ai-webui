@@ -65,7 +65,7 @@ versions:
       kind: archive-branch
       ref: docs-archive/26.10
     latest: true
-    pdfTag: "v26.10.0"
+    pdfTag: "v26.10.2"
   - label: "26.9"
     source:
       kind: archive-branch
