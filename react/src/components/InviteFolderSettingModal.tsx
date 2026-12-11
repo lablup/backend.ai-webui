@@ -26,7 +26,7 @@ import FolderDefaultMountPermissionModal, {
   type FolderMountLevel,
 } from './FolderDefaultMountPermissionModal';
 import { Button } from '@lablup/ui-common/Button';
-import { Field } from '@lablup/ui-common/Field';
+import { Field, FieldLabel } from '@lablup/ui-common/Field';
 import { HStack, StackItem, VStack } from '@lablup/ui-common/Stack';
 import { Heading } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -523,6 +523,7 @@ const InviteFolderSettingModalBody: React.FC<{
   const { options: mountLevelOptions, labelOf: mountLevelLabel } =
     useMountLevelLabels();
   const mountLevelInputId = useId();
+  const sharePermissionLabelId = useId();
   const projectInputId = useId();
   // The recipient tooltip anchors on the select's trigger, not on the whole
   // field, so it sits right above the input like the other tooltips.
@@ -809,22 +810,39 @@ const InviteFolderSettingModalBody: React.FC<{
               )}
             </StackItem>
             <StackItem size="static">
-              <BAIEntitySharePermissionSelector
-                label={t('data.folders.SharePermission')}
-                labelTooltip={t('data.folders.SharePermissionDesc')}
-                width={170}
-                value={permissionBits}
-                onChange={(bits) => setPermissionBits(bits)}
-                data-testid="share-permission-selector"
-              />
+              <VStack gap={1} align="stretch">
+                <HStack gap={1} align="center">
+                  <FieldLabel
+                    isGroupLabel
+                    label={t('data.folders.SharePermission')}
+                    inputID={sharePermissionLabelId}
+                  />
+                  <BAIQuestionIconWithTooltip
+                    title={t('data.folders.SharePermissionDesc')}
+                  />
+                </HStack>
+                <BAIEntitySharePermissionSelector
+                  label={t('data.folders.SharePermission')}
+                  isLabelHidden
+                  width={170}
+                  value={permissionBits}
+                  onChange={(bits) => setPermissionBits(bits)}
+                  data-testid="share-permission-selector"
+                />
+              </VStack>
             </StackItem>
             <StackItem size="static">
-              <Field
-                label={t('data.folders.MountPermission')}
-                labelTooltip={t('data.folders.MountPermissionDesc')}
-                inputID={mountLevelInputId}
-                isDisabled={mountsAtDefault}
-              >
+              <VStack gap={1} align="stretch">
+                <HStack gap={1} align="center">
+                  <FieldLabel
+                    label={t('data.folders.MountPermission')}
+                    inputID={mountLevelInputId}
+                    isDisabled={mountsAtDefault}
+                  />
+                  <BAIQuestionIconWithTooltip
+                    title={t('data.folders.MountPermissionDesc')}
+                  />
+                </HStack>
                 <BAISelect
                   showSearch={false}
                   id={mountLevelInputId}
@@ -837,7 +855,7 @@ const InviteFolderSettingModalBody: React.FC<{
                   onChange={(next) => setMountLevel(next as MountLevel)}
                   disabled={mountsAtDefault}
                 />
-              </Field>
+              </VStack>
             </StackItem>
             <StackItem size="static">
               <BAIButton type="primary" action={handleInvite}>
