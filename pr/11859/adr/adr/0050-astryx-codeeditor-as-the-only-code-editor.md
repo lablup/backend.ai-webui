@@ -71,6 +71,7 @@ flowchart LR
 - **Highlighting limit**: with `@astryxdesign/lab` 0.7.17, `CodeEditor` ignores the `tokenizer` prop for text of 2,000 characters or more, so text of that length in a language of `codeTokenizerFor` is not coloured, in `react/` and in the devtools panel.
 - **Large text**: `CodeEditor` renders the whole text. In a 1.16 MB JSON document one keystroke took 150 to 220 ms in Chromium (Playwright, measured for #11858).
 - **Devtools undo**: the devtools panel uses `CodeEditor` without the history of `BAICodeEditor`, so undo after Tab, Enter, or an auto-closed bracket restores the text only in part.
+- **Validation under a strict policy**: `ajv` builds its validator with `new Function`, so under a `script-src` without `'unsafe-eval'` the validator of section 3 cannot be created and the text is saved or applied unchecked (#11864).
 - **Content security policy**: nothing in the app is known to need `blob:` in `worker-src` any more. The policy in `react/vite.config.ts` and `CSP.md` still carries it; removing it is a separate change that runs the smoke checks of `CSP.md`.
 
 ## Sources

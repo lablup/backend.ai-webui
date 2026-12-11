@@ -2,7 +2,7 @@
   "base": "main",
   "head": "refactor/gh-11858-replace-monaco-with-astryx-codeeditor",
   "baseSha": "67d082ec484aee4b4eacd9ad7a5cb987e1029391",
-  "headSha": "41507d44ffc174abdbcf5cf24e0803928f81f696",
+  "headSha": "c15b83b1035ec9f305de9f87ebee38ace2e8b91d",
   "adrs": [
     {
       "id": "0030",
