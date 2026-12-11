@@ -70,7 +70,6 @@ export {
   type BAIIconWithTooltipProps,
 } from './BAIIconWithTooltip';
 export { default as BAIQuestionIconWithTooltip } from './BAIQuestionIconWithTooltip';
-export { default as BAIField, type BAIFieldProps } from './BAIField';
 export { default as BAILink } from './BAILink';
 export type { BAILinkProps } from './BAILink';
 export { default as BAIBackButton } from './BAIBackButton';
