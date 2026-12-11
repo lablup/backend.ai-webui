@@ -608,6 +608,7 @@ const ContainerRegistryEditorModal: React.FC<
               ]}
             >
               <BAICodeEditor
+                label={t('registry.ExtraInformation')}
                 editable
                 language="json"
                 style={{ width: '100%' }}

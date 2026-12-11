@@ -4,14 +4,13 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@lablup/ui-common": "catalog:",
     "graphql": "catalog:",
-    "graphql-language-service": "5.7.0",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "monaco-editor": "^0.58.0"
+    "@types/react-dom": "catalog:"
   }
 }

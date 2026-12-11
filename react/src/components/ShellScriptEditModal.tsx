@@ -309,6 +309,7 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
           </BAIFormItem>
         )}
         <BAICodeEditor
+          label={t('general.ShellScript')}
           onChange={(value) => setScript(value)}
           language="sh"
           editable

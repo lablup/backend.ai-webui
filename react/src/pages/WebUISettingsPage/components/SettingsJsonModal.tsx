@@ -148,12 +148,12 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
           title={t('webuiSettings.JsonConfigDesc')}
         />
         <BAICodeEditor
+          label={t('webuiSettings.JsonConfig')}
           language="json"
           editable
           height={400}
           value={text}
           onChange={edit}
-          options={{ ariaLabel: t('webuiSettings.JsonConfig') }}
         />
         {parseError && (
           <BAIAlert

@@ -1,6 +1,6 @@
-import './Panel.css';
-import { manipulateGraphQLQueryWithClientDirectives } from './graphql-transformer';
-import { hasGraphQLErrors, parseJson, printJson } from './json';
+import "./Panel.css";
+import { manipulateGraphQLQueryWithClientDirectives } from "./graphql-transformer";
+import { hasGraphQLErrors, parseJson, printJson } from "./json";
 import {
   addEntry,
   clearEntries,
@@ -12,7 +12,7 @@ import {
   setIsPreserved,
   type Source,
   subscribe,
-} from './traffic';
+} from "./traffic";
 import {
   buildSchema,
   type DocumentNode,
@@ -23,35 +23,23 @@ import {
   parse,
   printSchema,
   validate,
-} from 'graphql';
-import { getAutocompleteSuggestions, Position } from 'graphql-language-service';
-import type * as Monaco from 'monaco-editor';
+} from "graphql";
+import { tokenize } from "@lablup/ui-common/CodeBlock";
+import { graphql } from "@lablup/ui-common/CodeBlock/languages/graphql";
+import { CodeEditor } from "@lablup/ui-common/lab";
 import {
   type ReactNode,
   type RefObject,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
-} from 'react';
-import { flushSync } from 'react-dom';
-import { createRoot, type Root } from 'react-dom/client';
-
-type MonacoApi = typeof Monaco;
+} from "react";
+import { flushSync } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
 
 declare global {
-  var monaco: MonacoApi | undefined;
-  var require: {
-    config(config: unknown): void;
-    reset?(): void;
-    (
-      deps: string[],
-      onLoad: (api: MonacoApi) => void,
-      onError: (e: unknown) => void,
-    ): void;
-  };
   var backendaiclient:
     | {
         ready?: boolean;
@@ -68,74 +56,15 @@ declare global {
     | undefined;
 }
 
-const MONACO_VS = '/resources/monaco/vs';
-const MARKER_OWNER = 'bai-graphql-devtools';
-const EXISTING_LOADER_WAIT_MS = 5000;
-
-let monacoPromise: Promise<MonacoApi> | undefined;
-
-function loadMonaco(): Promise<MonacoApi> {
-  monacoPromise ??= new Promise<MonacoApi>((resolve, reject) => {
-    if (globalThis.monaco?.editor) {
-      resolve(globalThis.monaco);
-      return;
-    }
-    const start = () => {
-      globalThis.require.config({ paths: { vs: MONACO_VS } });
-      globalThis.require(['vs/editor/editor.main'], resolve, () => {
-        globalThis.require.reset?.();
-        reject(new Error('could not load the editor bundle'));
-      });
-    };
-    const src = `${MONACO_VS}/loader.js`;
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing && typeof globalThis.require === 'function') {
-      start();
-      return;
-    }
-    const script = existing ?? document.createElement('script');
-    let isSettled = false;
-    const fail = () => {
-      if (isSettled) return;
-      isSettled = true;
-      clearTimeout(existingTimer);
-      if (!existing) script.remove();
-      reject(new Error(`could not load ${src}`));
-    };
-    const existingTimer = existing
-      ? setTimeout(fail, EXISTING_LOADER_WAIT_MS)
-      : undefined;
-    script.addEventListener(
-      'load',
-      () => {
-        if (isSettled) return;
-        if (typeof globalThis.require === 'function') {
-          isSettled = true;
-          clearTimeout(existingTimer);
-          start();
-        } else {
-          fail();
-        }
-      },
-      { once: true },
-    );
-    script.addEventListener('error', fail, { once: true });
-    if (!existing) {
-      (script as HTMLScriptElement).src = src;
-      document.body.append(script);
-    }
-  }).catch((error: unknown) => {
-    monacoPromise = undefined;
-    throw error;
-  });
-  return monacoPromise;
-}
+// GraphQL is a language value, not a built-in name, so it goes through the
+// `tokenizer` prop. One function: CodeEditor re-highlights when it changes.
+const tokenizeGraphQL = (code: string) => tokenize(code, graphql);
 
 let schemaPromise: Promise<GraphQLSchema> | undefined;
 let schemaScrollTop = 0;
 
 function loadSchema(): Promise<GraphQLSchema> {
-  schemaPromise ??= fetch('/__graphql-devtools/schema.graphql')
+  schemaPromise ??= fetch("/__graphql-devtools/schema.graphql")
     .then((response) => {
       if (!response.ok) {
         throw new Error(
@@ -164,13 +93,8 @@ function loadSchema(): Promise<GraphQLSchema> {
   return schemaPromise;
 }
 
-function markersFor(
-  monaco: MonacoApi,
-  model: Monaco.editor.ITextModel,
-  schema: GraphQLSchema,
-): Monaco.editor.IMarkerData[] {
-  const text = model.getValue();
-  if (!text.trim()) return [];
+/** `line:column message` for each way `text` breaks the schema. */
+function schemaErrors(text: string, schema: GraphQLSchema): string[] {
   let errors: readonly GraphQLError[];
   try {
     errors = validate(schema, parse(text));
@@ -178,171 +102,80 @@ function markersFor(
     errors = [error as GraphQLError];
   }
   return errors.map((error) => {
-    const node = error.nodes?.[0];
     const location = error.locations?.[0];
-    const start = node?.loc
-      ? model.getPositionAt(node.loc.start)
-      : { lineNumber: location?.line ?? 1, column: location?.column ?? 1 };
-    const end = node?.loc
-      ? model.getPositionAt(node.loc.end)
-      : { lineNumber: start.lineNumber, column: start.column + 1 };
-    return {
-      severity: monaco.MarkerSeverity.Error,
-      message: error.message,
-      startLineNumber: start.lineNumber,
-      startColumn: start.column,
-      endLineNumber: end.lineNumber,
-      endColumn: end.column,
-    };
+    return location
+      ? `${location.line}:${location.column} ${error.message}`
+      : error.message;
   });
-}
-
-function attachGraphQL(
-  monaco: MonacoApi,
-  editor: Monaco.editor.IStandaloneCodeEditor,
-  schema: GraphQLSchema,
-): Monaco.IDisposable[] {
-  const refreshMarkers = () => {
-    const model = editor.getModel();
-    if (model) {
-      monaco.editor.setModelMarkers(
-        model,
-        MARKER_OWNER,
-        markersFor(monaco, model, schema),
-      );
-    }
-  };
-  refreshMarkers();
-  return [
-    editor.onDidChangeModelContent(refreshMarkers),
-    monaco.languages.registerCompletionItemProvider('graphql', {
-      triggerCharacters: ['{', ' ', '(', ':', '$', '@', '.'],
-      provideCompletionItems: (model, position) => {
-        if (model !== editor.getModel()) return { suggestions: [] };
-        const word = model.getWordUntilPosition(position);
-        const range = {
-          startLineNumber: position.lineNumber,
-          endLineNumber: position.lineNumber,
-          startColumn: word.startColumn,
-          endColumn: word.endColumn,
-        };
-        const variableRange =
-          model.getLineContent(position.lineNumber)[word.startColumn - 2] ===
-          '$'
-            ? { ...range, startColumn: word.startColumn - 1 }
-            : range;
-        return {
-          suggestions: getAutocompleteSuggestions(
-            schema,
-            model.getValue(),
-            new Position(position.lineNumber - 1, position.column - 1),
-          ).map((item) => ({
-            label: item.label,
-            kind: monaco.languages.CompletionItemKind.Field,
-            detail: item.detail,
-            documentation: item.documentation,
-            insertText: item.label,
-            range: item.label.startsWith('$') ? variableRange : range,
-          })),
-        };
-      },
-    }),
-  ];
 }
 
 function operationLabel(operation: OperationDefinitionNode) {
   const [first] = operation.selectionSet.selections;
-  const rootField = 'name' in first ? first.name.value : undefined;
+  const rootField = "name" in first ? first.name.value : undefined;
   return [operation.operation, operation.name?.value ?? rootField]
     .filter(Boolean)
-    .join(' ');
+    .join(" ");
 }
 
-function replaceText(
-  editor: Monaco.editor.IStandaloneCodeEditor | null,
-  text: string,
-) {
-  const model = editor?.getModel();
-  if (model) {
-    editor?.pushUndoStop();
-    editor?.executeEdits(MARKER_OWNER, [
-      { range: model.getFullModelRange(), text },
-    ]);
-    editor?.pushUndoStop();
-  }
-}
+const textboxOf = (root: HTMLElement | null) =>
+  root?.querySelector<HTMLElement>('[role="textbox"]');
+
+// CodeEditor's scroll container is the root's only child.
+const scrollerOf = (root: HTMLElement | null) => root?.firstElementChild;
 
 interface EditorProps {
-  kind: 'query' | 'variables' | 'result' | 'schema';
+  kind: "query" | "variables" | "result" | "schema";
   value: string;
-  editorRef: RefObject<Monaco.editor.IStandaloneCodeEditor | null>;
+  editorRef?: RefObject<HTMLDivElement | null>;
   onChange?: (value: string) => void;
 }
 
+const EDITOR_LABEL: Record<EditorProps["kind"], string> = {
+  query: "Query",
+  variables: "Variables",
+  result: "Result",
+  schema: "Schema",
+};
+
+const noop = () => undefined;
+
 const Editor = ({ kind, value, editorRef, onChange }: EditorProps) => {
-  'use memo';
-  const hostRef = useRef<HTMLDivElement>(null);
+  "use memo";
+  const ownRef = useRef<HTMLDivElement>(null);
+  const rootRef = editorRef ?? ownRef;
+  const isGraphQL = kind === "query" || kind === "schema";
 
-  const createEditor = useEffectEvent((monaco: MonacoApi) => {
-    const editor = monaco.editor.create(hostRef.current!, {
-      value,
-      language: kind === 'query' || kind === 'schema' ? 'graphql' : 'json',
-      theme: document.body.classList.contains('dark-theme') ? 'vs-dark' : 'vs',
-      readOnly: kind === 'result' || kind === 'schema',
-      automaticLayout: true,
-      fixedOverflowWidgets: true,
-      minimap: { enabled: false },
-      scrollBeyondLastLine: false,
-    });
-    editor.onDidChangeModelContent(() => onChange?.(editor.getValue()));
-    if (kind === 'schema') editor.setScrollTop(schemaScrollTop);
-    if (kind === 'query' || kind === 'schema') editor.focus();
-    return editor;
-  });
-
-  useEffect(() => {
-    let isDisposed = false;
-    const disposables: Monaco.IDisposable[] = [];
-    void loadMonaco().then(
-      (monaco) => {
-        if (isDisposed) return;
-        const editor = createEditor(monaco);
-        editorRef.current = editor;
-        disposables.push(editor);
-        if (kind !== 'query') return;
-        void loadSchema().then(
-          (schema) => {
-            if (!isDisposed)
-              disposables.push(...attachGraphQL(monaco, editor, schema));
-          },
-          () => undefined,
-        );
-      },
-      () => undefined,
-    );
+  useLayoutEffect(() => {
+    if (kind !== "schema") return;
+    const scroller = scrollerOf(rootRef.current);
+    if (scroller) scroller.scrollTop = schemaScrollTop;
     return () => {
-      isDisposed = true;
-      if (kind === 'schema' && editorRef.current) {
-        schemaScrollTop = editorRef.current.getScrollTop();
-      }
-      editorRef.current = null;
-      disposables.forEach((disposable) => disposable.dispose());
+      schemaScrollTop = scroller?.scrollTop ?? 0;
     };
-  }, [kind, editorRef]);
+  }, [kind, rootRef]);
 
   useEffect(() => {
-    if (kind === 'result') editorRef.current?.setValue(value);
-  }, [kind, value, editorRef]);
+    if (isGraphQL) textboxOf(rootRef.current)?.focus();
+  }, [isGraphQL, rootRef]);
 
   return (
-    <div
-      ref={hostRef}
+    <CodeEditor
+      ref={rootRef}
       className={
-        kind === 'variables'
-          ? 'bai-gql-devtools__editor bai-gql-devtools__editor--variables'
-          : 'bai-gql-devtools__editor'
+        kind === "variables"
+          ? "bai-gql-devtools__editor bai-gql-devtools__editor--variables"
+          : "bai-gql-devtools__editor"
       }
       data-testid={`gql-devtools-${kind}`}
+      label={EDITOR_LABEL[kind]}
+      value={value}
+      onChange={onChange ?? noop}
+      language={isGraphQL ? "graphql" : "json"}
+      tokenizer={isGraphQL ? tokenizeGraphQL : undefined}
+      isReadOnly={kind === "result" || kind === "schema"}
+      // The schema is tens of thousands of lines; the gutter renders one
+      // element per line.
+      hasLineNumbers={kind !== "schema"}
     />
   );
 };
@@ -359,10 +192,10 @@ function summary(entry: LogEntry) {
     entry.size !== undefined && formatSize(entry.size),
   ]
     .filter((part) => part !== false && part !== undefined)
-    .join(' · ');
+    .join(" · ");
 }
 
-type ViewerLanguage = 'graphql' | 'json' | 'plaintext';
+type ViewerLanguage = "graphql" | "json" | "plaintext";
 
 interface ViewerProps {
   language: ViewerLanguage;
@@ -372,73 +205,41 @@ interface ViewerProps {
 }
 
 const Viewer = ({ language, value, isSmall, testId }: ViewerProps) => {
-  'use memo';
-  const hostRef = useRef<HTMLDivElement>(null);
-  const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor>(null);
-  const [isFailed, setIsFailed] = useState(false);
-  const className = isSmall
-    ? 'bai-gql-devtools__editor bai-gql-devtools__editor--variables'
-    : 'bai-gql-devtools__editor';
-
-  const createViewer = useEffectEvent((monaco: MonacoApi) =>
-    monaco.editor.create(hostRef.current!, {
-      value,
-      language,
-      theme: document.body.classList.contains('dark-theme') ? 'vs-dark' : 'vs',
-      readOnly: true,
-      domReadOnly: true,
-      automaticLayout: true,
-      fixedOverflowWidgets: true,
-      minimap: { enabled: false },
-      scrollBeyondLastLine: false,
-    }),
-  );
-
-  useEffect(() => {
-    let isDisposed = false;
-    void loadMonaco().then(
-      (monaco) => {
-        if (!isDisposed) editorRef.current = createViewer(monaco);
-      },
-      () => setIsFailed(true),
-    );
-    return () => {
-      isDisposed = true;
-      editorRef.current?.dispose();
-      editorRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    const editor = editorRef.current;
-    if (editor && editor.getValue() !== value) editor.setValue(value);
-  }, [value]);
-
-  return isFailed ? (
-    <pre className={`${className} bai-gql-devtools__code`} data-testid={testId}>
-      {value || '(empty)'}
-    </pre>
-  ) : (
-    <div ref={hostRef} className={className} data-testid={testId} />
+  "use memo";
+  return (
+    <CodeEditor
+      className={
+        isSmall
+          ? "bai-gql-devtools__editor bai-gql-devtools__editor--variables"
+          : "bai-gql-devtools__editor"
+      }
+      data-testid={testId}
+      label={testId}
+      value={value}
+      onChange={noop}
+      language={language}
+      tokenizer={language === "graphql" ? tokenizeGraphQL : undefined}
+      isReadOnly
+      hasLineNumbers
+    />
   );
 };
 
-// GraphQL errors come from the capture-time flag, since the stored response may be cut.
 function statusTone(entry: LogEntry) {
   const is2xx =
     entry.status !== undefined && entry.status >= 200 && entry.status < 300;
-  if (is2xx && entry.hasGraphQLErrors) return 'warning';
-  if (entry.state === 'error' || entry.state === 'interrupted') return 'error';
+  if (is2xx && entry.hasGraphQLErrors) return "warning";
+  if (entry.state === "error" || entry.state === "interrupted") return "error";
   if (entry.status === undefined) return undefined;
-  if (entry.status >= 400) return 'error';
-  return is2xx ? 'success' : undefined;
+  if (entry.status >= 400) return "error";
+  return is2xx ? "success" : undefined;
 }
 
 function statusText(entry: LogEntry) {
   if (entry.status === undefined) return entry.state;
-  if (statusTone(entry) === 'warning')
+  if (statusTone(entry) === "warning")
     return `${entry.status} · GraphQL errors`;
-  return entry.state === 'ok'
+  return entry.state === "ok"
     ? String(entry.status)
     : `${entry.status} · ${entry.state}`;
 }
@@ -448,8 +249,8 @@ function responseView(entry: LogEntry): {
   text: string;
 } {
   return parseJson(entry.response) === undefined
-    ? { language: 'plaintext', text: entry.response }
-    : { language: 'json', text: printJson(entry.response) };
+    ? { language: "plaintext", text: entry.response }
+    : { language: "json", text: printJson(entry.response) };
 }
 
 const HeaderRows = ({
@@ -483,17 +284,17 @@ const HeaderRows = ({
 const CopyButton = ({
   text,
   testId,
-  label = 'Copy',
+  label = "Copy",
 }: {
   text: string;
   testId: string;
   label?: string;
 }) => {
-  'use memo';
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  "use memo";
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
-    if (state === 'idle') return;
-    const timer = setTimeout(() => setState('idle'), 1500);
+    if (state === "idle") return;
+    const timer = setTimeout(() => setState("idle"), 1500);
     return () => clearTimeout(timer);
   }, [state]);
   return (
@@ -505,18 +306,18 @@ const CopyButton = ({
         // `navigator.clipboard` is undefined outside a secure context.
         try {
           navigator.clipboard.writeText(text).then(
-            () => setState('copied'),
-            () => setState('failed'),
+            () => setState("copied"),
+            () => setState("failed"),
           );
         } catch {
-          setState('failed');
+          setState("failed");
         }
       }}
     >
-      {state === 'copied'
-        ? 'Copied'
-        : state === 'failed'
-          ? 'Copy failed'
+      {state === "copied"
+        ? "Copied"
+        : state === "failed"
+          ? "Copy failed"
           : label}
     </button>
   );
@@ -552,10 +353,10 @@ const requestBodyText = (entry: LogEntry) =>
 
 const headersText = (title: string, list: [string, string][]) =>
   [`# ${title}`, ...list.map(([name, value]) => `${name}: ${value}`)].join(
-    '\n',
+    "\n",
   );
 
-const DETAIL_TABS = ['Request', 'Response', 'Headers'] as const;
+const DETAIL_TABS = ["Request", "Response", "Headers"] as const;
 
 interface EntryDetailProps {
   entry: LogEntry;
@@ -564,10 +365,10 @@ interface EntryDetailProps {
 }
 
 const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
-  'use memo';
-  const [tab, setTab] = useState<(typeof DETAIL_TABS)[number]>('Request');
-  const [type, ...rest] = entry.label.split(' ');
-  const isTyped = ['query', 'mutation', 'subscription'].includes(type);
+  "use memo";
+  const [tab, setTab] = useState<(typeof DETAIL_TABS)[number]>("Request");
+  const [type, ...rest] = entry.label.split(" ");
+  const isTyped = ["query", "mutation", "subscription"].includes(type);
   const tone = statusTone(entry);
   const response = responseView(entry);
   return (
@@ -581,7 +382,7 @@ const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
           </span>
           {isTyped && <span className="bai-gql-devtools__muted">{type}</span>}
           <span className="bai-gql-devtools__entry-label">
-            {isTyped ? rest.join(' ') : entry.label}
+            {isTyped ? rest.join(" ") : entry.label}
           </span>
           <span className="bai-gql-devtools__muted">#{entry.id}</span>
         </span>
@@ -602,7 +403,7 @@ const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
           className={
             tone
               ? `bai-gql-devtools__status bai-gql-devtools__status--${tone}`
-              : 'bai-gql-devtools__status'
+              : "bai-gql-devtools__status"
           }
           data-tone={tone}
         >
@@ -631,7 +432,7 @@ const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
         ))}
       </div>
       <div role="tabpanel" className="bai-gql-devtools__tabpanel">
-        {tab === 'Request' && (
+        {tab === "Request" && (
           <>
             <SectionBar
               title="Query"
@@ -664,7 +465,7 @@ const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
             />
           </>
         )}
-        {tab === 'Response' && (
+        {tab === "Response" && (
           <>
             <SectionBar
               title="Body"
@@ -679,14 +480,14 @@ const EntryDetail = ({ entry, isRunning, onOpen }: EntryDetailProps) => {
             />
           </>
         )}
-        {tab === 'Headers' && (
+        {tab === "Headers" && (
           <>
             <SectionBar
               title="Headers"
               text={[
-                headersText('Request', entry.requestHeaders),
-                headersText('Response', entry.responseHeaders),
-              ].join('\n\n')}
+                headersText("Request", entry.requestHeaders),
+                headersText("Response", entry.responseHeaders),
+              ].join("\n\n")}
               testId="gql-devtools-copy-headers"
             />
             <div className="bai-gql-devtools__headers">
@@ -711,30 +512,31 @@ interface PanelProps {
 }
 
 const Panel = ({ isOpen, width, onClose }: PanelProps) => {
-  'use memo';
+  "use memo";
   const dragRef = useRef<{ x: number; width: number } | null>(null);
-  const [query, setQuery] = useState('');
-  const [variables, setVariables] = useState('');
-  const [result, setResult] = useState('');
+  const [query, setQuery] = useState("");
+  const [variables, setVariables] = useState("");
+  const [result, setResult] = useState("");
   const [allowMutations, setAllowMutations] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const entries = useSyncExternalStore(subscribe, getEntries);
   const isPreserved = useSyncExternalStore(subscribe, getIsPreserved);
-  const [filter, setFilter] = useState<'All' | Source>('All');
-  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<"All" | Source>("All");
+  const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [tab, setTab] = useState<'query' | 'detail' | 'schema'>('query');
+  const [tab, setTab] = useState<"query" | "detail" | "schema">("query");
   const [schemaText, setSchemaText] = useState<string | null>(null);
-  const [monacoError, setMonacoError] = useState<string | null>(null);
   const [schemaError, setSchemaError] = useState<string | null>(null);
-  const queryEditorRef = useRef<Monaco.editor.IStandaloneCodeEditor>(null);
-  const variablesEditorRef = useRef<Monaco.editor.IStandaloneCodeEditor>(null);
-  const resultEditorRef = useRef<Monaco.editor.IStandaloneCodeEditor>(null);
-  const schemaEditorRef = useRef<Monaco.editor.IStandaloneCodeEditor>(null);
+  const queryEditorRef = useRef<HTMLDivElement>(null);
+  const schemaEditorRef = useRef<HTMLDivElement>(null);
+  // The query whose schema errors were last reported: running it again sends it.
+  const reportedQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (tab !== 'detail') {
-      (tab === 'schema' ? schemaEditorRef : queryEditorRef).current?.focus();
+    if (tab !== "detail") {
+      textboxOf(
+        (tab === "schema" ? schemaEditorRef : queryEditorRef).current,
+      )?.focus();
     }
   }, [tab]);
 
@@ -746,36 +548,27 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
   useEffect(() => {
     if (!isOpen) return;
     dragRef.current = null;
-    setMonacoError(null);
     setSchemaError(null);
-    void loadMonaco().then(
-      () => loadSchema().catch(showSchemaError),
-      (error: unknown) =>
-        setMonacoError(
-          `Monaco editor not loaded: ${(error as Error).message} (reopen the panel to retry)`,
-        ),
-    );
+    void loadSchema().catch(showSchemaError);
   }, [isOpen]);
 
   const openSchema = () => {
-    setTab('schema');
-    if (tab === 'schema' || schemaText !== null) return;
+    setTab("schema");
+    if (tab === "schema" || schemaText !== null) return;
     void loadSchema()
       .then((schema) => {
         setSchemaText(printSchema(schema));
       })
       .catch((error: unknown) => {
-        setTab('query');
+        setTab("query");
         showSchemaError(error);
       });
   };
 
   const fillEditors = (nextQuery: string, nextVariables: string) => {
-    setTab('query');
+    setTab("query");
     setQuery(nextQuery);
     setVariables(nextVariables);
-    replaceText(queryEditorRef.current, nextQuery);
-    replaceText(variablesEditorRef.current, nextVariables);
   };
 
   const openInEditor = (entry: LogEntry) => {
@@ -785,15 +578,15 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
   };
 
   const startNew = () => {
-    fillEditors('', '');
-    setResult('');
+    fillEditors("", "");
+    setResult("");
   };
 
   // The store keeps newest first; the list shows oldest first, like the Network tab.
   const visibleEntries = entries
     .filter(
       (entry) =>
-        (filter === 'All' || entry.source === filter) &&
+        (filter === "All" || entry.source === filter) &&
         entry.label.toLowerCase().includes(search.trim().toLowerCase()),
     )
     .reverse();
@@ -810,10 +603,10 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
     if (isRunning) return;
     const time = Date.now();
     const startedAt = performance.now();
-    const sentQuery = queryEditorRef.current?.getValue() ?? query;
-    const sentVariables = variablesEditorRef.current?.getValue() ?? variables;
+    const sentQuery = query;
+    const sentVariables = variables;
     const record = (
-      state: LogEntry['state'],
+      state: LogEntry["state"],
       label: string,
       text: string,
       details: Partial<NewEntry> = {},
@@ -821,7 +614,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       setResult(text);
       setSelectedId(
         addEntry({
-          source: 'Panel',
+          source: "Panel",
           label,
           time,
           state,
@@ -839,8 +632,8 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       ast = parse(sentQuery);
     } catch (error) {
       record(
-        'not sent',
-        'syntax error',
+        "not sent",
+        "syntax error",
         `Not sent: ${(error as GraphQLError).message}`,
       );
       return;
@@ -850,20 +643,35 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
     );
     if (operations.length !== 1) {
       record(
-        'not sent',
+        "not sent",
         `${operations.length} operations`,
         `Not sent: expected exactly one operation, found ${operations.length}.`,
       );
       return;
     }
     const label = operationLabel(operations[0]);
-    if (operations[0].operation === 'subscription') {
-      record('not sent', label, 'Not sent: subscriptions are not supported.');
+    // The checkout's schema can differ from the manager's, so schema errors
+    // hold a query back once only.
+    if (reportedQueryRef.current !== sentQuery) {
+      const schema = await loadSchema().catch(() => null);
+      const errors = schema ? schemaErrors(sentQuery, schema) : [];
+      if (errors.length > 0) {
+        reportedQueryRef.current = sentQuery;
+        record(
+          "not sent",
+          label,
+          `Not sent: the query does not match the schema. Run again to send it anyway.\n${errors.join("\n")}`,
+        );
+        return;
+      }
+    }
+    if (operations[0].operation === "subscription") {
+      record("not sent", label, "Not sent: subscriptions are not supported.");
       return;
     }
-    if (operations[0].operation === 'mutation' && !allowMutations) {
+    if (operations[0].operation === "mutation" && !allowMutations) {
       record(
-        'not sent',
+        "not sent",
         label,
         'Not sent: turn on "Allow mutations" to run a mutation.',
       );
@@ -874,23 +682,23 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       parsedVariables = sentVariables.trim() ? JSON.parse(sentVariables) : {};
     } catch (error) {
       record(
-        'not sent',
+        "not sent",
         label,
         `Not sent: invalid variables JSON. ${(error as Error).message}`,
       );
       return;
     }
     if (
-      typeof parsedVariables !== 'object' ||
+      typeof parsedVariables !== "object" ||
       parsedVariables === null ||
       Array.isArray(parsedVariables)
     ) {
-      record('not sent', label, 'Not sent: variables must be a JSON object.');
+      record("not sent", label, "Not sent: variables must be a JSON object.");
       return;
     }
     const client = globalThis.backendaiclient;
     if (!client?.ready) {
-      record('not sent', label, 'Not sent: log in to the WebUI first.');
+      record("not sent", label, "Not sent: log in to the WebUI first.");
       return;
     }
     const isCompatibleWith = (version: string) =>
@@ -907,7 +715,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       );
     } catch (error) {
       record(
-        'not sent',
+        "not sent",
         label,
         `Not sent: could not apply client directives. ${(error as Error).message}`,
       );
@@ -915,7 +723,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
     }
     setIsRunning(true);
     try {
-      const request = client.newSignedRequest('POST', '/admin/gql', {
+      const request = client.newSignedRequest("POST", "/admin/gql", {
         query: transformedQuery,
         // The directives read plain values; the body keeps big integers as written.
         variables: sentVariables.trim()
@@ -924,9 +732,9 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       });
       const response = await panelFetch(request.uri, {
         ...request,
-        ...(client._config.connectionMode === 'SESSION' && {
-          credentials: 'include',
-          mode: 'cors',
+        ...(client._config.connectionMode === "SESSION" && {
+          credentials: "include",
+          mode: "cors",
         }),
         signal: AbortSignal.timeout(client.requestTimeout),
       });
@@ -942,7 +750,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
         responseHeaders: [...response.headers.entries()],
       };
       record(
-        !response.ok || hasErrors ? 'error' : 'ok',
+        !response.ok || hasErrors ? "error" : "ok",
         label,
         response.ok
           ? printed
@@ -953,10 +761,10 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       const detail =
         error instanceof Error
           ? `${error.name}: ${error.message}`
-          : typeof error === 'string'
+          : typeof error === "string"
             ? error
-            : 'unknown error';
-      record('error', label, `Request failed: ${detail}`, {
+            : "unknown error";
+      record("error", label, `Request failed: ${detail}`, {
         duration: Math.round(performance.now() - startedAt),
       });
     }
@@ -972,10 +780,10 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
       data-testid="gql-devtools"
       style={{ width: width ?? undefined }}
       onKeyDownCapture={(event) => {
-        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
           event.preventDefault();
           event.stopPropagation();
-          if (tab === 'query' && !event.repeat) void run();
+          if (tab === "query" && !event.repeat) void run();
         }
       }}
     >
@@ -1019,17 +827,10 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
           Close
         </button>
       </div>
-      {[monacoError, schemaError].map(
-        (message) =>
-          message && (
-            <span
-              key={message}
-              role="alert"
-              className="bai-gql-devtools__label"
-            >
-              {message}
-            </span>
-          ),
+      {schemaError && (
+        <span role="alert" className="bai-gql-devtools__label">
+          {schemaError}
+        </span>
       )}
       <div className="bai-gql-devtools__body">
         <div className="bai-gql-devtools__history">
@@ -1063,7 +864,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
             role="group"
             aria-label="Source"
           >
-            {(['All', 'App', 'Panel'] as const).map((value) => (
+            {(["All", "App", "Panel"] as const).map((value) => (
               <button
                 key={value}
                 type="button"
@@ -1102,7 +903,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
                   aria-current={entry.id === selectedId}
                   onClick={() => {
                     setSelectedId(entry.id);
-                    setTab('detail');
+                    setTab("detail");
                   }}
                   onDoubleClick={() => openInEditor(entry)}
                 >
@@ -1129,8 +930,8 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
               type="button"
               role="tab"
               className="bai-gql-devtools__tab"
-              aria-selected={tab === 'query'}
-              onClick={() => setTab('query')}
+              aria-selected={tab === "query"}
+              onClick={() => setTab("query")}
             >
               Query
             </button>
@@ -1138,8 +939,8 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
               type="button"
               role="tab"
               className="bai-gql-devtools__tab"
-              aria-selected={tab === 'detail'}
-              onClick={() => setTab('detail')}
+              aria-selected={tab === "detail"}
+              onClick={() => setTab("detail")}
             >
               Detail
             </button>
@@ -1147,7 +948,7 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
               type="button"
               role="tab"
               className="bai-gql-devtools__tab"
-              aria-selected={tab === 'schema'}
+              aria-selected={tab === "schema"}
               onClick={openSchema}
             >
               Schema
@@ -1156,9 +957,9 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
           <div
             role="tabpanel"
             className={
-              tab === 'query'
-                ? 'bai-gql-devtools__tabpanel'
-                : 'bai-gql-devtools__tabpanel bai-gql-devtools__tabpanel--hidden'
+              tab === "query"
+                ? "bai-gql-devtools__tabpanel"
+                : "bai-gql-devtools__tabpanel bai-gql-devtools__tabpanel--hidden"
             }
           >
             <div className="bai-gql-devtools__toolbar">
@@ -1182,7 +983,6 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
             <Editor
               kind="variables"
               value={variables}
-              editorRef={variablesEditorRef}
               onChange={setVariables}
             />
             <div className="bai-gql-devtools__toolbar">
@@ -1205,9 +1005,9 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
               </label>
             </div>
             <span className="bai-gql-devtools__label">Result</span>
-            <Editor kind="result" value={result} editorRef={resultEditorRef} />
+            <Editor kind="result" value={result} />
           </div>
-          {tab === 'detail' && (
+          {tab === "detail" && (
             <div role="tabpanel" className="bai-gql-devtools__tabpanel">
               {selected ? (
                 <EntryDetail
@@ -1222,13 +1022,13 @@ const Panel = ({ isOpen, width, onClose }: PanelProps) => {
               )}
             </div>
           )}
-          {(tab === 'schema' || schemaText !== null) && (
+          {(tab === "schema" || schemaText !== null) && (
             <div
               role="tabpanel"
               className={
-                tab === 'schema'
-                  ? 'bai-gql-devtools__tabpanel'
-                  : 'bai-gql-devtools__tabpanel bai-gql-devtools__tabpanel--hidden'
+                tab === "schema"
+                  ? "bai-gql-devtools__tabpanel"
+                  : "bai-gql-devtools__tabpanel bai-gql-devtools__tabpanel--hidden"
               }
             >
               {schemaText === null ? (
@@ -1262,8 +1062,8 @@ function setPanelWidth(width: number | null) {
 
 export function togglePanel() {
   if (!mounted) {
-    const container = document.createElement('div');
-    container.id = 'bai-graphql-devtools-root';
+    const container = document.createElement("div");
+    container.id = "bai-graphql-devtools-root";
     mounted = { root: createRoot(container), container };
     document.body.append(container);
   }

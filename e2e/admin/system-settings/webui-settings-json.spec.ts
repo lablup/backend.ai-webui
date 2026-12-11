@@ -35,32 +35,26 @@ function watchSettingsWrites(page: Page): Array<string> {
   return writes;
 }
 
-/** Opens the JSON Config dialog and waits for the Monaco editor to load. */
+const jsonEditor = (page: Page) =>
+  jsonConfigDialog(page).locator('.bai-code-editor [role="textbox"]');
+
+/** Opens the JSON Config dialog and waits for the editor to show the document. */
 async function openJsonConfig(page: Page) {
   await jsonConfigButton(page).click();
   const dialog = jsonConfigDialog(page);
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.monaco-editor')).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(jsonEditor(page)).toBeVisible();
   await expect.poll(() => readEditorText(page)).not.toBe('');
   return dialog;
 }
 
-/** The text of the dialog's JSON editor (the only Monaco model on the page). */
 async function readEditorText(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const models = (globalThis as any).monaco?.editor?.getModels() ?? [];
-    return models.length > 0 ? models[models.length - 1].getValue() : '';
-  });
+  return (await jsonEditor(page).textContent()) ?? '';
 }
 
-/** Replaces the editor text through Monaco, so the editor's onChange fires. */
+/** `fill` dispatches an input event, so the editor's onChange fires. */
 async function writeEditorText(page: Page, text: string) {
-  await page.evaluate((value) => {
-    const models = (globalThis as any).monaco.editor.getModels();
-    models[models.length - 1].setValue(value);
-  }, text);
+  await jsonEditor(page).fill(text);
 }
 
 test.describe(
