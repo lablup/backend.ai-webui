@@ -46,7 +46,7 @@ const detailHeading = (screen: Screen, name: string) =>
 const listRow = (screen: Screen, name: string) =>
   screen.getByRole("row", new RegExp(escapeRegExp(name)));
 const statusTab = (screen: Screen, label: string) =>
-  screen.getByRole("radio", new RegExp(`^${label}\\b`));
+  screen.getByRole("radio", label);
 // The revision card's tab bar is a `nav` of plain buttons, not role="tab".
 const revisionTab = (screen: Screen, label: string) =>
   screen.getByRole("navigation", "Tabs").getByRole("button", label);
@@ -624,8 +624,8 @@ test(
     await expect(dialog.getByRole("button", /^Resource Presets/)).toBeVisible({
       timeout: 20_000,
     });
-    await expect(dialog.getByRole("radio", /Multi Node/)).toBeChecked();
-    await expect(dialog.getByRole("radio", /Single Node/)).toBeVisible();
+    await expect(dialog.getByRole("radio", "Multi Node")).toBeChecked();
+    await expect(dialog.getByRole("radio", "Single Node")).toBeVisible();
     await expect(
       dialog.getByRole("checkbox", "Apply immediately after adding"),
     ).toBeChecked();

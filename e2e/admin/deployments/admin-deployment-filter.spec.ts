@@ -175,9 +175,8 @@ test.describe(
         await createDeploymentShell(page, deploymentName);
         await pauseDeploymentFromDetailPage(page);
 
-        // A tab's accessible name carries its help tooltip after the label.
         const statusTab = (label: 'Serving' | 'Paused' | 'Terminated') =>
-          page.getByRole('radio', { name: new RegExp(`^${label}\\b`) });
+          page.getByRole('radio', { name: label, exact: true });
         const row = page.getByRole('row', {
           name: new RegExp(escapeForRegExp(deploymentName)),
         });

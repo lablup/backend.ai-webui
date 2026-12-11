@@ -137,7 +137,13 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
                 <BAIIconWithTooltip
                   content={t('projectSelect.ProjectAdminBadge')}
                   focusable={false}
-                  icon={<ShieldUser />}
+                  // Labelled so the badge stays in the option's accessible name.
+                  icon={
+                    <ShieldUser
+                      role="img"
+                      aria-label={t('projectSelect.ProjectAdminBadge')}
+                    />
+                  }
                   // The icon's Text uses `--color-text-secondary`; follow the name's color instead.
                   style={
                     {

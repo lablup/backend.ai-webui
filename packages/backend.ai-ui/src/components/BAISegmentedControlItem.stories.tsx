@@ -1,4 +1,3 @@
-import BAIQuestionIconWithTooltip from './BAIQuestionIconWithTooltip';
 import BAISegmentedControl from './BAISegmentedControl';
 import BAISegmentedControlItem from './BAISegmentedControlItem';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -10,7 +9,7 @@ import { useState } from 'react';
  * `label` to a ReactNode and allows `isLabelHidden` only with a string label.
  *
  * Key features:
- * - Plain text, or a node label such as text plus a help tooltip
+ * - Plain text or a node label, with an optional `help` tooltip
  * - Icon-only segments that keep a string accessible name
  * - Every other prop passes through to ui-common's `SegmentedControlItem`
  *
@@ -87,12 +86,13 @@ export const Default: Story = {
   },
 };
 
-export const WithTooltipLabel: Story = {
-  name: 'NodeLabel',
+export const WithHelp: Story = {
+  name: 'Help',
   parameters: {
     docs: {
       description: {
-        story: 'A node label: text with a non-focusable help tooltip.',
+        story:
+          '`help` adds a hover tooltip after the label and describes the segment; the accessible name stays the label.',
       },
     },
   },
@@ -106,15 +106,8 @@ export const WithTooltipLabel: Story = {
       >
         <BAISegmentedControlItem
           value="single-node"
-          label={
-            <span>
-              Single node{' '}
-              <BAIQuestionIconWithTooltip
-                title="All containers on one agent."
-                focusable={false}
-              />
-            </span>
-          }
+          label="Single node"
+          help="All containers on one agent."
         />
         <BAISegmentedControlItem value="multi-node" label="Multi node" />
       </BAISegmentedControl>

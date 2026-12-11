@@ -54,12 +54,10 @@ import { Card } from '@lablup/ui-common/Card';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { VStack } from '@lablup/ui-common/Stack';
 import { useTheme } from '@lablup/ui-common/theme';
-import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
   BAIDynamicUnitInputNumberWithSlider,
   BAIFlex,
-  BAIQuestionIconWithTooltip,
   BAIProjectResourceGroupSelect,
   BAISegmentedControlItem,
   BAISelect,
@@ -172,11 +170,6 @@ interface ResourceAllocationFormItemsProps {
 // FR-3531: hug the content instead of stretching to the parent's width.
 const clusterModeSegmentedStyles = stylex.create({
   control: { alignSelf: 'flex-start' },
-  label: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: spacingVars['--spacing-1'],
-  },
 });
 
 /**
@@ -204,20 +197,11 @@ const ClusterModeSegmented: React.FC<{
       }}
     >
       {items.map((item) => (
-        // FR-3531: the help affordance is a small view that trails the label,
-        // not a leading `icon` — Astryx renders the `icon` slot first.
         <BAISegmentedControlItem
           key={item.value}
           value={item.value}
-          label={
-            <span {...stylex.props(clusterModeSegmentedStyles.label)}>
-              {item.label}
-              <BAIQuestionIconWithTooltip
-                title={item.tooltip}
-                focusable={false}
-              />
-            </span>
-          }
+          label={item.label}
+          help={item.tooltip}
         />
       ))}
     </BAISegmentedControl>

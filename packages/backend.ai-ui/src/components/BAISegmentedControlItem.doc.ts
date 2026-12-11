@@ -15,7 +15,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The option element inside an Astryx SegmentedControl. It wraps Astryx SegmentedControlItem for one reason: Astryx types label as a string but renders it straight through as children, so a ReactNode label works at runtime and only fails the type. This wrapper widens label to ReactNode, and allows isLabelHidden only with a string label, since a hidden label becomes the aria-label and a node would collapse into a broken one. It is the item webui uses for every segment (ADR 0014): plain text, a node label with a trailing help tooltip or a formatted value, or an icon-only segment with a hidden string label. Every other prop (value, icon, isDisabled, …) passes through to SegmentedControlItem unchanged.',
+      'The option element inside an Astryx SegmentedControl. It wraps Astryx SegmentedControlItem for one reason: Astryx types label as a string but renders it straight through as children, so a ReactNode label works at runtime and only fails the type. This wrapper widens label to ReactNode, and allows isLabelHidden only with a string label, since a hidden label becomes the aria-label and a node would collapse into a broken one. It also adds help: a trailing question icon with a hover tooltip whose text describes the segment (aria-describedby) and stays out of its accessible name. It is the item webui uses for every segment (ADR 0014): plain text, a label with help, a node label with a formatted value, or an icon-only segment with a hidden string label. Every other prop (value, icon, isDisabled, …) passes through to SegmentedControlItem unchanged.',
     bestPractices: [
       {
         guidance: true,
@@ -30,7 +30,12 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Mark decorative label extras non-focusable (for example BAIQuestionIconWithTooltip with focusable={false}) so tabbing still moves segment to segment.',
+          'Pass help text through help, so the segment is named by its label alone and described by the help text.',
+      },
+      {
+        guidance: false,
+        description:
+          'Put a help tooltip icon in label yourself; its text then reaches no assistive technology, or joins the segment name when it carries a label.',
       },
       {
         guidance: false,
@@ -53,6 +58,12 @@ export const docs = {
       description:
         'Hides the label visually and keeps it as the accessible name, for an icon-only segment. Only allowed with a string label.',
     },
+    {
+      name: 'help',
+      type: 'React.ReactNode',
+      description:
+        "Help text shown in a hover tooltip on a question icon after the label, and exposed as the segment's accessible description. Not allowed with isLabelHidden.",
+    },
   ],
   examples: [
     {
@@ -66,12 +77,8 @@ export const docs = {
     <BAISegmentedControlItem
       key={item.value}
       value={item.value}
-      label={
-        <span>
-          {item.label}
-          <BAIQuestionIconWithTooltip title={item.tooltip} focusable={false} />
-        </span>
-      }
+      label={item.label}
+      help={item.tooltip}
     />
   ))}
 </BAISegmentedControl>`,
