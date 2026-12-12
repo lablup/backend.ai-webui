@@ -11,6 +11,7 @@ import {
   allSettings,
   ambiguityNote,
   catalogAuthMessage,
+  catalogTokenHowTo,
   catalogTokenPage,
   compatReport,
   downWarning,
@@ -181,7 +182,7 @@ async function readCatalogBody(source) {
       new UserError(
         `Could not reach the catalog at ${source.url}: ${reason}. Is the dev VPN up?`,
       ),
-      { timedOut: error.name === "TimeoutError", reason },
+      { timedOut: error.name === "TimeoutError", unreachable: true, reason },
     );
   }
   if (response.status === 401 || response.status === 403) {
@@ -193,7 +194,7 @@ async function readCatalogBody(source) {
           token: token && { source: token.source },
         }),
       ),
-      { auth: true },
+      { auth: true, tokenSet: Boolean(token) },
     );
   }
   if (!response.ok) {
@@ -252,9 +253,11 @@ async function loadCatalog(source = catalogSource()) {
       let hint = fallbackHint;
       if (error.auth) hint = primaryHint;
       else if (fallbackError.auth) {
+        const state = error.unreachable ? "was unreachable" : "failed";
         hint = [
-          `The https board at ${source.url} was unreachable (${error.reason ?? primary}); ` +
+          `The https board at ${source.url} ${state} (${error.reason ?? primary}); ` +
             "a catalog token works only there, so retry once it answers.",
+          ...(fallbackError.tokenSet ? [] : [catalogTokenHowTo(source.url)]),
         ];
       }
       throw new UserError(
