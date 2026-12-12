@@ -4,7 +4,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPT = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -130,6 +130,7 @@ describe("dev-env CLI", () => {
         childEnv[key] === undefined ||
         key.startsWith("VITE_DEFAULT_") ||
         (key === "DEV_GW_CONFIG" && !("DEV_GW_CONFIG" in env)) ||
+        (key === "LABLUP_PR_BOARD_TOKEN" && !("LABLUP_PR_BOARD_TOKEN" in env)) ||
         (key === "WEBUI_DEV_ENV_CATALOG_URL" &&
           !("WEBUI_DEV_ENV_CATALOG_URL" in env))
       ) {
@@ -718,6 +719,173 @@ describe("dev-env CLI", () => {
       expect(result.stderr).toContain(
         `Could not reach the catalog at ${closed}`,
       );
+    });
+
+    describe("catalog token", () => {
+      const ENV_TOKEN = "prbcat_from-env";
+      const FILE_TOKEN = "prbcat_from-file";
+      let seen;
+
+      // Answers like the board: 401 without the expected token.
+      const board = (expected) => {
+        seen = [];
+        respond = (req, res) => {
+          seen.push(req.headers.authorization);
+          if (req.headers.authorization !== `Bearer ${expected}`) {
+            res.writeHead(401);
+            res.end("unauthorized");
+            return;
+          }
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify(catalogBody()));
+        };
+      };
+      const writeTokenFile = (content) => {
+        const dir = path.join(root, ".config", "lablup-pr-board");
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, "token"), content, { mode: 0o600 });
+      };
+      const noTokenIn = (result, ...tokens) => {
+        for (const token of tokens) {
+          expect(result.stdout).not.toContain(token);
+          expect(result.stderr).not.toContain(token);
+        }
+      };
+
+      it("sends LABLUP_PR_BOARD_TOKEN as a bearer token", async () => {
+        board(ENV_TOKEN);
+        const result = await run(["status"], {
+          ...viaUrl(url),
+          LABLUP_PR_BOARD_TOKEN: ` ${ENV_TOKEN}\n`,
+        });
+        expect(result.status).toBe(0);
+        expect(seen).toEqual([`Bearer ${ENV_TOKEN}`]);
+        noTokenIn(result, ENV_TOKEN);
+      });
+
+      it("reads the token file, trimmed, when the variable is unset", async () => {
+        board(FILE_TOKEN);
+        writeTokenFile(`${FILE_TOKEN}\n`);
+        const result = await run(["list"], viaUrl(url));
+        expect(result.status).toBe(0);
+        expect(seen).toEqual([`Bearer ${FILE_TOKEN}`]);
+        noTokenIn(result, FILE_TOKEN);
+      });
+
+      it("prefers the variable over the file", async () => {
+        board(ENV_TOKEN);
+        writeTokenFile(FILE_TOKEN);
+        const result = await run(["list"], {
+          ...viaUrl(url),
+          LABLUP_PR_BOARD_TOKEN: ENV_TOKEN,
+        });
+        expect(result.status).toBe(0);
+        expect(seen).toEqual([`Bearer ${ENV_TOKEN}`]);
+      });
+
+      it("sends no header without a token, and says where to get one on 401", async () => {
+        board(ENV_TOKEN);
+        const result = await run(["list"], viaUrl(url));
+        expect(result.status).toBe(1);
+        expect(seen).toEqual([undefined]);
+        expect(result.stderr).toContain(
+          `The catalog at ${url} answered HTTP 401: it needs a catalog token, and none is set.`,
+        );
+        expect(result.stderr).toContain(
+          `${new URL(url).origin}/auth/cli-token`,
+        );
+        expect(result.stderr).toContain(
+          "LABLUP_PR_BOARD_TOKEN or ~/.config/lablup-pr-board/token (chmod 600)",
+        );
+      });
+
+      it("says the token was rejected on 401, and refused on 403, without printing it", async () => {
+        board("prbcat_another");
+        const rejected = await run(["list"], {
+          ...viaUrl(url),
+          LABLUP_PR_BOARD_TOKEN: ENV_TOKEN,
+        });
+        expect(rejected.status).toBe(1);
+        expect(rejected.stderr).toContain(
+          "answered HTTP 401: it rejected the catalog token in LABLUP_PR_BOARD_TOKEN.",
+        );
+        expect(rejected.stderr).toContain(
+          `Get a new one (prbcat_…) at ${new URL(url).origin}/auth/cli-token`,
+        );
+        noTokenIn(rejected, ENV_TOKEN);
+
+        respond = (_req, res) => {
+          res.writeHead(403);
+          res.end("forbidden");
+        };
+        writeTokenFile(FILE_TOKEN);
+        const refused = await run(["list"], viaUrl(url));
+        expect(refused.stderr).toContain(
+          `answered HTTP 403: it refused the catalog token in ${path.join(root, ".config", "lablup-pr-board", "token")}.`,
+        );
+        noTokenIn(refused, FILE_TOKEN);
+      });
+
+      it("never sends a GitHub token", async () => {
+        board(ENV_TOKEN);
+        const result = await run(["list"], {
+          ...viaUrl(url),
+          LABLUP_PR_BOARD_TOKEN: "ghp_notacatalogtoken",
+        });
+        expect(result.status).toBe(1);
+        expect(seen).toEqual([]);
+        expect(result.stderr).toContain(
+          "LABLUP_PR_BOARD_TOKEN holds a GitHub token, which is never sent to the board.",
+        );
+        noTokenIn(result, "ghp_notacatalogtoken");
+      });
+
+      // `.invalid` hosts never resolve, so a preloaded fetch stands in for both boards.
+      it("sends the token to the https board but not to the legacy http one", async () => {
+        const log = path.join(root, "fetch.log");
+        const stub = path.join(root, "fetch-stub.mjs");
+        fs.writeFileSync(
+          stub,
+          [
+            'import fs from "node:fs";',
+            "globalThis.fetch = async (input, init = {}) => {",
+            "  const authorization = new Headers(init.headers).get('authorization');",
+            `  fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ url: String(input), authorization }) + "\\n");`,
+            '  return new Response("unauthorized", { status: 401 });',
+            "};",
+          ].join("\n"),
+        );
+        const config = path.join(root, "dev-gw.json");
+        fs.writeFileSync(
+          config,
+          JSON.stringify({ domain: "legacy.invalid", public_domain: "example.invalid" }),
+        );
+        const result = await run(["list"], {
+          WEBUI_DEV_ENV_CATALOG: undefined,
+          DEV_GW_CONFIG: config,
+          LABLUP_PR_BOARD_TOKEN: ENV_TOKEN,
+          NODE_OPTIONS: `--import=${pathToFileURL(stub).href}`,
+        });
+        const requests = fs
+          .readFileSync(log, "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line));
+        expect(requests).toEqual([
+          { url: "https://board.example.invalid/api/catalog", authorization: `Bearer ${ENV_TOKEN}` },
+          { url: "http://board.legacy.invalid/api/catalog", authorization: null },
+        ]);
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(
+          "it rejected the catalog token in LABLUP_PR_BOARD_TOKEN. The legacy board failed too: " +
+            "The catalog at http://board.legacy.invalid/api/catalog answered HTTP 401: it needs a catalog token; " +
+            "the one in LABLUP_PR_BOARD_TOKEN is never sent over plain http.",
+        );
+        expect(result.stderr).toContain(
+          "Get a new one (prbcat_…) at https://board.example.invalid/auth/cli-token",
+        );
+        noTokenIn(result, ENV_TOKEN);
+      });
     });
   });
 
