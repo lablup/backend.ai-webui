@@ -8,6 +8,10 @@ import {
   splitConfigOverrides,
   ambiguityNote,
   allSettings,
+  catalogTokenPage,
+  isGitHubToken,
+  isLoopbackHost,
+  mayCarryCatalogToken,
   compareLines,
   compatReport,
   disablePlaceholders,
@@ -1422,5 +1426,37 @@ describe("config.toml", () => {
       expect(isGeneratedConfig("[general]\ndebug = true\n")).toBe(false);
       expect(isGeneratedConfig("")).toBe(false);
     });
+  });
+});
+
+describe("catalog token transport", () => {
+  it("allows https anywhere and plain http only to this machine", () => {
+    expect(mayCarryCatalogToken("https://board.example.test/api/catalog")).toBe(true);
+    expect(mayCarryCatalogToken("http://127.0.0.1:7777/api/catalog")).toBe(true);
+    expect(mayCarryCatalogToken("http://localhost:7777/api/catalog")).toBe(true);
+    expect(mayCarryCatalogToken("http://[::1]:7777/api/catalog")).toBe(true);
+    expect(mayCarryCatalogToken("http://board.example.test/api/catalog")).toBe(false);
+    expect(mayCarryCatalogToken("http://192.0.2.5/api/catalog")).toBe(false);
+    expect(mayCarryCatalogToken("http://127.0.0.1.example.test/api/catalog")).toBe(false);
+    expect(mayCarryCatalogToken("not a url")).toBe(false);
+  });
+
+  it("knows loopback hosts", () => {
+    expect(isLoopbackHost("127.8.9.10")).toBe(true);
+    expect(isLoopbackHost("LOCALHOST")).toBe(true);
+    expect(isLoopbackHost("localhost.example.test")).toBe(false);
+  });
+
+  it("derives the token page from the catalog URL's origin", () => {
+    expect(catalogTokenPage("https://board.example.test/api/catalog")).toBe(
+      "https://board.example.test/auth/cli-token",
+    );
+  });
+
+  it("recognizes GitHub tokens", () => {
+    for (const token of ["ghp_x", "gho_x", "ghu_x", "ghs_x", "ghr_x", "github_pat_x"]) {
+      expect(isGitHubToken(token)).toBe(true);
+    }
+    expect(isGitHubToken("prbcat_x")).toBe(false);
   });
 });
