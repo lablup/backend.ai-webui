@@ -9,7 +9,7 @@ import {
   ambiguityNote,
   allSettings,
   catalogTokenPage,
-  isGitHubToken,
+  isCatalogToken,
   isLoopbackHost,
   mayCarryCatalogToken,
   compareLines,
@@ -1447,16 +1447,27 @@ describe("catalog token transport", () => {
     expect(isLoopbackHost("localhost.example.test")).toBe(false);
   });
 
-  it("derives the token page from the catalog URL's origin", () => {
+  it("names the token page only on an https origin", () => {
     expect(catalogTokenPage("https://board.example.test/api/catalog")).toBe(
       "https://board.example.test/auth/cli-token",
     );
+    expect(catalogTokenPage("http://board.example.test/api/catalog")).toBe(
+      "the board's https /auth/cli-token page",
+    );
   });
 
-  it("recognizes GitHub tokens", () => {
-    for (const token of ["ghp_x", "gho_x", "ghu_x", "ghs_x", "ghr_x", "github_pat_x"]) {
-      expect(isGitHubToken(token)).toBe(true);
+  it("accepts only prbcat_ tokens", () => {
+    expect(isCatalogToken("prbcat_AZaz09_-")).toBe(true);
+    for (const value of [
+      "prbcat_",
+      "ghp_x",
+      "github_pat_x",
+      "0123456789abcdef0123456789abcdef01234567",
+      "prbcat_a\nb",
+      "prbcat_a\0b",
+      " prbcat_a",
+    ]) {
+      expect(isCatalogToken(value)).toBe(false);
     }
-    expect(isGitHubToken("prbcat_x")).toBe(false);
   });
 });

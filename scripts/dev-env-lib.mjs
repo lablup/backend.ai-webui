@@ -790,8 +790,8 @@ export function redactCatalog(catalog) {
 export const CATALOG_TOKEN_ENV = "LABLUP_PR_BOARD_TOKEN";
 export const CATALOG_TOKEN_FILE = ".config/lablup-pr-board/token";
 
-const GITHUB_TOKEN = /^(gh[oprsu]_|github_pat_)/;
-export const isGitHubToken = (token) => GITHUB_TOKEN.test(token);
+/** Only a catalog token is ever sent: an allow-list, so no GitHub token of any shape can pass. */
+export const isCatalogToken = (value) => /^prbcat_[A-Za-z0-9_-]+$/.test(value);
 
 export function isLoopbackHost(hostname) {
   const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -811,34 +811,39 @@ export function mayCarryCatalogToken(url) {
   }
 }
 
-/** `<origin of url>/auth/cli-token`, where the board issues catalog tokens. */
+/** `<origin of url>/auth/cli-token`, where the board issues catalog tokens; named only for an https origin. */
 export function catalogTokenPage(url) {
   try {
-    return `${new URL(url).origin}/auth/cli-token`;
+    const { protocol, origin } = new URL(url);
+    if (protocol === "https:") return `${origin}/auth/cli-token`;
   } catch {
-    return "the board's /auth/cli-token page";
+    // fall through
   }
+  return "the board's https /auth/cli-token page";
 }
 
 const TOKEN_HOME = `${CATALOG_TOKEN_ENV} or ~/${CATALOG_TOKEN_FILE} (chmod 600)`;
 
 /**
  * The message for a 401/403 from the board. `token` is `{ source }` (never the
- * value) or null; `sent` says whether it went with the request.
+ * value) or null; it was sent exactly when `mayCarryCatalogToken(url)`.
  */
-export function catalogAuthMessage({ url, status, token, sent }) {
+export function catalogAuthMessage({ url, status, token }) {
   const head = `The catalog at ${url} answered HTTP ${status}:`;
   const page = catalogTokenPage(url);
+  if (!mayCarryCatalogToken(url)) {
+    return [
+      token
+        ? `${head} it needs a catalog token; the one in ${token.source} is never sent over plain http.`
+        : `${head} it needs a catalog token, and none is set.`,
+      "Reach the board over https: re-join the gateway with `dev-gw join`, or set WEBUI_DEV_ENV_CATALOG_URL to its https URL.",
+      ...(token ? [] : [`Get a token (prbcat_…) at ${page} and put it in ${TOKEN_HOME}.`]),
+    ].join("\n");
+  }
   if (!token) {
     return [
       `${head} it needs a catalog token, and none is set.`,
       `Get one (prbcat_…) at ${page} and put it in ${TOKEN_HOME}.`,
-    ].join("\n");
-  }
-  if (!sent) {
-    return [
-      `${head} it needs a catalog token; the one in ${token.source} is never sent over plain http.`,
-      "Reach the board over https: re-join the gateway with `dev-gw join`, or set WEBUI_DEV_ENV_CATALOG_URL to its https URL.",
     ].join("\n");
   }
   return [
