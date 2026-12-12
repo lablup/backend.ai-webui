@@ -1447,9 +1447,12 @@ describe("catalog token transport", () => {
     expect(isLoopbackHost("localhost.example.test")).toBe(false);
   });
 
-  it("names the token page only on an https origin", () => {
+  it("names the token page only on an origin the token may go to", () => {
     expect(catalogTokenPage("https://board.example.test/api/catalog")).toBe(
       "https://board.example.test/auth/cli-token",
+    );
+    expect(catalogTokenPage("http://127.0.0.1:7777/api/catalog")).toBe(
+      "http://127.0.0.1:7777/auth/cli-token",
     );
     expect(catalogTokenPage("http://board.example.test/api/catalog")).toBe(
       "the board's https /auth/cli-token page",

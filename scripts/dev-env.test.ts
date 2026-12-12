@@ -755,7 +755,7 @@ describe("dev-env CLI", () => {
 
       // `.invalid` hosts never resolve, so a preloaded fetch stands in for both
       // boards: the https one answers 401, or throws like a board that is down.
-      const viaStubbedBoards = (config, { httpsDown = false } = {}) => {
+      const viaStubbedBoards = (config, { httpsDown = false, httpsStatus = 401 } = {}) => {
         const log = path.join(root, "fetch.log");
         const stub = path.join(root, "fetch-stub.mjs");
         fs.writeFileSync(
@@ -768,6 +768,7 @@ describe("dev-env CLI", () => {
             `  fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ url, authorization }) + "\\n");`,
             `  if (${httpsDown} && url.startsWith("https:"))`,
             '    throw new TypeError("fetch failed", { cause: new Error("getaddrinfo ENOTFOUND") });',
+            `  if (url.startsWith("https:")) return new Response("no", { status: ${httpsStatus} });`,
             '  return new Response("unauthorized", { status: 401 });',
             "};",
           ].join("\n"),
@@ -828,12 +829,11 @@ describe("dev-env CLI", () => {
         expect(result.stderr).toContain(
           `The catalog at ${url} answered HTTP 401: it needs a catalog token, and none is set.`,
         );
-        // A loopback http board is not where tokens are issued: no http token page is named.
+        // The token may go to a loopback http board, so its own token page is named.
         expect(result.stderr).toContain(
-          "Get one (prbcat_…) at the board's https /auth/cli-token page and put it in " +
+          `Get one (prbcat_…) at ${new URL(url).origin}/auth/cli-token and put it in ` +
             "LABLUP_PR_BOARD_TOKEN or ~/.config/lablup-pr-board/token (chmod 600).",
         );
-        expect(result.stderr).not.toContain(`${new URL(url).origin}/auth`);
       });
 
       it("says the token was rejected on 401, and refused on 403, without printing it", async () => {
@@ -846,7 +846,9 @@ describe("dev-env CLI", () => {
         expect(rejected.stderr).toContain(
           "answered HTTP 401: it rejected the catalog token in LABLUP_PR_BOARD_TOKEN.",
         );
-        expect(rejected.stderr).toContain("Get a new one (prbcat_…)");
+        expect(rejected.stderr).toContain(
+          `Get a new one (prbcat_…) at ${new URL(url).origin}/auth/cli-token`,
+        );
         noTokenIn(rejected, ENV_TOKEN);
 
         respond = (_req, res) => {
@@ -960,6 +962,9 @@ describe("dev-env CLI", () => {
               "or set WEBUI_DEV_ENV_CATALOG_URL to its https URL.",
           );
           expect(result.stderr).not.toContain("http://board.legacy.invalid/auth");
+          if (!env.LABLUP_PR_BOARD_TOKEN) {
+            expect(result.stderr).toContain("at the board's https /auth/cli-token page");
+          }
           fs.rmSync(path.join(root, "fetch.log"));
         }
       });
@@ -978,6 +983,42 @@ describe("dev-env CLI", () => {
           "The https board at https://board.example.invalid/api/catalog was unreachable " +
             "(getaddrinfo ENOTFOUND); a catalog token works only there, so retry once it answers.",
         );
+        expect(result.stderr).not.toContain("re-join the gateway");
+        // A token is set, so there is no get-a-token line.
+        expect(result.stderr).not.toContain("Get one");
+        noTokenIn(result, ENV_TOKEN);
+      });
+
+      it("adds where to get a token when the https board is down and none is set", async () => {
+        const boards = viaStubbedBoards(
+          { domain: "legacy.invalid", public_domain: "example.invalid" },
+          { httpsDown: true },
+        );
+        const result = await run(["list"], boards.env);
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(
+          "was unreachable (getaddrinfo ENOTFOUND); a catalog token works only there, so retry once it answers.\n" +
+            "Get one (prbcat_…) at https://board.example.invalid/auth/cli-token and put it in " +
+            "LABLUP_PR_BOARD_TOKEN or ~/.config/lablup-pr-board/token (chmod 600).",
+        );
+        expect(result.stderr).not.toContain("re-join the gateway");
+      });
+
+      it("says the https board failed, not that it was unreachable, when it answered an error", async () => {
+        const boards = viaStubbedBoards(
+          { domain: "legacy.invalid", public_domain: "example.invalid" },
+          { httpsStatus: 502 },
+        );
+        const result = await run(["list"], {
+          ...boards.env,
+          LABLUP_PR_BOARD_TOKEN: ENV_TOKEN,
+        });
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(
+          "The https board at https://board.example.invalid/api/catalog failed " +
+            "(HTTP 502); a catalog token works only there, so retry once it answers.",
+        );
+        expect(result.stderr).not.toContain("unreachable");
         expect(result.stderr).not.toContain("re-join the gateway");
         noTokenIn(result, ENV_TOKEN);
       });

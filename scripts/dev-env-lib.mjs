@@ -811,18 +811,20 @@ export function mayCarryCatalogToken(url) {
   }
 }
 
-/** `<origin of url>/auth/cli-token`, where the board issues catalog tokens; named only for an https origin. */
+/**
+ * `<origin of url>/auth/cli-token`, where the board issues catalog tokens: named
+ * only for an origin the token may go to (https, or loopback http).
+ */
 export function catalogTokenPage(url) {
-  try {
-    const { protocol, origin } = new URL(url);
-    if (protocol === "https:") return `${origin}/auth/cli-token`;
-  } catch {
-    // fall through
-  }
+  if (mayCarryCatalogToken(url)) return `${new URL(url).origin}/auth/cli-token`;
   return "the board's https /auth/cli-token page";
 }
 
 const TOKEN_HOME = `${CATALOG_TOKEN_ENV} or ~/${CATALOG_TOKEN_FILE} (chmod 600)`;
+
+/** The line saying where to get a catalog token for `url` and where to put it. */
+export const catalogTokenHowTo = (url, { renew = false } = {}) =>
+  `Get ${renew ? "a new one" : "one"} (prbcat_…) at ${catalogTokenPage(url)} and put it in ${TOKEN_HOME}.`;
 
 /**
  * The message for a 401/403 from the board. `token` is `{ source }` (never the
@@ -830,25 +832,21 @@ const TOKEN_HOME = `${CATALOG_TOKEN_ENV} or ~/${CATALOG_TOKEN_FILE} (chmod 600)`
  */
 export function catalogAuthMessage({ url, status, token }) {
   const head = `The catalog at ${url} answered HTTP ${status}:`;
-  const page = catalogTokenPage(url);
   if (!mayCarryCatalogToken(url)) {
     return [
       token
         ? `${head} it needs a catalog token; the one in ${token.source} is never sent over plain http.`
         : `${head} it needs a catalog token, and none is set.`,
       "Reach the board over https: re-join the gateway with `dev-gw join`, or set WEBUI_DEV_ENV_CATALOG_URL to its https URL.",
-      ...(token ? [] : [`Get a token (prbcat_…) at ${page} and put it in ${TOKEN_HOME}.`]),
+      ...(token ? [] : [catalogTokenHowTo(url)]),
     ].join("\n");
   }
   if (!token) {
-    return [
-      `${head} it needs a catalog token, and none is set.`,
-      `Get one (prbcat_…) at ${page} and put it in ${TOKEN_HOME}.`,
-    ].join("\n");
+    return [`${head} it needs a catalog token, and none is set.`, catalogTokenHowTo(url)].join("\n");
   }
   return [
     `${head} it ${status === 403 ? "refused" : "rejected"} the catalog token in ${token.source}.`,
-    `Get a new one (prbcat_…) at ${page} and put it in ${TOKEN_HOME}.`,
+    catalogTokenHowTo(url, { renew: true }),
   ].join("\n");
 }
 
