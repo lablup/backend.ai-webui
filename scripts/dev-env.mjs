@@ -24,7 +24,7 @@ import {
   isGateAtOrBelowFloor,
   isGateScanFile,
   isGeneratedConfig,
-  isGitHubToken,
+  isCatalogToken,
   keptPasswordEmails,
   loginPrefillVars,
   managerSettings,
@@ -119,17 +119,36 @@ function catalogSource() {
   return { url: boardUrl, label: boardUrl, fallbackUrl };
 }
 
-/** The board's catalog token as `{ value, source }`, or null. `source` names where it came from, never the value. */
-function readCatalogToken() {
-  const fromEnv = process.env[CATALOG_TOKEN_ENV]?.trim();
-  if (fromEnv) return { value: fromEnv, source: CATALOG_TOKEN_ENV };
-  const file = path.join(os.homedir(), CATALOG_TOKEN_FILE);
-  try {
-    const value = fs.readFileSync(file, "utf8").trim();
-    return value ? { value, source: file } : null;
-  } catch {
-    return null;
+const misconfigured = (message) =>
+  Object.assign(new UserError(message), { misconfigured: true });
+
+/**
+ * The board's catalog token as `{ value, source }`, or null when none is set.
+ * `source` names the variable or the file, never the value; a value that is
+ * not a catalog token is refused here, so it never reaches a header.
+ */
+function readCatalogToken(catalogUrl) {
+  let value = process.env[CATALOG_TOKEN_ENV]?.trim();
+  let source = CATALOG_TOKEN_ENV;
+  if (!value) {
+    source = path.join(os.homedir(), CATALOG_TOKEN_FILE);
+    try {
+      value = fs.readFileSync(source, "utf8").trim();
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw misconfigured(
+        `Could not read the catalog token file ${source} (${error.code ?? "unreadable"}).`,
+      );
+    }
+    if (!value) return null;
   }
+  if (!isCatalogToken(value)) {
+    throw misconfigured(
+      `${source} does not hold a catalog token (prbcat_ followed by letters, digits, "_" or "-"), so nothing was sent. ` +
+        `Get one at ${catalogTokenPage(catalogUrl)}.`,
+    );
+  }
+  return { value, source };
 }
 
 async function readCatalogBody(source) {
@@ -142,20 +161,11 @@ async function readCatalogBody(source) {
       );
     }
   }
-  const token = readCatalogToken();
-  if (token && isGitHubToken(token.value)) {
-    throw Object.assign(
-      new UserError(
-        `${token.source} holds a GitHub token, which is never sent to the board. ` +
-          `Replace it with a catalog token (prbcat_…) from ${catalogTokenPage(source.url)}.`,
-      ),
-      { misconfigured: true },
-    );
-  }
+  const token = readCatalogToken(source.url);
   // Not on plain http to another host (the legacy board): the token would cross the network in clear.
   const sent = Boolean(token) && mayCarryCatalogToken(source.url);
-  const headers = { accept: "application/json" };
-  if (sent) headers.authorization = `Bearer ${token.value}`;
+  const headers = new Headers({ accept: "application/json" });
+  if (sent) headers.set("authorization", `Bearer ${token.value}`);
   let response;
   try {
     response = await fetch(source.url, {
@@ -171,28 +181,36 @@ async function readCatalogBody(source) {
       new UserError(
         `Could not reach the catalog at ${source.url}: ${reason}. Is the dev VPN up?`,
       ),
-      { timedOut: error.name === "TimeoutError" },
+      { timedOut: error.name === "TimeoutError", reason },
     );
   }
   if (response.status === 401 || response.status === 403) {
-    throw new UserError(
-      catalogAuthMessage({
-        url: source.url,
-        status: response.status,
-        token: token && { source: token.source },
-        sent,
-      }),
+    throw Object.assign(
+      new UserError(
+        catalogAuthMessage({
+          url: source.url,
+          status: response.status,
+          token: token && { source: token.source },
+        }),
+      ),
+      { auth: true },
     );
   }
   if (!response.ok) {
-    throw new UserError(
-      `The catalog at ${source.url} answered HTTP ${response.status}.`,
+    throw Object.assign(
+      new UserError(
+        `The catalog at ${source.url} answered HTTP ${response.status}.`,
+      ),
+      { reason: `HTTP ${response.status}` },
     );
   }
   try {
     return await response.json();
   } catch {
-    throw new UserError(`The catalog at ${source.url} did not return JSON.`);
+    throw Object.assign(
+      new UserError(`The catalog at ${source.url} did not return JSON.`),
+      { reason: "not JSON" },
+    );
   }
 }
 
@@ -201,7 +219,9 @@ async function loadCatalogFrom(source) {
   try {
     return parseCatalog(body);
   } catch (error) {
-    throw new UserError(`${source.label}: ${error.message}`);
+    throw Object.assign(new UserError(`${source.label}: ${error.message}`), {
+      reason: error.message.split("\n")[0],
+    });
   }
 }
 
@@ -228,8 +248,15 @@ async function loadCatalog(source = catalogSource()) {
     } catch (fallbackError) {
       if (!(fallbackError instanceof UserError)) throw fallbackError;
       const [fallbackFirst, ...fallbackHint] = fallbackError.message.split("\n");
-      // The public board's hint (where to get a token) outranks the legacy one's.
-      const hint = primaryHint.length > 0 ? primaryHint : fallbackHint;
+      // The legacy board's "reach the board over https" hint is no use while the https board is down.
+      let hint = fallbackHint;
+      if (error.auth) hint = primaryHint;
+      else if (fallbackError.auth) {
+        hint = [
+          `The https board at ${source.url} was unreachable (${error.reason ?? primary}); ` +
+            "a catalog token works only there, so retry once it answers.",
+        ];
+      }
       throw new UserError(
         [`${primary} The legacy board failed too: ${fallbackFirst}`, ...hint].join("\n"),
       );
