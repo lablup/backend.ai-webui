@@ -523,7 +523,7 @@ const InviteFolderSettingModalBody: React.FC<{
   const { options: mountLevelOptions, labelOf: mountLevelLabel } =
     useMountLevelLabels();
   const mountLevelInputId = useId();
-  const sharePermissionLabelId = useId();
+  const sharePermissionInputId = useId();
   const projectInputId = useId();
   // The recipient tooltip anchors on the select's trigger, not on the whole
   // field, so it sits right above the input like the other tooltips.
@@ -813,15 +813,16 @@ const InviteFolderSettingModalBody: React.FC<{
               <VStack gap={1} align="stretch">
                 <HStack gap={1} align="center">
                   <FieldLabel
-                    isGroupLabel
                     label={t('data.folders.SharePermission')}
-                    inputID={sharePermissionLabelId}
+                    inputID={sharePermissionInputId}
+                    data-testid="share-permission-label"
                   />
                   <BAIQuestionIconWithTooltip
                     title={t('data.folders.SharePermissionDesc')}
                   />
                 </HStack>
                 <BAIEntitySharePermissionSelector
+                  inputID={sharePermissionInputId}
                   label={t('data.folders.SharePermission')}
                   isLabelHidden
                   width={170}
