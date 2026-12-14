@@ -409,6 +409,7 @@ superadmin สามารถลบบัญชีผู้ใช้ที่ถ
 ### หน้า Admin Deployments
 
 ![](../images/admin_serving_page.webp)
+<!-- TODO(screenshot): admin_serving_page.webp — Admin Deployments tab with at least two deployments (one labelled) under the new default columns (Endpoint URL and Open to Public after Lifecycle, Labels after Owner; #11760), Owner values blurred. 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 หน้า Admin Deployments มีได้สูงสุดสี่แท็บ:
 

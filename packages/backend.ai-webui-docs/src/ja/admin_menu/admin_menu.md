@@ -434,6 +434,7 @@ Backend.AIサーバーに対するAPI認証に使用されます。ログイン�
 ### 管理者デプロイページ
 
 ![](../images/admin_serving_page.webp)
+<!-- TODO(screenshot): admin_serving_page.webp — Admin Deployments tab with at least two deployments (one labelled) under the new default columns (Endpoint URL and Open to Public after Lifecycle, Labels after Owner; #11760), Owner values blurred. 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 管理者デプロイページには最大 4 つのタブがあります:
 
