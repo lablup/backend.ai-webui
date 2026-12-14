@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.ts",
+    ".": "./vite-plugin.mjs",
     "./client/types": "./client/types.ts"
   },
   "scripts": {
