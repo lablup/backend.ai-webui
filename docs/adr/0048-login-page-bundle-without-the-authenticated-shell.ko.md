@@ -5,7 +5,7 @@
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
 - 로그인 페이지의 JavaScript에는 [authenticated shell](#용어)이 들어 있지 않다. `MainLayout`과 route tree의 layout은 `useSuspendedBackendaiClient()`를 호출하는 컴포넌트 아래에서만 render되는 `React.lazy` element이고, 로그인 페이지가 load하는 어떤 모듈도 이들을 정적으로 import하지 않는다.
-- `preloadAfterSignIn`(`react/src/preload.ts`)은 로그인이 시작될 때 shell과 dashboard 다운로드를 시작한다. 시작 시점은 credential form의 키 입력, submit, 살아 있는 session을 찾은 조용한 재로그인, URL의 sToken이다.
+- `preloadAfterSignIn`(`react/src/preload.ts`)은 로그인이 시작될 때 shell 다운로드를 시작한다. 시작 시점은 credential form의 키 입력, submit, 살아 있는 session을 찾은 조용한 재로그인, URL의 sToken이다. dashboard와 root opener는 shell이 300 ms 안에 도착했을 때만 뒤따른다.
 - WebUI Assistant, WebMCP global tools, diagnostics runner, notification drawer, user menu의 modal은 각자 별도의 lazy chunk다. shell은 각 chunk를 render할 때, 브라우저가 idle일 때, 또는 사용자가 열 때 받는다.
 - Rolldown은 로그인 페이지의 라이브러리 모듈을 `maxSize` 없는 [initial chunk group](#용어) 일곱 개로 모은다. 그래서 로그인 페이지는 chunk 158개 대신 24개를 load한다.
 - `scripts/bundle-budget.mjs`는 로그인 페이지의 JavaScript가 chunk 32개, raw 2.8 MB, gzip 0.88 MB 중 하나라도 넘으면 `Bundle size` check를 실패시킨다.
@@ -28,7 +28,7 @@ sequenceDiagram
   participant G as AfterSignIn gate
   B->>L: index.html과 initial chunk 24개
   L->>P: 키 입력, submit, 살아 있는 session 또는 sToken
-  P-->>B: MainLayout, route layout, DashboardPage import
+  P-->>B: MainLayout과 route layout import, 300 ms 안에 도착하면 DashboardPage도
   L->>G: backend.ai client 준비됨
   G->>B: preload된 chunk로 MainLayoutLoader를 render
   B-->>L: main-layout-ready event, LoginView가 닫힘
@@ -55,7 +55,9 @@ sequenceDiagram
 | 살아 있는 session을 찾은 조용한 재로그인 | `LoginView` `connectUsingSession`, probe나 bootstrap이 session을 찾은 뒤 |
 | `/`에서 URL에 있는 sToken                | `preloadShell`을 받은 `STokenGuard`                                      |
 
-- **Preload set**: `preloadAfterSignIn`은 `preloadMainLayout()`을 호출하고 `DashboardPage`, `FolderExplorerOpener`, `FolderInvitationResponseModalOpener`, `FileUploadManager`를 import한다. 이들은 로그인 뒤 `routes.tsx`가 `/`에서 render하는 모듈이다. 실패는 무시하고, `React.lazy`가 render할 때 보고한다.
+- **Preload order**: `preloadAfterSignIn`은 먼저 `preloadMainLayout()`을 호출한다. 이것이 300 ms(`FAST_SHELL_LOAD_MS`) 안에 resolve되면 `DashboardPage`, `FolderExplorerOpener`, `FolderInvitationResponseModalOpener`, `FileUploadManager`를 import한다. 이들은 로그인 뒤 `routes.tsx`가 `/`에서 render하는 모듈이다. 실패는 무시하고, `React.lazy`가 render할 때 보고한다.
+- **Slow connections**: shell이 300 ms 이상 걸리면 다른 것은 preload하지 않고, `importBesideShell`(`react/src/preload.ts`)이 `routes.tsx`가 shell 옆에 render하는 lazy 모듈(opener 세 개, `WebMCPGlobalTools`, `AutoDiagnosticsRunner`, `UserSettingsModalOpener`)의 import를 `MainLayout`이 `main-layout-ready`를 dispatch할 때까지 붙잡는다. HTTP/1.1에서 브라우저는 request를 한 번에 여섯 개만 보내므로, 그러지 않으면 이 chunk들이 스플래시가 기다리는 로그인 request보다 앞에 줄을 선다. `routes.tsx`에서 shell 옆에 추가하는 lazy 모듈은 `importBesideShell`을 통해 import한다.
+- **Sign-in awaits no late chunk**: `connectViaGQL`과 `loadConfigFromWebServer`(`react/src/helper/loginSessionAuth.ts`)는 `accountUserSettingsSync`를 정적으로 import한다. 이들이 `await import()`하는 모듈은 로그인 페이지의 initial set에 속한다. 그 밖의 chunk는 preload 뒤에 request되어 가장 늦게 도착하기 때문이다.
 - **Login routes without the shell**: 모든 `LoginView` trigger는 `waitForMainLayout` prop이 true일 때만 실행된다. `/interactive-login`과 `/cli-login`은 `false`를 넘기므로 preload하지 않는다. shell로 이어지지 않는 새 로그인 route는 `false`를 넘긴다.
 - **Handoff**: `LoginView`는 `MainLayout`이 `main-layout-ready`를 dispatch할 때까지 mount된 채로 있다. 그래서 shell이 다운로드되는 동안 로그인 form이 화면에 남는다.
 
@@ -137,12 +139,14 @@ sequenceDiagram
 - **Login page**: cold load가 request 361개(`load` 전 180개) 대신 49개(`load` 전 40개)를 보내고, brotli 1,738 KB 대신 780 KB를 받는다.
 - **Lighthouse**: 각각 다섯 번 실행한 mobile 중앙값 점수는 57 대신 63이고 LCP는 14.1 s 대신 7.0 s다. desktop 중앙값은 80 대신 97이고 LCP는 2.03 s 대신 1.05 s다. 큰 chunk 하나가 더 긴 task 하나로 실행되므로 mobile TBT는 0에서 약 100 ms로 오른다.
 - **Sign-in**: shell의 chunk 42개, raw 0.33 MB는 로그인이 시작된 뒤에 다운로드된다. password manager가 form을 채우고 곧바로 submit하면, 로그인 페이지와 함께 shell을 받던 `main`보다 dashboard가 늦게 나타난다.
+- **Splash on a signed-in reload**: 2026-12-14에 cold cache와 Chrome의 Slow 4G profile로 측정하면, 스플래시는 HTTP/1.1에서 33.6 s 대신 15.4 s 뒤에, HTTP/2에서 14.3 s 대신 10.4 s 뒤에 닫힌다(세 번 실행한 중앙값). throttling이 없으면 이전(0.84 s)과 같이 0.83 s 뒤에 닫히고, 첫 페이지의 내용도 이전과 같은 시점에 나타난다(1.18 s, 이전 1.22 s. 15번 실행한 중앙값).
 - **First opens**: user settings modal과 profile modal은 user menu가 열릴 때 load된다. staging에서 잰 첫 열기는 클릭 뒤 55–180 ms에 paint되어 `main`과 같다.
 - **Lazy code in the `ui` group**: `ui` group의 `$initial` set은 lazy 페이지만 쓰는 BUI hook 약 18 KB를 함께 가져온다. 이 hook들이 BUI의 hooks barrel을 공유하기 때문이다.
 
 ## 출처
 
 - #11566 — 작업 항목. `main`의 `e9c0f88f7f`에서 2026-12-02에 한 prototype과 측정.
+- #11877 — preload order, `importBesideShell`, 로그인의 정적 import. `main`의 `0109663228`에서 2026-12-14에 한 측정.
 - 결정일: 2026-12-02.
 - 관련: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.ko.md), [ADR 0037](0037-supported-browser-range-and-load-block.ko.md).
 

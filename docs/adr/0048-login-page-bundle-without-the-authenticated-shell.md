@@ -5,7 +5,7 @@
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
 - The login page's JavaScript does not include the [authenticated shell](#glossary). `MainLayout` and the route tree's layouts are `React.lazy` elements that render only below a component calling `useSuspendedBackendaiClient()`, and no module the login page loads imports them statically.
-- `preloadAfterSignIn` (`react/src/preload.ts`) starts the shell and dashboard downloads when a sign-in begins: a keystroke in the credential form, a submit, a silent re-login that finds a live session, or an sToken in the URL.
+- `preloadAfterSignIn` (`react/src/preload.ts`) starts the shell download when a sign-in begins: a keystroke in the credential form, a submit, a silent re-login that finds a live session, or an sToken in the URL. The dashboard and the root openers follow only when the shell arrived within 300 ms.
 - The WebUI Assistant, WebMCP global tools, the diagnostics runner, the notification drawer and the user-menu modals are lazy chunks of their own. The shell fetches each one when it renders it, when the browser is idle, or when the user opens it.
 - Rolldown collects the login page's library modules into seven [initial chunk groups](#glossary) without `maxSize`, so the login page loads 24 chunks instead of 158.
 - `scripts/bundle-budget.mjs` fails the `Bundle size` check when the login page's JavaScript exceeds 32 chunks, 2.8 MB raw or 0.88 MB gzip.
@@ -28,7 +28,7 @@ sequenceDiagram
   participant G as AfterSignIn gate
   B->>L: index.html and 24 initial chunks
   L->>P: keystroke, submit, live session or sToken
-  P-->>B: import MainLayout, route layouts, DashboardPage
+  P-->>B: import MainLayout and route layouts, then DashboardPage if they arrived within 300 ms
   L->>G: backend.ai client ready
   G->>B: render MainLayoutLoader from the preloaded chunks
   B-->>L: main-layout-ready event, LoginView closes
@@ -55,7 +55,9 @@ sequenceDiagram
 | A silent re-login that finds a live session | `LoginView` `connectUsingSession`, after the probe or the bootstrap finds one |
 | An sToken in the URL on `/`                 | `STokenGuard` with `preloadShell`                                             |
 
-- **Preload set**: `preloadAfterSignIn` calls `preloadMainLayout()` and imports `DashboardPage`, `FolderExplorerOpener`, `FolderInvitationResponseModalOpener` and `FileUploadManager`, the modules `routes.tsx` renders on `/` after sign-in. It ignores failures; `React.lazy` reports them when it renders.
+- **Preload order**: `preloadAfterSignIn` calls `preloadMainLayout()` first. When that resolves within 300 ms (`FAST_SHELL_LOAD_MS`), it imports `DashboardPage`, `FolderExplorerOpener`, `FolderInvitationResponseModalOpener` and `FileUploadManager`, the modules `routes.tsx` renders on `/` after sign-in. It ignores failures; `React.lazy` reports them when it renders.
+- **Slow connections**: When the shell takes 300 ms or longer, nothing else is preloaded, and `importBesideShell` (`react/src/preload.ts`) holds the imports of the lazy modules `routes.tsx` renders beside the shell (the three openers, `WebMCPGlobalTools`, `AutoDiagnosticsRunner`, `UserSettingsModalOpener`) until `MainLayout` dispatches `main-layout-ready`. Over HTTP/1.1 a browser sends six requests at a time, so these chunks would otherwise queue ahead of the sign-in requests the splash waits for. A lazy module added beside the shell in `routes.tsx` is imported through `importBesideShell`.
+- **Sign-in awaits no late chunk**: `connectViaGQL` and `loadConfigFromWebServer` (`react/src/helper/loginSessionAuth.ts`) import `accountUserSettingsSync` statically. A module they `await import()` belongs to the login page's initial set, because a chunk outside it is requested after the preloads and arrives last.
 - **Login routes without the shell**: Every `LoginView` trigger runs only when its `waitForMainLayout` prop is true. `/interactive-login` and `/cli-login` pass `false` and never preload. A new login route that does not lead to the shell passes `false`.
 - **Handoff**: `LoginView` stays mounted until `MainLayout` dispatches `main-layout-ready`, so the login form stays on screen while the shell downloads.
 
@@ -137,12 +139,14 @@ sequenceDiagram
 - **Login page**: The cold load sends 49 requests instead of 361 (40 instead of 180 before `load`) and 780 KB brotli instead of 1,738 KB.
 - **Lighthouse**: Over five runs each, the mobile median score is 63 instead of 57, with LCP 7.0 s instead of 14.1 s. The desktop median is 97 instead of 80, with LCP 1.05 s instead of 2.03 s. Mobile TBT rises from 0 to about 100 ms, because each large chunk runs as one longer task.
 - **Sign-in**: The shell's 42 chunks, 0.33 MB raw, download after the sign-in starts. When a password manager fills the form and submits it at once, the dashboard appears later than on `main`, which had fetched the shell with the login page.
+- **Splash on a signed-in reload**: Measured on 2026-12-14 with a cold cache and Chrome's Slow 4G profile, the splash closes after 15.4 s instead of 33.6 s over HTTP/1.1 and after 10.4 s instead of 14.3 s over HTTP/2 (medians of three runs). Without throttling it closes after 0.83 s, as before (0.84 s), and the first page's content appears when it did before (1.18 s, 1.22 s before; medians of 15 runs).
 - **First opens**: The user settings modal and the profile modal load when the user menu opens; measured on staging, a first open paints 55–180 ms after the click, as on `main`.
 - **Lazy code in the `ui` group**: The `ui` group's `$initial` set brings about 18 KB of BUI hooks that only lazy pages use, because they share BUI's hooks barrel.
 
 ## Sources
 
 - #11566 — the work item; prototypes and measurements on `main` at `e9c0f88f7f`, 2026-12-02.
+- #11877 — the preload order, `importBesideShell` and the static sign-in import; measurements on `main` at `0109663228`, 2026-12-14.
 - Decision date: 2026-12-02.
 - Related: [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md), [ADR 0037](0037-supported-browser-range-and-load-block.md).
 

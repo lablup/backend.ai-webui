@@ -30,7 +30,7 @@ import { useSToken } from './hooks/useSToken';
 import { pluginApiEndpointState } from './hooks/useWebUIPluginState';
 import Page404 from './pages/Page404/Page404';
 import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
-import { preloadAfterSignIn } from './preload';
+import { importBesideShell, preloadAfterSignIn } from './preload';
 import { toProjectContext } from './types/projectContext';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
@@ -76,14 +76,16 @@ const ResourcePolicyPage = React.lazy(
 const ResourcesPage = React.lazy(
   () => import('./pages/ResourcesPage/ResourcesPage'),
 );
-const FolderExplorerOpener = React.lazy(
-  () => import('./components/FolderExplorerOpener'),
+const FolderExplorerOpener = React.lazy(() =>
+  importBesideShell(() => import('./components/FolderExplorerOpener')),
 );
-const FolderInvitationResponseModalOpener = React.lazy(
-  () => import('./components/FolderInvitationResponseModalOpener'),
+const FolderInvitationResponseModalOpener = React.lazy(() =>
+  importBesideShell(
+    () => import('./components/FolderInvitationResponseModalOpener'),
+  ),
 );
-const FileUploadManager = React.lazy(
-  () => import('./components/FileUploadManager'),
+const FileUploadManager = React.lazy(() =>
+  importBesideShell(() => import('./components/FileUploadManager')),
 );
 // The route tree's own elements, preloaded with the shell (lazyMainLayout).
 const AdminScopeLayout = React.lazy(
@@ -125,15 +127,15 @@ const STokenLoginBoundary = React.lazy(() =>
   })),
 );
 
-const WebMCPGlobalTools = React.lazy(
-  () => import('./components/WebMCPGlobalTools'),
+const WebMCPGlobalTools = React.lazy(() =>
+  importBesideShell(() => import('./components/WebMCPGlobalTools')),
 );
 // Superadmin only; runs after the shell is up.
-const AutoDiagnosticsRunner = React.lazy(
-  () => import('./components/AutoDiagnosticsRunner'),
+const AutoDiagnosticsRunner = React.lazy(() =>
+  importBesideShell(() => import('./components/AutoDiagnosticsRunner')),
 );
-const UserSettingsModalOpener = React.lazy(
-  () => import('./components/UserSettingsModalOpener'),
+const UserSettingsModalOpener = React.lazy(() =>
+  importBesideShell(() => import('./components/UserSettingsModalOpener')),
 );
 
 const DeploymentListPage = React.lazy(
