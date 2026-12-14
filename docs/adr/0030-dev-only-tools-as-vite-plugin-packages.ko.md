@@ -10,7 +10,7 @@
 - tool은 page load 때 hotkey listener만 불러오고, GraphQL devtools는 여기에 app의 GraphQL 요청을 기록하는 `fetch` wrapper를 더한다. 나머지는 처음 열릴 때 불러온다.
 - `packages/backend.ai-graphql-devtools`가 이 규칙을 따르는 첫 tool이다. 이 tool은 app의 전역 `backendaiclient`로 [signed request](#용어)를 만들고 자기 `fetch`로 보낸다. panel은 React이고 `/resources/monaco/vs`의 app Monaco runtime을 쓴다.
 - Decision의 1~4항은 모든 dev 전용 tool에 적용된다. 5~7항은 GraphQL devtools panel이 app을 쓰는 방식을 기록한다.
-- `packages/backend.ai-review-overlay`가 이 규칙을 따르는 두 번째 tool이다. 8항은 이 tool이 1~4항과 다른 점을 기록한다. plugin 파일이 `vite`도 import하고, opt-in build plugin이 있고, `react/src`의 component가 overlay가 읽는 전역을 쓰고, test는 자기 workflow에서 돈다.
+- `packages/backend.ai-review-overlay`가 이 규칙을 따르는 두 번째 tool이다. 8항은 이 tool이 1~4항과 다른 점을 기록한다. plugin 파일이 `vite`도 import하고, script를 body 끝에 넣어 page load 때 client 전체를 불러오고, opt-in build plugin이 있고, `react/src`의 component가 overlay가 읽는 전역을 쓰고, test는 자기 workflow에서 돈다.
 
 ## Context
 
@@ -104,10 +104,12 @@ flowchart LR
 - **No change to the app**: wrapper는 app의 response promise를 그대로 돌려준다. body는 `response.clone()`에서 읽고, `text/event-stream` body는 clone의 tee로 읽는다. 기록 중 생긴 error는 모두 잡아서 버린다.
 - **Log**: panel은 `App` 행과 자기 `Panel` 행을 한 log에 보여 준다. log는 `App` 행을 최대 200개, `Panel` 행을 최대 50개 두고 각각 오래된 것부터 버리며, `App` 행의 body를 100,000자에서 자르고, memory에만 있어 새로 고치면 비워진다. 기본값이 꺼짐이고 `localStorage`에 기억되는 "Preserve log" switch를 켜면 `sessionStorage`에 두어 새로 고쳐도 남는다. 저장본은 모든 body를 100,000자에서 자르고, JSON이 1,000,000자를 넘지 않도록 오래된 행부터 버리고, 혼자서도 한도를 넘는 행은 건너뛴다.
 
-### 8. review overlay는 네 곳에서 1~4항과 다르다
+### 8. review overlay는 1~4항과 다르다
 
 - **Location**: `packages/backend.ai-review-overlay/`에 plugin 파일 `index.ts`, `client/` 아래의 client, `cli.ts`의 `review-pins` CLI, `tsconfig.host.json`(ADR 0008)이 있다. `react/vite.config.ts`는 `backend.ai-review-overlay`에서 `devReviewOverlayPlugin`과 `reviewOverlayBuildPlugin`을 import하고, 이 package의 `exports`는 `vite-plugin.mjs`를 가리킨다. Vite는 package import를 config bundle에 넣지 않으므로 Node가 plugin을 직접 불러온다. `vite-plugin.mjs`는 먼저 `register.mjs`를 import하고, 그 다음 `index.ts`의 두 plugin을 다시 export한다. `register.mjs`는 상대 경로 `./x.js` specifier를 `.ts` source로 잇는 resolve hook이고, Node가 `index.ts`의 타입을 지운다.
 - **Plugin file imports**: `index.ts`는 Node built-in 외에 `vite`에서 `transformWithOxc`를 import하고, dev server가 제공하는 client module의 타입을 이것으로 벗긴다. `react/vite.config.ts`는 언제나 `vite`를 resolve하므로, `vite build` 중에 `index.ts`를 불러와도 실패하지 않는다.
+- **Injection**: `transformIndexHtml`은 head 맨 앞의 `/@fs` script가 아니라 body 끝에 `<script type="module" src="/__review/overlay.js">` 하나를 더한다. plugin의 middleware가 `client/` 아래의 해당 파일에서 타입을 벗겨 `/__review/overlay.js`와 그 밖의 `/__review/<name>.js`를 제공하고, `/__review/state`에 답한다.
+- **Page load**: reviewer는 무엇을 먼저 열지 않고 element를 고르므로, overlay는 page load 때 client 전체를 불러오고 그때 dock을 그린다. page load 때 hotkey listener만 불러온다는 4항의 규칙은 overlay에 적용되지 않는다.
 - **Opt-in build plugin**: `apply: 'serve'` plugin 외에 `reviewOverlayBuildPlugin`이 `apply: 'build'`를 가지며, `VITE_REVIEW_OVERLAY_BUILD`가 설정된 때에만 client를 build에 넣는다. 이 변수는 기본으로 설정되지 않으므로 release build는 바뀌지 않는다.
 - **Component in the app**: `react/src/components/DevReviewRouteLabel.tsx`는 app의 router를 읽으므로 app에 남는다. 이 component는 overlay가 읽는 `window.__BAI_REVIEW__`에 `routeLabel`, `navigate`, `env`를 쓴다. `ReviewEnv` 타입은 `backend.ai-review-overlay/client/types`에서 `import type`으로 가져오고, 그 module의 `declare global`이 app에서 이 전역의 타입이 된다.
 - **Own checks**: package는 자기 `vitest.config.ts`, `tsconfig.json`, `eslint.config.js`를 가진다. `.github/workflows/vitest-review-overlay.yml`이 lint와 test를 돌리고, `typecheck.yml`이 두 tsconfig로 `tsc`를 돌린다. `scripts/verify.sh`는 lint와 두 `tsc` 검사를 돌리고, `VERIFY_TESTS=1`이 설정되면 test도 돌린다.
