@@ -35,11 +35,19 @@ export const useTypingPauseValidation = <
         }
         return validate(value);
       },
-    /** `validateFields()` whose rules do not wait. */
+    /**
+     * `validateFields()` whose rules do not wait. Rejects when the field
+     * changed during the check: the engine resolves with the latest values.
+     */
     validateNow: async () => {
       isSubmittingRef.current = true;
+      const checked = formRef.current?.getFieldValue(name);
       try {
-        return await formRef.current?.validateFields();
+        const values = await formRef.current?.validateFields();
+        if (formRef.current?.getFieldValue(name) !== checked) {
+          throw new Error('The value changed while it was validated');
+        }
+        return values;
       } finally {
         isSubmittingRef.current = false;
       }
