@@ -1,0 +1,57 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11528-no-suspense-wrapped-exports",
+  "baseSha": "3a06c66ca49a3fd513c51c85f883f4ae705e9b5d",
+  "headSha": "3cb05266e284c884d1dfc097f4b171a001e42208",
+  "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0039",
+      "status": "modified",
+      "title": "PostHog analytics behind the domain app config",
+      "files": {
+        "en": {
+          "path": "adr/0039-posthog-analytics-behind-the-domain-app-config.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0039-posthog-analytics-behind-the-domain-app-config.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0050",
+      "status": "added",
+      "title": "Suspense boundary placed by the caller",
+      "files": {
+        "en": {
+          "path": "adr/0050-suspense-boundary-placed-by-the-caller.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0050-suspense-boundary-placed-by-the-caller.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
