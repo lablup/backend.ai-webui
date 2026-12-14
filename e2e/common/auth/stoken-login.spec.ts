@@ -31,18 +31,12 @@ import {
 } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
-/**
- * Mock answer for the boundary's `probeServer()` ping (and the version read).
- * Needed so the ping step passes and the sequence actually reaches
- * `token_login` where the test-specific response is fulfilled.
- */
+/** Mock answer for the manager version read (`GET /func/`) after sign-in. */
 const MOCK_SERVER_VERSION = {
   manager: '25.0.0',
   version: 'v6.20220615',
   'backend.ai': '25.0.0',
 };
-
-/** Not-logged-in envelope for the fast-path session probe. */
 
 const TOTP_REQUIRED_RESPONSE = {
   authenticated: false,
@@ -111,8 +105,8 @@ async function installConfigMock(page: Page): Promise<void> {
 }
 
 /**
- * Install the ping + existing-session probes once so the boundary reaches
- * `token_login`. Individual tests register `**\/server/token-login` on
+ * Install the version read and a refused session probe once so the boundary
+ * reaches `token_login`. Individual tests register `**\/server/token-login` on
  * top of this to drive the flow they care about.
  *
  * Also installs a `config.toml` mock so that `useResolvedApiEndpoint`
@@ -121,8 +115,7 @@ async function installConfigMock(page: Page): Promise<void> {
  */
 async function installBoundaryProbeMocks(page: Page): Promise<void> {
   await installConfigMock(page);
-  // `/func/health` is the reachability probe; `/func/` answers the version.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
       return;
@@ -432,7 +425,7 @@ test.describe(
       await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
 
       // The boundary needs a resolved endpoint; point it at the real
-      // webserver so the unmocked ping and config requests resolve.
+      // webserver so the unmocked config requests resolve.
       await modifyConfigToml(page, request, {
         general: { apiEndpoint: webServerEndpoint },
       });

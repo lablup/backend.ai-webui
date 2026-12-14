@@ -27,7 +27,11 @@ import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
 import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
-import { configLoadedState, autoLogoutState } from './useWebUIConfig';
+import {
+  configLoadedState,
+  autoLogoutState,
+  fetchAppConfigOnce,
+} from './useWebUIConfig';
 import { renderHook, act } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import React from 'react';
@@ -63,7 +67,13 @@ vi.mock('../helper/loginSessionAuth', () => ({
   loadConfigFromWebServer: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('./useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./useWebUIConfig')>()),
+  fetchAppConfigOnce: vi.fn(),
+}));
+
 const MockedTabCount = vi.mocked(TabCount, { partial: false });
+const mockedFetchAppConfig = vi.mocked(fetchAppConfigOnce);
 const mockedLoadConfig = vi.mocked(loadConfigFromWebServer);
 
 // ---------------------------------------------------------------------------
@@ -164,6 +174,7 @@ beforeEach(() => {
   } as unknown as () => TabCount);
 
   mockedLoadConfig.mockResolvedValue({ status: 'loaded', domainName: null });
+  mockedFetchAppConfig.mockResolvedValue({ config: null });
 });
 
 afterEach(() => {
@@ -208,6 +219,40 @@ describe('useLoginOrchestration - not yet loaded', () => {
     expect(options.onOpen).not.toHaveBeenCalled();
     expect(options.onBlock).not.toHaveBeenCalled();
     expect(options.onCheckLogin).not.toHaveBeenCalled();
+  });
+});
+
+describe('useLoginOrchestration - config.toml parsed before the public config', () => {
+  const fileConfig = { general: { apiEndpoint: 'https://api.example.com' } };
+
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('hands the parsed config.toml over before config is loaded', async () => {
+    mockedFetchAppConfig.mockResolvedValue({ config: fileConfig });
+    const onConfigFileLoaded = vi.fn();
+    const { options } = await renderOrchestrationHook(false, false, {
+      onConfigFileLoaded,
+    });
+    expect(onConfigFileLoaded).toHaveBeenCalledTimes(1);
+    expect(onConfigFileLoaded).toHaveBeenCalledWith(fileConfig);
+    expect(options.onLogin).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'after an intentional logout',
+      () => sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1'),
+    ],
+    ['when the client is already connected', () => makeConnectedClient()],
+    ['on the applauncher route', () => setWindowPathname('/applauncher')],
+  ])('does not hand it over %s', async (_, arrange) => {
+    arrange();
+    mockedFetchAppConfig.mockResolvedValue({ config: fileConfig });
+    const onConfigFileLoaded = vi.fn();
+    await renderOrchestrationHook(false, false, { onConfigFileLoaded });
+    expect(onConfigFileLoaded).not.toHaveBeenCalled();
   });
 });
 

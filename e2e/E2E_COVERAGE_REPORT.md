@@ -101,7 +101,7 @@
 | Concurrent session cancel & credential preservation  | ✅     | `user can cancel concurrent session modal and return to login form with credentials preserved`                 |
 | Force login (force=true)                             | ✅     | `clicking Proceed to Login sends a second login request with force=true`                                       |
 | Force login + TOTP persistence                       | ✅     | `TOTP is required after force login approval — force flag persists when submitting OTP`                        |
-| Silent re-login skips concurrent modal               | ✅     | `page refresh does not show concurrent session modal for silent re-login attempts`                             |
+| Page refresh skips login call and concurrent modal   | ✅     | `page refresh opens the login form without a login call or the concurrent session modal`                       |
 | Invalid API params error (missing username)          | ✅     | `invalid API params (missing username) shows login failed notification`                                        |
 | Invalid API params error (missing password)          | ✅     | `invalid API params (missing password) shows login failed notification`                                        |
 | Brute-force block (too many failures)                | ✅     | `too many login failures shows brute-force block notification`                                                 |

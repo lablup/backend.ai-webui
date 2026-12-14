@@ -7,7 +7,7 @@
  * request body parameters) rather than asserting navigation to /start.
  *
  * Mock strategy (following the pattern in e2e/common/auth/password-expiry.spec.ts):
- *   - GET  /func/health, /func/ → mock reachability probe / server version
+ *   - GET  /func/              → mock server version
  *   - POST /func/admin/gql   → mock 401 auth-failed (no session; show login form)
  *   - POST /server/login       → per-test mock (409, TOTP-required, etc.)
  */
@@ -73,11 +73,11 @@ const TEST_PASSWORD = userInfo.admin.password;
 
 /**
  * Set up common mocks so the app reaches the login form without a live backend.
- *   - GET /func/health, /func/ → reachability probe / server version
+ *   - GET /func/              → server version
  *   - POST /func/admin/gql   → 401 auth-failed (no session)
  */
 async function setupBaseMocks(page: Page): Promise<void> {
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -126,12 +126,12 @@ async function gotoLoginPage(
   });
   await setupBaseMocks(page);
   await seedStoredApiEndpoint(page);
-  // The app attempts a silent re-login on load; let that request finish
-  // before a test installs its own /server/login mock or spy.
-  const silentLogin = page.waitForResponse(
+  // The guest load ends with the refused session probe; let it settle before
+  // a test installs its own mocks or spies.
+  const sessionProbe = page.waitForResponse(
     (response) =>
-      response.url().endsWith('/server/login') &&
-      response.request().method() === 'POST',
+      response.url().endsWith('/func/admin/gql') &&
+      /query loginBootstrapQuery\b/.test(response.request().postData() ?? ''),
     { timeout: 30_000 },
   );
   await page.goto(webuiEndpoint);
@@ -140,7 +140,7 @@ async function gotoLoginPage(
       document.getElementById('webpack-dev-server-client-overlay')?.remove();
     })
     .catch(() => {});
-  await silentLogin;
+  await sessionProbe;
 }
 
 // ---------------------------------------------------------------------------
@@ -418,9 +418,9 @@ test.describe(
       expect(loginCalls[2].otp).toBe('123456');
     });
 
-    // ── 5. Silent re-login does not show modal ──────────────────────────
+    // ── 5. Page refresh opens the form without a login call ────────
 
-    test('page refresh does not show concurrent session modal for silent re-login attempts', async ({
+    test('page refresh opens the login form without a login call or the concurrent session modal', async ({
       page,
     }) => {
       let loginRequestCount = 0;
@@ -437,26 +437,19 @@ test.describe(
         }
       });
 
-      // Set a non-empty endpoint so that silent re-login actually fires
-      // (connectUsingSession returns early when endpoint is empty).
+      // A stored endpoint makes the reload probe the session instead of
+      // stopping at an empty endpoint.
       await page.evaluate((ep) => {
         localStorage.setItem('backendaiwebui.api_endpoint', ep);
       }, webServerEndpoint);
 
-      // Reload triggers the silent re-login path (showError=false)
       await page.reload();
 
-      // Wait for the login form to appear (silent re-login failed → login panel opens)
       await expect(page.getByLabel('Email or Username')).toBeVisible({
         timeout: 10_000,
       });
 
-      // Silent re-login must actually fire a /server/login request —
-      // otherwise this test would pass trivially without exercising
-      // the concurrent-session guard.
-      await expect.poll(() => loginRequestCount).toBeGreaterThanOrEqual(1);
-
-      // Concurrent session modal must NOT appear (showError=false path)
+      expect(loginRequestCount).toBe(0);
       await expect(
         page.getByRole('alertdialog', { name: 'Logged in elsewhere' }),
       ).toBeHidden();

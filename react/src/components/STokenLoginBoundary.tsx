@@ -14,6 +14,7 @@ import { extractErrorType } from '../helper';
 import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
+  type LoginBootstrap,
 } from '../helper/loginBootstrap';
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
@@ -313,19 +314,19 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');
 
-    // The session probe runs alongside the reachability check; a browser the
-    // webserver already knows skips `token_login` (also without a URL token).
-    const sessionProbe = probeLoginSession(client).catch((err: unknown) =>
-      err instanceof LoginBootstrapIncompleteError ? err : null,
-    );
+    // A browser the webserver already knows skips `token_login` (also
+    // without a URL token).
+    let probed: LoginBootstrap | LoginBootstrapIncompleteError | null;
     try {
-      await client.probeServer();
+      probed = await probeLoginSession(client);
     } catch (cause) {
-      logger.error('[STokenLoginBoundary] server unreachable', cause);
-      surfaceError({ kind: 'server-unreachable', cause });
-      return;
+      if (!(cause instanceof LoginBootstrapIncompleteError)) {
+        logger.error('[STokenLoginBoundary] server unreachable', cause);
+        surfaceError({ kind: 'server-unreachable', cause });
+        return;
+      }
+      probed = cause;
     }
-    const probed = (await sessionProbe) ?? null;
     // A live session whose user the manager could not return: token_login
     // would only be refused as "already logged in", so offer a retry.
     if (probed instanceof LoginBootstrapIncompleteError) {
@@ -510,7 +511,7 @@ const kindToI18nKey = (kind: STokenLoginError['kind']): string =>
  *
  * `step` drives the description line so the user can see which phase is
  * currently running — mostly relevant on slower networks where
- * `probeServer` and `token_login` together take a few seconds.
+ * the login check and `token_login` together take a few seconds.
  * The outer Suspense boundary (during endpoint resolution) renders this
  * without a `step` prop, which defaults to `connecting` — the same label
  * the inner component starts with on mount.

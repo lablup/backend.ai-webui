@@ -83,6 +83,7 @@ function makeClient(overrides: Record<string, unknown> = {}) {
     },
     adoptLoginSession: vi.fn().mockReturnValue(true),
     check_login: vi.fn().mockResolvedValue(true),
+    probeServer: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
   return client as typeof client & BackendAIClient;
@@ -155,6 +156,7 @@ describe('probeLoginSession', () => {
     await expect(probeLoginSession(client)).resolves.toBeNull();
     expect(client.adoptLoginSession).not.toHaveBeenCalled();
     expect(client.check_login).not.toHaveBeenCalled();
+    expect(client.probeServer).not.toHaveBeenCalled();
   });
 
   it('returns null when the router wraps the manager 401 in a 200', async () => {
@@ -166,7 +168,7 @@ describe('probeLoginSession', () => {
     expect(client.check_login).not.toHaveBeenCalled();
   });
 
-  it('reports an HTTP failure that is not a refusal as incomplete', async () => {
+  it('reports an HTTP failure as incomplete when the server is reachable', async () => {
     const boom = { isError: true, statusCode: 502, message: 'bad gateway' };
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockRejectedValue(boom),
@@ -175,7 +177,44 @@ describe('probeLoginSession', () => {
       LoginBootstrapIncompleteError,
     );
     await expect(probeLoginSession(client)).rejects.toThrow('bad gateway');
+    expect(client.probeServer).toHaveBeenCalledTimes(2);
     expect(client.check_login).not.toHaveBeenCalled();
+  });
+
+  it('rethrows the reachability failure after an HTTP failure', async () => {
+    const boom = { isError: true, statusCode: 502, message: 'bad gateway' };
+    const down = new TypeError('Failed to fetch');
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(boom),
+      probeServer: vi.fn().mockRejectedValue(down),
+    });
+    await expect(probeLoginSession(client)).rejects.toBe(down);
+    expect(client.check_login).not.toHaveBeenCalled();
+  });
+
+  it('uses the given reachability check instead of probeServer', async () => {
+    const boom = { isError: true, statusCode: 504, message: 'gateway timeout' };
+    const down = new Error('unreachable');
+    const checkReachable = vi.fn().mockRejectedValue(down);
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(boom),
+    });
+    await expect(probeLoginSession(client, checkReachable)).rejects.toBe(down);
+    expect(checkReachable).toHaveBeenCalledTimes(1);
+    expect(client.probeServer).not.toHaveBeenCalled();
+  });
+
+  it('reports an unresolved identity as incomplete without a reachability check', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockResolvedValue({
+        data: { myKeypairs: null, myUserV2: null, groups: null },
+        errors: [{ message: 'resolver failed', path: ['myUserV2'] }],
+      }),
+    });
+    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
+      LoginBootstrapIncompleteError,
+    );
+    expect(client.probeServer).not.toHaveBeenCalled();
   });
 
   it('reports a router-wrapped manager 5xx as incomplete', async () => {
@@ -198,12 +237,53 @@ describe('probeLoginSession', () => {
     await expect(probeLoginSession(client)).rejects.toThrow('manager exploded');
   });
 
-  it('rethrows a failure that carries no HTTP status', async () => {
-    const network = new Error('sending request has failed');
+  it('rethrows a network failure that carries no HTTP status', async () => {
+    const network = {
+      isError: true,
+      type: 'https://api.backend.ai/probs/client-request-error',
+      statusCode: undefined,
+      message: 'sending request has failed',
+    };
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockRejectedValue(network),
     });
     await expect(probeLoginSession(client)).rejects.toBe(network);
+    expect(client.probeServer).not.toHaveBeenCalled();
+  });
+
+  it('rethrows a fetch TypeError', async () => {
+    const network = new TypeError('Failed to fetch');
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(network),
+    });
+    await expect(probeLoginSession(client)).rejects.toBe(network);
+  });
+
+  it('returns null for a 403 refusal', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi
+        .fn()
+        .mockRejectedValue({ isError: true, statusCode: 403 }),
+    });
+    await expect(probeLoginSession(client)).resolves.toBeNull();
+    expect(client.adoptLoginSession).not.toHaveBeenCalled();
+    expect(client.probeServer).not.toHaveBeenCalled();
+  });
+
+  it('returns null for a failure that is neither a refusal nor no answer', async () => {
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(new Error('unexpected')),
+    });
+    await expect(probeLoginSession(client)).resolves.toBeNull();
+  });
+
+  it('rethrows a timeout as no answer, not as incomplete', async () => {
+    const timeout = { isError: true, statusCode: 408, message: 'timeout' };
+    const client = makeClient({
+      _wrapWithPromise: vi.fn().mockRejectedValue(timeout),
+    });
+    await expect(probeLoginSession(client)).rejects.toBe(timeout);
+    expect(client.probeServer).not.toHaveBeenCalled();
   });
 
   it('rejects, without asking check_login, when the identity fails to resolve', async () => {

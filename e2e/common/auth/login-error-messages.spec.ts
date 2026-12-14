@@ -5,7 +5,7 @@
  * login error scenario handled by `handleLoginError` in LoginView.tsx.
  *
  * Mock strategy:
- *   - GET  /func/health, /func/ -> mock reachability probe / server version
+ *   - GET  /func/              -> mock server version
  *   - POST /func/admin/gql   -> mock 401 auth-failed (no session; show login form)
  *   - POST /server/login       -> per-test mock response (envelope cases)
  *   - POST /admin/gql          -> gateway-wrapped 401 for the keypair query
@@ -50,7 +50,7 @@ const TEST_PASSWORD = userInfo.admin.password;
 // ---------------------------------------------------------------------------
 
 async function setupBaseMocks(page: Page): Promise<void> {
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -93,12 +93,12 @@ async function gotoLoginPage(
   });
   await setupBaseMocks(page);
   await seedStoredApiEndpoint(page);
-  // The app attempts a silent re-login on load; let that request finish
-  // before a test installs its own /server/login mock or spy.
-  const silentLogin = page.waitForResponse(
+  // The guest load ends with the refused session probe; let it settle before
+  // a test installs its own mocks or spies.
+  const sessionProbe = page.waitForResponse(
     (response) =>
-      response.url().endsWith('/server/login') &&
-      response.request().method() === 'POST',
+      response.url().endsWith('/func/admin/gql') &&
+      /query loginBootstrapQuery\b/.test(response.request().postData() ?? ''),
     { timeout: 30_000 },
   );
   await page.goto(webuiEndpoint);
@@ -107,7 +107,7 @@ async function gotoLoginPage(
       document.getElementById('webpack-dev-server-client-overlay')?.remove();
     })
     .catch(() => {});
-  await silentLogin;
+  await sessionProbe;
 }
 
 /**
@@ -530,7 +530,7 @@ async function gotoLoginPageWithOpenIDError(
   request: APIRequestContext,
   errorCode: string,
 ): Promise<void> {
-  // Unlike gotoLoginPage, no later /server/login mock needs the silent login to settle.
+  // Unlike gotoLoginPage, no later mock needs the session probe to settle.
   // An empty realm name pins the banner title to the `OpenID` default.
   await modifyConfigToml(page, request, {
     general: {
