@@ -2427,6 +2427,8 @@
     "SessionMode": "Сессия",
     "SignUp": "Зарегистрироваться",
     "SignoutFinished": "Выход завершен.",
+    "UnsupportedManagerVersion": "Неподдерживаемая версия Backend.AI",
+    "UnsupportedManagerVersionDesc": "Этот WebUI поддерживает Backend.AI {{minVersion}} и новее, но на сервере работает Backend.AI {{version}}. Попросите администратора обновить сервер.",
     "singleSignOn": {
       "LoginWithRealm": "Вход в систему с {{ realmName }}",
       "LoginWithRealmFailed": "Не удалось войти через {{ realmName }}",

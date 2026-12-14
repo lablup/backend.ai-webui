@@ -2429,6 +2429,8 @@
     "SessionMode": "세션",
     "SignUp": "가입하기",
     "SignoutFinished": "탈퇴가 완료되었습니다.",
+    "UnsupportedManagerVersion": "지원하지 않는 Backend.AI 버전",
+    "UnsupportedManagerVersionDesc": "이 WebUI는 Backend.AI {{minVersion}} 이상에서 사용할 수 있습니다. 접속한 서버는 Backend.AI {{version}} 버전입니다. 관리자에게 서버 업그레이드를 요청하세요.",
     "singleSignOn": {
       "LoginWithRealm": "{{ realmName }} 로그인",
       "LoginWithRealmFailed": "{{ realmName }} 로그인에 실패했습니다",

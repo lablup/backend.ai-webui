@@ -2429,6 +2429,8 @@
     "SessionMode": "Sitzung",
     "SignUp": "Anmelden",
     "SignoutFinished": "Abmeldung abgeschlossen.",
+    "UnsupportedManagerVersion": "Nicht unterstützte Backend.AI-Version",
+    "UnsupportedManagerVersionDesc": "Diese WebUI unterstützt Backend.AI {{minVersion}} oder neuer, der Server läuft jedoch mit Backend.AI {{version}}. Bitten Sie Ihren Administrator, den Server zu aktualisieren.",
     "singleSignOn": {
       "LoginWithRealm": "Anmeldung mit {{ realmName }}",
       "LoginWithRealmFailed": "Anmeldung mit {{ realmName }} fehlgeschlagen",

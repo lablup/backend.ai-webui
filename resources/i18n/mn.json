@@ -2428,6 +2428,8 @@
     "SessionMode": "Сессион",
     "SignUp": "Бүртгүүлэх",
     "SignoutFinished": "Бүртгэл дууслаа.",
+    "UnsupportedManagerVersion": "Дэмжигдээгүй Backend.AI хувилбар",
+    "UnsupportedManagerVersionDesc": "Энэ WebUI нь Backend.AI {{minVersion}} буюу түүнээс шинэ хувилбарыг дэмждэг боловч сервер Backend.AI {{version}} ажиллуулж байна. Администратораас серверийг шинэчлэхийг хүснэ үү.",
     "singleSignOn": {
       "LoginWithRealm": "{{ realmName }}-р нэвтэрнэ үү",
       "LoginWithRealmFailed": "{{ realmName }}-ээр нэвтрэхэд алдаа гарлаа",

@@ -2427,6 +2427,8 @@
     "SessionMode": "Istunto",
     "SignUp": "Rekisteröidy",
     "SignoutFinished": "Kirjautuminen päättyi.",
+    "UnsupportedManagerVersion": "Backend.AI-versiota ei tueta",
+    "UnsupportedManagerVersionDesc": "Tämä WebUI tukee Backend.AI-versiota {{minVersion}} tai uudempaa, mutta palvelimella on Backend.AI {{version}}. Pyydä ylläpitäjää päivittämään palvelin.",
     "singleSignOn": {
       "LoginWithRealm": "Kirjaudu sisään {{ realmName }}",
       "LoginWithRealmFailed": "Kirjautuminen palvelulla {{ realmName }} epäonnistui",

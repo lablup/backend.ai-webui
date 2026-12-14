@@ -2419,6 +2419,8 @@
     "SessionMode": "เซสชัน",
     "SignUp": "ลงทะเบียน",
     "SignoutFinished": "ออกจากระบบเสร็จสิ้น",
+    "UnsupportedManagerVersion": "เวอร์ชัน Backend.AI ที่ไม่รองรับ",
+    "UnsupportedManagerVersionDesc": "WebUI นี้รองรับ Backend.AI {{minVersion}} ขึ้นไป แต่เซิร์ฟเวอร์ใช้ Backend.AI {{version}} โปรดติดต่อผู้ดูแลระบบเพื่ออัปเกรดเซิร์ฟเวอร์",
     "singleSignOn": {
       "LoginWithRealm": "เข้าสู่ระบบด้วย {{ realmName }}",
       "LoginWithRealmFailed": "เข้าสู่ระบบด้วย {{ realmName }} ไม่สำเร็จ",

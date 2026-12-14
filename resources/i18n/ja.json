@@ -2429,6 +2429,8 @@
     "SessionMode": "セッション",
     "SignUp": "サインアップ",
     "SignoutFinished": "サインアウトが終了しました。",
+    "UnsupportedManagerVersion": "サポートされていない Backend.AI バージョン",
+    "UnsupportedManagerVersionDesc": "この WebUI は Backend.AI {{minVersion}} 以降に対応していますが、接続先のサーバーは Backend.AI {{version}} です。管理者にサーバーのアップグレードを依頼してください。",
     "singleSignOn": {
       "LoginWithRealm": "{{ realmName }}ログイン",
       "LoginWithRealmFailed": "{{ realmName }} でのログインに失敗しました",

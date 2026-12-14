@@ -2427,6 +2427,8 @@
     "SessionMode": "Sesión",
     "SignUp": "Inscríbete",
     "SignoutFinished": "Firma terminada.",
+    "UnsupportedManagerVersion": "Versión de Backend.AI no compatible",
+    "UnsupportedManagerVersionDesc": "Esta WebUI es compatible con Backend.AI {{minVersion}} o posterior, pero el servidor ejecuta Backend.AI {{version}}. Pida a su administrador que actualice el servidor.",
     "singleSignOn": {
       "LoginWithRealm": "Iniciar sesión con {{ realmName }}",
       "LoginWithRealmFailed": "Error al iniciar sesión con {{ realmName }}",

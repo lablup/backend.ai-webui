@@ -2427,6 +2427,8 @@
     "SessionMode": "Oturum",
     "SignUp": "kaydol",
     "SignoutFinished": "Oturum kapatma işlemi tamamlandı.",
+    "UnsupportedManagerVersion": "Desteklenmeyen Backend.AI sürümü",
+    "UnsupportedManagerVersionDesc": "Bu WebUI, Backend.AI {{minVersion}} veya sonraki sürümleri destekler, ancak sunucu Backend.AI {{version}} sürümünü çalıştırıyor. Yöneticinizden sunucuyu yükseltmesini isteyin.",
     "singleSignOn": {
       "LoginWithRealm": "{{realmName }} ile giriş yapın",
       "LoginWithRealmFailed": "{{ realmName }} ile giriş başarısız oldu",

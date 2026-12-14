@@ -2429,6 +2429,8 @@
     "SessionMode": "会话",
     "SignUp": "注册",
     "SignoutFinished": "注销完毕。",
+    "UnsupportedManagerVersion": "不支持的 Backend.AI 版本",
+    "UnsupportedManagerVersionDesc": "此 WebUI 支持 Backend.AI {{minVersion}} 及更高版本，但服务器运行的是 Backend.AI {{version}}。请联系管理员升级服务器。",
     "singleSignOn": {
       "LoginWithRealm": "使用 {{ realmName }} 登录",
       "LoginWithRealmFailed": "使用 {{ realmName }} 登录失败",

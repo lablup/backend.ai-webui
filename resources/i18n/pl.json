@@ -2428,6 +2428,8 @@
     "SessionMode": "Sesja",
     "SignUp": "Zapisz się",
     "SignoutFinished": "Wylogowanie zakończone.",
+    "UnsupportedManagerVersion": "Nieobsługiwana wersja Backend.AI",
+    "UnsupportedManagerVersionDesc": "Ten WebUI obsługuje Backend.AI {{minVersion}} lub nowszy, ale serwer działa w wersji Backend.AI {{version}}. Poproś administratora o aktualizację serwera.",
     "singleSignOn": {
       "LoginWithRealm": "Zaloguj się za pomocą {{ realmName }}.",
       "LoginWithRealmFailed": "Logowanie przez {{ realmName }} nie powiodło się",

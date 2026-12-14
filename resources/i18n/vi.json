@@ -2429,6 +2429,8 @@
     "SessionMode": "Phiên",
     "SignUp": "Đăng ký",
     "SignoutFinished": "Đã kết thúc đăng ký.",
+    "UnsupportedManagerVersion": "Phiên bản Backend.AI không được hỗ trợ",
+    "UnsupportedManagerVersionDesc": "WebUI này hỗ trợ Backend.AI {{minVersion}} trở lên, nhưng máy chủ đang chạy Backend.AI {{version}}. Hãy yêu cầu quản trị viên nâng cấp máy chủ.",
     "singleSignOn": {
       "LoginWithRealm": "Đăng nhập bằng {{realmName }}",
       "LoginWithRealmFailed": "Đăng nhập bằng {{ realmName }} không thành công",

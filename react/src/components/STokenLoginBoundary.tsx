@@ -18,6 +18,7 @@ import {
 } from '../helper/loginBootstrap';
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import {
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   tokenLogin,
@@ -74,6 +75,12 @@ export type STokenLoginError =
   | { kind: 'concurrent-session'; cause: unknown }
   /** A live session whose user the manager could not return; retry may help. */
   | { kind: 'account-unavailable'; cause: unknown }
+  /** The manager is below the supported line (ADR 0050); a retry cannot help. */
+  | {
+      kind: 'unsupported-manager';
+      managerVersion: string;
+      minManagerLine: string;
+    }
   | { kind: 'unknown'; cause: unknown };
 
 /**
@@ -198,6 +205,11 @@ export interface STokenLoginBoundaryProps {
    * callback that restarts the sequence from the idle state.
    */
   errorFallback?: (error: STokenLoginError, retry: () => void) => ReactNode;
+  /**
+   * Invoked once the manager version passed the supported-line check
+   * (ADR 0050), before the user query. Callers start the shell download here.
+   */
+  onManagerSupported?: () => void;
 }
 
 type Phase =
@@ -249,6 +261,7 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
   onError,
   fallback,
   errorFallback,
+  onManagerSupported,
 }) => {
   'use memo';
   const { logger } = useBAILogger();
@@ -398,17 +411,37 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
         // re-authenticating. `backend-ai-connected` is still dispatched
         // below so Relay and plugin subscribers unblock even on this
         // fast-path.
-        await connectViaGQL(client, cfg, endpoints, bootstrap);
+        await connectViaGQL(
+          client,
+          cfg,
+          endpoints,
+          bootstrap,
+          undefined,
+          onManagerSupported,
+        );
       } else {
-        await tokenLogin(client, sToken!, cfg, endpoints, effectiveParams);
+        await tokenLogin(
+          client,
+          sToken!,
+          cfg,
+          endpoints,
+          effectiveParams,
+          onManagerSupported,
+        );
       }
     } catch (cause) {
       logger.error('[STokenLoginBoundary] token_login failed', cause);
       // Signed in, but the manager failed afterwards: not a token problem.
       surfaceError(
-        cause instanceof LoginBootstrapIncompleteError
-          ? { kind: 'account-unavailable', cause }
-          : classifyTokenLoginFailure(cause, submittedOtp),
+        cause instanceof UnsupportedManagerVersionError
+          ? {
+              kind: 'unsupported-manager',
+              managerVersion: cause.managerVersion,
+              minManagerLine: cause.minManagerLine,
+            }
+          : cause instanceof LoginBootstrapIncompleteError
+            ? { kind: 'account-unavailable', cause }
+            : classifyTokenLoginFailure(cause, submittedOtp),
       );
       return;
     }
@@ -581,11 +614,18 @@ const DefaultErrorCard: React.FC<{
   const title =
     error.kind === 'account-unavailable'
       ? t('login.AccountInfoLoadFailed')
-      : t(`sTokenLoginBoundary.Error${kindKey}Title`);
+      : error.kind === 'unsupported-manager'
+        ? t('login.UnsupportedManagerVersion')
+        : t(`sTokenLoginBoundary.Error${kindKey}Title`);
   const description =
     error.kind === 'account-unavailable'
       ? t('login.AccountInfoLoadFailedDesc')
-      : t(`sTokenLoginBoundary.Error${kindKey}Description`);
+      : error.kind === 'unsupported-manager'
+        ? t('login.UnsupportedManagerVersionDesc', {
+            version: error.managerVersion,
+            minVersion: error.minManagerLine,
+          })
+        : t(`sTokenLoginBoundary.Error${kindKey}Description`);
   const causeDetail =
     'cause' in error && error.cause
       ? String((error.cause as Error)?.message ?? error.cause)
@@ -663,7 +703,7 @@ const DefaultErrorCard: React.FC<{
                 label={t('login.Login')}
               />
             </BAIFlex>
-          ) : (
+          ) : error.kind === 'unsupported-manager' ? null : (
             <BAIFlex direction="row" gap="sm" justify="end">
               <Button
                 clickAction={handleCopy}

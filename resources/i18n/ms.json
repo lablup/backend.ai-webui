@@ -2427,6 +2427,8 @@
     "SessionMode": "Sesi",
     "SignUp": "Mendaftar",
     "SignoutFinished": "Log keluar selesai.",
+    "UnsupportedManagerVersion": "Versi Backend.AI tidak disokong",
+    "UnsupportedManagerVersionDesc": "WebUI ini menyokong Backend.AI {{minVersion}} atau lebih baharu, tetapi pelayan menjalankan Backend.AI {{version}}. Minta pentadbir anda menaik taraf pelayan.",
     "singleSignOn": {
       "LoginWithRealm": "Log masuk dengan {{ realmName }}",
       "LoginWithRealmFailed": "Gagal log masuk dengan {{ realmName }}",

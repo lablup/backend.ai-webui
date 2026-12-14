@@ -48,6 +48,7 @@ import {
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
   LoginProbeCancelledError,
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   escapeLoginProbe,
@@ -203,6 +204,8 @@ const LoginView: React.FC<{
   // form would only get "already logged in" back, so offer retry / log out.
   const [sessionLoadError, setSessionLoadError] = useState<string | null>(null);
   const [isSessionLogoutFailed, setIsSessionLogoutFailed] = useState(false);
+  const [unsupportedManager, setUnsupportedManager] =
+    useState<UnsupportedManagerVersionError | null>(null);
   // A silent login could not reach the manager, so whether the session is
   // live is unknown; offer retry instead of a login form that looks logged out.
   const [serverUnreachableRetry, setServerUnreachableRetry] = useState<
@@ -606,18 +609,36 @@ const LoginView: React.FC<{
       // hasn't re-rendered yet after the Jotai atom update.
       const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
 
-      const updatedEndpoints = await connectViaGQL(
-        client,
-        cfg,
-        endpoints,
-        bootstrap,
-        () => attempt !== loginAttemptRef.current,
-      );
+      let updatedEndpoints: string[];
+      try {
+        updatedEndpoints = await connectViaGQL(
+          client,
+          cfg,
+          endpoints,
+          bootstrap,
+          () => attempt !== loginAttemptRef.current,
+          // ADR 0050: the shell downloads only once the manager is supported.
+          waitForMainLayout ? preloadAfterSignIn : undefined,
+        );
+      } catch (err: unknown) {
+        if (!(err instanceof UnsupportedManagerVersionError)) throw err;
+        // No `backend-ai-connected`: the app stays closed behind this notice.
+        if (blockTimerRef.current) {
+          clearTimeout(blockTimerRef.current);
+          blockTimerRef.current = null;
+        }
+        setIsBlockPanelOpen(false);
+        setIsLoginPanelOpen(false);
+        setIsLoading(false);
+        enterLoginBackdrop();
+        setUnsupportedManager(err);
+        return;
+      }
       setEndpoints(updatedEndpoints);
 
       postConnectSetup(client);
     },
-    [endpoints, postConnectSetup],
+    [endpoints, postConnectSetup, waitForMainLayout],
   );
 
   /**
@@ -927,9 +948,6 @@ const LoginView: React.FC<{
         open();
         return;
       }
-      // The shell and first page download during the sign-in round trips; a
-      // silent attempt starts them only once a live session is found below.
-      if (showError && waitForMainLayout) preloadAfterSignIn();
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
 
@@ -969,7 +987,6 @@ const LoginView: React.FC<{
       }
       if (isCancelled()) return;
       if (bootstrap) {
-        if (waitForMainLayout) preloadAfterSignIn();
         await probe.managerVersion;
         try {
           await doGQLConnect(client, bootstrap, attempt);
@@ -1039,17 +1056,7 @@ const LoginView: React.FC<{
       setIsLoading(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      apiEndpoint,
-      form,
-      endpoints,
-      doGQLConnect,
-      block,
-      open,
-      notification,
-      t,
-      waitForMainLayout,
-    ],
+    [apiEndpoint, form, endpoints, doGQLConnect, block, open, notification, t],
   );
   // The concurrent-session modal's onOk (in handleLoginError) calls this ref.
   useEffect(
@@ -1065,9 +1072,6 @@ const LoginView: React.FC<{
       const apiKey = form.getFieldValue('api_key') || '';
       const secretKey = form.getFieldValue('secret_key') || '';
 
-      if (waitForMainLayout && (_showError || (apiKey && secretKey))) {
-        preloadAfterSignIn();
-      }
       const { client } = createBackendAIClient(apiKey, secretKey, ep, 'API');
       clientRef.current = client;
       client.ready = false;
@@ -1084,7 +1088,7 @@ const LoginView: React.FC<{
         setIsLoading(false);
       }
     },
-    [apiEndpoint, form, doGQLConnect, notification, t, waitForMainLayout],
+    [apiEndpoint, form, doGQLConnect, notification, t],
   );
 
   const handleLogin = useCallback(async () => {
@@ -1360,9 +1364,17 @@ const LoginView: React.FC<{
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
 
+  const changeEndpoint = () => {
+    setLoginError(null);
+    setOtpRequired(false);
+    setNeedsOtpRegistration(false);
+    setNeedToResetPassword(false);
+    expiredCredentialsRef.current = null;
+    form.setFieldValue('otp', '');
+    endpointStep.changeEndpoint();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Typing credentials is intent enough; the download overlaps the typing.
-    if (waitForMainLayout) preloadAfterSignIn();
     // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
     if (e.key === 'Enter' && !e.repeat && !isLoading) {
       handleLogin();
@@ -1456,19 +1468,7 @@ const LoginView: React.FC<{
             />
           ) : undefined
         }
-        onChangeEndpoint={
-          usesEndpointStep
-            ? () => {
-                setLoginError(null);
-                setOtpRequired(false);
-                setNeedsOtpRegistration(false);
-                setNeedToResetPassword(false);
-                expiredCredentialsRef.current = null;
-                form.setFieldValue('otp', '');
-                endpointStep.changeEndpoint();
-              }
-            : undefined
-        }
+        onChangeEndpoint={usesEndpointStep ? changeEndpoint : undefined}
         serverEndpoint={usesEndpointStep ? serverEndpoint : undefined}
         endpointNotice={
           usesEndpointStep && endpointStep.hasNoDomain
@@ -1591,6 +1591,36 @@ const LoginView: React.FC<{
       >
         <Text as="p" display="block" style={{ margin: 0 }}>
           {t('login.CannotReachServerDesc')}
+        </Text>
+      </BAIModal>
+
+      {/* ADR 0050: no way past this notice but another server. */}
+      <BAIModal
+        open={unsupportedManager !== null}
+        title={t('login.UnsupportedManagerVersion')}
+        footer={
+          usesEndpointStep ? (
+            <BAIFlex justify="end">
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setUnsupportedManager(null);
+                  changeEndpoint();
+                  open();
+                }}
+                label={t('login.ChangeEndpoint')}
+              />
+            </BAIFlex>
+          ) : null
+        }
+        closable={false}
+        mask={{ closable: false }}
+      >
+        <Text as="p" display="block" style={{ margin: 0 }}>
+          {t('login.UnsupportedManagerVersionDesc', {
+            version: unsupportedManager?.managerVersion,
+            minVersion: unsupportedManager?.minManagerLine,
+          })}
         </Text>
       </BAIModal>
     </>

@@ -2427,6 +2427,8 @@
     "SessionMode": "Συνεδρία",
     "SignUp": "Εγγραφείτε",
     "SignoutFinished": "Η έξοδος ολοκληρώθηκε.",
+    "UnsupportedManagerVersion": "Μη υποστηριζόμενη έκδοση Backend.AI",
+    "UnsupportedManagerVersionDesc": "Αυτό το WebUI υποστηρίζει το Backend.AI {{minVersion}} ή νεότερο, αλλά ο διακομιστής εκτελεί το Backend.AI {{version}}. Ζητήστε από τον διαχειριστή να αναβαθμίσει τον διακομιστή.",
     "singleSignOn": {
       "LoginWithRealm": "Σύνδεση με {{ realmName }}",
       "LoginWithRealmFailed": "Η σύνδεση με {{ realmName }} απέτυχε",
