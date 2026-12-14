@@ -150,14 +150,14 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 หน้า **การปรับใช้** แสดงการปรับใช้โมเดลที่โปรเจกต์ที่เลือกอยู่ในปัจจุบันเป็นเจ้าของ ใช้หน้านี้เพื่อดูแลปลายทางการอนุมาน แก้ไขการตั้งค่าการปรับใช้ หรือลบการปรับใช้ที่ไม่ใช้งานแล้ว
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
 
 - ตัวควบคุมแบบแบ่งส่วน **กำลังทำงาน / สิ้นสุดแล้ว**: สลับระหว่างการปรับใช้ที่กำลังทำงานในปัจจุบันและการปรับใช้ที่สิ้นสุดแล้ว
 - **ตัวกรองคุณสมบัติ**: กรองรายการตามชื่อ, URL ปลายทาง หรือการเปิดเป็นสาธารณะ
 
-ตารางแสดงคอลัมน์ชื่อ, รีวิชัน, วงจรชีวิต, เรพลิกา, โมเดล, เจ้าของ และวันที่สร้างของการปรับใช้ พร้อมด้วยโดเมน, โปรเจกต์ และกลุ่มทรัพยากรของการปรับใช้ตามความเหมาะสม
+ตารางแสดง **URL ปลายทาง** และสถานะ **เปิดสาธารณะ** ของแต่ละการปรับใช้ถัดจากวงจรชีวิต คุณสามารถแสดงคอลัมน์เพิ่มเติม เช่น โดเมน โปรเจกต์ และกลุ่มทรัพยากร ได้จากการตั้งค่าตาราง
 
 คอลัมน์ **รีวิชัน** แสดงรีวิชันปัจจุบันของการปรับใช้เป็นลิงก์ `#N` ที่คลิกได้ คลิกที่ลิงก์นี้เพื่อเปิดแผงที่แสดงรายละเอียดของรีวิชันปัจจุบัน
 

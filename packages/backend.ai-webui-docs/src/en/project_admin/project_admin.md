@@ -150,14 +150,14 @@ Clicking a session name on the project-admin Sessions page does not currently op
 The **Deployments** page lists the model deployments owned by the currently selected project. Use this page to oversee inference endpoints, edit deployment settings, or remove deployments that are no longer in use.
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
 
 The page provides the following controls:
 
 - **Running / Terminated** segmented control: Toggle between currently running deployments and deployments that have been terminated.
 - **Property filter**: Filter the list by Name, Endpoint URL, or Open to Public.
 
-The table displays the deployment's Name, Revision, Lifecycle, Replicas, Model, Owner, and Created At columns, along with the deployment's domain, project, and resource group when relevant.
+Next to each deployment's lifecycle, the table shows its **Endpoint URL** and whether it is **Open to Public**. You can show more columns, such as the domain, project, and resource group, from the table settings.
 
 The **Revision** column shows the deployment's current revision as a clickable `#N` link. Click it to open a drawer that displays the details of the current revision.
 

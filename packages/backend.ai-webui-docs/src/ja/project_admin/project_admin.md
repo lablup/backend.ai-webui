@@ -150,14 +150,14 @@ navTitle: プロジェクト管理者機能
 **デプロイメント** ページには、現在選択されているプロジェクトが所有するモデルデプロイメントが表示されます。このページから、推論エンドポイントの管理、デプロイメント設定の編集、使用しなくなったデプロイメントの削除を行えます。
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
 
 このページには以下のコントロールが用意されています:
 
 - **実行中 / 終了済み** セグメントコントロール: 現在実行中のデプロイメントと終了したデプロイメントを切り替えます。
 - **プロパティフィルター**: 名前、エンドポイントURL、公開設定で一覧をフィルタリングします。
 
-テーブルにはデプロイメントの名前、リビジョン、ライフサイクル、レプリカ、モデル、所有者、作成日時の各列に加え、必要に応じてドメイン、プロジェクト、リソースグループも表示されます。
+テーブルには、各デプロイメントのライフサイクルの隣に **エンドポイントURL** と **公開** 設定が表示されます。ドメイン、プロジェクト、リソースグループなどの列は、テーブル設定から表示できます。
 
 **リビジョン** 列には、デプロイメントの現在のリビジョンがクリック可能な `#N` リンクとして表示されます。これをクリックすると、現在のリビジョンの詳細を表示するパネルが開きます。
 

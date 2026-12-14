@@ -150,14 +150,14 @@ navTitle: 프로젝트 관리자 기능
 **배포** 페이지에는 현재 선택된 프로젝트가 소유한 모델 배포가 표시됩니다. 이 페이지에서 추론 엔드포인트를 관리하거나, 배포 설정을 편집하거나, 더 이상 사용하지 않는 배포를 제거할 수 있습니다.
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
+<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
 - **실행 중 / 종료됨** 세그먼트 컨트롤: 현재 실행 중인 배포와 종료된 배포를 전환합니다.
 - **속성 필터**: 이름, 엔드포인트 URL 또는 공개 여부로 목록을 필터링합니다.
 
-테이블에는 배포의 이름, 리비전, 라이프사이클, 복제본, 모델, 소유자, 생성일 열이 표시되며, 필요한 경우 도메인, 프로젝트, 자원 그룹 정보도 함께 표시됩니다.
+테이블에는 각 배포의 라이프사이클 옆에 **엔드포인트 URL**과 **공개** 여부가 표시됩니다. 도메인, 프로젝트, 자원 그룹 등의 열은 테이블 설정에서 추가로 표시할 수 있습니다.
 
 **리비전** 열에는 배포의 현재 리비전이 클릭 가능한 `#N` 링크로 표시됩니다. 이 링크를 클릭하면 현재 리비전의 상세 정보를 보여 주는 패널이 열립니다.
 
