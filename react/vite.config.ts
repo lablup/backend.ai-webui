@@ -1,14 +1,14 @@
-import { graphqlDevtools } from '../packages/backend.ai-graphql-devtools/vite-plugin.mjs';
 import { chunkReport } from './vite-plugins/chunk-report';
 import { relay } from './vite-plugins/relay';
-import {
-  devReviewOverlayPlugin,
-  reviewOverlayBuildPlugin,
-} from '../packages/backend.ai-review-overlay/index';
 import { findStalePrebundle } from './vite-plugins/stale-prebundle';
 import { umdWithoutAmd } from './vite-plugins/umd-without-amd';
 import stylexVite from '@stylexjs/unplugin/vite';
 import react from '@vitejs/plugin-react';
+import { graphqlDevtools } from 'backend.ai-graphql-devtools';
+import {
+  devReviewOverlayPlugin,
+  reviewOverlayBuildPlugin,
+} from 'backend.ai-review-overlay';
 import compression from 'compression';
 import { Features } from 'lightningcss';
 import { execSync } from 'node:child_process';

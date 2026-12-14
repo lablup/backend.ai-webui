@@ -138,6 +138,8 @@
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.12",
     "babel-preset-react-app": "^10.1.0",
+    "backend.ai-graphql-devtools": "workspace:*",
+    "backend.ai-review-overlay": "workspace:*",
     "baseline-browser-mapping": "^2.11.12",
     "caniuse-lite": "^1.0.30001807",
     "compression": "^1.8.2",

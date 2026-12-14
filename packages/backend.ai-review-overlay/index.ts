@@ -1,11 +1,11 @@
-import { readBootRecord, servedEntry } from './boot-record.js';
+import { readBootRecord, servedEntry } from './boot-record.ts';
 import {
   BUILD_CHUNK_FILE,
   isReviewOverlayBuildEnabled,
   reviewOverlayTags,
-} from './build-inject.js';
+} from './build-inject.ts';
 import type { ReviewServerState } from './client/types.js';
-import { createHeadCache } from './served-head.js';
+import { createHeadCache } from './served-head.ts';
 import { execFile } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';

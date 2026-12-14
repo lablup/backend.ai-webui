@@ -1387,6 +1387,12 @@ importers:
       babel-preset-react-app:
         specifier: ^10.1.0
         version: 10.1.0(supports-color@8.1.1)
+      backend.ai-graphql-devtools:
+        specifier: workspace:*
+        version: link:../packages/backend.ai-graphql-devtools
+      backend.ai-review-overlay:
+        specifier: workspace:*
+        version: link:../packages/backend.ai-review-overlay
       baseline-browser-mapping:
         specifier: ^2.11.12
         version: 2.11.12
