@@ -209,6 +209,11 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       />
       <ValidationIssueAlert
         banner
+        title={
+          schemaIssues.some((issue) => issue.kind === 'syntax')
+            ? t('general.NotValidJson')
+            : undefined
+        }
         issues={schemaIssues}
         style={{ flexShrink: 0 }}
       />

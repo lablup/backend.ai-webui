@@ -150,15 +150,10 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
         />
         <ValidationIssueAlert
           data-testid="webui-settings-json-issues"
+          title={parseError ? t('general.NotValidJson') : undefined}
           issues={
             parseError
-              ? [
-                  {
-                    message: t('webuiSettings.JsonInvalid', {
-                      error: parseError,
-                    }),
-                  },
-                ]
+              ? [{ message: parseError }]
               : issues.map(({ path, reason }) => ({
                   message:
                     reason === 'unknown'
