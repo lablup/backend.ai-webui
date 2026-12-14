@@ -72,6 +72,12 @@ export const docs = {
         'Hides the rendered label while keeping the accessible name.',
     },
     {
+      name: 'inputID',
+      type: 'string',
+      description:
+        '`id` of the trigger, for a label drawn outside the selector (`<label htmlFor>`) that should open it. The trigger keeps `label` as its accessible name. Left unset, the selector makes its own.',
+    },
+    {
       name: 'value',
       type: 'ReadonlyArray<BAIEntitySharePermissionBit>',
       description:

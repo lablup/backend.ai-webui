@@ -486,6 +486,17 @@ describe('InviteFolderSettingModal (#10295)', () => {
     ]);
   });
 
+  it('opens the share permission menu from its visible label (#11860)', async () => {
+    installPopoverMock();
+    const user = userEvent.setup();
+    await renderModal();
+
+    const trigger = sharePermissionTrigger();
+    expect(trigger).toHaveAccessibleName('data.folders.SharePermission');
+    await user.click(screen.getByTestId('share-permission-label'));
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('tells the inviter before an invite restates a share the recipient already holds', async () => {
     installPopoverMock();
     existingShareEdges = [
