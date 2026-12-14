@@ -3,10 +3,10 @@ name: "Assign Linked Issue to PR Author"
 # When a PR is linked to an issue that has no assignee, assign the PR author.
 # Issues that already have an assignee are never touched.
 #
-# Link detection mirrors project-status-sync.yml: GitHub's
-# `closingIssuesReferences` plus a closing-keyword regex over the PR body,
-# because stacked PRs (not targeting the default branch) never populate the
-# former. Only same-repo issues are followed.
+# Link detection combines GitHub's `closingIssuesReferences` with a
+# closing-keyword regex over the PR body, because stacked PRs (not targeting
+# the default branch) never populate the former. Only same-repo issues are
+# followed.
 #
 # Skipped authors: bot accounts, and the logins listed (space-separated) in
 # vars.AUTO_ASSIGN_SKIP_AUTHORS (default: lablup-octodog, the agent account
