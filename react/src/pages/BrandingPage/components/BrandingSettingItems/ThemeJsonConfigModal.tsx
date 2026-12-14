@@ -42,9 +42,12 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   );
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const [schemaIssues, setSchemaIssues] = useState<SchemaIssue[]>([]);
+  // The text as of the last change, for a check that ends after it.
+  const latestEditorValueRef = useRef(editorValue);
 
   // The issues describe the text they were found in, so new text drops them.
   const replaceEditorValue = (next: string) => {
+    latestEditorValueRef.current = next;
     setEditorValue(next);
     setSchemaIssues([]);
   };
@@ -59,6 +62,8 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
     } catch (error) {
       logger.warn('Theme schema validation could not run', error);
     }
+    // The text changed while the check ran: it says nothing about the new text.
+    if (latestEditorValueRef.current !== editorValue) return undefined;
     setSchemaIssues(issues);
     return issues;
   };
@@ -92,7 +97,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
-        if ((await findSchemaIssues()).length > 0) return;
+        if ((await findSchemaIssues())?.length !== 0) return;
         const validated = pickValidAppearanceConfig(
           parsedValue,
           'the JSON editor',
@@ -161,7 +166,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               clickAction={async () => {
                 if (_.isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
-                } else if ((await findSchemaIssues()).length === 0) {
+                } else if ((await findSchemaIssues())?.length === 0) {
                   // Export the editor value, not the stored document.
                   let parsedValue;
                   try {
