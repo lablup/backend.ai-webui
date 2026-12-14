@@ -88,9 +88,9 @@ export const formatBinarySizeInfo = (
 ) => (size ? convertToDecimalUnit(size.expr, 'auto', 2)?.displayValue : null);
 
 // V2 `VFolderOrderField` enum values. Legacy fields not present in V2
-// (last_used, cloneable, ownership_type, quota_scope_id, num_files, cur_size,
-// max_files, max_size) are intentionally omitted and kept as unsortable
-// columns. See FR-2573 for the V2 migration scope.
+// (last_used, cloneable, ownership_type, quota_scope_id, max_files, max_size)
+// are intentionally omitted and kept as unsortable columns. See FR-2573 for the
+// V2 migration scope.
 const availableVFolderSorterKeys = [
   'name',
   'host',
@@ -590,12 +590,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         vfolderStatus: status
         host
         unmanagedPath
-        usage {
-          numFiles
-          usedBytes {
-            expr @since(version: "26.8.0")
-          }
-        }
         metadata {
           name
           usageMode
@@ -890,24 +884,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                   return mode;
               }
             },
-          },
-          // Usage / quota are hidden by default as in `VFolderNodes`; the
-          // column keys are the persisted per-user settings keys.
-          {
-            key: 'num_files',
-            title: t('data.folders.NumberOfFiles'),
-            defaultHidden: true,
-            sorter: false,
-            render: (__, vfolder) =>
-              vfolder.usage ? vfolder.usage.numFiles.toLocaleString() : '-',
-          },
-          {
-            key: 'cur_size',
-            title: t('data.folders.FolderUsage'),
-            defaultHidden: true,
-            sorter: false,
-            render: (__, vfolder) =>
-              formatBinarySizeInfo(vfolder.usage?.usedBytes) ?? '-',
           },
           {
             key: 'max_files',
