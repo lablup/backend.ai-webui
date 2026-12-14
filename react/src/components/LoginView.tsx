@@ -47,10 +47,6 @@ import {
 } from '../helper/loginConfig';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
-  isLoginInputKeyDown,
-  isLoginSubmitKeyDown,
-} from '../helper/loginFormKeyDown';
-import {
   LoginProbeCancelledError,
   connectViaGQL,
   createBackendAIClient,
@@ -1367,17 +1363,18 @@ const LoginView: React.FC<{
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Buttons, links and list rows in the form keep Enter for their own action.
+    if (!(e.target instanceof HTMLInputElement)) return;
     // Typing credentials is intent enough; the download overlaps the typing.
-    if (
-      waitForMainLayout &&
-      !hasPreloadedOnTypingRef.current &&
-      isLoginInputKeyDown(e)
-    ) {
+    if (waitForMainLayout && !hasPreloadedOnTypingRef.current) {
       hasPreloadedOnTypingRef.current = true;
       preloadAfterSignIn();
     }
+    // Safari reports the Enter that commits an IME composition with
+    // `isComposing: false`; only its keyCode 229 marks it.
+    const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
     // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
-    if (isLoginSubmitKeyDown(e) && !isLoading) {
+    if (e.key === 'Enter' && !e.repeat && !isComposing && !isLoading) {
       handleLogin();
     }
   };
