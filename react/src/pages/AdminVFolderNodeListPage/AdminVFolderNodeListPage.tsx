@@ -566,10 +566,9 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                 }}
                 tableSettings={{
                   columnOverrides: columnOverrides,
-                  // Storage oversight is this page's job, so the quota/usage and
+                  // Storage oversight is this page's job, so the quota and
                   // creation columns start visible here but stay hidden on /data.
                   defaultColumnOverrides: {
-                    cur_size: { hidden: false },
                     max_size: { hidden: false },
                     created_at: { hidden: false },
                   },

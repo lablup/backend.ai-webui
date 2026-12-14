@@ -100,7 +100,6 @@ fields:
     meaning: Whether users are allowed to make their own copy of this folder.
     docs: vfolder#create-storage-folder
   cur_size:
-    label: Folder usage
     meaning: How much space the folder's files take on the storage host right now.
     docs: vfolder#explore-folder
   max_size:
