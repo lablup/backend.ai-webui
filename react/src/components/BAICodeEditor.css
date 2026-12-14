@@ -12,6 +12,44 @@
   min-height: 100%;
 }
 
+/* The status of the Form.Item around the editor, as a form control shows it. */
+.bai-code-editor.bai-code-editor--error {
+  border-color: var(--color-error);
+}
+
+.bai-code-editor.bai-code-editor--warning {
+  border-color: var(--color-warning);
+}
+
+/* A form that is one code editor, in a height its dialog sets: the editor takes
+   what is left over, so the issues under it shrink the editor and move nothing. */
+.bai-code-editor-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bai-code-editor-form .uic-form-item,
+.bai-code-editor-form .uic-form-item__row,
+.bai-code-editor-form .uic-form-item__control,
+.bai-code-editor-form .uic-form-item__control-input,
+.bai-code-editor-form .uic-form-item__control-input-content,
+.bai-code-editor-form .bai-code-editor {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.bai-code-editor-form .uic-form-item,
+.bai-code-editor-form .uic-form-item__row,
+.bai-code-editor-form .uic-form-item__control,
+.bai-code-editor-form .uic-form-item__control-input,
+.bai-code-editor-form .uic-form-item__control-input-content {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+}
+
 .bai-code-editor--wrap [role='textbox'] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

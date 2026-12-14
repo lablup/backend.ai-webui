@@ -1,0 +1,116 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import { BAIFormItem, Form, type FormInstance } from '../form-engine';
+import { useTypingPauseValidation } from './useTypingPauseValidation';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+interface Values {
+  text: string;
+}
+
+const validate = vi.fn(async (text: string) => {
+  if (text.includes('bad')) return Promise.reject(`issue in ${text}`);
+});
+const onSubmitted = vi.fn();
+let form: FormInstance<Values> | null = null;
+
+const TextForm = () => {
+  const formRef = useRef<FormInstance<Values>>(null);
+  const { afterTypingPause, validateNow } = useTypingPauseValidation(
+    formRef,
+    'text',
+  );
+  return (
+    <Form
+      ref={(instance) => {
+        formRef.current = instance;
+        form = instance;
+      }}
+      initialValues={{ text: '' }}
+    >
+      <BAIFormItem
+        name="text"
+        rules={[{ validator: afterTypingPause(validate) }]}
+      >
+        <input aria-label="text" />
+      </BAIFormItem>
+      <button
+        type="button"
+        onClick={() => validateNow().then(onSubmitted, () => undefined)}
+      >
+        submit
+      </button>
+    </Form>
+  );
+};
+
+const type = (text: string) =>
+  fireEvent.change(screen.getByLabelText('text'), { target: { value: text } });
+const wait = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+
+describe('useTypingPauseValidation', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    validate.mockClear();
+    onSubmitted.mockClear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows an issue only once typing has paused', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(399);
+    expect(validate).not.toHaveBeenCalled();
+    expect(screen.queryByText('issue in bad')).not.toBeInTheDocument();
+    await wait(1);
+    expect(screen.getByText('issue in bad')).toBeInTheDocument();
+  });
+
+  it('clears the issue on the next change and validates only the last text', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(400);
+    expect(screen.getByText('issue in bad')).toBeInTheDocument();
+
+    type('bad 2');
+    expect(screen.queryByText('issue in bad')).not.toBeInTheDocument();
+    await wait(200);
+    type('bad 3');
+    await wait(400);
+    expect(screen.getByText('issue in bad 3')).toBeInTheDocument();
+    expect(validate.mock.calls.map(([text]) => text)).toEqual(['bad', 'bad 3']);
+  });
+
+  it('validates a submit without waiting', async () => {
+    render(<TextForm />);
+    type('bad');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(screen.getByText('issue in bad')).toBeInTheDocument();
+    expect(onSubmitted).not.toHaveBeenCalled();
+
+    type('good');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'good' });
+  });
+
+  it('shows nothing for a text that code replaced during the wait', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(100);
+    act(() => form?.setFieldsValue({ text: 'good' }));
+    await wait(400);
+    expect(validate).not.toHaveBeenCalled();
+    expect(screen.queryByText('issue in bad')).not.toBeInTheDocument();
+  });
+});

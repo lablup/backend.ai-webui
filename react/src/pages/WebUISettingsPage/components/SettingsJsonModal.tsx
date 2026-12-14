@@ -4,23 +4,25 @@
  */
 import { App } from '../../../app-shim';
 import BAICodeEditor from '../../../components/BAICodeEditor';
-import ValidationIssueAlert from '../../../components/ValidationIssueAlert';
+import ValidationIssueList from '../../../components/ValidationIssueList';
+import { BAIFormItem, Form, type FormInstance } from '../../../form-engine';
 import { downloadBlob } from '../../../helper/csv-util';
 import type { WebUISettingDefinition } from '../../../helper/webuiSettings';
-import {
-  parseSettingsJson,
-  toSettingsJson,
-  type SettingsJsonIssue,
-} from '../helper/settingsJson';
+import { useTypingPauseValidation } from '../../../hooks/useTypingPauseValidation';
+import { parseSettingsJson, toSettingsJson } from '../helper/settingsJson';
 import { Button } from '@lablup/ui-common/Button';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIAlert, BAIFlex, BAIModal, useBAILogger } from 'backend.ai-ui';
 import { ExternalLink, Import } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Large enough for any real settings file, small enough to reject a wrong file early.
 const MAX_FILE_SIZE = 1024 * 1024;
+
+interface SettingsJsonFormValues {
+  text: string;
+}
 
 export interface SettingsJsonModalProps {
   open: boolean;
@@ -43,16 +45,12 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();
   const current = () => JSON.stringify(toSettingsJson(currentValueOf), null, 2);
-  const [text, setText] = useState(current);
-  const [parseError, setParseError] = useState<string | null>(null);
-  const [issues, setIssues] = useState<SettingsJsonIssue[]>([]);
+  const formRef = useRef<FormInstance<SettingsJsonFormValues>>(null);
+  const { afterTypingPause, validateNow } = useTypingPauseValidation(
+    formRef,
+    'text',
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const edit = (next: string) => {
-    setText(next);
-    setParseError(null);
-    setIssues([]);
-  };
 
   const readFile = async (file: File | undefined) => {
     if (!file) return;
@@ -61,37 +59,39 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
       return;
     }
     try {
-      edit(await file.text());
+      // `setFieldsValue` drops the issues of the text it replaces.
+      formRef.current?.setFieldsValue({ text: await file.text() });
     } catch (error) {
       logger.error('Failed to read the settings file', error);
       message.error(t('webuiSettings.ImportFileReadError'));
     }
   };
 
-  const apply = () => {
-    const result = parseSettingsJson(text);
-    if (result.ok) {
-      onLoad(result.values);
-      if (result.skipped.length > 0) {
-        modal.warning({
-          title: t('webuiSettings.JsonUnknownSkipped'),
-          content: (
-            <BAIFlex
-              direction="column"
-              align="stretch"
-              data-testid="webui-settings-json-skipped"
-            >
-              {result.skipped.map((path) => (
-                <Text key={path}>{path}</Text>
-              ))}
-            </BAIFlex>
-          ),
-        });
-      }
-    } else if ('error' in result) {
-      setParseError(result.error);
-    } else {
-      setIssues(result.issues);
+  const apply = async () => {
+    let values: SettingsJsonFormValues | undefined;
+    try {
+      values = await validateNow();
+    } catch {
+      return; // the form item shows the issues
+    }
+    const result = values && parseSettingsJson(values.text);
+    if (!result?.ok) return;
+    onLoad(result.values);
+    if (result.skipped.length > 0) {
+      modal.warning({
+        title: t('webuiSettings.JsonUnknownSkipped'),
+        content: (
+          <BAIFlex
+            direction="column"
+            align="stretch"
+            data-testid="webui-settings-json-skipped"
+          >
+            {result.skipped.map((path) => (
+              <Text key={path}>{path}</Text>
+            ))}
+          </BAIFlex>
+        ),
+      });
     }
   };
 
@@ -148,30 +148,57 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
           showIcon
           title={t('webuiSettings.JsonConfigDesc')}
         />
-        <ValidationIssueAlert
-          data-testid="webui-settings-json-issues"
-          title={parseError ? t('general.NotValidJson') : undefined}
-          issues={
-            parseError
-              ? [{ message: parseError }]
-              : issues.map(({ path, reason }) => ({
-                  message:
-                    reason === 'unknown'
-                      ? t('webuiSettings.JsonIssueUnknown', { key: path })
-                      : reason === 'notInteger'
-                        ? t('webuiSettings.JsonIssueNotInteger', { key: path })
-                        : t('webuiSettings.JsonIssueInvalid', { key: path }),
-                }))
-          }
-        />
-        <BAICodeEditor
-          label={t('webuiSettings.JsonConfig')}
-          language="json"
-          editable
-          height={400}
-          value={text}
-          onChange={edit}
-        />
+        <Form
+          ref={formRef}
+          initialValues={{ text: current() }}
+          className="bai-code-editor-form"
+          style={{ height: 400 }}
+        >
+          <BAIFormItem
+            name="text"
+            rules={[
+              {
+                validator: afterTypingPause(async (text) => {
+                  const result = parseSettingsJson(text);
+                  if (result.ok) return;
+                  return Promise.reject(
+                    <ValidationIssueList
+                      data-testid="webui-settings-json-issues"
+                      issues={
+                        'error' in result
+                          ? [
+                              { message: t('general.NotValidJson') },
+                              { message: result.error },
+                            ]
+                          : result.issues.map(({ path, reason }) => ({
+                              message:
+                                reason === 'unknown'
+                                  ? t('webuiSettings.JsonIssueUnknown', {
+                                      key: path,
+                                    })
+                                  : reason === 'notInteger'
+                                    ? t('webuiSettings.JsonIssueNotInteger', {
+                                        key: path,
+                                      })
+                                    : t('webuiSettings.JsonIssueInvalid', {
+                                        key: path,
+                                      }),
+                            }))
+                      }
+                    />,
+                  );
+                }),
+              },
+            ]}
+          >
+            <BAICodeEditor
+              label={t('webuiSettings.JsonConfig')}
+              language="json"
+              editable
+              height="100%"
+            />
+          </BAIFormItem>
+        </Form>
       </BAIFlex>
     </BAIModal>
   );
