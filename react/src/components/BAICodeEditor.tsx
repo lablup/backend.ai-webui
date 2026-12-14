@@ -92,19 +92,60 @@ const placeCaretIn = (textbox: HTMLElement, offset: number) => {
   selection.addRange(range);
 };
 
-// The end of the part of `to` that differs from `from`: where the caret
-// belongs after an undo or redo that turns `from` into `to`.
-const changeEndIn = (from: string, to: string): number => {
+/** One undo step: at `at`, `removed` was replaced with `inserted`. */
+interface TextChange {
+  at: number;
+  removed: string;
+  inserted: string;
+}
+
+// A slice of a long string keeps the whole string alive in V8, so a step
+// stores copies: it must not hold on to a document.
+const textChange = (
+  at: number,
+  removed: string,
+  inserted: string,
+): TextChange => ({
+  at,
+  removed: structuredClone(removed),
+  inserted: structuredClone(inserted),
+});
+
+const changeBetween = (from: string, to: string): TextChange => {
   const limit = Math.min(from.length, to.length);
   let prefix = 0;
-  while (prefix < limit && from[prefix] === to[prefix]) prefix += 1;
+  while (prefix < limit && from.charCodeAt(prefix) === to.charCodeAt(prefix))
+    prefix += 1;
   let suffix = 0;
   while (
     suffix < limit - prefix &&
-    from[from.length - 1 - suffix] === to[to.length - 1 - suffix]
+    from.charCodeAt(from.length - 1 - suffix) ===
+      to.charCodeAt(to.length - 1 - suffix)
   )
     suffix += 1;
-  return to.length - suffix;
+  return textChange(
+    prefix,
+    from.slice(prefix, from.length - suffix),
+    to.slice(prefix, to.length - suffix),
+  );
+};
+
+// `second` follows `first`; `between` is the text after `first` only and
+// `after` the text after both.
+const mergedChange = (
+  first: TextChange,
+  second: TextChange,
+  between: string,
+  after: string,
+): TextChange => {
+  const at = Math.min(first.at, second.at);
+  const firstEnd = first.at + first.inserted.length;
+  const end = Math.max(firstEnd, second.at + second.removed.length);
+  return textChange(
+    at,
+    between.slice(at, first.at) + first.removed + between.slice(firstEnd, end),
+    after.slice(at, end + second.inserted.length - second.removed.length),
+  );
 };
 
 const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
@@ -127,25 +168,34 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     onChange,
   });
   const currentText = text ?? '';
+  // The browser gives a final newline no line of its own, so the text shown
+  // ends with one more newline than the value: its last, empty line.
+  const hasExtraNewline = editable && currentText.endsWith('\n');
+  const shownText = hasExtraNewline ? `${currentText}\n` : currentText;
 
   // CodeEditor's Tab and bracket auto-close write to the DOM directly, which
   // the browser's own undo stack does not record: a native undo after them
   // leaves the text half-reverted. So this component keeps the history.
   const rootRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<{
-    entries: string[];
-    index: number;
+    changes: TextChange[];
+    applied: number;
     lastEditAt: number;
-  }>({ entries: [currentText], index: 0, lastEditAt: 0 });
+    text: string;
+  }>({ changes: [], applied: 0, lastEditAt: 0, text: currentText });
   const pendingCaretRef = useRef<number | null>(null);
   const isEscapeArmedRef = useRef(false);
 
   // A value this component did not produce (a loaded file, a form reset)
   // starts a new history.
   useEffect(() => {
-    const history = historyRef.current;
-    if (history.entries[history.index] !== currentText) {
-      historyRef.current = { entries: [currentText], index: 0, lastEditAt: 0 };
+    if (historyRef.current.text !== currentText) {
+      historyRef.current = {
+        changes: [],
+        applied: 0,
+        lastEditAt: 0,
+        text: currentText,
+      };
     }
   }, [currentText]);
 
@@ -160,32 +210,75 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
 
   const handleChange = (next: string) => {
     const history = historyRef.current;
+    if (next === history.text) return;
     const now = Date.now();
-    const isSameBurst =
-      history.index > 0 && now - history.lastEditAt < HISTORY_COALESCE_MS;
-    history.entries = [
-      ...history.entries.slice(
-        0,
-        isSameBurst ? history.index : history.index + 1,
-      ),
-      next,
+    const done = history.changes.slice(0, history.applied);
+    const last = done.at(-1);
+    const change = changeBetween(history.text, next);
+    const merged =
+      last && now - history.lastEditAt < HISTORY_COALESCE_MS
+        ? mergedChange(last, change, history.text, next)
+        : undefined;
+    // A burst that ends where it began leaves no step, and ends there.
+    const isUndone = merged !== undefined && merged.removed === merged.inserted;
+    const changes = [
+      ...(merged ? done.slice(0, -1) : done),
+      ...(isUndone ? [] : [merged ?? change]),
     ].slice(-HISTORY_LIMIT);
-    history.index = history.entries.length - 1;
-    history.lastEditAt = now;
+    historyRef.current = {
+      changes,
+      applied: changes.length,
+      lastEditAt: isUndone ? 0 : now,
+      text: next,
+    };
     setText(next);
   };
 
   const travel = (step: -1 | 1) => {
     const history = historyRef.current;
-    const target = history.entries[history.index + step];
-    if (target === undefined) return;
-    pendingCaretRef.current = changeEndIn(
-      history.entries[history.index],
-      target,
-    );
-    history.index += step;
-    history.lastEditAt = 0;
+    const change = history.changes[history.applied + (step === -1 ? -1 : 0)];
+    if (!change) return;
+    const [from, to] =
+      step === -1
+        ? [change.inserted, change.removed]
+        : [change.removed, change.inserted];
+    const target =
+      history.text.slice(0, change.at) +
+      to +
+      history.text.slice(change.at + from.length);
+    pendingCaretRef.current = change.at + to.length;
+    historyRef.current = {
+      changes: history.changes,
+      applied: history.applied + step,
+      lastEditAt: 0,
+      text: target,
+    };
     setText(target);
+  };
+
+  // CodeEditor reports the text shown. A newline that ends it with the caret
+  // before it is the extra one: ours, or the one the browser adds itself.
+  const handleShownChange = (shown: string) => {
+    const textbox = textboxOf(rootRef.current);
+    const caret = (textbox && selectionOffsetsIn(textbox)?.[1]) ?? null;
+    const keepsExtraNewline =
+      shown.endsWith('\n') &&
+      (caret === null ? hasExtraNewline : caret < shown.length);
+    const next = keepsExtraNewline ? shown.slice(0, -1) : shown;
+    const nextCaret = Math.min(caret ?? next.length, next.length);
+    if (next === currentText) {
+      // Only the extra newline was deleted: no render follows to restore it.
+      if (textbox && shown !== shownText) {
+        textbox.textContent = shownText;
+        placeCaretIn(textbox, nextCaret);
+      }
+      return;
+    }
+    // CodeEditor rewrites the text when the extra newline comes or goes.
+    if (keepsExtraNewline !== next.endsWith('\n')) {
+      pendingCaretRef.current = nextCaret;
+    }
+    handleChange(next);
   };
 
   // Enter, a typed closing character and IME keys are handled here, before
@@ -222,25 +315,18 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     }
     const offsets = textbox && selectionOffsetsIn(textbox);
     if (!textbox || !offsets) return;
-    const [start, end] = offsets;
+    // A selection can reach past the extra newline shown after the value.
+    const start = Math.min(offsets[0], currentText.length);
+    const end = Math.min(offsets[1], currentText.length);
 
     if (event.key === 'Enter' && !event.altKey) {
       event.preventDefault();
       stopForCodeEditor();
-      // The browser shows a caret after the final newline at the end of the
-      // line before it, so Enter there breaks that line.
-      const isAfterFinalNewline =
-        start === end &&
-        start === currentText.length &&
-        currentText.endsWith('\n');
-      const before = currentText.slice(0, isAfterFinalNewline ? -1 : start);
-      const after = isAfterFinalNewline ? '\n' : currentText.slice(end);
+      const before = currentText.slice(0, start);
       const indent =
         before.slice(before.lastIndexOf('\n') + 1).match(/^\s*/)?.[0] ?? '';
-      // A newline that ends the text gets no line of its own in the browser,
-      // so the text keeps one more after it.
-      pendingCaretRef.current = before.length + 1 + indent.length;
-      handleChange(`${before}\n${indent}${after === '' ? '\n' : after}`);
+      pendingCaretRef.current = start + 1 + indent.length;
+      handleChange(`${before}\n${indent}${currentText.slice(end)}`);
       return;
     }
     if (start !== end || currentText[start] === undefined) {
@@ -299,14 +385,14 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
       className={[
         'bai-code-editor',
         lineWrapping && 'bai-code-editor--wrap',
+        hasExtraNewline && 'bai-code-editor--extra-newline',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
       style={{ height, ...style }}
-      value={currentText}
-      // Deleting everything leaves the newline the Enter handler keeps last.
-      onChange={(next) => handleChange(next === '\n' ? '' : next)}
+      value={shownText}
+      onChange={handleShownChange}
       onKeyDownCapture={handleKeyDownCapture}
       onKeyDown={handleKeyDown}
       language={language}

@@ -16,3 +16,12 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* The text shown ends with a newline the value does not have (BAICodeEditor.tsx),
+   and CodeEditor numbers a line after it. */
+.bai-code-editor--extra-newline
+  [dir='ltr']
+  > [aria-hidden='true']
+  > :last-child {
+  display: none;
+}
