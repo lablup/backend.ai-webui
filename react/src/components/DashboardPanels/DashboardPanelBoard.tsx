@@ -511,7 +511,8 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
           />
         ) : null}
         {/* Mounted from the click until after-close, so a closed modal holds no lookup.
-          Unkeyed: a scope change must not remount an open modal and drop its input. */}
+          Unkeyed: a scope change must not remount an open modal and drop its input.
+          A throw from the modal's picker lands on this boundary: the modal then shows the lookup as failed. */}
         {settingsPanelId ? (
           <WithResourceGroups
             scope={filters.scope}

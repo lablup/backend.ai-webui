@@ -8,7 +8,7 @@ import type { PanelSettings } from './types';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-i18next')>();
@@ -17,8 +17,6 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({ t: (key: string) => key }),
   };
 });
-
-const pickerState = vi.hoisted(() => ({ shouldThrow: false }));
 
 // The real select queries the manager; this stub shows what Form.Item hands it.
 vi.mock('backend.ai-ui', async (importOriginal) => {
@@ -33,22 +31,19 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
       value?: string | null;
       onChange?: (value: string | undefined) => void;
       filter?: unknown;
-    }) => {
-      if (pickerState.shouldThrow) throw new Error('lookup failed');
-      return (
-        <>
-          <output data-testid="resource-group-value">
-            {JSON.stringify(value ?? null)}
-          </output>
-          <output data-testid="resource-group-filter">
-            {JSON.stringify(filter ?? null)}
-          </output>
-          <button type="button" onClick={() => onChange?.('g2')}>
-            pick g2
-          </button>
-        </>
-      );
-    },
+    }) => (
+      <>
+        <output data-testid="resource-group-value">
+          {JSON.stringify(value ?? null)}
+        </output>
+        <output data-testid="resource-group-filter">
+          {JSON.stringify(filter ?? null)}
+        </output>
+        <button type="button" onClick={() => onChange?.('g2')}>
+          pick g2
+        </button>
+      </>
+    ),
   };
 });
 
@@ -83,10 +78,6 @@ const renderModal = (
   );
 
 describe('PanelSettingsModal', () => {
-  afterEach(() => {
-    pickerState.shouldThrow = false;
-  });
-
   it('shows the saved resource group in the select', async () => {
     renderModal({ resourceGroups: ['g1'] }, vi.fn());
 
@@ -162,20 +153,6 @@ describe('PanelSettingsModal', () => {
     await user.click(screen.getByRole('button', { name: 'button.Save' }));
 
     await waitFor(() => expect(onRequestClose).toHaveBeenCalled());
-  });
-
-  it('shows an error and disables Save when the picker fails', async () => {
-    pickerState.shouldThrow = true;
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    renderModal({ resourceGroups: ['g1'] }, vi.fn());
-
-    expect(
-      await screen.findByText('dashboard.settings.ResourceGroupsUnavailable'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'button.Save' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
   });
 
   it('shows an error and disables Save when the page lookup failed', async () => {

@@ -12,7 +12,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-i18next')>();
@@ -26,6 +26,8 @@ vi.mock('react-i18next', async (importOriginal) => {
 });
 
 const SETTINGS_PANEL_ID = 'sessions-created';
+
+const boardState = vi.hoisted(() => ({ settings: ['range'] }));
 
 // The board's data and layout are not under test: only the settings entry point is.
 vi.mock('./useDashboardBoard', () => ({
@@ -50,7 +52,7 @@ vi.mock('./useDashboardBoard', () => ({
               title: 'Sessions Created',
               definition: {
                 kind: 'preset',
-                settings: ['range'],
+                settings: boardState.settings,
               } as unknown as PanelDefinition,
             }
           : null,
@@ -94,7 +96,18 @@ vi.mock('./DashboardResourceGroups', async (importOriginal) => {
       children: React.ReactNode;
     }) => (
       <div data-testid="resource-groups-lookup" data-fetch-key={fetchKey}>
-        {children}
+        <actual.DashboardResourceGroupsContext
+          value={{
+            names: ['g1'],
+            isComplete: true,
+            defaultResourceGroup: 'g1',
+            offeredSlots: null,
+            scope: { project: [{ value: 'p-url' }] },
+            filter: undefined,
+          }}
+        >
+          {children}
+        </actual.DashboardResourceGroupsContext>
       </div>
     ),
   };
@@ -122,8 +135,19 @@ vi.mock('./useResetOnLeavingPath', () => ({
 
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const actual = await importOriginal<typeof import('backend.ai-ui')>();
+  const { useState } = await import('react');
   return {
     ...actual,
+    // The real select queries the manager; this stub fails like a load that throws.
+    BAIScopedResourceGroupSelect: () => {
+      const [hasFailed, setHasFailed] = useState(false);
+      if (hasFailed) throw new Error('load failed');
+      return (
+        <button type="button" onClick={() => setHasFailed(true)}>
+          fail the picker
+        </button>
+      );
+    },
     BAIBoard: () => null,
     BAIOverlayScrollbar: () => null,
     useWebMCPTool: () => {},
@@ -149,6 +173,11 @@ const renderBoardInEditMode = () => {
 };
 
 describe('DashboardPanelBoard card settings', () => {
+  afterEach(() => {
+    boardState.settings = ['range'];
+    vi.restoreAllMocks();
+  });
+
   it('opens the default card settings modal from the edit sider', async () => {
     const user = userEvent.setup();
     renderBoardInEditMode();
@@ -208,5 +237,28 @@ describe('DashboardPanelBoard card settings', () => {
     expect(firstKey).toBeTruthy();
     expect(secondKey).toBeTruthy();
     expect(secondKey).not.toBe(firstKey);
+  });
+
+  it('shows the lookup as failed when the picker in the modal throws', async () => {
+    boardState.settings = ['resourceGroup'];
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderBoardInEditMode();
+    await user.click(screen.getByRole('button', { name: 'open settings' }));
+
+    await user.click(
+      await screen.findByRole('button', { name: 'fail the picker' }),
+    );
+
+    expect(
+      await screen.findByText('dashboard.settings.ResourceGroupsUnavailable'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: /Sessions Created/ }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'button.Save' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });
