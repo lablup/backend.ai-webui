@@ -13,6 +13,8 @@ interface Values {
 }
 
 const validate = vi.fn(async (text: string) => {
+  if (text.includes('slow'))
+    await new Promise((resolve) => setTimeout(resolve, 100));
   if (text.includes('bad')) return Promise.reject(`issue in ${text}`);
 });
 const onSubmitted = vi.fn();
@@ -102,6 +104,18 @@ describe('useTypingPauseValidation', () => {
     fireEvent.click(screen.getByText('submit'));
     await wait(0);
     expect(onSubmitted).toHaveBeenCalledWith({ text: 'good' });
+  });
+
+  it('rejects a submit whose text code replaced during the check', async () => {
+    render(<TextForm />);
+    type('slow');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(50);
+    act(() => form?.setFieldsValue({ text: 'not checked' }));
+    await wait(100);
+    expect(validate).toHaveBeenCalledWith('slow');
+    expect(validate).not.toHaveBeenCalledWith('not checked');
+    expect(onSubmitted).not.toHaveBeenCalled();
   });
 
   it('shows nothing for a text that code replaced during the wait', async () => {
