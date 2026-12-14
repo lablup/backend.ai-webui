@@ -10,11 +10,12 @@
 - tool은 page load 때 hotkey listener만 불러오고, GraphQL devtools는 여기에 app의 GraphQL 요청을 기록하는 `fetch` wrapper를 더한다. 나머지는 처음 열릴 때 불러온다.
 - `packages/backend.ai-graphql-devtools`가 이 규칙을 따르는 첫 tool이다. 이 tool은 app의 전역 `backendaiclient`로 [signed request](#용어)를 만들고 자기 `fetch`로 보낸다. panel은 React이고 `/resources/monaco/vs`의 app Monaco runtime을 쓴다.
 - Decision의 1~4항은 모든 dev 전용 tool에 적용된다. 5~7항은 GraphQL devtools panel이 app을 쓰는 방식을 기록한다.
-- **Out of scope**: `react/vite-plugins/review-overlay/`의 review overlay는 build-time 주입과 `react/src`의 host component도 가지고 있으므로 그 위치에 그대로 둔다.
+- `packages/backend.ai-review-overlay`가 이 규칙을 따르는 두 번째 tool이다. 8항은 이 tool이 1~4항과 다른 점을 기록한다. plugin 파일이 `vite`도 import하고, opt-in build plugin이 있고, `react/src`의 component가 overlay가 읽는 전역을 쓰고, test는 자기 workflow에서 돈다.
 
 ## Context
 
 - **What the tool is**: GraphQL devtools panel은 WebUI dev server 안에서 로그인된 session으로 query를 실행한다(#10963).
+- **Second tool**: review overlay는 reviewer가 dev server에서 element를 pin하고 그에 대한 note를 PR comment, Teams thread, Claude prompt로 복사하게 한다. 그 client는 ADR 0008이 정한다.
 - **Why the placement needs a rule**: `react/src` 아래의 모든 줄은 production bundle에 들어갈 후보이고, dev 코드에 guard를 둘러도 그 코드는 reviewer와 bundler가 읽는 source tree에 남는다. tree 밖에 둔 tool은 WebUI source를 바꾸지 않는다.
 - **Client request path**: `packages/backend.ai-client/src/client.ts`의 `Client._wrapWithPromise`는 요청을 보내는 일 외의 일도 한다. 이 함수는 `NetworkStatusBanner`가 듣는 event를 보내고, local storage의 `backendaiwebui.logs` 항목에 기록을 더한다.
 
@@ -103,6 +104,14 @@ flowchart LR
 - **No change to the app**: wrapper는 app의 response promise를 그대로 돌려준다. body는 `response.clone()`에서 읽고, `text/event-stream` body는 clone의 tee로 읽는다. 기록 중 생긴 error는 모두 잡아서 버린다.
 - **Log**: panel은 `App` 행과 자기 `Panel` 행을 한 log에 보여 준다. log는 `App` 행을 최대 200개, `Panel` 행을 최대 50개 두고 각각 오래된 것부터 버리며, `App` 행의 body를 100,000자에서 자르고, memory에만 있어 새로 고치면 비워진다. 기본값이 꺼짐이고 `localStorage`에 기억되는 "Preserve log" switch를 켜면 `sessionStorage`에 두어 새로 고쳐도 남는다. 저장본은 모든 body를 100,000자에서 자르고, JSON이 1,000,000자를 넘지 않도록 오래된 행부터 버리고, 혼자서도 한도를 넘는 행은 건너뛴다.
 
+### 8. review overlay는 네 곳에서 1~4항과 다르다
+
+- **Location**: `packages/backend.ai-review-overlay/`에 plugin 파일 `index.ts`, `client/` 아래의 client, `cli.ts`의 `review-pins` CLI, `tsconfig.host.json`(ADR 0008)이 있다. `react/vite.config.ts`는 `../packages/backend.ai-review-overlay/index`에서 `devReviewOverlayPlugin`과 `reviewOverlayBuildPlugin`을 import한다.
+- **Plugin file imports**: `index.ts`는 Node built-in 외에 `vite`에서 `transformWithOxc`를 import하고, dev server가 제공하는 client module의 타입을 이것으로 벗긴다. `react/vite.config.ts`는 언제나 `vite`를 resolve하므로, `vite build` 중에 `index.ts`를 불러와도 실패하지 않는다.
+- **Opt-in build plugin**: `apply: 'serve'` plugin 외에 `reviewOverlayBuildPlugin`이 `apply: 'build'`를 가지며, `VITE_REVIEW_OVERLAY_BUILD`가 설정된 때에만 client를 build에 넣는다. 이 변수는 기본으로 설정되지 않으므로 release build는 바뀌지 않는다.
+- **Component in the app**: `react/src/components/DevReviewRouteLabel.tsx`는 app의 router를 읽으므로 app에 남는다. 이 component는 overlay가 읽는 `window.__BAI_REVIEW__`에 `routeLabel`, `navigate`, `env`를 쓴다. 이 전역에 대한 app의 타입은 `client/types.ts` 선언을 `react/src/ambient.d.ts`에 복사한 것이므로, `react/src`는 package에서 아무것도 import하지 않는다.
+- **Own checks**: package는 자기 `vitest.config.ts`, `tsconfig.json`, `eslint.config.js`를 가진다. `.github/workflows/vitest-review-overlay.yml`이 lint와 test를 돌리고, `typecheck.yml`이 두 tsconfig로 `tsc`를 돌린다. `scripts/verify.sh`는 lint와 두 `tsc` 검사를 돌리고, `VERIFY_TESTS=1`이 설정되면 test도 돌린다.
+
 ## 대안과 기각 사유
 
 - **GraphiQL**: GraphiQL은 완성된 GraphQL IDE다. 기각한 이유는 app과 다른 version의 Monaco를 하나 더 가져오고 worker 설정이 필요하기 때문이다.
@@ -119,19 +128,21 @@ flowchart LR
 - **Word suggestions in app editors**: Schema tab이 열린 뒤에는 language가 `graphql`인 app editor에 열린 schema 문서에서 뽑은 Monaco word-based suggestion이 나타난다. 그 tab을 열기 전에는 없고, panel의 provider와 marker는 app editor에 닿지 않는다.
 - **App modals**: panel은 `body`의 일반 element이므로, app modal이 열려 있으면 modal이 닫힐 때까지 panel은 inert 상태다.
 - **Copied transform**: `src/graphql-transformer.ts`는 `react/src/helper/graphql-transformer.ts`와 달라질 수 있고, 이를 검사하는 것은 없다.
+- **Copied global type**: `react/src/ambient.d.ts`의 `window.__BAI_REVIEW__` 타입은 `packages/backend.ai-review-overlay/client/types.ts`의 타입과 달라질 수 있고, 이를 검사하는 것은 없다.
 - **Undocumented client fields**: tool은 `ready`, `newSignedRequest`와 그 결과의 `uri`, `requestTimeout`, `_config.connectionMode`, `isManagerVersionCompatibleWith`에 의존한다. `Panel.tsx`가 이 타입을 손으로 선언하므로, `backend.ai-client`가 바뀌어도 type-checking은 잡지 못한다.
 - **Every dev page load runs the wrapper**: dev server에서는 panel을 열지 않아도 app의 모든 `fetch`가 wrapper를 지난다. production build는 바뀌지 않는다.
 - **Credentials in the tab's storage**: log는 API key mode의 서명된 `Authorization` header를 포함한 request header와 response body를 "Preserve log"가 켜져 있으면 tab이 살아 있는 동안 `sessionStorage`에 둔다.
-- **Verification gap**: `scripts/verify.sh`는 이 package를 검사하지 않는다. `react/eslint.config.js`의 `no-restricted-imports`는 `vite.config.ts`를 뺀 `react/`의 TypeScript 파일과 `react/src` 아래 JavaScript 파일에서 `packages/`로 들어가는 상대 경로 static import를 막는다. 이것이 1항 "No link from the app"의 상대 경로 import 부분을 검사한다. 1항의 나머지와 3항을 강제하는 lint 규칙은 없고, tool 작성자가 손으로 검사한다.
+- **Verification gap**: `scripts/verify.sh`는 `packages/backend.ai-graphql-devtools`를 검사하지 않는다. `react/eslint.config.js`의 `no-restricted-imports`는 `vite.config.ts`를 뺀 `react/`의 TypeScript 파일과 `react/src` 아래 JavaScript 파일에서 `packages/`로 들어가는 상대 경로 static import를 막는다. 이것이 1항 "No link from the app"의 상대 경로 import 부분을 검사한다. 1항의 나머지와 3항을 강제하는 lint 규칙은 없고, tool 작성자가 손으로 검사한다.
 
 ## 출처
 
-- GitHub issue: #10963, 그리고 `fetch` wrapper는 #11072.
+- GitHub issue: #10963, `fetch` wrapper는 #11072, review overlay package는 #11880.
 - `packages/backend.ai-graphql-devtools/vite-plugin.mjs`, `src/main.tsx`, `src/traffic.ts`, `src/Panel.tsx`, `src/graphql-transformer.ts`.
 - `react/src/helper/graphql-transformer.ts`와 `react/src/RelayEnvironment.ts`.
 - `packages/backend.ai-client/src/client.ts`의 `Client._wrapWithPromise`와 `react/src/components/NetworkStatusBanner.tsx`.
-- 결정일: 2026-11-09. 7항 추가: 2026-11-10.
-- 관련: [ADR 0008](0008-host-agnostic-review-overlay-client.ko.md)은 dev server에 붙는 다른 tool인 review overlay client를 정한다.
+- `packages/backend.ai-review-overlay/index.ts`와 `client/types.ts`, `react/src/components/DevReviewRouteLabel.tsx`.
+- 결정일: 2026-11-09. 7항 추가: 2026-11-10. 8항 추가: 2026-12-14.
+- 관련: [ADR 0008](0008-host-agnostic-review-overlay-client.ko.md)은 8항이 위치를 정한 tool인 review overlay client의 host seam을 정한다.
 
 ## 용어
 

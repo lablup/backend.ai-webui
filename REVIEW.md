@@ -157,6 +157,7 @@ docs/ARCHITECTURE.md
 **/tsconfig*.json
 packages/eslint-config-bai/**
 react/vite-plugins/**
+packages/backend.ai-review-overlay/**
 **/.prettierrc*
 **/.prettierignore
 **/.npmrc

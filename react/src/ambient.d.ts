@@ -98,10 +98,22 @@ type NonNullableNodeOnEdges<T extends RelayConnection | null> = NonNullable<
   NonNullable<NonNullable<NonNullable<T>['edges'][0]>>['node']
 >;
 
+// A copy of the app-side half of the review overlay contract in
+// `packages/backend.ai-review-overlay/client/types.ts` (ADR 0030).
+type ReviewEnv = {
+  webui?: string;
+  manager?: string;
+  endpoint?: string;
+  account?: string;
+};
+
 interface Window {
   switchLanguage: (lang: string) => void;
   isUnsupportedBrowser?: boolean;
   __bootstrapApp?: () => void;
-  // `__BAI_REVIEW__` (FR-3811) is declared with the rest of the overlay
-  // contract, in `react/vite-plugins/review-overlay/client/types.ts`.
+  __BAI_REVIEW__?: {
+    routeLabel?: string;
+    navigate?: (to: string) => void;
+    env?: () => ReviewEnv | undefined;
+  };
 }

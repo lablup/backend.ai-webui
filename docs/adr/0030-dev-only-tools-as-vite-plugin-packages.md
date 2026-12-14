@@ -10,11 +10,12 @@
 - At page load the tool loads only a hotkey listener, plus, for the GraphQL devtools, a `fetch` wrapper that records the app's GraphQL traffic. Everything else loads the first time it opens.
 - `packages/backend.ai-graphql-devtools` is the first tool under this rule. It builds a [signed request](#glossary) with the app's global `backendaiclient` and sends it with its own `fetch`. Its panel is React and uses the app's Monaco runtime at `/resources/monaco/vs`.
 - Sections 1 to 4 of the Decision bind every dev-only tool. Sections 5 to 7 record how the GraphQL devtools panel uses the app.
-- **Out of scope**: the review overlay in `react/vite-plugins/review-overlay/` stays there, because it also has a build-time injection and a host component in `react/src`.
+- `packages/backend.ai-review-overlay` is the second tool under this rule. Section 8 records where it differs from sections 1 to 4: its plugin file also imports `vite`, it has an opt-in build plugin, a component in `react/src` writes the global it reads, and its tests run in their own workflow.
 
 ## Context
 
 - **What the tool is**: The GraphQL devtools panel runs queries against the logged-in session from inside the WebUI dev server (#10963).
+- **Second tool**: The review overlay lets a reviewer pin an element on the dev server and copy a note about it into a PR comment, a Teams thread, or a Claude prompt. ADR 0008 decides its client.
 - **Why the placement needs a rule**: Every line under `react/src` is a candidate for the production bundle, and a guard around dev code keeps that code in the source tree that reviewers and the bundler read. A tool placed outside that tree leaves the WebUI source unchanged.
 - **Client request path**: `Client._wrapWithPromise` in `packages/backend.ai-client/src/client.ts` does more than send. It dispatches the events that `NetworkStatusBanner` listens to, and it appends to the `backendaiwebui.logs` entry in local storage.
 
@@ -103,6 +104,14 @@ flowchart LR
 - **No change to the app**: the wrapper returns the app's own response promise. It reads the body from `response.clone()`, and a `text/event-stream` body through the clone's tee. Every recording error is caught and dropped.
 - **Log**: the panel shows one log of `App` rows and its own `Panel` rows. The log keeps at most 200 `App` rows and 50 `Panel` rows, dropping the oldest of each, cuts an `App` row's body at 100,000 characters, and lives in memory, so a reload starts it empty. A "Preserve log" switch, off by default and remembered in `localStorage`, keeps it in `sessionStorage` across reloads instead; the stored copy cuts every body at 100,000 characters and drops the oldest rows, and any row too large to fit on its own, to stay under 1,000,000 characters of JSON.
 
+### 8. The review overlay differs from sections 1 to 4 in four places
+
+- **Location**: `packages/backend.ai-review-overlay/` holds the plugin file `index.ts`, the client under `client/`, the `review-pins` CLI in `cli.ts`, and `tsconfig.host.json` (ADR 0008). `react/vite.config.ts` imports `devReviewOverlayPlugin` and `reviewOverlayBuildPlugin` from `../packages/backend.ai-review-overlay/index`.
+- **Plugin file imports**: `index.ts` imports `transformWithOxc` from `vite` besides Node built-ins, and uses it to strip types from the client modules the dev server serves. `react/vite.config.ts` always resolves `vite`, so loading `index.ts` during `vite build` succeeds.
+- **Opt-in build plugin**: Besides the `apply: 'serve'` plugin, `reviewOverlayBuildPlugin` has `apply: 'build'` and emits the client into a build only when `VITE_REVIEW_OVERLAY_BUILD` is set. The variable is unset by default, so a release build is unchanged.
+- **Component in the app**: `react/src/components/DevReviewRouteLabel.tsx` stays in the app because it reads the app's router. It writes `routeLabel`, `navigate`, and `env` to `window.__BAI_REVIEW__`, which the overlay reads. The app's type for that global is a copy in `react/src/ambient.d.ts` of the declaration in `client/types.ts`, so `react/src` imports nothing from the package.
+- **Own checks**: The package has its own `vitest.config.ts`, `tsconfig.json`, and `eslint.config.js`. `.github/workflows/vitest-review-overlay.yml` runs its lint and its tests, and `typecheck.yml` runs `tsc` on both of its tsconfigs. `scripts/verify.sh` runs the lint and both `tsc` checks, and the tests when `VERIFY_TESTS=1` is set.
+
 ## Rejected alternatives
 
 - **GraphiQL**: GraphiQL is a complete GraphQL IDE. It is rejected because it brings a second Monaco copy at a different version from the app's and needs worker setup.
@@ -119,19 +128,21 @@ flowchart LR
 - **Word suggestions in app editors**: After the Schema tab opens, an app editor with language `graphql` gets Monaco word-based suggestions taken from the open schema document. Before that tab opens there are none, and the panel's own provider and markers do not reach app editors.
 - **App modals**: The panel is a plain element in `body`, so an open app modal makes the panel inert until the modal closes.
 - **Copied transform**: `src/graphql-transformer.ts` can drift from `react/src/helper/graphql-transformer.ts`, and nothing checks it.
+- **Copied global type**: The `window.__BAI_REVIEW__` type in `react/src/ambient.d.ts` can drift from the one in `packages/backend.ai-review-overlay/client/types.ts`, and nothing checks it.
 - **Undocumented client fields**: The tool depends on `ready`, `newSignedRequest` and the `uri` it returns, `requestTimeout`, `_config.connectionMode`, and `isManagerVersionCompatibleWith`. `Panel.tsx` declares their types by hand, so type-checking does not catch a change in `backend.ai-client`.
 - **Every dev page load runs the wrapper**: on the dev server every app `fetch` passes through it, whether or not the panel is ever opened. A production build is unchanged.
 - **Credentials in the tab's storage**: the log keeps request headers, including the signed `Authorization` header in API-key mode, and response bodies in `sessionStorage` for the tab's lifetime while "Preserve log" is on.
-- **Verification gap**: `scripts/verify.sh` does not cover this package. The `no-restricted-imports` rule in `react/eslint.config.js` blocks a static import by relative path into `packages/` from the TypeScript files of `react/` and the JavaScript files under `react/src`, except `vite.config.ts`. That checks the relative-import part of "No link from the app" in section 1. No lint rule enforces the rest of section 1 or section 3, and the tool's authors check those by hand.
+- **Verification gap**: `scripts/verify.sh` does not cover `packages/backend.ai-graphql-devtools`. The `no-restricted-imports` rule in `react/eslint.config.js` blocks a static import by relative path into `packages/` from the TypeScript files of `react/` and the JavaScript files under `react/src`, except `vite.config.ts`. That checks the relative-import part of "No link from the app" in section 1. No lint rule enforces the rest of section 1 or section 3, and the tool's authors check those by hand.
 
 ## Sources
 
-- GitHub issues: #10963, and #11072 for the `fetch` wrapper.
+- GitHub issues: #10963, #11072 for the `fetch` wrapper, and #11880 for the review overlay package.
 - `packages/backend.ai-graphql-devtools/vite-plugin.mjs`, `src/main.tsx`, `src/traffic.ts`, `src/Panel.tsx`, and `src/graphql-transformer.ts`.
 - `react/src/helper/graphql-transformer.ts` and `react/src/RelayEnvironment.ts`.
 - `Client._wrapWithPromise` in `packages/backend.ai-client/src/client.ts`, and `react/src/components/NetworkStatusBanner.tsx`.
-- Decided: 2026-11-09. Section 7 added: 2026-11-10.
-- Related: [ADR 0008](0008-host-agnostic-review-overlay-client.md) decides the review overlay client, the other tool attached to the dev server.
+- `packages/backend.ai-review-overlay/index.ts` and `client/types.ts`, and `react/src/components/DevReviewRouteLabel.tsx`.
+- Decided: 2026-11-09. Section 7 added: 2026-11-10. Section 8 added: 2026-12-14.
+- Related: [ADR 0008](0008-host-agnostic-review-overlay-client.md) decides the host seam of the review overlay client, the tool section 8 places.
 
 ## Glossary
 

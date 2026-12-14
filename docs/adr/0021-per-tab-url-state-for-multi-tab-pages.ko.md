@@ -123,7 +123,7 @@ flowchart TD
 ### 7. 화면에 있는 page의 다른 tab으로 가는 link는 document를 다시 load한다
 
 - **Cause**: 현재 pathname으로 query만 바꿔 router navigation을 하면 page는 mount된 채 남고 `popstate`가 발생하지 않는다. 그래서 4절 page는 query를 시작하지 않는다.
-- **Rule**: 화면에 있는 page의 다른 tab이나 filter를 향하는 앱 안의 caller는 `navigate` 대신 `location.assign(href)`를 부른다. `GlobalSearchPalette`와 walkthrough client(`react/vite-plugins/review-overlay/client/guided.ts`)가 이렇게 한다.
+- **Rule**: 화면에 있는 page의 다른 tab이나 filter를 향하는 앱 안의 caller는 `navigate` 대신 `location.assign(href)`를 부른다. `GlobalSearchPalette`와 walkthrough client(`packages/backend.ai-review-overlay/client/guided.ts`)가 이렇게 한다.
 - **Electron exception**: `GlobalSearchPalette`는 `globalThis.isElectron`이 false일 때만 `location.assign`을 부른다. Electron에서는 `file://` 창이 깊은 경로를 load할 수 없으므로 routing을 그대로 쓴다.
 
 ### 8. widget tab은 tab key만 URL에 둔다
