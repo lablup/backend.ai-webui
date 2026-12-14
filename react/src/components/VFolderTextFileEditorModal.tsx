@@ -333,7 +333,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       okText={t('button.Save')}
       cancelText={t('button.Cancel')}
       confirmLoading={saveMutation.isPending}
-      okButtonProps={{ disabled: !!loadError }}
+      // While loading, the editor's rule is not mounted and Save would skip it.
+      okButtonProps={{ disabled: !!loadError || isFetching }}
       onOk={save}
       isOpen={modalProps.open}
       onOpenChange={(next) => {
