@@ -1,0 +1,45 @@
+# Backend.AI WebUI User Guide
+
+> How to use the Backend.AI WebUI to run compute sessions, manage storage folders, and administer a Backend.AI cluster.
+
+## Getting Started
+
+- [Quickstart](quickstart.md)
+- [Disclaimer](disclaimer.md)
+- [Overview](overview.md)
+- [Installation](installation.md)
+- [Login](login.md)
+- [Top Bar](header.md)
+- [Dashboard](dashboard.md)
+
+## Workloads
+
+- [Session Page](session_page.md)
+- [Compute Sessions](sessions_all.md)
+- [Cluster Session](cluster_session.md)
+- [Deployments](deployment.md)
+- [Chat](chat.md)
+- [My Environments](my_environments.md)
+
+## Storage & Data
+
+- [Storage Folders](vfolder.md)
+- [Mount Storage Folders](mount_vfolder.md)
+- [Share Storage Folders](share_vfolder.md)
+- [SFTP to Container](sftp_to_container.md)
+
+## Administration
+
+- [User Settings](user_settings.md)
+- [Project Admin Features](project_admin.md)
+- [RBAC Management](rbac_management.md)
+- [Agent Summary](agent_summary.md)
+- [Statistics](statistics.md)
+- [Admin Features](admin_menu.md)
+
+## Reference
+
+- [Troubleshooting](trouble_shooting.md)
+- [Appendix](appendix.md)
+- [License Agreement](license_agreement.md)
+- [References](references.md)
