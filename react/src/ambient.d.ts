@@ -103,5 +103,5 @@ interface Window {
   isUnsupportedBrowser?: boolean;
   __bootstrapApp?: () => void;
   // `__BAI_REVIEW__` (FR-3811) is declared with the rest of the overlay
-  // contract, in `react/vite-plugins/review-overlay/client/types.ts`.
+  // contract, in `backend.ai-review-overlay/client/types`.
 }
