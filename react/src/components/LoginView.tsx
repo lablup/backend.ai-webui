@@ -1195,9 +1195,12 @@ const LoginView: React.FC<{
   ];
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    // The links and buttons of the form stay focusable during a login, so Enter
-    // still reaches here.
-    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+    // Buttons, links and menu rows in the form keep Enter for their own action.
+    if (!(e.target instanceof HTMLInputElement)) return;
+    // Safari reports the Enter that commits an IME composition with
+    // `isComposing: false`; only its keyCode 229 marks it.
+    const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
+    if (e.key === 'Enter' && !e.repeat && !isComposing && !isLoading) {
       handleLogin();
     }
   };
