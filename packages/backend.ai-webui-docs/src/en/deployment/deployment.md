@@ -46,7 +46,7 @@ On the Deployments page, click the `Create Deployment` button to open the **Crea
 
 The modal contains the following fields:
 
-- **Deployment Name**: A unique name used to identify the deployment across the dashboard, API, and the endpoint URL.
+- **Deployment Name**: A unique name used to identify the deployment across the dashboard, API, and the endpoint URL. The name can be up to 91 characters long; a new or changed name longer than that shows the error *"Deployment name can be up to 91 characters."* and the deployment cannot be saved.
 - **Resource Group**: The resource group where the deployment will run. If only one resource group is available to your project, the field is auto-selected and you can proceed without choosing one manually.
 - **Desired Replicas**: The number of replicas to keep running for this deployment. The system scales the active pool toward this target.
 - **Tags**: Optional labels for organizing and filtering deployments. Press Enter or comma to add.
