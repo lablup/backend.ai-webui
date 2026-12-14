@@ -281,6 +281,8 @@ const LoginView: React.FC<{
   // Dev-only Backspace bumps this to cancel the login in flight; each step compares
   // the value it started with after every await and drops a stale result.
   const loginAttemptRef = useRef(0);
+  // The typing-time preload starts once, not on every keystroke.
+  const hasPreloadedOnTypingRef = useRef(false);
 
   // Reset force-login approval when credentials or endpoint change
   const watchedUserId = Form.useWatch('user_id', form);
@@ -1361,10 +1363,18 @@ const LoginView: React.FC<{
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Buttons, links and list rows in the form keep Enter for their own action.
+    if (!(e.target instanceof HTMLInputElement)) return;
     // Typing credentials is intent enough; the download overlaps the typing.
-    if (waitForMainLayout) preloadAfterSignIn();
+    if (waitForMainLayout && !hasPreloadedOnTypingRef.current) {
+      hasPreloadedOnTypingRef.current = true;
+      preloadAfterSignIn();
+    }
+    // Safari reports the Enter that commits an IME composition with
+    // `isComposing: false`; only its keyCode 229 marks it.
+    const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
     // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
-    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+    if (e.key === 'Enter' && !e.repeat && !isComposing && !isLoading) {
       handleLogin();
     }
   };
