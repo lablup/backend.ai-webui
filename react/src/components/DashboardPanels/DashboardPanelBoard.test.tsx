@@ -12,6 +12,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { ErrorBoundary } from 'react-error-boundary';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -160,13 +161,16 @@ const renderBoardInEditMode = () => {
   return render(
     <NuqsTestingAdapter>
       <Provider store={store}>
-        <DashboardPanelBoard
-          page="project"
-          project={null}
-          catalog={[]}
-          isRefetching={false}
-          queryRefs={{} as DashboardPageQueryRefs}
-        />
+        {/* Stands in for the layout's boundary around the page. */}
+        <ErrorBoundary fallback={<p>page boundary</p>}>
+          <DashboardPanelBoard
+            page="project"
+            project={null}
+            catalog={[]}
+            isRefetching={false}
+            queryRefs={{} as DashboardPageQueryRefs}
+          />
+        </ErrorBoundary>
       </Provider>
     </NuqsTestingAdapter>,
   );
@@ -239,7 +243,7 @@ describe('DashboardPanelBoard card settings', () => {
     expect(secondKey).not.toBe(firstKey);
   });
 
-  it('shows the lookup as failed when the picker in the modal throws', async () => {
+  it('lets a picker failure in the modal reach the page boundary', async () => {
     boardState.settings = ['resourceGroup'];
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const user = userEvent.setup();
@@ -250,15 +254,6 @@ describe('DashboardPanelBoard card settings', () => {
       await screen.findByRole('button', { name: 'fail the picker' }),
     );
 
-    expect(
-      await screen.findByText('dashboard.settings.ResourceGroupsUnavailable'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('dialog', { name: /Sessions Created/ }),
-    ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'button.Save' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(await screen.findByText('page boundary')).toBeInTheDocument();
   });
 });

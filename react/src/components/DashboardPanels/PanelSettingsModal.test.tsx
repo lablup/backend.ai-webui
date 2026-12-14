@@ -155,29 +155,6 @@ describe('PanelSettingsModal', () => {
     await waitFor(() => expect(onRequestClose).toHaveBeenCalled());
   });
 
-  it('shows an error and disables Save when the page lookup failed', async () => {
-    render(
-      <PanelSettingsModal
-        open
-        title="My Total Resource Usage"
-        definition={{ kind: 'preset', settings: ['resourceGroup'] }}
-        onSubmit={vi.fn()}
-        onRequestClose={() => {}}
-      />,
-    );
-
-    expect(
-      await screen.findByText('dashboard.settings.ResourceGroupsUnavailable'),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByTestId('resource-group-value'),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'button.Save' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-  });
-
   it('keeps Save enabled for a card without a resource group setting', async () => {
     render(
       <PanelSettingsModal

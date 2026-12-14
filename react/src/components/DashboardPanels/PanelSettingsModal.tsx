@@ -10,7 +10,6 @@ import { DEFAULT_RANGE, hasSetting, maxRangeDaysOf } from './panelSettings';
 import type { PanelDefinition, PanelSettings } from './types';
 import { Text } from '@lablup/ui-common/Text';
 import {
-  BAIAlert,
   BAIFlex,
   BAIModal,
   BAIScopedResourceGroupSelect,
@@ -55,9 +54,6 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
   const resourceGroups = useDashboardResourceGroups();
   // The modal mounts per open, so each open fetches the picker's list again.
   const [resourceGroupFetchKey] = useDateISOState();
-  // With the picker gone, `preserve={false}` would save the card without its resource group.
-  const isResourceGroupUnavailable =
-    hasSetting(definition, 'resourceGroup') && !resourceGroups;
   // A custom panel reads every resource group by default; a built-in card the page's default group.
   const resourceGroupDefault =
     definition.kind === 'preset'
@@ -76,9 +72,7 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
       okText={t('button.Save')}
       onCancel={onRequestClose}
       afterClose={afterClose}
-      okButtonProps={{ disabled: isResourceGroupUnavailable }}
       onOk={async () => {
-        if (isResourceGroupUnavailable) return;
         const values = await form.validateFields().catch(() => undefined);
         if (!values) return;
         const { resourceGroup, range = DEFAULT_RANGE } = values;
@@ -106,39 +100,32 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
             range: settings?.range ?? DEFAULT_RANGE,
           }}
         >
-          {hasSetting(definition, 'resourceGroup') ? (
-            !resourceGroups ? (
-              // The lookup failed, or the picker below threw into the lookup's boundary.
-              <BAIAlert
-                type="error"
-                title={t('dashboard.settings.ResourceGroupsUnavailable')}
-              />
-            ) : (
-              // No boundary here (ADR 0049): a failed load throws to the one around the lookup.
-              // Form.Item binds value/onChange to its direct child, so Suspense stays outside it.
-              <Suspense
-                fallback={
-                  <BAIFormItem extra={resourceGroupsExtra}>
-                    <BAISelect loading disabled />
-                  </BAIFormItem>
-                }
-              >
-                <BAIFormItem
-                  name="resourceGroup"
-                  // The selector renders its own field label.
-                  extra={resourceGroupsExtra}
-                >
-                  <BAIScopedResourceGroupSelect
-                    label={t('dashboard.settings.DefaultResourceGroup')}
-                    placeholder={resourceGroupDefault}
-                    scope={resourceGroups.scope}
-                    filter={resourceGroups.filter}
-                    fetchKey={resourceGroupFetchKey}
-                    allowClear
-                  />
+          {/* The board always mounts the modal under the page's lookup; outside it there is no scope to pick from. */}
+          {hasSetting(definition, 'resourceGroup') && resourceGroups ? (
+            // No boundary here (ADR 0049): a failed load reaches the page's boundary.
+            // Form.Item binds value/onChange to its direct child, so Suspense stays outside it.
+            <Suspense
+              fallback={
+                <BAIFormItem extra={resourceGroupsExtra}>
+                  <BAISelect loading disabled />
                 </BAIFormItem>
-              </Suspense>
-            )
+              }
+            >
+              <BAIFormItem
+                name="resourceGroup"
+                // The selector renders its own field label.
+                extra={resourceGroupsExtra}
+              >
+                <BAIScopedResourceGroupSelect
+                  label={t('dashboard.settings.DefaultResourceGroup')}
+                  placeholder={resourceGroupDefault}
+                  scope={resourceGroups.scope}
+                  filter={resourceGroups.filter}
+                  fetchKey={resourceGroupFetchKey}
+                  allowClear
+                />
+              </BAIFormItem>
+            </Suspense>
           ) : null}
           {hasSetting(definition, 'range') ? (
             <BAIFormItem
