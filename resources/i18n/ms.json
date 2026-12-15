@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Lampiran",
-    "CannotFindModel": "Model LLM tidak dijumpai. \nSahkan laluan asas dan keserasian token dengan Openai, kemudian tekan 'Model Refresh'",
+    "CannotFindModel": "Model LLM tidak dijumpai. Sahkan laluan asas dan keserasian token dengan Openai, kemudian tekan 'Refresh Model Maklumat'",
     "ChatTitle": "Tajuk sembang",
     "CompareWithOtherModels": "Bandingkan dengan model lain",
     "CreateCompareChat": "Tambahkan obrolan perbandingan",
@@ -2388,6 +2388,7 @@
     "ConcurrentSessionTitle": "Sedang log masuk dari tempat lain",
     "ConnectingToCluster": "Menyambung ke Kluster Backend.AI ...",
     "Continue": "Teruskan",
+    "CurrentManagerVersion": "Versi manager Backend.AI semasa",
     "DescChangePasswordEmail": "Untuk menghantar e-mel untuk menukar kata laluan anda, sila ketik E-mel anda dan tekan butang HANTAR.",
     "DescConfirmLeave": "Untuk mengesahkan, sila taipkan E-mel dan kata laluan anda sekali lagi.",
     "DescEndpoint": "Dalam API ENDPOINT, URL Backend.AI Webserver, yang menyampaikan permintaan kepada Pengurus, harus dimasukkan.<br/><br/>cth., http://127.0.0.1:8090/",
@@ -2412,6 +2413,7 @@
     "LoginEndpoint": "Titik Akhir Log Masuk",
     "LoginWithE-mailOrUsername": "Log masuk Dengan E-mel atau Nama Pengguna",
     "LoginWithIAM": "Log Masuk Dengan IAM",
+    "MinCompatibleBackendAIVersion": "Versi Backend.AI serasi minimum",
     "MonitorRoleLoginForbidden": "Pengguna dengan peranan pemantau tidak dibenarkan log masuk.",
     "NewPasswordMayNotBeApplied": "Kata laluan baharu anda mungkin belum digunakan",
     "NewPasswordMayNotBeAppliedDesc": "Log masuk dengan kata laluan baharu gagal, jadi perubahan kata laluan mungkin tidak disimpan di pelayan. Cuba log masuk dengan kata laluan terdahulu anda, atau hubungi pentadbir anda. Percubaan gagal yang berulang boleh mengunci akaun anda buat sementara.",
@@ -2430,6 +2432,9 @@
     "SessionMode": "Sesi",
     "SignUp": "Mendaftar",
     "SignoutFinished": "Log keluar selesai.",
+    "UnsupportedManagerVersion": "Versi Backend.AI tidak disokong",
+    "UnsupportedManagerVersionDesc": "Versi WebUI ini serasi dengan Backend.AI {{minVersion}} atau lebih baharu. Semak versi Backend.AI anda.",
+    "WebUIVersion": "Versi WebUI",
     "singleSignOn": {
       "LoginWithRealm": "Log masuk dengan {{ realmName }}",
       "LoginWithRealmFailed": "Gagal log masuk dengan {{ realmName }}",
@@ -3792,7 +3797,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Sokongan Atom Max",
+    "ATOMMaxSupport": "Sokongan ATOM Max",
     "ATOMPlusSupport": "Sokongan ATOM+",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Benarkan pendaftaran pihak ejen",

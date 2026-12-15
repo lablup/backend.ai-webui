@@ -20,6 +20,7 @@ import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
   type LoginBootstrap,
+  UnsupportedManagerVersionError,
 } from './loginBootstrap';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
 import {
@@ -31,6 +32,10 @@ import {
   readDomainWebUISettings,
   WEBUI_SETTINGS_CONFIG_KEY,
 } from './webuiSettings';
+import {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from 'backend.ai-client';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
@@ -280,6 +285,8 @@ export class LoginAttemptCancelledError extends Error {
   }
 }
 
+export { UnsupportedManagerVersionError };
+
 /**
  * Perform GQL connection after successful authentication.
  * Sets up globalThis.backendaiclient with user info, projects, and config.
@@ -287,6 +294,8 @@ export class LoginAttemptCancelledError extends Error {
  * its keypair under act-as.
  * A cancelled attempt (`isCancelled`) leaves the globals and the login
  * cookie untouched, since a newer attempt may already own them.
+ * `onManagerSupported` runs once the manager version passed the check, before
+ * the user query: the first point where code of the signed-in app may load.
  */
 export async function connectViaGQL(
   client: any,
@@ -294,6 +303,7 @@ export async function connectViaGQL(
   endpoints: string[],
   bootstrap?: LoginBootstrap | null,
   isCancelled?: () => boolean,
+  onManagerSupported?: () => void,
 ): Promise<string[]> {
   // The login cookie is shared with the super admin's other tabs, so an act-as
   // tab must never log it out.
@@ -316,8 +326,19 @@ export async function connectViaGQL(
   try {
     // The manager tells its version only to an authenticated caller; the
     // Relay query needs it to keep version-gated fields.
-    await client.get_manager_version();
+    const managerVersion = await client.get_manager_version();
     if (isCancelled?.()) throw cancel();
+    if (!isSupportedManagerVersion(managerVersion)) {
+      // The app does not open on this manager, so its session ends here.
+      (globalThis as any).backendaiclient = previousClient;
+      if (!isActingAs && client._config.connectionMode === 'SESSION')
+        await client.logout().catch(() => {});
+      throw new UnsupportedManagerVersionError(
+        managerVersion,
+        MIN_SUPPORTED_MANAGER_LINE,
+      );
+    }
+    onManagerSupported?.();
     response = await fetchQuery<loginSessionAuthMyUserQuery>(
       RelayEnvironment,
       myUserQuery,
@@ -516,6 +537,7 @@ export async function tokenLogin(
   cfg: LoginConfigState,
   endpoints: string[],
   extraParams?: Record<string, string | boolean>,
+  onManagerSupported?: () => void,
 ): Promise<string[]> {
   const sanitizedExtraParams = extraParams
     ? Object.fromEntries(
@@ -546,7 +568,14 @@ export async function tokenLogin(
       result,
     );
   }
-  return connectViaGQL(client, cfg, endpoints);
+  return connectViaGQL(
+    client,
+    cfg,
+    endpoints,
+    undefined,
+    undefined,
+    onManagerSupported,
+  );
 }
 
 /**

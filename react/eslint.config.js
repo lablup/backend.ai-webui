@@ -4,6 +4,7 @@ import {
   iconGlyphRestrictions,
   nullFallbackErrorBoundaryRestrictions,
   react,
+  suspenseRootRestriction,
 } from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
@@ -237,6 +238,7 @@ export default [
         'error',
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },
