@@ -26,9 +26,9 @@ const validate = vi.fn(async (text: string) => {
 const onSubmitted = vi.fn();
 let form: FormInstance<Values> | null = null;
 
-const TextForm = () => {
+const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
   const formRef = useRef<FormInstance<Values>>(null);
-  const { afterTypingPause, validateNow } = useTypingPauseValidation(
+  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
     formRef,
     'text',
   );
@@ -42,7 +42,7 @@ const TextForm = () => {
     >
       <BAIFormItem
         name="text"
-        rules={[{ validator: afterTypingPause(validate) }]}
+        rules={[{ warningOnly, validator: afterTypingPause(validate) }]}
       >
         <input aria-label="text" />
       </BAIFormItem>
@@ -51,6 +51,9 @@ const TextForm = () => {
         onClick={() => validateNow().then(onSubmitted, () => undefined)}
       >
         submit
+      </button>
+      <button type="button" onClick={() => setValue('bad import')}>
+        import
       </button>
     </Form>
   );
@@ -155,5 +158,36 @@ describe('useTypingPauseValidation', () => {
     type('bad again');
     await wait(400);
     expect(announce).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not announce for a text that changed while it was validated', async () => {
+    render(<TextForm />);
+    type('slow bad');
+    await wait(450);
+    type('slow bad 2');
+    await wait(100);
+    expect(announce).not.toHaveBeenCalled();
+    await wait(500);
+    expect(screen.getByText('issue in slow bad 2')).toBeInTheDocument();
+    expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the issues of a text set in code again', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('import'));
+    type('bad import edited');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a warning-only submit to its confirmation', async () => {
+    render(<TextForm warningOnly />);
+    type('bad');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(announce).not.toHaveBeenCalled();
   });
 });

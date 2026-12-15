@@ -56,7 +56,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const { logger } = useBAILogger();
 
   const formRef = useRef<FormInstance<ThemeJsonFormValues>>(null);
-  const { afterTypingPause, validateNow } = useTypingPauseValidation(
+  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
     formRef,
     'text',
   );
@@ -82,9 +82,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         // the converted draft through the v2 gate below.
         const migrated = migrateV1AppearanceConfig(parsedValue);
         if (migrated) {
-          formRef.current?.setFieldsValue({
-            text: JSON.stringify(migrated, null, 2),
-          });
+          setValue(JSON.stringify(migrated, null, 2));
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
@@ -126,21 +124,19 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   return;
                 }
 
-                // `setFieldsValue` drops the issues of the text it replaces.
+                // `setValue` drops the issues of the text it replaces.
                 try {
                   const parsed = JSON.parse(content);
                   // An operator's pre-FR-3605 theme.json arrives in the v1
                   // shape; it is converted rather than left to fail the schema.
                   const migrated = migrateV1AppearanceConfig(parsed);
-                  formRef.current?.setFieldsValue({
-                    text: JSON.stringify(migrated ?? parsed, null, 2),
-                  });
+                  setValue(JSON.stringify(migrated ?? parsed, null, 2));
                   if (migrated) {
                     message.info(t('theme.ConvertedV1ThemeConfig'));
                   }
                 } catch (error) {
                   // Invalid JSON format - still load content into editor for user to fix
-                  formRef.current?.setFieldsValue({ text: content });
+                  setValue(content);
                   message.error(t('theme.InvalidJsonFileAlert'));
                   logger.warn('Invalid JSON format in imported file', error);
                 }
@@ -170,9 +166,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                 // As OK does: a v1 document is converted, and the next export writes it.
                 const migrated = migrateV1AppearanceConfig(parsedValue);
                 if (migrated) {
-                  formRef.current?.setFieldsValue({
-                    text: JSON.stringify(migrated, null, 2),
-                  });
+                  setValue(JSON.stringify(migrated, null, 2));
                   message.info(t('theme.ConvertedV1ThemeConfig'));
                   return;
                 }

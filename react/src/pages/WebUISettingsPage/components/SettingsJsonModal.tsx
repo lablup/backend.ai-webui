@@ -50,7 +50,7 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
   const { logger } = useBAILogger();
   const current = () => JSON.stringify(toSettingsJson(currentValueOf), null, 2);
   const formRef = useRef<FormInstance<SettingsJsonFormValues>>(null);
-  const { afterTypingPause, validateNow } = useTypingPauseValidation(
+  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
     formRef,
     'text',
   );
@@ -63,8 +63,8 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
       return;
     }
     try {
-      // `setFieldsValue` drops the issues of the text it replaces.
-      formRef.current?.setFieldsValue({ text: await file.text() });
+      // `setValue` drops the issues of the text it replaces.
+      setValue(await file.text());
     } catch (error) {
       logger.error('Failed to read the settings file', error);
       message.error(t('webuiSettings.ImportFileReadError'));

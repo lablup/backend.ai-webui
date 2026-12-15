@@ -34,23 +34,37 @@ export const useTypingPauseValidation = <
     /** A rule `validator` that runs `validate` once typing has paused. */
     afterTypingPause:
       (validate: (value: Values[Name]) => Promise<void>) =>
-      async (_rule: unknown, value: Values[Name]) => {
+      async (rule: { warningOnly?: boolean }, value: Values[Name]) => {
+        const isCurrent = () => formRef.current?.getFieldValue(name) === value;
         if (!isSubmittingRef.current) {
           await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS));
           // The value changed during the wait: a later run validates it.
-          if (formRef.current?.getFieldValue(name) !== value) return;
+          if (!isCurrent()) return;
         }
+        // The engine drops the result of a run whose value changed meanwhile.
         try {
           await validate(value);
-          hasIssuesRef.current = false;
+          if (isCurrent()) hasIssuesRef.current = false;
         } catch (issues) {
-          if (!hasIssuesRef.current || isSubmittingRef.current) {
-            announce(t('general.ValidationIssues'));
+          if (isCurrent()) {
+            // A warning-only submit asks to confirm, and that dialog says it.
+            const shouldAnnounce = isSubmittingRef.current
+              ? !rule.warningOnly
+              : !hasIssuesRef.current;
+            if (shouldAnnounce) announce(t('general.ValidationIssues'));
+            hasIssuesRef.current = true;
           }
-          hasIssuesRef.current = true;
           throw issues;
         }
       },
+    /** Sets the value from code: its issues go, and the next ones are announced. */
+    setValue: (value: Values[Name]) => {
+      hasIssuesRef.current = false;
+      const values = { [name]: value } as unknown as Parameters<
+        FormInstance<Values>['setFieldsValue']
+      >[0];
+      formRef.current?.setFieldsValue(values);
+    },
     /**
      * `validateFields()` whose rules do not wait. Rejects when the field
      * changed during the check: the engine resolves with the latest values.
