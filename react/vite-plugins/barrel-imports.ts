@@ -4,7 +4,7 @@
  */
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { parseAst, type Plugin } from 'vite';
+import { normalizePath, parseAst, type Plugin } from 'vite';
 
 type Target = { file: string; name: string } | 'type';
 
@@ -33,7 +33,8 @@ interface BarrelOptions {
 const RELATIVE_IMPORT = /from\s*['"]\.{1,2}(?:\/[^'"]*)?['"]/;
 
 export function createBarrelRewriter(options: BarrelOptions) {
-  const { packageName, entry } = options;
+  const { packageName } = options;
+  const entry = normalizePath(options.entry);
   const packageRoot = dirname(entry) + '/';
   const files = new Map<string, string | undefined>();
   const tables = new Map<string, ExportTable>();
@@ -41,7 +42,7 @@ export function createBarrelRewriter(options: BarrelOptions) {
   const rewritten = new Set<string>();
 
   const resolveFile = (from: string, specifier: string) => {
-    const base = resolve(dirname(from), specifier);
+    const base = normalizePath(resolve(dirname(from), specifier));
     if (!files.has(base))
       files.set(
         base,
@@ -67,7 +68,9 @@ export function createBarrelRewriter(options: BarrelOptions) {
     for (const node of program.body as any[]) {
       if (node.type === 'ImportDeclaration') {
         if (node.specifiers.length === 0 && node.source.value.startsWith('.'))
-          table.sideEffects.push(resolve(dirname(file), node.source.value));
+          table.sideEffects.push(
+            normalizePath(resolve(dirname(file), node.source.value)),
+          );
       } else if (node.type === 'ExportAllDeclaration') {
         if (!node.exported && node.source.value.startsWith('.'))
           table.stars.push({
@@ -244,14 +247,14 @@ export function createBarrelRewriter(options: BarrelOptions) {
 
 export function barrelImports(options: BarrelOptions): Plugin {
   const rewriter = createBarrelRewriter(options);
-  const packageRoot = dirname(options.entry) + '/';
+  const packageRoot = dirname(normalizePath(options.entry)) + '/';
   return {
     name: 'bai-barrel-imports',
     apply: 'serve',
     enforce: 'pre',
     configureServer(server) {
       const resetOnMove = (file: string) => {
-        if (!file.startsWith(packageRoot)) return;
+        if (!normalizePath(file).startsWith(packageRoot)) return;
         rewriter.reset();
         server.moduleGraph.invalidateAll();
         server.ws.send({ type: 'full-reload' });
