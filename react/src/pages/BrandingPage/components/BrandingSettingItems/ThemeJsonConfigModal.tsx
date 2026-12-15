@@ -14,9 +14,14 @@ import {
   type SchemaIssue,
 } from '../../../../helper/schemaValidator';
 import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
-import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { BAIFlex, BAIModal, BAIModalProps, useBAILogger } from 'backend.ai-ui';
+import {
+  BAIAlert,
+  BAIFlex,
+  BAIModal,
+  BAIModalProps,
+  useBAILogger,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';
 import React, { useRef, useState } from 'react';
@@ -198,39 +203,41 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          paddingBlock: 0,
-          paddingInline: 0,
         },
       }}
     >
-      {/* antd `banner` (full-width, no radius) -> Banner `container="section"`.
-          `title` is unconditionally required (ground-truth .d.ts). */}
-      <Banner
-        role="status"
-        container="section"
-        status="info"
-        title={t('theme.ThemeJsonConfigurationDesc')}
-        style={{ flexShrink: 0 }}
-      />
-      <ValidationIssueAlert
-        banner
-        title={
-          schemaIssues.some((issue) => issue.kind === 'syntax')
-            ? t('general.NotValidJson')
-            : undefined
-        }
-        issues={schemaIssues}
-        style={{ flexShrink: 0 }}
-      />
-      <BAICodeEditor
-        label={t('theme.ThemeJsonConfiguration')}
-        language="json"
-        editable
-        height="100%"
-        style={{ flex: 1, minHeight: 0, border: 'none', borderRadius: 0 }}
-        value={editorValue}
-        onChange={replaceEditorValue}
-      />
+      {/* Laid out like SettingsJsonModal; the editor takes the height left. */}
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        gap="md"
+        style={{ flex: 1, minHeight: 0 }}
+      >
+        <BAIAlert
+          type="info"
+          showIcon
+          title={t('theme.ThemeJsonConfigurationDesc')}
+          style={{ flexShrink: 0 }}
+        />
+        <ValidationIssueAlert
+          title={
+            schemaIssues.some((issue) => issue.kind === 'syntax')
+              ? t('general.NotValidJson')
+              : undefined
+          }
+          issues={schemaIssues}
+          style={{ flexShrink: 0 }}
+        />
+        <BAICodeEditor
+          label={t('theme.ThemeJsonConfiguration')}
+          language="json"
+          editable
+          height="100%"
+          style={{ flex: 1, minHeight: 0 }}
+          value={editorValue}
+          onChange={replaceEditorValue}
+        />
+      </BAIFlex>
     </BAIModal>
   );
 };
