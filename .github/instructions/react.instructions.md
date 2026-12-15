@@ -107,7 +107,7 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 - **Architecture**: split the query orchestrator (`useLazyLoadQuery`, owns the fetch policy) from
   the fragment component (`useFragment`, owns presentation).
 - **Suspense**: a component never wraps its own output in `<Suspense>`, nor through another
-  component in its file; whoever renders it places the boundary (ADR 0050,
+  component in its file; whoever renders it places the boundary (ADR 0051,
   `.claude/rules/suspense-boundary-at-caller.md`).
 - **Prop naming**: `queryRef` for a `Query` type ref; `{typeName}Frgmt` for everything else
   (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`).

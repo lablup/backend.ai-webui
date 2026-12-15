@@ -143,7 +143,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   );
   if (scopeType === 'PROJECT') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIAdminProjectSelect {...branchProps} />
       </Suspense>
@@ -151,7 +151,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'USER') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIAdminUserV2Select valuePropName="id" {...branchProps} />
       </Suspense>
@@ -159,7 +159,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'VFOLDER') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIScopedVFolderSelect
           {...branchProps}
@@ -170,7 +170,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'SESSION') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIAdminSessionSelect {...branchProps} />
       </Suspense>
@@ -178,7 +178,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'MODEL_DEPLOYMENT') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIAdminModelServiceSelect {...branchProps} />
       </Suspense>
@@ -186,7 +186,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'CONTAINER_REGISTRY') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIAdminContainerRegistrySelect
           valuePropName="row_id"
@@ -197,7 +197,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'STORAGE_HOST') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIStorageHostSelect {...branchProps} />
       </Suspense>
@@ -205,7 +205,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'KEYPAIR') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIKeypairSelect {...branchProps} />
       </Suspense>
@@ -213,7 +213,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'KEYPAIR_RESOURCE_POLICY') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIAdminKeypairResourcePolicySelect {...branchProps} />
       </Suspense>
@@ -221,7 +221,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'PROJECT_RESOURCE_POLICY') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <BAIProjectResourcePolicySelect
           aria-label={branchProps.label}
@@ -235,7 +235,7 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
   }
   if (scopeType === 'RESOURCE_GROUP') {
     return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
         <ResourceGroupScopeIdSelect {...branchProps} />
       </Suspense>

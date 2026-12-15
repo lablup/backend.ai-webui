@@ -1,4 +1,4 @@
-# 0050 — Suspense boundary placed by the caller
+# 0051 — Suspense boundary placed by the caller
 
 ## Summary
 
@@ -49,7 +49,7 @@ flowchart TB
 
 ### 3. Code that predates the restriction
 
-- **Grandfathered disables**: Every place the restriction flagged when it landed carries `// eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0050)` on the line before the `<Suspense>`. The code itself is unchanged.
+- **Grandfathered disables**: Every place the restriction flagged when it landed carries `// eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)` on the line before the `<Suspense>`. The code itself is unchanged.
 - **No new disables**: New code never adds a disable for this restriction, with that reason or any other.
 - **Retiring one**: A change that touches a grandfathered component for another reason moves its boundary to the callers and deletes the disable.
 - **Amended ADRs**: Two grandfathered sites were decisions of their own. This decision amends [ADR 0022](0022-stoken-login-boundary-for-token-url-entry-points.md) Decision 6 "Own Suspense" (`STokenLoginBoundary`) and [ADR 0039](0039-posthog-analytics-behind-the-domain-app-config.md) Decision 1 "Mount point" (`ProductAnalyticsGate`): both stay as they are until their component is next changed, and then move their boundary to the callers like any other grandfathered site.

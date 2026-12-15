@@ -2,8 +2,8 @@
 
 **The suspension a component causes is handled where it is used.** A component never wraps its
 own output in `<Suspense>`. It renders what it renders and suspends; each caller decides where the
-boundary goes and what the fallback looks like. The decision is ADR 0050
-(`docs/adr/0050-suspense-boundary-placed-by-the-caller.md`).
+boundary goes and what the fallback looks like. The decision is ADR 0051
+(`docs/adr/0051-suspense-boundary-placed-by-the-caller.md`).
 
 ## Why
 
@@ -30,7 +30,7 @@ an `Inner` / `Content` twin that exists only to sit inside the boundary.
 5. **`React.lazy` keeps the lazy load.** The module that declares the lazy component exports it
    without a boundary; the caller wraps it.
 6. **No new `eslint-disable` for this rule.** The `no-restricted-syntax` disables that carry
-   `grandfathered; … (ADR 0050)` mark code that predates the rule. Do not copy that line into new
+   `grandfathered; … (ADR 0051)` mark code that predates the rule. Do not copy that line into new
    code. When you change such a component for another reason, move its boundary to the callers and
    delete the disable.
 
@@ -86,4 +86,4 @@ cannot see; a passing lint is not permission to wrap.
 ## Related
 
 - `use-bai-card.md` — the Suspense boundary goes inside the `BAICard`, around the body.
-- ADR 0050 — the decision and the selector's coverage.
+- ADR 0051 — the decision and the selector's coverage.

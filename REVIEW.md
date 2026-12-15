@@ -43,7 +43,7 @@ Report these. Each points at the rule that defines it; cite the rule in the find
 - **A component wraps its own suspension.** A component returns `<Suspense>` around its own output,
   or its file adds a twin, helper or render function that does it for it, or a return is reshaped
   to slip past `suspenseRootRestriction`, or a new `eslint-disable` for that restriction appears.
-  The caller places the boundary. (`.claude/rules/suspense-boundary-at-caller.md`, ADR 0050.)
+  The caller places the boundary. (`.claude/rules/suspense-boundary-at-caller.md`, ADR 0051.)
 - **A permission or scope leak.** Admin-only UI or an `admin*` query reachable by a user who
   cannot use it, a leaf component reading the ambient project instead of its `project` prop, or
   the wrong `scope` / `project` passed to a query. (`docs/adr/0001-explicit-project-prop-contract.md`,
