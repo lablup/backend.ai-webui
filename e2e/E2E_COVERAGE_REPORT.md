@@ -12,11 +12,11 @@
 
 **Scope:** Coverage metrics apply only to the routes listed below and do **not** include all entries from `react/src/routes.tsx`. Routes such as `/admin-dashboard` (not yet exposed in menu) and `/ai-agent` (experimental) are currently out of scope.
 
-**Overall (in-scope routes): 428 / 582 features covered (74%)**
+**Overall (in-scope routes): 429 / 583 features covered (74%)**
 
 | Page                     | Route                                            | Features | Covered | Status  |
 | ------------------------ | ------------------------------------------------ | :------: | :-----: | :-----: |
-| Authentication           | `/interactive-login`                             |    39    |   37    | 🔶 95%  |
+| Authentication           | `/interactive-login`                             |    40    |   38    | 🔶 95%  |
 | Change Password          | `/change-password`                               |    9     |    9    | ✅ 100% |
 | Start Page               | `/start`                                         |    8     |    6    | 🔶 75%  |
 | Dashboard                | `/dashboard`                                     |    17    |   15    | 🔶 88%  |
@@ -55,7 +55,7 @@
 | Project-Agnostic Scope   | `/admin/*` (except `admin-dashboard`)            |    5     |    5    | ✅ 100% |
 | Global Search Palette    | (header, every route)                            |    8     |    8    | ✅ 100% |
 | System Settings          | `/admin/system-settings`                         |    38    |   35    | 🔶 92%  |
-| **Total**                |                                                  | **583**  | **429** | **74%** |
+| **Total**                |                                                  | **584**  | **430** | **74%** |
 
 ---
 
@@ -113,12 +113,13 @@
 | Monitor role login forbidden                         | ✅     | `monitor role user sees login forbidden notification`                                                          |
 | OpenID login failure banner (`bai_error`)            | ✅     | `User sees an OpenID login failure banner that does not come back after a reload`                              |
 | OpenID login failure — unknown error code            | ✅     | `User sees the error code in a generic banner for an unknown OpenID error`                                     |
+| Manager below the supported version blocks sign-in   | ✅     | `User cannot sign in to a manager below the supported version and can only change the endpoint`                |
 | Sign-in mode switch locked when apiEndpoint is set   | ✅     | `User cannot switch to API sign-in when apiEndpoint is configured`                                             |
 | Sign-in mode switch usable when apiEndpoint is empty | ✅     | `User can switch to API sign-in when apiEndpoint is empty`                                                     |
 | OAuth/SSO login flow                                 | ❌     | -                                                                                                              |
 | Session persistence                                  | ❌     | -                                                                                                              |
 
-**Coverage: 🔶 37/39 features**
+**Coverage: 🔶 38/40 features**
 
 ---
 

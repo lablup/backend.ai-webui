@@ -26,6 +26,7 @@ import {
   probeLoginSession,
 } from '../helper/loginBootstrap';
 import {
+  UnsupportedManagerVersionError,
   connectViaGQL,
   createBackendAIClient,
   tokenLogin,
@@ -77,6 +78,14 @@ vi.mock('../helper/loginSessionAuth', () => ({
   createBackendAIClient: vi.fn(),
   tokenLogin: vi.fn(),
   connectViaGQL: vi.fn(),
+  UnsupportedManagerVersionError: class UnsupportedManagerVersionError extends Error {
+    constructor(
+      readonly managerVersion: string,
+      readonly minManagerLine: string,
+    ) {
+      super();
+    }
+  },
 }));
 vi.mock('../helper/loginBootstrap', () => ({
   __esModule: true,
@@ -143,6 +152,7 @@ const renderBoundary = (
     sToken: string;
     onSuccess: (client: unknown) => void;
     onError: (error: STokenLoginError) => void;
+    onManagerSupported: () => void;
     errorFallback: (
       error: STokenLoginError,
       retry: () => void,
@@ -158,6 +168,7 @@ const renderBoundary = (
         onSuccess={overrides.onSuccess}
         onError={overrides.onError}
         errorFallback={overrides.errorFallback}
+        onManagerSupported={overrides.onManagerSupported}
       >
         {children}
       </STokenLoginBoundary>
@@ -331,6 +342,67 @@ describe('STokenLoginBoundary', () => {
     expect(mockedTokenLogin).not.toHaveBeenCalled();
     expect(mockedConnectViaGQL).not.toHaveBeenCalled();
     expect(connectedEventCount).toBe(0);
+  });
+
+  test('stops a live session on a manager below the supported line before token_login', async () => {
+    mockedProbeLoginSession.mockRejectedValueOnce(
+      new UnsupportedManagerVersionError('25.15.2', '26.10'),
+    );
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'unsupported-manager',
+        managerVersion: '25.15.2',
+        minManagerLine: '26.10',
+      });
+    });
+    expect(mockedTokenLogin).not.toHaveBeenCalled();
+    expect(mockedConnectViaGQL).not.toHaveBeenCalled();
+    expect(connectedEventCount).toBe(0);
+  });
+
+  test('stops on a manager below the supported line, with no retry', async () => {
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: buildFakeClient(),
+      clientConfig: {},
+    }));
+    mockedTokenLogin.mockRejectedValueOnce(
+      new UnsupportedManagerVersionError('26.9.3', '26.10'),
+    );
+    const onError = vi.fn();
+    const onSuccess = vi.fn();
+    renderBoundary({ onError, onSuccess });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'unsupported-manager',
+        managerVersion: '26.9.3',
+        minManagerLine: '26.10',
+      });
+    });
+    expect(connectedEventCount).toBe(0);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(screen.queryByText('children-rendered')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
+    expect(await screen.findByText('26.9.3')).toBeInTheDocument();
+    expect(screen.getByText('26.10')).toBeInTheDocument();
+  });
+
+  test('hands the after-version-check callback to the token login', async () => {
+    mockedCreateBackendAIClient.mockImplementation(() => ({
+      client: buildFakeClient(),
+      clientConfig: {},
+    }));
+    mockedTokenLogin.mockResolvedValueOnce([]);
+    const onManagerSupported = vi.fn();
+    renderBoundary({ onManagerSupported });
+
+    await waitFor(() => {
+      expect(screen.getByText('children-rendered')).toBeInTheDocument();
+    });
+    expect(mockedTokenLogin.mock.calls[0][5]).toBe(onManagerSupported);
   });
 
   test('reports a manager failure after sign-in as account-unavailable, not token-invalid', async () => {
