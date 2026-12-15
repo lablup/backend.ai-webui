@@ -1,8 +1,8 @@
 {
   "base": "feat/gh-11873-form-rule-validation",
   "head": "fix/gh-11884-announce-code-editor-issues",
-  "baseSha": "7acece3ae5fa746c183282402bd71695ba51766e",
-  "headSha": "0737eaa5e1043d955a894045a3c2a78f44b23391",
+  "baseSha": "9790139d3ef9639c07e52eabe0df1d572e35acd6",
+  "headSha": "141ca69f6421b8433d5b82d806b9bd9de57b4beb",
   "adrs": [
     {
       "id": "0050",
