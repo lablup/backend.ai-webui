@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11909-adr-click-opened-modal-query",
+  "baseSha": "346b856bc12ddf9ee362a085e31b125dd3c98a36",
+  "headSha": "29d1ded558d8da3b99074e97ca9805369dde6398",
+  "adrs": [
+    {
+      "id": "0053",
+      "status": "added",
+      "title": "Preloaded queries for click-opened modals",
+      "files": {
+        "en": {
+          "path": "adr/0053-preloaded-queries-for-click-opened-modals.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0053-preloaded-queries-for-click-opened-modals.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
