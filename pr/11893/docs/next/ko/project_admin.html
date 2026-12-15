@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="프로젝트 관리자 기능" />
   <meta name="twitter:description" content="프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트 관리자 기능","inLanguage":"ko","description":"프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다.","dateModified":"2026-12-15T03:08:16.000Z","url":"https://webui.docs.backend.ai/next/ko/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"프로젝트 관리자 기능","inLanguage":"ko","description":"프로젝트 관리자는 특정 프로젝트에 대해 관리 권한을 부여받은 사용자입니다. 프로젝트 관리자는 시스템 전체의 슈퍼 관리자 권한 없이도 자신이 관리하는 프로젝트에 속한 사용자를 확인하고, 연산 세션과 모델 배포를 관리하며, 스토리지 폴더를 운영할 수 있습니다.","dateModified":"2026-12-15T05:02:25.000Z","url":"https://webui.docs.backend.ai/next/ko/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0e73e59)">v26.11.0-alpha.0 (0e73e59)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b0ee29f)">v26.11.0-alpha.0 (b0ee29f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -337,9 +337,9 @@
 <p data-bai-block="69">페이지는 다음 컨트롤을 제공합니다:</p>
 <ul>
 <li data-bai-block="70"><strong>서빙 중 / 일시 중지됨 / 종료됨</strong> 세그먼트 컨트롤: 서빙 중인 배포(목표 복제본 수 1 이상), 일시 중지된 배포(목표 복제본 수 0), 종료된 배포를 전환합니다. 기본적으로 <strong>서빙 중</strong>이 선택되어 있습니다.</li>
-<li data-bai-block="71"><strong>속성 필터</strong>: 이름, 엔드포인트 URL 또는 공개 여부로 목록을 필터링합니다. 배포 라벨을 지원하는 서버에서는 라벨 키나 라벨 값으로도 필터링할 수 있으며, <strong>라벨</strong> 열의 라벨을 클릭하면 해당 라벨로 목록이 필터링됩니다.</li>
+<li data-bai-block="71"><strong>속성 필터</strong>: <strong>공개</strong> 필터로 목록을 좁힐 수 있습니다. 배포 라벨을 지원하는 서버에서는 라벨 키나 값으로도 필터링할 수 있으며, <strong>라벨</strong> 열의 라벨을 클릭하면 해당 라벨로 목록을 필터링할 수 있습니다.</li>
 </ul>
-<p data-bai-block="72">테이블에는 기본적으로 이름, 라이프사이클, 엔드포인트 URL, 공개, 복제본 수, 모델, 리비전, 생성 시각, 소유자 열이 표시되며, 배포 라벨을 지원하는 서버에서는 라벨 열도 표시됩니다. 배포 ID, 수정 시각, 자원 그룹, 도메인, 프로젝트 열은 기본적으로 숨겨져 있으며, 테이블의 열 설정에서 표시할 수 있습니다.</p>
+<p data-bai-block="72">테이블에는 엔드포인트 URL과 공개 열이 기본으로 표시됩니다. 배포 라벨을 지원하는 서버에서는 라벨 열도 표시됩니다.</p>
 <p data-bai-block="73"><strong>리비전</strong> 열에는 배포의 현재 리비전이 클릭 가능한 <code>#N</code> 링크로 표시됩니다. 이 링크를 클릭하면 현재 리비전의 상세 정보를 보여 주는 패널이 열립니다.</p>
 <h3 data-bai-block="74" id="project_admin-배포-작업">배포 작업<a class="hash-link" href="#project_admin-배포-작업" aria-label="Direct link to 배포 작업">#</a></h3>
 <p data-bai-block="75">각 배포 행에서는 다음 작업을 사용할 수 있습니다:</p>

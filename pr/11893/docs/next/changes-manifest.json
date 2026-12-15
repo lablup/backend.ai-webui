@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-15T03:46:31.797Z",
+  "generatedAt": "2026-12-15T05:12:45.852Z",
   "languages": [
     "en",
     "ja",
@@ -11,6 +11,50 @@
   ],
   "langs": {
     "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 14,
+        "added": 3,
+        "modified": 8,
+        "removed": 3,
+        "images": 7,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "Project Admin Features",
+          "status": "modified",
+          "url": "next/en/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
+          "counts": {
+            "added": 3,
+            "modified": 8,
+            "removed": 3,
+            "images": 7,
+            "total": 14
+          },
+          "fingerprints": [
+            "22e062906506",
+            "83dda790b91a",
+            "48d27cbb3d46",
+            "c614c34b331a",
+            "3ec41dd807a9",
+            "a9abe883b166",
+            "dbbe4af7fad7",
+            "b5a074d595da",
+            "b896eee3356f",
+            "6dc7a017fe48",
+            "230eec8a54d0",
+            "3211e5436fc3",
+            "63d9059e7a50",
+            "61a1ece6ea9a"
+          ]
+        }
+      ]
+    },
+    "ja": {
       "totals": {
         "pages": 1,
         "changes": 13,
@@ -24,59 +68,16 @@
       "pages": [
         {
           "slug": "project_admin",
-          "title": "Project Admin Features",
+          "title": "プロジェクト管理者機能",
           "status": "modified",
-          "url": "next/en/project_admin.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
+          "url": "next/ja/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
           "counts": {
             "added": 2,
             "modified": 9,
             "removed": 2,
             "images": 7,
             "total": 13
-          },
-          "fingerprints": [
-            "22e062906506",
-            "83dda790b91a",
-            "48d27cbb3d46",
-            "c614c34b331a",
-            "3ec41dd807a9",
-            "a9abe883b166",
-            "dbbe4af7fad7",
-            "6dc7a017fe48",
-            "9e52409453a1",
-            "b896eee3356f",
-            "dca9ae1e0a3f",
-            "63d9059e7a50",
-            "61a1ece6ea9a"
-          ]
-        }
-      ]
-    },
-    "ja": {
-      "totals": {
-        "pages": 1,
-        "changes": 12,
-        "added": 1,
-        "modified": 10,
-        "removed": 1,
-        "images": 7,
-        "newPages": 0,
-        "deletedPages": 0
-      },
-      "pages": [
-        {
-          "slug": "project_admin",
-          "title": "プロジェクト管理者機能",
-          "status": "modified",
-          "url": "next/ja/project_admin.html",
-          "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
-          "counts": {
-            "added": 1,
-            "modified": 10,
-            "removed": 1,
-            "images": 7,
-            "total": 12
           },
           "fingerprints": [
             "2ad7dc6569d1",
@@ -86,9 +87,10 @@
             "02425ec451ad",
             "8dfbfbf54e0b",
             "6ec9244ade48",
-            "c13878b5075b",
+            "ae6eb45e9384",
             "f35b04b810a0",
-            "fc0d74ba62e2",
+            "66cdb71345fc",
+            "34e4187988bb",
             "4a20a151fa7a",
             "d41b151bfed3"
           ]
@@ -98,10 +100,10 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 12,
-        "added": 1,
-        "modified": 10,
-        "removed": 1,
+        "changes": 14,
+        "added": 3,
+        "modified": 8,
+        "removed": 3,
         "images": 7,
         "newPages": 0,
         "deletedPages": 0
@@ -114,11 +116,11 @@
           "url": "next/ko/project_admin.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md",
           "counts": {
-            "added": 1,
-            "modified": 10,
-            "removed": 1,
+            "added": 3,
+            "modified": 8,
+            "removed": 3,
             "images": 7,
-            "total": 12
+            "total": 14
           },
           "fingerprints": [
             "62e21e36a68e",
@@ -128,9 +130,11 @@
             "57a0e905dd07",
             "9ecc980758f3",
             "5a73d47ceab9",
+            "a9f3a869da2d",
+            "eeea6923cd39",
             "3a6b2910d578",
-            "1c1e56087bf5",
-            "a214ea501d22",
+            "4e8f11038386",
+            "29071a747389",
             "73b147ac3f05",
             "c1da9e8d0ef2"
           ]
@@ -140,10 +144,10 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 14,
-        "added": 1,
-        "modified": 12,
-        "removed": 1,
+        "changes": 15,
+        "added": 2,
+        "modified": 11,
+        "removed": 2,
         "images": 7,
         "newPages": 0,
         "deletedPages": 0
@@ -156,11 +160,11 @@
           "url": "next/th/project_admin.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/project_admin/project_admin.md",
           "counts": {
-            "added": 1,
-            "modified": 12,
-            "removed": 1,
+            "added": 2,
+            "modified": 11,
+            "removed": 2,
             "images": 7,
-            "total": 14
+            "total": 15
           },
           "fingerprints": [
             "cf31a3ff5587",
@@ -170,9 +174,10 @@
             "dde5e8bc7380",
             "7d95fe1ff7ba",
             "cfc066635796",
-            "7b5e1ab1c3bd",
+            "fe8533e36af4",
             "6ca5ec37b1f7",
-            "f84a6ffdff6e",
+            "94e504558073",
+            "f62dae41f5b6",
             "4cf1b42e93c0",
             "5643701ca16f",
             "1709f9fb75c5",

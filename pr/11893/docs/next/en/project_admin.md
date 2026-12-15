@@ -149,9 +149,9 @@ The **Deployments** page lists the model deployments owned by the currently sele
 The page provides the following controls:
 
 - **Serving / Paused / Terminated** segmented control: Toggle between deployments that are serving (Desired Replicas of 1 or more), paused deployments (Desired Replicas of 0), and terminated deployments. **Serving** is selected by default.
-- **Property filter**: Filter the list by Name, Endpoint URL, or Public. On servers that support deployment labels, you can also filter by Label key or Label value, or click a label in the **Labels** column to filter the list by that label.
+- **Property filter**: Use the **Public** filter to narrow the list. On servers that support deployment labels, you can also filter by label key or value, or click a label in the **Labels** column to filter by it.
 
-By default, the table shows the Name, Lifecycle, Endpoint URL, Open to Public, Replicas, Model, Revision, Created At, and Owner columns, plus the Labels column on servers that support deployment labels. The Deployment ID, Updated At, Resource Group, Domain, and Project columns are hidden by default; you can show them from the table's column settings.
+The table shows Endpoint URL and Open to Public by default. The Labels column is available on servers that support deployment labels.
 
 The **Revision** column shows the deployment's current revision as a clickable `#N` link. Click it to open a drawer that displays the details of the current revision.
 

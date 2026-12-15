@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="プロジェクト管理者機能" />
   <meta name="twitter:description" content="プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。","dateModified":"2026-12-15T03:08:16.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。","dateModified":"2026-12-15T05:02:25.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (0e73e59)">v26.11.0-alpha.0 (0e73e59)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b0ee29f)">v26.11.0-alpha.0 (b0ee29f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -337,9 +337,9 @@
 <p data-bai-block="69">このページには以下のコントロールが用意されています:</p>
 <ul>
 <li data-bai-block="70"><strong>サービス中 / 一時停止中 / 終了</strong> セグメントコントロール: サービス中のデプロイメント（希望レプリカ数が 1 以上）、一時停止中のデプロイメント（希望レプリカ数が 0）、終了したデプロイメントを切り替えます。デフォルトでは <strong>サービス中</strong> が選択されています。</li>
-<li data-bai-block="71"><strong>プロパティフィルター</strong>: 名前、エンドポイントURL、公開で一覧をフィルタリングします。デプロイメントラベルをサポートするサーバーでは、ラベルキーやラベル値でもフィルタリングできます。また、<strong>ラベル</strong> 列のラベルをクリックすると、そのラベルで一覧が絞り込まれます。</li>
+<li data-bai-block="71"><strong>プロパティフィルター</strong>: <strong>公開</strong> フィルターで一覧を絞り込めます。デプロイメントラベルをサポートするサーバーでは、ラベルキーや値でのフィルタリング、または <strong>ラベル</strong> 列のラベルをクリックした絞り込みもできます。</li>
 </ul>
-<p data-bai-block="72">テーブルには、デフォルトで名前、ライフサイクル、エンドポイントURL、公開、レプリカ、モデル、リビジョン、作成日時、所有者の各列が表示されます。デプロイメントラベルをサポートするサーバーでは、ラベル列も表示されます。デプロイメントID、更新日時、リソースグループ、ドメイン、プロジェクトの列はデフォルトでは非表示ですが、テーブルの列設定から表示できます。</p>
+<p data-bai-block="72">テーブルには、エンドポイントURLと公開の列がデフォルトで表示されます。デプロイメントラベルをサポートするサーバーでは、ラベル列も表示されます。</p>
 <p data-bai-block="73"><strong>リビジョン</strong> 列には、デプロイメントの現在のリビジョンがクリック可能な <code>#N</code> リンクとして表示されます。これをクリックすると、現在のリビジョンの詳細を表示するパネルが開きます。</p>
 <h3 data-bai-block="74" id="project_admin-デプロイメントの操作">デプロイメントの操作<a class="hash-link" href="#project_admin-デプロイメントの操作" aria-label="Direct link to デプロイメントの操作">#</a></h3>
 <p data-bai-block="75">各デプロイメントの行では、以下のアクションが利用できます:</p>
