@@ -2,8 +2,23 @@
   "base": "main",
   "head": "chore/gh-11909-adr-click-opened-modal-query",
   "baseSha": "346b856bc12ddf9ee362a085e31b125dd3c98a36",
-  "headSha": "29d1ded558d8da3b99074e97ca9805369dde6398",
+  "headSha": "2a275e3750d1dd6827fc2fa89a207585d46720db",
   "adrs": [
+    {
+      "id": "0051",
+      "status": "modified",
+      "title": "Suspense boundary placed by the caller",
+      "files": {
+        "en": {
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.ko.md",
+          "status": "modified"
+        }
+      }
+    },
     {
       "id": "0053",
       "status": "added",
