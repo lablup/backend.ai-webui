@@ -191,6 +191,16 @@ The build emits the overlay client as one chunk at `/review-overlay.js` and inje
 - **No `/__review/state`.** The build embeds the answer in the document instead, as `<script type="application/json" id="bai-review-state">`, with one extra field the endpoint never sends: `"host": "static"`. Blocks copied from such a build carry `pr=0` — a deployment is not a PR. (A fetch would not even have failed: Amplify rewrites every unknown path to `index.html` with a 200, so it would resolve to an HTML parse error on every boot.)
 - **No react-grab.** The app imports it behind `process.env.NODE_ENV === 'development'`, so a bundle has no fiber walk: pins carry no ⚛️ source stack, and the overlay's own hover/click picker takes over — bound to the same ⌘⌃C, and bound immediately rather than after the 20 s it otherwise spends waiting for react-grab to register. The anchor itself (selector, testid landmark, fractional rect, tag, text, note) is pure DOM and is unaffected, so pinning and deep-linking work exactly as they do in dev.
 
+## Barrel imports on the dev server (`VITE_BARREL_IMPORTS`)
+
+**On by default.** The dev server serves `backend.ai-ui` from source and does not tree-shake, so `import { BAIFlex } from 'backend.ai-ui'` used to load every module the package's barrel re-exports. A dev-only plugin (`react/vite-plugins/barrel-imports.ts`) rewrites such imports, in the response only, into imports of the modules that declare each name; an import it cannot resolve is served unchanged. Source files and `vite build` are not affected.
+
+To serve the barrel as written, for example to rule the plugin out while debugging, set it in `.env.development.local` or the shell before `pnpm run dev`:
+
+```bash
+VITE_BARREL_IMPORTS=off
+```
+
 ## Product analytics (`domainConfig.analytics`)
 
 Every build carries the PostHog analytics component (`react/src/components/ProductAnalytics.tsx`) and `posthog-js` as a lazily loaded chunk, but the browser requests it only when the signed-in domain's app config holds a PostHog project key and an `https:` API host. A superadmin writes them into that domain's `domainConfig` through the manager's app config API or CLI; no WebUI page edits them:
