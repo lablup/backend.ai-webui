@@ -2,7 +2,7 @@
   "base": "main",
   "head": "refactor/gh-11890-move-bai-code-editor-to-bui",
   "baseSha": "4ecfba419d7c29d892aa69e90e77207c74e9e5d9",
-  "headSha": "f0338dca158d8be0910a93fc522fa4093c35b47e",
+  "headSha": "db4a181b2a661937f61a49b2806b200f54d2730e",
   "adrs": [
     {
       "id": "0050",
