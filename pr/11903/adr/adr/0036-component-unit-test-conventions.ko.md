@@ -82,17 +82,21 @@ flowchart LR
 
 ### 5. `react/` test가 도는 곳
 
-- **Default pool**: `react/vitest.config.ts`에는 project가 둘 있다. `vm` project는 모든 test 파일을 `vmForks` pool에서 돌린다. worker process 하나가 여러 파일을 돌리고, 파일마다 자기 jsdom window와 module graph를 가진 새 VM context를 받는다. `packages/backend.ai-ui`는 기본 `forks` pool을 유지한다.
-- **What a VM context lacks**: window는 Node의 global이 아니라 jsdom 자체의 것이다. `window.location`을 다시 정의할 수 없고, `crypto.subtle`과 `TransformStream`이 없으며, `structuredClone`과 `TextEncoder`는 다른 realm의 객체를 돌려준다(그래서 `value.constructor === Object`가 거짓이다). CommonJS dependency는 ES module을 `require`할 수 없다.
-- **Fork list**: 이 중 하나가 필요한 test는 `react/vitest.config.ts`의 `forkPoolTests`에 넣는다. 그러면 `forks` project에서 파일마다 process 하나로 돈다. VM context에 맞추려고 test를 다시 쓰거나 약하게 만들지 않는다.
-- **Shared dependencies**: `deps.optimizer.client.include`는 `@astryxdesign/*`, `lodash-es`, `lucide-react`, `@testing-library/jest-dom`, `@tanstack/react-query`를 미리 묶는다. `react`와 `react-dom`은 external로 남는다. 묶인 package를 import하면서 Vite 밖에서 불리는 package(external dependency)는 두 번째 사본을 받으므로, 그 package도 목록에 넣는다.
+- **Projects**: `react/vitest.config.ts`에는 project가 둘 있다. `vm` project는 `testInclude`가 고르는 파일(`src/**`와 `vite-plugins/**`의 test) 중 `forkPoolTests`에 없는 것을 `vmForks` pool에서 돌린다. worker process 하나가 여러 파일을 돌리고, 파일마다 자기 jsdom window와 module graph를 가진 새 VM context를 받는다. `forks` project는 `forkPoolTests`의 파일만 파일마다 process 하나로 돌린다.
+- **What a VM context lacks**: window는 Node의 global이 아니라 jsdom 자체의 것이다. 그래서:
+  - `window.location`을 다시 정의할 수 없다(`Cannot redefine property: location`).
+  - `crypto.subtle`과 `TransformStream`이 없다(`TransformStream is not defined`).
+  - `structuredClone`과 `TextEncoder`는 다른 realm의 객체를 돌려주므로, `value.constructor === Object`와 window의 class에 대한 `instanceof` 검사가 거짓이 된다.
+  - CommonJS dependency는 ES module을 `require`할 수 없다. 그래서 자체 `JSDOM`을 만드는 test는 load되지 않는다(`Unexpected token 'export'`).
+- **Fork list**: 이 중 하나가 필요한 test는 `react/` 기준 상대 경로로 `forkPoolTests`에 넣는다(`'src/pages/CliLoginPage/CliLoginPage.test.tsx'`). 그러면 `vm` project는 그 파일을 건너뛴다. VM context에 맞추려고 test를 다시 쓰거나 약하게 만들지 않는다.
+- **Pre-bundled dependencies**: `deps.optimizer.client.include`는 Vite가 run마다 한 번 묶는 package를 적는다: `@astryxdesign/core`, 그 `@astryxdesign/core/*` subpath, `@astryxdesign/lab`, `@astryxdesign/theme-neutral`(ui-common만 의존하므로 `'@lablup/ui-common > @astryxdesign/theme-neutral'`로 적는다), `lodash-es`, `lucide-react`, `@testing-library/jest-dom`, `@tanstack/react-query`. `react`는 Vitest의 optimizer가 묶지 않고 `react-dom`은 `exclude`에 있으므로, 둘 다 사본이 하나로 남는다. external package(Vite가 transform하지 않는 package: `server.deps.inline`에 걸리지 않고 include 목록에도 없는 것)가 목록의 package를 import하면, Node가 그 package의 두 번째 사본을 불러온다. 그런 external package도 include 목록에 넣는다.
 
 ## 대안과 기각 사유
 
 - **Rules only in `CLAUDE.md`**: `AGENTS.md`의 절 하나만 두면 모든 agent session에서 불러온다. review가 강제하는 결정은 ADR에 둔다(`.claude/rules/adr.md`)는 이유로 유일한 자리로는 기각하고, `AGENTS.md`에는 가리키는 항목을 둔다.
 - **MSW as the network mock**: MSW는 network 계층에서 요청을 가로채고 test와 story 모두에 쓸 수 있다. 지금 쓰는 test가 없고, Relay의 mock environment가 새 dependency 없이 GraphQL을 다루므로 기각한다.
 - **Exhaustive input coverage**: 모든 prop 조합과 error 경로를 test하면 edge case를 일찍 찾는다. 그 test들이 어떤 caller도 의존하지 않는 동작을 고정하고 해 없는 변경에도 실패하므로 기각한다.
-- **`isolate: false`**: worker마다 module graph와 jsdom을 하나만 공유하면 더 빠르다. #8938에서 시도했다가 #8968에서 되돌렸다는 이유로 기각한다: worker의 뒤쪽 파일이 느려져 CI에서 `waitFor` 예산을 넘겼다.
+- **`isolate: false`**: worker마다 module graph와 jsdom을 하나만 공유하면 `vmForks`보다도 빠르다. #8938에서 시도했다가 #8968에서 되돌렸다는 이유로 기각한다: worker의 뒤쪽 파일이 느려져 CI에서 `waitFor` 예산을 넘겼다.
 - **Sharding the suite across runners**: CI job 여러 개로 나누면 runtime을 건드리지 않고 wall time이 줄어든다. 같은 일에 runner 시간과 setup 비용이 몇 배로 들므로 기각한다.
 - **A coverage threshold**: 최소 coverage 비율을 두면 test를 건너뛰지 못한다. 숫자를 위해 쓴 test를 보상하는데, 2절이 그런 test를 빼므로 기각한다.
 
@@ -103,7 +107,6 @@ flowchart LR
 - **Misuse can regress unseen**: 동작이 바뀐 잘못된 사용은 사용자가 만나기 전까지 잡히지 않는다. 그때 수정이 test를 추가한다.
 - **Mixed tree**: 잘못된 사용을 검사하거나 type을 넘어서는 기존 test는 변경이 그 case를 고칠 때까지 남는다. 읽는 사람은 한 파일 안에서 두 방식을 모두 만날 수 있다.
 - **Faster runs**: `react/` suite의 CI step이 `forks` pool일 때의 절반 정도 걸린다(#11874).
-- **Two realms in one test**: test가 Node built-in에서 받는 값은 window와 다른 realm에서 온다. 그 경계를 넘어 constructor를 비교하거나 `instanceof`를 쓰는 test는 `vm` project에서 실패하고 `forkPoolTests`로 옮긴다.
 - **Mock drift**: `vi.mock` factory가 돌려주는 가짜 client는 client에 대해 type 검사를 받지 않으므로, 실제 API와 어긋나도 unit test는 통과한다. resolver map의 값과 ref를 그대로 돌려주는 `useFragment` mock도 schema에 대해 검사받지 않는다. 그런 어긋남은 e2e suite만 잡는다.
 
 ## 출처
