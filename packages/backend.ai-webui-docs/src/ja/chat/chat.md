@@ -10,6 +10,7 @@ navTitle: チャット
 これにより、ユーザーはBackend.AIが提供するサービスと多様な大規模言語モデル（LLM）を体験できます。
 
 ![](../images/chat_page.webp)
+<!-- TODO(screenshot): chat_page.webp — recapture the chat page with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 :::note
 チャットページに初めてアクセスすると、ページ上部に次のような案内バナーが表示されます：
@@ -49,6 +50,7 @@ navTitle: チャット
 Backend.AI にデプロイされていない OpenAI 互換サービスとチャットすることもできます。**デプロイメント**ドロップダウンで**カスタムデプロイに接続…** を選択し、そのサービスの **Base URL** と、サービスが必要とする場合は **APIキー** を入力して、**接続**をクリックします。するとチャットカードにそのサービスが提供するモデルが一覧表示され、**カスタムデプロイを編集**をクリックするとフォームが再び開き、アドレスやキーを変更できます。
 
 ![](../images/chat_custom_endpoint_form.webp)
+<!-- TODO(screenshot): chat_custom_endpoint_form.webp — recapture the custom deployment form card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="model-connection-settings"></a>
 
@@ -57,10 +59,12 @@ Backend.AI にデプロイされていない OpenAI 互換サービスとチャ�
 チャットカードにまだモデル一覧がない場合、メッセージ領域の上に設定パネルが表示されます。これはデプロイメントからモデル一覧を取得している最中と、取得に失敗した後の両方で表示されます。
 
 ![](../images/custom_model.webp)
+<!-- TODO(screenshot): custom_model.webp — recapture the custom model card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 デプロイメント、モデル、同期のコントロールを含むチャットカードのヘッダーはモデル一覧を待たずにすぐ表示されるため、取得中でもこのパネルを操作できます。取得中は **モデル情報の更新** ボタンにローディング表示が出て、**ベースパス** と **トークン** の入力欄、およびカード下部のメッセージ入力欄が無効になります。取得が完了すると、いずれも再び使用できます。応答しないデプロイメントは一定時間後にタイムアウトして取得失敗として扱われるため、いつまでも待たされることなく設定を修正して再試行できます。
 
 ![](../images/chat_model_loading.webp)
+<!-- TODO(screenshot): chat_model_loading.webp — recapture the model loading state with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 このパネルには以下の警告が表示される場合があります。
 
@@ -89,9 +93,10 @@ Backend.AI にデプロイされていない OpenAI 互換サービスとチャ�
 
 ## 比較チャットカードの追加と削除
 
-新しい比較チャットカードを追加するには、右上にある比較アイコンボタンをクリックします。
+新しい比較チャットカードを追加するには、**比較チャットの追加**ボタンをクリックします。
 
 ![](../images/add_cards.webp)
+<!-- TODO(screenshot): add_cards.webp — recapture a single chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 チャットセッションを削除するには、チャットカードの右上にある`more`ボタンをクリックしてください。
 ドロップダウンメニューが表示されるので、`Delete Chat`を選択するとチャットセッションを削除できます。
@@ -119,12 +124,13 @@ Backend.AI にデプロイされていない OpenAI 互換サービスとチャ�
 この機能は、同じ入力データを使用してさまざまなモデルの出力を比較する際に便利です。
 
 ![=775px](../images/synchronized_input.webp)
+<!-- TODO(screenshot): synchronized_input.webp — recapture synchronized comparison chat cards with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="parameter-adjustment"></a>
 
 ## パラメータ調整
 
-右上のパラメータボタンをクリックすると、各モデルのパラメータを調整できます。Max Tokens、Temperature、Top P、Top Kなどのさまざまな値を設定できます。
+**パラメータ**ボタンをクリックすると、各モデルのパラメータを調整できます。Max Tokens、Temperature、Top P、Top Kなどのさまざまな値を設定できます。
 同期機能を使用すると、同じモデルに対して異なるパラメータを適用し、その結果を比較できます。
 
 ![](../images/parameter_settings.webp)
@@ -136,6 +142,7 @@ Backend.AI にデプロイされていない OpenAI 互換サービスとチャ�
 新しいチャットを開始するには、右上にある`+`ボタンをクリックします。
 
 ![](../images/new_chat.webp)
+<!-- TODO(screenshot): new_chat.webp — recapture a new chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 すべてのチャット履歴はローカルストレージに保存され、右上の履歴ボタンをクリックすると以前のチャットにアクセスできます。
 

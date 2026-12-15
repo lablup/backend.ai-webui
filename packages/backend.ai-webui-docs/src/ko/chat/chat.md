@@ -11,6 +11,7 @@ navTitle: 채팅
 이를 통해 사용자는 Backend.AI가 제공하는 서비스와 다양한 대규모 언어 모델(LLM)을 경험할 수 있습니다.
 
 ![](../images/chat_page.webp)
+<!-- TODO(screenshot): chat_page.webp — recapture the chat page with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 :::note
 채팅 페이지에 처음 방문하면 페이지 상단에 안내 배너가 표시됩니다:
@@ -50,6 +51,7 @@ navTitle: 채팅
 Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할 수 있습니다. **배포** 드롭다운에서 **커스텀 배포 연결…** 을 선택한 뒤, 해당 서비스의 **Base URL**과 서비스가 요구하는 경우 **API 키**를 입력하고 **연결**을 클릭합니다. 그러면 채팅 카드에 해당 서비스가 제공하는 모델이 표시되며, **커스텀 배포 수정**을 클릭하면 폼이 다시 열려 주소나 키를 변경할 수 있습니다.
 
 ![](../images/chat_custom_endpoint_form.webp)
+<!-- TODO(screenshot): chat_custom_endpoint_form.webp — recapture the custom deployment form card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="model-connection-settings"></a>
 
@@ -58,10 +60,12 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 채팅 카드에 모델 목록이 아직 없는 경우, 메시지 영역 위에 설정 패널이 표시됩니다. 이는 배포에서 모델 목록을 가져오는 중일 때와 가져오기에 실패한 후 모두 해당됩니다.
 
 ![](../images/custom_model.webp)
+<!-- TODO(screenshot): custom_model.webp — recapture the custom model card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 배포, 모델, 동기화 컨트롤이 있는 채팅 카드 헤더는 모델 목록을 기다리지 않고 곧바로 표시되므로, 가져오기가 진행 중인 동안에도 이 패널을 사용할 수 있습니다. 가져오는 동안에는 **모델 정보 새로고침** 버튼에 로딩 표시가 나타나고, **기본 경로**와 **토큰** 입력란 및 카드 하단의 메시지 입력란이 비활성화됩니다. 가져오기가 끝나면 모두 다시 사용할 수 있습니다. 응답하지 않는 배포는 일정 시간이 지나면 시간 초과되어 가져오기 실패로 처리되므로, 무한정 기다리지 않고 설정을 수정한 뒤 다시 시도할 수 있습니다.
 
 ![](../images/chat_model_loading.webp)
+<!-- TODO(screenshot): chat_model_loading.webp — recapture the model loading state with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 이 패널에는 다음 경고가 표시될 수 있습니다.
 
@@ -90,9 +94,10 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 
 ## 비교 채팅 카드 추가 및 삭제
 
-우측 상단의 `비교` 아이콘 버튼을 클릭하여 새로운 비교 채팅 카드를 추가할 수 있습니다.
+**비교 채팅 추가** 버튼을 클릭하여 새로운 비교 채팅 카드를 추가할 수 있습니다.
 
 ![](../images/add_cards.webp)
+<!-- TODO(screenshot): add_cards.webp — recapture a single chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 각 채팅 세션을 삭제하려면 카드 우측 상단에 있는 `더보기` 버튼을 클릭하세요. 버튼을 클릭하면 드롭다운 메뉴가 표시되며, `채팅 삭제` 버튼을 통해 해당 채팅 세션을 삭제할 수 있습니다. 입력한 내용이 존재하는 경우에는 모두 삭제되므로 주의해 주세요.
 
@@ -113,12 +118,13 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 채팅 카드의 우측 상단에 있는 `채팅 입력 동기화` 버튼을 사용하면 '채팅 입력 동기화'가 활성화된 모든 채팅 카드의 입력을 동기화할 수 있습니다. '채팅 입력 동기화'가 활성화된 상태에서 `Enter`를 누르거나 어떤 카드의 `전송` 버튼을 클릭하면 현재 입력 중인 카드의 입력이 일괄 적용됩니다. 이 기능은 하나의 입력값을 통해 다양한 모델의 응답 결과를 비교하고 싶을 때 유용하게 사용할 수 있습니다.
 
 ![=775px](../images/synchronized_input.webp)
+<!-- TODO(screenshot): synchronized_input.webp — recapture synchronized comparison chat cards with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="parameter-adjustment"></a>
 
 ## 파라미터 조정
 
-우측 상단의 파라미터 버튼을 클릭하여 각 모델에 대한 파라미터를 조정할 수 있습니다. 사용자는 Max Tokens, Temperature, Top P, Top K와 같은 다양한 값을 설정할 수 있습니다. 동기화 기능을 사용하여 같은 모델에 대해 다른 파라미터를 적용한 후 결과를 비교할 수 있습니다.
+**파라미터** 버튼을 클릭하여 각 모델에 대한 파라미터를 조정할 수 있습니다. Max Tokens, Temperature, Top P, Top K와 같은 다양한 값을 설정할 수 있습니다. 동기화 기능을 사용하여 같은 모델에 대해 다른 파라미터를 적용한 후 결과를 비교할 수 있습니다.
 
 ![](../images/parameter_settings.webp)
 
@@ -129,6 +135,7 @@ Backend.AI에 배포되어 있지 않은 OpenAI 호환 서비스와도 대화할
 우측 상단의 `+` 버튼을 클릭하여 새로운 채팅을 시작할 수 있습니다.
 
 ![](../images/new_chat.webp)
+<!-- TODO(screenshot): new_chat.webp — recapture a new chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 모든 채팅 기록은 로컬 스토리지에 저장됩니다. 우측 상단의 `히스토리` 버튼을 클릭하여 이전 채팅 기록에 접근할 수 있습니다.
 

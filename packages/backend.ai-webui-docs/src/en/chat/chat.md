@@ -11,6 +11,7 @@ Chat page enables users to conveniently compare and interact with different LLM 
 This allows users to experience the services offered by Backend.AI as well as a variety of large language models (LLMs).
 
 ![](../images/chat_page.webp)
+<!-- TODO(screenshot): chat_page.webp — recapture the chat page with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 :::note
 When you visit the Chat page for the first time, an introductory banner appears at the top of the page:
@@ -50,6 +51,7 @@ Administrators also have **Chat** in the admin console menu, where the page work
 You can also chat with an OpenAI-compatible service that is not deployed on Backend.AI. Select **Connect a custom deployment…** in the **Deployment** dropdown, enter the service's **Base URL** and, if the service requires one, an **API key**, then click **Connect**. The chat card then lists the models that service offers, and **Edit custom deployment** reopens the form so you can change the address or the key.
 
 ![](../images/chat_custom_endpoint_form.webp)
+<!-- TODO(screenshot): chat_custom_endpoint_form.webp — recapture the custom deployment form card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="model-connection-settings"></a>
 
@@ -58,10 +60,12 @@ You can also chat with an OpenAI-compatible service that is not deployed on Back
 When a chat card has no model list yet, a configuration panel appears above the message area. This happens both while the model list is still being fetched from the deployment and after that fetch has failed.
 
 ![](../images/custom_model.webp)
+<!-- TODO(screenshot): custom_model.webp — recapture the custom model card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 The chat card header — the deployment, model, and sync controls — is rendered right away and does not wait for the model list, so the panel is reachable while the fetch is still in progress. During the fetch, **Refresh Model Information** shows a loading indicator, the **Base Path** and **Token** fields are disabled, and the message input at the bottom of the card is disabled. All of them become usable again once the fetch settles. A deployment that never answers eventually times out and is reported as a failed fetch, so you can correct the settings and retry instead of waiting indefinitely.
 
 ![](../images/chat_model_loading.webp)
+<!-- TODO(screenshot): chat_model_loading.webp — recapture the model loading state with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 The panel can carry the following warnings:
 
@@ -90,9 +94,10 @@ Refer to the description below for the necessary inputs to configure custom mode
 
 ## Add or remove comparison chat cards
 
-To add new comparison chat cards, click the comparison icon button located in the top right corner.
+To add a new comparison chat card, click **Add comparison chat** in the chat card's header.
 
 ![](../images/add_cards.webp)
+<!-- TODO(screenshot): add_cards.webp — recapture a single chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 To remove a chat session, click on the `more` button located in the upper right corner of the chat card.
 Then a dropdown menu will appear, and users can select `Delete Chat` to remove a chat session.
@@ -120,12 +125,13 @@ any card will submit the input from the card users are currently working on.
 This functionality is beneficial for comparing the outputs of various models using identical input data.
 
 ![=775px](../images/synchronized_input.webp)
+<!-- TODO(screenshot): synchronized_input.webp — recapture synchronized comparison chat cards with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="parameter-adjustment"></a>
 
 ## Parameter adjustment
 
-Click the parameter button in the top-right corner to adjust the parameters for each model. Users can set various values such as Max Tokens, Temperature, Top P, and Top K.
+Click **Parameters** in a chat card's header to adjust the parameters for that model. You can set values such as Max Tokens, Temperature, Top P, and Top K.
 Using the synchronize feature, users can apply different parameters to the same model and then compare the results.
 
 ![](../images/parameter_settings.webp)
@@ -137,6 +143,7 @@ Using the synchronize feature, users can apply different parameters to the same 
 To start new chat, click the `+` button located in the top right corner.
 
 ![](../images/new_chat.webp)
+<!-- TODO(screenshot): new_chat.webp — recapture a new chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 All chat history is stored in local storage, and users can access previous chats by clicking the history button in the top-right corner.
 

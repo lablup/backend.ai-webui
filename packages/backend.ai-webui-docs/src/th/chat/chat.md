@@ -10,6 +10,7 @@ navTitle: แชท
 ซึ่งช่วยให้ผู้ใช้สามารถสัมผัสประสบการณ์บริการที่ Backend.AI นำเสนอ รวมถึงโมเดลภาษาขนาดใหญ่ (LLMs) ที่หลากหลาย
 
 ![](../images/chat_page.webp)
+<!-- TODO(screenshot): chat_page.webp — recapture the chat page with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 :::note
 เมื่อคุณเยี่ยมชมหน้า Chat เป็นครั้งแรก แบนเนอร์แนะนำจะปรากฏที่ด้านบนของหน้า:
@@ -49,6 +50,7 @@ deployment ที่ไม่ได้ให้บริการอะไรอ
 คุณยังสามารถแชทกับบริการที่เข้ากันได้กับ OpenAI ซึ่งไม่ได้ปรับใช้อยู่บน Backend.AI ได้เช่นกัน เลือก **เชื่อมต่อการปรับใช้ที่กำหนดเอง…** ในเมนูดร็อปดาวน์ **Deployment** จากนั้นป้อน **Base URL** ของบริการนั้น และป้อน **คีย์ API** หากบริการต้องการ แล้วคลิก **เชื่อมต่อ** จากนั้นการ์ดแชทจะแสดงรายการโมเดลที่บริการนั้นมีให้ และการคลิก **แก้ไขการปรับใช้ที่กำหนดเอง** จะเปิดฟอร์มขึ้นมาอีกครั้งเพื่อเปลี่ยนที่อยู่หรือคีย์
 
 ![](../images/chat_custom_endpoint_form.webp)
+<!-- TODO(screenshot): chat_custom_endpoint_form.webp — recapture the custom deployment form card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="model-connection-settings"></a>
 
@@ -57,10 +59,12 @@ deployment ที่ไม่ได้ให้บริการอะไรอ
 เมื่อการ์ดแชทยังไม่มีรายการโมเดล แผงการตั้งค่าจะปรากฏเหนือพื้นที่ข้อความ ซึ่งเกิดขึ้นทั้งในระหว่างที่กำลังดึงรายการโมเดลจาก deployment และหลังจากการดึงข้อมูลล้มเหลว
 
 ![](../images/custom_model.webp)
+<!-- TODO(screenshot): custom_model.webp — recapture the custom model card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 ส่วนหัวของการ์ดแชท ซึ่งประกอบด้วยตัวเลือก deployment, โมเดล และการซิงค์ จะแสดงขึ้นทันทีโดยไม่รอรายการโมเดล คุณจึงเข้าถึงแผงนี้ได้แม้ในขณะที่ยังดึงข้อมูลอยู่ ระหว่างการดึงข้อมูล ปุ่ม **รีเฟรชข้อมูลโมเดล** จะแสดงตัวบ่งชี้การโหลด และช่อง **Base Path** กับ **Token** รวมถึงช่องพิมพ์ข้อความที่ด้านล่างของการ์ดจะถูกปิดใช้งาน ทั้งหมดจะกลับมาใช้งานได้อีกครั้งเมื่อการดึงข้อมูลเสร็จสิ้น deployment ที่ไม่ตอบสนองจะหมดเวลาในที่สุดและถูกรายงานว่าดึงข้อมูลล้มเหลว คุณจึงแก้ไขการตั้งค่าและลองใหม่ได้โดยไม่ต้องรออย่างไม่มีกำหนด
 
 ![](../images/chat_model_loading.webp)
+<!-- TODO(screenshot): chat_model_loading.webp — recapture the model loading state with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 แผงนี้อาจแสดงคำเตือนต่อไปนี้:
 
@@ -89,9 +93,10 @@ deployment ที่ไม่ได้ให้บริการอะไรอ
 
 ## เพิ่มหรือลบการ์ดแชทเปรียบเทียบ
 
-หากต้องการเพิ่มการ์ดแชทเปรียบเทียบใหม่ ให้คลิกปุ่มไอคอนเปรียบเทียบที่อยู่มุมขวาบน
+หากต้องการเพิ่มการ์ดแชทเปรียบเทียบใหม่ ให้คลิกปุ่ม **เพิ่มแชทเปรียบเทียบ**
 
 ![](../images/add_cards.webp)
+<!-- TODO(screenshot): add_cards.webp — recapture a single chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 หากต้องการลบเซสชันแชท ให้คลิกปุ่ม 'more' ที่อยู่มุมขวาบนของการ์ดแชท
 จากนั้นเมนูแบบดร็อปดาวน์จะปรากฏขึ้น และผู้ใช้สามารถเลือก 'Delete Chat' เพื่อลบเซสชันแชทได้
@@ -119,12 +124,13 @@ deployment ที่ไม่ได้ให้บริการอะไรอ
 ฟังก์ชันนี้มีประโยชน์สำหรับการเปรียบเทียบผลลัพธ์ของโมเดลต่าง ๆ โดยใช้ข้อมูลอินพุตเดียวกัน
 
 ![=775px](../images/synchronized_input.webp)
+<!-- TODO(screenshot): synchronized_input.webp — recapture synchronized comparison chat cards with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 <a id="parameter-adjustment"></a>
 
 ## การปรับพารามิเตอร์
 
-คลิกปุ่มพารามิเตอร์ที่มุมขวาบนเพื่อปรับพารามิเตอร์สำหรับแต่ละโมเดล ผู้ใช้สามารถตั้งค่าต่าง ๆ เช่น Max Tokens, Temperature, Top P และ Top K ได้
+คลิกปุ่ม **พารามิเตอร์** เพื่อปรับพารามิเตอร์สำหรับแต่ละโมเดล ผู้ใช้สามารถตั้งค่าต่าง ๆ เช่น Max Tokens, Temperature, Top P และ Top K ได้
 เมื่อใช้คุณสมบัติการซิงโครไนซ์ ผู้ใช้สามารถนำพารามิเตอร์ที่แตกต่างกันไปใช้กับโมเดลเดียวกัน แล้วเปรียบเทียบผลลัพธ์ได้
 
 ![](../images/parameter_settings.webp)
@@ -136,6 +142,7 @@ deployment ที่ไม่ได้ให้บริการอะไรอ
 หากต้องการเริ่มแชทใหม่ ให้คลิกปุ่ม '+' ที่อยู่มุมขวาบน
 
 ![](../images/new_chat.webp)
+<!-- TODO(screenshot): new_chat.webp — recapture a new chat card with the labelled Parameters and Add comparison chat header buttons (#11840). Not captured on 2026-12-14: the capture backend (WebUI 26.10.1) still renders the old icon-only buttons. -->
 
 ประวัติการแชททั้งหมดจะถูกจัดเก็บไว้ใน local storage และผู้ใช้สามารถเข้าถึงการแชทก่อนหน้าได้โดยการคลิกปุ่มประวัติที่มุมขวาบน
 
