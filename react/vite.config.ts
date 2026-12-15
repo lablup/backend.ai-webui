@@ -1017,9 +1017,9 @@ export default defineConfig(({ command, mode }) => {
           // first render touches (useSuspendedBackendaiClient, useCurrentProject,
           // useBAISetting, etc. all re-export from here).
           './src/hooks/index.tsx',
-          ...(shouldRewriteBarrelImports
-            ? []
-            : ['../packages/backend.ai-ui/src/index.ts']),
+          // Crawls every BUI module at startup so the dep optimizer sees their
+          // dependencies; found later, each one costs a full page reload.
+          '../packages/backend.ai-ui/src/index.ts',
         ],
       },
     },
