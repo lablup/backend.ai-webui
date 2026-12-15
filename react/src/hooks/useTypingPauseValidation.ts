@@ -53,13 +53,19 @@ export const useTypingPauseValidation = <
               : !hasIssuesRef.current;
             if (shouldAnnounce) announce(t('general.ValidationIssues'));
             hasIssuesRef.current = true;
+          } else if (isSubmittingRef.current) {
+            // The submit is turned down unheard: the next issues are announced.
+            hasIssuesRef.current = false;
           }
           throw issues;
         }
       },
     /** Sets the value from code: its issues go, and the next ones are announced. */
     setValue: (value: Values[Name]) => {
-      hasIssuesRef.current = false;
+      // The engine keeps the issues of a value set to itself.
+      if (formRef.current?.getFieldValue(name) !== value) {
+        hasIssuesRef.current = false;
+      }
       const values = { [name]: value } as unknown as Parameters<
         FormInstance<Values>['setFieldsValue']
       >[0];
