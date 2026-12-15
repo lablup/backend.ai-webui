@@ -148,7 +148,6 @@ export type {
 // could be dropped. Each module documents which ahooks hook it mirrors and
 // which parts of the option surface were kept. See ADR 0019.
 export { default as useControllableValue } from './useControllableValue';
-export { default as useControllableState_deprecated } from './useControllableState';
 export type {
   UseControllableValueOptions,
   ControllableProps,
@@ -212,3 +211,6 @@ export type {
 } from './useMountableVFolders';
 
 export * from './useBAIBreakpoint';
+
+// Not an ahooks port: kept for BAICodeEditor and the host selects until they move to `useControllableValue`.
+export { default as useControllableState_deprecated } from './useControllableState';

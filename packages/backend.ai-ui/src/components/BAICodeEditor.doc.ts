@@ -39,6 +39,12 @@ export const docs = {
   },
   props: [
     {
+      name: 'label',
+      type: 'string',
+      required: true,
+      description: 'The accessible name of the editor.',
+    },
+    {
       name: 'value',
       type: 'string',
       description:
@@ -80,12 +86,16 @@ export const docs = {
     {
       label: 'A JSON field validated as a Form rule',
       code: `<Form.Item name="json" rules={[{ validator: validateJson }]}>
-  <BAICodeEditor language="json" editable height="100%" />
+  <BAICodeEditor label="Settings JSON" language="json" editable height="100%" />
 </Form.Item>`,
     },
     {
       label: 'A read-only viewer',
-      code: `<BAICodeEditor value={JSON.stringify(data, null, 2)} language="json" />`,
+      code: `<BAICodeEditor
+  label="Details"
+  value={JSON.stringify(data, null, 2)}
+  language="json"
+/>`,
     },
   ],
 } satisfies ComponentDoc;

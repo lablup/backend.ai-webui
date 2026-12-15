@@ -18,7 +18,7 @@
 flowchart LR
     callSites["editor call sites in react/"] -->|"value, onChange, language"| wrapper["BAICodeEditor"]
     wrapper -->|"value, tokenizer, isReadOnly"| editor["CodeEditor from @lablup/ui-common/lab"]
-    wrapper -->|"language name"| languages["helper/codeLanguage.ts"]
+    wrapper -->|"language name"| languages["backend.ai-ui helper/codeLanguage.ts"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
     callSites -->|"text when typing pauses and on submit"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue list"| callSites
@@ -36,7 +36,7 @@ flowchart LR
 - **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control and takes `value` and `onChange` from the item. It does not show the item's status: the issues are in the alert of section 3.
 - **Style overrides**: `BAICodeEditor.css` holds the three overrides props cannot express: the text box fills a fixed height, `lineWrapping` wraps long lines, and the line number `CodeEditor` gives the display-only newline is hidden. The rules are unlayered because compiled StyleX is unlayered.
 
-### 2. A language is a name, resolved in `helper/codeLanguage.ts`
+### 2. A language is a name, resolved in `packages/backend.ai-ui/src/helper/codeLanguage.ts`
 
 - **Built-in languages**: `CodeEditor` resolves names such as `json`, `yaml`, `markdown`, `sh`, and `python` itself.
 - **Language values**: `codeTokenizerFor` returns a tokenizer for TOML, GraphQL, Dockerfile, Java, Lua, Ruby, and PowerShell, which Astryx ships as values under `@lablup/ui-common/CodeBlock/languages`.

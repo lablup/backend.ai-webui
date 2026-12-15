@@ -18,7 +18,7 @@
 flowchart LR
     callSites["react/의 editor call site"] -->|"value, onChange, language"| wrapper["BAICodeEditor"]
     wrapper -->|"value, tokenizer, isReadOnly"| editor["@lablup/ui-common/lab의 CodeEditor"]
-    wrapper -->|"language 이름"| languages["helper/codeLanguage.ts"]
+    wrapper -->|"language 이름"| languages["backend.ai-ui helper/codeLanguage.ts"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
     callSites -->|"입력이 멈췄을 때와 제출 시점의 text"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue 목록"| callSites
@@ -36,7 +36,7 @@ flowchart LR
 - **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이고, `value`와 `onChange`를 item에서 받는다. item의 상태는 보여주지 않는다. issue는 3절의 alert에 나타난다.
 - **Style overrides**: `BAICodeEditor.css`는 prop으로 표현할 수 없는 override 세 가지를 담는다. text box가 고정 높이를 채우는 것, `lineWrapping`이 긴 줄을 줄바꿈하는 것, `CodeEditor`가 표시용 newline에 붙이는 line number를 숨기는 것이다. compile된 StyleX가 layer 밖에 있으므로 이 rule들도 layer 밖에 둔다.
 
-### 2. language는 이름이고, `helper/codeLanguage.ts`가 해석한다
+### 2. language는 이름이고, `packages/backend.ai-ui/src/helper/codeLanguage.ts`가 해석한다
 
 - **Built-in languages**: `json`, `yaml`, `markdown`, `sh`, `python` 같은 이름은 `CodeEditor`가 직접 해석한다.
 - **Language values**: `codeTokenizerFor`는 TOML, GraphQL, Dockerfile, Java, Lua, Ruby, PowerShell의 tokenizer를 돌려준다. Astryx는 이 language들을 `@lablup/ui-common/CodeBlock/languages` 아래의 값으로 제공한다.
