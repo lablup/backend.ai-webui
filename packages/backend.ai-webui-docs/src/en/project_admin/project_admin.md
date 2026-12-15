@@ -150,14 +150,13 @@ Clicking a session name on the project-admin Sessions page does not currently op
 The **Deployments** page lists the model deployments owned by the currently selected project. Use this page to oversee inference endpoints, edit deployment settings, or remove deployments that are no longer in use.
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 The page provides the following controls:
 
-- **Running / Terminated** segmented control: Toggle between currently running deployments and deployments that have been terminated.
-- **Property filter**: Filter the list by Name, Endpoint URL, or Open to Public.
+- **Serving / Paused / Terminated** segmented control: Toggle between deployments that are serving (Desired Replicas of 1 or more), paused deployments (Desired Replicas of 0), and terminated deployments. **Serving** is selected by default.
+- **Property filter**: Filter the list by Name, Endpoint URL, or Public. On servers that support deployment labels, you can also filter by Label key or Label value, or click a label in the **Labels** column to filter the list by that label.
 
-The table displays the deployment's Name, Revision, Lifecycle, Replicas, Model, Owner, and Created At columns, along with the deployment's domain, project, and resource group when relevant.
+By default, the table shows the Name, Lifecycle, Endpoint URL, Open to Public, Replicas, Model, Revision, Created At, and Owner columns, plus the Labels column on servers that support deployment labels. The Deployment ID, Updated At, Resource Group, Domain, and Project columns are hidden by default; you can show them from the table's column settings.
 
 The **Revision** column shows the deployment's current revision as a clickable `#N` link. Click it to open a drawer that displays the details of the current revision.
 
@@ -168,10 +167,9 @@ The following actions are available on each deployment row:
 - Click the **deployment name** to navigate to the deployment detail page within the project-admin scope.
 - Click the **revision number** (`#N`) to open the revision detail drawer for the current revision.
 - Click the **pencil icon** to edit the deployment's configuration in the settings modal.
-- Use the **Edit labels** action to add, change, or remove the deployment's key-value labels.
+- On servers that support deployment labels, use the **Edit labels** action to add, change, or remove the deployment's key-value labels.
 - Click the **trash icon** to delete the deployment. The confirmation modal requires you to type the deployment's name before the deletion is performed.
 
 ![](../images/project_admin_deployment_detail.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 For details about deployment revisions, replicas, and traffic routing, see the [Deployments](#model-serving) chapter.
