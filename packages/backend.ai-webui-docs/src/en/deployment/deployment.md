@@ -473,7 +473,7 @@ The Deployment Detail Page shows contextual alert banners at the top, reflecting
 
 - **Not In Project**: Shown when the deployment belongs to a different project than the currently selected one. The Edit button is disabled while this alert is active. Click the **Switch Project** button in the alert to switch to the correct project and manage the deployment.
 
-### Service information
+### Basic information
 
 The **Basic Information** card shows the deployment's metadata:
 
