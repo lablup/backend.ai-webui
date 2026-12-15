@@ -17,8 +17,8 @@
 ```mermaid
 flowchart LR
     callSites["editor call sites in react/"] -->|"value, onChange, language"| wrapper["BAICodeEditor"]
-    wrapper -->|"value, tokenizer, isReadOnly"| editor["CodeEditor from @lablup/ui-common/lab"]
-    wrapper -->|"language name"| languages["backend.ai-ui helper/codeLanguage.ts"]
+    wrapper -->|"value, language, isReadOnly, isWrapped"| editor["ui-common's CodeEditor from @lablup/ui-common/lab"]
+    callSites -->|"file name"| languages["detectCodeLanguage in backend.ai-ui helper/codeLanguage.ts"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
     callSites -->|"text when typing pauses and on submit"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue list"| callSites
@@ -28,19 +28,20 @@ flowchart LR
 
 ### 1. `BAICodeEditor` is the one editor component of `react/`
 
-- **Wrapped component**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx` renders `CodeEditor` and extends `CodeEditorProps`. It takes `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, and `ref`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`). `lineWrapping` hides the line numbers.
+- **Where the editing lives**: `@lablup/ui-common/lab` serves ui-common's own `CodeEditor` in place of Astryx lab's, with lab's props plus `isWrapped` (lablup/ui-common#208). The undo history, the final newline, the key handling, and the language tokenizers below are its behaviour. `BAICodeEditor` is the adapter BUI keeps over it (`bui-component-home.md` rule 3).
+- **Adapter**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx` extends `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `isWrapped`, and `maxHeight`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`, set as `style.height`). `value` may be left uncontrolled. `lineWrapping` hides the line numbers.
 - **Required label**: `label` is required because `CodeEditor` uses it as the accessible name of the text box.
-- **Undo history**: `BAICodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. `CodeEditor` writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A step stores the text it removed and the text it inserted, not a copy of the document. A `value` the component did not produce starts a new history.
-- **Final newline**: a browser gives a newline that ends the text no line of its own. An editable `BAICodeEditor` therefore shows one more newline than `value` has. That newline is for display only: `onChange` and the undo history never carry it.
-- **Key handling**: `BAICodeEditor` handles four keys before `CodeEditor` does. Enter breaks the line and repeats its indentation, a typed closing bracket or quote moves the caret over the one already there, a key pressed during IME composition is left to the browser, and the first Escape stays in the editor so that Escape then Tab leaves it without closing the modal around it.
+- **Undo history**: `CodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. Lab's editor writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A step stores the text it removed and the text it inserted, not a copy of the document. A `value` the component did not produce starts a new history.
+- **Final newline**: a browser gives a newline that ends the text no line of its own. An editable `CodeEditor` therefore shows one more newline than `value` has. That newline is for display only: `onChange` and the undo history never carry it.
+- **Key handling**: `CodeEditor` handles four keys before lab's editor does. Enter breaks the line and repeats its indentation, a typed closing bracket or quote moves the caret over the one already there, a key pressed during IME composition is left to the browser, and the first Escape stays in the editor so that Escape then Tab leaves it without closing the modal around it. The caller's `onKeyDownCapture` and `onKeyDown` run first, and a key the caller prevents in `onKeyDownCapture` stops there.
 - **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control and takes `value` and `onChange` from the item. It does not show the item's status: the issues are in the alert of section 3.
-- **Style overrides**: `BAICodeEditor.css` holds the three overrides props cannot express: the text box fills a fixed height, `lineWrapping` wraps long lines, and the line number `CodeEditor` gives the display-only newline is hidden. The rules are unlayered because compiled StyleX is unlayered.
+- **Layout**: `CodeEditor`'s text box fills the height the caller gives the editor, `isWrapped` wraps long lines, and the line number lab gives a line the browser does not draw is hidden. `BAICodeEditor` has no stylesheet of its own.
 
-### 2. A language is a name, resolved in `packages/backend.ai-ui/src/helper/codeLanguage.ts`
+### 2. A language is a name
 
 - **Built-in languages**: `CodeEditor` resolves names such as `json`, `yaml`, `markdown`, `sh`, and `python` itself.
-- **Language values**: `codeTokenizerFor` returns a tokenizer for TOML, GraphQL, Dockerfile, Java, Lua, Ruby, and PowerShell, which Astryx ships as values under `@lablup/ui-common/CodeBlock/languages`.
-- **File names**: `detectCodeLanguage`, exported by `backend.ai-ui`, maps a file name to a language name and a MIME type. `VFolderTextFileEditorModal` uses it.
+- **Language values**: `CodeEditor` resolves a tokenizer by name, when the caller passes none, for the languages Astryx ships only as values under `@lablup/ui-common/CodeBlock/languages` (TOML, GraphQL, Dockerfile, Java, Lua, Ruby, PowerShell, Objective-C, and Thrift).
+- **File names**: `detectCodeLanguage` in `packages/backend.ai-ui/src/helper/codeLanguage.ts`, exported by `backend.ai-ui`, maps a file name to a language name and a MIME type. `VFolderTextFileEditorModal` uses it.
 
 ### 3. Validation is a Form rule: it runs when typing pauses and on submit
 
@@ -65,7 +66,7 @@ flowchart LR
 ### 5. Monaco is not added back
 
 - **Removed pieces**: the `copymonaco` script, `monacoStaticPlugin`, and the `monaco*` helpers under `react/src/helper/` are deleted.
-- **New editor features**: a feature `CodeEditor` lacks is added to `CodeEditor` in `lablup/ui-common` or upstream, or built around it as `BAICodeEditor` does for undo. A second editor library needs a new ADR.
+- **New editor features**: a feature `CodeEditor` lacks is added to ui-common's `CodeEditor` or upstream, not to `BAICodeEditor`, which only maps props. A second editor library needs a new ADR.
 
 ## Rejected alternatives
 
@@ -77,10 +78,10 @@ flowchart LR
 
 - **No embedded DOMPurify**: the only DOMPurify in the workspace is the one the `dompurify` override pins.
 - **Lost editing features**: schema-based completion, in-editor error marks, find and replace, multiple cursors, and the announcement formatting toolbar are gone. Announcement authors write markdown by hand.
-- **Highlighting limit**: with `@astryxdesign/lab` 0.7.17, `CodeEditor` ignores the `tokenizer` prop for text of 2,000 characters or more, so text of that length in a language of `codeTokenizerFor` is not coloured, in `react/` and in the devtools panel.
+- **Highlighting limit**: with `@astryxdesign/lab` 0.7.17, `CodeEditor` ignores the `tokenizer` prop for text of 2,000 characters or more, so text of that length in a language `CodeEditor` resolves by name (section 2) is not coloured, in `react/` and in the devtools panel.
 - **Large text**: `CodeEditor` renders the whole text. In a 1.16 MB JSON document one keystroke took 150 to 220 ms in Chromium (Playwright, measured for #11858).
 - **Validation while typing**: a check runs on the main thread once per pause in typing, not per key. In a 100 KB YAML file of 5,000 lines, a key took as long with a rule as without one (median 30 ms and 34 ms), and the issues showed 580 ms after the last key (Chromium, Playwright, measured for #11873).
-- **Devtools undo**: the devtools panel uses `CodeEditor` without the history of `BAICodeEditor`, so undo after Tab, Enter, or an auto-closed bracket restores the text only in part.
+- **Devtools editing**: the devtools panel imports the same `CodeEditor`, so it has the same undo history and key handling as `BAICodeEditor`.
 - **Validation under a strict policy**: `ajv` builds its validator with `new Function`, so under a `script-src` without `'unsafe-eval'` the validator of section 3 cannot be created and the text is saved or applied unchecked (#11864).
 - **Content security policy**: nothing in the app is known to need `blob:` in `worker-src` any more. The policy in `react/vite.config.ts` and `CSP.md` still carries it; removing it is a separate change that runs the smoke checks of `CSP.md`.
 
@@ -88,4 +89,5 @@ flowchart LR
 
 - #11858, decided on 2026-12-11. #11858 replaces #11846, the Monaco upgrade tracking issue.
 - #11873 (2026-12-14) changed section 3: validation moved from the submit handlers into Form rules that also run when typing pauses.
+- #11890 (2026-12-15) changed sections 1 and 2: the editing behaviours and the language tokenizers moved from `BAICodeEditor` into ui-common's `CodeEditor` (lablup/ui-common#208), and `BAICodeEditor` became its adapter in `backend.ai-ui`.
 - Related: [0009 — ui-common as the single entry point to Astryx](0009-ui-common-as-the-single-entry-point-to-astryx.md), [0030 — Dev-only tools as Vite plugin packages](0030-dev-only-tools-as-vite-plugin-packages.md).
