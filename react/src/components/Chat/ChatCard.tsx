@@ -300,7 +300,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const deploymentApiKey =
     validDeploymentTokens &&
     !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
-      ? (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? undefined)
+      ? // '' (not undefined) when none is valid: useModels falls back on
+        // `?? provider.apiKey` and would send the stale key.
+        (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? '')
       : chat.provider.apiKey;
   const effectiveApiKey =
     agentEndpoint?.endpoint_token ||
@@ -320,7 +322,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     (isCustomEndpoint && !isLoadingModels && _.isEmpty(models));
   // `models` is empty while a fetch is in flight, so the form (and its "cannot
   // find model" banner) follows the last settled result: hidden on a first
-  // load, kept through a refresh started from it.
+  // load, kept through a refresh started from it. A deployment with no desired
+  // replicas shows it at once, for its warning.
   const modelFormOwner = agentEndpointUrl || deploymentId;
   const hasNoModels =
     !!baseURL && !!(deployment || agentEndpointUrl) && _.isEmpty(models);
@@ -337,8 +340,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   }
   const showModelForm = isLoadingModels
     ? hasNoModels &&
-      settledModelForm.show &&
-      settledModelForm.owner === modelFormOwner
+      (hasNoDesiredReplicas ||
+        (settledModelForm.show && settledModelForm.owner === modelFormOwner))
     : hasNoModels;
   const isApiKeyMissing =
     isCustomEndpoint && !customApiKey && modelsErrorStatus === 401;
