@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-15T01:37:32.059Z",
+  "generatedAt": "2026-12-15T03:46:38.202Z",
   "languages": [
     "en",
     "ja",
@@ -36,7 +36,7 @@
             "total": 11
           },
           "fingerprints": [
-            "af0ed3dab35a",
+            "c5f50dec4543",
             "e769dfa9cbc4",
             "da2936b0eca5",
             "28e150866b6b",
@@ -46,7 +46,7 @@
             "e3a9b8e6ad4e",
             "426b16adfe68",
             "1474dc7b567b",
-            "4cd5c5792014"
+            "6326d1196e35"
           ]
         }
       ]
@@ -77,7 +77,7 @@
             "total": 11
           },
           "fingerprints": [
-            "d1df4ee55fd5",
+            "7613af694f9c",
             "239b6cdfb507",
             "bc7c35f108df",
             "1dec68b73635",
@@ -87,7 +87,7 @@
             "2ec49bc038e9",
             "2a9bdb5c3a11",
             "37be4572db9f",
-            "6204f0826e97"
+            "305af3901882"
           ]
         }
       ]
@@ -118,7 +118,7 @@
             "total": 11
           },
           "fingerprints": [
-            "f12ffc0c14c7",
+            "96db6367be43",
             "e039592c8850",
             "eed929014298",
             "8e28416f0e2c",
@@ -128,7 +128,7 @@
             "20818dbab788",
             "e3e2be36e106",
             "8ec13d06a189",
-            "c177f0bd5954"
+            "d851daf37b71"
           ]
         }
       ]
@@ -159,7 +159,7 @@
             "total": 12
           },
           "fingerprints": [
-            "dcdf41448be3",
+            "ef073515ee3a",
             "8edece8334b8",
             "3a9558dba99d",
             "f1b28bf2187c",
@@ -170,7 +170,7 @@
             "77828b589e9b",
             "912781c2dd30",
             "20d7ef1294b5",
-            "439f079907c6"
+            "a1f27b4e5115"
           ]
         }
       ]

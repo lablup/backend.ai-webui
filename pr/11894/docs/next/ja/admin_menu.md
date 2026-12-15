@@ -1826,7 +1826,6 @@ Backend.AIは、複数のベンダーにわたる幅広いAIアクセラレー�
   - WSE-3
 
 ![](images/system_setting_about_scaling_plugins.webp)
-<!-- TODO(screenshot): system_setting_about_scaling_plugins.webp — recapture System Settings > Configurations showing the Plugins and Enterprise Features rows once the capture backend serves #11829: the 2026-12-14 capture (WebUI 26.10.1) lacks the Tenstorrent n300 row, and the Thai capture still shows the literal <br/> in the ROCm description that #11829 removed. -->
 
 **SSO プロバイダー** セクションでは、ManagerのSSOプラグインを設定します。
 **OpenID Connect** の **構成** をクリックすると、Keycloak、Microsoft Entra ID、Okta などの

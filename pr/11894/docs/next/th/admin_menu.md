@@ -1732,7 +1732,6 @@ Backend.AI รองรับตัวเร่งความเร็ว AI �
   - WSE-3
 
 ![](images/system_setting_about_scaling_plugins.webp)
-<!-- TODO(screenshot): system_setting_about_scaling_plugins.webp — recapture System Settings > Configurations showing the Plugins and Enterprise Features rows once the capture backend serves #11829: the 2026-12-14 capture (WebUI 26.10.1) lacks the Tenstorrent n300 row, and the Thai capture still shows the literal <br/> in the ROCm description that #11829 removed. -->
 
 ส่วน **ผู้ให้บริการ SSO** ใช้กำหนดค่าปลั๊กอิน SSO ของ Manager คลิก **กำหนดค่า** ที่
 **OpenID Connect** เพื่อตั้งค่าการลงชื่อเข้าใช้ผ่านผู้ให้บริการข้อมูลประจำตัว OpenID Connect

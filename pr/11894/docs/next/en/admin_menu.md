@@ -1953,7 +1953,6 @@ Backend.AI supports a wide range of AI accelerators across multiple vendors:
   - WSE-3
 
 ![](images/system_setting_about_scaling_plugins.webp)
-<!-- TODO(screenshot): system_setting_about_scaling_plugins.webp — recapture System Settings > Configurations showing the Plugins and Enterprise Features rows once the capture backend serves #11829: the 2026-12-14 capture (WebUI 26.10.1) lacks the Tenstorrent n300 row, and the Thai capture still shows the literal <br/> in the ROCm description that #11829 removed. -->
 
 The **SSO Providers** section configures the manager's SSO plugins. Click **Config** on
 **OpenID Connect** to set up sign-in through an OpenID Connect identity provider such as

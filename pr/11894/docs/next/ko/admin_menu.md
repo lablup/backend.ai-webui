@@ -1636,7 +1636,6 @@ Backend.AI는 다양한 벤더의 AI 가속기를 폭넓게 지원합니다:
   - WSE-3
 
 ![](images/system_setting_about_scaling_plugins.webp)
-<!-- TODO(screenshot): system_setting_about_scaling_plugins.webp — recapture System Settings > Configurations showing the Plugins and Enterprise Features rows once the capture backend serves #11829: the 2026-12-14 capture (WebUI 26.10.1) lacks the Tenstorrent n300 row, and the Thai capture still shows the literal <br/> in the ROCm description that #11829 removed. -->
 
 **SSO 공급자** 섹션에서는 매니저의 SSO 플러그인을 설정합니다. **OpenID Connect**의 **설정**을 클릭하면 Keycloak, Microsoft Entra ID, Okta와 같은 OpenID Connect ID 공급자를 통한 로그인을 구성할 수 있습니다. 공급자의 디스커버리 URL 또는 개별 엔드포인트, 클라이언트 자격 증명, 로그인 후 사용자가 돌아올 WebUI 주소, 토큰 서명 비밀값, 그리고 로그인한 사용자를 도메인과 프로젝트에 할당하는 공급자 그룹 매핑을 지정합니다. 로그인 페이지에 표시되는 SSO 로그인 버튼은 **시스템 설정** 탭에서 별도로 설정합니다.
 
