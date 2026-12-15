@@ -285,19 +285,21 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
-  // No stored key, or an expired one, falls back to the deployment's newest
-  // valid token. A key missing from this list is kept: the list may predate a
-  // token created through the settings link.
+  // A stored key that is not one of the deployment's valid tokens (none,
+  // expired, deleted) yields to the newest valid one. DeploymentTokenSelect
+  // refetches the same field, so a token created later joins this list.
   const now = dayjs();
-  const [validDeploymentTokens, expiredDeploymentTokens] = _.partition(
-    filterOutNullAndUndefined(
-      deployment?.accessTokens?.edges?.map((edge) => edge?.node),
-    ).filter((node) => node.token),
-    (node) => !node.expiresAt || dayjs(node.expiresAt).isAfter(now),
-  );
+  const validDeploymentTokens = deployment?.accessTokens
+    ? filterOutNullAndUndefined(
+        deployment.accessTokens.edges?.map((edge) => edge?.node),
+      ).filter(
+        (node) =>
+          node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
+      )
+    : undefined;
   const deploymentApiKey =
-    !chat.provider.apiKey ||
-    expiredDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
+    validDeploymentTokens &&
+    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
       ? (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? undefined)
       : chat.provider.apiKey;
   const effectiveApiKey =
