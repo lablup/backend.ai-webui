@@ -373,7 +373,6 @@ CSV 파일을 선택하면 대화 상자에 다음 표시와 함께 모든 행�
 ### 관리자 배포 페이지
 
 ![](../images/admin_serving_page.webp)
-<!-- TODO(screenshot): admin_serving_page.webp — Admin Deployments tab with at least two deployments (one labelled) under the new default columns (Endpoint URL and Open to Public after Lifecycle, Labels after Owner; #11760), Owner values blurred. 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 관리자 배포 페이지에는 최대 네 개의 탭이 있습니다:
 

@@ -463,7 +463,6 @@ Data page without any invitation procedure.
 ### Admin deployments page
 
 ![](../images/admin_serving_page.webp)
-<!-- TODO(screenshot): admin_serving_page.webp — Admin Deployments tab with at least two deployments (one labelled) under the new default columns (Endpoint URL and Open to Public after Lifecycle, Labels after Owner; #11760), Owner values blurred. 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 The Admin Deployments page has up to four tabs:
 
