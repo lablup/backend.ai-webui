@@ -318,6 +318,28 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const showCustomEndpointForm =
     isCustomFormOpen ||
     (isCustomEndpoint && !isLoadingModels && _.isEmpty(models));
+  // `models` is empty while a fetch is in flight, so the form (and its "cannot
+  // find model" banner) follows the last settled result: hidden on a first
+  // load, kept through a refresh started from it.
+  const modelFormOwner = agentEndpointUrl || deploymentId;
+  const hasNoModels =
+    !!baseURL && !!(deployment || agentEndpointUrl) && _.isEmpty(models);
+  const [settledModelForm, setSettledModelForm] = useState<{
+    owner?: string;
+    show: boolean;
+  }>({ show: false });
+  if (
+    !isLoadingModels &&
+    (settledModelForm.owner !== modelFormOwner ||
+      settledModelForm.show !== hasNoModels)
+  ) {
+    setSettledModelForm({ owner: modelFormOwner, show: hasNoModels });
+  }
+  const showModelForm = isLoadingModels
+    ? hasNoModels &&
+      settledModelForm.show &&
+      settledModelForm.owner === modelFormOwner
+    : hasNoModels;
   const isApiKeyMissing =
     isCustomEndpoint && !customApiKey && modelsErrorStatus === 401;
 
@@ -658,7 +680,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             onCancel={() => setIsCustomFormOpen(false)}
           />
         )}
-        {baseURL && (deployment || agentEndpointUrl) && _.isEmpty(models) && (
+        {showModelForm && (
           <CustomModelForm
             deploymentUrl={
               agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
