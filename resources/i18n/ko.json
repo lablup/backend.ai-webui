@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "첨부파일",
-    "CannotFindModel": "LLM 모델 정보를 찾을 수 없습니다. OpenAI 호환 기본 경로와 토큰을 확인후 '모델 정보 새로고침' 버튼을 눌러주세요.",
+    "CannotFindModel": "LLM 모델 정보를 찾을 수 없습니다. OpenAI 호환 기본 경로와 토큰을 확인한 후 '모델 정보 새로고침' 버튼을 눌러주세요.",
     "ChatTitle": "채팅 제목",
     "CompareWithOtherModels": "다른 모델과 비교하기",
     "CreateCompareChat": "비교 채팅 추가",

@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Adjuntos",
-    "CannotFindModel": "Modelos LLM no encontrados. Verifica la ruta base y la compatibilidad de los tokens con OpenAI, después pulsa 'Actualizar modelos'.",
+    "CannotFindModel": "Modelos LLM no encontrados. Verifica la ruta base y la compatibilidad de los tokens con OpenAI, después pulsa 'Actualizar información del modelo'.",
     "ChatTitle": "Título del chat",
     "CompareWithOtherModels": "Comparar con otros modelos",
     "CreateCompareChat": "Añadir chat de comparación",

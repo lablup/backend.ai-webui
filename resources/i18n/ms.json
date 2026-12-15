@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Lampiran",
-    "CannotFindModel": "Model LLM tidak dijumpai. \nSahkan laluan asas dan keserasian token dengan Openai, kemudian tekan 'Model Refresh'",
+    "CannotFindModel": "Model LLM tidak dijumpai. Sahkan laluan asas dan keserasian token dengan Openai, kemudian tekan 'Refresh Model Maklumat'",
     "ChatTitle": "Tajuk sembang",
     "CompareWithOtherModels": "Bandingkan dengan model lain",
     "CreateCompareChat": "Tambahkan obrolan perbandingan",

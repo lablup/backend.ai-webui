@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Pièces jointes",
-    "CannotFindModel": "Les modèles LLM ne sont pas trouvés. Vérifiez le chemin de base et la compatibilité des jetons avec OpenAI, puis cliquez sur \"Actualiser les modèles\".",
+    "CannotFindModel": "Les modèles LLM ne sont pas trouvés. Vérifiez le chemin de base et la compatibilité des jetons avec OpenAI, puis cliquez sur \"Actualiser les informations sur le modèle\".",
     "ChatTitle": "Titre de la discussion",
     "CompareWithOtherModels": "Comparez avec d'autres modèles",
     "CreateCompareChat": "Ajouter un chat de comparaison",

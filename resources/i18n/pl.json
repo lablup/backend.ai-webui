@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Załączniki",
-    "CannotFindModel": "Nie znaleziono modeli LLM. Sprawdź ścieżkę podstawową i zgodność tokena z OpenAI, a następnie naciśnij \"Odśwież modele\".",
+    "CannotFindModel": "Nie znaleziono modeli LLM. Sprawdź ścieżkę podstawową i zgodność tokena z OpenAI, a następnie naciśnij \"Odświeżanie informacji o modelu\".",
     "ChatTitle": "Tytuł czatu",
     "CompareWithOtherModels": "Porównaj z innymi modelami",
     "CreateCompareChat": "Dodaj czat porównawczy",

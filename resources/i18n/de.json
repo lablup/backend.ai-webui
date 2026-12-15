@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Anhänge",
-    "CannotFindModel": "LLM-Modelle nicht gefunden. Überprüfen Sie den Basispfad und die Token-Kompatibilität mit OpenAI und drücken Sie dann auf \"Modelle aktualisieren\".",
+    "CannotFindModel": "LLM-Modelle nicht gefunden. Überprüfen Sie den Basispfad und die Token-Kompatibilität mit OpenAI und drücken Sie dann auf \"Modellinformationen aktualisieren\".",
     "ChatTitle": "Chat-Titel",
     "CompareWithOtherModels": "Vergleichen Sie mit anderen Modellen",
     "CreateCompareChat": "Vergleichs-Chat hinzufügen",
