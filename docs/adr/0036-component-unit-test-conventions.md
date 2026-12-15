@@ -7,6 +7,7 @@
 - A component unit test mocks every API and network boundary the component reaches: the Relay environment, the Backend.AI client, and `fetch`. No unit test sends a request to a manager.
 - A component unit test checks the behavior the component is meant to have, given props and user actions its types allow. It does not try to cover every input.
 - A unit test does not assert what happens when the component is used the wrong way: a prop the type forbids, a missing provider, a call the API does not offer. A test for such a case is added only after it broke something, together with the fix.
+- A `react/` unit test runs in its own VM context on Vitest's `vmForks` pool. A test that needs the Node realm is listed in `forkPoolTests` in `react/vitest.config.ts` and runs on the `forks` pool.
 - The rules bind the Vitest unit tests of components and hooks under `react/src` and `packages/backend.ai-ui/src`. Existing tests are not rewritten to follow them; a file is brought in line when it is edited for another reason.
 - **Out of scope**: the Playwright suites under `e2e/` and `e2e-agent/`, which run against a real cluster, and the script tests the root `vitest.config.ts` runs.
 
@@ -79,11 +80,20 @@ flowchart LR
 - **This ADR**: The rules live here. `AGENTS.md` (read through `CLAUDE.md`) has a short `Unit Tests` entry under Core Guidelines that points here, so agents writing tests load the rules in every session.
 - **Existing files**: The tree is not swept. A change brings the cases it adds or edits in line with sections 1 to 3, and the other cases in the same file stay as they are.
 
+### 5. Where a `react/` test runs
+
+- **Default pool**: `react/vitest.config.ts` has two projects. The `vm` project runs every test file on the `vmForks` pool: a worker process runs many files, and each file gets a fresh VM context with its own jsdom window and module graph. `packages/backend.ai-ui` keeps the default `forks` pool.
+- **What a VM context lacks**: The window is jsdom's own, not Node's global. `window.location` cannot be redefined, `crypto.subtle` and `TransformStream` do not exist, `structuredClone` and `TextEncoder` return objects from another realm (so `value.constructor === Object` is false), and a CommonJS dependency cannot `require` an ES module.
+- **Fork list**: A test that needs one of these is added to `forkPoolTests` in `react/vitest.config.ts`, which runs it in the `forks` project, one process per file. A test is not rewritten or weakened to fit the VM context.
+- **Shared dependencies**: `deps.optimizer.client.include` pre-bundles `@astryxdesign/*`, `lodash-es`, `lucide-react`, `@testing-library/jest-dom` and `@tanstack/react-query`; `react` and `react-dom` stay external. A package that imports one of the bundled packages and is loaded outside Vite (an external dependency) gets a second copy, so it joins the list too.
+
 ## Rejected alternatives
 
 - **Rules only in `CLAUDE.md`**: A section in `AGENTS.md` alone loads in every agent session. It is rejected as the only home because a decision that review enforces lives in an ADR (`.claude/rules/adr.md`), and `AGENTS.md` keeps the pointer.
 - **MSW as the network mock**: MSW intercepts requests at the network layer and serves both tests and stories. It is rejected because no test uses it today, and Relay's mock environment already covers GraphQL without a new dependency.
 - **Exhaustive input coverage**: Testing every prop combination and error path finds edge cases early. It is rejected because the tests fix behavior no caller relies on and fail on harmless changes.
+- **`isolate: false`**: One shared module graph and jsdom per worker is faster still. It is rejected because it was tried in #8938 and reverted in #8968: later files in a worker slowed down and missed `waitFor` budgets on CI.
+- **Sharding the suite across runners**: Several CI jobs shorten the wall time without touching the runtime. It is rejected because it multiplies runner minutes and setup cost for the same work.
 - **A coverage threshold**: A minimum coverage percentage keeps tests from being skipped. It is rejected because it rewards tests written for the number, which section 2 excludes.
 
 ## Consequences
@@ -92,11 +102,13 @@ flowchart LR
 - **Fewer cases per component**: A new component ships with tests for what it is for. Reviewers judge a test by whether its behavior is intended, not by how many cases there are.
 - **Misuse can regress unseen**: A misuse that changes behavior is not caught until a user meets it. The fix then adds the test.
 - **Mixed tree**: Existing tests that assert misuse or reach past their types stay until a change edits those cases. A reader can meet both styles in one file.
+- **Faster runs**: The `react/` suite's CI step takes about half as long as on the `forks` pool (#11874).
+- **Two realms in one test**: Values a test gets from Node built-ins come from another realm than the window's. A test that compares constructors or uses `instanceof` across that line fails in the `vm` project and moves to `forkPoolTests`.
 - **Mock drift**: A fake client returned from a `vi.mock` factory is not type-checked against the client, so it can drift from the real API while the unit test still passes. Resolver-map values and a `useFragment` mock that returns the ref are not checked against the schema either. Only the e2e suites catch that drift.
 
 ## Sources
 
-- GitHub issue: #11249.
+- GitHub issues: #11249; #11874 (section 5).
 - `react/vitest.config.ts`, `react/src/setupTests.ts`, `packages/backend.ai-ui/vitest.config.ts`, and `packages/backend.ai-ui/setupTests.ts`.
 - `react/src/components/ImageList.test.tsx` and `packages/backend.ai-ui/src/components/BAIUnmountAfterClose.test.tsx`.
 - Decided: 2026-11-16.
