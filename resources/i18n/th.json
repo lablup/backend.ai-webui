@@ -3779,7 +3779,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "การสนับสนุน Atom Max",
+    "ATOMMaxSupport": "รองรับ ATOM Max",
     "ATOMPlusSupport": "รองรับ ATOM+",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "อนุญาตการลงทะเบียนฝั่งตัวแทน",

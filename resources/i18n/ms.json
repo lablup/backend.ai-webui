@@ -3792,7 +3792,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Sokongan Atom Max",
+    "ATOMMaxSupport": "Sokongan ATOM Max",
     "ATOMPlusSupport": "Sokongan ATOM+",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Benarkan pendaftaran pihak ejen",

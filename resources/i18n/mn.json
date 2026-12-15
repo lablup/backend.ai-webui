@@ -3794,7 +3794,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Атомын хамгийн их дэмжлэг",
+    "ATOMMaxSupport": "ATOM Max дэмжлэг",
     "ATOMPlusSupport": "ATOM+ дэмжлэг",
     "ATOMSupport": "АТОМ",
     "AllowAgentSideRegistration": "Агент талын бүртгэлийг зөвшөөрөх",
