@@ -6,7 +6,6 @@ import type { AdminDeploymentPresetFormValue } from '../../../components/AdminDe
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import SourceCodeView from '../../../components/SourceCodeView';
 import type { FormInstance } from '../../../form-engine';
-import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCommand';
 import { useScopedImageReference } from '../../../hooks/hooksUsingRelay';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
@@ -97,9 +96,8 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
   // form store preserves stale values after switching away from a
   // config-reading variant, but buildModelDefinitionInput() omits them from
   // the submit payload in that case, so Review must match.
-  const readsVfolderConfigFiles = resolvesReadsVfolderConfigFiles(
-    selectedRuntimeVariant,
-  );
+  const readsVfolderConfigFiles =
+    selectedRuntimeVariant?.readsVfolderConfigFiles ?? false;
   const svc = values.modelDefinition?.models?.[0]?.service;
 
   const editLink = (stepIndex: number, cardId: string) => (

@@ -22,7 +22,6 @@ import RuntimeParameterFormSection, {
 } from '../../../components/RuntimeParameterFormSection';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance } from '../../../form-engine';
-import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCommand';
 import { useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
@@ -418,7 +417,6 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           }
           replicaState {
             replicaCount
-            desiredReplicaCount
           }
         }
       }
@@ -583,9 +581,8 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const selectedRuntimeVariantForServiceConfig = runtimeVariants.find(
     (rt) => rt.entityId === runtimeVariantIdWatched,
   );
-  const readsVfolderConfigFiles = resolvesReadsVfolderConfigFiles(
-    selectedRuntimeVariantForServiceConfig,
-  );
+  const readsVfolderConfigFiles =
+    selectedRuntimeVariantForServiceConfig?.readsVfolderConfigFiles ?? false;
 
   const initialValues: Partial<AdminDeploymentPresetFormValue> = useMemo(() => {
     if (mode === 'edit' && preset) {

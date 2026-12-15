@@ -125,20 +125,6 @@ export function resolveCommandShell(params: {
 }
 
 /**
- * Whether a runtime variant reads the vfolder config files (i.e. is a
- * "custom" variant that exposes Service Configuration/command/port fields).
- * `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
- * undefined, so this falls back to the legacy `name === 'custom'` heuristic
- * — NEVER `?? false`, which would hide those fields for legacy managers
- * running a custom variant.
- */
-export function resolvesReadsVfolderConfigFiles(
-  variant?: { name?: string; readsVfolderConfigFiles?: boolean | null } | null,
-): boolean {
-  return variant?.readsVfolderConfigFiles ?? variant?.name === 'custom';
-}
-
-/**
  * Parse a Pre-Start Action's `args` field (a JSON-object string typed in the
  * form) into the object shape the mutation input expects. Falls back to `{}`
  * on invalid JSON rather than failing the whole submit.

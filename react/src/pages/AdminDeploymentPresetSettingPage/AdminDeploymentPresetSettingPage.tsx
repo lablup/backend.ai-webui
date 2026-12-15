@@ -14,7 +14,6 @@ import { Form } from '../../form-engine';
 import {
   preStartActionsToInput,
   resolveCommandShell,
-  resolvesReadsVfolderConfigFiles,
 } from '../../helper/modelServiceCommand';
 import { buildPath } from '../../helper/pathBuilder';
 import { useWebUINavigate } from '../../hooks';
@@ -427,7 +426,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     const selectedVariant = runtimeVariantList.find(
       (rt) => rt.entityId === values.runtimeVariantId,
     );
-    const reads = resolvesReadsVfolderConfigFiles(selectedVariant);
+    const reads = selectedVariant?.readsVfolderConfigFiles ?? false;
 
     setIsSubmitting(true);
     try {
