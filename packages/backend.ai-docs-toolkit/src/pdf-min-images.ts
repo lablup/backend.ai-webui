@@ -128,11 +128,11 @@ export async function downsampleHtmlImages(
       stats.outputBytes += out.length;
     }
 
-    let next = tag.replace(src, outUrl);
+    let next = tag.replace(src, () => outUrl as string);
     if (style !== styleMatch?.[1]) {
       next = styleMatch
-        ? next.replace(styleMatch[0], ` style="${style}"`)
-        : next.replace(/^<img\b/i, `<img style="${style}"`);
+        ? next.replace(styleMatch[0], () => ` style="${style}"`)
+        : next.replace(/^<img\b/i, () => `<img style="${style}"`);
     }
     replacements.set(tag, next);
   }

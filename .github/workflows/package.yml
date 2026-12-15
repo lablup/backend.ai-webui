@@ -364,9 +364,11 @@ jobs:
 
       # Low-size copies for email (#11916): `*.min.pdf`, images downsampled to
       # JPEG until each fits 10 MiB. It must not cost the release its full
-      # PDFs, so it continues on error; the size check below fails the job.
+      # PDFs, so it continues on error and has its own timeout (a job timeout
+      # would skip the upload); the size check below fails the job.
       - name: Build min PDFs (en/ko/ja/th)
         continue-on-error: true
+        timeout-minutes: 20
         run: pnpm --filter backend.ai-webui-docs run pdf:all:min
 
       - name: Stage PDFs for upload

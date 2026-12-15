@@ -317,6 +317,7 @@ async function renderMin(
   maxBytes: number,
 ): Promise<void> {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), `docs-min-pdf-${lang}-`));
+  let fits = false;
   try {
     for (const dpi of MIN_PDF_DPI_STEPS) {
       const { html: minHtml, stats } = await downsampleHtmlImages(html, {
@@ -329,16 +330,20 @@ async function renderMin(
       );
       await render(minHtml);
       const size = fs.statSync(outputPath).size;
-      if (size <= maxBytes) return;
+      if (size <= maxBytes) {
+        fits = true;
+        return;
+      }
       console.warn(
         `[${lang}] Min PDF is ${formatMb(size)} MB at ${dpi} dpi, over ${formatMb(maxBytes)} MB`,
       );
     }
-    fs.rmSync(outputPath, { force: true });
     throw new Error(
       `Min PDF stays over ${formatMb(maxBytes)} MB even at ${MIN_PDF_DPI_STEPS[MIN_PDF_DPI_STEPS.length - 1]} dpi`,
     );
   } finally {
+    // A failed later step must not leave an earlier, over-cap PDF behind.
+    if (!fits) fs.rmSync(outputPath, { force: true });
     fs.rmSync(workDir, { recursive: true, force: true });
   }
 }
