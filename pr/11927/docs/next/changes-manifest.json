@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-15T15:21:03.935Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 8,
+        "added": 5,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "vfolder",
+          "title": "Storage Folders",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 5,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 8
+          },
+          "fingerprints": [
+            "5f2f704b2aac",
+            "b1e7c623b397",
+            "4a7a87ec4acd",
+            "eaae132f9cee",
+            "8fcfed1f96b1",
+            "25cfb2ce221b",
+            "088bce055a94",
+            "51644f84d33d"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 8,
+        "added": 5,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "vfolder",
+          "title": "ストレージフォルダ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 5,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 8
+          },
+          "fingerprints": [
+            "e03aa87a87a7",
+            "3f91d9625722",
+            "3140cad78ec4",
+            "6976fd4e0194",
+            "b360c2062990",
+            "b03c457eb2ed",
+            "9d477829aa1d",
+            "24bc2c1d6b4a"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 8,
+        "added": 5,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "vfolder",
+          "title": "스토리지 폴더",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 5,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 8
+          },
+          "fingerprints": [
+            "4876c943d060",
+            "3ecda09cac27",
+            "69021041c4ba",
+            "211f3ca16346",
+            "e3ce65e88ce0",
+            "8a3da43a4d62",
+            "6596bfe5b0bb",
+            "06a7c53cec9f"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 8,
+        "added": 5,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "vfolder",
+          "title": "โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 5,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 8
+          },
+          "fingerprints": [
+            "a9eab259a08c",
+            "90d969699574",
+            "2d5eade842c1",
+            "317be0ca357d",
+            "e97ddcafef8c",
+            "f3ee2cb2988e",
+            "73d862c129e1",
+            "c07d7d5315c8"
+          ]
+        }
+      ]
+    }
+  }
+}
