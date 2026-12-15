@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11905-modal-preloaded-query",
+  "baseSha": "58fa6bb884702647447ba7478193b97a9094bc39",
+  "headSha": "77e0187f7a3ddf7e5e84f94c1d61468f47d490c8",
+  "adrs": [
+    {
+      "id": "0052",
+      "status": "added",
+      "title": "Preloaded queries for click-opened modals and drawers",
+      "files": {
+        "en": {
+          "path": "adr/0052-preloaded-queries-for-click-opened-modals-and-drawers.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0052-preloaded-queries-for-click-opened-modals-and-drawers.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
