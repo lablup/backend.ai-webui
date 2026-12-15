@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-15T01:37:37.113Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 8,
+        "added": 2,
+        "modified": 4,
+        "removed": 2,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "Project Admin Features",
+          "status": "modified",
+          "url": "next/en/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
+          "counts": {
+            "added": 2,
+            "modified": 4,
+            "removed": 2,
+            "images": 2,
+            "total": 8
+          },
+          "fingerprints": [
+            "80ae7c3110b5",
+            "dbbe4af7fad7",
+            "6dc7a017fe48",
+            "9e52409453a1",
+            "b896eee3356f",
+            "dca9ae1e0a3f",
+            "63d9059e7a50",
+            "acd9c3910247"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 1,
+        "modified": 5,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "プロジェクト管理者機能",
+          "status": "modified",
+          "url": "next/ja/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
+          "counts": {
+            "added": 1,
+            "modified": 5,
+            "removed": 1,
+            "images": 2,
+            "total": 7
+          },
+          "fingerprints": [
+            "7b65904f9b12",
+            "6ec9244ade48",
+            "c13878b5075b",
+            "f35b04b810a0",
+            "fc0d74ba62e2",
+            "4a20a151fa7a",
+            "d3144d38df3e"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 7,
+        "added": 1,
+        "modified": 5,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "프로젝트 관리자 기능",
+          "status": "modified",
+          "url": "next/ko/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md",
+          "counts": {
+            "added": 1,
+            "modified": 5,
+            "removed": 1,
+            "images": 2,
+            "total": 7
+          },
+          "fingerprints": [
+            "e212bb6fc848",
+            "5a73d47ceab9",
+            "3a6b2910d578",
+            "1c1e56087bf5",
+            "a214ea501d22",
+            "73b147ac3f05",
+            "bfdaef376ff6"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 9,
+        "added": 1,
+        "modified": 7,
+        "removed": 1,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "project_admin",
+          "title": "ฟีเจอร์ผู้ดูแลโปรเจกต์",
+          "status": "modified",
+          "url": "next/th/project_admin.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/project_admin/project_admin.md",
+          "counts": {
+            "added": 1,
+            "modified": 7,
+            "removed": 1,
+            "images": 2,
+            "total": 9
+          },
+          "fingerprints": [
+            "cbd3d5c5dc43",
+            "cfc066635796",
+            "7b5e1ab1c3bd",
+            "6ca5ec37b1f7",
+            "f84a6ffdff6e",
+            "4cf1b42e93c0",
+            "5643701ca16f",
+            "1709f9fb75c5",
+            "5c8fa2084ad9"
+          ]
+        }
+      ]
+    }
+  }
+}
