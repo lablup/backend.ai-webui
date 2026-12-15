@@ -61,18 +61,16 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 เมื่อคุณเลือกโปรเจกต์ที่คุณเป็นผู้ดูแลโปรเจกต์ แถบด้านข้างจะแสดงรายการ **การตั้งค่าโปรเจกต์** เมื่อเลือกรายการนี้ แถบด้านข้างจะเปลี่ยนเป็นเมนูการจัดการโปรเจกต์ ซึ่งแสดงรายการต่อไปนี้สำหรับการจัดการโปรเจกต์นั้น:
 
 - **แดชบอร์ด** — ภาพรวมของโปรเจกต์ปัจจุบัน
-- **แชท** — [หน้าแชท](#chat-page) ซึ่งคุณสามารถเลือก deployment ของโปรเจกต์ปัจจุบันที่กำลังให้บริการอยู่ได้ทั้งหมด
 - **ผู้ใช้** — สมาชิกของโปรเจกต์ปัจจุบัน
 - **เซสชัน** — เซสชันการคำนวณที่ผู้ใช้ในโปรเจกต์ปัจจุบันเป็นเจ้าของ
 - **การปรับใช้** — การปรับใช้โมเดลที่โปรเจกต์ปัจจุบันเป็นเจ้าของ
+- **แชท** — [หน้าแชท](#chat-page) ซึ่งคุณสามารถเลือก deployment ของโปรเจกต์ปัจจุบันที่กำลังให้บริการอยู่ได้ทั้งหมด
 
 ![=240px](../images/project_admin_sidebar.webp)
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 ในหน้าผู้ดูแลโปรเจกต์ จะแสดงเฉพาะรายการภายใต้โปรเจกต์ที่เลือกด้วยตัวเลือกโปรเจกต์ที่ด้านบนเท่านั้น คุณสามารถตรวจสอบเนื้อหานี้ได้จากแบนเนอร์ที่ด้านบนของหน้า
 
 ![](../images/project_admin_scope_alert.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
 
@@ -91,7 +89,6 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 หน้า **ผู้ใช้** แสดงผู้ใช้ทุกคนที่เป็นสมาชิกของโปรเจกต์ที่เลือกอยู่ในปัจจุบัน ใช้หน้านี้เพื่อตรวจสอบสมาชิกในโปรเจกต์ได้อย่างรวดเร็ว ตัวอย่างเช่น เพื่อยืนยันว่าใครมีสิทธิ์เข้าถึงทรัพยากรของโปรเจกต์ หรือเพื่อระบุบัญชีที่ไม่ได้ใช้งาน
 
 ![](../images/project_admin_users_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
 
@@ -113,7 +110,6 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 หน้า **เซสชัน** แสดงเซสชันการคำนวณที่ผู้ใช้ในโปรเจกต์ที่เลือกอยู่ในปัจจุบันเป็นเจ้าของ ใช้หน้านี้เพื่อเฝ้าติดตามภาระงานที่ใช้งานอยู่ ระบุเซสชันที่ทำงานเป็นเวลานาน หรือยุติเซสชันที่ไม่จำเป็นอีกต่อไป
 
 ![](../images/project_admin_sessions_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
 
@@ -133,7 +129,6 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 5. คลิกปุ่มยืนยันเพื่อยุติเซสชัน
 
 ![=520px](../images/project_admin_terminate_session_modal.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
 ใช้ **บังคับยุติ** เฉพาะเมื่อเซสชันค้างและสถานะไม่เปลี่ยนแปลงเป็นระยะเวลานานเกินไปเท่านั้น การบังคับยุติจะไม่ลบคอนเทนเนอร์จริงบนเอเจนต์ ดังนั้นอาจต้องทำความสะอาดด้วยตนเองในภายหลัง
@@ -150,14 +145,13 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 หน้า **การปรับใช้** แสดงการปรับใช้โมเดลที่โปรเจกต์ที่เลือกอยู่ในปัจจุบันเป็นเจ้าของ ใช้หน้านี้เพื่อดูแลปลายทางการอนุมาน แก้ไขการตั้งค่าการปรับใช้ หรือลบการปรับใช้ที่ไม่ใช้งานแล้ว
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
 
 - ตัวควบคุมแบบแบ่งส่วน **กำลังทำงาน / สิ้นสุดแล้ว**: สลับระหว่างการปรับใช้ที่กำลังทำงานในปัจจุบันและการปรับใช้ที่สิ้นสุดแล้ว
 - **ตัวกรองคุณสมบัติ**: กรองรายการตามชื่อ, URL ปลายทาง หรือการเปิดเป็นสาธารณะ
 
-ตารางแสดงคอลัมน์ชื่อ, รีวิชัน, วงจรชีวิต, เรพลิกา, โมเดล, เจ้าของ และวันที่สร้างของการปรับใช้ พร้อมด้วยโดเมน, โปรเจกต์ และกลุ่มทรัพยากรของการปรับใช้ตามความเหมาะสม
+ตารางแสดง **URL ปลายทาง** และสถานะ **เปิดสาธารณะ** ของแต่ละการปรับใช้ถัดจากวงจรชีวิต คุณสามารถแสดงคอลัมน์เพิ่มเติม เช่น โดเมน โปรเจกต์ และกลุ่มทรัพยากร ได้จากการตั้งค่าตาราง
 
 คอลัมน์ **รีวิชัน** แสดงรีวิชันปัจจุบันของการปรับใช้เป็นลิงก์ `#N` ที่คลิกได้ คลิกที่ลิงก์นี้เพื่อเปิดแผงที่แสดงรายละเอียดของรีวิชันปัจจุบัน
 
@@ -172,6 +166,5 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 - คลิก**ไอคอนถังขยะ**เพื่อลบการปรับใช้ โมดอลยืนยันต้องการให้คุณพิมพ์ชื่อการปรับใช้ก่อนจึงจะดำเนินการลบ
 
 ![](../images/project_admin_deployment_detail.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 สำหรับรายละเอียดเกี่ยวกับรีวิชัน, เรพลิกา และการกำหนดเส้นทางทราฟฟิกของการปรับใช้ ดูที่บท[การปรับใช้](#model-serving)
