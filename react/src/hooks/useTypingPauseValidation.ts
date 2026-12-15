@@ -27,7 +27,8 @@ export const useTypingPauseValidation = <
   'use memo';
   const { t } = useTranslation();
   const announce = useAnnounce({ hasReplace: true });
-  const isSubmittingRef = useRef(false);
+  // The value a running submit checks; null when no submit runs.
+  const submittedRef = useRef<{ value: Values[Name] } | null>(null);
   const hasIssuesRef = useRef(false);
 
   return {
@@ -35,8 +36,11 @@ export const useTypingPauseValidation = <
     afterTypingPause:
       (validate: (value: Values[Name]) => Promise<void>) =>
       async (rule: { warningOnly?: boolean }, value: Values[Name]) => {
+        // The engine starts a submit's runs a tick after `validateFields()`, so
+        // a run started by typing during the submit is told apart by its value.
+        const isSubmit = submittedRef.current?.value === value;
         const isCurrent = () => formRef.current?.getFieldValue(name) === value;
-        if (!isSubmittingRef.current) {
+        if (!isSubmit) {
           await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS));
           // The value changed during the wait: a later run validates it.
           if (!isCurrent()) return;
@@ -48,12 +52,12 @@ export const useTypingPauseValidation = <
         } catch (issues) {
           if (isCurrent()) {
             // A warning-only submit asks to confirm, and that dialog says it.
-            const shouldAnnounce = isSubmittingRef.current
+            const shouldAnnounce = isSubmit
               ? !rule.warningOnly
               : !hasIssuesRef.current;
             if (shouldAnnounce) announce(t('general.ValidationIssues'));
             hasIssuesRef.current = true;
-          } else if (isSubmittingRef.current) {
+          } else if (isSubmit) {
             // The submit is turned down unheard: the next issues are announced.
             hasIssuesRef.current = false;
           }
@@ -76,8 +80,9 @@ export const useTypingPauseValidation = <
      * changed during the check: the engine resolves with the latest values.
      */
     validateNow: async () => {
-      isSubmittingRef.current = true;
-      const checked = formRef.current?.getFieldValue(name);
+      const checked: Values[Name] = formRef.current?.getFieldValue(name);
+      const submitted = { value: checked };
+      submittedRef.current = submitted;
       try {
         const values = await formRef.current?.validateFields();
         if (formRef.current?.getFieldValue(name) !== checked) {
@@ -85,7 +90,7 @@ export const useTypingPauseValidation = <
         }
         return values;
       } finally {
-        isSubmittingRef.current = false;
+        if (submittedRef.current === submitted) submittedRef.current = null;
       }
     },
   };

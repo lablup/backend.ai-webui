@@ -128,6 +128,22 @@ describe('useTypingPauseValidation', () => {
     expect(onSubmitted).not.toHaveBeenCalled();
   });
 
+  it('waits for the typing pause on text typed during a submit check', async () => {
+    render(<TextForm />);
+    type('slow');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(50);
+    type('bad typed');
+    await wait(100);
+    expect(validate).not.toHaveBeenCalledWith('bad typed');
+    expect(onSubmitted).not.toHaveBeenCalled();
+    await wait(299);
+    expect(validate).not.toHaveBeenCalledWith('bad typed');
+    await wait(1);
+    expect(screen.getByText('issue in bad typed')).toBeInTheDocument();
+    expect(announce).toHaveBeenCalledTimes(1);
+  });
+
   it('shows nothing for a text that code replaced during the wait', async () => {
     render(<TextForm />);
     type('bad');
