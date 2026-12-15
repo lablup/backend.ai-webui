@@ -19,7 +19,6 @@ A deployment extends a regular compute session with automated maintenance, repli
 The Deployments page displays a list of all deployments in the current project. You can access it by clicking **Deployments** in the sidebar menu.
 
 ![](../images/serving_list_page.webp)
-<!-- TODO(screenshot): serving_list_page.webp — Deployments list (Serving) with several deployments under the new default columns (Name, Lifecycle, Endpoint URL, Open to Public, Replicas, Model, Revision, Created At; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 At the top of the page, you can filter deployments by lifecycle stage:
 
@@ -515,7 +514,6 @@ The **Basic Information** card shows the deployment's metadata:
 - **Project** / **Domain**: The project and domain the deployment belongs to.
 
 ![](../images/endpoint_detail_visibility.webp)
-<!-- TODO(screenshot): endpoint_detail_visibility.webp — Basic Information card of a Ready, Public deployment with tags and labels, in the new field order (Deployment ID / Resource Group / Project / Domain last; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 #### More menu (edit and delete)
 
@@ -613,7 +611,7 @@ Each row has an **Apply** button and a **More** menu.
 
 To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](../images/revision_compare_drawer.webp)
 
 - A green **Current** tag marks the revision that is currently active.
 - A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.
