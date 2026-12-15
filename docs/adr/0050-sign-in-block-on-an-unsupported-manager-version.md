@@ -84,6 +84,7 @@ sequenceDiagram
 | An [sToken](#glossary) in the URL | `STokenLoginBoundary`, directly or through `tokenLogin` |
 
 - **Memoised version**: `get_manager_version()` keeps the version on the client object. For a stored session, `LoginView` `startSessionProbe` starts that read before `connectViaGQL` runs, and `connectViaGQL` checks the same value without a second request.
+- **Failed bootstrap of a live session**: When `probeLoginSession` (`react/src/helper/loginBootstrap.ts`) cannot read the user of a live session, it reads the manager version before it reports the failure. Below the floor, it logs the session out outside an act-as tab and throws `UnsupportedManagerVersionError`, so `LoginView` and `STokenLoginBoundary` show the notice instead of their retry dialog. A manager below the floor can fail that query because its schema lacks the fields.
 - **Below the floor**: `connectViaGQL` puts the previous `globalThis.backendaiclient` back, calls `client.logout()`, and throws `UnsupportedManagerVersionError`, whose `managerVersion` and `minManagerLine` are strings.
 - **Logout scope**: `connectViaGQL` calls `client.logout()` only when the client's `connectionMode` is `SESSION` and the tab is not an [act-as tab](#glossary), whose cookie the super admin's other tabs share. It ignores a logout request that fails. An API keypair sign-in has no session to log out.
 - **Cancelled attempt**: An attempt that `isCancelled` reports as cancelled while the logout request is pending rejects with `LoginAttemptCancelledError`, as every other step of `connectViaGQL` does.

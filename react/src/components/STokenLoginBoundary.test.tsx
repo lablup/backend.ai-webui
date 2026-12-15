@@ -404,6 +404,25 @@ describe('STokenLoginBoundary', () => {
     expect(connectedEventCount).toBe(0);
   });
 
+  test('stops a live session on a manager below the supported line before token_login', async () => {
+    mockedProbeLoginSession.mockRejectedValueOnce(
+      new UnsupportedManagerVersionError('25.15.2', '26.10'),
+    );
+    const onError = vi.fn();
+    renderBoundary({ onError });
+
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith({
+        kind: 'unsupported-manager',
+        managerVersion: '25.15.2',
+        minManagerLine: '26.10',
+      });
+    });
+    expect(mockedTokenLogin).not.toHaveBeenCalled();
+    expect(mockedConnectViaGQL).not.toHaveBeenCalled();
+    expect(connectedEventCount).toBe(0);
+  });
+
   test('stops on a manager below the supported line, with no retry', async () => {
     mockedCreateBackendAIClient.mockImplementation(() => ({
       client: buildFakeClient(),

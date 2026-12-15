@@ -20,6 +20,7 @@ import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
   type LoginBootstrap,
+  UnsupportedManagerVersionError,
 } from './loginBootstrap';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
 import {
@@ -284,19 +285,7 @@ export class LoginAttemptCancelledError extends Error {
   }
 }
 
-/** Thrown by `connectViaGQL` for a manager below the supported line (ADR 0050). */
-export class UnsupportedManagerVersionError extends Error {
-  readonly managerVersion: string;
-  readonly minManagerLine: string;
-  constructor(managerVersion: string, minManagerLine: string) {
-    super(
-      `Backend.AI manager ${managerVersion} is older than ${minManagerLine}, the oldest version this WebUI supports.`,
-    );
-    this.name = 'UnsupportedManagerVersionError';
-    this.managerVersion = managerVersion;
-    this.minManagerLine = minManagerLine;
-  }
-}
+export { UnsupportedManagerVersionError };
 
 /**
  * Perform GQL connection after successful authentication.

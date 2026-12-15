@@ -333,6 +333,14 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
     try {
       probed = await probeLoginSession(client);
     } catch (cause) {
+      if (cause instanceof UnsupportedManagerVersionError) {
+        surfaceError({
+          kind: 'unsupported-manager',
+          managerVersion: cause.managerVersion,
+          minManagerLine: cause.minManagerLine,
+        });
+        return;
+      }
       if (!(cause instanceof LoginBootstrapIncompleteError)) {
         logger.error('[STokenLoginBoundary] server unreachable', cause);
         surfaceError({ kind: 'server-unreachable', cause });

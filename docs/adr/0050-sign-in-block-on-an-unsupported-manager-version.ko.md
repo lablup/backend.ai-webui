@@ -84,6 +84,7 @@ sequenceDiagram
 | URL의 [sToken](#용어)  | `STokenLoginBoundary`, 직접 또는 `tokenLogin`을 거쳐서 |
 
 - **Memoised version**: `get_manager_version()`은 버전을 client 객체에 보관한다. 저장된 session이 있으면 `LoginView`의 `startSessionProbe`가 `connectViaGQL`보다 먼저 그 읽기를 시작하고, `connectViaGQL`은 두 번째 요청 없이 같은 값을 검사한다.
+- **Failed bootstrap of a live session**: `probeLoginSession`(`react/src/helper/loginBootstrap.ts`)은 살아 있는 session의 사용자를 읽지 못하면, 그 실패를 보고하기 전에 매니저 버전을 읽는다. floor보다 낮으면 act-as tab이 아닐 때 session을 로그아웃하고 `UnsupportedManagerVersionError`를 던진다. 그래서 `LoginView`와 `STokenLoginBoundary`는 retry dialog 대신 안내를 보여 준다. floor보다 낮은 매니저는 schema에 field가 없어서 그 query에 실패할 수 있다.
 - **Below the floor**: `connectViaGQL`은 이전 `globalThis.backendaiclient`를 되돌리고, `client.logout()`을 호출하고, `UnsupportedManagerVersionError`를 던진다. 그 error의 `managerVersion`과 `minManagerLine`은 문자열이다.
 - **Logout scope**: `connectViaGQL`은 client의 `connectionMode`가 `SESSION`이고 tab이 [act-as tab](#용어)이 아닐 때만 `client.logout()`을 호출한다. act-as tab의 cookie는 super admin의 다른 tab이 함께 쓴다. `connectViaGQL`은 실패한 logout 요청을 무시한다. API keypair 로그인에는 로그아웃할 session이 없다.
 - **Cancelled attempt**: logout 요청이 진행 중일 때 `isCancelled`가 취소되었다고 답한 시도는 `connectViaGQL`의 다른 단계와 마찬가지로 `LoginAttemptCancelledError`로 reject된다.

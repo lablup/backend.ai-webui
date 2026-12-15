@@ -548,6 +548,20 @@ const LoginView: React.FC<{
     setServerUnreachableRetry(() => retry);
   };
 
+  const showUnsupportedManager = (err: UnsupportedManagerVersionError) => {
+    if (blockTimerRef.current) {
+      clearTimeout(blockTimerRef.current);
+      blockTimerRef.current = null;
+    }
+    setIsBlockPanelOpen(false);
+    setIsLoginPanelOpen(false);
+    setIsLoading(false);
+    setServerUnreachableRetry(null);
+    setSessionLoadError(null);
+    enterLoginBackdrop();
+    setUnsupportedManager(err);
+  };
+
   const clearSavedLoginInfo = useCallback(() => {
     localStorage.removeItem('backendaiwebui.login.api_key');
     localStorage.removeItem('backendaiwebui.login.secret_key');
@@ -623,15 +637,7 @@ const LoginView: React.FC<{
       } catch (err: unknown) {
         if (!(err instanceof UnsupportedManagerVersionError)) throw err;
         // No `backend-ai-connected`: the app stays closed behind this notice.
-        if (blockTimerRef.current) {
-          clearTimeout(blockTimerRef.current);
-          blockTimerRef.current = null;
-        }
-        setIsBlockPanelOpen(false);
-        setIsLoginPanelOpen(false);
-        setIsLoading(false);
-        enterLoginBackdrop();
-        setUnsupportedManager(err);
+        showUnsupportedManager(err);
         return;
       }
       setEndpoints(updatedEndpoints);
@@ -967,6 +973,10 @@ const LoginView: React.FC<{
         bootstrap = await probe.bootstrap;
       } catch (err: unknown) {
         if (isCancelled()) return;
+        if (err instanceof UnsupportedManagerVersionError) {
+          showUnsupportedManager(err);
+          return;
+        }
         if (err instanceof LoginBootstrapIncompleteError) {
           showSessionLoadError(err);
           return;
@@ -1229,7 +1239,10 @@ const LoginView: React.FC<{
         if (attempt !== loginAttemptRef.current) return false;
         if (err instanceof LoginProbeCancelledError) return false;
         // Live, only its user failed to load; the connect step shows the dialog.
-        if (err instanceof LoginBootstrapIncompleteError) {
+        if (
+          err instanceof LoginBootstrapIncompleteError ||
+          err instanceof UnsupportedManagerVersionError
+        ) {
           sessionProbeRef.current = probe;
           return true;
         }
