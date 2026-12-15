@@ -79,8 +79,8 @@ flowchart TD
 - **Named constant**: 결과를 두 번 이상 쓰면 component 본문 위쪽의 상수에 담고, 이름은 기능을 드러낸다. 한 번만 쓰는 조건은 JSX나 식 안에 inline으로 둔다. `const supportsSubFilter = baiClient.isManagerVersionCompatibleWith('<version>')`가 그 모양이다.
 - **Version string**: 인자는 그 field나 동작을 처음 낸 매니저 버전을 정확히 적는다. pre-release에서 shape이 바뀌었으면 `26.9.0a4`, `26.9.0rc3`처럼 그 pre-release를 적는다. 같은 기능을 여러 곳에서 판정하면 모두 같은 문자열을 쓴다.
 - **Backported features**: 한 기능이 여러 minor line에 따로 들어갔으면 배열 `isManagerVersionCompatibleWith(['26.4.4', '26.9.0'])`을 쓴다. `pep440.ts`의 `isCompatibleMultipleConditions`는 연결된 매니저와 minor가 같은 항목과 비교하고, 같은 minor가 없으면 가장 높은 항목과 비교한다. graphql tag 안의 `@sinceMultiple(versions: [...])`은 이 규칙을 따르지 않는다. `RelayEnvironment.ts`의 `isNotCompatibleWithVersion`은 배열의 모든 버전 이상일 때만 field를 남긴다.
-- **Field selection**: graphql tag 안에서 field 선택을 가르는 일은 ADR 0006의 `@since(version: V)`·`@deprecatedSince(version: V)`가 맡는다. component는 같은 V로 `isManagerVersionCompatibleWith(V)`를 불러, 그 field를 읽는 코드와 `@include`·`@skip` variable을 맞춘다. `useCurrentUserProjectRoles`는 `$supportsMyRolesV2`를 `isManagerVersionCompatibleWith('26.9.0a4')`의 결과로 보낸다.
-- **Same rule outside GraphQL**: GraphQL이 아닌 분기도 같은 check를 쓴다. `RBACManagementPage`는 `isManagerVersionCompatibleWith('26.9.0a4')`로 mount할 role drawer를 고른다.
+- **Field selection**: graphql tag 안에서 field 선택을 가르는 일은 ADR 0006의 `@since(version: V)`·`@deprecatedSince(version: V)`가 맡는다. component는 같은 V로 `isManagerVersionCompatibleWith(V)`를 불러, 그 field를 읽는 코드와 `@include`·`@skip` variable을 맞춘다.
+- **Same rule outside GraphQL**: GraphQL이 아닌 분기도 같은 check를 쓴다.
 
 ### 3. Client는 이름 붙은 flag를 켜지 않는다
 
