@@ -1,0 +1,27 @@
+{
+  "base": "feat/gh-11873-form-rule-validation",
+  "head": "refactor/gh-11890-move-bai-code-editor-to-bui",
+  "baseSha": "5fcf7fb6a685e6d330e28bc45f23abb5a15d68d9",
+  "headSha": "3d473bf0f40f262594ccb0424628b3cfe5cd4c58",
+  "adrs": [
+    {
+      "id": "0050",
+      "status": "modified",
+      "title": "Astryx CodeEditor as the only code editor",
+      "files": {
+        "en": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
