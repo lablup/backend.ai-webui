@@ -1220,7 +1220,9 @@ const LoginView: React.FC<{
 
   // Check if a session login exists on the server.
   // Used by the orchestration hook as `onCheckLogin`.
-  const checkLogin = async (): Promise<boolean | 'unreachable'> => {
+  const checkLogin = async (): Promise<
+    boolean | 'unreachable' | 'unsupported'
+  > => {
     const ep = resolveEndpoint();
     if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
       await loadConfigFromWebServer(ep);
@@ -1238,11 +1240,12 @@ const LoginView: React.FC<{
       } catch (err) {
         if (attempt !== loginAttemptRef.current) return false;
         if (err instanceof LoginProbeCancelledError) return false;
+        if (err instanceof UnsupportedManagerVersionError) {
+          showUnsupportedManager(err);
+          return 'unsupported';
+        }
         // Live, only its user failed to load; the connect step shows the dialog.
-        if (
-          err instanceof LoginBootstrapIncompleteError ||
-          err instanceof UnsupportedManagerVersionError
-        ) {
+        if (err instanceof LoginBootstrapIncompleteError) {
           sessionProbeRef.current = probe;
           return true;
         }

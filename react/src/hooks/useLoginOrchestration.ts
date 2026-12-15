@@ -95,9 +95,10 @@ interface UseLoginOrchestrationOptions {
   /**
    * Called to check if a session login exists on the server.
    * Equivalent to the old loginPanel.check_login(). Resolves to
-   * `'unreachable'` when the manager could not be reached to tell.
+   * `'unreachable'` when the manager could not be reached to tell, and to
+   * `'unsupported'` when the caller already showed the notice of ADR 0050.
    */
-  onCheckLogin: () => Promise<boolean | 'unreachable'>;
+  onCheckLogin: () => Promise<boolean | 'unreachable' | 'unsupported'>;
 
   /**
    * Called when `onCheckLogin` could not reach the manager; `retry` runs the
@@ -230,6 +231,7 @@ export function useLoginOrchestration({
             onServerUnreachable(checkAndDecide);
             return;
           }
+          if (isLoggedIn === 'unsupported') return;
           const currentTime = Date.now() / 1000;
           const lastCloseTime = backendaiOptions.get(
             'last_window_close_time',
