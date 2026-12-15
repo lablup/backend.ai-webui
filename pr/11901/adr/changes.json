@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11897-delete-gates-below-floor",
+  "baseSha": "58fa6bb884702647447ba7478193b97a9094bc39",
+  "headSha": "f0ba0697b39e6ad0423a73f1354e69b3bd0797ab",
+  "adrs": [
+    {
+      "id": "0010",
+      "status": "modified",
+      "title": "Component-level manager version gates",
+      "files": {
+        "en": {
+          "path": "adr/0010-component-level-manager-version-gates.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0010-component-level-manager-version-gates.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
