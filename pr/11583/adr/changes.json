@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-11528-no-suspense-wrapped-exports",
-  "baseSha": "3a06c66ca49a3fd513c51c85f883f4ae705e9b5d",
-  "headSha": "3cb05266e284c884d1dfc097f4b171a001e42208",
+  "baseSha": "58fa6bb884702647447ba7478193b97a9094bc39",
+  "headSha": "831fc2afe19f9fed042f9d786e6b53b0778596b6",
   "adrs": [
     {
       "id": "0022",
@@ -35,16 +35,16 @@
       }
     },
     {
-      "id": "0050",
+      "id": "0051",
       "status": "added",
       "title": "Suspense boundary placed by the caller",
       "files": {
         "en": {
-          "path": "adr/0050-suspense-boundary-placed-by-the-caller.md",
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.md",
           "status": "added"
         },
         "ko": {
-          "path": "adr/0050-suspense-boundary-placed-by-the-caller.ko.md",
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.ko.md",
           "status": "added"
         }
       }
