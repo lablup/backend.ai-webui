@@ -16,11 +16,7 @@ import {
 } from '../../components/Chat/ChatModel';
 import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
 import WebUINavigate from '../../components/WebUINavigate';
-import {
-  useCurrentDomain,
-  useSuspendedBackendaiClient,
-  useWebUINavigate,
-} from '../../hooks';
+import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
@@ -52,7 +48,6 @@ import { useParams } from 'react-router-dom';
 
 function useDefaultDeploymentId(project: ProjectContextOrNull) {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
 
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
@@ -68,20 +63,16 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
       }
     `,
     {
-      // A RUNNING, traffic-active replica on manager 26.8.0+, not terminated
-      // before (FR-3303); the user's own deployments in the URL project.
+      // A RUNNING, traffic-active replica (FR-3303); the user's own
+      // deployments in the URL project.
       filter: {
         ...(project?.id ? { projectId: { equals: project.id } } : undefined),
-        ...(baiClient.isManagerVersionCompatibleWith('26.8.0')
-          ? {
-              replicas: {
-                some: {
-                  status: { equals: 'RUNNING' },
-                  trafficStatus: { equals: 'ACTIVE' },
-                },
-              },
-            }
-          : { status: { notIn: ['STOPPING', 'STOPPED'] } }),
+        replicas: {
+          some: {
+            status: { equals: 'RUNNING' },
+            trafficStatus: { equals: 'ACTIVE' },
+          },
+        },
       },
     },
   );

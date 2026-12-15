@@ -150,7 +150,7 @@ const DeploymentRevisionDetail: React.FC<{
             name
             modelPath
             service {
-              command @since(version: "26.7.0")
+              command
               startCommand
               shell
               port
@@ -496,7 +496,7 @@ const DeploymentRevisionDetail: React.FC<{
               children:
                 model.service.command || model.service.startCommand ? (
                   <SourceCodeView language="shell">
-                    {/* Prefer the 26.7.0 single-string `command` — shown
+                    {/* Prefer the single-string `command` — shown
                         verbatim so quotes and shell syntax are preserved.
                         Fall back to the deprecated token list, joined with
                         shell-quoting so it round-trips instead of being

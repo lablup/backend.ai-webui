@@ -7,16 +7,13 @@ import {
   DomainFairShareStepQuery,
 } from '../../../../__generated__/DomainFairShareStepQuery.graphql';
 import { convertToOrderBy, handleRowSelectionChange } from '../../../../helper';
-import { useSuspendedBackendaiClient } from '../../../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
 import DomainFairShareTable, {
   availableDomainFairShareSorterValues,
   domainFairShareOrderFieldMap,
   DomainFairShare,
 } from './DomainFairShareTable';
-import FairShareStepToolbar, {
-  flattenUnsupportedSubFilter,
-} from './FairShareStepToolbar';
+import FairShareStepToolbar from './FairShareStepToolbar';
 import FairShareWeightSettingModal from './FairShareWeightSettingModal';
 import ResourceGroupSchedulerTypeAlert from './ResourceGroupSchedulerTypeAlert';
 import UsageBucketModal from './UsageBucketModal';
@@ -47,13 +44,6 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
 
   const { t } = useTranslation();
 
-  // Two conditions serialize as `{ AND: [...] }` (manager 26.7.0+); older
-  // managers get only the pre-FR-3920 property, capped at one condition.
-  // TODO(FR-3920): once #9638's `maxConditions` lands, show them with
-  // `maxConditions={1}` instead of hiding them.
-  const supportsSubFilter =
-    useSuspendedBackendaiClient().isManagerVersionCompatibleWith('26.7.0');
-
   const [selectedRows, setSelectedRows] = useState<Array<DomainFairShare>>([]);
   const [selectedSingleRow, setSelectedSingleRow] =
     useState<DomainFairShare | null>(null);
@@ -79,16 +69,10 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
     },
   );
 
-  // A URL written before this gate (or on a newer manager) can still carry
-  // an AND/OR/NOT combinator the filter control can no longer produce here.
-  const effectiveFilter = supportsSubFilter
-    ? queryParams.filter
-    : flattenUnsupportedSubFilter(queryParams.filter);
-
   const queryVariables = {
     resourceGroupName,
     filter: {
-      ...(effectiveFilter || {}),
+      ...(queryParams.filter || {}),
     },
     order: convertToOrderBy<DomainFairShareOrderBy>(
       queryParams.order,
@@ -156,24 +140,19 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
     <BAIFlex direction="column" align="stretch" gap="xs">
       <ResourceGroupSchedulerTypeAlert resourceGroupFrgmt={resourceGroupNode} />
       <FairShareStepToolbar
-        singleCondition={!supportsSubFilter}
         filterProperties={[
           {
             key: 'domainName',
             propertyLabel: t('fairShare.Name'),
             type: 'string',
           },
-          ...(supportsSubFilter
-            ? ([
-                {
-                  key: 'domain.isActive',
-                  propertyLabel: t('fairShare.ActiveStatus'),
-                  type: 'boolean',
-                },
-              ] as const)
-            : []),
+          {
+            key: 'domain.isActive',
+            propertyLabel: t('fairShare.ActiveStatus'),
+            type: 'boolean',
+          },
         ]}
-        filterValue={effectiveFilter || {}}
+        filterValue={queryParams.filter || {}}
         onChangeFilter={(filter) => {
           setQueryParams({
             filter: filter || null,

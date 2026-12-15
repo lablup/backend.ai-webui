@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b6061f7760e181d7904231cdeb8835f0>>
+ * @generated SignedSource<<e51c14e4939561ad646cca58dcc02041>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,7 +26,6 @@ export type PurgeUsersModalBulkMutation$data = {
       readonly message: string;
       readonly userId: string;
     }>;
-    readonly purgedCount: number;
     readonly successes: ReadonlyArray<string>;
   } | null | undefined;
 };
@@ -63,13 +62,6 @@ v1 = [
         "args": null,
         "kind": "ScalarField",
         "name": "successes",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "purgedCount",
         "storageKey": null
       },
       {
@@ -119,16 +111,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "df535a5315c891cc628480620e7ada84",
+    "cacheID": "939e3307b8f6fd476f2ed0651f4110ef",
     "id": null,
     "metadata": {},
     "name": "PurgeUsersModalBulkMutation",
     "operationKind": "mutation",
-    "text": "mutation PurgeUsersModalBulkMutation(\n  $input: BulkPurgeUsersV2Input!\n) {\n  adminBulkPurgeUsersV2(input: $input) {\n    successes @since(version: \"26.9.0\")\n    purgedCount @deprecatedSince(version: \"26.9.0\")\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
+    "text": "mutation PurgeUsersModalBulkMutation(\n  $input: BulkPurgeUsersV2Input!\n) {\n  adminBulkPurgeUsersV2(input: $input) {\n    successes\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "85173f349ac7f0b8e14ff0ee2bd5dfb9";
+(node as any).hash = "1d075e5a3d2c71049bfa18584c70a430";
 
 export default node;

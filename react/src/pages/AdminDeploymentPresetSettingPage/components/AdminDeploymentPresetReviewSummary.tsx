@@ -2,15 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type {
-  AdminDeploymentPresetFormValue,
-  ModelServiceFormValue,
-} from '../../../components/AdminDeploymentPresetFormTypes';
+import type { AdminDeploymentPresetFormValue } from '../../../components/AdminDeploymentPresetFormTypes';
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import SourceCodeView from '../../../components/SourceCodeView';
 import type { FormInstance } from '../../../form-engine';
 import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCommand';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useScopedImageReference } from '../../../hooks/hooksUsingRelay';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
@@ -56,10 +52,7 @@ interface PresetReviewSummaryProps {
   runtimeVariants: ReadonlyArray<{
     entityId: string;
     name: string;
-    // `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
-    // undefined; `resolvesReadsVfolderConfigFiles` falls back to the legacy
-    // `name === 'custom'` heuristic.
-    readsVfolderConfigFiles?: boolean | null;
+    readsVfolderConfigFiles: boolean;
   }>;
   errorFieldNames: string[];
   /** Touched, non-default runtime-variant preset values (label + value). */
@@ -79,17 +72,6 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
-  /**
-   * FR-3481: mirrors the input form's placement of Service
-   * Configuration/Health Check/Pre-Start Actions — under Basic Info when
-   * true (managers that can submit them independently of Model Definition),
-   * nested under Model & Execution's Model Definition fields when false
-   * (legacy managers, where they can only be submitted alongside a real
-   * name/modelPath).
-   */
-  const supportsNullableModelDefinition =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
   // `true` includes untouched fields and arrays (e.g. modelDefinition.models)
   // that getFieldsValue() omits; its overload returns `any`, so annotate here.
   const values: AdminDeploymentPresetFormValue = form.getFieldsValue(true);
@@ -118,6 +100,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
   const readsVfolderConfigFiles = resolvesReadsVfolderConfigFiles(
     selectedRuntimeVariant,
   );
+  const svc = values.modelDefinition?.models?.[0]?.service;
 
   const editLink = (stepIndex: number, cardId: string) => (
     <Button
@@ -133,117 +116,6 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
         }, 50);
       }}
     />
-  );
-
-  // Shared between the two render sites below (Basic Info, on managers that
-  // can submit these independently of Model Definition; nested under Model &
-  // Execution's Model Definition rows otherwise) — see
-  // `supportsNullableModelDefinition`, which decides which site calls this.
-  const renderServiceConfigSummaryFields = (
-    svc: ModelServiceFormValue | undefined,
-    readsVfolderConfigFiles: boolean,
-  ) => (
-    <>
-      {/* Shell/Command/Port are only relevant when the selected variant
-          reads vfolder config files — the form store preserves stale
-          values after switching away from a config-reading variant, but
-          the submit payload omits them in that case (readsVfolderConfigFiles
-          in buildModelDefinitionInput, AdminDeploymentPresetSettingPage.tsx),
-          so Review must match. */}
-      {readsVfolderConfigFiles && (
-        <>
-          {/* Exec mode sends `shell: null` regardless of what's typed
-              in the (now-hidden) Shell input — resolveCommandShell()
-              discards it. The field's stale value otherwise lingers in
-              the form store after switching Execution away from
-              Shell, so gate the display on the mode actually being
-              submitted, not just on the raw value being present. */}
-          {svc?.shell && svc?.execution !== 'exec' && (
-            <MetadataListItem label={t('modelService.Shell')}>
-              <Code>{svc.shell}</Code>
-            </MetadataListItem>
-          )}
-          {svc?.startCommand && (
-            <MetadataListItem label={t('modelService.Command')}>
-              <SourceCodeView language="shell">
-                {svc.startCommand}
-              </SourceCodeView>
-            </MetadataListItem>
-          )}
-          {svc?.port != null && (
-            <MetadataListItem label={t('modelService.Port')}>
-              {svc.port}
-            </MetadataListItem>
-          )}
-        </>
-      )}
-      <MetadataListItem
-        label={t('adminDeploymentPreset.modelDef.EnableHealthCheck')}
-      >
-        {svc?.enableHealthCheck ? t('general.Enabled') : t('general.Disabled')}
-      </MetadataListItem>
-      {svc?.enableHealthCheck && svc?.healthCheck && (
-        <>
-          {svc.healthCheck.path && (
-            <MetadataListItem
-              label={t('adminDeploymentPreset.modelDef.HealthCheckPath')}
-            >
-              <Code>{svc.healthCheck.path}</Code>
-            </MetadataListItem>
-          )}
-          {svc.healthCheck.interval != null && (
-            <MetadataListItem
-              label={t('adminDeploymentPreset.modelDef.HealthCheckInterval')}
-            >
-              {svc.healthCheck.interval}
-            </MetadataListItem>
-          )}
-          {svc.healthCheck.maxRetries != null && (
-            <MetadataListItem
-              label={t('adminDeploymentPreset.modelDef.HealthCheckMaxRetries')}
-            >
-              {svc.healthCheck.maxRetries}
-            </MetadataListItem>
-          )}
-          {svc.healthCheck.maxWaitTime != null && (
-            <MetadataListItem
-              label={t('adminDeploymentPreset.modelDef.HealthCheckMaxWaitTime')}
-            >
-              {svc.healthCheck.maxWaitTime}
-            </MetadataListItem>
-          )}
-          {svc.healthCheck.expectedStatusCode != null && (
-            <MetadataListItem
-              label={t(
-                'adminDeploymentPreset.modelDef.HealthCheckExpectedStatus',
-              )}
-            >
-              {svc.healthCheck.expectedStatusCode}
-            </MetadataListItem>
-          )}
-          {svc.healthCheck.initialDelay != null && (
-            <MetadataListItem
-              label={t(
-                'adminDeploymentPreset.modelDef.HealthCheckInitialDelay',
-              )}
-            >
-              {svc.healthCheck.initialDelay}
-            </MetadataListItem>
-          )}
-        </>
-      )}
-      {(svc?.preStartActions?.length ?? 0) > 0 && (
-        <MetadataListItem label={t('modelService.PreStartActions')}>
-          <BAIFlex direction="column" align="start" gap="xxs">
-            {svc?.preStartActions?.filter(Boolean).map((a, ai) => (
-              <Code key={ai} style={{ display: 'block' }}>
-                {a?.action}: {a?.args || '{}'}
-              </Code>
-            ))}
-          </BAIFlex>
-        </MetadataListItem>
-      )}
-    </>
   );
 
   // `status="error"` only tints the border. These cards pass a custom `extra`,
@@ -295,16 +167,113 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
               </BAIFlex>
             </MetadataListItem>
           )}
-          {/* Service Configuration fields — Basic Info only on managers that
-              can submit them independently of Model Definition
-              (`supportsNullableModelDefinition`). Legacy managers show these
-              nested under Model & Execution's Model Definition fields
-              instead (below), mirroring the input form (FR-3481). */}
-          {supportsNullableModelDefinition &&
-            renderServiceConfigSummaryFields(
-              values.modelDefinition?.models?.[0]?.service,
-              readsVfolderConfigFiles,
-            )}
+          {/* Service Configuration (FR-3481). Shell/Command/Port are only relevant when the selected variant
+              reads vfolder config files — the form store preserves stale
+              values after switching away from a config-reading variant, but
+              the submit payload omits them in that case (readsVfolderConfigFiles
+              in buildModelDefinitionInput, AdminDeploymentPresetSettingPage.tsx),
+              so Review must match. */}
+          {readsVfolderConfigFiles && (
+            <>
+              {/* Exec mode sends `shell: null` regardless of what's typed
+                  in the (now-hidden) Shell input — resolveCommandShell()
+                  discards it. The field's stale value otherwise lingers in
+                  the form store after switching Execution away from
+                  Shell, so gate the display on the mode actually being
+                  submitted, not just on the raw value being present. */}
+              {svc?.shell && svc?.execution !== 'exec' && (
+                <MetadataListItem label={t('modelService.Shell')}>
+                  <Code>{svc.shell}</Code>
+                </MetadataListItem>
+              )}
+              {svc?.startCommand && (
+                <MetadataListItem label={t('modelService.Command')}>
+                  <SourceCodeView language="shell">
+                    {svc.startCommand}
+                  </SourceCodeView>
+                </MetadataListItem>
+              )}
+              {svc?.port != null && (
+                <MetadataListItem label={t('modelService.Port')}>
+                  {svc.port}
+                </MetadataListItem>
+              )}
+            </>
+          )}
+          <MetadataListItem
+            label={t('adminDeploymentPreset.modelDef.EnableHealthCheck')}
+          >
+            {svc?.enableHealthCheck
+              ? t('general.Enabled')
+              : t('general.Disabled')}
+          </MetadataListItem>
+          {svc?.enableHealthCheck && svc?.healthCheck && (
+            <>
+              {svc.healthCheck.path && (
+                <MetadataListItem
+                  label={t('adminDeploymentPreset.modelDef.HealthCheckPath')}
+                >
+                  <Code>{svc.healthCheck.path}</Code>
+                </MetadataListItem>
+              )}
+              {svc.healthCheck.interval != null && (
+                <MetadataListItem
+                  label={t(
+                    'adminDeploymentPreset.modelDef.HealthCheckInterval',
+                  )}
+                >
+                  {svc.healthCheck.interval}
+                </MetadataListItem>
+              )}
+              {svc.healthCheck.maxRetries != null && (
+                <MetadataListItem
+                  label={t(
+                    'adminDeploymentPreset.modelDef.HealthCheckMaxRetries',
+                  )}
+                >
+                  {svc.healthCheck.maxRetries}
+                </MetadataListItem>
+              )}
+              {svc.healthCheck.maxWaitTime != null && (
+                <MetadataListItem
+                  label={t(
+                    'adminDeploymentPreset.modelDef.HealthCheckMaxWaitTime',
+                  )}
+                >
+                  {svc.healthCheck.maxWaitTime}
+                </MetadataListItem>
+              )}
+              {svc.healthCheck.expectedStatusCode != null && (
+                <MetadataListItem
+                  label={t(
+                    'adminDeploymentPreset.modelDef.HealthCheckExpectedStatus',
+                  )}
+                >
+                  {svc.healthCheck.expectedStatusCode}
+                </MetadataListItem>
+              )}
+              {svc.healthCheck.initialDelay != null && (
+                <MetadataListItem
+                  label={t(
+                    'adminDeploymentPreset.modelDef.HealthCheckInitialDelay',
+                  )}
+                >
+                  {svc.healthCheck.initialDelay}
+                </MetadataListItem>
+              )}
+            </>
+          )}
+          {(svc?.preStartActions?.length ?? 0) > 0 && (
+            <MetadataListItem label={t('modelService.PreStartActions')}>
+              <BAIFlex direction="column" align="start" gap="xxs">
+                {svc?.preStartActions?.filter(Boolean).map((a, ai) => (
+                  <Code key={ai} style={{ display: 'block' }}>
+                    {a?.action}: {a?.args || '{}'}
+                  </Code>
+                ))}
+              </BAIFlex>
+            </MetadataListItem>
+          )}
           <MetadataListItem label={t('adminDeploymentPreset.Image')}>
             {imageReference ? (
               <BAIText code copyable style={{ wordBreak: 'break-all' }}>
@@ -440,16 +409,11 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             )}
           </MetadataListItem>
           {/* Model Definition — flat rows like every other field here,
-              rather than a separate card titled by the model name (FR-3481).
-              Legacy managers additionally show Service
-              Configuration/Health Check/Pre-Start Actions here (mirroring
-              the input form's nesting), since those fields can only be
-              submitted alongside a real name/modelPath pre-BA-7210. */}
+              rather than a separate card titled by the model name (FR-3481). */}
           {values.modelDefinition?.enabled &&
             (() => {
               const m = values.modelDefinition.models?.[0];
               if (!m) return null;
-              const svc = m.service;
               return (
                 <>
                   <MetadataListItem
@@ -464,11 +428,6 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                       {m.modelPath || '-'}
                     </Code>
                   </MetadataListItem>
-                  {!supportsNullableModelDefinition &&
-                    renderServiceConfigSummaryFields(
-                      svc,
-                      readsVfolderConfigFiles,
-                    )}
                   {m.metadata?.title && (
                     <MetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Title')}

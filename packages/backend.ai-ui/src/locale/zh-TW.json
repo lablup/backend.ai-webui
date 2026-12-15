@@ -1435,7 +1435,6 @@
     "Rank": "排名",
     "RankTooltip": "同一 runtime 的參數間的顯示順序，值越小排越前。",
     "Required": "必填",
-    "RuntimeVariantId": "執行環境變體 ID",
     "RuntimeVariantWithID": "執行環境變體 (ID)",
     "UIType": "UI 類型",
     "UITypeCheckbox": "核取方塊",

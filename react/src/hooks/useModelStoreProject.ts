@@ -2,27 +2,26 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient, useCurrentDomainValue } from '.';
+import { useSuspendedBackendaiClient } from '.';
 import { useModelStoreProjectQuery } from '../__generated__/useModelStoreProjectQuery.graphql';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
  * Returns the id and name of the caller's active MODEL_STORE project, or nulls
- * when the domain has none. Assumes one model store per domain (ADR 0006 pair:
- * 26.9.0a1+ reads the caller's memberships, older managers read the domain).
+ * when the caller has none. Assumes one model store per domain; reads the
+ * caller's project memberships.
  */
 export const useModelStoreProject = () => {
   const baiClient = useSuspendedBackendaiClient();
-  const domainName = useCurrentDomainValue();
   const userId: string = baiClient.user_uuid;
 
   const data = useLazyLoadQuery<useModelStoreProjectQuery>(
     graphql`
-      query useModelStoreProjectQuery($userId: UUID!, $domainName: String!) {
+      query useModelStoreProjectQuery($userId: UUID!) {
         scopedProjectsV2(
           scope: { user: [{ value: $userId }] }
           filter: { type: { equals: MODEL_STORE }, isActive: true }
-        ) @since(version: "26.9.0a1") @catch(to: RESULT) {
+        ) @catch(to: RESULT) {
           edges {
             node {
               id
@@ -33,24 +32,9 @@ export const useModelStoreProject = () => {
             }
           }
         }
-        domainV2(domainName: $domainName)
-          @deprecatedSince(version: "26.9.0a1")
-          @catch(to: RESULT) {
-          projects(filter: { type: { equals: MODEL_STORE }, isActive: true }) {
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
-                  name
-                }
-              }
-            }
-          }
-        }
       }
     `,
-    { userId, domainName },
+    { userId },
     {
       fetchPolicy: 'store-or-network',
     },
@@ -59,11 +43,7 @@ export const useModelStoreProject = () => {
   const modelStoreProject =
     (data.scopedProjectsV2?.ok === true
       ? data.scopedProjectsV2.value?.edges?.[0]?.node
-      : null) ??
-    (data.domainV2?.ok === true
-      ? data.domainV2.value?.projects?.edges?.[0]?.node
-      : null) ??
-    null;
+      : null) ?? null;
 
   return {
     id: modelStoreProject?.entityId ?? null,

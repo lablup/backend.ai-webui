@@ -1435,7 +1435,6 @@
     "Rank": "Rang",
     "RankTooltip": "Ordre d'affichage parmi les paramètres du même runtime. Les valeurs les plus basses s'affichent en premier.",
     "Required": "Obligatoire",
-    "RuntimeVariantId": "ID de la variante d'exécution",
     "RuntimeVariantWithID": "Variante d'exécution (ID)",
     "UIType": "Type d'interface",
     "UITypeCheckbox": "Case à cocher",

@@ -1435,7 +1435,6 @@
     "Rank": "อันดับ",
     "RankTooltip": "ลำดับการแสดงผลระหว่างพารามิเตอร์ของ runtime เดียวกัน ค่าที่น้อยกว่าจะแสดงก่อน",
     "Required": "จำเป็น",
-    "RuntimeVariantId": "รหัสตัวแปรรันไทม์",
     "RuntimeVariantWithID": "ตัวแปรรันไทม์ (ID)",
     "UIType": "ประเภท UI",
     "UITypeCheckbox": "ช่องทำเครื่องหมาย",
