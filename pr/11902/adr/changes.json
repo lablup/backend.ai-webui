@@ -1,0 +1,27 @@
+{
+  "base": "feat/gh-11873-form-rule-validation",
+  "head": "fix/gh-11884-announce-code-editor-issues",
+  "baseSha": "7acece3ae5fa746c183282402bd71695ba51766e",
+  "headSha": "d64e0b4b168c889cfcb27761ba6cdd9e8b277b16",
+  "adrs": [
+    {
+      "id": "0050",
+      "status": "modified",
+      "title": "Astryx CodeEditor as the only code editor",
+      "files": {
+        "en": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
