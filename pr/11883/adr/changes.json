@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-11879-block-unsupported-manager",
-  "baseSha": "b6a2531ba02fe75f1badea1edbccabd102f3838c",
-  "headSha": "9483dd4ede5f60a8376e5fe682e983741da878dc",
+  "baseSha": "58fa6bb884702647447ba7478193b97a9094bc39",
+  "headSha": "08b65650bcc99d749dc5edc10e1b712a6707570e",
   "adrs": [
     {
       "id": "0010",
@@ -50,16 +50,16 @@
       }
     },
     {
-      "id": "0050",
+      "id": "0051",
       "status": "added",
       "title": "Sign-in block on an unsupported manager version",
       "files": {
         "en": {
-          "path": "adr/0050-sign-in-block-on-an-unsupported-manager-version.md",
+          "path": "adr/0051-sign-in-block-on-an-unsupported-manager-version.md",
           "status": "added"
         },
         "ko": {
-          "path": "adr/0050-sign-in-block-on-an-unsupported-manager-version.ko.md",
+          "path": "adr/0051-sign-in-block-on-an-unsupported-manager-version.ko.md",
           "status": "added"
         }
       }

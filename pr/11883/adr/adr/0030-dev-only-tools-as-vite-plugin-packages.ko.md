@@ -1,5 +1,7 @@
 # 0030 — Dev-only tools as Vite plugin packages
 
+> 1절의 dependency 목록과 6절 전체는 [ADR 0050](0050-astryx-codeeditor-as-the-only-code-editor.ko.md)이 대신한다. panel의 editor는 `@lablup/ui-common/lab`의 Astryx `CodeEditor`이고, package는 `graphql-language-service`와 `monaco-editor` 대신 `@lablup/ui-common`을 선언하며, Monaco runtime을 load하지 않는다. 이 문서의 다른 곳에 있는 Monaco 서술은 그 변경 이전의 상태다. 나머지 결정은 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
