@@ -4,7 +4,7 @@
 >
 > [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.ko.md)가 `scoped*` field로 바꾼 화면은 그 floor와 상관없이 26.9.0a4 이상 매니저를 요구한다.
 >
-> Consequences의 **No login floor**는 floor line보다 낮은 매니저에 한해 [ADR 0051](0051-sign-in-block-on-an-unsupported-manager-version.ko.md)이 대신한다. `connectViaGQL`이 그런 매니저의 로그인을 멈춘다. 지원하는 line의 오래된 patch를 쓰는 매니저는 여전히 로그인된다.
+> Consequences의 **No login floor**는 floor line보다 낮은 매니저에 한해 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)이 대신한다. `connectViaGQL`이 그런 매니저의 로그인을 멈춘다. 지원하는 line의 오래된 patch를 쓰는 매니저는 여전히 로그인된다.
 
 ## Summary
 
