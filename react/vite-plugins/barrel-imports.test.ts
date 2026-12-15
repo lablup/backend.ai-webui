@@ -204,4 +204,19 @@ describe('createBarrelRewriter', () => {
     expect(rewriter.invalidate(grid)).toBe(true);
     expect(rewriter.invalidate(join(root, 'never-read.ts'))).toBe(false);
   });
+
+  it('treats a module saved with a syntax error as unchanged', () => {
+    const { root, rewriter } = packageWith(SOURCES);
+    rewriter.rewrite("import { Row } from 'ui';", '/app/src/Page.tsx');
+    const grid = join(root, 'components/Grid.tsx');
+
+    writeFileSync(grid, 'export const Row = {');
+    expect(rewriter.invalidate(grid)).toBe(false);
+
+    writeFileSync(grid, SOURCES['components/Grid.tsx']);
+    expect(rewriter.invalidate(grid)).toBe(false);
+    expect(
+      rewriter.rewrite("import { Row } from 'ui';", '/app/src/Page.tsx'),
+    ).toContain(JSON.stringify(grid));
+  });
 });

@@ -16,6 +16,10 @@ interface ExportTable {
 
 const CANDIDATES = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
 const BARREL_FILE = /\/index\.tsx?$/;
+const EXPORTING_FILE = /\.tsx?$/;
+const NEVER_EXPORTED =
+  /\/__generated__\/|\.(?:test|spec|stories|doc)\.tsx?$|\.d\.ts$/;
+const RESET_DELAY_MS = 100;
 
 const nameOf = (node: { name?: string; value?: string }) =>
   (node.name ?? node.value) as string;
@@ -57,14 +61,13 @@ export function createBarrelRewriter(options: BarrelOptions) {
     const cached = tables.get(file);
     if (cached) return cached;
     const table: ExportTable = { names: new Map(), stars: [], sideEffects: [] };
-    let source: string;
+    let program;
     try {
-      source = readFileSync(file, 'utf-8');
+      program = parseAst(readFileSync(file, 'utf-8'), { lang: langOf(file) });
     } catch {
       return table;
     }
     tables.set(file, table);
-    const program = parseAst(source, { lang: langOf(file) });
     for (const node of program.body as any[]) {
       if (node.type === 'ImportDeclaration') {
         if (node.specifiers.length === 0 && node.source.value.startsWith('.'))
@@ -160,7 +163,12 @@ export function createBarrelRewriter(options: BarrelOptions) {
       tables.delete(file);
       files.clear();
       targets.clear();
-      return signatureOf(before) !== signatureOf(tableOf(file));
+      const after = tableOf(file);
+      if (!tables.has(file)) {
+        tables.set(file, before);
+        return false;
+      }
+      return signatureOf(before) !== signatureOf(after);
     },
 
     reset() {
@@ -260,11 +268,22 @@ export function barrelImports(packageName: string): Plugin {
       rewriter = createBarrelRewriter({ packageName, entry });
     },
     configureServer(server) {
-      const resetOnMove = (file: string) => {
-        if (!rewriter || !normalizePath(file).startsWith(packageRoot)) return;
-        rewriter.reset();
-        server.moduleGraph.invalidateAll();
-        server.ws.send({ type: 'full-reload' });
+      let pending: ReturnType<typeof setTimeout> | undefined;
+      const resetOnMove = (path: string) => {
+        const file = normalizePath(path);
+        if (
+          !rewriter ||
+          !file.startsWith(packageRoot) ||
+          !EXPORTING_FILE.test(file) ||
+          NEVER_EXPORTED.test(file)
+        )
+          return;
+        clearTimeout(pending);
+        pending = setTimeout(() => {
+          rewriter?.reset();
+          server.moduleGraph.invalidateAll();
+          server.ws.send({ type: 'full-reload' });
+        }, RESET_DELAY_MS);
       };
       server.watcher.on('add', resetOnMove);
       server.watcher.on('unlink', resetOnMove);
