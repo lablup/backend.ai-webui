@@ -18,12 +18,12 @@ export const docs = {
   ],
   usage: {
     description:
-      'The code editor and read-only code viewer of Backend.AI (ADR 0050). It renders the Astryx CodeEditor from `@lablup/ui-common/lab` and adds what the primitive lacks: its own undo and redo history (CodeEditor writes Tab, Enter and auto-closed brackets to the DOM, which the browser undo stack does not record), Enter that keeps the indentation, typing over a closing bracket or quote, IME-safe keys, a first Escape that stays in the editor, tokenizers for the languages Astryx ships only as values (TOML, GraphQL, Dockerfile, …), and the border colour of the surrounding Form.Item status. It is read-only unless `editable` is set.',
+      'The code editor and read-only code viewer of Backend.AI (ADR 0050). It renders the Astryx CodeEditor from `@lablup/ui-common/lab` and adds what the primitive lacks: its own undo and redo history (CodeEditor writes Tab, Enter and auto-closed brackets to the DOM, which the browser undo stack does not record), Enter that keeps the indentation, typing over a closing bracket or quote, IME-safe keys, a first Escape that stays in the editor, and tokenizers for the languages Astryx ships only as values (TOML, GraphQL, Dockerfile, …). It is read-only unless `editable` is set. Every other CodeEditor prop passes through, including the required `label`, the accessible name of the editor.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Make it the control of a `Form.Item` and validate the text with a `validator` rule of that item; the editor border then shows the item status.',
+          'Make it the control of a `Form.Item` and validate the text with a `validator` rule of that item. It does not show the item status: show the issues outside the editor (ADR 0050, section 3).',
       },
       {
         guidance: true,
@@ -38,12 +38,6 @@ export const docs = {
     ],
   },
   props: [
-    {
-      name: 'label',
-      type: 'string',
-      required: true,
-      description: 'The accessible name of the editor.',
-    },
     {
       name: 'value',
       type: 'string',
