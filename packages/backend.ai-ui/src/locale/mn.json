@@ -1435,7 +1435,6 @@
     "Rank": "Зэрэглэл",
     "RankTooltip": "Ижил runtime-ийн параметрүүдийн дэлгэцийн дараалал. Бага утга эхэлж харагдана.",
     "Required": "Шаардлагатай",
-    "RuntimeVariantId": "Ажиллах орчны ID",
     "RuntimeVariantWithID": "Ажиллах орчин (ID)",
     "UIType": "UI төрөл",
     "UITypeCheckbox": "Чекбокс",

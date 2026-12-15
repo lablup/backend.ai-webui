@@ -1908,7 +1908,6 @@
         "modelService.SglangTpSize",
         "modelService.Shell",
         "modelService.ShellTooltip",
-        "modelService.StartCommand",
         "modelService.StartCommandHelperShell",
         "modelService.StartCommandTooltip",
         "modelService.VllmExtraArgs",

@@ -11,10 +11,7 @@ import {
   createDeploymentShell,
   escapeForRegExp,
 } from '../../utils/deployment-fixtures';
-import {
-  skipUnlessLabelableEntityType,
-  skipUnlessManagerVersion,
-} from '../../utils/feature-gate-util';
+import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
 import {
   loginAsAdmin,
   navigateTo,
@@ -165,11 +162,6 @@ test.describe(
             'true',
           );
         });
-        await skipUnlessManagerVersion(
-          page,
-          '26.10.0a1',
-          'The Paused tab needs ReplicaState.replicaCount, manager >= 26.10.0 (#10662)',
-        );
         // Arrange: a deployment whose Desired Replicas is set to 0.
         await navigateTo(page, 'deployments');
         await createDeploymentShell(page, deploymentName);

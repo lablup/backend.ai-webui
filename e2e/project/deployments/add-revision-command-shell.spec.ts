@@ -35,7 +35,6 @@ import {
   createDeploymentAndOpenPage,
   disableAutoApply,
   fillManualImageName,
-  installDeploymentFlagOverride,
   openAddRevisionAdvanced,
   selectRuntimeVariant,
   selectAvailableResourcePreset,
@@ -96,7 +95,6 @@ async function setupCommandScenario(
   await modifyConfigToml(page, request, {
     general: { allowManualImageNameForSession: true },
   });
-  await installDeploymentFlagOverride(page);
   await loginAsAdmin(page, request);
 
   // Seed a deterministic model folder before touching the modal. Provisioning

@@ -1435,7 +1435,6 @@
     "Rank": "순위",
     "RankTooltip": "같은 런타임의 파라미터 간 표시 순서입니다. 값이 낮을수록 먼저 표시됩니다.",
     "Required": "필수",
-    "RuntimeVariantId": "런타임 ID",
     "RuntimeVariantWithID": "런타임 (ID)",
     "UIType": "UI 유형",
     "UITypeCheckbox": "체크박스",

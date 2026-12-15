@@ -1435,7 +1435,6 @@
     "Rank": "Kedudukan",
     "RankTooltip": "Susunan paparan antara parameter bagi runtime yang sama. Nilai yang lebih rendah dipaparkan dahulu.",
     "Required": "Diperlukan",
-    "RuntimeVariantId": "ID Varian Masa Jalan",
     "RuntimeVariantWithID": "Varian Masa Jalan (ID)",
     "UIType": "Jenis UI",
     "UITypeCheckbox": "Kotak Semak",

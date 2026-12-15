@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a36867902fa02327ea974e0968d6af53>>
+ * @generated SignedSource<<0117cff10a2dd3b40b209131d6db0f4d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,23 +11,9 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type useModelStoreProjectQuery$variables = {
-  domainName: string;
   userId: string;
 };
 export type useModelStoreProjectQuery$data = {
-  readonly domainV2: Result<{
-    readonly projects: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly basicInfo: {
-            readonly name: string;
-          };
-          readonly entityId: string;
-          readonly id: string;
-        };
-      }>;
-    } | null | undefined;
-  } | null | undefined, unknown>;
   readonly scopedProjectsV2: Result<{
     readonly edges: ReadonlyArray<{
       readonly node: {
@@ -46,87 +32,26 @@ export type useModelStoreProjectQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "domainName"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "userId"
-},
-v2 = {
-  "kind": "Literal",
-  "name": "filter",
-  "value": {
-    "isActive": true,
-    "type": {
-      "equals": "MODEL_STORE"
-    }
-  }
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v4 = [
+var v0 = [
   {
-    "alias": null,
-    "args": null,
-    "concreteType": "ProjectV2Edge",
-    "kind": "LinkedField",
-    "name": "edges",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ProjectV2",
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          (v3/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ProjectBasicInfo",
-            "kind": "LinkedField",
-            "name": "basicInfo",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "userId"
   }
 ],
-v5 = {
+v1 = {
   "alias": null,
   "args": [
-    (v2/*: any*/),
+    {
+      "kind": "Literal",
+      "name": "filter",
+      "value": {
+        "isActive": true,
+        "type": {
+          "equals": "MODEL_STORE"
+        }
+      }
+    },
     {
       "fields": [
         {
@@ -155,57 +80,74 @@ v5 = {
   "kind": "LinkedField",
   "name": "scopedProjectsV2",
   "plural": false,
-  "selections": (v4/*: any*/),
-  "storageKey": null
-},
-v6 = [
-  {
-    "kind": "Variable",
-    "name": "domainName",
-    "variableName": "domainName"
-  }
-],
-v7 = {
-  "alias": null,
-  "args": [
-    (v2/*: any*/)
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ProjectV2Edge",
+      "kind": "LinkedField",
+      "name": "edges",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ProjectV2",
+          "kind": "LinkedField",
+          "name": "node",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "id",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "entityId",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ProjectBasicInfo",
+              "kind": "LinkedField",
+              "name": "basicInfo",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "name",
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
   ],
-  "concreteType": "ProjectV2Connection",
-  "kind": "LinkedField",
-  "name": "projects",
-  "plural": false,
-  "selections": (v4/*: any*/),
-  "storageKey": "projects(filter:{\"isActive\":true,\"type\":{\"equals\":\"MODEL_STORE\"}})"
+  "storageKey": null
 };
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "useModelStoreProjectQuery",
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v5/*: any*/),
-        "to": "RESULT"
-      },
-      {
-        "kind": "CatchField",
-        "field": {
-          "alias": null,
-          "args": (v6/*: any*/),
-          "concreteType": "DomainV2",
-          "kind": "LinkedField",
-          "name": "domainV2",
-          "plural": false,
-          "selections": [
-            (v7/*: any*/)
-          ],
-          "storageKey": null
-        },
+        "field": (v1/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -214,40 +156,24 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "useModelStoreProjectQuery",
     "selections": [
-      (v5/*: any*/),
-      {
-        "alias": null,
-        "args": (v6/*: any*/),
-        "concreteType": "DomainV2",
-        "kind": "LinkedField",
-        "name": "domainV2",
-        "plural": false,
-        "selections": [
-          (v7/*: any*/),
-          (v3/*: any*/)
-        ],
-        "storageKey": null
-      }
+      (v1/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "10c95ab49b74d86bea9b339edf0aede0",
+    "cacheID": "c11a72be58714bb52679c9549d9d3b0a",
     "id": null,
     "metadata": {},
     "name": "useModelStoreProjectQuery",
     "operationKind": "query",
-    "text": "query useModelStoreProjectQuery(\n  $userId: UUID!\n  $domainName: String!\n) {\n  scopedProjectsV2(scope: {user: [{value: $userId}]}, filter: {type: {equals: MODEL_STORE}, isActive: true}) @since(version: \"26.9.0a1\") {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n  domainV2(domainName: $domainName) @deprecatedSince(version: \"26.9.0a1\") {\n    projects(filter: {type: {equals: MODEL_STORE}, isActive: true}) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query useModelStoreProjectQuery(\n  $userId: UUID!\n) {\n  scopedProjectsV2(scope: {user: [{value: $userId}]}, filter: {type: {equals: MODEL_STORE}, isActive: true}) {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "53378a415725b39954098e3ca5244c7b";
+(node as any).hash = "22dec10e8f35376f0ec491119aa4d62b";
 
 export default node;

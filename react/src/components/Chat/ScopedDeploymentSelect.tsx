@@ -6,7 +6,6 @@ import {
   ScopedDeploymentSelectQuery,
   type DeploymentSearchScope,
 } from '../../__generated__/ScopedDeploymentSelectQuery.graphql';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import DeploymentSelect, {
   type DeploymentListSelectProps,
 } from './DeploymentSelect';
@@ -32,7 +31,6 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
   ...props
 }) => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
   const [open, setOpen] = useState(false);
   const deferredOpen = useDeferredValue(open);
   const [searchStr, setSearchStr] = useState<string>('');
@@ -41,19 +39,16 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
   const sharedFilter = deferredSearchStr
     ? { name: { iContains: deferredSearchStr } }
     : undefined;
-  // A RUNNING, traffic-active replica on manager 26.8.0+, not terminated before.
-  const filter: ScopedDeploymentSelectQuery['variables']['filter'] =
-    baiClient.isManagerVersionCompatibleWith('26.8.0')
-      ? {
-          ...sharedFilter,
-          replicas: {
-            some: {
-              status: { equals: 'RUNNING' },
-              trafficStatus: { equals: 'ACTIVE' },
-            },
-          },
-        }
-      : { ...sharedFilter, status: { notIn: ['STOPPING', 'STOPPED'] } };
+  // A RUNNING, traffic-active replica.
+  const filter: ScopedDeploymentSelectQuery['variables']['filter'] = {
+    ...sharedFilter,
+    replicas: {
+      some: {
+        status: { equals: 'RUNNING' },
+        trafficStatus: { equals: 'ACTIVE' },
+      },
+    },
+  };
 
   const {
     paginationData,

@@ -8,7 +8,7 @@ import type {
   SessionV2OrderBy,
   SessionV2Status,
 } from '../__generated__/AgentSessionsQuery.graphql';
-import { getSessionV2StatusBuckets } from '../helper/sessionStatusBuckets';
+import { SESSION_V2_STATUS_BUCKETS } from '../helper/sessionStatusBuckets';
 import { useSuspendedBackendaiClient } from '../hooks';
 import AgentActionButtons from './AgentNodeItems/AgentActionButtons';
 import AgentComputePlugins from './AgentNodeItems/AgentComputePlugins';
@@ -54,9 +54,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
   const { md } = useBAIBreakpoint();
   const { token } = useTheme();
   const baiClient = useSuspendedBackendaiClient();
-  const statusBuckets = getSessionV2StatusBuckets(
-    baiClient.isManagerVersionCompatibleWith('26.8.0'),
-  );
+  const statusBuckets = SESSION_V2_STATUS_BUCKETS;
 
   const [activeTabKey, setActiveTabKey] = useState<TabKey>('resources');
 
