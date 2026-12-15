@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-15T01:37:37.583Z",
+  "generatedAt": "2026-12-15T04:11:31.800Z",
   "languages": [
     "en",
     "ja",
@@ -13,11 +13,11 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 2,
+        "changes": 9,
         "added": 0,
-        "modified": 2,
+        "modified": 9,
         "removed": 0,
-        "images": 0,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -30,14 +30,21 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/en/chat/chat.md",
           "counts": {
             "added": 0,
-            "modified": 2,
+            "modified": 9,
             "removed": 0,
-            "images": 0,
-            "total": 2
+            "images": 7,
+            "total": 9
           },
           "fingerprints": [
+            "75b57fccc5bd",
+            "bf216eb8a3ce",
+            "9eb9b1e4ecb7",
+            "c8524c023496",
             "79b95b1371ee",
-            "da386ccf9c01"
+            "07f5958fc9d2",
+            "b61bc1065066",
+            "da386ccf9c01",
+            "3a03fd288ca0"
           ]
         }
       ]
@@ -45,11 +52,11 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 2,
+        "changes": 9,
         "added": 0,
-        "modified": 2,
+        "modified": 9,
         "removed": 0,
-        "images": 0,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -62,14 +69,21 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/chat/chat.md",
           "counts": {
             "added": 0,
-            "modified": 2,
+            "modified": 9,
             "removed": 0,
-            "images": 0,
-            "total": 2
+            "images": 7,
+            "total": 9
           },
           "fingerprints": [
+            "5dc360004283",
+            "f97a4c6eb651",
+            "fee2dc0a7d11",
+            "705f8295361a",
             "6dbc0e6b5583",
-            "9ab57019fc8a"
+            "65218cd01870",
+            "950e3c128568",
+            "9ab57019fc8a",
+            "afeb7808d615"
           ]
         }
       ]
@@ -77,11 +91,11 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 2,
+        "changes": 9,
         "added": 0,
-        "modified": 2,
+        "modified": 9,
         "removed": 0,
-        "images": 0,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -94,14 +108,21 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/chat/chat.md",
           "counts": {
             "added": 0,
-            "modified": 2,
+            "modified": 9,
             "removed": 0,
-            "images": 0,
-            "total": 2
+            "images": 7,
+            "total": 9
           },
           "fingerprints": [
+            "7993a8b8afa9",
+            "5ed5eb154011",
+            "663d0ac686df",
+            "8f71cb444d34",
             "1ad57fc5178f",
-            "8508415c558e"
+            "9890b8bf0b94",
+            "c0e974cccffc",
+            "8508415c558e",
+            "fb4b0894d90a"
           ]
         }
       ]
@@ -109,11 +130,11 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 2,
+        "changes": 9,
         "added": 0,
-        "modified": 2,
+        "modified": 9,
         "removed": 0,
-        "images": 0,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -126,14 +147,21 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/th/chat/chat.md",
           "counts": {
             "added": 0,
-            "modified": 2,
+            "modified": 9,
             "removed": 0,
-            "images": 0,
-            "total": 2
+            "images": 7,
+            "total": 9
           },
           "fingerprints": [
+            "95e3da9386c2",
+            "c7a0239cef6a",
+            "b39147485d1c",
+            "9a1c083eab75",
             "fc55c23ec025",
-            "49a5744fcc9b"
+            "24fc6c97b15d",
+            "e67c3d7464f2",
+            "49a5744fcc9b",
+            "5ffa96eb4afa"
           ]
         }
       ]
