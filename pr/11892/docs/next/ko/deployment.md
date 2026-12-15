@@ -172,7 +172,9 @@ chmod +x /setup.sh; vllm serve /models
 관리자는 개별 파라미터를 필수로 지정할 수 있습니다. 필수 파라미터는 섹션에 자동으로 추가되며, 값을 입력하지 않으면 리비전을 생성할 수 없습니다.
 :::
 
-<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
+![](images/service_launcher_runtime_params_vllm.webp)
+
+![](images/service_launcher_runtime_params_sglang.webp)
 
 **헬스 체크 활성화**
 
@@ -476,7 +478,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 **기본 정보** 카드 헤더에는 **수정** 버튼과 **더보기** 메뉴가 있습니다. **수정** 버튼을 클릭하면 [배포 생성 모달](#create-deployment)에서 설명한 **배포 수정** 모달이 열립니다. 더보기 메뉴에는 **배포 삭제**가 있습니다.
 
-![=161px](images/endpoint_detail_more_menu.webp)
+![=160px](images/endpoint_detail_more_menu.webp)
 
 <a id="scheduling-history"></a>
 
@@ -568,7 +570,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 두 리비전의 차이를 확인하려면 체크박스로 두 행을 선택하고 **비교** 를 클릭하거나, 행의 더보기 메뉴에서 **현재 리비전과 비교** 를 선택합니다. **리비전 비교** 드로어는 두 리비전 간에 다른 설정을 영역별로 묶어 보여줍니다. **변경 없는 항목 표시** 를 켜면 모든 설정이 표시되고, **#N 적용** 은 현재 리비전과 비교한 리비전을 적용합니다.
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](images/revision_compare_drawer.webp)
 
 - 초록색 **현재** 태그는 현재 활성 리비전을 표시합니다.
 - 노란색 **적용 중** 태그(로딩 스피너 포함)는 적용 중인 리비전을 표시합니다.

@@ -176,7 +176,9 @@ Administrators can mark individual parameters as required. A required parameter 
 
 The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runtime Parameters section and work exactly as described in [Health check and pre-start actions](#health-check-and-pre-start-actions) — they are shown for `vLLM` and `SGLang` just as they are for the `Custom` variant.
 
-<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
+![](images/service_launcher_runtime_params_vllm.webp)
+
+![](images/service_launcher_runtime_params_sglang.webp)
 
 In addition to runtime parameters, the `vLLM` and `SGLang` runtime variants pre-populate specific environment variables in the **Environments** section:
 
@@ -493,7 +495,7 @@ The model folder, resources, image, and environment variables of the running rev
 
 The **Basic Information** card's header exposes an **Edit** button alongside a **More** menu. The **Edit** button opens the **Edit Deployment** modal described in [Create deployment modal](#create-deployment). The More menu contains **Delete Deployment**.
 
-![=195px](images/endpoint_detail_more_menu.webp)
+![=196px](images/endpoint_detail_more_menu.webp)
 
 <a id="scheduling-history"></a>
 
@@ -586,7 +588,7 @@ Each row has an **Apply** button and a **More** menu.
 
 To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](images/revision_compare_drawer.webp)
 
 - A green **Current** tag marks the revision that is currently active.
 - A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.

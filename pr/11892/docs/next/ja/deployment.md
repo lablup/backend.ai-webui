@@ -176,7 +176,9 @@ chmod +x /setup.sh; vllm serve /models
 
 **ヘルスチェックを有効化** と **起動前アクション** のフィールドはランタイムパラメータセクションの下にあり、[ヘルスチェックと起動前アクション](#health-check-and-pre-start-actions) で説明したとおりに動作します。`Custom` バリアントと同様に、`vLLM` や `SGLang` でも表示されます。
 
-<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
+![](images/service_launcher_runtime_params_vllm.webp)
+
+![](images/service_launcher_runtime_params_sglang.webp)
 
 `vLLM` および `SGLang` ランタイムバリアントは、**環境** セクションに次の環境変数を事前入力します。
 
@@ -575,7 +577,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 2 つの Revision の差分を確認するには、チェックボックスで 2 行を選択して **比較** をクリックするか、行のその他メニューから **現在のリビジョンと比較** を選択します。**リビジョンの比較** ドロワーには、2 つの Revision 間で異なる設定が領域ごとにまとめて表示されます。**変更なしを表示** を有効にするとすべての設定が表示され、**#N を適用** は現在の Revision と比較している Revision を適用します。
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](images/revision_compare_drawer.webp)
 
 - 緑色の **現在** タグは、現在アクティブな Revision を示します。
 - 黄色の **デプロイ中** タグ（ローディングスピナー付き）は、デプロイ中の Revision を示します。
