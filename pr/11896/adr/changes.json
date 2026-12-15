@@ -1,8 +1,8 @@
 {
   "base": "feat/gh-11873-form-rule-validation",
   "head": "refactor/gh-11890-move-bai-code-editor-to-bui",
-  "baseSha": "5fcf7fb6a685e6d330e28bc45f23abb5a15d68d9",
-  "headSha": "3d473bf0f40f262594ccb0424628b3cfe5cd4c58",
+  "baseSha": "7acece3ae5fa746c183282402bd71695ba51766e",
+  "headSha": "46627b97910bdbccba884865673bd104112683c8",
   "adrs": [
     {
       "id": "0050",
@@ -21,7 +21,7 @@
     }
   ],
   "architecture": {
-    "en": "unchanged",
-    "ko": "unchanged"
+    "en": "modified",
+    "ko": "modified"
   }
 }

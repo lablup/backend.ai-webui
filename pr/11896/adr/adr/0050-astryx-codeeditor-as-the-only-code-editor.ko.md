@@ -3,7 +3,7 @@
 ## Summary
 
 - `react/`와 `packages/backend.ai-graphql-devtools`의 모든 code editor는 Astryx `CodeEditor`(`@lablup/ui-common/lab`)를 렌더링한다. `monaco-editor`와 `@monaco-editor/react`는 더 이상 workspace의 dependency가 아니다.
-- 검증은 Form rule로 코드에서 실행한다. 입력이 멈췄을 때와 사용자가 제출할 때 실행한다. issue는 editor 안의 오류 표시가 아니라 editor 아래에 보여준다.
+- 검증은 Form rule로 코드에서 실행한다. 입력이 멈췄을 때와 사용자가 제출할 때 실행한다. issue는 editor 안의 오류 표시가 아니라 editor 위의 alert로 보여준다.
 - ADR 0030의 1절과 6절이 바뀐다. devtools package는 `@lablup/ui-common`에 의존하고 Monaco runtime을 더 이상 load하지 않는다.
 
 ## Context
@@ -18,7 +18,7 @@
 flowchart LR
     callSites["react/의 editor call site"] -->|"value, onChange, language"| wrapper["BAICodeEditor"]
     wrapper -->|"value, tokenizer, isReadOnly"| editor["@lablup/ui-common/lab의 CodeEditor"]
-    wrapper -->|"language 이름"| languages["helper/codeLanguage.ts"]
+    wrapper -->|"language 이름"| languages["backend.ai-ui helper/codeLanguage.ts"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
     callSites -->|"입력이 멈췄을 때와 제출 시점의 text"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue 목록"| callSites
@@ -33,10 +33,10 @@ flowchart LR
 - **Undo history**: `BAICodeEditor`는 undo와 redo history를 직접 보관하고 Cmd/Ctrl+Z를 직접 처리한다. `CodeEditor`는 Tab, Enter, bracket auto-close를 DOM에 직접 쓰는데, browser의 undo stack은 그 쓰기를 기록하지 않는다. history의 한 단계는 문서 사본이 아니라 지워진 text와 들어간 text를 보관한다. component가 만들지 않은 `value`가 들어오면 history를 새로 시작한다.
 - **Final newline**: browser는 text를 끝내는 newline에 별도의 line을 주지 않는다. 그래서 편집 가능한 `BAICodeEditor`는 `value`보다 newline 하나를 더 보여 준다. 이 newline은 표시용이다. `onChange`와 undo history에는 들어가지 않는다.
 - **Key handling**: `BAICodeEditor`는 key 네 가지를 `CodeEditor`보다 먼저 처리한다. Enter는 line을 나누고 그 line의 들여쓰기를 이어 가며, 닫는 bracket이나 quote를 입력하면 이미 있는 문자 위로 caret을 옮기며, IME 조합 중에 누른 key는 browser에 맡기고, 첫 Escape는 editor 안에 머물러서 Escape 다음 Tab으로 둘러싼 modal을 닫지 않고 editor를 벗어날 수 있다.
-- **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이다. `value`와 `onChange`를 item에서 받고, 테두리는 item의 error 또는 warning 상태의 색을 띤다.
-- **Style overrides**: `BAICodeEditor.css`는 prop으로 표현할 수 없는 override를 담는다. text box가 고정 높이를 채우는 것, `lineWrapping`이 긴 줄을 줄바꿈하는 것, `CodeEditor`가 표시용 newline에 붙이는 line number를 숨기는 것, 테두리가 item의 상태를 보여주는 것, `bai-code-editor-form`으로 표시한 form이 issue가 차지하고 남은 높이를 editor에 주는 것(3절)이다. compile된 StyleX가 layer 밖에 있으므로 이 rule들도 layer 밖에 둔다.
+- **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이고, `value`와 `onChange`를 item에서 받는다. item의 상태는 보여주지 않는다. issue는 3절의 alert에 나타난다.
+- **Style overrides**: `BAICodeEditor.css`는 prop으로 표현할 수 없는 override 세 가지를 담는다. text box가 고정 높이를 채우는 것, `lineWrapping`이 긴 줄을 줄바꿈하는 것, `CodeEditor`가 표시용 newline에 붙이는 line number를 숨기는 것이다. compile된 StyleX가 layer 밖에 있으므로 이 rule들도 layer 밖에 둔다.
 
-### 2. language는 이름이고, `helper/codeLanguage.ts`가 해석한다
+### 2. language는 이름이고, `packages/backend.ai-ui/src/helper/codeLanguage.ts`가 해석한다
 
 - **Built-in languages**: `json`, `yaml`, `markdown`, `sh`, `python` 같은 이름은 `CodeEditor`가 직접 해석한다.
 - **Language values**: `codeTokenizerFor`는 TOML, GraphQL, Dockerfile, Java, Lua, Ruby, PowerShell의 tokenizer를 돌려준다. Astryx는 이 language들을 `@lablup/ui-common/CodeBlock/languages` 아래의 값으로 제공한다.
@@ -50,7 +50,7 @@ flowchart LR
 - **Submit**: 제출은 hook의 `validateNow`를 호출한다. `validateNow`는 rule이 기다리지 않는 `validateFields()`다. 검사하는 동안 text가 바뀐 제출은 진행하지 않는다.
 - **Text set in code**: text를 바꿔 넣는 modal(import한 file, 변환한 문서)은 `setFieldsValue`를 호출한다. `setFieldsValue`는 item의 issue를 지우고, 아직 기다리는 검증의 결과를 버린다.
 - **Schema load failure**: schema를 fetch하지 못하면 issue를 보여주지 않고 제출도 막지 않는다. rule이 warning을 log하고 통과시킨다.
-- **Presentation**: rule은 `ValidationIssueList`(`react/src/components/ValidationIssueList.tsx`)로 reject하므로, issue는 item의 error 또는 warning으로 editor 아래에 나타난다. issue 하나가 한 row이고, line number를 알면 함께 보여준다. 목록이 약 7 row보다 길면 그 자리에서 scroll한다. form을 `bai-code-editor-form`으로 표시하므로 editor는 issue가 차지하고 남은 높이를 쓴다. issue가 나타나고 사라져도 editor의 위쪽 위치와 dialog의 높이는 그대로다. parse되지 않는 JSON은 "올바른 JSON이 아닙니다"와 parser의 message를 두 row로 보여준다. issue를 toast로 반복하지 않는다.
+- **Presentation**: Form은 검증만 하고 issue의 배치는 맡지 않는다. editor의 `Form.Item`은 `noStyle`이므로 editor 아래의 help text와 상태 테두리를 붙이지 않는다. 막는 rule은 `ValidationIssueAlert`(`react/src/components/ValidationIssueAlert.tsx`)로 reject하고, `shouldUpdate`가 있는 `noStyle` item이 item의 error를 editor 바로 위에 그대로 렌더링한다. 그래서 alert는 issue에 따라 나타나고 사라진다. `warningOnly` rule은 같은 file의 `ValidationIssueList`로 reject하고, modal은 그것을 같은 자리의 warning alert에 보여준다. issue 하나가 한 row이고, line number를 알면 함께 보여준다. 목록이 약 7 row보다 길면 그 자리에서 scroll한다. parse되지 않는 JSON은 "올바른 JSON이 아닙니다"를 alert의 title로, parser의 message를 그 row로 보여준다. issue를 toast로 반복하지 않는다.
 - **Block or confirm**: modal마다 정한다. 막는 rule은 일반 rule이다. `validateNow`가 reject하고 modal은 열린 채로 남는다. 진행을 허용하는 rule은 `warningOnly`이고, modal은 같은 issue를 보여주는 `modal.confirm`으로 묻는다.
 - **Folder files**: `VFolderTextFileEditorModal`은 `model-definition.yaml`, `model-definition.yml`, `service-definition.toml`일 때 editor에 `warningOnly` rule을 주고, 다른 file에는 rule을 주지 않는다. 저장할 때 file에 issue가 있으면 `modal.confirm`이 issue 목록을 보여주고, 사용자가 확인한 뒤에만 저장한다.
 - **Theme JSON**: `ThemeJsonConfigModal`은 text가 parse되는지와 `/resources/theme.schema.json`에 맞는지 검사한다. issue가 있으면 OK와 export를 막는다. v1 문서는 OK가 변환하므로 rule을 통과한다.

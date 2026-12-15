@@ -3,7 +3,7 @@
 ## Summary
 
 - Every code editor in `react/` and in `packages/backend.ai-graphql-devtools` renders the Astryx `CodeEditor` (`@lablup/ui-common/lab`). `monaco-editor` and `@monaco-editor/react` are no longer dependencies of the workspace.
-- Validation runs in code, as a Form rule: when typing pauses and when the user submits. The issues show under the editor, not as error marks inside it.
+- Validation runs in code, as a Form rule: when typing pauses and when the user submits. The issues show in an alert above the editor, not as error marks inside it.
 - ADR 0030 sections 1 and 6 change: the devtools package depends on `@lablup/ui-common` and no longer loads a Monaco runtime.
 
 ## Context
@@ -18,7 +18,7 @@
 flowchart LR
     callSites["editor call sites in react/"] -->|"value, onChange, language"| wrapper["BAICodeEditor"]
     wrapper -->|"value, tokenizer, isReadOnly"| editor["CodeEditor from @lablup/ui-common/lab"]
-    wrapper -->|"language name"| languages["helper/codeLanguage.ts"]
+    wrapper -->|"language name"| languages["backend.ai-ui helper/codeLanguage.ts"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
     callSites -->|"text when typing pauses and on submit"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue list"| callSites
@@ -33,10 +33,10 @@ flowchart LR
 - **Undo history**: `BAICodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. `CodeEditor` writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A step stores the text it removed and the text it inserted, not a copy of the document. A `value` the component did not produce starts a new history.
 - **Final newline**: a browser gives a newline that ends the text no line of its own. An editable `BAICodeEditor` therefore shows one more newline than `value` has. That newline is for display only: `onChange` and the undo history never carry it.
 - **Key handling**: `BAICodeEditor` handles four keys before `CodeEditor` does. Enter breaks the line and repeats its indentation, a typed closing bracket or quote moves the caret over the one already there, a key pressed during IME composition is left to the browser, and the first Escape stays in the editor so that Escape then Tab leaves it without closing the modal around it.
-- **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control. It takes `value` and `onChange` from the item, and its border takes the colour of the item's error or warning status.
-- **Style overrides**: `BAICodeEditor.css` holds the overrides props cannot express: the text box fills a fixed height, `lineWrapping` wraps long lines, the line number `CodeEditor` gives the display-only newline is hidden, the border shows the item's status, and a form marked `bai-code-editor-form` gives its editor the height its issues leave (section 3). The rules are unlayered because compiled StyleX is unlayered.
+- **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control and takes `value` and `onChange` from the item. It does not show the item's status: the issues are in the alert of section 3.
+- **Style overrides**: `BAICodeEditor.css` holds the three overrides props cannot express: the text box fills a fixed height, `lineWrapping` wraps long lines, and the line number `CodeEditor` gives the display-only newline is hidden. The rules are unlayered because compiled StyleX is unlayered.
 
-### 2. A language is a name, resolved in `helper/codeLanguage.ts`
+### 2. A language is a name, resolved in `packages/backend.ai-ui/src/helper/codeLanguage.ts`
 
 - **Built-in languages**: `CodeEditor` resolves names such as `json`, `yaml`, `markdown`, `sh`, and `python` itself.
 - **Language values**: `codeTokenizerFor` returns a tokenizer for TOML, GraphQL, Dockerfile, Java, Lua, Ruby, and PowerShell, which Astryx ships as values under `@lablup/ui-common/CodeBlock/languages`.
@@ -50,7 +50,7 @@ flowchart LR
 - **Submit**: a submit calls the hook's `validateNow`, which is `validateFields()` whose rules do not wait. A submit whose text changes while it is checked does not go on.
 - **Text set in code**: a modal that replaces the text (an imported file, a converted document) calls `setFieldsValue`, which clears the item's issues and drops the result of a run that is still waiting.
 - **Schema load failure**: a schema that cannot be fetched shows no issue and does not block the submit. The rule logs a warning and passes.
-- **Presentation**: the rule rejects with `ValidationIssueList` (`react/src/components/ValidationIssueList.tsx`), so the issues show under the editor as the item's errors or warnings. Each issue is one row, with its line number when known. A list longer than about seven rows scrolls in place. The form is marked `bai-code-editor-form`, so the editor takes the height the issues leave: the editor's top and the dialog's height stay the same when issues come and go. JSON that does not parse shows "This is not valid JSON" and the parser's message as two rows. The issues are not repeated in a toast.
+- **Presentation**: the Form only validates; it does not lay the issues out. The editor's `Form.Item` is `noStyle`, so it adds no help text under the editor and no status border. A blocking rule rejects with `ValidationIssueAlert` (`react/src/components/ValidationIssueAlert.tsx`), and a `noStyle` item with `shouldUpdate` renders the item's error directly above the editor, so the alert comes and goes with the issues. A `warningOnly` rule rejects with `ValidationIssueList` from the same file, which the modal shows in a warning alert in the same place. Each issue is one row, with its line number when known. A list longer than about seven rows scrolls in place. JSON that does not parse shows "This is not valid JSON" as the alert's title and the parser's message as its row. The issues are not repeated in a toast.
 - **Block or confirm**: each modal decides. A rule that blocks is an ordinary rule: `validateNow` rejects and the modal stays open. A rule that lets the user go on is `warningOnly`, and the modal asks with `modal.confirm`, which lists the same issues.
 - **Folder files**: `VFolderTextFileEditorModal` gives the editor a `warningOnly` rule for `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml`, and no rule for other files. When the file has issues on save, `modal.confirm` lists them and the file is saved only after the user confirms.
 - **Theme JSON**: `ThemeJsonConfigModal` checks that the text parses and matches `/resources/theme.schema.json`. An issue blocks OK and export. A v1 document passes the rule, because OK converts it.
