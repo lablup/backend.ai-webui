@@ -10,6 +10,11 @@ import { useTranslation } from 'react-i18next';
 // How long typing has to stop before the text is validated.
 const TYPING_PAUSE_MS = 400;
 
+// A submit check: whether a newer run settled with issues while it ran.
+interface Submit {
+  isOvertaken: boolean;
+}
+
 /**
  * Validation of one form field that waits for a pause in typing, and does not
  * wait on a submit (ADR 0050, section 3). The Form engine is used as it is: it
@@ -27,13 +32,10 @@ export const useTypingPauseValidation = <
   'use memo';
   const { t } = useTranslation();
   const announce = useAnnounce({ hasReplace: true });
-  // The submit that runs now, if any: the value it checks, whether it has
-  // announced, and whether a typed run settled after it began.
-  const submitRef = useRef<{
-    value: Values[Name];
-    hasAnnounced: boolean;
-    isOvertaken: boolean;
-  } | null>(null);
+  // The submit whose runs the engine is starting; set only until they start.
+  const startingSubmitRef = useRef<Submit | null>(null);
+  // Submits still being checked.
+  const runningSubmitsRef = useRef(new Set<Submit>());
   const hasIssuesRef = useRef(false);
 
   return {
@@ -41,12 +43,7 @@ export const useTypingPauseValidation = <
     afterTypingPause:
       (validate: (value: Values[Name]) => Promise<void>) =>
       async (rule: { warningOnly?: boolean }, value: Values[Name]) => {
-        // The engine starts a submit's runs a tick after `validateFields()`, so
-        // a run started by typing during the submit is told apart by its value.
-        const submit =
-          submitRef.current && submitRef.current.value === value
-            ? submitRef.current
-            : null;
+        const submit = startingSubmitRef.current;
         const isCurrent = () => formRef.current?.getFieldValue(name) === value;
         if (!submit) {
           await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS));
@@ -56,22 +53,18 @@ export const useTypingPauseValidation = <
         // The engine drops the result of a run whose value changed meanwhile.
         try {
           await validate(value);
-          if (isCurrent()) {
-            hasIssuesRef.current = false;
-            if (!submit && submitRef.current) {
-              submitRef.current.isOvertaken = true;
-            }
-          }
+          if (isCurrent()) hasIssuesRef.current = false;
         } catch (issues) {
           if (isCurrent()) {
             // A warning-only submit asks to confirm, and that dialog says it.
             const shouldAnnounce = submit
-              ? !rule.warningOnly && !submit.hasAnnounced
+              ? !rule.warningOnly
               : !hasIssuesRef.current;
             if (shouldAnnounce) announce(t('general.ValidationIssues'));
-            if (submit) submit.hasAnnounced ||= shouldAnnounce;
-            else if (submitRef.current) submitRef.current.isOvertaken = true;
             hasIssuesRef.current = true;
+            runningSubmitsRef.current.forEach((running) => {
+              running.isOvertaken = true;
+            });
           } else if (submit && !submit.isOvertaken) {
             // The submit is turned down unheard: the next issues are announced.
             hasIssuesRef.current = false;
@@ -96,20 +89,28 @@ export const useTypingPauseValidation = <
      */
     validateNow: async () => {
       const checked: Values[Name] = formRef.current?.getFieldValue(name);
-      const submit = {
-        value: checked,
-        hasAnnounced: false,
-        isOvertaken: false,
-      };
-      submitRef.current = submit;
+      const submit: Submit = { isOvertaken: false };
+      startingSubmitRef.current = submit;
+      runningSubmitsRef.current.add(submit);
       try {
-        const values = await formRef.current?.validateFields();
+        const validation = formRef.current?.validateFields();
+        // The engine calls every rule's validator in the microtask queued by
+        // `validateFields()`, which runs before this one.
+        queueMicrotask(() => {
+          if (startingSubmitRef.current === submit) {
+            startingSubmitRef.current = null;
+          }
+        });
+        const values = await validation;
         if (formRef.current?.getFieldValue(name) !== checked) {
           throw new Error('The value changed while it was validated');
         }
         return values;
       } finally {
-        if (submitRef.current === submit) submitRef.current = null;
+        if (startingSubmitRef.current === submit) {
+          startingSubmitRef.current = null;
+        }
+        runningSubmitsRef.current.delete(submit);
       }
     },
   };

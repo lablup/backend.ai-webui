@@ -161,17 +161,37 @@ describe('useTypingPauseValidation', () => {
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
-  it('announces a submit once when its text is typed back during the check', async () => {
+  it('does not announce again after a newer submit outlasted by a turned-down one', async () => {
+    render(<TextForm />);
+    type('slower bad');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(50);
+    type('slow bad');
+    await wait(0);
+    fireEvent.click(screen.getByText('submit'));
+    await wait(150);
+    expect(announce).toHaveBeenCalledTimes(1);
+    await wait(900);
+    type('bad again');
+    await wait(400);
+    expect(screen.getByText('issue in bad again')).toBeInTheDocument();
+    expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the typing pause on text typed back to the submitted text', async () => {
     render(<TextForm />);
     type('slow bad');
+    await wait(500);
+    validate.mockClear();
     fireEvent.click(screen.getByText('submit'));
     await wait(10);
     type('slow bad x');
     await wait(10);
     type('slow bad');
-    await wait(600);
-    expect(screen.getByText('issue in slow bad')).toBeInTheDocument();
-    expect(announce).toHaveBeenCalledTimes(1);
+    await wait(390);
+    expect(validate).toHaveBeenCalledTimes(1);
+    await wait(10);
+    expect(validate).toHaveBeenCalledTimes(2);
   });
 
   it('shows nothing for a text that code replaced during the wait', async () => {
