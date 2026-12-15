@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11874-vitest-react-ci-time",
+  "baseSha": "09b6377e9c71f11ed02949e1f99aac4d85da3ae6",
+  "headSha": "2e928fe5286ddf6409cc81cfb90ae85ea5ce2825",
+  "adrs": [
+    {
+      "id": "0036",
+      "status": "modified",
+      "title": "Component unit test conventions",
+      "files": {
+        "en": {
+          "path": "adr/0036-component-unit-test-conventions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0036-component-unit-test-conventions.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
