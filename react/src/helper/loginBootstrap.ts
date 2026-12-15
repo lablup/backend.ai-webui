@@ -142,11 +142,6 @@ export class SessionAuthFailureError extends Error {
   }
 }
 
-/**
- * The session is live but the manager failed to resolve `myKeypairs` or `myUserV2`
- * (an `errors[]` entry that is not a refusal). Not a reason to log out.
- * `message` is the manager's text, else empty.
- */
 /** Thrown for a manager below the supported line (ADR 0050). */
 export class UnsupportedManagerVersionError extends Error {
   readonly managerVersion: string;
@@ -161,6 +156,11 @@ export class UnsupportedManagerVersionError extends Error {
   }
 }
 
+/**
+ * The session is live but the manager failed to resolve `myKeypairs` or `myUserV2`
+ * (an `errors[]` entry that is not a refusal). Not a reason to log out.
+ * `message` is the manager's text, else empty.
+ */
 export class LoginBootstrapIncompleteError extends Error {
   readonly cause: unknown;
   constructor(cause: unknown) {
