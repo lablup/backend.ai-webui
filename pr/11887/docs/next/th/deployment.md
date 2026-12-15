@@ -19,7 +19,6 @@ Backend.AI ให้คุณปรับใช้โมเดล AI เป็�
 หน้าการปรับใช้แสดงรายการการปรับใช้ทั้งหมดในโปรเจกต์ปัจจุบัน คุณสามารถเข้าถึงได้โดยคลิก **การปรับใช้** ในเมนูด้านข้าง
 
 ![](images/serving_list_page.webp)
-<!-- TODO(screenshot): serving_list_page.webp — Deployments list (Serving) with several deployments under the new default columns (Name, Lifecycle, Endpoint URL, Open to Public, Replicas, Model, Revision, Created At; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 ที่ด้านบนของหน้า คุณสามารถกรองการปรับใช้ตามขั้นตอนวงจรชีวิต:
 
@@ -497,7 +496,6 @@ vllm:
 - **โปรเจกต์** / **โดเมน**: โปรเจกต์และโดเมนที่การปรับใช้สังกัดอยู่
 
 ![](images/endpoint_detail_visibility.webp)
-<!-- TODO(screenshot): endpoint_detail_visibility.webp — Basic Information card of a Ready, Public deployment with tags and labels, in the new field order (Deployment ID / Resource Group / Project / Domain last; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 #### เมนูเพิ่มเติม (แก้ไขและลบ)
 
@@ -594,7 +592,7 @@ vllm:
 
 หากต้องการดูความแตกต่างระหว่าง Revision สองรายการ ให้เลือกสองแถวด้วยช่องทำเครื่องหมายแล้วคลิก **เปรียบเทียบ** หรือเลือก **เปรียบเทียบกับปัจจุบัน** จากเมนูเพิ่มเติมของแถว Drawer **เปรียบเทียบรีวิชัน** จะแสดงการตั้งค่าที่แตกต่างกันระหว่าง Revision ทั้งสองโดยจัดกลุ่มตามหมวด เปิด **แสดงรายการที่ไม่เปลี่ยน** เพื่อแสดงการตั้งค่าทั้งหมด และ **ใช้ #N** จะปรับใช้ Revision ที่นำมาเปรียบเทียบกับ Revision ปัจจุบัน
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](images/revision_compare_drawer.webp)
 
 - แท็กสีเขียว **ปัจจุบัน** ทำเครื่องหมาย Revision ที่ใช้งานอยู่ในปัจจุบัน
 - แท็กสีเหลือง **กำลังปรับใช้** (พร้อมตัวหมุนโหลด) ทำเครื่องหมาย Revision ที่กำลังถูกปรับใช้

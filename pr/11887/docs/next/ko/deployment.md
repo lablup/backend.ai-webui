@@ -19,7 +19,6 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 배포 페이지는 현재 프로젝트의 모든 배포 목록을 표시합니다. 사이드바 메뉴에서 **배포**를 클릭하여 접근할 수 있습니다.
 
 ![](images/serving_list_page.webp)
-<!-- TODO(screenshot): serving_list_page.webp — Deployments list (Serving) with several deployments under the new default columns (Name, Lifecycle, Endpoint URL, Open to Public, Replicas, Model, Revision, Created At; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 페이지 상단에서 라이프사이클 단계별로 배포를 필터링할 수 있습니다:
 
@@ -494,7 +493,6 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 - **프로젝트** / **도메인**: 배포가 속한 프로젝트와 도메인입니다.
 
 ![](images/endpoint_detail_visibility.webp)
-<!-- TODO(screenshot): endpoint_detail_visibility.webp — Basic Information card of a Ready, Public deployment with tags and labels, in the new field order (Deployment ID / Resource Group / Project / Domain last; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 #### 더보기 메뉴 (수정 및 삭제)
 
@@ -591,7 +589,7 @@ vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 �
 
 두 리비전의 차이를 확인하려면 체크박스로 두 행을 선택하고 **비교** 를 클릭하거나, 행의 더보기 메뉴에서 **현재 리비전과 비교** 를 선택합니다. **리비전 비교** 드로어는 두 리비전 간에 다른 설정을 영역별로 묶어 보여줍니다. **변경 없는 항목 표시** 를 켜면 모든 설정이 표시되고, **#N 적용** 은 현재 리비전과 비교한 리비전을 적용합니다.
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](images/revision_compare_drawer.webp)
 
 - 초록색 **현재** 태그는 현재 활성 리비전을 표시합니다.
 - 노란색 **적용 중** 태그(로딩 스피너 포함)는 적용 중인 리비전을 표시합니다.
