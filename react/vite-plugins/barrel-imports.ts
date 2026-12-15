@@ -22,6 +22,9 @@ const nameOf = (node: { name?: string; value?: string }) =>
 
 const langOf = (file: string) => (file.endsWith('x') ? 'tsx' : 'ts');
 
+const signatureOf = (table: ExportTable) =>
+  JSON.stringify([[...table.names], table.stars, table.sideEffects]);
+
 interface BarrelOptions {
   packageName: string;
   entry: string;
@@ -35,6 +38,7 @@ export function createBarrelRewriter(options: BarrelOptions) {
   const files = new Map<string, string | undefined>();
   const tables = new Map<string, ExportTable>();
   const targets = new Map<string, Target | undefined>();
+  const rewritten = new Set<string>();
 
   const resolveFile = (from: string, specifier: string) => {
     const base = resolve(dirname(from), specifier);
@@ -145,10 +149,15 @@ export function createBarrelRewriter(options: BarrelOptions) {
   };
 
   return {
+    rewritten,
+
     invalidate(file: string) {
-      if (!tables.delete(file)) return;
+      const before = tables.get(file);
+      if (!before) return false;
+      tables.delete(file);
       files.clear();
       targets.clear();
+      return signatureOf(before) !== signatureOf(tableOf(file));
     },
 
     reset() {
@@ -226,7 +235,9 @@ export function createBarrelRewriter(options: BarrelOptions) {
           lineBreaks +
           output.slice(node.end);
       }
-      return output === code ? undefined : output;
+      if (output === code) return undefined;
+      rewritten.add(file);
+      return output;
     },
   };
 }
@@ -234,19 +245,26 @@ export function createBarrelRewriter(options: BarrelOptions) {
 export function barrelImports(options: BarrelOptions): Plugin {
   const rewriter = createBarrelRewriter(options);
   const packageRoot = dirname(options.entry) + '/';
-  const resetOnMove = (file: string) => {
-    if (file.startsWith(packageRoot)) rewriter.reset();
-  };
   return {
     name: 'bai-barrel-imports',
     apply: 'serve',
     enforce: 'pre',
     configureServer(server) {
+      const resetOnMove = (file: string) => {
+        if (!file.startsWith(packageRoot)) return;
+        rewriter.reset();
+        server.moduleGraph.invalidateAll();
+        server.ws.send({ type: 'full-reload' });
+      };
       server.watcher.on('add', resetOnMove);
       server.watcher.on('unlink', resetOnMove);
     },
-    handleHotUpdate({ file }) {
-      rewriter.invalidate(file);
+    handleHotUpdate({ file, modules, server }) {
+      if (!rewriter.invalidate(file)) return;
+      const stale = [...rewriter.rewritten].flatMap((id) => [
+        ...(server.moduleGraph.getModulesByFile(id) ?? []),
+      ]);
+      return [...new Set([...modules, ...stale])];
     },
     transform(code, id) {
       const file = id.split('?')[0];

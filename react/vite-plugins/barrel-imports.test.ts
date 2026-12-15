@@ -191,4 +191,17 @@ describe('createBarrelRewriter', () => {
       rewriter.rewrite("import { useThing } from 'ui';", '/app/src/Page.tsx'),
     ).toBeUndefined();
   });
+
+  it('reports whether an edited module changed what it exports', () => {
+    const { root, rewriter } = packageWith(SOURCES);
+    rewriter.rewrite("import { Row } from 'ui';", '/app/src/Page.tsx');
+    const grid = join(root, 'components/Grid.tsx');
+
+    writeFileSync(grid, SOURCES['components/Grid.tsx'] + '\nconst local = 1;');
+    expect(rewriter.invalidate(grid)).toBe(false);
+
+    writeFileSync(grid, 'export const Row = 1;');
+    expect(rewriter.invalidate(grid)).toBe(true);
+    expect(rewriter.invalidate(join(root, 'never-read.ts'))).toBe(false);
+  });
 });
