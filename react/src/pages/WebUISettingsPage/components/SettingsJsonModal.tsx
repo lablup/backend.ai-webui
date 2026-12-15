@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../../app-shim';
-import BAICodeEditor from '../../../components/BAICodeEditor';
 import ValidationIssueAlert from '../../../components/ValidationIssueAlert';
 import { BAIFormItem, Form, type FormInstance } from '../../../form-engine';
 import { downloadBlob } from '../../../helper/csv-util';
@@ -12,7 +11,13 @@ import { useTypingPauseValidation } from '../../../hooks/useTypingPauseValidatio
 import { parseSettingsJson, toSettingsJson } from '../helper/settingsJson';
 import { Button } from '@lablup/ui-common/Button';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIAlert, BAIFlex, BAIModal, useBAILogger } from 'backend.ai-ui';
+import {
+  BAIAlert,
+  BAIFlex,
+  BAIModal,
+  useBAILogger,
+  BAICodeEditor,
+} from 'backend.ai-ui';
 import { ExternalLink, Import } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';

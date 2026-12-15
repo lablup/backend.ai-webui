@@ -11,7 +11,6 @@
 */
 import { App } from '../app-shim';
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
-import { detectCodeLanguage } from '../helper/codeLanguage';
 import {
   fetchJsonSchema,
   validateTextAgainstSchema,
@@ -20,7 +19,6 @@ import {
 import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
-import BAICodeEditor from './BAICodeEditor';
 import type { RcFile } from './FileUploadManager';
 import { ValidationIssueList } from './ValidationIssueAlert';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -39,6 +37,8 @@ import {
   useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
+  BAICodeEditor,
+  detectCodeLanguage,
 } from 'backend.ai-ui';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

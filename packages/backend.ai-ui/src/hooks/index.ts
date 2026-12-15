@@ -148,6 +148,7 @@ export type {
 // could be dropped. Each module documents which ahooks hook it mirrors and
 // which parts of the option surface were kept. See ADR 0019.
 export { default as useControllableValue } from './useControllableValue';
+export { default as useControllableState_deprecated } from './useControllableState';
 export type {
   UseControllableValueOptions,
   ControllableProps,

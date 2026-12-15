@@ -28,7 +28,7 @@ flowchart LR
 
 ### 1. `BAICodeEditor`는 `react/`의 유일한 editor component다
 
-- **Wrapped component**: `react/src/components/BAICodeEditor.tsx`는 `CodeEditor`를 렌더링하고 `CodeEditorProps`를 확장한다. `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, `ref`를 빼고, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`)로 바꿔 받는다. `lineWrapping`은 line number를 숨긴다.
+- **Wrapped component**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx`는 `CodeEditor`를 렌더링하고 `CodeEditorProps`를 확장한다. `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, `ref`를 빼고, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`)로 바꿔 받는다. `lineWrapping`은 line number를 숨긴다.
 - **Required label**: `CodeEditor`가 `label`을 text box의 accessible name으로 쓰기 때문에 `label`은 필수다.
 - **Undo history**: `BAICodeEditor`는 undo와 redo history를 직접 보관하고 Cmd/Ctrl+Z를 직접 처리한다. `CodeEditor`는 Tab, Enter, bracket auto-close를 DOM에 직접 쓰는데, browser의 undo stack은 그 쓰기를 기록하지 않는다. history의 한 단계는 문서 사본이 아니라 지워진 text와 들어간 text를 보관한다. component가 만들지 않은 `value`가 들어오면 history를 새로 시작한다.
 - **Final newline**: browser는 text를 끝내는 newline에 별도의 line을 주지 않는다. 그래서 편집 가능한 `BAICodeEditor`는 `value`보다 newline 하나를 더 보여 준다. 이 newline은 표시용이다. `onChange`와 undo history에는 들어가지 않는다.
@@ -40,7 +40,7 @@ flowchart LR
 
 - **Built-in languages**: `json`, `yaml`, `markdown`, `sh`, `python` 같은 이름은 `CodeEditor`가 직접 해석한다.
 - **Language values**: `codeTokenizerFor`는 TOML, GraphQL, Dockerfile, Java, Lua, Ruby, PowerShell의 tokenizer를 돌려준다. Astryx는 이 language들을 `@lablup/ui-common/CodeBlock/languages` 아래의 값으로 제공한다.
-- **File names**: `detectCodeLanguage`는 file 이름을 language 이름과 MIME type으로 바꾼다. `VFolderTextFileEditorModal`이 이것을 쓴다.
+- **File names**: `backend.ai-ui`가 export하는 `detectCodeLanguage`는 file 이름을 language 이름과 MIME type으로 바꾼다. `VFolderTextFileEditorModal`이 이것을 쓴다.
 
 ### 3. 검증은 Form rule이다: 입력이 멈췄을 때와 제출할 때 실행한다
 

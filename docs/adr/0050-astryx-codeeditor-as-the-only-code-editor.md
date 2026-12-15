@@ -28,7 +28,7 @@ flowchart LR
 
 ### 1. `BAICodeEditor` is the one editor component of `react/`
 
-- **Wrapped component**: `react/src/components/BAICodeEditor.tsx` renders `CodeEditor` and extends `CodeEditorProps`. It takes `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, and `ref`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`). `lineWrapping` hides the line numbers.
+- **Wrapped component**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx` renders `CodeEditor` and extends `CodeEditorProps`. It takes `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, and `ref`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`). `lineWrapping` hides the line numbers.
 - **Required label**: `label` is required because `CodeEditor` uses it as the accessible name of the text box.
 - **Undo history**: `BAICodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. `CodeEditor` writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A step stores the text it removed and the text it inserted, not a copy of the document. A `value` the component did not produce starts a new history.
 - **Final newline**: a browser gives a newline that ends the text no line of its own. An editable `BAICodeEditor` therefore shows one more newline than `value` has. That newline is for display only: `onChange` and the undo history never carry it.
@@ -40,7 +40,7 @@ flowchart LR
 
 - **Built-in languages**: `CodeEditor` resolves names such as `json`, `yaml`, `markdown`, `sh`, and `python` itself.
 - **Language values**: `codeTokenizerFor` returns a tokenizer for TOML, GraphQL, Dockerfile, Java, Lua, Ruby, and PowerShell, which Astryx ships as values under `@lablup/ui-common/CodeBlock/languages`.
-- **File names**: `detectCodeLanguage` maps a file name to a language name and a MIME type. `VFolderTextFileEditorModal` uses it.
+- **File names**: `detectCodeLanguage`, exported by `backend.ai-ui`, maps a file name to a language name and a MIME type. `VFolderTextFileEditorModal` uses it.
 
 ### 3. Validation is a Form rule: it runs when typing pauses and on submit
 
