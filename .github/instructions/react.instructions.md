@@ -104,8 +104,11 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 
 ## Relay
 
-- **Architecture**: split the query orchestrator (`useLazyLoadQuery`, owns fetch policy and
-  Suspense boundary) from the fragment component (`useFragment`, owns presentation).
+- **Architecture**: split the query orchestrator (`useLazyLoadQuery`, owns the fetch policy) from
+  the fragment component (`useFragment`, owns presentation).
+- **Suspense**: a component never wraps its own output in `<Suspense>`, nor through another
+  component in its file; whoever renders it places the boundary (ADR 0051,
+  `.claude/rules/suspense-boundary-at-caller.md`).
 - **Prop naming**: `queryRef` for a `Query` type ref; `{typeName}Frgmt` for everything else
   (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`).
 - Colocate fragments with the component that reads them; request only the fields you need;
@@ -173,6 +176,12 @@ interfaces, enum members.
   props a new component adds are the ones call sites need (`columns`, `addButton`); it does
   not re-expose what it renders inside, such as the `Form.List` and `formItemProps` that
   #10444 was asked to drop. Base props and `...rest` follow `component-props-extension.md`.
+- Before moving code out of a component into a function, an inner component or a hook,
+  read `.claude/rules/extracting-functions-and-hooks.md`. Repetition is not a reason: a
+  function is general and fully described by its name, and a hook is a behaviour. A query
+  that several places run is rarely a reason for a hook; when one is made, it returns a new
+  fact worked out from the response or the response as it came, never the same data
+  reshaped.
 - Reuse what exists before writing it: the current-domain hooks (`useCurrentDomain().id`
   for the domain id scoped V2 queries take, `useCurrentDomainValue` for its name),
   Relay-generated types and existing option types (`SelectorOptionData['disabled']`), and

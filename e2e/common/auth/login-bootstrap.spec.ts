@@ -7,6 +7,8 @@
  * answer. These specs pin that contract against the real cluster:
  *   - no `/server/login-check` request on any path,
  *   - exactly one bootstrap query per page load,
+ *   - no `/func/health` probe, and no `/server/login` call before the user
+ *     submits the form,
  *   - the app still comes up as the user, and a session the server no
  *     longer holds lands back on the login form.
  */
@@ -29,6 +31,7 @@ type ApiTrace = {
   bootstraps: number;
   myUserReads: number;
   loginPosts: number;
+  healthProbes: number;
 };
 
 /** Count the login flow's API calls from the moment `trace()` is attached. */
@@ -38,11 +41,13 @@ function trace(page: Page): ApiTrace {
     bootstraps: 0,
     myUserReads: 0,
     loginPosts: 0,
+    healthProbes: 0,
   };
   page.on('request', (request) => {
     const url = request.url();
     if (url === LOGIN_CHECK) t.loginChecks += 1;
     if (url === `${webServerEndpoint}/server/login`) t.loginPosts += 1;
+    if (url === `${webServerEndpoint}/func/health`) t.healthProbes += 1;
     if (url === GQL) {
       const body = request.postData() ?? '';
       if (/query loginBootstrapQuery\b/.test(body)) t.bootstraps += 1;
@@ -102,18 +107,17 @@ test.describe(
   'Login bootstrap (FR-2367)',
   { tag: ['@regression', '@auth', '@functional'] },
   () => {
-    test('guest reaches the login form through one refused bootstrap query and no login-check', async ({
+    test('guest reaches the login form through one refused bootstrap query, without a login-check or a login call', async ({
       page,
     }) => {
       await seedStoredApiEndpoint(page);
       const api = trace(page);
       await page.goto(webuiEndpoint);
       await expect(loginForm(page)).toBeVisible({ timeout: 30_000 });
-      // The silent re-login the app attempts on load is the last API call of a
-      // guest page load; once it has gone out, the probe before it is settled.
-      await expect.poll(() => api.loginPosts, { timeout: 15_000 }).toBe(1);
-      expect(api.bootstraps).toBe(1);
+      await expect.poll(() => api.bootstraps, { timeout: 15_000 }).toBe(1);
       expect(api.loginChecks).toBe(0);
+      expect(api.loginPosts).toBe(0);
+      expect(api.healthProbes).toBe(0);
     });
 
     test('user can sign in with one bootstrap query after /server/login and no login-check', async ({
@@ -144,6 +148,7 @@ test.describe(
       await expect.poll(() => api.bootstraps, { timeout: 15_000 }).toBe(1);
       expect(api.loginChecks).toBe(0);
       expect(api.loginPosts).toBe(0);
+      expect(api.healthProbes).toBe(0);
     });
 
     test('user lands on the login form after signing out, without a login-check', async ({

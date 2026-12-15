@@ -235,6 +235,7 @@ const SFTPServerButtonWithProject: React.FC<
               ...createSftpLauncherValue(),
               // Pin the session to exactly the passed project (FR-3412).
               projectName: project.name,
+              projectId: project.id,
             };
             await startSessionWithDefault(sftpSessionConf)
               .then((results) => {

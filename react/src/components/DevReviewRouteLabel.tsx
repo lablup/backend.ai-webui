@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ReviewEnv } from '../../vite-plugins/review-overlay/client/types';
 import { useWebUINavigate } from '../hooks';
+import type { ReviewEnv } from 'backend.ai-review-overlay/client/types';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMatches, type UIMatch } from 'react-router-dom';

@@ -1435,7 +1435,6 @@
     "Rank": "Ranga",
     "RankTooltip": "Kolejność wyświetlania wśród parametrów tego samego runtime. Niższe wartości pojawiają się pierwsze.",
     "Required": "Wymagany",
-    "RuntimeVariantId": "ID wariantu środowiska uruchomieniowego",
     "RuntimeVariantWithID": "Wariant środowiska uruchomieniowego (ID)",
     "UIType": "Typ interfejsu",
     "UITypeCheckbox": "Pole wyboru",

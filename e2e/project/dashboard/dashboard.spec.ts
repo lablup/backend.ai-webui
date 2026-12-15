@@ -338,6 +338,44 @@ test.describe(
         await expect(widget.getByText('Interactive')).toBeVisible();
         await expect(widget.getByText('Batch')).toBeVisible();
       });
+
+      test('Admin can open own sessions by status and by session type from the My Sessions card', async ({
+        page,
+      }) => {
+        // 1. Locate the "My Sessions" widget by its title
+        const widget = page.locator('.uic-board-item').filter({
+          has: page.getByRole('heading', { name: 'My Sessions', exact: true }),
+        });
+        await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
+
+        // 2. Click the Running count and verify the modal lists sessions in a table
+        await widget.getByRole('button', { name: /^Running/ }).click();
+        const statusModal = page.getByRole('dialog', {
+          name: 'Status: Running',
+        });
+        await expect(statusModal).toBeVisible();
+        await expect(statusModal.getByRole('table')).toBeVisible({
+          timeout: WIDGET_TIMEOUT,
+        });
+
+        // 3. Close the modal and verify it disappears
+        await statusModal.getByRole('button', { name: 'Close' }).click();
+        await expect(statusModal).toBeHidden();
+
+        // 4. Click the Interactive legend row of the "Active by type" donut
+        await widget.getByRole('button', { name: /^Interactive/ }).click();
+        const typeModal = page.getByRole('dialog', {
+          name: 'Active by type: Interactive',
+        });
+        await expect(typeModal).toBeVisible();
+        await expect(typeModal.getByRole('table')).toBeVisible({
+          timeout: WIDGET_TIMEOUT,
+        });
+
+        // 5. Close the modal and verify it disappears
+        await typeModal.getByRole('button', { name: 'Close' }).click();
+        await expect(typeModal).toBeHidden();
+      });
     });
 
     // -----------------------------------------------------------------------

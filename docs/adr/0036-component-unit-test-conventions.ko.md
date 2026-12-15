@@ -54,7 +54,7 @@ flowchart LR
 - **Global client**: `globalThis.backendaiclient`를 읽는 코드는 test가 그곳에 가짜를 넣고 case마다 지워서 test한다. `react/src/hooks/useLogout.test.ts`가 그렇게 한다.
 - **Backend.AI client in BUI**: test는 `packages/backend.ai-ui/src/components/provider/BAIClientProvider/hooks/`의 `useConnectedBAIClient`나 `useAnonymousBAIClient`를 `vi.mock`으로 바꾼다. `BAIFileExplorer.createFolder.test.tsx`가 그렇게 한다. 이 hook을 부르는 `react/src` 코드도 같은 방식으로 test한다.
 - **Partial client objects**: 가짜 client는 component가 호출하는 member만 가진다.
-- **Client package**: `react/vitest.config.ts`는 `backend.ai-client`를 빈 class를 export하는 `react/__test__/backendAiClient.mock.js`로 alias한다. client 자체의 error 처리를 검사하는 test는 `fetch`를 stub한 채 실제 `Client`를 상대 경로로 import할 수 있다. `react/src/hooks/useBackendAIAppLauncher.errors.test.ts`가 그렇게 한다.
+- **Client package**: `react/vitest.config.ts`는 `react/vite.config.ts`처럼 `backend.ai-client`를 package의 source entry로 alias하므로, `backend.ai-client`에서 `Client`를 import한 test는 실제 class를 받는다. client 자체의 error 처리를 검사하는 test는 `fetch`를 stub한 채 그 `Client`를 만든다. `react/src/hooks/useBackendAIAppLauncher.errors.test.ts`가 그렇게 한다.
 - **`fetch`**: `fetch`를 직접 호출하는 component는 `vi.stubGlobal('fetch', ...)`로 test하고, test는 case마다 `vi.unstubAllGlobals`로 되돌린다. `react/src/setupTests.ts`와 `packages/backend.ai-ui/setupTests.ts`는 전역 `fetch`를 에러를 던지는 함수로 바꾸므로, stub을 빠뜨린 test는 요청을 보내지 않고 실패한다.
 - **Other request paths**: `XMLHttpRequest`로 `tus-js-client` upload를 하는 것처럼 다른 방법으로 요청을 보내는 component는 그 요청을 보내는 module을 `vi.mock`해서 test한다.
 - **No real requests**: unit test는 endpoint, credential, `config.toml`을 읽지 않는다. 실제 manager에 대한 동작은 e2e suite가 맡는다.

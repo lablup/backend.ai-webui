@@ -26,7 +26,12 @@ import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
 import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
-import { autoLogoutState, configLoadedState } from './useWebUIConfig';
+import {
+  autoLogoutState,
+  configLoadedState,
+  fetchAppConfigOnce,
+  type RawTomlConfig,
+} from './useWebUIConfig';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
@@ -90,9 +95,10 @@ interface UseLoginOrchestrationOptions {
   /**
    * Called to check if a session login exists on the server.
    * Equivalent to the old loginPanel.check_login(). Resolves to
-   * `'unreachable'` when the manager could not be reached to tell.
+   * `'unreachable'` when the manager could not be reached to tell, and to
+   * `'unsupported'` when the caller already showed the notice of ADR 0052.
    */
-  onCheckLogin: () => Promise<boolean | 'unreachable'>;
+  onCheckLogin: () => Promise<boolean | 'unreachable' | 'unsupported'>;
 
   /**
    * Called when `onCheckLogin` could not reach the manager; `retry` runs the
@@ -105,6 +111,12 @@ interface UseLoginOrchestrationOptions {
    * Equivalent to the old loginPanel._logoutSession().
    */
   onLogoutSession: () => Promise<void>;
+
+  /**
+   * Called once config.toml is parsed, before the public config arrives, when
+   * the orchestration will go on to check the login.
+   */
+  onConfigFileLoaded?: (config: RawTomlConfig) => void;
 
   /**
    * The current API endpoint URL.
@@ -130,14 +142,43 @@ export function useLoginOrchestration({
   onCheckLogin,
   onServerUnreachable,
   onLogoutSession,
+  onConfigFileLoaded,
   apiEndpoint,
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
+  'use memo';
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);
 
   // Guard against running the effect more than once
   const hasRunRef = useRef(false);
+  const hasStartedEarlyRef = useRef(false);
+
+  const startEarly = useEffectEvent((config: RawTomlConfig | null) => {
+    if (!config || hasStartedEarlyRef.current || hasRunRef.current) return;
+    hasStartedEarlyRef.current = true;
+    if (
+      sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1' ||
+      isAppLauncherPage() ||
+      isClientConnected()
+    ) {
+      return;
+    }
+    onConfigFileLoaded?.(config);
+  });
+
+  useEffect(() => {
+    let isActive = true;
+    fetchAppConfigOnce().then(
+      ({ config }) => {
+        if (isActive) startEarly(config);
+      },
+      () => {},
+    );
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   // useEffectEvent captures the latest callback values without making
   // them dependencies of the useEffect below.
@@ -190,6 +231,7 @@ export function useLoginOrchestration({
             onServerUnreachable(checkAndDecide);
             return;
           }
+          if (isLoggedIn === 'unsupported') return;
           const currentTime = Date.now() / 1000;
           const lastCloseTime = backendaiOptions.get(
             'last_window_close_time',

@@ -36,6 +36,8 @@ export type AppConfigState = {
   /** False when the scope had no such document. */
   existed: boolean;
   config: JsonObject;
+  /** The fragment's UUID when it exists; a restore of an absent document purges it. */
+  entityId?: string | null;
 };
 
 export type ImageResourceLimit = {
@@ -299,7 +301,7 @@ export function readAppConfig(
       const data = await client.query(
         `query($scope: AppConfigScopeRef!, $names: [String!]!) {
           scopedAppConfigFragmentsByNames(scope: $scope, configNames: $names) {
-            id configName config
+            id entityId configName config
           }
         }`,
         { scope, names: [target.configName] },
@@ -308,9 +310,8 @@ export function readAppConfig(
       if (!Array.isArray(rows)) {
         throw new Error(`${target.configName} could not be read`);
       }
-      const raw = rows.find(
-        (r: any) => r?.configName === target.configName,
-      )?.config;
+      const row = rows.find((r: any) => r?.configName === target.configName);
+      const raw = row?.config;
       const config = typeof raw === "string" ? JSON.parse(raw) : raw;
       const isDoc =
         config !== null && typeof config === "object" && !Array.isArray(config);
@@ -320,6 +321,7 @@ export function readAppConfig(
         scopeId: target.scopeId,
         existed: isDoc,
         config: isDoc ? config : {},
+        entityId: isDoc ? (row?.entityId ?? null) : null,
       };
     },
     {
@@ -330,12 +332,16 @@ export function readAppConfig(
   );
 }
 
-/** Replaces one app config document (the upsert writes it whole). */
-function writeAppConfig(
+/**
+ * Replaces one app config document (the upsert writes it whole). Capture the
+ * document with its snapshot fixture first; throws outside the admin part.
+ */
+export function writeAppConfig(
   browser: Browser,
   state: AppConfigState,
   config: JsonObject,
 ): Promise<string> {
+  assertAdminPart("writeAppConfig");
   return browser.evaluate(
     async ({ state, config }) => {
       const client = (globalThis as any).backendaiclient;
@@ -358,6 +364,21 @@ function writeAppConfig(
     },
     { state, config },
   );
+}
+
+/** Deletes one app config document, so its scope holds none again. */
+function purgeAppConfig(browser: Browser, entityId: string): Promise<string> {
+  return browser.evaluate(async (id: string) => {
+    const client = (globalThis as any).backendaiclient;
+    const data = await client.query(
+      `mutation($id: UUID!) { purgeAppConfigFragment(id: $id) { purgedId } }`,
+      { id },
+    );
+    if (!data?.purgeAppConfigFragment?.purgedId) {
+      throw new Error(`app config fragment ${id} was not purged`);
+    }
+    return "purged";
+  }, entityId);
 }
 
 /** An image's resource limits and labels by image UUID, or null when it is gone. */
@@ -524,18 +545,29 @@ const sameJson = (a: JsonValue, b: JsonValue): boolean => {
   return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 };
 
-/** Puts the document back, then reads it again to confirm. */
+/**
+ * Puts the document back, then reads it again to confirm. A document that did
+ * not exist is purged again, so the scope holds none, as before the test.
+ */
 async function restoreAppConfig(browser: Browser, state: AppConfigState) {
-  // A document that did not exist comes back empty: every key was added since.
-  const target = state.existed ? state.config : {};
   const matches = (current: AppConfigState) =>
-    current.existed ? sameJson(current.config, target) : sameJson({}, target);
-  if (matches(await readAppConfig(browser, state))) return "unchanged";
-  await writeAppConfig(browser, state, target);
+    state.existed
+      ? current.existed && sameJson(current.config, state.config)
+      : !current.existed;
+  const current = await readAppConfig(browser, state);
+  if (matches(current)) return "unchanged";
+  if (state.existed) {
+    await writeAppConfig(browser, state, state.config);
+  } else {
+    if (!current.entityId) {
+      throw new Error(`${state.configName} exists but carries no entity id`);
+    }
+    await purgeAppConfig(browser, current.entityId);
+  }
   if (!matches(await readAppConfig(browser, state))) {
     throw new Error(`${state.configName} still differs after the restore`);
   }
-  return "restored";
+  return state.existed ? "restored" : "purged";
 }
 
 // Slots with no bounds are not written, so they do not count as a difference.

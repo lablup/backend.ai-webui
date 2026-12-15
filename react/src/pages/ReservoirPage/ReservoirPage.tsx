@@ -72,7 +72,6 @@ const DEFAULT_ARTIFACT_ORDER: ReadonlyArray<ArtifactOrderBy> = [
 const artifactOrderFieldMap: Record<ArtifactSorterKey, ArtifactOrderField> = {
   name: 'NAME',
   type: 'TYPE',
-  size: 'SIZE',
   scannedAt: 'SCANNED_AT',
   updatedAt: 'UPDATED_AT',
 };

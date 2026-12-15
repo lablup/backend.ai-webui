@@ -1,0 +1,31 @@
+# See vitest-react.yml's header for the one-workflow-per-suite rationale.
+# Both tsc lanes for this package live in typecheck.yml.
+name: Vitest (review-overlay)
+
+on:
+  pull_request:
+    paths:
+      - packages/backend.ai-review-overlay/**
+      - packages/eslint-config-bai/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/vitest-review-overlay.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  # Keyed by PR number, not branch name — see vitest-react.yml for why.
+  group: vitest-review-overlay-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review-overlay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Run ESLint on backend.ai-review-overlay
+        run: pnpm --filter backend.ai-review-overlay run lint
+      - name: Run Vitest
+        run: pnpm --filter backend.ai-review-overlay run test

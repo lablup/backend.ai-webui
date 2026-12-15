@@ -437,10 +437,12 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
       expect(mockInstall).toHaveBeenCalledTimes(1);
     });
     const [, , imageResource] = mockInstall.mock.calls[0] as any[];
-    expect(imageResource.group_name).toBe('alpha-project-name');
+    expect(imageResource.project_id).toBe('alpha-project-id');
+    // The manager refuses a request that names the project both ways.
+    expect(imageResource).not.toHaveProperty('group_name');
     expect(imageResource.config.scaling_group).toBe('alpha-rg');
     // Decoys: the ambient project and the removed hardcoded resource group.
-    expect(imageResource.group_name).not.toBe('ambient-project-name');
+    expect(imageResource.project_id).not.toBe('ambient-project-id');
     expect(imageResource.config.scaling_group).not.toBe('default');
   });
 
@@ -458,7 +460,7 @@ describe('ImageInstallModal install session target contract (ADR-0001, FR-3415)'
       expect(mockInstall).toHaveBeenCalledTimes(1);
     });
     const [, , imageResource] = mockInstall.mock.calls[0] as any[];
-    expect(imageResource.group_name).toBe('beta-project-name');
+    expect(imageResource.project_id).toBe('beta-project-id');
     expect(imageResource.config.scaling_group).toBe('beta-rg');
     expect(imageResource.config.scaling_group).not.toBe('alpha-rg');
   });
@@ -615,11 +617,11 @@ describe('ImageInstallModal in-flight behaviour while installing (FR-3415)', () 
     });
   });
 
-  it('disables the close affordances (close icon, Cancel button) while pending', async () => {
+  it('cannot be closed (close icon, Escape, Cancel button) while pending', async () => {
     const user = userEvent.setup();
     const deferred = createDeferred<{ sessionId: string }>();
     mockInstall.mockImplementationOnce(() => deferred.promise);
-    renderModal();
+    const { onRequestClose } = renderModal();
 
     // Before installing: closable and Cancel are both available.
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
@@ -630,14 +632,14 @@ describe('ImageInstallModal in-flight behaviour while installing (FR-3415)', () 
     await chooseTargetsAndInstall(user);
 
     await waitFor(() => expect(mockInstall).toHaveBeenCalledTimes(1));
-    expect(
-      screen.queryByRole('button', { name: 'Close' }),
-    ).not.toBeInTheDocument();
     const cancelButton = screen
       .getByText('general.button.Cancel')
       .closest('button');
     expect(cancelButton).toHaveAttribute('aria-disabled', 'true');
     expect(cancelButton).not.toHaveAttribute('aria-busy');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.keyboard('{Escape}');
+    expect(onRequestClose).not.toHaveBeenCalled();
 
     deferred.resolve({ sessionId: 'installed-session-id' });
 

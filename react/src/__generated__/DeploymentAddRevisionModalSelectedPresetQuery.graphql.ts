@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c26111bc1a970ea66d58c6f35da9054c>>
+ * @generated SignedSource<<19988feff8314d15ea3deb75f2adc085>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -328,16 +328,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1ed3295f48aa1a77f7bfaf743d1243e6",
+    "cacheID": "e13fb672183d3f7cbbe007b50e923b63",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalSelectedPresetQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalSelectedPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles @since(version: \"26.8.0\")\n      id\n    }\n    cluster {\n      clusterMode\n      clusterSize\n    }\n    execution {\n      environ {\n        key\n        value\n      }\n    }\n    image {\n      id\n      identity {\n        canonicalName\n        architecture\n      }\n    }\n    resource {\n      resourceOpts {\n        name\n        value\n      }\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalSelectedPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    cluster {\n      clusterMode\n      clusterSize\n    }\n    execution {\n      environ {\n        key\n        value\n      }\n    }\n    image {\n      id\n      identity {\n        canonicalName\n        architecture\n      }\n    }\n    resource {\n      resourceOpts {\n        name\n        value\n      }\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fd4757cced4bc106684039c1b2f42923";
+(node as any).hash = "68a157a059d59ac5923f353b9c3ee34d";
 
 export default node;

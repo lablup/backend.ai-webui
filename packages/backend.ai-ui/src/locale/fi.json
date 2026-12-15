@@ -1435,7 +1435,6 @@
     "Rank": "Järjestys",
     "RankTooltip": "Parametrien näyttöjärjestys saman suoritusajan sisällä. Pienemmät arvot näytetään ensin.",
     "Required": "Pakollinen",
-    "RuntimeVariantId": "Suoritusaikamuunnoksen tunnus",
     "RuntimeVariantWithID": "Suoritusaikamuunnos (ID)",
     "UIType": "Käyttöliittymätyyppi",
     "UITypeCheckbox": "Valintaruutu",

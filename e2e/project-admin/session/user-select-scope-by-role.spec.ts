@@ -11,7 +11,6 @@ import {
 import {
   recordUserSelectOperations,
   searchAndPickUser,
-  skipUnlessManager269,
   toRawUUID,
 } from '../../utils/user-select-util';
 import test, { APIRequestContext, expect } from '@playwright/test';
@@ -153,9 +152,8 @@ test.describe(
       }) => {
         const operations = recordUserSelectOperations(page);
         await loginAsUser(page, request, { fresh: true });
-        await skipUnlessManager269(page);
-        // Seeded after the version check so an older manager skips cleanly, and
-        // before a fresh login so the new project is in the user's project list.
+        // Seeded before a fresh login so the new project is in the user's
+        // project list.
         await seedProject();
         await logout(page);
         await loginAsUser(page, request, { fresh: true });

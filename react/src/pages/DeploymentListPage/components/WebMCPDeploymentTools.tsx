@@ -28,17 +28,17 @@ import { useLocation } from 'react-router-dom';
 /** The columns `DeploymentListPage` lets `BAIModelDeploymentNodes` render. */
 export const DEPLOYMENT_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
-  { key: 'currentRevisionNumber', fields: ['revisionNumber'] },
   { key: 'status', fields: ['status'] },
+  { key: 'endpointUrl', fields: ['endpointUrl'] },
+  { key: 'openToPublic', fields: ['openToPublic'] },
   {
     key: 'replicaSummary',
     fields: ['runningReplicas', 'desiredReplicas'],
   },
   { key: 'model', fields: ['modelFolder'] },
+  { key: 'currentRevisionNumber', fields: ['revisionNumber'] },
   { key: 'createdAt', fields: ['createdAt'] },
-  { key: 'endpointUrl', fields: ['endpointUrl'], defaultHidden: true },
   { key: 'updatedAt', fields: ['updatedAt'], defaultHidden: true },
-  { key: 'openToPublic', fields: ['openToPublic'], defaultHidden: true },
   { key: 'resourceGroup', fields: ['resourceGroup'], defaultHidden: true },
 ];
 

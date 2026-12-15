@@ -18,7 +18,7 @@ async function addComparePane(
   page: Page,
   expectedCount: number,
 ): Promise<void> {
-  // ChatHeader's compare action is a lucide `ArrowRightLeftIcon` IconButton
+  // ChatHeader's compare action is a lucide `ArrowRightLeftIcon` text Button
   // whose accessible name is t('chatui.CreateCompareChat') = "Add comparison
   // chat". addComparePane is always called from single-pane state, so this
   // is unambiguous.

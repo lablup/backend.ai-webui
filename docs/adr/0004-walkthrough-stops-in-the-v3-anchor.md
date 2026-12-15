@@ -50,7 +50,7 @@ ordered set of Stops is a [**Walkthrough**](#glossary). These terms, together
 with [**Mark**](#glossary) (the tinted element that guided mode draws instead
 of a pin glyph) and [**Navigator**](#glossary) (the bottom-right pill that
 steps through the stops), are also defined in
-`react/vite-plugins/review-overlay/CONTEXT.md`.
+`packages/backend.ai-review-overlay/CONTEXT.md`.
 
 A Stop must fit within the existing budget of the anchor. The overlay must
 resolve it reliably against DOM that renders behind tabs and dialogs. The
@@ -89,7 +89,7 @@ flowchart LR
 ### 1. Additive stop fields and no v4 envelope
 
 A Stop adds optional keys to `AnchorV3`
-(`react/vite-plugins/review-overlay/client/types.ts`), and the cap of each key
+(`packages/backend.ai-review-overlay/client/types.ts`), and the cap of each key
 is in `client/stop-guard.ts`:
 
 | field         | meaning                                                                                                                                                                                                                                                                             | cap                 |
@@ -365,7 +365,7 @@ driver through [FR-3947](https://lablup.atlassian.net/browse/FR-3947).
 
 ## Consequences
 
-- `react/vite-plugins/review-overlay/client/types.ts`, `resolve.ts`,
+- `packages/backend.ai-review-overlay/client/types.ts`, `resolve.ts`,
   `stop-guard.ts`, and `pin.ts` gain the Stop-only fields, the resolution
   rules, and the denylist. The reviewer-pin path is unaffected apart from the
   shared denylist.
@@ -420,12 +420,12 @@ driver through [FR-3947](https://lablup.atlassian.net/browse/FR-3947).
 
 - **Stop** — A Stop is one pin inside a Walkthrough that carries what
   changed, what to check, and the code references for the change. Full
-  definition: `react/vite-plugins/review-overlay/CONTEXT.md`.
+  definition: `packages/backend.ai-review-overlay/CONTEXT.md`.
 - **Walkthrough** — A Walkthrough is the ordered set of Stops that the
   implementing session leaves on the dev server. Full definition:
-  `react/vite-plugins/review-overlay/CONTEXT.md`.
+  `packages/backend.ai-review-overlay/CONTEXT.md`.
 - **Mark** — A Mark is the tinted, changed element that guided mode draws
   instead of a pin glyph. Full definition:
-  `react/vite-plugins/review-overlay/CONTEXT.md`.
+  `packages/backend.ai-review-overlay/CONTEXT.md`.
 - **Navigator** — The Navigator is the bottom-right pill that steps through
-  the stops. Full definition: `react/vite-plugins/review-overlay/CONTEXT.md`.
+  the stops. Full definition: `packages/backend.ai-review-overlay/CONTEXT.md`.

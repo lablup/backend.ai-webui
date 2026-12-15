@@ -93,7 +93,6 @@ export interface RevisionPresetSource {
     readonly networkAccess?: Maybe<{ readonly openToPublic: boolean }>;
     readonly replicaState?: Maybe<{
       readonly replicaCount?: Maybe<number>;
-      readonly desiredReplicaCount?: Maybe<number>;
     }>;
   }>;
 }
@@ -222,8 +221,7 @@ export const revisionToPresetFormValues = (
     revision.revisionNumber != null ? `-rev${revision.revisionNumber}` : '';
   const clusterMode = revision.clusterConfig?.mode;
   const replicaState = revision.deployment?.replicaState;
-  const replicaCount =
-    replicaState?.replicaCount ?? replicaState?.desiredReplicaCount;
+  const replicaCount = replicaState?.replicaCount;
   return {
     // Preset names reject whitespace.
     name: deploymentName

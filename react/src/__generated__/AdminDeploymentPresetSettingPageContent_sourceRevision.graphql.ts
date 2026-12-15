@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ad84ddebfa7647f3cfbad56fd282924f>>
+ * @generated SignedSource<<56bc9af3f20a12fb52c13553224febd6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,7 +24,6 @@ export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
       readonly openToPublic: boolean;
     };
     readonly replicaState: {
-      readonly desiredReplicaCount: number;
       readonly replicaCount: number;
     };
   } | null | undefined;
@@ -601,13 +600,6 @@ return {
               "kind": "ScalarField",
               "name": "replicaCount",
               "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "desiredReplicaCount",
-              "storageKey": null
             }
           ],
           "storageKey": null
@@ -621,6 +613,6 @@ return {
 };
 })();
 
-(node as any).hash = "1318967ca959edd2ade04064cbd3e241";
+(node as any).hash = "bb0f445c4d55abb1c54deab32b6bbdb9";
 
 export default node;

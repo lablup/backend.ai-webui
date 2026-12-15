@@ -21,7 +21,6 @@ import {
   getE2EProjectName,
   getE2EVFolderHost,
 } from '../../utils/e2e-scope';
-import { skipUnlessManagerVersion } from '../../utils/feature-gate-util';
 import {
   createVFolderAndVerify,
   loginAsAdmin,
@@ -274,11 +273,6 @@ test.describe(
         environments: { showNonInstalledImages: true },
       });
       await loginAsAdmin(page, request);
-      await skipUnlessManagerVersion(
-        page,
-        '26.10.0a1',
-        'The paged Additional Mounts select reads scopedVFoldersV2 (manager >= 26.10, #10038)',
-      );
 
       modelFolderName = await provisionDeploymentModelFolder(page);
       // Shares the model folder's name as a prefix, so one search lists both.

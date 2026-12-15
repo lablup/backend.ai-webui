@@ -3,15 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./vite-plugin.mjs"
+  },
   "dependencies": {
+    "@lablup/ui-common": "catalog:",
     "graphql": "catalog:",
-    "graphql-language-service": "5.7.0",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "monaco-editor": "^0.55.1"
+    "@types/react-dom": "catalog:"
   }
 }

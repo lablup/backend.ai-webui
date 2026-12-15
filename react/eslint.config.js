@@ -4,12 +4,18 @@ import {
   iconGlyphRestrictions,
   nullFallbackErrorBoundaryRestrictions,
   react,
+  suspenseRootRestriction,
 } from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
 import jsoncParser from 'jsonc-eslint-parser';
 
+const crossPackageRelativeImportBan = {
+  regex: '\\.\\./packages/',
+  message:
+    "Import workspace packages by name ('backend.ai-ui', 'backend.ai-client'), not by a relative path into packages/. A new entry point goes in the package's exports.",
+};
 // Shared base for `no-restricted-imports` so the per-file allowlist blocks
 // below can re-declare the rule (flat-config rule configs replace, not merge)
 // without duplicating these entries.
@@ -18,6 +24,12 @@ const baseRestrictedImportPatterns = [
   {
     group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
   },
+  {
+    group: ['backend.ai-client/*'],
+    message:
+      "Import from 'backend.ai-client' only. A new entry point goes in the package's exports.",
+  },
+  crossPackageRelativeImportBan,
   // ADR 0009: Astryx is reached only through its @lablup/ui-common mirror.
   {
     group: ['@astryxdesign/*'],
@@ -137,6 +149,16 @@ const restrictedImportPaths = [
   ...formControlImportBans,
 ];
 
+const devToolImportBan = [
+  "ImportDeclaration[importKind!='type'][source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]",
+  'ExportNamedDeclaration[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+  'ExportAllDeclaration[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+  'ImportExpression[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+].map((selector) => ({
+  selector,
+  message:
+    'Dev-only tool packages are loaded only by vite.config.ts; app code may import their types with `import type` (ADR 0030).',
+}));
 const restrictedSyntax = [
   {
     selector: "JSXOpeningElement[name.name='style']",
@@ -145,6 +167,7 @@ const restrictedSyntax = [
   },
   ...astryxDynamicImportBan,
   ...posthogDynamicImportBan,
+  ...devToolImportBan,
   bailinkEllipsisRestriction,
   ...nullFallbackErrorBoundaryRestrictions,
 ];
@@ -215,6 +238,7 @@ export default [
         'error',
         ...restrictedSyntax,
         ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },
@@ -337,6 +361,18 @@ export default [
           patterns: [...baseRestrictedImportPatterns, setCurrentProjectBan],
           paths: restrictedImportPaths,
         },
+      ],
+    },
+  },
+
+  {
+    files: ['vite.config.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax.filter(
+          (entry) => !devToolImportBan.includes(entry),
+        ),
       ],
     },
   },

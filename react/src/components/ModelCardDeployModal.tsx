@@ -111,7 +111,9 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   // React Query cache as BAIProjectResourceGroupSelect below, so no duplicate
   // network request is made — we only need the count here to decide whether
   // to render the selection UI or auto-deploy.
-  const { resourceGroups } = useProjectResourceGroups(projectName ?? '');
+  const { resourceGroups } = useProjectResourceGroups(projectName ?? '', {
+    projectId,
+  });
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<ModelCardDeployModalMutation>(graphql`
@@ -342,6 +344,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
         >
           <BAIProjectResourceGroupSelect
             projectName={projectName ?? ''}
+            projectId={projectId}
             autoSelectDefault
             style={{ width: '100%' }}
             disabled={noAvailablePresets}

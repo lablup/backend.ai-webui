@@ -59,7 +59,7 @@ const revision: RevisionPresetSource = {
   deployment: {
     metadata: { name: 'my llm' },
     networkAccess: { openToPublic: true },
-    replicaState: { replicaCount: 2, desiredReplicaCount: 5 },
+    replicaState: { replicaCount: 2 },
   },
 };
 
@@ -141,14 +141,6 @@ describe('revisionToPresetFormValues', () => {
         preStartActions: [{ action: 'run', args: '{"a":1}' }],
       },
     });
-  });
-
-  it('falls back to the desired replica count on older managers', () => {
-    expect(
-      revisionToPresetFormValues({
-        deployment: { replicaState: { desiredReplicaCount: 5 } },
-      }).replicaCount,
-    ).toBe(5);
   });
 
   it('does not seed a replica count below the field minimum', () => {

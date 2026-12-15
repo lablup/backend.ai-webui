@@ -7,11 +7,8 @@ import {
   ProjectFairShareStepQuery,
 } from '../../../../__generated__/ProjectFairShareStepQuery.graphql';
 import { convertToOrderBy, handleRowSelectionChange } from '../../../../helper';
-import { useSuspendedBackendaiClient } from '../../../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
-import FairShareStepToolbar, {
-  flattenUnsupportedSubFilter,
-} from './FairShareStepToolbar';
+import FairShareStepToolbar from './FairShareStepToolbar';
 import FairShareWeightSettingModal from './FairShareWeightSettingModal';
 import ProjectFairShareTable, {
   availableProjectFairShareSorterValues,
@@ -49,13 +46,6 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
 
   const { t } = useTranslation();
 
-  // Two conditions serialize as `{ AND: [...] }` (manager 26.7.0+); older
-  // managers get only the pre-FR-3920 property, capped at one condition.
-  // TODO(FR-3920): once #9638's `maxConditions` lands, show them with
-  // `maxConditions={1}` instead of hiding them.
-  const supportsSubFilter =
-    useSuspendedBackendaiClient().isManagerVersionCompatibleWith('26.7.0');
-
   const [selectedRows, setSelectedRows] = useState<Array<ProjectFairShare>>([]);
   const [selectedSingleRow, setSelectedSingleRow] =
     useState<ProjectFairShare | null>(null);
@@ -81,17 +71,11 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
     },
   );
 
-  // A URL written before this gate (or on a newer manager) can still carry
-  // an AND/OR/NOT combinator the filter control can no longer produce here.
-  const effectiveFilter = supportsSubFilter
-    ? queryParams.filter
-    : flattenUnsupportedSubFilter(queryParams.filter);
-
   const queryVariables = {
     resourceGroupName,
     domainName,
     filter: {
-      ...(effectiveFilter || {}),
+      ...(queryParams.filter || {}),
     },
     order: convertToOrderBy<ProjectFairShareOrderBy>(
       queryParams.order,
@@ -163,24 +147,19 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
     <BAIFlex direction="column" align="stretch" gap="xs">
       <ResourceGroupSchedulerTypeAlert resourceGroupFrgmt={resourceGroupNode} />
       <FairShareStepToolbar
-        singleCondition={!supportsSubFilter}
         filterProperties={[
           {
             key: 'project.name',
             propertyLabel: t('fairShare.Name'),
             type: 'string',
           },
-          ...(supportsSubFilter
-            ? ([
-                {
-                  key: 'project.isActive',
-                  propertyLabel: t('fairShare.ActiveStatus'),
-                  type: 'boolean',
-                },
-              ] as const)
-            : []),
+          {
+            key: 'project.isActive',
+            propertyLabel: t('fairShare.ActiveStatus'),
+            type: 'boolean',
+          },
         ]}
-        filterValue={effectiveFilter || {}}
+        filterValue={queryParams.filter || {}}
         onChangeFilter={(filter) => {
           setQueryParams({
             filter: filter || null,

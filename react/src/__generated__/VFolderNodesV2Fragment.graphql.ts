@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<93d400510565b81c474e03bc389fc34d>>
+ * @generated SignedSource<<e8df2478499baf18970a5718a1d48dc8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -60,12 +60,6 @@ export type VFolderNodesV2Fragment$data = ReadonlyArray<{
     } | null | undefined;
   };
   readonly unmanagedPath: string | null | undefined;
-  readonly usage: {
-    readonly numFiles: number;
-    readonly usedBytes: {
-      readonly expr: string;
-    };
-  } | null | undefined;
   readonly vfolderStatus: VFolderOperationStatus;
   readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "InviteFolderSettingModalFragment" | "SharedFolderPermissionInfoModalV2Fragment" | "VFolderNodeIdenticonV2Fragment" | "VFolderNodesV2AutoMountCellFragment">;
   readonly " $fragmentType": "VFolderNodesV2Fragment";
@@ -76,16 +70,7 @@ export type VFolderNodesV2Fragment$key = ReadonlyArray<{
 }>;
 
 const node: ReaderFragment = (function(){
-var v0 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "expr",
-    "storageKey": null
-  }
-],
-v1 = {
+var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -142,40 +127,12 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderUsageInfo",
-      "kind": "LinkedField",
-      "name": "usage",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "numFiles",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "BinarySizeInfo",
-          "kind": "LinkedField",
-          "name": "usedBytes",
-          "plural": false,
-          "selections": (v0/*: any*/),
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
       "concreteType": "VFolderMetadataInfo",
       "kind": "LinkedField",
       "name": "metadata",
       "plural": false,
       "selections": [
-        (v1/*: any*/),
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -268,7 +225,15 @@ return {
           "kind": "LinkedField",
           "name": "maxSize",
           "plural": false,
-          "selections": (v0/*: any*/),
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "expr",
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         }
       ],
@@ -348,7 +313,7 @@ return {
               "name": "basicInfo",
               "plural": false,
               "selections": [
-                (v1/*: any*/)
+                (v0/*: any*/)
               ],
               "storageKey": null
             }
@@ -432,6 +397,6 @@ return {
 };
 })();
 
-(node as any).hash = "2b4995a2c4adca84fc48a970202a3ac0";
+(node as any).hash = "db8b0da4b231d7c611a5271279bbb420";
 
 export default node;

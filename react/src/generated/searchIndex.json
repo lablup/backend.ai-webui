@@ -479,6 +479,9 @@
         "dialog.ask.DoYouWantToResetChanges",
         "dialog.warning.CannotBeUndone",
         "general.All",
+        "general.LineNumberMessage",
+        "general.NotValidJson",
+        "general.ValidationIssues",
         "settings.ChangedFromDefault",
         "settings.NoChangesToDisplay",
         "settings.SearchPlaceholder",
@@ -1236,7 +1239,6 @@
         "data.folders.FolderDeleted",
         "data.folders.FolderDeletedForever",
         "data.folders.FolderRestored",
-        "data.folders.FolderUsage",
         "data.folders.Invite",
         "data.folders.InviteSentMountPermissionFailed",
         "data.folders.InviteUsers",
@@ -1261,7 +1263,6 @@
         "data.folders.NoDeletePermission",
         "data.folders.NoMountPermission",
         "data.folders.NoPermissionToCreateFolderInProject",
-        "data.folders.NumberOfFiles",
         "data.folders.OpenAFolder",
         "data.folders.OverwriteInvitation",
         "data.folders.OverwriteInvitationDesc",
@@ -1314,6 +1315,7 @@
         "deployment.NoPresetsAvailable",
         "deployment.NoPresetsAvailableDescription",
         "dialog.PleaseTypeToConfirm",
+        "dialog.ask.DoYouWantToProceed",
         "dialog.title.DeleteForever",
         "dialog.warning.CannotBeUndone",
         "entityLabel.Labels",
@@ -1340,6 +1342,7 @@
         "general.Project",
         "general.Status",
         "general.User",
+        "general.ValidationIssues",
         "maxLength.64chars",
         "modelService.CreateNewDeploymentWithPreset",
         "modelService.DeployAsService",
@@ -1633,6 +1636,7 @@
         "deployment.filter.ReplicaTrafficStatus",
         "deployment.filter.ResourceGroup",
         "deployment.status.Terminated",
+        "dialog.ask.DoYouWantToProceed",
         "entityLabel.Labels",
         "entityLabel.NoPermissionToEditLabels",
         "explorer.DeletingSelectedItems",
@@ -1653,6 +1657,7 @@
         "general.InProgress",
         "general.InvalidUUID",
         "general.ModifiedAt",
+        "general.ValidationIssues",
         "import.StorageHost",
         "maxLength.64chars",
         "modelService.ExpectedStatusCode",
@@ -1903,7 +1908,6 @@
         "modelService.SglangTpSize",
         "modelService.Shell",
         "modelService.ShellTooltip",
-        "modelService.StartCommand",
         "modelService.StartCommandHelperShell",
         "modelService.StartCommandTooltip",
         "modelService.VllmExtraArgs",
@@ -3122,7 +3126,7 @@
           "groupId": "settings-enterprise",
           "descriptionKeys": [
             "settings.DescIPUSupport",
-            "settings.RequireTPUPlugin"
+            "settings.RequireIPUPlugin"
           ]
         },
         {
@@ -3132,6 +3136,26 @@
           "groupId": "settings-general",
           "descriptionKeys": [
             "settings.DescImagePullBehavior"
+          ]
+        },
+        {
+          "key": "settings.IntelFractionalXPU",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescIntelFractionalXPU",
+            "settings.RequireIntelXPUPlugin"
+          ]
+        },
+        {
+          "key": "settings.IntelXPUSupport",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescIntelXPUSupport",
+            "settings.RequireIntelXPUPlugin"
           ]
         },
         {
@@ -3202,6 +3226,16 @@
           ]
         },
         {
+          "key": "settings.TenstorrentN300Support",
+          "tab": "configurations",
+          "groupKey": "settings.EnterpriseFeatures",
+          "groupId": "settings-enterprise",
+          "descriptionKeys": [
+            "settings.DescTenstorrentN300Support",
+            "settings.RequireTenstorrentN300Plugin"
+          ]
+        },
+        {
           "key": "settings.WarboySupport",
           "tab": "configurations",
           "groupKey": "settings.EnterpriseFeatures",
@@ -3235,7 +3269,10 @@
         "dialog.ask.DoYouWantToResetChanges",
         "dialog.warning.CannotBeUndone",
         "general.All",
+        "general.LineNumberMessage",
+        "general.NotValidJson",
         "general.Project",
+        "general.ValidationIssues",
         "notification.SuccessfullyUpdated",
         "resourcePolicy.KeypairResourcePolicy",
         "resourcePolicy.ResourcePolicy",
@@ -3309,16 +3346,6 @@
         "summary.AnnouncementTitle",
         "summary.AnnouncementUpdated",
         "summary.EditAnnouncement",
-        "summary.MarkdownBold",
-        "summary.MarkdownBulletList",
-        "summary.MarkdownCode",
-        "summary.MarkdownHeading",
-        "summary.MarkdownImage",
-        "summary.MarkdownItalic",
-        "summary.MarkdownLink",
-        "summary.MarkdownNumberedList",
-        "summary.MarkdownQuote",
-        "summary.MarkdownStrikethrough",
         "userSettings.WebUIAssistant",
         "webui.menu.AIAgents",
         "webui.menu.AgentSummary",
@@ -3439,11 +3466,9 @@
         "webuiSettings.IsManualUrlFixed",
         "webuiSettings.JsonConfig",
         "webuiSettings.JsonConfigDesc",
-        "webuiSettings.JsonInvalid",
         "webuiSettings.JsonIssueInvalid",
         "webuiSettings.JsonIssueNotInteger",
         "webuiSettings.JsonIssueUnknown",
-        "webuiSettings.JsonIssues",
         "webuiSettings.JsonLoaded",
         "webuiSettings.JsonUnknownSkipped",
         "webuiSettings.ManualUrl",
@@ -5269,7 +5294,6 @@
         "data.folders.FolderDeleted",
         "data.folders.FolderDeletedForever",
         "data.folders.FolderRestored",
-        "data.folders.FolderUsage",
         "data.folders.Invite",
         "data.folders.InviteSentMountPermissionFailed",
         "data.folders.InviteUsers",
@@ -5294,7 +5318,6 @@
         "data.folders.NoDeletePermission",
         "data.folders.NoMountPermission",
         "data.folders.NoPermissionToCreateFolderInProject",
-        "data.folders.NumberOfFiles",
         "data.folders.OpenAFolder",
         "data.folders.OverwriteInvitation",
         "data.folders.OverwriteInvitationDesc",
@@ -5347,6 +5370,7 @@
         "deployment.NoPresetsAvailable",
         "deployment.NoPresetsAvailableDescription",
         "dialog.PleaseTypeToConfirm",
+        "dialog.ask.DoYouWantToProceed",
         "dialog.title.DeleteForever",
         "dialog.warning.CannotBeUndone",
         "entityLabel.Labels",
@@ -5373,6 +5397,7 @@
         "general.Project",
         "general.Status",
         "general.User",
+        "general.ValidationIssues",
         "maxLength.64chars",
         "modelService.CreateNewDeploymentWithPreset",
         "modelService.DeployAsService",
@@ -5582,6 +5607,7 @@
         "data.folders.UnknownProject",
         "deployment.NoPresetsAvailable",
         "deployment.NoPresetsAvailableDescription",
+        "dialog.ask.DoYouWantToProceed",
         "entityLabel.Labels",
         "entityLabel.NoPermissionToEditLabels",
         "explorer.DeletingSelectedItems",
@@ -5600,6 +5626,7 @@
         "explorer.VFolder",
         "general.Disabled",
         "general.Enabled",
+        "general.ValidationIssues",
         "import.StorageHost",
         "modelService.CreateNewDeploymentWithPreset",
         "modelService.DeploymentPresetDetail",
@@ -6076,6 +6103,7 @@
         "general.MaxValueNotification",
         "general.None",
         "general.ResourceGroup",
+        "general.ValidationIssues",
         "general.Value",
         "general.ValueRequired",
         "maxLength.64chars",

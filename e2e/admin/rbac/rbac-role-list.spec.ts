@@ -5,10 +5,7 @@ import {
   mockEntityLabelOnFirstRow,
   waitForGraphQLVariables,
 } from '../../utils/entity-label-mock';
-import {
-  isManagerVersionCompatible,
-  skipUnlessLabelableEntityType,
-} from '../../utils/feature-gate-util';
+import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import test, { expect, Page } from '@playwright/test';
 
@@ -68,7 +65,7 @@ async function applyRoleFilter(page: Page, fieldLabel: string, value: string) {
 
 test.describe(
   'RBAC Role List View',
-  { tag: ['@rbac', '@critical', '@functional'] },
+  { tag: ['@rbac', '@critical', '@functional', '@requires-manager-v26.9'] },
   () => {
     test('Superadmin can see the Roles tab with the role list table on the RBAC page', async ({
       page,
@@ -89,12 +86,7 @@ test.describe(
         'aria-current',
         'true',
       );
-      // The "Presets" tab is shown only on managers >= 26.9.0a4.
-      if (await isManagerVersionCompatible(page, '26.9.0a4')) {
-        await expect(rbacPageTab(page, 'Presets')).toBeVisible();
-      } else {
-        await expect(rbacPageTab(page, 'Presets')).toBeHidden();
-      }
+      await expect(rbacPageTab(page, 'Presets')).toBeVisible();
 
       // 4. Verify the "Create Role" button is visible and enabled
       await expect(

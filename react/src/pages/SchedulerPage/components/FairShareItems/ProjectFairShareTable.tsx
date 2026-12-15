@@ -34,8 +34,6 @@ export type ProjectFairShare = NonNullable<
 >;
 
 const availableProjectFairShareSorterKeys = [
-  'projectName',
-  'projectIsActive',
   'fairShareFactor',
   'createdAt',
 ] as const;
@@ -43,8 +41,6 @@ export const projectFairShareOrderFieldMap: Record<
   (typeof availableProjectFairShareSorterKeys)[number],
   ProjectFairShareOrderField
 > = {
-  projectName: 'PROJECT_NAME',
-  projectIsActive: 'PROJECT_IS_ACTIVE',
   fairShareFactor: 'FAIR_SHARE_FACTOR',
   createdAt: 'CREATED_AT',
 };

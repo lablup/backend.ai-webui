@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<16681bdb150a1b08ad6a6de7ee36a5e4>>
+ * @generated SignedSource<<abae3b1d7da9ff0f4ab80b843cdb8d95>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -111,16 +111,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "4214ff207cb6641360fac2aa5a5cf176",
+    "cacheID": "6f18b09f8cc8761ee4946c2470e49369",
     "id": null,
     "metadata": {},
     "name": "BAIRuntimeVariantSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIRuntimeVariantSelectValueQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    id\n    entityId\n    name\n    readsVfolderConfigFiles @since(version: \"26.8.0\")\n  }\n}\n"
+    "text": "query BAIRuntimeVariantSelectValueQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    id\n    entityId\n    name\n    readsVfolderConfigFiles\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8037dc81ff8034d5163dd318c6bd5325";
+(node as any).hash = "381b9d29a331fa9d9ff57b5d10d923be";
 
 export default node;

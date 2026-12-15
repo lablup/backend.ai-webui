@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ea1dd749dbb6c42ffc6ab86acdd3dc3>>
+ * @generated SignedSource<<d4711324a265cdb3c5fe1380b7f27a30>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -205,13 +205,6 @@ return {
                         "args": null,
                         "kind": "ScalarField",
                         "name": "replicaCount",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "desiredReplicaCount",
                         "storageKey": null
                       }
                     ],
@@ -642,12 +635,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "29f1cc4412b39b24726abea3eb58adcb",
+    "cacheID": "dd510efba839d96d1fdd923f0b6028aa",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSourceRevisionQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: ID!\n  $skip: Boolean!\n) {\n  revision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      metadata {\n        name\n      }\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {\n  revisionNumber\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles @since(version: \"26.8.0\")\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command @since(version: \"26.7.0\")\n        startCommand\n        shell @since(version: \"26.7.0\")\n        port\n        healthCheck {\n          enable\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n      }\n    }\n  }\n  imageV2 {\n    entityId @since(version: \"26.9.0\")\n    id\n  }\n  deployment {\n    metadata {\n      name\n    }\n    networkAccess {\n      openToPublic\n    }\n    replicaState {\n      replicaCount @since(version: \"26.10.0\")\n      desiredReplicaCount\n    }\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: ID!\n  $skip: Boolean!\n) {\n  revision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      metadata {\n        name\n      }\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {\n  revisionNumber\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command\n        startCommand\n        shell\n        port\n        healthCheck {\n          enable\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n      }\n    }\n  }\n  imageV2 {\n    entityId\n    id\n  }\n  deployment {\n    metadata {\n      name\n    }\n    networkAccess {\n      openToPublic\n    }\n    replicaState {\n      replicaCount\n    }\n    id\n  }\n}\n"
   }
 };
 })();

@@ -1435,7 +1435,6 @@
     "Rank": "Rang",
     "RankTooltip": "Anzeigereihenfolge unter Parametern derselben Laufzeit. Niedrigere Werte werden zuerst angezeigt.",
     "Required": "Erforderlich",
-    "RuntimeVariantId": "Laufzeitvarianten-ID",
     "RuntimeVariantWithID": "Laufzeitvariante (ID)",
     "UIType": "UI-Typ",
     "UITypeCheckbox": "Kontrollkästchen",

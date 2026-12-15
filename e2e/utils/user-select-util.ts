@@ -1,6 +1,6 @@
 // Shared by the user picker specs split from
 // e2e/project-admin/session/user-select-scope-by-role.spec.ts (FR-4119).
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export type UserSelectOperation = {
   name: string;
@@ -36,22 +36,6 @@ export function recordUserSelectOperations(
 /** The global id of a Strawberry node is base64 `Type:<uuid>`. */
 export const toRawUUID = (globalId: string) =>
   Buffer.from(globalId, 'base64').toString().split(':')[1];
-
-export async function skipUnlessManager269(page: Page) {
-  await page.waitForFunction(
-    () => (globalThis as any).backendaiclient?.ready === true,
-  );
-  // ADR 0012: scopedUsersV2 and UserV2.organization.domainId need 26.9.0a4.
-  const supported = await page.evaluate(() =>
-    (globalThis as any).backendaiclient.isManagerVersionCompatibleWith(
-      '26.9.0a4',
-    ),
-  );
-  test.skip(
-    !supported,
-    'scopedUsersV2 needs a Backend.AI manager >= 26.9.0a4 (@requires-manager-v26.9)',
-  );
-}
 
 export const optionOf = (listbox: Locator, email: string) =>
   listbox.getByRole('option', { name: new RegExp(`^${email}`) });

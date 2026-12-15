@@ -13,10 +13,9 @@ import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton'
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { convertToOrderBy, handleRowSelectionChange } from '../../helper';
 import {
-  getSessionV2StatusBuckets,
+  SESSION_V2_STATUS_BUCKETS,
   sessionStatusCategoryValues,
 } from '../../helper/sessionStatusBuckets';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -103,10 +102,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
   );
 
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const baiClient = useSuspendedBackendaiClient();
-  const statusBuckets = getSessionV2StatusBuckets(
-    baiClient.isManagerVersionCompatibleWith('26.8.0'),
-  );
+  const statusBuckets = SESSION_V2_STATUS_BUCKETS;
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.ProjectAdminSessionPage',

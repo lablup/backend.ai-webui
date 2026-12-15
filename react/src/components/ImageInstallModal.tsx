@@ -54,7 +54,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
   const [chosenResourceGroup, setChosenResourceGroup] = useState<
     string | undefined
   >(undefined);
-  const [isInstalling, setIsInstalling] = useState(false);
 
   const mapImages = () => {
     let hasInstalledImage = false;
@@ -71,10 +70,8 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
 
   const handleClick = async () => {
     if (!chosenProject || !chosenResourceGroup) return;
-    const installProjectName = chosenProject.name;
     const installResourceGroup = chosenResourceGroup;
 
-    setIsInstalling(true);
     try {
       const installPromises = imagesToInstall.map(async (image, index) => {
         const imageName = `${image?.registry}/${image?.namespace}:${image?.tag}`;
@@ -99,8 +96,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           ) ?? '320m'; // 320m = 256m + 64m
 
         const imageResource: SessionResources = {
-          group_name: installProjectName,
-          domain: baiClient._config.domainName,
+          project_id: chosenProject.id,
           type: 'batch',
           cluster_mode: 'single-node',
           cluster_size: 1,
@@ -212,7 +208,6 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
         await upsertSessionNotification(successCreations);
       }
     } finally {
-      setIsInstalling(false);
       onRequestClose();
     }
   };
@@ -221,13 +216,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
     <BAIModal
       {...modalProps}
       maskClosable={false}
-      closable={!isInstalling}
-      cancelButtonProps={{ disabled: isInstalling }}
-      confirmLoading={isInstalling}
-      onCancel={() => {
-        if (isInstalling) return;
-        onRequestClose();
-      }}
+      onCancel={() => onRequestClose()}
       title={t('environment.CheckImageInstallation')}
       okText={t('environment.Install')}
       okButtonProps={{ disabled: !canInstall }}
@@ -277,6 +266,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
                 key={chosenProject?.id ?? 'no-project'}
                 data-testid="image-install-resource-group-select"
                 projectName={chosenProject?.name ?? ''}
+                projectId={chosenProject?.id}
                 disabled={!chosenProject}
                 value={chosenResourceGroup}
                 onChange={(value) => setChosenResourceGroup(value)}

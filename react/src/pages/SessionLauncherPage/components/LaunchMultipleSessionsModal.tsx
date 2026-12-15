@@ -93,6 +93,7 @@ const LaunchMultipleSessionsModal: React.FC<
   const currentProject = useCurrentProjectValue();
   const [{ checkPresetInfo }] = useResourceLimitAndRemaining({
     currentProjectName: currentProject.name ?? '',
+    currentProjectId: currentProject.id,
     currentResourceGroup: resourceGroup,
   });
   const remainingResources =
