@@ -67,12 +67,10 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 - **การปรับใช้** — การปรับใช้โมเดลที่โปรเจกต์ปัจจุบันเป็นเจ้าของ
 
 ![=240px](../images/project_admin_sidebar.webp)
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 ในหน้าผู้ดูแลโปรเจกต์ จะแสดงเฉพาะรายการภายใต้โปรเจกต์ที่เลือกด้วยตัวเลือกโปรเจกต์ที่ด้านบนเท่านั้น คุณสามารถตรวจสอบเนื้อหานี้ได้จากแบนเนอร์ที่ด้านบนของหน้า
 
 ![](../images/project_admin_scope_alert.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
 
@@ -91,7 +89,6 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 หน้า **ผู้ใช้** แสดงผู้ใช้ทุกคนที่เป็นสมาชิกของโปรเจกต์ที่เลือกอยู่ในปัจจุบัน ใช้หน้านี้เพื่อตรวจสอบสมาชิกในโปรเจกต์ได้อย่างรวดเร็ว ตัวอย่างเช่น เพื่อยืนยันว่าใครมีสิทธิ์เข้าถึงทรัพยากรของโปรเจกต์ หรือเพื่อระบุบัญชีที่ไม่ได้ใช้งาน
 
 ![](../images/project_admin_users_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
 
@@ -113,7 +110,6 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 หน้า **เซสชัน** แสดงเซสชันการคำนวณที่ผู้ใช้ในโปรเจกต์ที่เลือกอยู่ในปัจจุบันเป็นเจ้าของ ใช้หน้านี้เพื่อเฝ้าติดตามภาระงานที่ใช้งานอยู่ ระบุเซสชันที่ทำงานเป็นเวลานาน หรือยุติเซสชันที่ไม่จำเป็นอีกต่อไป
 
 ![](../images/project_admin_sessions_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 หน้านี้มีตัวควบคุมต่อไปนี้:
 
@@ -133,7 +129,6 @@ navTitle: ฟีเจอร์ผู้ดูแลโปรเจกต์
 5. คลิกปุ่มยืนยันเพื่อยุติเซสชัน
 
 ![=520px](../images/project_admin_terminate_session_modal.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
 ใช้ **บังคับยุติ** เฉพาะเมื่อเซสชันค้างและสถานะไม่เปลี่ยนแปลงเป็นระยะเวลานานเกินไปเท่านั้น การบังคับยุติจะไม่ลบคอนเทนเนอร์จริงบนเอเจนต์ ดังนั้นอาจต้องทำความสะอาดด้วยตนเองในภายหลัง
