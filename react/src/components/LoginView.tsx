@@ -38,6 +38,7 @@ import {
 } from '../helper/loginConfig';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
+  UnsupportedManagerVersionError,
   createBackendAIClient,
   connectViaGQL,
   loadConfigFromWebServer,
@@ -60,10 +61,17 @@ import LoginFormPanel from './LoginFormPanel';
 // children in this subtree (e.g. SignupModal) still read antd's context.
 import { Button } from '@astryxdesign/core/Button';
 import type { DropdownMenuOption } from '@astryxdesign/core/DropdownMenu';
-import { BAIModal, useBAILogger } from 'backend.ai-ui';
+import { Text } from '@astryxdesign/core/Text';
+import {
+  BAIFlex,
+  BAIMetadataList,
+  BAIMetadataListItem,
+  BAIModal,
+  useBAILogger,
+} from 'backend.ai-ui';
 import i18n from 'i18next';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { Trash2Icon } from 'lucide-react';
+import { CircleAlert, Trash2Icon } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -77,6 +85,22 @@ const extractErrorType = (typeUrl?: string): string => {
   if (!typeUrl) return '';
   const parts = typeUrl.split('/');
   return parts[parts.length - 1] || '';
+};
+
+// Logged-out: turn the splash into the login backdrop (keep the weave +
+// version/copyright metadata, hide the loader). The login modal renders
+// above it. Fall back to full dismissal on older index.html shells that
+// don't expose __enterLoginBackdrop.
+const enterLoginBackdrop = () => {
+  const splashApi = globalThis as unknown as {
+    __enterLoginBackdrop?: () => void;
+    __dismissSplash?: () => void;
+  };
+  if (typeof splashApi.__enterLoginBackdrop === 'function') {
+    splashApi.__enterLoginBackdrop();
+  } else {
+    splashApi.__dismissSplash?.();
+  }
 };
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
@@ -151,6 +175,8 @@ const LoginView: React.FC<{
     string | undefined
   >();
   const [isLoginPanelOpen, setIsLoginPanelOpen] = useState(false);
+  const [unsupportedManager, setUnsupportedManager] =
+    useState<UnsupportedManagerVersionError | null>(null);
   const [isBlockPanelOpen, setIsBlockPanelOpen] = useState(false);
   const [blockMessage, setBlockMessage] = useState('');
   const [blockType, setBlockType] = useState('');
@@ -322,19 +348,7 @@ const LoginView: React.FC<{
     }
     setIsLoginPanelOpen(true);
     setIsBlockPanelOpen(false);
-    // Logged-out: turn the splash into the login backdrop (keep the weave +
-    // version/copyright metadata, hide the loader). The login modal renders
-    // above it. Fall back to full dismissal on older index.html shells that
-    // don't expose __enterLoginBackdrop.
-    const splashApi = globalThis as unknown as {
-      __enterLoginBackdrop?: () => void;
-      __dismissSplash?: () => void;
-    };
-    if (typeof splashApi.__enterLoginBackdrop === 'function') {
-      splashApi.__enterLoginBackdrop();
-    } else {
-      splashApi.__dismissSplash?.();
-    }
+    enterLoginBackdrop();
 
     const urlParams = new URLSearchParams(window.location.search);
     const tokenParam = urlParams.get('token');
@@ -450,7 +464,18 @@ const LoginView: React.FC<{
       // hasn't re-rendered yet after the Jotai atom update.
       const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
 
-      const updatedEndpoints = await connectViaGQL(client, cfg, endpoints);
+      let updatedEndpoints: string[] | null;
+      try {
+        updatedEndpoints = await connectViaGQL(client, cfg, endpoints);
+      } catch (err: unknown) {
+        if (!(err instanceof UnsupportedManagerVersionError)) throw err;
+        // No `backend-ai-connected`: the app stays closed behind this notice.
+        close();
+        setIsLoading(false);
+        enterLoginBackdrop();
+        setUnsupportedManager(err);
+        return;
+      }
 
       // The session was ended; the logout handler reloads the page.
       if (!updatedEndpoints) return;
@@ -459,7 +484,7 @@ const LoginView: React.FC<{
 
       postConnectSetup(client);
     },
-    [endpoints, postConnectSetup],
+    [close, endpoints, postConnectSetup],
   );
 
   /**
@@ -1202,6 +1227,55 @@ const LoginView: React.FC<{
         <div style={{ textAlign: 'center', paddingTop: 15 }}>
           {blockMessage}
         </div>
+      </BAIModal>
+
+      {/* No way past this notice but another server. */}
+      <BAIModal
+        open={unsupportedManager !== null}
+        title={t('login.UnsupportedManagerVersion')}
+        footer={
+          showEndpointInput && !isEndpointDisabled ? (
+            <BAIFlex justify="end">
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setUnsupportedManager(null);
+                  open();
+                }}
+                label={t('login.ChangeEndpoint')}
+              />
+            </BAIFlex>
+          ) : null
+        }
+        closable={false}
+        mask={{ closable: false }}
+      >
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <Text as="p" display="block" style={{ margin: 0 }}>
+            {t('login.UnsupportedManagerVersionDesc', {
+              minVersion: unsupportedManager?.minManagerLine,
+            })}
+          </Text>
+          <BAIMetadataList columns="single" bordered size="small">
+            <BAIMetadataListItem label={t('login.WebUIVersion')}>
+              {globalThis.packageVersion}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('login.MinCompatibleBackendAIVersion')}
+            >
+              {unsupportedManager?.minManagerLine}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('login.CurrentManagerVersion')}>
+              <BAIFlex gap="xs" align="center">
+                <CircleAlert
+                  size="1em"
+                  style={{ color: 'var(--color-error)' }}
+                />
+                {unsupportedManager?.managerVersion}
+              </BAIFlex>
+            </BAIMetadataListItem>
+          </BAIMetadataList>
+        </BAIFlex>
       </BAIModal>
     </>
   );

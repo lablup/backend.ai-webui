@@ -40,11 +40,13 @@ export default defineConfig({
       // builds before running this suite — resolve it to source instead.
       { find: /^backend\.ai-ui\/locale\//, replacement: buiSrc + '/locale/' },
       { find: /^backend\.ai-ui$/, replacement: buiSrc },
-      // `backend.ai-client` is mocked in tests (see __test__/backendAiClient.mock.js).
       // The Jest moduleNameMapper handled this explicitly; we use an alias instead.
       {
         find: /^backend\.ai-client$/,
-        replacement: resolve(__dirname, '__test__/backendAiClient.mock.js'),
+        replacement: resolve(
+          projectRoot,
+          'packages/backend.ai-client/src/index.ts',
+        ),
       },
       // Existing `.svg` (plain import, not SVGR `?react`) module mock.
       // SVGR `?react` imports are handled by `vite-plugin-svgr` below.
