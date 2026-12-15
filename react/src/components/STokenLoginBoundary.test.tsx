@@ -445,7 +445,9 @@ describe('STokenLoginBoundary', () => {
     expect(connectedEventCount).toBe(0);
     expect(onSuccess).not.toHaveBeenCalled();
     expect(screen.queryByText('children-rendered')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
+    expect(await screen.findByText('26.9.3')).toBeInTheDocument();
+    expect(screen.getByText('26.10')).toBeInTheDocument();
   });
 
   test('hands the after-version-check callback to the token login', async () => {

@@ -33,8 +33,16 @@ import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import { Text } from '@lablup/ui-common/Text';
-import { BAICard, BAIFlex, BAITextInput, useBAILogger } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIMetadataList,
+  BAIMetadataListItem,
+  BAITextInput,
+  useBAILogger,
+} from 'backend.ai-ui';
 import { useAtomValue, useStore } from 'jotai';
+import { CircleAlert } from 'lucide-react';
 import {
   Suspense,
   useEffect,
@@ -630,7 +638,6 @@ const DefaultErrorCard: React.FC<{
       ? t('login.AccountInfoLoadFailedDesc')
       : error.kind === 'unsupported-manager'
         ? t('login.UnsupportedManagerVersionDesc', {
-            version: error.managerVersion,
             minVersion: error.minManagerLine,
           })
         : t(`sTokenLoginBoundary.Error${kindKey}Description`);
@@ -680,6 +687,27 @@ const DefaultErrorCard: React.FC<{
           <Text as="p" display="block" style={{ margin: 0 }}>
             {description}
           </Text>
+          {error.kind === 'unsupported-manager' && (
+            <BAIMetadataList columns="single" bordered size="small">
+              <BAIMetadataListItem label={t('login.WebUIVersion')}>
+                {globalThis.packageVersion}
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('login.MinCompatibleBackendAIVersion')}
+              >
+                {error.minManagerLine}
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('login.CurrentManagerVersion')}>
+                <BAIFlex gap="xs" align="center">
+                  <CircleAlert
+                    size="1em"
+                    style={{ color: 'var(--color-error)' }}
+                  />
+                  {error.managerVersion}
+                </BAIFlex>
+              </BAIMetadataListItem>
+            </BAIMetadataList>
+          )}
           {causeDetail && error.kind !== 'totp-required' && (
             <Text
               as="div"

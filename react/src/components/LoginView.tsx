@@ -81,11 +81,14 @@ import {
   BAIAlert,
   BAIButton,
   BAIFlex,
+  BAIMetadataList,
+  BAIMetadataListItem,
   BAIModal,
   useBAILogger,
 } from 'backend.ai-ui';
 import i18n from 'i18next';
 import { useAtomValue, useSetAtom } from 'jotai';
+import { CircleAlert } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, {
   useCallback,
@@ -1637,12 +1640,32 @@ const LoginView: React.FC<{
         closable={false}
         mask={{ closable: false }}
       >
-        <Text as="p" display="block" style={{ margin: 0 }}>
-          {t('login.UnsupportedManagerVersionDesc', {
-            version: unsupportedManager?.managerVersion,
-            minVersion: unsupportedManager?.minManagerLine,
-          })}
-        </Text>
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <Text as="p" display="block" style={{ margin: 0 }}>
+            {t('login.UnsupportedManagerVersionDesc', {
+              minVersion: unsupportedManager?.minManagerLine,
+            })}
+          </Text>
+          <BAIMetadataList columns="single" bordered size="small">
+            <BAIMetadataListItem label={t('login.WebUIVersion')}>
+              {globalThis.packageVersion}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('login.MinCompatibleBackendAIVersion')}
+            >
+              {unsupportedManager?.minManagerLine}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('login.CurrentManagerVersion')}>
+              <BAIFlex gap="xs" align="center">
+                <CircleAlert
+                  size="1em"
+                  style={{ color: 'var(--color-error)' }}
+                />
+                {unsupportedManager?.managerVersion}
+              </BAIFlex>
+            </BAIMetadataListItem>
+          </BAIMetadataList>
+        </BAIFlex>
       </BAIModal>
     </>
   );
