@@ -38,31 +38,31 @@ an `Inner` / `Content` twin that exists only to sit inside the boundary.
 
 ```tsx
 // ❌ The component wraps itself
-const AuthorIcon = (props) => (
+const OwnerAvatar = (props) => (
   <Suspense fallback={null}>
-    <AuthorIconInner {...props} />
+    <OwnerAvatarInner {...props} />
   </Suspense>
 );
 
 // ❌ The workaround: another component in the same file does the wrapping
-const AuthorIcon = (props) => {
+const OwnerAvatar = (props) => {
   /* suspends */
 };
-export const AuthorIconWithSuspense = (props) =>
-  props.author ? (
+export const OwnerAvatarWithSuspense = (props) =>
+  props.owner ? (
     <Suspense fallback={null}>
-      <AuthorIcon {...props} />
+      <OwnerAvatar {...props} />
     </Suspense>
   ) : null;
 
 // ✅ The component suspends; the caller places the boundary
-const AuthorIcon = (props) => {
+const OwnerAvatar = (props) => {
   /* suspends */
 };
 
-// ModelStoreListPageV2.tsx
+// The caller, in another file
 <Suspense fallback={null}>
-  <AuthorIcon author={card.author} />
+  <OwnerAvatar owner={team.owner} />
 </Suspense>;
 ```
 
