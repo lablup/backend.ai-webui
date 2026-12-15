@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-11897-delete-gates-below-floor",
-  "baseSha": "4ecfba419d7c29d892aa69e90e77207c74e9e5d9",
-  "headSha": "7da5a764527361bfc91d64f6f79658a5256d1351",
+  "baseSha": "346b856bc12ddf9ee362a085e31b125dd3c98a36",
+  "headSha": "03c0b2a18087fe2265901be25b67fa987d47b72d",
   "adrs": [
     {
       "id": "0010",
