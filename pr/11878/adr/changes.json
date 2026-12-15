@@ -1,36 +1,21 @@
 {
   "base": "main",
   "head": "feat/gh-11873-form-rule-validation",
-  "baseSha": "b6a2531ba02fe75f1badea1edbccabd102f3838c",
-  "headSha": "efc6ca7b96135698c9079a029ef6a60f4db58048",
+  "baseSha": "58fa6bb884702647447ba7478193b97a9094bc39",
+  "headSha": "57f1bdba2eafbc802744f5fa3bec3c6e5a240375",
   "adrs": [
     {
-      "id": "0030",
-      "status": "modified",
-      "title": "Dev-only tools as Vite plugin packages",
-      "files": {
-        "en": {
-          "path": "adr/0030-dev-only-tools-as-vite-plugin-packages.md",
-          "status": "modified"
-        },
-        "ko": {
-          "path": "adr/0030-dev-only-tools-as-vite-plugin-packages.ko.md",
-          "status": "modified"
-        }
-      }
-    },
-    {
       "id": "0050",
-      "status": "added",
+      "status": "modified",
       "title": "Astryx CodeEditor as the only code editor",
       "files": {
         "en": {
           "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.md",
-          "status": "added"
+          "status": "modified"
         },
         "ko": {
           "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md",
-          "status": "added"
+          "status": "modified"
         }
       }
     }
