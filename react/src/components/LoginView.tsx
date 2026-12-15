@@ -1375,8 +1375,13 @@ const LoginView: React.FC<{
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Buttons, links and list rows in the form keep Enter for their own action.
+    if (!(e.target instanceof HTMLInputElement)) return;
+    // Safari reports the Enter that commits an IME composition with
+    // `isComposing: false`; only its keyCode 229 marks it.
+    const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
     // A disabled Astryx input keeps focus, so Enter still reaches here mid-login.
-    if (e.key === 'Enter' && !e.repeat && !isLoading) {
+    if (e.key === 'Enter' && !e.repeat && !isComposing && !isLoading) {
       handleLogin();
     }
   };

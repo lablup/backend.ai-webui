@@ -91,9 +91,7 @@ export default defineConfig({
     // timeout instead of the assertion diff that names the cause. FR-3617.
     testTimeout: 15_000,
     setupFiles: [resolve(__dirname, 'src/setupTests.ts')],
-    // `vite-plugins/**` carries the dev review overlay (FR-3811): plain
-    // TypeScript modules with no app imports, so they run under the same
-    // jsdom setup without any extra wiring.
+    // `vite-plugins/**` holds the app's own Vite plugins and their tests.
     include: [
       'src/**/*.{test,spec}.{ts,tsx}',
       'vite-plugins/**/*.{test,spec}.ts',

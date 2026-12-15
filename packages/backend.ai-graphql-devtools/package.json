@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./vite-plugin.mjs"
+  },
   "dependencies": {
     "graphql": "catalog:",
     "graphql-language-service": "5.7.0",
