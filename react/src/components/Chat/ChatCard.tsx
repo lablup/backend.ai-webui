@@ -534,6 +534,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               provider: {
                 deploymentId,
                 baseURL: '',
+                // '' rather than undefined: the chat update merges, which skips undefined.
+                apiKey: '',
               },
             });
           }}
@@ -644,6 +646,14 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                     apiKey: data.token,
                   },
                 });
+              });
+            }}
+            onTokenChange={(token) => {
+              if (agentEndpointUrl || token === chat.provider.apiKey) return;
+              onUpdateChat?.({
+                provider: {
+                  apiKey: token ?? '',
+                },
               });
             }}
           />
