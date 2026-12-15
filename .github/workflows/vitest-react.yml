@@ -71,8 +71,6 @@ jobs:
         run: pnpm run relay
       - name: Run Vitest with coverage
         run: pnpm exec vitest run --coverage --maxWorkers=100%
-        env:
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
       - name: Report coverage on PR
         if: always()
         uses: davelosert/vitest-coverage-report-action@v2

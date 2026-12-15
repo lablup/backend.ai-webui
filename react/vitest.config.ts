@@ -22,6 +22,8 @@ const testExclude = [
   '**/build/**',
   '**/__generated__/**',
 ];
+const fsModuleCachePath = (project: string) =>
+  resolve(projectRoot, 'node_modules/.experimental-vitest-cache', project);
 const forkPoolTests = [
   'src/components/Chat/ChatModel.test.ts',
   'src/components/Chat/customEndpointKeyStore.test.ts',
@@ -119,13 +121,19 @@ export default defineConfig({
         test: {
           name: 'vm',
           pool: 'vmForks',
+          experimental: { fsModuleCachePath: fsModuleCachePath('vm') },
           include: testInclude,
           exclude: [...testExclude, ...forkPoolTests],
         },
       },
       {
         extends: true,
-        test: { name: 'forks', pool: 'forks', include: forkPoolTests },
+        test: {
+          name: 'forks',
+          pool: 'forks',
+          include: forkPoolTests,
+          experimental: { fsModuleCachePath: fsModuleCachePath('forks') },
+        },
       },
     ],
     // ui-common's own components import their `.css`, which Node cannot load
