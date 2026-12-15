@@ -2,8 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { tokenize } from '@lablup/ui-common/CodeBlock';
-import type { CodeLanguage, TokenLine } from '@lablup/ui-common/CodeBlock';
+import type { CodeLanguage } from '@lablup/ui-common/CodeBlock';
 import { dockerfile } from '@lablup/ui-common/CodeBlock/languages/dockerfile';
 import { graphql } from '@lablup/ui-common/CodeBlock/languages/graphql';
 import { java } from '@lablup/ui-common/CodeBlock/languages/java';
@@ -12,10 +11,8 @@ import { powershell } from '@lablup/ui-common/CodeBlock/languages/powershell';
 import { ruby } from '@lablup/ui-common/CodeBlock/languages/ruby';
 import { toml } from '@lablup/ui-common/CodeBlock/languages/toml';
 
-export type CodeTokenizer = (code: string, language: string) => TokenLine[];
-
-// Languages Astryx ships as values instead of built-in names. `CodeEditor`
-// takes a name only, so these reach it through its `tokenizer` prop.
+// Languages Astryx ships as values instead of built-in names, found by file
+// name or extension. ui-common's `CodeEditor` highlights them by name.
 const LANGUAGE_VALUES: ReadonlyArray<CodeLanguage> = [
   toml,
   graphql,
@@ -25,19 +22,6 @@ const LANGUAGE_VALUES: ReadonlyArray<CodeLanguage> = [
   ruby,
   powershell,
 ];
-
-// One function per language value: `CodeEditor` re-highlights when the
-// `tokenizer` identity changes.
-const TOKENIZERS = new Map<string, CodeTokenizer>(
-  LANGUAGE_VALUES.flatMap((language) => {
-    const tokenizer: CodeTokenizer = (code) => tokenize(code, language);
-    return language.identifiers.map((id) => [id, tokenizer] as const);
-  }),
-);
-
-/** The tokenizer of a language Astryx has no built-in name for. */
-export const codeTokenizerFor = (language: string): CodeTokenizer | undefined =>
-  TOKENIZERS.get(language);
 
 // Astryx's built-in names carry no extension table.
 const BUILT_IN_BY_EXTENSION: Record<string, string> = {

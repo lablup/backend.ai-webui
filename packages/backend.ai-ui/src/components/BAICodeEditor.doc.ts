@@ -18,7 +18,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The code editor and read-only code viewer of Backend.AI (ADR 0050). It renders the Astryx CodeEditor from `@lablup/ui-common/lab` and adds what the primitive lacks: its own undo and redo history (CodeEditor writes Tab, Enter and auto-closed brackets to the DOM, which the browser undo stack does not record), Enter that keeps the indentation, typing over a closing bracket or quote, IME-safe keys, a first Escape that stays in the editor, and tokenizers for the languages Astryx ships only as values (TOML, GraphQL, Dockerfile, …). It is read-only unless `editable` is set. Every other CodeEditor prop passes through, including the required `label`, the accessible name of the editor.',
+      "The code editor and read-only code viewer of Backend.AI (ADR 0050): the adapter over ui-common's CodeEditor from `@lablup/ui-common/lab`, which owns the editing (its own undo history, Enter that keeps the indentation, IME-safe keys, a first Escape that stays in the editor, highlighting by language name). It maps Backend.AI's prop names and defaults onto it: read-only unless `editable` is set, line numbers on, 200 px high, and `value` may be left uncontrolled. Every other CodeEditor prop passes through, including the required `label`, the accessible name of the editor.",
     bestPractices: [
       {
         guidance: true,
@@ -33,7 +33,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Use Astryx CodeEditor directly for an editable field: undo after Tab, Enter or an auto-closed bracket would restore the text only in part.',
+          'Use CodeEditor from `@lablup/ui-common/lab` directly in the app: it has none of these defaults, and its `value` must be controlled.',
       },
     ],
   },
