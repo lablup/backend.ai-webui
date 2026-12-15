@@ -20,6 +20,10 @@ import { useTranslation } from 'react-i18next';
 // Large enough for any real settings file, small enough to reject a wrong file early.
 const MAX_FILE_SIZE = 1024 * 1024;
 
+const FORM_NAME = 'webuiSettingsJson';
+// The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
+const ISSUES_ID = `${FORM_NAME}_text_help`;
+
 interface SettingsJsonFormValues {
   text: string;
 }
@@ -142,7 +146,12 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
         </BAIFlex>
       )}
     >
-      <Form ref={formRef} component={false} initialValues={{ text: current() }}>
+      <Form
+        ref={formRef}
+        name={FORM_NAME}
+        component={false}
+        initialValues={{ text: current() }}
+      >
         <BAIFlex direction="column" align="stretch" gap="md">
           <BAIAlert
             type="info"
@@ -164,6 +173,7 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
                   if (result.ok) return;
                   return Promise.reject(
                     <ValidationIssueAlert
+                      id={ISSUES_ID}
                       data-testid="webui-settings-json-issues"
                       title={
                         'error' in result

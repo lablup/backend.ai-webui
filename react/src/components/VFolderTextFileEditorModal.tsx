@@ -80,6 +80,10 @@ type SchemaMapping = {
   type: 'yaml' | 'toml';
 };
 
+const FORM_NAME = 'vfolderTextFile';
+// The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
+const ISSUES_ID = `${FORM_NAME}_text_help`;
+
 interface TextFileFormValues {
   /** Unset until the first edit: the editor then shows the loaded file. */
   text?: string;
@@ -343,7 +347,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       }}
       {...modalProps}
     >
-      <Form ref={formRef} component={false}>
+      <Form ref={formRef} name={FORM_NAME} component={false}>
         <VStack
           gap={5}
           align="stretch"
@@ -367,6 +371,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                   const [issueList] = form.getFieldWarning('text');
                   return issueList ? (
                     <BAIAlert
+                      id={ISSUES_ID}
+                      role="none"
                       type="warning"
                       showIcon
                       title={t('general.ValidationIssues')}
@@ -411,6 +417,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                 }
               >
                 <BAICodeEditor
+                  // A warning adds no aria-describedby of the item's own.
+                  aria-describedby={ISSUES_ID}
                   label={fileInfo?.name ?? t('data.explorer.EditFile')}
                   language={detectCodeLanguage(fileInfo?.name ?? '').language}
                   editable

@@ -68,6 +68,7 @@ export interface ValidationIssueAlertProps extends Omit<
 /**
  * The validation issues of a code editor's text, shown above the editor.
  * A long list scrolls. Renders nothing without issues (ADR 0050, section 3).
+ * Not a live region: `useTypingPauseValidation` announces the issues.
  */
 const ValidationIssueAlert: React.FC<ValidationIssueAlertProps> = ({
   issues,
@@ -80,6 +81,7 @@ const ValidationIssueAlert: React.FC<ValidationIssueAlertProps> = ({
   return (
     <BAIListAlert
       showIcon
+      role="none"
       {...alertProps}
       type="error"
       title={title ?? t('general.ValidationIssues')}

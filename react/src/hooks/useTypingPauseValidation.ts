@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { FormInstance } from '../form-engine';
+import { useAnnounce } from '@lablup/ui-common/hooks';
 import { useRef, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // How long typing has to stop before the text is validated.
 const TYPING_PAUSE_MS = 400;
@@ -12,6 +14,8 @@ const TYPING_PAUSE_MS = 400;
  * Validation of one form field that waits for a pause in typing, and does not
  * wait on a submit (ADR 0050, section 3). The Form engine is used as it is: it
  * clears the field's issues on every change and shows only the latest run.
+ * Issues are announced politely when they appear and on a rejected submit, so
+ * a pause in typing does not interrupt the screen reader with the same list.
  */
 export const useTypingPauseValidation = <
   Values extends object,
@@ -21,7 +25,10 @@ export const useTypingPauseValidation = <
   name: Name,
 ) => {
   'use memo';
+  const { t } = useTranslation();
+  const announce = useAnnounce({ hasReplace: true });
   const isSubmittingRef = useRef(false);
+  const hasIssuesRef = useRef(false);
 
   return {
     /** A rule `validator` that runs `validate` once typing has paused. */
@@ -33,7 +40,16 @@ export const useTypingPauseValidation = <
           // The value changed during the wait: a later run validates it.
           if (formRef.current?.getFieldValue(name) !== value) return;
         }
-        return validate(value);
+        try {
+          await validate(value);
+          hasIssuesRef.current = false;
+        } catch (issues) {
+          if (!hasIssuesRef.current || isSubmittingRef.current) {
+            announce(t('general.ValidationIssues'));
+          }
+          hasIssuesRef.current = true;
+          throw issues;
+        }
       },
     /**
      * `validateFields()` whose rules do not wait. Rejects when the field

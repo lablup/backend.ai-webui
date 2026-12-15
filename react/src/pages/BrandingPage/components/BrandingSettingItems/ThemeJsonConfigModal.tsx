@@ -32,6 +32,10 @@ import { ExternalLink, Import } from 'lucide-react';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+const FORM_NAME = 'themeJson';
+// The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
+const ISSUES_ID = `${FORM_NAME}_text_help`;
+
 interface ThemeJsonConfigModalProps extends BAIModalProps {
   onRequestClose: () => void;
 }
@@ -201,6 +205,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       {/* Laid out like SettingsJsonModal; the editor takes the height left. */}
       <Form
         ref={formRef}
+        name={FORM_NAME}
         component={false}
         initialValues={{ text: JSON.stringify(themeConfig ?? {}, null, 2) }}
       >
@@ -233,6 +238,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   } catch (error) {
                     return Promise.reject(
                       <ValidationIssueAlert
+                        id={ISSUES_ID}
                         title={t('general.NotValidJson')}
                         issues={[
                           {
@@ -266,6 +272,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   if (issues.length > 0) {
                     return Promise.reject(
                       <ValidationIssueAlert
+                        id={ISSUES_ID}
                         issues={issues}
                         style={{ flexShrink: 0 }}
                       />,

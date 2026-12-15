@@ -8,6 +8,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const announce = vi.hoisted(() => vi.fn());
+vi.mock('@lablup/ui-common/hooks', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useAnnounce: () => announce,
+}));
+
 interface Values {
   text: string;
 }
@@ -62,6 +68,7 @@ describe('useTypingPauseValidation', () => {
     vi.useFakeTimers();
     validate.mockClear();
     onSubmitted.mockClear();
+    announce.mockClear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -126,5 +133,27 @@ describe('useTypingPauseValidation', () => {
     await wait(400);
     expect(validate).not.toHaveBeenCalled();
     expect(screen.queryByText('issue in bad')).not.toBeInTheDocument();
+  });
+
+  it('announces issues when they appear and on a rejected submit, not on every pause', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('general.ValidationIssues');
+
+    type('bad 2');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(announce).toHaveBeenCalledTimes(2);
+
+    type('good');
+    await wait(400);
+    type('bad again');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(3);
   });
 });

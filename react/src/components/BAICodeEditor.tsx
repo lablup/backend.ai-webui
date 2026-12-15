@@ -158,6 +158,8 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   height = 200,
   className,
   style,
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
   ...codeEditorProps
 }) => {
   'use memo';
@@ -377,6 +379,30 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     textbox.addEventListener('beforeinput', onBeforeInput);
     return () => textbox.removeEventListener('beforeinput', onBeforeInput);
   }, [editable]);
+
+  // CodeEditor renders the textbox and its own hint id; a Form.Item's
+  // aria-describedby and aria-invalid belong there, not on the wrapper.
+  const addedDescriptionIdsRef = useRef<string[]>([]);
+  useLayoutEffect(() => {
+    const textbox = textboxOf(rootRef.current);
+    if (!textbox) return;
+    const ownIds = (textbox.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .filter((id) => id && !addedDescriptionIdsRef.current.includes(id));
+    const addedIds = describedBy?.split(/\s+/).filter(Boolean) ?? [];
+    addedDescriptionIdsRef.current = addedIds;
+    const ids = [...ownIds, ...addedIds];
+    if (ids.length > 0) {
+      textbox.setAttribute('aria-describedby', ids.join(' '));
+    } else {
+      textbox.removeAttribute('aria-describedby');
+    }
+    if (ariaInvalid && ariaInvalid !== 'false') {
+      textbox.setAttribute('aria-invalid', String(ariaInvalid));
+    } else {
+      textbox.removeAttribute('aria-invalid');
+    }
+  }, [describedBy, ariaInvalid, editable]);
 
   return (
     <CodeEditor
