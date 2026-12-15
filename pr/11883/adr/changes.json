@@ -2,7 +2,7 @@
   "base": "main",
   "head": "feat/gh-11879-block-unsupported-manager",
   "baseSha": "58fa6bb884702647447ba7478193b97a9094bc39",
-  "headSha": "08b65650bcc99d749dc5edc10e1b712a6707570e",
+  "headSha": "463fda5a22a00b800891286748081f76f7753ac5",
   "adrs": [
     {
       "id": "0010",
