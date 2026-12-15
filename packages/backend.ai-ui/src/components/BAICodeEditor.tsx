@@ -158,6 +158,8 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   height = 200,
   className,
   style,
+  onKeyDownCapture,
+  onKeyDown,
   ...codeEditorProps
 }) => {
   'use memo';
@@ -285,6 +287,12 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   // Enter, a typed closing character and IME keys are handled here, before
   // CodeEditor's own key handler, which gets each of them wrong (#11859).
   const handleKeyDownCapture = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDownCapture?.(event);
+    // A key the caller prevented is the caller's: CodeEditor does not see it either.
+    if (event.defaultPrevented) {
+      event.stopPropagation();
+      return;
+    }
     if (!editable) return;
     const wasEscapeArmed = isEscapeArmedRef.current;
     if (event.key !== 'Escape') isEscapeArmedRef.current = false;
@@ -355,7 +363,14 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   // CodeEditor's hint is "Escape, then Tab" to leave the editor. The first
   // Escape stays in the editor so the modal around it does not close on it.
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!editable || event.key !== 'Escape' || isEscapeArmedRef.current) return;
+    onKeyDown?.(event);
+    if (
+      !editable ||
+      event.defaultPrevented ||
+      event.key !== 'Escape' ||
+      isEscapeArmedRef.current
+    )
+      return;
     isEscapeArmedRef.current = true;
     event.preventDefault();
     event.stopPropagation();
