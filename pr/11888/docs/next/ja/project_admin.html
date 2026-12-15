@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="プロジェクト管理者機能" />
   <meta name="twitter:description" content="プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。","dateModified":"2026-12-14T15:12:06.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、特定のプロジェクトに対する管理権限を付与されたユーザーです。プロジェクト管理者は、システム全体のスーパー管理者権限を必要とせずに、自分が管理するプロジェクトに所属するユーザーを確認したり、コンピュートセッションやモデルデプロイメントを監視したり、ストレージフォルダを運用したりできます。","dateModified":"2026-12-15T01:36:19.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -266,15 +266,11 @@
 <li data-bai-block="29"><strong>セッション</strong> — 現在のプロジェクトのユーザーが所有するコンピュートセッション</li>
 <li data-bai-block="30"><strong>デプロイメント</strong> — 現在のプロジェクトが所有するモデルデプロイメント</li>
 </ul>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="900" /><figcaption>図 19.5</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="974" /><figcaption>図 19.5</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
-
 <p data-bai-block="32">プロジェクト管理者ページでは、上部のプロジェクトセレクターで選択したプロジェクト配下の項目のみが表示されます。この内容はページ上部のバナーで確認できます。</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="92" /><figcaption>図 19.6</figcaption></figure>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="92" /><figcaption>図 19.6</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p><a id="project-admin-dashboard"></a></p>
 <h2 data-bai-block="34" id="project_admin-ダッシュボード">ダッシュボード<a class="hash-link" href="#project_admin-ダッシュボード" aria-label="Direct link to ダッシュボード">#</a></h2>
 <p data-bai-block="35">プロジェクト管理者は、管理者サイドバーのダッシュボードメニューで対象プロジェクトの全体状況を一目で確認でき、表示するカードを編集サイドバーで自由に構成できます。</p>
@@ -286,8 +282,6 @@
 <p data-bai-block="39"><strong>ユーザー</strong> ページには、現在選択されているプロジェクトに所属するすべてのユーザーが表示されます。このページを使用して、プロジェクトのメンバーを一目で確認できます。例えば、プロジェクトのリソースにアクセスできるユーザーを確認したり、非アクティブなアカウントを特定したりできます。</p>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.8</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p data-bai-block="41">このページには以下のコントロールが用意されています:</p>
 <ul>
 <li data-bai-block="42"><strong>アクティブ / 非アクティブ</strong> セグメントコントロール: アクティブユーザーと非アクティブユーザーを切り替えます。デフォルトではアクティブが選択されています。</li>
@@ -302,8 +296,6 @@
 <p data-bai-block="48"><strong>セッション</strong> ページには、現在選択されているプロジェクトのユーザーが所有するコンピュートセッションが表示されます。このページから、アクティブなワークロードの監視、長時間実行されているセッションの特定、不要になったセッションの終了を行えます。</p>
 <p><figure data-bai-block="49" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.9</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p data-bai-block="50">このページには以下のコントロールが用意されています:</p>
 <ul>
 <li data-bai-block="51"><strong>実行中 / 終了済み</strong> セグメントコントロール: 現在実行中のセッションとすでに終了したセッションを切り替えます。</li>
@@ -319,10 +311,8 @@
 <li data-bai-block="59">必要に応じて <strong>強制終了</strong> チェックボックスを選択すると、現在のステータスに関係なくセッションを終了またはキャンセルできます。このオプションを有効にすると警告が表示され、確認ボタンのラベルが <strong>終了する</strong> から <strong>強制終了</strong> に変わります。</li>
 <li data-bai-block="60">確認ボタンをクリックしてセッションを終了します。</li>
 </ol>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="468" /><figcaption>図 19.10</figcaption></figure>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>図 19.10</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <div class="admonition admonition-warning">
 <div data-bai-block="62" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
@@ -342,10 +332,8 @@
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="66" id="project_admin-デプロイメント">デプロイメント<a class="hash-link" href="#project_admin-デプロイメント" aria-label="Direct link to デプロイメント">#</a></h2>
 <p data-bai-block="67"><strong>デプロイメント</strong> ページには、現在選択されているプロジェクトが所有するモデルデプロイメントが表示されます。このページから、推論エンドポイントの管理、デプロイメント設定の編集、使用しなくなったデプロイメントの削除を行えます。</p>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.11</figcaption></figure>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3600" height="1800" /><figcaption>図 19.11</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
-
 <p data-bai-block="69">このページには以下のコントロールが用意されています:</p>
 <ul>
 <li data-bai-block="70"><strong>実行中 / 終了済み</strong> セグメントコントロール: 現在実行中のデプロイメントと終了したデプロイメントを切り替えます。</li>
@@ -364,15 +352,13 @@
 </ul>
 <p><figure data-bai-block="81" class="doc-figure"><img src="./images/project_admin_deployment_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 19.12</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p data-bai-block="82">デプロイメントのリビジョン、レプリカ、トラフィックルーティングの詳細については、<a href="./deployment.html#model-serving">デプロイ</a>章を参照してください。</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月14日</span>
+  <span class="last-updated">最終更新日 2026年12月15日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">

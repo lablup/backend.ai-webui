@@ -67,12 +67,10 @@ When you select a project in which you are a project admin, the sidebar shows a 
 - **Deployments** — the model deployments owned by the current project
 
 ![=240px](images/project_admin_sidebar.webp)
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 On the project-admin pages, only the items under the project selected with the project selector at the top are shown. You can check this through the banner at the top of the page.
 
 ![](images/project_admin_scope_alert.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
 
@@ -91,7 +89,6 @@ Boards, card settings and the refresh control work as they do on the user [Dashb
 The **Users** page lists every user who belongs to the currently selected project. Use this page to review project membership at a glance — for example, to confirm who has access to the project's resources or to identify inactive accounts.
 
 ![](images/project_admin_users_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 The page provides the following controls:
 
@@ -113,7 +110,6 @@ A project's storage folders are managed from the **Data** page while that projec
 The **Sessions** page lists the compute sessions owned by users in the currently selected project. Use this page to monitor active workloads, identify long-running sessions, or terminate sessions that are no longer needed.
 
 ![](images/project_admin_sessions_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 The page provides the following controls:
 
@@ -133,7 +129,6 @@ To terminate one or more sessions:
 5. Click the confirm button to terminate the sessions.
 
 ![=520px](images/project_admin_terminate_session_modal.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
 Use **Force Terminate** only when a session is stuck and its state does not change for an unreasonably long time. Force terminate does not delete the actual containers on the agent(s), so manual cleanup may be required afterward.
@@ -150,7 +145,6 @@ Clicking a session name on the project-admin Sessions page does not currently op
 The **Deployments** page lists the model deployments owned by the currently selected project. Use this page to oversee inference endpoints, edit deployment settings, or remove deployments that are no longer in use.
 
 ![](images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
 
 The page provides the following controls:
 
@@ -172,6 +166,5 @@ The following actions are available on each deployment row:
 - Click the **trash icon** to delete the deployment. The confirmation modal requires you to type the deployment's name before the deletion is performed.
 
 ![](images/project_admin_deployment_detail.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 For details about deployment revisions, replicas, and traffic routing, see the [Deployments](deployment.md#model-serving) chapter.

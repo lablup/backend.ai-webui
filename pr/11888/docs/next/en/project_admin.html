@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Project Admin Features" />
   <meta name="twitter:description" content="A Project Admin is a user who has been granted administrative authority over a specific project." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Project Admin Features","inLanguage":"en","description":"A Project Admin is a user who has been granted administrative authority over a specific project.","dateModified":"2026-12-14T15:12:06.000Z","url":"https://webui.docs.backend.ai/next/en/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Project Admin Features","inLanguage":"en","description":"A Project Admin is a user who has been granted administrative authority over a specific project.","dateModified":"2026-12-15T01:36:19.000Z","url":"https://webui.docs.backend.ai/next/en/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
   <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
   <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
@@ -266,15 +266,11 @@
 <li data-bai-block="29"><strong>Sessions</strong> — the compute sessions owned by users in the current project</li>
 <li data-bai-block="30"><strong>Deployments</strong> — the model deployments owned by the current project</li>
 </ul>
-<p><figure data-bai-block="31" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="900" /><figcaption>Figure 19.5</figcaption></figure>
+<p><figure data-bai-block="31" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="974" /><figcaption>Figure 19.5</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
-
 <p data-bai-block="32">On the project-admin pages, only the items under the project selected with the project selector at the top are shown. You can check this through the banner at the top of the page.</p>
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2676" height="92" /><figcaption>Figure 19.6</figcaption></figure>
+<p><figure data-bai-block="33" class="doc-figure"><img src="./images/project_admin_scope_alert.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="92" /><figcaption>Figure 19.6</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p><a id="project-admin-dashboard"></a></p>
 <h2 data-bai-block="34" id="project_admin-dashboard">Dashboard<a class="hash-link" href="#project_admin-dashboard" aria-label="Direct link to Dashboard">#</a></h2>
 <p data-bai-block="35">Project administrators can view an overview of the project at a glance from the Dashboard menu in the admin sidebar and freely configure which cards to display in the edit sidebar.</p>
@@ -286,8 +282,6 @@
 <p data-bai-block="39">The <strong>Users</strong> page lists every user who belongs to the currently selected project. Use this page to review project membership at a glance — for example, to confirm who has access to the project&#39;s resources or to identify inactive accounts.</p>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 19.8</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p data-bai-block="41">The page provides the following controls:</p>
 <ul>
 <li data-bai-block="42"><strong>Active / Inactive</strong> segmented control: Toggle between active and inactive users. Active is selected by default.</li>
@@ -302,8 +296,6 @@
 <p data-bai-block="48">The <strong>Sessions</strong> page lists the compute sessions owned by users in the currently selected project. Use this page to monitor active workloads, identify long-running sessions, or terminate sessions that are no longer needed.</p>
 <p><figure data-bai-block="49" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 19.9</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p data-bai-block="50">The page provides the following controls:</p>
 <ul>
 <li data-bai-block="51"><strong>Running / Finished</strong> segmented control: Toggle between currently running sessions and sessions that have already finished.</li>
@@ -319,10 +311,8 @@
 <li data-bai-block="59">Optionally select the <strong>Force Terminate</strong> checkbox to terminate or cancel the sessions regardless of their current status. Enabling this option displays a warning and changes the confirm button label from <strong>Terminate</strong> to <strong>Force Terminate</strong>.</li>
 <li data-bai-block="60">Click the confirm button to terminate the sessions.</li>
 </ol>
-<p><figure data-bai-block="61" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="512" /><figcaption>Figure 19.10</figcaption></figure>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/project_admin_terminate_session_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="504" /><figcaption>Figure 19.10</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <div class="admonition admonition-warning">
 <div data-bai-block="62" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
@@ -342,10 +332,8 @@
 <p><a id="deployments"></a></p>
 <h2 data-bai-block="66" id="project_admin-deployments">Deployments<a class="hash-link" href="#project_admin-deployments" aria-label="Direct link to Deployments">#</a></h2>
 <p data-bai-block="67">The <strong>Deployments</strong> page lists the model deployments owned by the currently selected project. Use this page to oversee inference endpoints, edit deployment settings, or remove deployments that are no longer in use.</p>
-<p><figure data-bai-block="68" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 19.11</figcaption></figure>
+<p><figure data-bai-block="68" class="doc-figure"><img src="./images/project_admin_deployments_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3600" height="1800" /><figcaption>Figure 19.11</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. #11760 also changed the default columns (Endpoint URL and Open to Public after Lifecycle); 2026-12-14: the capture backend had no deployments, so the recapture was deferred again. -->
-
 <p data-bai-block="69">The page provides the following controls:</p>
 <ul>
 <li data-bai-block="70"><strong>Running / Terminated</strong> segmented control: Toggle between currently running deployments and deployments that have been terminated.</li>
@@ -364,15 +352,13 @@
 </ul>
 <p><figure data-bai-block="81" class="doc-figure"><img src="./images/project_admin_deployment_detail.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 19.12</figcaption></figure>
 </p>
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
-
 <p data-bai-block="82">For details about deployment revisions, replicas, and traffic routing, see the <a href="./deployment.html#model-serving">Deployments</a> chapter.</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 14, 2026</span>
+  <span class="last-updated">Last updated on Dec 15, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">
