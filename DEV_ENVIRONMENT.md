@@ -195,10 +195,10 @@ The build emits the overlay client as one chunk at `/review-overlay.js` and inje
 
 **On by default.** The dev server serves `backend.ai-ui` from source and does not tree-shake, so `import { BAIFlex } from 'backend.ai-ui'` used to load every module the package's barrel re-exports. A dev-only plugin (`react/vite-plugins/barrel-imports.ts`) rewrites such imports, in the response only, into imports of the modules that declare each name; an import it cannot resolve is served unchanged. Source files and `vite build` are not affected.
 
-To serve the barrel as written, for example to rule the plugin out while debugging, export the variable in the shell before `pnpm run dev`:
+To serve the barrel as written, for example to rule the plugin out while debugging, set it in `.env.development.local` or the shell before `pnpm run dev`:
 
 ```bash
-VITE_BARREL_IMPORTS=off pnpm run dev
+VITE_BARREL_IMPORTS=off
 ```
 
 ## Product analytics (`domainConfig.analytics`)

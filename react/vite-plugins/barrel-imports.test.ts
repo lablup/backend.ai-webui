@@ -67,18 +67,10 @@ describe('createBarrelRewriter', () => {
     expect(output).toContain(
       `import { useThing as useThing } from ${JSON.stringify(join(root, 'hooks/useThing.ts'))};`,
     );
-    expect(output).not.toContain("from 'ui'");
-  });
-
-  it("keeps the barrel's side-effect imports", () => {
-    const { root, rewriter } = packageWith(SOURCES);
-    const output = rewriter.rewrite(
-      "import { Card } from 'ui';",
-      '/app/src/Page.tsx',
-    );
     expect(output).toContain(
       `import ${JSON.stringify(join(root, 'styles/base.css'))};`,
     );
+    expect(output).not.toContain("from 'ui'");
   });
 
   it('leaves type names as a type-only import of the package', () => {

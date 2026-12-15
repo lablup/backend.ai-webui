@@ -171,7 +171,6 @@ function resolveCheckerTsconfigPath(storeRoot: string | undefined): string {
 // loses is the in-terminal / in-browser feedback loop, which the startup banner
 // names so such a server can never be mistaken for a type-clean one.
 const isDevTypecheckEnabled = process.env.VITE_DEV_TYPECHECK === 'on';
-const shouldRewriteBarrelImports = process.env.VITE_BARREL_IMPORTS !== 'off';
 
 // `vite-plugin-node-polyfills` injects bare-specifier imports of its own shim
 // paths (`vite-plugin-node-polyfills/shims/{buffer,global,process}`) during
@@ -707,6 +706,7 @@ export default defineConfig(({ command, mode }) => {
   // `VITE_DEV_CSP` set in a `.env*` file is honoured (not only a shell var).
   // On by default (relaxed `enforce`); `{}` only when explicitly opted out.
   const devCspHeaders = buildDevCspHeaders();
+  const shouldRewriteBarrelImports = process.env.VITE_BARREL_IMPORTS !== 'off';
 
   // Only resolve the pnpm store when actually serving — `vite build` does not
   // use `server.fs.allow`, so the subprocess is wasted there. See the

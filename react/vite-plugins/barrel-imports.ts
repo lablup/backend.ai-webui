@@ -22,10 +22,14 @@ const nameOf = (node: { name?: string; value?: string }) =>
 
 const langOf = (file: string) => (file.endsWith('x') ? 'tsx' : 'ts');
 
-export function createBarrelRewriter(options: {
+interface BarrelOptions {
   packageName: string;
   entry: string;
-}) {
+}
+
+const RELATIVE_IMPORT = /from\s*['"]\.{1,2}(?:\/[^'"]*)?['"]/;
+
+export function createBarrelRewriter(options: BarrelOptions) {
   const { packageName, entry } = options;
   const packageRoot = dirname(entry) + '/';
   const files = new Map<string, string | undefined>();
@@ -88,16 +92,18 @@ export function createBarrelRewriter(options: {
         }
       }
     }
+    table.stars.sort((a, b) => Number(a.isType) - Number(b.isType));
     return table;
   };
 
   const find = (
     file: string,
     name: string,
-    seen = new Set<string>(),
+    visited?: Set<string>,
   ): Target | undefined => {
     const key = `${file}\0${name}`;
     if (targets.has(key)) return targets.get(key);
+    const seen = visited ?? new Set<string>();
     if (seen.has(key)) return undefined;
     seen.add(key);
     const table = tableOf(file);
@@ -111,10 +117,7 @@ export function createBarrelRewriter(options: {
         ? (find(next, own.name, seen) ?? { file: next, name: own.name })
         : { file, name };
     } else if (name !== 'default') {
-      const stars = [...table.stars].sort(
-        (a, b) => Number(a.isType) - Number(b.isType),
-      );
-      for (const star of stars) {
+      for (const star of table.stars) {
         const next = resolveFile(file, star.from);
         const found = next && find(next, name, seen);
         if (found) {
@@ -144,7 +147,10 @@ export function createBarrelRewriter(options: {
 
     rewrite(code: string, file: string): string | undefined {
       const isInPackage = file.startsWith(packageRoot);
-      if (!isInPackage && !code.includes(packageName)) return undefined;
+      if (
+        isInPackage ? !RELATIVE_IMPORT.test(code) : !code.includes(packageName)
+      )
+        return undefined;
       let program;
       try {
         program = parseAst(code, { lang: langOf(file) });
@@ -152,17 +158,16 @@ export function createBarrelRewriter(options: {
         return undefined;
       }
       let output = code;
-      for (const node of [...(program.body as any[])].reverse()) {
+      nodes: for (const node of [...(program.body as any[])].reverse()) {
         const isImport = node.type === 'ImportDeclaration';
         const isReExport =
           node.type === 'ExportNamedDeclaration' && !!node.source;
         if (!isImport && !isReExport) continue;
-        const kind = isImport ? node.importKind : node.exportKind;
         const source: string = node.source.value;
         const barrel = barrelOf(file, source);
         if (
           !barrel ||
-          kind === 'type' ||
+          (node.importKind ?? node.exportKind) === 'type' ||
           node.specifiers.length === 0 ||
           node.specifiers.some(
             (s: any) =>
@@ -173,7 +178,6 @@ export function createBarrelRewriter(options: {
         const keyword = isImport ? 'import' : 'export';
         const byFile = new Map<string, string[]>();
         const types: string[] = [];
-        let isResolved = true;
         for (const specifier of node.specifiers) {
           const imported = nameOf(
             isImport ? specifier.imported : specifier.local,
@@ -183,18 +187,14 @@ export function createBarrelRewriter(options: {
             (specifier.importKind ?? specifier.exportKind) === 'type'
               ? 'type'
               : find(barrel, imported);
-          if (target === undefined) {
-            isResolved = false;
-            break;
-          }
+          if (target === undefined) continue nodes;
           if (target === 'type') types.push(`${imported} as ${local}`);
-          else
-            byFile.set(target.file, [
-              ...(byFile.get(target.file) ?? []),
-              `${target.name} as ${local}`,
-            ]);
+          else {
+            const names = byFile.get(target.file) ?? [];
+            names.push(`${target.name} as ${local}`);
+            byFile.set(target.file, names);
+          }
         }
-        if (!isResolved) continue;
         const statements = tableOf(barrel).sideEffects.map(
           (sideEffect) => `import ${JSON.stringify(sideEffect)};`,
         );
@@ -219,10 +219,7 @@ export function createBarrelRewriter(options: {
   };
 }
 
-export function barrelImports(options: {
-  packageName: string;
-  entry: string;
-}): Plugin {
+export function barrelImports(options: BarrelOptions): Plugin {
   const rewriter = createBarrelRewriter(options);
   return {
     name: 'bai-barrel-imports',
