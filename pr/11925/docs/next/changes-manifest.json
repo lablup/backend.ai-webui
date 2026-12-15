@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-15T15:20:45.999Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 2,
+        "changes": 11,
+        "added": 11,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "Login",
+          "status": "modified",
+          "url": "next/en/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/login/login.md",
+          "counts": {
+            "added": 10,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "c47a1e511d79",
+            "f3fadcf9ddd3",
+            "653c6123f6f0",
+            "f86a55a8daf8",
+            "d16236164c51",
+            "11415d548d09",
+            "4800c0d55b4f",
+            "5c5582ea7fac",
+            "1229675f88f9",
+            "d279ffdf4737"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "Troubleshooting",
+          "status": "modified",
+          "url": "next/en/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 1,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "93fb9400351d"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 2,
+        "changes": 11,
+        "added": 11,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "ログイン",
+          "status": "modified",
+          "url": "next/ja/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/login/login.md",
+          "counts": {
+            "added": 10,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "8ecb04f55d83",
+            "8013301b4316",
+            "f83e02ec06da",
+            "55f3f4788e9c",
+            "1e16bc6d3c39",
+            "223a41fbd7b7",
+            "093057c77b31",
+            "26beb375d9c0",
+            "f01269a566cb",
+            "97f0438ce740"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ＆トラブルシューティング",
+          "status": "modified",
+          "url": "next/ja/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 1,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "8f755b69328f"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 2,
+        "changes": 11,
+        "added": 11,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "로그인",
+          "status": "modified",
+          "url": "next/ko/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/login/login.md",
+          "counts": {
+            "added": 10,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "3c2f6f0b9abd",
+            "a0f9a4d57824",
+            "2323b3abeba6",
+            "98465485fad5",
+            "7fc027e573ab",
+            "41afb9c6c803",
+            "a122fb4fd634",
+            "c27716096904",
+            "1cb9bc9daf22",
+            "a6dd439118c4"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ 및 문제 해결",
+          "status": "modified",
+          "url": "next/ko/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 1,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "412882ef5649"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 2,
+        "changes": 11,
+        "added": 11,
+        "modified": 0,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "login",
+          "title": "การเข้าสู่ระบบ",
+          "status": "modified",
+          "url": "next/th/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/login/login.md",
+          "counts": {
+            "added": 10,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 10
+          },
+          "fingerprints": [
+            "7d8dde329a89",
+            "a9b379df8d8a",
+            "ea8a0944fa90",
+            "a2a6d6665e77",
+            "bbf56bfa7c9b",
+            "f911eee6b509",
+            "cfd5ae5fa7a8",
+            "43d77859cdec",
+            "d07801ca98f9",
+            "c7c6a29d8cb0"
+          ]
+        },
+        {
+          "slug": "trouble_shooting",
+          "title": "FAQ และการแก้ไขปัญหา",
+          "status": "modified",
+          "url": "next/th/trouble_shooting.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/trouble_shooting/trouble_shooting.md",
+          "counts": {
+            "added": 1,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "28c453a9bb23"
+          ]
+        }
+      ]
+    }
+  }
+}
