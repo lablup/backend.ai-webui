@@ -4,7 +4,7 @@
  */
 import { App } from '../../../app-shim';
 import BAICodeEditor from '../../../components/BAICodeEditor';
-import ValidationIssueList from '../../../components/ValidationIssueList';
+import ValidationIssueAlert from '../../../components/ValidationIssueAlert';
 import { BAIFormItem, Form, type FormInstance } from '../../../form-engine';
 import { downloadBlob } from '../../../helper/csv-util';
 import type { WebUISettingDefinition } from '../../../helper/webuiSettings';
@@ -72,7 +72,7 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
     try {
       values = await validateNow();
     } catch {
-      return; // the form item shows the issues
+      return; // the alert above the editor shows the issues
     }
     const result = values && parseSettingsJson(values.text);
     if (!result?.ok) return;
@@ -142,19 +142,20 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
         </BAIFlex>
       )}
     >
-      <BAIFlex direction="column" align="stretch" gap="md">
-        <BAIAlert
-          type="info"
-          showIcon
-          title={t('webuiSettings.JsonConfigDesc')}
-        />
-        <Form
-          ref={formRef}
-          initialValues={{ text: current() }}
-          className="bai-code-editor-form"
-          style={{ height: 400 }}
-        >
+      <Form ref={formRef} component={false} initialValues={{ text: current() }}>
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <BAIAlert
+            type="info"
+            showIcon
+            title={t('webuiSettings.JsonConfigDesc')}
+          />
+          {/* The rule rejects with the alert. A bare shouldUpdate re-reads it
+              on every store change, a finished validation included. */}
+          <BAIFormItem noStyle shouldUpdate>
+            {(form) => form.getFieldError('text')[0] ?? null}
+          </BAIFormItem>
           <BAIFormItem
+            noStyle
             name="text"
             rules={[
               {
@@ -162,14 +163,16 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
                   const result = parseSettingsJson(text);
                   if (result.ok) return;
                   return Promise.reject(
-                    <ValidationIssueList
+                    <ValidationIssueAlert
                       data-testid="webui-settings-json-issues"
+                      title={
+                        'error' in result
+                          ? t('general.NotValidJson')
+                          : undefined
+                      }
                       issues={
                         'error' in result
-                          ? [
-                              { message: t('general.NotValidJson') },
-                              { message: result.error },
-                            ]
+                          ? [{ message: result.error }]
                           : result.issues.map(({ path, reason }) => ({
                               message:
                                 reason === 'unknown'
@@ -195,11 +198,11 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
               label={t('webuiSettings.JsonConfig')}
               language="json"
               editable
-              height="100%"
+              height={400}
             />
           </BAIFormItem>
-        </Form>
-      </BAIFlex>
+        </BAIFlex>
+      </Form>
     </BAIModal>
   );
 };

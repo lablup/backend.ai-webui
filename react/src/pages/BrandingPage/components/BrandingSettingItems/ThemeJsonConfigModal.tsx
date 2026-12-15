@@ -4,7 +4,7 @@
  */
 import { App } from '../../../../app-shim';
 import BAICodeEditor from '../../../../components/BAICodeEditor';
-import ValidationIssueList from '../../../../components/ValidationIssueList';
+import ValidationIssueAlert from '../../../../components/ValidationIssueAlert';
 import { BAIFormItem, Form, type FormInstance } from '../../../../form-engine';
 import {
   isV1AppearanceConfig,
@@ -70,7 +70,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         try {
           values = await validateNow();
         } catch {
-          return; // the form item shows the issues
+          return; // the alert above the editor shows the issues
         }
         if (!values) return;
         const parsedValue = JSON.parse(values.text);
@@ -159,7 +159,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                 try {
                   values = await validateNow();
                 } catch {
-                  return; // the form item shows the issues
+                  return; // the alert above the editor shows the issues
                 }
                 if (!values) return;
                 const parsedValue = JSON.parse(values.text);
@@ -190,7 +190,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       styles={{
         body: {
           // What `maxHeight` leaves after the header, the footer and the body
-          // padding, so the issues under the editor are not scrolled out of view.
+          // padding, so the issues above the editor are not scrolled out of view.
           height: 'calc(75vh - 146px)',
           display: 'flex',
           flexDirection: 'column',
@@ -199,25 +199,30 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       }}
     >
       {/* Laid out like SettingsJsonModal; the editor takes the height left. */}
-      <BAIFlex
-        direction="column"
-        align="stretch"
-        gap="md"
-        style={{ flex: 1, minHeight: 0 }}
+      <Form
+        ref={formRef}
+        component={false}
+        initialValues={{ text: JSON.stringify(themeConfig ?? {}, null, 2) }}
       >
-        <BAIAlert
-          type="info"
-          showIcon
-          title={t('theme.ThemeJsonConfigurationDesc')}
-          style={{ flexShrink: 0 }}
-        />
-        <Form
-          ref={formRef}
-          initialValues={{ text: JSON.stringify(themeConfig ?? {}, null, 2) }}
-          className="bai-code-editor-form"
+        <BAIFlex
+          direction="column"
+          align="stretch"
+          gap="md"
           style={{ flex: 1, minHeight: 0 }}
         >
+          <BAIAlert
+            type="info"
+            showIcon
+            title={t('theme.ThemeJsonConfigurationDesc')}
+            style={{ flexShrink: 0 }}
+          />
+          {/* The rule rejects with the alert. A bare shouldUpdate re-reads it
+              on every store change, a finished validation included. */}
+          <BAIFormItem noStyle shouldUpdate>
+            {(form) => form.getFieldError('text')[0] ?? null}
+          </BAIFormItem>
           <BAIFormItem
+            noStyle
             name="text"
             rules={[
               {
@@ -227,9 +232,9 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                     parsed = JSON.parse(text);
                   } catch (error) {
                     return Promise.reject(
-                      <ValidationIssueList
+                      <ValidationIssueAlert
+                        title={t('general.NotValidJson')}
                         issues={[
-                          { message: t('general.NotValidJson') },
                           {
                             message:
                               error instanceof Error
@@ -237,6 +242,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                                 : String(error),
                           },
                         ]}
+                        style={{ flexShrink: 0 }}
                       />,
                     );
                   }
@@ -259,7 +265,10 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   }
                   if (issues.length > 0) {
                     return Promise.reject(
-                      <ValidationIssueList issues={issues} />,
+                      <ValidationIssueAlert
+                        issues={issues}
+                        style={{ flexShrink: 0 }}
+                      />,
                     );
                   }
                 }),
@@ -271,10 +280,11 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               language="json"
               editable
               height="100%"
+              style={{ flex: 1, minHeight: 0 }}
             />
           </BAIFormItem>
-        </Form>
-      </BAIFlex>
+        </BAIFlex>
+      </Form>
     </BAIModal>
   );
 };

@@ -127,7 +127,9 @@ test.describe(
         await dialog
           .getByRole('button', { name: 'Apply', exact: true })
           .click();
-        // The entries are listed under the editor, as the field's errors.
+        await expect(
+          dialog.getByText('There are validation issues'),
+        ).toBeVisible();
         const issues = dialog.getByTestId('webui-settings-json-issues');
         await expect(issues).toContainText(
           'domain.maxCPUCoresPerContainer: wrong type or value',
