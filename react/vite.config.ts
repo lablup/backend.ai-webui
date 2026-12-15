@@ -1,3 +1,4 @@
+import { barrelImports } from './vite-plugins/barrel-imports';
 import { chunkReport } from './vite-plugins/chunk-report';
 import { relay } from './vite-plugins/relay';
 import { findStalePrebundle } from './vite-plugins/stale-prebundle';
@@ -170,6 +171,7 @@ function resolveCheckerTsconfigPath(storeRoot: string | undefined): string {
 // loses is the in-terminal / in-browser feedback loop, which the startup banner
 // names so such a server can never be mistaken for a type-clean one.
 const isDevTypecheckEnabled = process.env.VITE_DEV_TYPECHECK === 'on';
+const shouldRewriteBarrelImports = process.env.VITE_BARREL_IMPORTS !== 'off';
 
 // `vite-plugin-node-polyfills` injects bare-specifier imports of its own shim
 // paths (`vite-plugin-node-polyfills/shims/{buffer,global,process}`) during
@@ -1015,13 +1017,9 @@ export default defineConfig(({ command, mode }) => {
           // first render touches (useSuspendedBackendaiClient, useCurrentProject,
           // useBAISetting, etc. all re-export from here).
           './src/hooks/index.tsx',
-          // backend.ai-ui is excluded from `optimizeDeps` (see the long note
-          // above on i18n Context isolation), so its barrel is served as
-          // on-the-fly source modules every time. Warming the barrel — which
-          // is `export *` over components/helper/hooks/icons — primes the
-          // most-frequently-touched BUI surface during startup instead of on
-          // the browser's critical path.
-          '../packages/backend.ai-ui/src/index.ts',
+          ...(shouldRewriteBarrelImports
+            ? []
+            : ['../packages/backend.ai-ui/src/index.ts']),
         ],
       },
     },
@@ -1032,6 +1030,14 @@ export default defineConfig(({ command, mode }) => {
       // Compression must come first so its res.write/res.end hooks wrap
       // every downstream middleware's writes (see comment on the plugin).
       devCompressionPlugin(),
+      ...(shouldRewriteBarrelImports
+        ? [
+            barrelImports({
+              packageName: 'backend.ai-ui',
+              entry: resolve(buiSrc, 'index.ts'),
+            }),
+          ]
+        : []),
       devLinkedDepSourcemapPlugin(),
       umdWithoutAmd(),
       projectRootStaticPlugin(devCspHeaders),
