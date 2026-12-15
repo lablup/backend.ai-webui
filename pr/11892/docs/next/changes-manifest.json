@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-15T01:37:07.320Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 31,
+        "added": 8,
+        "modified": 14,
+        "removed": 9,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 8,
+            "modified": 14,
+            "removed": 9,
+            "images": 3,
+            "total": 31
+          },
+          "fingerprints": [
+            "af76970dac0a",
+            "97a9a9555832",
+            "0d95e46043bf",
+            "3322f8d76ee3",
+            "e44fb0076848",
+            "0aacd9fc748d",
+            "d9093a370279",
+            "a0fa82c59cfd",
+            "e927744ccaae",
+            "26de5d137d3d",
+            "4ddb5eaadacd",
+            "fb99202a7b40",
+            "af34fe6b01eb",
+            "56a5b66a24d1",
+            "c03b3756e6b8",
+            "bf16a344be8b",
+            "b896da97f9dd",
+            "564a02586de3",
+            "fe95e92df1bf",
+            "d4d336193cf0",
+            "89dc85584ec8",
+            "1a81f43dead9",
+            "c39c07df8dea",
+            "5dff2d37551c",
+            "90e6111930d5",
+            "8336b9a8784b",
+            "ea98982677ef",
+            "6c64dfc7f937",
+            "2f9860ec8b4b",
+            "25abb8768e83",
+            "d310d1bd0653"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 31,
+        "added": 8,
+        "modified": 13,
+        "removed": 10,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 8,
+            "modified": 13,
+            "removed": 10,
+            "images": 3,
+            "total": 31
+          },
+          "fingerprints": [
+            "a40ce72cf315",
+            "c0862564078f",
+            "5eeac6887196",
+            "c6939a20210a",
+            "beb2b635aff4",
+            "68e5d580cabf",
+            "57dc199df4e4",
+            "41098fe71e01",
+            "baea3d8e0fe9",
+            "57a953da68ad",
+            "02e7ba20ebd9",
+            "286b7a8719d5",
+            "a94e3e172975",
+            "57cac323d94f",
+            "82911fb07f65",
+            "cdf37df36f0d",
+            "03503964ccae",
+            "d7f7bcb46cba",
+            "ad38758826c2",
+            "b902f0d1870b",
+            "517dc03a51ef",
+            "fd1610bdb358",
+            "dc11511505cf",
+            "5b309992a0b3",
+            "b4e8e8e92a27",
+            "40a9b71ea080",
+            "9015d275b64e",
+            "c529ad2d0677",
+            "03774cc16915",
+            "c028adb6baea",
+            "6d667fc5c8e6"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 22,
+        "added": 6,
+        "modified": 12,
+        "removed": 4,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 6,
+            "modified": 12,
+            "removed": 4,
+            "images": 3,
+            "total": 22
+          },
+          "fingerprints": [
+            "f35f955cc91e",
+            "37d59146ee28",
+            "158aede4edde",
+            "e4ec8b34974a",
+            "1127c7c34e2e",
+            "c91ebfdad091",
+            "0594b481577c",
+            "82e7df1e6dee",
+            "180b86d8947a",
+            "4a1ac6ab750d",
+            "55ebad81a4d1",
+            "6bd7a55823ff",
+            "ee83826873f1",
+            "25c6fd23ab60",
+            "df33127637ca",
+            "22521ac3a993",
+            "2e2f65395229",
+            "14c1af423508",
+            "1feadd145dcb",
+            "ec453a1bf88a",
+            "0cfe84e49d9c",
+            "1fc76b286bb9"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 33,
+        "added": 9,
+        "modified": 14,
+        "removed": 10,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 9,
+            "modified": 14,
+            "removed": 10,
+            "images": 3,
+            "total": 33
+          },
+          "fingerprints": [
+            "bc4c76704147",
+            "6b92db8421f5",
+            "6048bba127fe",
+            "fb6922011ced",
+            "ae825cf6451b",
+            "dc190d1bf5bb",
+            "680ae247bb90",
+            "6341178b73ae",
+            "c07c0b83ad06",
+            "9d80c3643e0d",
+            "ad57b4f899fe",
+            "df5ad5d9d12f",
+            "6cf851145b51",
+            "6635967f4357",
+            "8713e691b2f0",
+            "576986ba7930",
+            "1fd81169d9b3",
+            "1586fbf7de89",
+            "af4b4f910f3f",
+            "0ddb212bb873",
+            "8e1460fad8c2",
+            "db840ee2c8bb",
+            "289c61df359a",
+            "81886fd44944",
+            "ff79c59bdcad",
+            "8f86dc78226d",
+            "8b6a4b396b6c",
+            "041cb31f17e9",
+            "20d8f1fbe31d",
+            "f4d28fdf7231",
+            "b2c22bdded4d",
+            "0772dad74672",
+            "3b5898f9da2c"
+          ]
+        }
+      ]
+    }
+  }
+}
