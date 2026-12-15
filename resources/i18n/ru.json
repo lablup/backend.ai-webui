@@ -3792,8 +3792,8 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Atom Max поддержка",
-    "ATOMPlusSupport": "Поддержка АТОМ+",
+    "ATOMMaxSupport": "Поддержка ATOM Max",
+    "ATOMPlusSupport": "Поддержка ATOM+",
     "ATOMSupport": "АТОМ",
     "AllowAgentSideRegistration": "Разрешить регистрацию на стороне агента",
     "CUDAGPUdisabledByFGPUsupport": "Отключено, поскольку в системе используется плагин Fractional GPU.",
