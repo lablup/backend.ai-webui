@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-15T01:37:32.059Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 11,
+        "added": 3,
+        "modified": 3,
+        "removed": 5,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "Admin Features",
+          "status": "modified",
+          "url": "next/en/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 3,
+            "modified": 3,
+            "removed": 5,
+            "images": 2,
+            "total": 11
+          },
+          "fingerprints": [
+            "af0ed3dab35a",
+            "e769dfa9cbc4",
+            "da2936b0eca5",
+            "28e150866b6b",
+            "49037929dedb",
+            "e424e0c69ed2",
+            "98d907cb24a2",
+            "e3a9b8e6ad4e",
+            "426b16adfe68",
+            "1474dc7b567b",
+            "4cd5c5792014"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 11,
+        "added": 3,
+        "modified": 3,
+        "removed": 5,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "管理者機能",
+          "status": "modified",
+          "url": "next/ja/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 3,
+            "modified": 3,
+            "removed": 5,
+            "images": 2,
+            "total": 11
+          },
+          "fingerprints": [
+            "d1df4ee55fd5",
+            "239b6cdfb507",
+            "bc7c35f108df",
+            "1dec68b73635",
+            "5d15bb61e170",
+            "6c5b29bf0fc7",
+            "b72df5e1bb4b",
+            "2ec49bc038e9",
+            "2a9bdb5c3a11",
+            "37be4572db9f",
+            "6204f0826e97"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 11,
+        "added": 3,
+        "modified": 3,
+        "removed": 5,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "관리자 기능",
+          "status": "modified",
+          "url": "next/ko/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 3,
+            "modified": 3,
+            "removed": 5,
+            "images": 2,
+            "total": 11
+          },
+          "fingerprints": [
+            "f12ffc0c14c7",
+            "e039592c8850",
+            "eed929014298",
+            "8e28416f0e2c",
+            "612f05d6df31",
+            "5172c50a0481",
+            "45dacaf060ce",
+            "20818dbab788",
+            "e3e2be36e106",
+            "8ec13d06a189",
+            "c177f0bd5954"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 12,
+        "added": 4,
+        "modified": 2,
+        "removed": 6,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "ฟีเจอร์ผู้ดูแลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 4,
+            "modified": 2,
+            "removed": 6,
+            "images": 2,
+            "total": 12
+          },
+          "fingerprints": [
+            "dcdf41448be3",
+            "8edece8334b8",
+            "3a9558dba99d",
+            "f1b28bf2187c",
+            "c04c548b1e06",
+            "607452127244",
+            "611b50b2018a",
+            "0391830e37a4",
+            "77828b589e9b",
+            "912781c2dd30",
+            "20d7ef1294b5",
+            "439f079907c6"
+          ]
+        }
+      ]
+    }
+  }
+}
