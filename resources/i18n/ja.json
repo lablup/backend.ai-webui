@@ -3793,8 +3793,8 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Atom Maxサポート",
-    "ATOMPlusSupport": "アトムのサポート",
+    "ATOMMaxSupport": "ATOM Max対応",
+    "ATOMPlusSupport": "ATOM+対応",
     "ATOMSupport": "ATOM対応",
     "AllowAgentSideRegistration": "エージェント側の登録を許可する",
     "CUDAGPUdisabledByFGPUsupport": "システムがフラクショナルGPUプラグインを使用しているため無効になっています",

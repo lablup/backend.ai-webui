@@ -3791,7 +3791,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Atom Max -tuki",
+    "ATOMMaxSupport": "ATOM Max -tuki",
     "ATOMPlusSupport": "ATOM+-tuki",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Salli agenttipuolen rekisteröinti",

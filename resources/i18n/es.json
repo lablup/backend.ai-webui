@@ -3791,7 +3791,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Soporte de Atom Max",
+    "ATOMMaxSupport": "Soporte ATOM Max",
     "ATOMPlusSupport": "Soporte ATOM+",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Permitir el registro del agente",

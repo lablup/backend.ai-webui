@@ -3794,7 +3794,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "ATOM MAX SOUTIEN",
+    "ATOMMaxSupport": "Prise en charge ATOM Max",
     "ATOMPlusSupport": "Prise en charge ATOM+",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Autoriser l'enregistrement côté agent",

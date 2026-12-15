@@ -3793,7 +3793,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "原子最大支持",
+    "ATOMMaxSupport": "ATOM Max支持",
     "ATOMPlusSupport": "ATOM+支持",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "允许代理端注册",
