@@ -3,6 +3,8 @@
 > Decision 1절의 **Floor location**(기준 line을 이 ADR의 본문이 정한다는 것)은 [ADR 0011](0011-manager-compatibility-policy-in-the-team-dev-catalog.ko.md)이 대신한다. 기준 line은 branch마다 팀 dev catalog의 policy가 선언하고, 지원 범위는 그 line부터 branch 자신의 line까지이며, `pnpm run dev-env compat`이 읽는다. 이 문서가 적은 `26.4`는 결정 당시의 값이다. gate를 지우는 규칙과 나머지 결정은 그대로 발효 중이다.
 >
 > [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.ko.md)가 `scoped*` field로 바꾼 화면은 그 floor와 상관없이 26.9.0a4 이상 매니저를 요구한다.
+>
+> Consequences의 **No login floor**는 floor line보다 낮은 매니저에 한해 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)이 대신한다. `connectViaGQL`이 그런 매니저의 로그인을 멈춘다. 지원하는 line의 오래된 patch를 쓰는 매니저는 여전히 로그인된다.
 
 ## Summary
 
