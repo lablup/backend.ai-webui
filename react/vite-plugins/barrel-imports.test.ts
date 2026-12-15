@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { createBarrelRewriter } from './barrel-imports.js';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -163,5 +163,32 @@ describe('createBarrelRewriter', () => {
     expect(rewriter.rewrite(code, '/app/src/Page.tsx')).toContain(
       `import { Added as Added } from ${JSON.stringify(join(root, 'components/Grid.tsx'))};`,
     );
+  });
+
+  it('follows a module moved behind the same specifier after a reset', () => {
+    const { root, rewriter } = packageWith(SOURCES);
+    const code = "import { Row } from 'ui';";
+    expect(rewriter.rewrite(code, '/app/src/Page.tsx')).toContain(
+      JSON.stringify(join(root, 'components/Grid.tsx')),
+    );
+
+    rmSync(join(root, 'components/Grid.tsx'));
+    mkdirSync(join(root, 'components/Grid'));
+    writeFileSync(
+      join(root, 'components/Grid/index.tsx'),
+      SOURCES['components/Grid.tsx'],
+    );
+    rewriter.reset();
+    expect(rewriter.rewrite(code, '/app/src/Page.tsx')).toContain(
+      `import { Row as Row } from ${JSON.stringify(join(root, 'components/Grid/index.tsx'))};`,
+    );
+  });
+
+  it('leaves an import alone when its module can no longer be read', () => {
+    const { root, rewriter } = packageWith(SOURCES);
+    rmSync(join(root, 'hooks/useThing.ts'));
+    expect(
+      rewriter.rewrite("import { useThing } from 'ui';", '/app/src/Page.tsx'),
+    ).toBeUndefined();
   });
 });

@@ -52,10 +52,14 @@ export function createBarrelRewriter(options: BarrelOptions) {
     const cached = tables.get(file);
     if (cached) return cached;
     const table: ExportTable = { names: new Map(), stars: [], sideEffects: [] };
+    let source: string;
+    try {
+      source = readFileSync(file, 'utf-8');
+    } catch {
+      return table;
+    }
     tables.set(file, table);
-    const program = parseAst(readFileSync(file, 'utf-8'), {
-      lang: langOf(file),
-    });
+    const program = parseAst(source, { lang: langOf(file) });
     for (const node of program.body as any[]) {
       if (node.type === 'ImportDeclaration') {
         if (node.specifiers.length === 0 && node.source.value.startsWith('.'))
@@ -142,7 +146,15 @@ export function createBarrelRewriter(options: BarrelOptions) {
 
   return {
     invalidate(file: string) {
-      if (tables.delete(file)) targets.clear();
+      if (!tables.delete(file)) return;
+      files.clear();
+      targets.clear();
+    },
+
+    reset() {
+      files.clear();
+      tables.clear();
+      targets.clear();
     },
 
     rewrite(code: string, file: string): string | undefined {
@@ -221,10 +233,18 @@ export function createBarrelRewriter(options: BarrelOptions) {
 
 export function barrelImports(options: BarrelOptions): Plugin {
   const rewriter = createBarrelRewriter(options);
+  const packageRoot = dirname(options.entry) + '/';
+  const resetOnMove = (file: string) => {
+    if (file.startsWith(packageRoot)) rewriter.reset();
+  };
   return {
     name: 'bai-barrel-imports',
     apply: 'serve',
     enforce: 'pre',
+    configureServer(server) {
+      server.watcher.on('add', resetOnMove);
+      server.watcher.on('unlink', resetOnMove);
+    },
     handleHotUpdate({ file }) {
       rewriter.invalidate(file);
     },
