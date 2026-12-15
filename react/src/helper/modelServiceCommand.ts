@@ -11,10 +11,10 @@
  * - `shell` null → backend `shlex.split(command)` then exec (argv, no shell).
  *
  * The WebUI therefore stops tokenizing on the write path and sends the user's
- * raw command string in `command` plus a `shell` derived from the UI mode. The
- * deprecated `startCommand: [String!]` token list is only sent to managers that
- * the WebUI gates below 26.8.0 (see `formatShellCommand` /
- * `tokenizeShellCommand`, and the capability comment in `client.ts`).
+ * raw command string in `command` plus a `shell` derived from the UI mode. It
+ * never sends the deprecated `startCommand: [String!]` token list; that list is
+ * only read, to prefill from a revision that has no `command`
+ * (`deriveCommandModeState`).
  */
 import { formatShellCommand } from './parseCliCommand';
 

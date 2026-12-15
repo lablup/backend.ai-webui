@@ -77,7 +77,7 @@ interface BulkDeleteFailure {
 const availableModelCardSorterKeys = [
   'name',
   'created_at',
-  // Opened by 26.9.0 (backend #14811); gated on that manager version.
+  // Opened by 26.9.0 (backend #14811).
   'title',
   'category',
   'task',
