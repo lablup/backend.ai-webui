@@ -4,6 +4,7 @@
  */
 import { App } from '../../../../app-shim';
 import BAICodeEditor from '../../../../components/BAICodeEditor';
+import ValidationIssueAlert from '../../../../components/ValidationIssueAlert';
 import { migrateV1AppearanceConfig } from '../../../../helper/appearanceConfigV1';
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
@@ -13,9 +14,14 @@ import {
   type SchemaIssue,
 } from '../../../../helper/schemaValidator';
 import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
-import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { BAIFlex, BAIModal, BAIModalProps, useBAILogger } from 'backend.ai-ui';
+import {
+  BAIAlert,
+  BAIFlex,
+  BAIModal,
+  BAIModalProps,
+  useBAILogger,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';
 import React, { useRef, useState } from 'react';
@@ -41,6 +47,15 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   );
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const [schemaIssues, setSchemaIssues] = useState<SchemaIssue[]>([]);
+  // The text as of the last change, for a check that ends after it.
+  const latestEditorValueRef = useRef(editorValue);
+
+  // The issues describe the text they were found in, so new text drops them.
+  const replaceEditorValue = (next: string) => {
+    latestEditorValueRef.current = next;
+    setEditorValue(next);
+    setSchemaIssues([]);
+  };
 
   // Any schema violation blocks a draft. A schema that cannot be fetched does
   // not: `pickValidAppearanceConfig` is still the gate every draft passes.
@@ -52,6 +67,8 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
     } catch (error) {
       logger.warn('Theme schema validation could not run', error);
     }
+    // The text changed while the check ran: it says nothing about the new text.
+    if (latestEditorValueRef.current !== editorValue) return undefined;
     setSchemaIssues(issues);
     return issues;
   };
@@ -69,21 +86,23 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           parsedValue = JSON.parse(editorValue);
         } catch (error) {
           logger.warn('Invalid JSON format in theme config', error);
-          message.error(t('theme.CannotApplyInvalidJsonConfig'));
+          setSchemaIssues([
+            {
+              kind: 'syntax',
+              message: error instanceof Error ? error.message : String(error),
+            },
+          ]);
           return;
         }
         // A pasted v1 document is only converted here; the next OK runs
         // the converted draft through the v2 gate below.
         const migrated = migrateV1AppearanceConfig(parsedValue);
         if (migrated) {
-          setEditorValue(JSON.stringify(migrated, null, 2));
+          replaceEditorValue(JSON.stringify(migrated, null, 2));
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
-        if ((await findSchemaIssues()).length > 0) {
-          message.error(t('theme.CannotApplyInvalidJsonConfig'));
-          return;
-        }
+        if ((await findSchemaIssues())?.length !== 0) return;
         const validated = pickValidAppearanceConfig(
           parsedValue,
           'the JSON editor',
@@ -127,13 +146,15 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   // An operator's pre-FR-3605 theme.json arrives in the v1
                   // shape; it is converted rather than left to fail the schema.
                   const migrated = migrateV1AppearanceConfig(parsed);
-                  setEditorValue(JSON.stringify(migrated ?? parsed, null, 2));
+                  replaceEditorValue(
+                    JSON.stringify(migrated ?? parsed, null, 2),
+                  );
                   if (migrated) {
                     message.info(t('theme.ConvertedV1ThemeConfig'));
                   }
                 } catch (error) {
                   // Invalid JSON format - still load content into editor for user to fix
-                  setEditorValue(content);
+                  replaceEditorValue(content);
                   message.error(t('theme.InvalidJsonFileAlert'));
                   logger.warn('Invalid JSON format in imported file', error);
                 }
@@ -150,9 +171,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               clickAction={async () => {
                 if (_.isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
-                } else if ((await findSchemaIssues()).length > 0) {
-                  message.error(t('theme.CannotApplyInvalidJsonConfig'));
-                } else {
+                } else if ((await findSchemaIssues())?.length === 0) {
                   // Export the editor value, not the stored document.
                   let parsedValue;
                   try {
@@ -184,48 +203,41 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          paddingBlock: 0,
-          paddingInline: 0,
         },
       }}
     >
-      {/* antd `banner` (full-width, no radius) -> Banner `container="section"`.
-          `title` is unconditionally required (ground-truth .d.ts). */}
-      <Banner
-        role="status"
-        container="section"
-        status="info"
-        title={t('theme.ThemeJsonConfigurationDesc')}
-        style={{ flexShrink: 0 }}
-      />
-      {schemaIssues.length > 0 && (
-        <Banner
-          role="alert"
-          container="section"
-          status="error"
-          title={t('theme.CannotApplyInvalidJsonConfig')}
-          description={schemaIssues
-            .map((issue) =>
-              issue.line === undefined
-                ? issue.message
-                : t('general.LineNumberMessage', {
-                    line: issue.line,
-                    message: issue.message,
-                  }),
-            )
-            .join('\n')}
-          style={{ flexShrink: 0, whiteSpace: 'pre-line' }}
+      {/* Laid out like SettingsJsonModal; the editor takes the height left. */}
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        gap="md"
+        style={{ flex: 1, minHeight: 0 }}
+      >
+        <BAIAlert
+          type="info"
+          showIcon
+          title={t('theme.ThemeJsonConfigurationDesc')}
+          style={{ flexShrink: 0 }}
         />
-      )}
-      <BAICodeEditor
-        label={t('theme.ThemeJsonConfiguration')}
-        language="json"
-        editable
-        height="100%"
-        style={{ flex: 1, minHeight: 0, border: 'none', borderRadius: 0 }}
-        value={editorValue}
-        onChange={setEditorValue}
-      />
+        <ValidationIssueAlert
+          title={
+            schemaIssues.some((issue) => issue.kind === 'syntax')
+              ? t('general.NotValidJson')
+              : undefined
+          }
+          issues={schemaIssues}
+          style={{ flexShrink: 0 }}
+        />
+        <BAICodeEditor
+          label={t('theme.ThemeJsonConfiguration')}
+          language="json"
+          editable
+          height="100%"
+          style={{ flex: 1, minHeight: 0 }}
+          value={editorValue}
+          onChange={replaceEditorValue}
+        />
+      </BAIFlex>
     </BAIModal>
   );
 };

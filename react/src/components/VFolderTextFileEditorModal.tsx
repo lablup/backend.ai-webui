@@ -20,6 +20,7 @@ import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import BAICodeEditor from './BAICodeEditor';
 import type { RcFile } from './FileUploadManager';
+import { ValidationIssueList } from './ValidationIssueAlert';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
@@ -235,21 +236,10 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     }
     if (issues.length > 0) {
       const isConfirmed = await modal.confirm({
-        title: t('data.explorer.EditFileValidationIssues'),
+        title: t('general.ValidationIssues'),
         content: (
           <BAIFlex direction="column" align="stretch" gap="sm">
-            <BAIFlex direction="column" align="stretch" gap="xxs">
-              {issues.map((issue, index) => (
-                <BAIText key={index}>
-                  {issue.line === undefined
-                    ? issue.message
-                    : t('general.LineNumberMessage', {
-                        line: issue.line,
-                        message: issue.message,
-                      })}
-                </BAIText>
-              ))}
-            </BAIFlex>
+            <ValidationIssueList issues={issues} />
             <BAIText>{t('dialog.ask.DoYouWantToProceed')}</BAIText>
           </BAIFlex>
         ),
