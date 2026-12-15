@@ -4,6 +4,7 @@
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
+import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import type { ProjectContextOrNull } from '../../types/projectContext';
@@ -42,11 +43,13 @@ import {
 import {
   BAIFlex,
   BAILogger,
+  filterOutNullAndUndefined,
   toGlobalId,
   useBAILogger,
   useEventNotStable,
   useUpdatableState,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -210,7 +213,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { message: appMessage } = App.useApp();
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
     graphql`
-      query ChatCardQuery($deploymentId: ID!) {
+      query ChatCardQuery($deploymentId: ID!, $tokenLimit: Int!) {
         deployment(id: $deploymentId) @catch {
           id
           entityId
@@ -219,6 +222,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           }
           replicaState {
             desiredReplicaCount
+          }
+          # Same list DeploymentTokenSelect offers; expiry is filtered client-side.
+          accessTokens(
+            orderBy: [{ field: CREATED_AT, direction: DESC }]
+            limit: $tokenLimit
+          ) @catch(to: NULL) {
+            edges {
+              node {
+                token
+                createdAt
+                expiresAt
+              }
+            }
           }
           ...ChatHeader_Deployment
         }
@@ -232,6 +248,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       deploymentId: chat.provider.deploymentId
         ? toGlobalId('ModelDeployment', chat.provider.deploymentId)
         : '',
+      tokenLimit: CATALOG_FETCH_LIMIT,
     },
     {
       fetchPolicy: chat.provider.deploymentId
@@ -268,9 +285,25 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
+  // A stored key that is not one of the deployment's valid tokens (another
+  // deployment's, expired, or none) yields to its newest valid token.
+  const now = dayjs();
+  const validDeploymentTokens = deployment?.accessTokens
+    ? filterOutNullAndUndefined(
+        deployment.accessTokens.edges?.map((edge) => edge?.node),
+      ).filter(
+        (node) =>
+          node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
+      )
+    : undefined;
+  const deploymentApiKey =
+    validDeploymentTokens &&
+    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
+      ? (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? undefined)
+      : chat.provider.apiKey;
   const effectiveApiKey =
     agentEndpoint?.endpoint_token ||
-    (isCustomEndpoint ? customApiKey : chat.provider.apiKey);
+    (isCustomEndpoint ? customApiKey : deploymentApiKey);
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -520,7 +553,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               provider: {
                 agentId: agent.id,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
-                apiKey: binding?.endpoint_token || undefined,
+                apiKey: binding?.endpoint_token || '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
               },
             });
@@ -646,14 +679,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                     apiKey: data.token,
                   },
                 });
-              });
-            }}
-            onTokenChange={(token) => {
-              if (agentEndpointUrl || token === chat.provider.apiKey) return;
-              onUpdateChat?.({
-                provider: {
-                  apiKey: token ?? '',
-                },
               });
             }}
           />

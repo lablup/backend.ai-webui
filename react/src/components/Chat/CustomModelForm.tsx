@@ -30,8 +30,6 @@ type CustomModelFormProps = {
   loading: boolean;
   hasNoDesiredReplicas?: boolean;
   onSubmit?: (formData: CustomModelFormValues) => void;
-  /** Called when the token changes, including the select's own default pick. */
-  onTokenChange?: (token?: string) => void;
 };
 
 const CustomModelForm: React.FC<CustomModelFormProps> = ({
@@ -43,7 +41,6 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   loading,
   hasNoDesiredReplicas,
   onSubmit,
-  onTokenChange,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -77,11 +74,6 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
         initialValues={{
           basePath: basePath,
           token: token,
-        }}
-        onValuesChange={(changedValues: CustomModelFormValues) => {
-          if ('token' in changedValues) {
-            onTokenChange?.(changedValues.token);
-          }
         }}
       >
         {hasNoDesiredReplicas ? (

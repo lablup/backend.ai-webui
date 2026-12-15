@@ -168,6 +168,8 @@ export function chatCardQueryMockResponse(deploymentId: string) {
       // deployment, and leaves the chat input disabled (no base URL → no
       // /v1/models fetch).
       replicaState: { desiredReplicaCount: 1 },
+      // A public deployment: no access tokens, so the chat sends no key.
+      accessTokens: { edges: [] },
       metadata: { name: isB ? 'mock-endpoint-b' : 'mock-endpoint' },
     },
   };
@@ -186,6 +188,7 @@ export function chatCardQueryNullUrlMockResponse(deploymentId: string) {
       // Relay `@catch` on `deployment` to resolve to a value (here we are
       // deliberately exercising the null-URL path, not a missing deployment).
       replicaState: { desiredReplicaCount: 1 },
+      accessTokens: { edges: [] },
       metadata: { name: 'mock-endpoint-no-url' },
     },
   };
