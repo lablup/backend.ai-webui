@@ -2,13 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { FormItemInputContext } from '../form-engine';
 import { codeTokenizerFor } from '../helper/codeLanguage';
 import './BAICodeEditor.css';
 import { CodeEditor, type CodeEditorProps } from '@lablup/ui-common/lab';
 import { useControllableValue } from 'backend.ai-ui';
 import React, {
-  useContext,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -175,8 +173,6 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   // ends with one more newline than the value: its last, empty line.
   const hasExtraNewline = editable && currentText.endsWith('\n');
   const shownText = hasExtraNewline ? `${currentText}\n` : currentText;
-  // Set only inside a Form.Item.
-  const { status } = useContext(FormItemInputContext);
 
   // CodeEditor's Tab and bracket auto-close write to the DOM directly, which
   // the browser's own undo stack does not record: a native undo after them
@@ -391,8 +387,6 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
         'bai-code-editor',
         lineWrapping && 'bai-code-editor--wrap',
         hasExtraNewline && 'bai-code-editor--extra-newline',
-        (status === 'error' || status === 'warning') &&
-          `bai-code-editor--${status}`,
         className,
       ]
         .filter(Boolean)

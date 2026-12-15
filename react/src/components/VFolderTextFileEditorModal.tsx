@@ -22,12 +22,13 @@ import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
 import BAICodeEditor from './BAICodeEditor';
 import type { RcFile } from './FileUploadManager';
-import ValidationIssueList from './ValidationIssueList';
+import { ValidationIssueList } from './ValidationIssueAlert';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { HStack } from '@lablup/ui-common/Stack';
+import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  BAIAlert,
   BAIFlex,
   BAISkeleton,
   BAIModal,
@@ -238,7 +239,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     } catch {
       return; // the text changed while it was checked
     }
-    // The list the warning-only rule rejected with, as shown under the editor.
+    // The list the warning-only rule rejected with, as shown above the editor.
     const issueLists = formRef.current?.getFieldWarning('text') ?? [];
     if (issueLists.length > 0) {
       const isConfirmed = await modal.confirm({
@@ -342,62 +343,84 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       }}
       {...modalProps}
     >
-      <Form
-        ref={formRef}
-        className="bai-code-editor-form"
-        style={{ height: 'calc(100vh - 220px)' }}
-      >
-        {loadError ? (
-          <Banner
-            role="alert"
-            status="error"
-            title={t('data.explorer.FailedToLoadFile')}
-            description={t('data.explorer.FailedToLoadFileDescription')}
-          />
-        ) : isFetching ? (
-          skeletonWithPadding
-        ) : (
-          <BAIFormItem
-            name="text"
-            getValueProps={(text?: string) => ({
-              value: text ?? fileContent ?? '',
-            })}
-            rules={
-              schemaMapping && [
-                {
-                  warningOnly: true,
-                  validator: afterTypingPause(async (text) => {
-                    let issues: SchemaIssue[] = [];
-                    try {
-                      const schema = await fetchJsonSchema(
-                        schemaMapping.schemaUrl,
-                      );
-                      issues = await validateTextAgainstSchema(
-                        text ?? fileContent ?? '',
-                        schemaMapping.type,
-                        schema,
-                      );
-                    } catch (error) {
-                      logger.warn('Schema validation could not run', error);
-                    }
-                    if (issues.length > 0) {
-                      return Promise.reject(
-                        <ValidationIssueList issues={issues} />,
-                      );
-                    }
-                  }),
-                },
-              ]
-            }
-          >
-            <BAICodeEditor
-              label={fileInfo?.name ?? t('data.explorer.EditFile')}
-              language={detectCodeLanguage(fileInfo?.name ?? '').language}
-              editable
-              height="100%"
+      <Form ref={formRef} component={false}>
+        <VStack
+          gap={5}
+          align="stretch"
+          style={{ height: 'calc(100vh - 220px)' }}
+        >
+          {loadError ? (
+            <Banner
+              role="alert"
+              status="error"
+              title={t('data.explorer.FailedToLoadFile')}
+              description={t('data.explorer.FailedToLoadFileDescription')}
             />
-          </BAIFormItem>
-        )}
+          ) : isFetching ? (
+            skeletonWithPadding
+          ) : (
+            <>
+              {/* A bare shouldUpdate re-reads the warning on every store change,
+              a finished validation included. */}
+              <BAIFormItem noStyle shouldUpdate>
+                {(form) => {
+                  const [issueList] = form.getFieldWarning('text');
+                  return issueList ? (
+                    <BAIAlert
+                      type="warning"
+                      showIcon
+                      title={t('general.ValidationIssues')}
+                      description={issueList}
+                      style={{ flexShrink: 0 }}
+                    />
+                  ) : null;
+                }}
+              </BAIFormItem>
+              <BAIFormItem
+                noStyle
+                name="text"
+                getValueProps={(text?: string) => ({
+                  value: text ?? fileContent ?? '',
+                })}
+                rules={
+                  schemaMapping && [
+                    {
+                      warningOnly: true,
+                      validator: afterTypingPause(async (text) => {
+                        let issues: SchemaIssue[] = [];
+                        try {
+                          const schema = await fetchJsonSchema(
+                            schemaMapping.schemaUrl,
+                          );
+                          issues = await validateTextAgainstSchema(
+                            text ?? fileContent ?? '',
+                            schemaMapping.type,
+                            schema,
+                          );
+                        } catch (error) {
+                          logger.warn('Schema validation could not run', error);
+                        }
+                        if (issues.length > 0) {
+                          return Promise.reject(
+                            <ValidationIssueList issues={issues} />,
+                          );
+                        }
+                      }),
+                    },
+                  ]
+                }
+              >
+                <BAICodeEditor
+                  label={fileInfo?.name ?? t('data.explorer.EditFile')}
+                  language={detectCodeLanguage(fileInfo?.name ?? '').language}
+                  editable
+                  height="100%"
+                  style={{ flex: 1, minHeight: 0 }}
+                />
+              </BAIFormItem>
+            </>
+          )}
+        </VStack>
       </Form>
       {unsavedConfirmDialog}
     </BAIModal>
