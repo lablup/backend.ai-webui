@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-15T01:37:37.113Z",
+  "generatedAt": "2026-12-15T03:46:31.797Z",
   "languages": [
     "en",
     "ja",
@@ -13,11 +13,11 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 8,
+        "changes": 13,
         "added": 2,
-        "modified": 4,
+        "modified": 9,
         "removed": 2,
-        "images": 2,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -30,20 +30,25 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/en/project_admin/project_admin.md",
           "counts": {
             "added": 2,
-            "modified": 4,
+            "modified": 9,
             "removed": 2,
-            "images": 2,
-            "total": 8
+            "images": 7,
+            "total": 13
           },
           "fingerprints": [
-            "80ae7c3110b5",
+            "22e062906506",
+            "83dda790b91a",
+            "48d27cbb3d46",
+            "c614c34b331a",
+            "3ec41dd807a9",
+            "a9abe883b166",
             "dbbe4af7fad7",
             "6dc7a017fe48",
             "9e52409453a1",
             "b896eee3356f",
             "dca9ae1e0a3f",
             "63d9059e7a50",
-            "acd9c3910247"
+            "61a1ece6ea9a"
           ]
         }
       ]
@@ -51,11 +56,11 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 7,
+        "changes": 12,
         "added": 1,
-        "modified": 5,
+        "modified": 10,
         "removed": 1,
-        "images": 2,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -68,19 +73,24 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md",
           "counts": {
             "added": 1,
-            "modified": 5,
+            "modified": 10,
             "removed": 1,
-            "images": 2,
-            "total": 7
+            "images": 7,
+            "total": 12
           },
           "fingerprints": [
-            "7b65904f9b12",
+            "2ad7dc6569d1",
+            "333e3fbf1f69",
+            "431cf30f4141",
+            "38bb3a32eee6",
+            "02425ec451ad",
+            "8dfbfbf54e0b",
             "6ec9244ade48",
             "c13878b5075b",
             "f35b04b810a0",
             "fc0d74ba62e2",
             "4a20a151fa7a",
-            "d3144d38df3e"
+            "d41b151bfed3"
           ]
         }
       ]
@@ -88,11 +98,11 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 7,
+        "changes": 12,
         "added": 1,
-        "modified": 5,
+        "modified": 10,
         "removed": 1,
-        "images": 2,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -105,19 +115,24 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/project_admin/project_admin.md",
           "counts": {
             "added": 1,
-            "modified": 5,
+            "modified": 10,
             "removed": 1,
-            "images": 2,
-            "total": 7
+            "images": 7,
+            "total": 12
           },
           "fingerprints": [
-            "e212bb6fc848",
+            "62e21e36a68e",
+            "fe3465f0b777",
+            "be2046d2c6be",
+            "66c5f9d1d470",
+            "57a0e905dd07",
+            "9ecc980758f3",
             "5a73d47ceab9",
             "3a6b2910d578",
             "1c1e56087bf5",
             "a214ea501d22",
             "73b147ac3f05",
-            "bfdaef376ff6"
+            "c1da9e8d0ef2"
           ]
         }
       ]
@@ -125,11 +140,11 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 9,
+        "changes": 14,
         "added": 1,
-        "modified": 7,
+        "modified": 12,
         "removed": 1,
-        "images": 2,
+        "images": 7,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -142,13 +157,18 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/th/project_admin/project_admin.md",
           "counts": {
             "added": 1,
-            "modified": 7,
+            "modified": 12,
             "removed": 1,
-            "images": 2,
-            "total": 9
+            "images": 7,
+            "total": 14
           },
           "fingerprints": [
-            "cbd3d5c5dc43",
+            "cf31a3ff5587",
+            "66a97e9efe48",
+            "f7e886df1a2d",
+            "4f1248e87288",
+            "dde5e8bc7380",
+            "7d95fe1ff7ba",
             "cfc066635796",
             "7b5e1ab1c3bd",
             "6ca5ec37b1f7",
@@ -156,7 +176,7 @@
             "4cf1b42e93c0",
             "5643701ca16f",
             "1709f9fb75c5",
-            "5c8fa2084ad9"
+            "72f4e735e4ba"
           ]
         }
       ]
