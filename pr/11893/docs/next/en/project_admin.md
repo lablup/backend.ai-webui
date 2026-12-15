@@ -61,10 +61,10 @@ When you add several users at once, any that fail are surfaced through an error 
 When you select a project in which you are a project admin, the sidebar shows a **Project Settings** entry. Selecting it switches the sidebar to the project management menu, whose entries are dedicated to managing that project:
 
 - **Dashboard** — an overview of the current project
-- **Chat** — the [Chat Page](chat.md#chat-page), where you can select any serving deployment of the current project
 - **Users** — the members of the current project
 - **Sessions** — the compute sessions owned by users in the current project
 - **Deployments** — the model deployments owned by the current project
+- **Chat** — the [Chat Page](chat.md#chat-page), where you can select any serving deployment of the current project
 
 ![=240px](images/project_admin_sidebar.webp)
 

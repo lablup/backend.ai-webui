@@ -20,6 +20,8 @@ The Deployments page displays a list of all deployments in the current project. 
 
 ![](images/serving_list_page.webp)
 
+Besides each deployment's lifecycle and replicas, the list shows its **Endpoint URL** and whether it is **Open to Public**, so you can copy a deployment's endpoint URL directly from the list.
+
 At the top of the page, you can filter deployments by lifecycle stage:
 
 - **Serving**: Shows deployments whose Desired Replicas is 1 or more. This is the default view.
@@ -61,7 +63,7 @@ The resource group belongs to the deployment rather than to a revision, so you c
 
 Click `Create` to create the deployment. You are then taken to the Deployment Detail Page, which offers to add the first revision right away: click `Add Revision` to open the Add Revision modal, or `Later` to skip it for now. The **No Current Revision** warning is shown until you add the first revision.
 
-To change deployment-level settings (name, desired replicas, or tags) after creation, click the **Edit** button on the Service Info card, update the values in the **Edit Deployment** modal, and save your changes. The resource group and **Open to Public** setting cannot be changed here — both are fixed at creation, as described above.
+To change deployment-level settings (name, desired replicas, or tags) after creation, click the **Edit** button on the **Basic Information** card, update the values in the **Edit Deployment** modal, and save your changes. The resource group and **Open to Public** setting cannot be changed here — both are fixed at creation, as described above.
 
 <a id="add-revision"></a>
 
@@ -174,7 +176,9 @@ Administrators can mark individual parameters as required. A required parameter 
 
 The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runtime Parameters section and work exactly as described in [Health check and pre-start actions](#health-check-and-pre-start-actions) — they are shown for `vLLM` and `SGLang` just as they are for the `Custom` variant.
 
-<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
+![](images/service_launcher_runtime_params_vllm.webp)
+
+![](images/service_launcher_runtime_params_sglang.webp)
 
 In addition to runtime parameters, the `vLLM` and `SGLang` runtime variants pre-populate specific environment variables in the **Environments** section:
 
@@ -469,28 +473,27 @@ The Deployment Detail Page shows contextual alert banners at the top, reflecting
 
 - **Not In Project**: Shown when the deployment belongs to a different project than the currently selected one. The Edit button is disabled while this alert is active. Click the **Switch Project** button in the alert to switch to the correct project and manage the deployment.
 
-### Service information
+### Basic information
 
-The Service Info card displays the following details:
+The **Basic Information** card shows the deployment's metadata:
 
-- **Deployment Name** and **Status**. Next to the status tag is a **Scheduling History** link button; click it to view the deployment's scheduling event history in a modal.
-- **Deployment ID** and **Session Owner**
+- **Lifecycle**: The deployment's status. Click the **Scheduling History** button next to it to view the deployment's scheduling events. See [Scheduling history](#scheduling-history).
+- **Endpoint URL**: The URL for calling the deployment.
 - **Visibility**: Shown as a Public / Private tag. **Public** means the endpoint is reachable without an access token; **Private** means callers must supply a valid access token.
-- **Number of Replicas**
-- **Service Endpoint**: The URL for accessing the deployment. For LLM deployments, a `Test in Chat` button is available.
-- **Resource Group**: The resource group the deployment runs in. Resource group is now part of the deployment metadata (set once when the deployment is created) rather than per-revision.
-- **Resources**: Allocated CPU, memory, accelerator, and **Shared Memory (SHM)**. The shared memory value is taken from the current revision and represents the size of `/dev/shm` available to the inference server — important for multi-GPU and multi-process inference workloads.
-- **Model Storage**: The mounted model storage folder and mount destination.
-- **Additional Mounts**: Any extra storage folders mounted.
-- **Environment Variables**: Displayed as a code block.
-- **Image**: The container image used for the service.
-- **Labels**: The key-value labels attached to the deployment.
+- **Desired Replicas**: The number of replicas the deployment keeps running.
+- **Tags**
+- **Labels**: The key-value labels attached to the deployment. Click **Edit labels** in this row to change them.
+- **Deployment ID**
+- **Resource Group**: The resource group the deployment runs in. It is set once when the deployment is created and does not change per revision.
+- **Project** and **Domain**
+
+The model folder, resources, image, and environment variables of the running revision are shown in the [Current revision tab](#revisions-tab).
 
 ![](images/endpoint_detail_visibility.webp)
 
 #### More menu (edit and delete)
 
-The Service Info card's header exposes an **Edit** button alongside a **More** menu. The **Edit** button opens the **Edit Deployment** modal described in [Create deployment modal](#create-deployment). The More menu contains **Edit labels** and **Delete Deployment**.
+The **Basic Information** card's header exposes an **Edit** button alongside a **More** menu. The **Edit** button opens the **Edit Deployment** modal described in [Create deployment modal](#create-deployment). The More menu contains **Delete Deployment**.
 
 ![=196px](images/endpoint_detail_more_menu.webp)
 
@@ -498,7 +501,7 @@ The Service Info card's header exposes an **Edit** button alongside a **More** m
 
 #### Scheduling history
 
-Click the **Scheduling History** link button next to the status tag to open the **Deployment Scheduling History** modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.
+Click the **Scheduling History** button next to the lifecycle status in the **Basic Information** card to open the **Deployment Scheduling History** modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.
 
 ![](images/deployment_scheduling_history.webp)
 
@@ -532,7 +535,7 @@ The following fields are displayed:
 - **Revision Number**: The auto-assigned sequential number of this revision (for example, *#3*).
 - **Revision ID**: The UUID of this revision.
 - **Created At**
-- **Resources**: The resource allocation (CPU, memory, and accelerators) for each replica.
+- **Resource Allocation**: The resource allocation (CPU, memory, and accelerators) for each replica, together with the **Shared Memory (SHM)** size. Shared memory is the size of `/dev/shm` available to the inference server, which matters for multi-GPU and multi-process inference workloads.
 - **Model Folder**: The model folder mounted into each replica, shown as a link, together with **Mount Destination For Model Folder**. When the revision mounts a subfolder, a `Subpath: <value>` line is shown as well.
 - **Model Definition File Path**: Path to the model definition file within the model folder.
 - **Additional Mounts**: Extra storage folders mounted into each replica.
@@ -585,7 +588,7 @@ Each row has an **Apply** button and a **More** menu.
 
 To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](images/revision_compare_drawer.webp)
 
 - A green **Current** tag marks the revision that is currently active.
 - A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.
@@ -678,7 +681,7 @@ To modify an existing rule, click the edit icon on its row; the **Edit Auto Scal
 
 ### Generating tokens
 
-Once the deployment is `HEALTHY`, you can click on its name in the Deployments list to open the Deployment Detail Page. The **Service Endpoint** URL is shown in the Service Info card. If **Open to Public** is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.
+Once the deployment is `HEALTHY`, you can click on its name in the Deployments list to open the Deployment Detail Page. The **Endpoint URL** is shown in the **Basic Information** card. If **Open to Public** is enabled, end users can access the deployment without a token. If it is disabled, create and share a token as described below.
 
 Access tokens are managed in the **Access Tokens** card at the bottom of the Deployment Detail Page. Hover the ⓘ icon next to the card title for a summary: *"Manage access tokens for authenticating API requests to this deployment's endpoint."*
 
@@ -701,7 +704,7 @@ After the token is issued, a **Token** dialog shows the token value once, togeth
 
 #### Access token list
 
-The card lists every access token issued for this deployment, newest first:
+The card lists every access token issued for this deployment, newest first by default:
 
 - **Token**: The token value, shown truncated with a copy button. A delete icon in the same cell removes the token.
 - **Created At**: When the token was issued.
@@ -726,7 +729,7 @@ Deleting an access token is **irreversible** and takes effect immediately. Any c
 
 ### Terminating a deployment
 
-When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the Service Info card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Permanently Delete** button. The terminated deployment then appears in the **Destroyed** filter view.
+When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Permanently Delete** button. The terminated deployment then appears in the **Destroyed** filter view.
 
 ![=520px](images/terminate_model_service_dialog.webp)
 
@@ -734,7 +737,7 @@ When a deployment is no longer needed, it is recommended to terminate it to free
 
 ### Making API requests
 
-To allow end users to call your deployment, share the deployment URL with them. If the **Open to Public** option is enabled, you can share the **Service Endpoint** URL from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.
+To allow end users to call your deployment, share the deployment URL with them. If the **Open to Public** option is enabled, you can share the **Endpoint URL** from the Deployment Detail Page directly. If the deployment is private, share the URL along with an access token.
 
 Here is a simple command using `curl` to verify that the deployment is responding:
 
