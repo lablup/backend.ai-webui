@@ -1030,14 +1030,7 @@ export default defineConfig(({ command, mode }) => {
       // Compression must come first so its res.write/res.end hooks wrap
       // every downstream middleware's writes (see comment on the plugin).
       devCompressionPlugin(),
-      ...(shouldRewriteBarrelImports
-        ? [
-            barrelImports({
-              packageName: 'backend.ai-ui',
-              entry: resolve(buiSrc, 'index.ts'),
-            }),
-          ]
-        : []),
+      ...(shouldRewriteBarrelImports ? [barrelImports('backend.ai-ui')] : []),
       devLinkedDepSourcemapPlugin(),
       umdWithoutAmd(),
       projectRootStaticPlugin(devCspHeaders),

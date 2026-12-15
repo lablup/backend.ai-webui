@@ -245,16 +245,23 @@ export function createBarrelRewriter(options: BarrelOptions) {
   };
 }
 
-export function barrelImports(options: BarrelOptions): Plugin {
-  const rewriter = createBarrelRewriter(options);
-  const packageRoot = dirname(normalizePath(options.entry)) + '/';
+export function barrelImports(packageName: string): Plugin {
+  let rewriter: ReturnType<typeof createBarrelRewriter> | undefined;
+  let packageRoot = '';
   return {
     name: 'bai-barrel-imports',
     apply: 'serve',
     enforce: 'pre',
+    async buildStart() {
+      const resolved = await this.resolve(packageName);
+      if (!resolved) return;
+      const entry = normalizePath(resolved.id.split('?')[0]);
+      packageRoot = dirname(entry) + '/';
+      rewriter = createBarrelRewriter({ packageName, entry });
+    },
     configureServer(server) {
       const resetOnMove = (file: string) => {
-        if (!normalizePath(file).startsWith(packageRoot)) return;
+        if (!rewriter || !normalizePath(file).startsWith(packageRoot)) return;
         rewriter.reset();
         server.moduleGraph.invalidateAll();
         server.ws.send({ type: 'full-reload' });
@@ -263,7 +270,7 @@ export function barrelImports(options: BarrelOptions): Plugin {
       server.watcher.on('unlink', resetOnMove);
     },
     handleHotUpdate({ file, modules, server }) {
-      if (!rewriter.invalidate(file)) return;
+      if (!rewriter?.invalidate(file)) return;
       const stale = [...rewriter.rewritten].flatMap((id) => [
         ...(server.moduleGraph.getModulesByFile(id) ?? []),
       ]);
@@ -271,7 +278,8 @@ export function barrelImports(options: BarrelOptions): Plugin {
     },
     transform(code, id) {
       const file = id.split('?')[0];
-      if (!/\.tsx?$/.test(file) || file.includes('/node_modules/')) return;
+      if (!rewriter || !/\.tsx?$/.test(file) || file.includes('/node_modules/'))
+        return;
       const output = rewriter.rewrite(code, file);
       return output === undefined ? undefined : { code: output, map: null };
     },
