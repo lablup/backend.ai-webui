@@ -19,7 +19,6 @@ Backend.AI では、**デプロイ（Deployments）** 機能を通じて AI モ�
 デプロイページには、現在のプロジェクト内のすべてのデプロイの一覧が表示されます。サイドバーメニューの **デプロイ** をクリックしてアクセスできます。
 
 ![](../images/serving_list_page.webp)
-<!-- TODO(screenshot): serving_list_page.webp — Deployments list (Serving) with several deployments under the new default columns (Name, Lifecycle, Endpoint URL, Open to Public, Replicas, Model, Revision, Created At; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 ページ上部で、ライフサイクルステージ別にデプロイをフィルタリングできます：
 
@@ -505,7 +504,6 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 - **プロジェクト** / **ドメイン**: デプロイメントが属するプロジェクトとドメインです。
 
 ![](../images/endpoint_detail_visibility.webp)
-<!-- TODO(screenshot): endpoint_detail_visibility.webp — Basic Information card of a Ready, Public deployment with tags and labels, in the new field order (Deployment ID / Resource Group / Project / Domain last; #11760). 2026-12-14: the capture backend had no deployments, so the recapture was deferred. -->
 
 #### その他メニュー（編集と削除）
 
@@ -602,7 +600,7 @@ vLLM デプロイメントの場合、ルートのデフォルト値は `vllm` �
 
 2 つの Revision の差分を確認するには、チェックボックスで 2 行を選択して **比較** をクリックするか、行のその他メニューから **現在のリビジョンと比較** を選択します。**リビジョンの比較** ドロワーには、2 つの Revision 間で異なる設定が領域ごとにまとめて表示されます。**変更なしを表示** を有効にするとすべての設定が表示され、**#N を適用** は現在の Revision と比較している Revision を適用します。
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](../images/revision_compare_drawer.webp)
 
 - 緑色の **現在** タグは、現在アクティブな Revision を示します。
 - 黄色の **デプロイ中** タグ（ローディングスピナー付き）は、デプロイ中の Revision を示します。
