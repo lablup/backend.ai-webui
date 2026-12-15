@@ -55,7 +55,7 @@
 | Project-Agnostic Scope   | `/admin/*` (except `admin-dashboard`)            |    5     |    5    | ✅ 100% |
 | Global Search Palette    | (header, every route)                            |    8     |    8    | ✅ 100% |
 | System Settings          | `/admin/system-settings`                         |    38    |   35    | 🔶 92%  |
-| **Total**                |                                                  | **583**  | **429** | **74%** |
+| **Total**                |                                                  | **584**  | **430** | **74%** |
 
 ---
 

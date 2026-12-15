@@ -61,18 +61,16 @@ navTitle: 프로젝트 관리자 기능
 프로젝트 관리자 권한을 가진 프로젝트를 선택하면 사이드바에 **프로젝트 설정** 항목이 표시됩니다. 이 항목을 선택하면 사이드바가 프로젝트 관리 메뉴로 전환되며, 해당 프로젝트를 관리하기 위한 다음 항목들이 표시됩니다:
 
 - **대시보드** — 현재 프로젝트의 개요
-- **채팅** — [채팅 페이지](#chat-page). 현재 프로젝트에서 서비스 중인 배포를 모두 선택할 수 있습니다
 - **사용자** — 현재 프로젝트의 구성원
 - **세션** — 현재 프로젝트의 사용자들이 소유한 연산 세션
 - **배포** — 현재 프로젝트가 소유한 모델 배포
+- **채팅** — [채팅 페이지](#chat-page). 현재 프로젝트에서 서비스 중인 배포를 모두 선택할 수 있습니다
 
 ![=240px](../images/project_admin_sidebar.webp)
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 프로젝트 관리자 페이지에서는 상단의 프로젝트 선택기로 선택한 프로젝트 하위의 항목들만 표기됩니다. 이 내용은 페이지 상단의 배너를 통해 확인할 수 있습니다.
 
 ![](../images/project_admin_scope_alert.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
 
@@ -91,7 +89,6 @@ navTitle: 프로젝트 관리자 기능
 **사용자** 페이지에는 현재 선택된 프로젝트에 속한 모든 사용자가 표시됩니다. 이 페이지를 사용하면 프로젝트의 멤버를 한눈에 검토할 수 있습니다. 예를 들어 프로젝트 리소스에 접근 가능한 사용자를 확인하거나 비활성 계정을 식별할 수 있습니다.
 
 ![](../images/project_admin_users_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
@@ -113,7 +110,6 @@ navTitle: 프로젝트 관리자 기능
 **세션** 페이지에는 현재 선택된 프로젝트의 사용자들이 소유한 연산 세션이 표시됩니다. 이 페이지에서 활성 워크로드를 모니터링하거나, 장시간 실행 중인 세션을 식별하거나, 더 이상 필요하지 않은 세션을 종료할 수 있습니다.
 
 ![](../images/project_admin_sessions_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
@@ -133,7 +129,6 @@ navTitle: 프로젝트 관리자 기능
 5. 확인 버튼을 클릭하여 세션을 종료합니다.
 
 ![=520px](../images/project_admin_terminate_session_modal.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
 **강제 종료**는 세션이 멈춰 있고 비정상적으로 오랫동안 상태가 변하지 않을 때만 사용하세요. 강제 종료는 에이전트에 있는 실제 컨테이너를 삭제하지 않으므로, 이후 수동으로 컨테이너를 정리해야 할 수 있습니다.
@@ -150,14 +145,13 @@ navTitle: 프로젝트 관리자 기능
 **배포** 페이지에는 현재 선택된 프로젝트가 소유한 모델 배포가 표시됩니다. 이 페이지에서 추론 엔드포인트를 관리하거나, 배포 설정을 편집하거나, 더 이상 사용하지 않는 배포를 제거할 수 있습니다.
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 페이지는 다음 컨트롤을 제공합니다:
 
-- **실행 중 / 종료됨** 세그먼트 컨트롤: 현재 실행 중인 배포와 종료된 배포를 전환합니다.
-- **속성 필터**: 이름, 엔드포인트 URL 또는 공개 여부로 목록을 필터링합니다.
+- **서빙 중 / 일시 중지됨 / 종료됨** 세그먼트 컨트롤: 서빙 중인 배포(목표 복제본 수 1 이상), 일시 중지된 배포(목표 복제본 수 0), 종료된 배포를 전환합니다. 기본적으로 **서빙 중**이 선택되어 있습니다.
+- **속성 필터**: **공개** 필터로 목록을 좁힐 수 있습니다. 배포 라벨을 지원하는 서버에서는 라벨 키나 값으로도 필터링할 수 있으며, **라벨** 열의 라벨을 클릭하면 해당 라벨로 목록을 필터링할 수 있습니다.
 
-테이블에는 배포의 이름, 리비전, 라이프사이클, 복제본, 모델, 소유자, 생성일 열이 표시되며, 필요한 경우 도메인, 프로젝트, 자원 그룹 정보도 함께 표시됩니다.
+테이블에는 엔드포인트 URL과 공개 열이 기본으로 표시됩니다. 배포 라벨을 지원하는 서버에서는 라벨 열도 표시됩니다.
 
 **리비전** 열에는 배포의 현재 리비전이 클릭 가능한 `#N` 링크로 표시됩니다. 이 링크를 클릭하면 현재 리비전의 상세 정보를 보여 주는 패널이 열립니다.
 
@@ -168,10 +162,9 @@ navTitle: 프로젝트 관리자 기능
 - **배포 이름**을 클릭하면 프로젝트 관리자 범위 내의 배포 상세 페이지로 이동합니다.
 - **리비전 번호**(`#N`)를 클릭하면 현재 리비전의 상세 정보 패널이 열립니다.
 - **연필 아이콘**을 클릭하면 설정 모달에서 배포 구성을 편집할 수 있습니다.
-- **라벨 편집** 작업으로 배포의 키-값 라벨을 추가, 변경, 삭제할 수 있습니다.
+- 배포 라벨을 지원하는 서버에서는 **라벨 편집** 작업으로 배포의 키-값 라벨을 추가, 변경, 삭제할 수 있습니다.
 - **휴지통 아이콘**을 클릭하면 배포를 삭제할 수 있습니다. 삭제를 수행하려면 확인 모달에서 배포 이름을 직접 입력해야 합니다.
 
 ![](../images/project_admin_deployment_detail.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 배포 리비전, 복제본, 트래픽 라우팅에 대한 자세한 내용은 [배포](#model-serving) 장을 참고하세요.
