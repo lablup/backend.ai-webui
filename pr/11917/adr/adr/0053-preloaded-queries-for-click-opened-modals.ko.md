@@ -50,7 +50,7 @@ sequenceDiagram
 
 - **Scope**: 이 규칙은 `react/`나 `packages/backend.ai-ui/`의 modal 가운데 두 조건을 모두 만족하는 것에 적용된다. button(`BAIButton`, Astryx `Button`이나 `IconButton`)이나 `BAINameActionCell` action이 그 modal을 열고, opener가 click 시점에 body query의 variables를 안다. button이 지금 어떤 prop을 쓰는지는 대상 여부를 정하지 않는다. 그런 modal을 `onClick`으로 여는 button도 대상이며, 2절을 따르지 않는 것이다. drawer 안의 button에서 열리는 modal도 대상이다. `RoleDetailDrawerV2`의 edit button에서 열리는 `RoleFormModal`이 그 예다. 6절이 대상이 아닌 것을 적는다.
 - **Modal contract**: modal은 query를 module 수준에 선언하고, 필수 prop `queryRef: PreloadedQuery<…>`를 받아 `usePreloadedQuery`로 읽는다. modal은 그 query에 `useLazyLoadQuery`를 호출하지 않는다.
-- **Null root field**: 매니저는 거부되거나 실패한 field에 HTTP 200과 함께 그 field를 `null`로 주고 `errors[]`에 항목을 담으며, 이때 `usePreloadedQuery`는 throw하지 않고 `null`을 반환한다. modal은 `null`인 root field를 자신의 visible state로 처리한다([ADR 0049](0049-error-boundary-fallback-policy.ko.md)). record 하나를 편집하는 modal은 `null`인 record를 create mode로 render하지 않는다. `ResourceGroupDetailDrawer.tsx`의 setting modal은 닫히는 것으로 그 경우를 피한다.
+- **Null root field**: 매니저는 거부되거나 실패한 field에 HTTP 200과 함께 그 field를 `null`로 주고 `errors[]`에 항목을 담으며, 이때 `usePreloadedQuery`는 throw하지 않고 `null`을 반환한다. modal은 `null`인 root field를 자신의 visible state로 처리한다([ADR 0049](0049-error-boundary-fallback-policy.ko.md)). record 하나를 편집하는 modal은 `null`인 record를 create mode로 render하지 않는다.
 - **Query export**: opener가 다른 파일에 있으면 modal의 파일이 query를 export하고(`export const FooQuery = graphql…`), opener가 같은 파일에 있으면 export하지 않는다. BUI modal은 query와 그 operation type을 package에서도 export한다.
 - **Opener contract**: opener는 `useQueryLoader<…>(Query)`를 호출하고, `queryRef != null`인 동안에만 modal을 render한다.
 - **State reset**: preload된 modal은 닫혀 있는 동안에도 mount된 채로 남고, opener는 click할 때마다 기본 variables를 load한다. modal이 새 load와 어긋나는 state(form 값, filter, sort order, page)를 유지하면, opener는 call site에서 그 modal을 `BAIUnmountAfterClose`로 감싼다.
@@ -99,9 +99,9 @@ sequenceDiagram
 
 ### 5. #11905가 전환하는 modal
 
-- **Conversion list**: #11905가 표의 modal을 1절부터 4절까지에 맞게 전환한다. #11905가 들어오기 전까지 이 modal들은 `useLazyLoadQuery`를 호출한다.
+- **Conversion list**: #11905가 표의 modal을 1절부터 4절까지에 맞게 전환한다. #11905가 들어오기 전까지 이 modal들은 `useLazyLoadQuery`를 호출하고, 그중 여러 button은 `onClick`으로 연다. 마지막 열은 #11905 이후 button의 prop이다.
 
-| modal                                                   | opener                                                               | button                                                               |
+| modal                                                   | opener                                                               | #11905 이후 button의 prop                                            |
 | ------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `AgentSettingModal`                                     | `AgentActionButtons`                                                 | `IconButton` `clickAction`                                           |
 | `SessionSchedulingHistoryModal`                         | `SessionDetailContent`                                               | `clickAction`                                                        |
