@@ -83,6 +83,7 @@ flowchart LR
 ### 5. `react/` test가 도는 곳
 
 - **Projects**: `react/vitest.config.ts`에는 project가 둘 있다. `vm` project는 `testInclude`가 고르는 파일(`src/**`와 `vite-plugins/**`의 test) 중 `forkPoolTests`에 없는 것을 `vmForks` pool에서 돌린다. worker process 하나가 여러 파일을 돌리고, 파일마다 자기 jsdom window와 module graph를 가진 새 VM context를 받는다. `forks` project는 `forkPoolTests`의 파일만 파일마다 process 하나로 돌린다.
+- **One worker**: worker가 하나면 `vmForks`는 project의 모든 파일을 context 하나에서 돌리므로, 파일들이 window와 module graph를 공유한다. 그래서 설정은 `VITEST_MAX_WORKERS`가 `1`이거나 머신의 core가 넷 미만이면 `vm` project를 `forks` pool에 둔다(Vitest의 기본값은 core 수보다 하나 적은 worker이고, watch mode에서는 절반이다). 명령줄에서 worker를 하나로 정하는 실행(`--maxWorkers=1`)은 `--pool=forks`를 함께 준다.
 - **What a VM context lacks**: window는 Node의 global이 아니라 jsdom 자체의 것이다. 그래서:
   - `window.location`을 다시 정의할 수 없다(`Cannot redefine property: location`).
   - `crypto.subtle`과 `TransformStream`이 없다(`TransformStream is not defined`).
