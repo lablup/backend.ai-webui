@@ -39,7 +39,7 @@ import {
 // Mock response fixtures
 // ---------------------------------------------------------------------------
 
-// The sign-in stops on a manager below the supported line (ADR 0051).
+// The sign-in stops on a manager below the supported line (ADR 0052).
 const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
 
 const MOCK_SERVER_VERSION = {
@@ -528,7 +528,7 @@ test.describe(
 );
 
 // ---------------------------------------------------------------------------
-// Manager below the supported version (#11879, ADR 0051)
+// Manager below the supported version (#11879, ADR 0052)
 // ---------------------------------------------------------------------------
 
 const UNSUPPORTED_MANAGER_VERSION = '20.3.0';

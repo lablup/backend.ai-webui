@@ -472,6 +472,8 @@ The Admin Deployments page has up to five tabs:
 - **Deployment Presets**: Lets administrators manage reusable deployment presets that end users can apply when deploying a model. See the [Deployment Presets](#deployment-presets) section below.
 - **Runtime Parameters**: Lets administrators define the individual parameters that each runtime exposes to users when they add a deployment revision. See the [Manage runtime parameters](#runtime-variant-presets) section below.
 
+The **Deployments** tab lists each deployment's **Endpoint URL** along with its owner and labels. To see which **Resource Group**, **Domain**, or **Project** a deployment belongs to, turn those columns on in the column settings.
+
 Each deployment's key-value labels appear in the **Labels** column. Use the row's **Edit labels** action to change them.
 
 :::note
@@ -1901,16 +1903,10 @@ Don't change rule selection unless you completely understand the meaning of each
 
 ![](../images/system_setting_about_image.webp)
 
-The **Configurations** tab also displays the status of plugins and enterprise features:
+The **Configurations** tab also shows which accelerator plugins are installed. The rows under **Plugins** and **Enterprise Features** are read-only: a row is checked when the manager reports the matching resource slot, which means the corresponding plugin is installed.
 
-**Plugins:**
-
-- **Open Source CUDA GPU support**: Status of CUDA GPU support.
-- **ROCm GPU support**: Status of ROCm GPU support.
-
-**Enterprise Features:**
-
-- **Fractional GPU**: Fractional GPU (fGPU) virtualization for sharing GPUs across sessions.
+- **Plugins**: **Open Source CUDA GPU support**, **ROCm GPU support**
+- **Enterprise Features**: **Fractional GPU**, **TPU**, **IPU**, **ATOM**, **ATOM+ Support**, **ATOM Max Support**, **Rebel100**, **Gaudi 2 Support**, **Warboy**, **RNGD**, **Hyperaccel LPU**, **Tenstorrent n300**, **Intel XPU Support**, **Intel Fractional XPU**
 
 Backend.AI supports a wide range of AI accelerators across multiple vendors:
 

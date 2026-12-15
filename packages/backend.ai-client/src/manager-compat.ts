@@ -1,6 +1,6 @@
 /**
  * The oldest manager release line this branch of the WebUI signs in to
- * (ADR 0051). A line is the first two numbers of a version.
+ * (ADR 0052). A line is the first two numbers of a version.
  */
 export const MIN_SUPPORTED_MANAGER_LINE = '26.10';
 

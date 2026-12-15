@@ -6,7 +6,7 @@
 let mainLayoutModule: Promise<typeof import('./MainLayout')> | undefined;
 
 // The login page bundle leaves the shell out (ADR 0048); `preloadAfterSignIn`
-// starts this download once the manager version check passed (ADR 0051).
+// starts this download once the manager version check passed (ADR 0052).
 export const preloadMainLayout = () =>
   (mainLayoutModule ??= Promise.all([
     import('./MainLayout'),

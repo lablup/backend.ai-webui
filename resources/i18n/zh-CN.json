@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "附件",
-    "CannotFindModel": "未找到 LLM 模型。验证基本路径和令牌与 OpenAI 的兼容性，然后按 \"刷新模型",
+    "CannotFindModel": "未找到 LLM 模型。验证基本路径和令牌与 OpenAI 的兼容性，然后按 \"刷新机型信息\"",
     "ChatTitle": "聊天标题",
     "CompareWithOtherModels": "与其他型号比较",
     "CreateCompareChat": "添加对比聊天",
@@ -3799,7 +3799,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "原子最大支持",
+    "ATOMMaxSupport": "ATOM Max支持",
     "ATOMPlusSupport": "ATOM+支持",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "允许代理端注册",

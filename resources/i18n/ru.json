@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Вложения",
-    "CannotFindModel": "Модели LLM не найдены. Проверьте путь к базе и совместимость токена с OpenAI, затем нажмите 'Refresh Models'.",
+    "CannotFindModel": "Модели LLM не найдены. Проверьте путь к базе и совместимость токена с OpenAI, затем нажмите 'Обновить информацию о модели'.",
     "ChatTitle": "Название чата",
     "CompareWithOtherModels": "Сравнить с другими моделями",
     "CreateCompareChat": "Добавить чат для сравнения",
@@ -3797,8 +3797,8 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Atom Max поддержка",
-    "ATOMPlusSupport": "Поддержка АТОМ+",
+    "ATOMMaxSupport": "Поддержка ATOM Max",
+    "ATOMPlusSupport": "Поддержка ATOM+",
     "ATOMSupport": "АТОМ",
     "AllowAgentSideRegistration": "Разрешить регистрацию на стороне агента",
     "CUDAGPUdisabledByFGPUsupport": "Отключено, поскольку в системе используется плагин Fractional GPU.",

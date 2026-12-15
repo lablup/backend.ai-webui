@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Lampiran",
-    "CannotFindModel": "Model LLM tidak ditemukan. Verifikasi jalur dasar dan kompatibilitas token dengan OpenAI, lalu tekan 'Refresh Models'",
+    "CannotFindModel": "Model LLM tidak ditemukan. Verifikasi jalur dasar dan kompatibilitas token dengan OpenAI, lalu tekan 'Menyegarkan Informasi Model'",
     "ChatTitle": "Judul obrolan",
     "CompareWithOtherModels": "Bandingkan dengan model lain",
     "CreateCompareChat": "Tambahkan obrolan perbandingan",
@@ -3801,7 +3801,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Dukungan Atom Max",
+    "ATOMMaxSupport": "Dukungan ATOM Max",
     "ATOMPlusSupport": "Dukungan ATOM+",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Izinkan pendaftaran sisi agen",

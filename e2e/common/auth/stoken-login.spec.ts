@@ -32,7 +32,7 @@ import {
 } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
-// The sign-in stops on a manager below the supported line (ADR 0051).
+// The sign-in stops on a manager below the supported line (ADR 0052).
 const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
 
 /** Mock answer for the manager version read (`GET /func/`) after sign-in. */

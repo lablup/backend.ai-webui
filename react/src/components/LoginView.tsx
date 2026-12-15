@@ -634,7 +634,7 @@ const LoginView: React.FC<{
           endpoints,
           bootstrap,
           () => attempt !== loginAttemptRef.current,
-          // ADR 0051: the shell downloads only once the manager is supported.
+          // ADR 0052: the shell downloads only once the manager is supported.
           waitForMainLayout ? preloadAfterSignIn : undefined,
         );
       } catch (err: unknown) {
@@ -1618,7 +1618,7 @@ const LoginView: React.FC<{
         </Text>
       </BAIModal>
 
-      {/* ADR 0051: no way past this notice but another server. */}
+      {/* ADR 0052: no way past this notice but another server. */}
       <BAIModal
         open={unsupportedManager !== null}
         title={t('login.UnsupportedManagerVersion')}

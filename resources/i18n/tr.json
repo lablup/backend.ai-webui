@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Ekler",
-    "CannotFindModel": "LLM modelleri bulunamadı. OpenAI ile temel yolu ve belirteç uyumluluğunu doğrulayın, ardından 'Modelleri Yenile' düğmesine basın",
+    "CannotFindModel": "LLM modelleri bulunamadı. OpenAI ile temel yolu ve belirteç uyumluluğunu doğrulayın, ardından 'Model Bilgilerini Yenile' düğmesine basın",
     "ChatTitle": "Sohbet başlığı",
     "CompareWithOtherModels": "Diğer modellerle karşılaştırın",
     "CreateCompareChat": "Karşılaştırma sohbeti ekleyin",
@@ -3797,7 +3797,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Atom Max Desteği",
+    "ATOMMaxSupport": "ATOM Max Desteği",
     "ATOMPlusSupport": "ATOM+ Desteği",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Aracı tarafı kaydına izin ver",

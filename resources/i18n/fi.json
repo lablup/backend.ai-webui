@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Liitteet",
-    "CannotFindModel": "LLM-malleja ei löydy. Tarkista peruspolku ja tokenin yhteensopivuus OpenAI:n kanssa ja paina sitten 'Päivitä mallit'.",
+    "CannotFindModel": "LLM-malleja ei löydy. Tarkista peruspolku ja tokenin yhteensopivuus OpenAI:n kanssa ja paina sitten 'Päivitä mallin tiedot'.",
     "ChatTitle": "Keskustelun otsikko",
     "CompareWithOtherModels": "Vertaa muihin malleihin",
     "CreateCompareChat": "Lisää vertailukeskustelu",
@@ -3797,7 +3797,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Atom Max -tuki",
+    "ATOMMaxSupport": "ATOM Max -tuki",
     "ATOMPlusSupport": "ATOM+-tuki",
     "ATOMSupport": "ATOM",
     "AllowAgentSideRegistration": "Salli agenttipuolen rekisteröinti",

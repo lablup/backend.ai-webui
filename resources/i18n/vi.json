@@ -515,7 +515,7 @@
   },
   "chatui": {
     "Attachments": "Tệp đính kèm",
-    "CannotFindModel": "Các mô hình LLM không tìm thấy. \nXác minh đường dẫn cơ sở và khả năng tương thích mã thông báo với OpenAI, sau đó nhấn 'Làm mới các mô hình'",
+    "CannotFindModel": "Các mô hình LLM không tìm thấy. Xác minh đường dẫn cơ sở và khả năng tương thích mã thông báo với OpenAI, sau đó nhấn 'Làm mới thông tin mô hình'",
     "ChatTitle": "Tiêu đề trò chuyện",
     "CompareWithOtherModels": "So sánh với các mô hình khác",
     "CreateCompareChat": "Thêm cuộc trò chuyện so sánh",
@@ -3799,7 +3799,7 @@
     }
   },
   "settings": {
-    "ATOMMaxSupport": "Hỗ trợ Atom Max",
+    "ATOMMaxSupport": "Hỗ trợ ATOM Max",
     "ATOMPlusSupport": "Hỗ trợ ATOM+",
     "ATOMSupport": "nguyên tử",
     "AllowAgentSideRegistration": "Cho phép đăng ký phía đại lý",
