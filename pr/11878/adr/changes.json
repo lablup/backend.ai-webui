@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "feat/gh-11873-form-rule-validation",
-  "baseSha": "ac7b1ca2fb810b5fccf5fcf38c14177c3bd49ca7",
-  "headSha": "a47cef47f5ad02bc8cb1b450bdc8c24ffcc5aaa5",
+  "baseSha": "b6a2531ba02fe75f1badea1edbccabd102f3838c",
+  "headSha": "efc6ca7b96135698c9079a029ef6a60f4db58048",
   "adrs": [
     {
       "id": "0030",
