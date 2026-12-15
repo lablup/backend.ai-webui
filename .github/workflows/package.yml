@@ -304,9 +304,10 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.resolve_versions.outputs.playwright }}-noble
-    # With browsers pre-baked, the job is dominated by the ~5-7 min PDF render
-    # plus the image pull, so this cap only trips on a genuine hang.
-    timeout-minutes: 30
+    # With browsers pre-baked, the job is dominated by the PDF renders (full,
+    # then min, ~5-7 min each) plus the image pull, so this cap only trips on
+    # a genuine hang.
+    timeout-minutes: 45
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v7
@@ -361,6 +362,13 @@ jobs:
       - name: Build PDFs (en/ko/ja/th)
         run: pnpm --filter backend.ai-webui-docs run pdf:all
 
+      # Low-size copies for email (#11916): `*.min.pdf`, images downsampled to
+      # JPEG until each fits 10 MiB. It must not cost the release its full
+      # PDFs, so it continues on error; the size check below fails the job.
+      - name: Build min PDFs (en/ko/ja/th)
+        continue-on-error: true
+        run: pnpm --filter backend.ai-webui-docs run pdf:all:min
+
       - name: Stage PDFs for upload
         shell: bash
         run: |
@@ -384,6 +392,31 @@ jobs:
         run: node upload-release.js app
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check min PDF sizes
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          max=$((10 * 1024 * 1024))
+          status=0
+          shopt -s nullglob
+          for full in packages/backend.ai-webui-docs/dist/*.pdf; do
+            case "$full" in *.min.pdf) continue ;; esac
+            min="${full%.pdf}.min.pdf"
+            if [ ! -f "$min" ]; then
+              echo "::error::Missing min PDF for $(basename "$full")"
+              status=1
+              continue
+            fi
+            size=$(stat -c %s "$min")
+            echo "$(basename "$min"): $size bytes"
+            if [ "$size" -gt "$max" ]; then
+              echo "::error::$(basename "$min") is $size bytes, over $max"
+              status=1
+            fi
+          done
+          exit $status
 
       # Offline manual bundle for air-gapped sites (#11572): this release's
       # manual alone, as `<label>/<lang>/...` plus the shared root files.
