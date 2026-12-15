@@ -83,6 +83,7 @@ flowchart LR
 ### 5. Where a `react/` test runs
 
 - **Projects**: `react/vitest.config.ts` has two projects. The `vm` project runs the files matched by `testInclude` (`src/**` and `vite-plugins/**` tests) except those in `forkPoolTests`, on the `vmForks` pool: a worker process runs many files, and each file gets a fresh VM context with its own jsdom window and module graph. The `forks` project runs only the files in `forkPoolTests`, one process per file.
+- **One worker**: With a single worker, `vmForks` runs every file of the project in one context, so files share a window and module graph. The config therefore puts the `vm` project on the `forks` pool when `VITEST_MAX_WORKERS` is `1` or the machine has fewer than four cores (Vitest's default is one worker fewer than the cores, half of them in watch mode). A run that sets one worker on the command line (`--maxWorkers=1`) adds `--pool=forks`.
 - **What a VM context lacks**: The window is jsdom's own, not Node's global, so:
   - `window.location` cannot be redefined (`Cannot redefine property: location`);
   - `crypto.subtle` and `TransformStream` do not exist (`TransformStream is not defined`);

@@ -1,6 +1,7 @@
 import { relay } from './vite-plugins/relay';
 import stylexVite from '@stylexjs/unplugin/vite';
 import react from '@vitejs/plugin-react';
+import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import svgr from 'vite-plugin-svgr';
@@ -24,6 +25,8 @@ const testExclude = [
 ];
 const fsModuleCachePath = (project: string) =>
   resolve(projectRoot, 'node_modules/.experimental-vitest-cache', project);
+const runsOnOneWorker =
+  process.env.VITEST_MAX_WORKERS === '1' || availableParallelism() < 4;
 const forkPoolTests = [
   'src/components/Chat/ChatModel.test.ts',
   'src/components/Chat/customEndpointKeyStore.test.ts',
@@ -120,7 +123,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'vm',
-          pool: 'vmForks',
+          pool: runsOnOneWorker ? 'forks' : 'vmForks',
           experimental: { fsModuleCachePath: fsModuleCachePath('vm') },
           include: testInclude,
           exclude: [...testExclude, ...forkPoolTests],
