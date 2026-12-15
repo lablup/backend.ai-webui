@@ -109,6 +109,60 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 - **Suspense**: a component never wraps its own output in `<Suspense>`, nor through another
   component in its file; whoever renders it places the boundary (ADR 0051,
   `.claude/rules/suspense-boundary-at-caller.md`).
+- **A modal opened by a button with an action gets its query preloaded**
+  ([ADR 0053](../../docs/adr/0053-preloaded-queries-for-click-opened-modals.md)).
+  It does not call `useLazyLoadQuery`: it exports its query, takes a `queryRef`
+  (`PreloadedQuery<…>`) and reads it with `usePreloadedQuery`. The opener owns
+  `useQueryLoader`, and calls `loadQuery` and opens the modal in the click, in a `BAIButton`
+  `action` (Astryx `clickAction`, or a `BAINameActionCell` action's `action`):
+
+  ```tsx
+  const [queryRef, loadQuery] = useQueryLoader<FooModalQuery>(FooQuery);
+  const [open, setOpen] = useState(false);
+
+  <BAIButton
+    action={async () => {
+      loadQuery(variables, { fetchPolicy: "network-only" });
+      setOpen(true);
+    }}
+  />;
+  {
+    queryRef != null && (
+      <FooModal
+        open={open}
+        queryRef={queryRef}
+        onReload={loadQuery}
+        onCancel={() => setOpen(false)}
+      />
+    );
+  }
+  ```
+
+  - Await nothing before the two calls, and use no `fetchQuery` and no standalone
+    `startTransition`. The action already runs in a transition, so the modal suspends, the
+    page stays as it is, and the button shows loading until the modal can render.
+  - Open with `network-only`.
+  - Mount no Suspense boundary together with the modal, between the opener and the
+    `usePreloadedQuery` read: it would show its fallback at once and end the button's
+    loading state early.
+  - Do not catch a failed load. The modal's render throws it to the nearest error boundary
+    above the modal; put no error boundary with a `null` fallback inside the modal.
+  - An action folded into the More menu of `BAINameActionCell` runs the same code with no
+    loading state.
+  - A modal that reloads takes `onReload` (the opener's `loadQuery`), calls it from an event
+    handler with `{ ...queryRef.variables, …changes }`, reads
+    `usePreloadedQuery(Query, useDeferredValue(queryRef))` and shows
+    `deferredQueryRef !== queryRef` as its loading state.
+  - A preloaded modal stays mounted while closed: wrap one that keeps state the new load
+    would contradict (form values, filter, sort, page) in `BAIUnmountAfterClose` at the call
+    site.
+  - Out of scope, each keeping its own loading: a modal or drawer opened by a row click, a
+    title click or a link (every drawer), a modal opened by a search param or an event, a
+    query whose variables are decided inside the modal, and a query owned by a shared
+    component or hook (a form select such as `ProjectSelect`).
+  - #11905 converts the first modals to this shape; `RouteSchedulingHistoryModal.tsx` shows
+    the `queryRef` and `onReload` contract.
+
 - **Prop naming**: `queryRef` for a `Query` type ref; `{typeName}Frgmt` for everything else
   (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`).
 - Colocate fragments with the component that reads them; request only the fields you need;
