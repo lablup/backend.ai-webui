@@ -27,8 +27,13 @@ export const useTypingPauseValidation = <
   'use memo';
   const { t } = useTranslation();
   const announce = useAnnounce({ hasReplace: true });
-  // The value a running submit checks; null when no submit runs.
-  const submittedRef = useRef<{ value: Values[Name] } | null>(null);
+  // The submit that runs now, if any: the value it checks, whether it has
+  // announced, and whether a typed run settled after it began.
+  const submitRef = useRef<{
+    value: Values[Name];
+    hasAnnounced: boolean;
+    isOvertaken: boolean;
+  } | null>(null);
   const hasIssuesRef = useRef(false);
 
   return {
@@ -38,9 +43,12 @@ export const useTypingPauseValidation = <
       async (rule: { warningOnly?: boolean }, value: Values[Name]) => {
         // The engine starts a submit's runs a tick after `validateFields()`, so
         // a run started by typing during the submit is told apart by its value.
-        const isSubmit = submittedRef.current?.value === value;
+        const submit =
+          submitRef.current && submitRef.current.value === value
+            ? submitRef.current
+            : null;
         const isCurrent = () => formRef.current?.getFieldValue(name) === value;
-        if (!isSubmit) {
+        if (!submit) {
           await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS));
           // The value changed during the wait: a later run validates it.
           if (!isCurrent()) return;
@@ -48,16 +56,23 @@ export const useTypingPauseValidation = <
         // The engine drops the result of a run whose value changed meanwhile.
         try {
           await validate(value);
-          if (isCurrent()) hasIssuesRef.current = false;
+          if (isCurrent()) {
+            hasIssuesRef.current = false;
+            if (!submit && submitRef.current) {
+              submitRef.current.isOvertaken = true;
+            }
+          }
         } catch (issues) {
           if (isCurrent()) {
             // A warning-only submit asks to confirm, and that dialog says it.
-            const shouldAnnounce = isSubmit
-              ? !rule.warningOnly
+            const shouldAnnounce = submit
+              ? !rule.warningOnly && !submit.hasAnnounced
               : !hasIssuesRef.current;
             if (shouldAnnounce) announce(t('general.ValidationIssues'));
+            if (submit) submit.hasAnnounced ||= shouldAnnounce;
+            else if (submitRef.current) submitRef.current.isOvertaken = true;
             hasIssuesRef.current = true;
-          } else if (isSubmit) {
+          } else if (submit && !submit.isOvertaken) {
             // The submit is turned down unheard: the next issues are announced.
             hasIssuesRef.current = false;
           }
@@ -81,8 +96,12 @@ export const useTypingPauseValidation = <
      */
     validateNow: async () => {
       const checked: Values[Name] = formRef.current?.getFieldValue(name);
-      const submitted = { value: checked };
-      submittedRef.current = submitted;
+      const submit = {
+        value: checked,
+        hasAnnounced: false,
+        isOvertaken: false,
+      };
+      submitRef.current = submit;
       try {
         const values = await formRef.current?.validateFields();
         if (formRef.current?.getFieldValue(name) !== checked) {
@@ -90,7 +109,7 @@ export const useTypingPauseValidation = <
         }
         return values;
       } finally {
-        if (submittedRef.current === submitted) submittedRef.current = null;
+        if (submitRef.current === submit) submitRef.current = null;
       }
     },
   };

@@ -19,7 +19,9 @@ interface Values {
 }
 
 const validate = vi.fn(async (text: string) => {
-  if (text.includes('slow'))
+  if (text.includes('slower'))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  else if (text.includes('slow'))
     await new Promise((resolve) => setTimeout(resolve, 100));
   if (text.includes('bad')) return Promise.reject(`issue in ${text}`);
 });
@@ -141,6 +143,34 @@ describe('useTypingPauseValidation', () => {
     expect(validate).not.toHaveBeenCalledWith('bad typed');
     await wait(1);
     expect(screen.getByText('issue in bad typed')).toBeInTheDocument();
+    expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not announce again after a typed run outlasted by a turned-down submit', async () => {
+    render(<TextForm warningOnly />);
+    type('slower bad');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(50);
+    type('bad typed');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+    await wait(600);
+    type('bad again');
+    await wait(400);
+    expect(screen.getByText('issue in bad again')).toBeInTheDocument();
+    expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces a submit once when its text is typed back during the check', async () => {
+    render(<TextForm />);
+    type('slow bad');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(10);
+    type('slow bad x');
+    await wait(10);
+    type('slow bad');
+    await wait(600);
+    expect(screen.getByText('issue in slow bad')).toBeInTheDocument();
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
