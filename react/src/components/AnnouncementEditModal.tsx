@@ -11,52 +11,33 @@ import {
 } from '../helper/announcement';
 import { useCurrentDomain } from '../hooks';
 import { useScopedAppConfig } from '../hooks/useAppConfig';
-import './AnnouncementEditModal.css';
 import BAICodeEditor from './BAICodeEditor';
 import BAIFormItem from './BAIFormItem';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
-import { IconButton } from '@lablup/ui-common/IconButton';
 import { Markdown } from '@lablup/ui-common/Markdown';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
-import type { OnMount } from '@monaco-editor/react';
 import {
   BAIAlert,
   BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAISkeleton,
   useBAILogger,
   useErrorMessageResolver,
   BAITextInput,
 } from 'backend.ai-ui';
-import {
-  ALargeSmall,
-  Bold,
-  Code,
-  Ellipsis,
-  Image,
-  Italic,
-  Link,
-  List,
-  ListOrdered,
-  Strikethrough,
-} from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type MonacoEditorInstance = Parameters<OnMount>[0];
-type MonacoNamespace = Parameters<OnMount>[1];
-
 // Height of the markdown editor. Sized relative to the viewport so the whole
-// editor + label + toolbar + validation message fits inside the modal body's
-// max-height without producing a scrollbar. The `- 360px` budget covers the
-// modal chrome (header, footer, body padding) plus the title field, the body
-// label, toolbar, and the validation message row. The preview box matches the
-// editor's outer height (this value + the editor wrapper's 1px border).
+// editor + label + validation message fits inside the modal body's max-height
+// without producing a scrollbar. The `- 360px` budget covers the modal chrome
+// (header, footer, body padding) plus the title field, the body label, and the
+// validation message row. The preview box has the same height.
 const EDITOR_HEIGHT = 'calc(100vh - 360px)';
 
 interface AnnouncementEditModalProps extends BAIModalProps {
@@ -132,10 +113,6 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
   const formRef = useRef<FormInstance<AnnouncementFormValues>>(null);
   const [bodyDraft, setBodyDraft] = useState<string>();
   const body = bodyDraft ?? announcement?.body ?? '';
-
-  // Monaco is lazily imported, so the body has a second loading phase after
-  // the Relay read resolves. It stays behind a Skeleton until both are done.
-  const [isEditorReady, setIsEditorReady] = useState(false);
 
   // Publish and Save as Draft write the same document; only `enabled` differs.
   const [saving, setSaving] = useState<'publish' | 'draft'>();
@@ -225,7 +202,7 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
           <Button
             variant="destructive"
             label={t('button.Delete')}
-            isDisabled={!isEditorReady || announcement === undefined}
+            isDisabled={announcement === undefined}
             isLoading={isDeleting}
             onClick={confirmDelete}
           />
@@ -241,7 +218,7 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
               <Button
                 variant="primary"
                 label={t('button.Publish')}
-                isDisabled={!isEditorReady || saving === 'draft'}
+                isDisabled={saving === 'draft'}
                 isLoading={saving === 'publish'}
                 onClick={() => save(true)}
               />
@@ -251,7 +228,7 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
                   variant: 'primary',
                   icon: <Ellipsis size="1em" />,
                   isIconOnly: true,
-                  isDisabled: !isEditorReady || saving !== undefined,
+                  isDisabled: saving !== undefined,
                   label: t('button.SaveAsDraft'),
                 }}
                 items={[
@@ -288,17 +265,7 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
             <BAITextInput aria-label={t('summary.AnnouncementTitle')} />
           </BAIFormItem>
         </Form>
-        {!isEditorReady && <BAISkeleton rows={4} />}
-        <BAIFlex
-          direction="row"
-          align="stretch"
-          gap="sm"
-          wrap="wrap"
-          // `flex`, not `undefined`: BAIFlex merges as `{ display: 'flex',
-          // ...style }`, so an `undefined` here deletes its own display and the
-          // two panes stack instead of sitting side by side.
-          style={{ display: isEditorReady ? 'flex' : 'none' }}
-        >
+        <BAIFlex direction="row" align="stretch" gap="sm" wrap="wrap">
           <BAIFlex
             direction="column"
             align="stretch"
@@ -306,11 +273,14 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
             style={{ flex: 1, minWidth: 0 }}
           >
             <Text weight="semibold">{t('summary.AnnouncementMessage')}</Text>
-            <MarkdownEditorField
+            <BAICodeEditor
+              label={t('summary.AnnouncementMessage')}
+              language="markdown"
+              editable
+              lineWrapping
               height={EDITOR_HEIGHT}
               value={body}
               onChange={setBodyDraft}
-              onReady={() => setIsEditorReady(true)}
             />
           </BAIFlex>
           <BAIFlex
@@ -325,9 +295,7 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
                 border: `1px solid ${token('--color-border-emphasized')}`,
                 borderRadius: token('--radius-inner'),
                 padding: token('--spacing-6'),
-                // Match the editor's outer height (its inner height + the
-                // toolbar bar and the editor wrapper's borders).
-                height: `calc(${EDITOR_HEIGHT} + ${token('--size-element-sm')} + 2px)`,
+                height: EDITOR_HEIGHT,
                 boxSizing: 'border-box',
                 overflow: 'auto',
               }}
@@ -348,211 +316,6 @@ const AnnouncementEditModalContent: React.FC<AnnouncementEditModalProps> = ({
         </BAIFlex>
       </BAIFlex>
     </BAIModal>
-  );
-};
-
-// A markdown editor field (Monaco) with a velog-style formatting toolbar.
-// A controlled component with the standard value / onChange contract.
-const MarkdownEditorField: React.FC<{
-  value?: string;
-  onChange?: (value: string) => void;
-  height: string;
-  /** Fired once the lazily-loaded Monaco instance has mounted. */
-  onReady?: () => void;
-}> = ({ value, onChange, height, onReady }) => {
-  'use memo';
-
-  const { t } = useTranslation();
-  const editorRef = useRef<MonacoEditorInstance | null>(null);
-  const monacoRef = useRef<MonacoNamespace | null>(null);
-
-  // Wrap the current selection (or a placeholder when nothing is selected)
-  // with inline markdown markers, e.g. **bold**, *italic*, `code`.
-  const wrapSelection = (
-    before: string,
-    after: string,
-    placeholder: string,
-  ) => {
-    const editor = editorRef.current;
-    const selection = editor?.getSelection();
-    const model = editor?.getModel();
-    if (!editor || !selection || !model) return;
-    const selected = model.getValueInRange(selection);
-    const inner = selected || placeholder;
-    editor.executeEdits('md-toolbar', [
-      {
-        range: selection,
-        text: `${before}${inner}${after}`,
-        forceMoveMarkers: false,
-      },
-    ]);
-    // Re-select the inner text (the original selection, or the placeholder)
-    // so the caret lands on it — ready to type over — instead of after the
-    // closing marker. `inner` is single-line for inline formatting, so the
-    // column math stays on the start line.
-    const startColumn = selection.startColumn + before.length;
-    editor.setSelection({
-      startLineNumber: selection.startLineNumber,
-      startColumn,
-      endLineNumber: selection.startLineNumber,
-      endColumn: startColumn + inner.length,
-    });
-    editor.focus();
-  };
-
-  // Prepend a marker to the start of every line in the selection, e.g. "## ",
-  // "> ", "- ", "1. ".
-  const prependLines = (prefix: string) => {
-    const editor = editorRef.current;
-    const monaco = monacoRef.current;
-    const selection = editor?.getSelection();
-    if (!editor || !monaco || !selection) return;
-    const edits = [];
-    for (
-      let line = selection.startLineNumber;
-      line <= selection.endLineNumber;
-      line++
-    ) {
-      edits.push({
-        range: new monaco.Range(line, 1, line, 1),
-        text: prefix,
-        forceMoveMarkers: true,
-      });
-    }
-    editor.executeEdits('md-toolbar', edits);
-    editor.focus();
-  };
-
-  return (
-    <BAIFlex direction="column" align="stretch" gap={0}>
-      {/* PILOT-DECISION: antd's `Tooltip` wrapping a text-only `Button` per
-          toolbar action is replaced by `IconButton`'s own native `tooltip`
-          prop — one component instead of two, same hover hint (P8: `label`
-          supplies the accessible name; `tooltip` the visible hint). */}
-      <BAIFlex
-        className="announcement-toolbar"
-        gap="xxs"
-        align="center"
-        wrap="wrap"
-      >
-        <DropdownMenu
-          button={{
-            icon: <ALargeSmall size="1em" />,
-            isIconOnly: true,
-            label: t('summary.MarkdownHeading'),
-            variant: 'ghost',
-            size: 'sm',
-            tooltip: t('summary.MarkdownHeading'),
-          }}
-          hasChevron={false}
-          items={[
-            { label: 'H1', onClick: () => prependLines('# ') },
-            { label: 'H2', onClick: () => prependLines('## ') },
-            { label: 'H3', onClick: () => prependLines('### ') },
-          ]}
-        />
-        <IconButton
-          icon={<Bold size="1em" />}
-          label={t('summary.MarkdownBold')}
-          tooltip={t('summary.MarkdownBold')}
-          variant="ghost"
-          size="sm"
-          onClick={() => wrapSelection('**', '**', t('summary.MarkdownBold'))}
-        />
-        <IconButton
-          icon={<Italic size="1em" />}
-          label={t('summary.MarkdownItalic')}
-          tooltip={t('summary.MarkdownItalic')}
-          variant="ghost"
-          size="sm"
-          onClick={() => wrapSelection('*', '*', t('summary.MarkdownItalic'))}
-        />
-        <IconButton
-          icon={<Strikethrough size="1em" />}
-          label={t('summary.MarkdownStrikethrough')}
-          tooltip={t('summary.MarkdownStrikethrough')}
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            wrapSelection('~~', '~~', t('summary.MarkdownStrikethrough'))
-          }
-        />
-        <IconButton
-          icon={
-            <span style={{ fontFamily: 'Georgia, serif', fontWeight: 700 }}>
-              &ldquo;
-            </span>
-          }
-          label={t('summary.MarkdownQuote')}
-          tooltip={t('summary.MarkdownQuote')}
-          variant="ghost"
-          size="sm"
-          onClick={() => prependLines('> ')}
-        />
-        <IconButton
-          icon={<Code size="1em" />}
-          label={t('summary.MarkdownCode')}
-          tooltip={t('summary.MarkdownCode')}
-          variant="ghost"
-          size="sm"
-          onClick={() => wrapSelection('`', '`', 'code')}
-        />
-        <IconButton
-          icon={<Link size="1em" />}
-          label={t('summary.MarkdownLink')}
-          tooltip={t('summary.MarkdownLink')}
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            wrapSelection('[', '](https://)', t('summary.MarkdownLink'))
-          }
-        />
-        <IconButton
-          icon={<Image size="1em" />}
-          label={t('summary.MarkdownImage')}
-          tooltip={t('summary.MarkdownImage')}
-          variant="ghost"
-          size="sm"
-          onClick={() => wrapSelection('![', '](https://)', 'alt')}
-        />
-        <IconButton
-          icon={<List size="1em" />}
-          label={t('summary.MarkdownBulletList')}
-          tooltip={t('summary.MarkdownBulletList')}
-          variant="ghost"
-          size="sm"
-          onClick={() => prependLines('- ')}
-        />
-        <IconButton
-          icon={<ListOrdered size="1em" />}
-          label={t('summary.MarkdownNumberedList')}
-          tooltip={t('summary.MarkdownNumberedList')}
-          variant="ghost"
-          size="sm"
-          onClick={() => prependLines('1. ')}
-        />
-      </BAIFlex>
-      <BAICodeEditor
-        language="markdown"
-        editable
-        lineWrapping
-        height={height}
-        value={value}
-        onChange={onChange}
-        onMount={(editor, monaco) => {
-          editorRef.current = editor;
-          monacoRef.current = monaco;
-          onReady?.();
-        }}
-        // The parent mounts this field hidden, so Monaco measures a 0-sized
-        // container; `automaticLayout` makes it re-measure once revealed.
-        options={{ automaticLayout: true }}
-        style={{
-          borderTopLeftRadius: 0,
-          borderTopRightRadius: 0,
-        }}
-      />
-    </BAIFlex>
   );
 };
 

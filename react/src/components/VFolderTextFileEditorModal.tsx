@@ -10,33 +10,34 @@
  the same unsaved-changes confirmation instead of being disabled outright.
 */
 import { App } from '../app-shim';
-import { loadMonacoEditor } from '../helper/monacoEditor';
+import { detectCodeLanguage } from '../helper/codeLanguage';
+import {
+  fetchJsonSchema,
+  validateTextAgainstSchema,
+  type SchemaIssue,
+} from '../helper/schemaValidator';
 import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import { useThemeMode } from '../hooks/useThemeMode';
+import BAICodeEditor from './BAICodeEditor';
 import type { RcFile } from './FileUploadManager';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
-import type { Monaco, OnMount } from '@monaco-editor/react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  BAIFlex,
   BAISkeleton,
   BAIModal,
+  BAIText,
   type BAIModalProps,
   VFolderFile,
   convertToDecimalUnit,
+  useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const MonacoEditor = React.lazy(() =>
-  loadMonacoEditor().then((module) => ({
-    default: module.Editor,
-  })),
-);
 
 /**
  * The file shape `FileUploadManager.uploadFiles` accepts.
@@ -70,19 +71,6 @@ interface VFolderTextFileEditorModalProps extends Omit<
   ) => Promise<void>;
 }
 
-const detectLanguageAndMimeType = (monaco: Monaco, fileName: string) => {
-  const languages = monaco.languages.getLanguages();
-
-  for (const lang of languages) {
-    if (lang.extensions?.some((ext: string) => fileName.endsWith(ext))) {
-      const mimeType = lang.mimetypes?.[0] ?? 'text/plain';
-      return { detectedLanguage: lang.id, detectedMimeType: mimeType };
-    }
-  }
-
-  return { detectedLanguage: 'plaintext', detectedMimeType: 'text/plain' };
-};
-
 type SchemaMapping = {
   schemaUrl: string;
   type: 'yaml' | 'toml';
@@ -114,27 +102,17 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   'use memo';
 
   const { t } = useTranslation();
-  const { isDarkMode } = useThemeMode();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
+  const { logger } = useBAILogger();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
 
   const queryClient = useQueryClient();
-  const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
-  const detectedMimeTypeRef = useRef<string>('text/plain');
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const disposablesRef = useRef<{ dispose(): void }[]>([]);
-  const [isDirty, setIsDirty] = useState(false);
+  // `undefined` until the first edit: the editor then shows the loaded file.
+  const [draft, setDraft] = useState<string>();
+  const isDirty = draft !== undefined;
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-      disposablesRef.current.forEach((d) => d.dispose());
-      disposablesRef.current = [];
-    };
-  }, []);
 
   const filePath =
     currentPath === '.'
@@ -174,12 +152,11 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     mutationFn: async () => {
       if (!fileInfo) return;
 
-      const contentToSave = editorRef.current?.getValue() ?? fileContent ?? '';
-      const blob = new Blob([contentToSave], {
-        type: detectedMimeTypeRef.current,
-      });
+      const contentToSave = draft ?? fileContent ?? '';
+      const { mimeType } = detectCodeLanguage(fileInfo.name);
+      const blob = new Blob([contentToSave], { type: mimeType });
       const file = new File([blob], fileInfo.name, {
-        type: detectedMimeTypeRef.current,
+        type: mimeType,
       }) as UploadableFile;
 
       // Workaround: tus-js-client skips PATCH requests for 0-byte files,
@@ -240,6 +217,50 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     },
   });
 
+  // A definition file with schema issues is saved only after a confirmation.
+  const save = async () => {
+    const mapping = fileInfo ? definitionSchemaMap[fileInfo.name] : undefined;
+    let issues: SchemaIssue[] = [];
+    if (mapping) {
+      try {
+        const schema = await fetchJsonSchema(mapping.schemaUrl);
+        issues = await validateTextAgainstSchema(
+          draft ?? fileContent ?? '',
+          mapping.type,
+          schema,
+        );
+      } catch (error) {
+        logger.warn('Schema validation could not run', error);
+      }
+    }
+    if (issues.length > 0) {
+      const isConfirmed = await modal.confirm({
+        title: t('data.explorer.EditFileValidationIssues'),
+        content: (
+          <BAIFlex direction="column" align="stretch" gap="sm">
+            <BAIFlex direction="column" align="stretch" gap="xxs">
+              {issues.map((issue, index) => (
+                <BAIText key={index}>
+                  {issue.line === undefined
+                    ? issue.message
+                    : t('general.LineNumberMessage', {
+                        line: issue.line,
+                        message: issue.message,
+                      })}
+                </BAIText>
+              ))}
+            </BAIFlex>
+            <BAIText>{t('dialog.ask.DoYouWantToProceed')}</BAIText>
+          </BAIFlex>
+        ),
+        okText: t('button.Save'),
+        closable: true,
+      });
+      if (!isConfirmed) return;
+    }
+    saveMutation.mutate();
+  };
+
   const handleRequestClose = () => {
     if (!isDirty) {
       onRequestClose();
@@ -282,7 +303,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
             variant="primary"
             onClick={() => {
               closeUnsavedConfirm();
-              saveMutation.mutate();
+              void save();
             }}
           />
         </HStack>
@@ -317,7 +338,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       cancelText={t('button.Cancel')}
       confirmLoading={saveMutation.isPending}
       okButtonProps={{ disabled: !!loadError }}
-      onOk={() => saveMutation.mutate()}
+      onOk={save}
       isOpen={modalProps.open}
       onOpenChange={(next) => {
         if (!next) handleRequestClose();
@@ -325,107 +346,26 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       {...modalProps}
     >
       <VStack gap={5} align="stretch" style={{ height: 'calc(100vh - 220px)' }}>
-        <Suspense fallback={skeletonWithPadding}>
-          {loadError ? (
-            <Banner
-              role="alert"
-              status="error"
-              title={t('data.explorer.FailedToLoadFile')}
-              description={t('data.explorer.FailedToLoadFileDescription')}
-            />
-          ) : isFetching ? (
-            skeletonWithPadding
-          ) : (
-            <MonacoEditor
-              defaultValue={fileContent ?? ''}
-              defaultPath={fileInfo?.name}
-              onChange={() => {
-                setIsDirty(true);
-              }}
-              beforeMount={(monaco) => {
-                if (fileInfo?.name) {
-                  const { detectedMimeType } = detectLanguageAndMimeType(
-                    monaco,
-                    fileInfo.name,
-                  );
-                  detectedMimeTypeRef.current = detectedMimeType;
-                }
-              }}
-              onMount={(editor, monaco) => {
-                editorRef.current = editor;
-                if (fileInfo?.name) {
-                  const { detectedLanguage } = detectLanguageAndMimeType(
-                    monaco,
-                    fileInfo.name,
-                  );
-                  const model = editor.getModel();
-                  if (model) {
-                    monaco.editor.setModelLanguage(model, detectedLanguage);
-                  }
-
-                  const mapping = definitionSchemaMap[fileInfo.name];
-                  if (mapping) {
-                    const abortController = new AbortController();
-                    abortControllerRef.current = abortController;
-                    fetch(mapping.schemaUrl, {
-                      signal: abortController.signal,
-                    })
-                      .then((res) => (res.ok ? res.json() : undefined))
-                      .then(async (schema) => {
-                        if (!schema || abortController.signal.aborted || !model)
-                          return;
-
-                        if (mapping.type === 'yaml') {
-                          const { createYamlValidator } =
-                            await import('../helper/monacoYamlValidator');
-                          disposablesRef.current.push(
-                            createYamlValidator(monaco, model, schema),
-                          );
-
-                          const { createYamlCompletionProvider } =
-                            await import('../helper/monacoYamlCompletion');
-                          disposablesRef.current.push(
-                            createYamlCompletionProvider(monaco, model, schema),
-                          );
-                        } else if (mapping.type === 'toml') {
-                          const { registerTomlLanguage } =
-                            await import('../helper/monacoTomlLanguage');
-                          registerTomlLanguage(monaco);
-                          monaco.editor.setModelLanguage(model, 'toml');
-
-                          const { createTomlValidator } =
-                            await import('../helper/monacoTomlValidator');
-                          const disposable = createTomlValidator(
-                            monaco,
-                            model,
-                            schema,
-                          );
-                          disposablesRef.current.push(disposable);
-                        }
-                      })
-                      .catch((e) => {
-                        if (
-                          e instanceof DOMException &&
-                          e.name === 'AbortError'
-                        )
-                          return;
-                        // Log unexpected errors (schema fetch, import, or init failure)
-                        // eslint-disable-next-line no-console
-                        console.warn('Schema validation setup failed:', e);
-                      });
-                  }
-                }
-              }}
-              theme={isDarkMode ? 'vs-dark' : 'light'}
-              loading={skeletonWithPadding}
-              width={'100%'}
-              height={'100%'}
-              options={{
-                fixedOverflowWidgets: true,
-              }}
-            />
-          )}
-        </Suspense>
+        {loadError ? (
+          <Banner
+            role="alert"
+            status="error"
+            title={t('data.explorer.FailedToLoadFile')}
+            description={t('data.explorer.FailedToLoadFileDescription')}
+          />
+        ) : isFetching ? (
+          skeletonWithPadding
+        ) : (
+          <BAICodeEditor
+            label={fileInfo?.name ?? t('data.explorer.EditFile')}
+            language={detectCodeLanguage(fileInfo?.name ?? '').language}
+            editable
+            height="100%"
+            style={{ flex: 1, minHeight: 0 }}
+            value={draft ?? fileContent ?? ''}
+            onChange={setDraft}
+          />
+        )}
       </VStack>
       {unsavedConfirmDialog}
     </BAIModal>
