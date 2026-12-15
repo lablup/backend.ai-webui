@@ -100,6 +100,24 @@ export default defineConfig({
     // ui-common's own components import their `.css`, which Node cannot load
     // when the package is externalized; let Vite transform it instead.
     server: { deps: { inline: [/@lablup\/ui-common/] } },
+    deps: {
+      optimizer: {
+        client: {
+          enabled: true,
+          include: [
+            '@astryxdesign/core',
+            '@astryxdesign/core/*',
+            '@astryxdesign/lab',
+            '@lablup/ui-common > @astryxdesign/theme-neutral',
+            'lodash-es',
+            'lucide-react',
+            '@testing-library/jest-dom',
+            '@tanstack/react-query',
+          ],
+          exclude: ['react-dom', 'react-dom/client'],
+        },
+      },
+    },
 
     // CI-only: the transform cache (node_modules/.experimental-vitest-cache)
     // is persisted by actions/cache in vitest-react.yml, cutting warm re-push
