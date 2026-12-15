@@ -2,8 +2,23 @@
   "base": "main",
   "head": "refactor/gh-11905-modal-preloaded-query",
   "baseSha": "346b856bc12ddf9ee362a085e31b125dd3c98a36",
-  "headSha": "49679c34d42c8671552a76ab3250610695e3b563",
+  "headSha": "2e8ba0736ff4affe737342231611780195724eb9",
   "adrs": [
+    {
+      "id": "0051",
+      "status": "modified",
+      "title": "Suspense boundary placed by the caller",
+      "files": {
+        "en": {
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.ko.md",
+          "status": "modified"
+        }
+      }
+    },
     {
       "id": "0053",
       "status": "added",
