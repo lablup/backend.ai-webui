@@ -176,7 +176,9 @@ chmod +x /setup.sh; vllm serve /models
 
 ฟิลด์ **เปิดใช้การตรวจสอบสุขภาพ** และ **การกระทำก่อนเริ่ม** อยู่ใต้ส่วนพารามิเตอร์ Runtime และทำงานเหมือนกับที่อธิบายไว้ใน [การตรวจสอบสุขภาพและการกระทำก่อนเริ่ม](#health-check-and-pre-start-actions) โดยแสดงสำหรับ `vLLM` และ `SGLang` เช่นเดียวกับ variant `Custom`
 
-<!-- TODO(screenshot): deployment detail -> Add Revision (Advanced Mode), with the vLLM runtime and then the SGLang runtime -> the Runtime Parameters section showing the Add parameter input and a few added parameter rows. Replaces service_launcher_runtime_params_vllm.webp and service_launcher_runtime_params_sglang.webp, which still show the retired tabbed form. Not captured: the capture backend's manager answered 503 for the whole run. -->
+![](../images/service_launcher_runtime_params_vllm.webp)
+
+![](../images/service_launcher_runtime_params_sglang.webp)
 
 runtime variant `vLLM` และ `SGLang` จะกรอกตัวแปรสภาพแวดล้อมต่อไปนี้ล่วงหน้าในส่วน **สภาพแวดล้อม**:
 
@@ -475,7 +477,7 @@ vllm:
 
 ส่วนหัวของการ์ด **ข้อมูลพื้นฐาน** มีปุ่ม **แก้ไข** ควบคู่ไปกับเมนู **เพิ่มเติม** ปุ่ม **แก้ไข** จะเปิดหน้าต่าง **แก้ไขการปรับใช้** ตามที่อธิบายไว้ใน [หน้าต่างสร้างการปรับใช้](#create-deployment) เมนูเพิ่มเติมมี **ลบการปรับใช้**
 
-![=171px](../images/endpoint_detail_more_menu.webp)
+![=170px](../images/endpoint_detail_more_menu.webp)
 
 <a id="scheduling-history"></a>
 
@@ -567,7 +569,7 @@ vllm:
 
 หากต้องการดูความแตกต่างระหว่าง Revision สองรายการ ให้เลือกสองแถวด้วยช่องทำเครื่องหมายแล้วคลิก **เปรียบเทียบ** หรือเลือก **เปรียบเทียบกับปัจจุบัน** จากเมนูเพิ่มเติมของแถว Drawer **เปรียบเทียบรีวิชัน** จะแสดงการตั้งค่าที่แตกต่างกันระหว่าง Revision ทั้งสองโดยจัดกลุ่มตามหมวด เปิด **แสดงรายการที่ไม่เปลี่ยน** เพื่อแสดงการตั้งค่าทั้งหมด และ **ใช้ #N** จะปรับใช้ Revision ที่นำมาเปรียบเทียบกับ Revision ปัจจุบัน
 
-<!-- TODO(screenshot): deployment detail -> Revisions -> Revision History -> tick two revisions -> Compare; the Compare Revisions drawer with both revision columns, the Show unchanged switch and the Apply #N button. Not captured: the capture backend holds no model-usage folder, so no deployment on it has a revision to compare. -->
+![](../images/revision_compare_drawer.webp)
 
 - แท็กสีเขียว **ปัจจุบัน** ทำเครื่องหมาย Revision ที่ใช้งานอยู่ในปัจจุบัน
 - แท็กสีเหลือง **กำลังปรับใช้** (พร้อมตัวหมุนโหลด) ทำเครื่องหมาย Revision ที่กำลังถูกปรับใช้
