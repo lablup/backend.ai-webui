@@ -75,7 +75,7 @@ export type STokenLoginError =
   | { kind: 'concurrent-session'; cause: unknown }
   /** A live session whose user the manager could not return; retry may help. */
   | { kind: 'account-unavailable'; cause: unknown }
-  /** The manager is below the supported line (ADR 0050); a retry cannot help. */
+  /** The manager is below the supported line (ADR 0051); a retry cannot help. */
   | {
       kind: 'unsupported-manager';
       managerVersion: string;
@@ -207,7 +207,7 @@ export interface STokenLoginBoundaryProps {
   errorFallback?: (error: STokenLoginError, retry: () => void) => ReactNode;
   /**
    * Invoked once the manager version passed the supported-line check
-   * (ADR 0050), before the user query. Callers start the shell download here.
+   * (ADR 0051), before the user query. Callers start the shell download here.
    */
   onManagerSupported?: () => void;
 }

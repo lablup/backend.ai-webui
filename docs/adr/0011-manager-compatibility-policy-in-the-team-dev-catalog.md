@@ -1,6 +1,6 @@
 # 0011 — Manager compatibility policy in the team dev catalog
 
-> [ADR 0050](0050-sign-in-block-on-an-unsupported-manager-version.md) replaces the **No number in this repository** item of Decision section 1 for one value: `MIN_SUPPORTED_MANAGER_LINE` in `packages/backend.ai-client/src/manager-compat.ts` writes the floor line of the branch for the sign-in check, and the person who raises the floor changes it in the deletion PR of section 3. Every other document and file still points at the catalog.
+> [ADR 0051](0051-sign-in-block-on-an-unsupported-manager-version.md) replaces the **No number in this repository** item of Decision section 1 for one value: `MIN_SUPPORTED_MANAGER_LINE` in `packages/backend.ai-client/src/manager-compat.ts` writes the floor line of the branch for the sign-in check, and the person who raises the floor changes it in the deletion PR of section 3. Every other document and file still points at the catalog.
 
 ## Summary
 

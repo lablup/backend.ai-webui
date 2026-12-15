@@ -96,7 +96,7 @@ interface UseLoginOrchestrationOptions {
    * Called to check if a session login exists on the server.
    * Equivalent to the old loginPanel.check_login(). Resolves to
    * `'unreachable'` when the manager could not be reached to tell, and to
-   * `'unsupported'` when the caller already showed the notice of ADR 0050.
+   * `'unsupported'` when the caller already showed the notice of ADR 0051.
    */
   onCheckLogin: () => Promise<boolean | 'unreachable' | 'unsupported'>;
 

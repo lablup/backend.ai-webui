@@ -142,7 +142,7 @@ export class SessionAuthFailureError extends Error {
   }
 }
 
-/** Thrown for a manager below the supported line (ADR 0050). */
+/** Thrown for a manager below the supported line (ADR 0051). */
 export class UnsupportedManagerVersionError extends Error {
   readonly managerVersion: string;
   readonly minManagerLine: string;
@@ -275,7 +275,7 @@ export async function probeLoginSession(
       await checkReachable();
     }
     if (err instanceof LoginBootstrapIncompleteError) {
-      // A manager below the floor fails the bootstrap query itself (ADR 0050).
+      // A manager below the floor fails the bootstrap query itself (ADR 0051).
       const managerVersion = await client
         .get_manager_version()
         .catch(() => undefined);

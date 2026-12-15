@@ -4,7 +4,7 @@
 >
 > A screen that [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.md) moved to the `scoped*` fields requires a manager of 26.9.0a4 or later, regardless of that floor.
 >
-> [ADR 0050](0050-sign-in-block-on-an-unsupported-manager-version.md) replaces the **No login floor** item of Consequences for managers below the floor line: `connectViaGQL` stops their sign-in. A manager on an old patch of a supported line still signs in.
+> [ADR 0051](0051-sign-in-block-on-an-unsupported-manager-version.md) replaces the **No login floor** item of Consequences for managers below the floor line: `connectViaGQL` stops their sign-in. A manager on an old patch of a supported line still signs in.
 
 ## Summary
 

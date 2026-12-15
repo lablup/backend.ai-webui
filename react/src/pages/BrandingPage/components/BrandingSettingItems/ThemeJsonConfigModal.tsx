@@ -3,33 +3,29 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../../../app-shim';
+import BAICodeEditor from '../../../../components/BAICodeEditor';
+import ValidationIssueAlert from '../../../../components/ValidationIssueAlert';
 import { migrateV1AppearanceConfig } from '../../../../helper/appearanceConfigV1';
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
-import { loadMonacoEditor } from '../../../../helper/monacoEditor';
-import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
-import { useThemeMode } from '../../../../hooks/useThemeMode';
-import { Banner } from '@lablup/ui-common/Banner';
-import { Button } from '@lablup/ui-common/Button';
-import { useTheme } from '@lablup/ui-common/theme';
-import type { Monaco } from '@monaco-editor/react';
 import {
+  fetchJsonSchema,
+  validateTextAgainstSchema,
+  type SchemaIssue,
+} from '../../../../helper/schemaValidator';
+import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { Button } from '@lablup/ui-common/Button';
+import {
+  BAIAlert,
   BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAISkeleton,
   useBAILogger,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';
-import React, { Suspense, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const MonacoEditor = React.lazy(() =>
-  loadMonacoEditor().then((module) => ({
-    default: module.Editor,
-  })),
-);
 
 interface ThemeJsonConfigModalProps extends BAIModalProps {
   onRequestClose: () => void;
@@ -42,39 +38,40 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   'use memo';
 
   const { t } = useTranslation();
-  const { token } = useTheme();
   const { message } = App.useApp();
-  const { isDarkMode } = useThemeMode();
   const { themeConfig, setPreviewThemeConfig } = usePreviewThemeConfig();
   const { logger } = useBAILogger();
 
   const [editorValue, setEditorValue] = useState(
     JSON.stringify(themeConfig ?? {}, null, 2) ?? '',
   );
-  const monacoRef = useRef<Monaco | null>(null);
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
+  const [schemaIssues, setSchemaIssues] = useState<SchemaIssue[]>([]);
+  // The text as of the last change, for a check that ends after it.
+  const latestEditorValueRef = useRef(editorValue);
 
-  // Warnings (e.g. a deprecated key) are advisory; only errors block a draft.
-  const hasSchemaErrors = () => {
-    const monaco = monacoRef.current;
-    return _.some(
-      monaco?.editor.getModelMarkers({}),
-      (marker) => marker.severity === monaco?.MarkerSeverity.Error,
-    );
+  // The issues describe the text they were found in, so new text drops them.
+  const replaceEditorValue = (next: string) => {
+    latestEditorValueRef.current = next;
+    setEditorValue(next);
+    setSchemaIssues([]);
   };
 
-  const skeletonWithPadding = (
-    <div
-      style={{
-        alignSelf: 'start',
-        paddingInline: token('--spacing-4'),
-        paddingBlock: token('--spacing-3'),
-        width: '100%',
-      }}
-    >
-      <BAISkeleton rows={6} />
-    </div>
-  );
+  // Any schema violation blocks a draft. A schema that cannot be fetched does
+  // not: `pickValidAppearanceConfig` is still the gate every draft passes.
+  const findSchemaIssues = async () => {
+    let issues: SchemaIssue[] = [];
+    try {
+      const schema = await fetchJsonSchema('/resources/theme.schema.json');
+      issues = await validateTextAgainstSchema(editorValue, 'json', schema);
+    } catch (error) {
+      logger.warn('Theme schema validation could not run', error);
+    }
+    // The text changed while the check ran: it says nothing about the new text.
+    if (latestEditorValueRef.current !== editorValue) return undefined;
+    setSchemaIssues(issues);
+    return issues;
+  };
 
   return (
     <BAIModal
@@ -89,23 +86,23 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           parsedValue = JSON.parse(editorValue);
         } catch (error) {
           logger.warn('Invalid JSON format in theme config', error);
-          message.error(t('theme.CannotApplyInvalidJsonConfig'));
+          setSchemaIssues([
+            {
+              kind: 'syntax',
+              message: error instanceof Error ? error.message : String(error),
+            },
+          ]);
           return;
         }
         // A pasted v1 document is only converted here; the next OK runs
         // the converted draft through the v2 gate below.
         const migrated = migrateV1AppearanceConfig(parsedValue);
         if (migrated) {
-          setEditorValue(JSON.stringify(migrated, null, 2));
+          replaceEditorValue(JSON.stringify(migrated, null, 2));
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
-        if (hasSchemaErrors()) {
-          message.error(t('theme.CannotApplyInvalidJsonConfig'));
-          return;
-        }
-        // The Monaco markers are advisory (the schema fetch can fail);
-        // this is the gate every draft passes before it is stored.
+        if ((await findSchemaIssues())?.length !== 0) return;
         const validated = pickValidAppearanceConfig(
           parsedValue,
           'the JSON editor',
@@ -135,7 +132,6 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                 e.target.value = '';
                 if (!file) return;
                 // Separate error handling for file read errors vs JSON parse errors.
-                // Schema validation errors are shown in the Monaco editor.
                 let content: string;
                 try {
                   content = await file.text();
@@ -150,13 +146,15 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   // An operator's pre-FR-3605 theme.json arrives in the v1
                   // shape; it is converted rather than left to fail the schema.
                   const migrated = migrateV1AppearanceConfig(parsed);
-                  setEditorValue(JSON.stringify(migrated ?? parsed, null, 2));
+                  replaceEditorValue(
+                    JSON.stringify(migrated ?? parsed, null, 2),
+                  );
                   if (migrated) {
                     message.info(t('theme.ConvertedV1ThemeConfig'));
                   }
                 } catch (error) {
                   // Invalid JSON format - still load content into editor for user to fix
-                  setEditorValue(content);
+                  replaceEditorValue(content);
                   message.error(t('theme.InvalidJsonFileAlert'));
                   logger.warn('Invalid JSON format in imported file', error);
                 }
@@ -173,9 +171,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               clickAction={async () => {
                 if (_.isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
-                } else if (hasSchemaErrors()) {
-                  message.error(t('theme.CannotApplyInvalidJsonConfig'));
-                } else {
+                } else if ((await findSchemaIssues())?.length === 0) {
                   // Export the editor value, not the stored document.
                   let parsedValue;
                   try {
@@ -202,74 +198,46 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       )}
       styles={{
         body: {
-          // set maximum height for monaco editor. It is same as BAIModal body maxHeight
+          // Same as BAIModal's body maxHeight, so the editor fills the body.
           height: 'calc(100vh - 69px - 57px - 48px)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          paddingBlock: 0,
-          paddingInline: 0,
         },
       }}
     >
-      {/* antd `banner` (full-width, no radius) -> Banner `container="section"`.
-          `title` is unconditionally required (ground-truth .d.ts). */}
-      <Banner
-        role="status"
-        container="section"
-        status="info"
-        title={t('theme.ThemeJsonConfigurationDesc')}
-        style={{ flexShrink: 0 }}
-      />
-      <Suspense fallback={skeletonWithPadding}>
-        <MonacoEditor
-          language="json"
-          height={'100%'}
-          theme={isDarkMode ? 'vs-dark' : 'vs'}
-          value={editorValue}
-          onChange={(v) => setEditorValue(v ?? '')}
-          options={{
-            minimap: { enabled: false },
-            fixedOverflowWidgets: true,
-          }}
-          loading={skeletonWithPadding}
-          beforeMount={async (monaco) => {
-            const loadSchema = async (url: string) => {
-              const response = await fetch(url);
-              if (!response.ok) {
-                throw new Error(
-                  `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
-                );
-              }
-              return response
-                .json()
-                .then((schema) => schema)
-                .catch((error) => {
-                  throw new Error(
-                    `Invalid JSON schema at ${url}: ${error.message}`,
-                  );
-                });
-            };
-
-            const themeSchema = await loadSchema(
-              '/resources/theme.schema.json',
-            );
-            monacoRef.current = monaco;
-            monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
-              validate: true,
-              schemaValidation: 'error',
-              schemas: [
-                {
-                  // Schema URIs must match Monaco's inmemory model path resolution for $ref to work
-                  uri: 'inmemory://model/theme.schema.json',
-                  fileMatch: ['*'],
-                  schema: themeSchema,
-                },
-              ],
-            });
-          }}
+      {/* Laid out like SettingsJsonModal; the editor takes the height left. */}
+      <BAIFlex
+        direction="column"
+        align="stretch"
+        gap="md"
+        style={{ flex: 1, minHeight: 0 }}
+      >
+        <BAIAlert
+          type="info"
+          showIcon
+          title={t('theme.ThemeJsonConfigurationDesc')}
+          style={{ flexShrink: 0 }}
         />
-      </Suspense>
+        <ValidationIssueAlert
+          title={
+            schemaIssues.some((issue) => issue.kind === 'syntax')
+              ? t('general.NotValidJson')
+              : undefined
+          }
+          issues={schemaIssues}
+          style={{ flexShrink: 0 }}
+        />
+        <BAICodeEditor
+          label={t('theme.ThemeJsonConfiguration')}
+          language="json"
+          editable
+          height="100%"
+          style={{ flex: 1, minHeight: 0 }}
+          value={editorValue}
+          onChange={replaceEditorValue}
+        />
+      </BAIFlex>
     </BAIModal>
   );
 };

@@ -9,7 +9,7 @@ const ignore = () => {};
 /**
  * Starts the authenticated shell, the first page and the root openers in
  * parallel. Call it only from `connectViaGQL`'s `onManagerSupported`: no code
- * of the signed-in app loads before the manager version check (ADR 0050).
+ * of the signed-in app loads before the manager version check (ADR 0051).
  */
 export function preloadAfterSignIn() {
   preloadMainLayout().catch(ignore);
