@@ -43,10 +43,10 @@ flowchart LR
 
 ### 3. 검증은 제출할 때 실행한다
 
-- **Validator**: `react/src/helper/schemaValidator.ts`의 `validateTextAgainstSchema`는 JSON, YAML, TOML text를 `JSON.parse`, `yaml`, `smol-toml`로 parse하고 `ajv`로 JSON Schema와 대조한다. 각 `SchemaIssue`에는 그 path의 첫 key가 있는 line이 붙는다.
-- **Schema load failure**: schema를 fetch하지 못해도 제출을 막지 않는다. 호출하는 쪽이 warning을 log하고 진행한다.
+- **Validator**: `react/src/helper/schemaValidator.ts`의 `validateTextAgainstSchema`는 JSON, YAML, TOML text를 `JSON.parse`, `yaml`, `smol-toml`로 parse하고 `ajv` validator로 검사한다. validator는 build 때 schema file에서 compile된다: `*.schema.json?validator` import는 `react/vite-plugins/schema-validator.ts`를 거쳐 `ajv` standalone code가 되므로, browser에서 code를 만들지 않고 `'unsafe-eval'`이 없는 `script-src`에서도 검사가 돈다. 각 `SchemaIssue`에는 그 path의 첫 key가 있는 line이 붙는다.
+- **Validator load failure**: validator chunk를 불러오지 못해도 제출을 막지 않는다. 호출하는 쪽이 warning을 log하고, text가 검증되지 않았다고 사용자에게 알린 뒤 진행한다.
 - **Presentation**: `react/src`의 modal은 issue를 `ValidationIssueAlert`(`react/src/components/ValidationIssueAlert.tsx`)로 보여준다. 위치는 editor 바로 위이고, text가 바뀌면 지운다. issue 목록을 보여주는 dialog는 같은 file의 `ValidationIssueList`를 쓴다. issue 하나가 한 row이고, line number를 알면 함께 보여준다. 목록이 약 7 row보다 길면 그 자리에서 scroll하므로, editor나 dialog의 질문을 화면 밖으로 밀어내지 않는다. issue를 toast로 반복하지 않는다.
-- **검사 중에 text가 바뀐 경우**: 기다림이 있는 검사(schema fetch)는 시작할 때의 text를 읽는다. 끝났을 때 text가 바뀌어 있으면 결과를 버린다. issue를 보여주지 않고, submit도 진행하지 않는다.
+- **검사 중에 text가 바뀐 경우**: 기다림이 있는 검사(validator 불러오기)는 시작할 때의 text를 읽는다. 끝났을 때 text가 바뀌어 있으면 결과를 버린다. issue를 보여주지 않고, submit도 진행하지 않는다.
 - **Block or confirm**: modal마다 정한다. 막는 modal은 alert를 보여주고 열린 채로 남는다. 진행을 허용하는 modal은 `modal.confirm`으로 묻는다.
 - **Folder files**: `VFolderTextFileEditorModal`은 사용자가 저장할 때 `model-definition.yaml`, `model-definition.yml`, `service-definition.toml`을 검증한다. issue가 있으면 `modal.confirm`이 issue 목록을 보여주고, 사용자가 확인한 뒤에만 저장한다.
 - **Theme JSON**: `ThemeJsonConfigModal`은 OK와 export 시점에 `/resources/theme.schema.json`과 대조한다. issue가 있으면 둘 다 막는다.
@@ -76,7 +76,7 @@ flowchart LR
 - **Highlighting limit**: `@astryxdesign/lab` 0.7.17에서 `CodeEditor`는 2,000자 이상인 text에 대해 `tokenizer` prop을 무시하므로, `codeTokenizerFor`가 다루는 language의 그 길이 text에는 `react/`와 devtools panel 모두에서 색이 입혀지지 않는다.
 - **Large text**: `CodeEditor`는 text 전체를 렌더링한다. Chromium에서 1.16 MB JSON 문서에 키 하나를 입력하는 데 150~220 ms가 걸렸다(Playwright, #11858에서 측정).
 - **Devtools undo**: devtools panel은 `BAICodeEditor`의 history 없이 `CodeEditor`를 쓰므로, Tab, Enter, auto-close된 bracket 뒤의 undo는 text를 일부만 되돌린다.
-- **Validation under a strict policy**: `ajv`는 `new Function`으로 validator를 만들므로, `'unsafe-eval'`이 없는 `script-src`에서는 3절의 validator를 만들 수 없고 text는 검사 없이 저장되거나 적용된다(#11864).
+- **Build 때 고정되는 schema**: validator는 bundle을 build할 때 `resources/`의 schema file로 만든다. 배포에서 제공하는 `*.schema.json`을 바꿔도 editor가 검사하는 내용은 바뀌지 않는다.
 - **Content security policy**: app에서 `worker-src`의 `blob:`가 필요하다고 알려진 것이 더 이상 없다. `react/vite.config.ts`와 `CSP.md`의 policy에는 아직 들어 있고, 이를 지우는 일은 `CSP.md`의 smoke check를 거치는 별도의 변경이다.
 
 ## 출처

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { ValidateFunction } from 'ajv';
 
 export type SchemaTextFormat = 'json' | 'yaml' | 'toml';
 
@@ -62,24 +63,14 @@ const toSyntaxIssue = (error: unknown): SchemaIssue => {
   return { kind: 'syntax', message };
 };
 
-const compileSchema = async (schema: object) => {
-  const isDraft2020 = String(
-    (schema as { $schema?: unknown }).$schema ?? '',
-  ).includes('2020-12');
-  const { default: Ajv } = isDraft2020
-    ? await import('ajv/dist/2020')
-    : await import('ajv');
-  return new Ajv({ allErrors: true, strict: false }).compile(schema);
-};
-
 /**
- * Parse `text` and check it against a JSON schema. Resolves to the issues
- * found; an empty list means the text is valid.
+ * Parse `text` and check it with a validator from a `*.schema.json?validator`
+ * import. Resolves to the issues found; an empty list means the text is valid.
  */
 export const validateTextAgainstSchema = async (
   text: string,
   format: SchemaTextFormat,
-  schema: object,
+  validate: ValidateFunction,
 ): Promise<SchemaIssue[]> => {
   let parsed: unknown;
   try {
@@ -87,22 +78,10 @@ export const validateTextAgainstSchema = async (
   } catch (error) {
     return [toSyntaxIssue(error)];
   }
-  const validate = await compileSchema(schema);
   if (validate(parsed)) return [];
   return (validate.errors ?? []).map((error) => ({
     kind: 'schema',
     message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
     line: findLineForPath(text, format, error.instancePath),
   }));
-};
-
-/** Fetch a JSON schema served under `/resources`. */
-export const fetchJsonSchema = async (url: string): Promise<object> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
-    );
-  }
-  return response.json();
 };

@@ -2179,6 +2179,7 @@
     "RemainingLoginSessionTime": "Zeit bis zur automatischen Abmeldung",
     "ResourceGroup": "Ressourcengruppe",
     "Role": "Rolle",
+    "SchemaValidationSkipped": "Der Text wurde nicht anhand seines Schemas geprüft.",
     "SecretKey": "Geheimer Schlüssel",
     "Session": "Sitzung",
     "ShellScript": "Shell-Skript",

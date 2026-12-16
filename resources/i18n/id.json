@@ -2180,6 +2180,7 @@
     "RemainingLoginSessionTime": "Waktu Hingga Keluar Otomatis",
     "ResourceGroup": "Grup Sumber Daya",
     "Role": "Peran",
+    "SchemaValidationSkipped": "Teks tidak diperiksa terhadap skemanya.",
     "SecretKey": "Kunci Rahasia",
     "Session": "Sesi",
     "ShellScript": "Skrip Shell",

@@ -1,4 +1,5 @@
 import { relay } from './vite-plugins/relay';
+import { schemaValidator } from './vite-plugins/schema-validator';
 import stylexVite from '@stylexjs/unplugin/vite';
 import react from '@vitejs/plugin-react';
 import { dirname, resolve } from 'node:path';
@@ -81,6 +82,7 @@ export default defineConfig({
     ]),
     react({ compiler: { compilationMode: 'annotation' } }),
     svgr({ include: '**/*.svg?react' }),
+    schemaValidator(),
   ],
 
   test: {

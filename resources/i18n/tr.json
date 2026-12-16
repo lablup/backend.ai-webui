@@ -2177,6 +2177,7 @@
     "RemainingLoginSessionTime": "Otomatik Çıkışa Kadar Geçen Süre",
     "ResourceGroup": "Kaynak Grubu",
     "Role": "rol",
+    "SchemaValidationSkipped": "Metin şemasına göre denetlenmedi.",
     "SecretKey": "Gizli anahtar",
     "Session": "Oturum",
     "ShellScript": "Shell Komut Dosyası",

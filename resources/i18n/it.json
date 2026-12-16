@@ -2177,6 +2177,7 @@
     "RemainingLoginSessionTime": "Tempo fino alla disconnessione automatica",
     "ResourceGroup": "Gruppo di risorse",
     "Role": "Ruolo",
+    "SchemaValidationSkipped": "Il testo non è stato verificato rispetto al suo schema.",
     "SecretKey": "Chiave segreta",
     "Session": "Sessione",
     "ShellScript": "Script Shell",
