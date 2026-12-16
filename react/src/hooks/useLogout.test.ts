@@ -125,6 +125,17 @@ describe('clearLoginStorage (via useLogout)', () => {
 
     expect(sessionStorage.getItem('session-data')).toBeNull();
   });
+
+  it('expires the sToken cookie on logout', async () => {
+    document.cookie = 'sToken=abc; path=/';
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(document.cookie).not.toContain('sToken=');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -390,6 +401,24 @@ describe('performAppCloseCleanup (via closeAppWindow)', () => {
     expect(events.length).toBeGreaterThanOrEqual(1);
     expect(events[0].detail.open).toBe(true);
     expect(events[0].detail.message).toBe('webui.CleanUpLoginSession');
+  });
+
+  it('clears storage before the server logout request', async () => {
+    const { logoutFn } = makeFakeClient();
+    let passwordAtLogout: string | null = 'unset';
+    logoutFn.mockImplementation(async () => {
+      passwordAtLogout = localStorage.getItem('backendaiwebui.login.password');
+    });
+    backendaiOptions.set('preserve_login', false);
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.closeAppWindow();
+    });
+
+    expect(logoutFn).toHaveBeenCalled();
+    expect(passwordAtLogout).toBeNull();
   });
 
   it('clears storage and warns when the server logout fails', async () => {

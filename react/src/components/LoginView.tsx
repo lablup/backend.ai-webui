@@ -999,6 +999,27 @@ const LoginView: React.FC<{
         return;
       }
       if (isCancelled()) return;
+      // A session a failed logout left on the server may belong to another
+      // account; sign in as the account typed in instead of reusing it (#10667).
+      if (bootstrap && showError && userId) {
+        const sessionUser = bootstrap.myUserV2?.basicInfo;
+        const typed = userId.toLowerCase();
+        const isSameAccount = [sessionUser?.email, sessionUser?.username].some(
+          (name) => !!name && name.toLowerCase() === typed,
+        );
+        if (!isSameAccount) {
+          await client.logout().catch(() => {});
+          if (isCancelled()) return;
+          client = createBackendAIClient(
+            userId,
+            password,
+            ep,
+            'SESSION',
+          ).client;
+          clientRef.current = client;
+          bootstrap = null;
+        }
+      }
       if (bootstrap) {
         await probe.managerVersion;
         try {

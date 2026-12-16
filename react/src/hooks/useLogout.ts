@@ -11,8 +11,8 @@ import React, { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * Clears all Backend.AI login-related localStorage keys and sessionStorage.
- * Settings keys (`backendaiwebui.settings`, theme, lang, …) survive.
+ * Clears all Backend.AI login-related localStorage keys, sessionStorage and
+ * the sToken cookie. Settings keys (`backendaiwebui.settings`, theme, lang, …) survive.
  */
 function clearLoginStorage() {
   const loginRelated = /^backendaiwebui\.(login\.|appproxy-permit-key)/i;
@@ -22,6 +22,8 @@ function clearLoginStorage() {
       localStorage.removeItem(key);
     });
   sessionStorage.clear();
+  // Same name and path as STokenLoginBoundary sets it with.
+  document.cookie = 'sToken=; path=/; max-age=0';
 }
 
 /**
@@ -115,8 +117,8 @@ async function performLogoutCleanup(notificationMessage: string) {
  * Electron-only: clean up login data when the app window is closing,
  * unless the user has chosen to preserve their login.
  *
- * The logout API call is performed before clearing storage so that
- * session tokens remain available for the server-side logout request.
+ * Storage is cleared before any network call: Electron quits shortly after
+ * the window closes, and the client keeps its session in memory.
  */
 async function performAppCloseCleanup(
   notificationMessage: string,
@@ -132,9 +134,9 @@ async function performAppCloseCleanup(
       }),
     );
 
+    clearLoginStorage();
     await flushUserSettingsSyncWithin();
     const serverLoggedOut = await logoutBackendAIClient();
-    clearLoginStorage();
     if (!serverLoggedOut) {
       document.dispatchEvent(
         new CustomEvent('add-bai-notification', {
