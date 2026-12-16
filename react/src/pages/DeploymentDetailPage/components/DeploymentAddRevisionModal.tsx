@@ -60,7 +60,6 @@ import {
   type CommandExecutionMode,
 } from '../../../helper/modelServiceCommand';
 import { queryWithinOpenModal } from '../../../helper/openModalRoot';
-import { tokenizeShellCommand } from '../../../helper/parseCliCommand';
 import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
@@ -289,7 +288,7 @@ const VariantDefaultModelDefinitionLoader: React.FC<{
       ) {
         runtimeVariant(id: $id) @skip(if: $skip) {
           id
-          defaultModelDefinition @since(version: "26.8.0") {
+          defaultModelDefinition {
             models {
               name
               modelPath
@@ -558,7 +557,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         runtimeVariantId
         runtimeVariant {
           name
-          readsVfolderConfigFiles @since(version: "26.8.0")
+          readsVfolderConfigFiles
         }
         environ {
           entries {
@@ -586,8 +585,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           name
           modelPath
           service {
-            command @since(version: "26.7.0")
-            shell @since(version: "26.7.0")
+            command
+            shell
             startCommand
             port
             preStartActions {
@@ -664,14 +663,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     deploymentProject?.id,
   );
   const commonEnvVars = useCommonEnvVarConfigs();
-  // Single-string `command` + `shell` (BA-6742); older managers get the
-  // deprecated `startCommand` token list instead.
-  const supportsCommandShell =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
-  // `readsVfolderConfigFiles` / `defaultModelDefinition` on RuntimeVariant
-  // (FR-3342); otherwise the legacy `name === 'custom'` heuristic decides.
-  const supportsRuntimeVariantConfigReads =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
 
   // Refs to refetch each form's model folder select after creating a new
   // model-usage folder, or via the manual refresh button. Two refs because
@@ -1105,13 +1096,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     // `readsVfolderConfigFiles`, so the prefill path knows the variant metadata
     // without waiting for `BAIRuntimeVariantSelect` to resolve it.
     const variantName = rev.modelRuntimeConfig?.runtimeVariant?.name ?? '';
-    // `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
-    // undefined. Fall back to the legacy `name === 'custom'` heuristic — NEVER
-    // `?? false` — so pre-26.8.0 managers keep identical custom-variant
-    // behavior.
     const readsVfolderConfigFiles =
-      rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles ??
-      variantName === 'custom';
+      !!rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles;
     // Seed `runtimeVariantMap` so submit and any other consumers can resolve
     // `runtimeVariantId → { name, readsVfolderConfigFiles }` immediately,
     // without waiting for `BAIRuntimeVariantSelect`'s point lookup to
@@ -1621,12 +1607,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
     const variant = runtimeVariantMap[values.runtimeVariantId];
     const variantName = variant?.name ?? '';
-    // `readsVfolderConfigFiles` (26.8.0+) drives whether this variant reads the
-    // vfolder config files (command / modelDefinition override). On pre-26.8.0
-    // managers the field is stripped → undefined, so fall back to the legacy
-    // `name === 'custom'` heuristic — NEVER `?? false` — to preserve behavior.
-    const readsVfolderConfigFiles =
-      variant?.readsVfolderConfigFiles ?? variantName === 'custom';
+    // Whether this variant reads the vfolder config files (command /
+    // modelDefinition override).
+    const readsVfolderConfigFiles = !!variant?.readsVfolderConfigFiles;
 
     // Resolve the model folder's mount destination + subpath from the plain
     // inputs beneath the folder selector (FR-3205). An empty destination falls
@@ -1690,22 +1673,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       ? []
       : collectRuntimeVariantPresetValues(values.runtimeParams);
 
-    // Start Command (FR-3205): when the command/shell path is enabled (26.8.0+
-    // by client policy) send the user's raw command string in
-    // `command` plus a `shell` derived from the Execution mode (Shell →
-    // selected shell, Exec → null). On older managers fall back to the
-    // deprecated tokenized `startCommand`. Never send both — the backend
-    // prefers `command`.
-    const rawCommand = values.startCommand ?? '';
-    const commandServiceFields = supportsCommandShell
-      ? {
-          command: rawCommand,
-          shell: resolveCommandShell({
-            execution: values.execution,
-            shell: values.shell,
-          }),
-        }
-      : { startCommand: tokenizeShellCommand(rawCommand) };
+    // Start Command (FR-3205): send the user's raw command string in `command`
+    // plus a `shell` derived from the Execution mode (Shell → selected shell,
+    // Exec → null).
+    const commandServiceFields = {
+      command: values.startCommand ?? '',
+      shell: resolveCommandShell({
+        execution: values.execution,
+        shell: values.shell,
+      }),
+    };
 
     // Pre-start actions from the form (FR-3205). Parse the JSON `args` string
     // for each entry; fallback to `{}` on invalid JSON.
@@ -1911,20 +1888,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const watchedRuntimeVariantId = Form.useWatch('runtimeVariantId', customForm);
   const watchedVariant = runtimeVariantMap[watchedRuntimeVariantId ?? ''];
   // Whether the watched variant reads the vfolder config files (command /
-  // service-config fields, placeholders). `readsVfolderConfigFiles` (26.8.0+)
-  // is stripped on older managers → undefined; fall back to the legacy
-  // `name === 'custom'` heuristic — NEVER `?? false` — so pre-26.8.0 managers
-  // keep identical custom-variant behavior.
-  const readsVfolderConfigFiles =
-    watchedVariant?.readsVfolderConfigFiles ??
-    watchedVariant?.name === 'custom';
-
-  // 26.8.0+ treats `readsVfolderConfigFiles` as authoritative in either Preset
-  // or Custom mode. Pre-26.8.0 (field stripped → `name === 'custom'` fallback)
-  // keeps the legacy Custom-mode-only gate.
-  const readsVfolderConfigFilesInMode =
-    readsVfolderConfigFiles &&
-    (supportsRuntimeVariantConfigReads || effectiveMode === 'custom');
+  // service-config fields, placeholders), in either Preset or Custom mode.
+  const readsVfolderConfigFiles = !!watchedVariant?.readsVfolderConfigFiles;
 
   // Read the selected model folder's `model-definition.yaml` and use its parsed
   // values as placeholders (display-only hints) on the command fields. Enabled
@@ -1933,7 +1898,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const { defaults: vfolderModelDefinitionDefaults } =
     useModelDefinitionPlaceholders(
       watchedModelFolderId,
-      readsVfolderConfigFilesInMode,
+      readsVfolderConfigFiles,
     );
 
   // Low-priority placeholder layer: the runtime variant's built-in
@@ -1948,7 +1913,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     defaults: Partial<ParsedModelDefinition> | null;
   } | null>(null);
   const shouldLoadVariantDefault =
-    readsVfolderConfigFilesInMode && !!watchedRuntimeVariantId;
+    readsVfolderConfigFiles && !!watchedRuntimeVariantId;
   // A stored baseline counts only while it still describes the current form
   // state: the selected variant must read the vfolder config files in this mode,
   // and the baseline must be the one loaded for that same variant. Deriving this
@@ -2041,10 +2006,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       maxHeight={
         effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
       }
-      footer={
+      okText={t('deployment.AddRevision')}
+      okButtonProps={{
+        disabled:
+          (effectiveMode === 'preset' && hasNoPresets) || !deploymentProject,
+      }}
+      onOk={handleOk}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <BAIFlex direction="row" align="center" justify="between" gap="sm">
-          {/* Standalone (non-form) checkbox → Astryx CheckboxInput: onChange
-              receives the boolean value directly (no CheckboxChangeEvent). */}
           <BAICheckboxInput
             value={autoActivate}
             onChange={(next) => setAutoActivate(next)}
@@ -2053,23 +2022,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             {t('deployment.AutoApply')}
           </BAICheckboxInput>
           <BAIFlex direction="row" align="center" gap="xs">
-            <Button
-              label={t('button.Cancel')}
-              onClick={() => onRequestClose()}
-            />
-            <Button
-              variant="primary"
-              label={t('deployment.AddRevision')}
-              isLoading={isAddInFlight || isResolvingImage}
-              onClick={handleOk}
-              isDisabled={
-                (effectiveMode === 'preset' && hasNoPresets) ||
-                !deploymentProject
-              }
-            />
+            <CancelBtn />
+            <OkBtn />
           </BAIFlex>
         </BAIFlex>
-      }
+      )}
       onCancel={() => onRequestClose()}
       confirmLoading={isAddInFlight || isResolvingImage}
       {...restModalProps}
@@ -2587,11 +2544,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                     const v = runtimeVariantMap[value];
                     // Warn for variants that do NOT read the vfolder config
                     // files: their default command is applied by the backend.
-                    // Fall back to the legacy `name === 'custom'` heuristic on
-                    // pre-26.8.0 managers (field stripped → undefined).
-                    const reads =
-                      v?.readsVfolderConfigFiles ?? v?.name === 'custom';
-                    if (v && !reads) {
+                    if (v && !v.readsVfolderConfigFiles) {
                       return Promise.reject(
                         t(
                           'modelService.RuntimeVariantDefaultCommandAppliedNote',
@@ -2620,11 +2573,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               const v = runtimeVariantMap[variantId];
               const variantName = v?.name;
               // Runtime-parameter presets apply only to variants that do NOT
-              // read the vfolder config files. Legacy fallback on pre-26.8.0
-              // managers: `name === 'custom'` (field stripped → undefined).
-              const reads =
-                v?.readsVfolderConfigFiles ?? variantName === 'custom';
-              if (!variantName || reads) return null;
+              // read the vfolder config files.
+              if (!variantName || v?.readsVfolderConfigFiles) return null;
               return (
                 <div style={{ marginBottom: token('--spacing-5') }}>
                   <Suspense fallback={null}>
@@ -2662,11 +2612,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               const variantId = getFieldValue('runtimeVariantId');
               const v = runtimeVariantMap[variantId];
               // Service Configuration (command / port / etc.) is shown only for
-              // variants that read the vfolder config files. Legacy fallback on
-              // pre-26.8.0 managers: `name === 'custom'` (field stripped →
-              // undefined).
-              const reads = v?.readsVfolderConfigFiles ?? v?.name === 'custom';
-              if (!reads) {
+              // variants that read the vfolder config files.
+              if (!v?.readsVfolderConfigFiles) {
                 return null;
               }
               return (

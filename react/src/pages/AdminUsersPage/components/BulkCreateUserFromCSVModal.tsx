@@ -964,22 +964,10 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
           overflow: 'hidden',
         },
       }}
-      footer={
-        <BAIFlex justify="end" gap="sm">
-          <BAIButton onClick={() => onRequestClose(hasCreatedAny)}>
-            {t('button.Cancel')}
-          </BAIButton>
-          <BAIButton
-            type="primary"
-            icon={<Plus size="1em" />}
-            disabled={!canSubmit}
-            loading={isInFlight}
-            action={handleSubmit}
-          >
-            {t('credential.CreateNUsers', { count: stats.valid })}
-          </BAIButton>
-        </BAIFlex>
-      }
+      okText={t('credential.CreateNUsers', { count: stats.valid })}
+      okButtonProps={{ icon: <Plus size="1em" />, disabled: !canSubmit }}
+      confirmLoading={isInFlight}
+      onOk={handleSubmit}
       // A partial failure leaves this form open, so closing it still has to
       // report the users that *were* created — otherwise the list behind it
       // never refetches. Uses the session-wide `hasCreatedAny` rather than the

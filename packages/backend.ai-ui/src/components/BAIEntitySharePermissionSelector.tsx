@@ -117,6 +117,8 @@ export interface BAIEntitySharePermissionSelectorProps extends Omit<
   | 'isGroupLabel'
   | 'onChange'
 > {
+  /** `id` of the trigger, so a label drawn outside the selector can point at it. */
+  inputID?: string;
   /** The bits the share is capped at. Omit it to let the selector keep them. */
   value?: ReadonlyArray<BAIEntitySharePermissionBit>;
   /** Initial bits when `value` is not controlled. */
@@ -153,6 +155,7 @@ const BAIEntitySharePermissionSelector: React.FC<
     menuWidth,
     onOpenChange,
     isDisabled,
+    inputID: inputIDProp,
     // The Field chrome the doc names; the rest of FieldProps passes through.
     isLabelHidden,
     description,
@@ -161,7 +164,8 @@ const BAIEntitySharePermissionSelector: React.FC<
     ...fieldProps
   } = props;
   const { choiceLabel, bitLabel } = useEntitySharePermissionLabels();
-  const inputID = useId();
+  const generatedInputID = useId();
+  const inputID = inputIDProp ?? generatedInputID;
   // Several selectors share a page (one per table row), so the rows' test
   // ids hang off the selector's own.
   const rowTestId = (suffix: string) =>
@@ -195,6 +199,9 @@ const BAIEntitySharePermissionSelector: React.FC<
         onOpenChange={onOpenChange}
         button={{
           id: inputID,
+          // Wins over every `<label for>`, so an outside label that also
+          // points here does not repeat the name.
+          'aria-label': fieldProps.label,
           label: choiceLabel(choice),
           variant,
           size,

@@ -1435,7 +1435,6 @@
     "Rank": "Thứ hạng",
     "RankTooltip": "Thứ tự hiển thị trong số các tham số của cùng runtime. Giá trị thấp hơn được hiển thị trước.",
     "Required": "Bắt buộc",
-    "RuntimeVariantId": "ID biến thể thời gian chạy",
     "RuntimeVariantWithID": "Biến thể thời gian chạy (ID)",
     "UIType": "Loại giao diện",
     "UITypeCheckbox": "Hộp kiểm",

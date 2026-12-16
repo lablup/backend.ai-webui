@@ -6,7 +6,7 @@ written.
 
 ## Contexts
 
-- [Dev review overlay](./react/vite-plugins/review-overlay/CONTEXT.md) — the
+- [Dev review overlay](./packages/backend.ai-review-overlay/CONTEXT.md) — the
   dev-server-only tool a reviewer uses to pin an element, write a note about
   it, and hand the result to a PR comment, a Teams thread or a Claude prompt.
 

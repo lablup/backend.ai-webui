@@ -1435,7 +1435,6 @@
     "Rank": "排名",
     "RankTooltip": "同一 runtime 下参数间的显示顺序，值越小排序越靠前。",
     "Required": "必填",
-    "RuntimeVariantId": "运行时变体 ID",
     "RuntimeVariantWithID": "运行时变体 (ID)",
     "UIType": "UI 类型",
     "UITypeCheckbox": "复选框",

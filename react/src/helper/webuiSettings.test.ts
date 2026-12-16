@@ -203,6 +203,23 @@ describe('isValidWebUISetting', () => {
     }
   });
 
+  it('accepts null only for a nullable setting', () => {
+    expect(isValidWebUISetting(byKey('manualUrl'), null)).toBe(true);
+    expect(isValidWebUISetting(byKey('manualUrl'), '')).toBe(true);
+    expect(isValidWebUISetting(byKey('manualUrl'), 1)).toBe(false);
+    expect(isValidWebUISetting(byKey('ssoRealmName'), null)).toBe(false);
+  });
+
+  it('marks every setting whose default is null as nullable', () => {
+    const defaults = getDefaultLoginConfig();
+    for (const d of WEBUI_SETTING_DEFINITIONS) {
+      expect([d.key, !!d.isNullable]).toEqual([
+        d.key,
+        defaults[d.field] === null,
+      ]);
+    }
+  });
+
   it('accepts the bounds and rejects a number outside them', () => {
     const cpu = byKey('maxCPUCoresPerContainer');
     expect(isValidWebUISetting(cpu, 1)).toBe(true);

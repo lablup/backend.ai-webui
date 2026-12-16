@@ -5,11 +5,13 @@
  * login error scenario handled by `handleLoginError` in LoginView.tsx.
  *
  * Mock strategy:
- *   - GET  /func/health, /func/ -> mock reachability probe / server version
+ *   - GET  /func/              -> mock server version
  *   - POST /func/admin/gql   -> mock 401 auth-failed (no session; show login form)
  *   - POST /server/login       -> per-test mock response (envelope cases)
  *   - POST /admin/gql          -> gateway-wrapped 401 for the keypair query
  *                                 (FR-3998)
+ *   - GET  /func/ with a version below the supported line, for the
+ *     unsupported-manager notice (#11879)
  *   - `BackendAIClient.prototype.login` is stubbed to throw an `isError`
  *     payload directly for server-error cases (429, 400). This is needed
  *     because `_wrapWithPromise` normalizes `err.type` to
@@ -17,6 +19,7 @@
  *     bypass the `too-many-requests` / `invalid-api-params` branches in
  *     `handleLoginError`.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
   fillLoginEndpoint,
   modifyConfigToml,
@@ -36,10 +39,13 @@ import {
 // Mock response fixtures
 // ---------------------------------------------------------------------------
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 const TEST_EMAIL = userInfo.admin.email;
@@ -50,7 +56,7 @@ const TEST_PASSWORD = userInfo.admin.password;
 // ---------------------------------------------------------------------------
 
 async function setupBaseMocks(page: Page): Promise<void> {
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -93,12 +99,12 @@ async function gotoLoginPage(
   });
   await setupBaseMocks(page);
   await seedStoredApiEndpoint(page);
-  // The app attempts a silent re-login on load; let that request finish
-  // before a test installs its own /server/login mock or spy.
-  const silentLogin = page.waitForResponse(
+  // The guest load ends with the refused session probe; let it settle before
+  // a test installs its own mocks or spies.
+  const sessionProbe = page.waitForResponse(
     (response) =>
-      response.url().endsWith('/server/login') &&
-      response.request().method() === 'POST',
+      response.url().endsWith('/func/admin/gql') &&
+      /query loginBootstrapQuery\b/.test(response.request().postData() ?? ''),
     { timeout: 30_000 },
   );
   await page.goto(webuiEndpoint);
@@ -107,7 +113,7 @@ async function gotoLoginPage(
       document.getElementById('webpack-dev-server-client-overlay')?.remove();
     })
     .catch(() => {});
-  await silentLogin;
+  await sessionProbe;
 }
 
 /**
@@ -522,6 +528,103 @@ test.describe(
 );
 
 // ---------------------------------------------------------------------------
+// Manager below the supported version (#11879, ADR 0052)
+// ---------------------------------------------------------------------------
+
+const UNSUPPORTED_MANAGER_VERSION = '20.3.0';
+
+test.describe(
+  'Login error messages — manager below the supported version (#11879)',
+  { tag: ['@regression', '@auth', '@functional'] },
+  () => {
+    test.beforeEach(async ({ page, request }) => {
+      await gotoLoginPage(page, request);
+    });
+
+    test('User cannot sign in to a manager below the supported version and can only change the endpoint', async ({
+      page,
+    }) => {
+      // Registered after setupBaseMocks, so this answers the version read.
+      await page.route(/\/func\/$/, async (route) => {
+        if (route.request().method() === 'GET') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              ...MOCK_SERVER_VERSION,
+              manager: UNSUPPORTED_MANAGER_VERSION,
+              'backend.ai': UNSUPPORTED_MANAGER_VERSION,
+            }),
+          });
+        } else {
+          await route.continue();
+        }
+      });
+
+      await page.route('**/server/login', async (route) => {
+        if (route.request().method() === 'POST') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              authenticated: true,
+              data: { role: 'user' },
+            }),
+          });
+        } else {
+          await route.continue();
+        }
+      });
+
+      let logoutCalled = false;
+      await page.route('**/server/logout', async (route) => {
+        logoutCalled = true;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({}),
+        });
+      });
+
+      let userQueried = false;
+      await page.route('**/admin/gql', async (route) => {
+        if (
+          route.request().postData()?.includes('loginSessionAuthMyUserQuery')
+        ) {
+          userQueried = true;
+        }
+        await route.fallback();
+      });
+
+      // The signed-in app's code must not load on this manager.
+      const shellRequests: string[] = [];
+      page.on('request', (request) => {
+        if (/MainLayout|DashboardPage/.test(request.url())) {
+          shellRequests.push(request.url());
+        }
+      });
+
+      await fillLoginForm(page);
+      await page.getByRole('button', { name: 'Login', exact: true }).click();
+
+      const notice = page.getByRole('dialog', {
+        name: 'Unsupported Backend.AI version',
+      });
+      await expect(notice).toBeVisible({ timeout: 10_000 });
+      await expect(notice).toContainText(UNSUPPORTED_MANAGER_VERSION);
+      await expect(notice).toContainText(MIN_SUPPORTED_MANAGER_LINE);
+      expect(logoutCalled).toBe(true);
+      expect(userQueried).toBe(false);
+      expect(shellRequests).toEqual([]);
+
+      await notice.getByRole('button', { name: 'Change endpoint' }).click();
+      await expect(notice).toBeHidden();
+      await expect(page.getByTestId('login-endpoint-step-input')).toBeVisible();
+    });
+  },
+);
+
+// ---------------------------------------------------------------------------
 // Phase 5: OpenID login failure reported back as `?bai_error=` (FR-4126)
 // ---------------------------------------------------------------------------
 
@@ -530,7 +633,7 @@ async function gotoLoginPageWithOpenIDError(
   request: APIRequestContext,
   errorCode: string,
 ): Promise<void> {
-  // Unlike gotoLoginPage, no later /server/login mock needs the silent login to settle.
+  // Unlike gotoLoginPage, no later mock needs the session probe to settle.
   // An empty realm name pins the banner title to the `OpenID` default.
   await modifyConfigToml(page, request, {
     general: {

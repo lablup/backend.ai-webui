@@ -3,11 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import BAIFormItem from '../../../components/BAIFormItem';
-import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFormItems/ModelServiceHealthCheckFormItems';
-import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
-import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import '../../../components/collapsible-section.css';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import {
   BAIFlex,
@@ -46,9 +42,7 @@ const TagsField: React.FC<{
 // `modelDefinition.models` array shape for the submit mutation. Field names
 // are absolute (`['modelDefinition', 'models', 0, ...]`, via `modelField()`
 // below) rather than Form.List-relative — a Form.List wrapper would
-// auto-prefix every descendant Form.Item (including the absolute-path
-// Service Configuration/Health Check/Pre-Start Actions rendered below) with
-// its own name, doubling the path.
+// auto-prefix every descendant Form.Item with its own name, doubling the path.
 const modelField = (...path: Array<string | number>) => [
   'modelDefinition',
   'models',
@@ -56,34 +50,13 @@ const modelField = (...path: Array<string | number>) => [
   ...path,
 ];
 
-const ModelConfigItem: React.FC<{
-  /**
-   * FR-3481: whether the selected runtime variant reads vfolder config
-   * files (custom) — gates whether Service Configuration (Command/Port) is
-   * relevant for this variant at all. Not a manager-capability check (see
-   * `supportsNullableModelDefinition` below, determined internally), so this
-   * stays a prop: it's runtime-variant data the parent already computed
-   * once (from the selected `runtimeVariantId` + the `runtimeVariants`
-   * list) to avoid re-deriving it here.
-   */
-  readsVfolderConfigFiles: boolean;
-}> = ({ readsVfolderConfigFiles }) => {
+const ModelConfigItem: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
-  /**
-   * BA-7210 / FR-3481: managers older than 26.9.0 can only submit Service Configuration/Health
-   * Check/Pre-Start Actions together with a real name/modelPath, so those
-   * sections nest here (instead of independently in Step 1 — see
-   * AdminDeploymentPresetSettingPageContent.tsx), rendered above Metadata to
-   * match the pre-FR-3205 field order.
-   */
-  const supportsNullableModelDefinition =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
 
   // Rendered only when the model-definition switch is ON. Name/path are
-  // nullable server-side on 26.9.0+ (BA-7210 inherits them from the runtime
-  // variant baseline), but the FE requires both on every manager anyway —
+  // nullable server-side (BA-7210 inherits them from the runtime variant
+  // baseline), but the FE requires both anyway —
   // a deliberate UI-only tightening: enabling the model definition without
   // naming a model is the kind of deployment that tends to fail at runtime,
   // so the form blocks it up front rather than letting it reach the server.
@@ -119,27 +92,6 @@ const ModelConfigItem: React.FC<{
           />
         </BAIFormItem>
       </BAIFlex>
-
-      {!supportsNullableModelDefinition && (
-        <>
-          {readsVfolderConfigFiles && (
-            <ServiceConfigurationFormItems
-              namePrefix={modelField('service')}
-              placeholders={{
-                command: t(
-                  'adminDeploymentPreset.modelDef.StartCommandPlaceholder',
-                ),
-                port: t('general.Example', { value: '8080' }),
-              }}
-            />
-          )}
-          <ModelServiceHealthCheckFormItems
-            namePrefix={modelField('service')}
-            placeholders={{ initialDelay: 1800 }}
-          />
-          <PreStartActionsFormList namePrefix={modelField('service')} />
-        </>
-      )}
 
       {/* PILOT-DECISION: antd Collapse (items API) → Astryx Collapsible.
           `size="small"` from the antd side is dropped — Collapsible has no

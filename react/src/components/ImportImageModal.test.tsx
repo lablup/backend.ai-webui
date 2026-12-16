@@ -815,9 +815,9 @@ describe('ImportImageModal (FR-3940 review round)', () => {
 
     // `BAIUnmountAfterClose` in `ImageList` unmounts this tree on close, so a
     // dismissal here would abandon the sequential loop mid-run.
-    expect(closeButton()).not.toBeInTheDocument();
     expect(cancelButton()).toHaveAttribute('aria-disabled', 'true');
     expect(cancelButton()).not.toHaveAttribute('aria-busy');
+    await user.click(closeButton() as HTMLElement);
     await user.keyboard('{Escape}');
     expect(onRequestClose).not.toHaveBeenCalled();
 
@@ -880,7 +880,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
         screen.getByText('environment.ImportImageScanFailedOnServer'),
       ).toBeInTheDocument(),
     );
-    expect(retryButton()).not.toHaveAttribute('aria-busy');
+    await waitFor(() => expect(retryButton()).not.toHaveAttribute('aria-busy'));
     expect(cancelButton()).not.toHaveAttribute('aria-disabled');
   });
 
@@ -903,7 +903,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
         screen.getByText('environment.ImportImageScanTimedOut'),
       ).toBeInTheDocument(),
     );
-    expect(retryButton()).not.toHaveAttribute('aria-busy');
+    await waitFor(() => expect(retryButton()).not.toHaveAttribute('aria-busy'));
   });
 
   it('clears the loading flag when the real painKiller describes the error', async () => {
@@ -925,7 +925,7 @@ describe('ImportImageModal (FR-3940 review round)', () => {
         screen.getByText(/environment\.ImportImageFailed/),
       ).toBeInTheDocument(),
     );
-    expect(retryButton()).not.toHaveAttribute('aria-busy');
+    await waitFor(() => expect(retryButton()).not.toHaveAttribute('aria-busy'));
     expect(retryButton()).not.toHaveAttribute('aria-disabled');
     expect(cancelButton()).not.toHaveAttribute('aria-disabled');
     // The row still carries a message rather than staying silent.

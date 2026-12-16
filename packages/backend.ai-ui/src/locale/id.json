@@ -1435,7 +1435,6 @@
     "Rank": "Peringkat",
     "RankTooltip": "Urutan tampilan di antara parameter dari runtime yang sama. Nilai yang lebih rendah ditampilkan terlebih dahulu.",
     "Required": "Wajib",
-    "RuntimeVariantId": "ID Varian Runtime",
     "RuntimeVariantWithID": "Varian Runtime (ID)",
     "UIType": "Tipe UI",
     "UITypeCheckbox": "Kotak Centang",

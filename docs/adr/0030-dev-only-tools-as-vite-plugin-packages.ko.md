@@ -1,20 +1,23 @@
 # 0030 — Dev-only tools as Vite plugin packages
 
+> 1절의 dependency 목록과 6절 전체는 [ADR 0050](0050-astryx-codeeditor-as-the-only-code-editor.ko.md)이 대신한다. panel의 editor는 `@lablup/ui-common/lab`의 Astryx `CodeEditor`이고, package는 `graphql-language-service`와 `monaco-editor` 대신 `@lablup/ui-common`을 선언하며, Monaco runtime을 load하지 않는다. 이 문서의 다른 곳에 있는 Monaco 서술은 그 변경 이전의 상태다. 나머지 결정은 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
-- 개발자만 쓰는 tool은 `packages/` 아래의 독립된 private workspace package에 둔다. 이 package는 `react/`의 dependency가 아니고, `react/src`는 이 package를 import하지 않는다. tool의 import는 자기 package 안에 머물고, app과 공유하는 logic은 package 안에 복사한다.
+- 개발자만 쓰는 tool은 `packages/` 아래의 독립된 private workspace package에 둔다. `react/`는 이 package를 dev dependency로 두고, `react/vite.config.ts`가 package 이름으로 plugin을 import하며, `react/src`는 이 package에서 타입만 import한다. tool의 import는 자기 package 안에 머물고, app과 공유하는 logic은 package 안에 복사한다.
 - [`apply: 'serve'`](#용어)를 쓰는 [Vite plugin](#용어)이 tool을 dev server에 붙인다. plugin은 WebUI `index.html`에 module script 하나를 넣고, tool 전용 dev asset을 dev-server middleware로 제공한다. production build에는 tool 코드로 가는 경로가 없다.
 - `react/vite.config.ts`가 production build에서도 plugin 파일을 불러오므로, plugin 파일은 Node built-in만 쓴다.
 - tool은 page load 때 hotkey listener만 불러오고, GraphQL devtools는 여기에 app의 GraphQL 요청을 기록하는 `fetch` wrapper를 더한다. 나머지는 처음 열릴 때 불러온다.
 - `packages/backend.ai-graphql-devtools`가 이 규칙을 따르는 첫 tool이다. 이 tool은 app의 전역 `backendaiclient`로 [signed request](#용어)를 만들고 자기 `fetch`로 보낸다. panel은 React이고 `/resources/monaco/vs`의 app Monaco runtime을 쓴다.
 - Decision의 1~4항은 모든 dev 전용 tool에 적용된다. 5~7항은 GraphQL devtools panel이 app을 쓰는 방식을 기록한다.
-- **Out of scope**: `react/vite-plugins/review-overlay/`의 review overlay는 build-time 주입과 `react/src`의 host component도 가지고 있으므로 그 위치에 그대로 둔다.
+- `packages/backend.ai-review-overlay`가 이 규칙을 따르는 두 번째 tool이다. 8항은 이 tool이 1~4항과 다른 점을 기록한다. plugin 파일이 `vite`도 import하고, script를 body 끝에 넣어 page load 때 client 전체를 불러오고, opt-in build plugin이 있고, `react/src`의 component가 overlay가 읽는 전역을 쓰고, test는 자기 workflow에서 돈다.
 
 ## Context
 
 - **What the tool is**: GraphQL devtools panel은 WebUI dev server 안에서 로그인된 session으로 query를 실행한다(#10963).
+- **Second tool**: review overlay는 reviewer가 dev server에서 element를 pin하고 그에 대한 note를 PR comment, Teams thread, Claude prompt로 복사하게 한다. 그 client는 ADR 0008이 정한다.
 - **Why the placement needs a rule**: `react/src` 아래의 모든 줄은 production bundle에 들어갈 후보이고, dev 코드에 guard를 둘러도 그 코드는 reviewer와 bundler가 읽는 source tree에 남는다. tree 밖에 둔 tool은 WebUI source를 바꾸지 않는다.
 - **Client request path**: `packages/backend.ai-client/src/client.ts`의 `Client._wrapWithPromise`는 요청을 보내는 일 외의 일도 한다. 이 함수는 `NetworkStatusBanner`가 듣는 event를 보내고, local storage의 `backendaiwebui.logs` 항목에 기록을 더한다.
 
@@ -40,7 +43,7 @@ flowchart LR
     fetcher["Panel.tsx의 fetch<br/>side effect: network 요청"]
   end
   manager["Manager GraphQL endpoint"]
-  config -- "상대 경로 import와 SDL 경로 두 개" --> plugin
+  config -- "package import와 SDL 경로 두 개" --> plugin
   plugin -- "transformIndexHtml: module script 하나" --> html
   plugin -- "configureServer" --> schema
   sdl -- "파일 내용" --> schema
@@ -60,14 +63,14 @@ flowchart LR
 ### 1. 개발자 전용 tool은 별도 private package다
 
 - **Location**: tool은 `"private": true`인 `packages/<name>/`에 둔다. `pnpm-workspace.yaml`은 이미 `packages/*`를 포함한다.
-- **No link from the app**: 이 package는 `react/package.json`에 나타나지 않고, `react/src` 아래의 어떤 파일도 이 package를 import하지 않는다.
+- **Link from the app**: `react/package.json`은 이 package를 `devDependencies`에 `workspace:*`로 둔다. `react/`에서 이 package의 코드를 import하는 파일은 `react/vite.config.ts`뿐이다. `react/src` 아래의 파일은 `import type`으로 이 package의 타입을 import할 수 있고, build가 그 import를 지운다. `react/eslint.config.js`의 `devToolImportBan`(`no-restricted-syntax`)이 `vite.config.ts` 밖에서 dev tool package를 향하는 그 밖의 import, re-export, dynamic import를 모두 막는다.
 - **Own dependencies**: package는 자기가 쓰는 것을 직접 선언한다. `backend.ai-graphql-devtools`는 `react`, `react-dom`, `graphql`, `graphql-language-service`를 선언하고, `monaco-editor`는 타입 용도의 dev dependency로만 둔다.
 - **Imports stay inside the package**: tool은 자기 파일과 자기가 선언한 dependency만 import하고, `react/src`나 다른 package의 source는 import하지 않는다. app과 공유하는 logic은 package 안에 복사한다. 이 tool에서는 `src/graphql-transformer.ts`가 client-directive 변환인 `react/src/helper/graphql-transformer.ts`의 복사본이다.
 - **Own styling**: panel은 일반 element를 `src/Panel.css`로 꾸며 그리고, `@lablup/ui-common`은 이 package의 dependency가 아니다. 이 stylesheet는 page 전체에 적용되므로 selector에 `bai-gql-devtools` prefix를 붙인다.
 
 ### 2. `apply: 'serve'` Vite plugin이 tool을 붙인다
 
-- **Call site**: `react/vite.config.ts`가 plugin을 상대 경로로 import해 호출한다. 이 tool의 호출은 `projectRoot`에서 `data/schema.graphql`과 `data/client-directives.graphql`을 resolve한 `schemaPath`와 `clientDirectivesPath`를 넘긴다.
+- **Call site**: `react/vite.config.ts`가 plugin을 package 이름으로 import해 호출한다. `backend.ai-graphql-devtools`는 package의 `exports`가 `vite-plugin.mjs`를 가리킨다. 이 tool의 호출은 `projectRoot`에서 `data/schema.graphql`과 `data/client-directives.graphql`을 resolve한 `schemaPath`와 `clientDirectivesPath`를 넘긴다.
 - **Injection**: `transformIndexHtml`이 head 맨 앞에 `<script type="module">` 하나를 더한다. module script는 문서 순서대로 실행되므로 이 script는 app entry보다 먼저 실행된다. 그 `src`는 `/@fs` 아래에서 `src/main.tsx`를 가리킨다. `react/vite.config.ts`의 `server.fs.allow`에 저장소 root가 들어 있어 dev server가 그 파일을 제공할 수 있다.
 - **Dev assets**: `configureServer`가 tool에만 필요한 asset용 middleware를 더한다. 이 tool에는 두 SDL 파일을 이어 붙여 제공하는 `/__graphql-devtools/schema.graphql` 하나가 있다. 파일이 없으면 error다.
 - **Hook order**: `transformIndexHtml`은 일반 함수로 둔다. 그래야 Vite가 HTML을 project root의 template으로 바꾸는 `projectRootStaticPlugin`의 `order: 'pre'` handler 뒤에 이 함수를 실행한다.
@@ -103,6 +106,16 @@ flowchart LR
 - **No change to the app**: wrapper는 app의 response promise를 그대로 돌려준다. body는 `response.clone()`에서 읽고, `text/event-stream` body는 clone의 tee로 읽는다. 기록 중 생긴 error는 모두 잡아서 버린다.
 - **Log**: panel은 `App` 행과 자기 `Panel` 행을 한 log에 보여 준다. log는 `App` 행을 최대 200개, `Panel` 행을 최대 50개 두고 각각 오래된 것부터 버리며, `App` 행의 body를 100,000자에서 자르고, memory에만 있어 새로 고치면 비워진다. 기본값이 꺼짐이고 `localStorage`에 기억되는 "Preserve log" switch를 켜면 `sessionStorage`에 두어 새로 고쳐도 남는다. 저장본은 모든 body를 100,000자에서 자르고, JSON이 1,000,000자를 넘지 않도록 오래된 행부터 버리고, 혼자서도 한도를 넘는 행은 건너뛴다.
 
+### 8. review overlay는 1~4항과 다르다
+
+- **Location**: `packages/backend.ai-review-overlay/`에 plugin 파일 `index.ts`, `client/` 아래의 client, `cli.ts`의 `review-pins` CLI, `tsconfig.host.json`(ADR 0008)이 있다. `react/vite.config.ts`는 `backend.ai-review-overlay`에서 `devReviewOverlayPlugin`과 `reviewOverlayBuildPlugin`을 import하고, 이 package의 `exports`는 `vite-plugin.mjs`를 가리킨다. Vite는 package import를 config bundle에 넣지 않으므로 Node가 plugin을 직접 불러온다. `vite-plugin.mjs`는 먼저 `register.mjs`를 import하고, 그 다음 `index.ts`의 두 plugin을 다시 export한다. `register.mjs`는 상대 경로 `./x.js` specifier를 `.ts` source로 잇는 resolve hook이고, Node가 `index.ts`의 타입을 지운다.
+- **Plugin file imports**: `index.ts`는 Node built-in 외에 `vite`에서 `transformWithOxc`를 import하고, dev server가 제공하는 client module의 타입을 이것으로 벗긴다. `react/vite.config.ts`는 언제나 `vite`를 resolve하므로, `vite build` 중에 `index.ts`를 불러와도 실패하지 않는다.
+- **Injection**: `transformIndexHtml`은 head 맨 앞의 `/@fs` script가 아니라 body 끝에 `<script type="module" src="/__review/overlay.js">` 하나를 더한다. plugin의 middleware가 `client/` 아래의 해당 파일에서 타입을 벗겨 `/__review/overlay.js`와 그 밖의 `/__review/<name>.js`를 제공하고, `/__review/state`에 답한다.
+- **Page load**: reviewer는 무엇을 먼저 열지 않고 element를 고르므로, overlay는 page load 때 client 전체를 불러오고 그때 dock을 그린다. page load 때 hotkey listener만 불러온다는 4항의 규칙은 overlay에 적용되지 않는다.
+- **Opt-in build plugin**: `apply: 'serve'` plugin 외에 `reviewOverlayBuildPlugin`이 `apply: 'build'`를 가지며, `VITE_REVIEW_OVERLAY_BUILD`가 설정된 때에만 client를 build에 넣는다. 이 변수는 기본으로 설정되지 않으므로 release build는 바뀌지 않는다.
+- **Component in the app**: `react/src/components/DevReviewRouteLabel.tsx`는 app의 router를 읽으므로 app에 남는다. 이 component는 overlay가 읽는 `window.__BAI_REVIEW__`에 `routeLabel`, `navigate`, `env`를 쓴다. `ReviewEnv` 타입은 `backend.ai-review-overlay/client/types`에서 `import type`으로 가져오고, 그 module의 `declare global`이 app에서 이 전역의 타입이 된다.
+- **Own checks**: package는 자기 `vitest.config.ts`, `tsconfig.json`, `eslint.config.js`를 가진다. `.github/workflows/vitest-review-overlay.yml`이 lint와 test를 돌리고, `typecheck.yml`이 두 tsconfig로 `tsc`를 돌린다. `scripts/verify.sh`는 lint와 두 `tsc` 검사를 돌리고, `VERIFY_TESTS=1`이 설정되면 test도 돌린다.
+
 ## 대안과 기각 사유
 
 - **GraphiQL**: GraphiQL은 완성된 GraphQL IDE다. 기각한 이유는 app과 다른 version의 Monaco를 하나 더 가져오고 worker 설정이 필요하기 때문이다.
@@ -111,6 +124,7 @@ flowchart LR
 - **CodeMirror with `cm6-graphql`**: 이 조합은 바로 쓸 수 있는 GraphQL 편집 기능을 준다. 기각한 이유는 app이 이미 Monaco를 싣고 있는데 editor를 하나 더 들이기 때문이다.
 - **`import.meta.env.DEV` gate inside `react/src`**: 이 gate는 별도 package가 필요 없다. 기각한 이유는 WebUI source를 고치고, tool을 bundle에서 빼는 일을 dead-code 제거에 맡기기 때문이다.
 - **No-framework iframe app**: 이 형태는 구현까지 했고 tool을 page에서 완전히 격리한다. 기각한 이유는 `postMessage`, token 복사, Monaco 두 번째 load가 필요하고, owner가 격리의 이득이 그 비용만 못하다고 판단했기 때문이다.
+- **Relative import with no dependency on `react/`**: `react/vite.config.ts`가 plugin 파일을 `packages/`로 들어가는 상대 경로로 import하고, `react/package.json`은 tool을 두지 않는다. 이 형태는 `react/package.json`을 바꾸지 않는다. 기각한 이유는 dev dependency도 production build에 들어가지 않는데, 상대 경로는 `packages/`로 들어가는 상대 경로 import 금지에서 예외가 필요하고, app이 tool의 타입을 import할 수 없어 `window.__BAI_REVIEW__` 타입의 복사본을 app에 두게 되며 그 복사본은 원본과 달라질 수 있기 때문이다.
 
 ## Consequences
 
@@ -122,16 +136,17 @@ flowchart LR
 - **Undocumented client fields**: tool은 `ready`, `newSignedRequest`와 그 결과의 `uri`, `requestTimeout`, `_config.connectionMode`, `isManagerVersionCompatibleWith`에 의존한다. `Panel.tsx`가 이 타입을 손으로 선언하므로, `backend.ai-client`가 바뀌어도 type-checking은 잡지 못한다.
 - **Every dev page load runs the wrapper**: dev server에서는 panel을 열지 않아도 app의 모든 `fetch`가 wrapper를 지난다. production build는 바뀌지 않는다.
 - **Credentials in the tab's storage**: log는 API key mode의 서명된 `Authorization` header를 포함한 request header와 response body를 "Preserve log"가 켜져 있으면 tab이 살아 있는 동안 `sessionStorage`에 둔다.
-- **Verification gap**: `scripts/verify.sh`는 이 package를 검사하지 않는다. `react/eslint.config.js`의 `no-restricted-imports`는 `vite.config.ts`를 뺀 `react/`의 TypeScript 파일과 `react/src` 아래 JavaScript 파일에서 `packages/`로 들어가는 상대 경로 static import를 막는다. 이것이 1항 "No link from the app"의 상대 경로 import 부분을 검사한다. 1항의 나머지와 3항을 강제하는 lint 규칙은 없고, tool 작성자가 손으로 검사한다.
+- **Verification gap**: `scripts/verify.sh`는 `packages/backend.ai-graphql-devtools`를 검사하지 않는다. `devToolImportBan`이 1항의 "Link from the app"을 검사한다. 1항의 나머지와 3항을 강제하는 lint 규칙은 없고, tool 작성자가 손으로 검사한다.
 
 ## 출처
 
-- GitHub issue: #10963, 그리고 `fetch` wrapper는 #11072.
+- GitHub issue: #10963, `fetch` wrapper는 #11072, review overlay package는 #11880.
 - `packages/backend.ai-graphql-devtools/vite-plugin.mjs`, `src/main.tsx`, `src/traffic.ts`, `src/Panel.tsx`, `src/graphql-transformer.ts`.
 - `react/src/helper/graphql-transformer.ts`와 `react/src/RelayEnvironment.ts`.
 - `packages/backend.ai-client/src/client.ts`의 `Client._wrapWithPromise`와 `react/src/components/NetworkStatusBanner.tsx`.
-- 결정일: 2026-11-09. 7항 추가: 2026-11-10.
-- 관련: [ADR 0008](0008-host-agnostic-review-overlay-client.ko.md)은 dev server에 붙는 다른 tool인 review overlay client를 정한다.
+- `packages/backend.ai-review-overlay/index.ts`와 `client/types.ts`, `react/src/components/DevReviewRouteLabel.tsx`.
+- 결정일: 2026-11-09. 7항 추가: 2026-11-10. 8항 추가: 2026-12-14.
+- 관련: [ADR 0008](0008-host-agnostic-review-overlay-client.ko.md)은 8항이 위치를 정한 tool인 review overlay client의 host seam을 정한다.
 
 ## 용어
 

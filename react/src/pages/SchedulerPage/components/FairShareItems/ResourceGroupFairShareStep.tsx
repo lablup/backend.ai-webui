@@ -7,11 +7,8 @@ import {
   ResourceGroupOrderBy,
 } from '../../../../__generated__/ResourceGroupFairShareStepQuery.graphql';
 import { convertToOrderBy } from '../../../../helper';
-import { useSuspendedBackendaiClient } from '../../../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
-import FairShareStepToolbar, {
-  flattenUnsupportedSubFilter,
-} from './FairShareStepToolbar';
+import FairShareStepToolbar from './FairShareStepToolbar';
 import ResourceGroupFairShareTable, {
   availableResourceGroupSorterValues,
   resourceGroupOrderFieldMap,
@@ -36,13 +33,6 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
 
   const { t } = useTranslation();
 
-  // Two conditions serialize as `{ AND: [...] }` (manager 26.7.0+); older
-  // managers get only the pre-FR-3920 property, capped at one condition.
-  // TODO(FR-3920): once #9638's `maxConditions` lands, show them with
-  // `maxConditions={1}` instead of hiding them.
-  const supportsSubFilter =
-    useSuspendedBackendaiClient().isManagerVersionCompatibleWith('26.7.0');
-
   const {
     baiPaginationOption,
     tablePaginationOption,
@@ -62,15 +52,9 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
     },
   );
 
-  // A URL written before this gate (or on a newer manager) can still carry
-  // an AND/OR/NOT combinator the filter control can no longer produce here.
-  const effectiveFilter = supportsSubFilter
-    ? queryParams.filter
-    : flattenUnsupportedSubFilter(queryParams.filter);
-
   const queryVariables = {
     filter: {
-      ...(effectiveFilter || {}),
+      ...(queryParams.filter || {}),
     },
     order: convertToOrderBy<ResourceGroupOrderBy>(
       queryParams.order,
@@ -119,34 +103,29 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
   return (
     <BAIFlex direction="column" align="stretch" gap="xs">
       <FairShareStepToolbar
-        singleCondition={!supportsSubFilter}
         filterProperties={[
           {
             key: 'name',
             propertyLabel: t('fairShare.Name'),
             type: 'string',
           },
-          ...(supportsSubFilter
-            ? ([
-                {
-                  key: 'description',
-                  propertyLabel: t('resourceGroup.Description'),
-                  type: 'string',
-                },
-                {
-                  key: 'isActive',
-                  propertyLabel: t('resourceGroup.ActiveStatus'),
-                  type: 'boolean',
-                },
-                {
-                  key: 'isPublic',
-                  propertyLabel: t('resourceGroup.PublicStatus'),
-                  type: 'boolean',
-                },
-              ] as const)
-            : []),
+          {
+            key: 'description',
+            propertyLabel: t('resourceGroup.Description'),
+            type: 'string',
+          },
+          {
+            key: 'isActive',
+            propertyLabel: t('resourceGroup.ActiveStatus'),
+            type: 'boolean',
+          },
+          {
+            key: 'isPublic',
+            propertyLabel: t('resourceGroup.PublicStatus'),
+            type: 'boolean',
+          },
         ]}
-        filterValue={effectiveFilter || {}}
+        filterValue={queryParams.filter || {}}
         onChangeFilter={(filter) => {
           setQueryParams({
             filter: filter || null,

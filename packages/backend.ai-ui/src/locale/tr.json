@@ -1435,7 +1435,6 @@
     "Rank": "Sıra",
     "RankTooltip": "Aynı runtime'ın parametreleri arasında görüntüleme sırası. Düşük değerler önce görünür.",
     "Required": "Zorunlu",
-    "RuntimeVariantId": "Çalışma Zamanı Varyantı ID",
     "RuntimeVariantWithID": "Çalışma Zamanı Varyantı (ID)",
     "UIType": "UI Türü",
     "UITypeCheckbox": "Onay Kutusu",

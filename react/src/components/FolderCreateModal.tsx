@@ -179,7 +179,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   const skipSharedFolderConfirm = !!skipSharedFolderConfirmValue;
   const [isSharedConfirmOpen, setIsSharedConfirmOpen] = useState(false);
   const [dontAskAgain, setDontAskAgain] = useState(false);
-  const [isConfirmPending, setIsConfirmPending] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
   const { upsertNotification } = useSetBAINotification();
@@ -396,36 +395,24 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         title={t('data.CreateANewStorageFolder')}
         maskClosable={false}
         unmountOnClose
-        footer={
-          <HStack justify="end" gap={2}>
-            <Button
-              variant="secondary"
-              label={t('button.Cancel')}
-              onClick={() => {
-                onRequestClose();
-              }}
-            />
-            <Button
-              variant="primary"
-              label={t('data.Create')}
-              isDisabled={canCreateInSharedProject === false}
-              isLoading={isCreating}
-              clickAction={async () => {
-                if (canCreateInSharedProject && !skipSharedFolderConfirm) {
-                  // Ask only once the form is valid; inline errors show otherwise.
-                  const isValid = await formRef.current
-                    ?.validateFields()
-                    .then(() => true)
-                    .catch(() => false);
-                  if (isValid) setIsSharedConfirmOpen(true);
-                  return;
-                }
-                await handleOk();
-              }}
-              {...({ 'data-testid': 'create-folder-button' } as object)}
-            />
-          </HStack>
-        }
+        okText={t('data.Create')}
+        okButtonProps={{
+          disabled: canCreateInSharedProject === false,
+          'data-testid': 'create-folder-button',
+        }}
+        confirmLoading={isCreating}
+        onOk={async () => {
+          if (canCreateInSharedProject && !skipSharedFolderConfirm) {
+            // Ask only once the form is valid; inline errors show otherwise.
+            const isValid = await formRef.current
+              ?.validateFields()
+              .then(() => true)
+              .catch(() => false);
+            if (isValid) setIsSharedConfirmOpen(true);
+            return;
+          }
+          await handleOk();
+        }}
         width={MODAL_WIDTH}
         {...modalProps}
         afterOpenChange={(nowOpen) => {
@@ -797,32 +784,21 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         open={isSharedConfirmOpen}
         title={t('data.CreateANewStorageFolder')}
         okText={t('data.Create')}
-        confirmLoading={isConfirmPending}
         unmountOnClose
         onCancel={() => {
           setIsSharedConfirmOpen(false);
           setDontAskAgain(false);
         }}
         onOk={async () => {
-          setIsConfirmPending(true);
-          try {
-            if (dontAskAgain) {
-              // A failed preference write must not block the creation.
-              await setSkipSharedFolderConfirm(true).catch((error) =>
-                logger.error(error),
-              );
-            }
-          } finally {
-            setIsConfirmPending(false);
+          if (dontAskAgain) {
+            // A failed preference write must not block the creation.
+            await setSkipSharedFolderConfirm(true).catch((error) =>
+              logger.error(error),
+            );
           }
           setIsSharedConfirmOpen(false);
-          // The creation modal's Create button carries the loading state.
           setIsCreating(true);
-          try {
-            await handleOk();
-          } finally {
-            setIsCreating(false);
-          }
+          void handleOk().finally(() => setIsCreating(false));
         }}
         {...({ 'data-testid': 'shared-folder-confirm-modal' } as object)}
       >

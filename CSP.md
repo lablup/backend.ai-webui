@@ -17,7 +17,7 @@ was to make **scripts nonce-strict** (so `script-src` no longer needs `'unsafe-i
 inline `style=` attributes that cannot be threaded with a nonce today.
 
 Getting the policy wrong fails in two opposite ways: too loose (no real XSS protection) or
-too tight (the app silently breaks — Monaco editor, lazy routes, SSO login, syntax
+too tight (the app silently breaks — lazy routes, SSO login, syntax
 highlighting, or app-proxy launch stop working with no obvious cause). Both failure modes
 are subtle, so the exact policy and the reasons for every token are recorded here.
 
@@ -110,15 +110,11 @@ is honored), which is exactly the prod delivery channel — making this a faithf
 
 - **`'nonce-{{nonce}}'`** authorizes the 5 nonced `<script>` tags in `index.html`
   (`index.html:25,41,60,124` plus the splash/bootstrap) and the Vite-injected entry module.
-- **`'strict-dynamic'` is REQUIRED, not optional.** Monaco is the key dependency: its
-  `@monaco-editor/loader` does `document.createElement('script')` for
-  `/resources/monaco/vs/loader.js` with **no nonce**, and Monaco's own loader injects
-  further un-nonced scripts (`loadMonacoEditor` in `react/src/helper/monacoEditor.ts` does
-  not pass `cspNonce`). Those only execute via nonce-propagated trust. `'strict-dynamic'`
-  also covers Vite code-split chunks, `React.lazy` imports (`react/src/routes.tsx`), and the
-  runtime plugin `import()` in `react/src/components/PluginLoader.tsx` and
-  `react/src/components/LoginView.tsx`. A nonce-only policy (no `strict-dynamic`) would
-  break the code editor.
+- **`'strict-dynamic'`** propagates the nonce's trust to scripts the entry loads without a
+  nonce of their own: Vite code-split chunks, `React.lazy` imports (`react/src/routes.tsx`),
+  and the runtime plugin `import()` in `react/src/components/PluginLoader.tsx` and
+  `react/src/components/LoginView.tsx`. The code editor no longer injects scripts: it is
+  the Astryx `CodeEditor`, part of the app bundle (ADR 0050).
 - **`'self'`** is the CSP2/old-browser fallback (CSP3 browsers ignore it once
   `strict-dynamic` is present). It is a real, low-severity residual surface: a CSP2 browser
   honors `'self'` and would run any same-origin JS — most relevantly `/dist/plugins/*.js`.
@@ -209,9 +205,10 @@ future antd/icon-font upgrade inlining a base64 woff; data: fonts are not an XSS
 ### `worker-src 'self' blob:`
 
 `'self'` = same-origin `/sw.js` (VitePWA `generateSW`, registered `index.html:176`).
-`blob:` = Monaco's AMD-loader worker bootstrap wraps the worker entry in a Blob and
-instantiates via a `blob:` URL (used by `BAICodeEditor`, `VFolderTextFileEditorModal`,
-`ThemeJsonConfigModal`). No app-authored `new Worker`/`SharedWorker` exists.
+`blob:` was there for Monaco's worker bootstrap. Monaco is removed (ADR 0050) and no
+app-authored `new Worker`/`SharedWorker` exists, so nothing in the app is known to need
+`blob:` here. The recommended policy keeps it until a build without it has passed the
+smoke checks below.
 
 ### `connect-src 'self' <BACKEND> <BACKEND_WS> https://webui.docs.backend.ai`
 
@@ -280,7 +277,7 @@ presence must be verified manually on the served response.
 
 `base-uri 'self'` closes the canonical `strict-dynamic` bypass: an injected
 `<base href="//evil">` would repoint Vite's relative chunk/modulepreload URLs (trusted via
-the nonced entry) and Monaco's loader path onto an attacker origin. `index.html:15` ships a
+the nonced entry) onto an attacker origin. `index.html:15` ships a
 static `<base href="/">` and no code injects a `<base>` at runtime. `object-src 'none'`
 blocks `<object>/<embed>` plugin script execution (none used in source).
 
@@ -328,8 +325,7 @@ propagation:
    substitution.
 
 With all three in place, `'strict-dynamic'` propagates trust from the nonced entry through
-the entire module graph (Vite chunks, `React.lazy`, runtime plugin `import()`, Monaco's
-loader-injected scripts), and `script-src` needs no `'unsafe-inline'`.
+the entire module graph (Vite chunks, `React.lazy`, runtime plugin `import()`), and `script-src` needs no `'unsafe-inline'`.
 
 ## Why styles stay `'unsafe-inline'` — injector inventory
 
@@ -373,8 +369,8 @@ with antd-style; see above.)
    - App boots with **no CSP violation** in the console (entry + chunks load).
    - Navigate to a **lazy route** (confirms modulepreload nonce parity — the meta nonce must
      equal the header nonce).
-   - Open a **Monaco editor** (code/theme/file editor) — confirms `strict-dynamic` (loader
-     scripts) + `worker-src blob:`.
+   - Open a **code editor** (theme JSON or folder file editor) and type in it — confirms the
+     editor needs no script or worker of its own.
    - Render **syntax-highlighted code** (Chat / source view) — confirms `'wasm-unsafe-eval'`.
    - Open the **container log modal** and a **modal/drawer** — confirms the un-nonced style
      injectors are allowed by `'unsafe-inline'`.
@@ -389,7 +385,7 @@ with antd-style; see above.)
 - **Trusted Types** (`require-trusted-types-for 'script'`) is the strongest DOM-XSS defense
   but is infeasible without a multi-file refactor: live `dangerouslySetInnerHTML` sinks
   (Chat `SyntaxHighlighter`, `LoginFormPanel`, Terms/Privacy modals) pass DOMPurify strings,
-  not `TrustedHTML`, and Monaco/Vite inject script URLs without a policy. Adopting it means
+  not `TrustedHTML`, and Vite injects script URLs without a policy. Adopting it means
   registering a default policy and threading DOMPurify output through `policy.createHTML`.
   Track as a separate epic. (Note: `src/lib/webcomponents-loader.js` uses
   `trustedTypes.createPolicy`, but it is the legacy Polymer/Electron path and is not imported
@@ -419,8 +415,6 @@ with antd-style; see above.)
 - `packages/backend.ai-ui/src/components/BAIModal.tsx` — scroll-unlock `<style>` nonce.
 - `react/src/components/ComputeSessionNodeItems/ContainerLogModal.tsx` — the
   `@melloware/react-logviewer` consumer (un-nonced style injector).
-- `react/src/helper/monacoEditor.ts` — Monaco loader (un-nonced injected scripts →
-  `strict-dynamic` dependency).
 - `react/src/hooks/useHighlight.ts` — shiki/oniguruma WASM (`'wasm-unsafe-eval'` dependency).
 - `react/src/diagnostics/rules/cspRules.ts` — in-app CSP self-diagnostics.
 - `config.toml` — `apiEndpoint` (commented, dynamic), `[wsproxy] proxyURL`, `[pipeline]

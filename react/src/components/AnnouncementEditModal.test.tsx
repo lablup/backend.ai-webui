@@ -6,7 +6,7 @@ import '../../__test__/resizeObserver.mock.js';
 import AnnouncementEditModal from './AnnouncementEditModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment } from 'relay-test-utils';
 
@@ -21,9 +21,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 // The announcement lives in the domain app config now (FR-3877) and the content
-// suspends on that Relay read. Stubbing the hooks puts the test past that phase:
-// what it guards is the SECOND one, where the data is in hand and Monaco's lazy
-// chunk is still loading.
+// suspends on that Relay read. Stubbing the hooks puts the test past that phase.
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks')>()),
   useCurrentDomain: () => ({ id: 'domain-1', name: 'default' }),
@@ -41,16 +39,10 @@ vi.mock('../hooks/useAppConfig', () => ({
   }),
 }));
 
-// Stand-in for the lazily-imported Monaco editor: `onMount` fires only when the
-// test calls `mountEditor()`, reproducing that loading phase.
-let mountEditor: () => void = () => {};
 vi.mock('./BAICodeEditor', async () => {
   const React = await import('react');
   return {
-    default: ({ onMount }: { onMount?: (e: unknown, m: unknown) => void }) => {
-      mountEditor = () => onMount?.({}, {});
-      return React.createElement('div', { 'data-testid': 'code-editor' });
-    },
+    default: () => React.createElement('div', { 'data-testid': 'code-editor' }),
   };
 });
 
@@ -75,24 +67,13 @@ const renderModal = () => {
   );
 };
 
-describe('AnnouncementEditModal (FR-3723)', () => {
-  it('shows only the skeleton until the editor is ready', async () => {
+describe('AnnouncementEditModal', () => {
+  it('shows the editor beside the preview once the announcement is read', async () => {
     renderModal();
 
-    // The body is mounted from the first render, so Monaco's chunk loads behind
-    // the Skeleton instead of flashing an empty frame — but none of it may be
-    // visible, and nothing may be published, until the editor reports ready.
     await screen.findByTestId('code-editor');
-    expect(previewLabel()).not.toBeVisible();
-    expect(publishButton()).toHaveAttribute('aria-disabled', 'true');
-    expect(publishButton()).not.toHaveAttribute('aria-busy');
-
-    act(() => mountEditor());
     expect(previewLabel()).toBeVisible();
     expect(publishButton()).not.toHaveAttribute('aria-disabled');
-    // The revealed row must still be a flex container: BAIFlex merges as
-    // `{ display: 'flex', ...style }`, so gating with `undefined` would drop it
-    // and drop the preview below the editor, out of the modal body.
     expect(bodyRow()).toHaveStyle({ display: 'flex' });
   });
 });

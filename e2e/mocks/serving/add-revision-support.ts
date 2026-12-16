@@ -13,44 +13,6 @@ import { navigateTo } from '../../utils/test-util';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Force manager-version compatibility for '26.8.0' — persistently across
- * full-page reloads via `addInitScript`. `DeploymentAddRevisionModal` gates
- * `command`/`shell` support on `baiClient.isManagerVersionCompatibleWith('26.8.0')`
- * (FR-3205/BA-6551). The shared e2e test backend runs `26.8.0rc1`, which sorts
- * *before* `26.8.0` under PEP440 (release candidates are pre-releases), so the
- * real check is false even though the feature is present. Without the
- * override the command/shell UI silently falls back to the legacy path and
- * every assertion in this file fails or times out waiting for elements that
- * never render.
- */
-export async function installDeploymentFlagOverride(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    let clientRef: any;
-    Object.defineProperty(window, 'backendaiclient', {
-      get() {
-        return clientRef;
-      },
-      set(value: any) {
-        if (
-          value &&
-          typeof value.isManagerVersionCompatibleWith === 'function' &&
-          !value.__depFlagPatched
-        ) {
-          const origCompat = value.isManagerVersionCompatibleWith.bind(value);
-          value.isManagerVersionCompatibleWith = function (version: string) {
-            if (version === '26.8.0') return true;
-            return origCompat(version);
-          };
-          value.__depFlagPatched = true;
-        }
-        clientRef = value;
-      },
-      configurable: true,
-    });
-  });
-}
-
-/**
  * Create a fresh no-revision deployment shell and land on its detail page. The
  * detail page renders the top-level "No revision is deployed" alert whose
  * "Add Revision" button opens the modal with `currentRevision = null` (a clean

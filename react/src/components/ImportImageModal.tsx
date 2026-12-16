@@ -920,15 +920,8 @@ const ImportImageModal: React.FC<ImportImageModalProps> = ({
       confirmLoading={isSubmitting}
       onOk={() => submitRef.current?.()}
       cancelText={t('button.Cancel')}
-      cancelButtonProps={{ disabled: isSubmitting }}
       maskClosable={false}
-      // While the scan loop runs, drop every dismissal affordance: no close
-      // icon, and `onCancel` short-circuits so Escape cannot sneak one past.
-      closable={!isSubmitting}
-      onCancel={() => {
-        if (isSubmitting) return;
-        onRequestClose();
-      }}
+      onCancel={() => onRequestClose()}
     >
       {/* The registry query lives in the content so the header stays on
           screen while it loads. */}

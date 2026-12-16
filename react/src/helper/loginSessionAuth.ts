@@ -18,7 +18,9 @@ import { getActAsTarget } from './actAs';
 import {
   bootstrapAccessKey,
   LoginBootstrapIncompleteError,
+  probeLoginSession,
   type LoginBootstrap,
+  UnsupportedManagerVersionError,
 } from './loginBootstrap';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
 import {
@@ -30,6 +32,10 @@ import {
   readDomainWebUISettings,
   WEBUI_SETTINGS_CONFIG_KEY,
 } from './webuiSettings';
+import {
+  MIN_SUPPORTED_MANAGER_LINE,
+  isSupportedManagerVersion,
+} from 'backend.ai-client';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
@@ -154,13 +160,13 @@ export function createBackendAIClient(
 
 /**
  * Dev-only escape from a hung login. A reviewer's dev server is usually pinned
- * to a backend they cannot reach, and the reachability probe then holds the
+ * to a backend they cannot reach, and the login probe then holds the
  * screen for the client-wide timeout; Backspace (see LoginView) aborts it. The
  * production path is untouched — `import.meta.env.DEV` is statically false.
  */
 export class LoginProbeCancelledError extends Error {
   constructor() {
-    super('The login reachability probe was aborted with Backspace.');
+    super('The login probe was aborted with Backspace.');
     this.name = 'LoginProbeCancelledError';
   }
 }
@@ -168,7 +174,7 @@ export class LoginProbeCancelledError extends Error {
 const LOGIN_PROBE_ESCAPED = 'login-probe-escaped';
 let activeProbe: AbortController | null = null;
 
-/** Abort the in-flight reachability probe, if any. Dev builds only. */
+/** Abort the in-flight login probe, if any. Dev builds only. */
 export function escapeLoginProbe(): boolean {
   if (!import.meta.env.DEV || activeProbe === null) return false;
   activeProbe.abort(LOGIN_PROBE_ESCAPED);
@@ -181,7 +187,7 @@ type MockManagerMode = (typeof MOCK_MANAGER_MODES)[number];
 const MOCK_TIMEOUT_MS = 5000;
 
 /**
- * Dev-only: `?mockManager=down|502|504|timeout` makes the reachability probe
+ * Dev-only: `?mockManager=down|502|504|timeout` makes the login probes
  * fail that way for this tab until `?mockManager=off`, to test outage screens.
  */
 function readMockManagerMode(): MockManagerMode | null {
@@ -222,7 +228,7 @@ async function failAsMockedManager(
 }
 
 /**
- * The login screen's reachability probe. In a dev build it runs under an
+ * API mode's reachability probe. In a dev build it runs under an
  * AbortController that `escapeLoginProbe` can fire; a caller-supplied signal
  * replaces the client-wide timer, so the same deadline is re-created here.
  */
@@ -249,6 +255,28 @@ export async function probeManager(client: any): Promise<void> {
   }
 }
 
+export async function probeLoginSessionForLogin(
+  client: any,
+): Promise<LoginBootstrap | null> {
+  if (!import.meta.env.DEV) return probeLoginSession(client);
+  const controller = new AbortController();
+  activeProbe = controller;
+  const escaped = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener('abort', () =>
+      reject(new LoginProbeCancelledError()),
+    );
+  });
+  try {
+    const mockMode = readMockManagerMode();
+    const probe = mockMode
+      ? failAsMockedManager(mockMode, controller.signal)
+      : probeLoginSession(client, () => probeManager(client));
+    return await Promise.race([probe, escaped]);
+  } finally {
+    if (activeProbe === controller) activeProbe = null;
+  }
+}
+
 /** Thrown by `connectViaGQL` when its login attempt was cancelled mid-flight. */
 export class LoginAttemptCancelledError extends Error {
   constructor() {
@@ -257,6 +285,8 @@ export class LoginAttemptCancelledError extends Error {
   }
 }
 
+export { UnsupportedManagerVersionError };
+
 /**
  * Perform GQL connection after successful authentication.
  * Sets up globalThis.backendaiclient with user info, projects, and config.
@@ -264,6 +294,8 @@ export class LoginAttemptCancelledError extends Error {
  * its keypair under act-as.
  * A cancelled attempt (`isCancelled`) leaves the globals and the login
  * cookie untouched, since a newer attempt may already own them.
+ * `onManagerSupported` runs once the manager version passed the check, before
+ * the user query: the first point where code of the signed-in app may load.
  */
 export async function connectViaGQL(
   client: any,
@@ -271,6 +303,7 @@ export async function connectViaGQL(
   endpoints: string[],
   bootstrap?: LoginBootstrap | null,
   isCancelled?: () => boolean,
+  onManagerSupported?: () => void,
 ): Promise<string[]> {
   // The login cookie is shared with the super admin's other tabs, so an act-as
   // tab must never log it out.
@@ -293,8 +326,19 @@ export async function connectViaGQL(
   try {
     // The manager tells its version only to an authenticated caller; the
     // Relay query needs it to keep version-gated fields.
-    await client.get_manager_version();
+    const managerVersion = await client.get_manager_version();
     if (isCancelled?.()) throw cancel();
+    if (!isSupportedManagerVersion(managerVersion)) {
+      // The app does not open on this manager, so its session ends here.
+      (globalThis as any).backendaiclient = previousClient;
+      if (!isActingAs && client._config.connectionMode === 'SESSION')
+        await client.logout().catch(() => {});
+      throw new UnsupportedManagerVersionError(
+        managerVersion,
+        MIN_SUPPORTED_MANAGER_LINE,
+      );
+    }
+    onManagerSupported?.();
     response = await fetchQuery<loginSessionAuthMyUserQuery>(
       RelayEnvironment,
       myUserQuery,
@@ -493,6 +537,7 @@ export async function tokenLogin(
   cfg: LoginConfigState,
   endpoints: string[],
   extraParams?: Record<string, string | boolean>,
+  onManagerSupported?: () => void,
 ): Promise<string[]> {
   const sanitizedExtraParams = extraParams
     ? Object.fromEntries(
@@ -523,7 +568,14 @@ export async function tokenLogin(
       result,
     );
   }
-  return connectViaGQL(client, cfg, endpoints);
+  return connectViaGQL(
+    client,
+    cfg,
+    endpoints,
+    undefined,
+    undefined,
+    onManagerSupported,
+  );
 }
 
 /**

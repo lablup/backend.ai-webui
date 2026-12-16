@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { MyDeploymentSelectQuery } from '../../__generated__/MyDeploymentSelectQuery.graphql';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import DeploymentSelect, {
   type DeploymentListSelectProps,
 } from './DeploymentSelect';
@@ -22,7 +21,6 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
   ...props
 }) => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
   const [open, setOpen] = useState(false);
   const deferredOpen = useDeferredValue(open);
   const [searchStr, setSearchStr] = useState<string>('');
@@ -35,19 +33,16 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
       : undefined),
     ...(projectId ? { projectId: { equals: projectId } } : undefined),
   };
-  // A RUNNING, traffic-active replica on manager 26.8.0+, not terminated before.
-  const filter: MyDeploymentSelectQuery['variables']['filter'] =
-    baiClient.isManagerVersionCompatibleWith('26.8.0')
-      ? {
-          ...sharedFilter,
-          replicas: {
-            some: {
-              status: { equals: 'RUNNING' },
-              trafficStatus: { equals: 'ACTIVE' },
-            },
-          },
-        }
-      : { ...sharedFilter, status: { notIn: ['STOPPING', 'STOPPED'] } };
+  // A RUNNING, traffic-active replica.
+  const filter: MyDeploymentSelectQuery['variables']['filter'] = {
+    ...sharedFilter,
+    replicas: {
+      some: {
+        status: { equals: 'RUNNING' },
+        trafficStatus: { equals: 'ACTIVE' },
+      },
+    },
+  };
 
   const {
     paginationData,

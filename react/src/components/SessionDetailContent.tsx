@@ -33,7 +33,6 @@ import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
 import SessionSchedulingHistoryModal from './SessionSchedulingHistoryModal';
 import SessionUsageMonitor from './SessionUsageMonitor';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
@@ -670,15 +669,9 @@ const SessionDetailContent: React.FC<{
             language="shell"
             content={session.startup_command || ''}
             title={t('session.StartupCommand')}
-            footer={
-              <Button
-                variant="primary"
-                label={t('button.Close')}
-                onClick={() => {
-                  toggleOpenCodeHighlighterModal();
-                }}
-              />
-            }
+            okText={t('button.Close')}
+            onOk={toggleOpenCodeHighlighterModal}
+            footer={(_originNode, { OkBtn }) => <OkBtn />}
             onCancel={toggleOpenCodeHighlighterModal}
           />
         </Suspense>
