@@ -4,9 +4,10 @@
  *
  * Each package's `eslint-suppressions.json` may only shrink: for a rule the
  * base baseline already holds, the rule's total count must not grow. A rule
- * the base holds nothing for is being introduced and may add entries. An
- * entry whose file no longer exists fails too: ESLint never lints that file,
- * so only `lint:prune` removes it.
+ * the base holds nothing for is being introduced, which the same change must
+ * back with an edit to the package's ESLint config. A shared `no-restricted-*`
+ * rule never gets a baseline, and an entry whose file no longer exists fails:
+ * ESLint never lints that file, so only `lint:prune` removes it.
  *
  *   node scripts/check-eslint-suppressions.mjs [--base <ref>]
  *
@@ -24,6 +25,15 @@ export const PACKAGES = ["react", "packages/backend.ai-ui"];
 
 export const BASELINE_FILE = "eslint-suppressions.json";
 
+/** Files whose change can turn a rule on for a package. */
+export const CONFIG_PATHS = (pkg) => [
+  `${pkg}/eslint.config.js`,
+  "packages/eslint-config-bai",
+];
+
+/** Core rules that carry several unrelated restrictions under one id. */
+const SHARED_RULE = /^no-restricted-/;
+
 /** @returns {string[]} the shape errors of a parsed baseline. */
 export function validateBaseline(baseline) {
   if (
@@ -40,6 +50,11 @@ export function validateBaseline(baseline) {
       continue;
     }
     for (const [rule, entry] of Object.entries(rules)) {
+      if (SHARED_RULE.test(rule)) {
+        errors.push(
+          `${file} ${rule}: a shared rule cannot have a baseline; give the restriction its own rule id`,
+        );
+      }
       const count = entry?.count;
       if (!Number.isInteger(count) || count < 1) {
         errors.push(`${file} ${rule}: count must be a positive integer`);
@@ -66,9 +81,10 @@ export function totalsByRule(baseline) {
  * @param {object} base the base branch's baseline (`{}` when it had none)
  * @param {object} head the baseline being checked
  * @param {(file: string) => boolean} fileExists whether a baseline key's file exists
+ * @param {boolean} [configChanged] whether the change edits the package's ESLint config
  * @returns {{ errors: string[], grown: string[], introduced: string[], shrunk: string[] }}
  */
-export function compareBaselines(base, head, fileExists) {
+export function compareBaselines(base, head, fileExists, configChanged = true) {
   const errors = validateBaseline(head);
   if (errors.length) return { errors, grown: [], introduced: [], shrunk: [] };
 
@@ -91,6 +107,13 @@ export function compareBaselines(base, head, fileExists) {
   for (const [rule, before] of baseTotals) {
     const total = headTotals.get(rule) ?? 0;
     if (total < before) shrunk.push(`${rule}: ${before} -> ${total}`);
+  }
+  if (introduced.length && !configChanged) {
+    for (const line of introduced) {
+      errors.push(
+        `introduces ${line} without changing the package's ESLint config; fix the violation instead`,
+      );
+    }
   }
   return { errors, grown, introduced, shrunk };
 }
@@ -115,6 +138,18 @@ function readBaseBaseline(ref, path) {
     if (error instanceof Error && error.message.includes("not valid JSON"))
       throw error;
     return {};
+  }
+}
+
+function configChangedSince(ref, pkg) {
+  try {
+    execFileSync("git", ["diff", "--quiet", ref, "--", ...CONFIG_PATHS(pkg)], {
+      cwd: REPO_ROOT,
+      stdio: "ignore",
+    });
+    return false;
+  } catch {
+    return true;
   }
 }
 
@@ -146,8 +181,11 @@ function main(argv) {
       ? readJson(readFileSync(absolute, "utf8"), path)
       : {};
     const baseBaseline = base ? readBaseBaseline(base, path) : head;
-    const result = compareBaselines(baseBaseline, head, (file) =>
-      existsSync(join(REPO_ROOT, pkg, file)),
+    const result = compareBaselines(
+      baseBaseline,
+      head,
+      (file) => existsSync(join(REPO_ROOT, pkg, file)),
+      base ? configChangedSince(base, pkg) : true,
     );
 
     for (const line of result.introduced)

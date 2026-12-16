@@ -54,7 +54,7 @@
     "test:visual:docker": "scripts/visual-test.sh",
     "storybook": "portless run --force -- sh -c 'storybook dev -p $PORT'",
     "build-storybook": "storybook build",
-    "lint": "eslint ./src ./.storybook ./test ./vitest.visual.config.ts --ignore-pattern '**.graphql.**' --max-warnings=0 --no-warn-ignored --concurrency auto",
+    "lint": "eslint ./src ./.storybook ./test ./vitest.visual.config.ts --ignore-pattern '**.graphql.**' --max-warnings=0 --no-warn-ignored --concurrency auto --pass-on-unpruned-suppressions",
     "lint:ci": "eslint ./src ./.storybook ./test ./vitest.visual.config.ts --ignore-pattern '**.graphql.**' --max-warnings=0 --no-warn-ignored --concurrency auto --cache --cache-strategy content --cache-location .eslintcache",
     "lint:files": "eslint --ignore-pattern '**.graphql.**' --max-warnings=0 --no-warn-ignored --concurrency auto --cache --cache-strategy content --cache-location .eslintcache",
     "lint:suppress": "eslint ./src ./.storybook ./test ./vitest.visual.config.ts --ignore-pattern '**.graphql.**' --no-warn-ignored --concurrency auto --suppress-rule",

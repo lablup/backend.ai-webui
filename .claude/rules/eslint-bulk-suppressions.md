@@ -32,9 +32,10 @@ over time.
    violation instead of suppressing it. `scripts/check-eslint-suppressions.mjs`
    fails `verify.sh` and CI when a rule's total count grows.
 3. **Prune after fixing.** When a linted file has fewer violations than its
-   entry, lint exits 2 ("There are suppressions left that do not occur
-   anymore"), even if the run also found new violations, and lint-staged stops
-   the commit. Run:
+   entry, `lint:ci` and `lint:files` exit 2 ("There are suppressions left that
+   do not occur anymore"), even if the run also found new violations. The
+   `lint` script that lint-staged runs lets the commit through, so prune before
+   you push. Run:
 
    ```bash
    pnpm --prefix react run lint:prune
@@ -51,12 +52,23 @@ over time.
    fails on the grown total.
 6. **Do not edit the file by hand.** `lint:suppress` and `lint:prune` write
    it.
-7. **Do not add an `eslint-disable` comment** to get past a rule that has a
-   baseline.
-8. **A rule in `packages/eslint-config-bai` reaches every package that extends
-   it.** Only `react/` and `packages/backend.ai-ui/` have a baseline; fix the
-   violations in the other packages in the same PR, or wire the rule only into
-   the react and BUI configs.
+7. **A restriction with a baseline has its own rule id.** ESLint counts per
+   rule id, and `no-restricted-syntax` / `no-restricted-imports` carry many
+   unrelated restrictions, so a count on them would hide violations of the
+   others. The gate rejects entries for any `no-restricted-*` rule; give the
+   restriction its own rule (for example a custom rule in
+   `packages/eslint-config-bai`).
+8. **Change the config in the same PR.** The gate fails a newly introduced
+   rule unless the PR also changes `<package>/eslint.config.js` or
+   `packages/eslint-config-bai/`.
+9. **A stale count on `main` blocks every PR's `lint:ci`.** Run `lint:prune` on
+   `main` and land the result.
+10. **Do not add an `eslint-disable` comment** to get past a rule that has a
+    baseline.
+11. **A rule in `packages/eslint-config-bai` reaches every package that extends
+    it.** Only `react/` and `packages/backend.ai-ui/` have a baseline; fix the
+    violations in the other packages in the same PR, or wire the rule only into
+    the react and BUI configs.
 
 ## Verification
 

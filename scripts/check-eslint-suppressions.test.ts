@@ -42,6 +42,14 @@ describe("compareBaselines", () => {
     expect(result.introduced).toEqual(["rule-new: 3"]);
   });
 
+  it("fails an introduced rule when the ESLint config did not change", () => {
+    const head = { "src/a.tsx": { "rule-new": entry(1) } };
+    const result = compareBaselines({}, head, always, false);
+    expect(result.errors).toEqual([
+      "introduces rule-new: 1 without changing the package's ESLint config; fix the violation instead",
+    ]);
+  });
+
   it("fails on an entry whose file no longer exists", () => {
     const head = { "src/gone.tsx": { "rule-a": entry(1) } };
     const result = compareBaselines(
@@ -58,6 +66,14 @@ describe("compareBaselines", () => {
 describe("validateBaseline", () => {
   it("accepts an empty baseline", () => {
     expect(validateBaseline({})).toEqual([]);
+  });
+
+  it("rejects a baseline for a shared no-restricted-* rule", () => {
+    expect(
+      validateBaseline({ "src/a.tsx": { "no-restricted-syntax": entry(1) } }),
+    ).toEqual([
+      "src/a.tsx no-restricted-syntax: a shared rule cannot have a baseline; give the restriction its own rule id",
+    ]);
   });
 
   it("rejects a count that is not a positive integer", () => {
