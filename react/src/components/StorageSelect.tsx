@@ -13,7 +13,7 @@ import {
   StorageUsageBadge,
   BAITextHighlighter,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map, minBy } from 'lodash-es';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -83,8 +83,8 @@ const StorageSelect: React.FC<Props> = ({
     if (!autoSelectType || !vhostInfo) return; // Return early if vhostInfo is null
     let nextHost = vhostInfo?.default ?? vhostInfo?.allowed[0] ?? '';
     if (autoSelectType === 'usage') {
-      const lowestUsageHost = _.minBy(
-        _.map(vhostInfo?.allowed, (host) => ({
+      const lowestUsageHost = minBy(
+        map(vhostInfo?.allowed, (host) => ({
           host,
           volume_info: vhostInfo?.volume_info?.[host],
         })),
@@ -122,7 +122,7 @@ const StorageSelect: React.FC<Props> = ({
       }
       // BAISelect renders the rich option node on the trigger only for 'children'.
       optionLabelProp={showUsageStatus ? 'children' : 'value'}
-      options={_.map(vhostInfo?.allowed, (host) => {
+      options={map(vhostInfo?.allowed, (host) => {
         const usagePercent = vhostInfo?.volume_info?.[host]?.usage?.percentage;
         const usageLabel =
           usagePercent === undefined

@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useVirtualFolderNodePathV2Fragment$key } from '../__generated__/useVirtualFolderNodePathV2Fragment.graphql';
-import * as _ from 'lodash-es';
+import { split } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export const useVirtualFolderPathV2 = (
@@ -26,7 +26,7 @@ export const useVirtualFolderPathV2 = (
   // to avoid `_.split(undefined, ':')`; default both destructured values to
   // empty strings so downstream string operations (`.replaceAll`, etc.) never
   // receive `undefined` when the source is missing a `:` delimiter.
-  const [quotaScopeType = '', quotaScopeIdWithoutType = ''] = _.split(
+  const [quotaScopeType = '', quotaScopeIdWithoutType = ''] = split(
     vfolderNode?.metadata?.quotaScopeId ?? '',
     ':',
   );

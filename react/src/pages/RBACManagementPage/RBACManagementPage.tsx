@@ -48,7 +48,7 @@ import {
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import { Trash2, BanIcon, PlusIcon, UndoIcon } from 'lucide-react';
 import {
   parseAsJson,
@@ -417,7 +417,7 @@ const RoleListTab: React.FC = () => {
           pending={deferredQueryVariables !== queryVariables}
           viewParams={{
             status: queryParams.status,
-            filter: _.isEmpty(queryParams.filter)
+            filter: isEmpty(queryParams.filter)
               ? null
               : JSON.stringify(queryParams.filter),
             order: queryParams.order,

@@ -55,7 +55,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { filter, includes, isNumber, map } from 'lodash-es';
 import { RotateCcwIcon, Trash2Icon, TrashIcon } from 'lucide-react';
 import {
   parseAsJson,
@@ -292,7 +292,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     );
 
   const vfolderNodes = filterOutNullAndUndefined(
-    _.map(scopedVFoldersV2?.edges, 'node'),
+    map(scopedVFoldersV2?.edges, 'node'),
   );
 
   return (
@@ -400,7 +400,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                     type: 'enum',
                     strictSelection: true,
                     defaultOperator: 'equals',
-                    options: _.map([...VFOLDER_STATUSES_V2], (status) => ({
+                    options: map([...VFOLDER_STATUSES_V2], (status) => ({
                       label: status,
                       value: status,
                     })),
@@ -549,14 +549,14 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                     setSelectedFolderList,
                   );
                 },
-                selectedRowKeys: _.map(selectedFolderList, (i) => i.id),
+                selectedRowKeys: map(selectedFolderList, (i) => i.id),
               }}
               pagination={{
                 pageSize: tablePaginationOption.pageSize,
                 current: tablePaginationOption.current,
                 total: scopedVFoldersV2?.count ?? 0,
                 onChange(current, pageSize) {
-                  if (_.isNumber(current) && _.isNumber(pageSize)) {
+                  if (isNumber(current) && isNumber(pageSize)) {
                     setTablePaginationOption({ current, pageSize });
                   }
                 },
@@ -576,7 +576,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
               }}
               onRemoveRow={(removedId) => {
                 setSelectedFolderList((prevSelected) =>
-                  _.filter(prevSelected, (folder) => folder.id !== removedId),
+                  filter(prevSelected, (folder) => folder.id !== removedId),
                 );
                 updateFetchKey();
               }}
@@ -614,7 +614,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
           // Keep only the failed folders selected so the next delete retries them.
           if (failedIds) {
             setSelectedFolderList((prev) =>
-              _.filter(prev, (folder) => _.includes(failedIds, folder.id)),
+              filter(prev, (folder) => includes(failedIds, folder.id)),
             );
           }
           toggleDeleteModal();

@@ -12,7 +12,7 @@ import {
 } from '../../helper/webuiSettings';
 import type { DiagnosticResult } from '../../types/diagnostics';
 import { hasUrlCredentials, isPlaceholder, isValidUrl } from './configRules';
-import * as _ from 'lodash-es';
+import { isEqual, isPlainObject, without } from 'lodash-es';
 
 // Rules over the effective System Settings values (ADR 0028). A setting that
 // still holds its code default was never set: Apply saves only what differs.
@@ -35,7 +35,7 @@ export const changedSettingKeys = (
       value !== null &&
       value !== '' &&
       !(Array.isArray(value) && value.length === 0) &&
-      !_.isEqual(value, settingValue(defaults, key))
+      !isEqual(value, settingValue(defaults, key))
     );
   });
 
@@ -144,7 +144,7 @@ export function checkSettingMenuKeys(
     const value = settingValue(state, key);
     // `useWebUIMenuItems` drops `system-settings` from both lists, so it hides nothing.
     const entries = Array.isArray(value)
-      ? _.without(value as string[], 'system-settings')
+      ? without(value as string[], 'system-settings')
       : [];
     if (entries.length === 0) return [];
     const invalid = entries.filter((entry) => !validMenuKeys.includes(entry));
@@ -243,7 +243,7 @@ export function findIgnoredConfigTomlKeys(
 ): IgnoredConfigTomlKey[] {
   const found: IgnoredConfigTomlKey[] = [];
   for (const [section, sectionValue] of Object.entries(rawConfig)) {
-    if (!_.isPlainObject(sectionValue)) continue;
+    if (!isPlainObject(sectionValue)) continue;
     const fileOnly = FILE_ONLY_CONFIG_KEYS[section] ?? [];
     for (const [key, raw] of Object.entries(
       sectionValue as Record<string, unknown>,

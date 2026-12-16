@@ -18,7 +18,7 @@ import {
   BAIText,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -147,7 +147,7 @@ const SessionStatusDetailModal: React.FC<SessionStatusDetailModalProps> = ({
             )}
             <MetadataListItem label={t('session.PredicateChecks')}>
               <BAIFlex direction="column" gap="md" align="stretch">
-                {_.map(statusData.scheduler?.failed_predicates, (p) => {
+                {map(statusData.scheduler?.failed_predicates, (p) => {
                   return (
                     <BAIFlex gap="xs" align="start" key={p.name}>
                       <CircleX
@@ -167,7 +167,7 @@ const SessionStatusDetailModal: React.FC<SessionStatusDetailModalProps> = ({
                     </BAIFlex>
                   );
                 })}
-                {_.map(statusData.scheduler?.passed_predicates, (p) => {
+                {map(statusData.scheduler?.passed_predicates, (p) => {
                   return (
                     <BAIFlex gap="xs" align="start" key={p.name}>
                       <CircleCheck
@@ -192,7 +192,7 @@ const SessionStatusDetailModal: React.FC<SessionStatusDetailModalProps> = ({
           </>
         ) : null}
         {statusData?.error
-          ? _.map(statusData?.error?.collection ?? statusData, (collection) => {
+          ? map(statusData?.error?.collection ?? statusData, (collection) => {
               return (
                 <Fragment key={collection.name}>
                   {(userRole === 'superadmin' || !loginConfig.hideAgents) &&

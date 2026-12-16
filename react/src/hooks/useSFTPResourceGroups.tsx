@@ -9,7 +9,14 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from '@tanstack/react-query';
-import * as _ from 'lodash-es';
+import {
+  difference,
+  intersection,
+  keys,
+  mapValues,
+  pickBy,
+  union,
+} from 'lodash-es';
 
 type BaiSignedRequest = ReturnType<typeof useBaiSignedRequestWithPromise>;
 
@@ -52,7 +59,7 @@ const getProxyResourceGroups = async (
     url: '/config/get',
     body: { key: PROXIES_ETCD_PREFIX, prefix: true },
   });
-  return _.mapValues(res?.result ?? {}, (proxyConfig) =>
+  return mapValues(res?.result ?? {}, (proxyConfig) =>
     parseGroups(proxyConfig?.sftp_scaling_groups),
   );
 };
@@ -81,10 +88,10 @@ export const proxiesServingGroups = (
   proxyResourceGroups: Record<string, string[]> | undefined,
   groupNames: string[],
 ): string[] =>
-  _.keys(
-    _.pickBy(
+  keys(
+    pickBy(
       proxyResourceGroups ?? {},
-      (groups) => _.intersection(groups, groupNames).length > 0,
+      (groups) => intersection(groups, groupNames).length > 0,
     ),
   );
 
@@ -98,8 +105,8 @@ export const computeProxyDelta = (
   initialProxies: string[],
   targetProxies: string[],
 ) => ({
-  added: _.difference(targetProxies, initialProxies),
-  removed: _.difference(initialProxies, targetProxies),
+  added: difference(targetProxies, initialProxies),
+  removed: difference(initialProxies, targetProxies),
 });
 
 /**
@@ -161,11 +168,11 @@ export const useSFTPResourceGroups = () => {
     const results = await Promise.allSettled([
       ...addedProxies.map(async (proxy) => {
         const existing = await getGroupsForProxy(proxy);
-        await setGroupsForProxy(proxy, _.union(existing, groupNames));
+        await setGroupsForProxy(proxy, union(existing, groupNames));
       }),
       ...removedProxies.map(async (proxy) => {
         const existing = await getGroupsForProxy(proxy);
-        await setGroupsForProxy(proxy, _.difference(existing, groupNames));
+        await setGroupsForProxy(proxy, difference(existing, groupNames));
       }),
     ]);
     queryClient.invalidateQueries({

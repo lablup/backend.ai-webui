@@ -58,7 +58,17 @@ import {
   useToggle,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  isEmpty,
+  keys,
+  mapValues,
+  min,
+  omit,
+  omitBy,
+  toNumber,
+  union,
+  values,
+} from 'lodash-es';
 import { History, Info, CircleHelp, TriangleAlert } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +95,7 @@ const buildResourceWithUnifiedSlot = (
   const slots = JSON.parse(requestedSlots || '{}');
   const unifiedSlotName = getUnifiedSlotNameFromTag(tag);
   return unifiedSlotName
-    ? { ..._.omit(slots, unifiedSlotName), acceleratorType: unifiedSlotName }
+    ? { ...omit(slots, unifiedSlotName), acceleratorType: unifiedSlotName }
     : slots;
 };
 
@@ -93,8 +103,8 @@ const buildResourceWithUnifiedSlot = (
 // slots so that requested vs. allocated slots compare equal when they only
 // differ by absent/zero entries.
 const parseSlotsToNumbers = (slots?: string | null) =>
-  _.omitBy(
-    _.mapValues(JSON.parse(slots || '{}'), (value) => _.toNumber(value)),
+  omitBy(
+    mapValues(JSON.parse(slots || '{}'), (value) => toNumber(value)),
     (value) => value === 0,
   );
 
@@ -263,8 +273,8 @@ const SessionDetailContent: React.FC<{
     (internalLoadedSession as SessionDetailContentFragment$key) || sessionFrgmt,
   );
 
-  const imminentExpirationTime = _.min(
-    _.values(
+  const imminentExpirationTime = min(
+    values(
       useMemoizedJSONParse<IdleChecks>(session?.idle_checks, {
         fallbackValue: {},
       }),
@@ -289,7 +299,7 @@ const SessionDetailContent: React.FC<{
     session?.occupied_slots,
     session?.tag,
   );
-  const hasOccupiedSlots = !_.isEmpty(
+  const hasOccupiedSlots = !isEmpty(
     parseSlotsToNumbers(session?.occupied_slots),
   );
   // The unified-memory accelerator slot is auto-allocated and rendered as a
@@ -297,11 +307,11 @@ const SessionDetailContent: React.FC<{
   // `buildResourceWithUnifiedSlot`), so exclude it from the comparison to match
   // what is actually displayed.
   const unifiedSlotName = getUnifiedSlotNameFromTag(session?.tag) ?? '';
-  const requestedSlotNumbers = _.omit(
+  const requestedSlotNumbers = omit(
     parseSlotsToNumbers(session?.requested_slots),
     unifiedSlotName,
   ) as Record<string, number>;
-  const occupiedSlotNumbers = _.omit(
+  const occupiedSlotNumbers = omit(
     parseSlotsToNumbers(session?.occupied_slots),
     unifiedSlotName,
   ) as Record<string, number>;
@@ -326,7 +336,7 @@ const SessionDetailContent: React.FC<{
   // rendering (which fires on any difference) is computed inside
   // `ResourceNumbersOfSession` itself.
   const slotTypesAllocatedLessThanRequested = hasOccupiedSlots
-    ? _.union(_.keys(requestedSlotNumbers), _.keys(occupiedSlotNumbers)).filter(
+    ? union(keys(requestedSlotNumbers), keys(occupiedSlotNumbers)).filter(
         (slotType) =>
           toDisplayedNumber(slotType, occupiedSlotNumbers[slotType] ?? 0) <
           toDisplayedNumber(slotType, requestedSlotNumbers[slotType] ?? 0),

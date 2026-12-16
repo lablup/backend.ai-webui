@@ -34,7 +34,7 @@ import {
   type BAIColumnsType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { compact, isEmpty, isEqual, map } from 'lodash-es';
 import { PlusIcon, Trash2 } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -194,11 +194,11 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     },
   );
   const isPendingRefetch =
-    !_.isEqual(deferredQueryVariables, queryVariables) ||
+    !isEqual(deferredQueryVariables, queryVariables) ||
     deferredFetchKey !== fetchKey;
 
-  const assignments = _.compact(
-    _.map(adminRoleAssignments?.edges, (edge) =>
+  const assignments = compact(
+    map(adminRoleAssignments?.edges, (edge) =>
       edge?.node
         ? {
             userId: edge.node.userId,
@@ -429,10 +429,10 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
           })
             .then(({ partialBulkRevokeRoles: { revoked, failed } }) => {
               setRevokingTargets(null);
-              if (!_.isEmpty(revoked)) {
+              if (!isEmpty(revoked)) {
                 handleRefresh();
               }
-              if (_.isEmpty(failed)) {
+              if (isEmpty(failed)) {
                 message.success(t('rbac.UserRevoked'));
                 setSelectedRowKeys([]);
                 return;
@@ -464,7 +464,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         onCancel={() => setRevokingTargets(null)}
       />
       <BAIBulkErrorModal<FailedRevocation>
-        open={!_.isEmpty(failedRevocations)}
+        open={!isEmpty(failedRevocations)}
         alertDescription={t('rbac.BulkRevokePartialFailure', {
           count: failedRevocations.length,
         })}

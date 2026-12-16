@@ -2,7 +2,7 @@ import type { ProjectResourceGroupWarningIconFragment$key } from '../../../../__
 import type { ProjectResourceGroupWarningIconQuery } from '../../../../__generated__/ProjectResourceGroupWarningIconQuery.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIIconWithTooltip } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes } from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -53,8 +53,8 @@ const ProjectResourceGroupWarningIcon: React.FC<
 
   if (
     !resourceGroupName ||
-    _.includes(projectScalingGroups, resourceGroupName) ||
-    _.includes(domainScalingGroups, resourceGroupName)
+    includes(projectScalingGroups, resourceGroupName) ||
+    includes(domainScalingGroups, resourceGroupName)
   ) {
     return null;
   }

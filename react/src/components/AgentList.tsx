@@ -34,7 +34,7 @@ import {
   mergeFilterValues,
   useControllableValue,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find, isNumber, map, split } from 'lodash-es';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { useState, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -172,7 +172,7 @@ const AgentList: React.FC<AgentListProps> = ({
         dgx: 'local',
         local: 'local',
       };
-      const regionData = _.split(value, '/');
+      const regionData = split(value, '/');
       const platform = regionData?.[0];
       const location = regionData?.length > 1 ? regionData[1] : '';
       const icon = platformIcon[platform] ?? 'local';
@@ -346,14 +346,14 @@ const AgentList: React.FC<AgentListProps> = ({
           showAgentNetworkStats ? undefined : AGENT_NETWORK_STAT_KEYS
         }
         onClickAgentName={(agent) => {
-          const targetAgent = _.find(
+          const targetAgent = find(
             agent_nodes?.edges,
             (e) => e?.node?.id === agent.id,
           )?.node;
           setCurrentAgentInfo(targetAgent || null);
         }}
         customizeColumns={(baseColumns) =>
-          _.map(baseColumns, (column) =>
+          map(baseColumns, (column) =>
             column.key === 'region' ? regionColumn : column,
           )
         }
@@ -362,7 +362,7 @@ const AgentList: React.FC<AgentListProps> = ({
           total: agent_nodes?.count || 0,
           current: tablePaginationOption.current,
           onChange: (current, pageSize) => {
-            if (_.isNumber(current) && _.isNumber(pageSize)) {
+            if (isNumber(current) && isNumber(pageSize)) {
               setTablePaginationOption({
                 current,
                 pageSize,

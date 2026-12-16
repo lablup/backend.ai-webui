@@ -31,7 +31,7 @@ import {
   useSessionStorageState,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import { useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMatches } from 'react-router-dom';
@@ -73,8 +73,8 @@ const WebUIHeaderProjectSelect: React.FC = () => {
   // this can never disagree with what the selector renders.
   const activeProjectName = useActiveProjectName();
   const { accessibleProjects, personalProject } = useAccessibleProjects();
-  const accessibleProjectNames = _.compact([
-    ..._.map(accessibleProjects, (project) => project?.name),
+  const accessibleProjectNames = compact([
+    ...map(accessibleProjects, (project) => project?.name),
     personalProject?.name,
   ]);
   // A router-owned 404 outside any project context (e.g. an invalid scope

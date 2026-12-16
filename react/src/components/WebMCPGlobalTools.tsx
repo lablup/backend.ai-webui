@@ -39,7 +39,7 @@ import {
   type WebMCPTool,
 } from 'backend.ai-ui';
 import { useStore } from 'jotai';
-import * as _ from 'lodash-es';
+import { uniqBy } from 'lodash-es';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -245,7 +245,7 @@ const WebMCPGlobalToolsRegistrar: React.FC = () => {
   const projectAdminPages = groupedProjectAdminMenu.flatMap((item) =>
     item && 'children' in item ? item.children : [item],
   );
-  const pages: Array<NavigablePage> = _.uniqBy(
+  const pages: Array<NavigablePage> = uniqBy(
     [...generalMenu, ...adminMenu, ...projectAdminPages],
     'key',
   )

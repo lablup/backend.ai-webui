@@ -35,7 +35,7 @@ import {
   availableUserV2SorterValues,
   type BAICardTabItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes, isEmpty, omit } from 'lodash-es';
 import {
   parseAsJson,
   parseAsString,
@@ -131,7 +131,7 @@ const AdminUsersPage: React.FC = () => {
   // What the URL currently describes — both the snapshot `useKeyedSnapshot`
   // stores for the active tab and what a browser navigation reloads from.
   const currentSnapshot: TabSnapshot = {
-    queryParams: _.omit(queryParams, 'tab'),
+    queryParams: omit(queryParams, 'tab'),
     tablePaginationOption,
   };
 
@@ -147,12 +147,12 @@ const AdminUsersPage: React.FC = () => {
           params.filter,
         )
       : null;
-    const order = _.includes(availableUserV2SorterValues, params.order)
+    const order = includes(availableUserV2SorterValues, params.order)
       ? params.order
       : null;
     return withCurrentDomain({
       filter: {
-        ..._.omit(filter ?? {}, ['status', 'domainName']),
+        ...omit(filter ?? {}, ['status', 'domainName']),
         status:
           params.status === 'ACTIVE'
             ? { equals: 'ACTIVE' }
@@ -192,10 +192,10 @@ const AdminUsersPage: React.FC = () => {
     };
     if (tab === 'users') {
       const v = variables as UsersVariables;
-      const restFilter = _.omit(v.filter ?? {}, ['status', 'domainName']);
+      const restFilter = omit(v.filter ?? {}, ['status', 'domainName']);
       return {
         queryParams: {
-          filter: _.isEmpty(restFilter) ? null : JSON.stringify(restFilter),
+          filter: isEmpty(restFilter) ? null : JSON.stringify(restFilter),
           order: convertFirstOrderByToString(v.orderBy),
           status: v.filter?.status?.equals === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE',
           activeType: 'active',

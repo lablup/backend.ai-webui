@@ -16,7 +16,13 @@ import {
   filterOutNullAndUndefined,
   BAINumberInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  chunk as lodashChunk,
+  groupBy,
+  isEmpty,
+  isUndefined,
+  map,
+} from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -99,30 +105,33 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
       ?.validateFields()
       .then(async (values) => {
         // `undefined` means "Keep as is" in bulk mode — nothing to commit.
-        if (filteredSessions.length === 0 || _.isUndefined(values.priority)) {
+        if (filteredSessions.length === 0 || isUndefined(values.priority)) {
           onRequestClose();
           return;
         }
         // TODO(needs-backend): replace this per-session loop with a single
         // bulk mutation once the core supports one.
         const results: PromiseSettledResult<void>[] = [];
-        for (const chunk of _.chunk(filteredSessions, MUTATION_CONCURRENCY)) {
+        for (const chunk of lodashChunk(
+          filteredSessions,
+          MUTATION_CONCURRENCY,
+        )) {
           results.push(
             ...(await Promise.allSettled(
               chunk.map((session) => commitOne(session.id, values.priority)),
             )),
           );
         }
-        const { fulfilled, rejected } = _.groupBy(
+        const { fulfilled, rejected } = groupBy(
           results,
           (result) => result.status,
         );
-        if (!_.isEmpty(rejected)) {
+        if (!isEmpty(rejected)) {
           message.error(t('session.FailToUpdatePriority'));
           // Keep the modal open so the user can retry the failed sessions.
           return;
         }
-        if (!_.isEmpty(fulfilled)) {
+        if (!isEmpty(fulfilled)) {
           message.success(t('session.PrioritySuccessfullyUpdated'));
         }
         onRequestClose(true);
@@ -159,7 +168,7 @@ const EditSessionPriorityModal: React.FC<EditSessionPriorityModalProps> = ({
           <Form.Item label={t('session.SessionName')} required>
             {isBulkEdit ? (
               <BAITokenList
-                items={_.map(
+                items={map(
                   filteredSessions,
                   (session) => session.name || session.id,
                 )}

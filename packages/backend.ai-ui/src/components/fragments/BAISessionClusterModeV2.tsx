@@ -2,7 +2,7 @@ import { BAISessionClusterModeV2Fragment$key } from '../../__generated__/BAISess
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
-import * as _ from 'lodash-es';
+import { isNil, startsWith } from 'lodash-es';
 import React from 'react';
 import { useFragment, graphql } from 'react-relay';
 
@@ -38,11 +38,11 @@ const BAISessionClusterModeV2: React.FC<BAISessionClusterModeV2Props> = ({
 
   const clusterMode = metadata?.clusterMode;
   const clusterSize = metadata?.clusterSize;
-  const canShowSize = showSize && !_.isNil(clusterSize);
+  const canShowSize = showSize && !isNil(clusterSize);
 
-  const modeTitle = _.startsWith(clusterMode?.toUpperCase() || '', 'SINGLE')
+  const modeTitle = startsWith(clusterMode?.toUpperCase() || '', 'SINGLE')
     ? t('comp:BAISessionClusterMode.SingleNodeShort')
-    : _.startsWith(clusterMode?.toUpperCase() || '', 'MULTI')
+    : startsWith(clusterMode?.toUpperCase() || '', 'MULTI')
       ? t('comp:BAISessionClusterMode.MultiNodeShort')
       : '-';
 

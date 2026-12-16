@@ -36,7 +36,7 @@ import {
   BAISelect,
   BAISwitch,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { forEach, replace, toLower } from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -81,7 +81,7 @@ interface ResourceGroupDefaultSessionOptionsModalProps extends Omit<
 
 // The manager answers `SINGLE_NODE` or `single-node` depending on the path.
 const normalizeClusterMode = (value?: string | null) =>
-  _.replace(_.toLower(value ?? 'single-node'), '_', '-');
+  replace(toLower(value ?? 'single-node'), '_', '-');
 
 const ResourceGroupDefaultSessionOptionsModal: React.FC<
   ResourceGroupDefaultSessionOptionsModalProps
@@ -213,7 +213,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
           },
           onCompleted: (_data, errors) => {
             if (errors && errors.length > 0) {
-              _.forEach(errors, (error) => message.error(error.message));
+              forEach(errors, (error) => message.error(error.message));
               return;
             }
             message.success(t('resourceGroup.DefaultOptionsSaved'));

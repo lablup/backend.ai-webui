@@ -37,7 +37,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { castArray, compact, find, map } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -98,7 +98,7 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedIds = _.compact(_.castArray(deferredControllableValue ?? []));
+  const selectedIds = compact(castArray(deferredControllableValue ?? []));
 
   /**
    * The selected-id -> label resolution query. Mandatory on Astryx (the
@@ -210,8 +210,8 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
     node: { entityId: string } | null | undefined,
   ): string | undefined => node?.entityId || undefined;
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       const key = keyOfNode(item);
       return key
         ? {
@@ -224,8 +224,8 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedIds, (key) => {
-      const edge = _.find(
+    const labeled: Array<BAILabeledValue> = map(selectedIds, (key) => {
+      const edge = find(
         selectedSessionNodes?.edges,
         (e) => keyOfNode(e?.node) === key,
       );
@@ -256,7 +256,7 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

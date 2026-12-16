@@ -25,7 +25,7 @@ import {
   useFetchKey,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, map, omit } from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
 import { ReactNode, Suspense, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -73,7 +73,7 @@ const MyResource: React.FC<MyResourceProps> = ({
             }),
         ...props.style,
       }}
-      {..._.omit(props, ['style'])}
+      {...omit(props, ['style'])}
     >
       <BAIBoardItemTitle
         title={
@@ -227,8 +227,8 @@ const MyTotalResourceStatisticsContent: React.FC<{
   const project = readSecondary(data.projectResourceAllocationV2).value
     ?.project;
   // The allocation lists every slot the manager knows; keep the offered ones and those in use.
-  const groupSlots = _.compact(
-    _.map(readSecondary(data.scopedResourceGroups).value?.edges, (edge) =>
+  const groupSlots = compact(
+    map(readSecondary(data.scopedResourceGroups).value?.edges, (edge) =>
       offeredSlotsOf(edge?.node?.resourceInfo?.capacity.entries),
     ),
   );

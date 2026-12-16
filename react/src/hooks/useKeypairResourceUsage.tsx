@@ -7,7 +7,7 @@ import { useResourceSlotsDetails } from './backendai';
 import { useCurrentProjectValue } from './useCurrentProject';
 import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
 import { convertToNumber } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map, toString } from 'lodash-es';
 
 export type KeypairResourceUsageRow = {
   key: string;
@@ -23,7 +23,7 @@ const toDisplay = (key: string, raw: string | number | null | undefined) => {
   const n = convertToNumber(raw);
   if (!Number.isFinite(n)) return n;
   if (key === 'mem') {
-    return convertToBinaryUnit(_.toString(raw ?? 0), 'g', 1)?.number ?? 0;
+    return convertToBinaryUnit(toString(raw ?? 0), 'g', 1)?.number ?? 0;
   }
   return n;
 };
@@ -49,7 +49,7 @@ export const useKeypairResourceUsage = (fetchKey: string) => {
     string,
     string | undefined
   >;
-  const rows: KeypairResourceUsageRow[] = _.map(
+  const rows: KeypairResourceUsageRow[] = map(
     resourceSlotsInRG ?? {},
     (slot, key) => {
       const rawLimit =

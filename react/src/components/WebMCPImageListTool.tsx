@@ -11,7 +11,14 @@ import { compareImageVersions, isPrivateImage } from '../helper';
 import { useCurrentDomain, useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useWebMCPTool, webMCPError, type WebMCPTool } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  fromPairs,
+  last,
+  map,
+  uniq,
+  words as lodashWords,
+} from 'lodash-es';
 import React from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
@@ -60,7 +67,7 @@ export const imageFilterOf = ({
   architecture?: string;
 }): ImageV2Filter => {
   // `python:3.11` is the image path and the tag, so `:` separates words too.
-  const words = _.words(keyword ?? '', /[^\s:]+/g);
+  const words = lodashWords(keyword ?? '', /[^\s:]+/g);
   const conditions: Array<ImageV2Filter> = [
     ...(architecture
       ? [
@@ -90,8 +97,8 @@ const tagOf = (canonicalName: string) =>
 
 /** The `ai.backend.service-ports` label (`app:protocol:port,…`) as app names. */
 export const appsOf = (servicePorts: string | undefined) =>
-  _.uniq(
-    _.compact(
+  uniq(
+    compact(
       (servicePorts ?? '')
         .split(',')
         .map((entry) => entry.split(':')[0]?.trim()),
@@ -102,15 +109,15 @@ export const toListedImage = (node: ImageNode): ListedImage => {
   const { canonicalName, namespace, architecture } = node.identity;
   return {
     image: `${canonicalName}@${architecture}`,
-    name: _.last(namespace.split('/')) ?? namespace,
+    name: last(namespace.split('/')) ?? namespace,
     tag: tagOf(canonicalName),
     architecture,
     apps: appsOf(labelValue(node, 'ai.backend.service-ports')),
-    versions: _.fromPairs(
+    versions: fromPairs(
       node.metadata.tags.map((entry) => [entry.key, entry.value]),
     ),
     accelerators: node.requirements.supportedAccelerators,
-    resourceLimits: _.fromPairs(
+    resourceLimits: fromPairs(
       node.requirements.resourceLimits.map(({ key, min, max }) => [
         key,
         { min, max },
@@ -330,7 +337,7 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
       throw new Error('The image list could not be read from the server.');
     }
     return {
-      nodes: _.map(connection?.edges, 'node'),
+      nodes: map(connection?.edges, 'node'),
       count: connection?.count ?? 0,
     };
   };

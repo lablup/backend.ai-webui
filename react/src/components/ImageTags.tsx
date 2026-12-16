@@ -15,7 +15,7 @@ import {
   BAITextHighlighter,
   type BAIImageTagFact,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isUndefined, map } from 'lodash-es';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -50,7 +50,7 @@ export const ImageTagTokens: React.FC<ImageTagTokensProps> = ({
   'use memo';
   return (
     <BAIFlex direction="row" align="center" gap="xxs" wrap="wrap">
-      {_.map(facts, (fact, index) => {
+      {map(facts, (fact, index) => {
         const color = fact.isCustomized ? 'cyan' : 'blue';
         return fact.isDouble ? (
           <BAIDoubleToken
@@ -66,9 +66,9 @@ export const ImageTagTokens: React.FC<ImageTagTokensProps> = ({
             key={`${fact.key}-${index}`}
             color={color}
             label={fact.aliasedTag}
-            isLabelHidden={!_.isUndefined(highlightKeyword)}
+            isLabelHidden={!isUndefined(highlightKeyword)}
             endContent={
-              !_.isUndefined(highlightKeyword) ? (
+              !isUndefined(highlightKeyword) ? (
                 <BAITextHighlighter keyword={highlightKeyword}>
                   {fact.aliasedTag}
                 </BAITextHighlighter>

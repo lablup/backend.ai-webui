@@ -5,7 +5,7 @@ import {
   type DropdownMenuOption,
 } from '@lablup/ui-common/DropdownMenu';
 import { HStack } from '@lablup/ui-common/Stack';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import { EllipsisVerticalIcon } from 'lucide-react';
 import * as React from 'react';
 import { useState } from 'react';
@@ -32,7 +32,7 @@ export const DEFAULT_SCHEDULING_HISTORY_EXPAND_MODE: SchedulingHistoryExpandMode
   'errors-only';
 
 const hasAnySubStep = (record: SchedulingHistoryExpandableRow) =>
-  !_.isEmpty(record.subSteps);
+  !isEmpty(record.subSteps);
 
 const computeExpandedRowKeysForMode = (
   dataSource: ReadonlyArray<SchedulingHistoryExpandableRow>,

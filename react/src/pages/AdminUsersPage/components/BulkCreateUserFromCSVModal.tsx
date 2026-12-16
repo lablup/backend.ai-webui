@@ -68,7 +68,7 @@ import {
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, countBy, fromPairs, isEmpty, keys, map } from 'lodash-es';
 import {
   CircleAlert,
   CircleCheck,
@@ -275,7 +275,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       .toPromise()
       .then((result) => {
         setGroupList(
-          _.compact(result?.groups).flatMap((g) =>
+          compact(result?.groups).flatMap((g) =>
             g.id ? [{ id: g.id, name: g.name ?? g.id }] : [],
           ),
         );
@@ -318,10 +318,10 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   // field names override static ones so export CSV round-trips work in any locale.
   const columnAliases = mergeColumnAliases(dynamicColumnAliases);
 
-  const idToName = _.fromPairs(groupList.map((g) => [g.id, g.name]));
-  const nameToId = _.fromPairs(groupList.map((g) => [g.name, g.id]));
+  const idToName = fromPairs(groupList.map((g) => [g.id, g.name]));
+  const nameToId = fromPairs(groupList.map((g) => [g.name, g.id]));
 
-  const emailCount = _.countBy(rawRows, (r) => r.email.trim().toLowerCase());
+  const emailCount = countBy(rawRows, (r) => r.email.trim().toLowerCase());
 
   const validatedRows: ValidatedRow[] = rawRows.map((raw, index) => {
     const fromDefaults: Record<string, true> = {};
@@ -527,7 +527,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     // subset we support and ignore the rest, so the modal works regardless of
     // how many columns the exported file happens to contain.
     const { headerMap, presentColumns: columnsInFile } = mapUserCSVColumns(
-      _.keys(records[0]),
+      keys(records[0]),
       columnAliases,
     );
 
@@ -638,7 +638,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
           }
           // Surface keypairs first: secret keys are one-time and must be shown
           // regardless of whether some rows failed.
-          const keypairs = _.map(createdList, (created) => created.keypair);
+          const keypairs = map(createdList, (created) => created.keypair);
           if (keypairs.length > 0) {
             setCreatedKeypairs(keypairs);
           }
@@ -783,7 +783,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   const showProject =
     presentColumns.has('project') || globalDefaults.groupIds.length > 0;
 
-  const tableColumns = _.compact([
+  const tableColumns = compact([
     {
       key: 'validity',
       width: 36,
@@ -1384,7 +1384,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
           open={!!createdKeypairs}
           keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
           onRequestClose={() => {
-            const hadFailures = !_.isEmpty(failedUsers);
+            const hadFailures = !isEmpty(failedUsers);
             setCreatedKeypairs(null);
             if (!hadFailures) {
               // Full success — nothing left to review, finish the whole flow.
@@ -1402,7 +1402,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
           the keypair modal above when some rows succeeded. Never shown
           together with the keypair modal (FR-3419). */}
       <BulkCreateUserErrorModal
-        open={!createdKeypairs && !_.isEmpty(failedUsers)}
+        open={!createdKeypairs && !isEmpty(failedUsers)}
         failedUsers={failedUsers}
         createdCount={createdCount}
         onRequestClose={() => setFailedUsers([])}

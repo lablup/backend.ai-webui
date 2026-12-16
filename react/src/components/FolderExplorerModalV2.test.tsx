@@ -8,7 +8,7 @@ import FolderExplorerModalV2 from './FolderExplorerModalV2';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import * as _ from 'lodash-es';
+import { mapValues, without } from 'lodash-es';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
@@ -645,7 +645,7 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
     async (missingBit, disabledActions) => {
       renderModal({
         ownershipProjectId: null,
-        permissionBits: _.without(ALL_CONTENT_BITS, missingBit),
+        permissionBits: without(ALL_CONTENT_BITS, missingBit),
       });
 
       await screen.findByTestId('mock-file-explorer');
@@ -653,7 +653,7 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
       await waitFor(() => {
         const props = latestPermissionProps();
         expect(props).toEqual(
-          _.mapValues(
+          mapValues(
             props,
             (_enabled, action) => !disabledActions.includes(action),
           ),
@@ -674,10 +674,7 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
       renderModal({
         ownershipProjectId: null,
         permissionBits: ALL_CONTENT_BITS,
-        hostPermissions: _.without(
-          ALL_FILE_HOST_PERMISSIONS,
-          missingPermission,
-        ),
+        hostPermissions: without(ALL_FILE_HOST_PERMISSIONS, missingPermission),
       });
 
       await screen.findByTestId('mock-file-explorer');
@@ -685,7 +682,7 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
       await waitFor(() => {
         const props = latestPermissionProps();
         expect(props).toEqual(
-          _.mapValues(
+          mapValues(
             props,
             (_enabled, action) => !disabledActions.includes(action),
           ),

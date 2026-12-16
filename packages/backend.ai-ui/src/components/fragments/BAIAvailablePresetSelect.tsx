@@ -39,7 +39,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { castArray, compact, find, map, toString } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -114,9 +114,9 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
   const deferredControllableValue = useDeferredValue(controllableValue);
 
   // Resolved (typed) UUIDs of currently selected presets, for the `id.in` filter.
-  const selectedIds = _.compact(
-    _.castArray(deferredControllableValue ?? []).map((v) =>
-      v ? convertToUUID(_.toString(v)) : null,
+  const selectedIds = compact(
+    castArray(deferredControllableValue ?? []).map((v) =>
+      v ? convertToUUID(toString(v)) : null,
     ),
   );
 
@@ -318,8 +318,8 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
 
   // Flat list, RANK-ordered — see header PILOT-DECISION on the dropped
   // runtime-variant optgroup grouping.
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       const key = keyOfNode(item);
       return key
         ? {
@@ -333,11 +333,9 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const selectedIdKeys = _.compact(
-      _.castArray(deferredControllableValue ?? []),
-    );
-    const labeled: Array<BAILabeledValue> = _.map(selectedIdKeys, (key) => {
-      const edge = _.find(
+    const selectedIdKeys = compact(castArray(deferredControllableValue ?? []));
+    const labeled: Array<BAILabeledValue> = map(selectedIdKeys, (key) => {
+      const edge = find(
         selectedPresets?.edges,
         (e) => keyOfNode(e?.node) === key,
       );
@@ -364,7 +362,7 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

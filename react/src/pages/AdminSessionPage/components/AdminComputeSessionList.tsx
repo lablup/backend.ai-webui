@@ -44,7 +44,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { assign, castArray, isEmpty, isNumber, map, omit } from 'lodash-es';
 import { LayoutGridIcon, PowerOffIcon, TableIcon } from 'lucide-react';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
@@ -135,14 +135,14 @@ const AdminComputeSessionList = () => {
   // and re-applied on tab change so switching tabs cannot flip the mode.
   const queryMapRef = useRef({
     [queryParams.type]: {
-      queryParams: _.omit(queryParams, ['view']),
+      queryParams: omit(queryParams, ['view']),
       tablePaginationOption,
     },
   });
 
   useEffect(() => {
     queryMapRef.current[queryParams.type] = {
-      queryParams: _.omit(queryParams, ['view']),
+      queryParams: omit(queryParams, ['view']),
       tablePaginationOption,
     };
   }, [queryParams, tablePaginationOption]);
@@ -313,7 +313,7 @@ const AdminComputeSessionList = () => {
           );
           setSelectedSessionList([]);
         }}
-        items={_.map(
+        items={map(
           {
             all: t('general.All'),
             interactive: t('session.Interactive'),
@@ -395,7 +395,7 @@ const AdminComputeSessionList = () => {
                         // while the UUID serializes into the filter.
                         onAddCondition(
                           value as string | undefined,
-                          _.castArray(option ?? [])[0]?.label,
+                          castArray(option ?? [])[0]?.label,
                         );
                       }}
                     />
@@ -454,7 +454,7 @@ const AdminComputeSessionList = () => {
                   type: 'string',
                   strictSelection: true,
                   defaultOperator: '==',
-                  options: _.map(SESSION_RESULTS, (result) => ({
+                  options: map(SESSION_RESULTS, (result) => ({
                     label: result,
                     value: result,
                   })),
@@ -594,7 +594,7 @@ const AdminComputeSessionList = () => {
               pageSize={tablePaginationOption.pageSize}
               total={compute_session_nodes?.count}
               pending={deferredQueryVariables !== queryVariables}
-              viewParams={_.omit(queryParams, 'view')}
+              viewParams={omit(queryParams, 'view')}
             />
             <SessionNodes
               order={queryParams.order}
@@ -631,7 +631,7 @@ const AdminComputeSessionList = () => {
                     setSelectedSessionList,
                   );
                 },
-                selectedRowKeys: _.map(selectedSessionList, (i) => i.id),
+                selectedRowKeys: map(selectedSessionList, (i) => i.id),
               }}
               sessionsFrgmt={sessionNodes}
               pagination={{
@@ -639,7 +639,7 @@ const AdminComputeSessionList = () => {
                 current: tablePaginationOption.current,
                 total: compute_session_nodes?.count ?? 0,
                 onChange: (current, pageSize) => {
-                  if (_.isNumber(current) && _.isNumber(pageSize)) {
+                  if (isNumber(current) && isNumber(pageSize)) {
                     setTablePaginationOption({ current, pageSize });
                   }
                 },
@@ -653,7 +653,7 @@ const AdminComputeSessionList = () => {
                 onColumnOverridesChange: setColumnOverrides,
               }}
               exportSettings={
-                !_.isEmpty(supportedFields) &&
+                !isEmpty(supportedFields) &&
                 (userRole === 'superadmin' || userRole === 'admin')
                   ? {
                       supportedFields,
@@ -681,7 +681,7 @@ const AdminComputeSessionList = () => {
                         // Forward every table condition the export endpoint can
                         // express; the rest is dropped, so the CSV stays a
                         // superset of the table and never a subset (FR-3915).
-                        _.assign(
+                        assign(
                           csvFilter,
                           buildSessionExportFilter(queryParams.filter),
                         );

@@ -25,7 +25,7 @@ import {
   type BAIColumnType,
   BAIText,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, orderBy } from 'lodash-es';
 import { ScrollTextIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -123,23 +123,23 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     {
       title: t('kernel.AgentId'),
       dataIndex: 'agent_id',
-      render: (id) => (_.isEmpty(id) ? '-' : <BAIText copyable>{id}</BAIText>),
+      render: (id) => (isEmpty(id) ? '-' : <BAIText copyable>{id}</BAIText>),
     },
     {
       title: t('kernel.KernelId'),
       fixed: 'left',
       dataIndex: 'row_id',
-      render: (row_id) => (_.isEmpty(row_id) ? '-' : <BAIId uuid={row_id} />),
+      render: (row_id) => (isEmpty(row_id) ? '-' : <BAIId uuid={row_id} />),
     },
     {
       title: t('kernel.ContainerId'),
       dataIndex: 'container_id',
-      render: (id) => (_.isEmpty(id) ? '-' : <BAIId uuid={id} />),
+      render: (id) => (isEmpty(id) ? '-' : <BAIId uuid={id} />),
     },
   ]);
 
   const sortedKernels = useMemo(() => {
-    return _.orderBy(filterOutNullAndUndefined(kernelNodes), [
+    return orderBy(filterOutNullAndUndefined(kernelNodes), [
       'cluster_role',
       'cluster_idx',
     ] as Array<keyof Kernel>);

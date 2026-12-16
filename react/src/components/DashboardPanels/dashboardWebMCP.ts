@@ -30,7 +30,7 @@ import {
 import { RANGE_PRESETS } from './panelSettings';
 import { CHART_TYPES, PANEL_TYPES } from './types';
 import type { WebMCPInputSchema, WebMCPTool } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, isEqual, isNil, omit, omitBy } from 'lodash-es';
 
 export { DASHBOARD_DRAFT_PARAM };
 
@@ -175,7 +175,7 @@ export const parseConditionsText = (
       operator,
       value:
         operator === 'in' || operator === 'notIn'
-          ? _.compact(value.split(',').map((item) => unquote(item.trim())))
+          ? compact(value.split(',').map((item) => unquote(item.trim())))
           : value,
     });
   }
@@ -187,7 +187,7 @@ export const rawActionOfInput = (
   input: PrepareDashboardInput,
 ): { raw: Record<string, unknown> } | { field: string; reason: string } => {
   const { type, conditions, ...rest } = input;
-  const fields = _.omit(rest, 'clearDraft');
+  const fields = omit(rest, 'clearDraft');
   if (ID_TYPES.includes(type) && !fields.id) {
     return { field: 'id', reason: `${type} needs the id of a card or panel.` };
   }
@@ -198,8 +198,8 @@ export const rawActionOfInput = (
     return { field: 'resourceType', reason: 'addPanel needs a resourceType.' };
   }
   // A new panel's id is made here, never taken from the input.
-  const given = type === 'addPanel' ? _.omit(fields, 'id') : fields;
-  const raw: Record<string, unknown> = { type, ..._.omitBy(given, _.isNil) };
+  const given = type === 'addPanel' ? omit(fields, 'id') : fields;
+  const raw: Record<string, unknown> = { type, ...omitBy(given, isNil) };
   if (conditions !== undefined) {
     const parsed = parseConditionsText(conditions);
     if ('invalid' in parsed) {
@@ -306,7 +306,7 @@ const isNoopOnDraft = (
   earlier: ReadonlyArray<{ action: DashboardAssistantAction | null }>,
   saved: DashboardChatContext,
 ): boolean => {
-  const prior = _.compact(earlier.map((item) => item.action));
+  const prior = compact(earlier.map((item) => item.action));
   if (!prior.length) return isNoopAction(action, saved.cards);
   if (action.type !== 'show' && action.type !== 'hide') return false;
   if (
@@ -484,7 +484,7 @@ export const createGetCurrentDashboardTool = ({
       cards: cardsOf(ctx),
       panels: panelsOf(ctx),
       canCreateBoard: ctx.canCreateBoard,
-      draft: _.compact(draft.map(({ action }) => action && describe(action))),
+      draft: compact(draft.map(({ action }) => action && describe(action))),
       // Several kilobytes: a small model's whole context, so only on request.
       ...(input.withSources === true && {
         sources: ctx.sources.map((source) => ({
@@ -570,8 +570,8 @@ export const createPrepareDashboardTool = ({
     // A new panel's id is made per call, so only its other fields can repeat.
     const sameAs = (raw: unknown) =>
       action.type === 'addPanel'
-        ? _.isEqual(_.omit(raw as object, 'id'), _.omit(stored, 'id'))
-        : _.isEqual(raw, stored);
+        ? isEqual(omit(raw as object, 'id'), omit(stored, 'id'))
+        : isEqual(raw, stored);
     // A show / hide / move after an opposite change is new again, so only the latest
     // counts for those; a panel, an edit or a reset repeats wherever it is.
     const repeatsAnywhere =
@@ -611,9 +611,7 @@ export const createPrepareDashboardTool = ({
             },
           ]
         : [],
-      draft: _.compact(
-        draft.map((item) => item.action && describe(item.action)),
-      ),
+      draft: compact(draft.map((item) => item.action && describe(item.action))),
       ...(target ? { target } : {}),
       ...(isLinkTooLong && {
         warnings: [

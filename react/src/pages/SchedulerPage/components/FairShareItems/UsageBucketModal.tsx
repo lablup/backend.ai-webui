@@ -21,7 +21,7 @@ import {
   BAIDateRangeInput,
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
-import * as _ from 'lodash-es';
+import { isEmpty, map } from 'lodash-es';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -139,9 +139,9 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
   const selectedProjectName =
     userFairShares?.[0]?.project?.basicInfo?.name || '';
 
-  const entityType = !_.isEmpty(domainFairShares)
+  const entityType = !isEmpty(domainFairShares)
     ? 'domain'
-    : !_.isEmpty(projectFairShares)
+    : !isEmpty(projectFairShares)
       ? 'project'
       : 'user';
 
@@ -245,7 +245,7 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
           {domainFairShares && domainFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.Domain')}>
               <BAITokenList
-                items={_.map(
+                items={map(
                   domainFairShares,
                   (d) => d.domain?.basicInfo?.name || '',
                 )}
@@ -255,7 +255,7 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
           {projectFairShares && projectFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.Project')}>
               <BAITokenList
-                items={_.map(
+                items={map(
                   projectFairShares,
                   (p) => p?.project?.basicInfo?.name || '',
                 )}
@@ -265,7 +265,7 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
           {userFairShares && userFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.User')}>
               <BAITokenList
-                items={_.map(
+                items={map(
                   userFairShares,
                   (u) => u?.user?.basicInfo?.email || '',
                 )}

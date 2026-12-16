@@ -22,7 +22,17 @@ import {
   BAICheckboxInput,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  difference,
+  includes,
+  isEmpty,
+  isNil,
+  map,
+  omit,
+  omitBy,
+  toLower,
+} from 'lodash-es';
 import React, { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -52,7 +62,7 @@ export type ContainerRegistryEditorModalResult = {
 
 /** `ContainerRegistryV2.type` (`HARBOR2`) as the legacy string the form's type options use (`harbor2`). */
 export const toLegacyRegistryType = (type: string): string =>
-  type === 'ECR_PUB' ? 'ecr-public' : _.toLower(type);
+  type === 'ECR_PUB' ? 'ecr-public' : toLower(type);
 
 /** The mutation nodes carry form-only fields (`password`, …); hand `onOk` only the result shape. */
 const toResult = (
@@ -133,18 +143,18 @@ const ContainerRegistryEditorModal: React.FC<
     containerRegistryFrgmt,
   );
 
-  const projectTypes: Array<'GENERAL' | 'MODEL_STORE'> = _.includes(
+  const projectTypes: Array<'GENERAL' | 'MODEL_STORE'> = includes(
     loginConfig.blockList,
     'model-store',
   )
     ? ['GENERAL']
     : ['GENERAL', 'MODEL_STORE'];
   // Only projects the select can list are edited here; the rest stay allowed untouched.
-  const originalGroupIds = _.compact(
-    _.map(containerRegistry?.allowed_groups?.edges, (edge) =>
+  const originalGroupIds = compact(
+    map(containerRegistry?.allowed_groups?.edges, (edge) =>
       edge?.node?.is_active &&
       edge.node.domain_name === baiClient._config.domainName &&
-      _.includes(projectTypes, edge.node.type)
+      includes(projectTypes, edge.node.type)
         ? edge.node.row_id
         : null,
     ),
@@ -214,22 +224,22 @@ const ContainerRegistryEditorModal: React.FC<
           url: values.url,
           type: values.type,
           project: values.project,
-          username: _.isEmpty(values.username) ? null : values.username,
+          username: isEmpty(values.username) ? null : values.username,
           password:
             values.isChangedPassword || !containerRegistry
-              ? _.isEmpty(values.password)
+              ? isEmpty(values.password)
                 ? null // unset
                 : values.password
               : undefined, // no change
-          extra: _.isEmpty(values.extra)
+          extra: isEmpty(values.extra)
             ? null
             : JSON.stringify(JSON.parse(values.extra ?? '{}')),
           // Only allowed projects may use a registry now; an existing registry keeps its stored flag.
           is_global: containerRegistry ? undefined : false,
           ssl_verify: values.ssl_verify,
           allowed_groups: {
-            add: _.difference(values.allowed_group_ids ?? [], originalGroupIds),
-            remove: _.difference(
+            add: difference(values.allowed_group_ids ?? [], originalGroupIds),
+            remove: difference(
               originalGroupIds,
               values.allowed_group_ids ?? [],
             ),
@@ -240,11 +250,11 @@ const ContainerRegistryEditorModal: React.FC<
           commitModifyRegistry({
             variables: {
               id: mutationVariables.id ?? '',
-              props: _.omit(mutationVariables, 'id'),
+              props: omit(mutationVariables, 'id'),
             },
             onCompleted: (res, errors) => {
               if (
-                _.isEmpty(
+                isEmpty(
                   res.modify_container_registry_node_v2?.container_registry,
                 )
               ) {
@@ -252,7 +262,7 @@ const ContainerRegistryEditorModal: React.FC<
                 return;
               }
               if (errors && errors.length > 0) {
-                const errorMsgList = _.map(errors, (error) => error.message);
+                const errorMsgList = map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }
@@ -271,7 +281,7 @@ const ContainerRegistryEditorModal: React.FC<
             },
           });
         } else {
-          mutationVariables = _.omitBy(mutationVariables, _.isNil) as Required<
+          mutationVariables = omitBy(mutationVariables, isNil) as Required<
             typeof mutationVariables
           >;
           commitCreateRegistry({
@@ -280,7 +290,7 @@ const ContainerRegistryEditorModal: React.FC<
             },
             onCompleted: (res, errors) => {
               if (
-                _.isEmpty(
+                isEmpty(
                   res?.create_container_registry_node_v2?.container_registry,
                 )
               ) {
@@ -288,7 +298,7 @@ const ContainerRegistryEditorModal: React.FC<
                 return;
               }
               if (errors && errors?.length > 0) {
-                const errorMsgList = _.map(errors, (error) => error.message);
+                const errorMsgList = map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }
@@ -324,11 +334,11 @@ const ContainerRegistryEditorModal: React.FC<
           ?.validateFields()
           .then((values) => {
             if (
-              _.includes(values?.type, 'harbor') &&
-              (_.isEmpty(values.username) ||
+              includes(values?.type, 'harbor') &&
+              (isEmpty(values.username) ||
                 (containerRegistry
-                  ? values.isChangedPassword && _.isEmpty(values.password)
-                  : _.isEmpty(values.password)))
+                  ? values.isChangedPassword && isEmpty(values.password)
+                  : isEmpty(values.password)))
             ) {
               modal.confirm({
                 title: t('button.Confirm'),
@@ -429,7 +439,7 @@ const ContainerRegistryEditorModal: React.FC<
         <BAIFormItem
           noStyle
           shouldUpdate={(prev, next) =>
-            _.isEmpty(prev?.password) !== _.isEmpty(next?.password)
+            isEmpty(prev?.password) !== isEmpty(next?.password)
           }
         >
           {(form) => {
@@ -442,7 +452,7 @@ const ContainerRegistryEditorModal: React.FC<
                 label={t('registry.Username')}
                 rules={[
                   {
-                    required: !_.isEmpty(getFieldValue('password')),
+                    required: !isEmpty(getFieldValue('password')),
                   },
                   {
                     type: 'string',
@@ -470,7 +480,7 @@ const ContainerRegistryEditorModal: React.FC<
                   aria-label={t('registry.Password')}
                   type="password"
                   disabled={
-                    !_.isEmpty(containerRegistry) &&
+                    !isEmpty(containerRegistry) &&
                     !(form as FormInstance<RegistryFormInput>).getFieldValue(
                       'isChangedPassword',
                     )
@@ -479,7 +489,7 @@ const ContainerRegistryEditorModal: React.FC<
               </BAIFormItem>
             )}
           </BAIFormItem>
-          {!_.isEmpty(containerRegistry) && (
+          {!isEmpty(containerRegistry) && (
             <BAIFormItem noStyle name="isChangedPassword">
               <BAICheckboxInput
                 onChange={(checked) => {

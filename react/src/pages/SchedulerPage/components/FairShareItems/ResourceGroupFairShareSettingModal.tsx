@@ -23,7 +23,7 @@ import {
   BAINumberInput,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { get, isEmpty, map, reduce, upperCase } from 'lodash-es';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -104,7 +104,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
     halfLifeDays: resourceGroup?.fairShareSpec?.halfLifeDays ?? 7,
     lookbackDays: resourceGroup?.fairShareSpec?.lookbackDays ?? 28,
     defaultWeight: resourceGroup?.fairShareSpec?.defaultWeight ?? 1,
-    resourceWeights: _.reduce(
+    resourceWeights: reduce(
       resourceGroup?.fairShareSpec?.resourceWeights,
       (acc, entry) => {
         if (entry?.resourceType) {
@@ -134,7 +134,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
                   halfLifeDays: response?.halfLifeDays,
                   lookbackDays: response?.lookbackDays,
                   defaultWeight: response?.defaultWeight,
-                  resourceWeights: _.map(
+                  resourceWeights: map(
                     response?.resourceWeights || {},
                     (quantity, resourceType) => ({
                       resourceType: resourceType,
@@ -149,7 +149,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
                   return;
                 }
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
+                  const errorMsgList = map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                   }
@@ -334,7 +334,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
               />
             </BAIFlex>
           }
-          hidden={_.isEmpty(resourceGroup?.fairShareSpec?.resourceWeights)}
+          hidden={isEmpty(resourceGroup?.fairShareSpec?.resourceWeights)}
         >
           <BAICard
             styles={{
@@ -348,10 +348,10 @@ const ResourceGroupFairShareSettingModal: React.FC<
               align="start"
               width="100%"
             >
-              {_.map(resourceGroup?.fairShareSpec?.resourceWeights, (entry) => {
+              {map(resourceGroup?.fairShareSpec?.resourceWeights, (entry) => {
                 const weightLabel =
-                  _.get(mergedResourceSlots, entry?.resourceType)
-                    ?.description || _.upperCase(entry?.resourceType || '');
+                  get(mergedResourceSlots, entry?.resourceType)?.description ||
+                  upperCase(entry?.resourceType || '');
                 return (
                   <Form.Item
                     key={entry?.resourceType}

@@ -12,7 +12,7 @@ import {
   type BAIColumnsType,
 } from './tableTypes';
 import type { DataGridColumn } from '@lablup/ui-common/components/DataGrid';
-import * as _ from 'lodash-es';
+import { castArray, flatMap, get, isEmpty, map, toString } from 'lodash-es';
 import type { ReactNode } from 'react';
 
 type AnyRecord = BAIAnyObject;
@@ -37,7 +37,7 @@ const columnKeyOf = (column: BAIColumnType<any>, index: number) =>
 const readDataIndex = (record: AnyRecord, dataIndex: unknown): unknown => {
   if (dataIndex == null) return undefined;
   return Array.isArray(dataIndex)
-    ? _.get(record, dataIndex as Array<string>)
+    ? get(record, dataIndex as Array<string>)
     : record[String(dataIndex)];
 };
 
@@ -60,8 +60,8 @@ export const flattenColumns = <RecordType extends AnyRecord>(
   columns: BAIColumnsType<RecordType> | undefined,
   groupTitle?: ReactNode,
 ): Array<FlatColumn<RecordType>> =>
-  _.flatMap(columns ?? [], (column, index): Array<FlatColumn<RecordType>> => {
-    if ('children' in column && !_.isEmpty(column.children)) {
+  flatMap(columns ?? [], (column, index): Array<FlatColumn<RecordType>> => {
+    if ('children' in column && !isEmpty(column.children)) {
       const ownTitle = renderColumnTitle(column);
       return flattenColumns(
         column.children as BAIColumnsType<RecordType>,
@@ -91,7 +91,7 @@ export const toDataGridColumns = <RecordType extends AnyRecord>(
     isPinning = true,
   }: { isClientSorted?: boolean; isPinning?: boolean } = {},
 ): Array<DataGridColumn<RecordType>> =>
-  _.map(
+  map(
     flatColumns,
     ({ key, column, groupTitle }): DataGridColumn<RecordType> => {
       const compareFn =
@@ -101,12 +101,12 @@ export const toDataGridColumns = <RecordType extends AnyRecord>(
             ? column.sorter.compare
             : undefined;
       const exportKeys = column.exportKey
-        ? _.castArray(column.exportKey)
+        ? castArray(column.exportKey)
         : column.dataIndex
           ? [
               Array.isArray(column.dataIndex)
                 ? column.dataIndex.join('.')
-                : _.toString(column.dataIndex),
+                : toString(column.dataIndex),
             ]
           : [];
       return {

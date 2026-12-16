@@ -8,7 +8,7 @@ import { useRecentProjectGroup } from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault } from 'jotai/utils';
-import * as _ from 'lodash-es';
+import { filter, flatten, map, some, uniq } from 'lodash-es';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 
 interface ScalingGroupItem {
@@ -129,7 +129,7 @@ export const useCurrentResourceGroupValue = () => {
   ) {
     nextResourceGroupName = null;
   } else if (
-    _.some(nonSftpResourceGroups, (item) => item.name === prevSelectedRGName)
+    some(nonSftpResourceGroups, (item) => item.name === prevSelectedRGName)
   ) {
     nextResourceGroupName = prevSelectedRGName;
   } else {
@@ -197,9 +197,9 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
     vhostInfoResult.status === 'fulfilled' ? vhostInfoResult.value : undefined;
 
   const sftpResourceGroups = vhostInfo
-    ? _.uniq(
-        _.flatten(
-          _.map(vhostInfo.volume_info, (volume) => volume?.sftp_scaling_groups),
+    ? uniq(
+        flatten(
+          map(vhostInfo.volume_info, (volume) => volume?.sftp_scaling_groups),
         ),
       )
     : undefined;
@@ -207,7 +207,7 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
   return {
     nonSftpResourceGroups:
       resourceGroups && vhostInfo && sftpResourceGroups
-        ? _.filter(
+        ? filter(
             resourceGroups.scaling_groups,
             (rg) => !sftpResourceGroups.includes(rg.name),
           )

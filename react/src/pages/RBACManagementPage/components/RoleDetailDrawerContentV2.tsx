@@ -26,7 +26,7 @@ import {
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import _ from 'lodash';
+import { isEmpty } from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -228,7 +228,7 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
                 }}
                 to={`/admin/rbac?${new URLSearchParams({
                   tab: 'presets',
-                  ...(!_.isEmpty(presetFilter) && {
+                  ...(!isEmpty(presetFilter) && {
                     filter: JSON.stringify(presetFilter),
                   }),
                 }).toString()}`}

@@ -11,7 +11,16 @@ import {
   BAISelect,
   BAISelectProps,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  filter,
+  groupBy,
+  isArray,
+  map,
+  size,
+  some,
+  sortBy,
+} from 'lodash-es';
 import { Info, ShieldUser } from 'lucide-react';
 import React, { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,8 +77,7 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
 
   const optionProjects = [
     ...(accessibleProjects ?? []),
-    ...(personalProject &&
-    !_.some(accessibleProjects, { id: personalProject.id })
+    ...(personalProject && !some(accessibleProjects, { id: personalProject.id })
       ? [
           {
             ...personalProject,
@@ -83,9 +91,9 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
 
   const lockedProjectIds = !lockedProjectTypes?.length
     ? []
-    : (_.compact(
-        _.map(
-          _.filter(accessibleProjects, (p) =>
+    : (compact(
+        map(
+          filter(accessibleProjects, (p) =>
             lockedProjectTypes.includes(p?.type ?? ''),
           ),
           'id',
@@ -95,7 +103,7 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   // Auto-select locked projects when they become available
   const autoSelectLockedProjects = useEffectEvent(() => {
     if (lockedProjectIds.length > 0) {
-      const currentVal = _.isArray(value) ? (value as string[]) : [];
+      const currentVal = isArray(value) ? (value as string[]) : [];
       const missing = lockedProjectIds.filter((id) => !currentVal.includes(id));
       if (missing.length > 0) {
         setValue([...currentVal, ...missing]);
@@ -115,55 +123,52 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
       PERSONAL: t('projectSelect.Personal'),
     })[key] || key;
 
-  const groupOptions = _.map(
-    _.groupBy(optionProjects, 'type'),
-    (value, key) => {
-      return {
-        label: getLabel(key),
-        title: key,
-        options: _.map(_.sortBy(value, 'name'), (project) => {
-          const isAdmin = !!project?.id && projectAdminIds.includes(project.id);
-          const isPersonal =
-            !!personalProject && project?.id === personalProject.id;
-          const isLockedPersonal = lockPersonalProject && isPersonal;
-          const displayName =
-            labelPersonalProjectAsMine && isPersonal
-              ? t('projectSelect.MyProject')
-              : project?.name;
-          const row = (
-            <BAIFlex gap="xs" align="center">
-              <span>{displayName}</span>
-              {isAdmin && (
-                <BAIIconWithTooltip
-                  content={t('projectSelect.ProjectAdminBadge')}
-                  focusable={false}
-                  icon={<ShieldUser />}
-                  // The icon's Text uses `--color-text-secondary`; follow the name's color instead.
-                  style={
-                    {
-                      '--color-text-secondary': 'currentColor',
-                    } as React.CSSProperties
-                  }
-                />
-              )}
-            </BAIFlex>
-          );
-          return {
-            label: isAdmin ? row : displayName,
-            value: project?.id,
-            projectId: project?.id,
-            projectResourcePolicy: project?.resource_policy,
-            projectName: project?.name,
-            disabled: isLockedPersonal
-              ? { reason: t('projectSelect.PersonalProjectCannotBeRemoved') }
-              : lockedProjectIds.includes(project?.id ?? '')
-                ? { reason: t('projectSelect.LockedProjectCannotBeRemoved') }
-                : false,
-          };
-        }),
-      };
-    },
-  );
+  const groupOptions = map(groupBy(optionProjects, 'type'), (value, key) => {
+    return {
+      label: getLabel(key),
+      title: key,
+      options: map(sortBy(value, 'name'), (project) => {
+        const isAdmin = !!project?.id && projectAdminIds.includes(project.id);
+        const isPersonal =
+          !!personalProject && project?.id === personalProject.id;
+        const isLockedPersonal = lockPersonalProject && isPersonal;
+        const displayName =
+          labelPersonalProjectAsMine && isPersonal
+            ? t('projectSelect.MyProject')
+            : project?.name;
+        const row = (
+          <BAIFlex gap="xs" align="center">
+            <span>{displayName}</span>
+            {isAdmin && (
+              <BAIIconWithTooltip
+                content={t('projectSelect.ProjectAdminBadge')}
+                focusable={false}
+                icon={<ShieldUser />}
+                // The icon's Text uses `--color-text-secondary`; follow the name's color instead.
+                style={
+                  {
+                    '--color-text-secondary': 'currentColor',
+                  } as React.CSSProperties
+                }
+              />
+            )}
+          </BAIFlex>
+        );
+        return {
+          label: isAdmin ? row : displayName,
+          value: project?.id,
+          projectId: project?.id,
+          projectResourcePolicy: project?.resource_policy,
+          projectName: project?.name,
+          disabled: isLockedPersonal
+            ? { reason: t('projectSelect.PersonalProjectCannotBeRemoved') }
+            : lockedProjectIds.includes(project?.id ?? '')
+              ? { reason: t('projectSelect.LockedProjectCannotBeRemoved') }
+              : false,
+        };
+      }),
+    };
+  });
 
   const showNoProjectError =
     !optionProjects.length && !selectProps.disabled && !selectProps.loading;
@@ -185,9 +190,7 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
       showSearch={{
         optionFilterProp: 'projectName',
       }}
-      options={
-        _.size(groupOptions) > 1 ? groupOptions : groupOptions[0]?.options
-      }
+      options={size(groupOptions) > 1 ? groupOptions : groupOptions[0]?.options}
       status={showNoProjectError ? 'error' : selectProps.status}
       // Surface the empty-state reason on the focusable control itself,
       // not only on the non-focusable suffix icon. `tooltip` wraps the

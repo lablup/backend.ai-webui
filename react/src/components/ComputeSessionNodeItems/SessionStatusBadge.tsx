@@ -18,7 +18,7 @@ import {
   BAIProgressRing,
   badgeVariantForStatus,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isNumber } from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -74,7 +74,7 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
     : undefined;
 
   const displayQuePosition =
-    showQueuePosition && _.isNumber(session?.queue_position)
+    showQueuePosition && isNumber(session?.queue_position)
       ? session?.queue_position + 1
       : undefined;
 

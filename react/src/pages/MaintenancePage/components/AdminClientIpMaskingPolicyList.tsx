@@ -33,7 +33,16 @@ import {
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import {
+  assign,
+  castArray,
+  forEach,
+  isEmpty,
+  isEqual,
+  isNumber,
+  map,
+  pick,
+} from 'lodash-es';
 import { PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
 import { parseAsJson, useQueryState } from 'nuqs';
 import React, { useDeferredValue, useState, useTransition } from 'react';
@@ -50,7 +59,7 @@ export const CLIENT_IP_MASKING_FILTER_KEYS = ['targetType', 'mode'] as const;
 
 const clientIpMaskingFilterParser = parseAsJson<ClientIPMaskingPolicyFilter>(
   (value) =>
-    _.pick(value as ClientIPMaskingPolicyFilter, CLIENT_IP_MASKING_FILTER_KEYS),
+    pick(value as ClientIPMaskingPolicyFilter, CLIENT_IP_MASKING_FILTER_KEYS),
 );
 
 const AdminClientIpMaskingPolicyList: React.FC = () => {
@@ -68,12 +77,12 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
     'filter',
     clientIpMaskingFilterParser.withOptions({ history: 'replace' }),
   );
-  const filter = _.isEmpty(filterParam) ? null : filterParam;
+  const filter = isEmpty(filterParam) ? null : filterParam;
   const setFilter = (next: ClientIPMaskingPolicyFilter | null) => {
-    setFilterParam(_.isEmpty(next) ? null : next);
+    setFilterParam(isEmpty(next) ? null : next);
   };
   const deferredFilter = useDeferredValue(filter);
-  const isFilterPending = !_.isEqual(deferredFilter, filter);
+  const isFilterPending = !isEqual(deferredFilter, filter);
 
   const { adminClientIpMaskingPolicies } =
     useLazyLoadQuery<AdminClientIpMaskingPolicyListQuery>(
@@ -134,7 +143,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
   };
 
   const policies = filterOutNullAndUndefined(
-    _.map(adminClientIpMaskingPolicies?.edges, (edge) => edge?.node),
+    map(adminClientIpMaskingPolicies?.edges, (edge) => edge?.node),
   );
 
   const targetLabel = (target: string) =>
@@ -145,7 +154,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
       variables: { id: policy.entityId },
       onCompleted: (_res, errors) => {
         if (errors && errors.length > 0) {
-          _.forEach(errors, (err) => message.error(err.message));
+          forEach(errors, (err) => message.error(err.message));
           return;
         }
         setDeletingPolicy(null);
@@ -166,7 +175,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
     if (policy.mode !== 'TRUNCATE') {
       return <BAIText type="secondary">-</BAIText>;
     }
-    return _.isNumber(prefix) ? (
+    return isNumber(prefix) ? (
       `/${prefix}`
     ) : (
       <BAIText type="secondary">
@@ -246,9 +255,9 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
           value={filter ?? undefined}
           onChange={(next) => {
             const nextFilter: ClientIPMaskingPolicyFilter = next?.AND
-              ? _.assign({}, ..._.castArray(next.AND))
+              ? assign({}, ...castArray(next.AND))
               : (next ?? {});
-            setFilter(_.isEmpty(nextFilter) ? null : nextFilter);
+            setFilter(isEmpty(nextFilter) ? null : nextFilter);
           }}
           filterProperties={[
             {
@@ -258,7 +267,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
               valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
-              options: _.map(CLIENT_IP_MASKING_TARGETS, (target) => ({
+              options: map(CLIENT_IP_MASKING_TARGETS, (target) => ({
                 label: targetLabel(target),
                 value: target,
               })),
@@ -270,7 +279,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
               valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
-              options: _.map(CLIENT_IP_MASKING_MODES, (mode) => ({
+              options: map(CLIENT_IP_MASKING_MODES, (mode) => ({
                 label: t(`clientIpMasking.modes.${mode}`, {
                   defaultValue: mode,
                 }),

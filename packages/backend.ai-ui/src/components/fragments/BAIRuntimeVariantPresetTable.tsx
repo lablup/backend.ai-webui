@@ -16,7 +16,7 @@ import {
   BAITableProps,
 } from '../Table';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, map, omit } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type RuntimeVariantPresetNodeInList = NonNullable<
@@ -31,7 +31,7 @@ export const availablePresetSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availablePresetSorterKeys, key);
+  return includes(availablePresetSorterKeys, key);
 };
 
 export interface BAIRuntimeVariantPresetTableProps extends Omit<
@@ -114,7 +114,7 @@ const BAIRuntimeVariantPresetTable = ({
     text_input: t('comp:BAIRuntimeVariantPresetTable.UITypeTextInput'),
   };
 
-  const baseColumns = _.map(
+  const baseColumns = map(
     filterOutEmpty<BAIColumnType<RuntimeVariantPresetNodeInList>>([
       {
         key: 'name',
@@ -282,7 +282,7 @@ const BAIRuntimeVariantPresetTable = ({
       },
     ]),
     (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+      return disableSorter ? omit(column, 'sorter') : column;
     },
   );
 

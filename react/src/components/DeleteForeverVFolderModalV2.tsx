@@ -12,7 +12,7 @@ import {
   type BAIDeleteConfirmModalProps,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { fromPairs, map } from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -115,7 +115,7 @@ const DeleteForeverVFolderModalV2: React.FC<
         okText={t('data.folders.DeleteForever')}
         cancelText={t('button.Cancel')}
         confirmLoading={isInFlightBulkPurge}
-        items={_.map(purgeable, (vfolder) => ({
+        items={map(purgeable, (vfolder) => ({
           key: vfolder.id ?? '',
           label: vfolder.metadata?.name ?? '',
         }))}
@@ -129,7 +129,7 @@ const DeleteForeverVFolderModalV2: React.FC<
             onRequestClose?.(false);
             return;
           }
-          const ids = _.map(purgeable, (vfolder) => vfolder.entityId);
+          const ids = map(purgeable, (vfolder) => vfolder.entityId);
           commitBulkPurgeMutation({
             variables: { input: { ids } },
             onCompleted: (data, errors) => {
@@ -146,12 +146,12 @@ const DeleteForeverVFolderModalV2: React.FC<
               // The mutation answers per id, so a partial failure arrives as a
               // success with `failed` populated rather than as a top-level error.
               if (failed.length > 0) {
-                const nameByLocalId = _.fromPairs(
-                  _.map(purgeable, (v) => [v.entityId, v.metadata?.name]),
+                const nameByLocalId = fromPairs(
+                  map(purgeable, (v) => [v.entityId, v.metadata?.name]),
                 );
                 setFailureReport({
                   total: purgeable.length,
-                  failures: _.map(failed, (f) => ({
+                  failures: map(failed, (f) => ({
                     key: f.vfolderId,
                     name: nameByLocalId[f.vfolderId] ?? f.vfolderId,
                     message: f.message,
@@ -160,10 +160,9 @@ const DeleteForeverVFolderModalV2: React.FC<
               } else if (purgedCount === 0) {
                 message.error(
                   t('data.folders.FailedToDeleteFolders', {
-                    folderNames: _.map(
-                      purgeable,
-                      (v) => v?.metadata?.name,
-                    ).join(', '),
+                    folderNames: map(purgeable, (v) => v?.metadata?.name).join(
+                      ', ',
+                    ),
                   }),
                 );
               }

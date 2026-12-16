@@ -6,7 +6,7 @@ import { convertToBinaryUnit } from '../../helper';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIFlex } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { keys as lodashKeys, pickBy, round, sortBy } from 'lodash-es';
 import React from 'react';
 
 /**
@@ -20,8 +20,8 @@ const SessionMonitorAllocationSummary: React.FC<{
 }> = ({ allocated, separator }) => {
   'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
-  const keys = _.sortBy(
-    _.keys(_.pickBy(allocated, (value) => value > 0)),
+  const keys = sortBy(
+    lodashKeys(pickBy(allocated, (value) => value > 0)),
     (key) => (key === 'cpu' ? 0 : key === 'mem' ? 1 : 2),
     (key) => key,
   );
@@ -34,7 +34,7 @@ const SessionMonitorAllocationSummary: React.FC<{
           convertToBinaryUnit(String(allocated.mem), 'g', 1)?.number ?? 0;
         return `${name} ${Number.isInteger(gib) ? gib : gib.toFixed(1)}G`;
       }
-      return `${name} ${_.round(allocated[key] ?? 0, 2)}`;
+      return `${name} ${round(allocated[key] ?? 0, 2)}`;
     })
     .join(' · ');
 

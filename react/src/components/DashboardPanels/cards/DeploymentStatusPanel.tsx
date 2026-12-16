@@ -23,7 +23,7 @@ import {
   filterOutNullAndUndefined,
   type DeploymentOrderValue,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -310,9 +310,7 @@ const DeploymentList: React.FC<{
             onChangeSettings
               ? (overrides) =>
                   onChangeSettings({
-                    columnOverrides: _.isEmpty(overrides)
-                      ? undefined
-                      : overrides,
+                    columnOverrides: isEmpty(overrides) ? undefined : overrides,
                   })
               : undefined
           }

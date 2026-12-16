@@ -68,7 +68,22 @@ import type {
 import classNames from 'classnames';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  find,
+  first,
+  forEach,
+  includes,
+  isArray,
+  isNil,
+  join,
+  keyBy,
+  map,
+  split,
+  toString,
+  trim,
+  uniq,
+} from 'lodash-es';
 import { SearchIcon } from 'lucide-react';
 import React, { useRef } from 'react';
 
@@ -167,9 +182,9 @@ function optionLabelFor(
   propertyKey: string,
   value: string,
 ): string | undefined {
-  const option = _.find(
-    _.find(filterProperties, { key: propertyKey })?.options,
-    (option) => _.toString(option.value) === value,
+  const option = find(
+    find(filterProperties, { key: propertyKey })?.options,
+    (option) => toString(option.value) === value,
   );
   return option ? optionLabelToString(option.label, value) : undefined;
 }
@@ -178,8 +193,8 @@ export function mergeFilterValues(
   filterStrings: Array<string | undefined | null>,
   operator: string = '&',
 ) {
-  const mergedFilter = _.join(
-    _.map(filterOutEmpty(filterStrings), (str) => `(${str})`),
+  const mergedFilter = join(
+    map(filterOutEmpty(filterStrings), (str) => `(${str})`),
     operator,
   );
   return mergedFilter ? mergedFilter : undefined;
@@ -279,7 +294,7 @@ function specForProperty(property: FilterProperty): FieldSpec {
   const isEnum = isEnumProperty(property);
   const defaultOperator =
     property.defaultOperator ?? DEFAULT_OPERATOR_OF_TYPES[property.type];
-  const operators = _.uniq([
+  const operators = uniq([
     defaultOperator,
     ...(isEnum ? ENUM_OPERATORS : OPERATORS_OF_TYPES[property.type]),
   ]);
@@ -310,12 +325,12 @@ export function buildFieldSpecs(
   filterProperties: Array<FilterProperty>,
   value: string | undefined,
 ): Array<FieldSpec> {
-  const specs = _.map(filterProperties, specForProperty);
+  const specs = map(filterProperties, specForProperty);
   if (!value) return specs;
 
-  const byKey = _.keyBy(specs, 'key');
-  _.forEach(_.split(value, '&'), (part) => {
-    const trimmed = _.trim(part);
+  const byKey = keyBy(specs, 'key');
+  forEach(split(value, '&'), (part) => {
+    const trimmed = trim(part);
     if (!trimmed) return;
     const { property, operator, wasQuoted } =
       parseFilterValueWithQuoting(trimmed);
@@ -336,7 +351,7 @@ export function buildFieldSpecs(
       specs.push(spec);
       return;
     }
-    if (!_.includes(spec.operators, operator)) {
+    if (!includes(spec.operators, operator)) {
       spec.operators = [...spec.operators, operator];
     }
   });
@@ -375,7 +390,7 @@ function operatorValueForSpec(
 export function defaultContentSearchFieldKey(
   filterProperties: Array<FilterProperty>,
 ): string | undefined {
-  return _.find(
+  return find(
     filterProperties,
     (property) =>
       property.type === 'string' &&
@@ -404,11 +419,11 @@ export function parseFilterString(
 ): ParsedFilterString {
   const rawValues: Record<string, string> = {};
   if (!value) return { filters: [], rawValues };
-  const byKey = _.keyBy(specs, 'key');
+  const byKey = keyBy(specs, 'key');
 
-  const filters = _.compact(
-    _.map(_.split(value, '&'), (part) => {
-      const trimmed = _.trim(part);
+  const filters = compact(
+    map(split(value, '&'), (part) => {
+      const trimmed = trim(part);
       if (!trimmed) return null;
       const {
         property,
@@ -417,7 +432,7 @@ export function parseFilterString(
       } = parseFilterValueWithQuoting(trimmed);
       const spec = byKey[property];
       if (!spec || !operator) return null;
-      const display = _.includes(WILDCARD_OPERATORS, operator)
+      const display = includes(WILDCARD_OPERATORS, operator)
         ? trimFilterValue(rawValue)
         : rawValue;
       if (display === '') return null;
@@ -465,9 +480,9 @@ function tokenValueToString(filter: PowerSearchFilter): string {
   if (value?.type === 'date_absolute') {
     return dayjs.unix(value.unixSeconds ?? 0).toISOString();
   }
-  if (_.isArray(value?.value)) return _.toString(_.first(value.value) ?? '');
-  if (_.isNil(value?.value)) return '';
-  return _.toString(value.value);
+  if (isArray(value?.value)) return toString(first(value.value) ?? '');
+  if (isNil(value?.value)) return '';
+  return toString(value.value);
 }
 
 /**
@@ -480,22 +495,22 @@ export function serializeFilters(
   specs: Array<FieldSpec>,
   rawValues: Record<string, string> = {},
 ): string | undefined {
-  const byKey = _.keyBy(specs, 'key');
-  const parts = _.compact(
-    _.map(filters, (filter) => {
+  const byKey = keyBy(specs, 'key');
+  const parts = compact(
+    map(filters, (filter) => {
       const display = tokenValueToString(filter);
       if (display === '') return null;
       const spec = byKey[filter.field];
       const raw =
         rawValues[rawKey(filter.field, filter.operator, display)] ??
-        (_.includes(WILDCARD_OPERATORS, filter.operator)
+        (includes(WILDCARD_OPERATORS, filter.operator)
           ? `%${display}%`
           : display);
       const quote = spec ? spec.quote : true;
       return `${filter.field} ${filter.operator} ${quote ? `"${raw}"` : raw}`;
     }),
   );
-  return parts.length ? _.join(parts, ' & ') : undefined;
+  return parts.length ? join(parts, ' & ') : undefined;
 }
 
 /**
@@ -568,7 +583,7 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
     name: 'bai-property-filter',
     contentSearchFieldKey:
       contentSearchFieldKey ?? defaultContentSearchFieldKey(filterProperties),
-    fields: _.map(specs, (spec): PowerSearchField => {
+    fields: map(specs, (spec): PowerSearchField => {
       const custom = renderInputEditors.operatorValueFor(
         spec.key,
         spec.renderInput,
@@ -578,7 +593,7 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
         key: spec.key,
         label: spec.label,
         defaultOperator: spec.defaultOperator,
-        operators: _.map(spec.operators, (operator) => ({
+        operators: map(spec.operators, (operator) => ({
           key: operator,
           label: operatorLabel(operator, t),
           value: operatorValue,
@@ -588,9 +603,9 @@ const BAIPropertyFilter: React.FC<BAIPropertyFilterProps> = ({
   };
 
   // `rule` is advisory now: report the first violation instead of refusing it.
-  const ruleViolation = _.find(
-    _.map(filters, (filter) => {
-      const spec = _.find(specs, (candidate) => candidate.key === filter.field);
+  const ruleViolation = find(
+    map(filters, (filter) => {
+      const spec = find(specs, (candidate) => candidate.key === filter.field);
       if (!spec?.rule) return undefined;
       return spec.rule.validate(tokenValueToString(filter))
         ? undefined

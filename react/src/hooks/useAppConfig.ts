@@ -13,7 +13,20 @@ import {
 import { useAppConfigUpsertMutation } from '../__generated__/useAppConfigUpsertMutation.graphql';
 import { useCurrentDomain } from './index';
 import { atom, createStore, useAtomValue, useStore } from 'jotai';
-import * as _ from 'lodash-es';
+import {
+  castArray,
+  cloneDeep,
+  compact,
+  get,
+  isEqual,
+  isPlainObject,
+  keys as lodashKeys,
+  pick,
+  set as lodashSet,
+  union,
+  uniq,
+  unset,
+} from 'lodash-es';
 import {
   commitMutation,
   fetchQuery,
@@ -138,13 +151,13 @@ const applySubKey = (
   subKey: AppConfigSubKey,
   update: AppConfigUpdate,
 ): AppConfigDocument => {
-  const next = _.cloneDeep(base);
+  const next = cloneDeep(base);
   const nextValue =
-    typeof update === 'function' ? update(_.get(base, subKey)) : update;
+    typeof update === 'function' ? update(get(base, subKey)) : update;
   if (nextValue === undefined) {
-    _.unset(next, subKey);
+    unset(next, subKey);
   } else {
-    _.set(next, subKey, nextValue);
+    lodashSet(next, subKey, nextValue);
   }
   return next;
 };
@@ -170,11 +183,9 @@ const toDocuments = (
   rows: ReadonlyArray<{ configName: string; config: unknown } | null>,
 ): AppConfigDocuments =>
   Object.fromEntries(
-    _.compact(rows).map((row) => [
+    compact(rows).map((row) => [
       row.configName,
-      _.isPlainObject(row.config)
-        ? (row.config as AppConfigDocument)
-        : undefined,
+      isPlainObject(row.config) ? (row.config as AppConfigDocument) : undefined,
     ]),
   );
 
@@ -187,8 +198,8 @@ const changedPaths = (
   b: unknown,
   path: Array<string> = [],
 ): Array<Array<string>> => {
-  if (_.isPlainObject(a) && _.isPlainObject(b)) {
-    const keys = _.union(_.keys(a), _.keys(b));
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = union(lodashKeys(a), lodashKeys(b));
     return keys.flatMap((key) =>
       changedPaths(
         (a as AppConfigDocument)[key],
@@ -197,7 +208,7 @@ const changedPaths = (
       ),
     );
   }
-  return _.isEqual(a, b) ? [] : [path];
+  return isEqual(a, b) ? [] : [path];
 };
 
 /** `target` with the value of `source` at each path (`undefined` removes it). */
@@ -206,11 +217,11 @@ const withPaths = (
   source: AppConfigDocument,
   paths: Array<Array<string>>,
 ): AppConfigDocument => {
-  const next = _.cloneDeep(target);
+  const next = cloneDeep(target);
   for (const path of paths) {
-    const value = _.get(source, path);
-    if (value === undefined) _.unset(next, path);
-    else _.set(next, path, _.cloneDeep(value));
+    const value = get(source, path);
+    if (value === undefined) unset(next, path);
+    else lodashSet(next, path, cloneDeep(value));
   }
   return next;
 };
@@ -347,7 +358,7 @@ const sendMyUserConfigNow = async (
 ) => {
   const sent = store.get(myAppConfigState).configs.userConfig ?? {};
   const confirmed = confirmedUserConfigs.get(store) ?? {};
-  if (_.isEqual(sent, confirmed)) return;
+  if (isEqual(sent, confirmed)) return;
   try {
     await commitMyUserConfig(environment, sent);
     confirmedUserConfigs.set(store, sent);
@@ -356,7 +367,7 @@ const sendMyUserConfigNow = async (
     const latest = store.get(myAppConfigState);
     const current = latest.configs.userConfig ?? {};
     const failed = changedPaths(confirmed, sent).filter((path) =>
-      _.isEqual(_.get(current, path), _.get(sent, path)),
+      isEqual(get(current, path), get(sent, path)),
     );
     store.set(myAppConfigState, {
       ...latest,
@@ -410,7 +421,7 @@ export function useMyAppConfig(
   const environment = useRelayEnvironment();
   const { status, configs } = useAtomValue(myAppConfigState);
   const doc = configs[configName];
-  const value = subKey === undefined ? doc : _.get(doc, subKey);
+  const value = subKey === undefined ? doc : get(doc, subKey);
 
   if (configName !== 'userConfig' || subKey === undefined) {
     return [value, undefined, undefined, status];
@@ -563,7 +574,7 @@ export const useScopedAppConfig = (
   const upsertScopedAppConfig = async (
     changes: AppConfigChange | Array<AppConfigChange>,
   ): Promise<AppConfigDocuments> => {
-    const list = _.castArray(changes);
+    const list = castArray(changes);
     const missing = list.find((c) => !configNames.includes(c.configName));
     if (missing) {
       throw new Error(
@@ -591,7 +602,7 @@ export const useScopedAppConfig = (
           change.value,
         );
       }
-      const touched = _.uniq(list.map((c) => c.configName));
+      const touched = uniq(list.map((c) => c.configName));
       await commitScopedUpsert(
         environment,
         variables,
@@ -616,7 +627,7 @@ export const useScopedAppConfig = (
           .toPromise()
           .catch(() => undefined);
       }
-      return _.pick(docs, touched);
+      return pick(docs, touched);
     });
     if (
       scope.type === 'public' ||

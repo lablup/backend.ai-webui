@@ -66,7 +66,30 @@ import {
   useUpdatableState,
   BAISegmentedControl,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  endsWith,
+  every,
+  filter,
+  find,
+  first,
+  includes,
+  intersection,
+  isElement,
+  isEmpty,
+  isNaN,
+  isNumber,
+  isString,
+  keys,
+  map,
+  min as lodashMin,
+  omitBy,
+  round,
+  size,
+  some,
+  toNumber,
+  toUpper,
+} from 'lodash-es';
 import { RotateCw } from 'lucide-react';
 import React, {
   Suspense,
@@ -282,7 +305,7 @@ const ResourceAllocationFormItems: React.FC<
       },
     );
 
-  const currentResourceGroupInfo = _.find(
+  const currentResourceGroupInfo = find(
     accessible_scaling_groups,
     (group) => group?.name === currentResourceGroupInForm,
   );
@@ -290,8 +313,8 @@ const ResourceAllocationFormItems: React.FC<
   // `useResourceLimitAndRemaining` so its "is this resource group valid?"
   // guard is keyed off the `project` prop instead of the ambient current
   // project's derived resource-group atom (ADR-0001).
-  const accessibleResourceGroupNames = _.compact(
-    _.map(accessible_scaling_groups, (group) => group?.name),
+  const accessibleResourceGroupNames = compact(
+    map(accessible_scaling_groups, (group) => group?.name),
   );
   const currentImage = Form.useWatch(['environments', 'image'], {
     form,
@@ -332,15 +355,13 @@ const ResourceAllocationFormItems: React.FC<
   );
 
   // When undefined, it means that the resourceSlots are not loaded yet.
-  const slotNamesInRG = resourceSlotsInRG
-    ? _.keys(resourceSlotsInRG)
-    : undefined;
+  const slotNamesInRG = resourceSlotsInRG ? keys(resourceSlotsInRG) : undefined;
   const acceleratorSlotsInRG = resourceSlotsInRG
-    ? _.omitBy(resourceSlotsInRG, (_value, key) =>
+    ? omitBy(resourceSlotsInRG, (_value, key) =>
         NON_ACCELERATOR_SLOTS.includes(key),
       )
     : undefined;
-  const isManualImage = !_.isEmpty(currentEnvironmentManual);
+  const isManualImage = !isEmpty(currentEnvironmentManual);
   const currentResourceValue = Form.useWatch(['resource'], {
     form,
     preserve: true,
@@ -370,7 +391,7 @@ const ResourceAllocationFormItems: React.FC<
     image: currentImage,
     manualImage: isManualImage,
     slotsInRG: slotNamesInRG,
-    acceleratorSlotsInRG: _.keys(acceleratorSlotsInRG),
+    acceleratorSlotsInRG: keys(acceleratorSlotsInRG),
     presets: sessionPresets,
     allocatablePresetIds,
     resourceLimits,
@@ -388,7 +409,7 @@ const ResourceAllocationFormItems: React.FC<
     values = form.getFieldsValue(true),
   ): boolean => {
     const patch = applyRule(values, event, ruleContext);
-    if (_.isEmpty(patch)) return false;
+    if (isEmpty(patch)) return false;
     // `allocationPreset: null` clears the select; the form type only knows `string | undefined`.
     form.setFieldsValue(patch as Store);
     return true;
@@ -420,7 +441,7 @@ const ResourceAllocationFormItems: React.FC<
     }
     // A restored accelerator shows the caller's warning on load, not on first edit.
     if (
-      !_.isEmpty(extraAcceleratorRules) &&
+      !isEmpty(extraAcceleratorRules) &&
       extraAcceleratorRulesTarget === 'accelerator' &&
       Number(form.getFieldValue(['resource', 'accelerator'])) > 0
     ) {
@@ -484,7 +505,7 @@ const ResourceAllocationFormItems: React.FC<
               // A group or image change keeps the chosen preset and reports why
               // it no longer fits, never re-picks (#10628); the data effect re-runs this.
               validator: async (_rule, value: string) => {
-                const preset = _.find(
+                const preset = find(
                   resource_presets,
                   (preset) => preset?.id === value,
                 );
@@ -512,7 +533,7 @@ const ResourceAllocationFormItems: React.FC<
                 }
                 // An id the deferred group's preset availability lacks
                 // gets only the scope check, not `not-allocatable`.
-                const checked = _.find(
+                const checked = find(
                   sessionPresets,
                   (checked) => checked.id === value,
                 );
@@ -537,7 +558,7 @@ const ResourceAllocationFormItems: React.FC<
               },
             }),
             ...(extraAcceleratorRulesTarget === 'preset'
-              ? _.map(extraAcceleratorRules, (rule) => ({
+              ? map(extraAcceleratorRules, (rule) => ({
                   warningOnly: rule.warningOnly,
                   validator: (validatorRule: unknown) =>
                     rule.validator(
@@ -560,7 +581,7 @@ const ResourceAllocationFormItems: React.FC<
             // Deferred, as for `sessionPresets`: one request, and no page fallback on a group change.
             resourceGroup={deferredResourceGroup || undefined}
             availableSlotNames={
-              resourceSlotsInRG ? _.keys(resourceSlotsInRG) : undefined
+              resourceSlotsInRG ? keys(resourceSlotsInRG) : undefined
             }
           />
         </Form.Item>
@@ -609,8 +630,8 @@ const ResourceAllocationFormItems: React.FC<
                         warningOnly: true,
                         validator: async (_rule, value: number) => {
                           if (
-                            _.isNumber(resourceLimits.cpu?.min) &&
-                            _.isNumber(resourceLimits.cpu?.max) &&
+                            isNumber(resourceLimits.cpu?.min) &&
+                            isNumber(resourceLimits.cpu?.max) &&
                             isMinOversMaxValue(
                               resourceLimits.cpu?.min,
                               resourceLimits.cpu?.max,
@@ -624,7 +645,7 @@ const ResourceAllocationFormItems: React.FC<
                           }
                           if (showRemainingWarning) {
                             if (
-                              _.isNumber(remaining.cpu) &&
+                              isNumber(remaining.cpu) &&
                               value > remaining.cpu
                             ) {
                               return Promise.reject(
@@ -726,7 +747,7 @@ const ResourceAllocationFormItems: React.FC<
                               {
                                 validator: async (_rule, value: string) => {
                                   if (
-                                    _.isString(value) &&
+                                    isString(value) &&
                                     resourceLimits.mem?.max &&
                                     compareNumberWithUnits(
                                       value || '0g',
@@ -737,7 +758,7 @@ const ResourceAllocationFormItems: React.FC<
                                       t('general.MaxValueNotification', {
                                         name: t('session.launcher.Memory'),
                                         max:
-                                          _.toUpper(
+                                          toUpper(
                                             resourceLimits.mem?.max || '0g',
                                           ) + 'iB',
                                       }),
@@ -762,7 +783,7 @@ const ResourceAllocationFormItems: React.FC<
                                   //   ) || '0b';
 
                                   if (
-                                    !_.isEmpty(value) &&
+                                    !isEmpty(value) &&
                                     resourceLimits.mem?.min &&
                                     compareNumberWithUnits(
                                       value || '0g',
@@ -771,7 +792,7 @@ const ResourceAllocationFormItems: React.FC<
                                   ) {
                                     return Promise.reject(
                                       t('session.launcher.MinMemory', {
-                                        size: _.toUpper(
+                                        size: toUpper(
                                           resourceLimits.mem?.min || '0g',
                                         ),
                                       }),
@@ -799,11 +820,11 @@ const ResourceAllocationFormItems: React.FC<
                                   // Show remaining warning only when remaining.mem is a valid number
                                   if (
                                     showRemainingWarning &&
-                                    _.isNumber(remaining.mem) &&
-                                    !_.isNaN(remaining.mem)
+                                    isNumber(remaining.mem) &&
+                                    !isNaN(remaining.mem)
                                   ) {
                                     if (
-                                      !_.isElement(value) &&
+                                      !isElement(value) &&
                                       resourceLimits.mem &&
                                       compareNumberWithUnits(
                                         value || '0g',
@@ -887,7 +908,7 @@ const ResourceAllocationFormItems: React.FC<
                     ]);
 
                     // Determine the accelerator step size based on the type and cluster settings
-                    const isSharesType = _.endsWith(
+                    const isSharesType = endsWith(
                       currentAcceleratorType,
                       'shares',
                     );
@@ -910,7 +931,7 @@ const ResourceAllocationFormItems: React.FC<
 
                     const isSingleCluster =
                       form.getFieldValue('cluster_size') < 2;
-                    const hasQuantumSize = _.isNumber(
+                    const hasQuantumSize = isNumber(
                       currentResourceGroupInfo?.accelerator_quantum_size,
                     );
 
@@ -931,7 +952,7 @@ const ResourceAllocationFormItems: React.FC<
 
                     // Calculates the adjusted remaining value for a specific accelerator type,
                     // aligned to the accelerator's step size.
-                    const adjustedRemainingMarkValue = _.isNumber(
+                    const adjustedRemainingMarkValue = isNumber(
                       remaining.accelerators[currentAcceleratorType],
                     )
                       ? Math.floor(
@@ -1002,7 +1023,7 @@ const ResourceAllocationFormItems: React.FC<
                                     value: number,
                                   ) => {
                                     if (
-                                      _.endsWith(
+                                      endsWith(
                                         currentAcceleratorType,
                                         'shares',
                                       ) &&
@@ -1025,9 +1046,9 @@ const ResourceAllocationFormItems: React.FC<
                                     value: number,
                                   ) => {
                                     if (
-                                      _.isNumber(currentAcceleratorStep) &&
+                                      isNumber(currentAcceleratorStep) &&
                                       ![0, currentAcceleratorStep].includes(
-                                        _.round(
+                                        round(
                                           value % currentAcceleratorStep,
                                           5,
                                         ),
@@ -1053,12 +1074,12 @@ const ResourceAllocationFormItems: React.FC<
                                     value: number,
                                   ) => {
                                     if (
-                                      _.isNumber(
+                                      isNumber(
                                         resourceLimits.accelerators[
                                           currentAcceleratorType
                                         ]?.min,
                                       ) &&
-                                      _.isNumber(
+                                      isNumber(
                                         resourceLimits.accelerators[
                                           currentAcceleratorType
                                         ]?.max,
@@ -1080,7 +1101,7 @@ const ResourceAllocationFormItems: React.FC<
                                     }
                                     if (showRemainingWarning) {
                                       if (
-                                        _.isNumber(
+                                        isNumber(
                                           remaining.accelerators[
                                             currentAcceleratorType
                                           ],
@@ -1135,7 +1156,7 @@ const ResourceAllocationFormItems: React.FC<
                                     [adjustedRemainingMarkValue]: null,
                                   }
                                 : {}),
-                              ...(_.isNumber(
+                              ...(isNumber(
                                 resourceLimits.accelerators[
                                   currentAcceleratorType
                                 ]?.max,
@@ -1191,8 +1212,8 @@ const ResourceAllocationFormItems: React.FC<
                                 <Form.Item
                                   noStyle
                                   name={['resource', 'acceleratorType']}
-                                  initialValue={_.first(
-                                    _.keys(acceleratorSlotsInRG),
+                                  initialValue={first(
+                                    keys(acceleratorSlotsInRG),
                                   )}
                                   // Several supported types leave the choice to
                                   // the user; the data effect re-runs this.
@@ -1238,12 +1259,12 @@ const ResourceAllocationFormItems: React.FC<
                                     autoSelectOption
                                     tabIndex={-1}
                                     suffixIcon={
-                                      _.size(acceleratorSlotsInRG) > 1
+                                      size(acceleratorSlotsInRG) > 1
                                         ? undefined
                                         : null
                                     }
                                     popupMatchSelectWidth={false}
-                                    options={_.map(
+                                    options={map(
                                       acceleratorSlotsInRG,
                                       (_value, name) => {
                                         return {
@@ -1251,7 +1272,7 @@ const ResourceAllocationFormItems: React.FC<
                                           label:
                                             mergedResourceSlots?.[name]
                                               ?.display_unit || 'UNIT',
-                                          disabled: _.includes(
+                                          disabled: includes(
                                             supportedAcceleratorTypesInRGByImage,
                                             name,
                                           )
@@ -1407,15 +1428,15 @@ const ResourceAllocationFormItems: React.FC<
                   }
                   const maxImmediateClusterSize =
                     maxClusterCandidates.length > 0
-                      ? _.min(maxClusterCandidates)
+                      ? lodashMin(maxClusterCandidates)
                       : undefined;
 
                   // Use resource-aware remaining mark instead of raw remaining.cpu
                   // Clamp to slider max so the mark doesn't render outside the range
                   const remainingMarkValue =
-                    _.isNumber(maxImmediateClusterSize) &&
+                    isNumber(maxImmediateClusterSize) &&
                     maxImmediateClusterSize >= 1
-                      ? _.isNumber(derivedClusterSizeMaxLimit)
+                      ? isNumber(derivedClusterSizeMaxLimit)
                         ? Math.min(
                             maxImmediateClusterSize,
                             derivedClusterSizeMaxLimit,
@@ -1457,7 +1478,7 @@ const ResourceAllocationFormItems: React.FC<
                           validator: async (_rule, value: number) => {
                             if (showRemainingWarning && value > 1) {
                               if (
-                                _.isNumber(maxImmediateClusterSize) &&
+                                isNumber(maxImmediateClusterSize) &&
                                 maxImmediateClusterSize >= 1 &&
                                 value > maxImmediateClusterSize
                               ) {
@@ -1483,7 +1504,7 @@ const ResourceAllocationFormItems: React.FC<
                         step={1}
                         // TODO: max cluster size
                         max={
-                          _.isNumber(derivedClusterSizeMaxLimit)
+                          isNumber(derivedClusterSizeMaxLimit)
                             ? derivedClusterSizeMaxLimit
                             : undefined
                         }
@@ -1497,7 +1518,7 @@ const ResourceAllocationFormItems: React.FC<
                                   [remainingMarkValue]: null,
                                 }
                               : {}),
-                            ...(_.isNumber(derivedClusterSizeMaxLimit)
+                            ...(isNumber(derivedClusterSizeMaxLimit)
                               ? {
                                   [derivedClusterSizeMaxLimit]:
                                     derivedClusterSizeMaxLimit,
@@ -1538,7 +1559,7 @@ export const getAllocatablePresetIds = (
   const currentImageAcceleratorLimits =
     getImageAcceleratorLimits(currentImage) ?? [];
 
-  const bySliderLimit = _.filter(presets, (preset) => {
+  const bySliderLimit = filter(presets, (preset) => {
     // A slot the group lacks is not "no limit": the session could never get it.
     if (
       slotNamesInRG &&
@@ -1567,7 +1588,7 @@ export const getAllocatablePresetIds = (
 
     // Check if all resource slots in the preset are less than or equal to resourceLimits
     // Be careful with the type of values in resourceLimits, they are string or number
-    return _.every(preset.resource_slots, (_value, key) => {
+    return every(preset.resource_slots, (_value, key) => {
       if (key === 'mem') {
         // if mem resource limit is not defined, it is UNLIMITED
         const isNoLimit = typeof resourceLimits[key]?.max !== 'string';
@@ -1584,33 +1605,33 @@ export const getAllocatablePresetIds = (
         return true;
       } else if (key === 'cpu') {
         // if cpu resource limit is not defined, it is UNLIMITED
-        const isNoLimit = _.isNaN(_.toNumber(resourceLimits[key]?.max));
+        const isNoLimit = isNaN(toNumber(resourceLimits[key]?.max));
         return isNoLimit
           ? true
-          : (_.toNumber(preset.resource_slots[key]) || 0) <=
-              _.toNumber(resourceLimits[key]?.max);
+          : (toNumber(preset.resource_slots[key]) || 0) <=
+              toNumber(resourceLimits[key]?.max);
       } else {
         // if accelerator resource limit is not defined, it is UNLIMITED
-        const isNoLimit = _.isNaN(
-          _.toNumber(resourceLimits.accelerators[key]?.max),
+        const isNoLimit = isNaN(
+          toNumber(resourceLimits.accelerators[key]?.max),
         );
         return isNoLimit
           ? true
-          : (_.toNumber(preset.resource_slots[key]) || 0) <=
-              _.toNumber(resourceLimits.accelerators[key]?.max);
+          : (toNumber(preset.resource_slots[key]) || 0) <=
+              toNumber(resourceLimits.accelerators[key]?.max);
       }
     });
   }).map((preset) => preset.id);
 
-  const byImageAcceleratorLimits = _.filter(presets, (preset) => {
-    const acceleratorResourceOfPreset = _.omitBy(
+  const byImageAcceleratorLimits = filter(presets, (preset) => {
+    const acceleratorResourceOfPreset = omitBy(
       preset.resource_slots,
       (_value, key) => NON_ACCELERATOR_SLOTS.includes(key),
     );
     if (currentImageAcceleratorLimits.length === 0) {
       // When current image doesn't require any accelerator,
       // It's available if the preset doesn't have any accelerator
-      if (_.isEmpty(acceleratorResourceOfPreset)) {
+      if (isEmpty(acceleratorResourceOfPreset)) {
         return true;
       } else {
         return false;
@@ -1620,12 +1641,12 @@ export const getAllocatablePresetIds = (
       // It's available if the preset has a required accelerator value that is larger than the current image's minimum value
       return (
         currentImageAcceleratorLimits &&
-        _.some(currentImageAcceleratorLimits, (limit) => {
+        some(currentImageAcceleratorLimits, (limit) => {
           return (
             limit?.key &&
             acceleratorResourceOfPreset[limit?.key] &&
-            _.toNumber(acceleratorResourceOfPreset[limit?.key]) >=
-              _.toNumber(limit?.min)
+            toNumber(acceleratorResourceOfPreset[limit?.key]) >=
+              toNumber(limit?.min)
           );
         })
       );
@@ -1633,5 +1654,5 @@ export const getAllocatablePresetIds = (
   }).map((preset) => preset.id);
   return currentImageAcceleratorLimits.length === 0
     ? bySliderLimit
-    : _.intersection(bySliderLimit, byImageAcceleratorLimits);
+    : intersection(bySliderLimit, byImageAcceleratorLimits);
 };

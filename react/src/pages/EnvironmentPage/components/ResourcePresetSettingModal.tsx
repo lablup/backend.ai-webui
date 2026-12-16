@@ -24,7 +24,17 @@ import {
   BAINumberInput,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  chunk,
+  get,
+  includes,
+  isNil,
+  keys,
+  map,
+  mapValues,
+  negate,
+  pickBy,
+} from 'lodash-es';
 import React, { Fragment, Suspense, useRef } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -112,17 +122,14 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
     return formRef.current
       ?.validateFields()
       .then((values) => {
-        let resourceSlots = _.mapValues(
-          values?.resource_slots,
-          (value, key) => {
-            if (value && _.includes(key, 'mem')) {
-              return convertToBinaryUnit(value, '', 0)?.numberFixed;
-            }
-            return value;
-          },
-        );
+        let resourceSlots = mapValues(values?.resource_slots, (value, key) => {
+          if (value && includes(key, 'mem')) {
+            return convertToBinaryUnit(value, '', 0)?.numberFixed;
+          }
+          return value;
+        });
 
-        resourceSlots = _.pickBy(resourceSlots, _.negate(_.isNil));
+        resourceSlots = pickBy(resourceSlots, negate(isNil));
 
         const props = {
           resource_slots: JSON.stringify(resourceSlots || {}),
@@ -191,10 +198,10 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             ? {
                 ...resourcePreset,
                 resource_slots:
-                  _.mapValues(
+                  mapValues(
                     JSON.parse(resourcePreset?.resource_slots || '{}'),
                     (value, key) =>
-                      _.includes(key, 'mem')
+                      includes(key, 'mem')
                         ? convertToBinaryUnit(
                             value,
                             value === '0' ? 'g' : 'auto',
@@ -256,78 +263,74 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
           required
           layout="vertical"
         >
-          {_.map(
-            _.chunk(_.keys(resourceSlots), 2),
-            (resourceSlotKeys, index) => (
-              <Fragment key={index}>
-                {_.map(resourceSlotKeys, (resourceSlotKey) => (
-                  <BAIFormItem
-                    label={
-                      _.get(mergedResourceSlots, resourceSlotKey)
-                        ?.description || resourceSlotKey
-                    }
-                    name={['resource_slots', resourceSlotKey]}
-                    rules={[
-                      // No `{}` placeholder: the form engine types an empty
-                      // rule as `string`, which rejects NumberInput's number.
-                      ...(_.includes(['cpu', 'mem'], resourceSlotKey)
-                        ? [
-                            {
-                              required: true,
-                              message: t('data.explorer.ValueRequired'),
-                            },
-                          ]
-                        : []),
-                      {
-                        validator(__, value) {
-                          if (
-                            value &&
-                            _.includes(resourceSlotKey, 'mem') &&
+          {map(chunk(keys(resourceSlots), 2), (resourceSlotKeys, index) => (
+            <Fragment key={index}>
+              {map(resourceSlotKeys, (resourceSlotKey) => (
+                <BAIFormItem
+                  label={
+                    get(mergedResourceSlots, resourceSlotKey)?.description ||
+                    resourceSlotKey
+                  }
+                  name={['resource_slots', resourceSlotKey]}
+                  rules={[
+                    // No `{}` placeholder: the form engine types an empty
+                    // rule as `string`, which rejects NumberInput's number.
+                    ...(includes(['cpu', 'mem'], resourceSlotKey)
+                      ? [
+                          {
+                            required: true,
+                            message: t('data.explorer.ValueRequired'),
+                          },
+                        ]
+                      : []),
+                    {
+                      validator(__, value) {
+                        if (
+                          value &&
+                          includes(resourceSlotKey, 'mem') &&
+                          // @ts-ignore
+                          convertToBinaryUnit(value, 'p').number >
                             // @ts-ignore
-                            convertToBinaryUnit(value, 'p').number >
-                              // @ts-ignore
-                              convertToBinaryUnit('300p', 'p').number
-                          ) {
-                            return Promise.reject(
-                              new Error(
-                                'Memory size should be less than 300 PiB',
-                              ),
-                            );
-                          }
-                          return Promise.resolve();
-                        },
+                            convertToBinaryUnit('300p', 'p').number
+                        ) {
+                          return Promise.reject(
+                            new Error(
+                              'Memory size should be less than 300 PiB',
+                            ),
+                          );
+                        }
+                        return Promise.resolve();
                       },
-                    ]}
-                  >
-                    {_.includes(resourceSlotKey, 'mem') ? (
-                      <BAIDynamicUnitInputNumber
-                        style={{ width: '100%' }}
-                        defaultUnit="g"
-                      />
-                    ) : (
-                      // PILOT-DECISION: antd InputNumber `stringMode`
-                      // (big-number safety) has no NumberInput equivalent
-                      // (MAPPING.md §3.17) and is dropped — slot counts stay
-                      // well inside float precision. `suffix` -> `units`.
-                      <BAINumberInput
-                        width="100%"
-                        aria-label={
-                          _.get(mergedResourceSlots, resourceSlotKey)
-                            ?.description || resourceSlotKey
-                        }
-                        min={resourceSlotKey === 'cpu' ? 1 : 0}
-                        step={_.includes(resourceSlotKey, '.shares') ? 0.1 : 1}
-                        units={
-                          _.get(mergedResourceSlots, resourceSlotKey)
-                            ?.display_unit
-                        }
-                      />
-                    )}
-                  </BAIFormItem>
-                ))}
-              </Fragment>
-            ),
-          )}
+                    },
+                  ]}
+                >
+                  {includes(resourceSlotKey, 'mem') ? (
+                    <BAIDynamicUnitInputNumber
+                      style={{ width: '100%' }}
+                      defaultUnit="g"
+                    />
+                  ) : (
+                    // PILOT-DECISION: antd InputNumber `stringMode`
+                    // (big-number safety) has no NumberInput equivalent
+                    // (MAPPING.md §3.17) and is dropped — slot counts stay
+                    // well inside float precision. `suffix` -> `units`.
+                    <BAINumberInput
+                      width="100%"
+                      aria-label={
+                        get(mergedResourceSlots, resourceSlotKey)
+                          ?.description || resourceSlotKey
+                      }
+                      min={resourceSlotKey === 'cpu' ? 1 : 0}
+                      step={includes(resourceSlotKey, '.shares') ? 0.1 : 1}
+                      units={
+                        get(mergedResourceSlots, resourceSlotKey)?.display_unit
+                      }
+                    />
+                  )}
+                </BAIFormItem>
+              ))}
+            </Fragment>
+          ))}
           <BAIFormItem
             label={t('resourcePreset.SharedMemory')}
             name="shared_memory"

@@ -12,7 +12,7 @@ import { useTanMutation } from '../../hooks/reactQueryAlias';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { without } from 'lodash-es';
 import { SquarePen } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -123,9 +123,7 @@ const SessionInfoCell: React.FC<{
             () => ({
               validator(_form, value) {
                 if (
-                  _.without(sessionNameList, session.name).includes(
-                    String(value),
-                  )
+                  without(sessionNameList, session.name).includes(String(value))
                 ) {
                   return Promise.reject(
                     new Error(t('session.validation.SessionNameAlreadyExist')),

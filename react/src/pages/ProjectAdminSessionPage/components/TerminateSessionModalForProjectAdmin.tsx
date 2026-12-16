@@ -20,7 +20,7 @@ import {
   type BAIModalProps,
   BAICheckboxInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, flatMap, fromPairs, groupBy, map } from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -160,9 +160,9 @@ const TerminateSessionModalForProjectAdmin: React.FC<
 
   // Kernels (container_id + agent_id) of all target sessions, grouped by agent,
   // for the force-terminate cleanup hint (superadmin only) — mirrors v1.
-  const kernelsByAgent = _.groupBy(
-    _.compact(
-      _.flatMap(sessions, (session) =>
+  const kernelsByAgent = groupBy(
+    compact(
+      flatMap(sessions, (session) =>
         session.kernels?.edges?.map((edge) => edge?.node),
       ),
     ),
@@ -204,7 +204,7 @@ const TerminateSessionModalForProjectAdmin: React.FC<
                 handleClose(true);
                 return;
               }
-              const nameById = _.fromPairs(
+              const nameById = fromPairs(
                 sessions.map((session) => [
                   session.entityId,
                   session.metadata?.name,
@@ -265,7 +265,7 @@ const TerminateSessionModalForProjectAdmin: React.FC<
               </ul>
               {userRole === 'superadmin' && (
                 <BAICard type="inner" title={t('session.ContainerToCleanUp')}>
-                  {_.map(kernelsByAgent, (kernels, agentId) => (
+                  {map(kernelsByAgent, (kernels, agentId) => (
                     <React.Fragment key={agentId}>
                       {agentId}
                       <ul>

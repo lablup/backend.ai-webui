@@ -19,7 +19,7 @@ import {
   BAIQuestionIconWithTooltip,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -205,7 +205,7 @@ const SessionIdleChecks: React.FC<SessionIdleChecksProps> = ({
 
   return (
     <BAIFlex direction={direction} align="stretch" gap="sm">
-      {_.map(idleChecks, (value: IdleCheckItem, key: keyof IdleChecks) => {
+      {map(idleChecks, (value: IdleCheckItem, key: keyof IdleChecks) => {
         if (!value.remaining) return null;
 
         return (

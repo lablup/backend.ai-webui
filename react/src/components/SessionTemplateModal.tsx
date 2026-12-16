@@ -25,7 +25,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { isEmpty, map, unionBy } from 'lodash-es';
 import { PencilIcon, PinIcon } from 'lucide-react';
 import React, { Key, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -78,17 +78,17 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
     //   const formValues: SessionLauncherFormValue = JSON.parse(
     //     params.get('formValues') || '{}',
     //   );
-    const recent = _.map(sessionHistory, (history) => ({
+    const recent = map(sessionHistory, (history) => ({
       ...history,
       ...parseToFormValues(history, false),
     }));
 
-    const pinned = _.map(pinnedSessionHistory, (history) => ({
+    const pinned = map(pinnedSessionHistory, (history) => ({
       ...history,
       ...parseToFormValues(history, true),
     }));
 
-    return _.unionBy([...pinned, ...recent], 'id');
+    return unionBy([...pinned, ...recent], 'id');
   }, [sessionHistory, pinnedSessionHistory]);
 
   return (
@@ -180,7 +180,7 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
                   Number.isFinite(record.cluster_size) &&
                   record.cluster_size > 1;
                 const commitRename = (value: string) => {
-                  if (!_.isEmpty(value)) {
+                  if (!isEmpty(value)) {
                     updateSessionHistory(record.id, value);
                     record.pinned && updatePinnedHistory(record.id, value);
                   }

@@ -19,7 +19,7 @@ import {
   DropdownMenuSubMenu,
 } from '@lablup/ui-common/DropdownMenu';
 import { Field, type FieldProps } from '@lablup/ui-common/Field';
-import * as _ from 'lodash-es';
+import { find, includes, isEqual, kebabCase, map, without } from 'lodash-es';
 import React, { useId } from 'react';
 
 /** One `PermissionBit` of the manager's permission mask. */
@@ -55,7 +55,7 @@ export const ENTITY_SHARE_PERMISSION_PRESETS: ReadonlyArray<{
 export const normalizeEntitySharePermissionBits = (
   bits: ReadonlyArray<string> | null | undefined,
 ): Array<BAIEntitySharePermissionBit> =>
-  ENTITY_SHARE_PERMISSION_BITS.filter((bit) => _.includes(bits, bit));
+  ENTITY_SHARE_PERMISSION_BITS.filter((bit) => includes(bits, bit));
 
 /** The preset whose bits equal `bits` as a set, else `CUSTOM`. */
 export const toEntitySharePermissionChoice = (
@@ -63,8 +63,8 @@ export const toEntitySharePermissionChoice = (
 ): BAIEntitySharePermissionChoice => {
   const normalized = normalizeEntitySharePermissionBits(bits);
   return (
-    _.find(ENTITY_SHARE_PERMISSION_PRESETS, (preset) =>
-      _.isEqual(normalizeEntitySharePermissionBits(preset.bits), normalized),
+    find(ENTITY_SHARE_PERMISSION_PRESETS, (preset) =>
+      isEqual(normalizeEntitySharePermissionBits(preset.bits), normalized),
     )?.key ?? 'CUSTOM'
   );
 };
@@ -100,9 +100,8 @@ export const useEntitySharePermissionLabels = () => {
     summary: (bits: ReadonlyArray<string> | null | undefined) => {
       const choice = toEntitySharePermissionChoice(bits);
       return choice === 'CUSTOM'
-        ? _.map(normalizeEntitySharePermissionBits(bits), bitLabel).join(
-            ', ',
-          ) || t(CHOICE_KEYS.CUSTOM)
+        ? map(normalizeEntitySharePermissionBits(bits), bitLabel).join(', ') ||
+            t(CHOICE_KEYS.CUSTOM)
         : t(CHOICE_KEYS[choice]);
     },
   };
@@ -210,7 +209,7 @@ const BAIEntitySharePermissionSelector: React.FC<
           className: 'bai-entity-share-permission-selector__trigger',
         }}
       >
-        {_.map(ENTITY_SHARE_PERMISSION_PRESETS, (preset) => (
+        {map(ENTITY_SHARE_PERMISSION_PRESETS, (preset) => (
           <DropdownMenuItem
             key={preset.key}
             label={choiceLabel(preset.key)}
@@ -223,8 +222,8 @@ const BAIEntitySharePermissionSelector: React.FC<
           data-testid={rowTestId('custom')}
           menuDataTestId={rowTestId('custom-menu')}
         >
-          {_.map(ENTITY_SHARE_PERMISSION_BITS, (bit) => {
-            const isChecked = _.includes(selected, bit);
+          {map(ENTITY_SHARE_PERMISSION_BITS, (bit) => {
+            const isChecked = includes(selected, bit);
             return (
               <DropdownMenuCheckboxItem
                 key={bit}
@@ -235,11 +234,9 @@ const BAIEntitySharePermissionSelector: React.FC<
                 isDisabled={isChecked && selected.length === 1}
                 hasCloseOnSelect={false}
                 onChange={(checked) =>
-                  commit(
-                    checked ? [...selected, bit] : _.without(selected, bit),
-                  )
+                  commit(checked ? [...selected, bit] : without(selected, bit))
                 }
-                data-testid={rowTestId(`bit-${_.kebabCase(bit)}`)}
+                data-testid={rowTestId(`bit-${kebabCase(bit)}`)}
               />
             );
           })}

@@ -32,7 +32,7 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAISkeleton, BAITable, BAITextInput } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import {
   HistoryIcon,
   PencilIcon,
@@ -457,7 +457,7 @@ const PureChatPage = ({ id }: { id: string }) => {
                   }}
                 >
                   <Suspense fallback={<BAISkeleton rows={4} />}>
-                    {_.map(chat.chats, (chatData) => (
+                    {map(chat.chats, (chatData) => (
                       <ChatCard
                         key={chatData.id}
                         project={project}

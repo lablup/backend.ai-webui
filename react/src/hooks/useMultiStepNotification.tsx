@@ -4,7 +4,7 @@
  */
 import { listenToBackgroundTask } from '../helper';
 import { CLOSING_DURATION, useSetBAINotification } from './useBAINotification';
-import * as _ from 'lodash-es';
+import { cloneDeep, findIndex, throttle } from 'lodash-es';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -388,7 +388,7 @@ export function useMultiStepNotification(
   const syncState = useCallback(
     (overallStatus: OverallStatus, currentStep: number) => {
       if (!isMountedRef.current) return;
-      const snapshot = _.cloneDeep(stepStatesRef.current);
+      const snapshot = cloneDeep(stepStatesRef.current);
       setMultiStepState({
         currentStep,
         totalSteps: config.steps.length,
@@ -468,7 +468,7 @@ export function useMultiStepNotification(
             const sseResult = executorResult as { taskId: string };
             return new Promise<unknown>((resolve, reject) => {
               const cleanup = listenToBackgroundTask(sseResult.taskId, {
-                onUpdated: _.throttle(
+                onUpdated: throttle(
                   () => {
                     // Progress updates for eager SSE steps are intentionally
                     // suppressed here; the sequential display loop will reflect
@@ -580,7 +580,7 @@ export function useMultiStepNotification(
               const sseResult = executorResult as { taskId: string };
               const result = await new Promise<unknown>((resolve, reject) => {
                 const cleanup = listenToBackgroundTask(sseResult.taskId, {
-                  onUpdated: _.throttle(
+                  onUpdated: throttle(
                     (data: any) => {
                       const ratio =
                         data.total_progress > 0
@@ -780,7 +780,7 @@ export function useMultiStepNotification(
     )
       return;
 
-    const firstFailedIndex = _.findIndex(
+    const firstFailedIndex = findIndex(
       stepStatesRef.current,
       (s) => s.status === 'rejected' || s.status === 'warned',
     );

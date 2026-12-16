@@ -30,7 +30,7 @@ import {
   webMCPError,
   type WebMCPTool,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, isEmpty, map } from 'lodash-es';
 import React from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
@@ -103,7 +103,7 @@ export const createPrepareSessionTool = ({
       request,
       { folders, foldersTruncated: truncated, allowCustomResourceAllocation },
     );
-    if (_.isEmpty(formValues)) {
+    if (isEmpty(formValues)) {
       return {
         path: null,
         webui_url: null,
@@ -255,8 +255,8 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
     return {
       // One name can match several rows, so a full page can hide a second match.
       truncated: edges.length >= FOLDER_LOOKUP_LIMIT,
-      folders: _.compact(
-        _.map(edges, ({ node }) =>
+      folders: compact(
+        map(edges, ({ node }) =>
           !node.mountPermission || node.mountPermission === 'NONE'
             ? null
             : { vfolderId: node.entityId, name: node.metadata.name },

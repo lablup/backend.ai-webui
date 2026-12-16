@@ -41,7 +41,7 @@ import {
   useUpdatableState,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { isEmpty, map, toUpper } from 'lodash-es';
 import { Check, Info, SquarePenIcon, X } from 'lucide-react';
 import React, {
   Suspense,
@@ -224,14 +224,14 @@ const ResourceGroupDetailDrawerContent: React.FC<{
               {renderBoolean(resourceGroup.status.isPublic)}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.Scheduler')}>
-              {_.toUpper(resourceGroup.scheduler.type)}
+              {toUpper(resourceGroup.scheduler.type)}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.AllowedSessionTypes')}>
-              {_.isEmpty(schedulerOpts.allowed_session_types) ? (
+              {isEmpty(schedulerOpts.allowed_session_types) ? (
                 '-'
               ) : (
                 <BAIFlex wrap="wrap" gap="xs">
-                  {_.map(schedulerOpts.allowed_session_types, (value) => (
+                  {map(schedulerOpts.allowed_session_types, (value) => (
                     <Token key={value} label={getSessionTypeLabel(t, value)} />
                   ))}
                 </BAIFlex>

@@ -16,7 +16,7 @@ import {
 } from '../../../helper/webmcpPageTools';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
 import { filterOutNullAndUndefined, useBAIWebMCPActive } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find, map } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -81,7 +81,7 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
   );
 
   const nodes = filterOutNullAndUndefined(roles);
-  const rows: Array<PageToolRow> = _.map(nodes, (role) => ({
+  const rows: Array<PageToolRow> = map(nodes, (role) => ({
     id: role.entityId,
     name: role.name ?? null,
     description: role.description ?? null,
@@ -105,7 +105,7 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
   });
   // The URL and the drawer key on the global id: rows report the UUID as `id`
   // and carry the global id only inside `path`.
-  const openedId = _.find(nodes, { id: selectedRoleId ?? '' })?.entityId;
+  const openedId = find(nodes, { id: selectedRoleId ?? '' })?.entityId;
 
   usePageReadTools({
     noun: 'role',

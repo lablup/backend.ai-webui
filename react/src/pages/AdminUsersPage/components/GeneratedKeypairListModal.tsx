@@ -19,7 +19,7 @@ import {
   BAITable,
   BAIText,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { DownloadIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,7 +66,7 @@ const GeneratedKeypairListModal: React.FC<GeneratedKeypairListModalProps> = ({
     if (!keypairData) return;
 
     exportCSVWithFormattingRules(
-      _.map(keypairData, (keypair) => {
+      map(keypairData, (keypair) => {
         return {
           email: keypair?.keypair?.user?.basicInfo?.email,
           'access key': keypair?.keypair?.accessKey,

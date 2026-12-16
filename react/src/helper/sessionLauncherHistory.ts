@@ -5,7 +5,7 @@
 import type { SessionLauncherFormValue } from '../pages/SessionLauncherPage/SessionLauncherPage';
 import { normalizeLegacyMountFields } from './vfolderMounts';
 import { generateRandomString } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, merge } from 'lodash-es';
 
 export type LauncherStepKey =
   'sessionType' | 'environment' | 'storage' | 'network' | 'review';
@@ -32,7 +32,7 @@ export const reviewStepOf = (sessionType: string | undefined) =>
 export const launcherValueFromHistory = (
   formValue: SessionLauncherFormValue,
 ): SessionLauncherFormValue => {
-  const value = _.merge(
+  const value = merge(
     {
       sessionName: '',
       ports: [],
@@ -46,7 +46,7 @@ export const launcherValueFromHistory = (
     } as unknown as SessionLauncherFormValue,
     normalizeLegacyMountFields(formValue),
   );
-  if (!_.isEmpty(value.sessionName)) {
+  if (!isEmpty(value.sessionName)) {
     value.sessionName = `${value.sessionName}-${generateRandomString(4)}`;
   }
   return value;

@@ -28,7 +28,7 @@ import {
   useBAITableSettingModal,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import _ from 'lodash';
+import { difference, filter, includes, toString } from 'lodash-es';
 import { Settings } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -261,9 +261,9 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
   ];
 
   const allColumns = customizeColumns ? customizeColumns(columns) : columns;
-  const displayedColumns = _.filter(
+  const displayedColumns = filter(
     allColumns,
-    (column) => !_.includes(hiddenColumnKeys, _.toString(column?.key)),
+    (column) => !includes(hiddenColumnKeys, toString(column?.key)),
   );
 
   const { pagination, ...restTableProps } = tableProps;
@@ -305,8 +305,8 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
-              _.difference(
-                allColumns.map((column) => _.toString(column.key)),
+              difference(
+                allColumns.map((column) => toString(column.key)),
                 values?.selectedColumnKeys,
               ),
             );

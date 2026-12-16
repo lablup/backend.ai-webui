@@ -10,7 +10,7 @@ import {
   BAIProgressWithLabel,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { max, min, toNumber } from 'lodash-es';
 
 interface SimpleProgressWithLabelProps {
   size: 'small' | 'default';
@@ -47,7 +47,7 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
           {description && <Text type="supporting">{description}</Text>}
         </BAIFlex>
         <BAIProgressWithLabel
-          percent={_.toNumber(percent)}
+          percent={toNumber(percent)}
           valueLabel={percentLabel}
           // Mode-blind hardcode fixed (sweep #3). `#BFBFBF` is exactly antd's
           // `colorTextQuaternary` — rgba(0,0,0,0.25) composited on white —
@@ -74,10 +74,7 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
         <BAIFlex
           style={{
             // Max width is 140px (even if over 100%), min width is 3px
-            width: _.min([
-              _.max([Math.round(_.toNumber(percent) * 1.4), 3]),
-              140,
-            ]),
+            width: min([max([Math.round(toNumber(percent) * 1.4), 3]), 140]),
             height: 12,
             // Same mode-blind hardcode as `strokeColor` above — this bare
             // div IS the small-size variant's bar.
@@ -88,7 +85,7 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
             Astryx's `supporting` type owns its line-height, and the row is
             already vertically centred by BAIFlex. */}
         <Text type="supporting" color="primary">
-          {_.toNumber(percent).toFixed(0) + '%'}
+          {toNumber(percent).toFixed(0) + '%'}
         </Text>
       </BAIFlex>
     </Tooltip>

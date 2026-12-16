@@ -65,7 +65,7 @@ import {
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { clamp, cloneDeep, isUndefined, omit, omitBy } from 'lodash-es';
 import {
   ChevronLeft,
   ChevronRight,
@@ -195,7 +195,7 @@ const ImageSelectField: React.FC<{
 const sanitizeFormValuesForURL = (
   values: Partial<AdminDeploymentPresetFormValue>,
 ): Partial<AdminDeploymentPresetFormValue> => {
-  const next = _.cloneDeep(values);
+  const next = cloneDeep(values);
   if (next.environ) {
     next.environ = next.environ.map((e) => ({
       variable: e?.variable ?? '',
@@ -627,12 +627,12 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       // it renders once the switch is turned on.
       modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
       ...(sourceRevision
-        ? _.omitBy(
+        ? omitBy(
             {
               ...revisionToPresetFormValues(sourceRevision),
               ...(isSourceImageSelectable ? {} : { imageId: undefined }),
             },
-            _.isUndefined,
+            isUndefined,
           )
         : {}),
     };
@@ -680,7 +680,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       const currentValue = form.getFieldsValue();
       setQuery(
         {
-          formValues: _.omit(sanitizeFormValuesForURL(currentValue), [
+          formValues: omit(sanitizeFormValuesForURL(currentValue), [
             // Runtime params are persisted separately below as { presetId,
             // value } entries; exclude the raw form namespace to avoid
             // double-storing and a conflicting restore path.
@@ -734,7 +734,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   };
 
   const goToStep = (nextIndex: number) => {
-    const clamped = _.clamp(nextIndex, 0, STEP_KEYS.length - 1);
+    const clamped = clamp(nextIndex, 0, STEP_KEYS.length - 1);
     const nextKey = STEP_KEYS[clamped];
     if (nextKey) {
       if (nextKey === 'review') {

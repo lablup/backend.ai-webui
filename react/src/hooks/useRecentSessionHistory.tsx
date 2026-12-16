@@ -11,7 +11,7 @@ import {
   generateRandomString,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, sortBy } from 'lodash-es';
 import { useEffect, useEffectEvent, useState } from 'react';
 
 type SessionHistoryKey = 'recentSessionHistory' | 'pinnedSessionHistory';
@@ -65,7 +65,7 @@ const useSessionHistoryStore = (key: SessionHistoryKey) => {
       !isUserConfigLoaded ||
       migratingKeys.has(key) ||
       serverValue !== undefined ||
-      _.isEmpty(localValue)
+      isEmpty(localValue)
     )
       return;
     migratingKeys.add(key);
@@ -106,7 +106,7 @@ export const useRecentSessionHistory = () => {
         name: name,
       };
       // push new history to the top of recentSessionHistory and keep it up to 5
-      const newRecentSessionHistory = _.sortBy(
+      const newRecentSessionHistory = sortBy(
         [newHistory, ...(recentSessions || [])],
         '-createdAt',
       ).slice(0, 5);

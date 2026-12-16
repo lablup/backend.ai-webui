@@ -21,7 +21,7 @@ import {
   BAISelect,
   useBAILogger,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import React, { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -86,7 +86,7 @@ const MaskingModeFormItems: React.FC = () => {
         label={labelWithTooltip(
           t('clientIpMasking.Mode'),
           <BAIFlex direction="column" align="start" gap="xxs">
-            {_.map(CLIENT_IP_MASKING_MODES, (mode) => (
+            {map(CLIENT_IP_MASKING_MODES, (mode) => (
               <span key={mode}>
                 {t(`clientIpMasking.modes.${mode}`, { defaultValue: mode })}:{' '}
                 {t(`clientIpMasking.modeDescriptions.${mode}`)}
@@ -99,7 +99,7 @@ const MaskingModeFormItems: React.FC = () => {
       >
         <BAISelect
           placeholder={t('clientIpMasking.Mode')}
-          options={_.map(CLIENT_IP_MASKING_MODES, (mode) => ({
+          options={map(CLIENT_IP_MASKING_MODES, (mode) => ({
             value: mode,
             label: t(`clientIpMasking.modes.${mode}`, { defaultValue: mode }),
           }))}
@@ -337,7 +337,7 @@ const ClientIpMaskingPolicySettingModal: React.FC<
           <BAISelect
             disabled={!!policy}
             placeholder={t('clientIpMasking.Target')}
-            options={_.map(CLIENT_IP_MASKING_TARGETS, (target) => ({
+            options={map(CLIENT_IP_MASKING_TARGETS, (target) => ({
               value: target,
               label: t(`clientIpMasking.targets.${target}`, {
                 defaultValue: target,

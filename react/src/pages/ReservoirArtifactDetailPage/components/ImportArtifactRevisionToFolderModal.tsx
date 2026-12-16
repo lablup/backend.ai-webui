@@ -24,7 +24,7 @@ import {
   useBAILogger,
   useToggle,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { filter, find, isEmpty, map } from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -104,8 +104,8 @@ const ImportArtifactRevisionToFolderModal = ({
     modelStoreProjectsFrgmt,
   );
 
-  const modelStoreProjectOptions = _.map(
-    _.filter(modelStoreProjects, (project) => !!project?.id),
+  const modelStoreProjectOptions = map(
+    filter(modelStoreProjects, (project) => !!project?.id),
     (project) => ({
       label: project.name,
       value: project.id as string,
@@ -118,7 +118,7 @@ const ImportArtifactRevisionToFolderModal = ({
   // the choice stays visible on screen.
   const [pickedProjectId, setPickedProjectId] = useState<string | undefined>();
   const destinationProject =
-    _.find(modelStoreProjects, (project) => project?.id === pickedProjectId) ??
+    find(modelStoreProjects, (project) => project?.id === pickedProjectId) ??
     modelStoreProjects?.[0];
 
   const [importArtifacts, isInflightImportArtifacts] =
@@ -146,7 +146,7 @@ const ImportArtifactRevisionToFolderModal = ({
       }
     `);
 
-  const selectedArtifactRevisionIds = _.map(
+  const selectedArtifactRevisionIds = map(
     selectedArtifactRevisions,
     (revision) => revision.fieldId,
   );
@@ -161,13 +161,13 @@ const ImportArtifactRevisionToFolderModal = ({
         okButtonProps={{
           loading: isInflightImportArtifacts,
           disabled:
-            isInflightImportArtifacts || _.isEmpty(selectedArtifactRevisions),
+            isInflightImportArtifacts || isEmpty(selectedArtifactRevisions),
         }}
         onOk={(e) => {
           formRef.current
             ?.validateFields()
             .then((values) => {
-              if (_.isEmpty(selectedArtifactRevisions)) {
+              if (isEmpty(selectedArtifactRevisions)) {
                 message.error(
                   t('importArtifactRevisionToFolderModal.NoArtifactsSelected'),
                 );
@@ -274,12 +274,10 @@ const ImportArtifactRevisionToFolderModal = ({
                 data-testid="import-artifact-model-store-project-select"
                 value={destinationProject?.id ?? undefined}
                 options={modelStoreProjectOptions}
-                disabled={_.isEmpty(modelStoreProjectOptions)}
-                status={
-                  _.isEmpty(modelStoreProjectOptions) ? 'error' : undefined
-                }
+                disabled={isEmpty(modelStoreProjectOptions)}
+                status={isEmpty(modelStoreProjectOptions) ? 'error' : undefined}
                 tooltip={
-                  _.isEmpty(modelStoreProjectOptions)
+                  isEmpty(modelStoreProjectOptions)
                     ? t(
                         'importArtifactRevisionToFolderModal.FailedToRetrieveModelStoreProject',
                       )

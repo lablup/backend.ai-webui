@@ -11,13 +11,28 @@ import Big from 'big.js';
 import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
 import { TFunction } from 'i18next';
-import * as _ from 'lodash-es';
+import {
+  camelCase,
+  filter,
+  find,
+  first as lodashFirst,
+  includes,
+  isNumber,
+  map,
+  snakeCase,
+  some,
+  split,
+  startCase,
+  toNumber,
+  toString,
+  uniqBy,
+} from 'lodash-es';
 
 export const newLineToBrElement = (
   text: string,
   separatorRegExp = /(<br\s*\/?>|\n)/,
 ) => {
-  return _.map(_.split(text, separatorRegExp), (line, index) => {
+  return map(split(text, separatorRegExp), (line, index) => {
     return line.match(separatorRegExp) ? <br key={index} /> : line;
   });
 };
@@ -215,7 +230,7 @@ export function convertToBinaryUnit(
   fixed: number = 2,
   round: boolean = false,
 ) {
-  inputValue = _.isNumber(inputValue) ? _.toString(inputValue) : inputValue;
+  inputValue = isNumber(inputValue) ? toString(inputValue) : inputValue;
   return generateDisplayValues(
     convertUnitValue(inputValue, targetUnit, {
       fixed,
@@ -249,7 +264,7 @@ export function convertToDecimalUnit(
   fixed: number = 2,
   round: boolean = false,
 ) {
-  inputValue = _.isNumber(inputValue) ? _.toString(inputValue) : inputValue;
+  inputValue = isNumber(inputValue) ? toString(inputValue) : inputValue;
   return generateDisplayValues(
     convertUnitValue(inputValue, targetUnit, {
       fixed,
@@ -281,8 +296,8 @@ export function compareNumberWithUnits(
   size1: string | number,
   size2: string | number,
 ) {
-  const [number1, unit1] = parseValueWithUnit(_.toString(size1));
-  const [number2, unit2] = parseValueWithUnit(_.toString(size2));
+  const [number1, unit1] = parseValueWithUnit(toString(size1));
+  const [number2, unit2] = parseValueWithUnit(toString(size2));
 
   if (unit1 === unit2) {
     return number1 - number2;
@@ -390,9 +405,9 @@ export const isOutsideRange = (
   max?: number | string,
 ) => {
   if (value === undefined) return false;
-  value = _.toNumber(value);
-  if (min !== undefined && value < _.toNumber(min)) return true;
-  if (max !== undefined && value > _.toNumber(max)) return true;
+  value = toNumber(value);
+  if (min !== undefined && value < toNumber(min)) return true;
+  if (max !== undefined && value > toNumber(max)) return true;
   return false;
 };
 export const isOutsideRangeWithUnits = (
@@ -553,7 +568,7 @@ type PartialImageRef = NonNullable<
 export const isPrivateImage = (
   image: PartialImageRef | null | undefined,
 ): boolean => {
-  return _.some(image?.labels, (label) => {
+  return some(image?.labels, (label) => {
     return (
       label?.key === 'ai.backend.features' &&
       label?.value?.split(' ').includes('private')
@@ -593,7 +608,7 @@ export const resolveImageFullName = (
   );
 
   // 1. Exact full name match (registry/namespace:tag@arch)
-  const exactMatch = _.find(
+  const exactMatch = find(
     candidates,
     (image) => getImageFullName(image) === imageString,
   );
@@ -606,13 +621,13 @@ export const resolveImageFullName = (
   // Sorted by architecture name so the pick does not depend on the order the
   // server happened to return the images in.
   if (hasTag && !hasArch) {
-    const sameTag = _.filter(
+    const sameTag = filter(
       candidates,
       (image) =>
         removeArchitectureFromImageFullName(getImageFullName(image)) ===
         imageString,
     );
-    const matched = _.first(
+    const matched = lodashFirst(
       [...sameTag].sort((a, b) =>
         localeCompare(a?.architecture, b?.architecture),
       ),
@@ -624,7 +639,7 @@ export const resolveImageFullName = (
   // (`registry/namespace@arch`) restricts the candidates to that architecture
   // instead of silently returning a different one.
   if (!hasTag) {
-    const sameEnvironment = _.filter(
+    const sameEnvironment = filter(
       candidates,
       (image) =>
         `${image.registry}/${image.namespace}` === registryAndNamespace &&
@@ -632,7 +647,7 @@ export const resolveImageFullName = (
     );
     // Sorted the same way as the launcher's version select: latest first,
     // then by architecture name so the pick is deterministic.
-    const latest = _.first(
+    const latest = lodashFirst(
       [...sameEnvironment].sort(
         (a, b) =>
           compareImageVersions(
@@ -674,7 +689,7 @@ export function preserveDotStartCase(str: string = '') {
   const placeholder = '<<<DOT>>>';
   const tempStr = str.replace(/\./g, placeholder);
 
-  const startCased = _.startCase(tempStr);
+  const startCased = startCase(tempStr);
 
   // Replace the placeholder back with periods
   return startCased.replace(new RegExp(placeholder, 'g'), '.');
@@ -732,9 +747,9 @@ export const handleRowSelectionChange = <T extends object, K extends keyof T>(
     const combinedSelection = [...prevSelected, ...selectedItemsOnCurrentPage];
 
     // Remove duplicates and deselected items
-    return _.uniqBy(combinedSelection, keyField as string).filter(
+    return uniqBy(combinedSelection, keyField as string).filter(
       (item) =>
-        !_.some(
+        !some(
           deselectedItemsOnCurrentPage,
           (di) => di[keyField] === item[keyField],
         ),
@@ -744,9 +759,9 @@ export const handleRowSelectionChange = <T extends object, K extends keyof T>(
 
 export function getOS() {
   const userAgent = navigator.userAgent.toLowerCase();
-  if (_.includes(userAgent, 'windows')) return 'Windows';
-  if (_.includes(userAgent, 'macintosh')) return 'MacOS';
-  if (_.includes(userAgent, 'linux')) return 'Linux';
+  if (includes(userAgent, 'windows')) return 'Windows';
+  if (includes(userAgent, 'macintosh')) return 'MacOS';
+  if (includes(userAgent, 'linux')) return 'Linux';
   return 'Linux';
 }
 
@@ -1123,7 +1138,7 @@ export const convertToOrderBy = <
 
   return [
     {
-      field: fieldNameMap?.[lastOrder] ?? _.snakeCase(lastOrder).toUpperCase(),
+      field: fieldNameMap?.[lastOrder] ?? snakeCase(lastOrder).toUpperCase(),
       direction: isDescending ? 'DESC' : 'ASC',
     } as TOrderBy,
   ];
@@ -1151,7 +1166,7 @@ export const convertFirstOrderByToString = (
 ): string | null => {
   const first = orderBy?.[0];
   if (!first?.field) return null;
-  return `${first.direction === 'DESC' ? '-' : ''}${_.camelCase(first.field)}`;
+  return `${first.direction === 'DESC' ? '-' : ''}${camelCase(first.field)}`;
 };
 
 /**

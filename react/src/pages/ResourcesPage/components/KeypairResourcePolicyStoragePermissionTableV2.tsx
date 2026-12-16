@@ -27,7 +27,7 @@ import {
   PRIMARY_TOKEN_COLOR,
   type BAITableProps,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, sortBy } from 'lodash-es';
 import { CircleCheck, CircleX, Info, SquarePenIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -92,7 +92,7 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
       {},
       { fetchPolicy: 'store-or-network' },
     );
-  const permissionKeys = _.compact(
+  const permissionKeys = compact(
     vfolder_host_permissions?.vfolder_host_permission_list ?? [],
   );
 
@@ -105,7 +105,7 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
   // edges) and hands this page of nodes down. `$keypairFilter` /
   // `$includeKeypairs` are root variables supplied by that query, so no
   // `@argumentDefinitions` is needed here.
-  const rows = _.compact(
+  const rows = compact(
     useFragment(
       graphql`
         fragment KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt on KeypairResourcePolicyV2
@@ -269,7 +269,7 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
                   />
                 );
               }
-              const keypairNodes = _.compact(
+              const keypairNodes = compact(
                 row.keypairs?.edges?.map((edge) => edge?.node),
               );
               if (keypairNodes.length === 0) {
@@ -283,7 +283,7 @@ const KeypairResourcePolicyStoragePermissionTableV2: React.FC<
               // Stack every assigned keypair as its own tag, with the user's
               // main access key sorted to the top (client-side — the connection
               // isn't server-ordered) and marked with a leading info icon + tooltip.
-              const sortedKeypairNodes = _.sortBy(keypairNodes, (kp) =>
+              const sortedKeypairNodes = sortBy(keypairNodes, (kp) =>
                 isMainAccessKey(kp) ? 0 : 1,
               );
               return (

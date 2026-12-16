@@ -37,7 +37,7 @@ import {
   useFetchKey,
   type BAITableProps,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, isNumber } from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -130,7 +130,7 @@ const ProjectStoragePermissionTable: React.FC<
     `,
     permissionFrgmt,
   );
-  const permissionKeys = _.compact(
+  const permissionKeys = compact(
     permission?.vfolder_host_permission_list ?? [],
   );
 
@@ -209,7 +209,7 @@ const ProjectStoragePermissionTable: React.FC<
       },
     );
 
-  const rows: ProjectRow[] = _.compact(
+  const rows: ProjectRow[] = compact(
     (domainProjectsV2?.edges ?? []).map((edge) => edge?.node ?? null),
   );
 
@@ -382,7 +382,7 @@ const ProjectStoragePermissionTable: React.FC<
           current: tablePaginationOption.current,
           total: domainProjectsV2?.count ?? 0,
           onChange: (current, pageSize) => {
-            if (_.isNumber(current) && _.isNumber(pageSize)) {
+            if (isNumber(current) && isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
               setSelectedRowKeys([]);
             }

@@ -15,7 +15,7 @@ import {
   BAIRouteSchedulingHistoryTable,
   useFetchKey,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -244,7 +244,7 @@ const RouteSchedulingHistoryModal = ({
               );
             },
           }}
-          schedulingHistoryFrgmt={_.map(
+          schedulingHistoryFrgmt={map(
             data.routeScopedSchedulingHistories?.edges,
             'node',
           )}

@@ -5,7 +5,7 @@
 import { DEFAULT_RANGE, hasSetting } from './panelSettings';
 import type { PanelDefinition, PanelSettings } from './types';
 import { atom } from 'jotai';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 
 /**
  * A value picked in a card's header. `resourceGroups` holds one group; `[]`
@@ -52,7 +52,7 @@ export const effectivePanelSettings = (
       ? { columnOverrides: saved.columnOverrides }
       : {}),
   };
-  return _.isEmpty(settings) ? undefined : settings;
+  return isEmpty(settings) ? undefined : settings;
 };
 
 /** Which header values differ from the saved settings. */
@@ -87,5 +87,5 @@ export const nextOverride = (
     ...(differs.resourceGroup ? { resourceGroups: merged.resourceGroups } : {}),
     ...(differs.range ? { range: merged.range } : {}),
   };
-  return _.isEmpty(next) ? undefined : next;
+  return isEmpty(next) ? undefined : next;
 };

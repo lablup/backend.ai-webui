@@ -14,7 +14,7 @@ import { HStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { BAICard, BAIFlex, BAIMetadataList, BAIText } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { CircleX } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -397,7 +397,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
           >
             {values.environ?.length ? (
               <SourceCodeView language="shell">
-                {_.map(
+                {map(
                   values.environ,
                   (e) => `${e?.variable ?? ''}="${e?.value ?? ''}"`,
                 ).join('\n')}

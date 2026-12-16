@@ -21,7 +21,7 @@ import {
   useFetchKey,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { omit } from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
 import { ReactNode, Suspense, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -65,7 +65,7 @@ const MyResourceWithinResourceGroup: React.FC<
             }),
         ...props.style,
       }}
-      {..._.omit(props, ['style'])}
+      {...omit(props, ['style'])}
     >
       {/* The dashboard card's header; the picker is the session page's current resource group. */}
       <BAIBoardItemTitle

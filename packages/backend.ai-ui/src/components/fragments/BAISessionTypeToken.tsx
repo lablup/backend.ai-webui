@@ -3,7 +3,7 @@ import { tokenColorForStatus } from '../../helper';
 import { getSessionTypeLabel } from '../../helper/sessionTypeLabel';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import { Token } from '@lablup/ui-common/Token';
-import * as _ from 'lodash-es';
+import { isEmpty, toUpper } from 'lodash-es';
 import React from 'react';
 import { useFragment, graphql } from 'react-relay';
 
@@ -25,11 +25,11 @@ const BAISessionTypeToken: React.FC<BAISessionTypeTokenProps> = ({
     sessionFrgmt,
   );
 
-  if (_.isEmpty(session.type)) {
+  if (isEmpty(session.type)) {
     return <>-</>;
   }
 
-  const type = _.toUpper(session.type || '');
+  const type = toUpper(session.type || '');
   return (
     <Token
       color={tokenColorForStatus('sessionType', type)}

@@ -31,7 +31,7 @@
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
 import { BAIDateTimeInput, useControllableValue } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
-import * as _ from 'lodash-es';
+import { isNil } from 'lodash-es';
 import React from 'react';
 
 export interface DatePickerISOProps {
@@ -79,7 +79,7 @@ const DatePickerISO: React.FC<DatePickerISOProps> = ({
           : undefined
       }
       onChange={(next) => {
-        if (_.isNil(next) || next === '') {
+        if (isNil(next) || next === '') {
           setControllableValue(undefined);
           return;
         }

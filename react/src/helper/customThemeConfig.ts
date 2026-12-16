@@ -9,7 +9,7 @@ import {
   type PublicConfigTarget,
   type PublicDomainConfigSlice,
 } from './publicAppConfig';
-import * as _ from 'lodash-es';
+import { cloneDeep, isArray, isNil, isPlainObject, isString } from 'lodash-es';
 
 /**
  * The v2 appearance document (FR-3605): `theme` carries what feeds the Astryx
@@ -114,15 +114,15 @@ export const pickSeed = (
   value: BAIThemeSeedValue | undefined,
   mode: 'light' | 'dark',
 ): string | undefined => {
-  if (_.isString(value)) {
+  if (isString(value)) {
     return value;
   }
-  if (_.isArray(value)) {
-    const light = _.isString(value[0]) ? value[0] : undefined;
+  if (isArray(value)) {
+    const light = isString(value[0]) ? value[0] : undefined;
     if (mode === 'light') {
       return light;
     }
-    return _.isString(value[1]) ? value[1] : light;
+    return isString(value[1]) ? value[1] : light;
   }
   return undefined;
 };
@@ -144,7 +144,7 @@ export const pickValidAppearanceConfig = (
   input: unknown,
   source: string,
 ): BAIAppearanceConfig | undefined => {
-  if (!_.isPlainObject(input)) {
+  if (!isPlainObject(input)) {
     logAppearanceError(`${source} is not a JSON object; ${NEUTRAL_FALLBACK}.`);
     return undefined;
   }
@@ -159,7 +159,7 @@ export const pickValidAppearanceConfig = (
   }
   const families = (doc.theme as Record<string, unknown> | undefined)?.families;
   if (
-    !_.isPlainObject((families as Record<string, unknown> | undefined)?.default)
+    !isPlainObject((families as Record<string, unknown> | undefined)?.default)
   ) {
     logAppearanceError(
       `${source} has no theme.families.default entry; ` +
@@ -255,7 +255,7 @@ const appearanceFromSlice = (
 ): BAIAppearanceConfig | undefined => {
   const doc = slice?.[DOMAIN_APPEARANCE_CONFIG_KEY];
   // No saved slice is the normal case; only a present-but-invalid one warns.
-  return _.isNil(doc)
+  return isNil(doc)
     ? undefined
     : pickValidAppearanceConfig(
         doc,
@@ -318,9 +318,9 @@ const applyDevServerHeaderColorOverride = (
   if (!doc || !headerColor) {
     return doc;
   }
-  const applied = _.cloneDeep(doc);
+  const applied = cloneDeep(doc);
   for (const family of Object.values(applied.theme?.families ?? {})) {
-    if (_.isPlainObject(family)) {
+    if (isPlainObject(family)) {
       family.headerBg = headerColor;
     }
   }
@@ -333,7 +333,7 @@ const applyDomainDoc = (domainDoc: BAIAppearanceConfig | undefined) => {
     domainDoc ?? store.staticDoc,
   );
   const fontFamily = store.appliedDoc?.theme?.fontFamily;
-  if (_.isString(fontFamily) && fontFamily) {
+  if (isString(fontFamily) && fontFamily) {
     injectFontCSS(parseFontFamilies(fontFamily));
   }
 };

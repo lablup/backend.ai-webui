@@ -20,7 +20,7 @@ import BAIUnmountAfterClose from '../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable } from '../Table';
 import BAIArtifactDescriptions from './BAIArtifactDescriptions';
 import { useTheme } from '@lablup/ui-common/theme';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
 type ArtifactRevision =
@@ -206,7 +206,7 @@ const BAIImportArtifactModal = ({
         okButtonProps={{
           loading: isInflightImportArtifacts,
           disabled:
-            isInflightImportArtifacts || _.isEmpty(filteredSelectedRevisions),
+            isInflightImportArtifacts || isEmpty(filteredSelectedRevisions),
         }}
         {...modalProps}
       >

@@ -15,7 +15,7 @@ import {
   useBAILogger,
   BAICheckboxInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { fromPairs, map } from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -133,13 +133,13 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
           const purgedCount = successes?.length ?? 0;
 
           if (failed.length > 0) {
-            const emailByUserId = _.fromPairs(
-              _.map(userList, (u) => [u.entityId, u.basicInfo.email]),
+            const emailByUserId = fromPairs(
+              map(userList, (u) => [u.entityId, u.basicInfo.email]),
             );
             setFailureReport({
               total: userList.length,
               purgedCount,
-              failures: _.map(failed, (f) => ({
+              failures: map(failed, (f) => ({
                 key: f.userId,
                 email: emailByUserId[f.userId] ?? f.userId,
                 message: f.message,
@@ -190,7 +190,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         title={t('credential.PermanentlyDeleteUsers')}
         maskClosable={false}
         confirmLoading={isPending || isInFlightBulkPurge}
-        items={_.map(userList, (user) => ({
+        items={map(userList, (user) => ({
           key: user.id,
           label: user.basicInfo.email,
         }))}

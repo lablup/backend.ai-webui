@@ -6,7 +6,7 @@ import { VFolderPermissionCellFragment$key } from '../__generated__/VFolderPermi
 import { HStack } from '@lablup/ui-common/Stack';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { BAIText } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes, map, some, toUpper } from 'lodash-es';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -50,11 +50,11 @@ const VFolderPermissionCell: React.FC<VFolderPermissionCellProps> = ({
     };
     // No mount verb means the folder has no mount permission (26.9 `none`).
     const perm = vfolderData
-      ? _.some(['mount_rw', 'mount_wd'], (verb) =>
-          _.includes(vfolderData.permissions, verb),
+      ? some(['mount_rw', 'mount_wd'], (verb) =>
+          includes(vfolderData.permissions, verb),
         )
         ? 'rw'
-        : _.includes(vfolderData.permissions, 'mount_ro')
+        : includes(vfolderData.permissions, 'mount_ro')
           ? 'ro'
           : undefined
       : permissionProp === 'wd'
@@ -79,9 +79,9 @@ const VFolderPermissionCell: React.FC<VFolderPermissionCellProps> = ({
     <HStack gap={2} {...props}>
       <BAIText>{permissionInfo?.label}</BAIText>
       <HStack>
-        {_.map(permissionInfo?.icon, (tag) => (
+        {map(permissionInfo?.icon, (tag) => (
           <BAIText key={tag} code>
-            {_.toUpper(tag)}
+            {toUpper(tag)}
           </BAIText>
         ))}
       </HStack>

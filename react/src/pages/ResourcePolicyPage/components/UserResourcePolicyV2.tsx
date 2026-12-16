@@ -29,7 +29,7 @@ import {
   useFetchKey,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { camelCase, find, isEmpty, map, pick, toNumber } from 'lodash-es';
 import { Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -135,7 +135,7 @@ const UserResourcePolicyV2 = ({
   const filter = queryRef.variables.filter ?? undefined;
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
+    ? `${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}`
     : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -163,7 +163,7 @@ const UserResourcePolicyV2 = ({
   );
 
   const handleExportCSV = (selectedExportKeys: string[]) => {
-    if (_.isEmpty(selectedExportKeys)) {
+    if (isEmpty(selectedExportKeys)) {
       message.error(t('resourcePolicy.NoDataToExport'));
       return;
     }
@@ -195,12 +195,12 @@ const UserResourcePolicyV2 = ({
         };
       },
       writeCSV: (policies) => {
-        const exportRows: Array<Partial<UserResourcePolicyExportRow>> = _.map(
+        const exportRows: Array<Partial<UserResourcePolicyExportRow>> = map(
           policies,
-          (policy) => _.pick(policy, exportKeys),
+          (policy) => pick(policy, exportKeys),
         );
         exportCSVWithFormattingRules(exportRows, 'user_resource_policies', {
-          maxVfolderCount: (value) => (_.toNumber(value) === 0 ? '∞' : value),
+          maxVfolderCount: (value) => (toNumber(value) === 0 ? '∞' : value),
           maxConcurrentLogins: (value) => value ?? '∞',
           maxQuotaScopeSize: (value) =>
             value?.expr === '-1'
@@ -320,7 +320,7 @@ const UserResourcePolicyV2 = ({
           },
         }}
         customizeColumns={(columns) =>
-          _.map(columns, (column) =>
+          map(columns, (column) =>
             column.key === 'name'
               ? {
                   ...column,
@@ -335,7 +335,7 @@ const UserResourcePolicyV2 = ({
                           icon: <SquarePenIcon />,
                           onClick: () => {
                             setEditingUserResourcePolicy(
-                              _.find(userResourcePolicies, {
+                              find(userResourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );
@@ -348,7 +348,7 @@ const UserResourcePolicyV2 = ({
                           type: 'danger',
                           onClick: () => {
                             setDeletingPolicy(
-                              _.find(userResourcePolicies, {
+                              find(userResourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );

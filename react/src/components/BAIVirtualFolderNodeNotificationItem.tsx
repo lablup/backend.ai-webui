@@ -22,7 +22,7 @@ import {
   useToggle,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { isString, truncate } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -93,9 +93,9 @@ const BAIVirtualFolderNodeNotificationItem: React.FC<
              label/description row this body does not fit). */
           <BAIFlex direction="column" align="stretch" gap={'xxs'}>
             <BAIFlex direction="row" align="end" gap={'xxs'} justify="between">
-              {_.isString(notification.description) ? (
+              {isString(notification.description) ? (
                 <Text type="supporting" style={{ flex: 1, minWidth: 0 }}>
-                  {_.truncate(notification.description, { length: 300 })}
+                  {truncate(notification.description, { length: 300 })}
                 </Text>
               ) : (
                 notification.description
@@ -127,7 +127,7 @@ const BAIVirtualFolderNodeNotificationItem: React.FC<
                   marginTop: token('--spacing-3'),
                 }}
               >
-                {_.isString(notification.extraDescription) ? (
+                {isString(notification.extraDescription) ? (
                   <BAIText type="secondary" copyable>
                     {notification.extraDescription}
                   </BAIText>

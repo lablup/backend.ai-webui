@@ -48,7 +48,7 @@ import type {
   PanelType,
 } from './types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { fromPairs, isEmpty } from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -777,13 +777,13 @@ const PAGE_ORDER: Record<PanelPage, ReadonlyArray<string>> = {
 };
 
 const withPageOrder = (definition: PanelDefinition): PanelDefinition => {
-  const order = _.fromPairs(
+  const order = fromPairs(
     ALL_PAGES.flatMap((page) => {
       const index = PAGE_ORDER[page].indexOf(definition.key);
       return index === -1 ? [] : [[page, index]];
     }),
   );
-  return _.isEmpty(order) ? definition : { ...definition, order };
+  return isEmpty(order) ? definition : { ...definition, order };
 };
 
 export const PANEL_CATALOG: ReadonlyArray<PanelDefinition> = [

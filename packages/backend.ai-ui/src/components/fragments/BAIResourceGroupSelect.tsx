@@ -4,7 +4,7 @@ import {
 } from '../../__generated__/BAIResourceGroupSelectQuery.graphql';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAISelect, { BAISelectProps } from '../BAISelect';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type BAIResourceGroupFilter = Pick<
@@ -40,9 +40,7 @@ export const useResourceGroupNames = (
     `,
     { filter: filter ?? null },
   );
-  return _.compact(
-    _.map(adminResourceGroups?.edges, (edge) => edge?.node?.name),
-  );
+  return compact(map(adminResourceGroups?.edges, (edge) => edge?.node?.name));
 };
 
 export interface BAIResourceGroupSelectProps extends Omit<
@@ -63,7 +61,7 @@ const BAIResourceGroupSelect = ({
 
   return (
     <BAISelect
-      options={_.map(resourceGroupNames, (name) => ({
+      options={map(resourceGroupNames, (name) => ({
         label: name,
         value: name,
         resourceGroup: name,

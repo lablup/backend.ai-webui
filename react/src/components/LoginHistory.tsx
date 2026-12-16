@@ -16,7 +16,7 @@ import {
   loginResultFilterOptions,
   filterOutNullAndUndefined,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { camelCase, map } from 'lodash-es';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -88,7 +88,7 @@ const LoginHistory = ({
   const filter = queryRef.variables.filter ?? undefined;
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
+    ? `${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}`
     : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -169,7 +169,7 @@ const LoginHistory = ({
           },
         }}
         loginHistoryFrgmt={filterOutNullAndUndefined(
-          _.map(data.myLoginHistoryV2?.edges, 'node'),
+          map(data.myLoginHistoryV2?.edges, 'node'),
         )}
         {...tableProps}
       />

@@ -26,7 +26,7 @@ import {
   BAISwitch,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import {
   CheckIcon,
   CircleCheckBig,
@@ -141,7 +141,7 @@ const ImportFromHuggingFaceModal: React.FC<ImportFromHuggingFaceModalProps> = ({
   }>({
     queryKey: ['huggingFaceReadme', huggingFaceURL],
     queryFn: () => {
-      if (_.isEmpty(huggingFaceURL)) return Promise.resolve({});
+      if (isEmpty(huggingFaceURL)) return Promise.resolve({});
       const searchParams = new URLSearchParams({
         huggingface_url: huggingFaceURL ?? '',
       });
@@ -165,7 +165,7 @@ const ImportFromHuggingFaceModal: React.FC<ImportFromHuggingFaceModalProps> = ({
         });
     },
   });
-  const isHuggingfaceURLExisted = !_.isEmpty(
+  const isHuggingfaceURLExisted = !isEmpty(
     huggingFaceModelInfo.data.model_name,
   );
   const shouldSkipURLCheck =
@@ -260,7 +260,7 @@ const ImportFromHuggingFaceModal: React.FC<ImportFromHuggingFaceModalProps> = ({
         okButtonProps={{
           disabled:
             !shouldSkipURLCheck ||
-            (!_.isEmpty(huggingFaceModelInfo.data?.pipeline_tag) &&
+            (!isEmpty(huggingFaceModelInfo.data?.pipeline_tag) &&
               huggingFaceModelInfo.data?.pipeline_tag !== 'text-generation'),
         }}
         onCancel={onRequestClose}
@@ -325,7 +325,7 @@ const ImportFromHuggingFaceModal: React.FC<ImportFromHuggingFaceModalProps> = ({
                           t('data.modelStore.InvalidHuggingFaceUrl'),
                         );
                       } else if (
-                        !_.isEmpty(huggingFaceModelInfo.data?.pipeline_tag) &&
+                        !isEmpty(huggingFaceModelInfo.data?.pipeline_tag) &&
                         huggingFaceModelInfo.data?.pipeline_tag !==
                           'text-generation'
                       ) {
@@ -405,7 +405,7 @@ const ImportFromHuggingFaceModal: React.FC<ImportFromHuggingFaceModalProps> = ({
           `description`, `extra` → `actions`). `status` has no Astryx knob, so
           the success/error signal becomes the chosen icon. */}
       <BAIModal
-        open={!_.isEmpty(importResult)}
+        open={!isEmpty(importResult)}
         onCancel={() => setImportResult(undefined)}
         footer={null}
       >

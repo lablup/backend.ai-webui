@@ -1,7 +1,17 @@
 import { preserveDotStartCase } from '../../../../helper';
 import { BAIImageMetaDataContext } from '../context';
 import useBAIIconPath from './useBAIIconPath';
-import * as _ from 'lodash-es';
+import {
+  find,
+  first,
+  initial,
+  isEmpty,
+  join,
+  last,
+  replace,
+  split,
+  toPairs,
+} from 'lodash-es';
 import { use } from 'react';
 
 /**
@@ -25,7 +35,7 @@ const useBAIImageMetaData = () => {
     // registry/name:tag@architecture
     // cr.backend.ai/multiarch/python:3.9-ubuntu20.04
     // key = python, tags = [3.9, ubuntu20.04]
-    if (_.isEmpty(imageName)) {
+    if (isEmpty(imageName)) {
       return { key: '', tags: [] as string[] };
     }
     const specs = imageName.split('/');
@@ -36,7 +46,7 @@ const useBAIImageMetaData = () => {
         ''
       ).split(':');
       // remove architecture string and split by '-'
-      const tags = _.split(_.first(_.split(tag, '@')), '-');
+      const tags = split(first(split(tag, '@')), '-');
       return { key, tags };
     } catch {
       return { key: '', tags: [] as string[] };
@@ -67,24 +77,21 @@ const useBAIImageMetaData = () => {
         imageName && metadata?.imageInfo[getImageMeta(imageName).key]?.icon,
       ),
     getBaseVersion: (imageName: string) => {
-      return (
-        _.first(_.split(_.last(_.split(imageName, ':')), /[^a-zA-Z\d.]+/)) || ''
-      );
+      return first(split(last(split(imageName, ':')), /[^a-zA-Z\d.]+/)) || '';
     },
     getBaseImage: (imageName: string) => {
-      const splitByColon = _.split(imageName, ':');
-      const beforeLastColon = _.join(_.initial(splitByColon), ':');
-      const lastItemAfterSplitBySlash = _.last(_.split(beforeLastColon, '/'));
+      const splitByColon = split(imageName, ':');
+      const beforeLastColon = join(initial(splitByColon), ':');
+      const lastItemAfterSplitBySlash = last(split(beforeLastColon, '/'));
       return lastItemAfterSplitBySlash || '';
     },
     tagAlias: (tag: string) => {
       if (!metadata) return preserveDotStartCase(tag);
-      const matchedPair = _.find(
-        _.toPairs(metadata.tagReplace),
-        ([regExpStr]) => new RegExp(regExpStr).test(tag),
+      const matchedPair = find(toPairs(metadata.tagReplace), ([regExpStr]) =>
+        new RegExp(regExpStr).test(tag),
       );
       const replaced = matchedPair
-        ? _.replace(tag, new RegExp(matchedPair[0]), matchedPair[1] as string)
+        ? replace(tag, new RegExp(matchedPair[0]), matchedPair[1] as string)
         : undefined;
       return metadata.tagAlias[tag] ?? replaced ?? preserveDotStartCase(tag);
     },

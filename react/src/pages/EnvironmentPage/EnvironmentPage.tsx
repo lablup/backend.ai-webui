@@ -10,7 +10,7 @@ import { toProjectContext } from '../../types/projectContext';
 import ContainerRegistryList from './components/ContainerRegistryList';
 import ResourcePresetList from './components/ResourcePresetList';
 import { BAISkeleton, BAICard, filterOutEmpty } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find } from 'lodash-es';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +55,7 @@ const EnvironmentPage = () => {
     domain: baiClient._config.domainName,
   });
   const selectedProject = toProjectContext(
-    _.find(groups, (group) => group?.id === selectedProjectId) ?? {},
+    find(groups, (group) => group?.id === selectedProjectId) ?? {},
   );
 
   return (

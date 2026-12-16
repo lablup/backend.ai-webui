@@ -17,7 +17,16 @@ import {
   toLocalId,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  findIndex,
+  fromPairs,
+  isEmpty,
+  isNaN,
+  isString,
+  isUndefined,
+  map,
+  toNumber,
+} from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -70,7 +79,7 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
   const getServicePorts = () => {
     let servicePorts: ServicePort[] = [];
     if (image.labels) {
-      const servicePortsIdx = _.findIndex(
+      const servicePortsIdx = findIndex(
         image.labels as { key: string; value: string }[],
         (item: { [key: string]: string }) =>
           item !== null && item?.key === 'ai.backend.service-ports',
@@ -103,7 +112,7 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
             return `${item.app}:${item.protocol}:${item.port}`;
           })
           .join(',');
-        const labels = _.map(
+        const labels = map(
           image.labels as { key: string; value: string }[],
           (label) => {
             if (label.key.includes('service-ports')) {
@@ -121,14 +130,14 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
             id: toLocalId(image.id),
             input: {
               // An empty label list left the labels untouched under `modify_image`.
-              labels: _.isEmpty(labels)
+              labels: isEmpty(labels)
                 ? undefined
-                : _.fromPairs(_.map(labels, (l) => [l.key, l.value])),
+                : fromPairs(map(labels, (l) => [l.key, l.value])),
             },
           },
           onCompleted: (_res, errors) => {
             if (errors && errors?.length > 0) {
-              const errorMsgList = _.map(errors, (error) => error.message);
+              const errorMsgList = map(errors, (error) => error.message);
               for (const error of errorMsgList) {
                 message.error(error);
               }
@@ -242,14 +251,10 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
                           {
                             validator: (_rules, rawValue) => {
                               const value =
-                                _.isUndefined(rawValue) || rawValue === ''
+                                isUndefined(rawValue) || rawValue === ''
                                   ? NaN
-                                  : _.toNumber(rawValue);
-                              if (
-                                _.isNaN(value) ||
-                                value < 0 ||
-                                value >= 65535
-                              ) {
+                                  : toNumber(rawValue);
+                              if (isNaN(value) || value < 0 || value >= 65535) {
                                 return Promise.reject(
                                   t('environment.PortMustBeInRange'),
                                 );
@@ -270,7 +275,7 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
                               const apps =
                                 formRef.current?.getFieldValue('apps');
                               if (
-                                _.isString(value) &&
+                                isString(value) &&
                                 value.length > 0 &&
                                 apps.some(
                                   (item: any, itemIndex: number) =>

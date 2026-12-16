@@ -13,7 +13,7 @@ import type {
 } from '../__generated__/BAILoginSessionTableFragment.graphql';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, map, omit } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type LoginSessionNodeInList = NonNullable<
@@ -31,7 +31,7 @@ export const availableLoginSessionSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availableLoginSessionSorterKeys, key);
+  return includes(availableLoginSessionSorterKeys, key);
 };
 
 export interface BAILoginSessionTableProps extends Omit<
@@ -85,7 +85,7 @@ const BAILoginSessionTable = ({
     loginSessionsFrgmt,
   );
 
-  const baseColumns = _.map(
+  const baseColumns = map(
     filterOutEmpty<BAIColumnType<LoginSessionNodeInList>>([
       {
         key: 'user',
@@ -126,7 +126,7 @@ const BAILoginSessionTable = ({
       },
     ]),
     (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+      return disableSorter ? omit(column, 'sorter') : column;
     },
   );
 

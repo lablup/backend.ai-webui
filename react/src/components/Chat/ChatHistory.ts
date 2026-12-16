@@ -12,7 +12,7 @@ import {
 } from './ChatModel';
 import { copyCustomEndpointApiKey } from './customEndpointKeyStore';
 import { useBAILogger } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { merge } from 'lodash-es';
 import { customAlphabet } from 'nanoid/non-secure';
 import { useEffect, useCallback, useRef, useState } from 'react';
 
@@ -117,7 +117,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
 
   const updateHistory = useCallback(
     (data: ChatHistoryData, { select = true }: { select?: boolean } = {}) => {
-      const mergedData: ChatHistoryData = _.merge({}, data, {
+      const mergedData: ChatHistoryData = merge({}, data, {
         updatedAt: new Date().toISOString(),
       });
 
@@ -196,7 +196,7 @@ export function useHistory(id: string, provider: ChatProviderData) {
       }
 
       // eslint-disable-next-line react-hooks/immutability -- intentional in-place mutation of cached chat data
-      chat.chats[index] = _.merge({}, chat.chats[index], data);
+      chat.chats[index] = merge({}, chat.chats[index], data);
 
       const currentChat = getChatById(chat.id);
       if (currentChat) {

@@ -40,7 +40,17 @@ import {
   BAITextInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  forEach,
+  fromPairs,
+  get,
+  includes,
+  isNil,
+  keys,
+  map,
+  pickBy,
+  toString,
+} from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -171,18 +181,18 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
   // An unlimited slot has no numeric limit to prefill, so it is left out and
   // the field renders as "unlimited" (empty).
   const initialTotalResourceSlots: Record<string, string> = {};
-  _.forEach(keypairResourcePolicy?.totalResourceSlots, (entry) => {
-    if (entry.unlimited || _.isNil(entry.quantity)) return;
-    if (_.includes(entry.resourceType, 'mem')) {
+  forEach(keypairResourcePolicy?.totalResourceSlots, (entry) => {
+    if (entry.unlimited || isNil(entry.quantity)) return;
+    if (includes(entry.resourceType, 'mem')) {
       let autoUnitResult = convertToBinaryUnit(
-        _.toString(entry.quantity),
+        toString(entry.quantity),
         'auto',
         2,
         true,
       );
       if (autoUnitResult?.unit === '' || autoUnitResult?.unit === 'k') {
         autoUnitResult = convertToBinaryUnit(
-          _.toString(entry.quantity),
+          toString(entry.quantity),
           'm',
           3,
           true,
@@ -191,9 +201,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
       initialTotalResourceSlots[entry.resourceType] =
         autoUnitResult?.value || '0g';
     } else {
-      initialTotalResourceSlots[entry.resourceType] = _.toString(
-        entry.quantity,
-      );
+      initialTotalResourceSlots[entry.resourceType] = toString(entry.quantity);
     }
   });
 
@@ -211,7 +219,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
       keypairResourcePolicy?.maxPendingSessionCount ?? null,
     max_concurrent_sftp_sessions:
       keypairResourcePolicy?.maxConcurrentSftpSessions ?? 0,
-    allowed_vfolder_hosts: _.map(
+    allowed_vfolder_hosts: map(
       keypairResourcePolicy?.allowedVfolderHosts,
       (entry) => entry.host,
     ),
@@ -221,28 +229,28 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
     return formRef?.current
       ?.validateFields()
       .then((values) => {
-        const totalResourceSlots = _.map(
-          _.pickBy(
+        const totalResourceSlots = map(
+          pickBy(
             values.total_resource_slots,
-            (value) => !_.isNil(value) && value !== '',
+            (value) => !isNil(value) && value !== '',
           ),
           (value, resourceType) => ({
             resourceType,
-            quantity: _.includes(resourceType, 'mem')
-              ? _.toString(convertToBinaryUnit(value, '', 0)?.numberFixed)
-              : _.toString(value),
+            quantity: includes(resourceType, 'mem')
+              ? toString(convertToBinaryUnit(value, '', 0)?.numberFixed)
+              : toString(value),
           }),
         );
 
         // Keep the permissions an already-allowed host carries; a host the
         // admin just added starts with the full default set.
-        const existingPermissionsByHost = _.fromPairs(
-          _.map(keypairResourcePolicy?.allowedVfolderHosts, (entry) => [
+        const existingPermissionsByHost = fromPairs(
+          map(keypairResourcePolicy?.allowedVfolderHosts, (entry) => [
             entry.host,
-            _.map(entry.permissions, v2PermissionToKey),
+            map(entry.permissions, v2PermissionToKey),
           ]),
         );
-        const allowedVfolderHosts = _.map(
+        const allowedVfolderHosts = map(
           values.allowed_vfolder_hosts ?? [],
           (host: string) => ({
             host,
@@ -397,12 +405,12 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
         <BAIFormItem label={t('resourcePolicy.ResourcePolicy')}>
           <Card padding={4}>
             <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
-              {_.map(_.keys(resourceSlots), (resourceSlotKey) => (
+              {map(keys(resourceSlots), (resourceSlotKey) => (
                 <FormItemWithUnlimited
                   key={resourceSlotKey}
                   unlimitedValue={undefined}
                   label={
-                    _.get(mergedResourceSlots, resourceSlotKey)?.description ||
+                    get(mergedResourceSlots, resourceSlotKey)?.description ||
                     resourceSlotKey
                   }
                   name={['total_resource_slots', resourceSlotKey]}
@@ -410,7 +418,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                     {
                       validator(__, value) {
                         if (
-                          _.includes(resourceSlotKey, 'mem') &&
+                          includes(resourceSlotKey, 'mem') &&
                           value &&
                           // @ts-ignore
                           convertToBinaryUnit(value, 'p').number >
@@ -428,7 +436,7 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                     },
                   ]}
                 >
-                  {_.includes(resourceSlotKey, 'mem') ? (
+                  {includes(resourceSlotKey, 'mem') ? (
                     <BAIDynamicUnitInputNumber
                       defaultUnit="g"
                       style={{ width: '100%' }}
@@ -437,15 +445,14 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
                     <BAINumberInput
                       width="100%"
                       aria-label={
-                        _.get(mergedResourceSlots, resourceSlotKey)
+                        get(mergedResourceSlots, resourceSlotKey)
                           ?.description || resourceSlotKey
                       }
                       min={0}
                       max={MAX_CPU_QUOTA}
-                      step={_.includes(resourceSlotKey, '.shares') ? 0.1 : 1}
+                      step={includes(resourceSlotKey, '.shares') ? 0.1 : 1}
                       units={
-                        _.get(mergedResourceSlots, resourceSlotKey)
-                          ?.display_unit
+                        get(mergedResourceSlots, resourceSlotKey)?.display_unit
                       }
                     />
                   )}

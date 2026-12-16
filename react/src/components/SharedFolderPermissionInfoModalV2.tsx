@@ -31,7 +31,7 @@ import {
   useErrorMessageResolver,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes } from 'lodash-es';
 import { UserIcon, UsersIcon, LogOutIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +117,7 @@ const findLeavableShare = async (
     const own = requireField(mine?.myEntityShares, 'myEntityShares').edges.find(
       ({ node }) => isFolderShare(node),
     )?.node;
-    const canLeave = _.includes(
+    const canLeave = includes(
       requireField(mine?.myScopePermissions, 'myScopePermissions').item
         .permissions,
       'SOFT_DELETE',
@@ -155,10 +155,7 @@ const findLeavableShare = async (
     permissions?.myScopePermissions,
     'myScopePermissions',
   ).item.permissions;
-  if (
-    !_.includes(projectBits, 'SOFT_DELETE') ||
-    !_.includes(projectBits, 'READ')
-  )
+  if (!includes(projectBits, 'SOFT_DELETE') || !includes(projectBits, 'READ'))
     return null;
   const shares =
     await fetchQuery<SharedFolderPermissionInfoModalV2ProjectSharesQuery>(

@@ -1,6 +1,6 @@
 import { BAIDeviceMetaDataContext, BAIResourceSlotsContext } from './context';
 import type { DeviceMetaData } from './types';
-import * as _ from 'lodash-es';
+import { merge } from 'lodash-es';
 import { use, type ReactNode } from 'react';
 
 export interface BAIResourceSlotsProviderProps {
@@ -24,7 +24,7 @@ const BAIResourceSlotsProvider = ({
   const deviceMetaData = use(BAIDeviceMetaDataContext);
   const value = {
     resourceSlots,
-    mergedResourceSlots: _.merge({}, deviceMetaData, resourceSlots),
+    mergedResourceSlots: merge({}, deviceMetaData, resourceSlots),
   };
 
   return (

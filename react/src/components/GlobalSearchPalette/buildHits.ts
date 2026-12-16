@@ -13,7 +13,16 @@ import type {
 } from './searchIndex.types';
 import type { HitTranslator, SearchHit } from './types';
 import { ALWAYS_VISIBLE_MENU_KEYS } from './visibility';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  filter,
+  find,
+  forEach,
+  groupBy,
+  keyBy,
+  map,
+  uniq,
+} from 'lodash-es';
 import { createElement } from 'react';
 import type { ReactNode } from 'react';
 
@@ -64,10 +73,10 @@ export const toMenuSources = (
     });
   };
 
-  _.forEach(nodes, (node) => {
+  forEach(nodes, (node) => {
     if (node?.type === 'group') {
-      const groupLabel = _.compact([scopeLabel, node.labelText]).join(' › ');
-      _.forEach(node.children, (child) => pushItem(child, groupLabel));
+      const groupLabel = compact([scopeLabel, node.labelText]).join(' › ');
+      forEach(node.children, (child) => pushItem(child, groupLabel));
     } else {
       // An empty heading makes `CommandPalette` render the row ungrouped, and
       // ungrouped rows sort last — so ungrouped entries need a heading too.
@@ -88,9 +97,9 @@ export const toMenuIcons = (
   const icons: Record<string, ReactNode> = {};
   const visit = (node: GroupedMenuNode) => {
     if (node?.key && node.icon !== undefined) icons[node.key] = node.icon;
-    _.forEach(node?.children, visit);
+    forEach(node?.children, visit);
   };
-  _.forEach(nodes, visit);
+  forEach(nodes, visit);
   return icons;
 };
 
@@ -114,7 +123,7 @@ const tabOf = (
   entry: SearchIndexEntry,
   tabKey: string | undefined,
 ): SearchIndexTab | undefined =>
-  tabKey ? _.find(entry.tabs, (tab) => tab.key === tabKey) : undefined;
+  tabKey ? find(entry.tabs, (tab) => tab.key === tabKey) : undefined;
 
 const tabLabelKeyOf = (
   entry: SearchIndexEntry,
@@ -145,9 +154,9 @@ const makeTabHit = (
     kind: 'tab',
     label: t(tab.labelKey),
     labelKey: tab.labelKey,
-    breadcrumbKeys: _.compact([entry.labelKey]),
+    breadcrumbKeys: compact([entry.labelKey]),
     target: { path, search: { [tab.param]: tab.key } },
-    keywords: _.compact([tab.key]),
+    keywords: compact([tab.key]),
     bodyKeys: [],
     tab: { param: tab.param, key: tab.key },
     auxiliaryData: { group: base.group },
@@ -166,7 +175,7 @@ const makeSettingHit = (
   kind: 'settingItem',
   label: t(setting.key),
   labelKey: setting.key,
-  breadcrumbKeys: _.compact([
+  breadcrumbKeys: compact([
     entry.labelKey,
     tabLabelKeyOf(entry, setting.tab),
     setting.groupKey,
@@ -178,7 +187,7 @@ const makeSettingHit = (
       setting: setting.key,
     },
   },
-  keywords: _.compact([setting.testId, setting.groupId]),
+  keywords: compact([setting.testId, setting.groupId]),
   bodyKeys: setting.descriptionKeys,
   auxiliaryData: { group: base.group },
 });
@@ -215,20 +224,20 @@ export const buildHits = ({
   t,
   fallbackGroup = '',
 }: BuildHitsParams): Array<SearchHit> => {
-  const entriesByMenuKey = _.groupBy(
-    _.filter(index.entries, (entry) => !!entry.menuKey && !!entry.labelKey),
+  const entriesByMenuKey = groupBy(
+    filter(index.entries, (entry) => !!entry.menuKey && !!entry.labelKey),
     'menuKey',
   );
-  const sourceByKey = _.keyBy(menuSources, 'key');
-  const orderedKeys = _.uniq([
-    ..._.map(menuSources, 'key'),
+  const sourceByKey = keyBy(menuSources, 'key');
+  const orderedKeys = uniq([
+    ...map(menuSources, 'key'),
     ...ALWAYS_VISIBLE_MENU_KEYS,
   ]);
 
   const hits: Array<SearchHit> = [];
-  _.forEach(orderedKeys, (menuKey) => {
+  forEach(orderedKeys, (menuKey) => {
     const source = sourceByKey[menuKey];
-    _.forEach(entriesByMenuKey[menuKey], (entry) => {
+    forEach(entriesByMenuKey[menuKey], (entry) => {
       const path = fillProjectName(entry.path, projectName);
       const base = {
         menuKey,
@@ -251,11 +260,11 @@ export const buildHits = ({
         auxiliaryData: { group: base.group },
       });
 
-      _.forEach(entry.tabs, (tab) => {
+      forEach(entry.tabs, (tab) => {
         const hit = makeTabHit(entry, tab, base, path, t);
         if (hit) hits.push(hit);
       });
-      _.forEach(entry.settings, (setting) => {
+      forEach(entry.settings, (setting) => {
         hits.push(makeSettingHit(entry, setting, base, path, t));
       });
     });
@@ -280,7 +289,7 @@ export const buildActionHits = ({
   groupLabels,
   t,
 }: BuildActionHitsParams): Array<SearchHit> =>
-  _.map(actions, (action) => {
+  map(actions, (action) => {
     const group = groupLabels[action.group];
     return {
       id: action.id,

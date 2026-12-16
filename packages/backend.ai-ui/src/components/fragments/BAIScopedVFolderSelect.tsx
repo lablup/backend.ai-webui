@@ -20,7 +20,17 @@ import BAIVFolderIdenticon from '../BAIVFolderIdenticon';
 import './BAIScopedVFolderSelect.css';
 import { Token } from '@lablup/ui-common/Token';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import {
+  castArray,
+  compact,
+  filter as lodashFilter,
+  isEmpty,
+  keyBy,
+  map,
+  reject,
+  some,
+  sortBy,
+} from 'lodash-es';
 import React, {
   useDeferredValue,
   useEffect,
@@ -197,7 +207,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   // The manager rejects a scope whose range lists are all empty (ADR 0012).
-  const hasScope = _.some(scope, (ranges) => !_.isEmpty(ranges));
+  const hasScope = some(scope, (ranges) => !isEmpty(ranges));
 
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyPaginatedQuery<BAIScopedVFolderSelectQuery, ScopedVFolderNode>(
@@ -238,7 +248,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
       {
         scope,
         filter: {
-          AND: _.compact([
+          AND: compact([
             filter,
             optionFilter,
             deferredSearchStr
@@ -267,9 +277,9 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
     },
   }));
 
-  const selectedIds = _.compact(_.castArray(controllableValue ?? []));
+  const selectedIds = compact(castArray(controllableValue ?? []));
   // Keyed on the selection only, so paging and search never re-run it.
-  const lookupKey = useDeferredValue(_.sortBy(selectedIds).join(','));
+  const lookupKey = useDeferredValue(sortBy(selectedIds).join(','));
   const lookupIds = lookupKey ? lookupKey.split(',') : [];
   const { scopedVFoldersV2: selectedFolders } =
     useLazyLoadQuery<BAIScopedVFolderSelectValueQuery>(
@@ -297,7 +307,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
       `,
       {
         scope,
-        filter: { AND: _.compact([filter, { entityId: { in: lookupIds } }]) },
+        filter: { AND: compact([filter, { entityId: { in: lookupIds } }]) },
         limit: Math.max(lookupIds.length, 1),
         skip: lookupIds.length === 0 || !hasScope,
       },
@@ -307,8 +317,8 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
           lookupIds.length && hasScope ? 'store-and-network' : 'store-only',
       },
     );
-  const summaryById = _.keyBy(
-    _.map(selectedFolders?.edges, (edge) => toSummary(edge.node)),
+  const summaryById = keyBy(
+    map(selectedFolders?.edges, (edge) => toSummary(edge.node)),
     'entityId',
   );
   // The server refuses to mount a folder whose mount level is NONE.
@@ -317,11 +327,14 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   const isReachable = (id: string) =>
     !!summaryById[id] && !isUnmountable(summaryById[id]);
   const resolution: ScopedVFolderResolution = {
-    resolved: _.map(_.filter(lookupIds, isReachable), (id) => summaryById[id]),
-    unresolved: _.reject(lookupIds, isReachable),
+    resolved: map(
+      lodashFilter(lookupIds, isReachable),
+      (id) => summaryById[id],
+    ),
+    unresolved: reject(lookupIds, isReachable),
   };
   const resolutionKey = JSON.stringify([
-    _.map(resolution.resolved, (folder) => [folder.entityId, folder.name]),
+    map(resolution.resolved, (folder) => [folder.entityId, folder.name]),
     resolution.unresolved,
   ]);
   const notifyResolve = useEffectEvent(() => onResolve?.(resolution));
@@ -329,7 +342,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
     notifyResolve();
   }, [resolutionKey]);
 
-  const options = _.map(paginationData, (folder) => ({
+  const options = map(paginationData, (folder) => ({
     value: folder.entityId,
     label: folder.metadata.name,
     disabled: isUnmountable(toSummary(folder))
@@ -347,8 +360,8 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
     ),
   }));
 
-  const nodeById = _.keyBy(paginationData, 'entityId');
-  const labeled: Array<BAILabeledValue> = _.map(selectedIds, (id) => ({
+  const nodeById = keyBy(paginationData, 'entityId');
+  const labeled: Array<BAILabeledValue> = map(selectedIds, (id) => ({
     value: id,
     label:
       nodeById[id]?.metadata.name ??
@@ -369,7 +382,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
         isLoading ||
         (!!controllableOpen && !deferredOpen) ||
         searchStr !== deferredSearchStr ||
-        lookupKey !== _.sortBy(selectedIds).join(',') ||
+        lookupKey !== sortBy(selectedIds).join(',') ||
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
@@ -377,8 +390,8 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const items = _.compact(_.castArray(next ?? []));
-        const ids = _.map(items, 'value');
+        const items = compact(castArray(next ?? []));
+        const ids = map(items, 'value');
         setControllableValue(
           multiple ? ids : ids[0],
           multiple ? items : items[0],

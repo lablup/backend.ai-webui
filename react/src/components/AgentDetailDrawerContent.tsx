@@ -34,7 +34,7 @@ import {
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { join, split } from 'lodash-es';
 import { Check, X } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -82,7 +82,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
     agentNodeFrgmt,
   );
 
-  const regionData = _.split(agent?.region || '', '/');
+  const regionData = split(agent?.region || '', '/');
 
   const isTerminated = agent?.status === 'TERMINATED';
 
@@ -120,7 +120,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
           <MetadataListItem label={t('agent.Region')}>
             <Text>
               {regionData.length > 1
-                ? _.join([regionData?.[0], regionData?.[1]], ' / ')
+                ? join([regionData?.[0], regionData?.[1]], ' / ')
                 : regionData?.[0]}
             </Text>
           </MetadataListItem>

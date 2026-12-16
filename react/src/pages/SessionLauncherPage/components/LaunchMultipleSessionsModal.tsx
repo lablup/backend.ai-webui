@@ -19,7 +19,7 @@ import {
   convertToBinaryUnit,
   BAINumberInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { get } from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -189,7 +189,7 @@ const LaunchMultipleSessionsModal: React.FC<
                   const remainingMem = Number(remainingResources.mem);
                   const acceleratorType = resource.acceleratorType;
                   const remainingAccelerator = acceleratorType
-                    ? Number(_.get(remainingResources, acceleratorType))
+                    ? Number(get(remainingResources, acceleratorType))
                     : NaN;
 
                   const cpuExceeds =

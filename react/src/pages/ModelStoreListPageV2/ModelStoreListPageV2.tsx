@@ -33,7 +33,7 @@ import {
   BAITextHighlighter,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import {
   parseAsJson,
   parseAsString,
@@ -287,7 +287,7 @@ const ModelCardV2Grid: React.FC<{
 
   const webMCPTools = (
     <WebMCPModelCardListTools
-      modelCardsFrgmt={filterOutNullAndUndefined(_.map(items, 'node'))}
+      modelCardsFrgmt={filterOutNullAndUndefined(map(items, 'node'))}
       page={pageSize > 0 ? Math.floor(offset / pageSize) + 1 : 1}
       pageSize={pageSize}
       total={total}

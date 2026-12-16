@@ -8,7 +8,7 @@ import {
   useRecentSearchHits,
 } from './useRecentSearchHits';
 import { act, renderHook } from '@testing-library/react';
-import * as _ from 'lodash-es';
+import { map, times } from 'lodash-es';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 // The real `useBAISetting` drags in `DefaultProviders`; the store is all this
@@ -57,7 +57,7 @@ describe('useRecentSearchHits', () => {
   it('pushes the newest hit to the front', () => {
     push(makeHit('page:a', 'webui.menu.Start'));
     push(makeHit('page:b', 'webui.menu.Data'));
-    expect(_.map(read(), 'id')).toEqual(['page:b', 'page:a']);
+    expect(map(read(), 'id')).toEqual(['page:b', 'page:a']);
     // Only the id / kind / timestamp persist; the label is re-resolved live.
     expect(read()[0]).toEqual({
       id: 'page:b',
@@ -70,11 +70,11 @@ describe('useRecentSearchHits', () => {
     push(makeHit('page:a', 'webui.menu.Start'));
     push(makeHit('page:b', 'webui.menu.Data'));
     push(makeHit('page:a', 'webui.menu.Start'));
-    expect(_.map(read(), 'id')).toEqual(['page:a', 'page:b']);
+    expect(map(read(), 'id')).toEqual(['page:a', 'page:b']);
   });
 
   it(`keeps at most ${RECENT_SEARCH_HITS_LIMIT} entries`, () => {
-    _.times(RECENT_SEARCH_HITS_LIMIT + 3, (i) =>
+    times(RECENT_SEARCH_HITS_LIMIT + 3, (i) =>
       push(makeHit(`page:${i}`, 'webui.menu.Start')),
     );
     expect(read()).toHaveLength(RECENT_SEARCH_HITS_LIMIT);

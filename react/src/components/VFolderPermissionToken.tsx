@@ -8,7 +8,7 @@ import {
   BAIDoubleTokenValue,
   tokenColorForStatus,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -44,8 +44,8 @@ const VFolderPermissionToken: React.FC<VFolderPermissionTokenProps> = ({
     `,
     vFolderFrgmt,
   );
-  const tokenValues: BAIDoubleTokenValue[] = _.compact(
-    _.map(['r', 'w', 'd'], (perm) =>
+  const tokenValues: BAIDoubleTokenValue[] = compact(
+    map(['r', 'w', 'd'], (perm) =>
       hasPermission(vFolder?.permission || permission, perm)
         ? {
             label: perm.toUpperCase(),

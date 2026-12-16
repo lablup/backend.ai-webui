@@ -14,7 +14,7 @@ import { BAIColumnsType, BAITable } from '../../Table';
 import type { DuplicatedUploadEntry } from './hooks';
 import { Text } from '@lablup/ui-common/Text';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { isEmpty, map, max, sumBy } from 'lodash-es';
 import { File, Folder } from 'lucide-react';
 import { useState } from 'react';
 
@@ -49,7 +49,7 @@ const OverwriteConfirmModal: React.FC<OverwriteConfirmModalProps> = ({
   'use memo';
   const { t } = useBAIi18n();
   const [overwritingNames, setOverwritingNames] = useState<Array<string>>(() =>
-    _.map(duplicatedEntries, 'name'),
+    map(duplicatedEntries, 'name'),
   );
 
   const columns: BAIColumnsType<DuplicatedUploadEntry> = [
@@ -78,8 +78,8 @@ const OverwriteConfirmModal: React.FC<OverwriteConfirmModalProps> = ({
       dataIndex: 'files',
       render: (_files, record) => (
         <ItemInfo
-          size={_.sumBy(record.files, 'size')}
-          time={_.max(_.map(record.files, 'lastModified')) ?? 0}
+          size={sumBy(record.files, 'size')}
+          time={max(map(record.files, 'lastModified')) ?? 0}
         />
       ),
     },
@@ -90,7 +90,7 @@ const OverwriteConfirmModal: React.FC<OverwriteConfirmModalProps> = ({
       title={t('comp:FileExplorer.DuplicatedFiles')}
       okText={t('general.button.Upload')}
       okButtonProps={{
-        disabled: _.isEmpty(overwritingNames) && newEntryCount === 0,
+        disabled: isEmpty(overwritingNames) && newEntryCount === 0,
       }}
       onOk={() => onRequestClose(true, overwritingNames)}
       onCancel={() => onRequestClose(false)}
@@ -108,7 +108,7 @@ const OverwriteConfirmModal: React.FC<OverwriteConfirmModalProps> = ({
             type: 'checkbox',
             selectedRowKeys: overwritingNames,
             onChange: (selectedRowKeys) =>
-              setOverwritingNames(_.map(selectedRowKeys, String)),
+              setOverwritingNames(map(selectedRowKeys, String)),
           }}
         />
         {newEntryCount > 0 ? (

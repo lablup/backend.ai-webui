@@ -9,7 +9,7 @@ import { countText } from '../countAliases';
 import { PanelPermissionBoundary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, mapValues } from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -45,7 +45,7 @@ export const agentSlotTotals = (
 ): AgentSlotTotals => {
   const capacity = sumSlots(items.map((item) => item.available_slots));
   const used = sumSlots(items.map((item) => item.occupied_slots));
-  const free = _.mapValues(capacity, (total, key) =>
+  const free = mapValues(capacity, (total, key) =>
     Math.max(total - (used[key] ?? 0), 0),
   );
   return { capacity, used, free };
@@ -77,7 +77,7 @@ const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
     { limit: AGENT_LIMIT, filter: sftpExclusionFilter(sftpGroups) },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const items = _.compact(data.agent_summary_list?.items);
+  const items = compact(data.agent_summary_list?.items);
   return (
     <AgentStatsView
       totalResource={data.agent_summary_list ? agentSlotTotals(items) : null}

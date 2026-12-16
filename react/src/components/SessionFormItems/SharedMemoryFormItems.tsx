@@ -13,7 +13,7 @@ import {
   BAIQuestionIconWithTooltip,
   BAISwitch,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, max as lodashMax, toUpper } from 'lodash-es';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -83,7 +83,7 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
         const memUnitResult = convertToBinaryUnit(mem, 'auto', 2);
         const shmemUnitResult = convertToBinaryUnit(shmem, 'auto', 2);
         const appMemUnitResult = convertToBinaryUnit(
-          _.max([
+          lodashMax([
             0,
             (convertToBinaryUnit(mem, 'm')?.number || 0) -
               (convertToBinaryUnit(shmem, 'm')?.number || 0),
@@ -191,7 +191,7 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                           getFieldValue(['resource', 'mem']) || '0g';
                         const shmem = value;
 
-                        if (_.isEmpty(currentMem) || _.isEmpty(shmem)) {
+                        if (isEmpty(currentMem) || isEmpty(shmem)) {
                           return Promise.resolve();
                         }
 
@@ -216,8 +216,8 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                     {
                       validator: async (_rule, value: string) => {
                         if (
-                          _.isEmpty(getFieldValue(['resource', 'mem'])) ||
-                          _.isEmpty(value) ||
+                          isEmpty(getFieldValue(['resource', 'mem'])) ||
+                          isEmpty(value) ||
                           compareNumberWithUnits(
                             getFieldValue(['resource', 'mem']),
                             value,
@@ -236,14 +236,14 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                         if (
                           getFieldValue('enabledAutomaticShmem') ||
                           !max ||
-                          _.isEmpty(value) ||
+                          isEmpty(value) ||
                           compareNumberWithUnits(value, max) <= 0
                         ) {
                           return Promise.resolve();
                         }
                         throw t('general.MaxValueNotification', {
                           name: t('resourcePreset.SharedMemory'),
-                          max: _.toUpper(max) + 'iB',
+                          max: toUpper(max) + 'iB',
                         });
                       },
                     },

@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useAccessibleProjects } from './useAccessibleProjects';
-import * as _ from 'lodash-es';
+import { compact, find, map, some, sortBy } from 'lodash-es';
 import { useMatches } from 'react-router-dom';
 
 export interface UrlProjectValidity {
@@ -47,7 +47,7 @@ export const useUrlProjectValidity = (): UrlProjectValidity => {
   const { accessibleProjects: memberProjects, personalProject } =
     useAccessibleProjects();
   const accessibleProjects =
-    personalProject && !_.some(memberProjects, { id: personalProject.id })
+    personalProject && !some(memberProjects, { id: personalProject.id })
       ? [...(memberProjects ?? []), personalProject]
       : memberProjects;
   const matches = useMatches();
@@ -62,11 +62,11 @@ export const useUrlProjectValidity = (): UrlProjectValidity => {
     }
   }
 
-  const groups = _.sortBy(
-    _.compact(_.map(accessibleProjects, (project) => project?.name)),
+  const groups = sortBy(
+    compact(map(accessibleProjects, (project) => project?.name)),
   );
   const resolvedId = urlProjectName
-    ? (_.find(accessibleProjects, (project) => project?.name === urlProjectName)
+    ? (find(accessibleProjects, (project) => project?.name === urlProjectName)
         ?.id ?? undefined)
     : undefined;
   const isInvalid = !!urlProjectName && !resolvedId;

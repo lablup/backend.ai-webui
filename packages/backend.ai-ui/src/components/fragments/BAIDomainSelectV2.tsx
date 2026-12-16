@@ -6,7 +6,7 @@ import { BAIDomainSelectV2Query } from '../../__generated__/BAIDomainSelectV2Que
 import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAISelect, { type BAISelectProps } from '../BAISelect';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -62,8 +62,8 @@ const BAIDomainSelectV2: React.FC<BAIDomainSelectV2Props> = ({
       onChange={(_value, option) => {
         setValue(_value, option);
       }}
-      options={_.compact(
-        _.map(adminDomainsV2?.edges, (edge) =>
+      options={compact(
+        map(adminDomainsV2?.edges, (edge) =>
           edge?.node
             ? {
                 label: edge.node.basicInfo?.name,

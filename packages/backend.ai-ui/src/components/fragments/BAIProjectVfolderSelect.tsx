@@ -39,7 +39,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { compact, isArray, map, toString } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -132,7 +132,7 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
   // `vfolderV2(vfolderId:)` point lookup. `@skip` collapses the request when
   // nothing is selected.
   const selectedUuid = deferredControllableValue
-    ? convertToUUID(_.toString(deferredControllableValue))
+    ? convertToUUID(toString(deferredControllableValue))
     : '';
   const { vfolderV2: selectedVfolder } =
     useLazyLoadQuery<BAIProjectVfolderSelectValueQuery>(
@@ -219,8 +219,8 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       // The UUID that `vfolderV2` and the deploy mutations take.
       const key = item?.entityId;
       return key
@@ -238,8 +238,8 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
     ? {
         label:
           selectedVfolder?.metadata?.name ??
-          _.toString(deferredControllableValue),
-        value: _.toString(deferredControllableValue),
+          toString(deferredControllableValue),
+        value: toString(deferredControllableValue),
       }
     : null;
 
@@ -258,7 +258,7 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const v = _.isArray(next) ? next[0] : next;
+        const v = isArray(next) ? next[0] : next;
         setControllableValue(v?.value, undefined);
       }}
       searchValue={searchStr}

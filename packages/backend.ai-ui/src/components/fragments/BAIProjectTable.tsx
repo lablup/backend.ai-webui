@@ -11,7 +11,7 @@ import { BAIColumnsType, BAITable, BAITableProps } from '../Table';
 import AllowedVfolderHostsWithPermission from './BAIAllowedVfolderHostsWithPermission';
 import { Token } from '@lablup/ui-common/Token';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { get, includes, isEmpty, isNil, join, map, toString } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export const availableProjectSorterKeys = [
@@ -29,7 +29,7 @@ export const availableProjectSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availableProjectSorterKeys, key);
+  return includes(availableProjectSorterKeys, key);
 };
 
 export type ProjectInList = NonNullable<
@@ -129,7 +129,7 @@ const BAIProjectTable = ({
       title: t('comp:BAIProjectTable.Status'),
       dataIndex: 'is_active',
       render: (value) =>
-        _.isNil(value) ? (
+        isNil(value) ? (
           '-'
         ) : (
           <BAIBadge
@@ -161,14 +161,14 @@ const BAIProjectTable = ({
       dataIndex: 'total_resource_slots',
       render: (value) => {
         const parsedValue = JSON.parse(value);
-        if (_.isEmpty(parsedValue)) {
+        if (isEmpty(parsedValue)) {
           return '-';
         }
-        return _.map(parsedValue, (v, type) => (
+        return map(parsedValue, (v, type) => (
           <BAIResourceNumberWithIcon
             key={type}
             type={type}
-            value={_.toString(v)}
+            value={toString(v)}
           />
         ));
       },
@@ -195,20 +195,20 @@ const BAIProjectTable = ({
       title: t('comp:BAIProjectTable.ScalingGroups'),
       dataIndex: 'scaling_groups',
       exportKey: 'scaling_group_name',
-      render: (value) => _.join(value, ', ') || '-',
+      render: (value) => join(value, ', ') || '-',
     },
     {
       key: 'registry',
       title: t('comp:BAIProjectTable.ContainerRegistry'),
       dataIndex: 'container_registry',
       exportKey: 'container_registry',
-      render: (value) => _.get(JSON.parse(value), 'registry') || '-',
+      render: (value) => get(JSON.parse(value), 'registry') || '-',
     },
     {
       key: 'project',
       title: t('comp:BAIProjectTable.ContainerRegistryProject'),
       dataIndex: 'container_registry',
-      render: (value) => _.get(JSON.parse(value), 'project') || '-',
+      render: (value) => get(JSON.parse(value), 'project') || '-',
     },
     {
       key: 'id',

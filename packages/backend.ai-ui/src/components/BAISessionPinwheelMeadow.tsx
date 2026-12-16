@@ -24,7 +24,7 @@ import {
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import classNames from 'classnames';
-import _ from 'lodash';
+import { groupBy, meanBy } from 'lodash-es';
 import React from 'react';
 
 export type BAISessionPinwheelMeadowProps = BAISessionSceneBaseProps;
@@ -212,7 +212,7 @@ const BAISessionPinwheelMeadow: React.FC<BAISessionPinwheelMeadowProps> = ({
     activeFinderKey,
     onActiveFinderChange,
   });
-  const figuresByZone = _.groupBy(figures, (f) => f.zoneKey);
+  const figuresByZone = groupBy(figures, (f) => f.zoneKey);
 
   return (
     <div
@@ -239,7 +239,7 @@ const BAISessionPinwheelMeadow: React.FC<BAISessionPinwheelMeadowProps> = ({
             (f) => f.mood === 'working' || f.mood === 'overheated',
           );
           const wind = spinning.length
-            ? _.meanBy(spinning, (f) => clamp01(f.utilization))
+            ? meanBy(spinning, (f) => clamp01(f.utilization))
             : 0;
           const waitingKeys = zoneFigures
             .filter((f) => f.mood === 'waiting')

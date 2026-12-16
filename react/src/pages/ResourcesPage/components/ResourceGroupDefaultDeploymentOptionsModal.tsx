@@ -15,7 +15,7 @@ import {
   toHandlerOptionsInput,
 } from './ResourceGroupHandlerOptionsFields';
 import { BAIAlert, BAIFlex, BAIModal, BAIModalProps } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { forEach, map } from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -54,7 +54,7 @@ const ResourceGroupDefaultDeploymentOptionsModal: React.FC<
     `,
     queryRef,
   );
-  const handlerNameOptions = _.map(schedulingHandlers, (handler) => ({
+  const handlerNameOptions = map(schedulingHandlers, (handler) => ({
     value: handler.name,
     description: handler.description ?? undefined,
   }));
@@ -134,7 +134,7 @@ const ResourceGroupDefaultDeploymentOptionsModal: React.FC<
           },
           onCompleted: (_data, errors) => {
             if (errors && errors.length > 0) {
-              _.forEach(errors, (error) => message.error(error.message));
+              forEach(errors, (error) => message.error(error.message));
               return;
             }
             message.success(t('resourceGroup.DefaultOptionsSaved'));

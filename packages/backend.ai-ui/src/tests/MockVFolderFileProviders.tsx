@@ -8,7 +8,7 @@ import {
 } from './mockVFolderFileTree';
 import { mockAnonymousClientFactory } from './storybook-mock-utils';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as _ from 'lodash-es';
+import { every, map, some } from 'lodash-es';
 import { Suspense, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -95,9 +95,9 @@ const matchesVFolderFilter = (
   filter?: MockFilter | null,
 ): boolean =>
   !filter ||
-  (_.every(filter.AND, (f) => matchesVFolderFilter(folder, f)) &&
-    (!filter.OR || _.some(filter.OR, (f) => matchesVFolderFilter(folder, f))) &&
-    !_.some(filter.NOT, (f) => matchesVFolderFilter(folder, f)) &&
+  (every(filter.AND, (f) => matchesVFolderFilter(folder, f)) &&
+    (!filter.OR || some(filter.OR, (f) => matchesVFolderFilter(folder, f))) &&
+    !some(filter.NOT, (f) => matchesVFolderFilter(folder, f)) &&
     matchesString(folder.name, filter.name) &&
     matchesString(folder.host, filter.host) &&
     matchesString(folder.status, filter.status) &&
@@ -144,7 +144,7 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
 
     const inScope = (folder: MockMountFolder, scope?: MockScope) =>
       folder.ownershipType === 'USER' ||
-      _.map(scope?.project, 'value').includes(folder.projectId ?? '');
+      map(scope?.project, 'value').includes(folder.projectId ?? '');
 
     const scopedVfolderAutoMounts = (variables: Record<string, unknown>) => ({
       edges: (folders ?? [])

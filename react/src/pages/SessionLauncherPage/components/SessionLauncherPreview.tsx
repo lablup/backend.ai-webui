@@ -51,7 +51,15 @@ import {
   useSuspendedAutoMountedVFolders,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import {
+  castArray,
+  find,
+  isArray,
+  isEmpty,
+  map,
+  some,
+  sortBy,
+} from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -99,7 +107,7 @@ const SessionLauncherImageRow: React.FC = () => {
       <Text>{image?.version}</Text>
       <ImageMetaDivider />
       <Text>{image?.architecture}</Text>
-      {!_.isEmpty(facts) ? (
+      {!isEmpty(facts) ? (
         <>
           <ImageMetaDivider />
           <ImageTagTokens facts={facts} />
@@ -144,10 +152,8 @@ const SessionLauncherPreview: React.FC<{
       : allocationPreset === 'minimum-required'
         ? t('session.launcher.MiniumAllocation')
         : `${t('resourcePreset.ResourcePreset')}: ${
-            _.find(
-              resource_presets,
-              (preset) => preset?.id === allocationPreset,
-            )?.name ?? allocationPreset
+            find(resource_presets, (preset) => preset?.id === allocationPreset)
+              ?.name ?? allocationPreset
           }`;
   const { autoMountedFolders } = useSuspendedAutoMountedVFolders({
     scope: mountableVFolderScope(baiClient.user_uuid, currentProjectId),
@@ -209,7 +215,7 @@ const SessionLauncherPreview: React.FC<{
           <MetadataListItem label={t('session.SessionType')}>
             {getSessionTypeLabel(t, form.getFieldValue('sessionType'))}
           </MetadataListItem>
-          {!_.isEmpty(form.getFieldValue('sessionName')) && (
+          {!isEmpty(form.getFieldValue('sessionName')) && (
             <MetadataListItem label={t('session.launcher.SessionName')}>
               {form.getFieldValue('sessionName')}
             </MetadataListItem>
@@ -258,7 +264,7 @@ const SessionLauncherPreview: React.FC<{
         showDivider
         size="small"
         status={
-          _.some(
+          some(
             form.getFieldValue(
               'envvars',
             ) as SessionLauncherFormValue['envvars'],
@@ -288,7 +294,7 @@ const SessionLauncherPreview: React.FC<{
             <MetadataListItem label={t('session.launcher.EnvironmentVariable')}>
               {form.getFieldValue('envvars')?.length ? (
                 <SourceCodeView language={'shell'}>
-                  {_.map(
+                  {map(
                     form.getFieldValue('envvars'),
                     (v: { variable: string; value: string }) =>
                       `${v?.variable || ''}="${v?.value || ''}"`,
@@ -305,7 +311,7 @@ const SessionLauncherPreview: React.FC<{
         title={t('session.launcher.ResourceAllocation')}
         showDivider
         status={
-          _.some(form.getFieldValue('resource'), (_v, key) => {
+          some(form.getFieldValue('resource'), (_v, key) => {
             return (
               // @ts-ignore
               form.getFieldError(['resource', key]).length > 0
@@ -323,7 +329,7 @@ const SessionLauncherPreview: React.FC<{
         }}
       >
         <BAIFlex direction="column" align="stretch" gap="sm">
-          {_.some(
+          {some(
             form.getFieldValue('resource'),
             (_v, key: keyof SessionLauncherFormValue['resource']) => {
               return (
@@ -376,7 +382,7 @@ const SessionLauncherPreview: React.FC<{
             </MetadataListItem>
             {!loginConfig.hideAgents && (
               <MetadataListItem label={t('session.launcher.AgentNode')}>
-                {_.castArray(form.getFieldValue('agent')).join(', ') ||
+                {castArray(form.getFieldValue('agent')).join(', ') ||
                   t('session.launcher.AutoSelect')}
               </MetadataListItem>
             )}
@@ -477,7 +483,7 @@ const SessionLauncherPreview: React.FC<{
             <BAIMetadataList columns="single">
               <MetadataListItem label={t('data.AutomountFolders')}>
                 <BAIFlex gap="xs" wrap="wrap">
-                  {_.map(autoMountedFolders, (folder) => (
+                  {map(autoMountedFolders, (folder) => (
                     <BAILink
                       key={folder.vfolderId}
                       to={generateFolderPath(folder.vfolderId)}
@@ -504,7 +510,7 @@ const SessionLauncherPreview: React.FC<{
         <BAIMetadataList columns="single">
           <MetadataListItem label={t('session.launcher.PreOpenPortTitle')}>
             <BAIFlex direction="row" gap="xs" style={{ flex: 1 }} wrap="wrap">
-              {_.sortBy(form.getFieldValue('ports'), (v) => parseInt(v)).map(
+              {sortBy(form.getFieldValue('ports'), (v) => parseInt(v)).map(
                 (v, idx) => (
                   <PortToken key={idx + v} value={v} style={{ margin: 0 }}>
                     {v}
@@ -512,7 +518,7 @@ const SessionLauncherPreview: React.FC<{
                 ),
               )}
 
-              {!_.isArray(form.getFieldValue('ports')) ||
+              {!isArray(form.getFieldValue('ports')) ||
               form.getFieldValue('ports')?.length === 0 ? (
                 <Text color="secondary">{t('general.None')}</Text>
               ) : null}

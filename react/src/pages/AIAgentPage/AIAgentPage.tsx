@@ -25,7 +25,7 @@ import {
   BAIUnmountAfterClose,
   tokenColorForTagColor,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact } from 'lodash-es';
 import {
   EllipsisVertical,
   PlusIcon,
@@ -64,7 +64,7 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
   // PILOT-DECISION: antd `danger` (red text on "Delete Agent") has no
   // destination on Astryx `DropdownMenuItemData` (P5, closed shape, no
   // colour field) — dropped.
-  const menuItems: DropdownMenuOption[] = _.compact([
+  const menuItems: DropdownMenuOption[] = compact([
     onEdit && {
       label: t('button.Edit'),
       icon: <SquarePenIcon />,

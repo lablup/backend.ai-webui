@@ -23,7 +23,7 @@ import {
   BAIText,
   BAITextInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { range } from 'lodash-es';
 import { Plus, Trash2 } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -72,7 +72,7 @@ const DashboardBoardSection: React.FC<DashboardBoardSectionProps> = ({
       const titles = new Set(current.boards.map(titleOf));
       const count = current.boards.length;
       const number =
-        _.range(count + 1, 2 * count + 2).find(
+        range(count + 1, 2 * count + 2).find(
           (candidate) =>
             !titles.has(
               t('dashboard.boards.NewBoardTitle', { number: candidate }),

@@ -19,7 +19,18 @@ import useControllableState_deprecated from '../hooks/useControllableState';
 import './InputNumberWithSlider.css';
 import { InputGroup } from '@lablup/ui-common/InputGroup';
 import { BAIFlex, BAINumberInput, BAISlider } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  clamp,
+  filter,
+  isNil,
+  isNumber,
+  isObject,
+  isString,
+  map,
+  max as lodashMax,
+  sortBy,
+  toNumber,
+} from 'lodash-es';
 import React, { useContext, useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -100,7 +111,7 @@ type InputNumberWithSliderProps = InputNumberWithSliderBaseProps &
 
 /** A mark label Astryx can render itself. */
 const isPlainLabel = (label: ReactNode): label is string | number =>
-  _.isString(label) || _.isNumber(label);
+  isString(label) || isNumber(label);
 
 interface NormalizedMark {
   value: number;
@@ -110,10 +121,10 @@ interface NormalizedMark {
 
 /** The position-keyed map -> a sorted list, `{label, style}` flattened. */
 const normalizeMarks = (marks: SliderMarks | undefined): NormalizedMark[] =>
-  _.sortBy(
-    _.map(marks, (mark, key) => {
+  sortBy(
+    map(marks, (mark, key) => {
       const isConfigObject =
-        _.isObject(mark) && !React.isValidElement(mark) && 'label' in mark;
+        isObject(mark) && !React.isValidElement(mark) && 'label' in mark;
       return {
         value: Number(key),
         label: isConfigObject
@@ -159,10 +170,10 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const accessibleLabel = label ?? t('general.Value');
 
   useEffect(() => {
-    if (!allowNegative && _.isNumber(value)) {
+    if (!allowNegative && isNumber(value)) {
       // when step is 1, make sure the value is integer
       if (step === 1 && value % 1 !== 0) {
-        setValue(_.max([Math.round(value), min]));
+        setValue(lodashMax([Math.round(value), min]));
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -175,19 +186,19 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   // dropped; empty mode shows none at all.
   const marks = isEmptyMode
     ? []
-    : _.filter(
+    : filter(
         normalizeMarks(sliderProps?.marks),
         (mark) => mark.value >= sliderMin && mark.value <= sliderMax,
       );
   // Astryx draws every tick; it renders only the labels it can (strings).
-  const astryxMarks = _.map(marks, (mark) => ({
+  const astryxMarks = map(marks, (mark) => ({
     value: mark.value,
     label: isPlainLabel(mark.label) ? String(mark.label) : undefined,
   }));
   // …and the node labels are drawn by the overlay, on the same geometry.
-  const nodeMarks = _.filter(
+  const nodeMarks = filter(
     marks,
-    (mark) => !_.isNil(mark.label) && !isPlainLabel(mark.label),
+    (mark) => !isNil(mark.label) && !isPlainLabel(mark.label),
   );
 
   const formatter = sliderProps?.tooltip?.formatter;
@@ -217,13 +228,13 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
             placeholder={inputNumberProps?.placeholder}
             // Typed `ReactNode`, but every call site passes a plain string.
             units={
-              _.isString(inputNumberProps?.suffix)
+              isString(inputNumberProps?.suffix)
                 ? inputNumberProps.suffix
                 : undefined
             }
             onChange={(next) => {
-              if (_.isNil(next)) {
-                if (allowClear && !_.isNil(value)) setValue(null);
+              if (isNil(next)) {
+                if (allowClear && !isNil(value)) setValue(null);
                 return;
               }
               setValue(next);
@@ -234,7 +245,7 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
               // does not pool events, so reading `target.value` here is safe.)
               const rawText = (event.target as HTMLInputElement).value;
               if (allowClear && rawText.trim() === '') {
-                if (!_.isNil(value)) setValue(null);
+                if (!isNil(value)) setValue(null);
                 return;
               }
               const typed = rawText.trim() === '' ? NaN : Number(rawText);
@@ -242,26 +253,26 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
               if (
                 Number.isFinite(typed) &&
                 typed !== value &&
-                (_.isNumber(min) || _.isNumber(max))
+                (isNumber(min) || isNumber(max))
               ) {
-                const clamped = _.clamp(
+                const clamped = clamp(
                   typed,
-                  _.isNumber(min) ? min : -Infinity,
-                  _.isNumber(max) ? max : Infinity,
+                  isNumber(min) ? min : -Infinity,
+                  isNumber(max) ? max : Infinity,
                 );
                 if (clamped !== value) {
                   current = clamped;
                   setValue(clamped);
                 }
               }
-              if (_.isNumber(step) && step > 0 && _.isNumber(current)) {
-                if (_.isNumber(max) && max < current) {
+              if (isNumber(step) && step > 0 && isNumber(current)) {
+                if (isNumber(max) && max < current) {
                   return; // do not update value if it is greater than max
                 }
                 const decimalCount = step.toString().split('.')[1]?.length || 0;
                 setValue(
-                  _.max([
-                    _.toNumber(
+                  lodashMax([
+                    toNumber(
                       (Math.round(current / step) * step).toFixed(decimalCount),
                     ),
                     min,
@@ -279,12 +290,12 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
             className="uic-form-item__explain bai-input-slider__explain"
             aria-hidden="true"
           >
-            {_.map(errors, (message, i) => (
+            {map(errors, (message, i) => (
               <div key={`e-${i}`} className="uic-form-item__explain-error">
                 {message}
               </div>
             ))}
-            {_.map(warnings, (message, i) => (
+            {map(warnings, (message, i) => (
               <div key={`w-${i}`} className="uic-form-item__explain-warning">
                 {message}
               </div>
@@ -338,7 +349,7 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
           />
           {nodeMarks.length ? (
             <div className="bai-slider__node-marks" aria-hidden="true">
-              {_.map(nodeMarks, (mark) => (
+              {map(nodeMarks, (mark) => (
                 <span
                   key={mark.value}
                   className="bai-slider__node-mark"

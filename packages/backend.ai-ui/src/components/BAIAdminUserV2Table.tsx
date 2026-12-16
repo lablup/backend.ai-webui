@@ -19,7 +19,7 @@ import type {
 } from '../__generated__/BAIAdminUserV2TableFragment.graphql';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { compact, includes, map, omit } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -41,7 +41,7 @@ export const availableUserV2SorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availableUserV2SorterKeys, key);
+  return includes(availableUserV2SorterKeys, key);
 };
 
 interface BAIAdminUserV2TableProps extends Omit<
@@ -148,7 +148,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
     usersFrgmt,
   );
 
-  const baseColumns = _.map(
+  const baseColumns = map(
     filterOutEmpty<BAIColumnType<UserV2InList>>([
       {
         key: 'email',
@@ -207,8 +207,8 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
           <BAITokenList
             variant="text"
             maxInline={2}
-            items={_.compact(
-              _.map(
+            items={compact(
+              map(
                 record.projects?.edges,
                 (edge) => edge?.node?.basicInfo?.name,
               ),
@@ -397,7 +397,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
       },
     ]),
     (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+      return disableSorter ? omit(column, 'sorter') : column;
     },
   );
 

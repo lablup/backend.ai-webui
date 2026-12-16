@@ -30,7 +30,20 @@ import {
   BAISegmentedControlItem,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  filter,
+  forEach,
+  get,
+  isEmpty,
+  isEqual,
+  isError,
+  isNumber,
+  map,
+  omit,
+  toNumber,
+  toString,
+} from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
 import {
   ReactNode,
@@ -148,7 +161,7 @@ const useRemainingAgents = ({
   }>({ key: undefined, agents: [] });
 
   const needsMore =
-    !!firstPageKey && _.isNumber(totalCount) && totalCount > loadedCount;
+    !!firstPageKey && isNumber(totalCount) && totalCount > loadedCount;
 
   const fetchRemaining = useEffectEvent(async (isCancelled: () => boolean) => {
     const agents: Array<AgentSlots> = [];
@@ -165,7 +178,7 @@ const useRemainingAgents = ({
         ).toPromise();
       if (isCancelled()) return agents;
       const items = toAgentSlots(page);
-      if (_.isEmpty(items)) break;
+      if (isEmpty(items)) break;
       agents.push(...items);
     }
     return agents;
@@ -325,7 +338,7 @@ const TotalResourceWithinResourceGroup: React.FC<
     const totalOccupiedSlots: Record<string, number> = {};
     const totalAvailableSlots: Record<string, number> = {};
 
-    _.forEach(agents, (agent) => {
+    forEach(agents, (agent) => {
       let occupiedSlots;
       let availableSlots;
 
@@ -336,23 +349,23 @@ const TotalResourceWithinResourceGroup: React.FC<
         return;
       }
 
-      if (_.isError(occupiedSlots) || _.isError(availableSlots)) return;
+      if (isError(occupiedSlots) || isError(availableSlots)) return;
 
-      _.forEach(occupiedSlots, (value, key) => {
-        totalOccupiedSlots[key] = _.toNumber(
+      forEach(occupiedSlots, (value, key) => {
+        totalOccupiedSlots[key] = toNumber(
           addNumberWithUnits(
-            _.toString(_.get(totalOccupiedSlots, key, 0)),
-            _.toString(value),
+            toString(get(totalOccupiedSlots, key, 0)),
+            toString(value),
             '',
           ),
         );
       });
 
-      _.forEach(availableSlots, (value, key) => {
-        totalAvailableSlots[key] = _.toNumber(
+      forEach(availableSlots, (value, key) => {
+        totalAvailableSlots[key] = toNumber(
           addNumberWithUnits(
-            _.toString(_.get(totalAvailableSlots, key, 0)),
-            _.toString(value),
+            toString(get(totalAvailableSlots, key, 0)),
+            toString(value),
             '',
           ),
         );
@@ -371,8 +384,8 @@ const TotalResourceWithinResourceGroup: React.FC<
           free: {
             current: convertToNumber(
               subNumberWithUnits(
-                _.toString(totalAvailableSlots['cpu'] || 0),
-                _.toString(totalOccupiedSlots['cpu'] || 0),
+                toString(totalAvailableSlots['cpu'] || 0),
+                toString(totalOccupiedSlots['cpu'] || 0),
                 '',
               ),
             ),
@@ -400,8 +413,8 @@ const TotalResourceWithinResourceGroup: React.FC<
           free: {
             current: processMemoryValue(
               subNumberWithUnits(
-                _.toString(totalAvailableSlots['mem'] || 0),
-                _.toString(totalOccupiedSlots['mem'] || 0),
+                toString(totalAvailableSlots['mem'] || 0),
+                toString(totalOccupiedSlots['mem'] || 0),
                 '',
               ),
               memSlot.display_unit,
@@ -418,10 +431,10 @@ const TotalResourceWithinResourceGroup: React.FC<
         }
       : null;
 
-    const accelerators = _.filter(
-      _.compact(
-        _.map(
-          _.omit(resourceSlotsDetails?.resourceSlotsInRG, ['cpu', 'mem']),
+    const accelerators = filter(
+      compact(
+        map(
+          omit(resourceSlotsDetails?.resourceSlotsInRG, ['cpu', 'mem']),
           (resourceSlot, key) => {
             if (!resourceSlot) return null;
 
@@ -432,8 +445,8 @@ const TotalResourceWithinResourceGroup: React.FC<
             const occupied = totalOccupiedSlots[key] || 0;
             const available = totalAvailableSlots[key] || 0;
             const remaining = subNumberWithUnits(
-              _.toString(available),
-              _.toString(occupied),
+              toString(available),
+              toString(occupied),
               '',
             );
 
@@ -478,7 +491,7 @@ const TotalResourceWithinResourceGroup: React.FC<
             }),
         ...props.style,
       }}
-      {..._.omit(props, [
+      {...omit(props, [
         'style',
         'displayType',
         'defaultDisplayType',
@@ -547,7 +560,7 @@ const TotalResourceWithinResourceGroup: React.FC<
                     refetch(
                       {
                         resourceGroup: deferredSelectedResourceGroup,
-                        isSuperAdmin: _.isEqual(userRole, 'superadmin'),
+                        isSuperAdmin: isEqual(userRole, 'superadmin'),
                       },
                       {
                         fetchPolicy: 'network-only',
