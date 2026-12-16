@@ -12,6 +12,7 @@ on:
       - react/src/**
       - react/vite-plugins/**
       - react/package.json
+      - react/eslint-suppressions.json
       - react/vitest.config.ts
       - packages/backend.ai-ui/package.json
       - .github/workflows/vitest-react.yml

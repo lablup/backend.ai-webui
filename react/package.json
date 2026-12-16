@@ -89,6 +89,8 @@
     "lint": "eslint ./src ./vite-plugins --max-warnings=0 --no-warn-ignored --concurrency auto",
     "lint:ci": "eslint ./src ./vite-plugins --max-warnings=0 --no-warn-ignored --concurrency auto --cache --cache-strategy content --cache-location .eslintcache",
     "lint:files": "eslint --max-warnings=0 --no-warn-ignored --concurrency auto --cache --cache-strategy content --cache-location .eslintcache",
+    "lint:suppress": "eslint ./src ./vite-plugins --no-warn-ignored --concurrency auto --suppress-rule",
+    "lint:prune": "eslint ./src ./vite-plugins --no-warn-ignored --concurrency auto --prune-suppressions",
     "format": "prettier --check 'src/**/*.{js,jsx,ts,tsx}'",
     "format-fix": "prettier --write './src/**/*.{js,jsx,ts,tsx}'"
   },
