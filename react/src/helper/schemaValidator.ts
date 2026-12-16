@@ -111,14 +111,27 @@ export const validateTextAgainstSchema = async (
   });
 };
 
+// A stalled fetch fails after this, so a submit waiting on it goes on and
+// unlocks its editor (ADR 0050, section 3).
+const SCHEMA_FETCH_TIMEOUT_MS = 10_000;
+
 const loadJsonSchema = async (url: string): Promise<object> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
-    );
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(new Error(`Timed out loading schema from ${url}`)),
+    SCHEMA_FETCH_TIMEOUT_MS,
+  );
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(
+        `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
+      );
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
   }
-  return response.json();
 };
 
 const fetchedSchemas = new Map<string, Promise<object>>();
