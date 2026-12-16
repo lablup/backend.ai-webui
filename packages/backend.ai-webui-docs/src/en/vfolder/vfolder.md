@@ -136,14 +136,16 @@ You can edit text files directly in the folder explorer. Click the folder name t
 
 ![](../images/folder_explorer_edit_button.webp)
 
-The text file editor opens in a modal with a code editor interface. The editor automatically detects the file type based on the file extension and applies appropriate syntax highlighting (e.g., Python, JavaScript, Markdown). The modal title displays the file name and size.
+The text file editor opens in a modal with a code editor interface. The editor automatically detects the file type based on the file extension and applies appropriate syntax highlighting (e.g., Python, JavaScript, Markdown). The modal header shows **Edit File** with the file name and size below it.
 
 ![](../images/text_file_editor_modal.webp)
 
 The editor supports both light and dark themes matching your UI preferences. You can edit the file content, then click **Save** to upload the modified file, or **Cancel** to discard changes.
 
+When you save a model definition file (`model-definition.yaml` or `model-definition.yml`) or a service definition file (`service-definition.toml`), the editor first checks its content against the file's schema. If the file does not parse or breaks the schema, a **There are validation issues** dialog lists each issue with its line number when it is known (for example, `Line 3: ...`) and asks **Do you want to proceed?**. Click **Save** to save the file anyway, or close the dialog to go back to editing. Other files are saved without this check.
+
 :::note
-Saving from the editor uploads the modified file, so the **Edit File** action requires **both** the `write_content` permission on this storage folder (granted via folder sharing permission or your role on the folder) **and** the `upload-file` permission on the storage host that hosts it. If either grant is missing, the action is unavailable. If the file fails to load, an error message will be displayed.
+Saving from the editor uploads the modified file, so the **Edit File** action requires **both** the `write_content` permission on this storage folder (granted via folder sharing permission or your role on the folder) **and** the `upload-file` permission on the storage host that hosts it. If either grant is missing, the action is unavailable. If the file fails to load, the editor shows a **Failed to load file** message instead of the file content, and **Save** is disabled.
 :::
 
 ### Audit log tab
