@@ -9,6 +9,7 @@ import { chartCard } from './cards/ChartCard';
 import DeploymentStatusPanel from './cards/DeploymentStatusPanel';
 import FoldersPanel from './cards/FoldersPanel';
 import LongRunningSessionsPanel from './cards/LongRunningSessionsPanel';
+import NodeGpuUtilizationPanel from './cards/NodeGpuUtilizationPanel';
 import PendingSessionsPanel from './cards/PendingSessionsPanel';
 import RecentSessionsPanel from './cards/RecentSessionsPanel';
 import ResourceAllocationPanel from './cards/ResourceAllocationPanel';
@@ -589,6 +590,26 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: listLink('agent', { admin: 'webui.menu.Resources' }),
     defaultSize: size(2, 3),
     minSize: size(2, 2),
+  },
+  {
+    key: 'nodeGpuUtilization',
+    page: ALL_PAGES,
+    group: 'resource',
+    titleKey: 'dashboard.card.NodeGpuUtilization',
+    // The manager refuses the preset result to every other role this card considers (ADR 0027).
+    requires: SUPERADMIN_ONLY,
+    kind: 'custom',
+    Component: NodeGpuUtilizationPanel,
+    detailLink: listLink(
+      'deployments',
+      { admin: 'webui.menu.PrometheusPreset' },
+      { tab: 'prometheus-preset' },
+    ),
+    defaultSize: size(4, 3),
+    minSize: size(2, 3),
+    settings: ['range'],
+    // On a new superadmin board, where its empty state offers to create the preset; elsewhere from the sider.
+    defaultHidden: ['project', 'projectAdmin'],
   },
   {
     key: 'failuresByEntityType',

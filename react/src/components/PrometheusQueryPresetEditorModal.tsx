@@ -2,17 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { PrometheusQueryPresetEditorModalCreateMutation } from '../../../__generated__/PrometheusQueryPresetEditorModalCreateMutation.graphql';
+import { PrometheusQueryPresetEditorModalCreateMutation } from '../__generated__/PrometheusQueryPresetEditorModalCreateMutation.graphql';
 import {
   PrometheusQueryPresetEditorModalFragment$data,
   PrometheusQueryPresetEditorModalFragment$key,
-} from '../../../__generated__/PrometheusQueryPresetEditorModalFragment.graphql';
-import { PrometheusQueryPresetEditorModalUpdateMutation } from '../../../__generated__/PrometheusQueryPresetEditorModalUpdateMutation.graphql';
-import { App } from '../../../app-shim';
-import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
-import { Form } from '../../../form-engine';
-import { useCurrentUserRole } from '../../../hooks/backendai';
+} from '../__generated__/PrometheusQueryPresetEditorModalFragment.graphql';
+import { PrometheusQueryPresetEditorModalUpdateMutation } from '../__generated__/PrometheusQueryPresetEditorModalUpdateMutation.graphql';
+import { App } from '../app-shim';
+import { Form } from '../form-engine';
+import { useCurrentUserRole } from '../hooks/backendai';
 import PrometheusCategorySelect from './PrometheusCategorySelect';
+import PrometheusQueryTemplatePreview from './PrometheusQueryTemplatePreview';
 import {
   BAIModal,
   BAIModalProps,
@@ -27,7 +27,7 @@ import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-type PrometheusQueryPresetFormValues = {
+export type PrometheusQueryPresetFormValues = {
   name: string;
   description?: string | null;
   categoryId?: string | null;
@@ -43,17 +43,19 @@ interface PrometheusQueryPresetEditorModalProps extends Omit<
   'onOk' | 'onCancel'
 > {
   presetFrgmt?: PrometheusQueryPresetEditorModalFragment$key | null;
+  /** Prefills the form in create mode; ignored when `presetFrgmt` is set. */
+  initialValues?: Partial<PrometheusQueryPresetFormValues>;
   onRequestClose: (success?: boolean) => void;
 }
 
 /**
  * Build the form's initial values.
- * - Create mode: minimal defaults; required fields stay empty so the user is
- *   prompted to fill them.
+ * - Create mode: the caller's prefill over empty label lists.
  * - Edit mode: hydrated from the row fragment.
  */
 const getInitialValues = (
   preset: PrometheusQueryPresetEditorModalFragment$data | null,
+  prefill?: Partial<PrometheusQueryPresetFormValues>,
 ): Partial<PrometheusQueryPresetFormValues> => {
   if (preset) {
     return {
@@ -74,12 +76,13 @@ const getInitialValues = (
   return {
     filterLabels: [],
     groupLabels: [],
+    ...prefill,
   };
 };
 
 const PrometheusQueryPresetEditorModal: React.FC<
   PrometheusQueryPresetEditorModalProps
-> = ({ presetFrgmt, onRequestClose, ...baiModalProps }) => {
+> = ({ presetFrgmt, initialValues, onRequestClose, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -303,7 +306,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
         form={form}
         layout="vertical"
         scrollToFirstError
-        initialValues={getInitialValues(preset ?? null)}
+        initialValues={getInitialValues(preset ?? null, initialValues)}
       >
         <Form.Item
           label={t('prometheusQueryPreset.Name')}
@@ -323,10 +326,6 @@ const PrometheusQueryPresetEditorModal: React.FC<
           label={t('prometheusQueryPreset.Description')}
           name="description"
         >
-          {/* antd `Input.TextArea autoSize={{minRows,maxRows}}` →
-              `TextArea rows` (MAPPING §3.6). PILOT-DECISION:
-              auto-growing has no Astryx equivalent, so the box is fixed at the
-              former minimum height. */}
           <BAITextArea
             aria-label={t('prometheusQueryPreset.Description')}
             rows={2}
@@ -374,12 +373,12 @@ const PrometheusQueryPresetEditorModal: React.FC<
             currentUserRole === 'superadmin' ? (
               <PrometheusQueryTemplatePreview
                 queryTemplate={
-                  // `Form.useWatch` returns `undefined` on the very first render
-                  // before `initialValues` are applied. In edit mode that would
-                  // hide the preview for a tick and then trigger the 800ms
-                  // debounce; falling back to the fragment value lets the
-                  // preview start fetching the existing template immediately.
-                  watchedQueryTemplate ?? preset?.queryTemplate ?? ''
+                  // `Form.useWatch` is `undefined` on the first render; the
+                  // known template lets the preview fetch without waiting a tick.
+                  watchedQueryTemplate ??
+                  preset?.queryTemplate ??
+                  initialValues?.queryTemplate ??
+                  ''
                 }
               />
             ) : undefined
