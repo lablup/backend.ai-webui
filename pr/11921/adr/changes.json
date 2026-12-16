@@ -2,7 +2,7 @@
   "base": "fix/gh-11884-announce-code-editor-issues",
   "head": "fix/gh-11920-typing-pause-during-submit",
   "baseSha": "035d80deae923f8af4229448581f95ece3706f89",
-  "headSha": "cba15f3758550d01174c4d4342ec8d67347c33fb",
+  "headSha": "27045d5a36f2bb48ecc7f1a8a3c0c93ccf2e6512",
   "adrs": [
     {
       "id": "0050",
