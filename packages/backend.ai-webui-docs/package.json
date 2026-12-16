@@ -11,6 +11,7 @@
     "pdf:ja": "pnpm run build:toolkit && docs-toolkit pdf --lang ja",
     "pdf:th": "pnpm run build:toolkit && docs-toolkit pdf --lang th",
     "pdf:all": "pnpm run build:toolkit && docs-toolkit pdf --lang all",
+    "pdf:all:min": "pnpm run build:toolkit && docs-toolkit pdf --lang all --min",
     "preview": "pnpm run build:toolkit && portless run --name docs-preview --force -- sh -c 'docs-toolkit preview --mode sample --port $PORT'",
     "preview:catalog": "pnpm run build:toolkit && portless run --name docs-preview --force -- sh -c 'docs-toolkit preview --mode catalog --port $PORT'",
     "preview:doc": "pnpm run build:toolkit && portless run --name docs-preview --force -- sh -c 'docs-toolkit preview --mode document --lang en --port $PORT'",
