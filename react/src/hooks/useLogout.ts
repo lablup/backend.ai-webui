@@ -43,14 +43,6 @@ async function logoutBackendAIClient(): Promise<boolean> {
   }
 }
 
-function notifyServerLogoutFailed(message: string) {
-  document.dispatchEvent(
-    new CustomEvent('add-bai-notification', {
-      detail: { open: true, type: 'warning', message },
-    }),
-  );
-}
-
 /**
  * Session storage key used to signal that the current page load follows
  * an intentional logout. The login orchestration hook reads and clears
@@ -144,7 +136,15 @@ async function performAppCloseCleanup(
     const serverLoggedOut = await logoutBackendAIClient();
     clearLoginStorage();
     if (!serverLoggedOut) {
-      notifyServerLogoutFailed(serverLogoutFailedMessage);
+      document.dispatchEvent(
+        new CustomEvent('add-bai-notification', {
+          detail: {
+            open: true,
+            type: 'warning',
+            message: serverLogoutFailedMessage,
+          },
+        }),
+      );
     }
   }
 }
@@ -216,6 +216,8 @@ export function useLogout() {
  * - `beforeunload` -> saves last_window_close_time
  */
 export function useLogoutEventListeners() {
+  'use memo';
+
   const { logout, closeAppWindow } = useLogout();
   const { logger } = useBAILogger();
 
