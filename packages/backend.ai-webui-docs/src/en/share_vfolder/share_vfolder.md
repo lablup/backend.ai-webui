@@ -62,14 +62,13 @@ invitations can be accepted or declined.
 
 ![=520px](../images/invitation_accept.webp)
 
-Go to the Data page and check that the `tests` folder is displayed in
-the list. If you don't see it on the list, try refreshing your browser page.
+Go to the Data page with **My Project** selected in the project selector
+and check that the `tests` folder is displayed in the list. If you don't see it on the list, try refreshing your browser page.
 Since you have accepted the invitation, you can now view the contents of User
 A's `tests` folder in User B account. Unlike folders created by User B,
 the shared folder shows User A's email address in the Owner column.
 
 ![](../images/test_vfolder_listed_in_B.webp)
-<!-- TODO(screenshot): User B's /data after accepting - the folder list as the invitee, with User A in the Owner column and no Mount Permission column. Not captured: the capture backend admits no second (non-admin) account, so this image still shows the retired Mount Permission column. -->
 
 Let's navigate inside the `tests` folder by clicking its name in the list. You
 can check the `hello.txt` and `myfolder` that you checked in the User A's

@@ -44,10 +44,9 @@ navTitle: ストレージフォルダの共有
 
 ![=520px](../images/invitation_accept.webp)
 
-データページに移動し、`tests`フォルダがリストに表示されていることを確認します。リストに表示されない場合は、ブラウザページを更新してみてください。招待を承諾したので、ユーザーBのアカウントでユーザーAの`tests`フォルダの内容を確認できるようになりました。ユーザーBが作成したフォルダとは異なり、共有フォルダにはオーナー列にユーザーAのメールアドレスが表示されます。
+プロジェクトセレクターで**マイプロジェクト**を選択した状態でデータページに移動し、`tests`フォルダがリストに表示されていることを確認します。リストに表示されない場合は、ブラウザページを更新してみてください。招待を承諾したので、ユーザーBのアカウントでユーザーAの`tests`フォルダの内容を確認できるようになりました。ユーザーBが作成したフォルダとは異なり、共有フォルダにはオーナー列にユーザーAのメールアドレスが表示されます。
 
 ![](../images/test_vfolder_listed_in_B.webp)
-<!-- TODO(screenshot): User B's /data after accepting - the folder list as the invitee, with User A in the Owner column and no Mount Permission column. Not captured: the capture backend admits no second (non-admin) account, so this image still shows the retired Mount Permission column. -->
 
 リストで`tests`フォルダ名をクリックして、フォルダ内に移動しましょう。ユーザーAのアカウントで確認した`hello.txt`と`myfolder`を再び確認できます。ユーザーAが`読み取り専用`で共有したため、フォルダーエクスプローラーでは書き込み系の操作が無効化されます。**アップロード**、**フォルダー作成**、**消去**の各ボタンと、項目名の隣にある**Rename**ボタンは使用できず、ユーザーBはフォルダの内容の閲覧とダウンロードのみ行えます。
 
