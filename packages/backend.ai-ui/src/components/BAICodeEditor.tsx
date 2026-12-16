@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import useControllableState_deprecated from '../hooks/useControllableState';
+import useControllableValue from '../hooks/useControllableValue';
 import { CodeEditor, type CodeEditorProps } from '@lablup/ui-common/lab';
 import React from 'react';
 
@@ -28,24 +28,22 @@ export interface BAICodeEditorProps extends Omit<
   height?: number | string;
 }
 
-const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
-  value,
-  onChange,
-  language = 'sh',
-  editable = false,
-  showLineNumbers = true,
-  lineWrapping = false,
-  height = 200,
-  className,
-  style,
-  ...codeEditorProps
-}) => {
+const BAICodeEditor: React.FC<BAICodeEditorProps> = (props) => {
   'use memo';
-
-  const [text, setText] = useControllableState_deprecated<string>({
+  const {
+    value: _value,
+    onChange: _onChange,
+    language = 'sh',
+    editable = false,
+    showLineNumbers = true,
+    lineWrapping = false,
+    height = 200,
+    className,
+    style,
+    ...codeEditorProps
+  } = props;
+  const [text, setText] = useControllableValue<string>(props, {
     defaultValue: '',
-    value,
-    onChange,
   });
 
   return (

@@ -211,6 +211,3 @@ export type {
 } from './useMountableVFolders';
 
 export * from './useBAIBreakpoint';
-
-// Not an ahooks port: kept for BAICodeEditor and the host selects until they move to `useControllableValue`.
-export { default as useControllableState_deprecated } from './useControllableState';
