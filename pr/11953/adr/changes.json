@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11944-eslint-bulk-suppressions",
+  "baseSha": "a4eab6f311694737c18ef516a717dee26b7efc7b",
+  "headSha": "0c62f8e3d7fe73a3ee7beacd80ba24439d7f5624",
+  "adrs": [
+    {
+      "id": "0054",
+      "status": "added",
+      "title": "ESLint suppressions baseline for new lint rules",
+      "files": {
+        "en": {
+          "path": "adr/0054-eslint-suppressions-baseline-for-new-lint-rules.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
