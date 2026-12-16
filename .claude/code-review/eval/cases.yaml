@@ -1,0 +1,307 @@
+cases:
+  - name: pr-10596
+    base: 56257cbdf8d82e44482492d346ddd6cf63a65c5b
+    head: 84931d2f4250ea6e4cf4e1add902c963a30b7f5e
+    expected_findings:
+      - file: react/src/components/DashboardPanels/DashboardPanelBoard.tsx
+        line: 242
+        severity: important
+        summary: "The card settings modal never mounts. BAIUnmountAfterClose reads `open` from its direct child, which is now WithResourceGroups and has no `open` prop, so it always renders null."
+        failure_scenario: "A user enters dashboard edit mode and clicks \"Default card settings\" on a card. Nothing opens."
+    source: "#11695, fixed in PR 11700"
+  - name: pr-10619
+    base: dea368774d982656ea3abe02bc286234d569f58d
+    head: dba78194cf9624befebdee9e3ac246d230883999
+    expected_findings:
+      - file: react/src/components/DashboardPanels/panelCatalog.tsx
+        line: 397
+        severity: important
+        summary: "The project folders card links project admins to a page that does not exist. The link resolves in the projectAdmin scope, and that scope has no `data` route."
+        failure_scenario: "An admin of project `alpha` clicks \"View all\" on the Project Folders card, goes to `/project/alpha/admin/data`, and sees the page-not-found screen."
+    source: "#11579, fixed in PR 11581"
+  - name: pr-10653
+    base: 8c69abe546d4d26f109601fc7b5ad9c1ef971126
+    head: 8eea92b31ced99426aa2b64b5711eb317bd491fb
+    expected_findings:
+      - file: electron-app/main.js
+        line: 821
+        severity: important
+        summary: "The certificate trust dialog can be attached to a hidden window. App popups are created with `show: false`, so on macOS a dialog parented to one is never visible and the request waits forever."
+        failure_scenario: "On macOS a user launches Jupyter, whose popup is the first to reach a self-signed host. No dialog appears and the popup never loads."
+      - file: electron-app/main.js
+        line: 813
+        severity: important
+        summary: "A stored fingerprint accepts the certificate before the error kind is checked, so a certificate that is later revoked or invalid is still accepted without any prompt."
+        failure_scenario: "A user trusts a certificate for `host.example` once. It is later revoked, the load fails with ERR_CERT_REVOKED, and the app still connects silently."
+    source: "#11189, fixed in PR 11191; #11188, fixed in PR 11190"
+  - name: pr-10823
+    base: 01b679746d2ce2447a27d27e61018e6df88bf64a
+    head: 326342c5bd228a4af85f8ac4f0beb06145f8473e
+    expected_findings: []
+  - name: pr-9960
+    base: 1ed98747c9ce23092377cdf749a85c0f93908b04
+    head: 3b0936dd1f89616b88fcdddb800604e4aa8629c3
+    expected_findings: []
+  - name: pr-11033
+    base: f21d3e8dee869cf39dd67177c0815cd51277f5eb
+    head: 3b24631536290786392b81aca1e90fd4c6b8b7a9
+    expected_findings: []
+
+  - name: pr-8473
+    base: 517593189b625655314f90abe4fac387c0df5723
+    head: 94845305e1a9e483c76dd7d2beeb3e585acbcee2
+    expected_findings:
+      - file: react/src/components/ImageList.tsx
+        line: 135
+        severity: important
+        summary: "Clearing the project filter does not clear it. The cleared value is passed as `undefined`, which ProjectSelect treats as uncontrolled, so it keeps showing the old project."
+        failure_scenario: "An admin filters images by project `alpha` and clicks the clear button. The select still shows `alpha` until a second click."
+      - file: react/src/components/ImageInstallModal.tsx
+        line: 78
+        severity: important
+        summary: "Opening the install modal can replace the whole page with its loading fallback. useStartSession reads the current resource group, which suspends, and no Suspense boundary sits between the modal and the page."
+        failure_scenario: "An admin opens Environments directly, selects an image and clicks Install image. The page turns into a loading screen before the modal appears."
+    source: "#10155, fixed in PR 10158; #11647, fixed in PR 11653"
+  - name: pr-8812
+    split: test
+    base: a4c68ecf9792d9bdbce2b832d148e8d9dbea445f
+    head: 82389a0f8ddc3f6b55dfc31ed931f47a41118339
+    expected_findings:
+      - file: react/src/components/GlobalSearchPalette/GlobalSearchPalette.tsx
+        line: 169
+        severity: important
+        summary: "Picking a result for another tab of the page already on screen changes the URL but not the content. The users and resource policy pages load a tab only on mount, on a tab click or on popstate, and this navigation triggers none of them."
+        failure_scenario: "On `/admin/users`, an admin picks \"Credentials\" in the search palette. The URL gets `?tab=credentials`, but the credential list does not load until a reload."
+    source: "#10265, fixed in PR 10336"
+  - name: pr-10543
+    base: ceacc4543fc77d2b191271857667d146415d7a8f
+    head: 355251231ddbb3513a3516aa0009570c0b6ab0c9
+    expected_findings:
+      - file: react/src/components/SessionMonitor/SessionMonitorButton.tsx
+        line: 197
+        severity: important
+        summary: "The session monitor chip shifts left when nothing is allocated. An empty allocation object is truthy, so the new flex wrapper renders around a summary that returns null and still takes up a gap."
+        failure_scenario: "A user turns on \"Allocated resources\" for the chip and has no running sessions. The session count sits left of where it should be."
+    source: "#10792, fixed in PR 10793"
+  - name: pr-10438
+    base: 2f0c402a331e92572b1f6897b0b66fb04f1f45bd
+    head: 9919c6ec8117bc2001d3bb6c0777ee6f29ed254c
+    expected_findings:
+      - file: react/src/routes.tsx
+        line: 1018
+        severity: important
+        summary: "The header project selector shows on the new System Settings page. The `system-settings` menu key is missing from PROJECT_AGNOSTIC_MENU_KEYS, although admin pages must not show the selector (ADR 0001)."
+        failure_scenario: "A superadmin opens `/admin/system-settings` and sees a project selector that has no effect there."
+    source: "#11209, fixed in PR 11222"
+  - name: pr-11208
+    base: 803facc2b5c87f1c087f72b8a1492ab0764636d3
+    head: 16906cb3a98f2a9c09f457b0a4f0068abf4f31eb
+    expected_findings:
+      - file: react/src/components/WebUIAssistant/WebUIAssistantChat.tsx
+        line: 300
+        severity: important
+        summary: "The assistant chat does not follow new messages. ChatMessageList does not scroll by itself, ChatLayout does, and nothing here scrolls the container when a reply grows."
+        failure_scenario: A user asks for a long answer. The reply streams below the visible area and the list stays where it was.
+    source: "#11453, fixed in PR 11455"
+  - name: pr-11111
+    base: 85f21c6d47a5c5a01d81360ee9fd7ca8a27762fb
+    head: c7ff9a4e5bd748a06543f9c3b210c28c5c1b59fa
+    expected_findings:
+      - file: react/src/helper/webuiSettings.ts
+        line: 232
+        severity: important
+        summary: "Applying the System Settings JSON fails when the manual URL was never set. `manualUrl` is declared as a string but defaults to null, so the dialog writes null and validation then rejects the whole document."
+        failure_scenario: "A superadmin opens JSON Config on a server with no manual URL and presses Apply unchanged. It fails with \"wrong type or value\"."
+    source: "#11853, fixed in PR 11854"
+  - name: pr-10051
+    split: test
+    base: 2841bc0954741733789cd71a5b59dbfddac4dd26
+    head: 71becefee9bc9768b26f510869a6390af22a6849
+    expected_findings:
+      - file: react/src/pages/VFolderNodeListPage.tsx
+        line: 504
+        severity: important
+        summary: "Sorting the folder list by Status fails. The V2 table's status column uses the alias `vfolderStatus` as its sort key, which becomes VFOLDER_STATUS, a field the server does not have."
+        failure_scenario: A user clicks the Status column header on the Data page and gets a GraphQL error instead of a sorted list.
+    source: "#10685, fixed in PR 10686"
+  - name: pr-8414
+    base: c9c2e627cfc5f57f597eaf8c779ae2811e6ef095
+    head: 9619100f9c23ff449636f3407f92fbc6191c7b60
+    expected_findings:
+      - file: react/src/pages/AdminDeploymentPage.tsx
+        line: 397
+        severity: important
+        summary: "Clicking a tag in the admin deployment list no longer filters it. The click only changes the URL, and the list is now loaded on mount or when the project changes, so nothing queries the new filter."
+        failure_scenario: "An admin clicks the tag `prod` on a deployment. The address bar changes, but the list still shows every deployment."
+    source: fixed in PR 10175
+  - name: pr-11031
+    base: 6ccedf1b842d9a24ce08fb4b5627c95aa3a2618d
+    head: 0629739e8bfb5bb6dbac8b189e5a1080cf639eee
+    expected_findings: []
+  - name: pr-11014
+    split: test
+    base: 7813689f370f08fbc241a2fc0f82fe7a1b92cfcc
+    head: 0045e630c02e8cdc25f6f6e483084d66c03743c0
+    expected_findings: []
+  - name: pr-11029
+    base: 93bdb4a0875ecd620736f08c0a8f095794a1e832
+    head: f2e9a0b0e5d747d70913d2d6080528ff1477b971
+    expected_findings: []
+  - name: pr-11005
+    base: 7c4929a6f73ab7c2ad4c5eb7536e844c5746fa2b
+    head: 1857b37892f134e46d55ee9631f39a1f59f0c883
+    expected_findings: []
+  - name: pr-11008
+    split: test
+    base: 22e017241df27c5b01792f7d2e1d9c283658f745
+    head: dc5edc7587040855f277301926f6536c427aaaa8
+    expected_findings: []
+  - name: pr-10533
+    base: 47b73b482fb18d5e1aae595ab4fc4f17eeeedbcb
+    head: 88b282c430f8d2d5819f1933d376ab0bf2a49b78
+    expected_findings: []
+  - name: pr-10717
+    split: test
+    base: 37ed177109d7ae28ec7759164f4ec59693f04be8
+    head: 503bfeace6168b6da05a2160b290f385fa380460
+    expected_findings: []
+  - name: pr-10346
+    base: 368a0668a73ab7a3de529ce6ab9aa009bc3fba02
+    head: 3a22dd02348907607ed471e0f352b9744af0311f
+    expected_findings: []
+
+  - name: pr-8265
+    base: e11d80acdd185107c7416b121a36aea632f290ba
+    head: 88c20b0544484a487d888b07160f92063de1da16
+    expected_findings:
+      - file: react/src/components/AutoUpdateFetchKeyButton.tsx
+        line: 109
+        severity: important
+        summary: "Choosing Off as the first auto-refresh pick does nothing. The stored value goes from null to null, so nothing re-renders, and this localStorage read is not re-evaluated, so the default interval keeps running."
+        failure_scenario: On the Sessions page a user who never chose an interval picks Off. The list keeps refreshing every 15 seconds.
+    source: "#9414, fixed in PR 9417"
+  - name: pr-8429
+    base: 7d3d832e9274696637f2dbde5ae23569abc97377
+    head: 68ed7e72b74554d4347f010d0c7b6ceb37bc00ae
+    expected_findings:
+      - file: react/src/components/ImportHuggingFaceModelForm.tsx
+        line: 293
+        severity: important
+        summary: "The folder select offers read-only model folders, although the import session writes the model into the folder. The filter checks only the usage mode, not the permission."
+        failure_scenario: "A user picks a model folder shared as read-only and starts the import. The session fails with \"Read-only file system\"."
+    source: "#8577, fixed in PR 8578"
+  - name: pr-7940
+    split: test
+    base: fc084effd89ced8c86fb20a8ebee26a37e2b509e
+    head: 201d5fe25688cd21e0c6c04e2e0e0819461a2947
+    expected_findings:
+      - file: react/src/components/ProjectFolderPermissionPanel.tsx
+        line: 126
+        severity: important
+        summary: "Clearing the domain selector breaks the panel. BAIGraphQLPropertyFilter keeps the first render's `renderInput` in state, so this closure always shows the initial domain and picking it again does nothing."
+        failure_scenario: "An admin clears the domain `default` and picks it again. The table stays empty until the drawer is reopened."
+    source: "#8451, fixed in PR 8484"
+  - name: pr-8062
+    split: test
+    base: 4b8ff6e946f478efe7f59c035b1c17b20110b9ec
+    head: 7428a2113d23c5f17136d66dab7e4eea8184c60e
+    expected_findings:
+      - file: react/src/pages/ResourcePolicyPage.tsx
+        line: 96
+        severity: important
+        summary: "The new V2 user resource policy table has no CSV export, which the list it replaces offers, so users on newer managers lose the feature."
+        failure_scenario: An admin on a newer manager opens the User tab of Resource Policy to download the list as CSV. There is no export button.
+    source: "#9792, fixed in PR 9818"
+  - name: pr-8613
+    split: test
+    base: f2d1dac613a06688029435b12bf57968ed988c3a
+    head: 5f7ba581e790f5bba6ee532c5261b5757720a697
+    expected_findings:
+      - file: react/src/components/AgentNodeItems/AgentSessions.tsx
+        line: 42
+        severity: important
+        summary: "The status filter always sends PREEMPTED and RESCHEDULING. Older supported managers do not have these enum values and reject the whole query, so the tab shows an error."
+        failure_scenario: An admin on manager 26.4 opens the Sessions tab of an agent and sees an error instead of the sessions.
+    source: "#9060, fixed in PR 9141"
+  - name: pr-7125
+    split: test
+    base: a4937e71d0853c5dba5ccb2207d42ad5439bab74
+    head: e0702843a0b35ab7df9a0152f97f93d6fc1dd781
+    expected_findings:
+      - file: react/src/pages/AdminDeploymentPresetSettingPage.tsx
+        line: 231
+        severity: important
+        summary: "Removing all environment variables from a preset is not saved. An empty list is sent as null, and the update input treats null as \"leave unchanged\"."
+        failure_scenario: "An admin edits a preset with two variables, deletes both and saves. Both are still there afterwards."
+    source: "#7871, fixed in PR 7872"
+  - name: pr-7271
+    base: 3f24710d9c4aab819fc6ab5bbc5ef977e2c8fc8f
+    head: 71338d4dee6c16370778b51b51086330a8d357dd
+    expected_findings:
+      - file: react/src/components/DeploymentAddRevisionModal.tsx
+        line: 521
+        severity: important
+        summary: "Loading a previous revision can select an image of another architecture. The version is set to the canonical name without `@architecture`, so the image select falls back to the first match."
+        failure_scenario: A user adds a revision from one that runs an x86_64 image. The form selects the aarch64 image instead.
+    source: "#7904, fixed in PR 7906"
+  - name: pr-7751
+    base: 78851c36f82fd6902073140d01962500741b9085
+    head: 5dbbec8944286b3e20baaf5325214bd9e9f5a2f7
+    expected_findings:
+      - file: react/src/components/MainLayout/ProjectScopeLayout.tsx
+        line: 79
+        severity: important
+        summary: "The URL now owns the current project, but SwitchToProjectButton still sets only the atom. The URL keeps the old project, and this effect runs only when the URL changes, so the two disagree."
+        failure_scenario: "A user in project `alpha` opens a deployment of `beta` and clicks \"Switch to beta\". The URL still says `alpha`, and a reload switches back."
+    source: "#8504, fixed in PR 8505"
+  - name: pr-4975
+    split: test
+    base: 0d0cb034988833897be1d75aa08ce9dffba3551a
+    head: af4c4662148066fd05685730265178bf317a5e23
+    expected_findings:
+      - file: react/src/components/ComputeSessionNodeItems/AppLauncherModal.tsx
+        line: 123
+        severity: important
+        summary: "Launch options are dropped for TensorBoard, MLflow UI and NNI Board. These apps return early into their own modals, which never receive the public access, allowed IP or preferred port values."
+        failure_scenario: "A user ticks \"Open app to public\" and launches TensorBoard. It opens as a private app on a random port."
+    source: "#8325, fixed in PR 8327"
+  - name: pr-9648
+    split: test
+    base: a6d7fd459979a2b15696af41a3b3cd605bb4c4a2
+    head: 631bdc2e48167c80e2375007d8ece8461614778a
+    expected_findings: []
+  - name: pr-9931
+    base: 6e54c7f5475631210f269e0594211e74827a7c61
+    head: b21119e7dd34c12de43fa38280aa9f80c744b50f
+    expected_findings: []
+  - name: pr-9312
+    split: test
+    base: 1429ab358f241bf75b5f6fed3609d9afefefa76a
+    head: 3cc1ccecbc47577926f2827766a52f547fc8e11c
+    expected_findings: []
+  - name: pr-8607
+    split: test
+    base: 4ca4dcc4cb2bf5103d8af0b6905f4b45c6172544
+    head: 1abe4f4f1c58abeedf1e6d20620c21716504ee6e
+    expected_findings: []
+  - name: pr-8617
+    split: test
+    base: 31930702d5cc7b2cbbd09d475a9d83cd9418d1d4
+    head: 0ba66d81efe61ebf7a6556a7636aad23e1fc38f1
+    expected_findings: []
+  - name: pr-6852
+    base: 7d1542eea7f3a480dcf0ee5333d44a79396467b7
+    head: fa2be96a467d8c42d6e4a0ac9f471116d20a11ab
+    expected_findings: []
+  - name: pr-6470
+    base: b3f39fac6b98853b6390eafa11ee14993e1e6913
+    head: 9d6d8b05a7ec94688f7783ab27e4c0429fbe1095
+    expected_findings: []
+  - name: pr-5974
+    base: 3983d3f1714632666826923445bbc65d696da317
+    head: 095c912b425604b6f8abdaa50e5dcb8277844967
+    expected_findings: []
+  - name: pr-5521
+    base: b227b25343a660762407c8fd2794b6573d0b73bb
+    head: da5ec6a6f45de631a0626f0900d75db661dc01c9
+    expected_findings: []
