@@ -9,7 +9,6 @@ import { migrateV1AppearanceConfig } from '../../../../helper/appearanceConfigV1
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
 import {
-  fetchJsonSchema,
   validateTextAgainstSchema,
   type SchemaIssue,
 } from '../../../../helper/schemaValidator';
@@ -57,15 +56,17 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
     setSchemaIssues([]);
   };
 
-  // Any schema violation blocks a draft. A schema that cannot be fetched does
+  // Any schema violation blocks a draft. A validator that cannot load does
   // not: `pickValidAppearanceConfig` is still the gate every draft passes.
   const findSchemaIssues = async () => {
     let issues: SchemaIssue[] = [];
     try {
-      const schema = await fetchJsonSchema('/resources/theme.schema.json');
-      issues = await validateTextAgainstSchema(editorValue, 'json', schema);
+      const { default: validate } =
+        await import('../../../../../../resources/theme.schema.json?validator');
+      issues = await validateTextAgainstSchema(editorValue, 'json', validate);
     } catch (error) {
       logger.warn('Theme schema validation could not run', error);
+      message.warning(t('general.SchemaValidationSkipped'));
     }
     // The text changed while the check ran: it says nothing about the new text.
     if (latestEditorValueRef.current !== editorValue) return undefined;

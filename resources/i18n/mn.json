@@ -2178,6 +2178,7 @@
     "RemainingLoginSessionTime": "Автоматаар гарах хүртэл хугацаа",
     "ResourceGroup": "Нөөцийн бүлэг",
     "Role": "Үүрэг",
+    "SchemaValidationSkipped": "Текстийг схемээр шалгаж чадсангүй.",
     "SecretKey": "Нууц түлхүүр",
     "Session": "Сессия",
     "ShellScript": "Shell скрипт",

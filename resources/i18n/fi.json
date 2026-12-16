@@ -2177,6 +2177,7 @@
     "RemainingLoginSessionTime": "Aika automaattiseen uloskirjautumiseen asti",
     "ResourceGroup": "Resurssiryhmä",
     "Role": "Rooli",
+    "SchemaValidationSkipped": "Tekstiä ei tarkistettu skeemaa vasten.",
     "SecretKey": "Salainen avain",
     "Session": "Istunto",
     "ShellScript": "Shell-komentosarja",

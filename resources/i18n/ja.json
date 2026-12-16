@@ -2179,6 +2179,7 @@
     "RemainingLoginSessionTime": "自動ログアウトまでの時間",
     "ResourceGroup": "リソースグループ",
     "Role": "ロール",
+    "SchemaValidationSkipped": "内容をスキーマで検証できませんでした。",
     "SecretKey": "シークレットキー",
     "Session": "セッション",
     "ShellScript": "シェルスクリプト",

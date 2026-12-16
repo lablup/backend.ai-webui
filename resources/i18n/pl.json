@@ -2178,6 +2178,7 @@
     "RemainingLoginSessionTime": "Czas do automatycznego wylogowania",
     "ResourceGroup": "Grupa zasobów",
     "Role": "Rola",
+    "SchemaValidationSkipped": "Tekst nie został sprawdzony względem schematu.",
     "SecretKey": "Sekretny klucz",
     "Session": "Sesja",
     "ShellScript": "Skrypt powłoki",

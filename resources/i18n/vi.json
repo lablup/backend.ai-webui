@@ -2179,6 +2179,7 @@
     "RemainingLoginSessionTime": "Thời gian cho đến khi tự động đăng xuất",
     "ResourceGroup": "Nhóm tài nguyên",
     "Role": "Vai trò",
+    "SchemaValidationSkipped": "Văn bản chưa được kiểm tra theo lược đồ.",
     "SecretKey": "Chìa khoá bí mật",
     "Session": "Phiên họp",
     "ShellScript": "Shell Script",

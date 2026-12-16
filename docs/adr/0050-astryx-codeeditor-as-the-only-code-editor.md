@@ -43,10 +43,10 @@ flowchart LR
 
 ### 3. Validation runs on submit
 
-- **Validator**: `validateTextAgainstSchema` in `react/src/helper/schemaValidator.ts` parses JSON, YAML, or TOML text with `JSON.parse`, `yaml`, or `smol-toml` and checks it against a JSON Schema with `ajv`. Each `SchemaIssue` carries the line of the first key of its path.
-- **Schema load failure**: a schema that cannot be fetched does not block the submit. The caller logs a warning and goes on.
+- **Validator**: `validateTextAgainstSchema` in `react/src/helper/schemaValidator.ts` parses JSON, YAML, or TOML text with `JSON.parse`, `yaml`, or `smol-toml` and checks it with an `ajv` validator. The validator is compiled from the schema file at build time: a `*.schema.json?validator` import goes through `react/vite-plugins/schema-validator.ts`, which emits `ajv` standalone code, so no code is generated in the browser and the check runs under a `script-src` without `'unsafe-eval'`. Each `SchemaIssue` carries the line of the first key of its path.
+- **Validator load failure**: a validator whose chunk cannot be loaded does not block the submit. The caller logs a warning, tells the user that the text was not validated, and goes on.
 - **Presentation**: a modal in `react/src` shows the issues with `ValidationIssueAlert` (`react/src/components/ValidationIssueAlert.tsx`), placed directly above the editor and cleared when the text changes. A dialog that lists issues uses `ValidationIssueList` from the same file. Each issue is one row, with its line number when known. A list longer than about seven rows scrolls in place, so it does not push the editor or the dialog's question out of view. The issues are not repeated in a toast.
-- **A check the text changed under**: a check that waits (a schema fetch) reads the text when it starts. When the text has changed by the time it ends, its result is discarded: no issues are shown and the submit does not go on.
+- **A check the text changed under**: a check that waits (loading the validator) reads the text when it starts. When the text has changed by the time it ends, its result is discarded: no issues are shown and the submit does not go on.
 - **Block or confirm**: each modal decides. A modal that blocks shows the alert and stays open; a modal that lets the user go on asks with `modal.confirm`.
 - **Folder files**: `VFolderTextFileEditorModal` validates `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml` when the user saves. When the file has issues, `modal.confirm` lists them and the file is saved only after the user confirms.
 - **Theme JSON**: `ThemeJsonConfigModal` validates against `/resources/theme.schema.json` on OK and on export. An issue blocks both.
@@ -76,7 +76,7 @@ flowchart LR
 - **Highlighting limit**: with `@astryxdesign/lab` 0.7.17, `CodeEditor` ignores the `tokenizer` prop for text of 2,000 characters or more, so text of that length in a language of `codeTokenizerFor` is not coloured, in `react/` and in the devtools panel.
 - **Large text**: `CodeEditor` renders the whole text. In a 1.16 MB JSON document one keystroke took 150 to 220 ms in Chromium (Playwright, measured for #11858).
 - **Devtools undo**: the devtools panel uses `CodeEditor` without the history of `BAICodeEditor`, so undo after Tab, Enter, or an auto-closed bracket restores the text only in part.
-- **Validation under a strict policy**: `ajv` builds its validator with `new Function`, so under a `script-src` without `'unsafe-eval'` the validator of section 3 cannot be created and the text is saved or applied unchecked (#11864).
+- **Schemas fixed at build time**: the validators come from the schema files in `resources/` when the bundle is built. Replacing a served `*.schema.json` in a deployment no longer changes what the editors check.
 - **Content security policy**: nothing in the app is known to need `blob:` in `worker-src` any more. The policy in `react/vite.config.ts` and `CSP.md` still carries it; removing it is a separate change that runs the smoke checks of `CSP.md`.
 
 ## Sources

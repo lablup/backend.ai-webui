@@ -12,7 +12,6 @@
 import { App } from '../app-shim';
 import { detectCodeLanguage } from '../helper/codeLanguage';
 import {
-  fetchJsonSchema,
   validateTextAgainstSchema,
   type SchemaIssue,
 } from '../helper/schemaValidator';
@@ -25,6 +24,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ValidateFunction } from 'ajv';
 import {
   BAIFlex,
   BAISkeleton,
@@ -73,21 +73,24 @@ interface VFolderTextFileEditorModalProps extends Omit<
 }
 
 type SchemaMapping = {
-  schemaUrl: string;
+  loadValidator: () => Promise<{ default: ValidateFunction }>;
   type: 'yaml' | 'toml';
 };
 
 const definitionSchemaMap: Record<string, SchemaMapping> = {
   'model-definition.yaml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'model-definition.yml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'service-definition.toml': {
-    schemaUrl: '/resources/service-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/service-definition.schema.json?validator'),
     type: 'toml',
   },
 };
@@ -224,14 +227,15 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     let issues: SchemaIssue[] = [];
     if (mapping) {
       try {
-        const schema = await fetchJsonSchema(mapping.schemaUrl);
+        const { default: validate } = await mapping.loadValidator();
         issues = await validateTextAgainstSchema(
           draft ?? fileContent ?? '',
           mapping.type,
-          schema,
+          validate,
         );
       } catch (error) {
         logger.warn('Schema validation could not run', error);
+        message.warning(t('general.SchemaValidationSkipped'));
       }
     }
     if (issues.length > 0) {

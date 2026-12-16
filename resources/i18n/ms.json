@@ -2177,6 +2177,7 @@
     "RemainingLoginSessionTime": "Masa sehingga log keluar automatik",
     "ResourceGroup": "Kumpulan Sumber",
     "Role": "Peranan",
+    "SchemaValidationSkipped": "Teks tidak disemak berdasarkan skemanya.",
     "SecretKey": "Kunci Rahsia",
     "Session": "Sesi",
     "ShellScript": "Skrip Shell",

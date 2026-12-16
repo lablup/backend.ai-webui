@@ -2164,6 +2164,7 @@
     "RemainingLoginSessionTime": "Time until auto logout",
     "ResourceGroup": "Resource Group",
     "Role": "Role",
+    "SchemaValidationSkipped": "The text was not checked against its schema.",
     "SecretKey": "Secret Key",
     "Session": "Session",
     "ShellScript": "Shell Script",

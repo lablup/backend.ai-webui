@@ -2177,6 +2177,7 @@
     "RemainingLoginSessionTime": "Χρόνος μέχρι την αυτόματη αποσύνδεση",
     "ResourceGroup": "Ομάδα πόρων",
     "Role": "Ρόλος",
+    "SchemaValidationSkipped": "Το κείμενο δεν ελέγχθηκε με βάση το σχήμα του.",
     "SecretKey": "Μυστικό κλειδί",
     "Session": "Σύνοδος",
     "ShellScript": "Σενάριο Shell",
