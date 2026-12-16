@@ -16,6 +16,7 @@ import {
   parseImageSizeHint,
 } from './markdown-extensions.js';
 import type { ResolvedDocConfig } from './config.js';
+import { parseWebpDimensions } from './image-meta.js';
 
 /**
  * Render a `shellsession` / `console` fenced block as a sequence of
@@ -37,7 +38,7 @@ function renderShellSessionForPdf(code: string): string {
 }
 
 /**
- * Read image dimensions from a PNG or JPEG file header.
+ * Read image dimensions from a PNG, WebP or JPEG file header.
  */
 function getImageDimensions(filePath: string): { width: number; height: number } | null {
   try {
@@ -50,6 +51,9 @@ function getImageDimensions(filePath: string): { width: number; height: number }
     if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
       return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
     }
+
+    const webp = parseWebpDimensions(buf);
+    if (webp) return webp;
 
     // JPEG
     const fullBuf = fs.readFileSync(filePath);

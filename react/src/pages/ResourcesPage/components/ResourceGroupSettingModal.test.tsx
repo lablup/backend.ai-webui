@@ -5,7 +5,8 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import type { ResourceGroupSettingModalTestQuery } from '../../../__generated__/ResourceGroupSettingModalTestQuery.graphql';
-import { BAIAppProvider } from '../../../app-shim';
+import { BAIApp } from '../../../app-shim';
+import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
@@ -56,6 +57,9 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const testState = vi.hoisted(() => ({ isSuperadmin: false }));
+const applyGroupProxyDelta = vi.hoisted(() => vi.fn());
+
 vi.mock('../../../hooks', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../../../hooks')>();
@@ -63,26 +67,46 @@ vi.mock('../../../hooks', async (importOriginal) => {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       _config: { domainName: 'default' },
-      is_superadmin: false,
+      is_superadmin: testState.isSuperadmin,
       isManagerVersionCompatibleWith: () => true,
     }),
     useCurrentDomainValue: () => ({ name: 'default' }),
   };
 });
 
-vi.mock('../../../hooks/useSFTPResourceGroups', () => ({
-  useSFTPProxyResourceGroupsQuery: () => ({ data: {}, isFetching: false }),
-  useSFTPResourceGroups: () => ({ applyGroupProxyDelta: vi.fn() }),
-  proxiesServingGroups: () => [],
-  computeProxyDelta: () => ({ added: [], removed: [] }),
-}));
+vi.mock('../../../hooks/useSFTPResourceGroups', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<
+      typeof import('../../../hooks/useSFTPResourceGroups')
+    >();
+  return {
+    ...originalModule,
+    useSFTPResourceGroups: () => ({ applyGroupProxyDelta }),
+  };
+});
 
 vi.mock('../../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));
 
+const sftpMapState = (
+  overrides: Partial<SFTPProxyMapState> = {},
+): SFTPProxyMapState =>
+  ({
+    data: undefined,
+    error: null,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(() => Promise.resolve()),
+    ...overrides,
+  }) as SFTPProxyMapState;
+
 // Hands the modal a real fragment ref, the way the detail drawer does.
-const EditModalHost = () => {
+const EditModalHost = ({
+  sftpProxyMap,
+}: {
+  sftpProxyMap?: SFTPProxyMapState;
+}) => {
   const data = useLazyLoadQuery<ResourceGroupSettingModalTestQuery>(
     graphql`
       query ResourceGroupSettingModalTestQuery($name: String!) {
@@ -97,44 +121,77 @@ const EditModalHost = () => {
     <ResourceGroupSettingModal
       open
       resourceGroupFrgmt={data.scaling_group}
+      sftpProxyMap={sftpProxyMap}
       onRequestClose={vi.fn()}
     />
   );
 };
 
-const renderEditModal = () => {
+const renderEditModal = ({
+  sftpProxyMap,
+  failProxyOptions = false,
+}: {
+  sftpProxyMap?: SFTPProxyMapState;
+  failProxyOptions?: boolean;
+} = {}) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<{
     name: string;
     variables: Record<string, any>;
   }> = [];
   // A queued resolver is dropped after it answers once, and this render
-  // issues two operations (the query, then the mutation) — so re-queue a
-  // fresh wrapper before answering each one.
+  // issues several operations (the queries, then the mutation) — so re-queue
+  // a fresh wrapper before answering each one.
   const resolve = (operation: OperationDescriptor) => {
-    seenOperations.push({
-      name: operation.request.node.params.name,
-      variables: operation.request.variables,
-    });
+    const name = operation.request.node.params.name;
+    seenOperations.push({ name, variables: operation.request.variables });
     environment.mock.queueOperationResolver((next) => resolve(next));
+    if (failProxyOptions && name === 'BAIStorageProxySelectQuery') {
+      return new Error('storage volume list failed');
+    }
     return MockPayloadGenerator.generate(operation, {
       ScalingGroup: () => EXISTING_GROUP,
+      StorageVolumeList: () => ({
+        items: [{ proxy: 'local' }, { proxy: 'nfs-1' }],
+      }),
     });
   };
   environment.mock.queueOperationResolver(resolve);
-  render(
+  const tree = (map?: SFTPProxyMapState) => (
     <QueryClientProvider client={new QueryClient()}>
       <RelayEnvironmentProvider environment={environment}>
-        <BAIAppProvider>
+        <BAIApp>
           <Suspense fallback={null}>
-            <EditModalHost />
+            <EditModalHost sftpProxyMap={map} />
           </Suspense>
-        </BAIAppProvider>
+        </BAIApp>
       </RelayEnvironmentProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { seenOperations };
+  const { rerender } = render(tree(sftpProxyMap));
+  return {
+    seenOperations,
+    rerenderWithMap: (map: SFTPProxyMapState) => rerender(tree(map)),
+  };
 };
+
+// The multi-select keeps its options in a closed listbox; `aria-selected`
+// tells the prefilled proxies apart from the merely offered ones.
+const findProxyOption = (name: string) =>
+  screen.findByRole('option', { name, hidden: true });
+
+const findUpdateMutation = (
+  seenOperations: Array<{ name: string; variables: Record<string, any> }>,
+) =>
+  seenOperations.find(
+    (operation) => operation.name === 'ResourceGroupSettingModalUpdateMutation',
+  );
+
+beforeEach(() => {
+  testState.isSuperadmin = false;
+  applyGroupProxyDelta.mockReset();
+  applyGroupProxyDelta.mockResolvedValue([]);
+});
 
 describe('ResourceGroupSettingModal save handler', () => {
   it('merges the form over the stored scheduler_opts, keeping unshown keys and explicit 0s', async () => {
@@ -215,5 +272,170 @@ describe('ResourceGroupSettingModal save handler', () => {
         'dispersed',
       );
     });
+  });
+});
+
+describe('ResourceGroupSettingModal SFTP storage proxies (superadmin)', () => {
+  beforeEach(() => {
+    testState.isSuperadmin = true;
+  });
+
+  it("prefills the group's proxies from the list's map", async () => {
+    const user = userEvent.setup();
+    renderEditModal({
+      sftpProxyMap: sftpMapState({
+        data: { local: ['rg-a'], 'nfs-1': ['rg-b'] },
+      }),
+    });
+
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(await findProxyOption('nfs-1')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() =>
+      expect(applyGroupProxyDelta).toHaveBeenCalledWith(['rg-a'], [], []),
+    );
+  });
+
+  it('keeps the save baseline from when the field loaded', async () => {
+    const user = userEvent.setup();
+    const { rerenderWithMap } = renderEditModal({
+      sftpProxyMap: sftpMapState({ data: { local: ['rg-a'] } }),
+    });
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    // Another admin adds rg-a to nfs-1 and the list's map refetches.
+    rerenderWithMap(
+      sftpMapState({ data: { local: ['rg-a'], 'nfs-1': ['rg-a'] } }),
+    );
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    // Saving untouched must not read the new entry as a deselection.
+    await waitFor(() =>
+      expect(applyGroupProxyDelta).toHaveBeenCalledWith(['rg-a'], [], []),
+    );
+  });
+
+  it('shows the failed map read in a modal alert with a refresh, and cannot save', async () => {
+    const user = userEvent.setup();
+    const refetch = vi.fn(() => Promise.resolve());
+    const { seenOperations } = renderEditModal({
+      sftpProxyMap: sftpMapState({
+        isError: true,
+        error: new Error('etcd down'),
+        refetch: refetch as unknown as SFTPProxyMapState['refetch'],
+      }),
+    });
+
+    expect(
+      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
+    ).toBeInTheDocument();
+    // No form while the alert stands in for it.
+    expect(
+      screen.queryByLabelText('resourceGroup.Description'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /button.Save/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: /button.Refresh/ }));
+    expect(refetch).toHaveBeenCalled();
+    expect(findUpdateMutation(seenOperations)).toBeUndefined();
+    expect(applyGroupProxyDelta).not.toHaveBeenCalled();
+  });
+
+  it('keeps the field editable when a refetch fails after it loaded', async () => {
+    const user = userEvent.setup();
+    const { rerenderWithMap } = renderEditModal({
+      sftpProxyMap: sftpMapState({ data: { local: ['rg-a'] } }),
+    });
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    rerenderWithMap(
+      sftpMapState({
+        data: { local: ['rg-a'] },
+        isError: true,
+        error: new Error('etcd down'),
+      }),
+    );
+    // The field stays, with the proxies it was prefilled with.
+    expect(
+      screen.queryByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
+    ).not.toBeInTheDocument();
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+    await waitFor(() =>
+      expect(applyGroupProxyDelta).toHaveBeenCalledWith(['rg-a'], [], []),
+    );
+  });
+
+  it('brings the field in with the fresh proxies once a refresh succeeds', async () => {
+    const user = userEvent.setup();
+    const { rerenderWithMap } = renderEditModal({
+      sftpProxyMap: sftpMapState({
+        isError: true,
+        error: new Error('etcd down'),
+      }),
+    });
+    expect(
+      await screen.findByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
+    ).toBeInTheDocument();
+
+    rerenderWithMap(sftpMapState({ data: { 'nfs-1': ['rg-a'] } }));
+    expect(await findProxyOption('nfs-1')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    expect(
+      screen.queryByText('storageProxy.SFTPStorageProxiesLoadFailedAlert'),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+    await waitFor(() =>
+      expect(applyGroupProxyDelta).toHaveBeenCalledWith(['rg-a'], [], []),
+    );
+  });
+
+  it('falls back to a disabled field when the proxy options fail to load', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal({
+      sftpProxyMap: sftpMapState({ data: { local: ['rg-a'] } }),
+      failProxyOptions: true,
+    });
+
+    expect(
+      await screen.findByText('storageProxy.FailedToLoadStorageProxyList'),
+    ).toBeInTheDocument();
+    expect(await findProxyOption('local')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+    await waitFor(() =>
+      expect(findUpdateMutation(seenOperations)).toBeDefined(),
+    );
+    expect(applyGroupProxyDelta).not.toHaveBeenCalled();
   });
 });

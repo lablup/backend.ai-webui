@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e61edb9339baef6b2f1177c567eec54e>>
+ * @generated SignedSource<<af2b824e9a9ed736db53632ccb9c3375>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -51,6 +51,17 @@ export type loginSessionAuthMyUserQuery$data = {
       readonly entityId: string;
     } | null | undefined;
     readonly entityId: string;
+    readonly fallbackProject: {
+      readonly edges: ReadonlyArray<{
+        readonly node: {
+          readonly basicInfo: {
+            readonly name: string;
+          };
+          readonly entityId: string;
+          readonly id: string;
+        };
+      }>;
+    } | null | undefined;
     readonly id: string;
     readonly organization: {
       readonly domainName: string | null | undefined;
@@ -174,7 +185,7 @@ v8 = {
   "storageKey": null
 },
 v9 = {
-  "equals": "GENERAL"
+  "notEquals": "MODEL_STORE"
 },
 v10 = {
   "kind": "Literal",
@@ -264,7 +275,40 @@ v12 = {
   ]
 },
 v13 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "direction": "ASC",
+      "field": "NAME"
+    }
+  ]
+},
+v14 = {
   "alias": "defaultProject",
+  "args": [
+    {
+      "kind": "Literal",
+      "name": "filter",
+      "value": {
+        "isActive": true,
+        "type": {
+          "equals": "GENERAL"
+        }
+      }
+    },
+    (v10/*: any*/),
+    (v13/*: any*/)
+  ],
+  "concreteType": "ProjectV2Connection",
+  "kind": "LinkedField",
+  "name": "projects",
+  "plural": false,
+  "selections": (v11/*: any*/),
+  "storageKey": "projects(filter:{\"isActive\":true,\"type\":{\"equals\":\"GENERAL\"}},limit:1,orderBy:[{\"direction\":\"ASC\",\"field\":\"NAME\"}])"
+},
+v15 = {
+  "alias": "fallbackProject",
   "args": [
     {
       "kind": "Literal",
@@ -275,25 +319,16 @@ v13 = {
       }
     },
     (v10/*: any*/),
-    {
-      "kind": "Literal",
-      "name": "orderBy",
-      "value": [
-        {
-          "direction": "ASC",
-          "field": "NAME"
-        }
-      ]
-    }
+    (v13/*: any*/)
   ],
   "concreteType": "ProjectV2Connection",
   "kind": "LinkedField",
   "name": "projects",
   "plural": false,
   "selections": (v11/*: any*/),
-  "storageKey": "projects(filter:{\"isActive\":true,\"type\":{\"equals\":\"GENERAL\"}},limit:1,orderBy:[{\"direction\":\"ASC\",\"field\":\"NAME\"}])"
+  "storageKey": "projects(filter:{\"isActive\":true,\"type\":{\"notEquals\":\"MODEL_STORE\"}},limit:1,orderBy:[{\"direction\":\"ASC\",\"field\":\"NAME\"}])"
 },
-v14 = {
+v16 = {
   "condition": "needsAccessKey",
   "kind": "Condition",
   "passingValue": true,
@@ -350,7 +385,7 @@ v14 = {
     }
   ]
 },
-v15 = {
+v17 = {
   "alias": null,
   "args": [
     {
@@ -422,14 +457,15 @@ return {
             "storageKey": null
           },
           (v12/*: any*/),
-          (v13/*: any*/)
+          (v14/*: any*/),
+          (v15/*: any*/)
         ],
         "storageKey": null
       },
-      (v14/*: any*/),
+      (v16/*: any*/),
       {
         "kind": "CatchField",
-        "field": (v15/*: any*/),
+        "field": (v17/*: any*/),
         "to": "NULL"
       }
     ],
@@ -473,25 +509,26 @@ return {
             "storageKey": null
           },
           (v12/*: any*/),
-          (v13/*: any*/)
+          (v14/*: any*/),
+          (v15/*: any*/)
         ],
         "storageKey": null
       },
-      (v14/*: any*/),
-      (v15/*: any*/)
+      (v16/*: any*/),
+      (v17/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "7798b7d571f0a8d72b0aefcf027338ef",
+    "cacheID": "733ed52170fd23c89437f1680eef5497",
     "id": null,
     "metadata": {},
     "name": "loginSessionAuthMyUserQuery",
     "operationKind": "query",
-    "text": "query loginSessionAuthMyUserQuery(\n  $recentProjectName: String!\n  $hasRecentProject: Boolean!\n  $needsAccessKey: Boolean!\n) {\n  myUserV2 {\n    id\n    entityId\n    basicInfo {\n      email\n      fullName\n    }\n    organization {\n      domainName\n      role\n    }\n    domain {\n      entityId\n      basicInfo {\n        name\n      }\n      id\n    }\n    recentProject: projects(filter: {isActive: true, type: {equals: GENERAL}, name: {equals: $recentProjectName}}, limit: 1) @include(if: $hasRecentProject) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n    defaultProject: projects(filter: {isActive: true, type: {equals: GENERAL}}, orderBy: [{field: NAME, direction: ASC}], limit: 1) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n  }\n  myKeypairs(filter: {isDefault: true}, limit: 1) @include(if: $needsAccessKey) {\n    edges {\n      node {\n        id\n        accessKey\n      }\n    }\n  }\n  myAppConfigs(configNames: [\"publicConfigByDomain\", \"domainConfig\", \"userConfig\"]) {\n    configName\n    config\n  }\n}\n"
+    "text": "query loginSessionAuthMyUserQuery(\n  $recentProjectName: String!\n  $hasRecentProject: Boolean!\n  $needsAccessKey: Boolean!\n) {\n  myUserV2 {\n    id\n    entityId\n    basicInfo {\n      email\n      fullName\n    }\n    organization {\n      domainName\n      role\n    }\n    domain {\n      entityId\n      basicInfo {\n        name\n      }\n      id\n    }\n    recentProject: projects(filter: {isActive: true, type: {notEquals: MODEL_STORE}, name: {equals: $recentProjectName}}, limit: 1) @include(if: $hasRecentProject) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n    defaultProject: projects(filter: {isActive: true, type: {equals: GENERAL}}, orderBy: [{field: NAME, direction: ASC}], limit: 1) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n    fallbackProject: projects(filter: {isActive: true, type: {notEquals: MODEL_STORE}}, orderBy: [{field: NAME, direction: ASC}], limit: 1) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n  }\n  myKeypairs(filter: {isDefault: true}, limit: 1) @include(if: $needsAccessKey) {\n    edges {\n      node {\n        id\n        accessKey\n      }\n    }\n  }\n  myAppConfigs(configNames: [\"publicConfigByDomain\", \"domainConfig\", \"userConfig\"]) {\n    configName\n    config\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "49da0e1473fb8b87f7829785f12190af";
+(node as any).hash = "148297acd5c4440b0ec59cf469ddf814";
 
 export default node;

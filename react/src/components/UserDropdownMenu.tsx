@@ -15,17 +15,14 @@ import { useEffectiveAdminRole } from '../hooks/useCurrentUserProjectRoles';
 import { useOpenHelp } from '../hooks/useHelpURL';
 import { useActiveProjectName, useRouteScope } from '../hooks/useRouteScope';
 import { useThemeMode } from '../hooks/useThemeMode';
+import { useUserSettingsModal } from '../hooks/useUserSettingsModal';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import {
   getPathFromMenuKey,
   useWebUIMenuItems,
 } from '../hooks/useWebUIMenuItems';
 import AboutBackendAIModal from './AboutBackendAIModal';
-import AdminViewSwitchTour from './AdminViewSwitchTour';
-import DownloadModal from './DownloadModal';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
-import UserProfileSettingModal from './UserProfileSettingModal';
-import { useUserSettingsModal } from './UserSettingsModalOpener';
+import { preloadUserSettingsModal } from './lazyUserSettingsModal';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -33,6 +30,7 @@ import {
 import {
   BAIUnmountAfterClose,
   filterOutEmpty,
+  lazyWithPreload,
   useFetchKey,
   useToggle,
   useBAIBreakpoint,
@@ -52,7 +50,8 @@ import {
   CircleHelp,
   ArrowLeftRight,
 } from 'lucide-react';
-import React, { CSSProperties, useTransition } from 'react';
+import React, { CSSProperties, Suspense, useTransition } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -69,6 +68,18 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // (`getByText('My Account')`, `getByText('Log Out')`) and only anchors on
 // `user-dropdown-button`, which rides on `DropdownMenu`'s own `data-testid`
 // prop — see the call site for why it cannot go inside `button`.
+// Overlays load on first open; the tour only for superadmins.
+const AdminViewSwitchTour = React.lazy(() => import('./AdminViewSwitchTour'));
+const DownloadModal = React.lazy(() => import('./DownloadModal'));
+const [UserProfileSettingModal, preloadUserProfileSettingModal] =
+  lazyWithPreload(() => import('./UserProfileSettingModal'));
+// The menu's two modals, fetched when the menu is about to open, so a click
+// on their item finds them loaded.
+const preloadMenuModals = () => {
+  preloadUserProfileSettingModal().catch(() => {});
+  preloadUserSettingsModal().catch(() => {});
+};
+
 const UserDropdownMenu: React.FC<{
   style?: CSSProperties;
   /** Adds the theme toggle and help, which the header hides on mobile. */
@@ -305,47 +316,57 @@ const UserDropdownMenu: React.FC<{
           isIconOnly: !screens.xl,
           label: _.truncate(displayName, { length: 30 }),
           style,
+          onPointerEnter: preloadMenuModals,
+          onFocus: preloadMenuModals,
         }}
         items={items}
+        onOpenChange={(isOpen) => {
+          if (isOpen) preloadMenuModals();
+        }}
       />
       {/* The overlays are page-level surfaces but still DOM descendants of the
           band row, which sets an inherited `color` for its own content;
           `display: contents` + `--color-text-primary` re-establishes the page
           text colour without adding a layout box. */}
       <div style={{ display: 'contents', color: 'var(--color-text-primary)' }}>
-        <ErrorBoundaryWithNullFallback>
-          <AdminViewSwitchTour />
-          {isOpenUserSettingModal && (
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
+          <Suspense fallback={null}>
+            {effectiveAdminRole === 'superadmin' && <AdminViewSwitchTour />}
+            {isOpenUserSettingModal && (
+              <BAIUnmountAfterClose>
+                <UserProfileSettingModal
+                  totpSupported={isTOTPSupported}
+                  userFrgmt={user}
+                  currentClientIp={currentClientIp}
+                  open={isOpenUserSettingModal}
+                  onRequestClose={() => {
+                    setIsOpenUserSettingModal(false);
+                  }}
+                  onRequestRefresh={() => {
+                    startRefetchTransition(() => {
+                      updateFetchKey();
+                    });
+                  }}
+                />
+              </BAIUnmountAfterClose>
+            )}
             <BAIUnmountAfterClose>
-              <UserProfileSettingModal
-                totpSupported={isTOTPSupported}
-                userFrgmt={user}
-                currentClientIp={currentClientIp}
-                open={isOpenUserSettingModal}
-                onRequestClose={() => {
-                  setIsOpenUserSettingModal(false);
-                }}
-                onRequestRefresh={() => {
-                  startRefetchTransition(() => {
-                    updateFetchKey();
-                  });
-                }}
+              <DownloadModal
+                open={isDownloadModalOpen}
+                onRequestClose={() => toggleDownloadModal()}
               />
             </BAIUnmountAfterClose>
-          )}
-          <BAIUnmountAfterClose>
-            <DownloadModal
-              open={isDownloadModalOpen}
-              onRequestClose={() => toggleDownloadModal()}
-            />
-          </BAIUnmountAfterClose>
-          <BAIUnmountAfterClose>
-            <AboutBackendAIModal
-              open={isOpenAboutBAIModal}
-              onRequestClose={toggleAboutBAIModal}
-            />
-          </BAIUnmountAfterClose>
-        </ErrorBoundaryWithNullFallback>
+            <BAIUnmountAfterClose>
+              <AboutBackendAIModal
+                open={isOpenAboutBAIModal}
+                onRequestClose={toggleAboutBAIModal}
+              />
+            </BAIUnmountAfterClose>
+          </Suspense>
+        </ErrorBoundary>
       </div>
     </>
   );

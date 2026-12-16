@@ -31,7 +31,6 @@ const availableUserV2SorterKeys = [
   'email',
   'username',
   'status',
-  'projectName',
   'createdAt',
   'modifiedAt',
 ] as const;
@@ -88,7 +87,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
       )
       @relay(plural: true) {
         id @required(action: NONE)
-        entityId @since(version: "26.9.0a4")
+        entityId
         basicInfo {
           email
           fullName

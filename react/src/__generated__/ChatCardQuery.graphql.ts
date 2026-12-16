@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7fb85563ee0fe50c6a15f6bdd007ddc1>>
+ * @generated SignedSource<<bc0ec230c23a2ff0a97c1b0c881b573c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,9 +12,19 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs, Result } from "relay-runtime";
 export type ChatCardQuery$variables = {
   deploymentId: string;
+  tokenLimit: number;
 };
 export type ChatCardQuery$data = {
   readonly deployment: Result<{
+    readonly accessTokens: {
+      readonly edges: ReadonlyArray<{
+        readonly node: {
+          readonly createdAt: string;
+          readonly expiresAt: string | null | undefined;
+          readonly token: string;
+        };
+      }>;
+    } | null | undefined;
     readonly entityId: string;
     readonly id: string;
     readonly networkAccess: {
@@ -37,6 +47,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "deploymentId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "tokenLimit"
   }
 ],
 v1 = [
@@ -95,6 +110,44 @@ v5 = {
     }
   ],
   "storageKey": null
+},
+v6 = [
+  {
+    "kind": "Variable",
+    "name": "limit",
+    "variableName": "tokenLimit"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "direction": "DESC",
+        "field": "CREATED_AT"
+      }
+    ]
+  }
+],
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "token",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "createdAt",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "expiresAt",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -117,6 +170,46 @@ return {
             (v3/*: any*/),
             (v4/*: any*/),
             (v5/*: any*/),
+            {
+              "kind": "CatchField",
+              "field": {
+                "alias": null,
+                "args": (v6/*: any*/),
+                "concreteType": "AccessTokenConnection",
+                "kind": "LinkedField",
+                "name": "accessTokens",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "AccessTokenEdge",
+                    "kind": "LinkedField",
+                    "name": "edges",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "AccessToken",
+                        "kind": "LinkedField",
+                        "name": "node",
+                        "plural": false,
+                        "selections": [
+                          (v7/*: any*/),
+                          (v8/*: any*/),
+                          (v9/*: any*/)
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              "to": "NULL"
+            },
             {
               "args": null,
               "kind": "FragmentSpread",
@@ -151,6 +244,43 @@ return {
           (v5/*: any*/),
           {
             "alias": null,
+            "args": (v6/*: any*/),
+            "concreteType": "AccessTokenConnection",
+            "kind": "LinkedField",
+            "name": "accessTokens",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AccessTokenEdge",
+                "kind": "LinkedField",
+                "name": "edges",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "AccessToken",
+                    "kind": "LinkedField",
+                    "name": "node",
+                    "plural": false,
+                    "selections": [
+                      (v7/*: any*/),
+                      (v8/*: any*/),
+                      (v9/*: any*/),
+                      (v2/*: any*/)
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
             "args": null,
             "concreteType": "ModelDeploymentMetadata",
             "kind": "LinkedField",
@@ -173,16 +303,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "206529818404486d75f5873e6ccee11a",
+    "cacheID": "1380eebb3b89734c551cb4429a11747d",
     "id": null,
     "metadata": {},
     "name": "ChatCardQuery",
     "operationKind": "query",
-    "text": "query ChatCardQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    networkAccess {\n      endpointUrl\n    }\n    replicaState {\n      desiredReplicaCount\n    }\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    name\n  }\n}\n"
+    "text": "query ChatCardQuery(\n  $deploymentId: ID!\n  $tokenLimit: Int!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    networkAccess {\n      endpointUrl\n    }\n    replicaState {\n      desiredReplicaCount\n    }\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}], limit: $tokenLimit) {\n      edges {\n        node {\n          token\n          createdAt\n          expiresAt\n          id\n        }\n      }\n    }\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    name\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1b705e50273fc5a4520614032d941c42";
+(node as any).hash = "fbaff9cabd30b7589ed39a0cb155eb13";
 
 export default node;

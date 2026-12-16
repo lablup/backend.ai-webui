@@ -1,5 +1,6 @@
 import { type Browser, test } from "@e2e-dev/web";
 import { expect } from "e2e";
+import { markAdminViewSwitchToursSeen } from "../../utils/admin-view-tours";
 
 const aliveAgentCount = (browser: Browser) =>
   browser
@@ -17,21 +18,18 @@ test(
   "should have at least one connected agent",
   { session: "admin", timeout: 300_000 },
   async ({ app, agent, browser, screen }) => {
+    await markAdminViewSwitchToursSeen(app, browser);
     await app.open("/start");
     await expect(screen.getByTestId("user-dropdown-button")).toBeVisible({
       timeout: 30_000,
     });
 
-    await agent.act(
-      "Close the tour dialog if one is open, then open the user menu in the header",
-    );
+    await agent.act("Open the user menu in the header");
     await expect(
       screen.getByRole("menuitem", "Switch to Admin Console"),
     ).toBeVisible({ timeout: 15_000 });
 
-    await agent.act(
-      'Choose "Switch to Admin Console", then close the "The superadmin view has changed" dialog if it appears',
-    );
+    await agent.act('Choose "Switch to Admin Console"');
     await expect(browser).toHaveURL(/\/admin\//, { timeout: 30_000 });
     await expect(
       screen

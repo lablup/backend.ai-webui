@@ -1,6 +1,6 @@
 /**
  * The stop manifest the implementing session writes, validated before a
- * browser is launched. Caps mirror `react/vite-plugins/review-overlay/client/
+ * browser is launched. Caps mirror `packages/backend.ai-review-overlay/client/
  * stop-guard.ts`, which is what actually strips a stop field in-page;
  * `manifest.test.mjs` fails when the two drift.
  */

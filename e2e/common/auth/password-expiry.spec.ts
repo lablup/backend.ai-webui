@@ -9,8 +9,9 @@
 // Mock strategy:
 //   - POST /server/login → password-expired response (mocked in beforeEach)
 //   - POST /server/update-password-no-auth → success response (mocked per-test when needed)
-//   - GET /func/health and /func/ → mocked reachability probe / version
+//   - GET /func/ → mocked version
 //   - All other requests (the bootstrap POST /func/admin/gql) hit the real cluster.
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import { createAdminApiContext, purgeUserViaApi } from '../../utils/admin-api';
 import {
   fillLoginEndpoint,
@@ -32,11 +33,14 @@ const EXPIRED_PASSWORD_RESPONSE = {
   },
 };
 
-/** Answer for the mocked reachability probe and version read. */
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
+/** Answer for the mocked version read. */
 const MOCK_SERVER_VERSION_RESPONSE = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /** Credentials used in tests. The password drives the "same as current" validation check. */
@@ -50,7 +54,7 @@ const TEST_PASSWORD = 'oldPassword1!';
 async function fillLoginForm(page: Page): Promise<void> {
   await fillLoginEndpoint(page, webServerEndpoint);
   await page.getByLabel('Email or Username').fill(TEST_EMAIL);
-  await page.getByLabel('Password').fill(TEST_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(TEST_PASSWORD);
 }
 
 /**
@@ -74,10 +78,8 @@ test.beforeEach(async ({ page, request }) => {
     },
   });
 
-  // Mock the reachability probe (GET /func/health, falling back to /func/):
-  // connectUsingSession() awaits it before attempting login, and a failure
-  // shows "Network connection failed" before the login mock is reached.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  // Mock the manager version read (GET /func/).
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
         status: 200,
@@ -230,17 +232,14 @@ test.describe('real account password change flow', () => {
       await logout(page);
 
       // ── Navigate and fill the login form BEFORE registering the mock ──
-      // The app's orchestration hook calls /server/login on load (auto-login check).
-      // We must let that pass through to the real backend so it doesn't consume our mock.
       await page.goto(webuiEndpoint);
       await fillLoginEndpoint(page, webServerEndpoint);
       await page.getByLabel('Email or Username').fill(USER_EMAIL);
-      await page.getByLabel('Password').fill(ORIGINAL_PASSWORD);
+      await page
+        .getByLabel('Password', { exact: true })
+        .fill(ORIGINAL_PASSWORD);
 
       // ── Now register the mock: first user-initiated call → expired, rest → real backend ──
-      // The mock is registered late (after page.goto and form fill) so that the app's
-      // automatic silent login on load hits the real backend instead of consuming our
-      // one-shot expired response meant for the explicit Login button click.
       let loginCallCount = 0;
       await page.route('**/server/login', async (route) => {
         loginCallCount++;

@@ -2,20 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-
-/** One heading-level section of the manual, as `scripts/build-assistant-manual.mjs` writes it. */
-export interface ManualSection {
-  page: string;
-  pageTitle: string;
-  heading: string;
-  anchor?: string;
-  text: string;
-}
-
-export interface AssistantManual {
-  lang: string;
-  sections: ManualSection[];
-}
+import type { ManualSection } from './manualSection';
 
 export interface ManualIndex {
   sections: ManualSection[];
@@ -63,10 +50,12 @@ export function tokenize(text: string): string[] {
   return tokens;
 }
 
-export function createManualIndex(manual: AssistantManual): ManualIndex {
+export function createManualIndex(
+  sections: ReadonlyArray<ManualSection>,
+): ManualIndex {
   const postings = new Map<string, Map<number, number>>();
   const lengths: number[] = [];
-  manual.sections.forEach((section, i) => {
+  sections.forEach((section, i) => {
     const counts = new Map<string, number>();
     const add = (terms: string[], weight: number) => {
       for (const term of terms) {
@@ -89,7 +78,7 @@ export function createManualIndex(manual: AssistantManual): ManualIndex {
   });
   const total = lengths.reduce((sum, n) => sum + n, 0);
   return {
-    sections: manual.sections,
+    sections: [...sections],
     postings,
     lengths,
     averageLength: lengths.length ? total / lengths.length : 0,
@@ -119,14 +108,6 @@ export function searchManual(
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([doc, score]) => ({ section: index.sections[doc], score }));
-}
-
-/** The hosted manual URL of a section; `manualBaseURL` ends with `/`. */
-export function manualSectionURL(
-  manualBaseURL: string,
-  section: Pick<ManualSection, 'page' | 'anchor'>,
-): string {
-  return `${manualBaseURL}${section.page}.html${section.anchor ? `#${section.anchor}` : ''}`;
 }
 
 // Repeats until nothing changes, so a nested `<scr<x>ipt>` cannot leave a tag behind.
@@ -200,40 +181,5 @@ export function splitManualMarkdown(markdown: string): {
           .trim(),
       }))
       .filter((section) => section.text.length > 0),
-  };
-}
-
-/** The manual pages `scripts/copy-manual.mjs` serves under `resources/manual/<lang>/`. */
-export interface ManualPageIndex {
-  lang: string;
-  pages: Array<{ page: string; file: string }>;
-}
-
-/** Fetches every Markdown page of one language and splits it into sections. */
-export async function loadManual(
-  baseURL: string,
-  lang: string,
-): Promise<AssistantManual> {
-  const indexResponse = await fetch(`${baseURL}${lang}/index.json`);
-  if (!indexResponse.ok) throw new Error(`HTTP ${indexResponse.status}`);
-  const index = (await indexResponse.json()) as ManualPageIndex;
-  const pages = await Promise.all(
-    index.pages.map(async ({ page, file }) => {
-      const response = await fetch(`${baseURL}${lang}/${file}`);
-      return { page, markdown: response.ok ? await response.text() : '' };
-    }),
-  );
-  return {
-    lang,
-    sections: pages.flatMap(({ page, markdown }) => {
-      const { pageTitle, sections } = splitManualMarkdown(markdown);
-      return sections.map((section) => ({
-        page,
-        pageTitle,
-        heading: section.heading || pageTitle,
-        anchor: section.anchor,
-        text: section.text,
-      }));
-    }),
   };
 }

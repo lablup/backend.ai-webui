@@ -53,7 +53,7 @@ describe('BAITabCountBadge', () => {
 
     it('should not pin a coloured Badge variant for the selected state', () => {
       // The regression: `variant="green"` / `variant="info"` are both fixed
-      // hues in this theme, so neither follows AstryxAdminTheme. Neutral plus
+      // hues in this theme, so neither follows the admin theme. Neutral plus
       // the accent class is the fix.
       const { container } = render(<BAITabCountBadge count={3} selected />);
       expect(badgeOf(container)).toHaveAttribute('data-variant', 'neutral');

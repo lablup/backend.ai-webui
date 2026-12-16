@@ -71,7 +71,7 @@ export function checkSettingUrls(state: LoginConfigState): DiagnosticResult[] {
         },
       ];
     }
-    // Every signed-in user reads the manual URL; the value is not echoed back.
+    // Anyone reads the manual URL, even before sign-in; the value is not echoed back.
     if (key === 'manualUrl' && hasUrlCredentials(value)) {
       return [
         {

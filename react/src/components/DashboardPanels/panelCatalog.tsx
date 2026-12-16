@@ -414,10 +414,13 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     pageTitleKeys: { projectAdmin: 'dashboard.card.ProjectFolders' },
     kind: 'custom',
     Component: FoldersPanel,
-    detailLink: listLink('data', {
-      projectAdmin: 'webui.menu.Data',
-      admin: 'webui.menu.Data',
-    }),
+    // The project admin scope has no data page: open the user console's one.
+    detailLink: ({ page }) =>
+      page === 'projectAdmin'
+        ? { feature: 'data', labelKey: 'webui.menu.Data', scope: 'project' }
+        : page === 'admin'
+          ? { feature: 'data', labelKey: 'webui.menu.Data' }
+          : null,
     defaultSize: size(3, 2),
     minSize: size(2, 2),
     defaultHidden: ['admin'],

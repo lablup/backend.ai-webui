@@ -350,10 +350,14 @@ describe('SessionLauncherWebMCPTool', () => {
     delete (document as { modelContext?: unknown }).modelContext;
   });
 
-  const folderNode = (entityId: string, name: string, permission = 'RW') => ({
+  const folderNode = (
+    entityId: string,
+    name: string,
+    mountPermission = 'READ_WRITE',
+  ) => ({
     node: {
       entityId,
-      accessControl: { permission },
+      mountPermission,
       metadata: { name },
     },
   });
@@ -403,9 +407,8 @@ describe('SessionLauncherWebMCPTool', () => {
       folders: 'data,.local,no-mount,elsewhere',
     });
     expect(result).toMatchObject({
-      applied: { folders: ['data'] },
+      applied: { folders: ['data', '.local'] },
       rejected: [
-        { field: 'folders', reason: expect.stringContaining('".local"') },
         { field: 'folders', reason: expect.stringContaining('"no-mount"') },
         { field: 'folders', reason: expect.stringContaining('"elsewhere"') },
       ],
@@ -417,6 +420,23 @@ describe('SessionLauncherWebMCPTool', () => {
     expect(JSON.stringify(variables.filter)).toContain(
       '"host":{"in":["local:volume1"]}',
     );
+    expect(variables.filter).toMatchObject({
+      AND: expect.arrayContaining([
+        {
+          autoMounts: {
+            none: {
+              OR: [
+                {
+                  scopeType: { equals: 'PROJECT' },
+                  scopeId: { in: ['project-1'] },
+                },
+                { scopeType: { equals: 'USER' }, scopeId: { in: ['user-1'] } },
+              ],
+            },
+          },
+        },
+      ]),
+    });
     expect(variables.orderBy).toEqual([{ field: 'NAME', direction: 'ASC' }]);
     const formValues = JSON.parse(
       new URLSearchParams(openLauncher.mock.calls[0][0]).get('formValues')!,

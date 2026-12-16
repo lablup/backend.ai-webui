@@ -41,7 +41,7 @@ import {
 } from './types';
 import { useAuditLogQueryScope } from './useAuditLogQueryScope';
 import { useDashboardQueryScope } from './useDashboardFilters';
-import { Text } from '@lablup/ui-common/Text';
+import { ChartTooltipSurface } from '@lablup/ui-common';
 import { VStack } from '@lablup/ui-common/VStack';
 import {
   Chart,
@@ -58,7 +58,7 @@ import {
 } from '@lablup/ui-common/lab';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import { BAIFlex, BAISkeleton } from 'backend.ai-ui';
+import { BAIModal, BAISkeleton, BAIUnmountAfterClose } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
@@ -413,6 +413,12 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
     ...descriptor,
     tableWindow: chartWindow(chart, descriptor.range, now),
   };
+  // The legend row whose rows are listed in the modal; its filter has no window, which follows the refresh as the table's does.
+  const [selected, setSelected] = useState<{
+    label: string;
+    filter: ChartCount['filter'];
+  } | null>(null);
+  const [isListOpen, setIsListOpen] = useState(false);
 
   return (
     <PanelFrame
@@ -426,6 +432,10 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
           descriptor={descriptor}
           fetchKey={fetchKey}
           now={now}
+          onSelectGroup={(filter, label) => {
+            setSelected({ label, filter });
+            setIsListOpen(true);
+          }}
         />
       </Suspense>
       {chart.showTable ? (
@@ -435,6 +445,29 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
           panelId={panelId}
         />
       ) : null}
+      <BAIUnmountAfterClose>
+        <BAIModal
+          open={isListOpen}
+          title={t('dashboard.card.RowsOfGroup', {
+            title: resolvePanelTitle(descriptor, t),
+            group: selected?.label ?? '',
+          })}
+          width={1400}
+          footer={null}
+          onCancel={() => setIsListOpen(false)}
+        >
+          {selected ? (
+            <ResourceTableBody
+              descriptor={{
+                ...tableDescriptor,
+                filter: combineFilters(descriptor.filter, selected.filter),
+              }}
+              fetchKey={fetchKey}
+              panelId={panelId}
+            />
+          ) : null}
+        </BAIModal>
+      </BAIUnmountAfterClose>
     </PanelFrame>
   );
 };
@@ -897,7 +930,9 @@ export const ResourceChartContent: React.FC<{
   fetchKey?: string;
   /** The time a line's buckets end at. */
   now: number;
-}> = ({ descriptor, fetchKey, now }) => {
+  /** Makes a donut's legend rows buttons that report their group's filter (without the chart's window); left out in the panel modal's preview. */
+  onSelectGroup?: (filter: ChartCount['filter'], label: string) => void;
+}> = ({ descriptor, fetchKey, now, onSelectGroup }) => {
   'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
@@ -1005,6 +1040,25 @@ export const ResourceChartContent: React.FC<{
             })),
           )}
           isPie={chart.type === 'pie'}
+          onRowClick={
+            onSelectGroup
+              ? (key) => {
+                  const point = points.find(({ count }) => count.key === key);
+                  // The groups chartCounts drew, before it added the window.
+                  const group = (
+                    (groupsByData
+                      ? auditEntityTypeGroups(frequentTypes)
+                      : undefined) ??
+                    grouping?.groups ??
+                    []
+                  ).find((item) => item.key === key);
+                  // A denied count would list nothing but the same denial.
+                  if (point && group && point.value !== null) {
+                    onSelectGroup?.(group.filter, point.count.label(t));
+                  }
+                }
+              : undefined
+          }
         />
       </ChartBox>
     ) : chart.type === 'radar' ? (
@@ -1114,10 +1168,15 @@ const CountChart: React.FC<{
           )}
           <ChartTooltip
             render={(datum) => (
-              <BAIFlex direction="column" align="start">
-                <Text type="supporting">{String(datum.tooltip)}</Text>
-                <Text>{`${t('dashboard.card.Count')}: ${String(datum.countText)}`}</Text>
-              </BAIFlex>
+              <ChartTooltipSurface
+                title={String(datum.tooltip)}
+                items={[
+                  {
+                    name: t('dashboard.card.Count'),
+                    value: String(datum.countText),
+                  },
+                ]}
+              />
             )}
           />
         </Chart>

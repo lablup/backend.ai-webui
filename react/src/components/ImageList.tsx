@@ -46,7 +46,7 @@ import {
   filterOutNullAndUndefined,
   type BAIColumnType,
   useFetchKey,
-  useToggle,
+  useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -251,8 +251,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   const [installingImages, setInstallingImages] = useState<string[]>([]);
   const { message } = App.useApp();
   const [imageFilter, setImageFilter] = useState('');
-  const [visibleColumnSettingModal, { toggle: toggleColumnSettingModal }] =
-    useToggle();
+  const columnSetting = useBAITableSettingModal();
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const scanImage = useScanImage();
   const describeScanError = useDescribeScanImageError();
@@ -578,7 +577,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               rgb(255,255,255) dark against antd's `colorInfo` #028DF2/#0387BF.
               The closed enum still has no colour slot, but `className` does:
               `--color-text-accent` on this route resolves through
-              `AstryxAdminTheme` to #028DF2/#0387bf, i.e. `colorInfo` exactly,
+              the admin `WebUIThemeProvider` to #028DF2/#0387bf, i.e. `colorInfo` exactly,
               so the class restores the tint without a per-route read. The
               `type="text"` hover wash (`colorBgTextHover` rgba(0,0,0,0.06)) is
               already what Astryx's ghost `:hover` paints, so it is untouched.
@@ -828,9 +827,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                 variant="ghost"
                 icon={<Settings size="1em" />}
                 label={t('table.SettingTable')}
-                onClick={() => {
-                  toggleColumnSettingModal();
-                }}
+                {...columnSetting.triggerProps}
               />
             ),
           }}
@@ -924,7 +921,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         />
       </BAIUnmountAfterClose>
       <TableColumnsSettingModal
-        open={visibleColumnSettingModal}
+        open={columnSetting.open}
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
@@ -933,7 +930,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                 values?.selectedColumnKeys,
               ),
             );
-          toggleColumnSettingModal();
+          columnSetting.close();
         }}
         columns={columns}
         hiddenColumnKeys={hiddenColumnKeys}

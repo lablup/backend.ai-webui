@@ -77,7 +77,8 @@ export function escapeForRegExp(value: string): string {
 /**
  * Creates a deployment shell from the /deployments list page. Caller must
  * already be on /deployments. Creating a deployment auto-navigates directly
- * to its detail page, so this resolves once that page has loaded.
+ * to its detail page, so this resolves once that page has loaded and its
+ * first-revision prompt is dismissed.
  */
 export async function createDeploymentShell(
   page: Page,
@@ -91,6 +92,19 @@ export async function createDeploymentShell(
   await expect(page.getByRole('heading', { level: 3, name })).toBeVisible({
     timeout: 20000,
   });
+  // The detail page offers the first revision right after creation (#11499),
+  // unless the deployment already has one; dismiss it only when it shows.
+  const prompt = page.getByRole('dialog', {
+    name: 'Add a revision to start serving',
+  });
+  const isPromptShown = await prompt
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (isPromptShown) {
+    await prompt.getByRole('button', { name: 'Later', exact: true }).click();
+    await expect(prompt).toBeHidden();
+  }
 }
 
 /**

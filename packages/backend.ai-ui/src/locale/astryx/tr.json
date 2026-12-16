@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "{label} saati",
   "@astryx.dialog.close": "Kapat",
   "@astryx.dropdownMenu.label": "Menü",
+  "@astryx.field.labelTooltip": "{label} hakkında",
   "@astryx.field.optional": "İsteğe bağlı",
   "@astryx.field.required": "Zorunlu",
   "@astryx.fileInput.clearLabel": "{label} alanını temizle",

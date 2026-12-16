@@ -32,8 +32,6 @@ export type UserFairShare = NonNullable<
 >;
 
 const availableUserFairShareSorterKeys = [
-  'email',
-  'username',
   'fairShareFactor',
   'createdAt',
 ] as const;
@@ -42,8 +40,6 @@ export const userFairShareOrderFieldMap: Record<
   (typeof availableUserFairShareSorterKeys)[number],
   UserFairShareOrderField
 > = {
-  email: 'USER_EMAIL',
-  username: 'USER_USERNAME',
   fairShareFactor: 'FAIR_SHARE_FACTOR',
   createdAt: 'CREATED_AT',
 };

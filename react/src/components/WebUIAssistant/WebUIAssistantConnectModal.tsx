@@ -8,8 +8,8 @@ import { Form } from '../../form-engine';
 import { useWebUINavigate } from '../../hooks';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useProjectPath } from '../../hooks/useRouteScope';
-import DeploymentSelect from '../Chat/DeploymentSelect';
 import DeploymentTokenSelect from '../Chat/DeploymentTokenSelect';
+import MyDeploymentSelect from '../Chat/MyDeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
@@ -172,7 +172,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     }
   };
 
-  // BAIModal does not await onOk, so the pending state and failures stay in here.
   const connectDeployment = async () => {
     const baseURL = deploymentURL;
     if (!deploymentId || !baseURL || isConnecting) return;
@@ -210,9 +209,11 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
             !endpointURL ||
             isDeploymentLoading ||
             (needsToken && !token)),
+        loading: isConnecting,
       }}
-      confirmLoading={isConnecting}
-      onOk={isCustom ? connectCustom : connectDeployment}
+      onOk={() => {
+        void (isCustom ? connectCustom() : connectDeployment());
+      }}
       onCancel={close}
       {...modalProps}
     >
@@ -241,11 +242,14 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
             <Form.Item label={t('webuiAssistant.Deployment')} required>
               <BAIFlex gap="xs" align="center">
                 <BAIFlex direction="column" align="stretch" style={{ flex: 1 }}>
-                  <DeploymentSelect
+                  <MyDeploymentSelect
+                    project={null}
                     value={deploymentId}
                     isLoading={isDeploymentLoading}
                     onChange={(id) => {
-                      // A transition keeps the modal on screen while DeploymentSelect's value query loads.
+                      // The same deployment's endpoint does not change, so it would never be reported again.
+                      if (id === deploymentId) return;
+                      // A transition keeps the modal on screen while the select's value query loads.
                       startDeploymentTransition(() => {
                         setDeploymentId(id);
                         setToken(undefined);

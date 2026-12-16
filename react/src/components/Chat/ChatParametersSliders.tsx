@@ -63,8 +63,8 @@ export const ChatParameterSliderFormItem = ({
         max={max}
         step={step ?? null}
         // Astryx `NumberInput`'s min-content (~246px) exceeds this popover's
-        // width, so without this the `flex: 3` slider collapses to 0.
-        inputContainerMinWidth={0}
+        // width; 128px still fits Max Tokens' 5-digit maximum (16384) beside its clear and step controls.
+        inputContainerMinWidth={128}
       />
     </BAIFormItem>
   );

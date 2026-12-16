@@ -15,7 +15,9 @@ import SessionList, {
 } from './SessionList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIFlex,
   BAILink,
+  BAIQuestionIconWithTooltip,
   BAISessionNodesV2,
   BAISkeleton,
   BAIText,
@@ -112,7 +114,14 @@ export const customizePendingColumns = (
 ): Array<BAIColumnType<SessionV2InList>> => {
   const reasonColumn: BAIColumnType<SessionV2InList> = {
     key: 'reason',
-    title: t('dashboard.card.LatestSchedulingReason'),
+    title: (
+      <BAIFlex gap="xxs" align="center">
+        {t('dashboard.card.LatestSchedulingReason')}
+        <BAIQuestionIconWithTooltip
+          title={t('dashboard.card.LatestSchedulingReasonTooltip')}
+        />
+      </BAIFlex>
+    ),
     // Takes the width left over, so a long message ellipsizes instead of widening the table.
     onCell: () => ({ style: { maxWidth: 0, width: '100%' } }),
     render: (_value: unknown, session: SessionV2InList) =>
@@ -123,6 +132,14 @@ export const customizePendingColumns = (
     defaultHidden: !PENDING_DEFAULT_COLUMNS.includes(String(column.key)),
     ...(column.key === 'name'
       ? {
+          title: (
+            <BAIFlex gap="xxs" align="center">
+              {column.title as React.ReactNode}
+              <BAIQuestionIconWithTooltip
+                title={t('dashboard.card.PendingSessionNameTooltip')}
+              />
+            </BAIFlex>
+          ),
           render: (_value: unknown, session: SessionV2InList) => (
             <BAILink
               ellipsis
@@ -281,10 +298,7 @@ const PendingSessionsPanel: React.FC<PanelComponentProps> = ({
       scope={scope}
       fetchKey={fetchKey}
       heading={{
-        project: {
-          title: t('dashboard.card.PendingSessions'),
-          tooltip: t('dashboard.card.PendingSessionsTooltip'),
-        },
+        project: { title: t('dashboard.card.PendingSessions') },
         domain: {
           title: t('dashboard.card.PendingSessions'),
           tooltip: t('dashboard.card.DomainPendingSessionsTooltip'),

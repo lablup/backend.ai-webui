@@ -5,7 +5,6 @@
 import { ModelCardDrawerFragment$key } from '../__generated__/ModelCardDrawerFragment.graphql';
 import { ModelCardDrawerQuery } from '../__generated__/ModelCardDrawerQuery.graphql';
 import { useBackendAIImageMetaData } from '../hooks';
-import ErrorBoundaryWithNullFallback from './ErrorBoundaryWithNullFallback';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ModelBrandIcon from './ModelBrandIcon';
 import ModelCardDeployModal from './ModelCardDeployModal';
@@ -33,6 +32,7 @@ import * as _ from 'lodash-es';
 import { Landmark, File } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import React, { Suspense, useDeferredValue, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -266,7 +266,10 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     </MetadataListItem>
                     <MetadataListItem label={t('modelStore.ModelFolder')}>
                       {modelCard.vfolder?.id ? (
-                        <ErrorBoundaryWithNullFallback>
+                        <ErrorBoundary
+                          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+                          fallback={null}
+                        >
                           <Suspense
                             fallback={
                               <BAISkeleton variant="input" size="small" />
@@ -286,7 +289,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                               </BAIFlex>
                             </BAILink>
                           </Suspense>
-                        </ErrorBoundaryWithNullFallback>
+                        </ErrorBoundary>
                       ) : (
                         '-'
                       )}

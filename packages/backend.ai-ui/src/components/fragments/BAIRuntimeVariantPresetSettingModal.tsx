@@ -27,7 +27,6 @@ import BAINumberInput from '../BAINumberInput';
 import BAISelect from '../BAISelect';
 import BAITextArea from '../BAITextArea';
 import BAITextInput from '../BAITextInput';
-import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import BAIRuntimeVariantSelect from './BAIRuntimeVariantSelect';
 import React, { Suspense, useState } from 'react';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -134,9 +133,6 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const [form] = Form.useForm<RuntimeVariantPresetFormValues>();
-  const baiClient = useConnectedBAIClient();
-  const isUIMetadataSupported =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
 
   const preset = useFragment(
     graphql`
@@ -231,16 +227,6 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
   // nothing to constrain against, so every control stays offered.
   const isUITypeAllowed = (value: UIType) =>
     !valueType || isValueTypeCompatibleWithUIType(value, valueType);
-
-  // Below 26.9.0 the UI type is not rendered, so the stored control is fixed
-  // and the value type is the only half the admin can move — which makes IT
-  // the half that has to answer to the other. Without this the form would let
-  // an admin who cannot even see the control author the mismatch this screen
-  // exists to prevent.
-  const isValueTypeConstrained = !isUIMetadataSupported && !!storedUIType;
-  const isValueTypeAllowed = (value: ValueType) =>
-    !isValueTypeConstrained ||
-    isValueTypeCompatibleWithUIType(storedUIType, value);
 
   // One enumeration of each vocabulary, shared by the select below and the
   // mismatch banner. A parallel map of translation KEYS would both drift from
@@ -423,22 +409,20 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
     return form
       .validateFields()
       .then((values) => {
-        const uiMetadataFields = isUIMetadataSupported
-          ? {
-              category: normalizeOptionalText(values.category),
-              displayName: normalizeOptionalText(values.displayName),
-              // Only hold back while the form still has no representable
-              // type — once the admin picks a supported one, that selection
-              // must reach the server.
-              // Held back only while the admin has not touched either half of
-              // the pairing. Once they have, an undefined `uiType` is a
-              // deliberate clear and must reach the server as `null`, even
-              // though that discards a control this build could not render.
-              ...(hasUnknownUIType && !hasTouchedPairing
-                ? {}
-                : { uiOption: buildUIOptionInput(values) ?? null }),
-            }
-          : {};
+        const uiMetadataFields = {
+          category: normalizeOptionalText(values.category),
+          displayName: normalizeOptionalText(values.displayName),
+          // Only hold back while the form still has no representable
+          // type — once the admin picks a supported one, that selection
+          // must reach the server.
+          // Held back only while the admin has not touched either half of
+          // the pairing. Once they have, an undefined `uiType` is a
+          // deliberate clear and must reach the server as `null`, even
+          // though that discards a control this build could not render.
+          ...(hasUnknownUIType && !hasTouchedPairing
+            ? {}
+            : { uiOption: buildUIOptionInput(values) ?? null }),
+        };
         if (preset) {
           const input: UpdateRuntimeVariantPresetInput = {
             id: preset.entityId,
@@ -573,11 +557,6 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
               }
         }
       >
-        {/* Deliberately NOT gated on `isUIMetadataSupported`. Below 26.9.0 the
-            UI type select is hidden but `valueType` stays writable, so that is
-            exactly where the greyed-out value types have no visible cause. The
-            copy names the stored control as a fact about the preset rather
-            than a field to edit, so it reads correctly either way. */}
         {storedUIType && storedValueType && hasStoredValueTypeMismatch ? (
           <BAIAlert
             type="warning"
@@ -673,55 +652,49 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
             )}
           />
         </Form.Item>
-        {isUIMetadataSupported ? (
-          <>
-            <Form.Item
-              label={t('comp:BAIRuntimeVariantPresetSettingModal.Category')}
-              name="category"
-              tooltip={t(
-                'comp:BAIRuntimeVariantPresetSettingModal.CategoryTooltip',
-              )}
-            >
-              {/* PILOT-DECISION: antd `AutoComplete` -> `TextInput`.
-                  MAPPING §3.15 — free-text AutoComplete does not map to
-                  `Typeahead` (it commits `T | null` and cannot keep a typed
-                  string), and category must stay free text so a new category
-                  can be created here. Following the AutoScalingRuleEditorModal
-                  precedent, the suggestion dropdown is dropped and the known
-                  categories (`categoryOptions`) are surfaced in the
-                  placeholder instead; the client-side `filterOption` goes
-                  with it. */}
-              <BAITextInput
-                aria-label={t(
-                  'comp:BAIRuntimeVariantPresetSettingModal.Category',
-                )}
-                placeholder={
-                  categoryOptions && categoryOptions.length > 0
-                    ? categoryOptions.join(', ')
-                    : t(
-                        'comp:BAIRuntimeVariantPresetSettingModal.CategoryPlaceholder',
-                      )
-                }
-              />
-            </Form.Item>
-            <Form.Item
-              label={t('comp:BAIRuntimeVariantPresetSettingModal.DisplayName')}
-              name="displayName"
-              tooltip={t(
-                'comp:BAIRuntimeVariantPresetSettingModal.DisplayNameTooltip',
-              )}
-            >
-              <BAITextInput
-                aria-label={t(
-                  'comp:BAIRuntimeVariantPresetSettingModal.DisplayName',
-                )}
-                placeholder={t(
-                  'comp:BAIRuntimeVariantPresetSettingModal.DisplayNamePlaceholder',
-                )}
-              />
-            </Form.Item>
-          </>
-        ) : null}
+        <Form.Item
+          label={t('comp:BAIRuntimeVariantPresetSettingModal.Category')}
+          name="category"
+          tooltip={t(
+            'comp:BAIRuntimeVariantPresetSettingModal.CategoryTooltip',
+          )}
+        >
+          {/* PILOT-DECISION: antd `AutoComplete` -> `TextInput`.
+              MAPPING §3.15 — free-text AutoComplete does not map to
+              `Typeahead` (it commits `T | null` and cannot keep a typed
+              string), and category must stay free text so a new category
+              can be created here. Following the AutoScalingRuleEditorModal
+              precedent, the suggestion dropdown is dropped and the known
+              categories (`categoryOptions`) are surfaced in the
+              placeholder instead; the client-side `filterOption` goes
+              with it. */}
+          <BAITextInput
+            aria-label={t('comp:BAIRuntimeVariantPresetSettingModal.Category')}
+            placeholder={
+              categoryOptions && categoryOptions.length > 0
+                ? categoryOptions.join(', ')
+                : t(
+                    'comp:BAIRuntimeVariantPresetSettingModal.CategoryPlaceholder',
+                  )
+            }
+          />
+        </Form.Item>
+        <Form.Item
+          label={t('comp:BAIRuntimeVariantPresetSettingModal.DisplayName')}
+          name="displayName"
+          tooltip={t(
+            'comp:BAIRuntimeVariantPresetSettingModal.DisplayNameTooltip',
+          )}
+        >
+          <BAITextInput
+            aria-label={t(
+              'comp:BAIRuntimeVariantPresetSettingModal.DisplayName',
+            )}
+            placeholder={t(
+              'comp:BAIRuntimeVariantPresetSettingModal.DisplayNamePlaceholder',
+            )}
+          />
+        </Form.Item>
         <Form.Item
           label={t('comp:BAIRuntimeVariantPresetSettingModal.PresetTarget')}
           name="presetTarget"
@@ -764,12 +737,22 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
                 'comp:BAIRuntimeVariantPresetSettingModal.ValueTypeRequired',
               ),
             },
+          ]}
+        >
+          <BAISelect options={valueTypeOptions} />
+        </Form.Item>
+        <Form.Item
+          label={t('comp:BAIRuntimeVariantPresetSettingModal.UIType')}
+          name="uiType"
+          tooltip={t('comp:BAIRuntimeVariantPresetSettingModal.UITypeTooltip')}
+          rules={[
             {
-              // Only bites in the capability-disabled path — see
-              // `isValueTypeConstrained`. With the UI type on screen this
-              // always passes and the control carries the validation instead.
-              validator: async (_rule, value?: ValueType) => {
-                if (value && !isValueTypeAllowed(value)) {
+              // Disabling the options stops a NEW mismatch being picked;
+              // this catches one already stored (authored by an older
+              // build, the CLI, or the API), which arrives selected and
+              // would otherwise be saved straight back.
+              validator: async (_rule, value?: UIType) => {
+                if (value && !isUITypeAllowed(value)) {
                   throw new Error(
                     t(
                       'comp:BAIRuntimeVariantPresetSettingModal.UITypeIncompatibleWithValueType',
@@ -781,374 +764,301 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
           ]}
         >
           <BAISelect
-            options={valueTypeOptions.map((option) => ({
+            allowClear
+            options={uiTypeOptions.map((option) => ({
               ...option,
-              disabled: isValueTypeAllowed(option.value)
+              disabled: isUITypeAllowed(option.value)
                 ? false
                 : {
                     reason: t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.UITypeIncompatibleWithValueType',
+                      'comp:BAIRuntimeVariantPresetSettingModal.UITypeCannotRenderSelectedValueType',
                     ),
                   },
             }))}
           />
         </Form.Item>
-        {isUIMetadataSupported ? (
-          <>
+        {uiType === 'SLIDER' ? (
+          <BAIFlex gap="sm" align="start" wrap="wrap" style={{ width: '100%' }}>
             <Form.Item
-              label={t('comp:BAIRuntimeVariantPresetSettingModal.UIType')}
-              name="uiType"
-              tooltip={t(
-                'comp:BAIRuntimeVariantPresetSettingModal.UITypeTooltip',
-              )}
+              label={t('comp:BAIRuntimeVariantPresetSettingModal.SliderMin')}
+              name="sliderMin"
               rules={[
                 {
-                  // Disabling the options stops a NEW mismatch being picked;
-                  // this catches one already stored (authored by an older
-                  // build, the CLI, or the API), which arrives selected and
-                  // would otherwise be saved straight back.
-                  validator: async (_rule, value?: UIType) => {
-                    if (value && !isUITypeAllowed(value)) {
+                  required: true,
+                  message: t(
+                    'comp:BAIRuntimeVariantPresetSettingModal.SliderMinRequired',
+                  ),
+                },
+              ]}
+              style={{ flex: 1, minWidth: 0 }}
+            >
+              <BAINumberInput
+                width="100%"
+                hasClear={false}
+                aria-label={t(
+                  'comp:BAIRuntimeVariantPresetSettingModal.SliderMin',
+                )}
+              />
+            </Form.Item>
+            <Form.Item
+              label={t('comp:BAIRuntimeVariantPresetSettingModal.SliderMax')}
+              name="sliderMax"
+              // Revalidate against the minimum whenever it changes too,
+              // not just when the maximum itself is edited.
+              dependencies={['sliderMin']}
+              rules={[
+                {
+                  required: true,
+                  message: t(
+                    'comp:BAIRuntimeVariantPresetSettingModal.SliderMaxRequired',
+                  ),
+                },
+                ({ getFieldValue }) => ({
+                  validator(_rule, value) {
+                    const min = getFieldValue('sliderMin');
+                    if (
+                      value !== undefined &&
+                      value !== null &&
+                      min !== undefined &&
+                      min !== null &&
+                      value <= min
+                    ) {
+                      return Promise.reject(
+                        new Error(
+                          t(
+                            'comp:BAIRuntimeVariantPresetSettingModal.SliderMaxMustExceedMin',
+                          ),
+                        ),
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+              style={{ flex: 1, minWidth: 0 }}
+            >
+              <BAINumberInput
+                width="100%"
+                hasClear={false}
+                aria-label={t(
+                  'comp:BAIRuntimeVariantPresetSettingModal.SliderMax',
+                )}
+              />
+            </Form.Item>
+            <Form.Item
+              label={t('comp:BAIRuntimeVariantPresetSettingModal.SliderStep')}
+              name="sliderStep"
+              tooltip={t(
+                'comp:BAIRuntimeVariantPresetSettingModal.SliderStepTooltip',
+              )}
+              // A step of 0 (or below) can never advance the slider, so
+              // require a strictly positive value rather than only
+              // rejecting negatives.
+              rules={[
+                {
+                  validator: async (_rule, value) => {
+                    if (value !== undefined && value !== null && value <= 0) {
                       throw new Error(
                         t(
-                          'comp:BAIRuntimeVariantPresetSettingModal.UITypeIncompatibleWithValueType',
+                          'comp:BAIRuntimeVariantPresetSettingModal.SliderStepMustBePositive',
                         ),
                       );
                     }
                   },
                 },
               ]}
+              style={{ flex: 1, minWidth: 0 }}
             >
-              <BAISelect
-                allowClear
-                options={uiTypeOptions.map((option) => ({
-                  ...option,
-                  disabled: isUITypeAllowed(option.value)
-                    ? false
-                    : {
-                        reason: t(
-                          'comp:BAIRuntimeVariantPresetSettingModal.UITypeCannotRenderSelectedValueType',
-                        ),
-                      },
-                }))}
+              <BAINumberInput
+                width="100%"
+                hasClear={false}
+                aria-label={t(
+                  'comp:BAIRuntimeVariantPresetSettingModal.SliderStep',
+                )}
+                placeholder="1"
               />
             </Form.Item>
-            {uiType === 'SLIDER' ? (
-              <BAIFlex
-                gap="sm"
-                align="start"
-                wrap="wrap"
-                style={{ width: '100%' }}
-              >
-                <Form.Item
-                  label={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.SliderMin',
-                  )}
-                  name="sliderMin"
-                  rules={[
-                    {
-                      required: true,
-                      message: t(
-                        'comp:BAIRuntimeVariantPresetSettingModal.SliderMinRequired',
-                      ),
-                    },
-                  ]}
-                  style={{ flex: 1, minWidth: 0 }}
-                >
-                  <BAINumberInput
-                    width="100%"
-                    hasClear={false}
-                    aria-label={t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.SliderMin',
-                    )}
-                  />
-                </Form.Item>
-                <Form.Item
-                  label={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.SliderMax',
-                  )}
-                  name="sliderMax"
-                  // Revalidate against the minimum whenever it changes too,
-                  // not just when the maximum itself is edited.
-                  dependencies={['sliderMin']}
-                  rules={[
-                    {
-                      required: true,
-                      message: t(
-                        'comp:BAIRuntimeVariantPresetSettingModal.SliderMaxRequired',
-                      ),
-                    },
-                    ({ getFieldValue }) => ({
-                      validator(_rule, value) {
-                        const min = getFieldValue('sliderMin');
-                        if (
-                          value !== undefined &&
-                          value !== null &&
-                          min !== undefined &&
-                          min !== null &&
-                          value <= min
-                        ) {
-                          return Promise.reject(
-                            new Error(
-                              t(
-                                'comp:BAIRuntimeVariantPresetSettingModal.SliderMaxMustExceedMin',
-                              ),
-                            ),
-                          );
-                        }
-                        return Promise.resolve();
-                      },
-                    }),
-                  ]}
-                  style={{ flex: 1, minWidth: 0 }}
-                >
-                  <BAINumberInput
-                    width="100%"
-                    hasClear={false}
-                    aria-label={t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.SliderMax',
-                    )}
-                  />
-                </Form.Item>
-                <Form.Item
-                  label={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.SliderStep',
-                  )}
-                  name="sliderStep"
-                  tooltip={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.SliderStepTooltip',
-                  )}
-                  // A step of 0 (or below) can never advance the slider, so
-                  // require a strictly positive value rather than only
-                  // rejecting negatives.
-                  rules={[
-                    {
-                      validator: async (_rule, value) => {
-                        if (
-                          value !== undefined &&
-                          value !== null &&
-                          value <= 0
-                        ) {
-                          throw new Error(
-                            t(
-                              'comp:BAIRuntimeVariantPresetSettingModal.SliderStepMustBePositive',
-                            ),
-                          );
-                        }
-                      },
-                    },
-                  ]}
-                  style={{ flex: 1, minWidth: 0 }}
-                >
-                  <BAINumberInput
-                    width="100%"
-                    hasClear={false}
-                    aria-label={t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.SliderStep',
-                    )}
-                    placeholder="1"
-                  />
-                </Form.Item>
-              </BAIFlex>
-            ) : null}
-            {uiType === 'NUMBER_INPUT' ? (
-              <BAIFlex
-                gap="sm"
-                align="start"
-                wrap="wrap"
-                style={{ width: '100%' }}
-              >
-                <Form.Item
-                  label={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.NumberMin',
-                  )}
-                  name="numberMin"
-                  style={{ flex: 1, minWidth: 0 }}
-                >
-                  <BAINumberInput
-                    width="100%"
-                    hasClear={false}
-                    aria-label={t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.NumberMin',
-                    )}
-                  />
-                </Form.Item>
-                <Form.Item
-                  label={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.NumberMax',
-                  )}
-                  name="numberMax"
-                  // Revalidate against the minimum whenever it changes too,
-                  // not just when the maximum itself is edited.
-                  dependencies={['numberMin']}
-                  rules={[
-                    ({ getFieldValue }) => ({
-                      validator(_rule, value) {
-                        const min = getFieldValue('numberMin');
-                        if (
-                          value !== undefined &&
-                          value !== null &&
-                          min !== undefined &&
-                          min !== null &&
-                          value <= min
-                        ) {
-                          return Promise.reject(
-                            new Error(
-                              t(
-                                'comp:BAIRuntimeVariantPresetSettingModal.NumberMaxMustExceedMin',
-                              ),
-                            ),
-                          );
-                        }
-                        return Promise.resolve();
-                      },
-                    }),
-                  ]}
-                  style={{ flex: 1, minWidth: 0 }}
-                >
-                  <BAINumberInput
-                    width="100%"
-                    hasClear={false}
-                    aria-label={t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.NumberMax',
-                    )}
-                  />
-                </Form.Item>
-              </BAIFlex>
-            ) : null}
-            {uiType === 'SELECT' ? (
-              <Form.List
-                name="choices"
-                // Removing the last row is a step, not an error; the
-                // at-least-one rule runs on save.
-                validateTrigger={false}
-                rules={[
-                  {
-                    validator: async (_, choices) => {
-                      if (!choices || choices.length < 1) {
-                        return Promise.reject(
-                          new Error(
-                            t(
-                              'comp:BAIRuntimeVariantPresetSettingModal.ChoicesRequired',
-                            ),
+          </BAIFlex>
+        ) : null}
+        {uiType === 'NUMBER_INPUT' ? (
+          <BAIFlex gap="sm" align="start" wrap="wrap" style={{ width: '100%' }}>
+            <Form.Item
+              label={t('comp:BAIRuntimeVariantPresetSettingModal.NumberMin')}
+              name="numberMin"
+              style={{ flex: 1, minWidth: 0 }}
+            >
+              <BAINumberInput
+                width="100%"
+                hasClear={false}
+                aria-label={t(
+                  'comp:BAIRuntimeVariantPresetSettingModal.NumberMin',
+                )}
+              />
+            </Form.Item>
+            <Form.Item
+              label={t('comp:BAIRuntimeVariantPresetSettingModal.NumberMax')}
+              name="numberMax"
+              // Revalidate against the minimum whenever it changes too,
+              // not just when the maximum itself is edited.
+              dependencies={['numberMin']}
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_rule, value) {
+                    const min = getFieldValue('numberMin');
+                    if (
+                      value !== undefined &&
+                      value !== null &&
+                      min !== undefined &&
+                      min !== null &&
+                      value <= min
+                    ) {
+                      return Promise.reject(
+                        new Error(
+                          t(
+                            'comp:BAIRuntimeVariantPresetSettingModal.NumberMaxMustExceedMin',
                           ),
-                        );
+                        ),
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+              style={{ flex: 1, minWidth: 0 }}
+            >
+              <BAINumberInput
+                width="100%"
+                hasClear={false}
+                aria-label={t(
+                  'comp:BAIRuntimeVariantPresetSettingModal.NumberMax',
+                )}
+              />
+            </Form.Item>
+          </BAIFlex>
+        ) : null}
+        {uiType === 'SELECT' ? (
+          <Form.List
+            name="choices"
+            // Removing the last row is a step, not an error; the
+            // at-least-one rule runs on save.
+            validateTrigger={false}
+            rules={[
+              {
+                validator: async (_, choices) => {
+                  if (!choices || choices.length < 1) {
+                    return Promise.reject(
+                      new Error(
+                        t(
+                          'comp:BAIRuntimeVariantPresetSettingModal.ChoicesRequired',
+                        ),
+                      ),
+                    );
+                  }
+                },
+              },
+            ]}
+          >
+            {(fields, { add, remove }, { errors }) => (
+              <Form.Item
+                label={t('comp:BAIRuntimeVariantPresetSettingModal.Choices')}
+              >
+                <BAIDynamicList
+                  items={fields}
+                  addButton={{
+                    onClick: () => {
+                      add();
+                      // A failed save's message clears once a row fixes it.
+                      if (errors.length > 0) {
+                        form.validateFields(['choices']).catch(() => {});
                       }
                     },
-                  },
-                ]}
-              >
-                {(fields, { add, remove }, { errors }) => (
-                  <Form.Item
-                    label={t(
-                      'comp:BAIRuntimeVariantPresetSettingModal.Choices',
-                    )}
-                  >
-                    <BAIDynamicList
-                      items={fields}
-                      addButton={{
-                        onClick: () => {
-                          add();
-                          // A failed save's message clears once a row fixes it.
-                          if (errors.length > 0) {
-                            form.validateFields(['choices']).catch(() => {});
-                          }
-                        },
-                        label: t(
-                          'comp:BAIRuntimeVariantPresetSettingModal.AddChoice',
-                        ),
-                      }}
-                      onRemove={(field) => remove(field.name)}
-                      columns={[
-                        {
-                          key: 'value',
-                          header: t(
-                            'comp:BAIRuntimeVariantPresetSettingModal.ChoiceValue',
-                          ),
-                          render: (
-                            { key: _key, name, ...restField },
-                            index,
-                          ) => (
-                            <Form.Item
-                              {...restField}
-                              name={[name, 'value']}
-                              style={{ marginBottom: 0 }}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: t(
-                                    'comp:BAIRuntimeVariantPresetSettingModal.ChoiceValueRequired',
-                                  ),
-                                },
-                              ]}
-                              validateTrigger={['onChange', 'onBlur']}
-                            >
-                              <BAITextInput
-                                aria-label={`${t('comp:BAIRuntimeVariantPresetSettingModal.ChoiceValue')} ${index + 1}`}
-                                placeholder={t(
-                                  'comp:BAIRuntimeVariantPresetSettingModal.ChoiceValuePlaceholder',
-                                )}
-                              />
-                            </Form.Item>
-                          ),
-                        },
-                        {
-                          key: 'label',
-                          header: t(
-                            'comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabel',
-                          ),
-                          render: (
-                            { key: _key, name, ...restField },
-                            index,
-                          ) => (
-                            <Form.Item
-                              {...restField}
-                              name={[name, 'label']}
-                              style={{ marginBottom: 0 }}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: t(
-                                    'comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabelRequired',
-                                  ),
-                                },
-                              ]}
-                              validateTrigger={['onChange', 'onBlur']}
-                            >
-                              <BAITextInput
-                                aria-label={`${t('comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabel')} ${index + 1}`}
-                                placeholder={t(
-                                  'comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabelPlaceholder',
-                                )}
-                              />
-                            </Form.Item>
-                          ),
-                        },
-                      ]}
-                    />
-                    <Form.ErrorList errors={errors} />
-                  </Form.Item>
-                )}
-              </Form.List>
-            ) : null}
-            {uiType === 'TEXT_INPUT' ? (
-              <Form.Item
-                label={t(
-                  'comp:BAIRuntimeVariantPresetSettingModal.TextPlaceholderLabel',
-                )}
-                name="textPlaceholder"
-              >
-                <BAITextInput
-                  aria-label={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.TextPlaceholderLabel',
-                  )}
-                  placeholder={t(
-                    'comp:BAIRuntimeVariantPresetSettingModal.TextPlaceholderExample',
-                  )}
+                    label: t(
+                      'comp:BAIRuntimeVariantPresetSettingModal.AddChoice',
+                    ),
+                  }}
+                  onRemove={(field) => remove(field.name)}
+                  columns={[
+                    {
+                      key: 'value',
+                      header: t(
+                        'comp:BAIRuntimeVariantPresetSettingModal.ChoiceValue',
+                      ),
+                      render: ({ key: _key, name, ...restField }, index) => (
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'value']}
+                          style={{ marginBottom: 0 }}
+                          rules={[
+                            {
+                              required: true,
+                              message: t(
+                                'comp:BAIRuntimeVariantPresetSettingModal.ChoiceValueRequired',
+                              ),
+                            },
+                          ]}
+                          validateTrigger={['onChange', 'onBlur']}
+                        >
+                          <BAITextInput
+                            aria-label={`${t('comp:BAIRuntimeVariantPresetSettingModal.ChoiceValue')} ${index + 1}`}
+                            placeholder={t(
+                              'comp:BAIRuntimeVariantPresetSettingModal.ChoiceValuePlaceholder',
+                            )}
+                          />
+                        </Form.Item>
+                      ),
+                    },
+                    {
+                      key: 'label',
+                      header: t(
+                        'comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabel',
+                      ),
+                      render: ({ key: _key, name, ...restField }, index) => (
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'label']}
+                          style={{ marginBottom: 0 }}
+                          rules={[
+                            {
+                              required: true,
+                              message: t(
+                                'comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabelRequired',
+                              ),
+                            },
+                          ]}
+                          validateTrigger={['onChange', 'onBlur']}
+                        >
+                          <BAITextInput
+                            aria-label={`${t('comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabel')} ${index + 1}`}
+                            placeholder={t(
+                              'comp:BAIRuntimeVariantPresetSettingModal.ChoiceLabelPlaceholder',
+                            )}
+                          />
+                        </Form.Item>
+                      ),
+                    },
+                  ]}
                 />
+                <Form.ErrorList errors={errors} />
               </Form.Item>
-            ) : null}
-          </>
+            )}
+          </Form.List>
+        ) : null}
+        {uiType === 'TEXT_INPUT' ? (
+          <Form.Item
+            label={t(
+              'comp:BAIRuntimeVariantPresetSettingModal.TextPlaceholderLabel',
+            )}
+            name="textPlaceholder"
+          >
+            <BAITextInput
+              aria-label={t(
+                'comp:BAIRuntimeVariantPresetSettingModal.TextPlaceholderLabel',
+              )}
+              placeholder={t(
+                'comp:BAIRuntimeVariantPresetSettingModal.TextPlaceholderExample',
+              )}
+            />
+          </Form.Item>
         ) : null}
         <Form.Item
           label={t('comp:BAIRuntimeVariantPresetSettingModal.Key')}

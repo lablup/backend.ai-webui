@@ -68,7 +68,7 @@ flowchart LR
 - **Sign-in read**: `loginSessionAuthMyUserQuery` selects `myAppConfigs` for the three names with `@catch(to: NULL)`, and `connectViaGQL` passes the answer to `setMyAppConfigs` before `applyConfigToClient` marks the client ready. No screen behind `useSuspendedBackendaiClient` renders before the atom holds the answer.
 - **Reload**: `loadMyAppConfig(store, environment?)` is a plain function. It reads the same three names with `fetchQuery` and `network-only` and stores the answer through `setMyAppConfigs`. Calls made while a read runs share one read that starts after it, so a burst of writes costs at most two reads. A `userConfig` change made in the atom and not sent yet is applied again on the answer, so a reload does not undo it.
 - **Failed read**: when the first read fails, `setMyAppConfigs` sets `status: 'failed'`. A failed later read keeps the earlier answer and its `loaded` status, because that answer is still a base the next write can build on.
-- **Failed-read readers**: a reader that treats a missing value as "the account has none" checks the `status` `useMyAppConfig` returns first. `DismissSplashOnMount` keeps the mirrored theme family, and `useSessionHistoryStore` does not move the local history, while `status` is not `loaded`.
+- **Failed-read readers**: a reader that treats a missing value as "the account has none" checks the `status` `useMyAppConfig` returns first. `AccountThemeFamilyGate` keeps the mirrored theme family (ADR 0043), and `useSessionHistoryStore` does not move the local history, while `status` is not `loaded`.
 - **Server switch**: `loadConfigFromWebServer` calls `clearMyAppConfigs`, so the previous server's documents do not stay applied.
 - **Outside changes**: a change the CLI, another admin or another tab makes shows after the next read: a page reload, a `reset`, or this tab's write to PUBLIC or the signed-in domain (§3).
 
@@ -135,12 +135,12 @@ flowchart LR
 - **Allow-list dependency**: if the allow-list adds a scope to `publicConfigByDomain` or `domainConfig`, `useMyAppConfig` no longer returns the raw document for it; if it adds PUBLIC to `userConfig`, `set` also copies PUBLIC values into the USER document.
 - **Shown before stored**: a change is visible before the server stores it, and a failed write takes back only the paths it carried.
 - **Lost concurrent edits**: a `set` overwrites a change another tab or the CLI made to the USER document after the atom was last read.
-- **Act-as**: an act-as tab reads and writes the target account's `userConfig`.
+- **Act-as**: an act-as tab reads and writes the target account's `userConfig`, and keeps the super admin's localStorage out of it (ADR 0035, section 6).
 
 ## Sources
 
 - #11146 — this decision, 2026-11-18.
-- #11293 — which writes an act-as tab may send.
+- #11293 — an act-as tab may send every `userConfig` write.
 - Manager `services/app_config/service.py` (`_recursive_override`, `_merge_configs`), `models/app_config_fragment/upserters.py` (whole-document upsert), migration `ede445fb9d0d` (default allow-list).
 - Reads of a dev cluster on 2026-11-18: `adminAppConfigAllowLists`, and `myAppConfigs` against `scopedAppConfigFragmentsByNames` for a superadmin and a regular user.
 

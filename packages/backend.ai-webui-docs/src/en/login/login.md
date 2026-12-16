@@ -11,7 +11,7 @@ navTitle: Login
 When you launch the WebUI, the login dialog appears. If you haven't signed up
 yet, click the `Sign up` link at the bottom of the dialog.
 
-![](../images/login_dialog.png)
+![](../images/login_dialog.webp)
 
 Enter the required information, read and agree to the Terms of Service /
 Privacy Policy, and click the `Sign up` button. Depending on your system settings,
@@ -20,8 +20,7 @@ be sent to verify that the email is yours. If the verification email is sent, yo
 will need to read the email and click the link inside to pass verification
 before you can log in with your account.
 
-![=400px](../images/signup_dialog.png)
-
+![=400px](../images/signup_dialog.webp)
 
 :::note
 Depending on the server configuration and plugin settings, signing up by
@@ -41,7 +40,7 @@ character(s).
 
 Enter your email (or username) and password, then click the `Login` button.
 
-![](../images/login_dialog.png)
+![](../images/login_dialog.webp)
 
 :::note
 The login screen displays an animated Diagonal Weave background pattern behind the
@@ -109,7 +108,7 @@ SSO login options are only visible when enabled by your system administrator.
 If two-factor authentication (2FA) is enabled for your account, an additional
 OTP (One-Time Password) field appears after you enter your email and password.
 
-![](../images/ask_otp_when_login.png)
+![](../images/ask_otp_when_login.webp)
 
 Open your authenticator application (such as Google Authenticator, 1Password,
 or Bitwarden) and enter the 6-digit code in the OTP field to complete login.
@@ -130,6 +129,39 @@ login.
 :::note
 For more details about enabling or disabling 2FA from your account settings,
 refer to the [2FA Setup](#2fa-setup) section in Top Bar Features.
+:::
+
+<a id="unsupported-manager-version"></a>
+
+### Unsupported Backend.AI version
+
+Each WebUI version works only with Backend.AI managers of a certain release or
+later. When the WebUI connects to the endpoint and finds that the Backend.AI
+manager is older than that, it does not sign you in. This also applies when you
+return to the WebUI with a login that is still active, and that login is signed
+out. Instead, the `Unsupported Backend.AI version` dialog appears and cannot be
+closed. It shows the following information:
+
+- **WebUI version**: The version of the WebUI you are using.
+- **Minimum compatible Backend.AI version**: The oldest Backend.AI release line
+  this WebUI can sign in to (for example, `26.10`). Only the first two numbers
+  of a version are compared.
+- **Current Backend.AI manager version**: The version of the manager behind the
+  endpoint you connected to.
+
+To continue, do one of the following:
+
+- If the login dialog lets you enter the [API endpoint](#api-endpoint), click
+  `Change endpoint` and connect to an endpoint that runs a supported Backend.AI
+  version.
+- Otherwise, the dialog offers no action. Ask your administrator to upgrade
+  Backend.AI to the minimum compatible version or later, or to provide a WebUI
+  version that matches the current Backend.AI version.
+
+:::note
+If you sign in with a token link (for example, from an external portal), the
+same information appears on an error card that has no buttons, so you cannot
+retry. Contact your administrator in this case as well.
 :::
 
 <a id="concurrent-session-detection"></a>
@@ -154,14 +186,13 @@ the Dashboard.
 By clicking the user icon in the upper-right corner, you will see the user menu.
 You can log out by selecting the `Log Out` menu item.
 
-![=175px](../images/signout_button.png)
+![=175px](../images/signout_button.webp)
 
 :::note
 If your system has a login session timer enabled, you will be automatically
 logged out when the timer expires. For details, see the
 [Login Session Timer](#login-session-timer) section in Top Bar Features.
 :::
-
 
 <a id="when-you-forgot-your-password"></a>
 
@@ -172,20 +203,12 @@ then the `Change` link on the login panel. A dialog will appear where you can
 enter your email address to receive a password change link. Follow the
 instructions in the email to reset your password.
 
-![=520px](../images/forgot_password_panel.png)
+![=520px](../images/forgot_password_panel.webp)
 
 :::note
 Depending on the server configuration, the password change feature may not be
 available. In that case, contact your administrator.
 :::
-
-:::warning
-If login failure occurs more than 10 times consecutively, access
-to the endpoint is temporarily restricted for 20 minutes for security
-reasons. If the access restriction continues after 20 minutes, please contact
-your system administrator.
-:::
-
 
 <a id="sidebar-menus"></a>
 
@@ -215,8 +238,7 @@ Click it to significantly reduce the width of the sidebar, giving you a wider vi
 Clicking it again will return the sidebar to its original width.
 You can also use the shortcut key ( `[` ) to toggle between the narrow and original sidebar widths.
 
-
-![=268px](../images/menu_collapse.png)
+![=268px](../images/menu_collapse.webp)
 
 <a id="pages-you-cannot-open"></a>
 
@@ -230,7 +252,7 @@ it, and offers a button that takes you to the first page that is available to
 you. The sidebar falls back to the general menu at the same time, so you can keep
 navigating without logging out.
 
-![](../images/unauthorized_access_page.png)
+![](../images/unauthorized_access_page.webp)
 
 :::note
 Seeing this page does not mean something is wrong with your account. It means the

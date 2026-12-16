@@ -13,13 +13,14 @@ import {
   registerBridge,
   setMessageConfig,
 } from './bridge';
-import { BAIAppProvider } from './index';
+import { App, BAIApp } from './index';
 import { message } from './message';
-import { AppShimModalHost, modal } from './modal';
+import { AppShimModalHost, modal, type ModalShimReturn } from './modal';
 import { MODAL_LIVE_ATTRIBUTE } from '@lablup/ui-common/Modal';
 import type { ShowToastFn, ToastOptions } from '@lablup/ui-common/Toast';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 interface ShownToast {
@@ -251,9 +252,9 @@ describe('app-shim toast viewport', () => {
   // `data-uic-modal-live` mark; the toast viewport has to carry the mark.
   it('stays out of the inert background while a modal is open', async () => {
     const { container } = render(
-      <BAIAppProvider>
+      <BAIApp>
         <button type="button">page</button>
-      </BAIAppProvider>,
+      </BAIApp>,
     );
     const viewport = container.querySelector('[popover]');
     // The mark sits on the outlet Astryx moves the viewport into.
@@ -272,5 +273,145 @@ describe('app-shim toast viewport', () => {
       'inert',
     );
     act(() => handle?.destroy());
+  });
+});
+
+const RegionContext = createContext('root');
+
+const RegionName = () => {
+  const region = useContext(RegionContext);
+  return <span data-testid="region">{region}</span>;
+};
+
+type OpenConfirm = (api: ReturnType<typeof App.useApp>) => void;
+
+const Opener = ({ onOpen }: { onOpen: OpenConfirm }) => {
+  const api = App.useApp();
+  return (
+    <button type="button" onClick={() => onOpen(api)}>
+      open
+    </button>
+  );
+};
+
+const renderRegions = (children: ReactNode) =>
+  render(
+    <BAIApp>
+      <RegionContext.Provider value="admin">
+        <BAIApp>{children}</BAIApp>
+      </RegionContext.Provider>
+    </BAIApp>,
+  );
+
+describe('nested BAIApp', () => {
+  it('renders useApp().modal dialogs inside the nearest nested BAIApp', async () => {
+    const user = userEvent.setup();
+    let handle: ModalShimReturn | undefined;
+    renderRegions(
+      <Opener
+        onOpen={(api) => {
+          handle = api.modal.confirm({ title: 'T', content: <RegionName /> });
+        }}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    expect(screen.getByTestId('region')).toHaveTextContent('admin');
+    act(() => handle?.destroy());
+  });
+
+  it('renders the static modal and useApp() outside a nested BAIApp at the root', async () => {
+    const user = userEvent.setup();
+    const handles: ModalShimReturn[] = [];
+    render(
+      <BAIApp>
+        <Opener
+          onOpen={(api) => {
+            handles.push(
+              api.modal.info({ title: 'Outer', content: <RegionName /> }),
+            );
+          }}
+        />
+        <RegionContext.Provider value="admin">
+          <BAIApp />
+        </RegionContext.Provider>
+      </BAIApp>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    act(() => {
+      handles.push(modal.info({ title: 'Static', content: <RegionName /> }));
+    });
+
+    expect(
+      screen.getAllByTestId('region').map((node) => node.textContent),
+    ).toEqual(['root', 'root']);
+    act(() => handles.forEach((h) => h.destroy()));
+  });
+
+  it('keeps useApp() identity-stable and distinct per scope', () => {
+    const seen: Record<string, ReturnType<typeof App.useApp>[]> = {
+      root: [],
+      nested: [],
+    };
+    const Probe = ({ scope }: { scope: string }) => {
+      seen[scope].push(App.useApp());
+      return null;
+    };
+    const { rerender } = render(
+      <BAIApp>
+        <Probe scope="root" />
+        <BAIApp>
+          <Probe scope="nested" />
+        </BAIApp>
+      </BAIApp>,
+    );
+    rerender(
+      <BAIApp>
+        <Probe scope="root" />
+        <BAIApp>
+          <Probe scope="nested" />
+        </BAIApp>
+      </BAIApp>,
+    );
+
+    expect(seen.root[0]).toBe(seen.root.at(-1));
+    expect(seen.nested[0]).toBe(seen.nested.at(-1));
+    expect(seen.root[0].modal).toBe(modal);
+    expect(seen.nested[0].modal).not.toBe(modal);
+  });
+
+  it('drops the open dialogs of a nested BAIApp when it unmounts', async () => {
+    const user = userEvent.setup();
+    let handle: ModalShimReturn | undefined;
+    const Harness = () => {
+      const [isNestedMounted, setIsNestedMounted] = useState(true);
+      return (
+        <BAIApp>
+          <button type="button" onClick={() => setIsNestedMounted(false)}>
+            unmount
+          </button>
+          {isNestedMounted && (
+            <BAIApp>
+              <Opener
+                onOpen={(api) => {
+                  handle = api.modal.info({ title: 'Nested', content: 'C' });
+                }}
+              />
+            </BAIApp>
+          )}
+        </BAIApp>
+      );
+    };
+    render(<Harness />);
+
+    await user.click(screen.getByRole('button', { name: 'open' }));
+    expect(screen.getByRole('dialog', { name: 'Nested' })).toBeInTheDocument();
+
+    act(() => {
+      screen.getByRole('button', { name: 'unmount', hidden: true }).click();
+    });
+    expect(screen.queryByRole('dialog', { name: 'Nested' })).toBeNull();
+    expect(() => act(() => handle?.destroy())).not.toThrow();
   });
 });

@@ -20,10 +20,10 @@ Backend.AI는 생성된 연산 세션(컨테이너)에 SSH/SFTP 접속을 지원
 
 다음으로 SSH/SFTP 접속 정보가 담긴 대화상자가 팝업됩니다. 이 대화상자에는 접속에 사용할 **사용자**, **호스트**, **포트** 값과 바로 사용할 수 있는 `sftp`, `scp`, `rsync` 예시 명령이 표시됩니다. 접속에는 본인의 SSH 키페어를 사용합니다. 세션을 생성하기 전에 사용자 설정 페이지의 [SSH 키페어 관리](#user-ssh-keypair-management)에서 공개 키를 등록하고, 짝이 되는 개인 키는 로컬 머신에 보관하세요.
 
-![=800px](../images/SSH_SFTP_connection.png)
+![=800px](../images/SSH_SFTP_connection.webp)
 <!-- TODO: Recapture the dialog without the Download SSH Key button -->
 
-![](../images/sftp_app.png)
+![](../images/sftp_app.webp)
 
 접속 주소는 항상 이 대화상자의 **호스트**와 **포트** 필드에서 확인하세요. 이 값은 Backend.AI를 사용하는 방식에 따라 달라집니다. 접속 정보를 확인할 수 없는 경우 대화상자 자체가 열리지 않고 오류 알림으로 그 이유를 안내합니다. [접속 오류](#connection-errors) 절을 참고하세요.
 
@@ -52,7 +52,7 @@ SSH/SFTP 접속 포트 번호는 세션이 생성될 때마다 무작위로 할�
 :::note
 다음과 같은 경고 메시지가 표시되면 개인 키 파일의 퍼미션을 600으로 변경한 후 다시 시도하세요. (`chmod 600 "<개인 키 경로>"`)
 
-![](../images/bad_permissions.png)
+![](../images/bad_permissions.webp)
 :::
 
 <a id="connection-errors"></a>
@@ -73,23 +73,23 @@ Backend.AI WebUI 앱은 OpenSSH 기반 공개 키 접속(RSA2048)을 지원합�
 
 Linux/Mac에서의 접속 방법을 참고하여, 연산 세션을 생성하고 접속 포트를 확인한 후, 사용자 설정에 등록한 키페어의 개인 키를 준비합니다. 개인 키가 OpenSSH 기반 키이고 Windows 전용이거나 ppk 타입 키만 지원하는 클라이언트를 쓴다면 변환이 필요합니다. 여기서는 PuTTY와 함께 설치되는 PuTTYgen 프로그램으로 변환합니다. PuTTYgen을 실행한 후 Conversions 메뉴에서 import key를 클릭합니다. 파일 열기 대화상자에서 개인 키 파일을 선택합니다. PuTTYgen의 Save private key 버튼을 클릭하고 파일을 `.ppk` 파일(예: `my_key.ppk`)로 저장합니다.
 
-![](../images/puttygen_conversion.png)
+![](../images/puttygen_conversion.webp)
 
 FileZilla 클라이언트를 실행한 후, 설정-연결-SFTP로 이동하여 변환한 `.ppk` 키 파일(OpenSSH를 지원하는 클라이언트의 경우 원래 개인 키 파일)을 등록합니다.
 
-![=628px](../images/filezilla_setting.png)
+![=628px](../images/filezilla_setting.webp)
 
 사이트 관리자를 열고, 새 사이트를 생성한 후 다음과 같이 접속 정보를 입력합니다.
 
-![=798px](../images/filezilla_site_setting.png)
+![=798px](../images/filezilla_site_setting.webp)
 
 컨테이너에 처음 접속할 때 다음과 같은 확인 팝업이 나타날 수 있습니다. OK 버튼을 클릭하여 호스트 키를 저장합니다.
 
-![=501px](../images/unknown_host_key.png)
+![=501px](../images/unknown_host_key.webp)
 
 잠시 후 다음과 같이 접속이 완료된 것을 확인할 수 있습니다. 이 SFTP 접속을 통해 `/home/work/` 또는 마운트된 스토리지 폴더로 대용량 파일을 전송합니다.
 
-![](../images/filezilla_connection_established.png)
+![](../images/filezilla_connection_established.webp)
 
 <a id="for-visual-studio-code"></a>
 
@@ -101,11 +101,11 @@ Backend.AI는 연산 세션에 대한 SSH/SFTP 접속을 통해 로컬 Visual St
 
 링크: https://aka.ms/vscode-remote/download/extension
 
-![](../images/vscode_install_remote_ssh.png)
+![](../images/vscode_install_remote_ssh.webp)
 
 확장을 설치한 후, 연산 세션에 대한 SSH 접속을 설정합니다. VSCode Remote Connection 대화상자에서 복사 아이콘 버튼을 클릭하여 Visual Studio Code 원격 SSH 비밀번호를 복사합니다. 대화상자에 표시된 호스트와 포트 번호도 기억해 둡니다.
 
-![=622px](../images/download_ssh_key.png)
+![=622px](../images/download_ssh_key.webp)
 
 그런 다음 SSH config 파일을 설정합니다. `~/.ssh/config` 파일(Linux/Mac의 경우) 또는 `C:\Users\[사용자 이름]\.ssh\config` 파일(Windows의 경우)을 편집하고 다음 블록을 추가합니다. `Hostname`과 `Port` 항목에는 대화상자에 표시된 호스트와 포트 번호를 입력합니다. 편의를 위해 호스트 이름을 `bai-vscode`로 설정합니다. 원하는 별칭으로 바꿔도 됩니다.
 
@@ -121,23 +121,23 @@ UserKnownHostsFile /dev/null
 
 이제 Visual Studio Code에서 `View` 메뉴의 `Command Palette...`를 선택합니다.
 
-![](../images/vscode_view_commandpalett.png)
+![](../images/vscode_view_commandpalett.webp)
 
 Visual Studio Code는 접속하려는 호스트 유형을 자동으로 감지합니다. `Remote-SSH: Connect to Host...`를 선택합니다.
 
-![](../images/vscode_remote_ssh_connect.png)
+![](../images/vscode_remote_ssh_connect.webp)
 
 `.ssh/config`에 있는 호스트 목록이 표시됩니다. 접속할 호스트를 선택합니다. 여기서는 `vscode`를 선택합니다.
 
-![](../images/vscode_remote_ssh_select_host.png)
+![](../images/vscode_remote_ssh_select_host.webp)
 
 호스트 이름을 선택하면 원격 연산 세션에 접속됩니다. 접속이 완료되면 빈 창이 표시됩니다. 상태 표시줄에서 접속된 호스트를 항상 확인할 수 있습니다.
 
-![=333px](../images/vscode_connect_finish.png)
+![=333px](../images/vscode_connect_finish.webp)
 
 이제 평소처럼 `File > Open...` 또는 `File > Open Workspace...` 메뉴로 원격 호스트의 폴더나 워크스페이스를 엽니다.
 
-![=614px](../images/vscode_connected_host_file_open.png)
+![=614px](../images/vscode_connected_host_file_open.webp)
 
 <a id="establish-ssh-connection-with-backendai-client-package"></a>
 
@@ -166,7 +166,7 @@ docker pull lablup/backend.ai-client:${VERSION}
 
 Backend.AI 서버 버전은 Web UI 우측 상단의 사람 아이콘을 클릭하면 나타나는 "Backend.AI에 대하여" 메뉴에서 확인합니다.
 
-![=350px](../images/check_backend_server_version.png)
+![=350px](../images/check_backend_server_version.webp)
 
 다음 명령으로 Docker 이미지를 실행합니다.
 

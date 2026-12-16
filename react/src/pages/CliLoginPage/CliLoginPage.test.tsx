@@ -79,7 +79,8 @@ describe('CliLoginConsent', () => {
     renderConsent('?port=1234&state=abc');
 
     const confirm = screen.getByRole('button', { name: 'cliLogin.Confirm' });
-    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    expect(confirm).not.toHaveAttribute('aria-busy');
     // Confirm also waits for the verification code, so settle it first.
     await settleVerificationCode();
 
@@ -87,7 +88,7 @@ describe('CliLoginConsent', () => {
       screen.getByRole('checkbox', { name: 'cliLogin.Attestation' }),
     );
 
-    await waitFor(() => expect(confirm).toBeEnabled());
+    await waitFor(() => expect(confirm).not.toHaveAttribute('aria-disabled'));
     expect(callbackCalls()).toEqual([]);
   });
 

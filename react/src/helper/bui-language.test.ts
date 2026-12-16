@@ -2,12 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  buiLocaleLoaders,
-  getLoadedBuiLocale,
-  loadBuiLocale,
-} from './bui-language';
+import { buiLocaleLoaders, loadBuiLocale } from './bui-language';
 import { SUPPORTED_LANGUAGES } from './resolveInitialLanguage';
+import { uiCommonMessages } from '@lablup/ui-common/i18n-catalog';
 import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
 
@@ -33,15 +30,36 @@ describe('buiLocaleLoaders', () => {
 });
 
 describe('loadBuiLocale', () => {
-  it('has English synchronously, without a load', () => {
-    expect(getLoadedBuiLocale('en')?.lang).toBe('en');
+  it('has English without a chunk load', async () => {
+    expect((await loadBuiLocale('en')).lang).toBe('en');
   });
 
   it('returns one promise per language and caches the result', async () => {
     const first = loadBuiLocale('ja');
     expect(loadBuiLocale('ja')).toBe(first);
-    const locale = await first;
-    expect(getLoadedBuiLocale('ja')).toBe(locale);
+    expect((await first).lang).toBe('ja');
+    expect(loadBuiLocale('ja')).toBe(first);
+  });
+
+  it.each([
+    ['ko', 'ko-KR'],
+    ['pt', 'pt-PT'],
+    ['pt-BR', 'pt-BR'],
+    ['zh-CN', 'zh-CN'],
+    ['zh-TW', 'zh-TW'],
+  ])(
+    'carries ui-common’s strings for %s from its %s catalog',
+    async (language, uiCommonLocale) => {
+      const locale = await loadBuiLocale(language);
+      expect(locale.astryxLocale?.['uic.SelectionLabel.clear']).toBe(
+        uiCommonMessages[uiCommonLocale]['uic.SelectionLabel.clear']
+          .defaultMessage,
+      );
+    },
+  );
+
+  it('keeps English free of a ui-common catalog', async () => {
+    expect((await loadBuiLocale('en')).astryxLocale).toBeUndefined();
   });
 
   it('falls back to English for an unsupported code', async () => {

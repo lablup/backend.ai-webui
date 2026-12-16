@@ -6,7 +6,6 @@ import { loginAsAdmin, navigateTo, userInfo } from '../../utils/test-util';
 import {
   recordUserSelectOperations,
   searchAndPickUser,
-  skipUnlessManager269,
 } from '../../utils/user-select-util';
 import test, { expect, Page } from '@playwright/test';
 
@@ -51,7 +50,6 @@ test.describe(
           );
         });
         await login(page, request);
-        await skipUnlessManager269(page);
 
         const domainName = await page.evaluate(
           () => (globalThis as any).backendaiclient._config.domainName,

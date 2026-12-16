@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<397c192c9d13cf34e446f5d40fd90813>>
+ * @generated SignedSource<<d089238e2330a1fa1d887faebc9fcf2b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -416,12 +416,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1548856f2ff7be9d1415d070b500876d",
+    "cacheID": "3973d1359cc75a9d02e5838af53b5fea",
     "id": null,
     "metadata": {},
     "name": "resourceRegistryAuditLogQuery",
     "operationKind": "query",
-    "text": "query resourceRegistryAuditLogQuery(\n  $scope: AuditLogScope!\n  $filter: AuditLogFilter\n  $orderBy: [AuditLogOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedAuditLogsV2(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        ...BAIAuditLogNodesFragment\n      }\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLogV2 {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  duration\n  requestId\n  actionId\n  entityType\n  targetEntityId\n  triggeredBy\n  clientIp @since(version: \"26.9.0\")\n  user {\n    id\n    entityId\n    basicInfo {\n      email\n    }\n  }\n}\n"
+    "text": "query resourceRegistryAuditLogQuery(\n  $scope: AuditLogScope!\n  $filter: AuditLogFilter\n  $orderBy: [AuditLogOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedAuditLogsV2(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        ...BAIAuditLogNodesFragment\n      }\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLogV2 {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  duration\n  requestId\n  actionId\n  entityType\n  targetEntityId\n  triggeredBy\n  clientIp\n  user {\n    id\n    entityId\n    basicInfo {\n      email\n    }\n  }\n}\n"
   }
 };
 })();

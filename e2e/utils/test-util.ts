@@ -138,7 +138,7 @@ export const isLocalEnvironment =
 
 /**
  * Remember `endpoint` as the last-used API endpoint before the app loads, so
- * the login page probes it and attempts the silent `/server/login` on load.
+ * the login page probes its session on load.
  * A dev server gets this from `VITE_DEFAULT_API_ENDPOINT`; a production build
  * with an empty `apiEndpoint` has no endpoint until one is stored.
  */
@@ -427,7 +427,7 @@ async function submitLogin(
   const before = await readLocalStorage(page);
   await fillLoginEndpoint(page, endpoint);
   await page.getByLabel('Email or Username').fill(username);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   // Astryx Button exposes no aria-label — its accessible name is the visible text.
   const loginButton = page.getByRole('button', { name: 'Login', exact: true });
   const account = accountLabel(username);
@@ -449,12 +449,14 @@ async function submitLogin(
           ) {
             return true;
           }
-          // The version probe and login-check the form sends before it.
+          // The session probe, version read and login-check the form sends before it.
           const path = pathBelow(endpoint, response.url());
           return (
             response.status() === 429 &&
             path !== undefined &&
-            /^\/func\/?$|^\/server\/login-check$/.test(path)
+            /^\/func\/?$|^\/func\/admin\/gql$|^\/server\/login-check$/.test(
+              path,
+            )
           );
         },
         { timeout: 30_000 },

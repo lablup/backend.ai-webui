@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { InferenceSessionErrorModalFragment$key } from '../__generated__/InferenceSessionErrorModalFragment.graphql';
-import { Button } from '@lablup/ui-common/Button';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
   BAIMetadataList,
@@ -46,14 +45,8 @@ const InferenceSessionErrorModal: React.FC<Props> = ({
       onCancel={() => {
         onRequestClose();
       }}
-      footer={
-        <Button
-          label={t('button.Close')}
-          onClick={() => {
-            onRequestClose();
-          }}
-        />
-      }
+      cancelText={t('button.Close')}
+      footer={(_originNode, { CancelBtn }) => <CancelBtn />}
       {...baiModalProps}
     >
       {/* antd `Descriptions` → `MetadataList` + `MetadataListItem`

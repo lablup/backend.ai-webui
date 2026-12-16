@@ -7,7 +7,7 @@ import {
   reviewStepOf,
 } from '../../../helper/sessionLauncherHistory';
 import { useWebUINavigate } from '../../../hooks';
-import { useIsPersonalProject } from '../../../hooks/useAccessibleProjects';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import type { SessionLauncherFormValue } from '../../../pages/SessionLauncherPage/SessionLauncherPage';
 import DeploymentSettingModal from '../../DeploymentSettingModal';
@@ -51,7 +51,8 @@ const StartActionCard: React.FC<StartActionCardProps> = ({
   return (
     <PanelFrame title={title} icon={icon}>
       <BAIFlex direction="column" align="start" gap="sm">
-        <Text type="supporting" maxLines={2}>
+        {/* Always two lines tall, so every card's button sits at the same height. */}
+        <Text type="supporting" maxLines={2} style={{ minHeight: '2lh' }}>
           {description}
         </Text>
         <Button variant="primary" label={buttonLabel} onClick={onClick} />
@@ -145,7 +146,7 @@ export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const project = useDashboardProject();
-  const isPersonalProject = useIsPersonalProject(project?.id);
+  const { personalProject } = useAccessibleProjects();
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
@@ -160,7 +161,9 @@ export const CreateFolderPanel: React.FC<PanelComponentProps> = () => {
         <FolderCreateModal
           open={isOpen}
           project={project}
-          allowAutoMount={isPersonalProject}
+          autoMountScopeType={
+            project && project.id === personalProject?.id ? 'USER' : 'PROJECT'
+          }
           onRequestClose={(response) => {
             setIsOpen(false);
             if (response) webuiNavigate(buildProjectPath('data'));

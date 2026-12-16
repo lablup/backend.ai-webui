@@ -29,7 +29,6 @@ import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtomValue, useStore } from 'jotai';
 import type { createStore } from 'jotai';
 import { useEffect } from 'react';
-import { parse as toml } from 'smol-toml';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -152,6 +151,9 @@ export async function fetchAndParseConfig(
   configPath: string,
   timeoutMs?: number,
 ): Promise<ConfigFetchResult> {
+  // Fetched alongside config.toml, so the parser adds no round trip.
+  const tomlModule = import('smol-toml');
+  tomlModule.catch(() => {});
   let res: Response;
   try {
     res = timeoutMs
@@ -176,6 +178,7 @@ export async function fetchAndParseConfig(
 
   try {
     const text = await res.text();
+    const { parse: toml } = await tomlModule;
     const parsed = toml(text) as RawTomlConfig;
     return { config: parsed };
   } catch (error) {

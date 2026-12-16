@@ -34,7 +34,7 @@ vi.mock('./useCurrentUserProjectRoles', () => ({
   useIsCurrentProjectAdmin: () => mockIsCurrentProjectAdmin,
 }));
 
-vi.mock('./useAutoDiagnostics', () => ({
+vi.mock('./diagnosticsBadgeSeverity', () => ({
   useDiagnosticsBadgeSeverity: () => null,
 }));
 

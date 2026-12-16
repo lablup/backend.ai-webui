@@ -18,7 +18,7 @@ Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할
 이 드롭다운에서 하나 이상의 폴더를 선택하면, 선택한 폴더가 마운트할 폴더 목록에 추가됩니다.
 이 문서에서는 `user1-ml-test`와 `user2-vfolder` 두 개의 폴더를 마운트한 후 세션을 생성하는 방법을 설명합니다.
 
-![](../images/create_session_with_folders.png)
+![](../images/create_session_with_folders.webp)
 
 
 :::note
@@ -44,9 +44,9 @@ Backend.AI는 연산 세션을 생성할 때 스토리지 폴더를 마운트할
 또는 알림에서도 터미널 앱을 열 수 있습니다.
 `ls` 명령을 실행하면 홈 디렉터리 아래에 `user1-ml-test` 폴더와 `user2-vfolder` 폴더가 마운트되어 있는 것을 확인할 수 있습니다.
 
-![](../images/execute_terminal_app.png)
+![](../images/execute_terminal_app.webp)
 
-![](../images/execute_terminal_app2.png)
+![](../images/execute_terminal_app2.webp)
 
 
 :::note
@@ -68,7 +68,7 @@ Backend.AI에서는 연산 세션을 삭제해도 폴더 안의 파일을 보존
 `user2-vfolder` 아래에 `test_file`을 생성합니다.
 파일의 내용을 "file inside user2-vfolder"로 채웁니다.
 
-![=682px](../images/mounted_folders_in_terminal.png)
+![=682px](../images/mounted_folders_in_terminal.webp)
 
 `user2-vfolder`에 대해 `ls` 명령을 실행하면 파일이 정상적으로 생성된 것을 확인할 수 있습니다.
 `cat` 명령을 사용하면 파일의 내용도 확인할 수 있습니다.
@@ -78,7 +78,7 @@ Backend.AI에서는 연산 세션을 삭제해도 폴더 안의 파일을 보존
 `이름` 열의 파일 행에 표시되는 `다운로드` 버튼을 클릭하여 파일을 로컬 컴퓨터에 다운로드한 후 열어서
 내용이 "file inside user2-vfolder"인지 확인합니다.
 
-![](../images/download_file_from_folder.png)
+![](../images/download_file_from_folder.webp)
 
 연산 세션을 생성할 때 폴더를 마운트한 후, 마운트된 폴더에서 파일 작업을 수행하면 연산 세션이 종료된 이후에도 데이터를 보존할 수 있습니다.
 
@@ -87,7 +87,7 @@ Backend.AI에서는 연산 세션을 삭제해도 폴더 안의 파일을 보존
 
 ## 자동 마운트 폴더를 이용하여 연산 세션 환경 구성하기
 
-연산 세션에 사전 설치되어 있지 않은 새 프로그램이나 라이브러리가 필요한 경우, 연산 세션의 생명 주기와 독립적인 스토리지 폴더 속성과 [자동 마운트 폴더](#automount-folder)를 활용하여 패키지를 설치할 수 있습니다.
+연산 세션에 사전 설치되어 있지 않은 새 프로그램이나 라이브러리가 필요한 경우, 연산 세션의 생명 주기와 독립적인 스토리지 폴더에 [자동 마운트](#automount-folder)를 설정하여 패키지를 설치할 수 있습니다.
 이를 통해 연산 세션의 종류에 관계없이 일관된 환경을 구성할 수 있습니다.
 
 
@@ -95,16 +95,16 @@ Backend.AI에서는 연산 세션을 삭제해도 폴더 안의 파일을 보존
 
 ### pip를 통한 파이썬 패키지 설치
 
-`.local`이라는 이름의 폴더를 생성하면 동일한 폴더에 Python 사용자 패키지를 설치할 수 있습니다.
-`pip`는 기본적으로 사용자의 홈 폴더 아래 `.local` 폴더에 패키지를 설치합니다
-(자동 마운트 폴더는 사용자의 홈 폴더 아래에 마운트됩니다).
+`pip`는 기본적으로 사용자의 홈 폴더 아래 `.local` 폴더에 사용자 패키지를 설치합니다.
+세션이 바뀌어도 이 패키지를 유지하려면 스토리지 폴더를 생성할 때 생성 대화 상자에서 **자동 마운트 설정**을 켜고,
+**마운트 경로**를 `/home/work/.local`로 지정합니다.
 따라서 컴퓨팅 환경에 관계없이 `tqdm`이라는 Python 패키지를 항상 설치된 상태로 유지하려면 터미널에서 다음과 같은 명령을 실행합니다.
 
 ```shell
 pip install tqdm
 ```
 
-이후 새로운 연산 세션을 생성하면 `tqdm` 패키지가 설치된 `.local` 폴더가 자동으로 마운트되므로, `tqdm` 패키지를 다시 설치하지 않아도 바로 사용할 수 있습니다.
+이후 새로운 연산 세션을 생성하면 해당 폴더가 `/home/work/.local`에 자동으로 마운트되므로, `tqdm` 패키지를 다시 설치하지 않아도 바로 사용할 수 있습니다.
 
 :::note
 여러 Python 버전을 사용하거나 서로 다른 Python 버전의 세션을 사용하는 경우 패키지 호환성 문제가 발생할 수 있습니다.
@@ -122,8 +122,9 @@ Ubuntu의 `apt`나 CentOS의 `yum`과 같은 패키지 관리자는 일반적으
 
 Homebrew는 다음과 같이 구성할 수 있습니다.
 
-- 데이터 & 폴더 페이지에서 `.linuxbrew` 폴더를 생성합니다.
-- 연산 세션을 생성합니다 (`.linuxbrew` 폴더가 `/home/linuxbrew/.linuxbrew`에 자동으로 마운트됩니다).
+- 데이터 페이지에서 스토리지 폴더를 생성하고, 자동 마운트의 **마운트 경로**를
+  `/home/linuxbrew/.linuxbrew`로 지정합니다.
+- 연산 세션을 생성합니다 (해당 폴더가 `/home/linuxbrew/.linuxbrew`에 자동으로 마운트됩니다).
 - 연산 세션에서 Homebrew가 아직 설치되지 않은 경우 설치합니다.
 
    ```shell
@@ -136,5 +137,5 @@ Homebrew는 다음과 같이 구성할 수 있습니다.
    $ hello
    Hello, world!
    ```
-`brew`는 `/home/linuxbrew/.linuxbrew` 아래에 패키지를 설치하며, `.linuxbrew` 폴더가 존재하면 자동으로 마운트됩니다.
-따라서 `.linuxbrew`라는 자동 마운트 폴더를 생성해 두면, 연산 세션을 삭제하고 새로운 연산 세션을 생성하더라도 이전에 설치한 Homebrew 패키지를 다시 사용할 수 있습니다.
+`brew`는 `/home/linuxbrew/.linuxbrew` 아래에 패키지를 설치하며, 이 경로에 자동 마운트된 폴더가 연결됩니다.
+따라서 연산 세션을 삭제하고 새로운 연산 세션을 생성하더라도 이전에 설치한 Homebrew 패키지를 다시 사용할 수 있습니다.

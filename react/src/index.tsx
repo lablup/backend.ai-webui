@@ -17,6 +17,8 @@ import { loadCustomThemeConfig } from './helper/customThemeConfig';
 import { updateDocumentTitle } from './helper/documentTitle';
 import { ThemeModeProvider } from './hooks/useThemeMode';
 import reportWebVitals from './reportWebVitals';
+// Last eager stylesheet; StyleX output is appended to it.
+import './stylex-output.css';
 import { Provider as JotaiProvider } from 'jotai';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -32,6 +34,18 @@ if (process.env.NODE_ENV === 'development') {
         name: 'hide-toolbar',
         theme: {
           toolbar: { enabled: false },
+        },
+        options: {
+          activationKey: /Mac|iPhone|iPad|iPod/i.test(
+            navigator.platform || navigator.userAgent,
+          )
+            ? (evt: KeyboardEvent) =>
+                evt.metaKey &&
+                evt.ctrlKey &&
+                !evt.shiftKey &&
+                !evt.altKey &&
+                (evt.code === 'KeyC' || evt.key?.toLowerCase() === 'c')
+            : undefined,
         },
       });
     })
@@ -87,6 +101,8 @@ function bootstrap() {
   reportWebVitals();
 }
 
-if (!window.isUnsupportedBrowser) {
+if (window.isUnsupportedBrowser) {
+  window.__bootstrapApp = bootstrap;
+} else {
   bootstrap();
 }

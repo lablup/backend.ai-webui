@@ -64,6 +64,11 @@ interface UseProjectResourceGroupsOptions {
    * (FR-3996).
    */
   includeSFTPResourceGroups?: boolean;
+  /**
+   * Id of `projectName`, sent instead of the name when given, so a superadmin
+   * can list the groups of a project of another domain.
+   */
+  projectId?: string | null;
 }
 
 /**
@@ -103,7 +108,7 @@ export const selectProjectResourceGroups = (
  * `BAIProjectResourceGroupSelect` and any caller that needs to reason about
  * the available resource groups (e.g. to decide whether to show a selector or
  * auto-deploy). Both call sites use the same React Query key so a single
- * network request is made per `projectName`.
+ * network request is made per project (`projectName` and `options.projectId`).
  *
  * If `projectName` is empty/falsy, the hook short-circuits and returns an
  * empty list without issuing any network request — callers that haven't yet
@@ -115,9 +120,10 @@ export const useProjectResourceGroups = (
 ) => {
   'use memo';
   const baiRequestWithPromise = useBAISignedRequestWithPromise();
+  const projectId = options?.projectId || undefined;
 
   const { data } = useSuspenseTanQuery<ProjectResourceGroupsQueryResult>({
-    queryKey: ['ResourceGroupSelectQuery', projectName],
+    queryKey: ['ResourceGroupSelectQuery', projectName, projectId],
     queryFn: async () => {
       // Short-circuit when there is no project context yet — avoids hitting
       // `/scaling-groups?group=` and `/folders/_/hosts` with an unscoped query.
@@ -125,7 +131,11 @@ export const useProjectResourceGroups = (
         return null;
       }
       const search = new URLSearchParams();
-      search.set('group', projectName);
+      if (projectId) {
+        search.set('project_id', projectId);
+      } else {
+        search.set('group', projectName);
+      }
       // Run both fetches concurrently but discriminate failures: a host-info
       // failure is tagged with `StorageHostFetchError` so a dedicated boundary
       // can surface it, while a scaling-groups failure is re-thrown as-is and

@@ -4,6 +4,7 @@
  */
 import { App } from '../../../app-shim';
 import BAICodeEditor from '../../../components/BAICodeEditor';
+import ValidationIssueAlert from '../../../components/ValidationIssueAlert';
 import { downloadBlob } from '../../../helper/csv-util';
 import type { WebUISettingDefinition } from '../../../helper/webuiSettings';
 import {
@@ -100,7 +101,9 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
       title={t('webuiSettings.JsonConfig')}
       width={800}
       onCancel={onCancel}
-      footer={
+      okText={t('button.Apply')}
+      onOk={apply}
+      footer={(_originNode, { OkBtn, CancelBtn }) => (
         <BAIFlex direction="row" justify="between" gap="xs">
           <BAIFlex gap="sm">
             <input
@@ -133,19 +136,11 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
             />
           </BAIFlex>
           <BAIFlex gap="sm">
-            <Button
-              variant="secondary"
-              label={t('button.Cancel')}
-              onClick={onCancel}
-            />
-            <Button
-              variant="primary"
-              label={t('button.Apply')}
-              onClick={apply}
-            />
+            <CancelBtn />
+            <OkBtn />
           </BAIFlex>
         </BAIFlex>
-      }
+      )}
     >
       <BAIFlex direction="column" align="stretch" gap="md">
         <BAIAlert
@@ -153,45 +148,30 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
           showIcon
           title={t('webuiSettings.JsonConfigDesc')}
         />
+        <ValidationIssueAlert
+          data-testid="webui-settings-json-issues"
+          title={parseError ? t('general.NotValidJson') : undefined}
+          issues={
+            parseError
+              ? [{ message: parseError }]
+              : issues.map(({ path, reason }) => ({
+                  message:
+                    reason === 'unknown'
+                      ? t('webuiSettings.JsonIssueUnknown', { key: path })
+                      : reason === 'notInteger'
+                        ? t('webuiSettings.JsonIssueNotInteger', { key: path })
+                        : t('webuiSettings.JsonIssueInvalid', { key: path }),
+                }))
+          }
+        />
         <BAICodeEditor
+          label={t('webuiSettings.JsonConfig')}
           language="json"
           editable
           height={400}
           value={text}
           onChange={edit}
-          options={{ ariaLabel: t('webuiSettings.JsonConfig') }}
         />
-        {parseError && (
-          <BAIAlert
-            type="error"
-            showIcon
-            title={t('webuiSettings.JsonInvalid', { error: parseError })}
-          />
-        )}
-        {issues.length > 0 && (
-          <BAIAlert
-            type="error"
-            showIcon
-            title={t('webuiSettings.JsonIssues')}
-            description={
-              <BAIFlex
-                direction="column"
-                align="stretch"
-                data-testid="webui-settings-json-issues"
-              >
-                {issues.map(({ path, reason }) => (
-                  <Text key={path}>
-                    {reason === 'unknown'
-                      ? t('webuiSettings.JsonIssueUnknown', { key: path })
-                      : reason === 'notInteger'
-                        ? t('webuiSettings.JsonIssueNotInteger', { key: path })
-                        : t('webuiSettings.JsonIssueInvalid', { key: path })}
-                  </Text>
-                ))}
-              </BAIFlex>
-            }
-          />
-        )}
       </BAIFlex>
     </BAIModal>
   );

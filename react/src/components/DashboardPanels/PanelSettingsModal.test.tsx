@@ -49,8 +49,9 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
 
 const renderModal = (
   settings: PanelSettings | undefined,
-  onSubmit: (settings: PanelSettings | undefined) => void,
+  onSubmit: (settings: PanelSettings | undefined) => boolean,
   excludedResourceGroups?: Array<string>,
+  onRequestClose: () => void = () => {},
 ) =>
   render(
     <DashboardResourceGroupsContext
@@ -71,7 +72,7 @@ const renderModal = (
         definition={{ kind: 'preset', settings: ['resourceGroup'] }}
         settings={settings}
         onSubmit={onSubmit}
-        onRequestClose={() => {}}
+        onRequestClose={onRequestClose}
       />
     </DashboardResourceGroupsContext>,
   );
@@ -115,5 +116,58 @@ describe('PanelSettingsModal', () => {
     expect(
       await screen.findByTestId('resource-group-filter'),
     ).toHaveTextContent(JSON.stringify({ name: { notIn: ['sftp-1'] } }));
+  });
+
+  it('stays open when the save is refused', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(() => false);
+    const onRequestClose = vi.fn();
+    renderModal(
+      { resourceGroups: ['g1'] },
+      onSubmit,
+      undefined,
+      onRequestClose,
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'pick g2' }));
+    await user.click(screen.getByRole('button', { name: 'button.Save' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onRequestClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId('resource-group-value')).toHaveTextContent(
+      '"g2"',
+    );
+  });
+
+  it('closes after a save that went through', async () => {
+    const user = userEvent.setup();
+    const onRequestClose = vi.fn();
+    renderModal(
+      { resourceGroups: ['g1'] },
+      vi.fn(() => true),
+      undefined,
+      onRequestClose,
+    );
+
+    await screen.findByTestId('resource-group-value');
+    await user.click(screen.getByRole('button', { name: 'button.Save' }));
+
+    await waitFor(() => expect(onRequestClose).toHaveBeenCalled());
+  });
+
+  it('keeps Save enabled for a card without a resource group setting', async () => {
+    render(
+      <PanelSettingsModal
+        open
+        title="Sessions Created"
+        definition={{ kind: 'preset', settings: ['range'] }}
+        onSubmit={vi.fn()}
+        onRequestClose={() => {}}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'button.Save' }),
+    ).toBeEnabled();
   });
 });

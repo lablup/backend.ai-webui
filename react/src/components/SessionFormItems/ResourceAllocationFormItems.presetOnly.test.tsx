@@ -275,6 +275,10 @@ const renderRestored = ({
 const ERROR_KEY = 'session.launcher.AcceleratorTypeNotSupportedByImage';
 const ITEMS = ['allocationPreset', ['resource', 'acceleratorType']];
 
+// InputNumberWithSlider repeats its item's messages under its input (aria-hidden);
+// count the item's own list only.
+const ITEM_LIST = { ignore: 'script, style, .bai-input-slider__explain *' };
+
 const itemOf = (element: HTMLElement) =>
   element.closest('[data-uic-field-item]')?.getAttribute('data-uic-field-item');
 
@@ -291,7 +295,7 @@ const validate = async (form: FormInstance) => {
 const expectOneErrorOn = async (form: FormInstance, item: string) => {
   await validate(form);
   await waitFor(() => {
-    const errors = screen.getAllByText(ERROR_KEY);
+    const errors = screen.getAllByText(ERROR_KEY, ITEM_LIST);
     expect(errors).toHaveLength(1);
     expect(itemOf(errors[0])).toBe(item);
   });
@@ -299,7 +303,7 @@ const expectOneErrorOn = async (form: FormInstance, item: string) => {
 
 const expectNoTypeError = async (form: FormInstance) => {
   await validate(form);
-  expect(screen.queryAllByText(ERROR_KEY)).toHaveLength(0);
+  expect(screen.queryAllByText(ERROR_KEY, ITEM_LIST)).toHaveLength(0);
 };
 
 describe('where an accelerator type the image does not support is reported', () => {
@@ -386,14 +390,16 @@ describe('caller accelerator rules (extraAcceleratorRules)', () => {
   it('preset-only mode: reports on the visible Resource Presets item and follows a TP-only edit', async () => {
     allowCustomResourceAllocation = false;
     await renderWithTpRule();
-    expect(screen.queryByText(WARNING)).toBeNull();
+    expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull();
 
     await setTp('2');
-    const warning = await screen.findByText(WARNING);
+    const warning = await screen.findByText(WARNING, ITEM_LIST);
     expect(itemOf(warning)).toBe('allocationPreset');
 
     await setTp('1');
-    await waitFor(() => expect(screen.queryByText(WARNING)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull(),
+    );
   });
 
   it('free mode: a restored mismatch shows on load, before any edit', async () => {
@@ -405,20 +411,22 @@ describe('caller accelerator rules (extraAcceleratorRules)', () => {
       withTpField: true,
       initialTp: '2',
     });
-    const warning = await screen.findByText(WARNING);
+    const warning = await screen.findByText(WARNING, ITEM_LIST);
     expect(itemOf(warning)).toBe('resource_accelerator');
   });
 
   it('free mode: reports on the accelerator item and follows a TP-only edit', async () => {
     allowCustomResourceAllocation = true;
     await renderWithTpRule();
-    expect(screen.queryByText(WARNING)).toBeNull();
+    expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull();
 
     await setTp('2');
-    const warning = await screen.findByText(WARNING);
+    const warning = await screen.findByText(WARNING, ITEM_LIST);
     expect(itemOf(warning)).toBe('resource_accelerator');
 
     await setTp('1');
-    await waitFor(() => expect(screen.queryByText(WARNING)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull(),
+    );
   });
 });

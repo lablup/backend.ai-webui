@@ -1,5 +1,7 @@
 # 0025 — WebMCP tool surface
 
+> 1절과 2절은 [ADR 0041](0041-webui-assistant-calls-page-webmcp-tools.ko.md)이 넓힌다. tool은 WebUI Assistant가 읽는 page registry에도 등록되고, active check는 두 대상 중 하나만 있어도 true다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
@@ -65,25 +67,25 @@ flowchart LR
 
 ### 3. 이름은 `bai_` prefix와 정해진 모양을 따른다
 
-| 모양 | 하는 일 | 예 |
-|---|---|---|
-| `bai_list_visible_<noun>` | 지금 화면에 그려진 page의 행을 현재 정렬 순서로 돌려준다 | `bai_list_visible_session` |
-| `bai_get_current_<noun>` | 열려 있거나 선택된 항목 하나를 돌려주고, 없으면 `null`이다 | `bai_get_current_vfolder` |
-| `bai_get_<noun>_filter` | page가 URL에 둔 filter·정렬·page 상태를 돌려준다 | `bai_get_session_filter` |
-| `bai_prepare_<noun>` | 생성·수정 form을 열고 값을 채운다. submit하지 않는다 | `bai_prepare_session` |
+| 모양                      | 하는 일                                                    | 예                         |
+| ------------------------- | ---------------------------------------------------------- | -------------------------- |
+| `bai_list_visible_<noun>` | 지금 화면에 그려진 page의 행을 현재 정렬 순서로 돌려준다   | `bai_list_visible_session` |
+| `bai_get_current_<noun>`  | 열려 있거나 선택된 항목 하나를 돌려주고, 없으면 `null`이다 | `bai_get_current_vfolder`  |
+| `bai_get_<noun>_filter`   | page가 URL에 둔 filter·정렬·page 상태를 돌려준다           | `bai_get_session_filter`   |
+| `bai_prepare_<noun>`      | 생성·수정 form을 열고 값을 채운다. submit하지 않는다       | `bai_prepare_session`      |
 
 - **Noun**: `<noun>`은 snake_case 단수형이고, schema의 resource 이름을 쓴다(`session`, `vfolder`, `deployment`, `model_card`).
-- **App shell tools**: 특정 page에 속하지 않는 tool은 짧은 동사구로 이름을 짓는다. FR-4073이 `bai_whoami`, `bai_get_current_page`, `bai_navigate`를 app shell에 둔다.
+- **App shell tools**: 특정 page에 속하지 않는 tool은 짧은 동사구로 이름을 짓는다. FR-4073이 `bai_whoami`, `bai_get_current_page`, `bai_navigate`를 app shell에 두고, #11476이 `bai_list_images`를 더한다. 이 tool은 현재 project가 session에 쓸 수 있는 이미지를 tool이 불릴 때만 `scopedImagesV2`로 읽는다(scope: 다른 이미지 선택기처럼 현재 domain, 현재 project, public registry를 OR로 묶는다, ALIVE 이미지, launcher처럼 private 이미지와 다른 사용자가 session에서 commit한 이미지는 제외). 각 이미지는 `bai_prepare_session`이 받는 `registry/namespace:tag@architecture` 형식과 함께 열 수 있는 app(`ai.backend.service-ports`), tag의 version, 지원 accelerator, resource limit을 담는다. ImageV2에는 agent에 설치되었는지를 나타내는 field가 없어서(#10300), launcher의 이미지 선택기와 달리 아직 어느 agent도 받지 않은 이미지도 목록에 들어간다.
 - **Pending**: page가 새 page나 filter를 아직 불러오는 동안 화면의 행은 이전 결과다. 그동안 `bai_list_visible_<noun>`, `bai_get_<noun>_filter`, `bai_get_current_<noun>`의 결과에는 `pending: true`가 붙고, agent는 다시 부른다. page가 넘기는 값만으로는 부족하다. 같은 page 안의 `bai_navigate` 뒤에는 router의 search가 먼저 바뀌고, page의 URL 상태와 `useDeferredValue`는 아직 이전 view에 머물 수 있다. 그래서 `usePageReadTools`는 `window.location.search`가 행을 그린 search와 다를 때, 또는 URL에 있는 param이 page가 그린 view 상태와 다를 때(`viewLagsUrl`)도 `pending`을 붙인다. Users와 Credentials page는 같은 view를 새로 고치는 동안에도 `pending`을 보고하므로, `pending`은 다시 부르라는 뜻이지 view가 바뀌었다는 뜻이 아니다.
 - **Unique names**: tool 작성자는 같은 이름의 tool이 두 component에서 동시에 mount되지 않도록 등록 위치를 고른다. 브라우저가 중복 이름을 거절하면 `useWebMCPTool`은 `useBAILogger`로 경고만 남긴다. 이름에 project나 tab을 넣어 중복을 피하지 않는다.
 
 ### 4. tool은 읽기, 이동, form 채우기만 한다
 
-| 허용 | 금지 |
-|---|---|
-| component가 이미 화면에 그린 data와 URL 상태를 읽는다 | 생성·수정·확인 action을 submit한다 |
-| app 안의 다른 page나 항목으로 이동한다 | 삭제, purge, 종료, revoke 같은 destructive action을 부른다 |
-| form이나 modal을 열고 값을 채운다 | page 안의 확인 dialog를 조건으로 위 두 가지를 허용한다 |
+| 허용                                                  | 금지                                                       |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| component가 이미 화면에 그린 data와 URL 상태를 읽는다 | 생성·수정·확인 action을 submit한다                         |
+| app 안의 다른 page나 항목으로 이동한다                | 삭제, purge, 종료, revoke 같은 destructive action을 부른다 |
+| form이나 modal을 열고 값을 채운다                     | page 안의 확인 dialog를 조건으로 위 두 가지를 허용한다     |
 
 - **Enforced by the tool list**: WebUI는 submit이나 삭제를 부르는 `execute`를 만들지 않는 것으로 이 규칙을 지킨다. agent가 UI의 승인 버튼을 누를 수 있어도, tool을 불러서는 그 action이 일어나지 않는다.
 - **Prepare description**: `bai_prepare_<noun>`의 `description`은 form을 submit하지 않으며 submit은 사람이 한다고 적는다.
@@ -94,20 +96,21 @@ flowchart LR
 - **Secrets stay out of the link**: `webui_url`은 form 값을 평문으로 싣고 채팅과 browser 기록을 거쳐 간다. 그래서 사람이 쓴 text를 받는 입력(`startupCommand` 등)의 설명은 비밀값을 넣지 말라고 적고, 비밀값은 사용자가 launcher의 환경 변수에 직접 넣게 한다. launcher도 사람이 입력한 form을 같은 방식으로 URL에 동기화하므로, 이 경고는 새 노출 경로가 아니라 그 link가 채팅으로 건너간다는 점에 대한 것이다.
 - **Next step**: `nextStep`은 결과로 무엇을 할지 말한다. `rejected`가 있으면 필드를 고쳐 다시 부르거나 적용되지 않은 값을 사용자에게 알리라고 하고, link를 넘기라고 하지 않는다. `rejected`에 image가 있으면 form은 이미 launcher가 고른 다른 image로 바뀐 상태이므로 이 문구가 그 사실도 함께 말한다.
 - **No extra data**: tool은 자기를 등록한 component가 화면에 그리는 data만 돌려준다. 권한 때문에 화면에 없는 field를 tool을 위해 더 가져오지 않는다.
+- **Catalog lookups**: 예외는 하나다. 사용자가 WebUI 어딘가에서 이미 고를 수 있는 목록을, tool이 불릴 때 읽기 전용으로 조회하는 경우다. 이 목록은 tool의 component가 화면에 그리지 않아도 된다. `bai_list_images`가 이렇게 session launcher의 이미지 선택지를 돌려주므로 agent는 이미지 이름을 추측하지 않는다. 이런 조회는 그 화면이 보여 주는 선택지를 읽되(그에 맞는 최신 query로 읽으므로, 그 query에 대응하는 filter가 없으면 목록이 조금 다를 수 있다), 그 화면이 사용자에게 보이지 않는 field는 돌려주지 않는다. 민감할 수 있는 data(다른 사용자, credential, secret, quota)는 이 예외에 들지 않으며, 그런 data와 모든 mutation은 위 규칙을 따른다.
 - **No login by URL**: `bai_navigate`는 `sToken`이나 `stoken` parameter가 붙은 경로를 거절한다(`path_not_allowed`). 이 parameter는 도착하는 것만으로 login을 시작하기 때문이다.
 
 ### 5. tool은 입력을 스스로 검사한다
 
 `validateWebMCPInput(schema, input)`는 평평한 object schema만 다룬다. `WebMCPInputSchema` 타입이 이 부분집합만 허용하므로 중첩 object, array, `oneOf`는 컴파일되지 않는다.
 
-| keyword | 검사 |
-|---|---|
-| `type` | `string`, `integer`, `number`(유한한 수), `boolean` |
-| `enum` | `string`과 수 property에서 값이 목록 안에 있는지 |
-| `required` | 목록의 key가 `undefined`가 아닌지 |
-| `minimum`·`maximum` | 수의 범위 |
-| `minLength`·`maxLength` | 문자열 길이 |
-| `additionalProperties: false` | 선언하지 않은 key가 없는지 |
+| keyword                       | 검사                                                |
+| ----------------------------- | --------------------------------------------------- |
+| `type`                        | `string`, `integer`, `number`(유한한 수), `boolean` |
+| `enum`                        | `string`과 수 property에서 값이 목록 안에 있는지    |
+| `required`                    | 목록의 key가 `undefined`가 아닌지                   |
+| `minimum`·`maximum`           | 수의 범위                                           |
+| `minLength`·`maxLength`       | 문자열 길이                                         |
+| `additionalProperties: false` | 선언하지 않은 key가 없는지                          |
 
 - **Input forms**: 문자열 입력은 먼저 JSON으로 parse한다. `undefined`, `null`, 그리고 parse 결과가 `null`인 입력은 `{}`로 본다.
 - **Always on**: `useWebMCPTool`이 `execute`를 부르기 전에 항상 검사한다. 여러 property 사이의 규칙(예: 둘 중 하나만)은 tool의 `execute`가 직접 확인한다.
@@ -115,13 +118,13 @@ flowchart LR
 
 ### 6. 실패는 구조화된 error로 돌려준다
 
-| `code` | 누가 돌려주는가 | 언제 |
-|---|---|---|
-| `invalid_input` | `useWebMCPTool` | `validateWebMCPInput`이 거절했다. `issues: [{ path, message }]`가 붙는다 |
-| `execution_failed` | `useWebMCPTool` | 입력 검사나 `execute`가 예외를 던졌거나, 반환값을 JSON으로 바꿀 수 없거나, 바꾼 결과가 `undefined`다. `message`에는 예외나 client와 Relay가 던지는 plain object의 `message`, `msg`, `title` 중 처음 나온 문자열을 담고, 셋 다 없으면 고정된 문구를 담는다 |
-| `tool_unavailable` | `useWebMCPTool` | 등록이 끝난 뒤의 호출이다. component가 `null` tool을 넘기게 되었거나, unmount되었거나, gate가 꺼졌다 |
-| `page_forbidden`·`page_not_found`·`page_error` | `bai_navigate` | page 대신 route error 화면이 떴다. 화면은 `RouteErrorContent`가 `routeErrorScreenAtom`에 남기는 종류(`forbidden`·`not_found`·`error`)로 판단하고, `bai_get_current_page`는 같은 값을 `errorScreen`으로 돌려준다. 그 화면이 있는 동안 tab 제목은 page 이름 대신 화면 제목이다 |
-| 그 밖의 snake_case 문자열 | tool의 `execute` | tool이 자기 규칙으로 거절했다. `webMCPError(code, message)`로 만든다 |
+| `code`                                         | 누가 돌려주는가  | 언제                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_input`                                | `useWebMCPTool`  | `validateWebMCPInput`이 거절했다. `issues: [{ path, message }]`가 붙는다                                                                                                                                                                                                     |
+| `execution_failed`                             | `useWebMCPTool`  | 입력 검사나 `execute`가 예외를 던졌거나, 반환값을 JSON으로 바꿀 수 없거나, 바꾼 결과가 `undefined`다. `message`에는 예외나 client와 Relay가 던지는 plain object의 `message`, `msg`, `title` 중 처음 나온 문자열을 담고, 셋 다 없으면 고정된 문구를 담는다                    |
+| `tool_unavailable`                             | `useWebMCPTool`  | 등록이 끝난 뒤의 호출이다. component가 `null` tool을 넘기게 되었거나, unmount되었거나, gate가 꺼졌다                                                                                                                                                                         |
+| `page_forbidden`·`page_not_found`·`page_error` | `bai_navigate`   | page 대신 route error 화면이 떴다. 화면은 `RouteErrorContent`가 `routeErrorScreenAtom`에 남기는 종류(`forbidden`·`not_found`·`error`)로 판단하고, `bai_get_current_page`는 같은 값을 `errorScreen`으로 돌려준다. 그 화면이 있는 동안 tab 제목은 page 이름 대신 화면 제목이다 |
+| 그 밖의 snake_case 문자열                      | tool의 `execute` | tool이 자기 규칙으로 거절했다. `webMCPError(code, message)`로 만든다                                                                                                                                                                                                         |
 
 - **Shape**: 모든 error는 `{ error: { code, message, issues? } }`이다(`WebMCPErrorResult`).
 - **Success shape**: 성공한 호출은 camelCase key를 가진 JSON object 하나를 돌려준다.
@@ -129,11 +132,11 @@ flowchart LR
 
 ### 7. annotation은 정해진 조건에서만 단다
 
-| annotation | 다는 tool |
-|---|---|
-| `readOnlyHint: true` | 읽기만 하는 tool. 이동과 form 채우기 tool은 달지 않는다 |
-| `untrustedContentHint: true` | 이름, email, 설명, project 이름처럼 사용자가 쓴 text를 반환값에 담는 tool |
-| `consequentialHint` | 쓰지 않는다. 4항 때문에 되돌릴 수 없는 결과를 내는 tool이 없고, `WebMCPToolAnnotations` 타입에도 없다 |
+| annotation                   | 다는 tool                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `readOnlyHint: true`         | 읽기만 하는 tool. 이동과 form 채우기 tool은 달지 않는다                                               |
+| `untrustedContentHint: true` | 이름, email, 설명, project 이름처럼 사용자가 쓴 text를 반환값에 담는 tool                             |
+| `consequentialHint`          | 쓰지 않는다. 4항 때문에 되돌릴 수 없는 결과를 내는 tool이 없고, `WebMCPToolAnnotations` 타입에도 없다 |
 
 - **Description is page content**: agent는 tool의 `description`도 page가 보낸 신뢰할 수 없는 내용으로 받는다. tool 작성자는 `description`에 사용자가 쓴 data를 넣지 않는다.
 
@@ -170,11 +173,11 @@ flowchart LR
 
 ## 용어
 
-| 용어 | 뜻 |
-|---|---|
-| WebMCP | web page가 JavaScript로 tool을 등록하고 브라우저에 연결된 AI agent가 그 tool을 부르게 하는 W3C community group 제안이다. 진입점은 `document.modelContext`다. |
-| tool | `name`, `description`, `inputSchema`, `execute`로 이루어진 등록 단위다. agent는 이름과 JSON 입력으로 tool을 부르고, `execute`의 반환값을 JSON으로 받는다. |
-| polyfill | 브라우저에 없는 API를 page의 JavaScript로 흉내 내 채워 넣는 library다. FR-3764는 `@mcp-b/global`로 `document.modelContext`를 채웠다. |
-| relay | page 밖의 MCP client와 page의 tool을 이어 주는 별도 process와 page 안의 embed다. FR-3764는 `@mcp-b/webmcp-local-relay`를 썼다. |
-| origin trial | Chrome이 실험 기능을 특정 site에 token으로 미리 열어 주는 제도다. |
-| AbortSignal | `AbortController`가 만드는 web 표준 객체다. `registerTool`에 넘긴 signal을 abort하면 브라우저가 그 tool의 등록을 푼다. |
+| 용어         | 뜻                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| WebMCP       | web page가 JavaScript로 tool을 등록하고 브라우저에 연결된 AI agent가 그 tool을 부르게 하는 W3C community group 제안이다. 진입점은 `document.modelContext`다. |
+| tool         | `name`, `description`, `inputSchema`, `execute`로 이루어진 등록 단위다. agent는 이름과 JSON 입력으로 tool을 부르고, `execute`의 반환값을 JSON으로 받는다.    |
+| polyfill     | 브라우저에 없는 API를 page의 JavaScript로 흉내 내 채워 넣는 library다. FR-3764는 `@mcp-b/global`로 `document.modelContext`를 채웠다.                         |
+| relay        | page 밖의 MCP client와 page의 tool을 이어 주는 별도 process와 page 안의 embed다. FR-3764는 `@mcp-b/webmcp-local-relay`를 썼다.                               |
+| origin trial | Chrome이 실험 기능을 특정 site에 token으로 미리 열어 주는 제도다.                                                                                            |
+| AbortSignal  | `AbortController`가 만드는 web 표준 객체다. `registerTool`에 넘긴 signal을 abort하면 브라우저가 그 tool의 등록을 푼다.                                       |

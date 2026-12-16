@@ -16,7 +16,8 @@ import '@testing-library/jest-dom';
 // (None of our test code references `jest.*` directly anymore; this is
 // purely a `@testing-library/dom` integration hook.)
 import { configure } from '@testing-library/react';
-import { vi } from 'vitest';
+import { loadBAILanguage } from 'backend.ai-ui/locale/index';
+import { beforeAll, vi } from 'vitest';
 
 (globalThis as any).jest = vi;
 
@@ -63,9 +64,19 @@ if (typeof HTMLDialogElement !== 'undefined') {
   }
 }
 
+// Astryx reads `--duration-exit` on every press release; with it unset it reads
+// each timing token, which jsdom resolves slowly (~5 s per click, #11472). 175ms
+// is what core's default, `var(--duration-fast)`, resolves to. Mirrors
+// `packages/backend.ai-ui/setupTests.ts`.
+document.documentElement.style.setProperty('--duration-exit', '175ms');
+
 globalThis.fetch = (input: RequestInfo | URL) =>
   Promise.reject(
     new Error(
       `Unit tests must not send real requests: stub fetch with vi.stubGlobal (ADR 0036). Called with ${String(input)}`,
     ),
   );
+
+// BUI's catalogs are lazy chunks, `en` included; tests render without the
+// provider that loads them.
+beforeAll(() => loadBAILanguage('en'));

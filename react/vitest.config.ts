@@ -35,10 +35,14 @@ export default defineConfig({
       // Mirror the `src/` baseUrl import in tsconfig.json so
       // `import 'src/hooks/foo'` resolves under Vitest too.
       { find: /^src\//, replacement: reactSrc + '/' },
-      // `backend.ai-client` is mocked in tests (see __test__/backendAiClient.mock.js).
+      // Same as vite.config.ts, so tests run the module the build ships.
+      { find: /^react-relay$/, replacement: 'react-relay/hooks' },
       {
         find: /^backend\.ai-client$/,
-        replacement: resolve(__dirname, '__test__/backendAiClient.mock.js'),
+        replacement: resolve(
+          projectRoot,
+          'packages/backend.ai-client/src/index.ts',
+        ),
       },
       // Existing `.svg` (plain import, not SVGR `?react`) module mock.
       // SVGR `?react` imports are handled by `vite-plugin-svgr` below.
@@ -87,9 +91,7 @@ export default defineConfig({
     // timeout instead of the assertion diff that names the cause. FR-3617.
     testTimeout: 15_000,
     setupFiles: [resolve(__dirname, 'src/setupTests.ts')],
-    // `vite-plugins/**` carries the dev review overlay (FR-3811): plain
-    // TypeScript modules with no app imports, so they run under the same
-    // jsdom setup without any extra wiring.
+    // `vite-plugins/**` holds the app's own Vite plugins and their tests.
     include: [
       'src/**/*.{test,spec}.{ts,tsx}',
       'vite-plugins/**/*.{test,spec}.ts',

@@ -74,7 +74,7 @@ const renderHeaderAt = (
     [{ path, element: <WebUIHeader />, handle }],
     { initialEntries: [path] },
   );
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 /**
@@ -112,7 +112,7 @@ const renderHeaderWithMobileContext = (
     ],
     { initialEntries: ['/project/default/session'] },
   );
-  return render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} useTransitions={false} />);
 };
 
 describe('WebUIHeader project selector gating (FR-3414)', () => {

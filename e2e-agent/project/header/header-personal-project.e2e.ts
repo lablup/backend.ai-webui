@@ -9,7 +9,7 @@ test(
   { session: "admin", timeout: 180_000 },
   async ({ app, agent, browser, screen }) => {
     await app.open("/data");
-    const selector = screen.getByRole("button", "Select Project");
+    const selector = screen.getByRole("button", /^Select Project\b/);
     await expect(selector).toBeVisible({ timeout: 30_000 });
 
     await expect
@@ -28,8 +28,11 @@ test(
       .getByRole("listbox", "Select Project")
       .getByRole("group", "Personal");
     await expect(personalGroup).toBeVisible({ timeout: 15_000 });
-    // The header labels the personal project "My Project" (#10670).
-    await expect(personalGroup.getByRole("option", "My Project")).toBeVisible();
+    // The header labels the personal project "My Project" (#10670); a role
+    // badge such as "Project Admin" can follow the label in the option name.
+    await expect(
+      personalGroup.getByRole("option", /^My Project\b/),
+    ).toBeVisible();
 
     await agent.act(
       'In the open project list, choose the "My Project" option listed under the "Personal" group',

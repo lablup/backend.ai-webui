@@ -19,8 +19,8 @@
 #                     main (a stack parent, or HEAD for uncommitted work only)
 #   VERIFY_SERIAL=1   run lanes one at a time (debugging, small machines)
 #   VERIFY_TESTS=1    add the Vitest suites CI runs (react, backend.ai-ui,
-#                     agent-cli, root), limited to tests that import a
-#                     changed file
+#                     agent-cli, review-overlay, root), limited to tests
+#                     that import a changed file
 #   VERIFY_TAIL=60    lines of a failed lane's log to print
 #   VERIFY_LOG_DIR    lane logs, default node_modules/.cache/verify
 
@@ -145,12 +145,13 @@ lint_changed() {
 }
 
 check_lint() {
-  # react and backend.ai-ui: every rule is per-file, so linting only the files
-  # this branch changed is as exact as `lint:ci`'s content cache — and the
-  # cache does not exist in a fresh worktree. A lint-config or dependency
-  # change invalidates every file, hence the full run. backend.ai-client and
-  # backend.ai-agent-cli stay full: their type-aware no-floating-promises rule
-  # can flag a caller whose own content is unchanged.
+  # react, backend.ai-ui and backend.ai-review-overlay: every rule is
+  # per-file, so linting only the files this branch changed is as exact as
+  # `lint:ci`'s content cache — and the cache does not exist in a fresh
+  # worktree. A lint-config or dependency change invalidates every file, hence
+  # the full run. backend.ai-client and backend.ai-agent-cli stay full: their
+  # type-aware no-floating-promises rule can flag a caller whose own content
+  # is unchanged.
   if ! changed_since_main; then
     note "no merge-base with main — full lint"
     pnpm -r --stream lint:ci
@@ -165,6 +166,7 @@ check_lint() {
   local rc=0
   lint_changed react 'react/(src|vite-plugins)/' || rc=1
   lint_changed packages/backend.ai-ui 'packages/backend\.ai-ui/((src|\.storybook|test)/|vitest\.visual\.config\.)' || rc=1
+  lint_changed packages/backend.ai-review-overlay 'packages/backend\.ai-review-overlay/' || rc=1
   pnpm -r --stream --filter backend.ai-client --filter backend.ai-agent-cli lint:ci || rc=1
   return $rc
 }
@@ -188,10 +190,10 @@ check_format() {
   fi
   local files
   files=$(printf '%s\n' "$CHANGED_FILES" \
-    | grep -E '^(react/(src|vite-plugins)|packages/backend\.ai-ui/src|e2e)/.*\.(js|jsx|mjs|cjs|ts|tsx|json|css|scss|md)$|^resources/i18n/[^/]+\.json$' \
+    | grep -E '^(react/(src|vite-plugins)|packages/backend\.ai-ui/src|packages/backend\.ai-review-overlay|e2e)/.*\.(js|jsx|mjs|cjs|ts|tsx|json|css|scss|md)$|^resources/i18n/[^/]+\.json$' \
     | grep -vE '/__generated__/|^react/src/astryx-theme/built/')
   if [ -z "$files" ]; then
-    note "no changed files under react/, packages/backend.ai-ui/, e2e/, resources/i18n/"
+    note "no changed files under react/, packages/backend.ai-ui/, packages/backend.ai-review-overlay/, e2e/, resources/i18n/"
     return $rc
   fi
   note "$(printf '%s\n' "$files" | wc -l | tr -d ' ') changed file(s) checked with prettier"
@@ -254,45 +256,24 @@ check_stylex_injection() {
   # without `cssInjectionTarget` (react/vite.config.ts) it picks whichever
   # stylesheet rollup emitted first — possibly a lazy route's. Nothing warns
   # when the predicate stops matching, so: (1) the config must declare it;
-  # (2) when a production build is present, the sentinel rule authored in
-  # react/src/pages/AstryxStylexProbePage/AstryxStylexProbePage.tsx must land in the entry
-  # stylesheet only. Keep STYLEX_SENTINEL in sync with that `sentinel` style.
-  local STYLEX_SENTINEL='z-index: ?2147480001'
+  # (2) when a production build is present, scripts/check-stylex-sheet.sh
+  # (also run by bundle-size.yml) checks where the output landed (ADR 0048).
   local config=react/vite.config.ts
 
   if ! grep -q 'cssInjectionTarget' "$config"; then
     echo "cssInjectionTarget is missing from $config."
     echo "Without it the StyleX plugin appends authored CSS to an arbitrary"
-    echo "code-split stylesheet. Restore the predicate pinning it to"
-    echo "assets/index-*.css."
+    echo "code-split stylesheet. Restore the predicate pinning it to the"
+    echo "stylesheet index.html links."
     return 1
   fi
 
-  local assets=react/build/assets
-  if [ ! -d "$assets" ]; then
+  if [ ! -d react/build/assets ]; then
     note "no production build present — config gate only; run" \
       "\`pnpm run build:react-only\` for the full sentinel check"
     return 0
   fi
-
-  local entry_hits other_hits
-  entry_hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/index-*.css 2>/dev/null || true)
-  other_hits=$(grep -lE "$STYLEX_SENTINEL" "$assets"/*.css 2>/dev/null \
-    | grep -v '/index-' || true)
-
-  if [ -z "$entry_hits" ]; then
-    echo "StyleX sentinel not found in the entry stylesheet ($assets/index-*.css)."
-    echo "cssInjectionTarget no longer matches the entry CSS asset — authored"
-    echo "xstyle/StyleX output is landing somewhere else (or nowhere)."
-    [ -n "$other_hits" ] && echo "Found instead in: $other_hits"
-    return 1
-  fi
-  if [ -n "$other_hits" ]; then
-    echo "StyleX sentinel leaked into non-entry stylesheets: $other_hits"
-    return 1
-  fi
-  echo "sentinel found in: $entry_hits"
-  return 0
+  scripts/check-stylex-sheet.sh react/build
 }
 
 check_astryx_theme_built() {
@@ -387,9 +368,10 @@ start_lane gate "TypeScript" bin react tsc --noEmit --incremental
 # so each gets its own lane.
 start_lane gate "TypeScript (backend.ai-ui)" bin packages/backend.ai-ui tsc --noEmit --incremental
 start_lane gate "TypeScript (agent-cli)" bin packages/backend.ai-agent-cli tsc --noEmit
+start_lane gate "TypeScript (review-overlay)" bin packages/backend.ai-review-overlay tsc --noEmit
 # The review overlay client is vendored by the Chrome extension (ADR 0008).
 start_lane gate "TypeScript (review overlay host seam)" \
-  bin . tsc --noEmit -p react/vite-plugins/review-overlay/tsconfig.host.json
+  bin packages/backend.ai-review-overlay tsc --noEmit -p tsconfig.host.json
 start_lane gate "Vite warmup paths" check_warmup_paths
 start_lane gate "StyleX cssInjectionTarget" check_stylex_injection
 start_lane gate "Astryx theme build" check_astryx_theme_built
@@ -428,6 +410,7 @@ if [ -n "${VERIFY_TESTS:-}" ]; then
   start_lane gate "Vitest (react)" vitest_lane react
   start_lane gate "Vitest (backend.ai-ui)" vitest_lane packages/backend.ai-ui
   start_lane gate "Vitest (agent-cli)" vitest_lane packages/backend.ai-agent-cli
+  start_lane gate "Vitest (review-overlay)" vitest_lane packages/backend.ai-review-overlay
   start_lane gate "Vitest (root)" vitest_lane .
 fi
 

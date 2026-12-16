@@ -35,8 +35,8 @@ interface UseAccessibleProjectsOptions {
  *
  * URL project validation (`useUrlProjectValidity`) and the header's
  * unselected-state check consume this hook instead of the login-time
- * `baiClient.groups` list, which only contains GENERAL-type projects and
- * therefore disagreed with the selector for model-store projects.
+ * `baiClient.groups` list, which holds only the starting project (never the
+ * model store) and therefore disagreed with the selector.
  *
  * RBAC role assignments are deliberately NOT consulted (decision on
  * FR-3388): whatever the selector offers is considered enterable.

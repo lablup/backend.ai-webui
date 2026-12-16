@@ -11,6 +11,7 @@ import {
   getSortableColumnHeader,
   loginAsAdmin,
 } from '../../../utils/test-util';
+import { waitForAccountSettingsWrite } from '../../../utils/user-settings-util';
 import { test, expect, type Page } from '@playwright/test';
 
 async function setColumnVisible(
@@ -24,6 +25,20 @@ async function setColumnVisible(
   await settings.getByRole('checkbox', { name: column }).setChecked(visible);
   await settings.getByRole('button', { name: 'Apply' }).click();
   await expect(settings).toBeHidden({ timeout: 30000 });
+}
+
+const MODEL_CARD_COLUMNS_SETTING = 'table_column_overrides.AdminModelCard';
+
+// Puts the shared account back on the default-hidden column; a saved width may
+// remain, so only `hidden: false` counts as shown. The write is debounced.
+async function restoreModifiedAtDefault(page: Page): Promise<void> {
+  const restored = waitForAccountSettingsWrite(page, (settings) => {
+    const overrides = settings[MODEL_CARD_COLUMNS_SETTING] as
+      Record<string, { hidden?: boolean } | undefined> | undefined;
+    return overrides?.updatedAt?.hidden !== false;
+  });
+  await setColumnVisible(page, 'Modified At', false);
+  await restored;
 }
 
 test.describe(
@@ -51,12 +66,21 @@ test.describe(
         name: cardName,
         createNewFolderName: folderName,
       });
+      // A run killed after showing 'Modified At' leaves it shown on the shared account.
+      await expect(
+        page.getByRole('button', { name: 'Table Settings' }),
+      ).toBeVisible({ timeout: 30000 });
+      if ((await getSortableColumnHeader(page, 'Modified At').count()) > 0) {
+        await restoreModifiedAtDefault(page);
+      }
     });
 
     test.afterEach(async ({ page }) => {
       const adminModelCardPage = new AdminModelCardPage(page);
       try {
-        await setColumnVisible(page, 'Modified At', false);
+        if ((await getSortableColumnHeader(page, 'Modified At').count()) > 0) {
+          await restoreModifiedAtDefault(page);
+        }
       } catch {
         // The column may already be hidden, or the test never got that far.
       }
@@ -103,8 +127,7 @@ test.describe(
 
       // Updated At is hidden until enabled from Table Settings.
       await expect(getSortableColumnHeader(page, 'Modified At')).toHaveCount(0);
-      // TODO(e2e): table columns are an account setting (ADR 0035), kept on the shared
-      // e2e account: restore 'Modified At' to hidden at the end, or the next run starts with it shown.
+      // Table columns are an account setting (ADR 0035); afterEach restores the default.
       await setColumnVisible(page, 'Modified At', true);
       const modifiedAtHeader = getSortableColumnHeader(page, 'Modified At');
       await expect(modifiedAtHeader).toBeVisible();

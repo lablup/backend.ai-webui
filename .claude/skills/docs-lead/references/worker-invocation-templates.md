@@ -72,9 +72,9 @@ Sample creds (read from e2e/envs/.env.playwright): use admin or user as the
 target screenshot's audience requires.
 
 Capture:
-- images/<filename>.png — <one-line description, navigation path, UI state to
+- images/<filename>.webp — <one-line description, navigation path, UI state to
   prepare>
-- images/<filename2>.png — ...
+- images/<filename2>.webp — ...
 
 Capture in all 4 language UI locales (en, ko, ja, th) using window.switchLanguage
 per SCREENSHOT-GUIDELINES.md. Use 2× zoom. Crop to the relevant element via

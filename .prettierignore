@@ -15,3 +15,5 @@ react/src/astryx-theme/built/backendai-default-built.css.d.ts
 # scripts/verify.sh byte-compares it against a fresh build, so prettier must
 # not reformat it.
 react/src/generated/searchIndex.json
+# Review overlay test fixtures, read byte for byte by the tests.
+packages/backend.ai-review-overlay/testdata/

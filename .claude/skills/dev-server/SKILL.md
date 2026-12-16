@@ -133,7 +133,7 @@ This skill auto-derives the value from the current branch's PR description so de
    ```
    Skip silently when the branch has no PR.
 3. **The team dev catalog** — when neither names an endpoint, pick a server with the `fw:webui-connection-info` skill (live, manager version and `config.toml` switches that fit what the PR changes) and read its endpoint from `pnpm run dev-env list --json` (it never prints a password). Say which server you picked and why.
-4. **None of the above** (no catalog reachable, nothing fits) — omit the env var. Do **not** invent a default endpoint.
+4. **None of the above** (no catalog reachable, nothing fits) — omit the env var. Do **not** invent a default endpoint. When `dev-env` exits saying the board needs a catalog token or rejected one, the catalog is unreachable for this run: pass that message to the user (it names where the token goes, `LABLUP_PR_BOARD_TOKEN` or `~/.config/lablup-pr-board/token`, and where to get one); never set or print a token yourself.
 
 **Conversion rules** (apply to the candidate string before passing as `VITE_DEFAULT_API_ENDPOINT`):
 

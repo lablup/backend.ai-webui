@@ -40,6 +40,11 @@ describe('card detail links', () => {
     expect(hrefOf('pendingSessions', 'projectAdmin')).toBeNull();
   });
 
+  it('opens the user console data page from the project admin folders card', () => {
+    expect(hrefOf('projectFolders', 'projectAdmin')).toBe('/project/p/data');
+    expect(hrefOf('projectFolders', 'admin')).toBe('/admin/data');
+  });
+
   it('leaves cards without a list page without a link', () => {
     [
       'failuresByEntityType',

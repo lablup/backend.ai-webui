@@ -9,7 +9,7 @@ import {
   resolveMenuKeyScopeFeature,
 } from '../helper/pathBuilder';
 import { useCurrentUserRole } from './backendai';
-import { useDiagnosticsBadgeSeverity } from './useAutoDiagnostics';
+import { useDiagnosticsBadgeSeverity } from './diagnosticsBadgeSeverity';
 import { useBAISettingUserState } from './useBAISetting';
 import {
   useEffectiveAdminRole,
@@ -52,7 +52,11 @@ export type MenuGroupName =
   | 'mlops';
 
 export type AdminMenuGroupName =
-  'none' | 'admin-operations' | 'admin-infrastructure' | 'admin-system';
+  | 'none'
+  | 'admin-playground'
+  | 'admin-operations'
+  | 'admin-infrastructure'
+  | 'admin-system';
 
 /**
  * Single source of truth for all valid menu keys.
@@ -83,6 +87,7 @@ export const VALID_MENU_KEYS = [
   'reservoir',
   'admin-deployments',
   'admin-dashboard',
+  'admin-chat',
   'admin-data',
   'project-admin-users',
   'project-admin-deployments',
@@ -112,6 +117,7 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
   'admin-deployments',
   'admin-serving', // legacy redirect path; treat as admin so goBackPath is not polluted
   'admin-dashboard',
+  'admin-chat',
   'admin-data',
   'project-admin-users',
   'project-admin-deployments',
@@ -128,11 +134,12 @@ const ALL_ADMIN_PAGE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 // Admin-category page keys reachable by a project admin (3-tier admin gating).
-// Project admins see the dashboard, Sessions, Deployments and Members within
+// Project admins see the dashboard, Chat, Sessions, Deployments and Members within
 // the admin category; the project's folders are on its Data page. Other admin
 // pages remain visible only to superadmins.
 const PROJECT_ADMIN_PAGE_KEYS = [
   'admin-dashboard',
+  'admin-chat',
   'project-admin-users',
   'project-admin-deployments',
   'project-admin-session',
@@ -145,6 +152,7 @@ export const PROJECT_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set(
 // Project-admin keys a superadmin also sees, at the route `resolveMenuKeyScopeFeature` picks.
 const SUPERADMIN_SHARED_PAGE_KEY_SET: ReadonlySet<string> = new Set([
   'admin-dashboard',
+  'admin-chat',
 ]);
 
 // Legacy flat path for a menu key (the pre-scope-aware URL, e.g. `/session`,
@@ -163,7 +171,7 @@ const getLegacyFlatPath = (key: MenuKeys): string => {
 // Convert a menu key to its scope-aware URL path (`session` ->
 // `/project/<name>/session`, `project-admin-users` ->
 // `/project/<name>/admin/users`, `admin-session` -> `/admin/session`). `adminRole` picks the route of a key
-// that has one per role (`admin-dashboard`). Without a project name a
+// that has one per role (`admin-dashboard`, `admin-chat`). Without a project name a
 // project-scoped key falls back to its legacy flat path, which the redirect
 // shims resolve, instead of a broken `/project//...` URL.
 export const getPathFromMenuKey = (
@@ -344,6 +352,8 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     // Superadmins and the current project's admins only; not domain admins.
     (isSuperAdmin || isCurrentProjectAdmin) &&
       createAdminMenuItem('admin-dashboard', 'none'),
+    // Under Playground, as the user menu places Chat.
+    createAdminMenuItem('admin-chat', 'admin-playground'),
     // --- Operations group ---
     createAdminMenuItem('credential', 'admin-operations'),
     createAdminMenuItem('project-admin-users', 'admin-operations'),
@@ -492,6 +502,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     [key in AdminMenuGroupName]: string;
   } = {
     none: '',
+    'admin-playground': t('webui.menu.groupName.Playground'),
     'admin-operations': t('webui.menu.groupName.superadmin.Operations'),
     'admin-infrastructure': t('webui.menu.groupName.superadmin.Infrastructure'),
     'admin-system': t('webui.menu.groupName.superadmin.System'),
@@ -581,6 +592,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     undefined,
     'none',
     'admin-operations',
+    'admin-playground',
     'admin-infrastructure',
     'admin-system',
   ];

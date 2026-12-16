@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9c5ac1a5aea090438cbb35eafaa8f06e>>
+ * @generated SignedSource<<21370f21b7c6a0ba6e7ad1b9440fc66e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -145,16 +145,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "42fda83f2f3af22f25f40692e1febd41",
+    "cacheID": "a6590ce7d46528dfa96c01fad70666d5",
     "id": null,
     "metadata": {},
     "name": "BAIDirectoryPickerModalQuery",
     "operationKind": "query",
-    "text": "query BAIDirectoryPickerModalQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    id\n    host\n    metadata {\n      name\n    }\n    permissions @since(version: \"26.9.0rc1\")\n  }\n  myStorageHostPermissions {\n    items {\n      host\n      permissions\n    }\n  }\n}\n"
+    "text": "query BAIDirectoryPickerModalQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    id\n    host\n    metadata {\n      name\n    }\n    permissions\n  }\n  myStorageHostPermissions {\n    items {\n      host\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0ae80bf60652036ffcbab2ab0e982aad";
+(node as any).hash = "7bcd7cc684ab59ac7235469ddebda379";
 
 export default node;

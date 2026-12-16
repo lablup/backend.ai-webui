@@ -4,7 +4,10 @@
  */
 import type { SessionLauncherWebMCPToolFoldersQuery } from '../../../__generated__/SessionLauncherWebMCPToolFoldersQuery.graphql';
 import { generateUUID } from '../../../helper/uuid';
-import { AGENT_PREFILL_PARAM } from '../../../helper/webmcpConstants';
+import {
+  AGENT_PREFILL_PARAM,
+  WEBUI_URL_SOFT_LIMIT,
+} from '../../../helper/webmcpConstants';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
@@ -20,8 +23,8 @@ import {
   type ResolvedEnvironment,
 } from '../helper/webmcpSessionPrefill';
 import {
-  isAutoMountFolderName,
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   mountableVFolderScope,
   useWebMCPTool,
   webMCPError,
@@ -49,8 +52,7 @@ export const PREPARE_SESSION_PARTLY_FILLED =
 export const PREPARE_SESSION_LINK_TOO_LONG =
   'webui_url is long enough that a server may refuse it (see warnings). Shorten startupCommand or mount fewer folders and call again, or tell the user the link may fail to open. Nothing has been started.';
 
-// Below the 8 KB request line of default aiohttp and nginx; not measured on a deployment.
-export const WEBUI_URL_SOFT_LIMIT = 6000;
+export { WEBUI_URL_SOFT_LIMIT };
 
 export interface PrepareSessionToolDeps {
   /** Looks the requested names up among the folders this user can mount here. */
@@ -204,6 +206,7 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
   const relayEnvironment = useRelayEnvironment();
 
   const findFolders: PrepareSessionToolDeps['findFolders'] = async (names) => {
+    const scope = mountableVFolderScope(baiClient.user_uuid, project.id);
     const result = await fetchQuery<SessionLauncherWebMCPToolFoldersQuery>(
       relayEnvironment,
       graphql`
@@ -222,9 +225,7 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
             edges {
               node {
                 entityId
-                accessControl {
-                  permission
-                }
+                mountPermission
                 metadata {
                   name
                 }
@@ -234,10 +235,11 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
         }
       `,
       {
-        scope: mountableVFolderScope(baiClient.user_uuid, project.id),
+        scope,
         filter: {
           AND: [
             mountableVFolderFilter(mountableHosts),
+            notAutoMountedVFolderFilter(scope),
             {
               status: { equals: 'READY' },
               OR: names.map((name) => ({ name: { equals: name } })),
@@ -253,11 +255,9 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
     return {
       // One name can match several rows, so a full page can hide a second match.
       truncated: edges.length >= FOLDER_LOOKUP_LIMIT,
-      // Dotfile folders mount on their own, and NONE cannot be mounted.
       folders: _.compact(
         _.map(edges, ({ node }) =>
-          isAutoMountFolderName(node.metadata.name) ||
-          node.accessControl.permission === 'NONE'
+          !node.mountPermission || node.mountPermission === 'NONE'
             ? null
             : { vfolderId: node.entityId, name: node.metadata.name },
         ),

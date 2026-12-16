@@ -122,6 +122,8 @@ type SessionLauncherFormData = Omit<
 export interface SessionResources {
   group_name?: string;
   domain?: string;
+  /** Sent instead of `group_name` / `domain`. */
+  project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';
   cluster_size: number;
@@ -1061,6 +1063,7 @@ const SessionLauncherPageContent: React.FC<{
                 >
                   <ErrorBoundary
                     fallbackRender={() => {
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                       return null;
                     }}
                   >
@@ -1489,7 +1492,10 @@ const SessionLauncherPageContent: React.FC<{
         open={isOpenTemplateModal}
       />
       {currentStep === steps.length - 1 ? (
-        <ErrorBoundary fallback={null}>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <SessionLauncherValidationTour
             open={validationTourOpen}
             onClose={() => {

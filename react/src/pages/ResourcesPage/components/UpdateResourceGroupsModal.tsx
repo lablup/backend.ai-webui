@@ -3,35 +3,39 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../../app-shim';
-import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import {
   proxiesServingGroups,
-  useSFTPProxyResourceGroupsQuery,
+  type SFTPProxyMapState,
   useSFTPResourceGroups,
 } from '../../../hooks/useSFTPResourceGroups';
+import {
+  SFTPStorageProxyMapErrorField,
+  SFTPStorageProxySelectField,
+} from './SFTPStorageProxyFields';
 import { Code } from '@lablup/ui-common/Code';
 import {
-  BAISkeleton,
   BAIFlex,
   BAIListAlert,
   BAIModal,
   BAIModalProps,
-  BAIStorageProxySelect,
   useBAILogger,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useDeferredValue, useState } from 'react';
+import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 interface UpdateResourceGroupsModalProps extends BAIModalProps {
   /** Resource group names pre-selected on the caller's list. */
   resourceGroupNames: string[];
+  /** The list's read of the SFTP proxy map; never fetched here. */
+  sftpProxyMap: SFTPProxyMapState;
   onRequestClose: (success: boolean) => void;
 }
 
 const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
   resourceGroupNames,
+  sftpProxyMap,
   onRequestClose,
   open,
   ...baiModalProps
@@ -44,19 +48,20 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
   const { applyGroupProxyDelta } = useSFTPResourceGroups();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Read the proxy -> resource-groups map without suspending: gate it on a
-  // deferred `open` so enabling the query runs in a transition, and surface the
-  // fetch through the modal's own loading skeleton (below) instead of a Suspense
-  // fallback. The modal body — and thus the form's `initialValues` — only mounts
-  // once the map resolves, so the prefill is always computed from real data.
-  const deferredOpen = useDeferredValue(open);
-  const { data: proxyResourceGroups, isFetching } =
-    useSFTPProxyResourceGroupsQuery({ enabled: !!deferredOpen });
+  // Frozen once usable: the prefill and the submit delta read the same map, so
+  // a refetch while the modal is open cannot turn into a removal.
+  const isMapUsable = sftpProxyMap.data !== undefined && !sftpProxyMap.isError;
+  const [frozenMap, setFrozenMap] = useState(
+    isMapUsable ? sftpProxyMap.data : undefined,
+  );
+  if (frozenMap === undefined && isMapUsable) {
+    setFrozenMap(sftpProxyMap.data);
+  }
 
   // Proxies currently serving any of the selected groups: the field prefill and
   // the baseline for the submit delta.
   const currentProxies = proxiesServingGroups(
-    proxyResourceGroups,
+    frozenMap ?? sftpProxyMap.data,
     resourceGroupNames,
   );
 
@@ -89,19 +94,19 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
     return form
       .validateFields()
       .then((values) => {
-        const target: string[] = values.proxies ?? [];
-        // Bulk intent: every selected group must end up on every chosen proxy.
-        // `currentProxies` is a union (a proxy shows as selected when it serves
-        // ANY one of the groups), so it can't drive the delta — a proxy that
-        // already serves one selected group would be skipped, leaving the other
-        // groups unassigned. Compute additions from the full per-proxy map: a
-        // chosen proxy needs a write if it is missing at least one selected
-        // group. Removals stay union-based: proxies deselected here drop the
-        // selected groups.
+        const target: string[] | undefined = values.proxies;
+        // Unregistered (the proxy options failed to load) must not mean
+        // "deselect all".
+        if (frozenMap === undefined || target === undefined) {
+          message.warning(t('storageProxy.SFTPStorageProxiesNotSaved'));
+          return;
+        }
+        // `currentProxies` is a union over the groups, so a proxy serving one
+        // selected group would skip the rest: additions come from the per-proxy
+        // map. Proxies deselected here drop every selected group.
         const added = target.filter(
           (proxy) =>
-            _.difference(resourceGroupNames, proxyResourceGroups?.[proxy] ?? [])
-              .length > 0,
+            _.difference(resourceGroupNames, frozenMap[proxy] ?? []).length > 0,
         );
         const removed = _.difference(currentProxies, target);
 
@@ -143,7 +148,8 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
       onOk={handleOk}
       onCancel={() => onRequestClose(false)}
       confirmLoading={isSubmitting}
-      loading={proxyResourceGroups === undefined || isFetching}
+      loading={frozenMap === undefined && !sftpProxyMap.isError}
+      okButtonProps={{ disabled: frozenMap === undefined }}
       {...baiModalProps}
     >
       <BAIFlex direction="column" align="stretch" gap="md">
@@ -162,20 +168,18 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
           layout="vertical"
           preserve={false}
           requiredMark="optional"
-          initialValues={{ proxies: currentProxies }}
         >
-          {/* The proxy options come from a Relay query that suspends, so wrap
-              the whole Form.Item (not the select — that would break Form's
-              value/onChange binding) in its own Suspense boundary. */}
-          <Suspense fallback={<BAISkeleton variant="input" />}>
-            <BAIFormItem
+          {frozenMap !== undefined ? (
+            <SFTPStorageProxySelectField
               name="proxies"
-              label={t('storageProxy.SFTPStorageProxies')}
-              tooltip={t('storageProxy.SFTPStorageProxiesDescription')}
-            >
-              <BAIStorageProxySelect mode="multiple" allowClear />
-            </BAIFormItem>
-          </Suspense>
+              initialValue={currentProxies}
+            />
+          ) : (
+            <SFTPStorageProxyMapErrorField
+              proxies={currentProxies}
+              onRefresh={sftpProxyMap.refetch}
+            />
+          )}
         </Form>
       </BAIFlex>
     </BAIModal>

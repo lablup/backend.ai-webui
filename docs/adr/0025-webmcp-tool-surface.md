@@ -1,5 +1,7 @@
 # 0025 — WebMCP tool surface
 
+> Sections 1 and 2 are extended by [ADR 0041](0041-webui-assistant-calls-page-webmcp-tools.md): tools also register with the page registry the WebUI Assistant reads, and the active check is true when either target exists.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -65,25 +67,25 @@ flowchart LR
 
 ### 3. Names follow the `bai_` prefix and fixed shapes
 
-| Shape | What it does | Example |
-|---|---|---|
+| Shape                     | What it does                                                         | Example                    |
+| ------------------------- | -------------------------------------------------------------------- | -------------------------- |
 | `bai_list_visible_<noun>` | Returns the page rows drawn on screen now, in the current sort order | `bai_list_visible_session` |
-| `bai_get_current_<noun>` | Returns the one open or selected item, or `null` when there is none | `bai_get_current_vfolder` |
-| `bai_get_<noun>_filter` | Returns the filter, sort, and page state the page keeps in the URL | `bai_get_session_filter` |
-| `bai_prepare_<noun>` | Opens a create or edit form and fills in values. It does not submit | `bai_prepare_session` |
+| `bai_get_current_<noun>`  | Returns the one open or selected item, or `null` when there is none  | `bai_get_current_vfolder`  |
+| `bai_get_<noun>_filter`   | Returns the filter, sort, and page state the page keeps in the URL   | `bai_get_session_filter`   |
+| `bai_prepare_<noun>`      | Opens a create or edit form and fills in values. It does not submit  | `bai_prepare_session`      |
 
 - **Noun**: `<noun>` is a singular snake_case word, and uses the resource name of the schema (`session`, `vfolder`, `deployment`, `model_card`).
-- **App shell tools**: A tool that belongs to no specific page is named with a short verb phrase. FR-4073 puts `bai_whoami`, `bai_get_current_page`, and `bai_navigate` in the app shell.
+- **App shell tools**: A tool that belongs to no specific page is named with a short verb phrase. FR-4073 puts `bai_whoami`, `bai_get_current_page`, and `bai_navigate` in the app shell, and #11476 adds `bai_list_images`: the images the current project reaches for a session, read through `scopedImagesV2` (scope: the current domain, the current project and public registries, ORed as the other image pickers do; alive images; private images and other users' session-committed images left out, as the launcher does) only when the tool is called, each in the `registry/namespace:tag@architecture` form `bai_prepare_session` takes, with the apps it opens (`ai.backend.service-ports`), tag versions, supported accelerators and resource limits. ImageV2 has no installed-on-an-agent field (#10300), so unlike the launcher's selector the list also holds images no agent has pulled yet.
 - **Pending**: While a page is still loading a new page or filter, the rows on screen belong to the previous result. During that time the results of `bai_list_visible_<noun>`, `bai_get_<noun>_filter`, and `bai_get_current_<noun>` carry `pending: true`, and the agent calls again. The value a page passes is not enough on its own: after a same-page `bai_navigate` the router's search can move first while the page's URL state, and so `useDeferredValue`, still holds the old view. `usePageReadTools` therefore also sets `pending` when `window.location.search` differs from the search the rows were rendered for, or when a param the URL names differs from the view state the page rendered (`viewLagsUrl`). The Users and Credentials pages also report `pending` while they refresh the same view, so `pending` means "call again", not "the view changed".
 - **Unique names**: A tool author chooses where to register a tool so that two components never mount tools with the same name at the same time. When the browser rejects a duplicate name, `useWebMCPTool` only logs a warning with `useBAILogger`. A tool name does not include a project or a tab to avoid duplicates.
 
 ### 4. Tools only read, navigate, and fill forms
 
-| Allowed | Forbidden |
-|---|---|
-| Read the data and URL state the component has already drawn on screen | Submit a create, edit, or confirm action |
-| Navigate to another page or item in the app | Call a destructive action such as delete, purge, terminate, or revoke |
-| Open a form or modal and fill in values | Allow either of the above on the condition of a confirmation dialog inside the page |
+| Allowed                                                               | Forbidden                                                                           |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Read the data and URL state the component has already drawn on screen | Submit a create, edit, or confirm action                                            |
+| Navigate to another page or item in the app                           | Call a destructive action such as delete, purge, terminate, or revoke               |
+| Open a form or modal and fill in values                               | Allow either of the above on the condition of a confirmation dialog inside the page |
 
 - **Enforced by the tool list**: WebUI keeps this rule by not building any `execute` that calls a submit or a delete. Even if an agent can press an approve button in the UI, calling a tool does not cause that action.
 - **Prepare description**: The `description` of a `bai_prepare_<noun>` tool states that the tool does not submit the form and that a person submits it.
@@ -94,20 +96,21 @@ flowchart LR
 - **Secrets stay out of the link**: `webui_url` carries form values in plain text and passes through chat and browser history. So the description of an input that takes text a person writes (such as `startupCommand`) says not to put secrets in it, and the user adds secrets in the launcher's environment variables themselves. The launcher already syncs a form a person types into the URL the same way, so the warning is about the link travelling through chat, not about a new place the value is stored.
 - **Next step**: `nextStep` says what to do with the result. When `rejected` is not empty it says to fix the fields and call again, or to tell the user what was not applied, and it does not say to hand over the link. When `rejected` names the image, the form already holds another image the launcher chose, and the text says so.
 - **No extra data**: A tool returns only the data that the component that registered it draws on screen. A tool does not fetch fields that permissions keep off the screen.
+- **Catalog lookups**: The one exception is a read-only lookup of a catalog the user can already pick from somewhere in the WebUI, fetched when the tool is called and not drawn by the tool's component. `bai_list_images` lists the session launcher's image choices this way, so an agent need not guess an image name. Such a lookup reads the same set of choices the screen offers (through the newest query for it, so the set may differ where that query has no matching filter), returns no field that screen keeps from the user, and never covers data that may be sensitive (other users, credentials, secrets, quotas); those, and every mutation, stay under the rules above.
 - **No login by URL**: `bai_navigate` refuses a path that carries an `sToken` or `stoken` parameter (`path_not_allowed`), because arriving with that parameter starts a login.
 
 ### 5. Tools check their own input
 
 `validateWebMCPInput(schema, input)` handles only flat object schemas. The `WebMCPInputSchema` type allows only this subset, so nested objects, arrays, and `oneOf` do not compile.
 
-| Keyword | Check |
-|---|---|
-| `type` | `string`, `integer`, `number` (a finite number), `boolean` |
-| `enum` | For `string` and number properties, whether the value is in the list |
-| `required` | Whether each listed key is not `undefined` |
-| `minimum`, `maximum` | The range of a number |
-| `minLength`, `maxLength` | The length of a string |
-| `additionalProperties: false` | Whether no undeclared key is present |
+| Keyword                       | Check                                                                |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `type`                        | `string`, `integer`, `number` (a finite number), `boolean`           |
+| `enum`                        | For `string` and number properties, whether the value is in the list |
+| `required`                    | Whether each listed key is not `undefined`                           |
+| `minimum`, `maximum`          | The range of a number                                                |
+| `minLength`, `maxLength`      | The length of a string                                               |
+| `additionalProperties: false` | Whether no undeclared key is present                                 |
 
 - **Input forms**: A string input is parsed as JSON first. `undefined`, `null`, and an input whose parse result is `null` are treated as `{}`.
 - **Always on**: `useWebMCPTool` always runs the check before calling `execute`. A rule across several properties (for example, only one of two) is checked by the tool's `execute` itself.
@@ -115,13 +118,13 @@ flowchart LR
 
 ### 6. Failures return a structured error
 
-| `code` | Who returns it | When |
-|---|---|---|
-| `invalid_input` | `useWebMCPTool` | `validateWebMCPInput` rejected the input. `issues: [{ path, message }]` is attached |
-| `execution_failed` | `useWebMCPTool` | The input check or `execute` threw, the return value cannot be converted to JSON, or the conversion result is `undefined`. `message` holds the first string among `message`, `msg`, and `title` of the exception or of the plain object the client and Relay throw, and holds a fixed text when none of the three exists |
-| `tool_unavailable` | `useWebMCPTool` | A call arrived after registration ended: the component switched to passing a `null` tool, unmounted, or the gate turned off |
-| `page_forbidden`·`page_not_found`·`page_error` | `bai_navigate` | A route error screen appeared instead of the page. The kind (`forbidden`, `not_found`, `error`) comes from what `RouteErrorContent` records in `routeErrorScreenAtom`, and `bai_get_current_page` returns the same value as `errorScreen`. While that screen is up, the tab title is the screen's title, not the page name |
-| Any other snake_case string | The tool's `execute` | The tool rejected the call by its own rule. The tool builds it with `webMCPError(code, message)` |
+| `code`                                         | Who returns it       | When                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_input`                                | `useWebMCPTool`      | `validateWebMCPInput` rejected the input. `issues: [{ path, message }]` is attached                                                                                                                                                                                                                                        |
+| `execution_failed`                             | `useWebMCPTool`      | The input check or `execute` threw, the return value cannot be converted to JSON, or the conversion result is `undefined`. `message` holds the first string among `message`, `msg`, and `title` of the exception or of the plain object the client and Relay throw, and holds a fixed text when none of the three exists   |
+| `tool_unavailable`                             | `useWebMCPTool`      | A call arrived after registration ended: the component switched to passing a `null` tool, unmounted, or the gate turned off                                                                                                                                                                                                |
+| `page_forbidden`·`page_not_found`·`page_error` | `bai_navigate`       | A route error screen appeared instead of the page. The kind (`forbidden`, `not_found`, `error`) comes from what `RouteErrorContent` records in `routeErrorScreenAtom`, and `bai_get_current_page` returns the same value as `errorScreen`. While that screen is up, the tab title is the screen's title, not the page name |
+| Any other snake_case string                    | The tool's `execute` | The tool rejected the call by its own rule. The tool builds it with `webMCPError(code, message)`                                                                                                                                                                                                                           |
 
 - **Shape**: Every error is `{ error: { code, message, issues? } }` (`WebMCPErrorResult`).
 - **Success shape**: A successful call returns one JSON object with camelCase keys.
@@ -129,11 +132,11 @@ flowchart LR
 
 ### 7. Annotations only under fixed conditions
 
-| Annotation | Tools that carry it |
-|---|---|
-| `readOnlyHint: true` | Tools that only read. Navigation and form-filling tools do not carry it |
-| `untrustedContentHint: true` | Tools whose return value contains text a user wrote, such as a name, an email, a description, or a project name |
-| `consequentialHint` | Not used. Because of section 4 no tool produces an irreversible result, and the `WebMCPToolAnnotations` type does not include it |
+| Annotation                   | Tools that carry it                                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `readOnlyHint: true`         | Tools that only read. Navigation and form-filling tools do not carry it                                                          |
+| `untrustedContentHint: true` | Tools whose return value contains text a user wrote, such as a name, an email, a description, or a project name                  |
+| `consequentialHint`          | Not used. Because of section 4 no tool produces an irreversible result, and the `WebMCPToolAnnotations` type does not include it |
 
 - **Description is page content**: An agent also receives a tool's `description` as untrusted content sent by the page. A tool author does not put user-written data in a `description`.
 
@@ -170,11 +173,11 @@ flowchart LR
 
 ## Glossary
 
-| Term | Meaning |
-|---|---|
-| WebMCP | WebMCP is a W3C community group proposal in which a web page registers tools in JavaScript and an AI agent connected to the browser calls them. Its entry point is `document.modelContext`. |
-| tool | A tool is a registration unit made of `name`, `description`, `inputSchema`, and `execute`. An agent calls a tool by name with a JSON input and receives the return value of `execute` as JSON. |
-| polyfill | A polyfill is a library that imitates an API the browser lacks with the page's JavaScript and fills it in. FR-3764 filled in `document.modelContext` with `@mcp-b/global`. |
-| relay | A relay is a separate process plus an embed inside the page that connects an MCP client outside the page to the page's tools. FR-3764 used `@mcp-b/webmcp-local-relay`. |
-| origin trial | An origin trial is a Chrome program that opens an experimental feature to a specific site in advance through a token. |
-| AbortSignal | `AbortSignal` is a web-standard object that an `AbortController` creates. When the signal passed to `registerTool` is aborted, the browser removes that tool's registration. |
+| Term         | Meaning                                                                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WebMCP       | WebMCP is a W3C community group proposal in which a web page registers tools in JavaScript and an AI agent connected to the browser calls them. Its entry point is `document.modelContext`.    |
+| tool         | A tool is a registration unit made of `name`, `description`, `inputSchema`, and `execute`. An agent calls a tool by name with a JSON input and receives the return value of `execute` as JSON. |
+| polyfill     | A polyfill is a library that imitates an API the browser lacks with the page's JavaScript and fills it in. FR-3764 filled in `document.modelContext` with `@mcp-b/global`.                     |
+| relay        | A relay is a separate process plus an embed inside the page that connects an MCP client outside the page to the page's tools. FR-3764 used `@mcp-b/webmcp-local-relay`.                        |
+| origin trial | An origin trial is a Chrome program that opens an experimental feature to a specific site in advance through a token.                                                                          |
+| AbortSignal  | `AbortSignal` is a web-standard object that an `AbortController` creates. When the signal passed to `registerTool` is aborted, the browser removes that tool's registration.                   |

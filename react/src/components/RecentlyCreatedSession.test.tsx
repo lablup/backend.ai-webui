@@ -8,7 +8,7 @@
  */
 import RecentlyCreatedSession from './RecentlyCreatedSession';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { startTransition } from 'react';
 import {
   RouterProvider,
@@ -98,7 +98,7 @@ const renderPanel = () => {
   ]);
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
   return { router };

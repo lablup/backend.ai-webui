@@ -33,7 +33,6 @@ import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
 import SessionSchedulingHistoryModal from './SessionSchedulingHistoryModal';
 import SessionUsageMonitor from './SessionUsageMonitor';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
@@ -412,7 +411,7 @@ const SessionDetailContent: React.FC<{
               <SessionAccessKey sessionFrgmt={session} copyable />
             </MetadataListItem>
             <MetadataListItem label={t('session.Status')}>
-              <BAIFlex>
+              <BAIFlex gap="xs">
                 <SessionStatusBadge sessionFrgmt={session} />
                 {/* `.bai-action-accent` restores the legacy link tint on this
                     ghost button (see `backend.ai-ui/src/styles/actionAccent.css`). */}
@@ -428,20 +427,9 @@ const SessionDetailContent: React.FC<{
               </BAIFlex>
             </MetadataListItem>
             <MetadataListItem label={t('session.SessionType')}>
-              {/* QA-FINDINGS Q-36 — the `<dd>` a `MetadataListItem` renders is
-                  `display: block`, so a tag and an icon button dropped in as
-                  siblings are two inline-flex boxes sitting on the SAME TEXT
-                  BASELINE, not on a shared centre line. Their content boxes have
-                  different heights, so aligning their baselines puts their
-                  centres 4px apart. The Status row above already avoids this by
-                  wrapping its identical tag+IconButton pair in a `BAIFlex`
-                  (default `align: center`), which replaces baseline alignment
-                  with cross-axis centring; this row now does the same. Note this
-                  is NOT a migration regression — antd's
-                  `.ant-descriptions-item-content` was `display: table-cell` and
-                  laid the same pair out on the same baseline, so legacy was 4px
-                  off too. */}
-              <BAIFlex>
+              {/* The `<dd>` is `display: block`, so bare siblings align on the text
+                  baseline (centres 4px apart); `BAIFlex` centres them (QA-FINDINGS Q-36). */}
+              <BAIFlex gap="xs">
                 <BAISessionTypeToken sessionFrgmt={session} />
                 {/* QA-FINDINGS Q-37 — legacy `BAIButton type="link"`, so the
                     accent here is a straight parity restoration. */}
@@ -681,15 +669,9 @@ const SessionDetailContent: React.FC<{
             language="shell"
             content={session.startup_command || ''}
             title={t('session.StartupCommand')}
-            footer={
-              <Button
-                variant="primary"
-                label={t('button.Close')}
-                onClick={() => {
-                  toggleOpenCodeHighlighterModal();
-                }}
-              />
-            }
+            okText={t('button.Close')}
+            onOk={toggleOpenCodeHighlighterModal}
+            footer={(_originNode, { OkBtn }) => <OkBtn />}
             onCancel={toggleOpenCodeHighlighterModal}
           />
         </Suspense>

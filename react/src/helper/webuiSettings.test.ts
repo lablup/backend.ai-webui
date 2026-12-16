@@ -93,6 +93,8 @@ describe('applyWebUISettings', () => {
       autoLogout: true,
       pluginLogin: 'signup-cloud',
       pluginPage: ['test-plugin1', 'test-plugin2'],
+      manualUrl: 'https://intra.example.com/manual',
+      isManualUrlFixed: true,
     };
     expect(applyWebUISettings(state, doc, 'domain')).toEqual(state);
     const next = applyWebUISettings(state, doc, 'public');
@@ -103,6 +105,8 @@ describe('applyWebUISettings', () => {
     expect(next.autoLogout).toBe(true);
     expect(next.loginPlugin).toBe('signup-cloud');
     expect(next.pluginPages).toEqual(['test-plugin1', 'test-plugin2']);
+    expect(next.manualUrl).toBe('https://intra.example.com/manual');
+    expect(next.isManualUrlFixed).toBe(true);
   });
 
   it('keeps only the known SSO vendors', () => {
@@ -195,6 +199,23 @@ describe('isValidWebUISetting', () => {
         d.key,
         'number',
         'number',
+      ]);
+    }
+  });
+
+  it('accepts null only for a nullable setting', () => {
+    expect(isValidWebUISetting(byKey('manualUrl'), null)).toBe(true);
+    expect(isValidWebUISetting(byKey('manualUrl'), '')).toBe(true);
+    expect(isValidWebUISetting(byKey('manualUrl'), 1)).toBe(false);
+    expect(isValidWebUISetting(byKey('ssoRealmName'), null)).toBe(false);
+  });
+
+  it('marks every setting whose default is null as nullable', () => {
+    const defaults = getDefaultLoginConfig();
+    for (const d of WEBUI_SETTING_DEFINITIONS) {
+      expect([d.key, !!d.isNullable]).toEqual([
+        d.key,
+        defaults[d.field] === null,
       ]);
     }
   });

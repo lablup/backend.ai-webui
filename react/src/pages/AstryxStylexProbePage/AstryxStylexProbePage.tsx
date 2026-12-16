@@ -13,16 +13,14 @@
  *  - `stylex.props()` works on plain (non-Astryx) elements.
  *
  * The `sentinel` style carries a unique z-index literal that
- * scripts/verify.sh greps for in the built entry stylesheet to assert the
- * StyleX plugin's `cssInjectionTarget` still points at the entry CSS asset
- * (see check_stylex_injection there). Keep the value in sync with verify.sh.
+ * scripts/check-stylex-sheet.sh greps for in the built stylesheets to assert
+ * the StyleX plugin's `cssInjectionTarget` still points at the entry CSS asset.
+ * Keep the value in sync with STYLEX_SENTINEL there.
  *
  * Not a product surface — remove once real Astryx pages exist and carry
  * their own authored styles.
  */
-import AstryxAdminTheme from '../../astryx-theme/AstryxAdminTheme';
-import AstryxBrandTheme from '../../astryx-theme/AstryxBrandTheme';
-import AstryxSecondaryTheme from '../../astryx-theme/AstryxSecondaryTheme';
+import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import { Button as AstryxButton } from '@lablup/ui-common/Button';
 import { Card as AstryxCard } from '@lablup/ui-common/Card';
 import { VStack } from '@lablup/ui-common/Layout';
@@ -34,7 +32,7 @@ import { useState } from 'react';
 
 const styles = stylex.create({
   // cssInjectionTarget sentinel — value must match STYLEX_SENTINEL in
-  // scripts/verify.sh. Harmless on this stacking context (probe page only).
+  // scripts/check-stylex-sheet.sh. Harmless on this stacking context (probe page only).
   sentinel: {
     zIndex: 2147480001,
   },
@@ -97,8 +95,9 @@ const BrandThemeProbe: React.FC = () => {
   const [probeMode, setProbeMode] = useState<'light' | 'dark' | undefined>(
     undefined,
   );
+  const { brand, admin, secondary } = useWebUIThemes();
   return (
-    <AstryxBrandTheme mode={probeMode}>
+    <WebUIThemeProvider theme={brand} mode={probeMode}>
       <VStack gap={3}>
         <AstryxButton
           id="probe-mode-toggle"
@@ -116,7 +115,7 @@ const BrandThemeProbe: React.FC = () => {
         <div id="probe-brand-swatch" {...stylex.props(styles.accentSwatch)}>
           brand --color-accent (expect #FF7A00 light / #be5e06 dark)
         </div>
-        <AstryxAdminTheme>
+        <WebUIThemeProvider theme={admin}>
           <VStack gap={3}>
             <AstryxButton
               id="probe-admin-btn"
@@ -128,20 +127,20 @@ const BrandThemeProbe: React.FC = () => {
               following the parent mode)
             </div>
           </VStack>
-        </AstryxAdminTheme>
+        </WebUIThemeProvider>
         <div id="probe-sibling-swatch" {...stylex.props(styles.accentSwatch)}>
           sibling AFTER the admin region (must stay brand orange — no leak)
         </div>
-        <AstryxSecondaryTheme>
+        <WebUIThemeProvider theme={secondary}>
           <div
             id="probe-secondary-swatch"
             {...stylex.props(styles.accentSwatch)}
           >
             secondary --color-accent (expect #00BD9B light / #068e76 dark)
           </div>
-        </AstryxSecondaryTheme>
+        </WebUIThemeProvider>
       </VStack>
-    </AstryxBrandTheme>
+    </WebUIThemeProvider>
   );
 };
 

@@ -3,11 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 // Per-language `BAILocale` modules from BUI for `BAIConfigProvider`'s `locale`
-// prop. `en` is bundled for first paint; every other language is its own chunk.
+// prop. `en` is bundled for first paint; every other language is its own chunk,
+// loaded together with ui-common's chunk for that language.
 import type { SupportedLanguage } from './resolveInitialLanguage';
 import { resolveStoredLanguage } from './storedLanguage';
 import type { BAILocale } from 'backend.ai-ui';
 import en_US from 'backend.ai-ui/locale/en_US';
+import { loadBAILocale } from 'backend.ai-ui/locale/uiCommonMessages';
+import { use } from 'react';
 
 type LocaleModule = { default: BAILocale };
 
@@ -42,14 +45,9 @@ const isLoadableLanguage = (
 ): lang is keyof typeof buiLocaleLoaders =>
   Object.prototype.hasOwnProperty.call(buiLocaleLoaders, lang);
 
-const loadedLocales = new Map<string, BAILocale>([['en', en_US]]);
 const pendingLocales = new Map<string, Promise<BAILocale>>([
   ['en', Promise.resolve(en_US)],
 ]);
-
-/** The locale for `lang` if it has already loaded; `en` always has. */
-export const getLoadedBuiLocale = (lang: string): BAILocale | undefined =>
-  loadedLocales.get(lang);
 
 /**
  * Loads the locale for `lang`, falling back to `en` for an unsupported code or
@@ -60,17 +58,16 @@ export const loadBuiLocale = (lang: string): Promise<BAILocale> => {
   if (cached) return cached;
   const pending = (
     isLoadableLanguage(lang)
-      ? buiLocaleLoaders[lang]().then((mod) => mod.default)
+      ? loadBAILocale(lang, buiLocaleLoaders[lang])
       : Promise.resolve(en_US)
-  )
-    .catch(() => en_US)
-    .then((locale) => {
-      loadedLocales.set(lang, locale);
-      return locale;
-    });
+  ).catch(() => en_US);
   pendingLocales.set(lang, pending);
   return pending;
 };
+
+/** The BUI locale for `lang`, read through `use()` on every render. */
+export const useBuiLocale = (lang: string): BAILocale =>
+  use(loadBuiLocale(lang));
 
 export const preloadBuiLocale = (lang: string): void => {
   void loadBuiLocale(lang);

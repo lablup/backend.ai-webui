@@ -1,5 +1,6 @@
 import {
   mountableVFolderFilter,
+  notAutoMountedVFolderFilter,
   notDeletedVFolderFilter,
 } from '../../hooks/useMountableVFolders';
 import MockVFolderFileProviders from '../../tests/MockVFolderFileProviders';
@@ -229,7 +230,7 @@ export const SessionMountFolders: Story = {
     docs: {
       description: {
         story:
-          'Folders a session may mount: `filter` keeps folders on hosts that grant `mount-in-session` (so `cold-archive` is gone), `optionFilter` hides dotfile folders and folders that are not ready (`restoring-data`), and `disableUnmountable` lists `invited-no-mount` disabled with the reason.',
+          'Folders a session may mount: `filter` keeps folders on hosts that grant `mount-in-session` (so `cold-archive` is gone), `optionFilter` hides auto-mounted folders (`team-config`) and folders that are not ready (`restoring-data`), and `disableUnmountable` lists `invited-no-mount` disabled with the reason.',
       },
     },
   },
@@ -241,7 +242,7 @@ export const SessionMountFolders: Story = {
       optionFilter={{
         AND: [
           { status: { equals: 'READY' } },
-          { name: { notStartsWith: '.' } },
+          notAutoMountedVFolderFilter(MOCK_MOUNT_SCOPE),
         ],
       }}
     />
@@ -299,7 +300,7 @@ export const HiddenSelection: Story = {
     docs: {
       description: {
         story:
-          '`.config` is selected but `optionFilter` keeps dotfile folders out of the list. The lookup still finds it within `filter`, so it keeps its name and is reported resolved.',
+          '`team-config` is selected but `optionFilter` keeps auto-mounted folders out of the list. The lookup still finds it within `filter`, so it keeps its name and is reported resolved.',
       },
     },
   },
@@ -308,8 +309,8 @@ export const HiddenSelection: Story = {
       {...args}
       label="Folders"
       filter={mountFilter}
-      optionFilter={{ name: { notStartsWith: '.' } }}
-      initialValue={[folderByName('.config').id]}
+      optionFilter={notAutoMountedVFolderFilter(MOCK_MOUNT_SCOPE)}
+      initialValue={[folderByName('team-config').id]}
     />
   ),
 };

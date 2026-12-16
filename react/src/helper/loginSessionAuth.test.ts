@@ -6,14 +6,17 @@ import { RelayEnvironment } from '../RelayEnvironment';
 import myUserQueryNode from '../__generated__/loginSessionAuthMyUserQuery.graphql';
 import {
   LoginBootstrapIncompleteError,
+  probeLoginSession,
   type LoginBootstrap,
 } from './loginBootstrap';
 import { getDefaultLoginConfig } from './loginConfig';
 import {
   LoginAttemptCancelledError,
   LoginProbeCancelledError,
+  UnsupportedManagerVersionError,
   connectViaGQL,
   escapeLoginProbe,
+  probeLoginSessionForLogin,
   probeManager,
 } from './loginSessionAuth';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -22,6 +25,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
   fetchAndParseConfig: vi.fn(),
+}));
+vi.mock('./loginBootstrap', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./loginBootstrap')>()),
+  probeLoginSession: vi.fn(),
 }));
 vi.mock('../components/DefaultProviders', async () => ({
   jotaiStore: (await import('jotai')).createStore(),
@@ -71,6 +78,7 @@ const meWith = (
   projects: {
     recent?: Array<[string, string]>;
     default?: Array<[string, string]>;
+    fallback?: Array<[string, string]>;
   } = {},
   overrides: Partial<{
     role: string | null;
@@ -93,6 +101,9 @@ const meWith = (
         : { entityId: DOMAIN_UUID, basicInfo: { name: 'default' } },
     recentProject: projects.recent ? { edges: edges(projects.recent) } : null,
     defaultProject: { edges: edges(projects.default ?? []) },
+    fallbackProject: {
+      edges: edges(projects.fallback ?? projects.default ?? []),
+    },
   },
   myAppConfigs: overrides.domainConfig
     ? [{ configName: 'domainConfig', config: overrides.domainConfig }]
@@ -124,8 +135,12 @@ const fakeUtils = (remembered: string | null) => ({
 
 const makeClient = () => ({
   logout: vi.fn().mockResolvedValue(undefined),
-  get_manager_version: vi.fn().mockResolvedValue('26.9.0'),
-  _config: { endpoint: 'https://api.example.com', endpointHost: 'api' },
+  get_manager_version: vi.fn().mockResolvedValue('26.10.0'),
+  _config: {
+    endpoint: 'https://api.example.com',
+    endpointHost: 'api',
+    connectionMode: 'SESSION',
+  },
 });
 
 describe('connectViaGQL', () => {
@@ -186,10 +201,48 @@ describe('connectViaGQL', () => {
     expect(g.backendaiclient._config.domainId).toBe(DOMAIN_UUID);
   });
 
-  test('asks only for GENERAL projects, the default one by name', () => {
+  test('prefers a GENERAL default project and never picks the model store', () => {
     const text = (myUserQueryNode as any).params.text as string;
-    expect(text.match(/type: \{equals: GENERAL\}/g)).toHaveLength(2);
-    expect(text).toContain('orderBy: [{field: NAME, direction: ASC}]');
+    expect(text.match(/type: \{equals: GENERAL\}/g)).toHaveLength(1);
+    expect(text.match(/type: \{notEquals: MODEL_STORE\}/g)).toHaveLength(2);
+    expect(
+      text.match(/orderBy: \[\{field: NAME, direction: ASC\}\]/g),
+    ).toHaveLength(2);
+  });
+
+  test('selects the personal project when the user has no GENERAL project', async () => {
+    queueResponses([
+      meWith({ default: [], fallback: [[PROJECT_B, 'my-personal']] }),
+    ]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(g.backendaiclient.groups).toEqual(['my-personal']);
+    expect(g.backendaiclient.current_group).toBe('my-personal');
+    expect(g.backendaiclient.current_group_id()).toBe(PROJECT_B);
+  });
+
+  test('keeps the GENERAL default ahead of a personal project that sorts first', async () => {
+    queueResponses([
+      meWith({
+        default: [[PROJECT_B, 'zeta']],
+        fallback: [[PROJECT_A, 'alpha-personal']],
+      }),
+    ]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(g.backendaiclient.groups).toEqual(['zeta']);
+    expect(g.backendaiclient.current_group).toBe('zeta');
+  });
+
+  test('selects nothing when the user has no project besides the model store', async () => {
+    queueResponses([meWith({ default: [], fallback: [] })]);
+
+    await connectViaGQL(makeClient(), cfg, []);
+
+    expect(g.backendaiclient.groups).toEqual([]);
+    expect(g.backendaiclient.current_group).toBeUndefined();
   });
 
   test.each([
@@ -231,7 +284,7 @@ describe('connectViaGQL', () => {
     expect(g.backendaiclient._config.domainId).toBe('');
   });
 
-  test('keeps the remembered project when it is still a GENERAL project of the user', async () => {
+  test('keeps the remembered project when it is still a non-model-store project of the user', async () => {
     g.backendaiutils = fakeUtils('zeta');
     const variables = queueResponses([
       meWith({
@@ -408,6 +461,57 @@ describe('probeManager (dev build)', () => {
   });
 });
 
+describe('probeLoginSessionForLogin (dev build)', () => {
+  const mockedProbeLoginSession = vi.mocked(probeLoginSession);
+
+  afterEach(() => {
+    mockedProbeLoginSession.mockReset();
+    sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('returns what the login check returns', async () => {
+    mockedProbeLoginSession.mockResolvedValue(null);
+    await expect(probeLoginSessionForLogin({})).resolves.toBeNull();
+    expect(escapeLoginProbe()).toBe(false);
+  });
+
+  it('rejects with the escape error when Backspace abandons it', async () => {
+    mockedProbeLoginSession.mockReturnValue(new Promise(() => {}));
+    const settled = probeLoginSessionForLogin({}).then(
+      () => 'resolved',
+      (err: unknown) => err,
+    );
+    expect(escapeLoginProbe()).toBe(true);
+    expect(await settled).toBeInstanceOf(LoginProbeCancelledError);
+  });
+
+  it('checks reachability through probeManager after an HTTP failure', async () => {
+    const client = { probeServer: vi.fn().mockResolvedValue(undefined) };
+    mockedProbeLoginSession.mockImplementation(async (_, checkReachable) => {
+      await checkReachable?.();
+      return null;
+    });
+    await expect(probeLoginSessionForLogin(client)).resolves.toBeNull();
+    expect(client.probeServer).toHaveBeenCalledWith(expect.any(AbortSignal));
+  });
+
+  it.each([
+    ['502', { statusCode: 502 }],
+    ['504', { statusCode: 504 }],
+    ['down', expect.any(TypeError)],
+  ])(
+    'fails as ?mockManager=%s with no answer, without sending the check',
+    async (mode, expected) => {
+      window.history.replaceState({}, '', `/?mockManager=${mode}`);
+      const err = await probeLoginSessionForLogin({}).catch((e: unknown) => e);
+      expect(err).not.toBeInstanceOf(LoginBootstrapIncompleteError);
+      expect(err).toMatchObject(expected);
+      expect(mockedProbeLoginSession).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {
   const g = globalThis as any;
   const cfg = getDefaultLoginConfig();
@@ -478,6 +582,100 @@ describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {
     await expect(
       connectViaGQL(client, cfg, [], undefined, () => cancelled),
     ).rejects.toBeInstanceOf(LoginAttemptCancelledError);
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('connectViaGQL — manager below the supported line (#11879)', () => {
+  const g = globalThis as any;
+  const cfg = getDefaultLoginConfig();
+  const clientOn = (version: string) => ({
+    ...makeClient(),
+    get_manager_version: vi.fn().mockResolvedValue(version),
+  });
+
+  beforeEach(() => {
+    g.backendaiutils = fakeUtils(null);
+    g.backendaioptions = { get: vi.fn(() => null), set: vi.fn() };
+  });
+
+  afterEach(() => {
+    delete g.backendaiclient;
+    delete g.backendaiutils;
+    delete g.backendaioptions;
+  });
+
+  it('ends the session and never reads the user', async () => {
+    const previous = { ready: true };
+    g.backendaiclient = previous;
+    const operationsBefore = environment.mock.getAllOperations().length;
+    const client = clientOn('26.9.12');
+    const onManagerSupported = vi.fn();
+
+    const failure = await connectViaGQL(
+      client,
+      cfg,
+      [],
+      undefined,
+      undefined,
+      onManagerSupported,
+    ).catch((err: unknown) => err);
+
+    expect(failure).toBeInstanceOf(UnsupportedManagerVersionError);
+    expect(failure).toMatchObject({
+      managerVersion: '26.9.12',
+      minManagerLine: '26.10',
+    });
+    expect(client.logout).toHaveBeenCalledTimes(1);
+    expect(g.backendaiclient).toBe(previous);
+    expect(environment.mock.getAllOperations()).toHaveLength(operationsBefore);
+    expect(onManagerSupported).not.toHaveBeenCalled();
+  });
+
+  it('lets a pre-release of the floor line in', async () => {
+    queueResponses([meWith({ default: [[PROJECT_A, 'default']] })]);
+    const client = clientOn('26.10.0rc1');
+
+    await connectViaGQL(client, cfg, []);
+
+    expect(client.logout).not.toHaveBeenCalled();
+    expect(g.backendaiclient).toBe(client);
+  });
+
+  it('reports a supported manager before the user query', async () => {
+    const onManagerSupported = vi.fn();
+    environment.mock.queueOperationResolver(() => {
+      expect(onManagerSupported).toHaveBeenCalledTimes(1);
+      return { data: meWith() } as any;
+    });
+
+    await connectViaGQL(
+      clientOn('26.11.0'),
+      cfg,
+      [],
+      undefined,
+      undefined,
+      onManagerSupported,
+    );
+    expect(onManagerSupported).toHaveBeenCalledTimes(1);
+  });
+
+  it('never logs out the session an act-as tab shares', async () => {
+    const client = { ...clientOn('26.4.3'), actAsUserId: 'target-uuid' };
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+
+  it('sends no logout for an API keypair sign-in, which has no session', async () => {
+    const client = clientOn('26.4.3');
+    client._config.connectionMode = 'API';
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
     expect(client.logout).not.toHaveBeenCalled();
   });
 });

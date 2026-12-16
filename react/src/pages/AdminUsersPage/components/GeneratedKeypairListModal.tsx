@@ -121,6 +121,8 @@ const GeneratedKeypairListModal: React.FC<GeneratedKeypairListModalProps> = ({
               title: t('general.E-Mail'),
               dataIndex: ['keypair', 'user', 'basicInfo', 'email'],
               key: 'email',
+              render: (value) =>
+                value ? <BAIText copyable>{value}</BAIText> : value,
               sorter: (a, b) =>
                 localeCompare(
                   a?.keypair?.user?.basicInfo?.email,

@@ -27,7 +27,7 @@ The statistics shown here are based on terminated compute sessions.
 Also, one week statistics may not be shown for users whose account was created less than a week ago.
 :::
 
-![](../images/usage_panel.png)
+![](../images/usage_panel.webp)
 
 <a id="user-session-history"></a>
 
@@ -80,4 +80,4 @@ your preference.
 
 More detailed statistics are shown in the admin-only Control-Panel.
 
-![](../images/user_session_history.png)
+![](../images/user_session_history.webp)

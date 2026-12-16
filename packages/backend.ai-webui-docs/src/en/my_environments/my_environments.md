@@ -23,7 +23,7 @@ compute sessions. The table displays the following metadata for each image:
 - **Tags**: Labels associated with the image
 - **Digest**: The unique content hash of the image
 
-![](../images/my_environments.png)
+![](../images/my_environments.webp)
 
 ## Searching and refreshing the image list
 
@@ -43,7 +43,7 @@ image name.
 2. Navigate to the Sessions page and start creating a new session
 3. Paste the copied image path into the manual image input field
 
-![=700px](../images/copy_image_name_manual.png)
+![=700px](../images/copy_image_name_manual.webp)
 
 <a id="delete-customized-image"></a>
 
@@ -62,4 +62,4 @@ If you want to hide or show certain columns, click the gear icon at the
 bottom right of the table. A dialog appears where you can select which
 columns to display.
 
-![=420px](../images/table_setting.png)
+![=420px](../images/table_setting.webp)

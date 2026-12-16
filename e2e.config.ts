@@ -123,5 +123,9 @@ export default {
       username: process.env.E2E_ADMIN_EMAIL ?? "",
       password: () => process.env.E2E_ADMIN_PASSWORD ?? "",
     },
+    user: {
+      username: process.env.E2E_USER_EMAIL ?? "",
+      password: () => process.env.E2E_USER_PASSWORD ?? "",
+    },
   },
 } satisfies E2EConfig;

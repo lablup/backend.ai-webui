@@ -10,7 +10,7 @@
  this in the ACTIVE menu group's primary" is inexpressible as a variant. `--color-accent` is:
  `AutoAdminPrimaryColorProvider`
  (`react/src/components/MainLayout/MainLayout.tsx`) wraps every non-project
- scope in `AstryxAdminTheme`, so the token already resolves per menu group —
+ scope in the admin `WebUIThemeProvider`, so the token already resolves per menu group —
  measured on the badge element itself, light mode:
 
    /session, /data     --color-accent: light-dark(#FF7A00, #be5e06)  (user)

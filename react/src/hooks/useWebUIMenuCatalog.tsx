@@ -147,6 +147,12 @@ export const useWebUIMenuCatalog = (): ReadonlyArray<WebUIMenuCatalogEntry> => {
       'projectAdmin',
     ),
     entry(
+      'admin-chat',
+      t('webui.menu.Chat'),
+      <MessageSquare style={admin} size="1em" />,
+      'projectAdmin',
+    ),
+    entry(
       'project-admin-users',
       t('webui.menu.ProjectMembers'),
       <Users style={admin} size="1em" />,

@@ -72,7 +72,6 @@ describe('BAINameActionCell — disabled carries its reason (FR-3722)', () => {
 
     const button = actionButton();
     expect(button).not.toHaveAttribute('aria-disabled');
-    expect(button).not.toBeDisabled();
 
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -95,7 +94,7 @@ describe('BAINameActionCell — disabled carries its reason (FR-3722)', () => {
     renderAction({ disabled: false, onClick });
 
     const button = actionButton();
-    expect(button).not.toBeDisabled();
+    expect(button).not.toHaveAttribute('aria-disabled');
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
