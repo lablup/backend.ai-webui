@@ -102,7 +102,7 @@ export const sumOccupiedSlots = (
 ): Record<string, number> => {
   const total: Record<string, number> = {};
   for (const raw of slotsList) {
-    let slots: Record<string, unknown> = {};
+    let slots: Record<string, unknown>;
     try {
       slots = raw ? JSON.parse(raw) : {};
     } catch {

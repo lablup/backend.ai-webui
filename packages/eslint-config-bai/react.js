@@ -1,4 +1,4 @@
-import reactPlugin from "eslint-plugin-react";
+import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import importPlugin from "eslint-plugin-import";
 
@@ -73,14 +73,33 @@ export const iconGlyphRestrictions = [
 ].map((selector) => ({ selector, message: fontlessGlyphMessage }));
 
 export const react = [
-  reactPlugin.configs.flat.recommended,
-  reactPlugin.configs.flat["jsx-runtime"],
-
+  // The rules eslint-plugin-react's recommended set enabled, mapped one to one.
   {
-    settings: {
-      react: {
-        version: "detect",
+    files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
+    plugins: {
+      "@eslint-react": eslintReact,
+    },
+    languageOptions: {
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
       },
+    },
+    rules: {
+      "@eslint-react/no-missing-component-display-name": "error",
+      "@eslint-react/no-missing-key": "error",
+      "@eslint-react/jsx-no-comment-textnodes": "error",
+      "@eslint-react/dom-no-unsafe-target-blank": "error",
+      "@eslint-react/jsx-no-children-prop": "error",
+      "@eslint-react/dom-no-dangerously-set-innerhtml-with-children": "error",
+      "@eslint-react/dom-no-render": "error",
+      "@eslint-react/dom-no-hydrate": "error",
+      "@eslint-react/no-component-will-mount": "error",
+      "@eslint-react/no-component-will-receive-props": "error",
+      "@eslint-react/no-component-will-update": "error",
+      "@eslint-react/no-direct-mutation-state": "error",
+      "@eslint-react/dom-no-find-dom-node": "error",
+      "@eslint-react/dom-no-render-return-value": "error",
+      "@eslint-react/dom-no-unknown-property": "error",
     },
   },
 
@@ -124,14 +143,6 @@ export const react = [
         bailinkEllipsisRestriction,
         ...nullFallbackErrorBoundaryRestrictions,
       ],
-    },
-  },
-
-  {
-    files: ["**/*.tsx", "**/*.jsx"],
-    rules: {
-      "react/react-in-jsx-scope": "off",
-      "react/prop-types": "off",
     },
   },
 ];

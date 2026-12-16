@@ -1,8 +1,7 @@
 import eslint from '@eslint/js';
-import tseslint from '@typescript-eslint/eslint-plugin';
-import tsparser from '@typescript-eslint/parser';
+import tseslint from 'typescript-eslint';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
-import jsoncParser from 'jsonc-eslint-parser';
+import * as jsoncParser from 'jsonc-eslint-parser';
 import globals from 'globals';
 
 export default [
@@ -33,7 +32,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2021,
       sourceType: 'module',
-      parser: tsparser,
+      parser: tseslint.parser,
       parserOptions: {
         ecmaFeatures: {
           jsx: true,
@@ -46,11 +45,11 @@ export default [
       },
     },
     plugins: {
-      '@typescript-eslint': tseslint,
+      '@typescript-eslint': tseslint.plugin,
     },
     rules: {
       // @typescript-eslint/recommended rules
-      ...tseslint.configs.recommended.rules,
+      ...tseslint.plugin.configs.recommended.rules,
 
       // Overrides from original config
       'no-unused-vars': 'off',
