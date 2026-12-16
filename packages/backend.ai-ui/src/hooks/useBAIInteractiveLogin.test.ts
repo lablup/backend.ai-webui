@@ -7,6 +7,7 @@ import useBAIInteractiveLogin, {
   normalizeWebserverUrl,
   probeLoginCheck,
   resolveCallbackUrl,
+  resolveRegistrableDomain,
 } from './useBAIInteractiveLogin';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
@@ -104,6 +105,114 @@ describe('resolveCallbackUrl', () => {
     // `undefined` would pick up the default (the document URL); `null` is
     // the no-document case.
     expect(resolveCallbackUrl(undefined, null)).toBeNull();
+  });
+
+  it('refuses a callback with userinfo', () => {
+    expect(
+      resolveCallbackUrl(
+        'https://app.example.com@evil.example/cb',
+        `${APP_ORIGIN}/workflows`,
+      ),
+    ).toBeNull();
+    expect(
+      resolveCallbackUrl('https://user:pw@app.example.com/cb', null),
+    ).toBeNull();
+  });
+
+  describe('with an allowed site', () => {
+    const site = { protocol: 'https:', domain: 'example.com' };
+    const page = 'https://bai.example.com/interactive-login';
+
+    it('accepts the site itself and its subdomains', () => {
+      expect(resolveCallbackUrl('https://example.com/cb', page, site)).toBe(
+        'https://example.com/cb',
+      );
+      expect(
+        resolveCallbackUrl('https://app.example.com:8443/cb', page, site),
+      ).toBe('https://app.example.com:8443/cb');
+      expect(resolveCallbackUrl('/cb', page, site)).toBe(
+        'https://bai.example.com/cb',
+      );
+    });
+
+    it('refuses an external origin', () => {
+      expect(
+        resolveCallbackUrl('https://evil.example/cb', page, site),
+      ).toBeNull();
+      expect(
+        resolveCallbackUrl('https://notexample.com/cb', page, site),
+      ).toBeNull();
+      expect(
+        resolveCallbackUrl('https://example.com.evil.example/cb', page, site),
+      ).toBeNull();
+    });
+
+    it('refuses a protocol-relative URL to another site', () => {
+      expect(resolveCallbackUrl('//evil.example/cb', page, site)).toBeNull();
+      expect(resolveCallbackUrl('//app.example.com/cb', page, site)).toBe(
+        'https://app.example.com/cb',
+      );
+    });
+
+    it('refuses a userinfo URL that names the site', () => {
+      expect(
+        resolveCallbackUrl('https://bai.example.com@evil.example/', page, site),
+      ).toBeNull();
+    });
+
+    it('refuses another scheme on the same domain', () => {
+      expect(
+        resolveCallbackUrl('http://app.example.com/cb', page, site),
+      ).toBeNull();
+    });
+  });
+});
+
+describe('resolveRegistrableDomain', () => {
+  // Accepts a domain cookie only on the listed domains, as a browser does for
+  // the registrable domain and refuses for a public suffix.
+  const fakeJar = (accepted: Array<string>) => {
+    let stored = '';
+    return {
+      get cookie() {
+        return stored;
+      },
+      set cookie(value: string) {
+        const domain = /domain=([^;]+)/.exec(value)?.[1];
+        if (!domain || !accepted.includes(domain)) return;
+        stored = /max-age=0/.test(value) ? '' : value.split(';')[0];
+      },
+    };
+  };
+
+  it('returns the shortest suffix that accepts a cookie', () => {
+    const jar = fakeJar(['example.com', 'bai.example.com']);
+    expect(resolveRegistrableDomain('bai.example.com', jar)).toBe(
+      'example.com',
+    );
+    // The probe cookie is removed again.
+    expect(jar.cookie).toBe('');
+  });
+
+  it('skips a public suffix', () => {
+    expect(
+      resolveRegistrableDomain(
+        'bai.example.co.kr',
+        fakeJar(['example.co.kr', 'bai.example.co.kr']),
+      ),
+    ).toBe('example.co.kr');
+  });
+
+  it('falls back to the host for IP addresses, single labels and blocked cookies', () => {
+    const jar = fakeJar(['0.1', '168.0.1']);
+    expect(resolveRegistrableDomain('192.168.0.1', jar)).toBe('192.168.0.1');
+    expect(resolveRegistrableDomain('localhost', jar)).toBe('localhost');
+    expect(resolveRegistrableDomain('bai.example.com', fakeJar([]))).toBe(
+      'bai.example.com',
+    );
+    expect(resolveRegistrableDomain('bai.example.com', undefined)).toBe(
+      'bai.example.com',
+    );
   });
 });
 

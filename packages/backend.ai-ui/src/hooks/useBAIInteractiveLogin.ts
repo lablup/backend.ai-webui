@@ -58,14 +58,65 @@ export const normalizeWebserverUrl = (
   return url.toString();
 };
 
+/** A site in the schemeful same-site sense: scheme plus registrable domain. */
+export interface BAICallbackSite {
+  protocol: string;
+  domain: string;
+}
+
+const SITE_PROBE_COOKIE = 'bai_site_probe';
+
+const isIpHost = (hostname: string) =>
+  hostname.startsWith('[') || /^\d+(\.\d+){3}$/.test(hostname);
+
+/**
+ * The registrable domain of `hostname`, read from the browser's own cookie
+ * rules: a cookie scoped to a public suffix (`com`, `co.kr`, `github.io`) is
+ * refused, so the shortest suffix that accepts one is the registrable domain.
+ * Falls back to `hostname` itself (IP hosts, `localhost`, cookies blocked).
+ */
+export const resolveRegistrableDomain = (
+  hostname: string,
+  cookieJar: { cookie: string } | undefined = globalThis.document,
+): string => {
+  const host = hostname.toLowerCase();
+  const labels = host.split('.');
+  if (!cookieJar || labels.length < 2 || isIpHost(host)) return host;
+  for (let i = labels.length - 2; i > 0; i--) {
+    const candidate = labels.slice(i).join('.');
+    cookieJar.cookie = `${SITE_PROBE_COOKIE}=1; domain=${candidate}; path=/; SameSite=Lax`;
+    const accepted = cookieJar.cookie
+      .split(';')
+      .some((entry) => entry.trim().startsWith(`${SITE_PROBE_COOKIE}=`));
+    if (accepted) {
+      cookieJar.cookie = `${SITE_PROBE_COOKIE}=; domain=${candidate}; path=/; max-age=0`;
+      return candidate;
+    }
+  }
+  return host;
+};
+
+/** The site of the current document, for `resolveCallbackUrl`'s `allowedSite`. */
+export const getDocumentSite = (): BAICallbackSite | null => {
+  const location = globalThis.location;
+  if (!location?.hostname) return null;
+  return {
+    protocol: location.protocol,
+    domain: resolveRegistrableDomain(location.hostname),
+  };
+};
+
 /**
  * The provider page navigates to the callback with a bare
  * `window.location.href = callback`, so only an absolute http(s) URL is ever
- * forwarded — a `javascript:` or `data:` value would execute there.
+ * forwarded — a `javascript:` or `data:` value would execute there. A URL with
+ * userinfo (`https://bai.example.com@evil.example/`) is refused, and with
+ * `allowedSite` so is any URL outside that site.
  */
 export const resolveCallbackUrl = (
   callbackUrl: string | null | undefined,
   documentUrl: string | null | undefined = globalThis.location?.href,
+  allowedSite?: BAICallbackSite | null,
 ): string | null => {
   const raw = callbackUrl?.trim() || documentUrl?.trim();
   if (!raw) return null;
@@ -76,6 +127,14 @@ export const resolveCallbackUrl = (
     return null;
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.username || url.password) return null;
+  if (allowedSite) {
+    const domain = allowedSite.domain.toLowerCase();
+    if (url.protocol !== allowedSite.protocol) return null;
+    if (url.hostname !== domain && !url.hostname.endsWith(`.${domain}`)) {
+      return null;
+    }
+  }
   return url.toString();
 };
 
