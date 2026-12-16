@@ -24,12 +24,10 @@
  */
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
+import { SERVER_LOGOUT_FAILED_KEY } from '../helper/serverLogoutFailed';
 import TabCount from '../lib/TabCounter';
 import { useLoginOrchestration } from './useLoginOrchestration';
-import {
-  INTENTIONAL_LOGOUT_FLAG,
-  SERVER_LOGOUT_FAILED_FLAG,
-} from './useLogout';
+import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
 import {
   configLoadedState,
   autoLogoutState,
@@ -248,6 +246,10 @@ describe('useLoginOrchestration - config.toml parsed before the public config', 
       'after an intentional logout',
       () => sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1'),
     ],
+    [
+      'while a failed server logout is marked',
+      () => localStorage.setItem(SERVER_LOGOUT_FAILED_KEY, '1'),
+    ],
     ['when the client is already connected', () => makeConnectedClient()],
     ['on the applauncher route', () => setWindowPathname('/applauncher')],
   ])('does not hand it over %s', async (_, arrange) => {
@@ -332,9 +334,9 @@ describe('useLoginOrchestration - intentional logout flag', () => {
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBeNull();
   });
 
-  it('warns once that the server session may be active when the server logout failed', async () => {
+  it('warns that the server session may be active when the server logout failed', async () => {
     sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
-    sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
+    localStorage.setItem(SERVER_LOGOUT_FAILED_KEY, '1');
     const events: CustomEvent[] = [];
     const onNotification = (e: Event) => events.push(e as CustomEvent);
     document.addEventListener('add-bai-notification', onNotification);
@@ -345,7 +347,18 @@ describe('useLoginOrchestration - intentional logout flag', () => {
     expect(options.onOpen).toHaveBeenCalledTimes(1);
     expect(events).toHaveLength(1);
     expect(events[0].detail.type).toBe('warning');
-    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
+    expect(localStorage.getItem(SERVER_LOGOUT_FAILED_KEY)).toBe('1');
+  });
+
+  it('opens the login panel instead of a silent login on later loads while the failed server logout is marked', async () => {
+    localStorage.setItem(SERVER_LOGOUT_FAILED_KEY, '1');
+
+    const { options } = await renderOrchestrationHook(true, false);
+
+    expect(options.onOpen).toHaveBeenCalledTimes(1);
+    expect(options.onLogin).not.toHaveBeenCalled();
+    expect(options.onCheckLogin).not.toHaveBeenCalled();
+    expect(localStorage.getItem(SERVER_LOGOUT_FAILED_KEY)).toBe('1');
   });
 
   it('proceeds with normal login flow when INTENTIONAL_LOGOUT_FLAG is absent', async () => {

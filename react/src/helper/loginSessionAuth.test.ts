@@ -16,9 +16,11 @@ import {
   UnsupportedManagerVersionError,
   connectViaGQL,
   escapeLoginProbe,
+  persistPostLoginState,
   probeLoginSessionForLogin,
   probeManager,
 } from './loginSessionAuth';
+import { SERVER_LOGOUT_FAILED_KEY } from './serverLogoutFailed';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -819,5 +821,13 @@ describe('connectViaGQL — act-as tab (FR-4111)', () => {
     await connectViaGQL(client, cfg, []);
     expect(variables[0].needsAccessKey).toBe(false);
     expect(client.query).not.toHaveBeenCalled();
+  });
+});
+
+describe('persistPostLoginState', () => {
+  it('clears the failed server logout mark after a successful login', () => {
+    localStorage.setItem(SERVER_LOGOUT_FAILED_KEY, '1');
+    persistPostLoginState({ _config: { endpoint: 'https://api.example.com' } });
+    expect(localStorage.getItem(SERVER_LOGOUT_FAILED_KEY)).toBeNull();
   });
 });

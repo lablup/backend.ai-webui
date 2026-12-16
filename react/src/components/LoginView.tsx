@@ -60,6 +60,7 @@ import {
 } from '../helper/loginSessionAuth';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
+import { SERVER_LOGOUT_FAILED_KEY } from '../helper/serverLogoutFailed';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import {
@@ -595,6 +596,7 @@ const LoginView: React.FC<{
       }
       forceLoginApprovedRef.current = false;
       clearSavedLoginInfo();
+      localStorage.removeItem(SERVER_LOGOUT_FAILED_KEY);
       // Read the endpoint from the connected client to avoid stale closure
       // values. When handleLogin calls setApiEndpoint(ep) then immediately
       // invokes connectUsingSession, the closure still captures the OLD
@@ -1429,12 +1431,16 @@ const LoginView: React.FC<{
   const handleSAMLLogin = useCallback(() => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    // The SSO return may come back through the cookie session (silent login).
+    localStorage.removeItem(SERVER_LOGOUT_FAILED_KEY);
     loginWithSAML(client);
   }, [apiEndpoint]);
 
   const handleOpenIDLogin = useCallback(() => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
+    // The SSO return may come back through the cookie session (silent login).
+    localStorage.removeItem(SERVER_LOGOUT_FAILED_KEY);
     loginWithOpenID(client);
   }, [apiEndpoint]);
 
