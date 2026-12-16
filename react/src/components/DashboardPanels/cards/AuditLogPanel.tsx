@@ -615,7 +615,7 @@ export const AuditLogRows: React.FC<{
       auditLogFrgmt={filterOutNullAndUndefined(
         logs?.edges.map((edge) => edge?.node),
       )}
-      {...(fitCardWidth ? { scroll: {} } : {})}
+      {...(fitCardWidth ? { scroll: { x: undefined } } : {})}
       disableSorter
       loading={loading}
       customizeColumns={(columns) =>

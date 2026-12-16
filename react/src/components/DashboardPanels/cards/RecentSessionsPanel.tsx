@@ -53,7 +53,7 @@ const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
         <BAISessionNodesV2
           sessionsFrgmt={rows}
           // No `x`: the columns share the card's width and truncate instead of scrolling sideways.
-          scroll={{}}
+          scroll={{ x: undefined }}
           disableSorter
           loading={
             deferredPage.offset !== page.offset ||
