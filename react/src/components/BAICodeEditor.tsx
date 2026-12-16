@@ -417,11 +417,13 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
         'bai-code-editor',
         lineWrapping && 'bai-code-editor--wrap',
         hasExtraNewline && 'bai-code-editor--extra-newline',
+        isLocked && 'bai-code-editor--locked',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
       style={{ height, ...style }}
+      aria-busy={isLocked || undefined}
       value={shownText}
       onChange={handleShownChange}
       onKeyDownCapture={handleKeyDownCapture}

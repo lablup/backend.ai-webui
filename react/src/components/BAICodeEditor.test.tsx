@@ -69,7 +69,7 @@ describe('BAICodeEditor in a Form.Item', () => {
     expect(textbox).not.toHaveAccessibleDescription(/issue/);
   });
 
-  it('keeps the item issues on a locked, read-only textbox', async () => {
+  it('shows a locked editor as busy and keeps its issues on the read-only textbox', async () => {
     const { rerender } = render(<EditorForm />);
     const textbox = screen.getByRole('textbox', { name: 'Code' });
     await act(async () => {
@@ -77,12 +77,17 @@ describe('BAICodeEditor in a Form.Item', () => {
     });
 
     rerender(<EditorForm isLocked />);
+    const root = textbox.closest('.bai-code-editor');
+    expect(root).toHaveClass('bai-code-editor--locked');
+    expect(root).toHaveAttribute('aria-busy', 'true');
     expect(textbox).toHaveAttribute('contenteditable', 'false');
     expect(textbox).toHaveAttribute('aria-readonly', 'true');
     expect(textbox).toHaveAttribute('aria-invalid', 'true');
     expect(textbox).toHaveAccessibleDescription(/issue/);
 
     rerender(<EditorForm />);
+    expect(root).not.toHaveClass('bai-code-editor--locked');
+    expect(root).not.toHaveAttribute('aria-busy');
     expect(textbox).toHaveAttribute('contenteditable', 'plaintext-only');
     expect(textbox).toHaveAccessibleDescription(/issue/);
   });
