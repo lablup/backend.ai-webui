@@ -160,6 +160,20 @@ describe('resolveCallbackUrl', () => {
       ).toBeNull();
     });
 
+    it('accepts only the host itself for an exact-host site', () => {
+      const exact = {
+        protocol: 'http:',
+        domain: 'backendai',
+        isExactHost: true,
+      };
+      expect(resolveCallbackUrl('http://backendai:8090/cb', null, exact)).toBe(
+        'http://backendai:8090/cb',
+      );
+      expect(
+        resolveCallbackUrl('http://other.backendai/cb', null, exact),
+      ).toBeNull();
+    });
+
     it('refuses another scheme on the same domain', () => {
       expect(
         resolveCallbackUrl('http://app.example.com/cb', page, site),
@@ -171,8 +185,8 @@ describe('resolveCallbackUrl', () => {
 describe('resolveRegistrableDomain', () => {
   // Accepts a domain cookie only on the listed domains, as a browser does for
   // the registrable domain and refuses for a public suffix.
-  const fakeJar = (accepted: Array<string>) => {
-    let stored = '';
+  const fakeJar = (accepted: Array<string>, initial = '') => {
+    let stored = initial;
     return {
       get cookie() {
         return stored;
@@ -192,6 +206,7 @@ describe('resolveRegistrableDomain', () => {
     );
     // The probe cookie is removed again.
     expect(jar.cookie).toBe('');
+    expect(resolveRegistrableDomain('example.com', jar)).toBe('example.com');
   });
 
   it('skips a public suffix', () => {
@@ -203,16 +218,22 @@ describe('resolveRegistrableDomain', () => {
     ).toBe('example.co.kr');
   });
 
-  it('falls back to the host for IP addresses, single labels and blocked cookies', () => {
+  it('is not fooled by a probe cookie another host left behind', () => {
+    const jar = fakeJar(
+      ['example.co.kr', 'bai.example.co.kr'],
+      'bai_site_probe=x',
+    );
+    expect(resolveRegistrableDomain('bai.example.co.kr', jar)).toBe(
+      'example.co.kr',
+    );
+  });
+
+  it('returns null for IP addresses, single labels and blocked cookies', () => {
     const jar = fakeJar(['0.1', '168.0.1']);
-    expect(resolveRegistrableDomain('192.168.0.1', jar)).toBe('192.168.0.1');
-    expect(resolveRegistrableDomain('localhost', jar)).toBe('localhost');
-    expect(resolveRegistrableDomain('bai.example.com', fakeJar([]))).toBe(
-      'bai.example.com',
-    );
-    expect(resolveRegistrableDomain('bai.example.com', undefined)).toBe(
-      'bai.example.com',
-    );
+    expect(resolveRegistrableDomain('192.168.0.1', jar)).toBeNull();
+    expect(resolveRegistrableDomain('localhost', jar)).toBeNull();
+    expect(resolveRegistrableDomain('bai.example.com', fakeJar([]))).toBeNull();
+    expect(resolveRegistrableDomain('bai.example.com', undefined)).toBeNull();
   });
 });
 

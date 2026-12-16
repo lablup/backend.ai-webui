@@ -46,11 +46,13 @@ const Children = () => {
   const [webserverSite] = useState(getDocumentSite);
 
   // Never navigate to the raw param: only an http(s) URL same-site with the
-  // webserver passes. Blank → null, since the helper would fall back to this page.
+  // webserver passes, and an unknown site passes nothing. Blank → null, since
+  // the helper would fall back to this page.
   const hasCallback = !!callback?.trim();
-  const resolvedCallback = hasCallback
-    ? resolveCallbackUrl(callback, undefined, webserverSite)
-    : null;
+  const resolvedCallback =
+    hasCallback && webserverSite
+      ? resolveCallbackUrl(callback, undefined, webserverSite)
+      : null;
 
   // This route has no MainLayout, so the interactive-login card is its "main
   // UI". Put the splash into login-backdrop mode (keeps the Diagonal Weave +
