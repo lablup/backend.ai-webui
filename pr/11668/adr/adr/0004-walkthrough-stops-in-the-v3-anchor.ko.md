@@ -42,7 +42,7 @@ review overlay의 pin set(ADR 0002)은 reviewer 한 명의 remark를 나른다. 
 적어 만드는 pin이다. Stop들의 순서 있는 집합이 [**Walkthrough**](#용어)다.
 이 용어들과 [**Mark**](#용어)(pin glyph 대신 guided mode가 그리는 tint
 처리된 element), [**Navigator**](#용어)(stop을 따라가는 우하단 pill)는
-`react/vite-plugins/review-overlay/CONTEXT.md`에도 정의되어 있다.
+`packages/backend.ai-review-overlay/CONTEXT.md`에도 정의되어 있다.
 
 Stop은 anchor의 기존 예산 안에 들어가야 하고, tab과 dialog 뒤에서 렌더되는
 DOM에 대해서도 안정적으로 resolve되어야 하며, GitHub가 받아들이고
@@ -78,7 +78,7 @@ flowchart LR
 
 ### 1. Additive stop field와 없는 v4 envelope
 
-Stop은 `AnchorV3`(`react/vite-plugins/review-overlay/client/types.ts`)에
+Stop은 `AnchorV3`(`packages/backend.ai-review-overlay/client/types.ts`)에
 optional key를 추가하며, 각각의 cap은 `client/stop-guard.ts`에 있다:
 
 | field         | 의미                                                                                                                                                                                                                        | cap           |
@@ -333,7 +333,7 @@ driver에게 알린다.
 
 ## Consequences
 
-- `react/vite-plugins/review-overlay/client/types.ts`, `resolve.ts`,
+- `packages/backend.ai-review-overlay/client/types.ts`, `resolve.ts`,
   `stop-guard.ts`, `pin.ts`가 Stop 전용 field, resolution 규칙, denylist를
   얻는다; reviewer-pin 경로는 공유 denylist를 빼면 영향받지 않는다.
 - `.claude/skills/walkthrough/`는 overlay의 in-page anchor-minting
@@ -387,10 +387,10 @@ driver에게 알린다.
 
 - **Stop** — Walkthrough 안의 pin 하나로, 무엇이 바뀌었는지, 무엇을
   확인해야 하는지, 그 code reference를 나른다. 전체 정의:
-  `react/vite-plugins/review-overlay/CONTEXT.md`.
+  `packages/backend.ai-review-overlay/CONTEXT.md`.
 - **Walkthrough** — 구현한 session이 dev server에 남기는 Stop들의 순서
-  있는 집합. 전체 정의: `react/vite-plugins/review-overlay/CONTEXT.md`.
+  있는 집합. 전체 정의: `packages/backend.ai-review-overlay/CONTEXT.md`.
 - **Mark** — guided mode가 pin glyph 대신 그리는, tint 처리된 바뀐
-  element. 전체 정의: `react/vite-plugins/review-overlay/CONTEXT.md`.
+  element. 전체 정의: `packages/backend.ai-review-overlay/CONTEXT.md`.
 - **Navigator** — stop을 따라가는 우하단 pill. 전체 정의:
-  `react/vite-plugins/review-overlay/CONTEXT.md`.
+  `packages/backend.ai-review-overlay/CONTEXT.md`.
