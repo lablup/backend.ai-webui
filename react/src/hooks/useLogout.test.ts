@@ -20,6 +20,7 @@ import { backendaiOptions, backendaiUtils } from '../global-stores';
 import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
+  SERVER_LOGOUT_FAILED_FLAG,
   useLogout,
   useLogoutEventListeners,
 } from './useLogout';
@@ -287,6 +288,37 @@ describe('performLogoutCleanup (via useLogout)', () => {
     // The flag must still be present because it was set after the clear
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
   });
+
+  it('does NOT set SERVER_LOGOUT_FAILED_FLAG when the server logout succeeds', async () => {
+    makeFakeClient();
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
+  });
+
+  it('finishes the logout locally when the server logout fails', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('manager unreachable'));
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+    localStorage.setItem('backendaiwebui.appproxy-permit-key', 'permit');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await expect(result.current.logout()).resolves.toBeUndefined();
+    });
+
+    expect(localStorage.getItem('backendaiwebui.login.password')).toBeNull();
+    expect(
+      localStorage.getItem('backendaiwebui.appproxy-permit-key'),
+    ).toBeNull();
+    expect((globalThis as any).backendaiclient).toBeNull();
+    expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBe('1');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -358,6 +390,34 @@ describe('performAppCloseCleanup (via closeAppWindow)', () => {
     expect(events.length).toBeGreaterThanOrEqual(1);
     expect(events[0].detail.open).toBe(true);
     expect(events[0].detail.message).toBe('webui.CleanUpLoginSession');
+  });
+
+  it('clears storage and warns when the server logout fails', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('manager unreachable'));
+    backendaiOptions.set('preserve_login', false);
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+
+    const events: CustomEvent[] = [];
+    const onNotification = (e: Event) => events.push(e as CustomEvent);
+    document.addEventListener('add-bai-notification', onNotification);
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await expect(result.current.closeAppWindow()).resolves.toBeUndefined();
+    });
+
+    document.removeEventListener('add-bai-notification', onNotification);
+
+    expect(localStorage.getItem('backendaiwebui.login.password')).toBeNull();
+    expect((globalThis as any).backendaiclient).toBeNull();
+    expect(
+      events.some(
+        (e) =>
+          e.detail.type === 'warning' &&
+          e.detail.message === 'webui.ServerLogoutFailed',
+      ),
+    ).toBe(true);
   });
 });
 

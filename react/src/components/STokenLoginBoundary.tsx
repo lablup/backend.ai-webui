@@ -331,7 +331,9 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
     // fall back to the cookie. Always encode — JWT-shaped tokens are
     // `encodeURIComponent`-invariant in practice; see FR-2635.
     if (sToken) {
-      document.cookie = `sToken=${encodeURIComponent(sToken)}; path=/; Secure; SameSite=Lax`;
+      // `Secure` only over https: a browser drops a Secure cookie set from http.
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `sToken=${encodeURIComponent(sToken)}; path=/; SameSite=Lax${secure}`;
     }
 
     const { client } = createBackendAIClient('', '', apiEndpoint, 'SESSION');
