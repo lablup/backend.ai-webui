@@ -84,7 +84,7 @@ flowchart LR
 - **Stale count on main**: 같은 항목을 각각 하나씩 prune한 두 PR은 같은 변경으로 merge되어 파일의 위반보다 큰 수를 남긴다. 누군가 `main`에서 `lint:prune`을 실행할 때까지 그 파일에는 에러 없이 위반이 늘 수 있고, 모든 PR의 `lint:ci` job이 실패한다.
 - **Moved violation**: 억제된 위반이 있는 코드가 항목이 없는 파일로 옮겨 가면 ESLint가 새 파일에서 실패한다. 작성자가 `lint:suppress <rule-id>`를 다시 실행한 뒤 `lint:prune`을 실행한다.
 - **Rerun records everything**: `lint:suppress <rule-id>`는 그 규칙 위반이 있는 모든 파일의 현재 수를 쓰므로, 관계없는 파일의 새 위반도 기록한다. 그런 실행을 실패시키는 것은 gate의 합계 검사다.
-- **Advisory CI**: `typecheck.yml`은 required check가 아니므로, 실패한 gate는 PR에 보이지만 그 workflow의 다른 step처럼 그것만으로 merge를 막지 않는다.
+- **Merge block through ci-gate**: `main`의 유일한 required check인 `ci-gate`는 head commit의 `pull_request` workflow 중 하나라도 실패하면 실패한다. 그래서 `typecheck.yml`에서 실패한 gate step과, `vitest-react.yml`이나 `vitest-backend-ai-ui.yml`에서 exit 2로 끝난 `lint:ci` 실행은 merge를 막는다.
 
 ## 출처
 

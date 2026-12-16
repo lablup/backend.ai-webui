@@ -84,7 +84,7 @@ flowchart LR
 - **Stale count on main**: Two PRs that each prune the same entry by one merge as an identical change and leave a count above the file's violations. Until someone runs `lint:prune` on `main`, that file can gain a violation without an error, and the `lint:ci` job of every PR fails.
 - **Moved violation**: When code with a suppressed violation moves to a file with no entry, ESLint fails on the new file. The author reruns `lint:suppress <rule-id>` and then `lint:prune`.
 - **Rerun records everything**: `lint:suppress <rule-id>` writes the current count of every file with that rule's violations, so it also records a new violation in an unrelated file. The gate's total check is what fails such a run.
-- **Advisory CI**: `typecheck.yml` is not a required check, so a failing gate is visible on the PR but does not block the merge by itself, like the other steps in that workflow.
+- **Merge block through ci-gate**: `ci-gate`, the one required check on `main`, fails when any `pull_request` workflow on the head commit failed. A failing gate step in `typecheck.yml` and a `lint:ci` run that exits 2 in `vitest-react.yml` or `vitest-backend-ai-ui.yml` therefore block the merge.
 
 ## Sources
 
