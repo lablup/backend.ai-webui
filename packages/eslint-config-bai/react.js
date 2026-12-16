@@ -73,7 +73,7 @@ export const iconGlyphRestrictions = [
 ].map((selector) => ({ selector, message: fontlessGlyphMessage }));
 
 export const react = [
-  // The rules eslint-plugin-react's recommended set enabled, mapped one to one.
+  // eslint-plugin-react's recommended rules that have an @eslint-react counterpart (not all do).
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
     plugins: {
@@ -82,6 +82,7 @@ export const react = [
     languageOptions: {
       parserOptions: {
         ecmaFeatures: { jsx: true },
+        jsxPragma: null,
       },
     },
     rules: {

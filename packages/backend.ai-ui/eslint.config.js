@@ -206,7 +206,6 @@ export default [
       "json-schema-validator": jsonSchemaValidator,
     },
     rules: {
-      ...jsonSchemaValidator.configs.recommended.rules,
       "json-schema-validator/no-invalid": [
         "error",
         {
