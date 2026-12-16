@@ -1004,12 +1004,8 @@ const LoginView: React.FC<{
       // A session a failed logout left on the server may belong to another
       // account; sign in as the account typed in instead of reusing it (#10667).
       if (bootstrap && showError && userId) {
-        const sessionUser = bootstrap.myUserV2?.basicInfo;
-        const typed = userId.toLowerCase();
-        const isSameAccount = [sessionUser?.email, sessionUser?.username].some(
-          (name) => !!name && name.toLowerCase() === typed,
-        );
-        if (!isSameAccount) {
+        // Exact match on email, as the manager looks a login account up.
+        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
           await client.logout().catch(() => {});
           if (isCancelled()) return;
           client = createBackendAIClient(
