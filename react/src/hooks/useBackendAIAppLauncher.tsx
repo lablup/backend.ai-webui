@@ -839,12 +839,11 @@ export const useBackendAIAppLauncher = (
           },
           rejected: (error: any) => {
             return {
-              // Only a reply with no message of its own (the commit lock's
-              // symptom) is replaced; any other failure keeps its own text.
+              // Only the commit lock's symptoms are replaced; any other
+              // failure keeps its own text.
               description:
                 session?.commit_status === COMMIT_STATUS_ONGOING &&
-                getNonJsonServerFailureStatus(error?.originalError) !==
-                  undefined
+                isServerUnresponsiveFailure(error?.originalError)
                   ? t('session.appLauncher.LaunchFailedDuringCommit')
                   : getErrorMessage(error),
               extraDescription: buildAppLaunchFailureExtraDescription(error),
@@ -973,6 +972,7 @@ export const useBackendAIAppLauncher = (
           'Failed to allocate an app proxy worker.',
         ),
         'connecting',
+        response,
       );
     }
 
@@ -1277,9 +1277,8 @@ export function isSendRequestErrorResponse(
 export const COMMIT_STATUS_ONGOING = 'ongoing';
 
 /**
- * The HTTP status of a 5xx failure that carries no message of its own (e.g. a
- * gateway's 504 text/html page), or `undefined` for any other failure.
- * A JSON object or a plain-text body is the server's message.
+ * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a
+ * gateway's 504 page, HTML or plain text), or `undefined` for any other failure.
  * Takes either the Backend.AI client's rejection (`statusCode`, `response`)
  * or a {@link sendRequest} error response (`status`, `body`).
  */
@@ -1299,10 +1298,23 @@ export function getNonJsonServerFailureStatus(
   const status = isClientRejection ? f.statusCode : f.status;
   const body = isClientRejection ? f.response : f.body;
   if (typeof status !== 'number' || status < 500) return undefined;
-  if (_.isPlainObject(body)) return undefined;
-  const isPlainText =
-    typeof body === 'string' && body.trim() !== '' && !/^\s*</.test(body);
-  return isPlainText ? undefined : status;
+  return _.isPlainObject(body) ? undefined : status;
+}
+
+/**
+ * Whether a launch failure is one a server under an image commit produces:
+ * a 5xx without a JSON body, a {@link sendRequest} timeout, or the client's
+ * own timeout (408).
+ */
+export function isServerUnresponsiveFailure(failure: unknown): boolean {
+  if (failure instanceof Error) {
+    return failure.name === PROXY_REQUEST_TIMEOUT_ERROR_NAME;
+  }
+  if (getNonJsonServerFailureStatus(failure) !== undefined) return true;
+  return (
+    _.isPlainObject(failure) &&
+    (failure as { statusCode?: unknown }).statusCode === 408
+  );
 }
 
 /**
@@ -1345,6 +1357,7 @@ export function getAppProxyErrorMessage(
 // stuck on "Adding kernel to socket queue..." forever. Bound every proxy
 // request so a dead target fails visibly instead.
 const PROXY_REQUEST_TIMEOUT_MS = 30000;
+const PROXY_REQUEST_TIMEOUT_ERROR_NAME = 'ProxyRequestTimeoutError';
 
 /**
  * Send a request and return the response body.
@@ -1395,9 +1408,11 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
-      throw new Error(
+      const timeoutError = new Error(
         `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
       );
+      timeoutError.name = PROXY_REQUEST_TIMEOUT_ERROR_NAME;
+      throw timeoutError;
     }
     // Network errors or other exceptions
     throw new Error(

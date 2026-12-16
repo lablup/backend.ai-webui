@@ -35,6 +35,7 @@ import {
   getAppProxyErrorMessage,
   getNonJsonServerFailureStatus,
   isSendRequestErrorResponse,
+  isServerUnresponsiveFailure,
   isSessionNotFoundError,
   resolveStartServiceErrorMessage,
   sendRequest,
@@ -432,19 +433,37 @@ describe('gateway — a non-JSON 5xx (504 text/html) in front of the manager or 
     },
   );
 
-  it('keeps a plain-text 5xx message the server did send', () => {
-    const plainText = {
-      status: 503,
-      statusText: 'Service Unavailable',
-      body: 'Service is under maintenance',
+  it('treats a plain-text gateway 5xx (e.g. Envoy) as no reply', () => {
+    const envoy = {
+      status: 504,
+      statusText: 'Gateway Timeout',
+      body: 'upstream request timeout',
     };
-    expect(getNonJsonServerFailureStatus(plainText)).toBeUndefined();
-    expect(getAppProxyErrorMessage(plainText, FALLBACK)).toBe(
-      'Service is under maintenance',
+    expect(getNonJsonServerFailureStatus(envoy)).toBe(504);
+    expect(isServerUnresponsiveFailure(envoy)).toBe(true);
+  });
+
+  it('counts timeouts as the commit-lock symptom, other failures not', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new DOMException('timed out', 'TimeoutError');
+      }),
     );
+    let timeout: unknown;
+    try {
+      await sendRequest({ uri: 'http://mock-appproxy/add', method: 'GET' });
+    } catch (err) {
+      timeout = err;
+    }
+    expect(isServerUnresponsiveFailure(timeout)).toBe(true);
+    expect(isServerUnresponsiveFailure({ statusCode: 408 })).toBe(true);
     expect(
-      getNonJsonServerFailureStatus({ status: 502, statusText: '', body: '' }),
-    ).toBe(502);
+      isServerUnresponsiveFailure(
+        await startServiceRejection(managerErrors.sessionNotFound),
+      ),
+    ).toBe(false);
+    expect(isServerUnresponsiveFailure(new Error('boom'))).toBe(false);
   });
 
   it('ignores network errors and non-5xx statuses', () => {
