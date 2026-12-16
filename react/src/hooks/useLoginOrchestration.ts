@@ -24,9 +24,11 @@
  */
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
-import { SERVER_LOGOUT_FAILED_KEY } from '../helper/serverLogoutFailed';
 import TabCount from '../lib/TabCounter';
-import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
 import {
   autoLogoutState,
   configLoadedState,
@@ -162,7 +164,6 @@ export function useLoginOrchestration({
     hasStartedEarlyRef.current = true;
     if (
       sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1' ||
-      localStorage.getItem(SERVER_LOGOUT_FAILED_KEY) === '1' ||
       isAppLauncherPage() ||
       isClientConnected()
     ) {
@@ -193,9 +194,9 @@ export function useLoginOrchestration({
     const wasIntentionalLogout =
       sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1';
     sessionStorage.removeItem(INTENTIONAL_LOGOUT_FLAG);
-    // Kept until a login succeeds: the server session may still be alive.
     const serverLogoutFailed =
-      localStorage.getItem(SERVER_LOGOUT_FAILED_KEY) === '1';
+      sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG) === '1';
+    sessionStorage.removeItem(SERVER_LOGOUT_FAILED_FLAG);
 
     // Edu-applauncher and applauncher pages are handled by React Router
     // routes that perform their own login flow.
@@ -204,7 +205,7 @@ export function useLoginOrchestration({
     // If the client is already connected, nothing to do.
     if (isClientConnected()) return;
 
-    if (wasIntentionalLogout || serverLogoutFailed) {
+    if (wasIntentionalLogout) {
       onOpen();
       if (serverLogoutFailed) {
         document.dispatchEvent(

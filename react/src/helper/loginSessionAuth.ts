@@ -28,7 +28,6 @@ import {
   PUBLIC_CONFIG_FETCH_TIMEOUT_MS,
   resolvePublicConfigTarget,
 } from './publicAppConfig';
-import { SERVER_LOGOUT_FAILED_KEY } from './serverLogoutFailed';
 import {
   readDomainWebUISettings,
   WEBUI_SETTINGS_CONFIG_KEY,
@@ -602,7 +601,6 @@ export async function tokenLogin(
  * the credential-cleanup side effect would be incorrect.
  */
 export function persistPostLoginState(client: any): void {
-  localStorage.removeItem(SERVER_LOGOUT_FAILED_KEY);
   localStorage.removeItem('backendaiwebui.login.api_key');
   localStorage.removeItem('backendaiwebui.login.secret_key');
   localStorage.removeItem('backendaiwebui.login.user_id');

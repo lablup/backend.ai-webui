@@ -5,7 +5,6 @@
 import { useWebUINavigate } from '.';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import { exitActAs, getActAsTarget } from '../helper/actAs';
-import { SERVER_LOGOUT_FAILED_KEY } from '../helper/serverLogoutFailed';
 import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent } from 'react';
@@ -56,6 +55,9 @@ async function logoutBackendAIClient(): Promise<boolean> {
  */
 export const INTENTIONAL_LOGOUT_FLAG = 'backendai_intentional_logout';
 
+/** Set beside the intentional-logout flag when the server-side logout failed. */
+export const SERVER_LOGOUT_FAILED_FLAG = 'backendai_server_logout_failed';
+
 /**
  * Perform the full logout flow (framework-agnostic core):
  * 1. Delete recent project group info
@@ -64,8 +66,8 @@ export const INTENTIONAL_LOGOUT_FLAG = 'backendai_intentional_logout';
  * 4. Clear localStorage/sessionStorage
  * 5. Set intentional-logout flag so the next page load skips auto-login
  *
- * A failed server-side logout still completes steps 4-5 locally and sets
- * SERVER_LOGOUT_FAILED_KEY, which blocks silent re-login until a login succeeds.
+ * A failed server-side logout still completes steps 4-5 locally and marks
+ * the failure for the next page load to report.
  *
  * Returns true if cleanup was performed, false if there was no client to
  * clean up.
@@ -99,10 +101,11 @@ async function performLogoutCleanup(notificationMessage: string) {
     const serverLoggedOut = await logoutBackendAIClient();
     clearLoginStorage();
 
-    // After clearLoginStorage() so its sessionStorage.clear() keeps the flag.
+    // Set the flags AFTER clearLoginStorage() so its sessionStorage.clear()
+    // does not erase them; useLoginOrchestration consumes them after the reload.
     sessionStorage.setItem(INTENTIONAL_LOGOUT_FLAG, '1');
     if (!serverLoggedOut) {
-      localStorage.setItem(SERVER_LOGOUT_FAILED_KEY, '1');
+      sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
     }
 
     return true;
@@ -135,7 +138,6 @@ async function performAppCloseCleanup(
     await flushUserSettingsSyncWithin();
     const serverLoggedOut = await logoutBackendAIClient();
     if (!serverLoggedOut) {
-      localStorage.setItem(SERVER_LOGOUT_FAILED_KEY, '1');
       document.dispatchEvent(
         new CustomEvent('add-bai-notification', {
           detail: {

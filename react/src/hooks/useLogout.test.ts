@@ -17,10 +17,10 @@
  * renderHook with a MemoryRouter wrapper so that useNavigate works.
  */
 import { backendaiOptions, backendaiUtils } from '../global-stores';
-import { SERVER_LOGOUT_FAILED_KEY } from '../helper/serverLogoutFailed';
 import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
+  SERVER_LOGOUT_FAILED_FLAG,
   useLogout,
   useLogoutEventListeners,
 } from './useLogout';
@@ -300,7 +300,7 @@ describe('performLogoutCleanup (via useLogout)', () => {
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
   });
 
-  it('does NOT mark a failed server logout when the server logout succeeds', async () => {
+  it('does NOT set SERVER_LOGOUT_FAILED_FLAG when the server logout succeeds', async () => {
     makeFakeClient();
 
     const { result } = renderHook(() => useLogout(), { wrapper });
@@ -308,7 +308,7 @@ describe('performLogoutCleanup (via useLogout)', () => {
       await result.current.logout();
     });
 
-    expect(localStorage.getItem(SERVER_LOGOUT_FAILED_KEY)).toBeNull();
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
   });
 
   it('finishes the logout locally when the server logout fails', async () => {
@@ -328,7 +328,7 @@ describe('performLogoutCleanup (via useLogout)', () => {
     ).toBeNull();
     expect((globalThis as any).backendaiclient).toBeNull();
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
-    expect(localStorage.getItem(SERVER_LOGOUT_FAILED_KEY)).toBe('1');
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBe('1');
   });
 });
 
@@ -440,7 +440,6 @@ describe('performAppCloseCleanup (via closeAppWindow)', () => {
 
     expect(localStorage.getItem('backendaiwebui.login.password')).toBeNull();
     expect((globalThis as any).backendaiclient).toBeNull();
-    expect(localStorage.getItem(SERVER_LOGOUT_FAILED_KEY)).toBe('1');
     expect(
       events.some(
         (e) =>
