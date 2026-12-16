@@ -35,7 +35,7 @@ On each project row, click the **Set Project Admin** button to open the modal.
 ![](../images/project_admin_set_admin_action.webp)
 
 :::note
-The **Set Project Admin** action is available to superadmins on **manager 26.8.0 or later**. It is hidden on older managers, and it is disabled for Model Store projects.
+The **Set Project Admin** action is available only to superadmins, and it is disabled for Model Store projects.
 :::
 
 The modal provides:
