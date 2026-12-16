@@ -162,4 +162,38 @@ describe('fetchJsonSchema', () => {
     ).resolves.toEqual(schema);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('fails a fetch that stalls for 10 s, and tries again after it', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi
+        .fn()
+        .mockImplementationOnce(
+          (_url: string, { signal }: { signal: AbortSignal }) =>
+            new Promise((_resolve, reject) => {
+              signal.addEventListener('abort', () => reject(signal.reason));
+            }),
+        )
+        .mockResolvedValueOnce(response(schema));
+      vi.stubGlobal('fetch', fetchMock);
+      const stalled = fetchJsonSchema('/resources/stalled.schema.json');
+      const outcome = stalled.then(
+        () => 'resolved',
+        (error: Error) => error.message,
+      );
+      let isSettled = false;
+      void outcome.finally(() => {
+        isSettled = true;
+      });
+      await vi.advanceTimersByTimeAsync(9_999);
+      expect(isSettled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await outcome).toMatch('Timed out');
+      await expect(
+        fetchJsonSchema('/resources/stalled.schema.json'),
+      ).resolves.toEqual(schema);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

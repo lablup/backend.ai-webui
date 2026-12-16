@@ -4,6 +4,7 @@
  */
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import { useTypingPauseValidation } from './useTypingPauseValidation';
+import { Button } from '@lablup/ui-common/Button';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,7 +20,9 @@ interface Values {
 }
 
 const validate = vi.fn(async (text: string) => {
-  if (text.includes('slow'))
+  if (text.includes('slower'))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  else if (text.includes('slow'))
     await new Promise((resolve) => setTimeout(resolve, 100));
   if (text.includes('bad')) return Promise.reject(`issue in ${text}`);
 });
@@ -28,10 +31,8 @@ let form: FormInstance<Values> | null = null;
 
 const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
   const formRef = useRef<FormInstance<Values>>(null);
-  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, setValue, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   return (
     <Form
       ref={(instance) => {
@@ -44,7 +45,7 @@ const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
         name="text"
         rules={[{ warningOnly, validator: afterTypingPause(validate) }]}
       >
-        <input aria-label="text" />
+        <input aria-label="text" readOnly={isChecking} />
       </BAIFormItem>
       <button
         type="button"
@@ -52,6 +53,11 @@ const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
       >
         submit
       </button>
+      {/* clickAction runs in a transition, as BAIModal's OK does. */}
+      <Button
+        label="submit in a transition"
+        clickAction={() => validateNow().then(onSubmitted, () => undefined)}
+      />
       <button type="button" onClick={() => setValue('bad import')}>
         import
       </button>
@@ -126,6 +132,43 @@ describe('useTypingPauseValidation', () => {
     expect(validate).toHaveBeenCalledWith('slow');
     expect(validate).not.toHaveBeenCalledWith('not checked');
     expect(onSubmitted).not.toHaveBeenCalled();
+  });
+
+  it('keeps the text read-only while a submit is checked', async () => {
+    render(<TextForm />);
+    type('slow');
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(100);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'slow' });
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+  });
+
+  it('keeps the text read-only while a submit started in a transition is checked', async () => {
+    render(<TextForm />);
+    type('slow');
+    fireEvent.click(screen.getByText('submit in a transition'));
+    await wait(0);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(100);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'slow' });
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+  });
+
+  it('keeps the text read-only until overlapping submits are checked', async () => {
+    render(<TextForm />);
+    type('slower');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(50);
+    fireEvent.click(screen.getByText('submit'));
+    // The engine turns the first down once the second starts.
+    await wait(970);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(50);
+    expect(onSubmitted).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
   });
 
   it('shows nothing for a text that code replaced during the wait', async () => {
