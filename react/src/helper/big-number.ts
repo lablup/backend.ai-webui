@@ -71,7 +71,7 @@ export namespace BigNumber {
     }
 
     const bytes = (sizeValue as Big).times(base ** sizeIndex);
-    let targetIndex = 0;
+    let targetIndex: number;
 
     if (targetUnit === 'auto') {
       targetIndex = logBigNumber(bytes, base);
