@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/gh-11864-schema-validation-csp",
+  "baseSha": "4b0134488289c74cfe2513c58bca6a9961024e3e",
+  "headSha": "2271a1b9e95cda5fc2700860c442c359f5fc2762",
+  "adrs": [
+    {
+      "id": "0050",
+      "status": "modified",
+      "title": "Astryx CodeEditor as the only code editor",
+      "files": {
+        "en": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
