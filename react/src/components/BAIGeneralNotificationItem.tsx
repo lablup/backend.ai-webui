@@ -5,11 +5,10 @@
 import { NotificationState } from '../hooks/useBAINotification';
 import BAINotificationBackgroundProgress from './BAINotificationBackgroundProgress';
 import './BAINotificationListItem.css';
-import { Card } from '@lablup/ui-common/Card';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAIText } from 'backend.ai-ui';
+import { BAICard, BAIFlex, BAIText } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { isString, truncate } from 'lodash-es';
 import { CircleCheck, CircleX, Clock, FolderIcon } from 'lucide-react';
@@ -142,7 +141,7 @@ const BAIGeneralNotificationItem: React.FC<{
           {notification.extraDescription && showExtraDescription ? (
             // antd `Card size="small"` -> Astryx `Card padding={4}`
             // (MAPPING §5.1); no header, so the bare surface is enough.
-            <Card
+            <BAICard
               padding={4}
               style={{
                 maxHeight: '300px',
@@ -160,7 +159,7 @@ const BAIGeneralNotificationItem: React.FC<{
               ) : (
                 notification.extraDescription
               )}
-            </Card>
+            </BAICard>
           ) : null}
 
           <BAIFlex direction="row" align="center" justify="end" gap={'sm'}>

@@ -10,11 +10,11 @@ import {
 import './BAINodeNotificationItem.css';
 import BAINotificationBackgroundProgress from './BAINotificationBackgroundProgress';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import { Card } from '@lablup/ui-common/Card';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIFlex,
   BAILink,
   BAINotificationItem,
@@ -118,7 +118,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
           </BAIFlex>
 
           {notification.extraDescription && showExtraDescription ? (
-            <Card
+            <BAICard
               padding={4}
               style={{
                 maxHeight: '300px',
@@ -134,7 +134,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
               ) : (
                 notification.extraDescription
               )}
-            </Card>
+            </BAICard>
           ) : null}
 
           {notification.backgroundTask && (

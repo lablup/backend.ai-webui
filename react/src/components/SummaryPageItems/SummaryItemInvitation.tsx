@@ -15,9 +15,9 @@ import {
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIFlex,
   BAIMetadataList,
@@ -114,12 +114,12 @@ const SummaryItemInvitation: React.FC = () => {
                 {`From: ${invitation.inviter_user_email || invitation.inviter || '-'}`}
               </Heading>
               <BAIMetadataList columns="single">
-                <MetadataListItem label={t('summary.FolderName')}>
+                <BAIMetadataListItem label={t('summary.FolderName')}>
                   {invitation.vfolder_name}
-                </MetadataListItem>
-                <MetadataListItem label={t('summary.Permission')}>
+                </BAIMetadataListItem>
+                <BAIMetadataListItem label={t('summary.Permission')}>
                   {permissionIndicator(invitation.perm)}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               </BAIMetadataList>
               <BAIFlex gap="xs" justify="end">
                 {/* MAPPING §3.3: a `default` button whose only child was a

@@ -50,13 +50,13 @@ import {
 // FRONTIER (ticket 17): the launcher's form-visual core. The Form ENGINE and
 // `Form.Item` are self-hosted since ticket 34 (live again since ticket 35),
 // and every control and every piece of chrome below is Astryx now.
-import { Card } from '@lablup/ui-common/Card';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { VStack } from '@lablup/ui-common/Stack';
 import { useTheme } from '@lablup/ui-common/theme';
 import { spacingVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAICard,
   BAIDynamicUnitInputNumberWithSlider,
   BAIFlex,
   BAIQuestionIconWithTooltip,
@@ -589,7 +589,7 @@ const ResourceAllocationFormItems: React.FC<
       {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
           call site passes no `title`/`extra`/`tabList`, so nothing needs
           composing around it — only the bottom margin, which stays. */}
-      <Card style={{ marginBottom: token('--spacing-4') }}>
+      <BAICard padding={3} style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item
           shouldUpdate={(prev, cur) =>
             prev.allocationPreset !== cur.allocationPreset
@@ -1305,7 +1305,7 @@ const ResourceAllocationFormItems: React.FC<
             );
           }}
         </Form.Item>
-      </Card>
+      </BAICard>
       {/* TODO: Support cluster mode */}
       {enableAgentSelect && (
         <Form.Item

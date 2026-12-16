@@ -2,8 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { BAIMetadataList, BAIModal, BAIModalProps } from 'backend.ai-ui';
+import {
+  BAIMetadataListItem,
+  BAIMetadataList,
+  BAIModal,
+  BAIModalProps,
+} from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 
 interface TCPConnectionInfoModalProps extends BAIModalProps {
@@ -32,11 +36,15 @@ const TCPConnectionInfoModal: React.FC<TCPConnectionInfoModalProps> = ({
         columns="single"
         title={t('session.ConnectionInformation')}
       >
-        <MetadataListItem label={t('environment.AppName')}>
+        <BAIMetadataListItem label={t('environment.AppName')}>
           {appName}
-        </MetadataListItem>
-        <MetadataListItem label={t('session.Host')}>{host}</MetadataListItem>
-        <MetadataListItem label={t('session.Port')}>{port}</MetadataListItem>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('session.Host')}>
+          {host}
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('session.Port')}>
+          {port}
+        </BAIMetadataListItem>
       </BAIMetadataList>
     </BAIModal>
   );
