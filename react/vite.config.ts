@@ -913,7 +913,6 @@ export default defineConfig(({ command, mode }) => {
         'nuqs',
         'nuqs/adapters/react-router/v7',
         'dayjs',
-        'lodash',
       ],
       exclude: [
         'backend.ai-ui',
