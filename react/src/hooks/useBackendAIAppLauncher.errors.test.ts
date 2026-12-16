@@ -432,6 +432,21 @@ describe('gateway — a non-JSON 5xx (504 text/html) in front of the manager or 
     },
   );
 
+  it('keeps a plain-text 5xx message the server did send', () => {
+    const plainText = {
+      status: 503,
+      statusText: 'Service Unavailable',
+      body: 'Service is under maintenance',
+    };
+    expect(getNonJsonServerFailureStatus(plainText)).toBeUndefined();
+    expect(getAppProxyErrorMessage(plainText, FALLBACK)).toBe(
+      'Service is under maintenance',
+    );
+    expect(
+      getNonJsonServerFailureStatus({ status: 502, statusText: '', body: '' }),
+    ).toBe(502);
+  });
+
   it('ignores network errors and non-5xx statuses', () => {
     expect(getNonJsonServerFailureStatus(new Error('boom'))).toBeUndefined();
     expect(

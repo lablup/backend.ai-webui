@@ -446,12 +446,11 @@ export class Client {
             typeof bodyAccess?.title === 'string' ? bodyAccess.title : '';
           const bodyMsg =
             typeof bodyAccess?.msg === 'string' ? bodyAccess.msg : '';
-          const withDetail = (detail: string) =>
-            detail ? `${statusLine} - ${detail}` : statusLine;
-          errorTitle = withDetail(bodyTitle);
-          errorMsg =
-            'server responded failure: ' + withDetail(bodyMsg || bodyTitle);
           errorDesc = bodyMsg || bodyTitle;
+          errorTitle = bodyTitle ? `${statusLine} - ${bodyTitle}` : statusLine;
+          errorMsg =
+            'server responded failure: ' +
+            (errorDesc ? `${statusLine} - ${errorDesc}` : statusLine);
           break;
         }
         case Client.ERR_ABORT:

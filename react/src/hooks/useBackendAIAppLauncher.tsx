@@ -534,6 +534,19 @@ export const useBackendAIAppLauncher = (
         response && typeof response === 'object' ? response.status : undefined,
     });
 
+    if (isSendRequestErrorResponse(response)) {
+      const nonJsonStatus = getNonJsonServerFailureStatus(response);
+      throw new AppLaunchError(
+        nonJsonStatus !== undefined
+          ? t('session.appLauncher.ServerDidNotRespond', {
+              status: nonJsonStatus,
+            })
+          : getAppProxyErrorMessage(response, 'Failed to configure proxy'),
+        'connecting',
+        response,
+      );
+    }
+
     if (!response || typeof response === 'boolean') {
       logger.error(
         '[_launchApp] _open_wsproxy returned falsy/boolean — throwing AppLaunchError',
@@ -826,10 +839,12 @@ export const useBackendAIAppLauncher = (
           },
           rejected: (error: any) => {
             return {
-              // The session is read when the launch starts; a commit holds
-              // the container, so its guidance replaces the server's text.
+              // Only a reply with no message of its own (the commit lock's
+              // symptom) is replaced; any other failure keeps its own text.
               description:
-                session?.commit_status === COMMIT_STATUS_ONGOING
+                session?.commit_status === COMMIT_STATUS_ONGOING &&
+                getNonJsonServerFailureStatus(error?.originalError) !==
+                  undefined
                   ? t('session.appLauncher.LaunchFailedDuringCommit')
                   : getErrorMessage(error),
               extraDescription: buildAppLaunchFailureExtraDescription(error),
@@ -949,6 +964,7 @@ export const useBackendAIAppLauncher = (
             status: nonJsonStatus,
           }),
           'connecting',
+          response,
         );
       }
       throw new AppLaunchError(
@@ -1260,11 +1276,10 @@ export function isSendRequestErrorResponse(
 /** `commit_status` of a session whose image commit is running. */
 export const COMMIT_STATUS_ONGOING = 'ongoing';
 
-const looksLikeMarkup = (text: string) => /^\s*</.test(text);
-
 /**
- * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a
+ * The HTTP status of a 5xx failure that carries no message of its own (e.g. a
  * gateway's 504 text/html page), or `undefined` for any other failure.
+ * A JSON object or a plain-text body is the server's message.
  * Takes either the Backend.AI client's rejection (`statusCode`, `response`)
  * or a {@link sendRequest} error response (`status`, `body`).
  */
@@ -1284,7 +1299,10 @@ export function getNonJsonServerFailureStatus(
   const status = isClientRejection ? f.statusCode : f.status;
   const body = isClientRejection ? f.response : f.body;
   if (typeof status !== 'number' || status < 500) return undefined;
-  return _.isPlainObject(body) ? undefined : status;
+  if (_.isPlainObject(body)) return undefined;
+  const isPlainText =
+    typeof body === 'string' && body.trim() !== '' && !/^\s*</.test(body);
+  return isPlainText ? undefined : status;
 }
 
 /**
@@ -1312,7 +1330,7 @@ export function getAppProxyErrorMessage(
     }
   }
   // A gateway's HTML error page is not a message.
-  if (typeof body === 'string' && body.length > 0 && !looksLikeMarkup(body)) {
+  if (typeof body === 'string' && body.length > 0 && !/^\s*</.test(body)) {
     return body;
   }
   if (response.statusText && response.statusText.length > 0) {
