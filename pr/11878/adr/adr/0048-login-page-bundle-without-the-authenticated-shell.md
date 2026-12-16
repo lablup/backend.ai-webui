@@ -1,5 +1,7 @@
 # 0048 — Login page bundle without the authenticated shell
 
+> [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.md) replaces the trigger table of Decision section 2: `preloadAfterSignIn` runs only from `connectViaGQL`'s `onManagerSupported`, after the manager version check of a sign-in passes, and no longer at a keystroke, a submit, a live session or an sToken. The **Preload set**, **Login routes without the shell** and **Handoff** items stay in force.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
