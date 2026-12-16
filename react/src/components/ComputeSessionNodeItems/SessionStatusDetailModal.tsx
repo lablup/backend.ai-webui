@@ -6,11 +6,11 @@ import { SessionStatusDetailModalFragment$key } from '../../__generated__/Sessio
 import { useCurrentUserRole } from '../../hooks/backendai';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import SessionStatusBadge from './SessionStatusBadge';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -18,7 +18,7 @@ import {
   BAIText,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,37 +117,37 @@ const SessionStatusDetailModal: React.FC<SessionStatusDetailModalProps> = ({
           MetadataList equivalent (MAPPING.md §4) and are dropped; the nested
           "Predicate checks" Descriptions collapses into a labeled item. */}
       <BAIMetadataList columns="single">
-        <MetadataListItem label={t('session.SessionName')}>
+        <BAIMetadataListItem label={t('session.SessionName')}>
           <BAIText copyable ellipsis={{ tooltip: true }}>
             {session.name ?? ''}
           </BAIText>
-        </MetadataListItem>
+        </BAIMetadataListItem>
         {statusData?.kernel ? (
-          <MetadataListItem label={t('session.KernelExitCode')}>
+          <BAIMetadataListItem label={t('session.KernelExitCode')}>
             {statusData.kernel.exit_code}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         ) : null}
         {statusData?.session ? (
-          <MetadataListItem label={t('session.SessionStatus')}>
+          <BAIMetadataListItem label={t('session.SessionStatus')}>
             {statusData.session?.status}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         ) : null}
         {statusData?.scheduler ? (
           <>
-            <MetadataListItem label={t('session.LastTry')}>
+            <BAIMetadataListItem label={t('session.LastTry')}>
               {dayjs(statusData.scheduler?.last_try).format('lll')}
-            </MetadataListItem>
-            <MetadataListItem label={t('session.TotalRetries')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.TotalRetries')}>
               {statusData.scheduler?.retries}
-            </MetadataListItem>
+            </BAIMetadataListItem>
             {statusData.scheduler?.msg && (
-              <MetadataListItem label={t('session.Message')}>
+              <BAIMetadataListItem label={t('session.Message')}>
                 {statusData.scheduler?.msg}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             )}
-            <MetadataListItem label={t('session.PredicateChecks')}>
+            <BAIMetadataListItem label={t('session.PredicateChecks')}>
               <BAIFlex direction="column" gap="md" align="stretch">
-                {_.map(statusData.scheduler?.failed_predicates, (p) => {
+                {map(statusData.scheduler?.failed_predicates, (p) => {
                   return (
                     <BAIFlex gap="xs" align="start" key={p.name}>
                       <CircleX
@@ -167,7 +167,7 @@ const SessionStatusDetailModal: React.FC<SessionStatusDetailModalProps> = ({
                     </BAIFlex>
                   );
                 })}
-                {_.map(statusData.scheduler?.passed_predicates, (p) => {
+                {map(statusData.scheduler?.passed_predicates, (p) => {
                   return (
                     <BAIFlex gap="xs" align="start" key={p.name}>
                       <CircleCheck
@@ -188,29 +188,29 @@ const SessionStatusDetailModal: React.FC<SessionStatusDetailModalProps> = ({
                   );
                 })}
               </BAIFlex>
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </>
         ) : null}
         {statusData?.error
-          ? _.map(statusData?.error?.collection ?? statusData, (collection) => {
+          ? map(statusData?.error?.collection ?? statusData, (collection) => {
               return (
                 <Fragment key={collection.name}>
                   {(userRole === 'superadmin' || !loginConfig.hideAgents) &&
                     collection?.agent_id && (
-                      <MetadataListItem label={t('session.AgentId')}>
+                      <BAIMetadataListItem label={t('session.AgentId')}>
                         {collection?.agent_id}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     )}
-                  <MetadataListItem label={t('dialog.error.Error')}>
+                  <BAIMetadataListItem label={t('dialog.error.Error')}>
                     <Token color="red" label={collection.name} />
-                  </MetadataListItem>
-                  <MetadataListItem label={t('session.Message')}>
+                  </BAIMetadataListItem>
+                  <BAIMetadataListItem label={t('session.Message')}>
                     {collection.repr}
-                  </MetadataListItem>
+                  </BAIMetadataListItem>
                   {collection?.traceback && (
-                    <MetadataListItem label={t('session.Traceback')}>
+                    <BAIMetadataListItem label={t('session.Traceback')}>
                       <pre>{collection?.traceback}</pre>
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                 </Fragment>
               );

@@ -53,7 +53,7 @@ import {
   useIsLabelableEntityType,
   type ModelDeploymentNodeInList,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, map } from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { Suspense, useDeferredValue, useState } from 'react';
@@ -191,7 +191,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
   );
 
   const deploymentNodes = filterOutNullAndUndefined(
-    _.map(scopedDeployments?.edges, 'node'),
+    map(scopedDeployments?.edges, 'node'),
   );
   const total = scopedDeployments?.count ?? 0;
   const editingDeployment =
@@ -289,7 +289,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
           pending={deferredQueryVariables !== queryVariables}
           viewParams={{
             statusCategory: queryParams.statusCategory,
-            filter: _.isEmpty(queryParams.filter)
+            filter: isEmpty(queryParams.filter)
               ? null
               : JSON.stringify(queryParams.filter),
             order: queryParams.order,

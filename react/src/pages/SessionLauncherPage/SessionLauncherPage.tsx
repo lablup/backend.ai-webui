@@ -86,7 +86,18 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
-import * as _ from 'lodash-es';
+import {
+  assign,
+  findIndex,
+  isEmpty,
+  isNil,
+  isNull,
+  map,
+  merge,
+  omit,
+  some,
+  toFinite,
+} from 'lodash-es';
 import {
   ChevronsRight,
   Ellipsis,
@@ -313,8 +324,8 @@ const SessionLauncherPageContent: React.FC<{
       // eslint-disable-next-line react-hooks/immutability -- forward reference to a later declaration kept as-is
       const currentValue = form.getFieldsValue();
       setQuery({
-        formValues: _.assign(
-          _.omit(form.getFieldsValue(), [
+        formValues: assign(
+          omit(form.getFieldsValue(), [
             'environments.image',
             'environments.customizedTag',
             'envvars',
@@ -356,7 +367,7 @@ const SessionLauncherPageContent: React.FC<{
   }, [form, prefillId, formHandleRef]);
 
   useEffect(() => {
-    if (!_.isEmpty(formValuesFromQueryParams)) {
+    if (!isEmpty(formValuesFromQueryParams)) {
       form.validateFields().catch(() => {});
     }
     // Run this memo only for the first time
@@ -364,7 +375,7 @@ const SessionLauncherPageContent: React.FC<{
   }, []);
 
   const validateSilently = useEffectEvent(() => {
-    const id = _.isEmpty(formValuesFromQueryParams)
+    const id = isEmpty(formValuesFromQueryParams)
       ? null
       : setTimeout(() => {
           form.validateFields().catch(() => {
@@ -382,7 +393,7 @@ const SessionLauncherPageContent: React.FC<{
   }, []);
 
   const mergedInitialValues: SessionLauncherFormValue = useMemo(() => {
-    return _.merge(
+    return merge(
       {},
       defaultFormValues,
       RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
@@ -440,7 +451,7 @@ const SessionLauncherPageContent: React.FC<{
 
   const currentStepKey = steps[currentStep]?.key;
 
-  const hasError = _.some(
+  const hasError = some(
     form.getFieldsError(),
     (item) => item.errors.length > 0,
   );
@@ -495,7 +506,7 @@ const SessionLauncherPageContent: React.FC<{
       return;
     }
 
-    if (_.isEmpty(values.vfolderMounts)) {
+    if (isEmpty(values.vfolderMounts)) {
       const isConfirmed = await app.modal.confirm({
         title: t('session.launcher.NoFolderMounted'),
         content: (
@@ -726,7 +737,7 @@ const SessionLauncherPageContent: React.FC<{
                                         onChange={(checked) => {
                                           if (
                                             checked &&
-                                            _.isEmpty(
+                                            isEmpty(
                                               form.getFieldValue([
                                                 'batch',
                                                 'scheduleDate',
@@ -855,7 +866,7 @@ const SessionLauncherPageContent: React.FC<{
                         );
 
                         const durationText =
-                          !_.isNull(timeout) && _.toFinite(timeout) > 0
+                          !isNull(timeout) && toFinite(timeout) > 0
                             ? formattedDuration
                             : null;
                         return (
@@ -1178,7 +1189,7 @@ const SessionLauncherPageContent: React.FC<{
                             // `number | null`, so the string contract moves to
                             // the item's own `getValueFromEvent`.
                             getValueFromEvent={(value) =>
-                              _.isNil(value) ? value : String(value)
+                              isNil(value) ? value : String(value)
                             }
                             tooltip={
                               <>
@@ -1208,7 +1219,7 @@ const SessionLauncherPageContent: React.FC<{
                             label={t('session.launcher.NumOpenBLASthreads')}
                             name={['hpcOptimization', 'OPENBLAS_NUM_THREADS']}
                             getValueFromEvent={(value) =>
-                              _.isNil(value) ? value : String(value)
+                              isNil(value) ? value : String(value)
                             }
                             tooltip={
                               <>
@@ -1262,7 +1273,7 @@ const SessionLauncherPageContent: React.FC<{
                   <SessionLauncherPreview
                     currentProjectId={currentProjectContext.id}
                     onClickEditStep={(stepKey) => {
-                      const nextStep = _.findIndex(steps, { key: stepKey });
+                      const nextStep = findIndex(steps, { key: stepKey });
                       setCurrentStep(nextStep);
                     }}
                   />
@@ -1441,7 +1452,7 @@ const SessionLauncherPageContent: React.FC<{
                 setCurrentStep(nextCurrent);
               }}
             >
-              {_.map(steps, (s, idx) => (
+              {map(steps, (s, idx) => (
                 <Step
                   key={s.key}
                   step={idx}

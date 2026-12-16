@@ -11,7 +11,7 @@ import {
 import { useBAISettingUserState } from './useBAISetting';
 import { createGlobalStorageStateHook } from './useLocalStorageGlobalState';
 import { useSessionStorageState } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isPlainObject, mapValues, pickBy } from 'lodash-es';
 import { useEffect, useSyncExternalStore } from 'react';
 
 /**
@@ -104,11 +104,11 @@ export const resolveThemeFamilyCatalog = (
   config: BAIAppearanceConfig | undefined,
 ): ThemeFamilyCatalog => {
   const families = config?.theme?.families;
-  if (!_.isPlainObject(families)) {
+  if (!isPlainObject(families)) {
     return {};
   }
-  return _.mapValues(
-    _.pickBy(families, (family) => _.isPlainObject(family)),
+  return mapValues(
+    pickBy(families, (family) => isPlainObject(family)),
     (_family, key) => ({ label: config?.branding?.familyLabels?.[key] }),
   );
 };

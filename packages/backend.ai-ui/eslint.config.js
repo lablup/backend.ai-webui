@@ -9,6 +9,12 @@ import storybookPlugin from "eslint-plugin-storybook";
 import jsoncParser from "jsonc-eslint-parser";
 import globals from "globals";
 import fs from "node:fs";
+// Separate from the import above so the two lists of shared rules change independently.
+import {
+  buiWrapperFiles,
+  buiWrapperImportBans,
+  lodashImportBans,
+} from "eslint-config-bai";
 
 // Embedded inline (not referenced by path) so the schema CONTENT is part of
 // the resolved config: editing i18n.schema.json then invalidates `--cache`d
@@ -41,6 +47,19 @@ const astryxDynamicImportBan = [
 const baseRestrictedSyntax = react.flatMap(
   (config) => config.rules?.["no-restricted-syntax"]?.slice(1) ?? [],
 );
+
+const reactI18nextBan = {
+  name: "react-i18next",
+  importNames: [
+    "useTranslation",
+    "withTranslation",
+    "Translation",
+    "Trans",
+    "I18nextProvider",
+  ],
+  message:
+    "Use `useBAIi18n` from `<relative path>/hooks/useBAIi18n` (replaces useTranslation / withTranslation / Translation) or `BAITrans` from `<relative path>/components/BAITrans` (replaces <Trans>) instead. BUI components must bind explicitly to BUI's i18n instance — see FR-2986 / packages/backend.ai-ui/src/hooks/useBAIi18n.ts.",
+};
 
 const i18nSchema = JSON.parse(
   fs.readFileSync(new URL("./i18n.schema.json", import.meta.url), "utf8"),
@@ -101,21 +120,26 @@ export default [
       "no-restricted-imports": [
         "error",
         {
-          patterns: [astryxImportBan],
-          paths: [
-            {
-              name: "react-i18next",
-              importNames: [
-                "useTranslation",
-                "withTranslation",
-                "Translation",
-                "Trans",
-                "I18nextProvider",
-              ],
-              message:
-                "Use `useBAIi18n` from `<relative path>/hooks/useBAIi18n` (replaces useTranslation / withTranslation / Translation) or `BAITrans` from `<relative path>/components/BAITrans` (replaces <Trans>) instead. BUI components must bind explicitly to BUI's i18n instance — see FR-2986 / packages/backend.ai-ui/src/hooks/useBAIi18n.ts.",
-            },
+          patterns: [
+            astryxImportBan,
+            ...lodashImportBans,
+            ...buiWrapperImportBans,
           ],
+          paths: [reactI18nextBan],
+        },
+      ],
+    },
+  },
+
+  // A wrapper renders the ui-common component it replaces.
+  {
+    files: buiWrapperFiles,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [astryxImportBan, ...lodashImportBans],
+          paths: [reactI18nextBan],
         },
       ],
     },
@@ -134,7 +158,10 @@ export default [
     ],
     ignores: astryxImportBanExempt,
     rules: {
-      "no-restricted-imports": ["error", { patterns: [astryxImportBan] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [astryxImportBan, ...lodashImportBans] },
+      ],
     },
   },
 

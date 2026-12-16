@@ -18,7 +18,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import * as _ from 'lodash-es';
+import { times } from 'lodash-es';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -196,7 +196,7 @@ const renderRestored = ({
 }) => {
   const environment = createMockEnvironment();
   // One resolver per query: the resource group, then the preset availability.
-  _.times(2, () =>
+  times(2, () =>
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
         ScalingGroup: () => ({

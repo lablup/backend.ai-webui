@@ -31,7 +31,7 @@ import {
   BAIUnmountAfterClose,
   filterOutEmpty,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -80,7 +80,7 @@ const isAppSupported = (session: SessionActionButtonsFragment$data) => {
   return (
     ['batch', 'interactive', 'inference', 'system', 'running'].includes(
       session?.type || '',
-    ) && !_.isEmpty(JSON.parse(session?.service_ports ?? '{}'))
+    ) && !isEmpty(JSON.parse(session?.service_ports ?? '{}'))
   );
 };
 

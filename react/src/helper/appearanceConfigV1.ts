@@ -12,7 +12,16 @@ import {
   type BAIThemeSeeds,
   type LogoConfig,
 } from './customThemeConfig';
-import * as _ from 'lodash-es';
+import {
+  find,
+  forEach,
+  isEmpty,
+  isNil,
+  isPlainObject,
+  isString,
+  pick,
+  some,
+} from 'lodash-es';
 
 /**
  * The v1 (antd-shaped) appearance document, as far as v2 reads it. The loader
@@ -71,7 +80,7 @@ const LOGO_KEYS = [
 
 /** Seeds are 6-digit hex only; a 3-digit v1 value expands, anything else drops. */
 const normalizeHex = (value: unknown): string | undefined => {
-  if (!_.isString(value)) {
+  if (!isString(value)) {
     return undefined;
   }
   const hex = value.trim();
@@ -85,10 +94,10 @@ const normalizeHex = (value: unknown): string | undefined => {
 };
 
 const trimmedString = (value: unknown): string | undefined =>
-  _.isString(value) && value.trim().length > 0 ? value.trim() : undefined;
+  isString(value) && value.trim().length > 0 ? value.trim() : undefined;
 
 const firstString = (...values: Array<unknown>): string | undefined =>
-  _.find(values.map(trimmedString), (value) => !_.isNil(value));
+  find(values.map(trimmedString), (value) => !isNil(value));
 
 /** A value equal in both schemes stays a string, as the document skeleton has it. */
 const pairOf = (
@@ -103,7 +112,7 @@ const pairOf = (
 
 const familyFrom = (light?: V1Scheme, dark?: V1Scheme): BAIThemeFamily => {
   const seeds: BAIThemeSeeds = {};
-  _.forEach(SEED_BY_TOKEN, (seedKey, tokenKey) => {
+  forEach(SEED_BY_TOKEN, (seedKey, tokenKey) => {
     const seed = pairOf(
       normalizeHex(light?.token?.[tokenKey]),
       normalizeHex(dark?.token?.[tokenKey]),
@@ -118,7 +127,7 @@ const familyFrom = (light?: V1Scheme, dark?: V1Scheme): BAIThemeFamily => {
     trimmedString(dark?.components?.Layout?.headerBg),
   );
   return {
-    ...(_.isEmpty(seeds) ? {} : { seeds }),
+    ...(isEmpty(seeds) ? {} : { seeds }),
     ...(headerBg ? { headerBg } : {}),
   };
 };
@@ -129,18 +138,18 @@ const familyFrom = (light?: V1Scheme, dark?: V1Scheme): BAIThemeFamily => {
  * left alone rather than run through a conversion that would empty it.
  */
 export const isV1AppearanceConfig = (input: unknown): boolean => {
-  if (!_.isPlainObject(input)) {
+  if (!isPlainObject(input)) {
     return false;
   }
   const doc = input as Record<string, unknown>;
   if (
     doc.schemaVersion === APPEARANCE_SCHEMA_VERSION ||
-    _.isPlainObject(doc.theme)
+    isPlainObject(doc.theme)
   ) {
     return false;
   }
-  return _.some(['light', 'dark', 'sider', 'logo'], (key) =>
-    _.isPlainObject(doc[key]),
+  return some(['light', 'dark', 'sider', 'logo'], (key) =>
+    isPlainObject(doc[key]),
   );
 };
 
@@ -161,10 +170,10 @@ export const migrateV1AppearanceConfig = (
     default: familyFrom(doc.light, doc.dark),
   };
   const familyLabels: Record<string, string> = {};
-  _.forEach(doc.families, (family, id) => {
+  forEach(doc.families, (family, id) => {
     // v1 synthesized `default` from the top-level light/dark and ignored a
     // `default` entry here; that precedence is kept.
-    if (id === 'default' || !_.isPlainObject(family)) {
+    if (id === 'default' || !isPlainObject(family)) {
       return;
     }
     families[id] = familyFrom(family?.light, family?.dark);
@@ -188,25 +197,25 @@ export const migrateV1AppearanceConfig = (
     families,
   };
 
-  const logo = _.pick(doc.logo ?? {}, LOGO_KEYS) as LogoConfig;
+  const logo = pick(doc.logo ?? {}, LOGO_KEYS) as LogoConfig;
   // v2 deprecates `aboutModalSize`; carry its value over under the v2 name.
-  if (!logo.aboutLogoSize && _.isPlainObject(doc.logo?.aboutModalSize)) {
+  if (!logo.aboutLogoSize && isPlainObject(doc.logo?.aboutModalSize)) {
     logo.aboutLogoSize = doc.logo
       ?.aboutModalSize as LogoConfig['aboutLogoSize'];
   }
   const companyName = trimmedString(doc.branding?.companyName);
   const brandName = trimmedString(doc.branding?.brandName);
   const branding: BAIBrandingConfig = {
-    ...(_.isEmpty(logo) ? {} : { logo }),
+    ...(isEmpty(logo) ? {} : { logo }),
     ...(companyName ? { companyName } : {}),
     ...(brandName ? { brandName } : {}),
-    ...(_.isEmpty(familyLabels) ? {} : { familyLabels }),
+    ...(isEmpty(familyLabels) ? {} : { familyLabels }),
   };
 
   return {
     ...(trimmedString(doc.$schema) ? { $schema: doc.$schema as string } : {}),
     schemaVersion: APPEARANCE_SCHEMA_VERSION,
     theme,
-    ...(_.isEmpty(branding) ? {} : { branding }),
+    ...(isEmpty(branding) ? {} : { branding }),
   };
 };

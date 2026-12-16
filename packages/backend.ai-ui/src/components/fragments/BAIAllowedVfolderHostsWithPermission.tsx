@@ -12,7 +12,7 @@ import BAILink from '../BAILink';
 import BAIModal from '../BAIModal';
 import { BAITable } from '../Table';
 import { useTheme } from '@lablup/ui-common/theme';
-import * as _ from 'lodash-es';
+import { get, includes, isEmpty, isEqual, keys, map } from 'lodash-es';
 import { CircleCheck, Ban, LockIcon, LockOpenIcon } from 'lucide-react';
 import React from 'react';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -92,7 +92,7 @@ const BAIAllowedVfolderHostsWithPermission: React.FC<
 
   const getColor = (vfolderHost: string): SemanticColor => {
     if (
-      _.isEqual(
+      isEqual(
         new Set(allowedVfolderHosts[vfolderHost]),
         new Set(vfolder_host_permissions?.vfolder_host_permission_list || null),
       )
@@ -108,7 +108,7 @@ const BAIAllowedVfolderHostsWithPermission: React.FC<
   return (
     <>
       <BAIFlex gap="xs" wrap="wrap">
-        {_.map(_.keys(allowedVfolderHosts), (storageHost) => {
+        {map(keys(allowedVfolderHosts), (storageHost) => {
           const color = getColor(storageHost);
           return (
             <BAILink
@@ -148,20 +148,20 @@ const BAIAllowedVfolderHostsWithPermission: React.FC<
       <BAIModal
         centered
         title={`${storageHost} ${t('comp:AllowedVfolderHostsWithPermission.Permission')}`}
-        open={!_.isEmpty(storageHost)}
+        open={!isEmpty(storageHost)}
         onCancel={() => setStorageHost(null)}
         footer={null}
       >
         <BAITable
           pagination={false}
           size="small"
-          dataSource={_.map(
+          dataSource={map(
             vfolder_host_permissions?.vfolder_host_permission_list,
             (permission) => ({
               key: permission,
               permission,
-              isAllowed: _.includes(
-                _.get(allowedVfolderHosts, storageHost || ''),
+              isAllowed: includes(
+                get(allowedVfolderHosts, storageHost || ''),
                 permission,
               ),
             }),

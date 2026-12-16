@@ -9,7 +9,7 @@
  `buildSessionExportFilter` for the conditions that keeps.
  */
 import { hasTopLevelOr, splitTopLevelAnd } from './adminSessionProjectLift';
-import * as _ from 'lodash-es';
+import { forEach, isNil } from 'lodash-es';
 
 /** `StringFilter` keys of the export DTO this mapper can emit. */
 type ExportStringFilter = {
@@ -82,12 +82,12 @@ export const buildSessionExportFilter = (
   const result: SessionExportFilter = {};
   if (!filter || hasTopLevelOr(filter)) return result;
 
-  _.forEach(splitTopLevelAnd(filter), (segment) => {
+  forEach(splitTopLevelAnd(filter), (segment) => {
     const matched = CONDITION.exec(segment);
     if (!matched) return;
     const [, property, operator, quoted, bare] = matched;
     const value = quoted ?? bare;
-    if (_.isNil(value) || value === '') return;
+    if (isNil(value) || value === '') return;
 
     const stringField = STRING_FIELD_MAP[property];
     if (stringField) {

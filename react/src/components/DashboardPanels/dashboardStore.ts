@@ -4,7 +4,7 @@
  */
 import type { DashboardPageConfig, PanelPage } from './types';
 import { createWriteQueue, type WriteBatch } from './writeQueue';
-import * as _ from 'lodash-es';
+import { isEqual } from 'lodash-es';
 
 export const DASHBOARD_WRITE_DELAY_MS = 800;
 
@@ -36,7 +36,7 @@ export const applyPageUpdate = (
   update: PageConfigUpdate,
 ): DashboardPageConfig | null => {
   const next = update(config);
-  return _.isEqual(next, config) ? null : next;
+  return isEqual(next, config) ? null : next;
 };
 
 /** A newer change on top of a queued one: both updates run, the newer screen state wins. */

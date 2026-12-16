@@ -18,7 +18,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAIIntervalView, BAILink, toLocalId } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -64,8 +64,8 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
   const slots: Record<string, string | undefined> = JSON.parse(
     (isRunning ? session.occupied_slots : session.requested_slots) || '{}',
   );
-  const allocation = _.compact(
-    _.map(slots, (value, key) => {
+  const allocation = compact(
+    map(slots, (value, key) => {
       if (!value) return null;
       const name = mergedResourceSlots?.[key]?.human_readable_name ?? key;
       if (key === 'mem') {

@@ -5,7 +5,7 @@
 import { UserResourcePolicySelectQuery } from '../__generated__/UserResourcePolicySelectQuery.graphql';
 import { localeCompare } from '../helper';
 import { BAISelect } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -59,7 +59,7 @@ const UserResourcePolicySelect: React.FC<Props> = (selectProps) => {
       // client-side.
       aria-label={t('resourcePolicy.ResourcePolicy')}
       placeholder={t('credential.SelectPolicy')}
-      options={_.map(user_resource_policies, (policy) => {
+      options={map(user_resource_policies, (policy) => {
         return {
           value: policy?.name ?? '',
           label: policy?.name ?? '',

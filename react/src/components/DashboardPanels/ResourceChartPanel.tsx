@@ -60,7 +60,7 @@ import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
 import { BAIModal, BAISkeleton, BAIUnmountAfterClose } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { compact, orderBy, pick, range, uniq } from 'lodash-es';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -342,7 +342,7 @@ const CHART_QUERIES: Record<ResourceKey, GraphQLTaggedNode> = {
   `,
 };
 
-const ALIAS_KEYS = _.range(8).map((index) => `c${index}`);
+const ALIAS_KEYS = range(8).map((index) => `c${index}`);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The bar and line charts keep their axes readable down to this height.
@@ -539,7 +539,7 @@ const AUDIT_LOG_CLUSTER_CHART_QUERY = graphql`
 const ENTITY_TYPE_SAMPLE_SIZE = 500;
 /** Entity types a chart counts to rank them; one count alias each. */
 const MAX_ENTITY_TYPE_CANDIDATES = 16;
-const CANDIDATE_KEYS = _.range(MAX_ENTITY_TYPE_CANDIDATES).map((i) => `k${i}`);
+const CANDIDATE_KEYS = range(MAX_ENTITY_TYPE_CANDIDATES).map((i) => `k${i}`);
 
 /**
  * Entity types of an audit log chart grouped by entity type, ranked by the
@@ -642,14 +642,14 @@ const useRankedAuditEntityTypes = (
     { fetchPolicy, fetchKey },
   );
   const sampled = [sampleData.newest, sampleData.oldest].flatMap((result) =>
-    result?.ok ? _.compact(result.value?.edges.map((e) => e?.node)) : [],
+    result?.ok ? compact(result.value?.edges.map((e) => e?.node)) : [],
   );
   // A type the manager does not list fails a count filtered by it (26.10.0a9), so only listed ones are counted.
   const listed = new Set(
-    _.compact(sampleData.entityTypes?.map((type) => type?.name)),
+    compact(sampleData.entityTypes?.map((type) => type?.name)),
   );
   const candidates = isEnabled
-    ? _.uniq([...entityTypesByFrequency(sampled), ...AUDIT_ENTITY_TYPES])
+    ? uniq([...entityTypesByFrequency(sampled), ...AUDIT_ENTITY_TYPES])
         .filter((type) => listed.size === 0 || listed.has(type))
         .slice(0, MAX_ENTITY_TYPE_CANDIDATES)
     : [];
@@ -912,7 +912,7 @@ const useRankedAuditEntityTypes = (
     } as ResourceChartPanelAuditLogTypeCountsQuery['variables'],
     { fetchPolicy, fetchKey },
   ) as unknown as Record<string, CountAlias>;
-  return _.orderBy(
+  return orderBy(
     candidates
       .map((type, index) => ({
         type,
@@ -973,7 +973,7 @@ export const ResourceChartContent: React.FC<{
       resourceGroups: descriptor.resourceGroups,
     });
   const nextVariables = {
-    ..._.pick(variablesOf(descriptor.filter), ['scopeId', 'scope']),
+    ...pick(variablesOf(descriptor.filter), ['scopeId', 'scope']),
     ...countAliasVariables(
       'c',
       nextCounts.map(

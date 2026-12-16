@@ -58,7 +58,7 @@ import {
   type GraphQLFilter,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { filter as lodashFilter, find, map, some, uniqBy } from 'lodash-es';
 import {
   BookmarkPlus,
   CirclePlay,
@@ -161,10 +161,10 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
       { fetchPolicy: 'store-and-network' },
     );
   const revisions = filterOutNullAndUndefined(
-    _.map(deployment?.revisionHistory?.edges, 'node'),
+    map(deployment?.revisionHistory?.edges, 'node'),
   );
-  const left = _.find(revisions, { fieldId: fieldIds[0] });
-  const right = _.find(revisions, { fieldId: fieldIds[1] });
+  const left = find(revisions, { fieldId: fieldIds[0] });
+  const right = find(revisions, { fieldId: fieldIds[1] });
   const isResolved = !!left && !!right;
   // A pair that no longer resolves leaves nothing on screen, so drop it from the URL.
   useEffect(() => {
@@ -434,7 +434,7 @@ const DeploymentRevisionHistoryTab: React.FC<
   const revisionHistory = listData?.revisionHistory;
 
   const revisions: RevisionNode[] = filterOutNullAndUndefined(
-    _.map(revisionHistory?.edges, 'node'),
+    map(revisionHistory?.edges, 'node'),
   );
 
   const doRefetch = (overrides?: {
@@ -512,7 +512,9 @@ const DeploymentRevisionHistoryTab: React.FC<
   const currentRevision = listData?.currentRevision;
 
   // The compared pair lives in the URL (rvCompare=<left>,<right>), so a link reopens it.
-  const comparedIds = _.filter(queryParams.compare, (id) => isValidUUID(id));
+  const comparedIds = lodashFilter(queryParams.compare, (id) =>
+    isValidUUID(id),
+  );
   const openCompare = (left: { fieldId: string }, right: { fieldId: string }) =>
     setQueryParams({ compare: [left.fieldId, right.fieldId] });
   const closeCompare = () =>
@@ -977,17 +979,17 @@ const DeploymentRevisionHistoryTab: React.FC<
           type: 'checkbox',
           hideSelectAll: true,
           preserveSelectedRowKeys: true,
-          selectedRowKeys: _.map(selectedRevisions, 'id'),
+          selectedRowKeys: map(selectedRevisions, 'id'),
           onChange: (keys) => {
-            const known = _.uniqBy([...selectedRevisions, ...revisions], 'id');
+            const known = uniqBy([...selectedRevisions, ...revisions], 'id');
             setSelectedRevisions(
-              _.filter(known, (revision) => keys.includes(revision.id)),
+              lodashFilter(known, (revision) => keys.includes(revision.id)),
             );
           },
           getCheckboxProps: (record) => ({
             disabled:
               selectedRevisions.length >= 2 &&
-              !_.some(selectedRevisions, { id: record.id }),
+              !some(selectedRevisions, { id: record.id }),
           }),
           getRowLabel: (record) => `#${record.revisionNumber}`,
         }}

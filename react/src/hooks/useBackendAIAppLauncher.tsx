@@ -9,7 +9,7 @@ import { requestLocalProxyToken } from '../helper/localProxyToken';
 import { useSetBAINotification } from './useBAINotification';
 import { useProjectPath } from './useRouteScope';
 import { BAILink, useBAILogger, useErrorMessageResolver } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { filter, isEmpty, keys, map, omit, trim } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -21,7 +21,7 @@ export const TCP_APPS = ['sshd', 'vscode-desktop', 'xrdp', 'vnc'];
  */
 export const normalizeAllowedClientIps = (
   allowedClientIps?: Array<string> | null,
-): Array<string> => _.filter(_.map(allowedClientIps ?? [], _.trim), Boolean);
+): Array<string> => filter(map(allowedClientIps ?? [], trim), Boolean);
 
 export const useBackendAIAppLauncher = (
   sessionFrgmt?: useBackendAIAppLauncherFragment$key | null,
@@ -379,7 +379,7 @@ export const useBackendAIAppLauncher = (
       ({ name }: { name?: string }) => name === app,
     );
 
-    if (_.isEmpty(servicePortInfo)) {
+    if (isEmpty(servicePortInfo)) {
       throw new AppLaunchError(
         `Service port not found for app: ${app}`,
         'configuring',
@@ -402,10 +402,10 @@ export const useBackendAIAppLauncher = (
         searchParams.set('allowed_client_ips', normalizedClientIps.join(','));
       }
     }
-    if (_.keys(envs).length > 0) {
+    if (keys(envs).length > 0) {
       searchParams.set('envs', JSON.stringify(envs));
     }
-    if (_.keys(args).length > 0) {
+    if (keys(args).length > 0) {
       searchParams.set('args', JSON.stringify(args));
     }
 
@@ -1204,7 +1204,7 @@ export function buildAppLaunchFailureExtraDescription(
     return original.stack;
   }
   if (original && typeof original === 'object') {
-    return JSON.stringify(_.omit(original, 'requestParameters'), null, 2);
+    return JSON.stringify(omit(original, 'requestParameters'), null, 2);
   }
   if (original) {
     return JSON.stringify(original, null, 2);

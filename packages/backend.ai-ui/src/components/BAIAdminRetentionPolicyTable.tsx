@@ -13,7 +13,7 @@ import type {
 } from '../__generated__/BAIAdminRetentionPolicyTableFragment.graphql';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, map, omit } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type RetentionPolicyInList = NonNullable<
@@ -32,7 +32,7 @@ export const availableRetentionPolicySorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availableRetentionPolicySorterKeys, key);
+  return includes(availableRetentionPolicySorterKeys, key);
 };
 
 export interface BAIAdminRetentionPolicyTableProps extends Omit<
@@ -77,7 +77,7 @@ const BAIAdminRetentionPolicyTable = ({
       retentionPoliciesFrgmt,
     );
 
-  const baseColumns = _.map(
+  const baseColumns = map(
     [
       {
         title: t('comp:BAIAdminRetentionPolicyTable.Category'),
@@ -139,7 +139,7 @@ const BAIAdminRetentionPolicyTable = ({
       },
     ] satisfies Array<BAIColumnType<RetentionPolicyInList>>,
     (column): BAIColumnType<RetentionPolicyInList> =>
-      disableSorter ? _.omit(column, 'sorter') : column,
+      disableSorter ? omit(column, 'sorter') : column,
   );
 
   const allColumns = customizeColumns

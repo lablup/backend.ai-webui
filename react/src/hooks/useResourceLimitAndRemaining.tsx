@@ -11,7 +11,19 @@ import { ResourceSlotName, useResourceSlots } from '../hooks/backendai';
 import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useResourceGroupsForCurrentProject } from './useCurrentProject';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import * as _ from 'lodash-es';
+import {
+  find,
+  includes,
+  isEmpty,
+  isFinite,
+  map,
+  max,
+  min,
+  omit,
+  omitBy,
+  reduce,
+  toNumber,
+} from 'lodash-es';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -39,7 +51,7 @@ export const isMatchingMaxPerContainer = (configName: string, key: string) => {
 export const getShmemMaxLimit = (
   maxShmPerContainer: unknown,
 ): string | undefined =>
-  _.isFinite(maxShmPerContainer) && (maxShmPerContainer as number) > 0
+  isFinite(maxShmPerContainer) && (maxShmPerContainer as number) > 0
     ? `${maxShmPerContainer}g`
     : undefined;
 
@@ -147,7 +159,7 @@ export const useResourceLimitAndRemaining = ({
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
   const [resourceSlots] = useResourceSlots();
-  const acceleratorSlots = _.omit(resourceSlots, ['cpu', 'mem', 'shmem']);
+  const acceleratorSlots = omit(resourceSlots, ['cpu', 'mem', 'shmem']);
   const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
 
   const currentResourceGroupForLimit = useFragment(
@@ -190,10 +202,10 @@ export const useResourceLimitAndRemaining = ({
         : { group: currentProjectName };
 
       const validResourceGroupNames =
-        accessibleResourceGroupNames ?? _.map(nonSftpResourceGroups, 'name');
+        accessibleResourceGroupNames ?? map(nonSftpResourceGroups, 'name');
       if (
         currentResourceGroup &&
-        _.includes(validResourceGroupNames, currentResourceGroup)
+        includes(validResourceGroupNames, currentResourceGroup)
       ) {
         params.scaling_group = currentResourceGroup;
       }
@@ -204,7 +216,7 @@ export const useResourceLimitAndRemaining = ({
   });
 
   const currentImageMinM =
-    _.find(currentImage?.resource_limits, (i) => i?.key === 'mem')?.min || '0g';
+    find(currentImage?.resource_limits, (i) => i?.key === 'mem')?.min || '0g';
 
   const resourceGroupResourceSize: {
     cpu?: number;
@@ -215,32 +227,32 @@ export const useResourceLimitAndRemaining = ({
   } = {
     // scaling group all cpu (using + remaining), string type
     cpu:
-      !_.isEmpty(
+      !isEmpty(
         checkPresetInfo?.scaling_groups[currentResourceGroup]?.using?.cpu,
       ) &&
-      !_.isEmpty(
+      !isEmpty(
         checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining?.cpu,
       )
-        ? _.toNumber(
+        ? toNumber(
             checkPresetInfo?.scaling_groups[currentResourceGroup]?.using.cpu,
           ) +
-          _.toNumber(
+          toNumber(
             checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining
               .cpu,
           )
         : undefined,
     mem:
-      !_.isEmpty(
+      !isEmpty(
         checkPresetInfo?.scaling_groups[currentResourceGroup]?.using?.mem,
       ) &&
-      !_.isEmpty(
+      !isEmpty(
         checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining?.mem,
       )
         ? convertToBinaryUnit(
-            _.toNumber(
+            toNumber(
               checkPresetInfo?.scaling_groups[currentResourceGroup]?.using.mem,
             ) +
-              _.toNumber(
+              toNumber(
                 checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining
                   .mem,
               ),
@@ -248,27 +260,27 @@ export const useResourceLimitAndRemaining = ({
             2,
           )?.numberFixed + 'g'
         : undefined,
-    accelerators: _.reduce(
+    accelerators: reduce(
       acceleratorSlots,
       (result, _value, key) => {
         result[key] =
-          !_.isEmpty(
+          !isEmpty(
             // @ts-ignore
             checkPresetInfo?.scaling_groups[currentResourceGroup]?.using?.[key],
           ) &&
-          !_.isEmpty(
+          !isEmpty(
             // @ts-ignore
             checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining?.[
               key
             ],
           )
-            ? _.toNumber(
+            ? toNumber(
                 // @ts-ignore
                 checkPresetInfo?.scaling_groups[currentResourceGroup]?.using[
                   key
                 ],
               ) +
-              _.toNumber(
+              toNumber(
                 // @ts-ignore
                 checkPresetInfo?.scaling_groups[currentResourceGroup]
                   ?.remaining[key],
@@ -281,7 +293,7 @@ export const useResourceLimitAndRemaining = ({
       },
     ),
   };
-  const perContainerConfigs = _.omitBy(loginConfig, (_value, key) => {
+  const perContainerConfigs = omitBy(loginConfig, (_value, key) => {
     return !maxPerContainerRegex.test(key);
   }) as {
     [key: string]: number;
@@ -295,13 +307,13 @@ export const useResourceLimitAndRemaining = ({
       resourceSlots?.cpu === undefined
         ? undefined
         : {
-            min: _.max([
-              _.toNumber(
-                _.find(currentImage?.resource_limits, (i) => i?.key === 'cpu')
+            min: max([
+              toNumber(
+                find(currentImage?.resource_limits, (i) => i?.key === 'cpu')
                   ?.min || '0',
               ),
             ]),
-            max: _.min([
+            max: min([
               ignorePerContainerConfig
                 ? undefined
                 : loginConfig.maxCPUCoresPerContainer,
@@ -322,7 +334,7 @@ export const useResourceLimitAndRemaining = ({
             min:
               //handled by 'b' unit
               addNumberWithUnits(
-                _.max([
+                max([
                   convertToBinaryUnit(currentImageMinM, '')?.number,
                   convertToBinaryUnit(AUTOMATIC_DEFAULT_SHMEM, '')?.number,
                   0,
@@ -331,7 +343,7 @@ export const useResourceLimitAndRemaining = ({
               ),
             max: (() => {
               // handled by 'g(GiB)' unit
-              const minValue = _.min([
+              const minValue = min([
                 ignorePerContainerConfig
                   ? undefined
                   : loginConfig.maxMemoryPerContainer,
@@ -359,24 +371,21 @@ export const useResourceLimitAndRemaining = ({
               return minValue !== undefined ? minValue + 'g' : undefined;
             })(),
           },
-    accelerators: _.reduce(
+    accelerators: reduce(
       acceleratorSlots,
       (result, _value, key) => {
         const perContainerLimit =
-          _.find(perContainerConfigs, (_configValue, configName) => {
+          find(perContainerConfigs, (_configValue, configName) => {
             return isMatchingMaxPerContainer(configName, key);
           }) ?? loginConfig.maxCUDADevicesPerContainer; // NOTE: Fallback to maxCUDADevicesPerContainer if no specific config found
 
         result[key] = {
           min: parseInt(
-            _.find(
-              currentImage?.resource_limits,
-              (supportedAcceleratorInfo) => {
-                return supportedAcceleratorInfo?.key === key;
-              },
-            )?.min || '0',
+            find(currentImage?.resource_limits, (supportedAcceleratorInfo) => {
+              return supportedAcceleratorInfo?.key === key;
+            })?.min || '0',
           ),
-          max: _.min([
+          max: min([
             ignorePerContainerConfig ? undefined : perContainerLimit || 8,
             limitParser(
               checkPresetInfo?.keypair_limits[key as ResourceSlotName],
@@ -415,16 +424,14 @@ export const useResourceLimitAndRemaining = ({
   const createRemainingSlots = (
     includeScalingGroupRemaining: boolean,
   ): RemainingSlots => ({
-    accelerators: _.reduce(
+    accelerators: reduce(
       acceleratorSlots,
       (result, _value, key) => {
-        result[key] = _.min([
-          _.toNumber(
-            checkPresetInfo?.keypair_remaining[key as ResourceSlotName],
-          ),
-          _.toNumber(checkPresetInfo?.group_remaining[key as ResourceSlotName]),
+        result[key] = min([
+          toNumber(checkPresetInfo?.keypair_remaining[key as ResourceSlotName]),
+          toNumber(checkPresetInfo?.group_remaining[key as ResourceSlotName]),
           includeScalingGroupRemaining
-            ? _.toNumber(
+            ? toNumber(
                 checkPresetInfo?.scaling_group_remaining[
                   key as ResourceSlotName
                 ],
@@ -435,14 +442,14 @@ export const useResourceLimitAndRemaining = ({
       },
       {} as RemainingSlots['accelerators'],
     ),
-    cpu: _.min([
+    cpu: min([
       limitParser(checkPresetInfo?.keypair_remaining.cpu),
       limitParser(checkPresetInfo?.group_remaining.cpu),
       includeScalingGroupRemaining
         ? limitParser(checkPresetInfo?.scaling_group_remaining.cpu)
         : undefined,
     ]),
-    mem: _.min([
+    mem: min([
       limitParser(checkPresetInfo?.keypair_remaining.mem),
       limitParser(checkPresetInfo?.group_remaining.mem),
       includeScalingGroupRemaining
@@ -480,6 +487,6 @@ const limitParser = (limit: string | undefined) => {
   } else if (limit === 'NaN') {
     return undefined;
   } else {
-    return _.toNumber(limit);
+    return toNumber(limit);
   }
 };

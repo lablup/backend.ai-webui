@@ -14,7 +14,7 @@ import {
   type PluginSecretStatus,
   type PluginConfigTree,
 } from './pluginEtcdConfig';
-import * as _ from 'lodash-es';
+import { fromPairs, isEqual, uniq } from 'lodash-es';
 
 export const OPENID_WEBAPP_ROOT = 'webapp/openid';
 export const OPENID_HOOK_ROOT = 'hook/openid';
@@ -107,7 +107,7 @@ export const readOpenIDStoredConfig = (
   const provider = getPluginConfigSubtree(webapp, ['openid']);
   const mapping = getPluginConfigSubtree(provider, ['group_mapping']);
   const order = parseGroupOrder(getPluginConfigLeaf(provider, ['group_order']));
-  const groups = _.uniq([...order, ...Object.keys(mapping).sort()]);
+  const groups = uniq([...order, ...Object.keys(mapping).sort()]);
   const webappSecret = getPluginConfigLeaf(webapp, ['secret']);
   const hookSecret = getPluginConfigLeaf(hook, ['secret']);
   const privateKey = getPluginConfigLeaf(provider, ['private_key']);
@@ -117,7 +117,7 @@ export const readOpenIDStoredConfig = (
     client_auth: privateKey ? 'private_key_jwt' : 'client_secret',
     group_mapping: groups.map((group) => ({
       group,
-      ..._.fromPairs(
+      ...fromPairs(
         OPENID_GROUP_MAPPING_FIELDS.map((field) => [
           field,
           getPluginConfigLeaf(mapping, [group, field]),
@@ -253,7 +253,7 @@ export const buildOpenIDConfigChange = (
 
   const rows = normalizeRows(values.group_mapping);
   const storedRows = normalizeRows(stored.values.group_mapping);
-  const rowsChanged = !_.isEqual(rows, storedRows);
+  const rowsChanged = !isEqual(rows, storedRows);
   if (rowsChanged) {
     if (storedRows.length > 0)
       change.removeTree.push(provider('group_mapping'));

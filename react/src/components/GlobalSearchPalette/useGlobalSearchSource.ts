@@ -19,7 +19,7 @@ import type { SearchConfigFlags, SearchContext, SearchHit } from './types';
 import { useRecentSearchHits } from './useRecentSearchHits';
 import type { SearchSource } from '@lablup/ui-common/Typeahead';
 import { useBAILogger } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, filter, map, reject } from 'lodash-es';
 import { useEffect, useEffectEvent } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,11 +88,11 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
       !!baiClient?.isManagerVersionCompatibleWith?.(version),
     config: toSearchConfigFlags(loginConfig),
     visibleMenuKeys: new Set(
-      _.map([...generalMenu, ...adminMenu], (item) => item.key as string),
+      map([...generalMenu, ...adminMenu], (item) => item.key as string),
     ),
     disabledMenuKeys: new Set(
-      _.map(
-        _.filter([...generalMenu, ...adminMenu], 'disabled'),
+      map(
+        filter([...generalMenu, ...adminMenu], 'disabled'),
         (item) => item.key as string,
       ),
     ),
@@ -118,7 +118,7 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
     recentSearchHits,
     translate,
   );
-  const recentIds = _.map(recentSearchHits, 'id');
+  const recentIds = map(recentSearchHits, 'id');
 
   // Index drift is silent otherwise: a menu page with no indexed entry simply
   // never appears in the palette.
@@ -128,9 +128,9 @@ export const useGlobalSearchSource = (): GlobalSearchSource => {
     );
   });
   const indexedMenuKeys = new Set(
-    _.compact(_.map(_.reject(hits, { kind: 'action' }), 'menuKey')),
+    compact(map(reject(hits, { kind: 'action' }), 'menuKey')),
   );
-  const missingMenuKeys = _.filter(
+  const missingMenuKeys = filter(
     [...ctx.visibleMenuKeys],
     (key) => !indexedMenuKeys.has(key),
   );

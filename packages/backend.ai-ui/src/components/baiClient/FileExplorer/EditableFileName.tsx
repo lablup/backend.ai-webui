@@ -48,7 +48,7 @@ import './EditableFileName.css';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { useTheme } from '@lablup/ui-common/theme';
 import { useMutation } from '@tanstack/react-query';
-import * as _ from 'lodash-es';
+import { includes, join } from 'lodash-es';
 import { File, Folder, PencilIcon } from 'lucide-react';
 import React, { use, useRef, useState } from 'react';
 
@@ -225,7 +225,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
             focusFallback();
             setOptimisticName(values.newName);
             const variables = {
-              target_path: _.join([currentPath, fileInfo?.name], '/'),
+              target_path: join([currentPath, fileInfo?.name], '/'),
               new_name: values.newName,
               targetFolder: targetVFolderId,
               is_dir: fileInfo?.type === 'DIRECTORY',
@@ -250,7 +250,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
               if (!newExtension && originExtension) {
                 variables.new_name = values.newName + '.' + originExtension;
               }
-              if (_.includes(existingFileNames, variables.new_name)) {
+              if (includes(existingFileNames, variables.new_name)) {
                 message.error(t('comp:FileExplorer.error.DuplicatedName'));
                 setOptimisticName(fileInfo.name);
               } else if (newExtension && newExtension !== originExtension) {
@@ -265,7 +265,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
                 executeRename();
               }
             } else if (fileInfo?.type === 'DIRECTORY') {
-              if (_.includes(existingFileNames, values.newName)) {
+              if (includes(existingFileNames, values.newName)) {
                 message.error(t('comp:FileExplorer.error.DuplicatedName'));
                 setOptimisticName(fileInfo.name);
               } else {

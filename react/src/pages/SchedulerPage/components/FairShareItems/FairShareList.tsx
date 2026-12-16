@@ -17,7 +17,7 @@ import {
   BAIQuestionIconWithTooltip,
   BAISkeleton,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import {
   parseAsInteger,
   parseAsJson,
@@ -203,7 +203,7 @@ const FairShareList: React.FC = () => {
           stepItems[index]?.onClick?.();
         }}
       >
-        {_.map(stepItems, (item, idx) => (
+        {map(stepItems, (item, idx) => (
           <Step
             key={item.key}
             step={idx}

@@ -4,7 +4,7 @@
  */
 import type { AppConfigName } from '../../hooks/useAppConfig';
 import type { DiagnosticResult } from '../../types/diagnostics';
-import * as _ from 'lodash-es';
+import { keyBy } from 'lodash-es';
 
 export type AppConfigScopeType = 'PUBLIC' | 'DOMAIN' | 'USER';
 
@@ -63,7 +63,7 @@ export function analyzeAppConfigFixture(
 ): AppConfigFixtureAnalysis {
   const fixtureNames = new Set<string>(APP_CONFIG_FIXTURE.definitions);
   const registeredNames = new Set(definitions.map((d) => d.configName));
-  const fixtureByPair = _.keyBy(APP_CONFIG_FIXTURE.allowList, (e) =>
+  const fixtureByPair = keyBy(APP_CONFIG_FIXTURE.allowList, (e) =>
     pairKey(e.configName, e.scopeType),
   );
   const registeredPairs = new Set(

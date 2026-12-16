@@ -4,7 +4,20 @@
  */
 import type { HitTranslator, SearchHit, SearchHitKind } from './types';
 import Fuse from 'fuse.js';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  forEach,
+  includes,
+  map,
+  orderBy,
+  split,
+  startsWith,
+  take,
+  toLower,
+  trim,
+  uniq,
+  uniqBy,
+} from 'lodash-es';
 
 /** Field weights from the matching/ranking contract. */
 export const FIELD_WEIGHTS = {
@@ -34,8 +47,8 @@ export const RECENT_HIT_ID_PREFIX = 'recent:';
 
 /** The id of the underlying hit, whatever decoration a row carries. */
 export const baseHitId = (id: string): string =>
-  _.split(
-    _.startsWith(id, RECENT_HIT_ID_PREFIX)
+  split(
+    startsWith(id, RECENT_HIT_ID_PREFIX)
       ? id.slice(RECENT_HIT_ID_PREFIX.length)
       : id,
     BODY_HIT_ID_MARKER,
@@ -55,8 +68,8 @@ const isAsciiQuery = (query: string): boolean =>
 
 /** Words joined by a space, which extended search reads as AND. */
 const toWordQuery = (query: string): string =>
-  _.compact(
-    _.map(_.split(query, /\s+/), (word) =>
+  compact(
+    map(split(query, /\s+/), (word) =>
       word.replace(EXTENDED_SEARCH_OPERATORS, ''),
     ),
   ).join(' ');
@@ -94,7 +107,7 @@ const buildRecords = (
     texts: Array<string>,
     bodyKey?: string,
   ) => {
-    _.forEach(_.uniq(_.compact(texts)), (text) => {
+    forEach(uniq(compact(texts)), (text) => {
       records.push({
         hitIndex,
         field,
@@ -106,14 +119,14 @@ const buildRecords = (
     });
   };
 
-  _.forEach(hits, (hit, hitIndex) => {
+  forEach(hits, (hit, hitIndex) => {
     push(hitIndex, 'title', FIELD_WEIGHTS[hit.kind], [
       hit.label,
       t(hit.labelKey),
       tEn(hit.labelKey),
     ]);
     push(hitIndex, 'keywords', FIELD_WEIGHTS.keywords, hit.keywords);
-    _.forEach(hit.bodyKeys, (key) => {
+    forEach(hit.bodyKeys, (key) => {
       push(hitIndex, 'body', FIELD_WEIGHTS.body, [t(key), tEn(key)], key);
     });
   });
@@ -163,16 +176,16 @@ export const warmRanker = (
 
 /** Setting descriptions carry inline markup (`<br />`, `<b>`); a row is one line. */
 export const plainText = (text: string): string =>
-  _.trim(text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
+  trim(text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
 
 /** How a body row reads once resolved — the identity two keys can share. */
 const resolvedBodyText = (t: HitTranslator, key: string): string =>
-  _.toLower(plainText(t(key)));
+  toLower(plainText(t(key)));
 
 const matchBoost = (folded: string, foldedQuery: string): number =>
   folded === foldedQuery
     ? EXACT_BOOST
-    : _.startsWith(folded, foldedQuery)
+    : startsWith(folded, foldedQuery)
       ? PREFIX_BOOST
       : 1;
 
@@ -188,9 +201,9 @@ const scoreFields = (
   const foldedQuery = query.toLowerCase();
 
   if (!isAsciiQuery(query)) {
-    return _.compact(
-      _.map(prepared.records, (record) =>
-        _.includes(record.folded, foldedQuery)
+    return compact(
+      map(prepared.records, (record) =>
+        includes(record.folded, foldedQuery)
           ? {
               record,
               score: record.weight * matchBoost(record.folded, foldedQuery),
@@ -202,7 +215,7 @@ const scoreFields = (
 
   const wordQuery = toWordQuery(query);
   if (!wordQuery) return [];
-  return _.map(
+  return map(
     prepared.fuse.search(wordQuery, { limit: prepared.records.length }),
     ({ item, score }) => ({
       record: item,
@@ -237,7 +250,7 @@ export const rankHits = (
     bodyLimitPerHit = MAX_BODY_HITS_PER_HIT,
   }: RankHitsOptions,
 ): Array<SearchHit> => {
-  const trimmed = _.trim(query);
+  const trimmed = trim(query);
   if (trimmed.length < 1) return [];
 
   const prepared = prepare(hits, t, tEn);
@@ -245,7 +258,7 @@ export const rankHits = (
 
   const direct = new Map<number, number>();
   const body = new Map<number, Array<ScoredField>>();
-  _.forEach(scoreFields(trimmed, prepared), (scored) => {
+  forEach(scoreFields(trimmed, prepared), (scored) => {
     const { hitIndex, field } = scored.record;
     if (field === 'body') {
       const bucket = body.get(hitIndex) ?? [];
@@ -260,26 +273,26 @@ export const rankHits = (
     recents.has(hit.id) ? score * RECENT_BOOST : score;
 
   const rows: Array<{ hit: SearchHit; score: number }> = [];
-  _.forEach([...direct.keys()], (hitIndex) => {
+  forEach([...direct.keys()], (hitIndex) => {
     const hit = hits[hitIndex];
     if (!hit) return;
     rows.push({ hit, score: boost(hit, direct.get(hitIndex) ?? 0) });
   });
   // A hit that already matched by title or keyword does not repeat itself as a
   // "found in" row.
-  _.forEach([...body.keys()], (hitIndex) => {
+  forEach([...body.keys()], (hitIndex) => {
     if (direct.has(hitIndex)) return;
     const hit = hits[hitIndex];
     if (!hit) return;
-    const best = _.take(
+    const best = take(
       // Distinct keys can resolve to the same sentence, and the row shows the
       // sentence — so the resolved text, not the key, is a row's identity.
-      _.uniqBy(_.orderBy(body.get(hitIndex) ?? [], 'score', 'desc'), (scored) =>
+      uniqBy(orderBy(body.get(hitIndex) ?? [], 'score', 'desc'), (scored) =>
         resolvedBodyText(t, scored.record.bodyKey as string),
       ),
       bodyLimitPerHit,
     );
-    _.forEach(best, (scored) => {
+    forEach(best, (scored) => {
       const key = scored.record.bodyKey as string;
       rows.push({
         hit: {
@@ -292,9 +305,9 @@ export const rankHits = (
     });
   });
 
-  return _.map(
-    _.take(
-      _.orderBy(
+  return map(
+    take(
+      orderBy(
         rows,
         [
           (row) => row.score,

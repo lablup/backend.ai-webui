@@ -3,8 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { InferenceSessionErrorModalFragment$key } from '../__generated__/InferenceSessionErrorModalFragment.graphql';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
@@ -59,14 +59,14 @@ const InferenceSessionErrorModal: React.FC<Props> = ({
         label={{ position: 'start', width: 100 }}
         style={{ marginTop: 20 }}
       >
-        <MetadataListItem label={t('modelService.SessionId')}>
+        <BAIMetadataListItem label={t('modelService.SessionId')}>
           <BAIText code copyable>
             {iSessionError?.session_id}
           </BAIText>
-        </MetadataListItem>
-        <MetadataListItem label={t('dialog.error.Error')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('dialog.error.Error')}>
           {iSessionError?.errors[0].repr}
-        </MetadataListItem>
+        </BAIMetadataListItem>
       </BAIMetadataList>
     </BAIModal>
   );

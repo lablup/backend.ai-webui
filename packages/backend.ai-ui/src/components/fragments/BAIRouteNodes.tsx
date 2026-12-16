@@ -23,7 +23,7 @@ import { Badge } from '@lablup/ui-common/Badge';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, isEmpty, map, omit } from 'lodash-es';
 import { CircleAlert, History } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -41,7 +41,7 @@ export const availableRouteSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availableRouteSorterKeys, key);
+  return includes(availableRouteSorterKeys, key);
 };
 
 export interface BAIRouteNodesProps extends Omit<
@@ -92,7 +92,7 @@ const BAIRouteNodes = ({
     routesFrgmt,
   );
 
-  const baseColumns = _.map(
+  const baseColumns = map(
     filterOutEmpty<BAIColumnType<RouteNodeInList>>([
       {
         title: t('comp:BAIRouteNodes.RouteId'),
@@ -102,7 +102,7 @@ const BAIRouteNodes = ({
         render: (_value, record) => (
           <BAIText ellipsis>
             {record.fieldId}
-            {!_.isEmpty(record.errorData) && (
+            {!isEmpty(record.errorData) && (
               <BAIButton
                 size="small"
                 type="text"
@@ -206,7 +206,7 @@ const BAIRouteNodes = ({
       },
     ]),
     (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+      return disableSorter ? omit(column, 'sorter') : column;
     },
   );
 

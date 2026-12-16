@@ -19,7 +19,7 @@
 */
 import useControllableState_deprecated from '../hooks/useControllableState';
 import { BAISlider, type BAISliderProps } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { findIndex, isNumber, isString } from 'lodash-es';
 import React from 'react';
 
 export type StepType =
@@ -54,7 +54,7 @@ const NonLinearSlider: React.FC<NonLinearSliderProps> = ({
   ...sliderProps
 }) => {
   const normalizedSteps = steps.map((step) => {
-    if (_.isNumber(step) || _.isString(step)) {
+    if (isNumber(step) || isString(step)) {
       return {
         value: step,
         label: step.toString(),
@@ -85,7 +85,7 @@ const NonLinearSlider: React.FC<NonLinearSliderProps> = ({
     <BAISlider
       {...sliderProps}
       marks={allMarks}
-      value={_.findIndex(normalizedSteps, { value: controlledValue })}
+      value={findIndex(normalizedSteps, { value: controlledValue })}
       min={0}
       max={normalizedSteps.length - 1}
       formatValue={(rawValue: number) => normalizedSteps[rawValue]?.label ?? ''}

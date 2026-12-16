@@ -4,11 +4,11 @@
  */
 import { UserInfoModalFragment$key } from '../../../__generated__/UserInfoModalFragment.graphql';
 import { useTOTPSupported } from '../../../hooks/backendai';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
   BAIEntityLabelTargetCell,
   BAIFlex,
   BAIIconWithTooltip,
@@ -17,7 +17,7 @@ import {
   BAIModalProps,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,32 +99,32 @@ const UserInfoModal: React.FC<Props> = ({
         title={t('credential.Information')}
         label={{ position: 'start', width: '50%' }}
       >
-        <MetadataListItem label={t('credential.UserID')}>
+        <BAIMetadataListItem label={t('credential.UserID')}>
           {user?.basicInfo.email}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.Description')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.Description')}>
           {user?.basicInfo.description}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.UserName')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.UserName')}>
           {user?.basicInfo.username}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.FullName')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.FullName')}>
           {user?.basicInfo.fullName}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.MainAccessKey')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.MainAccessKey')}>
           {user?.organization.mainAccessKey}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.DescActiveUser')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.DescActiveUser')}>
           {user?.status.status === 'ACTIVE' ? t('button.Yes') : t('button.No')}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.DescRequirePasswordChange')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.DescRequirePasswordChange')}>
           {user?.status.needPasswordChange ? t('button.Yes') : t('button.No')}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.EnableSudoSession')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.EnableSudoSession')}>
           {user?.security.sudoSessionEnabled ? t('button.Yes') : t('button.No')}
-        </MetadataListItem>
+        </BAIMetadataListItem>
         {isTOTPSupported && (
-          <MetadataListItem label={t('webui.menu.TotpActivated')}>
+          <BAIMetadataListItem label={t('webui.menu.TotpActivated')}>
             {/* PILOT-DECISION: antd `Spin spinning` overlays a dimmed
                 spinner on top of existing content; Astryx `Spinner` has no
                 wrap/overlay mode, so the loading state replaces the value
@@ -136,32 +136,32 @@ const UserInfoModal: React.FC<Props> = ({
             ) : (
               t('button.No')
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         )}
         {isLabelable && user && (
-          <MetadataListItem label={t('entityLabel.Labels')}>
+          <BAIMetadataListItem label={t('entityLabel.Labels')}>
             <BAIEntityLabelTargetCell
               entityType="user"
               entityId={user.entityId}
               name={user.basicInfo.email}
             />
-          </MetadataListItem>
+          </BAIMetadataListItem>
         )}
       </BAIMetadataList>
       <BAIMetadataList
         title={t('credential.Association')}
         label={{ position: 'start', width: '50%' }}
       >
-        <MetadataListItem label={t('credential.Role')}>
+        <BAIMetadataListItem label={t('credential.Role')}>
           {user?.organization.role}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.Domain')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.Domain')}>
           {user?.organization.domainName}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.ResourcePolicy')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.ResourcePolicy')}>
           {user?.organization.resourcePolicy}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.ProjectAndGroup')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('credential.ProjectAndGroup')}>
           {user && !user.projects ? (
             <BAIIconWithTooltip
               content={t('credential.FailedToLoadProjects')}
@@ -174,7 +174,7 @@ const UserInfoModal: React.FC<Props> = ({
             />
           ) : (
             <BAIFlex gap="xs" wrap="wrap">
-              {_.map(user?.projects?.edges, (edge) => {
+              {map(user?.projects?.edges, (edge) => {
                 return (
                   <Token
                     key={edge?.node?.id}
@@ -184,7 +184,7 @@ const UserInfoModal: React.FC<Props> = ({
               })}
             </BAIFlex>
           )}
-        </MetadataListItem>
+        </BAIMetadataListItem>
       </BAIMetadataList>
     </BAIModal>
   );

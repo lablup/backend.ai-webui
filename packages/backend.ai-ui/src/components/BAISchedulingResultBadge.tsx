@@ -1,6 +1,6 @@
 import { SemanticColor } from '../helper';
 import BAIBadge, { BAIBadgeProps } from './BAIBadge';
-import * as _ from 'lodash-es';
+import { get } from 'lodash-es';
 
 export type SchedulingResult =
   | 'SUCCESS'
@@ -39,7 +39,7 @@ const BAISchedulingResultBadge = ({
 }: BAISchedulingResultBadgeProps) => {
   'use memo';
   const semanticColor = result
-    ? _.get(resultSemanticColorMap, result)
+    ? get(resultSemanticColorMap, result)
     : undefined;
 
   return (

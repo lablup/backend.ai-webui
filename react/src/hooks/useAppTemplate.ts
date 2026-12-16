@@ -4,7 +4,17 @@
  */
 import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  filter,
+  find,
+  flatten,
+  groupBy,
+  includes,
+  map,
+  some,
+  sortBy,
+} from 'lodash-es';
 
 export type TemplateItem = {
   category: string;
@@ -67,11 +77,11 @@ export const useSuspendedFilteredAppTemplate = (
   const loginConfig = useEffectiveLoginConfig();
   const allowTCPApps = globalThis.isElectron || loginConfig.allowNonAuthTCP;
 
-  const preOpenAppList = _.filter(
+  const preOpenAppList = filter(
     servicePorts,
     (app) => app.protocol === 'preopen' && app.is_inference === false,
   );
-  const preOpenAppTemplate = _.map(preOpenAppList, (app) => {
+  const preOpenAppTemplate = map(preOpenAppList, (app) => {
     return {
       name: app.name,
       title: app.name,
@@ -81,8 +91,8 @@ export const useSuspendedFilteredAppTemplate = (
     };
   });
 
-  const inferenceAppList = _.filter(servicePorts, (app) => app.is_inference);
-  const inferenceAppTemplate = _.map(inferenceAppList, (app) => {
+  const inferenceAppList = filter(servicePorts, (app) => app.is_inference);
+  const inferenceAppTemplate = map(inferenceAppList, (app) => {
     return {
       name: app.name,
       title: app.name,
@@ -90,19 +100,18 @@ export const useSuspendedFilteredAppTemplate = (
     };
   });
 
-  const baseAppList = _.filter(
+  const baseAppList = filter(
     servicePorts,
-    (app) =>
-      !_.includes(preOpenAppList, app) && !_.includes(inferenceAppList, app),
+    (app) => !includes(preOpenAppList, app) && !includes(inferenceAppList, app),
   );
-  const baseAppTemplate = _.compact(
-    _.map(baseAppList, (app) => {
-      const template = _.find(
-        _.flatten(Object.values(appTemplate)),
+  const baseAppTemplate = compact(
+    map(baseAppList, (app) => {
+      const template = find(
+        flatten(Object.values(appTemplate)),
         (item) => item.name === app.name,
       );
 
-      if (!_.includes(preOpenAppList, app) && !app.is_inference) {
+      if (!includes(preOpenAppList, app) && !app.is_inference) {
         if (app.name === 'sshd' && !allowTCPApps) {
           return null;
         }
@@ -119,7 +128,7 @@ export const useSuspendedFilteredAppTemplate = (
     }),
   );
 
-  if (!_.some(baseAppList, { name: 'ttyd' })) {
+  if (!some(baseAppList, { name: 'ttyd' })) {
     baseAppTemplate.push({
       name: appTemplate['ttyd'][0].name,
       title: appTemplate['ttyd'][0].title,
@@ -138,8 +147,8 @@ export const useSuspendedFilteredAppTemplate = (
       src: './resources/icons/vscode.svg',
     });
   }
-  const groupedBaseAppTemplate = _.groupBy(
-    _.sortBy(baseAppTemplate, 'category'),
+  const groupedBaseAppTemplate = groupBy(
+    sortBy(baseAppTemplate, 'category'),
     'category',
   );
 

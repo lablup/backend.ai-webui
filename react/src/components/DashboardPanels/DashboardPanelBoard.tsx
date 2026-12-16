@@ -61,7 +61,7 @@ import {
   type BAIBoardProps,
 } from 'backend.ai-ui';
 import { useAtom, useSetAtom, useStore } from 'jotai';
-import * as _ from 'lodash-es';
+import { compact, map, omit } from 'lodash-es';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, {
   Suspense,
@@ -275,7 +275,7 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
   if (agentDraftParam !== agentDraftParamSeen) {
     setAgentDraftParamSeen(agentDraftParam);
     if (agentDraftParam) {
-      const actions = _.compact(
+      const actions = compact(
         draftOfRawActions(
           rawActionsOfParam(agentDraftParam),
           savedAssistantContext,
@@ -456,8 +456,8 @@ const DashboardPanelBoard: React.FC<DashboardPanelBoardProps> = ({
                     // what it reported, or it snaps back.
                     onItemsChange={(event) => {
                       onLayoutChange(
-                        _.map(event.detail.items, (item) =>
-                          _.omit(item, ['data', 'title', 'description']),
+                        map(event.detail.items, (item) =>
+                          omit(item, ['data', 'title', 'description']),
                         ),
                       );
                     }}

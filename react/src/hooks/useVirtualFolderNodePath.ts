@@ -4,7 +4,7 @@
  */
 import { useVirtualFolderNodePathFragment$key } from '../__generated__/useVirtualFolderNodePathFragment.graphql';
 import { toLocalId } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { split } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export const useVirtualFolderPath = (
@@ -38,7 +38,7 @@ export const useVirtualFolderPath = (
     vfolderNodeFrgmt,
   );
 
-  const [quotaScopeType, quotaScopeIdWithoutType] = _.split(
+  const [quotaScopeType, quotaScopeIdWithoutType] = split(
     vfolderNode?.quota_scope_id,
     ':',
   );

@@ -16,9 +16,9 @@ import { HandlerOptionsDescription } from './ResourceGroupHandlerOptionsFields';
 import ResourceGroupOptionsSection from './ResourceGroupOptionsSection';
 import { normalizeShmemExpr } from './ResourceGroupSessionExecutionSpecFields';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIImageNodeSimpleTagV2,
   BAIMetadataList,
@@ -28,7 +28,7 @@ import {
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { fromPairs, isEmpty, isNil, map, replace, toLower } from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -142,8 +142,8 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
     'single-node': t('session.launcher.SingleNode'),
     'multi-node': t('session.launcher.MultiNode'),
   } as Record<string, string>;
-  const normalizedClusterMode = _.replace(
-    _.toLower(options?.clusterMode ?? ''),
+  const normalizedClusterMode = replace(
+    toLower(options?.clusterMode ?? ''),
     '_',
     '-',
   );
@@ -151,8 +151,8 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
   // Same shape the session drawer feeds `ResourceNumbersOfSession`: slot name
   // → amount, `mem` in bytes.
   const specResource = {
-    ..._.fromPairs(
-      _.map(spec?.resources, (entry) => [
+    ...fromPairs(
+      map(spec?.resources, (entry) => [
         entry.resourceType,
         entry.resourceType === 'cpu'
           ? parseFloat(String(entry.quantity))
@@ -169,7 +169,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
         onEdit={() => setEditingSection('sessionExecutionSpec')}
       >
         <BAIMetadataList columns={md ? 2 : 1}>
-          <MetadataListItem label={t('session.launcher.Environments')}>
+          <BAIMetadataListItem label={t('session.launcher.Environments')}>
             {spec?.imageId ? (
               <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
                 <SpecImageMetaRow imageId={spec.imageId} />
@@ -177,14 +177,14 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
             ) : (
               '-'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.ClusterMode')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.ClusterMode')}>
             {clusterModeLabel[normalizedClusterMode] ??
               options?.clusterMode ??
               '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.launcher.ResourceAllocation')}>
-            {_.isEmpty(spec?.resources) ? (
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.launcher.ResourceAllocation')}>
+            {isEmpty(spec?.resources) ? (
               '-'
             ) : (
               <BAIFlex gap="sm" wrap="wrap" align="center">
@@ -194,8 +194,10 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
                 />
               </BAIFlex>
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.BootstrapScript')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
+            label={t('adminDeploymentPreset.BootstrapScript')}
+          >
             {spec?.bootstrapScript ? (
               <Text type="code" maxLines={3}>
                 {spec.bootstrapScript}
@@ -203,18 +205,18 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
             ) : (
               '-'
             )}
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={t('session.launcher.BatchJobTimeoutDuration')}
           >
-            {_.isNil(spec?.batchTimeoutSec)
+            {isNil(spec?.batchTimeoutSec)
               ? '-'
               : formatDuration(dayjs.duration(spec.batchTimeoutSec, 's'), t)}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.launcher.SessionStartTime')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.launcher.SessionStartTime')}>
             {spec?.startsAt ? dayjs(spec.startsAt).format('lll') : '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('session.launcher.StartUpCommand')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('session.launcher.StartUpCommand')}>
             {spec?.startupCommand ? (
               <Text type="code" maxLines={3}>
                 {spec.startupCommand}
@@ -222,7 +224,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
             ) : (
               '-'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </ResourceGroupOptionsSection>
       <ResourceGroupOptionsSection
@@ -230,28 +232,28 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
         onEdit={() => setEditingSection('schedulerOptions')}
       >
         <BAIMetadataList columns={md ? 2 : 1}>
-          <MetadataListItem label={t('session.Priority')}>
+          <BAIMetadataListItem label={t('session.Priority')}>
             {options?.priority ?? '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('resourceGroup.Preemptible')}>
-            {_.isNil(options?.isPreemptible)
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('resourceGroup.Preemptible')}>
+            {isNil(options?.isPreemptible)
               ? '-'
               : options.isPreemptible
                 ? t('general.Enabled')
                 : t('general.Disabled')}
-          </MetadataListItem>
-          <MetadataListItem label={t('resourceGroup.FailurePolicy')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('resourceGroup.FailurePolicy')}>
             {options?.defaultFailurePolicy
               ? (failurePolicyLabel[options.defaultFailurePolicy] ??
                 options.defaultFailurePolicy)
               : '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('resourceGroup.AgentSelectionPolicy')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('resourceGroup.AgentSelectionPolicy')}>
             {options?.agentSelectionPolicy
               ? (agentSelectionLabel[options.agentSelectionPolicy] ??
                 options.agentSelectionPolicy)
               : '-'}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </ResourceGroupOptionsSection>
       <ResourceGroupOptionsSection

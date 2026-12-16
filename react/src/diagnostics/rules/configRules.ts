@@ -4,7 +4,7 @@
  */
 import { FILE_ONLY_CONFIG_KEYS } from '../../helper/loginConfig';
 import type { DiagnosticResult } from '../../types/diagnostics';
-import * as _ from 'lodash-es';
+import { mapValues, pick } from 'lodash-es';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -38,10 +38,10 @@ export function fileOnlyConfig(
   rawConfig: Record<string, any>,
   isElectron: boolean,
 ): Record<string, Record<string, unknown>> {
-  return _.mapValues(FILE_ONLY_CONFIG_KEYS, (keys, section) =>
+  return mapValues(FILE_ONLY_CONFIG_KEYS, (keys, section) =>
     section === 'server' && !isElectron
       ? {}
-      : _.pick(rawConfig[section] ?? {}, keys),
+      : pick(rawConfig[section] ?? {}, keys),
   );
 }
 

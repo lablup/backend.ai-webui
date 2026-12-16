@@ -4,7 +4,7 @@
  */
 import type { ChatModel } from './ChatModel';
 import { BAISelect, type BAISelectProps } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 interface ModelSelectProps extends BAISelectProps {
@@ -21,7 +21,7 @@ const ModelSelect: React.FC<ModelSelectProps> = ({
 
   const { t } = useTranslation();
 
-  const modelOptions = _.map(models, ({ name }) => ({
+  const modelOptions = map(models, ({ name }) => ({
     label: name,
     value: name,
   }));

@@ -6,7 +6,7 @@ import { Form, type FormItemProps } from '../form-engine';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { Token } from '@lablup/ui-common/Token';
 import { BAITagsInput } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { every, flatten, map, range, uniq } from 'lodash-es';
 import type { CSSProperties } from 'react';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -54,7 +54,7 @@ const PortSelectFormItem: React.FC<Props> = ({
           // To check if the port range is not start <= end
           validator(_rule, values) {
             if (
-              _.every(values, (v) => {
+              every(values, (v) => {
                 return parseInt(v).toString() === v || isPortRangeStr(v);
               })
             ) {
@@ -70,7 +70,7 @@ const PortSelectFormItem: React.FC<Props> = ({
           validator(_rule, values) {
             const allPorts = transformPortValuesToNumbers(values);
             if (
-              _.every(allPorts, (port) => {
+              every(allPorts, (port) => {
                 return port >= MIN_PORT && port <= MAX_PORT;
               })
             ) {
@@ -85,7 +85,7 @@ const PortSelectFormItem: React.FC<Props> = ({
           validator(_rule, values) {
             // To check if the port is duplicated
             const allPorts = transformPortValuesToNumbers(values);
-            if (_.uniq(allPorts).length === allPorts.length) {
+            if (uniq(allPorts).length === allPorts.length) {
               return Promise.resolve();
             }
             return Promise.reject(
@@ -172,14 +172,14 @@ export const isPortRangeStr = (portRange: string) => {
 
 export const parsePortRangeToNumbers = (portRange: string) => {
   const [start, end] = portRange.split(':').map((v) => parseInt(v));
-  return _.range(start, end + 1);
+  return range(start, end + 1);
 };
 
 export const transformPortValuesToNumbers = (
   values: PortSelectFormValues['ports'],
 ) => {
-  return _.flatten(
-    _.map(values, (v) =>
+  return flatten(
+    map(values, (v) =>
       isPortRangeStr(v) ? parsePortRangeToNumbers(v) : parseInt(v),
     ),
   );

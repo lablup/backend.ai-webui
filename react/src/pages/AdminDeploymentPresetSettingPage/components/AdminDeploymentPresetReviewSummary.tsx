@@ -9,12 +9,17 @@ import type { FormInstance } from '../../../form-engine';
 import { useScopedImageReference } from '../../../hooks/hooksUsingRelay';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
-import { BAICard, BAIFlex, BAIMetadataList, BAIText } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  BAIMetadataListItem,
+  BAICard,
+  BAIFlex,
+  BAIMetadataList,
+  BAIText,
+} from 'backend.ai-ui';
+import { map } from 'lodash-es';
 import { CircleX } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -143,19 +148,19 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             the order fields were originally added to this summary — see
             AdminDeploymentPresetSettingPageContent.tsx's Basic Info card. */}
         <BAIMetadataList columns={1}>
-          <MetadataListItem label={t('adminDeploymentPreset.Name')}>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.Name')}>
             <Text weight="semibold">{values.name || '-'}</Text>
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {values.description && (
-            <MetadataListItem label={t('adminDeploymentPreset.Description')}>
+            <BAIMetadataListItem label={t('adminDeploymentPreset.Description')}>
               {values.description}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
-          <MetadataListItem label={t('adminDeploymentPreset.Runtime')}>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.Runtime')}>
             {runtimeName || '-'}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {runtimeParamRows.length > 0 && (
-            <MetadataListItem label={t('modelService.RuntimeParamTitle')}>
+            <BAIMetadataListItem label={t('modelService.RuntimeParamTitle')}>
               <BAIFlex direction="column" align="start" gap="xxs">
                 {runtimeParamRows.map((r) => (
                   <Text key={r.key}>
@@ -163,7 +168,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                   </Text>
                 ))}
               </BAIFlex>
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
           {/* Service Configuration (FR-3481). Shell/Command/Port are only relevant when the selected variant
               reads vfolder config files — the form store preserves stale
@@ -180,89 +185,89 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                   Shell, so gate the display on the mode actually being
                   submitted, not just on the raw value being present. */}
               {svc?.shell && svc?.execution !== 'exec' && (
-                <MetadataListItem label={t('modelService.Shell')}>
+                <BAIMetadataListItem label={t('modelService.Shell')}>
                   <Code>{svc.shell}</Code>
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc?.startCommand && (
-                <MetadataListItem label={t('modelService.Command')}>
+                <BAIMetadataListItem label={t('modelService.Command')}>
                   <SourceCodeView language="shell">
                     {svc.startCommand}
                   </SourceCodeView>
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc?.port != null && (
-                <MetadataListItem label={t('modelService.Port')}>
+                <BAIMetadataListItem label={t('modelService.Port')}>
                   {svc.port}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
             </>
           )}
-          <MetadataListItem
+          <BAIMetadataListItem
             label={t('adminDeploymentPreset.modelDef.EnableHealthCheck')}
           >
             {svc?.enableHealthCheck
               ? t('general.Enabled')
               : t('general.Disabled')}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {svc?.enableHealthCheck && svc?.healthCheck && (
             <>
               {svc.healthCheck.path && (
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t('adminDeploymentPreset.modelDef.HealthCheckPath')}
                 >
                   <Code>{svc.healthCheck.path}</Code>
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc.healthCheck.interval != null && (
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t(
                     'adminDeploymentPreset.modelDef.HealthCheckInterval',
                   )}
                 >
                   {svc.healthCheck.interval}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc.healthCheck.maxRetries != null && (
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t(
                     'adminDeploymentPreset.modelDef.HealthCheckMaxRetries',
                   )}
                 >
                   {svc.healthCheck.maxRetries}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc.healthCheck.maxWaitTime != null && (
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t(
                     'adminDeploymentPreset.modelDef.HealthCheckMaxWaitTime',
                   )}
                 >
                   {svc.healthCheck.maxWaitTime}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc.healthCheck.expectedStatusCode != null && (
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t(
                     'adminDeploymentPreset.modelDef.HealthCheckExpectedStatus',
                   )}
                 >
                   {svc.healthCheck.expectedStatusCode}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
               {svc.healthCheck.initialDelay != null && (
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t(
                     'adminDeploymentPreset.modelDef.HealthCheckInitialDelay',
                   )}
                 >
                   {svc.healthCheck.initialDelay}
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
             </>
           )}
           {(svc?.preStartActions?.length ?? 0) > 0 && (
-            <MetadataListItem label={t('modelService.PreStartActions')}>
+            <BAIMetadataListItem label={t('modelService.PreStartActions')}>
               <BAIFlex direction="column" align="start" gap="xxs">
                 {svc?.preStartActions?.filter(Boolean).map((a, ai) => (
                   <Code key={ai} style={{ display: 'block' }}>
@@ -270,9 +275,9 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                   </Code>
                 ))}
               </BAIFlex>
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
-          <MetadataListItem label={t('adminDeploymentPreset.Image')}>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.Image')}>
             {imageReference ? (
               <BAIText code copyable style={{ wordBreak: 'break-all' }}>
                 {imageReference}
@@ -280,7 +285,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             ) : (
               '-'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAICard>
 
@@ -292,7 +297,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
         extra={extraSlot(0, 'preset-form-card-resources', resourcesHasError)}
       >
         <BAIMetadataList columns={1}>
-          <MetadataListItem label={t('adminDeploymentPreset.ResourceSlots')}>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.ResourceSlots')}>
             <BAIFlex direction="row" align="start" gap="sm" wrap="wrap">
               <ResourceNumbersOfSession
                 resource={
@@ -308,8 +313,8 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                 }
               />
             </BAIFlex>
-          </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.ResourceOpts')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.ResourceOpts')}>
             {values.resourceOpts?.some((o) => o.name?.trim()) ? (
               <BAIFlex direction="row" align="start" gap="sm" wrap="wrap">
                 {values.resourceOpts
@@ -323,17 +328,17 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             ) : (
               '-'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.ClusterMode')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.ClusterMode')}>
             {values.clusterMode === 'SINGLE_NODE'
               ? t('adminDeploymentPreset.SingleNode')
               : values.clusterMode === 'MULTI_NODE'
                 ? t('adminDeploymentPreset.MultiNode')
                 : '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.ClusterSize')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.ClusterSize')}>
             {values.clusterSize != null ? values.clusterSize : '-'}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAICard>
 
@@ -348,21 +353,21 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             which reads as a different (vertical) layout from every other
             card here — pin the inline label placement. */}
         <BAIMetadataList columns={2} label={{ position: 'start' }}>
-          <MetadataListItem label={t('adminDeploymentPreset.Replicas')}>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.Replicas')}>
             {values.replicaCount ?? '-'}
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={t('adminDeploymentPreset.RevisionHistoryLimit')}
           >
             {values.revisionHistoryLimit ?? '-'}
-          </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
             {values.openToPublic == null
               ? '-'
               : values.openToPublic
                 ? t('button.Yes')
                 : t('button.No')}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAICard>
 
@@ -374,7 +379,9 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
         extra={extraSlot(1, 'preset-form-card-model', step2HasError)}
       >
         <BAIMetadataList columns={1}>
-          <MetadataListItem label={t('adminDeploymentPreset.StartupCommand')}>
+          <BAIMetadataListItem
+            label={t('adminDeploymentPreset.StartupCommand')}
+          >
             {values.startupCommand ? (
               <SourceCodeView language="shell">
                 {values.startupCommand}
@@ -382,8 +389,10 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             ) : (
               '-'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.BootstrapScript')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
+            label={t('adminDeploymentPreset.BootstrapScript')}
+          >
             {values.bootstrapScript ? (
               <SourceCodeView language="shell">
                 {values.bootstrapScript}
@@ -391,13 +400,13 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             ) : (
               '-'
             )}
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={t('adminDeploymentPreset.EnvironmentVariables')}
           >
             {values.environ?.length ? (
               <SourceCodeView language="shell">
-                {_.map(
+                {map(
                   values.environ,
                   (e) => `${e?.variable ?? ''}="${e?.value ?? ''}"`,
                 ).join('\n')}
@@ -405,7 +414,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
             ) : (
               '-'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {/* Model Definition — flat rows like every other field here,
               rather than a separate card titled by the model name (FR-3481). */}
           {values.modelDefinition?.enabled &&
@@ -414,76 +423,76 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
               if (!m) return null;
               return (
                 <>
-                  <MetadataListItem
+                  <BAIMetadataListItem
                     label={t('adminDeploymentPreset.modelDef.ModelName')}
                   >
                     {m.name || '-'}
-                  </MetadataListItem>
-                  <MetadataListItem
+                  </BAIMetadataListItem>
+                  <BAIMetadataListItem
                     label={t('adminDeploymentPreset.modelDef.ModelPath')}
                   >
                     <Code style={{ wordBreak: 'break-all' }}>
                       {m.modelPath || '-'}
                     </Code>
-                  </MetadataListItem>
+                  </BAIMetadataListItem>
                   {m.metadata?.title && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Title')}
                     >
                       {m.metadata.title}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.author && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Author')}
                     >
                       {m.metadata.author}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.version && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Version')}
                     >
                       {m.metadata.version}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.license && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.License')}
                     >
                       {m.metadata.license}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.description && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Description')}
                     >
                       {m.metadata.description}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.task && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Task')}
                     >
                       {m.metadata.task}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.category && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Category')}
                     >
                       {m.metadata.category}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {m.metadata?.architecture && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Architecture')}
                     >
                       {m.metadata.architecture}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {(m.metadata?.framework?.length ?? 0) > 0 && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Framework')}
                     >
                       <HStack gap={2} wrap="wrap">
@@ -491,10 +500,10 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                           <Token key={fi} label={f} />
                         ))}
                       </HStack>
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                   {(m.metadata?.label?.length ?? 0) > 0 && (
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t('adminDeploymentPreset.modelDef.Label')}
                     >
                       <HStack gap={2} wrap="wrap">
@@ -502,7 +511,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
                           <Token key={li} label={l} />
                         ))}
                       </HStack>
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   )}
                 </>
               );

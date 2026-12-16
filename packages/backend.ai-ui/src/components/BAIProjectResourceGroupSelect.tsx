@@ -1,7 +1,7 @@
 import { useControllableValue, useProjectResourceGroups } from '../hooks';
 import BAISelect, { BAISelectProps } from './BAISelect';
 import BAITextHighlighter from './BAITextHighlighter';
-import * as _ from 'lodash-es';
+import { find, map, some } from 'lodash-es';
 import React, { useEffect, useState, useTransition } from 'react';
 
 interface BAIProjectResourceGroupSelectProps extends BAISelectProps {
@@ -65,7 +65,7 @@ const BAIProjectResourceGroupSelect: React.FC<
     if (
       controllableValue &&
       resourceGroups.length > 0 &&
-      !_.some(resourceGroups, (item) => item.name === controllableValue)
+      !some(resourceGroups, (item) => item.name === controllableValue)
     ) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- transition-wrapped parent sync; can't run during render, no user event to move into
       setControllableValueWithTransition(undefined);
@@ -74,7 +74,7 @@ const BAIProjectResourceGroupSelect: React.FC<
 
   // Auto select is only executed once
   const autoSelectedResourceGroup =
-    _.find(resourceGroups, (item) => item.name === 'default') ||
+    find(resourceGroups, (item) => item.name === 'default') ||
     resourceGroups[0];
   const autoSelectedOption = autoSelectedResourceGroup
     ? {
@@ -111,7 +111,7 @@ const BAIProjectResourceGroupSelect: React.FC<
       defaultValue={autoSelectDefault ? autoSelectedOption : undefined}
       loading={loading || isPendingChangeTransition}
       disabled={isPendingChangeTransition}
-      options={_.map(resourceGroups, (resourceGroup) => {
+      options={map(resourceGroups, (resourceGroup) => {
         return { value: resourceGroup.name, label: resourceGroup.name };
       })}
       optionRender={(option) => {

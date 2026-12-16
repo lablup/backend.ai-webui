@@ -21,10 +21,10 @@ import ImportArtifactRevisionToFolderModal from './components/ImportArtifactRevi
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Link } from '@lablup/ui-common/Link';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
   ArtifactRevision,
   availableArtifactRevisionSorterValues,
   BAIArtifactRevisionDeleteButton,
@@ -51,7 +51,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import * as _ from 'lodash-es';
+import { filter, flatMap, isEmpty, isNumber, map } from 'lodash-es';
 import { Download } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
@@ -267,8 +267,8 @@ const ReservoirArtifactDetailPage = () => {
           <ImportArtifactRevisionToFolderButton
             size="small"
             title={t('importArtifactRevisionToFolderModal.ImportToFolder')}
-            revisionsFrgmt={_.map(
-              _.filter(
+            revisionsFrgmt={map(
+              filter(
                 artifact?.revisions?.edges,
                 (edge) => edge.node.id === record.id,
               ),
@@ -373,21 +373,21 @@ const ReservoirArtifactDetailPage = () => {
             their own single-column list below it. That keeps them full width
             without a span mechanism, and keeps the short fields paired. */}
         <BAIMetadataList columns={2}>
-          <MetadataListItem label={t('reservoirPage.Name')}>
+          <BAIMetadataListItem label={t('reservoirPage.Name')}>
             {artifact?.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Type')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Type')}>
             {artifact && <BAIArtifactTypeToken artifactTypeFrgmt={artifact} />}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Size')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Size')}>
             <BAIText monospace>
               {latestArtifact?.size
                 ? convertToDecimalUnit(latestArtifact.size, 'auto')
                     ?.displayValue
                 : 'N/A'}
             </BAIText>
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Source')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Source')}>
             {artifact?.source ? (
               // `Typography.Link` with an href -> Astryx `Link` (MAPPING §3.5
               // routes the href-carrying branch there). The explicit
@@ -399,22 +399,22 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Registry')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Registry')}>
             <Text>
               {artifact?.registry
                 ? `${artifact.registry.name} (${artifact.registry.url})`
                 : 'N/A'}
             </Text>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('reservoirPage.LastUpdated')}>
+          <BAIMetadataListItem label={t('reservoirPage.LastUpdated')}>
             {artifact?.updatedAt
               ? dayjs(artifact?.updatedAt).format('lll')
               : 'N/A'}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Description')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Description')}>
             {artifact?.description ? (
               // `Typography.Paragraph` -> `Text as="p" display="block"`.
               <Text as="p" display="block">
@@ -423,15 +423,15 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {isLabelable && artifact && (
-            <MetadataListItem label={t('entityLabel.Labels')}>
+            <BAIMetadataListItem label={t('entityLabel.Labels')}>
               <BAIEntityLabelTargetCell
                 entityType="artifact"
                 entityId={artifact.entityId}
                 name={artifact.name}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
         </BAIMetadataList>
       </BAICard>
@@ -459,7 +459,7 @@ const ReservoirArtifactDetailPage = () => {
                   propertyLabel: t('reservoirPage.Status'),
                   key: 'status',
                   type: 'enum',
-                  options: _.map(
+                  options: map(
                     [
                       'SCANNED',
                       'PULLING',
@@ -525,7 +525,7 @@ const ReservoirArtifactDetailPage = () => {
                   onClick={() => {
                     if (!artifact) return;
                     setSelectedImportRevisions(
-                      _.flatMap(selectedRevisionIdList, (arr) => arr.data),
+                      flatMap(selectedRevisionIdList, (arr) => arr.data),
                     );
                   }}
                 />
@@ -563,7 +563,7 @@ const ReservoirArtifactDetailPage = () => {
               pageSize: tablePaginationOption.pageSize,
               total: artifact?.revisions?.count ?? 0,
               onChange: (page, pageSize) => {
-                if (_.isNumber(page) && _.isNumber(pageSize)) {
+                if (isNumber(page) && isNumber(pageSize)) {
                   setTablePaginationOption({
                     current: page,
                     pageSize: pageSize,
@@ -656,7 +656,7 @@ const ReservoirArtifactDetailPage = () => {
       <BAIImportArtifactModal
         selectedArtifactFrgmt={artifact ?? null}
         selectedArtifactRevisionFrgmt={selectedRevisions}
-        open={!!artifact && !_.isEmpty(selectedRevisions)}
+        open={!!artifact && !isEmpty(selectedRevisions)}
         connectionIds={
           artifact?.pullingArtifactRevisions
             ? [artifact.pullingArtifactRevisions.__id]
@@ -715,7 +715,7 @@ const ReservoirArtifactDetailPage = () => {
         onCancel={() => {
           setSelectedDeleteRevisions([]);
         }}
-        open={!!artifact && !_.isEmpty(selectedDeleteRevisions)}
+        open={!!artifact && !isEmpty(selectedDeleteRevisions)}
       />
       <ImportArtifactRevisionToFolderModal
         selectedArtifactRevisionFrgmt={selectedImportRevisions}
@@ -785,7 +785,7 @@ const ReservoirArtifactDetailPage = () => {
         onCancel={() => {
           setSelectedImportRevisions([]);
         }}
-        open={!!artifact && !_.isEmpty(selectedImportRevisions)}
+        open={!!artifact && !isEmpty(selectedImportRevisions)}
       />
     </div>
   );

@@ -18,11 +18,12 @@ import AgentSessions, {
 } from './AgentNodeItems/AgentSessions';
 import AgentStatusBadge from './AgentNodeItems/AgentStatusBadge';
 import BAIErrorBoundary from './BAIErrorBoundary';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
+  BAITabList,
   BAICard,
   BAIDoubleBadge,
   BAIFlex,
@@ -34,7 +35,7 @@ import {
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { join, split } from 'lodash-es';
 import { Check, X } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -82,7 +83,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
     agentNodeFrgmt,
   );
 
-  const regionData = _.split(agent?.region || '', '/');
+  const regionData = split(agent?.region || '', '/');
 
   const isTerminated = agent?.status === 'TERMINATED';
 
@@ -114,32 +115,32 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
           `md`-driven (R3). */}
       <BAICard>
         <BAIMetadataList columns={md ? 2 : 1}>
-          <MetadataListItem label={t('agent.ResourceGroup')}>
+          <BAIMetadataListItem label={t('agent.ResourceGroup')}>
             {agent?.scaling_group}
-          </MetadataListItem>
-          <MetadataListItem label={t('agent.Region')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('agent.Region')}>
             <Text>
               {regionData.length > 1
-                ? _.join([regionData?.[0], regionData?.[1]], ' / ')
+                ? join([regionData?.[0], regionData?.[1]], ' / ')
                 : regionData?.[0]}
             </Text>
-          </MetadataListItem>
-          <MetadataListItem label={t('agent.Schedulable')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('agent.Schedulable')}>
             {agent?.schedulable ? (
               <Check style={{ color: token('--color-success') }} size="1em" />
             ) : (
               <X style={{ color: token('--color-text-disabled') }} size="1em" />
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('agent.Status')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('agent.Status')}>
             <AgentStatusBadge agentNodeFrgmt={agent} />
-          </MetadataListItem>
-          <MetadataListItem label={t('agent.ComputePlugins')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('agent.ComputePlugins')}>
             <BAIFlex gap="sm" wrap="wrap">
               <AgentComputePlugins agentNodeFrgmt={agent} />
             </BAIFlex>
-          </MetadataListItem>
-          <MetadataListItem label={t('agent.StartsAt')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('agent.StartsAt')}>
             <BAIFlex gap="sm">
               <Text>{dayjs(agent?.first_contact).format('lll')}</Text>
               {agent?.status === 'ALIVE' && (
@@ -162,13 +163,13 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
                 />
               )}
             </BAIFlex>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAICard>
 
       {/* antd Tabs → TabList + Tab (MAPPING §4): navigation only, panel is
           self-rendered below. */}
-      <TabList
+      <BAITabList
         hasDivider
         value={activeTabKey}
         onChange={(key) => {
@@ -200,7 +201,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
       >
         <Tab value="resources" label={t('agent.Resources')} />
         <Tab value="sessions" label={t('webui.menu.Sessions')} />
-      </TabList>
+      </BAITabList>
       {activeTabKey === 'resources' && (
         <BAIErrorBoundary>
           <AgentResources agentNodeFrgmt={agent} />

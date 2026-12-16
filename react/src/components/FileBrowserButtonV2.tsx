@@ -29,7 +29,7 @@ import {
   useBAILogger,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes } from 'lodash-es';
 import { Ellipsis } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -146,7 +146,7 @@ const FileBrowserButtonWithProject: React.FC<
     vfolderNodeFrgmt,
   );
 
-  const hasAccessPermission = _.includes(
+  const hasAccessPermission = includes(
     unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
     MOUNT_IN_SESSION_PERMISSION,
   );

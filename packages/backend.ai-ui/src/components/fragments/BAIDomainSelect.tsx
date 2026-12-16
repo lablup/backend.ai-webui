@@ -8,7 +8,7 @@ import { BAIDomainSelectQuery } from '../../__generated__/BAIDomainSelectQuery.g
 import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAISelect, { type BAISelectProps } from '../BAISelect';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -43,7 +43,7 @@ const BAIDomainSelect: React.FC<Props> = ({
       onChange={(_value, option) => {
         setValue(_value, option);
       }}
-      options={_.map(domains, (domain) => ({
+      options={map(domains, (domain) => ({
         label: domain?.name,
         value: domain?.name,
       }))}

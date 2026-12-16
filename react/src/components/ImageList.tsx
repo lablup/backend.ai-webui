@@ -48,7 +48,19 @@ import {
   useFetchKey,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  difference,
+  filter as lodashFilter,
+  includes,
+  isEmpty,
+  isFinite,
+  isNil,
+  join,
+  map,
+  toNumber,
+  toString,
+} from 'lodash-es';
 import {
   LayoutGrid,
   RotateCw,
@@ -88,8 +100,7 @@ const availableImageSorterValues = [
   ...availableImageSorterKeys,
   ...availableImageSorterKeys.map((key) => `-${key}` as const),
 ] as const;
-const isEnableSorter = (key: string) =>
-  _.includes(availableImageSorterKeys, key);
+const isEnableSorter = (key: string) => includes(availableImageSorterKeys, key);
 
 /**
  * Columns that carry detail rather than identity: off until asked for.
@@ -488,11 +499,11 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       render: (value) => {
         // `convertToBinaryUnit` throws on anything it cannot parse, which
         // would take the whole table down with it.
-        const bytes = _.toNumber(value);
-        if (_.isNil(value) || !_.isFinite(bytes)) {
+        const bytes = toNumber(value);
+        if (isNil(value) || !isFinite(bytes)) {
           return '-';
         }
-        const size = convertToBinaryUnit(_.toString(bytes), 'auto', 2, true);
+        const size = convertToBinaryUnit(toString(bytes), 'auto', 2, true);
         return size ? `${size.numberFixed} ${size.displayUnit}` : '-';
       },
     },
@@ -502,7 +513,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       dataIndex: 'aliases',
       render: (_text, row) => (
         <BAITokenRow
-          items={_.map(_.compact(row.aliases), (alias) => ({
+          items={map(compact(row.aliases), (alias) => ({
             key: alias,
             label: alias,
           }))}
@@ -517,9 +528,9 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       sorter: isEnableSorter('accelerators'),
       sortKey: 'accelerators',
       render: (_text, row) =>
-        _.isEmpty(row.supported_accelerators)
+        isEmpty(row.supported_accelerators)
           ? '-'
-          : _.join(_.compact(row.supported_accelerators), ', '),
+          : join(compact(row.supported_accelerators), ', '),
     },
     {
       title: t('environment.Digest'),
@@ -713,7 +724,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   type: 'string',
                   strictSelection: true,
                   defaultOperator: '==',
-                  options: _.map([...ALL_IMAGE_STATUSES], (status) => ({
+                  options: map([...ALL_IMAGE_STATUSES], (status) => ({
                     label: status,
                     value: status,
                   })),
@@ -832,9 +843,9 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
             ),
           }}
           dataSource={imageData}
-          columns={_.filter(
+          columns={lodashFilter(
             columns,
-            (column) => !_.includes(hiddenColumnKeys, _.toString(column?.key)),
+            (column) => !includes(hiddenColumnKeys, toString(column?.key)),
           )}
           loading={
             deferredFetchKey !== fetchKey ||
@@ -925,8 +936,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
-              _.difference(
-                columns.map((column) => _.toString(column.key)),
+              difference(
+                columns.map((column) => toString(column.key)),
                 values?.selectedColumnKeys,
               ),
             );

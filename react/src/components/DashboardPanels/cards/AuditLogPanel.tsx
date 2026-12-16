@@ -41,7 +41,7 @@ import {
   BAIText,
   filterOutNullAndUndefined,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, sortBy } from 'lodash-es';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -91,7 +91,7 @@ export const auditLogScope = (
 export const CLUSTER_AUDIT_SCOPE: AuditLogScope = {};
 
 export const isClusterAuditScope = (scope: AuditLogScope | null | undefined) =>
-  !!scope && _.isEmpty(scope.entity) && _.isEmpty(scope.triggeredUser);
+  !!scope && isEmpty(scope.entity) && isEmpty(scope.triggeredUser);
 
 /** The superadmin page's audit log scope; null `domain` (any other page) reads nothing. */
 export const useDomainAuditScope = (
@@ -608,7 +608,7 @@ export const AuditLogRows: React.FC<{
       disableSorter
       loading={loading}
       customizeColumns={(columns) =>
-        _.sortBy(
+        sortBy(
           columns.filter((column) => order.includes(String(column.key))),
           (column) => order.indexOf(String(column.key)),
         ).map((column) =>

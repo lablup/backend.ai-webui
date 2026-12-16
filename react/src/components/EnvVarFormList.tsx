@@ -17,7 +17,7 @@ import {
 } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { BAIDynamicList, BAITextInput } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { filter, find, includes, isEmpty, map, some } from 'lodash-es';
 import React, { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -407,11 +407,11 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
   Form.useWatch(props.name, form);
 
   const allEnvVars = [
-    ..._.filter(
+    ...filter(
       requiredEnvVars || [],
       (env): env is EnvVarConfig => env != null && !!env.variable,
     ),
-    ..._.filter(
+    ...filter(
       optionalEnvVars || [],
       (env): env is EnvVarConfig => env != null && !!env.variable,
     ),
@@ -419,7 +419,7 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
 
   const getPlaceholderForVariable = (variable: string) =>
     variable
-      ? _.find(allEnvVars, (env) => env.variable === variable)?.placeholder
+      ? find(allEnvVars, (env) => env.variable === variable)?.placeholder
       : undefined;
 
   /**
@@ -430,8 +430,8 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
    */
   const getSuggestedVariableNames = (excludeRowName: number) => {
     const currentValues = form.getFieldValue(props.name) || [];
-    const usedVariables = _.map(
-      _.filter(
+    const usedVariables = map(
+      filter(
         currentValues,
         (item: EnvVarFormListValue, idx: number) =>
           item != null &&
@@ -442,13 +442,13 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
       'variable',
     );
 
-    return _.map(
-      _.filter(
+    return map(
+      filter(
         [...(optionalEnvVars || []), ...(requiredEnvVars || [])],
         (env): env is EnvVarConfig =>
           env != null &&
           !!env.variable &&
-          !_.includes(usedVariables, env.variable),
+          !includes(usedVariables, env.variable),
       ),
       (env) => env.variable,
     );
@@ -466,10 +466,10 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
             envVars: EnvVarFormListValue[] | undefined,
           ) => {
             if (requiredEnvVars && requiredEnvVars.length > 0) {
-              const missingRequiredVars = _.filter(
+              const missingRequiredVars = filter(
                 requiredEnvVars,
                 (requiredEnv) => {
-                  return !_.some(
+                  return !some(
                     envVars,
                     (envVar) =>
                       envVar &&
@@ -481,7 +481,7 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
               if (missingRequiredVars.length > 0) {
                 return Promise.reject(
                   t('session.launcher.MissingRequiredEnvironmentVariables', {
-                    vars: _.map(missingRequiredVars, 'variable').join(', '),
+                    vars: map(missingRequiredVars, 'variable').join(', '),
                   }),
                 );
               }
@@ -523,13 +523,13 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
                       },
                       ({ getFieldValue }) => ({
                         validator(_rule, variableName) {
-                          const variableNames = _.map(
+                          const variableNames = map(
                             getFieldValue(props.name),
                             (i) => i?.variable,
                           );
                           if (
-                            !_.isEmpty(variableName) &&
-                            _.filter(variableNames, (i) => i === variableName)
+                            !isEmpty(variableName) &&
+                            filter(variableNames, (i) => i === variableName)
                               .length > 1
                           ) {
                             return Promise.reject(
@@ -554,15 +554,15 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
                       onChange={() => {
                         // Only named rows can become (or stop being)
                         // duplicates; an empty sibling stays untouched.
-                        const otherNamedRows = _.filter(
-                          _.map(fields, (_field, fieldIndex) => [
+                        const otherNamedRows = filter(
+                          map(fields, (_field, fieldIndex) => [
                             props.name,
                             fieldIndex,
                             'variable',
                           ]),
                           (path, fieldIndex) =>
                             fieldIndex !== name &&
-                            !_.isEmpty(form.getFieldValue(path)),
+                            !isEmpty(form.getFieldValue(path)),
                         );
                         if (otherNamedRows.length > 0) {
                           form.validateFields(otherNamedRows).catch(() => {});
@@ -632,11 +632,11 @@ const sensitivePatterns = [
 ];
 
 export function isSensitiveEnv(key: string) {
-  return _.some(sensitivePatterns, (pattern) => pattern.test(key));
+  return some(sensitivePatterns, (pattern) => pattern.test(key));
 }
 
 export function sanitizeSensitiveEnv(envs: EnvVarFormListValue[]) {
-  return _.map(envs, (env) => {
+  return map(envs, (env) => {
     if (env && isSensitiveEnv(env.variable)) {
       return { ...env, value: '' };
     }

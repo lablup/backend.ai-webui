@@ -6,8 +6,8 @@ import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { Button } from '@lablup/ui-common/Button';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAI_Z_INDEX,
   BAICard,
   BAIFlex,
@@ -74,12 +74,12 @@ const Children = () => {
               `bordered` has no destination (project-wide PILOT-DECISION since
               ticket 20); `column={1}` becomes `columns="single"`. */}
           <BAIMetadataList columns="single">
-            <MetadataListItem label={t('interactiveLogin.ServiceName')}>
+            <BAIMetadataListItem label={t('interactiveLogin.ServiceName')}>
               {name}
-            </MetadataListItem>
-            <MetadataListItem label="URL">
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label="URL">
               {resolvedCallback ? new URL(resolvedCallback).origin : '-'}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
           <BAIFlex
             direction="row"

@@ -2,7 +2,20 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import * as _ from 'lodash-es';
+import {
+  castArray,
+  first,
+  forEach,
+  has,
+  isNil,
+  isPlainObject,
+  map,
+  omitBy,
+  set,
+  toLower,
+  toPairs,
+  uniq,
+} from 'lodash-es';
 
 /**
  * `POST /export/users/csv` takes its own thin filter DTO (backend
@@ -60,8 +73,8 @@ export interface UserCSVExportFilterResult {
 }
 
 const firstOperator = (value: unknown): [string, unknown] | undefined => {
-  if (!_.isPlainObject(value)) return undefined;
-  return _.first(_.toPairs(_.omitBy(value as object, _.isNil))) as
+  if (!isPlainObject(value)) return undefined;
+  return first(toPairs(omitBy(value as object, isNil))) as
     [string, unknown] | undefined;
 };
 
@@ -72,15 +85,15 @@ const toExportRoles = (value: unknown): Array<string> | undefined => {
   // The export DTO only has an IN list, so a negated role filter is not
   // expressible.
   if (operator !== 'equals' && operator !== 'in') return undefined;
-  return _.map(_.castArray(operand as string | Array<string>), _.toLower);
+  return map(castArray(operand as string | Array<string>), toLower);
 };
 
 const toExportCreatedAt = (
   value: unknown,
 ): UserCSVExportFilter['created_at'] | undefined => {
-  if (!_.isPlainObject(value)) return undefined;
+  if (!isPlainObject(value)) return undefined;
   const { after, before } = value as { after?: string; before?: string };
-  if (_.isNil(after) && _.isNil(before)) return undefined;
+  if (isNil(after) && isNil(before)) return undefined;
   return {
     ...(after ? { after } : {}),
     ...(before ? { before } : {}),
@@ -100,10 +113,10 @@ export const buildUserCSVExportFilter = (
   const conditions: Array<[string, any]> = [];
 
   const collect = (node: Record<string, any> | null | undefined) => {
-    _.forEach(node ?? {}, (value, key) => {
-      if (_.isNil(value)) return;
+    forEach(node ?? {}, (value, key) => {
+      if (isNil(value)) return;
       if (key === 'AND') {
-        _.forEach(_.castArray(value), collect);
+        forEach(castArray(value), collect);
         return;
       }
       if (key === 'OR' || key === 'NOT') {
@@ -115,7 +128,7 @@ export const buildUserCSVExportFilter = (
   };
   collect(filter);
 
-  _.forEach(conditions, ([key, value]) => {
+  forEach(conditions, ([key, value]) => {
     const stringField = EXPORT_STRING_FIELDS[key];
     if (stringField) {
       const pair = firstOperator(value);
@@ -123,11 +136,11 @@ export const buildUserCSVExportFilter = (
       // One condition per field: the backend applies the first operator it
       // finds and ignores the rest, so a second condition on the same field
       // would be dropped without anyone noticing.
-      if (!operator || _.has(exportFilter, stringField)) {
+      if (!operator || has(exportFilter, stringField)) {
         unsupportedKeys.push(key);
         return;
       }
-      _.set(exportFilter, [stringField], {
+      set(exportFilter, [stringField], {
         [operator]: pair[1] as string | Array<string>,
       });
       return;
@@ -149,5 +162,5 @@ export const buildUserCSVExportFilter = (
     unsupportedKeys.push(key);
   });
 
-  return { filter: exportFilter, unsupportedKeys: _.uniq(unsupportedKeys) };
+  return { filter: exportFilter, unsupportedKeys: uniq(unsupportedKeys) };
 };

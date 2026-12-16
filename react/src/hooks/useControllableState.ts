@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import * as _ from 'lodash-es';
+import { isFunction } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SetStateAction } from 'react';
 
@@ -73,7 +73,7 @@ function useControllableState_deprecated<T = any>(
   const update = useUpdate();
 
   function setState(v: SetStateAction<T>, ...args: any[]) {
-    const r = _.isFunction(v) ? v(stateRef.current) : v;
+    const r = isFunction(v) ? v(stateRef.current) : v;
 
     if (!isControlled) {
       stateRef.current = r;

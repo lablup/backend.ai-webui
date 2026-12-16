@@ -6,7 +6,7 @@ import { VFolderPermissionCellV2Fragment$key } from '../__generated__/VFolderPer
 import { HStack } from '@lablup/ui-common/Stack';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { BAIText } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map, toUpper } from 'lodash-es';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -71,9 +71,9 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
     <HStack gap={2} {...props}>
       <BAIText>{permissionInfo?.label}</BAIText>
       <HStack>
-        {_.map(permissionInfo?.icon, (tag) => (
+        {map(permissionInfo?.icon, (tag) => (
           <BAIText key={tag} code>
-            {_.toUpper(tag)}
+            {toUpper(tag)}
           </BAIText>
         ))}
       </HStack>

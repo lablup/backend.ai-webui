@@ -14,7 +14,7 @@ import ResourceGroupFairShareTable, {
   resourceGroupOrderFieldMap,
 } from './ResourceGroupFairShareTable';
 import { BAIFlex, INITIAL_FETCH_KEY, useFetchKey } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isNumber } from 'lodash-es';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -154,7 +154,7 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
           total: resourceGroups?.count || 0,
           current: tablePaginationOption.current,
           onChange: (current, pageSize) => {
-            if (_.isNumber(current) && _.isNumber(pageSize)) {
+            if (isNumber(current) && isNumber(pageSize)) {
               setTablePaginationOption({
                 current,
                 pageSize,

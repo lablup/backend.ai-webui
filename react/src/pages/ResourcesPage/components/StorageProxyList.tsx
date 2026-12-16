@@ -29,7 +29,7 @@ import {
   tokenColorForStatus,
   useFetchKey,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find, isEmpty, isNumber, map, toFinite, toString } from 'lodash-es';
 import { Server } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -161,13 +161,13 @@ const StorageProxyList = () => {
           usage?.capacity_bytes > 0
             ? usage.used_bytes / usage.capacity_bytes
             : 0;
-        const percent = _.toFinite(
+        const percent = toFinite(
           toFixedFloorWithoutTrailingZeros(ratio * 100, 2),
         );
         const color =
           percent > 80 ? token('--color-error') : token('--color-success');
         const baseUnit =
-          convertUnitValue(_.toString(usage?.capacity_bytes), 'auto', {
+          convertUnitValue(toString(usage?.capacity_bytes), 'auto', {
             base: 1000,
           })?.unit || 'g';
         return (
@@ -200,7 +200,7 @@ const StorageProxyList = () => {
       render: (value) => {
         return (
           <BAIFlex gap="xxs" align="start" wrap="wrap">
-            {_.map(value, (item) => (
+            {map(value, (item) => (
               <Token key={item} color="blue" label={item} />
             ))}
           </BAIFlex>
@@ -210,7 +210,7 @@ const StorageProxyList = () => {
   ];
 
   useEffect(() => {
-    if (!_.isEmpty(storage_volume_list?.items)) {
+    if (!isEmpty(storage_volume_list?.items)) {
       // This event is being listened to by the plugin
       const event = new CustomEvent('backend-ai-storage-proxy-updated', {});
       document.dispatchEvent(event);
@@ -258,7 +258,7 @@ const StorageProxyList = () => {
           current: tablePaginationOption.current,
           total: storage_volume_list?.total_count ?? 0,
           onChange(current, pageSize) {
-            if (_.isNumber(current) && _.isNumber(pageSize)) {
+            if (isNumber(current) && isNumber(pageSize)) {
               setTablePaginationOption({
                 pageSize,
                 current,
@@ -271,7 +271,7 @@ const StorageProxyList = () => {
         <StorageHostDetailDrawer
           open={!!drawerStorageHostId}
           storageVolumeFrgmt={
-            _.find(
+            find(
               storage_volume_list?.items,
               (v) => v?.id === drawerStorageHostId,
             )?.storageVolumeFrgmt ?? null

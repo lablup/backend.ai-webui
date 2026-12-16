@@ -9,7 +9,6 @@ import { useProjectPath } from '../../hooks/useRouteScope';
 import './AIAgentPage.css';
 import AgentEditorModal from './components/AgentEditorModal';
 import { Button } from '@lablup/ui-common/Button';
-import { Card } from '@lablup/ui-common/Card';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -19,13 +18,14 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIDeleteConfirmModal,
   BAIFlex,
   BAISkeleton,
   BAIUnmountAfterClose,
   tokenColorForTagColor,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact } from 'lodash-es';
 import {
   EllipsisVertical,
   PlusIcon,
@@ -64,7 +64,7 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
   // PILOT-DECISION: antd `danger` (red text on "Delete Agent") has no
   // destination on Astryx `DropdownMenuItemData` (P5, closed shape, no
   // colour field) — dropped.
-  const menuItems: DropdownMenuOption[] = _.compact([
+  const menuItems: DropdownMenuOption[] = compact([
     onEdit && {
       label: t('button.Edit'),
       icon: <SquarePenIcon />,
@@ -86,7 +86,8 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
   ]);
 
   return (
-    <Card
+    <BAICard
+      padding={3}
       className="agent-card"
       style={{ position: 'relative', width: '100%', cursor: 'pointer' }}
     >
@@ -176,7 +177,7 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
           ))}
         </BAIFlex>
       </BAIFlex>
-    </Card>
+    </BAICard>
   );
 };
 

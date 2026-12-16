@@ -6,7 +6,7 @@ import { useVirtualFolderNodePathFragment$key } from '../../__generated__/useVir
 import { useVirtualFolderPath } from '../../hooks/useVirtualFolderNodePath';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAIText } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { truncate, upperFirst } from 'lodash-es';
 import React from 'react';
 
 interface VirtualFolderPathProps {
@@ -43,7 +43,7 @@ const VirtualFolderPath: React.FC<VirtualFolderPathProps> = ({
           }}
           style={{ fontSize: '0.9em' }}
         >
-          {_.truncate(quotaScopeIdWithoutType.replaceAll('-', ''), {
+          {truncate(quotaScopeIdWithoutType.replaceAll('-', ''), {
             length: 15,
           })}
         </BAIText>
@@ -53,7 +53,7 @@ const VirtualFolderPath: React.FC<VirtualFolderPathProps> = ({
             fontSize: token('--font-size-sm'),
           }}
         >
-          Quota Scope ID ({_.upperFirst(quotaScopeType)})
+          Quota Scope ID ({upperFirst(quotaScopeType)})
         </BAIText>
       </BAIFlex>
       <BAIText monospace type="secondary" style={{ fontSize: '0.9em' }}>
@@ -80,7 +80,7 @@ const VirtualFolderPath: React.FC<VirtualFolderPathProps> = ({
             }}
             style={{ fontSize: '0.9em' }}
           >
-            {_.truncate(vfolderIdRest.replaceAll('-', ''), { length: 7 })}
+            {truncate(vfolderIdRest.replaceAll('-', ''), { length: 7 })}
           </BAIText>
         </BAIFlex>
         <BAIText

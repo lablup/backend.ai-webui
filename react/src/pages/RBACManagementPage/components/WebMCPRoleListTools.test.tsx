@@ -6,7 +6,7 @@ import type { WebMCPRoleListToolsTestQuery } from '../../../__generated__/WebMCP
 import WebMCPRoleListTools from './WebMCPRoleListTools';
 import { render, waitFor } from '@testing-library/react';
 import { BAIWebMCPProvider, type WebMCPToolDescriptor } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -52,7 +52,7 @@ const TestRenderer: React.FC<{
   );
   return (
     <WebMCPRoleListTools
-      rolesFrgmt={_.compact(_.map(data.adminRoles?.edges, 'node'))}
+      rolesFrgmt={compact(map(data.adminRoles?.edges, 'node'))}
       page={1}
       pageSize={10}
       total={1}

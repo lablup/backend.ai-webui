@@ -45,7 +45,7 @@ import {
   BAITextArea,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isNumber, isString, map, some, union, uniq } from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import {
   Suspense,
@@ -180,7 +180,7 @@ const fetchAllRegistries = async (
       ).toPromise();
     const connection: RegistryConnection | null | undefined =
       data?.adminContainerRegistriesV2;
-    nodes.push(..._.map(connection?.edges, (edge) => edge));
+    nodes.push(...map(connection?.edges, (edge) => edge));
     if (
       !connection?.pageInfo?.hasNextPage ||
       !connection?.pageInfo?.endCursor
@@ -293,7 +293,7 @@ const ImportImageModalContent: React.FC<{
   });
 
   const registryNodes = filterOutNullAndUndefined(
-    _.map(registryData.nodes, (edge) => edge?.node),
+    map(registryData.nodes, (edge) => edge?.node),
   ).filter((node) => !!node.registryName);
   const enabledRegistryIds = new Set(
     registryNodes
@@ -390,7 +390,7 @@ const ImportImageModalContent: React.FC<{
   const hasBlockedLine = previewLines.some(
     ({ resolved }) => !resolved.submittable,
   );
-  const hasFailure = _.some(outcomes, (outcome) => outcome.status === 'error');
+  const hasFailure = some(outcomes, (outcome) => outcome.status === 'error');
   const canSubmit = pendingLines.length > 0 && !hasBlockedLine;
 
   const [commitScanImage] =
@@ -468,10 +468,10 @@ const ImportImageModalContent: React.FC<{
     if (statusCode === 408) {
       return t('environment.ImportImageScanTimedOut');
     }
-    if (_.isNumber(statusCode) && statusCode >= 500 && statusCode <= 599) {
+    if (isNumber(statusCode) && statusCode >= 500 && statusCode <= 599) {
       return t('environment.ImportImageScanFailedOnServer');
     }
-    const title = _.isString(error?.title) ? error.title : undefined;
+    const title = isString(error?.title) ? error.title : undefined;
     const relieved = title ? painKiller.relieve(title) : undefined;
     return (
       relieved ||
@@ -535,15 +535,15 @@ const ImportImageModalContent: React.FC<{
       // below, with the architecture frozen because it applies to the whole
       // batch. A retry therefore submits only what is left. The locked list is
       // a set of images, so a reference pasted twice locks once.
-      const cumulative = _.union(addedCanonicals, addedInThisRun);
+      const cumulative = union(addedCanonicals, addedInThisRun);
       setAddedCanonicals(cumulative);
       setText(remainingRawLines.join('\n'));
       setOutcomes(nextOutcomes);
 
       if (addedInThisRun.length > 0) {
-        onAdded?.(_.uniq(addedInThisRun));
+        onAdded?.(uniq(addedInThisRun));
       }
-      if (!_.some(remainingRawLines, (raw) => raw.trim().length > 0)) {
+      if (!some(remainingRawLines, (raw) => raw.trim().length > 0)) {
         message.success({
           key: 'images-added',
           content: t('environment.ImagesSuccessfullyAdded', {

@@ -5,7 +5,7 @@
 import { AgentComputePluginsFragment$key } from '../../__generated__/AgentComputePluginsFragment.graphql';
 import { Token } from '@lablup/ui-common/Token';
 import { BAIDoubleToken } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes, keys } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 interface AgentComputePluginsProps {
@@ -55,7 +55,7 @@ const AgentComputePlugins: React.FC<AgentComputePluginsProps> = ({
               },
             ]}
           />
-          {_.includes(_.keys(parsedAvailableSlots), 'cuda.shares') ? (
+          {includes(keys(parsedAvailableSlots), 'cuda.shares') ? (
             <Token color="blue" label="Fractional GPU™" />
           ) : null}
         </>

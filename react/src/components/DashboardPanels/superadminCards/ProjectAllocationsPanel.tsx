@@ -28,7 +28,7 @@ import {
   filterOutNullAndUndefined,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { sortBy } from 'lodash-es';
 import React, { Suspense, useDeferredValue } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -153,7 +153,7 @@ const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
   const offeredSlots = useDashboardResourceGroups()?.offeredSlots;
-  const slots = _.sortBy(
+  const slots = sortBy(
     offeredSlots ? [...offeredSlots] : SLOT_ORDER,
     (slot) => {
       const index = SLOT_ORDER.indexOf(slot);

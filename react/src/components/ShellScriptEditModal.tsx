@@ -22,7 +22,7 @@ import {
   useBAILogger,
   BAISelect,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find } from 'lodash-es';
 import { Trash2, ChevronDown } from 'lucide-react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -93,7 +93,7 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
     }
     if (shellInfo === 'userconfig') {
       baiClient.userConfig.get().then((response: Array<UserConfigScript>) => {
-        const defaultScript = _.find(response, { path: rcfileNames });
+        const defaultScript = find(response, { path: rcfileNames });
         setScript(defaultScript?.data || '');
         setUserConfigScript(response);
       });
@@ -124,7 +124,7 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
     }
 
     if (shellInfo === 'userconfig') {
-      const existValidator = _.find(userConfigScript, { path: rcfileNames });
+      const existValidator = find(userConfigScript, { path: rcfileNames });
       if (existValidator) {
         updateUserConfigScriptMutation.mutate(script, {
           onSuccess: () => {
@@ -298,7 +298,7 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
                 '.Renviron',
               ].map((value) => ({ value, label: value }))}
               onChange={(value) => {
-                const selectedScript = _.find(userConfigScript, {
+                const selectedScript = find(userConfigScript, {
                   path: value,
                 });
                 setScript(selectedScript?.data || '');

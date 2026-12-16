@@ -23,7 +23,7 @@ import {
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, isNumber, map, omit } from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,7 @@ export const availablePresetSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availablePresetSorterKeys, key);
+  return includes(availablePresetSorterKeys, key);
 };
 
 interface AdminDeploymentPresetTableProps extends Omit<
@@ -119,7 +119,7 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
 
   const filteredPresets = filterOutNullAndUndefined(presets);
 
-  const baseColumns: BAIColumnType<DeploymentPresetNodeInList>[] = _.map(
+  const baseColumns: BAIColumnType<DeploymentPresetNodeInList>[] = map(
     filterOutEmpty<BAIColumnType<DeploymentPresetNodeInList>>([
       {
         key: 'name',
@@ -174,7 +174,7 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         dataIndex: 'rank',
         sorter: isEnableSorter('rank'),
         render: (rank: number | null | undefined) =>
-          _.isNumber(rank) ? rank : '-',
+          isNumber(rank) ? rank : '-',
       },
       {
         key: 'image',
@@ -286,7 +286,7 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
       },
     ]),
     (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+      return disableSorter ? omit(column, 'sorter') : column;
     },
   );
 

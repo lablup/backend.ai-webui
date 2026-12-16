@@ -42,7 +42,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { castArray, compact, find, map } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -103,7 +103,7 @@ const BAIKeypairSelect: React.FC<BAIKeypairSelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
+  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
 
   // Keypair management is superadmin-only (ADR 0012), so the reads are admin*.
   const { adminKeypairsV2: selectedKeypairs } =
@@ -182,7 +182,7 @@ const BAIKeypairSelect: React.FC<BAIKeypairSelectProps> = ({
       },
       {
         getTotal: (r) => r.adminKeypairsV2?.count ?? undefined,
-        getItem: (r) => _.map(r.adminKeypairsV2?.edges, 'node'),
+        getItem: (r) => map(r.adminKeypairsV2?.edges, 'node'),
         getId: (item) => item?.accessKey,
       },
     );
@@ -199,8 +199,8 @@ const BAIKeypairSelect: React.FC<BAIKeypairSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       const key = item?.accessKey;
       return key
         ? {
@@ -212,8 +212,8 @@ const BAIKeypairSelect: React.FC<BAIKeypairSelectProps> = ({
   );
 
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const item = _.find(
+    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
+      const item = find(
         selectedKeypairs?.edges,
         (edge) => edge.node.accessKey === key,
       );
@@ -243,7 +243,7 @@ const BAIKeypairSelect: React.FC<BAIKeypairSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

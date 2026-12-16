@@ -22,7 +22,7 @@ import {
   BAIModalProps,
   useBAILogger,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty } from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -169,7 +169,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               icon={<ExternalLink size="1em" />}
               label={t('theme.button.ExportToJson')}
               clickAction={async () => {
-                if (_.isEmpty(themeConfig)) {
+                if (isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
                 } else if ((await findSchemaIssues())?.length === 0) {
                   // Export the editor value, not the stored document.

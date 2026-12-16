@@ -4,7 +4,7 @@
  */
 import type { DashboardDomain, DashboardScope, PanelPage } from './types';
 import type { BAIScopedResourceGroupSelectProps } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact } from 'lodash-es';
 
 export interface ResolveDashboardScopeInput {
   page: PanelPage;
@@ -26,7 +26,7 @@ export const resolveDashboardScope = ({
   if (page === 'project') return { kind: 'mine', projectId: urlProjectId };
   return {
     kind: 'projects',
-    projectIds: page === 'projectAdmin' ? _.compact([urlProjectId]) : 'all',
+    projectIds: page === 'projectAdmin' ? compact([urlProjectId]) : 'all',
     domain: currentDomain,
   };
 };
@@ -71,7 +71,7 @@ export const resourceGroupScopeOf = (
     return { domain: [{ value: scope.domain.id }] };
   const projectIds =
     scope.kind === 'mine'
-      ? _.compact([scope.projectId])
+      ? compact([scope.projectId])
       : (scope.projectIds as Array<string>);
   return { project: projectIds.map((value) => ({ value })) };
 };

@@ -20,7 +20,7 @@ import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import * as _ from 'lodash-es';
+import { includes, isEmpty, map, omit } from 'lodash-es';
 import {
   RefreshCw,
   Package,
@@ -95,7 +95,7 @@ export const availableArtifactSorterValues = [
   ...availableArtifactSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) => {
-  return _.includes(availableArtifactSorterKeys, key);
+  return includes(availableArtifactSorterKeys, key);
 };
 
 export interface BAIArtifactTableProps extends Omit<
@@ -239,7 +239,7 @@ const BAIArtifactTable = ({
       render: (_value, record: Artifact) => {
         const latestVersion = record.latestVersion?.edges[0]?.node;
 
-        if (!latestVersion || _.isEmpty(latestVersion))
+        if (!latestVersion || isEmpty(latestVersion))
           return <BAIText monospace>N/A</BAIText>;
 
         return (
@@ -265,7 +265,7 @@ const BAIArtifactTable = ({
       sorter: isEnableSorter('size'),
       render: (_value, record: Artifact) => {
         const latestVersion = record.latestVersion?.edges[0]?.node;
-        if (!latestVersion || _.isEmpty(latestVersion) || !latestVersion.size)
+        if (!latestVersion || isEmpty(latestVersion) || !latestVersion.size)
           return <BAIText monospace>N/A</BAIText>;
 
         return (
@@ -281,8 +281,7 @@ const BAIArtifactTable = ({
       key: 'scanned_at',
       sorter: isEnableSorter('scannedAt'),
       render: (value: string) => {
-        if (!value || _.isEmpty(value))
-          return <Text color="secondary">N/A</Text>;
+        if (!value || isEmpty(value)) return <Text color="secondary">N/A</Text>;
 
         return <Text color="secondary">{dayjs(value).fromNow()}</Text>;
       },
@@ -293,8 +292,7 @@ const BAIArtifactTable = ({
       key: 'updated_at',
       sorter: isEnableSorter('updatedAt'),
       render: (value: string) => {
-        if (!value || _.isEmpty(value))
-          return <Text color="secondary">N/A</Text>;
+        if (!value || isEmpty(value)) return <Text color="secondary">N/A</Text>;
 
         return <Text color="secondary">{dayjs(value).fromNow()}</Text>;
       },
@@ -352,8 +350,8 @@ const BAIArtifactTable = ({
     <BAITable<Artifact>
       scroll={{ x: 'max-content' }}
       rowKey={(record) => record.id}
-      columns={_.map(filterOutEmpty(columns), (column) =>
-        disableSorter ? _.omit(column, 'sorter') : column,
+      columns={map(filterOutEmpty(columns), (column) =>
+        disableSorter ? omit(column, 'sorter') : column,
       )}
       dataSource={filterOutNullAndUndefined(artifact)}
       onChangeOrder={(order) => {

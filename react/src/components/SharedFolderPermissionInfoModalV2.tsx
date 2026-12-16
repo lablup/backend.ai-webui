@@ -15,10 +15,10 @@ import type { ProjectContextOrNull } from '../types/projectContext';
 import VFolderPermissionCellV2 from './VFolderPermissionCellV2';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Heading, Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIDeleteConfirmModal,
   BAIPopconfirm,
   filterOutNullAndUndefined,
@@ -31,7 +31,7 @@ import {
   useErrorMessageResolver,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes } from 'lodash-es';
 import { UserIcon, UsersIcon, LogOutIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +117,7 @@ const findLeavableShare = async (
     const own = requireField(mine?.myEntityShares, 'myEntityShares').edges.find(
       ({ node }) => isFolderShare(node),
     )?.node;
-    const canLeave = _.includes(
+    const canLeave = includes(
       requireField(mine?.myScopePermissions, 'myScopePermissions').item
         .permissions,
       'SOFT_DELETE',
@@ -155,10 +155,7 @@ const findLeavableShare = async (
     permissions?.myScopePermissions,
     'myScopePermissions',
   ).item.permissions;
-  if (
-    !_.includes(projectBits, 'SOFT_DELETE') ||
-    !_.includes(projectBits, 'READ')
-  )
+  if (!includes(projectBits, 'SOFT_DELETE') || !includes(projectBits, 'READ'))
     return null;
   const shares =
     await fetchQuery<SharedFolderPermissionInfoModalV2ProjectSharesQuery>(
@@ -367,10 +364,10 @@ const SharedFolderPermissionInfoModalV2: React.FC<
             }
           />
           <BAIMetadataList title={t('data.FolderInfo')} columns={2}>
-            <MetadataListItem label={t('data.folders.Name')}>
+            <BAIMetadataListItem label={t('data.folders.Name')}>
               <BAIText copyable>{vfolder?.metadata?.name ?? ''}</BAIText>
-            </MetadataListItem>
-            <MetadataListItem label={t('data.folders.Type')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('data.folders.Type')}>
               {isUserOwned ? (
                 <HStack gap={2} align="center">
                   <Text>{t('data.User')}</Text>
@@ -382,11 +379,11 @@ const SharedFolderPermissionInfoModalV2: React.FC<
                   <UsersIcon size="1em" />
                 </HStack>
               )}
-            </MetadataListItem>
-            <MetadataListItem label={t('data.folders.Owner')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('data.folders.Owner')}>
               {vfolder?.ownership?.creatorEmail ||
                 vfolder?.ownership?.user?.basicInfo?.email}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
 
           <VStack align="stretch" gap={4}>

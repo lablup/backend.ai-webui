@@ -20,7 +20,7 @@ import {
   useBAIWebMCPActive,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -100,7 +100,7 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
     sessionsFrgmt,
   );
 
-  const rows: Array<PageToolRow> = _.map(
+  const rows: Array<PageToolRow> = map(
     filterOutNullAndUndefined(sessions),
     (session) => ({
       id: session.row_id ?? '',

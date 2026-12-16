@@ -23,7 +23,19 @@ import {
   cssLengthToPx,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import {
+  find,
+  includes,
+  isEmpty,
+  keys,
+  some,
+  split,
+  startCase,
+  startsWith,
+  toLower,
+  toNumber,
+  zip,
+} from 'lodash-es';
 import { Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -66,31 +78,31 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
   const resourceSlotKey = useMemo(() => {
-    const parts = _.split(metricName, '_');
+    const parts = split(metricName, '_');
     const devicePrefix =
       parts.length > 1 ? parts.slice(0, -1).join('-') : parts[0];
     return (
-      _.find(
-        _.keys(mergedResourceSlots),
+      find(
+        keys(mergedResourceSlots),
         (slotKey) =>
-          _.startsWith(slotKey, devicePrefix + '.') || slotKey === devicePrefix,
+          startsWith(slotKey, devicePrefix + '.') || slotKey === devicePrefix,
       ) ?? ''
     );
   }, [mergedResourceSlots, metricName]);
   const deviceDescription = mergedResourceSlots[resourceSlotKey]?.description;
 
   const getMetricTitle = () => {
-    const [, ...rest] = _.split(metricName, '_');
-    const restLabel = _.startCase(rest.join(' '));
+    const [, ...rest] = split(metricName, '_');
+    const restLabel = startCase(rest.join(' '));
 
     // TODO: Modify to use display name when display name is added to device metadata.
     // Currently, cuda and rocm have the same human_readable_name in device_metadata.
     if (deviceDescription) {
       return `${deviceDescription} ${restLabel}`;
-    } else if (_.includes(metricName.toLowerCase(), 'io')) {
-      return `${_.startCase(metricName.replaceAll('io', 'IO').replaceAll('_', ' '))}`;
+    } else if (includes(metricName.toLowerCase(), 'io')) {
+      return `${startCase(metricName.replaceAll('io', 'IO').replaceAll('_', ' '))}`;
     } else {
-      return `${_.startCase(metricName.replaceAll('_', ' '))}`;
+      return `${startCase(metricName.replaceAll('_', ' '))}`;
     }
   };
 
@@ -191,7 +203,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     string,
     (value: string) => number | string
   > = {
-    cpu_util: (value: string) => _.toNumber(value) / 10,
+    cpu_util: (value: string) => toNumber(value) / 10,
   };
 
   const metricData = getMetricData(
@@ -206,8 +218,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
 
   return (
     <>
-      {_.isEmpty(capacity_metric?.metrics) &&
-      _.isEmpty(current_metric?.metrics) ? (
+      {isEmpty(capacity_metric?.metrics) && isEmpty(current_metric?.metrics) ? (
         <EmptyState isCompact title={t('autoScalingRule.NoDataAvailable')} />
       ) : (
         // Fills the body below the title; the right margin keeps the last tick label inside the SVG.
@@ -287,7 +298,7 @@ const getMetricData = (
   convertValueFunction?: (value: string) => number | string,
 ) => {
   // orders by capacity, current
-  const transformedData = _.zip(
+  const transformedData = zip(
     capacityMetric[0]?.values ||
       Array(currentMetric[0]?.values?.length).fill(0),
     currentMetric[0]?.values,
@@ -311,7 +322,7 @@ const getMetricData = (
   const filledData = [];
   for (let i = Number(start); i < Number(end); i += stepSeconds) {
     const timestamp = i;
-    const existData = _.find(
+    const existData = find(
       transformedData,
       (data) => data.timestamp === timestamp,
     );
@@ -342,18 +353,18 @@ const convertMetricUnit = (
       numberUnit,
     };
 
-  if (_.includes(metricName.toLowerCase(), 'util')) {
+  if (includes(metricName.toLowerCase(), 'util')) {
     number = Number(toFixedFloorWithoutTrailingZeros(value ?? 0, 1));
     numberUnit = '%';
-  } else if (_.includes(metricName.toLowerCase(), 'used')) {
+  } else if (includes(metricName.toLowerCase(), 'used')) {
     number = Number((Number(value) / 1000).toFixed(1));
     numberUnit = 's';
   } else {
     const decimalUnitMetrics = ['io', 'net'];
-    const isDecimalUnitMetric = _.some(decimalUnitMetrics, (unit) =>
-      _.includes(_.toLower(metricName), unit),
+    const isDecimalUnitMetric = some(decimalUnitMetrics, (unit) =>
+      includes(toLower(metricName), unit),
     );
-    number = _.toNumber(
+    number = toNumber(
       isDecimalUnitMetric
         ? convertToDecimalUnit(value ?? '0', 'g')?.numberFixed
         : convertToBinaryUnit(value ?? '0', 'g')?.numberFixed,
@@ -361,7 +372,7 @@ const convertMetricUnit = (
     numberUnit = isDecimalUnitMetric ? 'GB' : 'GiB';
   }
 
-  if (_.includes(_.toLower(metricName), 'net')) {
+  if (includes(toLower(metricName), 'net')) {
     numberUnit = 'GB/s';
   }
   number = value ? number : undefined;

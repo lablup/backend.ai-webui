@@ -18,7 +18,15 @@ import { useMutationWithPromise } from 'backend.ai-ui';
 import { useAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { atomWithDefault } from 'jotai/utils';
-import * as _ from 'lodash-es';
+import {
+  filter,
+  fromPairs,
+  includes,
+  isEmpty,
+  map,
+  orderBy,
+  uniqBy,
+} from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
 const VFOLDER_ENTITY_TYPE = 'vfolder';
@@ -69,10 +77,10 @@ export const toInvitationItems = (
   shares: ReadonlyArray<RecipientShare>,
   projectNames?: Readonly<Record<string, string>>,
 ): InvitationItem[] =>
-  _.orderBy(
-    _.map(
-      _.uniqBy(
-        _.filter(
+  orderBy(
+    map(
+      uniqBy(
+        filter(
           shares,
           (share) =>
             share.status === 'PENDING' &&
@@ -214,13 +222,13 @@ const memberProjectsQuery = graphql`
 const loadProjectShares = async (
   projectIds: ReadonlyArray<string>,
 ): Promise<RecipientShare[]> => {
-  if (_.isEmpty(projectIds)) return [];
+  if (isEmpty(projectIds)) return [];
   const permissions =
     await fetchQuery<useVFolderInvitationsProjectAnswerersQuery>(
       RelayEnvironment,
       projectAnswerersQuery,
       {
-        targets: _.map(projectIds, (scopeId) => ({
+        targets: map(projectIds, (scopeId) => ({
           scopeType: PROJECT_ENTITY_TYPE,
           scopeId,
           entityType: 'entity_share',
@@ -228,20 +236,20 @@ const loadProjectShares = async (
       },
       { fetchPolicy: 'network-only' },
     ).toPromise();
-  const answerableIds = _.map(
-    _.filter(permissions?.myAtomicBulkScopePermissions?.items, (item) =>
-      _.includes(item.permissions, 'UPDATE'),
+  const answerableIds = map(
+    filter(permissions?.myAtomicBulkScopePermissions?.items, (item) =>
+      includes(item.permissions, 'UPDATE'),
     ),
     'scopeId',
   );
-  if (_.isEmpty(answerableIds)) return [];
+  if (isEmpty(answerableIds)) return [];
   const data = await fetchQuery<useVFolderInvitationsProjectSharesQuery>(
     RelayEnvironment,
     projectSharesQuery,
-    { projects: _.map(answerableIds, (value) => ({ value })) },
+    { projects: map(answerableIds, (value) => ({ value })) },
     { fetchPolicy: 'network-only' },
   ).toPromise();
-  return _.map(data?.entityShares?.edges, (edge) => edge.node);
+  return map(data?.entityShares?.edges, (edge) => edge.node);
 };
 
 const loadOwnShares = async (): Promise<RecipientShare[]> => {
@@ -251,7 +259,7 @@ const loadOwnShares = async (): Promise<RecipientShare[]> => {
     {},
     { fetchPolicy: 'network-only' },
   ).toPromise();
-  return _.map(data?.myEntityShares?.edges, (edge) => edge.node);
+  return map(data?.myEntityShares?.edges, (edge) => edge.node);
 };
 
 /** The caller's own invitations and those of every project they are a member of and answer for. */
@@ -265,15 +273,15 @@ const loadAllInvitations = async (): Promise<InvitationItem[]> => {
       { fetchPolicy: 'network-only' },
     ).toPromise(),
   ]);
-  const projects = _.map(members?.myUserV2?.projects?.edges, 'node');
+  const projects = map(members?.myUserV2?.projects?.edges, 'node');
   // A project's shares are an addition: failing to read them keeps the caller's own.
   const projectShares = await loadProjectShares(
-    _.map(projects, 'entityId').slice(0, MAX_PERMISSION_TARGETS),
+    map(projects, 'entityId').slice(0, MAX_PERMISSION_TARGETS),
   ).catch(() => []);
   return toInvitationItems(
     [...own, ...projectShares],
-    _.fromPairs(
-      _.map(projects, (project) => [project.entityId, project.basicInfo.name]),
+    fromPairs(
+      map(projects, (project) => [project.entityId, project.basicInfo.name]),
     ),
   );
 };

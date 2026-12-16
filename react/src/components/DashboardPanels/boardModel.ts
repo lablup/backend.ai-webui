@@ -18,7 +18,7 @@ import {
   type PersistedPanelV2,
   type Viz,
 } from './types';
-import * as _ from 'lodash-es';
+import { omit, sortBy } from 'lodash-es';
 
 export interface CatalogEntry {
   definition: PanelDefinition;
@@ -98,7 +98,7 @@ const singleInstanceDefinitions = (
   definitions: ReadonlyArray<PanelDefinition>,
   page: PanelPage,
 ) =>
-  _.sortBy(
+  sortBy(
     definitions.filter(
       (definition) =>
         definition.kind === 'custom' && definition.page.includes(page),
@@ -243,7 +243,7 @@ export const setPanelsHidden = (
       targets.has(panel.id)
         ? hidden
           ? { ...panel, hidden: true }
-          : _.omit(panel, 'hidden')
+          : omit(panel, 'hidden')
         : panel,
     ),
   };
@@ -278,7 +278,7 @@ export const applyLayout = (
       const panel = byId.get(entry.id)!;
       if (!reportedIds.has(entry.id)) return panel;
       return {
-        ..._.omit(panel, 'columnOffset'),
+        ...omit(panel, 'columnOffset'),
         columnSpan: entry.columnSpan ?? panel.columnSpan,
         rowSpan: entry.rowSpan ?? panel.rowSpan,
         ...(entry.columnOffset
@@ -334,7 +334,7 @@ export const resetBoard = (
     if (definition?.kind !== 'preset' || seededIds.has(panel.id)) return [];
     return [
       {
-        ..._.omit(panel, 'columnOffset'),
+        ...omit(panel, 'columnOffset'),
         ...sizeOf(definition, panel.viz).defaultSize,
       },
     ];
@@ -390,7 +390,7 @@ export const sanitizeBoard = (
     );
     return [
       {
-        ..._.omit(panel, 'settings', 'hidden'),
+        ...omit(panel, 'settings', 'hidden'),
         ...(settings ? { settings } : {}),
         ...(panel.hidden === true && definition.kind === 'preset'
           ? { hidden: true }

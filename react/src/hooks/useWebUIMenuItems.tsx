@@ -37,7 +37,20 @@ import {
   filterOutEmpty,
   useSessionStorageState,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  extend,
+  find,
+  forEach,
+  forOwn,
+  groupBy,
+  has,
+  includes,
+  keyBy,
+  map,
+  remove,
+  some,
+  without,
+} from 'lodash-es';
 import { ExternalLinkIcon, LinkIcon, Plug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -267,7 +280,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   // System Settings is where both lists are edited, so it can never be
   // hidden or disabled by them (that would lock the admin out of undoing it).
   const withoutSystemSettings = (list?: Array<string> | null) =>
-    list ? _.without(list, 'system-settings') : null;
+    list ? without(list, 'system-settings') : null;
   const blockList = withoutSystemSettings(loginConfig.blockList);
   const inactiveList = withoutSystemSettings(loginConfig.inactiveList);
 
@@ -281,7 +294,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
 
   const diagnosticsBadgeSeverity = useDiagnosticsBadgeSeverity();
 
-  const catalog = _.keyBy(useWebUIMenuCatalog(), 'key') as Record<
+  const catalog = keyBy(useWebUIMenuCatalog(), 'key') as Record<
     WebUIMenuCatalogKey,
     WebUIMenuCatalogEntry
   >;
@@ -445,14 +458,14 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   };
   // Add plugin pages according to the user role.
   // Iterates over own enumerable string keyed properties of an object and invokes iteratee for each property.
-  _.forOwn(plugins, (value, key) => {
+  forOwn(plugins, (value, key) => {
     // Check if the `pluginMap` object has the current key using the `_.has` function.
-    if (_.has(pluginMap, key)) {
+    if (has(pluginMap, key)) {
       const menu = pluginMap[key as keyof typeof pluginMap] as MenuItem[];
       const pluginPages = plugins?.page;
-      _.map(value, (name) => {
+      map(value, (name) => {
         // Find page item belonging to each of menuitem-user, menuitem-admin, menuitem-superadmin in webuiplugins.page
-        const page = _.find(pluginPages, { name: name }) as PluginPage;
+        const page = find(pluginPages, { name: name }) as PluginPage;
         // if menuitem is empty, skip adding menu item
         if (page && page.menuitem) {
           const menuItem: MenuItem = {
@@ -468,7 +481,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     }
   });
 
-  _.forEach(
+  forEach(
     [
       generalMenu as MenuItem[],
       adminMenu as unknown as MenuItem[],
@@ -476,11 +489,11 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     ],
     (menu) => {
       // Remove menu items that are in blockList
-      _.remove(menu, (item) => _.includes(blockList, item?.key));
+      remove(menu, (item) => includes(blockList, item?.key));
       // Disable menu items that are in inactiveList
-      _.forEach(menu, (item) => {
-        if (_.includes(inactiveList, item?.key)) {
-          _.extend(item, { disabled: true });
+      forEach(menu, (item) => {
+        if (includes(inactiveList, item?.key)) {
+          extend(item, { disabled: true });
         }
       });
     },
@@ -507,8 +520,8 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     'admin-infrastructure': t('webui.menu.groupName.superadmin.Infrastructure'),
     'admin-system': t('webui.menu.groupName.superadmin.System'),
   };
-  const groupedGeneralMenu = _.map(
-    _.groupBy(generalMenu, 'group'),
+  const groupedGeneralMenu = map(
+    groupBy(generalMenu, 'group'),
     (items, group) => {
       if (group === 'none') {
         return items;
@@ -559,7 +572,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     | (WebUIMenuItemBase & { group?: T })
     | WebUIMenuGroupType<WebUIMenuItemBase & { group?: T }>
   > => {
-    return _.map(_.groupBy(menu, 'group'), (items, group) => {
+    return map(groupBy(menu, 'group'), (items, group) => {
       if (group === 'none' || !group) {
         return items;
       }
@@ -628,7 +641,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
         item.type === 'group' &&
         'children' in item
       ) {
-        const firstActiveChild = _.find(
+        const firstActiveChild = find(
           item.children as Array<WebUIAdminMenuItemType>,
           (child) => child?.key && !child.disabled,
         );
@@ -645,19 +658,19 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   // (superadmins' `adminMenu` excludes project-admin items, but they
   // can access all of them) — the redirect target for `/project/:name/admin`.
   // `undefined` when the config hides every project-admin page.
-  const firstAvailableProjectAdminMenuKey = _.find(
+  const firstAvailableProjectAdminMenuKey = find(
     fullAdminMenu,
     (item) =>
       PROJECT_ADMIN_PAGE_KEY_SET.has(item.key as string) &&
-      !_.includes(blockList, item.key) &&
-      !_.includes(inactiveList, item.key),
+      !includes(blockList, item.key) &&
+      !includes(inactiveList, item.key),
   )?.key;
 
   // The sider's Project Settings entry: only for a project admin of the
   // current project, even for superadmins (who can still open the
   // pages by URL).
   const firstAvailableProjectAdminMenuItem = isCurrentProjectAdmin
-    ? _.find(projectAdminMenu, (item) => !item.disabled)
+    ? find(projectAdminMenu, (item) => !item.disabled)
     : undefined;
 
   // A key with a route per role (`admin-dashboard`) is selected only in the
@@ -668,12 +681,9 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     (!PROJECT_ADMIN_MENU_KEY_ROUTES[item.key as string] ||
       getRouteScopeAndKey(item.to ?? '').scope === currentUrlScope);
 
-  const isSelectedProjectAdminMenu = _.some(
-    projectAdminMenu,
-    isCurrentMenuItem,
-  );
+  const isSelectedProjectAdminMenu = some(projectAdminMenu, isCurrentMenuItem);
 
-  const isSelectedAdminCategoryMenu = _.some(
+  const isSelectedAdminCategoryMenu = some(
     adminMenu,
     (item) => !!item && 'key' in item && isCurrentMenuItem(item),
   );
@@ -715,7 +725,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
         'children' in item
       ) {
         // Find first non-disabled child
-        const firstActiveChild = _.find(
+        const firstActiveChild = find(
           item.children as Array<WebUIGeneralMenuItemType>,
           (child) => child?.key && !child.disabled,
         );
@@ -737,7 +747,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   const currentMenuKey = currentPathKey;
   // Root path '/' should not be blocked (it redirects to first available menu)
   const isCurrentPageBlocked =
-    currentPathKey !== '' && _.includes(blockList, currentMenuKey);
+    currentPathKey !== '' && includes(blockList, currentMenuKey);
 
   // Get theme config for custom logo href
   const { rawThemeConfig } = useCustomThemeConfig();

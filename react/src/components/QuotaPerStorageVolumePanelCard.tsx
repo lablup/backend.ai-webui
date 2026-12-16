@@ -14,7 +14,7 @@ import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAISkeleton } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { toFinite, toString } from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -127,24 +127,20 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
     );
   }
 
-  const projectUsageBytes = _.toFinite(
-    project_quota_scope?.details?.usage_bytes,
-  );
-  const projectHardLimitBytes = _.toFinite(
+  const projectUsageBytes = toFinite(project_quota_scope?.details?.usage_bytes);
+  const projectHardLimitBytes = toFinite(
     project_quota_scope?.details?.hard_limit_bytes,
   );
   const projectPercent = projectHardLimitBytes
-    ? _.toFinite(
-        ((projectUsageBytes / projectHardLimitBytes) * 100)?.toFixed(2),
-      )
+    ? toFinite(((projectUsageBytes / projectHardLimitBytes) * 100)?.toFixed(2))
     : 0;
 
-  const userUsageBytes = _.toFinite(user_quota_scope?.details?.usage_bytes);
-  const userHardLimitBytes = _.toFinite(
+  const userUsageBytes = toFinite(user_quota_scope?.details?.usage_bytes);
+  const userHardLimitBytes = toFinite(
     user_quota_scope?.details?.hard_limit_bytes,
   );
   const userPercent = userHardLimitBytes
-    ? _.toFinite(((userUsageBytes / userHardLimitBytes) * 100)?.toFixed(2))
+    ? toFinite(((userUsageBytes / userHardLimitBytes) * 100)?.toFixed(2))
     : 0;
 
   return (
@@ -177,12 +173,12 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
           used={
             projectUsageBytes === 0
               ? ''
-              : `${convertToDecimalUnit(_.toString(projectUsageBytes), 'g')?.displayValue}`
+              : `${convertToDecimalUnit(toString(projectUsageBytes), 'g')?.displayValue}`
           }
           total={
             projectHardLimitBytes === 0
               ? ''
-              : `${convertToDecimalUnit(_.toString(projectHardLimitBytes), 'g')?.displayValue}`
+              : `${convertToDecimalUnit(toString(projectHardLimitBytes), 'g')?.displayValue}`
           }
         />
       </GridSpan>
@@ -205,13 +201,13 @@ const QuotaScopeContent: React.FC<QuotaScopeContentProps> = ({
           used={
             userUsageBytes === 0
               ? ''
-              : convertToDecimalUnit(_.toString(userUsageBytes), 'auto')
+              : convertToDecimalUnit(toString(userUsageBytes), 'auto')
                   ?.displayValue
           }
           total={
             userHardLimitBytes === 0
               ? ''
-              : convertToDecimalUnit(_.toString(userHardLimitBytes), 'auto')
+              : convertToDecimalUnit(toString(userHardLimitBytes), 'auto')
                   ?.displayValue
           }
         />

@@ -18,7 +18,7 @@ import {
   useBAIWebMCPActive,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find, isPlainObject, map } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -45,7 +45,7 @@ export const parseSlots = (value: string | null | undefined): unknown => {
   if (!value) return null;
   try {
     const parsed: unknown = JSON.parse(value);
-    return _.isPlainObject(parsed) ? parsed : null;
+    return isPlainObject(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -100,7 +100,7 @@ const AgentListToolsRegistrar: React.FC<WebMCPAgentListToolsProps> = ({
   );
 
   const nodes = filterOutNullAndUndefined(agents);
-  const rows: Array<PageToolRow> = _.map(nodes, (agent) => ({
+  const rows: Array<PageToolRow> = map(nodes, (agent) => ({
     id: agent.row_id ?? agent.id,
     endpoint: agent.addr ?? null,
     region: agent.region ?? null,
@@ -124,7 +124,7 @@ const AgentListToolsRegistrar: React.FC<WebMCPAgentListToolsProps> = ({
     pending,
   });
   const openedRowId = openedAgentId
-    ? (_.find(nodes, (agent) => agent.id === openedAgentId)?.row_id ??
+    ? (find(nodes, (agent) => agent.id === openedAgentId)?.row_id ??
       toLocalId(openedAgentId) ??
       openedAgentId)
     : null;

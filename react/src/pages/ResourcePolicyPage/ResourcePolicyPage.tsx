@@ -26,7 +26,7 @@ import {
   availableProjectResourcePolicySorterValues,
   availableUserResourcePolicySorterValues,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes, isEmpty } from 'lodash-es';
 import {
   parseAsJson,
   parseAsString,
@@ -85,7 +85,7 @@ const variablesOf = <V extends TabVariables>(
   snapshot: TabSnapshot,
 ) => {
   const { queryParams: params, tablePaginationOption: pagination } = snapshot;
-  const order = _.includes(sorterValuesOf[tab], params.order)
+  const order = includes(sorterValuesOf[tab], params.order)
     ? params.order
     : orderParser.defaultValue;
   return {
@@ -103,7 +103,7 @@ const snapshotOfVariables = (variables: TabVariables): TabSnapshot => {
   const pageSize = variables.limit ?? DEFAULT_PAGE_SIZE;
   return {
     queryParams: {
-      filter: _.isEmpty(variables.filter)
+      filter: isEmpty(variables.filter)
         ? null
         : JSON.stringify(variables.filter),
       order:

@@ -22,7 +22,7 @@ import {
   useBAIBreakpoint,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { find, map, sortBy } from 'lodash-es';
 import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +85,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   const kernelNodes = session?.kernel_nodes?.edges?.map((e) => e?.node) || [];
   const [selectedKernelId, setSelectedKernelId] = useState(
     defaultKernelId ||
-      _.find(kernelNodes, (e) => e?.cluster_role === 'main')?.row_id ||
+      find(kernelNodes, (e) => e?.cluster_role === 'main')?.row_id ||
       kernelNodes[0]?.row_id,
   );
 
@@ -206,8 +206,8 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
               setHeldError(null);
             }}
             autoSelectOption
-            options={_.map(
-              _.sortBy(
+            options={map(
+              sortBy(
                 session?.kernel_nodes?.edges,
                 (e) => `${e?.node?.cluster_role} ${e?.node?.cluster_idx}`,
               ),

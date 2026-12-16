@@ -8,7 +8,7 @@ import BAIListAlert from '../BAIListAlert';
 import BAIModal, { BAIModalProps } from '../BAIModal';
 import BAISelect from '../BAISelect';
 import BAIProjectResourcePolicySelect from './BAIProjectResourcePolicySelect';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import { Suspense, useState } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -57,8 +57,8 @@ const BAIProjectBulkEditModal = ({
         form
           .validateFields()
           .then((values) => {
-            const promises = _.map(
-              _.compact(_.map(selectedProjects, (project) => project.row_id)),
+            const promises = map(
+              compact(map(selectedProjects, (project) => project.row_id)),
               (id) => {
                 return mutateProjectWithPromise({
                   gid: id,
@@ -82,7 +82,7 @@ const BAIProjectBulkEditModal = ({
           title={t(
             'comp:BAIProjectBulkEditModal.FollowingProjectsWillBeUpdated',
           )}
-          items={_.map(selectedProjects, (project) => ({
+          items={map(selectedProjects, (project) => ({
             key: project.row_id,
             content: project.name,
           }))}

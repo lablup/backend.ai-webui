@@ -14,7 +14,7 @@ import { useVirtualFolderPathV2 } from '../../hooks/useVirtualFolderNodePathV2';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIText } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { truncate, upperFirst } from 'lodash-es';
 import React from 'react';
 
 interface VirtualFolderPathV2Props {
@@ -44,12 +44,12 @@ const VirtualFolderPathV2: React.FC<VirtualFolderPathV2Props> = ({
       </Text>
       <VStack align="start" justify="start">
         <BAIText code size="sm" copyable={{ text: quotaScopeIdWithoutType }}>
-          {_.truncate(quotaScopeIdWithoutType.replaceAll('-', ''), {
+          {truncate(quotaScopeIdWithoutType.replaceAll('-', ''), {
             length: 15,
           })}
         </BAIText>
         <Text type="supporting">
-          Quota Scope ID ({_.upperFirst(quotaScopeType)})
+          Quota Scope ID ({upperFirst(quotaScopeType)})
         </Text>
       </VStack>
       <Text type="code" size="sm" color="secondary">
@@ -70,7 +70,7 @@ const VirtualFolderPathV2: React.FC<VirtualFolderPathV2Props> = ({
             /
           </Text>
           <BAIText code size="sm" copyable={{ text: vfolderId }}>
-            {_.truncate(vfolderIdRest.replaceAll('-', ''), { length: 7 })}
+            {truncate(vfolderIdRest.replaceAll('-', ''), { length: 7 })}
           </BAIText>
         </HStack>
         <Text type="supporting">VFolder ID</Text>

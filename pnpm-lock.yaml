@@ -576,9 +576,6 @@ importers:
       lint-staged:
         specifier: ^15.5.2
         version: 15.5.2(supports-color@5.5.0)
-      lodash:
-        specifier: ^4.18.0
-        version: 4.18.1
       nodemon:
         specifier: ^3.1.14
         version: 3.1.14
@@ -22965,7 +22962,6 @@ time:
   lightningcss@1.33.0: '2026-07-20T05:11:09.509Z'
   lint-staged@15.5.2: '2025-05-06T10:11:25.711Z'
   lodash-es@4.18.1: '2026-04-01T21:04:15.518Z'
-  lodash@4.18.1: '2026-04-01T21:01:20.458Z'
   lucide-react@1.70.0: '2026-11-06T06:15:46.080Z'
   markdown-to-jsx@9.10.2: '2026-08-03T17:49:48.169Z'
   marked@12.0.2: '2024-04-19T05:13:06.397Z'

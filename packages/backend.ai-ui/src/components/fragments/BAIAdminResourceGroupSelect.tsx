@@ -36,7 +36,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { castArray, compact, map } from 'lodash-es';
 import { useState } from 'react';
 import { usePaginationFragment } from 'react-relay';
 import { graphql } from 'relay-runtime';
@@ -102,10 +102,10 @@ const BAIAdminResourceGroupSelect: React.FC<
       queryRef,
     );
 
-  const selectedKeys = _.compact(_.castArray(controllableValue ?? []));
+  const selectedKeys = compact(castArray(controllableValue ?? []));
 
-  const options = _.compact(
-    _.map(data.adminResourceGroups?.edges, (item) =>
+  const options = compact(
+    map(data.adminResourceGroups?.edges, (item) =>
       item?.node?.name
         ? { value: item.node.name, label: item.node.name }
         : null,
@@ -116,7 +116,7 @@ const BAIAdminResourceGroupSelect: React.FC<
   // labelInValue pairs can be constructed directly from the selected keys
   // with no separate resolution query.
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
+    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => ({
       label: key,
       value: key,
     }));
@@ -135,7 +135,7 @@ const BAIAdminResourceGroupSelect: React.FC<
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

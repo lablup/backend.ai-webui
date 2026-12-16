@@ -33,7 +33,7 @@ import {
   useBAILogger,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { omitBy } from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -114,7 +114,7 @@ const buildModelDefinitionInput = (
               if (!checked) return null;
               // Enabled → the input's fields are non-null with server defaults,
               // so a blank field must be omitted, never sent as null.
-              const fields = _.omitBy(
+              const fields = omitBy(
                 {
                   path: hc?.path,
                   interval: hc?.interval,

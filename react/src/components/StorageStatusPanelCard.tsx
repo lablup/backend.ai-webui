@@ -21,7 +21,7 @@ import {
   cssLengthToPx,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes } from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -66,7 +66,7 @@ const StorageStatusPanelCard: React.FC<StorageStatusPanelProps> = ({
   }, [fetchKey]);
 
   const isExcludedCount = (status: string) => {
-    return _.includes(
+    return includes(
       ['delete-ongoing', 'delete-complete', 'delete-error'],
       status,
     );

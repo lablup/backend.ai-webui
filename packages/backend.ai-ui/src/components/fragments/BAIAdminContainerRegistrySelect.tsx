@@ -43,7 +43,7 @@ import BAIComplexSelect, {
   type BAILabeledValue,
 } from '../BAIComplexSelect';
 import { mergeFilterValues } from '../BAIPropertyFilter';
-import * as _ from 'lodash-es';
+import { castArray, compact, find, map } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -112,7 +112,7 @@ const BAIAdminContainerRegistrySelect: React.FC<
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
+  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
 
   /**
    * The selected-key -> label resolution query. In antd this was a NICETY
@@ -147,7 +147,7 @@ const BAIAdminContainerRegistrySelect: React.FC<
           [
             selectedKeys.length
               ? mergeFilterValues(
-                  _.map(selectedKeys, (value) => {
+                  map(selectedKeys, (value) => {
                     // Convert Global ID to local UUID for filtering when valuePropName is 'id'
                     const filterValue =
                       valuePropName === 'id' ? toLocalId(value) : value;
@@ -246,8 +246,8 @@ const BAIAdminContainerRegistrySelect: React.FC<
     return (valuePropName === 'id' ? node.id : node.row_id) ?? undefined;
   };
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       const key = keyOfNode(item);
       return key
         ? {
@@ -260,8 +260,8 @@ const BAIAdminContainerRegistrySelect: React.FC<
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const edge = _.find(
+    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
+      const edge = find(
         selectedRegistryNodes?.edges,
         (e) => keyOfNode(e?.node) === key,
       );
@@ -298,7 +298,7 @@ const BAIAdminContainerRegistrySelect: React.FC<
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

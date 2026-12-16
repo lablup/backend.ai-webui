@@ -48,7 +48,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { compact, isArray, map } from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -162,8 +162,8 @@ const BAIObjectStorageSelect: React.FC<BAIObjectStorageSelectProps> = ({
     },
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       const key = item?.id;
       return key
         ? {
@@ -198,7 +198,7 @@ const BAIObjectStorageSelect: React.FC<BAIObjectStorageSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const picked = _.isArray(next) ? next[0] : next;
+        const picked = isArray(next) ? next[0] : next;
         setControllableValue(picked?.value, undefined);
       }}
       searchValue={searchStr}

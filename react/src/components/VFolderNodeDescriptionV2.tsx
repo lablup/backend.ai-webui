@@ -31,7 +31,7 @@ import {
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { find, includes, toUpper } from 'lodash-es';
 import {
   CircleCheckIcon,
   CircleXIcon,
@@ -91,7 +91,7 @@ const MyMountPermission: React.FC<{
       `,
       { vfolderId },
     );
-  const myPolicy = _.find(vfolderMountPolicies?.items, {
+  const myPolicy = find(vfolderMountPolicies?.items, {
     userId: currentUser?.uuid,
   });
   return (
@@ -204,7 +204,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       children: (
         <Badge
           variant={badgeVariantForStatus('vfolder', vfolderNode.status)}
-          label={_.toUpper(vfolderNode.status ?? '')}
+          label={toUpper(vfolderNode.status ?? '')}
         />
       ),
     },
@@ -335,7 +335,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
           entityLabelsFrgmt={vfolderNode.entityLabels}
           onEdit={() => setIsLabelModalOpen(true)}
           editDisabledReason={
-            _.includes(vfolderNode.permissions, 'UPDATE')
+            includes(vfolderNode.permissions, 'UPDATE')
               ? undefined
               : t('entityLabel.NoPermissionToEditLabels')
           }

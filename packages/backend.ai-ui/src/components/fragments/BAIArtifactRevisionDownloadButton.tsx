@@ -1,7 +1,7 @@
 import { BAIArtifactRevisionDownloadButtonFragment$key } from '../../__generated__/BAIArtifactRevisionDownloadButtonFragment.graphql';
 import BAIButton, { BAIButtonProps } from '../BAIButton';
 import { useTheme } from '@lablup/ui-common/theme';
-import * as _ from 'lodash-es';
+import { omit } from 'lodash-es';
 import { Download } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -48,7 +48,7 @@ const BAIArtifactRevisionDownloadButton = ({
           ? token('--color-bg-container-disabled')
           : token('--color-info-bg'),
       }}
-      {..._.omit(buttonProps, ['disabled', 'loading'])}
+      {...omit(buttonProps, ['disabled', 'loading'])}
     />
   );
 };

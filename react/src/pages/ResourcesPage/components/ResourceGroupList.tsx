@@ -48,7 +48,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { find, isNumber, map, toUpper } from 'lodash-es';
 import {
   BanIcon,
   Check,
@@ -204,10 +204,10 @@ const ResourceGroupList: React.FC = () => {
   );
 
   const resourceGroups = filterOutNullAndUndefined(
-    _.map(adminResourceGroups?.edges, 'node'),
+    map(adminResourceGroups?.edges, 'node'),
   );
   const drawerResourceGroup = drawerResourceGroupName
-    ? _.find(resourceGroups, { name: drawerResourceGroupName })
+    ? find(resourceGroups, { name: drawerResourceGroupName })
     : null;
   // Last group the drawer showed, so it keeps its content while closing even
   // when the group has just left the list.
@@ -308,7 +308,7 @@ const ResourceGroupList: React.FC = () => {
                       },
                       onCompleted: (_res, errors) => {
                         if (errors && errors.length > 0) {
-                          const errorMsgList = _.map(
+                          const errorMsgList = map(
                             errors,
                             (error: PayloadError) => error.message,
                           );
@@ -404,7 +404,7 @@ const ResourceGroupList: React.FC = () => {
       key: 'scheduler',
       title: t('resourceGroup.Scheduler'),
       dataIndex: ['scheduler', 'type'],
-      render: (value) => _.toUpper(value),
+      render: (value) => toUpper(value),
     },
     {
       key: 'wsproxy_addr',
@@ -571,7 +571,7 @@ const ResourceGroupList: React.FC = () => {
           current: tablePaginationOption.current,
           total: adminResourceGroups?.count ?? 0,
           onChange: (current, pageSize) => {
-            if (_.isNumber(current) && _.isNumber(pageSize)) {
+            if (isNumber(current) && isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
               setSelectedRowKeys([]);
             }
@@ -638,7 +638,7 @@ const ResourceGroupList: React.FC = () => {
             },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                const errorMsgList = _.map(errors, (error) => error.message);
+                const errorMsgList = map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }

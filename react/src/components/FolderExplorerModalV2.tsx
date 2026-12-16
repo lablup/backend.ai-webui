@@ -58,7 +58,7 @@ import {
   VFolderFile,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes, isEmpty } from 'lodash-es';
 import {
   type ComponentProps,
   Suspense,
@@ -404,11 +404,11 @@ const FolderExplorerBody: React.FC<{
     () => {
       fileExplorerRef.current?.refetch();
     },
-    uploadStatus && !_.isEmpty(uploadStatus?.pendingFiles) ? 5000 : null,
+    uploadStatus && !isEmpty(uploadStatus?.pendingFiles) ? 5000 : null,
   );
   // Also update fetchKey when uploadStatus changes to completed
   useEffect(() => {
-    if (uploadStatus && _.isEmpty(uploadStatus?.pendingFiles)) {
+    if (uploadStatus && isEmpty(uploadStatus?.pendingFiles)) {
       updateFetchKey();
     }
   }, [uploadStatus, updateFetchKey]);
@@ -422,9 +422,9 @@ const FolderExplorerBody: React.FC<{
     permissionBit: 'CREATE' | 'UPDATE' | 'SOFT_DELETE',
     hostPermission: string,
   ) =>
-    _.includes(vfolderNode?.permissions, permissionBit) &&
-    _.includes(hostPermissions, hostPermission);
-  const hasDownloadContentPermission = _.includes(
+    includes(vfolderNode?.permissions, permissionBit) &&
+    includes(hostPermissions, hostPermission);
+  const hasDownloadContentPermission = includes(
     hostPermissions,
     'download-file',
   );

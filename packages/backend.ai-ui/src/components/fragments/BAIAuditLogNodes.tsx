@@ -18,7 +18,7 @@ import {
   BAITableProps,
 } from '../Table';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, map, omit } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type AuditLogNodeInList = NonNullable<
@@ -49,7 +49,7 @@ export const useAuditLogActionLabel = () => {
 };
 
 const isEnableSorter = (key: string) => {
-  return _.includes(availableAuditLogSorterKeys, key);
+  return includes(availableAuditLogSorterKeys, key);
 };
 
 export interface BAIAuditLogNodesProps extends Omit<
@@ -112,7 +112,7 @@ const BAIAuditLogNodes = ({
     auditLogFrgmt,
   );
 
-  const baseColumns = _.map(
+  const baseColumns = map(
     filterOutEmpty<BAIColumnType<AuditLogNodeInList>>([
       {
         key: 'createdAt',
@@ -247,7 +247,7 @@ const BAIAuditLogNodes = ({
       },
     ]),
     (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+      return disableSorter ? omit(column, 'sorter') : column;
     },
   );
 

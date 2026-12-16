@@ -9,9 +9,9 @@ import StorageHostSettingsPanel from './StorageHostSettingsPanel';
 import UserFolderPermissionPanelV2 from './UserFolderPermissionPanelV2';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
-import { BAISkeleton, BAICard, BAIFlex } from 'backend.ai-ui';
+import { BAITabList, BAISkeleton, BAICard, BAIFlex } from 'backend.ai-ui';
 import React, { Suspense, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +65,7 @@ const StorageHostDetailDrawerContent: React.FC<
       <StorageHostResourcePanel storageVolumeFrgmt={storageVolume} />
       {/* antd Tabs → TabList + Tab (MAPPING §4): navigation only, panel is
           self-rendered below. */}
-      <TabList
+      <BAITabList
         hasDivider
         value={activeTabKey}
         onChange={(key) => setActiveTabKey(key as TabKey)}
@@ -79,7 +79,7 @@ const StorageHostDetailDrawerContent: React.FC<
           label={t('storageHost.tab.UserFolderPermissions')}
         />
         <Tab value="capacity" label={t('storageHost.tab.CapacitySetting')} />
-      </TabList>
+      </BAITabList>
       {activeTabKey === 'projectFolderPermissions' && (
         <ErrorBoundary
           // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049

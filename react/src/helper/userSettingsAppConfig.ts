@@ -6,7 +6,7 @@ import {
   createWriteQueue,
   type WriteBatch,
 } from '../components/DashboardPanels/writeQueue';
-import * as _ from 'lodash-es';
+import { range } from 'lodash-es';
 
 /**
  * Personal settings that follow the account (ADR 0035): stored flat under
@@ -79,7 +79,7 @@ export const settingToRaw = (settingValue: any): string => {
 };
 
 const accountStorageKeys = (storage: Storage): Array<string> =>
-  _.range(storage.length)
+  range(storage.length)
     .map((i) => storage.key(i))
     .filter(
       (key): key is string =>

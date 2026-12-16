@@ -32,7 +32,18 @@ import {
   useErrorMessageResolver,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  difference,
+  escapeRegExp,
+  filter,
+  includes,
+  isEmpty,
+  isNil,
+  map,
+  some,
+  sortBy,
+  toString,
+} from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
 import React, { useMemo, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -124,7 +135,7 @@ const CustomizedImageList: React.FC = () => {
 
   // Sort images by humanized_name to prevent the image list from jumping around when the images are updated
   const defaultSortedImages = useMemo(
-    () => _.sortBy(customized_images, (image) => image?.humanized_name),
+    () => sortBy(customized_images, (image) => image?.humanized_name),
     [customized_images],
   );
 
@@ -142,17 +153,17 @@ const CustomizedImageList: React.FC = () => {
   }, [defaultSortedImages]);
 
   const filteredImageData = useMemo(() => {
-    if (_.isEmpty(imageSearch)) return defaultSortedImages;
-    const regExp = new RegExp(`${_.escapeRegExp(imageSearch)}`, 'i');
-    return _.filter(defaultSortedImages, (image, idx) => {
-      return _.some(image, (value, key) => {
+    if (isEmpty(imageSearch)) return defaultSortedImages;
+    const regExp = new RegExp(`${escapeRegExp(imageSearch)}`, 'i');
+    return filter(defaultSortedImages, (image, idx) => {
+      return some(image, (value, key) => {
         if (key === 'id') return false;
         if (['digest', 'architecture', 'registry'].includes(key))
-          return regExp.test(_.toString(value));
+          return regExp.test(toString(value));
         const curFilterValues = imageFilterValues[idx] || {};
         const namespaceMatch = regExp.test(curFilterValues.namespace || '');
         const fullNameMatch = regExp.test(curFilterValues.fullName);
-        const tagsMatch = _.some(
+        const tagsMatch = some(
           curFilterValues.tags,
           (tag: { key: string; value: string }) =>
             regExp.test(tag.key) || regExp.test(tag.value),
@@ -329,10 +340,9 @@ const CustomizedImageList: React.FC = () => {
           resizable
           loading={isPendingSearchTransition}
           columns={
-            _.filter(
+            filter(
               columns,
-              (column) =>
-                !_.includes(hiddenColumnKeys, _.toString(column?.key)),
+              (column) => !includes(hiddenColumnKeys, toString(column?.key)),
             ) as BAIColumnType<any>[]
           }
           dataSource={filterOutNullAndUndefined(filteredImageData)}
@@ -354,8 +364,8 @@ const CustomizedImageList: React.FC = () => {
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
-              _.difference(
-                columns.map((column) => _.toString(column.key)),
+              difference(
+                columns.map((column) => toString(column.key)),
                 values?.selectedColumnKeys,
               ),
             );
@@ -393,14 +403,14 @@ const CustomizedImageList: React.FC = () => {
               variables: { id: imageToDelete.id },
               onCompleted: (res, errors) => {
                 if (
-                  !_.isNil(res.untag_image_from_registry) &&
+                  !isNil(res.untag_image_from_registry) &&
                   !res.untag_image_from_registry.ok
                 ) {
                   message.error(res.untag_image_from_registry.msg);
                   return;
                 }
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
+                  const errorMsgList = map(errors, (error) => error.message);
                   for (const errorMsg of errorMsgList) {
                     message.error(errorMsg);
                   }
@@ -410,7 +420,7 @@ const CustomizedImageList: React.FC = () => {
                   variables: { id: toLocalId(imageToDelete.id) },
                   onCompleted: (_res, errors) => {
                     if (errors && errors?.length > 0) {
-                      const errorMsgList = _.map(
+                      const errorMsgList = map(
                         errors,
                         (error) => error.message,
                       );

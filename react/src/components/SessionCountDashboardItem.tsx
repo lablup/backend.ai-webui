@@ -12,7 +12,7 @@ import {
   BAIStatistic,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { omit } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useRefetchableFragment } from 'react-relay';
 
@@ -85,7 +85,7 @@ const SessionCountDashboardItem: React.FC<SessionCountDashboardItemProps> = ({
         ...(isInBoard ? {} : { paddingInline: token('--spacing-8') }),
         ...props.style,
       }}
-      {..._.omit(props, ['style'])}
+      {...omit(props, ['style'])}
     >
       {/* Fixed Title Section */}
       <BAIBoardItemTitle title={title} />

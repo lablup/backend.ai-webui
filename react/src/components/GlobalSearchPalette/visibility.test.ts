@@ -12,13 +12,11 @@ import {
   TAB_GATES,
   isHitVisible,
 } from './visibility';
-import * as _ from 'lodash-es';
+import { compact, find, map, size, uniq, without } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
-const allMenuKeys = _.uniq(
-  _.compact(_.map(getSearchIndex().entries, 'menuKey')),
-);
-const fullMenu: Array<MenuHitSource> = _.map(allMenuKeys, (key) => ({
+const allMenuKeys = uniq(compact(map(getSearchIndex().entries, 'menuKey')));
+const fullMenu: Array<MenuHitSource> = map(allMenuKeys, (key) => ({
   key,
   labelText: key,
   groupLabel: '',
@@ -42,7 +40,7 @@ const makeCtx = (overrides: Partial<SearchContext> = {}): SearchContext => ({
 });
 
 const hitById = (id: string): SearchHit => {
-  const hit = _.find(hits, { id });
+  const hit = find(hits, { id });
   if (!hit) throw new Error(`missing fixture hit: ${id}`);
   return hit;
 };
@@ -69,7 +67,7 @@ describe('isHitVisible', () => {
       isHitVisible(
         hit,
         makeCtx({
-          visibleMenuKeys: new Set(_.without(allMenuKeys, 'reservoir')),
+          visibleMenuKeys: new Set(without(allMenuKeys, 'reservoir')),
         }),
       ),
     ).toBe(false);
@@ -87,7 +85,7 @@ describe('isHitVisible', () => {
 
   it('hides a whitelisted page — and its setting items — when blockList names it', () => {
     const ctx = makeCtx({
-      visibleMenuKeys: new Set(_.without(allMenuKeys, 'usersettings')),
+      visibleMenuKeys: new Set(without(allMenuKeys, 'usersettings')),
       blockedMenuKeys: new Set(['usersettings']),
     });
     expect(isHitVisible(hitById('page:/usersettings'), ctx)).toBe(false);
@@ -114,7 +112,7 @@ describe('isHitVisible', () => {
 
   it('makes tabs and setting items inherit the page gate', () => {
     const ctx = makeCtx({
-      visibleMenuKeys: new Set(_.without(allMenuKeys, 'usersettings')),
+      visibleMenuKeys: new Set(without(allMenuKeys, 'usersettings')),
     });
     const settingHit = hitById(
       'setting:/usersettings#userSettings.AutomaticUpdateCheck',
@@ -157,7 +155,7 @@ describe('isHitVisible', () => {
     expect(
       isHitVisible(hitById('tab:/admin/environment?tab=image'), makeCtx()),
     ).toBe(true);
-    expect(_.size(TAB_GATES)).toBe(1);
+    expect(size(TAB_GATES)).toBe(1);
   });
 
   it('lets actions bring their own gate', () => {
@@ -177,7 +175,7 @@ describe('isHitVisible', () => {
     expect(
       isHitVisible(
         action,
-        makeCtx({ visibleMenuKeys: new Set(_.without(allMenuKeys, 'data')) }),
+        makeCtx({ visibleMenuKeys: new Set(without(allMenuKeys, 'data')) }),
       ),
     ).toBe(false);
     // … and inactiveList only disables it, which must hide the action too.

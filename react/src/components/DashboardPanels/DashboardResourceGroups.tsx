@@ -16,7 +16,7 @@ import type {
   BAIScopedResourceGroupSelectFilter,
   BAIScopedResourceGroupSelectProps,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, flatMap, isEmpty, map, uniq, values } from 'lodash-es';
 import React, { createContext, use } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -70,16 +70,16 @@ export const DashboardResourceGroupsProvider: React.FC<{
       } | null = await baiClient.vfolder
         .list_hosts(projectId ?? undefined)
         .catch(() => null);
-      return _.uniq(
-        _.flatMap(
-          _.values(hosts?.volume_info ?? {}),
+      return uniq(
+        flatMap(
+          values(hosts?.volume_info ?? {}),
           (volume) => volume?.sftp_scaling_groups ?? [],
         ),
       );
     },
     staleTime: 60_000,
   });
-  const filter: BAIScopedResourceGroupSelectFilter | undefined = _.isEmpty(
+  const filter: BAIScopedResourceGroupSelectFilter | undefined = isEmpty(
     sftpResourceGroups,
   )
     ? undefined
@@ -127,9 +127,9 @@ export const DashboardResourceGroupsProvider: React.FC<{
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value
     : null;
-  const names = _.compact(_.map(connection?.edges, (edge) => edge?.node?.name));
-  const offeredSets = _.compact(
-    _.map(connection?.edges, (edge) =>
+  const names = compact(map(connection?.edges, (edge) => edge?.node?.name));
+  const offeredSets = compact(
+    map(connection?.edges, (edge) =>
       offeredSlotsOf(edge?.node?.resourceInfo?.capacity.entries),
     ),
   );

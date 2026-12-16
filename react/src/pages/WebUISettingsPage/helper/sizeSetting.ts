@@ -4,11 +4,11 @@
  */
 import { convertToBinaryUnit } from '../../../helper';
 import type { WebUISizeSetting } from '../../../helper/webuiSettings';
-import * as _ from 'lodash-es';
+import { clamp, includes, isEmpty, round } from 'lodash-es';
 
 /** A size string (`"512m"`) as the setting's stored number; bytes and MiB are whole. */
 const toStoredNumber = (sizeString: string, size: WebUISizeSetting) =>
-  _.round(
+  round(
     convertToBinaryUnit(sizeString, size.storedUnit, 6)?.number ?? 0,
     size.storedUnit === 'g' ? 6 : 0,
   );
@@ -23,11 +23,11 @@ export const toStoredSize = (
   sizeString: string | null | undefined,
   size: WebUISizeSetting,
 ): number => {
-  const stored = _.isEmpty(sizeString)
+  const stored = isEmpty(sizeString)
     ? 0
     : toStoredNumber(sizeString as string, size);
   if (stored <= 0) return 0;
-  return _.clamp(
+  return clamp(
     stored,
     toStoredNumber(size.min, size),
     toStoredNumber(size.max, size),
@@ -40,7 +40,7 @@ export const toSizeString = (
   size: WebUISizeSetting,
 ): string | undefined => {
   const auto = convertToBinaryUnit(`${stored}${size.storedUnit}`, 'auto');
-  const unit = _.includes(size.units, auto?.unit) ? auto?.unit : size.units[0];
+  const unit = includes(size.units, auto?.unit) ? auto?.unit : size.units[0];
   return convertToBinaryUnit(
     `${stored}${size.storedUnit}`,
     unit as (typeof size.units)[number],

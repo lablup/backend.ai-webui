@@ -17,7 +17,7 @@ import { localeCompare } from '../../../helper';
 import useControllableState_deprecated from '../../../hooks/useControllableState';
 import type { SelectorOptionData } from '@lablup/ui-common/Selector';
 import { BAISelect } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -54,7 +54,7 @@ const KeypairResourcePolicySelect: React.FC<
       { fetchPolicy: 'store-and-network' },
     );
 
-  const options: SelectorOptionData[] = _.map(
+  const options: SelectorOptionData[] = map(
     keypair_resource_policies,
     (policy) => ({
       value: policy?.name ?? '',

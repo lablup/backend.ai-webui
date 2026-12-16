@@ -21,7 +21,7 @@ import {
   useErrorMessageResolver,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes } from 'lodash-es';
 import { PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -298,7 +298,7 @@ const PermissionCheckedHeader: React.FC<{
       title={title}
       showActions="always"
       actions={buildActions((permission) =>
-        _.includes(permissions, permission) ? undefined : { reason },
+        includes(permissions, permission) ? undefined : { reason },
       )}
     />
   );

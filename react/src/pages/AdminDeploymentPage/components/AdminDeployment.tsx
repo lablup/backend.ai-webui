@@ -45,7 +45,7 @@ import {
   type ModelDeploymentNodeInList,
   BAISelect,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { includes, map, omit } from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
 import { useDeferredValue, useState, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +111,7 @@ export const sanitizeDeploymentOrder = (
 ): string | null => {
   if (!order) return null;
   const key = order.startsWith('-') ? order.slice(1) : order;
-  return _.includes(availableDeploymentSorterKeys, key) ? order : null;
+  return includes(availableDeploymentSorterKeys, key) ? order : null;
 };
 
 const AdminDeployment = ({
@@ -141,7 +141,7 @@ const AdminDeployment = ({
   const mergedFilter = queryRef.variables.filter as
     DeploymentFilter | undefined;
   const statusCategory = deploymentStatusCategoryOf(mergedFilter);
-  const userFilter = _.omit(mergedFilter, [
+  const userFilter = omit(mergedFilter, [
     'status',
     'desiredReplicas',
   ]) as DeploymentFilter;
@@ -164,7 +164,7 @@ const AdminDeployment = ({
   );
 
   const deploymentNodes = filterOutNullAndUndefined(
-    _.map(adminDeployments?.edges, 'node'),
+    map(adminDeployments?.edges, 'node'),
   );
   const total = adminDeployments?.count ?? 0;
   const editingDeployment =

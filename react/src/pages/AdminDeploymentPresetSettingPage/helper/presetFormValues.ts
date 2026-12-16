@@ -11,7 +11,7 @@ import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
-import * as _ from 'lodash-es';
+import { mergeWith } from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
 
@@ -309,7 +309,7 @@ export const mergeURLFormValues = <TInitial extends object, TFromURL>(
   initialValues: TInitial,
   formValuesFromURL: TFromURL,
 ): TInitial & TFromURL =>
-  _.mergeWith(
+  mergeWith(
     {},
     initialValues,
     formValuesFromURL,

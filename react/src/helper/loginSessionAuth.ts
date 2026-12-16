@@ -36,7 +36,7 @@ import {
   MIN_SUPPORTED_MANAGER_LINE,
   isSupportedManagerVersion,
 } from 'backend.ai-client';
-import * as _ from 'lodash-es';
+import { map, uniqBy } from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
 // Only the starting project is needed: the remembered one if it is still a
@@ -381,8 +381,8 @@ export async function connectViaGQL(
     throw new LoginBootstrapIncompleteError(response);
   }
   const me = response.myUserV2;
-  const projects = _.uniqBy(
-    _.map(
+  const projects = uniqBy(
+    map(
       [
         ...(me.recentProject?.edges ?? []),
         ...(me.defaultProject?.edges.length

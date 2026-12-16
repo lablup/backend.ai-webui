@@ -56,7 +56,18 @@ import {
   useUpdatableState,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  every,
+  find,
+  isArray,
+  isEmpty,
+  isInteger,
+  map,
+  range,
+  toNumber,
+  uniq,
+} from 'lodash-es';
 import { CircleAlert } from 'lucide-react';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -295,10 +306,10 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
 
   // PERSONAL included: the manager ignores it in `groupIds`, and the selector
   // shows it as a locked option.
-  const projectMembershipIds = _.compact(
-    _.map(user?.projects?.edges, (edge) => edge?.node?.entityId),
+  const projectMembershipIds = compact(
+    map(user?.projects?.edges, (edge) => edge?.node?.entityId),
   );
-  const personalProjectNode = _.find(
+  const personalProjectNode = find(
     user?.projects?.edges,
     (edge) => edge?.node?.basicInfo.type === 'PERSONAL',
   )?.node;
@@ -462,7 +473,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
     if (isInFlight) return;
     if (bulkCreate) {
       const bulkValues = values as unknown as BulkFormValues;
-      const users = _.range(1, bulkValues.user_count + 1).map((i) => ({
+      const users = range(1, bulkValues.user_count + 1).map((i) => ({
         email: formatBulkEmail(
           bulkValues.email_prefix,
           bulkValues.email_suffix,
@@ -508,7 +519,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           }
 
           // Reveal the generated keypairs (secret keys are returned once).
-          const keypairs = _.map(createdList, (created) => created.keypair);
+          const keypairs = map(createdList, (created) => created.keypair);
           if (keypairs.length > 0) {
             setCreatedKeypairs(keypairs);
           }
@@ -570,9 +581,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             mainAccessKey: formValues.main_access_key,
             containerUid: formValues.container_uid,
             containerMainGid: formValues.container_main_gid,
-            containerGids: _.map(formValues.container_gids, (v) =>
-              _.toNumber(v),
-            ),
+            containerGids: map(formValues.container_gids, (v) => toNumber(v)),
           },
           isNotSupportTotp: !isTOTPSupported,
         },
@@ -611,7 +620,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             containerUid: formValues.container_uid ?? null,
             containerMainGid: formValues.container_main_gid ?? null,
             containerGids: formValues.container_gids
-              ? _.map(formValues.container_gids, (v) => _.toNumber(v))
+              ? map(formValues.container_gids, (v) => toNumber(v))
               : null,
           },
           isNotSupportTotp: !isTOTPSupported,
@@ -707,7 +716,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   // input (TagsInput) works on strings; the submit
                   // handler converts back with _.toNumber.
                   container_gids: user.container.containerGids
-                    ? _.map(user.container.containerGids, (gid) => String(gid))
+                    ? map(user.container.containerGids, (gid) => String(gid))
                     : undefined,
                   group_ids: projectMembershipIds,
                 }
@@ -1009,7 +1018,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                 <BAISelect
                   showSearch={false}
                   aria-label={t('credential.Role')}
-                  options={_.map(
+                  options={map(
                     permissionRangeOfRoleChanges[currentUserRole],
                     (item) => {
                       return {
@@ -1116,7 +1125,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               label={t('credential.Projects')}
               getValueFromEvent={(value) => value}
               getValueProps={(value) => ({
-                value: _.isArray(value) ? value : projectMembershipIds,
+                value: isArray(value) ? value : projectMembershipIds,
               })}
             >
               <ProjectSelect
@@ -1209,9 +1218,9 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   () => ({
                     validator(_rule, values) {
                       if (
-                        _.isEmpty(values) ||
-                        _.every(values, (v) => {
-                          const num = _.toNumber(v);
+                        isEmpty(values) ||
+                        every(values, (v) => {
+                          const num = toNumber(v);
                           return num > 0 && num <= SIGNED_32BIT_MAX_INT;
                         })
                       ) {
@@ -1230,9 +1239,9 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   () => ({
                     validator(_rule, values) {
                       if (
-                        _.isEmpty(values) ||
-                        _.every(values, (v) => {
-                          return _.isInteger(_.toNumber(v));
+                        isEmpty(values) ||
+                        every(values, (v) => {
+                          return isInteger(toNumber(v));
                         })
                       ) {
                         return Promise.resolve();
@@ -1248,8 +1257,8 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   () => ({
                     validator(_rule, values) {
                       if (
-                        _.isEmpty(values) ||
-                        _.uniq(values).length === values.length
+                        isEmpty(values) ||
+                        uniq(values).length === values.length
                       ) {
                         return Promise.resolve();
                       }
@@ -1308,7 +1317,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             open={!!createdKeypairs}
             keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
             onRequestClose={() => {
-              const hadFailures = !_.isEmpty(failedUsers);
+              const hadFailures = !isEmpty(failedUsers);
               setCreatedKeypairs(null);
               if (!hadFailures) {
                 // Full success — nothing left to review, finish the whole flow.
@@ -1326,7 +1335,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             the keypair modal above when some users succeeded. Never shown
             together with the keypair modal (FR-3419). */}
         <BulkCreateUserErrorModal
-          open={!createdKeypairs && !_.isEmpty(failedUsers)}
+          open={!createdKeypairs && !isEmpty(failedUsers)}
           failedUsers={failedUsers}
           createdCount={createdCount}
           onRequestClose={() => setFailedUsers([])}

@@ -45,7 +45,7 @@ import {
   type DataGridProps,
   type DataGridSort,
 } from '@lablup/ui-common/components/DataGrid';
-import * as _ from 'lodash-es';
+import { find, map, sortBy, uniq } from 'lodash-es';
 import React, { type ReactNode } from 'react';
 
 // DataGrid's own default page-size choices.
@@ -231,7 +231,7 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
   });
 
   // Client-sorted tables seed their sort from the first `defaultSortOrder`.
-  const seed = _.find(flatColumns, ({ column }) => !!column.defaultSortOrder);
+  const seed = find(flatColumns, ({ column }) => !!column.defaultSortOrder);
   const defaultSort: DataGridSort | null = seed
     ? {
         sortKey: sortKeyOf(seed.column, seed.key),
@@ -265,11 +265,8 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
       pageSize: hasOwn(pagination, 'pageSize') ? (pageSize ?? 10) : undefined,
       // A page size outside the options would leave the selector empty.
       pageSizeOptions: pageSize
-        ? _.sortBy(
-            _.uniq([
-              ...(pageSizeOptions ?? DEFAULT_PAGE_SIZE_OPTIONS),
-              pageSize,
-            ]),
+        ? sortBy(
+            uniq([...(pageSizeOptions ?? DEFAULT_PAGE_SIZE_OPTIONS), pageSize]),
           )
         : pageSizeOptions,
       totalItems: total,
@@ -302,7 +299,7 @@ const BAITable = <RecordType extends AnyRecord = AnyRecord>({
       selection={
         rowSelection
           ? {
-              selectedKeys: _.map(rowSelection.selectedRowKeys ?? [], String),
+              selectedKeys: map(rowSelection.selectedRowKeys ?? [], String),
               onChange: rowSelection.onChange,
               getIsItemEnabled: rowSelection.getCheckboxProps
                 ? (record) => !rowSelection.getCheckboxProps!(record)?.disabled

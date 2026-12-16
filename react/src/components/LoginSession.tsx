@@ -21,7 +21,7 @@ import {
   filterOutNullAndUndefined,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { camelCase, map } from 'lodash-es';
 import { LogOut } from 'lucide-react';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -103,7 +103,7 @@ const LoginSession = ({
   const filter = queryRef.variables.filter ?? undefined;
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
+    ? `${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}`
     : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -202,7 +202,7 @@ const LoginSession = ({
           },
         }}
         customizeColumns={(baseColumns) =>
-          _.map(baseColumns, (column) =>
+          map(baseColumns, (column) =>
             column.key === 'user'
               ? {
                   ...column,
@@ -233,7 +233,7 @@ const LoginSession = ({
           )
         }
         loginSessionsFrgmt={filterOutNullAndUndefined(
-          _.map(data.myLoginSessionsV2?.edges, 'node'),
+          map(data.myLoginSessionsV2?.edges, 'node'),
         )}
         {...tableProps}
       />

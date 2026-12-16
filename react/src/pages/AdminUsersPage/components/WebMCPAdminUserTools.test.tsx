@@ -13,7 +13,7 @@ import {
   type BAITableColumnOverrideRecord,
   type WebMCPToolDescriptor,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, map } from 'lodash-es';
 import { Suspense, type ReactNode } from 'react';
 import {
   graphql,
@@ -82,7 +82,7 @@ describe('WebMCPAdminUserTools', () => {
     );
     return (
       <WebMCPAdminUserTools
-        usersFrgmt={_.compact(_.map(data.adminUsersV2?.edges, 'node'))}
+        usersFrgmt={compact(map(data.adminUsersV2?.edges, 'node'))}
         columnOverrides={columnOverrides}
         page={1}
         pageSize={10}

@@ -4,8 +4,8 @@
  */
 import { Banner } from '@lablup/ui-common/Banner';
 import { Link } from '@lablup/ui-common/Link';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   BAIModal,
@@ -40,11 +40,11 @@ const VNCConnectionInfoModal: React.FC<VNCConnectionInfoModalProps> = ({
           columns="single"
           title={t('session.ConnectionInformation')}
         >
-          <MetadataListItem label="VNC URL">
+          <BAIMetadataListItem label="VNC URL">
             <Link href={vncHref} target="_blank">
               {vncDisplayUrl}
             </Link>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </BAIFlex>
     </BAIModal>

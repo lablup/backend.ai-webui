@@ -47,7 +47,14 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  compact,
+  filter as lodashFilter,
+  get,
+  isEmpty,
+  isNumber,
+  map,
+} from 'lodash-es';
 import {
   Trash2,
   BanIcon,
@@ -250,7 +257,7 @@ const ProjectPage = () => {
     // The project's admin roles are resolved here, before the modal opens; a
     // project without one only gets an error message.
     const adminRoles = selectProjectAdminRoles(roleData);
-    if (_.isEmpty(adminRoles)) {
+    if (isEmpty(adminRoles)) {
       message.error(
         t('project.ProjectAdminRoleNotFound', {
           project: project.name ?? project.row_id,
@@ -519,7 +526,7 @@ const ProjectPage = () => {
             current: tablePaginationOption.current,
             total: group_nodes?.count ?? 0,
             onChange: (current, pageSize) => {
-              if (_.isNumber(pageSize) && _.isNumber(current)) {
+              if (isNumber(pageSize) && isNumber(current)) {
                 setTablePaginationOption({ current, pageSize });
                 setSelectedProjectList([]);
               }
@@ -620,7 +627,7 @@ const ProjectPage = () => {
             )
           }
           exportSettings={
-            !_.isEmpty(supportedFields)
+            !isEmpty(supportedFields)
               ? {
                   supportedFields,
                   onExport: async (selectedExportKeys) => {
@@ -639,15 +646,15 @@ const ProjectPage = () => {
                 return;
               }
               setSelectedProjectList(
-                _.filter(
-                  _.compact(_.map(group_nodes.edges, (e) => e?.node)),
+                lodashFilter(
+                  compact(map(group_nodes.edges, (e) => e?.node)),
                   (node) => keys.includes(node.id),
                 ),
               );
             },
-            selectedRowKeys: _.map(selectedProjectList, 'id'),
+            selectedRowKeys: map(selectedProjectList, 'id'),
             getCheckboxProps: (record) => ({
-              disabled: _.get(record, 'type') === 'MODEL_STORE',
+              disabled: get(record, 'type') === 'MODEL_STORE',
             }),
           }}
         />

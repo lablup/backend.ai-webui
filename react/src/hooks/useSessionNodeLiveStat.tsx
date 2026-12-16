@@ -9,7 +9,7 @@ import {
   SessionLiveStats,
 } from '../helper/mergeKernelLiveStats';
 import { useBAILogger } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { keys } from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type {
@@ -51,7 +51,7 @@ export const useSessionLiveStat = (
     onError,
   );
 
-  const sortedLiveStatArray = _.keys(liveStat)
+  const sortedLiveStatArray = keys(liveStat)
     .sort((a, b) => {
       const aUtil = a.includes('_util');
       const bUtil = b.includes('_util');

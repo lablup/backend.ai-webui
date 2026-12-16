@@ -49,7 +49,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { filter, includes, isNumber, map } from 'lodash-es';
 import { PlusIcon, RotateCcwIcon, Trash2Icon, TrashIcon } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, {
@@ -273,7 +273,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
               );
               setSelectedFolderList([]);
             }}
-            items={_.map(
+            items={map(
               {
                 active: t('data.Active'),
                 deleted: t('data.folders.TrashBin'),
@@ -370,7 +370,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                       propertyLabel: t('data.folders.Status'),
                       type: 'enum',
                       strictSelection: true,
-                      options: _.map([...VFOLDER_STATUS_OPTIONS], (status) => ({
+                      options: map([...VFOLDER_STATUS_OPTIONS], (status) => ({
                         label: status,
                         value: status,
                       })),
@@ -506,7 +506,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                 // applied to this page (FR-3412).
                 noDeployTooltip={t('data.folders.CannotDeployFromAdminMenu')}
                 vfoldersFrgmt={filterOutNullAndUndefined(
-                  _.map(adminVfoldersV2?.edges, 'node'),
+                  map(adminVfoldersV2?.edges, 'node'),
                 )}
                 // DELETE_COMPLETE rows allow no action, so that tab has no selection column.
                 rowSelection={
@@ -526,12 +526,12 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                           handleRowSelectionChange(
                             selectedRowKeys,
                             filterOutNullAndUndefined(
-                              _.map(adminVfoldersV2?.edges, 'node'),
+                              map(adminVfoldersV2?.edges, 'node'),
                             ),
                             setSelectedFolderList,
                           );
                         },
-                        selectedRowKeys: _.map(selectedFolderList, (i) => i.id),
+                        selectedRowKeys: map(selectedFolderList, (i) => i.id),
                       }
                 }
                 pagination={{
@@ -539,7 +539,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                   current: tablePaginationOption.current,
                   total: adminVfoldersV2?.count ?? 0,
                   onChange(current, pageSize) {
-                    if (_.isNumber(current) && _.isNumber(pageSize)) {
+                    if (isNumber(current) && isNumber(pageSize)) {
                       setTablePaginationOption({ current, pageSize });
                     }
                   },
@@ -560,7 +560,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                 }}
                 onRemoveRow={(removedId) => {
                   setSelectedFolderList((prevSelected) =>
-                    _.filter(prevSelected, (folder) => folder.id !== removedId),
+                    filter(prevSelected, (folder) => folder.id !== removedId),
                   );
                   updateFetchKey();
                 }}
@@ -588,7 +588,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
             // Keep only the failed folders selected so the next delete retries them.
             if (failedIds) {
               setSelectedFolderList((prev) =>
-                _.filter(prev, (folder) => _.includes(failedIds, folder.id)),
+                filter(prev, (folder) => includes(failedIds, folder.id)),
               );
             }
             toggleDeleteModal();

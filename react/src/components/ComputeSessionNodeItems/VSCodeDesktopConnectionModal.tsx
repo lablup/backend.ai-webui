@@ -7,9 +7,9 @@ import { useTanQuery } from '../../hooks/reactQueryAlias';
 import SourceCodeView from '../SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAISkeleton,
   BAIFlex,
   BAIMetadataList,
@@ -84,11 +84,13 @@ const VSCodeDesktopConnectionModal: React.FC<
               columns="single"
               label={{ position: 'start', width: 210 }}
             >
-              <MetadataListItem label={t('session.VSCodeRemotePasswordTitle')}>
+              <BAIMetadataListItem
+                label={t('session.VSCodeRemotePasswordTitle')}
+              >
                 <BAIText code copyable>
                   {password ?? ''}
                 </BAIText>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           ) : status === 'pending' ? (
             <BAISkeleton variant="input" />

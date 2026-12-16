@@ -52,7 +52,7 @@ import AdminRuntimeVariantPreset, {
 } from './components/AdminRuntimeVariantPreset';
 import { BAISkeleton } from 'backend.ai-ui';
 import { BAICard, type BAICardProps } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { omit } from 'lodash-es';
 import {
   parseAsJson,
   parseAsString,
@@ -313,7 +313,7 @@ const AdminDeploymentPage: React.FC = () => {
               // The tab owns `status` and `desiredReplicas`: a link from
               // elsewhere, or one saved before the Paused tab, is rescoped.
               filter: {
-                ..._.omit(urlFilter, ['status', 'desiredReplicas']),
+                ...omit(urlFilter, ['status', 'desiredReplicas']),
                 ...deploymentStatusCategoryFilter(
                   deploymentStatusCategoryOf(urlFilter),
                 ),

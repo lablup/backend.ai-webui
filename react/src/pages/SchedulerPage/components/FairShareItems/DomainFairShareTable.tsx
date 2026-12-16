@@ -23,7 +23,7 @@ import {
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { includes, isEmpty, isNil, map, some } from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
@@ -54,7 +54,7 @@ export const availableDomainFairShareSorterValues = [
   ...availableDomainFairShareSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) => {
-  return _.includes(availableDomainFairShareSorterKeys, key);
+  return includes(availableDomainFairShareSorterKeys, key);
 };
 
 interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
@@ -175,7 +175,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         return (
           <BAIFlex gap="xxs">
             <Text>
-              {_.isNil(weight)
+              {isNil(weight)
                 ? '-'
                 : toFixedFloorWithoutTrailingZeros(weight, 1)}
             </Text>
@@ -222,12 +222,12 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
       dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage', 'entries'],
       render: (entries) => {
         const hasData =
-          !_.isEmpty(entries) && _.some(entries, (e) => e.quantity > 0);
+          !isEmpty(entries) && some(entries, (e) => e.quantity > 0);
         return !hasData ? (
           '-'
         ) : (
           <BAIFlex wrap="wrap" gap="sm" align="center">
-            {_.map(
+            {map(
               entries,
               (entry: { resourceType: string; quantity: number }, index) => (
                 <BAIFlex key={entry.resourceType} gap="sm" align="center">
@@ -253,7 +253,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
       sortKey: 'domainIsActive',
       sorter: isEnableSorter('domainIsActive'),
       render: (isActive: boolean | null | undefined) =>
-        _.isNil(isActive) ? (
+        isNil(isActive) ? (
           '-'
         ) : (
           <BAIBadge
@@ -289,7 +289,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         onChange: (selectedRowKeys) => {
           onRowSelect(selectedRowKeys, domain || []);
         },
-        selectedRowKeys: _.map(selectedRows, 'domainName'),
+        selectedRowKeys: map(selectedRows, 'domainName'),
       }}
       order={queryParams.order}
       onChangeOrder={(order) => {

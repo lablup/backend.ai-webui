@@ -23,7 +23,7 @@ import {
   BAISkeleton,
   filterOutEmpty,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEqual, map, omit } from 'lodash-es';
 import { Check, Settings } from 'lucide-react';
 import React, { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +70,7 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
       `,
       {
         resourceGroup: currentResourceGroup || 'default',
-        isSuperAdmin: _.isEqual(userRole, 'superadmin'),
+        isSuperAdmin: isEqual(userRole, 'superadmin'),
       },
       {
         // The agent scan runs only while the total panel is the one shown.
@@ -116,7 +116,7 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
     {
       type: 'section',
       title: t('session.PanelSettings'),
-      items: _.map(panelOptions, (option) => ({
+      items: map(panelOptions, (option) => ({
         label: option.label,
         onClick: () => setSelectedPanelType(option.value),
         // Marks the view on screen, since the views share the menu.
@@ -147,7 +147,7 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
       fetchKey,
       style: { border: 'none', ...props.style },
       extra: settingsButton,
-      ..._.omit(props, ['style', 'title']),
+      ...omit(props, ['style', 'title']),
     };
 
     switch (currentPanelType) {
@@ -173,7 +173,7 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
     <BAICard
       padding={0}
       className="session-resource-card"
-      {..._.omit(props, ['style'])}
+      {...omit(props, ['style'])}
       style={{ ...props.style }}
     >
       <Suspense

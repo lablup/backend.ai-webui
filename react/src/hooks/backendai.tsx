@@ -20,7 +20,7 @@ import {
   useUpdatableState,
   useViewer,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { merge, trim } from 'lodash-es';
 import { useEffect, useState } from 'react';
 
 export {
@@ -123,7 +123,7 @@ export const useResourceSlotsDetails = (resourceGroupName?: string) => {
   return {
     resourceSlotsInRG,
     deviceMetaData,
-    mergedResourceSlots: _.merge({}, deviceMetaData, resourceSlotsInRG),
+    mergedResourceSlots: merge({}, deviceMetaData, resourceSlotsInRG),
     refresh: checkUpdate,
     isLoading,
   };
@@ -153,9 +153,7 @@ export const useCurrentUserInfo = () => {
 
   const getUsername = () => {
     const name: string =
-      _.trim(userInfo.full_name).length > 0
-        ? userInfo.full_name
-        : userInfo.email;
+      trim(userInfo.full_name).length > 0 ? userInfo.full_name : userInfo.email;
     return loginConfig.maskUserInfo ? maskUserIdentity(name) : name;
   };
 

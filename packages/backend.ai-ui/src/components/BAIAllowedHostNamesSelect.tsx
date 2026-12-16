@@ -18,7 +18,7 @@
 */
 import { useAllowedHostNames } from '../hooks';
 import BAISelect, { type BAISelectProps } from './BAISelect';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import React from 'react';
 
 export interface AllowedHostNamesSelectProps extends BAISelectProps {}
@@ -31,7 +31,7 @@ const AllowedHostNamesSelect: React.FC<AllowedHostNamesSelectProps> = ({
   return (
     <BAISelect
       {...selectProps}
-      options={_.map(allowedHostNames, (hostName) => ({
+      options={map(allowedHostNames, (hostName) => ({
         value: hostName,
         label: hostName,
       }))}

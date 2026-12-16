@@ -10,7 +10,7 @@ import QuotaPerStorageVolumePanelCard, {
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIBoardItemTitle, BAIFlex, useIsInBAIBoardItem } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { entries, find, includes } from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -34,9 +34,9 @@ const QuotaPerStorageVolumeDashboardItem: React.FC = () => {
     queryFn: () => baiClient.vfolder.list_hosts(),
   });
 
-  const quotaSupportedEntry = _.find(
-    _.entries(vhostInfo?.volume_info ?? {}),
-    ([, info]) => _.includes(info?.capabilities, 'quota'),
+  const quotaSupportedEntry = find(
+    entries(vhostInfo?.volume_info ?? {}),
+    ([, info]) => includes(info?.capabilities, 'quota'),
   );
   const defaultVolumeInfo: VolumeInfo | undefined = quotaSupportedEntry
     ? { id: quotaSupportedEntry[0], ...quotaSupportedEntry[1] }

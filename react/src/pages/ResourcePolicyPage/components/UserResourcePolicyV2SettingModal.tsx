@@ -26,7 +26,7 @@ import {
   BAITextInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isUndefined } from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -111,7 +111,7 @@ const UserResourcePolicyV2SettingModal: React.FC<
   // `expr` is the exact byte count as a decimal string ('-1' = unlimited).
   const rawMaxQuotaScopeSize = userResourcePolicy?.maxQuotaScopeSize.expr;
   const initialMaxQuotaScopeSize =
-    _.isUndefined(rawMaxQuotaScopeSize) || rawMaxQuotaScopeSize === '-1'
+    isUndefined(rawMaxQuotaScopeSize) || rawMaxQuotaScopeSize === '-1'
       ? -1
       : Number(bytesToGB(Number(rawMaxQuotaScopeSize)));
   const initialValues = {

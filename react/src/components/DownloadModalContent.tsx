@@ -16,11 +16,11 @@ import SourceCodeView from './SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Divider } from '@lablup/ui-common/Divider';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Stack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
+  BAIMetadataListItem,
   BAIFlex,
   BAIMetadataList,
   filterOutEmpty,
@@ -42,7 +42,7 @@ const DesktopAppDownloadTab: React.FC = () => {
     // columns="single"` (MAPPING §4). `bordered` has NO destination and is
     // dropped: MetadataList lays out label/value rows without a grid frame.
     <BAIMetadataList columns="single">
-      <MetadataListItem label={t('summary.OS')}>
+      <BAIMetadataListItem label={t('summary.OS')}>
         <BAISelect
           showSearch={false}
           aria-label={t('summary.OS')}
@@ -50,8 +50,8 @@ const DesktopAppDownloadTab: React.FC = () => {
           onChange={(value) => setSelectedOS(value as typeof selectedOS)}
           options={map(OS, (os) => ({ value: os, label: os }))}
         />
-      </MetadataListItem>
-      <MetadataListItem label={t('webui.menu.Architecture')}>
+      </BAIMetadataListItem>
+      <BAIMetadataListItem label={t('webui.menu.Architecture')}>
         <BAIFlex gap={'xs'} justify="between">
           {map(architectures, (arch: 'arm64' | 'x64') => (
             // antd v6 `Button variant="outlined" color="primary"` ->
@@ -76,7 +76,7 @@ const DesktopAppDownloadTab: React.FC = () => {
             </Tooltip>
           ))}
         </BAIFlex>
-      </MetadataListItem>
+      </BAIMetadataListItem>
     </BAIMetadataList>
   );
 };
@@ -151,7 +151,7 @@ const CLIDownloadTab: React.FC = () => {
           <BAIFlex direction="column" align="stretch" gap="sm">
             <Text weight="semibold">{t('summary.CLIDownloadExecutable')}</Text>
             <BAIMetadataList columns="single">
-              <MetadataListItem label={t('summary.OS')}>
+              <BAIMetadataListItem label={t('summary.OS')}>
                 <BAISelect
                   showSearch={false}
                   aria-label={t('summary.OS')}
@@ -161,8 +161,8 @@ const CLIDownloadTab: React.FC = () => {
                   }
                   options={map(OS, (os) => ({ value: os, label: os }))}
                 />
-              </MetadataListItem>
-              <MetadataListItem label={t('webui.menu.Architecture')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('webui.menu.Architecture')}>
                 <BAIFlex gap={'xs'} justify="between">
                   {map(architectures, (arch: 'x86_64' | 'aarch64') => (
                     <Tooltip
@@ -186,7 +186,7 @@ const CLIDownloadTab: React.FC = () => {
                     </Tooltip>
                   ))}
                 </BAIFlex>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
             {selectedOS === 'MacOS' ? (
               <Banner

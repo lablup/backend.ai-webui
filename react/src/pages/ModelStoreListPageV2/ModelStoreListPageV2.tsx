@@ -14,7 +14,6 @@ import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
 import WebMCPModelCardListTools from './components/WebMCPModelCardListTools';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Card } from '@lablup/ui-common/Card';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Pagination } from '@lablup/ui-common/Pagination';
@@ -22,6 +21,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIFetchKeyButton,
   BAIFlex,
   BAIGraphQLPropertyFilter,
@@ -33,7 +33,7 @@ import {
   BAITextHighlighter,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import {
   parseAsJson,
   parseAsString,
@@ -130,7 +130,7 @@ const ModelCardV2Card: React.FC<{
     // no direct Astryx prop equivalent (no `isHoverable`) — `cursor: pointer`
     // preserves the "this is clickable" affordance; the elevation change on
     // hover is dropped (simplicity policy).
-    <Card
+    <BAICard
       onClick={onClick}
       padding={3}
       style={{
@@ -185,7 +185,7 @@ const ModelCardV2Card: React.FC<{
           )}
         </BAIFlex>
       </BAIFlex>
-    </Card>
+    </BAICard>
   );
 };
 
@@ -287,7 +287,7 @@ const ModelCardV2Grid: React.FC<{
 
   const webMCPTools = (
     <WebMCPModelCardListTools
-      modelCardsFrgmt={filterOutNullAndUndefined(_.map(items, 'node'))}
+      modelCardsFrgmt={filterOutNullAndUndefined(map(items, 'node'))}
       page={pageSize > 0 ? Math.floor(offset / pageSize) + 1 : 1}
       pageSize={pageSize}
       total={total}

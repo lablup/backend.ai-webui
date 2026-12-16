@@ -11,7 +11,7 @@ import { HoverCard } from '@lablup/ui-common/HoverCard';
 import { StatusDot } from '@lablup/ui-common/StatusDot';
 import { Text } from '@lablup/ui-common/Text';
 import { useMemoizedJSONParse, BAIFlex } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, map, maxBy, minBy, split } from 'lodash-es';
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -77,11 +77,11 @@ export function getOverallReclamation(
     .filter(([utilization]) => utilization >= 0)
     .map((resource) => getUtilizationCheckerColor(resource));
 
-  if (_.isEmpty(entries)) {
+  if (isEmpty(entries)) {
     return undefined;
   }
 
-  const pick = thresholds_check_operator === 'or' ? _.minBy : _.maxBy;
+  const pick = thresholds_check_operator === 'or' ? minBy : maxBy;
   return pick(entries, (entry) => RECLAMATION_SEVERITY[entry.color]);
 }
 
@@ -163,10 +163,10 @@ const SessionReclamationStatusPopover: React.FC<
               ? t('session.ReclamationStatusConditionAnyDesc')
               : t('session.ReclamationStatusConditionAllDesc')}
           </Text>
-          {_.map(resources, (resource, key) => {
+          {map(resources, (resource, key) => {
             const deviceName = ['cpu_util', 'mem'].includes(key)
-              ? _.split(key, '_')[0]
-              : _.split(key, '_').slice(0, -1).join('-') + '.device';
+              ? split(key, '_')[0]
+              : split(key, '_').slice(0, -1).join('-') + '.device';
             const [util, threshold] = resource;
             const resourceStatus =
               util >= 0 ? getUtilizationCheckerColor(resource) : undefined;

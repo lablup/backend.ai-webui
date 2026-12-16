@@ -34,11 +34,12 @@ import SessionSchedulingHistoryModal from './SessionSchedulingHistoryModal';
 import SessionUsageMonitor from './SessionUsageMonitor';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
+  BAIMetadataListItem,
+  BAITabList,
   BAICard,
   BAIFlex,
   BAIIconWithTooltip,
@@ -58,7 +59,17 @@ import {
   useToggle,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  isEmpty,
+  keys,
+  mapValues,
+  min,
+  omit,
+  omitBy,
+  toNumber,
+  union,
+  values,
+} from 'lodash-es';
 import { History, Info, CircleHelp, TriangleAlert } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +96,7 @@ const buildResourceWithUnifiedSlot = (
   const slots = JSON.parse(requestedSlots || '{}');
   const unifiedSlotName = getUnifiedSlotNameFromTag(tag);
   return unifiedSlotName
-    ? { ..._.omit(slots, unifiedSlotName), acceleratorType: unifiedSlotName }
+    ? { ...omit(slots, unifiedSlotName), acceleratorType: unifiedSlotName }
     : slots;
 };
 
@@ -93,8 +104,8 @@ const buildResourceWithUnifiedSlot = (
 // slots so that requested vs. allocated slots compare equal when they only
 // differ by absent/zero entries.
 const parseSlotsToNumbers = (slots?: string | null) =>
-  _.omitBy(
-    _.mapValues(JSON.parse(slots || '{}'), (value) => _.toNumber(value)),
+  omitBy(
+    mapValues(JSON.parse(slots || '{}'), (value) => toNumber(value)),
     (value) => value === 0,
   );
 
@@ -263,8 +274,8 @@ const SessionDetailContent: React.FC<{
     (internalLoadedSession as SessionDetailContentFragment$key) || sessionFrgmt,
   );
 
-  const imminentExpirationTime = _.min(
-    _.values(
+  const imminentExpirationTime = min(
+    values(
       useMemoizedJSONParse<IdleChecks>(session?.idle_checks, {
         fallbackValue: {},
       }),
@@ -289,7 +300,7 @@ const SessionDetailContent: React.FC<{
     session?.occupied_slots,
     session?.tag,
   );
-  const hasOccupiedSlots = !_.isEmpty(
+  const hasOccupiedSlots = !isEmpty(
     parseSlotsToNumbers(session?.occupied_slots),
   );
   // The unified-memory accelerator slot is auto-allocated and rendered as a
@@ -297,11 +308,11 @@ const SessionDetailContent: React.FC<{
   // `buildResourceWithUnifiedSlot`), so exclude it from the comparison to match
   // what is actually displayed.
   const unifiedSlotName = getUnifiedSlotNameFromTag(session?.tag) ?? '';
-  const requestedSlotNumbers = _.omit(
+  const requestedSlotNumbers = omit(
     parseSlotsToNumbers(session?.requested_slots),
     unifiedSlotName,
   ) as Record<string, number>;
-  const occupiedSlotNumbers = _.omit(
+  const occupiedSlotNumbers = omit(
     parseSlotsToNumbers(session?.occupied_slots),
     unifiedSlotName,
   ) as Record<string, number>;
@@ -326,7 +337,7 @@ const SessionDetailContent: React.FC<{
   // rendering (which fires on any difference) is computed inside
   // `ResourceNumbersOfSession` itself.
   const slotTypesAllocatedLessThanRequested = hasOccupiedSlots
-    ? _.union(_.keys(requestedSlotNumbers), _.keys(occupiedSlotNumbers)).filter(
+    ? union(keys(requestedSlotNumbers), keys(occupiedSlotNumbers)).filter(
         (slotType) =>
           toDisplayedNumber(slotType, occupiedSlotNumbers[slotType] ?? 0) <
           toDisplayedNumber(slotType, requestedSlotNumbers[slotType] ?? 0),
@@ -384,13 +395,13 @@ const SessionDetailContent: React.FC<{
             string and the icon affordance moves into the value cell (P2). */}
         <BAICard>
           <BAIMetadataList columns={md ? 2 : 1}>
-            <MetadataListItem label={t('session.SessionId')}>
+            <BAIMetadataListItem label={t('session.SessionId')}>
               <BAIText code copyable ellipsis={{ tooltip: true }}>
                 {session.row_id ?? ''}
               </BAIText>
-            </MetadataListItem>
+            </BAIMetadataListItem>
             {(userRole === 'admin' || userRole === 'superadmin') && (
-              <MetadataListItem label={t('credential.UserID')}>
+              <BAIMetadataListItem label={t('credential.UserID')}>
                 {session.owner?.email ? (
                   session.owner.email
                 ) : session.user_id && domainId ? (
@@ -405,12 +416,12 @@ const SessionDetailContent: React.FC<{
                 ) : (
                   '-'
                 )}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             )}
-            <MetadataListItem label={t('general.AccessKey')}>
+            <BAIMetadataListItem label={t('general.AccessKey')}>
               <SessionAccessKey sessionFrgmt={session} copyable />
-            </MetadataListItem>
-            <MetadataListItem label={t('session.Status')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.Status')}>
               <BAIFlex gap="xs">
                 <SessionStatusBadge sessionFrgmt={session} />
                 {/* `.bai-action-accent` restores the legacy link tint on this
@@ -425,8 +436,8 @@ const SessionDetailContent: React.FC<{
                   onClick={() => toggleOpenSessionSchedulingHistoryModal()}
                 />
               </BAIFlex>
-            </MetadataListItem>
-            <MetadataListItem label={t('session.SessionType')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.SessionType')}>
               {/* The `<dd>` is `display: block`, so bare siblings align on the text
                   baseline (centres 4px apart); `BAIFlex` centres them (QA-FINDINGS Q-36). */}
               <BAIFlex gap="xs">
@@ -445,8 +456,8 @@ const SessionDetailContent: React.FC<{
                   />
                 )}
               </BAIFlex>
-            </MetadataListItem>
-            <MetadataListItem label={t('session.launcher.Environments')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.launcher.Environments')}>
               {session.kernel_nodes?.edges[0]?.node?.image ? (
                 <BAIImageNodeSimpleTag
                   imageFrgmt={
@@ -460,13 +471,15 @@ const SessionDetailContent: React.FC<{
                   <UNSAFELazySessionImageTag sessionId={session.row_id} />
                 </Suspense>
               ) : null}
-            </MetadataListItem>
-            <MetadataListItem label={t('session.launcher.MountedFolders')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.launcher.MountedFolders')}>
               <BAIFlex gap="xs" wrap="wrap">
                 <MountedVFolderLinks sessionFrgmt={session} />
               </BAIFlex>
-            </MetadataListItem>
-            <MetadataListItem label={t('session.launcher.ResourceAllocation')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('session.launcher.ResourceAllocation')}
+            >
               <BAIFlex gap={'sm'} wrap="wrap" align="center">
                 {hasResourceAllocationDifference && (
                   <BAIIconWithTooltip
@@ -492,20 +505,20 @@ const SessionDetailContent: React.FC<{
                   showDividers
                 />
               </BAIFlex>
-            </MetadataListItem>
-            <MetadataListItem label={t('session.Agent')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.Agent')}>
               <BAISessionAgentIds sessionFrgmt={session} />
-            </MetadataListItem>
-            <MetadataListItem label={t('session.Reservation')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.Reservation')}>
               <BAIFlex gap={'xs'} wrap={'wrap'}>
                 <SessionReservation sessionFrgmt={session} />
               </BAIFlex>
-            </MetadataListItem>
-            <MetadataListItem label={t('session.ClusterMode')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('session.ClusterMode')}>
               <BAISessionClusterMode sessionFrgmt={session} showSize />
-            </MetadataListItem>
+            </BAIMetadataListItem>
             {session.status === 'RUNNING' && imminentExpirationTime ? (
-              <MetadataListItem label={t('session.ReclamationStatus')}>
+              <BAIMetadataListItem label={t('session.ReclamationStatus')}>
                 <BAIFlex gap="xxs" align="start">
                   <Suspense
                     fallback={<BAISkeleton variant="input" size="small" />}
@@ -537,16 +550,16 @@ const SessionDetailContent: React.FC<{
                     onClick={() => setOpenIdleCheckDescriptionModal(true)}
                   />
                 </BAIFlex>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             ) : null}
-            <MetadataListItem label={t('session.ResourceUsage')}>
+            <BAIMetadataListItem label={t('session.ResourceUsage')}>
               <SessionUsageMonitor
                 sessionFrgmt={session}
                 displayTarget={usageMonitorDisplayTarget}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
             {(session.dependees?.count ?? 0) > 0 && (
-              <MetadataListItem label={t('session.DependsOn')}>
+              <BAIMetadataListItem label={t('session.DependsOn')}>
                 <BAIFlex gap="xs" wrap="wrap">
                   {session.dependees?.edges
                     ?.map((edge) => edge?.node)
@@ -570,10 +583,10 @@ const SessionDetailContent: React.FC<{
                       );
                     })}
                 </BAIFlex>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             )}
             {(session.dependents?.count ?? 0) > 0 && (
-              <MetadataListItem label={t('session.DependedByOthers')}>
+              <BAIMetadataListItem label={t('session.DependedByOthers')}>
                 <BAIFlex gap="xs" wrap="wrap">
                   {session.dependents?.edges
                     ?.map((edge) => edge?.node)
@@ -597,7 +610,7 @@ const SessionDetailContent: React.FC<{
                       );
                     })}
                 </BAIFlex>
-              </MetadataListItem>
+              </BAIMetadataListItem>
             )}
           </BAIMetadataList>
         </BAICard>
@@ -605,7 +618,7 @@ const SessionDetailContent: React.FC<{
       {/* antd `Tabs` -> Astryx `TabList` + `Tab` (navigation only — the
           panels are rendered below; MAPPING.md §4). */}
       <BAIFlex direction="column" align="stretch" gap="sm">
-        <TabList
+        <BAITabList
           hasDivider
           value={activeTabKey}
           onChange={(key) => {
@@ -631,7 +644,7 @@ const SessionDetailContent: React.FC<{
           {session.row_id ? (
             <Tab value="auditLog" label={t('auditLog.AuditLog')} />
           ) : null}
-        </TabList>
+        </BAITabList>
         {activeTabKey === 'kernels' && (
           <Suspense fallback={<BAISkeleton />}>
             <ConnectedKernelList

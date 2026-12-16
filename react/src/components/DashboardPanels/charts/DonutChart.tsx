@@ -16,7 +16,7 @@ import {
 import { borderVars, colorVars } from '@lablup/ui-common/theme/tokens.stylex';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import _ from 'lodash';
+import { chunk, clamp, isNil, isString, sumBy } from 'lodash-es';
 import { Circle } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
@@ -188,7 +188,7 @@ export const donutTotal = (
     ? total
     : rows.some((row) => row.isUnknown)
       ? '-'
-      : _.sumBy(rows, 'value');
+      : sumBy(rows, 'value');
 
 /**
  * A donut of manager-counted values with a compact name / value / share
@@ -263,9 +263,9 @@ const DonutChart: React.FC<DonutChartProps> = ({
         )
       : Math.min(box.width, box.height - legendBoxHeight - LEGEND_GAP)) -
     2 * RING_HALO;
-  const ring = _.clamp(ringRoom, RING_MIN, RING_MAX);
+  const ring = clamp(ringRoom, RING_MIN, RING_MAX);
   // Every donut card drops the ring by the same rule: too small, or its hole cannot hold the total.
-  const centreText = isPie || _.isNil(centre) ? '' : centre.toLocaleString();
+  const centreText = isPie || isNil(centre) ? '' : centre.toLocaleString();
   const hasRing =
     box.width > 0 &&
     ringRoom >= RING_MIN &&
@@ -374,7 +374,7 @@ const DonutChart: React.FC<DonutChartProps> = ({
                 color="secondary"
                 hasTabularNumbers
               >
-                {_.isString(centre) ? centre : 0}
+                {isString(centre) ? centre : 0}
               </Text>
             </HStack>
           )}
@@ -394,7 +394,7 @@ const DonutChart: React.FC<DonutChartProps> = ({
             : layout.legendOneColumn,
         ]}
       >
-        {_.chunk(
+        {chunk(
           legendRows,
           Math.max(1, Math.ceil(legendRows.length / density.columns)),
         ).map((columnRows, columnIndex) => (

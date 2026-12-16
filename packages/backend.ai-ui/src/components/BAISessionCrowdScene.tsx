@@ -25,7 +25,7 @@ import {
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import classNames from 'classnames';
-import _ from 'lodash';
+import { groupBy, range as lodashRange, sortBy } from 'lodash-es';
 import React from 'react';
 
 export {
@@ -86,7 +86,7 @@ const Fx: React.FC<{ kind: 'smoke' | 'idle'; at: Point; s: number }> = ({
   const frames = kind === 'smoke' ? 3 : 2;
   return (
     <>
-      {_.range(frames).map((i) => (
+      {lodashRange(frames).map((i) => (
         <Sprite
           key={i}
           frame={`fx-${kind}-${i}`}
@@ -281,7 +281,7 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
     activeFinderKey,
     onActiveFinderChange,
   });
-  const figuresByZone = _.groupBy(figures, (f) => f.zoneKey);
+  const figuresByZone = groupBy(figures, (f) => f.zoneKey);
 
   const renderSlot = (figure: BAICrowdFigure, art: React.ReactNode) => {
     const isFound = matches?.has(figure.key) ?? false;
@@ -348,7 +348,7 @@ const BAISessionCrowdScene: React.FC<BAISessionCrowdSceneProps> = ({
               f.mood === 'leaving',
           );
           const lounge = zoneFigures.filter((f) => f.mood === 'idle');
-          const queue = _.sortBy(
+          const queue = sortBy(
             zoneFigures.filter((f) => f.mood === 'waiting'),
             (f) => f.queuePosition ?? Number.MAX_SAFE_INTEGER,
           );

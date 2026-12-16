@@ -20,7 +20,6 @@ import { useSetBAINotification } from '../../hooks/useBAINotification';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import ScanArtifactModelsFromHuggingFaceModal from './components/ScanArtifactModelsFromHuggingFaceModal';
 import { Button } from '@lablup/ui-common/Button';
-import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -50,7 +49,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { isEmpty, isNumber, map, merge } from 'lodash-es';
 import { BanIcon, Brain, UndoIcon } from 'lucide-react';
 import {
   parseAsJson,
@@ -145,7 +144,7 @@ const ReservoirPage: React.FC = () => {
           queryParams.order,
           artifactOrderFieldMap,
         ) ?? DEFAULT_ARTIFACT_ORDER,
-      filter: _.merge(
+      filter: merge(
         {},
         JSON.parse(jsonStringFilter || '{}'),
         getStatusFilter(queryParams.mode),
@@ -278,7 +277,7 @@ const ReservoirPage: React.FC = () => {
             justified them (`handleStatisticCardClick`) is commented out, so
             the affordance was promising an interaction the card does not
             have. */}
-        <Card style={{ minWidth: 0 }}>
+        <BAICard padding={3} style={{ minWidth: 0 }}>
           <Stat
             label="MODEL"
             value={
@@ -288,7 +287,7 @@ const ReservoirPage: React.FC = () => {
               </HStack>
             }
           />
-        </Card>
+        </BAICard>
       </Grid>
       <BAICard
         activeTabKey={'artifacts'}
@@ -366,7 +365,7 @@ const ReservoirPage: React.FC = () => {
                     valueMode: 'scalar',
                     operators: ['equals', 'in'],
                     strictSelection: true,
-                    options: _.map(
+                    options: map(
                       [
                         'MODEL',
                         // TODO: Temporarily disabled until reservoir supports other types.
@@ -534,7 +533,7 @@ const ReservoirPage: React.FC = () => {
               current: tablePaginationOption.current,
               total: artifacts?.count,
               onChange: (current, pageSize) => {
-                if (_.isNumber(current) && _.isNumber(pageSize)) {
+                if (isNumber(current) && isNumber(pageSize)) {
                   setTablePaginationOption({ current, pageSize });
                 }
               },
@@ -549,7 +548,7 @@ const ReservoirPage: React.FC = () => {
       <BAIImportArtifactModal
         selectedArtifactFrgmt={selectedArtifact}
         selectedArtifactRevisionFrgmt={selectedRevision}
-        open={!!selectedArtifact && !_.isEmpty(selectedRevision)}
+        open={!!selectedArtifact && !isEmpty(selectedRevision)}
         onOk={(_e, tasks) => {
           setSelectedArtifact(null);
           setSelectedRevision([]);

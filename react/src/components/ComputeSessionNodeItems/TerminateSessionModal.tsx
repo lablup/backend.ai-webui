@@ -14,11 +14,11 @@ import { useCurrentUserRole } from '../../hooks/backendai';
 import { useSetBAINotification } from '../../hooks/useBAINotification';
 import { usePainKiller } from '../../hooks/usePainKiller';
 import { usePromiseTracker } from '../../usePromiseTracker';
-import { Card } from '@lablup/ui-common/Card';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import {
+  BAICard,
   filterOutEmpty,
   BAIFlex,
   BAIModal,
@@ -26,7 +26,7 @@ import {
   BAIText,
   BAICheckboxInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { castArray, compact, groupBy, map } from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -304,8 +304,8 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
       open={openTerminateModal}
       confirmLoading={pendingCount > 0}
       onOk={() => {
-        const targetSessions = filterOutEmpty(_.castArray(sessions));
-        const promises = _.map(targetSessions, (session) => {
+        const targetSessions = filterOutEmpty(castArray(sessions));
+        const promises = map(targetSessions, (session) => {
           return terminateSession(session)
             .catch((err) => {
               upsertNotification({
@@ -395,48 +395,52 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
           {t('button.ForceTerminate')}
         </BAICheckboxInput>
         {isForce && (
-          <Card variant="muted">
-            <Text as="p" display="block" xstyle={styles.dangerText}>
-              {t('session.ForceTerminateWarningMsg')}
-            </Text>
-            <ul {...stylex.props(styles.warningList)}>
-              <li>{t('session.ForceTerminateWarningMsg2')}</li>
-              <li>{t('session.ForceTerminateWarningMsg3')}</li>
-            </ul>
-            {userRole === 'superadmin' && (
-              <Card variant="default">
-                <BAIFlex direction="column" align="stretch" gap="xs">
-                  <Heading level={5}>{t('session.ContainerToCleanUp')}</Heading>
-                  {_.map(
-                    _.groupBy(
-                      _.compact(
-                        _.map(sessions, (s) => s?.kernel_nodes?.edges)
-                          .map((edges) => edges?.map((e) => e?.node))
-                          .flat(),
+          <BAICard type="inner" padding={3}>
+            <BAIFlex direction="column" align="stretch">
+              <Text as="p" display="block" xstyle={styles.dangerText}>
+                {t('session.ForceTerminateWarningMsg')}
+              </Text>
+              <ul {...stylex.props(styles.warningList)}>
+                <li>{t('session.ForceTerminateWarningMsg2')}</li>
+                <li>{t('session.ForceTerminateWarningMsg3')}</li>
+              </ul>
+              {userRole === 'superadmin' && (
+                <BAICard padding={3}>
+                  <BAIFlex direction="column" align="stretch" gap="xs">
+                    <Heading level={5}>
+                      {t('session.ContainerToCleanUp')}
+                    </Heading>
+                    {map(
+                      groupBy(
+                        compact(
+                          map(sessions, (s) => s?.kernel_nodes?.edges)
+                            .map((edges) => edges?.map((e) => e?.node))
+                            .flat(),
+                        ),
+                        'agent_id',
                       ),
-                      'agent_id',
-                    ),
-                    (kernels: Array<KernelType>, agentId: string) => {
-                      return (
-                        <React.Fragment key={agentId}>
-                          {agentId}
-                          <ul {...stylex.props(styles.warningList)}>
-                            {kernels.map((k) => (
-                              <li key={k.container_id}>
-                                <BAIText copyable>
-                                  {k.container_id ?? ''}
-                                </BAIText>
-                              </li>
-                            ))}
-                          </ul>
-                        </React.Fragment>
-                      );
-                    },
-                  )}
-                </BAIFlex>
-              </Card>
-            )}
-          </Card>
+                      (kernels: Array<KernelType>, agentId: string) => {
+                        return (
+                          <React.Fragment key={agentId}>
+                            {agentId}
+                            <ul {...stylex.props(styles.warningList)}>
+                              {kernels.map((k) => (
+                                <li key={k.container_id}>
+                                  <BAIText copyable>
+                                    {k.container_id ?? ''}
+                                  </BAIText>
+                                </li>
+                              ))}
+                            </ul>
+                          </React.Fragment>
+                        );
+                      },
+                    )}
+                  </BAIFlex>
+                </BAICard>
+              )}
+            </BAIFlex>
+          </BAICard>
         )}
       </BAIFlex>
     </BAIModal>

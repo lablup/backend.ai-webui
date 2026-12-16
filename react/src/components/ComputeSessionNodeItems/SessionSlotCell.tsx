@@ -22,7 +22,7 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
 import { BAIBadge, BAIBadgeProps, BAIFlex } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { every, isNaN, map, omit, omitBy, toNumber } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -132,15 +132,15 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
         </Text>
       );
     }
-    const occupiedAccelerators = _.omit(occupiedSlots, ['cpu', 'mem']);
+    const occupiedAccelerators = omit(occupiedSlots, ['cpu', 'mem']);
 
-    const filteredAccelerators = _.omitBy(
+    const filteredAccelerators = omitBy(
       occupiedAccelerators,
-      (value) => _.toNumber(value) <= 0 || _.isNaN(_.toNumber(value)),
+      (value) => toNumber(value) <= 0 || isNaN(toNumber(value)),
     );
-    return _.every(filteredAccelerators, (value) => parseFloat(value) === 0)
+    return every(filteredAccelerators, (value) => parseFloat(value) === 0)
       ? '-'
-      : _.map(filteredAccelerators, (value, key) => {
+      : map(filteredAccelerators, (value, key) => {
           const statKey = key.split('.')[0];
           const memStat = liveStat[statKey + '_mem'];
 

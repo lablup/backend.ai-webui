@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form, type FormItemProps } from '../form-engine';
-import * as _ from 'lodash-es';
+import { some } from 'lodash-es';
 import React from 'react';
 
 interface FormItemControlProps extends FormItemProps {
@@ -18,7 +18,7 @@ const FormItemControl: React.FC<FormItemControlProps> = (props) => {
     // Only set the label and required props for the UI to display
     <Form.Item
       label={props.label}
-      required={props.required || _.some(props.rules, 'required')}
+      required={props.required || some(props.rules, 'required')}
     >
       {props.render?.({
         value: form.getFieldValue(props.name),

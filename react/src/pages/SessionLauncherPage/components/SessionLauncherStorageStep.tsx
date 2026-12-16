@@ -18,7 +18,7 @@ import {
   useSuspendedAutoMountedVFolders,
   useVFolderMountConfigFormRule,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { some } from 'lodash-es';
 import React, { useRef, useState } from 'react';
 
 const SessionLauncherStorageStep: React.FC<{
@@ -76,7 +76,7 @@ const SessionLauncherStorageStep: React.FC<{
           if (autoMountResponse) return;
           const vfolderId = response.entityId;
           const mounts = form.getFieldValue('vfolderMounts') ?? [];
-          if (_.some(mounts, (mount) => mount.vfolderId === vfolderId)) return;
+          if (some(mounts, (mount) => mount.vfolderId === vfolderId)) return;
           form.setFieldValue('vfolderMounts', [
             ...mounts,
             {

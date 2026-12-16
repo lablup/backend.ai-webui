@@ -1,6 +1,6 @@
 import type { UserResourceGroupAlertQuery } from '../../../../__generated__/UserResourceGroupAlertQuery.graphql';
 import { Banner } from '@lablup/ui-common/Banner';
-import * as _ from 'lodash-es';
+import { includes, isUndefined } from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -43,7 +43,7 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
     `,
     { projectId, domainName },
     {
-      fetchPolicy: _.isUndefined(isModalOpen)
+      fetchPolicy: isUndefined(isModalOpen)
         ? 'network-only'
         : isModalOpen
           ? 'network-only'
@@ -56,8 +56,8 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
 
   if (
     !resourceGroupName ||
-    _.includes(domainScalingGroups, resourceGroupName) ||
-    _.includes(projectScalingGroups, resourceGroupName)
+    includes(domainScalingGroups, resourceGroupName) ||
+    includes(projectScalingGroups, resourceGroupName)
   ) {
     return null;
   }

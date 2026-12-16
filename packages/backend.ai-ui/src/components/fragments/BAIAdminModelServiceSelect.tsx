@@ -29,7 +29,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { castArray, compact, find, map } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -91,7 +91,7 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
   const deferredFetchKey = useDeferredValue(fetchKey);
 
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
+  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
 
   const { adminDeployments: selectedDeployments } =
     useLazyLoadQuery<BAIAdminModelServiceSelectValueQuery>(
@@ -179,16 +179,16 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
+  const options = compact(
+    map(paginationData, (item) => {
       const key = item?.entityId;
       return key ? { value: key, label: item?.metadata?.name ?? key } : null;
     }),
   );
 
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const selected = _.find(
+    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
+      const selected = find(
         selectedDeployments?.edges,
         (edge) => edge?.node?.entityId === key,
       )?.node;
@@ -218,7 +218,7 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

@@ -10,7 +10,16 @@ import SimpleProgressWithLabel from './SimpleProgressWithLabel';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
 import { filterOutEmpty, BAIFlex } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  find,
+  includes,
+  keysIn,
+  map,
+  omit,
+  split,
+  startsWith,
+  toString,
+} from 'lodash-es';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -45,7 +54,7 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
   const occupiedSlots: {
     [key in ResourceSlotName]?: string;
   } = JSON.parse(sessionNode.occupied_slots || '{}');
-  const resourceSlotNames = _.keysIn(occupiedSlots);
+  const resourceSlotNames = keysIn(occupiedSlots);
 
   // to display util first, mem second
   const sortedLiveStat = useMemo(
@@ -107,13 +116,13 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
         title={mergedResourceSlots?.['mem']?.human_readable_name}
         percent={
           displayTarget === 'current'
-            ? _.toString(
+            ? toString(
                 ((convertToBinaryUnit(sortedLiveStat?.mem?.current, 'g')
                   ?.number ?? 0) /
                   (convertToBinaryUnit(occupiedSlots?.mem, 'g')?.number || 1)) *
                   100,
               )
-            : _.toString(
+            : toString(
                 ((convertToBinaryUnit(
                   sortedLiveStat?.mem?.[displayTargetName],
                   'g',
@@ -138,13 +147,13 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
         }
       />
     ),
-    ..._.map(
-      _.omit(sortedLiveStat, 'cpu_util', 'cpu_used', 'mem'),
+    ...map(
+      omit(sortedLiveStat, 'cpu_util', 'cpu_used', 'mem'),
       (value, key) => {
-        const deviceName = _.split(key, '_').slice(0, -1).join('-');
-        let deviceKey = _.find(
+        const deviceName = split(key, '_').slice(0, -1).join('-');
+        let deviceKey = find(
           resourceSlotNames,
-          (name) => _.startsWith(name, deviceName + '.') || name === deviceName,
+          (name) => startsWith(name, deviceName + '.') || name === deviceName,
         );
 
         if (size === 'small' && !key?.endsWith('mem')) {
@@ -158,17 +167,17 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
               <>
                 {mergedResourceSlots?.[deviceKey]?.human_readable_name}
                 <Text color="secondary">
-                  {_.includes(key, 'util') && ' (util)'}
-                  {_.includes(key, 'mem') && ' (mem)'}
+                  {includes(key, 'util') && ' (util)'}
+                  {includes(key, 'mem') && ' (mem)'}
                 </Text>
               </>
             }
             percent={
               displayTarget === 'current'
                 ? value?.pct || '0'
-                : _.includes(key, 'util')
+                : includes(key, 'util')
                   ? value?.[displayTargetName]
-                  : _.toString(
+                  : toString(
                       ((convertToBinaryUnit(value?.[displayTargetName], 'g')
                         ?.number ?? 0) /
                         (convertToBinaryUnit(value?.capacity, 'g')?.number ||
@@ -177,7 +186,7 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
                     )
             }
             description={
-              _.includes(key, 'mem')
+              includes(key, 'mem')
                 ? displayMemoryUsage(
                     value?.[displayTargetName],
                     value?.capacity,
@@ -187,7 +196,7 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
             tooltipTitle={
               <BAIFlex direction="column" align="stretch">
                 {mergedResourceSlots?.[deviceKey]?.human_readable_name}
-                {_.includes(key, 'mem') && (
+                {includes(key, 'mem') && (
                   <>
                     (mem)
                     <br />

@@ -30,7 +30,7 @@ import {
   useBAILogger,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, groupBy, map, orderBy } from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -139,7 +139,7 @@ const AutoScalingRuleEditorModalContent: React.FC<{
     );
 
   const presetNodes = React.useMemo(
-    () => _.compact(_.map(prometheusQueryPresets?.edges, (edge) => edge?.node)),
+    () => compact(map(prometheusQueryPresets?.edges, (edge) => edge?.node)),
     [prometheusQueryPresets],
   );
 
@@ -176,7 +176,7 @@ const AutoScalingRuleEditorModalContent: React.FC<{
   // Group presets by category name for optgroup display.
   // Presets without a category are shown in a flat list at the end.
   const presetOptions: BAISelectOption[] = React.useMemo(() => {
-    const sorted = _.orderBy(presetNodes, ['rank'], ['asc']);
+    const sorted = orderBy(presetNodes, ['rank'], ['asc']);
     const withCategory = sorted.filter((p) => p.category?.name);
     const withoutCategory = sorted.filter((p) => !p.category?.name);
 
@@ -185,7 +185,7 @@ const AutoScalingRuleEditorModalContent: React.FC<{
       value: preset.entityId,
     });
 
-    const grouped = _.groupBy(withCategory, (p) => p.category!.name);
+    const grouped = groupBy(withCategory, (p) => p.category!.name);
     const groupOptions = Object.entries(grouped).map(([catName, presets]) => ({
       label: catName,
       options: presets.map(toOption),
@@ -812,7 +812,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
             },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                const errorMsgList = _.map(errors, (error) => error.message);
+                const errorMsgList = map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }
@@ -849,7 +849,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
             },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                const errorMsgList = _.map(errors, (error) => error.message);
+                const errorMsgList = map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }

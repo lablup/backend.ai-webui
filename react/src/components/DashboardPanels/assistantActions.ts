@@ -23,7 +23,7 @@ import type {
   PanelPage,
   PersistedPanelV2,
 } from './types';
-import * as _ from 'lodash-es';
+import { clamp, isPlainObject, omit, orderBy } from 'lodash-es';
 
 /** The widest the board grid gets (BAIBoard's largest breakpoint); it narrows with the screen. */
 export const BOARD_COLUMNS = 12;
@@ -113,7 +113,7 @@ const resolveCardId = (
   if (cards.some((card) => card.id === id)) return id;
   const key = normalize(id);
   if (!key) return undefined;
-  const [best, second] = _.orderBy(
+  const [best, second] = orderBy(
     cards.map((card) => ({
       id: card.id,
       score: Math.max(
@@ -138,12 +138,12 @@ export const sanitizeAssistantActions = (
 ): Array<DashboardAssistantAction> => {
   const list = Array.isArray(value)
     ? value
-    : _.isPlainObject(value) &&
+    : isPlainObject(value) &&
         Array.isArray((value as { actions?: unknown }).actions)
       ? (value as { actions: Array<unknown> }).actions
       : [];
   return list.flatMap((raw): Array<DashboardAssistantAction> => {
-    if (!_.isPlainObject(raw)) return [];
+    if (!isPlainObject(raw)) return [];
     const { type, columnSpan, rowSpan, range, ...rest } = raw as Record<
       string,
       unknown
@@ -259,7 +259,7 @@ const moveTo = (
   const panel = board.panels.find((item) => item.id === id);
   if (!panel) return board;
   // A column offset was set for the old neighbours, so it does not follow the card.
-  const moved = _.omit(panel, 'columnOffset');
+  const moved = omit(panel, 'columnOffset');
   const rest = board.panels.filter((item) => item.id !== id);
   return {
     ...board,
@@ -342,11 +342,11 @@ export const applyAssistantActions = (
           columnSpan:
             action.columnSpan === undefined
               ? panel.columnSpan
-              : _.clamp(action.columnSpan, minSize.columnSpan, BOARD_COLUMNS),
+              : clamp(action.columnSpan, minSize.columnSpan, BOARD_COLUMNS),
           rowSpan:
             action.rowSpan === undefined
               ? panel.rowSpan
-              : _.clamp(action.rowSpan, minSize.rowSpan, MAX_ROW_SPAN),
+              : clamp(action.rowSpan, minSize.rowSpan, MAX_ROW_SPAN),
         });
       }
       case 'setRange':

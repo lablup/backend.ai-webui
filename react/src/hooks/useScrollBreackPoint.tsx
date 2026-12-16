@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import * as _ from 'lodash-es';
+import { isUndefined } from 'lodash-es';
 import { useState, useEffect } from 'react';
 
 export const useScrollBreakPoint = (
@@ -22,14 +22,14 @@ export const useScrollBreakPoint = (
     const handleScroll = (e: Event) => {
       const target = e.target as HTMLDivElement;
       if (xBreakPoint !== undefined) {
-        const currentScrollX = _.isUndefined(target.scrollLeft)
+        const currentScrollX = isUndefined(target.scrollLeft)
           ? window.scrollX
           : target.scrollLeft;
         setX(currentScrollX > xBreakPoint);
       }
 
       if (yBreakPoint !== undefined) {
-        const currentScrollY = _.isUndefined(target.scrollTop)
+        const currentScrollY = isUndefined(target.scrollTop)
           ? window.scrollY
           : target.scrollTop;
         setY(currentScrollY > yBreakPoint);

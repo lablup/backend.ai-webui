@@ -20,7 +20,17 @@ import {
   toLocalId,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import {
+  chunk,
+  forEach,
+  fromPairs,
+  get,
+  includes,
+  isEmpty,
+  map,
+  toString,
+  upperCase,
+} from 'lodash-es';
 import React, { useRef, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -83,17 +93,17 @@ const ManageImageResourceLimitModal: React.FC<
     }
     const fieldsValue = await formRef.current?.getFieldsValue();
     // `{ <slot>: { min, max } }`, dropping empty bounds as `modify_image` did.
-    const resourceLimits = _.fromPairs(
+    const resourceLimits = fromPairs(
       Object.entries(fieldsValue)
         .map(([key, value]: [string, any]) => ({
           key,
-          min: _.toString(value),
+          min: toString(value),
           max: image.resource_limits?.find((item) => item?.key === key)?.max,
         }))
-        .filter((item) => !_.isEmpty(item.min))
+        .filter((item) => !isEmpty(item.min))
         .map(({ key, min, max }) => [
           key,
-          _.isEmpty(max) ? { min } : { min, max },
+          isEmpty(max) ? { min } : { min, max },
         ]),
     );
 
@@ -107,7 +117,7 @@ const ManageImageResourceLimitModal: React.FC<
       },
       onCompleted: (_res, errors) => {
         if (errors?.length) {
-          _.forEach(errors, (error) => message.error(error.message));
+          forEach(errors, (error) => message.error(error.message));
         } else {
           message.success(t('environment.DescImageResourceModified'));
           onRequestClose(true);
@@ -146,21 +156,18 @@ const ManageImageResourceLimitModal: React.FC<
         <Form
           ref={formRef}
           layout="vertical"
-          initialValues={_.fromPairs(
-            _.map(image?.resource_limits ?? [], (item) => [
-              item?.key,
-              item?.min,
-            ]),
+          initialValues={fromPairs(
+            map(image?.resource_limits ?? [], (item) => [item?.key, item?.min]),
           )}
         >
           {/* ADR 0020 R2: a fixed two-column split. */}
           <Grid columns={2} columnGap={6} rowGap={4} align="start">
-            {_.map(
-              _.chunk(image?.resource_limits ?? [], 2),
+            {map(
+              chunk(image?.resource_limits ?? [], 2),
               (resourceLimitChunk, index) => (
                 <Fragment key={index}>
-                  {_.map(resourceLimitChunk, (resourceLimit) => {
-                    const key = _.get(resourceLimit, 'key', '');
+                  {map(resourceLimitChunk, (resourceLimit) => {
+                    const key = get(resourceLimit, 'key', '');
 
                     if (!key) {
                       return null;
@@ -170,8 +177,8 @@ const ManageImageResourceLimitModal: React.FC<
                       <BAIFormItem
                         key={key}
                         label={
-                          _.get(mergedResourceSlots, key)?.description ||
-                          _.upperCase(key)
+                          get(mergedResourceSlots, key)?.description ||
+                          upperCase(key)
                         }
                         name={key}
                         rules={[
@@ -218,15 +225,15 @@ const ManageImageResourceLimitModal: React.FC<
                           <BAINumberInput
                             width="100%"
                             aria-label={
-                              _.get(mergedResourceSlots, key)?.description ||
-                              _.upperCase(key)
+                              get(mergedResourceSlots, key)?.description ||
+                              upperCase(key)
                             }
                             min={
                               key === 'cpu'
                                 ? DEFAULT_MIN_CPU
                                 : DEFAULT_MIN_OTHER
                             }
-                            step={_.includes(key, '.shares') ? 0.1 : 1}
+                            step={includes(key, '.shares') ? 0.1 : 1}
                             units={
                               mergedResourceSlots?.[key]?.display_unit || ''
                             }

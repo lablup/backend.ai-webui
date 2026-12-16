@@ -27,7 +27,7 @@ import {
   isValidUUID,
   useBAILogger,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact, map, uniq } from 'lodash-es';
 import { Trash2, Settings, PlusIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -128,15 +128,13 @@ const AdminRuntimeVariantPreset = ({
     );
 
   const presetHostNodes = filterOutNullAndUndefined(
-    _.map(runtimeVariantPresets?.edges, 'node'),
+    map(runtimeVariantPresets?.edges, 'node'),
   );
   // Sourced from the currently loaded page only (no dedicated distinct-values
   // query exists on the backend) — still useful since categories tend to
   // repeat across presets of the same runtime variant, which is usually what
   // the admin is looking at while creating/editing.
-  const existingCategories = _.uniq(
-    _.compact(_.map(presetHostNodes, 'category')),
-  );
+  const existingCategories = uniq(compact(map(presetHostNodes, 'category')));
 
   const [commitDeletePreset] =
     useMutation<AdminRuntimeVariantPresetDeleteMutation>(graphql`

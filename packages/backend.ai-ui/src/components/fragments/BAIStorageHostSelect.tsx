@@ -40,7 +40,7 @@ import BAIComplexSelect, {
   type BAILabeledValue,
 } from '../BAIComplexSelect';
 import { mergeFilterValues } from '../BAIPropertyFilter';
-import * as _ from 'lodash-es';
+import { castArray, compact, find, map } from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -103,7 +103,7 @@ const BAIStorageHostSelect: React.FC<BAIStorageHostSelectProps> = ({
 
   // Defer query refetch to prevent flickering during user selection
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
+  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
 
   // ValueQuery: fetch selected storage hosts by id filter
   const { storage_volume_list: selectedStorageVolumeList } =
@@ -130,7 +130,7 @@ const BAIStorageHostSelect: React.FC<BAIStorageHostSelectProps> = ({
       {
         filter: selectedKeys.length
           ? mergeFilterValues(
-              _.map(selectedKeys, (value) => `id == "${value}"`),
+              map(selectedKeys, (value) => `id == "${value}"`),
               '|',
             )
           : undefined,
@@ -204,8 +204,8 @@ const BAIStorageHostSelect: React.FC<BAIStorageHostSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) =>
+  const options = compact(
+    map(paginationData, (item) =>
       item?.id
         ? {
             value: item.id,
@@ -217,11 +217,8 @@ const BAIStorageHostSelect: React.FC<BAIStorageHostSelectProps> = ({
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const item = _.find(
-        selectedStorageVolumeList?.items,
-        (i) => i?.id === key,
-      );
+    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
+      const item = find(selectedStorageVolumeList?.items, (i) => i?.id === key);
       // Echoing the key as its own label is the antd fallback, made explicit.
       return { label: item?.id ?? key, value: key };
     });
@@ -249,7 +246,7 @@ const BAIStorageHostSelect: React.FC<BAIStorageHostSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
+        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

@@ -19,7 +19,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
 } from '../BAIComplexSelect';
-import * as _ from 'lodash-es';
+import { castArray, compact, map } from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { graphql } from 'react-relay';
 
@@ -128,18 +128,18 @@ const BAIScopedResourceGroupSelect: React.FC<
       },
       {
         getTotal: (r) => r.scopedResourceGroups?.count ?? undefined,
-        getItem: (r) => _.compact(_.map(r.scopedResourceGroups?.edges, 'node')),
+        getItem: (r) => compact(map(r.scopedResourceGroups?.edges, 'node')),
         getId: (item) => item?.id,
       },
     );
 
-  const options = _.compact(
-    _.map(paginationData, (item) =>
+  const options = compact(
+    map(paginationData, (item) =>
       item?.name ? { value: item.name, label: item.name } : null,
     ),
   );
 
-  const selectedKeys = _.compact(_.castArray(controllableValue ?? []));
+  const selectedKeys = compact(castArray(controllableValue ?? []));
   const labeled = selectedKeys.map((key) => ({ label: key, value: key }));
   const labeledValue: BAIComplexSelectValue = multiple
     ? labeled
@@ -160,7 +160,7 @@ const BAIScopedResourceGroupSelect: React.FC<
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), 'value');
+        const keys = map(compact(castArray(next ?? [])), 'value');
         setControllableValue(multiple ? keys : keys[0]);
       }}
       searchValue={searchStr}

@@ -17,7 +17,7 @@ import {
   useFetchKey,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { compact } from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -117,7 +117,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
       }
     `);
 
-  const grants = _.compact(
+  const grants = compact(
     (data.adminRolePreset?.permissionPresets?.edges ?? []).map(
       (edge) => edge?.node,
     ),

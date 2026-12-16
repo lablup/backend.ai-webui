@@ -10,11 +10,11 @@ import {
 import './BAINodeNotificationItem.css';
 import BAINotificationBackgroundProgress from './BAINotificationBackgroundProgress';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import { Card } from '@lablup/ui-common/Card';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAICard,
   BAIFlex,
   BAILink,
   BAINotificationItem,
@@ -22,7 +22,7 @@ import {
   useToggle,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
+import { isString, truncate } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -93,9 +93,9 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
         /* PILOT-DECISION: nested `List.Item` dropped — see above. */
         <BAIFlex direction="column" align="stretch" gap={'xxs'}>
           <BAIFlex direction="row" align="end" gap={'xxs'} justify="between">
-            {_.isString(notification.description) ? (
+            {isString(notification.description) ? (
               <Text type="supporting" style={{ flex: 1, minWidth: 0 }}>
-                {_.truncate(notification.description, { length: 300 })}
+                {truncate(notification.description, { length: 300 })}
               </Text>
             ) : (
               notification.description
@@ -118,7 +118,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
           </BAIFlex>
 
           {notification.extraDescription && showExtraDescription ? (
-            <Card
+            <BAICard
               padding={4}
               style={{
                 maxHeight: '300px',
@@ -127,14 +127,14 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
                 marginTop: token('--spacing-3'),
               }}
             >
-              {_.isString(notification.extraDescription) ? (
+              {isString(notification.extraDescription) ? (
                 <BAIText type="secondary" copyable>
                   {notification.extraDescription}
                 </BAIText>
               ) : (
                 notification.extraDescription
               )}
-            </Card>
+            </BAICard>
           ) : null}
 
           {notification.backgroundTask && (

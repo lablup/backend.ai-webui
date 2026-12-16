@@ -6,7 +6,7 @@ import {
   useBAISignedRequestWithPromise,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { map } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 type SupportedNodeKeys = 'sessions' | 'users' | 'projects' | 'audit-logs';
@@ -123,7 +123,7 @@ export const useCSVExport = (
         method: 'GET',
         url: `/export/reports/${nodeKey}`,
       }).then((res: ReportResponse) =>
-        _.map(res.report.fields, (field) => field.key),
+        map(res.report.fields, (field) => field.key),
       );
     },
   });

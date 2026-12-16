@@ -32,7 +32,7 @@ import {
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import { uniqBy } from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -287,7 +287,7 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
 
   // The scope types the manager reports, in its own spelling, that have a
   // scope-id picker.
-  const scopeTypeOptions = _.uniqBy(
+  const scopeTypeOptions = uniqBy(
     (rbacPermissionMatrix ?? []).filter((combination) =>
       RBAC_ELEMENT_TYPES.includes(combination.scopeType.toUpperCase()),
     ),
