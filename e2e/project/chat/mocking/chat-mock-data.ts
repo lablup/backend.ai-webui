@@ -168,6 +168,8 @@ export function chatCardQueryMockResponse(deploymentId: string) {
       // deployment, and leaves the chat input disabled (no base URL → no
       // /v1/models fetch).
       replicaState: { desiredReplicaCount: 1 },
+      // A public deployment: no access tokens, so the chat sends no key.
+      accessTokens: { edges: [] },
       metadata: { name: isB ? 'mock-endpoint-b' : 'mock-endpoint' },
     },
   };
@@ -186,6 +188,7 @@ export function chatCardQueryNullUrlMockResponse(deploymentId: string) {
       // Relay `@catch` on `deployment` to resolve to a value (here we are
       // deliberately exercising the null-URL path, not a missing deployment).
       replicaState: { desiredReplicaCount: 1 },
+      accessTokens: { edges: [] },
       metadata: { name: 'mock-endpoint-no-url' },
     },
   };
@@ -220,9 +223,8 @@ export function deploymentSelectValueQueryMockResponse(deploymentId: string) {
  * Returns an empty access-token list for DeploymentTokenSelectQuery.
  *
  * IMPORTANT: This query is NOT part of the chat "happy path" — it is only
- * triggered transiently by `CustomModelForm`/`DeploymentTokenSelect`, which
- * mount for a brief instant before the mocked `/v1/models` response resolves
- * (`_.isEmpty(models)` is true on the very first render). If this operation
+ * triggered by `CustomModelForm`/`DeploymentTokenSelect`, which mount once a
+ * `/v1/models` fetch settles with no models (e.g. a 401). If this operation
  * is left unmocked, the request falls through to the real backend, which
  * rejects the mock deployment id's fake local UUID with a "badly formed
  * hexadecimal UUID string" GraphQL field error. Because `deployment(id: X)`
