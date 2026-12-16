@@ -24,6 +24,9 @@ If there are problems in recognizing authentication cookies, users may not be ab
 to login with private browser window. If it succeeds, please clear your
 browser's cache and/or application data.
 
+If the `Unsupported Backend.AI version` dialog appears instead, see
+[Unsupported Backend.AI version](#unsupported-manager-version).
+
 <a id="offline-banner"></a>
 
 ### The WebUI says I am offline
