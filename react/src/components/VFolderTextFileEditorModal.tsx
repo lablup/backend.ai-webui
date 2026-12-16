@@ -12,7 +12,7 @@
 import { App } from '../app-shim';
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import {
-  fetchJsonSchema,
+  loadSchemaValidator,
   validateTextAgainstSchema,
   type SchemaIssue,
 } from '../helper/schemaValidator';
@@ -24,6 +24,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ValidateFunction } from 'ajv';
 import {
   BAIAlert,
   BAIFlex,
@@ -77,7 +78,7 @@ interface VFolderTextFileEditorModalProps extends Omit<
 }
 
 type SchemaMapping = {
-  schemaUrl: string;
+  loadValidator: () => Promise<{ default: ValidateFunction }>;
   type: 'yaml' | 'toml';
 };
 
@@ -92,15 +93,18 @@ interface TextFileFormValues {
 
 const definitionSchemaMap: Record<string, SchemaMapping> = {
   'model-definition.yaml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'model-definition.yml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'service-definition.toml': {
-    schemaUrl: '/resources/service-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/service-definition.schema.json?validator'),
     type: 'toml',
   },
 };
@@ -127,6 +131,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   const { afterTypingPause, validateNow, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
+  // Set by the rule: the last check could not load its validator.
+  const isSchemaUncheckedRef = useRef(false);
   const schemaMapping = fileInfo
     ? definitionSchemaMap[fileInfo.name]
     : undefined;
@@ -257,6 +263,9 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
         closable: true,
       });
       if (!isConfirmed) return;
+    }
+    if (isSchemaUncheckedRef.current) {
+      message.warning(t('general.SchemaValidationSkipped'));
     }
     saveMutation.mutate();
   };
@@ -394,16 +403,18 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                       validator: afterTypingPause(async (text) => {
                         let issues: SchemaIssue[] = [];
                         try {
-                          const schema = await fetchJsonSchema(
-                            schemaMapping.schemaUrl,
+                          const validate = await loadSchemaValidator(
+                            schemaMapping.loadValidator,
                           );
                           issues = await validateTextAgainstSchema(
                             text ?? fileContent ?? '',
                             schemaMapping.type,
-                            schema,
+                            validate,
                           );
+                          isSchemaUncheckedRef.current = false;
                         } catch (error) {
                           logger.warn('Schema validation could not run', error);
+                          isSchemaUncheckedRef.current = true;
                         }
                         if (issues.length > 0) {
                           return Promise.reject(

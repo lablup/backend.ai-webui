@@ -2174,6 +2174,7 @@
     "RemainingLoginSessionTime": "เวลาจนกระทั่งออกจากระบบอัตโนมัติ",
     "ResourceGroup": "กลุ่มทรัพยากร",
     "Role": "บทบาท",
+    "SchemaValidationSkipped": "ไม่ได้ตรวจสอบข้อความตามสคีมา",
     "SecretKey": "คีย์ลับ",
     "Session": "เซสชัน",
     "ShellScript": "เชลล์สคริปต์",

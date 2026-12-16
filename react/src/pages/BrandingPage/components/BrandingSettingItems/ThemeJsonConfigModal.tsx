@@ -12,7 +12,7 @@ import {
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
 import {
-  fetchJsonSchema,
+  loadSchemaValidator,
   validateTextAgainstSchema,
   type SchemaIssue,
 } from '../../../../helper/schemaValidator';
@@ -59,6 +59,8 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const { afterTypingPause, validateNow, setValue, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
+  // Set by the rule: the last check could not load its validator.
+  const isSchemaUncheckedRef = useRef(false);
 
   return (
     <BAIModal
@@ -91,6 +93,9 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         if (!validated) {
           message.error(t('theme.CannotApplyInvalidJsonConfig'));
           return;
+        }
+        if (isSchemaUncheckedRef.current) {
+          message.warning(t('general.SchemaValidationSkipped'));
         }
         setPreviewThemeConfig(validated);
         message.success(t('theme.JsonConfigAppliedSuccessfully'));
@@ -168,6 +173,9 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   setValue(JSON.stringify(migrated, null, 2));
                   message.info(t('theme.ConvertedV1ThemeConfig'));
                   return;
+                }
+                if (isSchemaUncheckedRef.current) {
+                  message.warning(t('general.SchemaValidationSkipped'));
                 }
                 // Export the editor value, not the stored document.
                 const blob = new Blob([JSON.stringify(parsedValue, null, 2)], {
@@ -247,20 +255,23 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   }
                   // OK converts a v1 document, so the v2 schema is not held against it.
                   if (isV1AppearanceConfig(parsed)) return;
-                  // A schema that cannot be fetched does not block a draft:
+                  // A validator that cannot load does not block a draft:
                   // `pickValidAppearanceConfig` is still the gate every draft passes.
                   let issues: SchemaIssue[] = [];
                   try {
-                    const schema = await fetchJsonSchema(
-                      '/resources/theme.schema.json',
+                    const validate = await loadSchemaValidator(
+                      () =>
+                        import('../../../../../../resources/theme.schema.json?validator'),
                     );
                     issues = await validateTextAgainstSchema(
                       text,
                       'json',
-                      schema,
+                      validate,
                     );
+                    isSchemaUncheckedRef.current = false;
                   } catch (error) {
                     logger.warn('Theme schema validation could not run', error);
+                    isSchemaUncheckedRef.current = true;
                   }
                   if (issues.length > 0) {
                     return Promise.reject(

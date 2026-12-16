@@ -2183,6 +2183,7 @@
     "RemainingLoginSessionTime": "Délai avant déconnexion automatique",
     "ResourceGroup": "Groupe de ressources",
     "Role": "Rôle",
+    "SchemaValidationSkipped": "Le texte n'a pas été vérifié par rapport à son schéma.",
     "SecretKey": "Clef secrète",
     "Session": "Session",
     "ShellScript": "Script shell",
