@@ -56,10 +56,8 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const { logger } = useBAILogger();
 
   const formRef = useRef<FormInstance<ThemeJsonFormValues>>(null);
-  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, setValue, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -145,6 +143,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
             <Button
               icon={<Import size="1em" />}
               label={t('theme.button.ImportFromJson')}
+              isDisabled={isChecking}
               onClick={() => jsonFileInputRef.current?.click()}
             />
             <Button
@@ -280,6 +279,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               label={t('theme.ThemeJsonConfiguration')}
               language="json"
               editable
+              isLocked={isChecking}
               height="100%"
               style={{ flex: 1, minHeight: 0 }}
             />

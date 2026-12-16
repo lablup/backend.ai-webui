@@ -26,6 +26,8 @@ export interface BAICodeEditorProps extends Omit<
   value?: string;
   onChange?: (value: string) => void;
   editable?: boolean;
+  /** An editable editor whose text cannot change for now, as while a submit is checked. */
+  isLocked?: boolean;
   showLineNumbers?: boolean;
   /** Wraps long lines. Line numbers are hidden: the gutter has one row per line. */
   lineWrapping?: boolean;
@@ -153,6 +155,7 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
   onChange,
   language = 'sh',
   editable = false,
+  isLocked = false,
   showLineNumbers = true,
   lineWrapping = false,
   height = 200,
@@ -289,6 +292,8 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     if (!editable) return;
     const wasEscapeArmed = isEscapeArmedRef.current;
     if (event.key !== 'Escape') isEscapeArmedRef.current = false;
+    // Enter and undo below would change the text CodeEditor no longer edits.
+    if (isLocked) return;
     if (event.nativeEvent.isComposing || event.keyCode === 229) {
       event.stopPropagation();
       return;
@@ -380,8 +385,8 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     return () => textbox.removeEventListener('beforeinput', onBeforeInput);
   }, [editable]);
 
-  // CodeEditor renders the textbox and its own hint id; a Form.Item's
-  // aria-describedby and aria-invalid belong there, not on the wrapper.
+  // CodeEditor renders the textbox and its own hint id, which it drops when
+  // read-only; a Form.Item's aria-describedby and aria-invalid belong there.
   const addedDescriptionIdsRef = useRef<string[]>([]);
   useLayoutEffect(() => {
     const textbox = textboxOf(rootRef.current);
@@ -402,7 +407,7 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
     } else {
       textbox.removeAttribute('aria-invalid');
     }
-  }, [describedBy, ariaInvalid, editable]);
+  }, [describedBy, ariaInvalid, editable, isLocked]);
 
   return (
     <CodeEditor
@@ -423,7 +428,7 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
       onKeyDown={handleKeyDown}
       language={language}
       tokenizer={codeTokenizerFor(language)}
-      isReadOnly={!editable}
+      isReadOnly={!editable || isLocked}
       hasLineNumbers={showLineNumbers && !lineWrapping}
     />
   );

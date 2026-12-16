@@ -4,16 +4,11 @@
  */
 import type { FormInstance } from '../form-engine';
 import { useAnnounce } from '@lablup/ui-common/hooks';
-import { useRef, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // How long typing has to stop before the text is validated.
 const TYPING_PAUSE_MS = 400;
-
-// A submit check: whether a newer run settled with issues while it ran.
-interface Submit {
-  isOvertaken: boolean;
-}
 
 /**
  * Validation of one form field that waits for a pause in typing, and does not
@@ -21,6 +16,8 @@ interface Submit {
  * clears the field's issues on every change and shows only the latest run.
  * Issues are announced politely when they appear and on a rejected submit, so
  * a pause in typing does not interrupt the screen reader with the same list.
+ * The field is read-only while a submit is checked (`isChecking`), so every
+ * run that starts meanwhile is the submit's.
  */
 export const useTypingPauseValidation = <
   Values extends object,
@@ -32,20 +29,21 @@ export const useTypingPauseValidation = <
   'use memo';
   const { t } = useTranslation();
   const announce = useAnnounce({ hasReplace: true });
-  // The submit whose runs the engine is starting; set only until they start.
-  const startingSubmitRef = useRef<Submit | null>(null);
-  // Submits still being checked.
-  const runningSubmitsRef = useRef(new Set<Submit>());
+  // Submits being checked: Export and OK can overlap.
+  const submitCountRef = useRef(0);
+  const [isChecking, setIsChecking] = useState(false);
   const hasIssuesRef = useRef(false);
 
   return {
+    /** A submit is being checked: make the field read-only. */
+    isChecking,
     /** A rule `validator` that runs `validate` once typing has paused. */
     afterTypingPause:
       (validate: (value: Values[Name]) => Promise<void>) =>
       async (rule: { warningOnly?: boolean }, value: Values[Name]) => {
-        const submit = startingSubmitRef.current;
+        const isSubmit = submitCountRef.current > 0;
         const isCurrent = () => formRef.current?.getFieldValue(name) === value;
-        if (!submit) {
+        if (!isSubmit) {
           await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS));
           // The value changed during the wait: a later run validates it.
           if (!isCurrent()) return;
@@ -57,15 +55,12 @@ export const useTypingPauseValidation = <
         } catch (issues) {
           if (isCurrent()) {
             // A warning-only submit asks to confirm, and that dialog says it.
-            const shouldAnnounce = submit
+            const shouldAnnounce = isSubmit
               ? !rule.warningOnly
               : !hasIssuesRef.current;
             if (shouldAnnounce) announce(t('general.ValidationIssues'));
             hasIssuesRef.current = true;
-            runningSubmitsRef.current.forEach((running) => {
-              running.isOvertaken = true;
-            });
-          } else if (submit && !submit.isOvertaken) {
+          } else if (isSubmit) {
             // The submit is turned down unheard: the next issues are announced.
             hasIssuesRef.current = false;
           }
@@ -88,29 +83,18 @@ export const useTypingPauseValidation = <
      * changed during the check: the engine resolves with the latest values.
      */
     validateNow: async () => {
-      const checked: Values[Name] = formRef.current?.getFieldValue(name);
-      const submit: Submit = { isOvertaken: false };
-      startingSubmitRef.current = submit;
-      runningSubmitsRef.current.add(submit);
+      submitCountRef.current += 1;
+      setIsChecking(true);
+      const checked = formRef.current?.getFieldValue(name);
       try {
-        const validation = formRef.current?.validateFields();
-        // The engine calls every rule's validator in the microtask queued by
-        // `validateFields()`, which runs before this one.
-        queueMicrotask(() => {
-          if (startingSubmitRef.current === submit) {
-            startingSubmitRef.current = null;
-          }
-        });
-        const values = await validation;
+        const values = await formRef.current?.validateFields();
         if (formRef.current?.getFieldValue(name) !== checked) {
           throw new Error('The value changed while it was validated');
         }
         return values;
       } finally {
-        if (startingSubmitRef.current === submit) {
-          startingSubmitRef.current = null;
-        }
-        runningSubmitsRef.current.delete(submit);
+        submitCountRef.current -= 1;
+        if (submitCountRef.current === 0) setIsChecking(false);
       }
     },
   };

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 let form: FormInstance<{ text: string }> | null = null;
 
-const EditorForm = () => {
+const EditorForm = ({ isLocked = false }: { isLocked?: boolean }) => {
   const formRef = useRef<FormInstance<{ text: string }>>(null);
   return (
     <Form
@@ -38,7 +38,12 @@ const EditorForm = () => {
           },
         ]}
       >
-        <BAICodeEditor label="Code" language="json" editable />
+        <BAICodeEditor
+          label="Code"
+          language="json"
+          editable
+          isLocked={isLocked}
+        />
       </BAIFormItem>
     </Form>
   );
@@ -62,5 +67,23 @@ describe('BAICodeEditor in a Form.Item', () => {
     });
     expect(textbox).not.toHaveAttribute('aria-invalid');
     expect(textbox).not.toHaveAccessibleDescription(/issue/);
+  });
+
+  it('keeps the item issues on a locked, read-only textbox', async () => {
+    const { rerender } = render(<EditorForm />);
+    const textbox = screen.getByRole('textbox', { name: 'Code' });
+    await act(async () => {
+      await form?.validateFields().catch(() => undefined);
+    });
+
+    rerender(<EditorForm isLocked />);
+    expect(textbox).toHaveAttribute('contenteditable', 'false');
+    expect(textbox).toHaveAttribute('aria-readonly', 'true');
+    expect(textbox).toHaveAttribute('aria-invalid', 'true');
+    expect(textbox).toHaveAccessibleDescription(/issue/);
+
+    rerender(<EditorForm />);
+    expect(textbox).toHaveAttribute('contenteditable', 'plaintext-only');
+    expect(textbox).toHaveAccessibleDescription(/issue/);
   });
 });

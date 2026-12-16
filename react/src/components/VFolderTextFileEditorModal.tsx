@@ -123,10 +123,8 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
 
   const queryClient = useQueryClient();
   const formRef = useRef<FormInstance<TextFileFormValues>>(null);
-  const { afterTypingPause, validateNow } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
   const schemaMapping = fileInfo
     ? definitionSchemaMap[fileInfo.name]
@@ -422,6 +420,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                   label={fileInfo?.name ?? t('data.explorer.EditFile')}
                   language={detectCodeLanguage(fileInfo?.name ?? '').language}
                   editable
+                  isLocked={isChecking}
                   height="100%"
                   style={{ flex: 1, minHeight: 0 }}
                 />

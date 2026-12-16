@@ -50,10 +50,8 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
   const { logger } = useBAILogger();
   const current = () => JSON.stringify(toSettingsJson(currentValueOf), null, 2);
   const formRef = useRef<FormInstance<SettingsJsonFormValues>>(null);
-  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, setValue, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const readFile = async (file: File | undefined) => {
@@ -125,6 +123,7 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
               data-testid="webui-settings-json-import"
               icon={<Import size="1em" />}
               label={t('webuiSettings.ImportJson')}
+              isDisabled={isChecking}
               onClick={() => fileInputRef.current?.click()}
             />
             <Button
@@ -208,6 +207,7 @@ const SettingsJsonEditor: React.FC<Omit<SettingsJsonModalProps, 'open'>> = ({
               label={t('webuiSettings.JsonConfig')}
               language="json"
               editable
+              isLocked={isChecking}
               height={400}
             />
           </BAIFormItem>

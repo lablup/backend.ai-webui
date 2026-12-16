@@ -30,10 +30,8 @@ let form: FormInstance<Values> | null = null;
 
 const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
   const formRef = useRef<FormInstance<Values>>(null);
-  const { afterTypingPause, validateNow, setValue } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, setValue, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   return (
     <Form
       ref={(instance) => {
@@ -46,7 +44,7 @@ const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
         name="text"
         rules={[{ warningOnly, validator: afterTypingPause(validate) }]}
       >
-        <input aria-label="text" />
+        <input aria-label="text" readOnly={isChecking} />
       </BAIFormItem>
       <button
         type="button"
@@ -130,68 +128,30 @@ describe('useTypingPauseValidation', () => {
     expect(onSubmitted).not.toHaveBeenCalled();
   });
 
-  it('waits for the typing pause on text typed during a submit check', async () => {
+  it('keeps the text read-only while a submit is checked', async () => {
     render(<TextForm />);
     type('slow');
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
     fireEvent.click(screen.getByText('submit'));
-    await wait(50);
-    type('bad typed');
-    await wait(100);
-    expect(validate).not.toHaveBeenCalledWith('bad typed');
-    expect(onSubmitted).not.toHaveBeenCalled();
-    await wait(299);
-    expect(validate).not.toHaveBeenCalledWith('bad typed');
-    await wait(1);
-    expect(screen.getByText('issue in bad typed')).toBeInTheDocument();
-    expect(announce).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not announce again after a typed run outlasted by a turned-down submit', async () => {
-    render(<TextForm warningOnly />);
-    type('slower bad');
-    fireEvent.click(screen.getByText('submit'));
-    await wait(50);
-    type('bad typed');
-    await wait(400);
-    expect(announce).toHaveBeenCalledTimes(1);
-    await wait(600);
-    type('bad again');
-    await wait(400);
-    expect(screen.getByText('issue in bad again')).toBeInTheDocument();
-    expect(announce).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not announce again after a newer submit outlasted by a turned-down one', async () => {
-    render(<TextForm />);
-    type('slower bad');
-    fireEvent.click(screen.getByText('submit'));
-    await wait(50);
-    type('slow bad');
     await wait(0);
-    fireEvent.click(screen.getByText('submit'));
-    await wait(150);
-    expect(announce).toHaveBeenCalledTimes(1);
-    await wait(900);
-    type('bad again');
-    await wait(400);
-    expect(screen.getByText('issue in bad again')).toBeInTheDocument();
-    expect(announce).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(100);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'slow' });
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
   });
 
-  it('waits for the typing pause on text typed back to the submitted text', async () => {
+  it('keeps the text read-only until overlapping submits are checked', async () => {
     render(<TextForm />);
-    type('slow bad');
-    await wait(500);
-    validate.mockClear();
+    type('slower');
     fireEvent.click(screen.getByText('submit'));
-    await wait(10);
-    type('slow bad x');
-    await wait(10);
-    type('slow bad');
-    await wait(390);
-    expect(validate).toHaveBeenCalledTimes(1);
-    await wait(10);
-    expect(validate).toHaveBeenCalledTimes(2);
+    await wait(50);
+    fireEvent.click(screen.getByText('submit'));
+    // The engine turns the first down once the second starts.
+    await wait(970);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(50);
+    expect(onSubmitted).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
   });
 
   it('shows nothing for a text that code replaced during the wait', async () => {
