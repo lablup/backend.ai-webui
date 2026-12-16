@@ -5,6 +5,7 @@
 import type { FormInstance } from '../form-engine';
 import { useAnnounce } from '@lablup/ui-common/hooks';
 import { useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 // How long typing has to stop before the text is validated.
@@ -84,7 +85,9 @@ export const useTypingPauseValidation = <
      */
     validateNow: async () => {
       submitCountRef.current += 1;
-      setIsChecking(true);
+      // A submit runs in Button's clickAction transition, which would hold the
+      // lock back until the action ends.
+      flushSync(() => setIsChecking(true));
       const checked = formRef.current?.getFieldValue(name);
       try {
         const values = await formRef.current?.validateFields();

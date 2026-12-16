@@ -4,6 +4,7 @@
  */
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import { useTypingPauseValidation } from './useTypingPauseValidation';
+import { Button } from '@lablup/ui-common/Button';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,6 +53,11 @@ const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
       >
         submit
       </button>
+      {/* clickAction runs in a transition, as BAIModal's OK does. */}
+      <Button
+        label="submit in a transition"
+        clickAction={() => validateNow().then(onSubmitted, () => undefined)}
+      />
       <button type="button" onClick={() => setValue('bad import')}>
         import
       </button>
@@ -133,6 +139,17 @@ describe('useTypingPauseValidation', () => {
     type('slow');
     expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
     fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(100);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'slow' });
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+  });
+
+  it('keeps the text read-only while a submit started in a transition is checked', async () => {
+    render(<TextForm />);
+    type('slow');
+    fireEvent.click(screen.getByText('submit in a transition'));
     await wait(0);
     expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
     await wait(100);
