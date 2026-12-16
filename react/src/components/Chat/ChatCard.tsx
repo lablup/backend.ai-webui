@@ -4,6 +4,7 @@
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
+import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import { theme } from '../../theme-shim';
@@ -43,12 +44,14 @@ import {
 import {
   BAIFlex,
   BAILogger,
+  filterOutNullAndUndefined,
   toGlobalId,
   toLocalId,
   useBAILogger,
   useEventNotStable,
   useUpdatableState,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -217,7 +220,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { message: appMessage } = App.useApp();
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
     graphql`
-      query ChatCardQuery($deploymentId: ID!) {
+      query ChatCardQuery($deploymentId: ID!, $tokenLimit: Int!) {
         deployment(id: $deploymentId) @catch {
           id
           networkAccess {
@@ -225,6 +228,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           }
           replicaState {
             desiredReplicaCount
+          }
+          # Same list DeploymentTokenSelect offers; expiry is filtered client-side.
+          accessTokens(
+            orderBy: [{ field: CREATED_AT, direction: DESC }]
+            limit: $tokenLimit
+          ) @catch(to: NULL) {
+            edges {
+              node {
+                token
+                createdAt
+                expiresAt
+              }
+            }
           }
           ...ChatHeader_Deployment
         }
@@ -238,6 +254,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       deploymentId: chat.provider.deploymentId
         ? toGlobalId('ModelDeployment', chat.provider.deploymentId)
         : '',
+      tokenLimit: CATALOG_FETCH_LIMIT,
     },
     {
       fetchPolicy: chat.provider.deploymentId
@@ -274,6 +291,23 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
+  // A stored key that is not one of the deployment's valid tokens (none,
+  // expired, deleted) yields to the newest valid one. DeploymentTokenSelect
+  // refetches the same field, so a token created later joins this list.
+  const now = dayjs();
+  const validDeploymentTokens = deployment?.accessTokens
+    ? filterOutNullAndUndefined(
+        deployment.accessTokens.edges?.map((edge) => edge?.node),
+      ).filter(
+        (node) =>
+          node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
+      )
+    : undefined;
+  const deploymentApiKey =
+    validDeploymentTokens &&
+    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
+      ? _.maxBy(validDeploymentTokens, 'createdAt')?.token
+      : chat.provider.apiKey;
   const isAgentDeployment =
     !!deploymentId &&
     normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
@@ -287,7 +321,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     : isCustomEndpoint
       ? customApiKey
       : (isAgentDeployment && agentEndpoint?.endpoint_token) ||
-        chat.provider.apiKey;
+        deploymentApiKey;
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -301,6 +335,32 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const showCustomEndpointForm =
     isCustomFormOpen ||
     (isCustomEndpoint && !isLoadingModels && _.isEmpty(models));
+  // `models` is empty while a fetch is in flight, so the form (and its "cannot
+  // find model" banner) follows the last settled result: hidden on a first
+  // load, kept through a refresh started from it. A deployment with no desired
+  // replicas shows it at once, for its warning.
+  const modelFormOwner = agentEndpointUrl || deploymentId;
+  const hasNoModels =
+    !!baseURL &&
+    !isCustomEndpoint &&
+    !!(deployment || agentEndpointUrl) &&
+    _.isEmpty(models);
+  const [settledModelForm, setSettledModelForm] = useState<{
+    owner?: string;
+    show: boolean;
+  }>({ show: false });
+  if (
+    !isLoadingModels &&
+    (settledModelForm.owner !== modelFormOwner ||
+      settledModelForm.show !== hasNoModels)
+  ) {
+    setSettledModelForm({ owner: modelFormOwner, show: hasNoModels });
+  }
+  const showModelForm = isLoadingModels
+    ? hasNoModels &&
+      (hasNoDesiredReplicas ||
+        (settledModelForm.show && settledModelForm.owner === modelFormOwner))
+    : hasNoModels;
   const isApiKeyMissing =
     isCustomEndpoint && !customApiKey && modelsErrorStatus === 401;
 
@@ -700,37 +760,34 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             onCancel={() => setIsCustomFormOpen(false)}
           />
         )}
-        {baseURL &&
-          !isCustomEndpoint &&
-          (deployment || agentEndpointUrl) &&
-          _.isEmpty(models) && (
-            <CustomModelForm
-              deploymentUrl={
-                agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
-              }
-              basePath={chat.provider.basePath}
-              token={isAgentKeyInUse ? undefined : effectiveApiKey}
-              hasTokenField={!isAgentKeyInUse}
-              isAgentKeyRejected={
-                isAgentKeyInUse &&
-                (modelsErrorStatus === 401 || modelsErrorStatus === 403)
-              }
-              deploymentId={deploymentId}
-              loading={isPendingUpdate || isLoadingModels}
-              hasNoDesiredReplicas={hasNoDesiredReplicas}
-              onSubmit={(data) => {
-                startUpdateTransition(() => {
-                  updateFetchKey();
-                  onUpdateChat?.({
-                    provider: {
-                      basePath: data.basePath,
-                      apiKey: data.token,
-                    },
-                  });
+        {showModelForm && (
+          <CustomModelForm
+            deploymentUrl={
+              agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
+            }
+            basePath={chat.provider.basePath}
+            token={isAgentKeyInUse ? undefined : effectiveApiKey}
+            hasTokenField={!isAgentKeyInUse}
+            isAgentKeyRejected={
+              isAgentKeyInUse &&
+              (modelsErrorStatus === 401 || modelsErrorStatus === 403)
+            }
+            deploymentId={deploymentId}
+            loading={isPendingUpdate || isLoadingModels}
+            hasNoDesiredReplicas={hasNoDesiredReplicas}
+            onSubmit={(data) => {
+              startUpdateTransition(() => {
+                updateFetchKey();
+                onUpdateChat?.({
+                  provider: {
+                    basePath: data.basePath,
+                    apiKey: data.token,
+                  },
                 });
-              }}
-            />
-          )}
+              });
+            }}
+          />
+        )}
         {error && isAgentKeyRejected ? (
           <AgentKeyRejectedBanner
             status="error"
