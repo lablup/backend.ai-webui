@@ -2,6 +2,7 @@ import {
   base,
   iconGlyphRestrictions,
   react,
+  reactRestrictedSyntax,
   suspenseRootRestriction,
 } from "eslint-config-bai";
 import jsonSchemaValidator from "eslint-plugin-json-schema-validator";
@@ -36,11 +37,6 @@ const astryxDynamicImportBan = [
   message:
     "Import Astryx through @lablup/ui-common, dynamic imports and require() included (ADR 0009).",
 }));
-// A rule config replaces, never merges, so the shared config's own
-// `no-restricted-syntax` entries are carried into the block that adds these.
-const baseRestrictedSyntax = react.flatMap(
-  (config) => config.rules?.["no-restricted-syntax"]?.slice(1) ?? [],
-);
 
 const i18nSchema = JSON.parse(
   fs.readFileSync(new URL("./i18n.schema.json", import.meta.url), "utf8"),
@@ -147,7 +143,7 @@ export default [
     rules: {
       "no-restricted-syntax": [
         "error",
-        ...baseRestrictedSyntax,
+        ...reactRestrictedSyntax,
         ...astryxDynamicImportBan,
       ],
     },
@@ -167,7 +163,7 @@ export default [
     rules: {
       "no-restricted-syntax": [
         "error",
-        ...baseRestrictedSyntax,
+        ...reactRestrictedSyntax,
         ...astryxDynamicImportBan,
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
