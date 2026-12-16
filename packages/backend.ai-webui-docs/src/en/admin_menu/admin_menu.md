@@ -1124,11 +1124,6 @@ sessions with the checkboxes and click the **Settings** button above the list. E
 message confirms that the session priority has been successfully updated. Priority can only be changed
 while a session is in the `PENDING` status.
 
-:::note
-The **Priority** column and the priority editing actions are shown only when the Backend.AI Manager is
-version 26.4.0 or later.
-:::
-
 On the **Sessions** tab, you can use the property filter to narrow the list — by **Session ID** when
 needed, by the session's owner (email or full name), by its project, and by session
 attributes such as result, cluster mode, priority, and creation or termination time.
