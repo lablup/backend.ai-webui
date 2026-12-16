@@ -3497,11 +3497,13 @@
       "ConfirmAndRun": "我检查过，我会开始",
       "ConnectUrlIsNotValid": "连接 URL 无效。",
       "FailedToStartAppService": "启动应用服务失败。",
+      "LaunchFailedDuringCommit": "此会话的镜像提交正在进行中。请在提交完成后重试。",
       "LaunchingApp": "{{appName}} 应用正在启动。",
       "NoExistingConnectionExample": "无连接示例可复制。",
       "OpenVSCodeRemote": "打开本地 Visual Studio 代码",
       "Prepared": "准备好了",
       "SSHConnectionExampleClipboardCopy": "SSH 连接示例已复制到剪贴板。",
+      "ServerDidNotRespond": "服务器没有响应 (HTTP {{status}})。如果此会话的镜像提交正在进行中，请在完成后重试。",
       "SessionNotAccessible": "当前访问密钥无法访问此会话。该会话可能已被终止，或者是使用其他访问密钥创建的。请切换到拥有该会话的访问密钥，或创建一个新会话。",
       "TCPConnection": "TCP连接"
     },

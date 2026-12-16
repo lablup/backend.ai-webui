@@ -51,6 +51,7 @@ export const useBackendAIAppLauncher = (
         scaling_group
         project_id
         service_ports
+        commit_status
       }
     `,
     sessionFrgmt,
@@ -278,6 +279,16 @@ export const useBackendAIAppLauncher = (
       if (isSessionNotFoundError(err)) {
         throw new AppLaunchError(
           t('session.appLauncher.SessionNotAccessible'),
+          'configuring',
+          err,
+        );
+      }
+      const nonJsonStatus = getNonJsonServerFailureStatus(err);
+      if (nonJsonStatus !== undefined) {
+        throw new AppLaunchError(
+          t('session.appLauncher.ServerDidNotRespond', {
+            status: nonJsonStatus,
+          }),
           'configuring',
           err,
         );
@@ -815,7 +826,12 @@ export const useBackendAIAppLauncher = (
           },
           rejected: (error: any) => {
             return {
-              description: getErrorMessage(error),
+              // The session is read when the launch starts; a commit holds
+              // the container, so its guidance replaces the server's text.
+              description:
+                session?.commit_status === COMMIT_STATUS_ONGOING
+                  ? t('session.appLauncher.LaunchFailedDuringCommit')
+                  : getErrorMessage(error),
               extraDescription: buildAppLaunchFailureExtraDescription(error),
               duration: 0, // Persistent error notification
             };
@@ -926,6 +942,15 @@ export const useBackendAIAppLauncher = (
     // a bogus `127.0.0.1` connection dialog instead of the error. Surface the
     // backend message instead. (FR-3027)
     if (isSendRequestErrorResponse(response)) {
+      const nonJsonStatus = getNonJsonServerFailureStatus(response);
+      if (nonJsonStatus !== undefined) {
+        throw new AppLaunchError(
+          t('session.appLauncher.ServerDidNotRespond', {
+            status: nonJsonStatus,
+          }),
+          'connecting',
+        );
+      }
       throw new AppLaunchError(
         getAppProxyErrorMessage(
           response,
@@ -1232,6 +1257,36 @@ export function isSendRequestErrorResponse(
   );
 }
 
+/** `commit_status` of a session whose image commit is running. */
+export const COMMIT_STATUS_ONGOING = 'ongoing';
+
+const looksLikeMarkup = (text: string) => /^\s*</.test(text);
+
+/**
+ * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a
+ * gateway's 504 text/html page), or `undefined` for any other failure.
+ * Takes either the Backend.AI client's rejection (`statusCode`, `response`)
+ * or a {@link sendRequest} error response (`status`, `body`).
+ */
+export function getNonJsonServerFailureStatus(
+  failure: unknown,
+): number | undefined {
+  if (!failure || typeof failure !== 'object' || failure instanceof Error) {
+    return undefined;
+  }
+  const f = failure as {
+    statusCode?: unknown;
+    response?: unknown;
+    status?: unknown;
+    body?: unknown;
+  };
+  const isClientRejection = 'statusCode' in f;
+  const status = isClientRejection ? f.statusCode : f.status;
+  const body = isClientRejection ? f.response : f.body;
+  if (typeof status !== 'number' || status < 500) return undefined;
+  return _.isPlainObject(body) ? undefined : status;
+}
+
 /**
  * Extract a human-readable message from a {@link sendRequest} error response.
  *
@@ -1256,7 +1311,8 @@ export function getAppProxyErrorMessage(
       return candidate;
     }
   }
-  if (typeof body === 'string' && body.length > 0) {
+  // A gateway's HTML error page is not a message.
+  if (typeof body === 'string' && body.length > 0 && !looksLikeMarkup(body)) {
     return body;
   }
   if (response.statusText && response.statusText.length > 0) {

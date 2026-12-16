@@ -3495,11 +3495,13 @@
       "ConfirmAndRun": "Έλεγξα και θα ξεκινήσω",
       "ConnectUrlIsNotValid": "Η διεύθυνση URL σύνδεσης δεν είναι έγκυρη.",
       "FailedToStartAppService": "Αποτυχία εκκίνησης της υπηρεσίας εφαρμογής.",
+      "LaunchFailedDuringCommit": "Βρίσκεται σε εξέλιξη commit εικόνας για αυτή τη συνεδρία. Δοκιμάστε ξανά μετά την ολοκλήρωση του commit.",
       "LaunchingApp": "Η εφαρμογή {{appName}} εκκινείται.",
       "NoExistingConnectionExample": "Δεν υπάρχει σύνδεση Παράδειγμα προς αντιγραφή.",
       "OpenVSCodeRemote": "Ανοίξτε τον τοπικό κώδικα του Visual Studio",
       "Prepared": "Ετοιμος",
       "SSHConnectionExampleClipboardCopy": "Το παράδειγμα σύνδεσης SSH έχει αντιγραφεί στο πρόχειρο.",
+      "ServerDidNotRespond": "Ο διακομιστής δεν απάντησε (HTTP {{status}}). Αν βρίσκεται σε εξέλιξη commit εικόνας για αυτή τη συνεδρία, δοκιμάστε ξανά μετά την ολοκλήρωσή του.",
       "SessionNotAccessible": "Αυτή η συνεδρία δεν είναι προσβάσιμη με το τρέχον access key. Ενδέχεται να έχει τερματιστεί ή να δημιουργήθηκε με διαφορετικό access key. Μεταβείτε στο access key που κατέχει τη συνεδρία ή δημιουργήστε μια νέα συνεδρία.",
       "TCPConnection": "Σύνδεση TCP"
     },

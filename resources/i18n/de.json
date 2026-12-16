@@ -3497,11 +3497,13 @@
       "ConfirmAndRun": "Ich habe nachgesehen und ich fange an",
       "ConnectUrlIsNotValid": "Die Verbindungs-URL ist ungültig.",
       "FailedToStartAppService": "Der App-Dienst konnte nicht gestartet werden.",
+      "LaunchFailedDuringCommit": "Für diese Sitzung wird gerade ein Image-Commit ausgeführt. Versuchen Sie es nach Abschluss des Commits erneut.",
       "LaunchingApp": "Die App {{appName}} wird gestartet.",
       "NoExistingConnectionExample": "Keine Verbindung Zu kopierendes Beispiel.",
       "OpenVSCodeRemote": "Lokalen Visual Studio Code öffnen",
       "Prepared": "Bereit",
       "SSHConnectionExampleClipboardCopy": "SSH Connection Example wurde in die Zwischenablage kopiert.",
+      "ServerDidNotRespond": "Der Server hat nicht geantwortet (HTTP {{status}}). Wenn für diese Sitzung ein Image-Commit läuft, versuchen Sie es nach dessen Abschluss erneut.",
       "SessionNotAccessible": "Diese Sitzung ist mit dem aktuellen Zugriffsschlüssel nicht erreichbar. Sie wurde möglicherweise beendet oder mit einem anderen Zugriffsschlüssel erstellt. Wechseln Sie zum Zugriffsschlüssel, der die Sitzung besitzt, oder erstellen Sie eine neue Sitzung.",
       "TCPConnection": "TCP -Verbindung"
     },

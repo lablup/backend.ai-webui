@@ -22,15 +22,18 @@
  */
 import {
   coordinatorErrors,
+  gatewayErrors,
   managerErrors,
   networkLevelFailures,
   workerErrors,
   type MockedErrorResponse,
+  type MockedTextErrorResponse,
 } from './__fixtures__/appLaunchBackendErrors';
 import {
   AppLaunchError,
   buildAppLaunchFailureExtraDescription,
   getAppProxyErrorMessage,
+  getNonJsonServerFailureStatus,
   isSendRequestErrorResponse,
   isSessionNotFoundError,
   resolveStartServiceErrorMessage,
@@ -340,5 +343,103 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
         method: 'GET',
       }),
     ).rejects.toThrow('Request failed: Failed to fetch');
+  });
+});
+
+describe('gateway — a non-JSON 5xx (504 text/html) in front of the manager or appproxy', () => {
+  const html504 = gatewayErrors.gatewayTimeoutHtml;
+  const stubFetchWithText = (mock: MockedTextErrorResponse) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(mock.body, {
+            status: mock.status,
+            statusText: mock.statusText,
+            headers: mock.headers,
+          }),
+      ),
+    );
+  };
+
+  it('client path: the rejection names the status without "undefined" or the HTML', async () => {
+    stubFetchWithText(html504);
+    const client = new Client(
+      new ClientConfig(
+        'AKIADUMMYACCESSKEY',
+        'dummy-secret',
+        'http://mock-manager',
+      ),
+      'test-agent',
+    );
+    let rejection: unknown;
+    try {
+      await client.computeSession.startService('token', 'session-id', 'ttyd');
+    } catch (err) {
+      rejection = err;
+    }
+
+    expect(rejection).toMatchObject({
+      statusCode: 504,
+      title: '504 Gateway Time-out',
+      message: 'server responded failure: 504 Gateway Time-out',
+      description: '',
+    });
+    expect(getNonJsonServerFailureStatus(rejection)).toBe(504);
+    const resolved = resolveStartServiceErrorMessage(
+      rejection,
+      getErrorMessage(),
+      FALLBACK,
+    );
+    expect(resolved).not.toContain('undefined');
+    expect(resolved).not.toContain('<html');
+  });
+
+  it('sendRequest path: the HTML body is never the message', async () => {
+    stubFetchWithText(html504);
+    const result = await sendRequest({
+      uri: 'http://mock-appproxy/v2/proxy/auth',
+      method: 'GET',
+    });
+
+    expect(isSendRequestErrorResponse(result)).toBe(true);
+    if (!isSendRequestErrorResponse(result)) return;
+    expect(getNonJsonServerFailureStatus(result)).toBe(504);
+    expect(getAppProxyErrorMessage(result, FALLBACK)).toBe('Gateway Time-out');
+  });
+
+  it.each(Object.entries<MockedErrorResponse>(managerErrors))(
+    'manager %s: a Backend.AI body keeps its own message',
+    async (_name, mock) => {
+      expect(
+        getNonJsonServerFailureStatus(await startServiceRejection(mock)),
+      ).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ...Object.entries<MockedErrorResponse>(coordinatorErrors),
+    ...Object.entries<MockedErrorResponse>(workerErrors),
+  ])(
+    'appproxy %s: a Backend.AI body keeps its own message',
+    async (_name, mock) => {
+      stubFetchWith(mock);
+      const result = await sendRequest({
+        uri: 'http://mock-appproxy/v2/proxy/auth',
+        method: 'GET',
+      });
+      expect(getNonJsonServerFailureStatus(result)).toBeUndefined();
+    },
+  );
+
+  it('ignores network errors and non-5xx statuses', () => {
+    expect(getNonJsonServerFailureStatus(new Error('boom'))).toBeUndefined();
+    expect(
+      getNonJsonServerFailureStatus({
+        status: 404,
+        statusText: 'Not Found',
+        body: '<html>',
+      }),
+    ).toBeUndefined();
   });
 });

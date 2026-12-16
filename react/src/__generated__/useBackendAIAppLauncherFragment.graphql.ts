@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ca3a0c611d751d96deb4d7c6e9d00b2>>
+ * @generated SignedSource<<df1b497016bf5f7e683e5369a2efd70e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type useBackendAIAppLauncherFragment$data = {
+  readonly commit_status: string | null | undefined;
   readonly name: string | null | undefined;
   readonly project_id: string | null | undefined;
   readonly row_id: string;
@@ -75,12 +76,19 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "service_ports",
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "commit_status",
+      "storageKey": null
     }
   ],
   "type": "ComputeSessionNode",
   "abstractKey": null
 };
 
-(node as any).hash = "0298c44a1e59684bc84794c23f4bcfbf";
+(node as any).hash = "0310754b1c7df1d6b43f441a78600746";
 
 export default node;

@@ -3498,11 +3498,13 @@
       "ConfirmAndRun": "Sprawdziłem i zacznę",
       "ConnectUrlIsNotValid": "Adres URL połączenia jest nieprawidłowy.",
       "FailedToStartAppService": "Nie udało się uruchomić usługi aplikacji.",
+      "LaunchFailedDuringCommit": "Trwa commit obrazu dla tej sesji. Spróbuj ponownie po jego zakończeniu.",
       "LaunchingApp": "Uruchamianie aplikacji {{appName}}.",
       "NoExistingConnectionExample": "Brak przykładu połączenia do skopiowania.",
       "OpenVSCodeRemote": "Otwórz lokalny kod Visual Studio",
       "Prepared": "Przygotowany",
       "SSHConnectionExampleClipboardCopy": "Przykład połączenia SSH został skopiowany do schowka.",
+      "ServerDidNotRespond": "Serwer nie odpowiedział (HTTP {{status}}). Jeśli trwa commit obrazu dla tej sesji, spróbuj ponownie po jego zakończeniu.",
       "SessionNotAccessible": "Ta sesja jest niedostępna przy obecnym access key. Mogła zostać zakończona lub utworzona przy użyciu innego access key. Przełącz się na access key będący właścicielem sesji albo utwórz nową sesję.",
       "TCPConnection": "Połączenie TCP"
     },

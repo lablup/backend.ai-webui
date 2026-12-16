@@ -3495,11 +3495,13 @@
       "ConfirmAndRun": "Saya periksa dan saya akan mulakan",
       "ConnectUrlIsNotValid": "URL Sambung tidak sah.",
       "FailedToStartAppService": "Gagal memulakan perkhidmatan aplikasi.",
+      "LaunchFailedDuringCommit": "Commit imej untuk sesi ini sedang berjalan. Cuba lagi selepas commit selesai.",
       "LaunchingApp": "Menjalankan aplikasi {{appName}}.",
       "NoExistingConnectionExample": "Tiada Contoh Sambungan untuk disalin.",
       "OpenVSCodeRemote": "Buka Kod Visual Studio tempatan",
       "Prepared": "Bersedia",
       "SSHConnectionExampleClipboardCopy": "Contoh Sambungan SSH telah disalin ke papan keratan.",
+      "ServerDidNotRespond": "Pelayan tidak bertindak balas (HTTP {{status}}). Jika commit imej untuk sesi ini sedang berjalan, cuba lagi selepas ia selesai.",
       "SessionNotAccessible": "Sesi ini tidak boleh dicapai dengan access key semasa. Ia mungkin telah ditamatkan atau dicipta dengan access key yang berbeza. Tukar kepada access key yang memiliki sesi tersebut, atau cipta sesi baharu.",
       "TCPConnection": "Sambungan TCP"
     },
