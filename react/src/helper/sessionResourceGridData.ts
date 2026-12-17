@@ -73,19 +73,17 @@ export const isNotYetAllocatedSession = (status: string): boolean =>
 export type SlotMap = Record<string, string>;
 
 /**
- * The `container_metric_name` values to read for the slots of the listed sessions:
- * the utilization of each slot, and the memory of each accelerator.
+ * The `container_metric_name` values to read for the slots the listed sessions hold: the
+ * utilization of each slot. An accelerator's memory is not read: the preset has no capacity for it.
  */
 export const utilizationMetricNamesOf = (
   slotMaps: ReadonlyArray<SlotMap>,
 ): Array<string> =>
   _.uniq(
     slotMaps.flatMap((slots) =>
-      Object.keys(slots).flatMap((slot) =>
-        slot === 'cpu' || slot === 'mem'
-          ? [utilKeyForSlot(slot)]
-          : [utilKeyForSlot(slot), memKeyForSlot(slot)],
-      ),
+      Object.entries(slots)
+        .filter(([, quantity]) => (parseFloat(quantity) || 0) > 0)
+        .map(([slot]) => utilKeyForSlot(slot)),
     ),
   );
 
@@ -321,20 +319,18 @@ export const availableResourceSlots = (
   ]);
 
 /**
- * Resource-mode selector values: every slot's util dimension, and — right
- * after each accelerator whose data carries a `<family>_mem` live_stat —
- * that accelerator's `slot:mem` memory dimension.
+ * Resource-mode selector values: the slots the sessions hold. An accelerator's `slot:mem` view
+ * is not offered (see `utilizationMetricNamesOf`).
  */
 export const availableResourceOptions = (
   sessions: ReadonlyArray<{ slots: SlotMap; liveStat: SessionLiveStats }>,
-): string[] =>
-  availableResourceSlots(sessions).flatMap((slot) =>
-    slot !== 'cpu' &&
-    slot !== 'mem' &&
-    sessions.some((s) => memKeyForSlot(slot) in s.liveStat)
-      ? [slot, `${slot}:mem`]
-      : [slot],
-  );
+): string[] => availableResourceSlots(sessions);
+
+/** The selected resource view when it is offered, else the default `cpu` (a saved `slot:mem` view). */
+export const resolveResourceOption = (
+  options: ReadonlyArray<string>,
+  selected: string,
+): string => (options.includes(selected) ? selected : 'cpu');
 
 export const availableLiveStatMetrics = (
   sessions: ReadonlyArray<{
@@ -348,25 +344,3 @@ export const availableLiveStatMetrics = (
       k.includes('_util') ? 0 : k === 'mem' ? 1 : k.includes('_mem') ? 2 : 3;
     return rank(a) - rank(b) || a.localeCompare(b);
   });
-
-/**
- * The v2 filter of a session list's status tab and type tab, for the grid view.
- * `type` is the tab value (`all`, `interactive`, ...).
- */
-export const sessionGridTabFilter = (
-  statusCategory: 'running' | 'finished' | undefined,
-  type: string | undefined,
-) => ({
-  state:
-    statusCategory === 'finished'
-      ? { in: ['TERMINATED' as const, 'CANCELLED' as const] }
-      : { notIn: ['TERMINATED' as const, 'CANCELLED' as const] },
-  ...(type && type !== 'all'
-    ? {
-        sessionType: {
-          equals: type.toUpperCase() as
-            'INTERACTIVE' | 'BATCH' | 'INFERENCE' | 'SYSTEM',
-        },
-      }
-    : {}),
-});

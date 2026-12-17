@@ -17,9 +17,13 @@ const SESSION_LABEL = 'backendai_session_id';
 /** Utilization percent by session id, then by `container_metric_name`. */
 export type SessionUtilization = Record<string, Record<string, number>>;
 
-/** The sessions the list shows: a user, a project, or every session (admin list). */
+/** The sessions the list shows: a user, a project, a domain, an agent, or every session (admin list). */
 export type SessionUtilizationScope =
-  { userId: string } | { projectId: string } | { domainId: string } | null;
+  | { userId: string }
+  | { projectId: string }
+  | { domainId: string }
+  | { agentId: string }
+  | null;
 
 export const SessionUtilizationContext = createContext<SessionUtilization>({});
 

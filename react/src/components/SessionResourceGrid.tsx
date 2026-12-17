@@ -41,6 +41,7 @@ import {
   slotMapOfAllocation,
   SlotMap,
   utilizationFill,
+  resolveResourceOption,
   utilizationMetricNamesOf,
   UtilizationFills,
 } from '../helper/sessionResourceGridData';
@@ -144,17 +145,20 @@ const elapsedRange = (
   return { begin, duration: dayjs.duration(end.diff(begin)) };
 };
 
-/** The metric scope of the grid's sessions; the agent drawer (admin) reads the cluster. */
+/** The metric scope of the grid's sessions; the agent drawer reads the agent's. */
 const utilizationScopeOf = (
   scope: SessionScope | undefined,
+  agentId: string | undefined,
 ): SessionUtilizationScope =>
-  scope?.userIds?.[0]
-    ? { userId: scope.userIds[0] }
-    : scope?.projectIds?.[0]
-      ? { projectId: scope.projectIds[0] }
-      : scope?.domainIds?.[0]
-        ? { domainId: scope.domainIds[0] }
-        : null;
+  agentId
+    ? { agentId }
+    : scope?.userIds?.[0]
+      ? { userId: scope.userIds[0] }
+      : scope?.projectIds?.[0]
+        ? { projectId: scope.projectIds[0] }
+        : scope?.domainIds?.[0]
+          ? { domainId: scope.domainIds[0] }
+          : null;
 
 interface SessionResourceGridProps {
   /** The sessions the grid reads: the viewer's, a project's or a domain's. Omit with `agentId`. */
@@ -401,7 +405,7 @@ const SessionResourceGrid = ({
     LIVE_SESSION_STATUSES.includes(session.status),
   );
   const utilization = useSessionUtilization(
-    utilizationScopeOf(scope),
+    utilizationScopeOf(scope, agentId),
     utilizationMetricNamesOf(liveSessions.map((session) => session.slots)),
     liveSessions.length > 0,
   );
@@ -422,9 +426,10 @@ const SessionResourceGrid = ({
 
   const resourceOptions = availableResourceOptions(sessions);
   const metricOptions = availableLiveStatMetrics(sessions);
-  const resource = resourceOptions.includes(gridParams.gridResource)
-    ? gridParams.gridResource
-    : 'cpu';
+  const resource = resolveResourceOption(
+    resourceOptions,
+    gridParams.gridResource,
+  );
   const metric =
     metricOptions.length === 0 || metricOptions.includes(gridParams.gridMetric)
       ? gridParams.gridMetric
@@ -594,11 +599,7 @@ const SessionResourceGrid = ({
               write: Number.isFinite(ioWrite) ? formatBytes(ioWrite) : '–',
             })}
           </Text>
-        ) : (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.NoLiveData')}
-          </Text>
-        )}
+        ) : null}
       </>
     );
   };

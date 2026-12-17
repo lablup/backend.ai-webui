@@ -9,7 +9,7 @@ import {
   availableResourceSlots,
   isNotYetAllocatedSession,
   kernelMetricPct,
-  sessionGridTabFilter,
+  resolveResourceOption,
   liveStatOfUtilization,
   slotMapOfAllocation,
   utilizationMetricNamesOf,
@@ -420,7 +420,7 @@ describe('resource-mode util/mem dimensions', () => {
     expect(memKeyForSlot('hyperaccel-lpu.device')).toBe('hyperaccel_lpu_mem');
   });
 
-  test('availableResourceOptions splits accelerators that report a mem stat', () => {
+  test('availableResourceOptions offers no accelerator mem view', () => {
     const sessions = [
       {
         slots: { cpu: '2', mem: `${GiB}`, 'cuda.shares': '1' },
@@ -434,8 +434,13 @@ describe('resource-mode util/mem dimensions', () => {
       'cpu',
       'mem',
       'cuda.shares',
-      'cuda.shares:mem',
     ]);
+  });
+
+  test('a saved accelerator mem view falls back to cpu', () => {
+    const options = ['cpu', 'mem', 'cuda.shares'];
+    expect(resolveResourceOption(options, 'cuda.shares:mem')).toBe('cpu');
+    expect(resolveResourceOption(options, 'cuda.shares')).toBe('cuda.shares');
   });
 
   test('availableResourceOptions keeps a single entry without a mem stat', () => {
@@ -546,16 +551,6 @@ describe('v2 allocations', () => {
       }),
     ).toEqual({ slots: { cpu: '1' }, slotsAreRequested: false });
   });
-
-  it('builds the filter of the list tabs', () => {
-    expect(sessionGridTabFilter('finished', 'batch')).toEqual({
-      state: { in: ['TERMINATED', 'CANCELLED'] },
-      sessionType: { equals: 'BATCH' },
-    });
-    expect(sessionGridTabFilter('running', 'all')).toEqual({
-      state: { notIn: ['TERMINATED', 'CANCELLED'] },
-    });
-  });
 });
 
 describe('utilization of the list hook', () => {
@@ -573,7 +568,9 @@ describe('utilization of the list hook', () => {
 
   it('lists the metrics of the slots', () => {
     expect(
-      utilizationMetricNamesOf([{ cpu: '1', 'cuda.device': '1' }]),
-    ).toEqual(['cpu_util', 'cuda_util', 'cuda_mem']);
+      utilizationMetricNamesOf([
+        { cpu: '1', 'cuda.device': '1', 'rocm.device': '0' },
+      ]),
+    ).toEqual(['cpu_util', 'cuda_util']);
   });
 });
