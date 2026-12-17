@@ -199,6 +199,7 @@ const generateMockProject = (id: number, overrides = {}) => ({
     items: [
       {
         id: btoa(`ProjectContainerRegistry:${id}`),
+        isDefault: true,
         namespace: {
           namespace: `project-${id}`,
           registry: {
