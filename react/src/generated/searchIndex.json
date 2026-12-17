@@ -131,6 +131,7 @@
         "resourceGroup.SessionProfileSharedWarning",
         "resourceGroup.SystemSessionTypeNotice",
         "resourceGroup.TimeoutSeconds",
+        "resourcePolicy.Name",
         "session.Agent",
         "session.AllocatedLessThanRequested",
         "session.AnotherUserSession",
