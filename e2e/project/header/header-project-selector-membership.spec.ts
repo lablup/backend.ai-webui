@@ -127,17 +127,17 @@ test.describe(
       const personalProject = await page.evaluate(async () => {
         const result = await (globalThis as any).backendaiclient.query(
           `query {
-            myUserV2 {
-              projects(filter: { isActive: true }, limit: 1000) {
-                edges { node { basicInfo { name type } } }
+            myUser {
+              projects(filter: { state: { equals: READY } }, limit: 1000) {
+                items { name type }
               }
             }
           }`,
           {},
         );
-        return result.myUserV2.projects.edges
-          .map((edge: any) => edge.node.basicInfo)
-          .find((info: any) => info.type === 'PERSONAL')?.name as string;
+        return result.myUser.projects.items.find(
+          (project: any) => project.type === 'PERSONAL',
+        )?.name as string;
       });
       expect(personalProject).toBeTruthy();
 

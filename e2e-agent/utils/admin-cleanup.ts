@@ -294,24 +294,29 @@ export function readAppConfig(
   return browser.evaluate(
     async (target) => {
       const client = (globalThis as any).backendaiclient;
-      const scope =
+      // A scope holds at most one fragment per definition, so one page reads them all.
+      const fields = "items { entityId name settings }";
+      const data =
         target.scopeType === "PUBLIC"
-          ? { scopeType: "PUBLIC" }
-          : { scopeType: target.scopeType, scopeId: target.scopeId };
-      const data = await client.query(
-        `query($scope: AppConfigScopeRef!, $names: [String!]!) {
-          scopedAppConfigFragmentsByNames(scope: $scope, configNames: $names) {
-            id entityId configName config
-          }
-        }`,
-        { scope, names: [target.configName] },
-      );
-      const rows = data?.scopedAppConfigFragmentsByNames;
+          ? await client.query(
+              `query { fragments: adminAppConfigFragments(filter: { scopeType: { equals: PUBLIC } }, limit: 100) { ${fields} } }`,
+              {},
+            )
+          : await client.query(
+              `query($scope: AppConfigFragmentScope!) { fragments: scopedAppConfigFragments(scope: $scope, limit: 100) { ${fields} } }`,
+              {
+                scope:
+                  target.scopeType === "DOMAIN"
+                    ? { domainId: target.scopeId }
+                    : { userId: target.scopeId },
+              },
+            );
+      const rows = data?.fragments?.items;
       if (!Array.isArray(rows)) {
         throw new Error(`${target.configName} could not be read`);
       }
-      const row = rows.find((r: any) => r?.configName === target.configName);
-      const raw = row?.config;
+      const row = rows.find((r: any) => r?.name === target.configName);
+      const raw = row?.settings;
       const config = typeof raw === "string" ? JSON.parse(raw) : raw;
       const isDoc =
         config !== null && typeof config === "object" && !Array.isArray(config);
@@ -333,36 +338,63 @@ export function readAppConfig(
 }
 
 /**
- * Replaces one app config document (the upsert writes it whole). Capture the
- * document with its snapshot fixture first; throws outside the admin part.
+ * Replaces one app config document: updates the fragment the scope holds, or
+ * creates it when none exists. Capture the document with its snapshot fixture
+ * first; throws outside the admin part.
  */
-export function writeAppConfig(
+export async function writeAppConfig(
   browser: Browser,
   state: AppConfigState,
   config: JsonObject,
 ): Promise<string> {
   assertAdminPart("writeAppConfig");
+  const current = await readAppConfig(browser, state);
   return browser.evaluate(
-    async ({ state, config }) => {
+    async ({ state, config, entityId }) => {
       const client = (globalThis as any).backendaiclient;
-      const scope =
+      if (entityId) {
+        const data = await client.query(
+          `mutation($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+            updateAppConfigFragment(id: $id, input: $input) { entityId }
+          }`,
+          { id: entityId, input: { settings: config } },
+        );
+        if (!data?.updateAppConfigFragment?.entityId) {
+          throw new Error(
+            `the ${state.configName} update returned no document`,
+          );
+        }
+        return "written";
+      }
+      const data =
         state.scopeType === "PUBLIC"
-          ? { scopeType: "PUBLIC" }
-          : { scopeType: state.scopeType, scopeId: state.scopeId };
-      const data = await client.query(
-        `mutation($input: ScopedUpsertAppConfigFragmentsInput!) {
-          scopedAtomicBulkUpsertAppConfigFragments(input: $input) {
-            items { id configName }
-          }
-        }`,
-        { input: { scope, items: [{ configName: state.configName, config }] } },
-      );
-      if (!data?.scopedAtomicBulkUpsertAppConfigFragments?.items?.length) {
-        throw new Error(`the ${state.configName} upsert returned no document`);
+          ? await client.query(
+              `mutation($input: AdminCreateAppConfigFragmentInput!) {
+                created: adminCreateAppConfigFragment(input: $input) { entityId }
+              }`,
+              { input: { name: state.configName, settings: config } },
+            )
+          : await client.query(
+              `mutation($input: CreateAppConfigFragmentInput!) {
+                created: createAppConfigFragment(input: $input) { entityId }
+              }`,
+              {
+                input: {
+                  scope:
+                    state.scopeType === "DOMAIN"
+                      ? { domainId: state.scopeId }
+                      : { userId: state.scopeId },
+                  name: state.configName,
+                  settings: config,
+                },
+              },
+            );
+      if (!data?.created?.entityId) {
+        throw new Error(`the ${state.configName} create returned no document`);
       }
       return "written";
     },
-    { state, config },
+    { state, config, entityId: current.entityId },
   );
 }
 
@@ -371,10 +403,10 @@ function purgeAppConfig(browser: Browser, entityId: string): Promise<string> {
   return browser.evaluate(async (id: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `mutation($id: UUID!) { purgeAppConfigFragment(id: $id) { purgedId } }`,
+      `mutation($id: UUID!) { purgeAppConfigFragment(id: $id) { entityId } }`,
       { id },
     );
-    if (!data?.purgeAppConfigFragment?.purgedId) {
+    if (!data?.purgeAppConfigFragment?.entityId) {
       throw new Error(`app config fragment ${id} was not purged`);
     }
     return "purged";
