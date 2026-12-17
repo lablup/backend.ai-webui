@@ -15,6 +15,7 @@ import BAIGraphQLPropertyFilter, {
   buildNestedFilter,
   graphQLFilterToPowerSearchFilters,
   powerSearchFiltersToGraphQLFilter,
+  toV2GraphQLFilter,
   type FilterProperty,
   type GraphQLFilter,
 } from './BAIGraphQLPropertyFilter';
@@ -577,5 +578,40 @@ describe('to-many quantifier paths pack into one related row', () => {
         'OR',
       ),
     ).toEqual({ OR: [some(key('env')), some(value('prod'))] });
+  });
+});
+
+describe('toV2GraphQLFilter', () => {
+  it('returns undefined for an empty filter', () => {
+    expect(toV2GraphQLFilter(undefined)).toBeUndefined();
+    expect(toV2GraphQLFilter(null)).toBeUndefined();
+    expect(toV2GraphQLFilter({})).toBeUndefined();
+    expect(toV2GraphQLFilter({ AND: [] })).toBeUndefined();
+  });
+  it('keeps a filter without combinators as it is', () => {
+    const filter = {
+      name: { iContains: 'a' },
+      entityId: { in: ['x', 'y'] },
+      isActive: true,
+    };
+    expect(toV2GraphQLFilter(filter)).toEqual(filter);
+  });
+  it('wraps a single AND, OR or NOT in a list, nested ones included', () => {
+    expect(
+      toV2GraphQLFilter({
+        NOT: { name: { equals: 'a' } },
+        AND: [{ OR: { name: { equals: 'b' } } }, { state: { equals: 'X' } }],
+        labels: { some: { NOT: { key: { equals: 'k' } } } },
+      }),
+    ).toEqual({
+      NOT: [{ name: { equals: 'a' } }],
+      AND: [{ OR: [{ name: { equals: 'b' } }] }, { state: { equals: 'X' } }],
+      labels: { some: { NOT: [{ key: { equals: 'k' } }] } },
+    });
+  });
+  it('drops null and empty combinators', () => {
+    expect(
+      toV2GraphQLFilter({ name: { equals: 'a' }, AND: null, OR: [{}] }),
+    ).toEqual({ name: { equals: 'a' } });
   });
 });
