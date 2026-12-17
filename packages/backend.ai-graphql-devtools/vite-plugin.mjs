@@ -26,7 +26,7 @@ export function graphqlDevtools({ schemaPath, clientDirectivesPath }) {
       server.middlewares.use(SCHEMA_URL, async (_req, res, next) => {
         try {
           const parts = await Promise.all(
-            [schemaPath, clientDirectivesPath].map((path) =>
+            [schemaPath, clientDirectivesPath].filter(Boolean).map((path) =>
               readFile(path, 'utf8'),
             ),
           );

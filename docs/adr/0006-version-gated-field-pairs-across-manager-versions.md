@@ -1,5 +1,7 @@
 # 0006 — Version-gated field pairs across manager versions
 
+> superseded by [0055](0055-relay-network-and-store-for-the-v2-go-api.md)
+
 > [ADR 0010](0010-component-level-manager-version-gates.md) replaces the feature flag rule of section 4 (choosing a branch outside a document with a `backend.ai-client` flag and `baiClient.supports(flag)`). Of the flags this document names, each flag at 26.5.0 or later is now a `baiClient.isManagerVersionCompatibleWith('<version>')` check, and each flag of the 26.4 line or earlier (`my-roles`, `rbac-filter-wrapper`) behaves as if it were on, with no check. The field pairs and the remaining decisions stay in force.
 
 ## Summary

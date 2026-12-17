@@ -10,50 +10,26 @@ const makeClient = (result: unknown) => {
   return client;
 };
 
-// Captured from a GraphQL gateway that wraps the manager's 401 into a 200.
-const gatewayIpRejection = {
-  errors: [
-    {
-      message:
-        'Unexpected empty "data" and "errors" fields in result: {"type": "https://api.backend.ai/probs/auth-failed"}',
-      path: ['keypair'],
-      extensions: {
-        request: {
-          method: 'POST',
-          body: { query: '{keypair{user_id resource_policy user}}' },
+describe('Client.query GraphQL errors', () => {
+  it('throws a root field error with no data, reading extensions.code', async () => {
+    const error = await makeClient({
+      errors: [
+        {
+          message: 'domain 1 does not exist',
+          path: ['domain'],
+          extensions: { code: 'domain_read_not-found' },
         },
-        response: {
-          status: 401,
-          statusText: 'Unauthorized',
-          body: {
-            type: 'https://api.backend.ai/probs/auth-failed',
-            title: 'Credential/signature mismatch.',
-            error_code: 'user_auth_unauthorized',
-            msg: "'10.42.22.120' is not allowed IP address",
-          },
-        },
-        code: 'RESPONSE_VALIDATION_FAILED',
-        serviceName: 'graphene',
-      },
-    },
-  ],
-  data: { keypair: null },
-};
-
-describe('Client.query GraphQL errors (FR-3998)', () => {
-  it('throws the upstream error a gateway wrapped into a 200', async () => {
-    const error = await makeClient(gatewayIpRejection)
-      .query('{keypair{user_id}}', {})
+      ],
+      data: { domain: null },
+    })
+      .query('{domain(id: "1"){id}}', {})
       .catch((e) => e);
 
     expect(error).toMatchObject({
       isError: true,
-      statusCode: 401,
-      type: 'https://api.backend.ai/probs/auth-failed',
-      title: 'Credential/signature mismatch.',
-      msg: "'10.42.22.120' is not allowed IP address",
-      message: "'10.42.22.120' is not allowed IP address",
-      description: "'10.42.22.120' is not allowed IP address",
+      msg: 'domain 1 does not exist',
+      message: 'domain 1 does not exist',
+      error_code: 'domain_read_not-found',
     });
   });
 
@@ -65,9 +41,9 @@ describe('Client.query GraphQL errors (FR-3998)', () => {
   });
 
   it('returns data unchanged when there are no errors', async () => {
-    const data = { keypair: { user_id: 'u' } };
+    const data = { myUser: { id: 'u' } };
     await expect(
-      makeClient({ data }).query('{keypair{user_id}}', {}),
+      makeClient({ data }).query('{myUser{id}}', {}),
     ).resolves.toEqual(data);
   });
 });

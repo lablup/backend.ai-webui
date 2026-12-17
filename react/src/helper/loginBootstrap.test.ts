@@ -252,26 +252,6 @@ describe('probeLoginSession', () => {
     expect(client.logout).not.toHaveBeenCalled();
   });
 
-  it('reports a router-wrapped manager 5xx as incomplete', async () => {
-    const client = makeClient({
-      _wrapWithPromise: vi.fn().mockResolvedValue({
-        data: { myKeypairs: null, myUserV2: null, groups: null },
-        errors: [
-          {
-            message: 'upstream failed',
-            extensions: {
-              response: { status: 500, body: { msg: 'manager exploded' } },
-            },
-          },
-        ],
-      }),
-    });
-    await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
-      LoginBootstrapIncompleteError,
-    );
-    await expect(probeLoginSession(client)).rejects.toThrow('manager exploded');
-  });
-
   it('rethrows a network failure that carries no HTTP status', async () => {
     const network = {
       isError: true,

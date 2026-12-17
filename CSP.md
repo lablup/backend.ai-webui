@@ -227,8 +227,7 @@ It must cover **every** backend service the app talks to, which is more than jus
 **ws(s) variants are mandatory for the WebSocket consumers** — the app-proxy /
 wsproxy streams above (`useBackendAIAppLauncher.tsx:251`) connect over `wss://`, and
 `matchesCspSource` compares protocol exactly (an `https://` source does NOT cover
-`wss://`). The SSE-style consumers — `RelayEnvironment.ts:119` graphql-sse
-subscriptions, `helper/index.tsx:900` `fetchEventSource`, and
+`wss://`). The SSE-style consumers — `helper/index.tsx:900` `fetchEventSource` and
 `packages/backend.ai-client/src/resources/maintenance.ts:23` `EventSource` — connect
 over plain `http(s)`, so the `https://` sources already cover them.
 

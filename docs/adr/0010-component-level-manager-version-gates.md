@@ -1,5 +1,7 @@
 # 0010 — Component-level manager version gates
 
+> superseded by [0055](0055-relay-network-and-store-for-the-v2-go-api.md)
+
 > [ADR 0011](0011-manager-compatibility-policy-in-the-team-dev-catalog.md) replaces the **Floor location** item of Decision section 1, which says that the body of this ADR sets the floor line. The policy in the team dev catalog declares the floor line for each branch, the supported range runs from that line to the branch's own line, and `pnpm run dev-env compat` reads it. The `26.4` this document states is the value at the time of the decision. The rule for removing gates and the other decisions stay in force.
 >
 > A screen that [ADR 0012](0012-scoped-search-fields-in-place-of-admin-fields.md) moved to the `scoped*` fields requires a manager of 26.9.0a4 or later, regardless of that floor.

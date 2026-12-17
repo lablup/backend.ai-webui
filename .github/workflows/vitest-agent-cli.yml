@@ -9,7 +9,6 @@ on:
       - packages/backend.ai-agent-cli/**
       - packages/eslint-config-bai/**
       - data/schema.graphql
-      - data/client-directives.graphql
       - data/schema.meta.json
       - resources/i18n/**
       - packages/backend.ai-webui-docs/**
@@ -25,7 +24,6 @@ on:
       - packages/backend.ai-agent-cli/**
       - packages/eslint-config-bai/**
       - data/schema.graphql
-      - data/client-directives.graphql
       - data/schema.meta.json
       - resources/i18n/**
       - packages/backend.ai-webui-docs/**
