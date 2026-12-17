@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Δημιουργήθηκε από"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Προσπάθειες",
-    "Category": "Κατηγορία",
-    "CreatedAt": "Δημιουργήθηκε στις",
-    "ErrorCode": "Κωδικός σφάλματος",
-    "From": "Κατάσταση προέλευσης",
-    "Message": "Μήνυμα",
-    "Phase": "Φάση",
-    "Result": "Αποτέλεσμα",
-    "To": "Κατάσταση προορισμού",
-    "UpdatedAt": "Ενημερώθηκε στις"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Επιλέξτε ανάπτυξη"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Υποβαθμισμένο",
     "Deploying": "Αναπτύσσεται",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Δεν ελέγχθηκε",
     "Pending": "Σε αναμονή",
     "Ready": "Έτοιμο",
+    "RollingBack": "Επαναφορά",
     "Scaling": "Κλιμακώνεται",
     "Stopped": "Σταματημένο",
     "Stopping": "Σταματά",
@@ -1216,7 +1202,6 @@
     "Paused": "Σε παύση",
     "PausedByAutoScaling": "Αυτόματη κλιμάκωση",
     "PausedByUser": "Ορίστηκε από χρήστη",
-    "PreferredDomainName": "Προτιμώμενος Τομέας",
     "Project": "Έργο",
     "ProjectID": "ID Έργου",
     "ReplicaSummary": "Αντίγραφα",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Απεριόριστος"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Δημιουργήθηκε",
-    "HealthStatus": "Κατάσταση υγείας",
-    "RouteId": "ID διαδρομής",
-    "SchedulingHistory": "Ιστορικό προγραμματισμού",
-    "SessionId": "ID συνεδρίας",
-    "Status": "Κατάσταση",
-    "TrafficRatio": "Αναλογία κυκλοφορίας",
-    "TrafficStatus": "Κατάσταση δικτύου"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Προσπάθειες",
-    "Category": "Κατηγορία",
-    "CreatedAt": "Δημιουργήθηκε στις",
-    "ErrorCode": "Κωδικός σφάλματος",
-    "From": "Κατάσταση προέλευσης",
-    "Message": "Μήνυμα",
-    "Phase": "Φάση",
-    "Result": "Αποτέλεσμα",
-    "To": "Κατάσταση προορισμού",
-    "UpdatedAt": "Ενημερώθηκε στις"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Προσθήκη Επιλογής",
     "Category": "Κατηγορία",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Επιλογή παραλλαγής χρόνου εκτέλεσης"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Εκτελεστής",
     "Attempts": "Προσπάθειες",
     "Category": "Κατηγορία",
     "CreatedAt": "Δημιουργήθηκε στις",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Επιλέξτε proxy αποθήκευσης"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Διάρκεια",
-    "ErrorCode": "Κωδικός σφάλματος",
-    "Message": "Μήνυμα",
-    "Result": "Αποτέλεσμα",
-    "ResultMarker": "Δείκτης αποτελέσματος αυτής της προσπάθειας",
-    "Step": "Βήμα",
-    "Time": "Ώρα"
   },
   "comp:BAITable": {
     "CollapseAll": "Σύμπτυξη όλων",

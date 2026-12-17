@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Được tạo bởi"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Số lần thử",
-    "Category": "Danh mục",
-    "CreatedAt": "Ngày tạo",
-    "ErrorCode": "Mã lỗi",
-    "From": "Trạng thái nguồn",
-    "Message": "Tin nhắn",
-    "Phase": "Giai đoạn",
-    "Result": "Kết quả",
-    "To": "Trạng thái đích",
-    "UpdatedAt": "Cập nhật lúc"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Chọn triển khai"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Bị suy giảm",
     "Deploying": "Đang triển khai",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Chưa kiểm tra",
     "Pending": "Đang chờ",
     "Ready": "Sẵn sàng",
+    "RollingBack": "Đang khôi phục",
     "Scaling": "Đang mở rộng",
     "Stopped": "Đã dừng",
     "Stopping": "Đang dừng",
@@ -1216,7 +1202,6 @@
     "Paused": "Tạm dừng",
     "PausedByAutoScaling": "Tự động mở rộng quy mô",
     "PausedByUser": "Do người dùng đặt",
-    "PreferredDomainName": "Tên miền ưa thích",
     "Project": "Dự án",
     "ProjectID": "ID dự án",
     "ReplicaSummary": "Số bản sao",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Không giới hạn"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Ngày tạo",
-    "HealthStatus": "Trạng thái sức khỏe",
-    "RouteId": "ID tuyến",
-    "SchedulingHistory": "Lịch sử lập lịch",
-    "SessionId": "ID phiên",
-    "Status": "Trạng thái",
-    "TrafficRatio": "Tỷ lệ lưu lượng",
-    "TrafficStatus": "Trạng thái lưu lượng"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Số lần thử",
-    "Category": "Danh mục",
-    "CreatedAt": "Ngày tạo",
-    "ErrorCode": "Mã lỗi",
-    "From": "Trạng thái nguồn",
-    "Message": "Tin nhắn",
-    "Phase": "Giai đoạn",
-    "Result": "Kết quả",
-    "To": "Trạng thái đích",
-    "UpdatedAt": "Cập nhật lúc"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Thêm lựa chọn",
     "Category": "Danh mục",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Chọn biến thể runtime"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Người thực hiện",
     "Attempts": "Số lần thử",
     "Category": "Danh mục",
     "CreatedAt": "Ngày tạo",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Chọn proxy lưu trữ"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Thời lượng",
-    "ErrorCode": "Mã lỗi",
-    "Message": "Tin nhắn",
-    "Result": "Kết quả",
-    "ResultMarker": "Dấu kết quả của lần thử này",
-    "Step": "Bước",
-    "Time": "Thời gian"
   },
   "comp:BAITable": {
     "CollapseAll": "Thu gọn tất cả",

@@ -8,6 +8,8 @@ import {
   newLineToBrElement,
 } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import BAIFlex from '../BAIFlex';
+import BAIId from '../BAIId';
 import BAISchedulingResultBadge, {
   SchedulingResult,
 } from '../BAISchedulingResultBadge';
@@ -19,43 +21,26 @@ import {
   BAITable,
 } from '../Table';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type SchedulingHistoryNodeInList = NonNullable<
   BAISchedulingHistoryNodesFragment$data[number]
 >;
 
-const availableHistorySorterKeys = [] as const;
-
-export const availableHistorySorterValues = [
-  ...availableHistorySorterKeys,
-  ...availableHistorySorterKeys.map((key) => `-${key}` as const),
-] as const;
-
-const isEnableSorter = (key: string) => {
-  return _.includes(availableHistorySorterKeys, key);
-};
-
 export interface BAISchedulingHistoryNodesProps extends Omit<
   BAITableProps<SchedulingHistoryNodeInList>,
   'dataSource' | 'onChangeOrder' | 'columns'
 > {
+  /** `TransitionHistory` rows of one target, newest first as the server sorts them. */
   schedulingHistoryFrgmt: BAISchedulingHistoryNodesFragment$key;
-  disableSorter?: boolean;
   customizeColumns?: (
     baseColumns: BAIColumnsType<SchedulingHistoryNodeInList>,
   ) => BAIColumnsType<SchedulingHistoryNodeInList>;
-  onChangeOrder?: (
-    order: (typeof availableHistorySorterValues)[number] | null,
-  ) => void;
 }
 
 const BAISchedulingHistoryNodes = ({
   schedulingHistoryFrgmt,
-  disableSorter,
   customizeColumns,
-  onChangeOrder,
   ...tableProps
 }: BAISchedulingHistoryNodesProps) => {
   'use memo';
@@ -63,114 +48,136 @@ const BAISchedulingHistoryNodes = ({
 
   const histories = useFragment<BAISchedulingHistoryNodesFragment$key>(
     graphql`
-      fragment BAISchedulingHistoryNodesFragment on SessionSchedulingHistory
+      fragment BAISchedulingHistoryNodesFragment on TransitionHistory
       @relay(plural: true) {
         id
+        category
+        phase
+        fromState
+        toState
+        result
+        errorCode
+        message
         attempts
         createdAt
         updatedAt
-        fromStatus
-        toStatus
-        message
-        phase
-        result
+        actor {
+          type
+          ... on TransitionHistoryUserActor {
+            userId
+          }
+        }
       }
     `,
     schedulingHistoryFrgmt,
   );
 
-  const baseColumns = _.map(
-    filterOutEmpty<BAIColumnType<SchedulingHistoryNodeInList>>([
-      {
-        dataIndex: 'updatedAt',
-        title: t('comp:BAISchedulingHistoryNodes.UpdatedAt'),
-        key: 'updatedAt',
-        render: (value) => <span>{dayjs(value).format('ll LTS')}</span>,
-        sorter: isEnableSorter('updated_at'),
-      },
-      {
-        dataIndex: 'createdAt',
-        title: t('comp:BAISchedulingHistoryNodes.CreatedAt'),
-        key: 'createdAt',
-        render: (value) => <span>{dayjs(value).format('ll LTS')}</span>,
-        sorter: isEnableSorter('created_at'),
-      },
-      {
-        dataIndex: 'phase',
-        title: t('comp:BAISchedulingHistoryNodes.Phase'),
-        key: 'phase',
-        sorter: isEnableSorter('phase'),
-      },
-      {
-        dataIndex: 'result',
-        title: t('comp:BAISchedulingHistoryNodes.Result'),
-        key: 'result',
-        render: (_value, record) => {
-          const result =
-            record.result && record.result !== '%future added value'
-              ? (record.result as SchedulingResult)
-              : null;
-          return <BAISchedulingResultBadge result={result} />;
-        },
-        sorter: isEnableSorter('result'),
-      },
-      {
-        key: 'fromStatus',
-        title: t('comp:BAISchedulingHistoryNodes.From'),
-        dataIndex: 'fromStatus',
-        sorter: isEnableSorter('from_status'),
-      },
-      {
-        key: 'toStatus',
-        title: t('comp:BAISchedulingHistoryNodes.To'),
-        dataIndex: 'toStatus',
-        sorter: isEnableSorter('to_status'),
-      },
-      {
-        dataIndex: 'attempts',
-        title: t('comp:BAISchedulingHistoryNodes.Attempts'),
-        key: 'attempts',
-        sorter: isEnableSorter('attempts'),
-      },
-      {
-        key: 'message',
-        title: t('comp:BAISchedulingHistoryNodes.Message'),
-        dataIndex: 'message',
-        onCell: () => ({ style: { maxWidth: 500 } }),
-        render: (__, record) =>
-          record.message ? (
-            <BAIText title={record.message} style={{ width: '100%' }}>
-              {newLineToBrElement(record.message)}
-            </BAIText>
-          ) : (
-            '-'
-          ),
-        sorter: isEnableSorter('message'),
-      },
-    ]),
-    (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+  const baseColumns = filterOutEmpty<
+    BAIColumnType<SchedulingHistoryNodeInList>
+  >([
+    {
+      dataIndex: 'updatedAt',
+      title: t('comp:BAISchedulingHistoryNodes.UpdatedAt'),
+      key: 'updatedAt',
+      render: (value) => <span>{dayjs(value).format('ll LTS')}</span>,
     },
-  );
+    {
+      dataIndex: 'createdAt',
+      title: t('comp:BAISchedulingHistoryNodes.CreatedAt'),
+      key: 'createdAt',
+      render: (value) => <span>{dayjs(value).format('ll LTS')}</span>,
+    },
+    {
+      dataIndex: 'category',
+      title: t('comp:BAISchedulingHistoryNodes.Category'),
+      key: 'category',
+    },
+    {
+      dataIndex: 'phase',
+      title: t('comp:BAISchedulingHistoryNodes.Phase'),
+      key: 'phase',
+      render: (value) => value || '-',
+    },
+    {
+      dataIndex: 'result',
+      title: t('comp:BAISchedulingHistoryNodes.Result'),
+      key: 'result',
+      render: (_value, record) => {
+        const result =
+          record.result && record.result !== '%future added value'
+            ? (record.result as SchedulingResult)
+            : null;
+        return <BAISchedulingResultBadge result={result} />;
+      },
+    },
+    {
+      key: 'fromState',
+      title: t('comp:BAISchedulingHistoryNodes.From'),
+      dataIndex: 'fromState',
+      render: (value) => value || '-',
+    },
+    {
+      key: 'toState',
+      title: t('comp:BAISchedulingHistoryNodes.To'),
+      dataIndex: 'toState',
+    },
+    {
+      dataIndex: 'attempts',
+      title: t('comp:BAISchedulingHistoryNodes.Attempts'),
+      key: 'attempts',
+    },
+    {
+      key: 'errorCode',
+      title: t('comp:BAISchedulingHistoryNodes.ErrorCode'),
+      dataIndex: 'errorCode',
+      render: (__, record) =>
+        record.errorCode ? (
+          <BAIText monospace>{record.errorCode}</BAIText>
+        ) : (
+          '-'
+        ),
+    },
+    {
+      key: 'message',
+      title: t('comp:BAISchedulingHistoryNodes.Message'),
+      dataIndex: 'message',
+      onCell: () => ({ style: { maxWidth: 500 } }),
+      render: (__, record) =>
+        record.message ? (
+          <BAIText title={record.message} style={{ width: '100%' }}>
+            {newLineToBrElement(record.message)}
+          </BAIText>
+        ) : (
+          '-'
+        ),
+    },
+    {
+      key: 'actor',
+      title: t('comp:BAISchedulingHistoryNodes.Actor'),
+      render: (__, record) =>
+        record.actor ? (
+          <BAIFlex gap="xxs" align="center">
+            <span>{record.actor.type}</span>
+            {record.actor.userId && (
+              <BAIId uuid={record.actor.userId} copyable type="secondary" />
+            )}
+          </BAIFlex>
+        ) : (
+          '-'
+        ),
+    },
+  ]);
 
   const allColumns = customizeColumns
     ? customizeColumns(baseColumns)
     : baseColumns;
 
   return (
-    // to-astryx ticket 25: migrated to the Astryx engine — this is the
-    // expandable-row proving ground (`expandable` arrives from
-    // `BAISchedulingHistoryTable` and renders the `BAISubStepNodes` timeline).
     <BAITable
       scroll={{ x: 'max-content' }}
       rowKey={'id'}
       dataSource={filterOutNullAndUndefined(histories)}
       columns={allColumns}
-      onChangeOrder={(order) => {
-        onChangeOrder?.(
-          (order as (typeof availableHistorySorterValues)[number]) || null,
-        );
-      }}
       {...tableProps}
     />
   );

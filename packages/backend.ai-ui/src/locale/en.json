@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Created by"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Attempts",
-    "Category": "Category",
-    "CreatedAt": "Created At",
-    "ErrorCode": "Error Code",
-    "From": "From Status",
-    "Message": "Message",
-    "Phase": "Phase",
-    "Result": "Result",
-    "To": "To Status",
-    "UpdatedAt": "Updated At"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Select Deployment"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Degraded",
     "Deploying": "Deploying",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Not Checked",
     "Pending": "Pending",
     "Ready": "Ready",
+    "RollingBack": "Rolling Back",
     "Scaling": "Scaling",
     "Stopped": "Stopped",
     "Stopping": "Stopping",
@@ -1216,7 +1202,6 @@
     "Paused": "Paused",
     "PausedByAutoScaling": "Auto-scaling",
     "PausedByUser": "Set by user",
-    "PreferredDomainName": "Preferred Domain",
     "Project": "Project",
     "ProjectID": "Project ID",
     "ReplicaSummary": "Replicas",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Unlimited"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Created At",
-    "HealthStatus": "Health Status",
-    "RouteId": "Route ID",
-    "SchedulingHistory": "Scheduling History",
-    "SessionId": "Session ID",
-    "Status": "Status",
-    "TrafficRatio": "Traffic Ratio",
-    "TrafficStatus": "Traffic Status"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Attempts",
-    "Category": "Category",
-    "CreatedAt": "Created At",
-    "ErrorCode": "Error Code",
-    "From": "From Status",
-    "Message": "Message",
-    "Phase": "Phase",
-    "Result": "Result",
-    "To": "To Status",
-    "UpdatedAt": "Updated At"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Add Choice",
     "Category": "Category",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Select Runtime Variant"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Actor",
     "Attempts": "Attempts",
     "Category": "Category",
     "CreatedAt": "Created At",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Select Storage Proxy"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Duration",
-    "ErrorCode": "Error Code",
-    "Message": "Message",
-    "Result": "Result",
-    "ResultMarker": "Result marker for this attempt",
-    "Step": "Step",
-    "Time": "Time"
   },
   "comp:BAITable": {
     "CollapseAll": "Collapse all",

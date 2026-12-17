@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5b182c795946f60297c4a81a0749d800>>
+ * @generated SignedSource<<8eb18ea10b10e81500995b930470f828>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,17 +10,20 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type EntityTarget = {
-  entityId: string;
-  entityType: string;
+export type EntityLabelScope = {
+  targets: ReadonlyArray<EntityLabelTargetInput>;
+};
+export type EntityLabelTargetInput = {
+  id: string;
+  type: string;
 };
 export type BAIEntityLabelTargetCellQuery$variables = {
-  scope: ReadonlyArray<EntityTarget>;
+  scope: EntityLabelScope;
 };
 export type BAIEntityLabelTargetCellQuery$data = {
-  readonly entityLabels: {
+  readonly scopedEntityLabels: {
     readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
-  } | null | undefined;
+  };
 };
 export type BAIEntityLabelTargetCellQuery = {
   response: BAIEntityLabelTargetCellQuery$data;
@@ -57,9 +60,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "EntityLabelConnection",
+        "concreteType": "EntityLabelPage",
         "kind": "LinkedField",
-        "name": "entityLabels",
+        "name": "scopedEntityLabels",
         "plural": false,
         "selections": [
           {
@@ -88,56 +91,45 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "EntityLabelConnection",
+        "concreteType": "EntityLabelPage",
         "kind": "LinkedField",
-        "name": "entityLabels",
+        "name": "scopedEntityLabels",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityLabelEdge",
+            "concreteType": "EntityLabel",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "EntityLabel",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "key",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "value",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "fieldId",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "key",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "value",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "fieldId",
                 "storageKey": null
               }
             ],
@@ -149,16 +141,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "da85370b5fbee3a4d5125f0e691c372e",
+    "cacheID": "26581614fa36c9fc140bae1ea6651436",
     "id": null,
     "metadata": {},
     "name": "BAIEntityLabelTargetCellQuery",
     "operationKind": "query",
-    "text": "query BAIEntityLabelTargetCellQuery(\n  $scope: [EntityTarget!]!\n) {\n  entityLabels(scope: $scope, limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelConnection {\n  edges {\n    node {\n      fieldId\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelConnection {\n  edges {\n    node {\n      key\n      value\n      id\n    }\n  }\n}\n"
+    "text": "query BAIEntityLabelTargetCellQuery(\n  $scope: EntityLabelScope!\n) {\n  scopedEntityLabels(scope: $scope, limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "18dfa7c4e46860362bbe714962ffb5d1";
+(node as any).hash = "b3c1793049d36dc28fa6767d78a9d096";
 
 export default node;

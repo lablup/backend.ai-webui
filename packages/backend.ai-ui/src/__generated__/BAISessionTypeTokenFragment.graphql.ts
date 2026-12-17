@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ebe1fda4199e1b468f13bc2cced07a1>>
+ * @generated SignedSource<<b4d2bde190f5f402eca33afc55a55f80>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,9 +9,10 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAISessionTypeTokenFragment$data = {
-  readonly type: string | null | undefined;
+  readonly sessionType: SessionType;
   readonly " $fragmentType": "BAISessionTypeTokenFragment";
 };
 export type BAISessionTypeTokenFragment$key = {
@@ -29,14 +30,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "type",
+      "name": "sessionType",
       "storageKey": null
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "ad5858a78384baeaec4c29e369532a5b";
+(node as any).hash = "b6a44515b3d95685d979079ed72f0d42";
 
 export default node;

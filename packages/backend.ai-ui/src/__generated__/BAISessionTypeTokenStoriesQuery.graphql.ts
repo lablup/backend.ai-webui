@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<725c86c7598dc6222916074bcb1db4e0>>
+ * @generated SignedSource<<85dc95cfc65185250b0fda7bf78f439e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,7 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAISessionTypeTokenStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAISessionTypeTokenStoriesQuery$data = {
-  readonly compute_session_node: {
+  readonly session: {
     readonly " $fragmentSpreads": FragmentRefs<"BAISessionTypeTokenFragment">;
   } | null | undefined;
 };
@@ -26,7 +26,7 @@ var v0 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "test-id"
+    "value": "00000000-0000-0000-0000-000000000000"
   }
 ];
 return {
@@ -39,9 +39,9 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
@@ -50,7 +50,7 @@ return {
             "name": "BAISessionTypeTokenFragment"
           }
         ],
-        "storageKey": "compute_session_node(id:\"test-id\")"
+        "storageKey": "session(id:\"00000000-0000-0000-0000-000000000000\")"
       }
     ],
     "type": "Query",
@@ -65,16 +65,16 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "type",
+            "name": "sessionType",
             "storageKey": null
           },
           {
@@ -85,21 +85,21 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "compute_session_node(id:\"test-id\")"
+        "storageKey": "session(id:\"00000000-0000-0000-0000-000000000000\")"
       }
     ]
   },
   "params": {
-    "cacheID": "544efa84db4da8c4fc7b1f8ca5ac0492",
+    "cacheID": "95bd41b1eac6effb6b65dbfa80d4d8da",
     "id": null,
     "metadata": {},
     "name": "BAISessionTypeTokenStoriesQuery",
     "operationKind": "query",
-    "text": "query BAISessionTypeTokenStoriesQuery {\n  compute_session_node(id: \"test-id\") {\n    ...BAISessionTypeTokenFragment\n    id\n  }\n}\n\nfragment BAISessionTypeTokenFragment on ComputeSessionNode {\n  type\n}\n"
+    "text": "query BAISessionTypeTokenStoriesQuery {\n  session(id: \"00000000-0000-0000-0000-000000000000\") {\n    ...BAISessionTypeTokenFragment\n    id\n  }\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
   }
 };
 })();
 
-(node as any).hash = "52f3cae3481fbfb07ce4ad64aaafce18";
+(node as any).hash = "4f0c189f0af984a3b71882614376486d";
 
 export default node;

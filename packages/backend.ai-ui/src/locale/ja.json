@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "作成者"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "試行回数",
-    "Category": "カテゴリ",
-    "CreatedAt": "作成日時",
-    "ErrorCode": "エラーコード",
-    "From": "遷移元ステータス",
-    "Message": "メッセージ",
-    "Phase": "フェーズ",
-    "Result": "結果",
-    "To": "遷移先ステータス",
-    "UpdatedAt": "更新日時"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "デプロイメントを選択"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "低下中",
     "Deploying": "デプロイ中",
@@ -1028,6 +1013,7 @@
     "NotChecked": "未確認",
     "Pending": "保留中",
     "Ready": "準備完了",
+    "RollingBack": "ロールバック中",
     "Scaling": "スケーリング中",
     "Stopped": "停止済み",
     "Stopping": "停止中",
@@ -1216,7 +1202,6 @@
     "Paused": "一時停止中",
     "PausedByAutoScaling": "オートスケーリング",
     "PausedByUser": "ユーザー設定",
-    "PreferredDomainName": "優先ドメイン",
     "Project": "プロジェクト",
     "ProjectID": "プロジェクトID",
     "ReplicaSummary": "レプリカ",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "無制限"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "作成日時",
-    "HealthStatus": "ヘルスステータス",
-    "RouteId": "ルートID",
-    "SchedulingHistory": "スケジュール履歴",
-    "SessionId": "セッションID",
-    "Status": "ステータス",
-    "TrafficRatio": "トラフィック比率",
-    "TrafficStatus": "トラフィック状況"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "試行回数",
-    "Category": "カテゴリ",
-    "CreatedAt": "作成日時",
-    "ErrorCode": "エラーコード",
-    "From": "遷移元ステータス",
-    "Message": "メッセージ",
-    "Phase": "フェーズ",
-    "Result": "結果",
-    "To": "遷移先ステータス",
-    "UpdatedAt": "更新日時"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "選択肢を追加",
     "Category": "カテゴリ",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "ランタイムバリアントを選択"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "実行者",
     "Attempts": "試行回数",
     "Category": "カテゴリ",
     "CreatedAt": "作成日時",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "ストレージプロキシを選択"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "所要時間",
-    "ErrorCode": "エラーコード",
-    "Message": "メッセージ",
-    "Result": "結果",
-    "ResultMarker": "この試行の結果マーカー",
-    "Step": "ステップ",
-    "Time": "時刻"
   },
   "comp:BAITable": {
     "CollapseAll": "すべて折りたたむ",

@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Luonut"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Yritykset",
-    "Category": "Luokka",
-    "CreatedAt": "Luotu",
-    "ErrorCode": "Virhekoodi",
-    "From": "Lähtötila",
-    "Message": "Viesti",
-    "Phase": "Vaihe",
-    "Result": "Tulos",
-    "To": "Kohdetila",
-    "UpdatedAt": "Päivitetty"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Valitse käyttöönotto"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Heikentynyt",
     "Deploying": "Käyttöönottaminen",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Ei tarkistettu",
     "Pending": "Odottaa",
     "Ready": "Valmis",
+    "RollingBack": "Palautetaan",
     "Scaling": "Skaalaaminen",
     "Stopped": "Pysäytetty",
     "Stopping": "Pysäyttäminen",
@@ -1216,7 +1202,6 @@
     "Paused": "Keskeytetty",
     "PausedByAutoScaling": "Automaattinen skaalaus",
     "PausedByUser": "Käyttäjän asettama",
-    "PreferredDomainName": "Ensisijainen toimialue",
     "Project": "Projekti",
     "ProjectID": "Projektin tunnus",
     "ReplicaSummary": "Kopioita",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Rajoittamaton"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Luotu",
-    "HealthStatus": "Terveystila",
-    "RouteId": "Reitti-ID",
-    "SchedulingHistory": "Ajoitushistoria",
-    "SessionId": "Istunnon tunnus",
-    "Status": "Tila",
-    "TrafficRatio": "Liikenteen suhde",
-    "TrafficStatus": "Liikenteen tila"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Yritykset",
-    "Category": "Luokka",
-    "CreatedAt": "Luotu",
-    "ErrorCode": "Virhekoodi",
-    "From": "Lähtötila",
-    "Message": "Viesti",
-    "Phase": "Vaihe",
-    "Result": "Tulos",
-    "To": "Kohdetila",
-    "UpdatedAt": "Päivitetty"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Lisää vaihtoehto",
     "Category": "Kategoria",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Valitse ajonaikainen variantti"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Toimija",
     "Attempts": "Yritykset",
     "Category": "Luokka",
     "CreatedAt": "Luotu",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Valitse tallennusvälityspalvelin"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Kesto",
-    "ErrorCode": "Virhekoodi",
-    "Message": "Viesti",
-    "Result": "Tulos",
-    "ResultMarker": "Tämän yrityksen tulosmerkintä",
-    "Step": "Vaihe",
-    "Time": "Aika"
   },
   "comp:BAITable": {
     "CollapseAll": "Tiivistä kaikki",

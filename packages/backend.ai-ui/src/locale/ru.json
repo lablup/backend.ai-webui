@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Создано"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Попытки",
-    "Category": "Категория",
-    "CreatedAt": "Дата создания",
-    "ErrorCode": "Код ошибки",
-    "From": "Исходный статус",
-    "Message": "Сообщение",
-    "Phase": "Этап",
-    "Result": "Результат",
-    "To": "Целевой статус",
-    "UpdatedAt": "Обновлено"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Выберите развёртывание"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Ухудшено",
     "Deploying": "Развёртывается",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Не проверено",
     "Pending": "Ожидание",
     "Ready": "Готово",
+    "RollingBack": "Откат",
     "Scaling": "Масштабируется",
     "Stopped": "Остановлено",
     "Stopping": "Останавливается",
@@ -1216,7 +1202,6 @@
     "Paused": "Приостановлено",
     "PausedByAutoScaling": "Автомасштабирование",
     "PausedByUser": "Задано пользователем",
-    "PreferredDomainName": "Предпочтительный домен",
     "Project": "Проект",
     "ProjectID": "ID проекта",
     "ReplicaSummary": "Реплики",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Неограниченный"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Дата создания",
-    "HealthStatus": "Состояние системы",
-    "RouteId": "ID маршрута",
-    "SchedulingHistory": "История планирования",
-    "SessionId": "ID сессии",
-    "Status": "Статус",
-    "TrafficRatio": "Доля трафика",
-    "TrafficStatus": "Состояние трафика"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Попытки",
-    "Category": "Категория",
-    "CreatedAt": "Дата создания",
-    "ErrorCode": "Код ошибки",
-    "From": "Исходный статус",
-    "Message": "Сообщение",
-    "Phase": "Этап",
-    "Result": "Результат",
-    "To": "Целевой статус",
-    "UpdatedAt": "Обновлено"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Добавить вариант",
     "Category": "Категория",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Выбрать вариант среды выполнения"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Исполнитель",
     "Attempts": "Попытки",
     "Category": "Категория",
     "CreatedAt": "Дата создания",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Выберите прокси хранилища"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Длительность",
-    "ErrorCode": "Код ошибки",
-    "Message": "Сообщение",
-    "Result": "Результат",
-    "ResultMarker": "Маркер результата этой попытки",
-    "Step": "Шаг",
-    "Time": "Время"
   },
   "comp:BAITable": {
     "CollapseAll": "Свернуть все",

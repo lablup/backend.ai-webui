@@ -31,24 +31,22 @@ const BAIDeploymentOwnerInfo: React.FC<BAIDeploymentOwnerInfoProps> = ({
 
   const deployment = useFragment(
     graphql`
-      fragment BAIDeploymentOwnerInfo_deployment on ModelDeployment {
+      fragment BAIDeploymentOwnerInfo_deployment on Deployment {
         id
         creator {
           id
-          basicInfo {
-            email
-            username
-            fullName
-          }
+          email
+          username
+          fullName
         }
       }
     `,
     deploymentFrgmt,
   );
 
-  const email = deployment?.creator?.basicInfo?.email ?? '';
-  const fullName = deployment?.creator?.basicInfo?.fullName ?? '';
-  const username = deployment?.creator?.basicInfo?.username ?? '';
+  const email = deployment?.creator?.email ?? '';
+  const fullName = deployment?.creator?.fullName ?? '';
+  const username = deployment?.creator?.username ?? '';
 
   if (!email) {
     return <Text color="secondary">-</Text>;

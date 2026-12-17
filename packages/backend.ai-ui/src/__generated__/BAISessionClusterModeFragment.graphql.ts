@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7dc52b965ca94814e5e330743681faa5>>
+ * @generated SignedSource<<f9759f7d4c2ba3951bceb1f42f16abeb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,11 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAISessionClusterModeFragment$data = {
-  readonly cluster_mode: string | null | undefined;
-  readonly cluster_size: number | null | undefined;
+  readonly clusterMode: ClusterMode;
+  readonly clusterSize: number;
   readonly " $fragmentType": "BAISessionClusterModeFragment";
 };
 export type BAISessionClusterModeFragment$key = {
@@ -30,21 +31,21 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "cluster_mode",
+      "name": "clusterMode",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "cluster_size",
+      "name": "clusterSize",
       "storageKey": null
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "90b43e862e9e63218f96dbf3067af0ff";
+(node as any).hash = "77fa8d8308d4eeff4f8eacd176cdfa90";
 
 export default node;
