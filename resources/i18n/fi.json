@@ -350,9 +350,7 @@
     "Result": "Tulos",
     "ResultDenied": "Estetty",
     "ResultFailed": "Epäonnistui",
-    "ResultRunning": "Käynnissä",
     "ResultSuccess": "Onnistui",
-    "ResultUnknown": "Tuntematon",
     "Time": "Aika",
     "TriggeredBy": "Käynnistänyt",
     "TriggeredByFilterPlaceholder": "Hae ID:llä"
@@ -3250,9 +3248,11 @@
       "DEPLOYMENTS": "Käyttöönotot",
       "LOGIN": "Kirjautumishistoria",
       "LOGS": "Lokit",
-      "RECONCILE_HISTORY": "Täsmäytyshistoria",
+      "PROJECTS": "Projektit",
       "ROLES_INVITATIONS": "Roolit ja kutsut",
+      "RUNTIME_OBSERVATIONS": "Ajonaikaiset havainnot",
       "SESSIONS": "Istunnot",
+      "TRANSITION_HISTORY": "Siirtymähistoria",
       "USAGE_BUCKETS": "Käyttökoosteet",
       "USAGE_RECORDS": "Käyttötietueet"
     }

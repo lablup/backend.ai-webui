@@ -51,9 +51,11 @@
       "DEPLOYMENTS": "Penggunaan",
       "LOGIN": "Sejarah log masuk",
       "LOGS": "Log",
-      "RECONCILE_HISTORY": "Sejarah penyelarasan",
+      "PROJECTS": "Projek",
       "ROLES_INVITATIONS": "Peranan & jemputan",
+      "RUNTIME_OBSERVATIONS": "Pemerhatian Runtime",
       "SESSIONS": "Sesi",
+      "TRANSITION_HISTORY": "Sejarah Peralihan",
       "USAGE_BUCKETS": "Agregat penggunaan",
       "USAGE_RECORDS": "Rekod penggunaan"
     }
@@ -965,9 +967,7 @@
     "Result": "Keputusan",
     "ResultDenied": "Ditolak",
     "ResultFailed": "Gagal",
-    "ResultRunning": "Sedang berjalan",
     "ResultSuccess": "Berjaya",
-    "ResultUnknown": "Tidak diketahui",
     "Time": "Masa",
     "TriggeredBy": "Dicetuskan oleh"
   },

@@ -51,9 +51,11 @@
       "DEPLOYMENTS": "Αναπτύξεις",
       "LOGIN": "Ιστορικό συνδέσεων",
       "LOGS": "Αρχεία καταγραφής",
-      "RECONCILE_HISTORY": "Ιστορικό συμφωνίας",
+      "PROJECTS": "Έργα",
       "ROLES_INVITATIONS": "Ρόλοι και προσκλήσεις",
+      "RUNTIME_OBSERVATIONS": "Παρατηρήσεις χρόνου εκτέλεσης",
       "SESSIONS": "Συνεδρίες",
+      "TRANSITION_HISTORY": "Ιστορικό μεταβάσεων",
       "USAGE_BUCKETS": "Συγκεντρωτικά χρήσης",
       "USAGE_RECORDS": "Εγγραφές χρήσης"
     }
@@ -965,9 +967,7 @@
     "Result": "Αποτέλεσμα",
     "ResultDenied": "Απορρίφθηκε",
     "ResultFailed": "Απέτυχε",
-    "ResultRunning": "Σε εξέλιξη",
     "ResultSuccess": "Επιτυχία",
-    "ResultUnknown": "Άγνωστο",
     "Time": "Ώρα",
     "TriggeredBy": "Ενεργοποιήθηκε από"
   },

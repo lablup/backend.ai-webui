@@ -350,9 +350,7 @@
     "Result": "Hasil",
     "ResultDenied": "Ditolak",
     "ResultFailed": "Gagal",
-    "ResultRunning": "Sedang berjalan",
     "ResultSuccess": "Berhasil",
-    "ResultUnknown": "Tidak diketahui",
     "Time": "Waktu",
     "TriggeredBy": "Dipicu oleh",
     "TriggeredByFilterPlaceholder": "Cari berdasarkan ID"
@@ -3253,9 +3251,11 @@
       "DEPLOYMENTS": "Deployment",
       "LOGIN": "Riwayat login",
       "LOGS": "Log",
-      "RECONCILE_HISTORY": "Riwayat rekonsiliasi",
+      "PROJECTS": "Proyek",
       "ROLES_INVITATIONS": "Peran & undangan",
+      "RUNTIME_OBSERVATIONS": "Observasi Runtime",
       "SESSIONS": "Sesi",
+      "TRANSITION_HISTORY": "Riwayat Transisi",
       "USAGE_BUCKETS": "Agregat penggunaan",
       "USAGE_RECORDS": "Catatan penggunaan"
     }

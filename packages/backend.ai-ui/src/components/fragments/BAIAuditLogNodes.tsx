@@ -6,7 +6,6 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   formatCompactDuration,
-  parseTimedelta,
 } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIId from '../BAIId';
@@ -18,24 +17,11 @@ import {
   BAITableProps,
 } from '../Table';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type AuditLogNodeInList = NonNullable<
   BAIAuditLogNodesFragment$data[number]
 >;
-
-const availableAuditLogSorterKeys = [
-  'createdAt',
-  'actionName',
-  'operation',
-  'status',
-] as const;
-
-export const availableAuditLogSorterValues = [
-  ...availableAuditLogSorterKeys,
-  ...availableAuditLogSorterKeys.map((key) => `-${key}` as const),
-] as const;
 
 /** An audit log action's label, as the audit log table shows it; the raw name when no label exists. */
 export const useAuditLogActionLabel = () => {
@@ -48,36 +34,30 @@ export const useAuditLogActionLabel = () => {
       : '-';
 };
 
-const isEnableSorter = (key: string) => {
-  return _.includes(availableAuditLogSorterKeys, key);
-};
-
 export interface BAIAuditLogNodesProps extends Omit<
   BAITableProps<AuditLogNodeInList>,
   'dataSource' | 'columns' | 'onChangeOrder'
 > {
   auditLogFrgmt: BAIAuditLogNodesFragment$key;
-  disableSorter?: boolean;
+  /** Emails of the users who made the requests, keyed by the user's UUID (`triggeredBy`). A user without an entry shows the UUID only. */
+  userEmails?: Readonly<Record<string, string | null | undefined>>;
   customizeColumns?: (
     baseColumns: BAIColumnsType<AuditLogNodeInList>,
   ) => BAIColumnsType<AuditLogNodeInList>;
-  onChangeOrder?: (
-    order: (typeof availableAuditLogSorterValues)[number] | null,
-  ) => void;
 }
 
 /**
  * BAIAuditLogNodes - The common audit log table view. Presentational table over
- * an `AuditLogV2` plural fragment, scoped to a single resource. Renders the
+ * an `AuditLog` plural fragment, scoped to a single resource. Renders the
  * standardized column / status UX shared across the Session, VFolder, and Model
  * Deployment detail surfaces; filter, pagination, and query orchestration live
- * in the consuming surface.
+ * in the consuming surface. The rows are in the server's fixed order (newest
+ * first), so no column sorts.
  */
 const BAIAuditLogNodes = ({
   auditLogFrgmt,
-  disableSorter,
+  userEmails,
   customizeColumns,
-  onChangeOrder,
   ...tableProps
 }: BAIAuditLogNodesProps) => {
   'use memo';
@@ -86,170 +66,145 @@ const BAIAuditLogNodes = ({
 
   const auditLogs = useFragment<BAIAuditLogNodesFragment$key>(
     graphql`
-      fragment BAIAuditLogNodesFragment on AuditLogV2 @relay(plural: true) {
+      fragment BAIAuditLogNodesFragment on AuditLog @relay(plural: true) {
         id
         createdAt
         actionName
         operation
         status
         description
-        duration
+        durationMs
         requestId
         actionId
         entityType
-        targetEntityId
+        entityId
         triggeredBy
         clientIp
-        user {
-          id
-          entityId
-          basicInfo {
-            email
-          }
-        }
       }
     `,
     auditLogFrgmt,
   );
 
-  const baseColumns = _.map(
-    filterOutEmpty<BAIColumnType<AuditLogNodeInList>>([
-      {
-        key: 'createdAt',
-        title: t('comp:BAIAuditLogNodes.Time'),
-        dataIndex: 'createdAt',
-        sorter: isEnableSorter('createdAt'),
-        render: (__, record) =>
-          record.createdAt ? dayjs(record.createdAt).format('ll LTS') : '-',
-      },
-      {
-        key: 'actionName',
-        title: t('comp:BAIAuditLogNodes.Action'),
-        dataIndex: 'actionName',
-        sorter: isEnableSorter('actionName'),
-        onCell: () => ({ style: { maxWidth: 300 } }),
-        render: (__, record) =>
-          record.actionName ? (
-            <BAIText ellipsis={{ tooltip: true }} style={{ width: '100%' }}>
-              {actionLabel(record.actionName)}
-            </BAIText>
-          ) : (
-            '-'
-          ),
-      },
-      {
-        key: 'operation',
-        title: t('comp:BAIAuditLogNodes.Operation'),
-        dataIndex: 'operation',
-        sorter: isEnableSorter('operation'),
-        render: (__, record) => record.operation || '-',
-      },
-      {
-        key: 'status',
-        title: t('comp:BAIAuditLogNodes.Result'),
-        dataIndex: 'status',
-        sorter: isEnableSorter('status'),
-        render: (__, record) => {
-          const resultLabels: Record<string, string> = {
-            SUCCESS: t('comp:BAIAuditLogNodes.ResultSuccess'),
-            ERROR: t('comp:BAIAuditLogNodes.ResultFailed'),
-            DENIED: t('comp:BAIAuditLogNodes.ResultDenied'),
-            UNKNOWN: t('comp:BAIAuditLogNodes.ResultUnknown'),
-            RUNNING: t('comp:BAIAuditLogNodes.ResultRunning'),
-          };
-          return (
-            <BAIText type={record.status === 'ERROR' ? 'danger' : undefined}>
-              {resultLabels[record.status] ?? record.status}
-            </BAIText>
-          );
-        },
-      },
-      {
-        key: 'description',
-        title: t('comp:BAIAuditLogNodes.Description'),
-        dataIndex: 'description',
-        onCell: () => ({ style: { maxWidth: 400 } }),
-        render: (__, record) =>
-          (record.status === 'ERROR' || record.status === 'DENIED') &&
-          record.description ? (
-            <BAIText ellipsis={{ tooltip: true }} style={{ width: '100%' }}>
-              {record.description}
-            </BAIText>
-          ) : (
-            '-'
-          ),
-      },
-      {
-        key: 'duration',
-        title: t('comp:BAIAuditLogNodes.Duration'),
-        dataIndex: 'duration',
-        render: (__, record) => {
-          if (!record.duration) return '-';
-          const ms = parseTimedelta(record.duration);
-          return ms === null ? record.duration : formatCompactDuration(ms);
-        },
-      },
-      {
-        key: 'triggeredBy',
-        title: t('comp:BAIAuditLogNodes.TriggeredBy'),
-        render: (__, record) => {
-          const fallback = record.triggeredBy ? (
-            <BAIId uuid={record.triggeredBy} />
-          ) : (
-            '-'
-          );
-          if (!record.user) {
-            return fallback;
-          }
-          const email = record.user.basicInfo?.email;
-          return email ? (
-            <>
-              {email} &nbsp; (<BAIId uuid={record.user.entityId} />)
-            </>
-          ) : (
-            <BAIId uuid={record.user.entityId} />
-          );
-        },
-      },
-      {
-        key: 'clientIp',
-        title: t('comp:BAIAuditLogNodes.ClientIp'),
-        dataIndex: 'clientIp',
-        render: (__, record) => record.clientIp || '-',
-      },
-      {
-        key: 'entityType',
-        title: t('comp:BAIAuditLogNodes.EntityType'),
-        dataIndex: 'entityType',
-        defaultHidden: true,
-        render: (__, record) => record.entityType || '-',
-      },
-      {
-        key: 'targetEntityId',
-        title: t('comp:BAIAuditLogNodes.EntityId'),
-        defaultHidden: true,
-        render: (__, record) =>
-          record.targetEntityId ? <BAIId uuid={record.targetEntityId} /> : '-',
-      },
-      {
-        key: 'requestId',
-        title: t('comp:BAIAuditLogNodes.RequestId'),
-        defaultHidden: true,
-        render: (__, record) =>
-          record.requestId ? <BAIId uuid={record.requestId} /> : '-',
-      },
-      {
-        key: 'actionId',
-        title: t('comp:BAIAuditLogNodes.ActionId'),
-        defaultHidden: true,
-        render: (__, record) =>
-          record.actionId ? <BAIId uuid={record.actionId} /> : '-',
-      },
-    ]),
-    (column) => {
-      return disableSorter ? _.omit(column, 'sorter') : column;
+  const baseColumns = filterOutEmpty<BAIColumnType<AuditLogNodeInList>>([
+    {
+      key: 'createdAt',
+      title: t('comp:BAIAuditLogNodes.Time'),
+      dataIndex: 'createdAt',
+      render: (__, record) =>
+        record.createdAt ? dayjs(record.createdAt).format('ll LTS') : '-',
     },
-  );
+    {
+      key: 'actionName',
+      title: t('comp:BAIAuditLogNodes.Action'),
+      dataIndex: 'actionName',
+      onCell: () => ({ style: { maxWidth: 300 } }),
+      render: (__, record) =>
+        record.actionName ? (
+          <BAIText ellipsis={{ tooltip: true }} style={{ width: '100%' }}>
+            {actionLabel(record.actionName)}
+          </BAIText>
+        ) : (
+          '-'
+        ),
+    },
+    {
+      key: 'operation',
+      title: t('comp:BAIAuditLogNodes.Operation'),
+      dataIndex: 'operation',
+      render: (__, record) => record.operation || '-',
+    },
+    {
+      key: 'status',
+      title: t('comp:BAIAuditLogNodes.Result'),
+      dataIndex: 'status',
+      render: (__, record) => {
+        const resultLabels: Record<string, string> = {
+          SUCCESS: t('comp:BAIAuditLogNodes.ResultSuccess'),
+          ERROR: t('comp:BAIAuditLogNodes.ResultFailed'),
+          DENIED: t('comp:BAIAuditLogNodes.ResultDenied'),
+        };
+        return (
+          <BAIText type={record.status === 'ERROR' ? 'danger' : undefined}>
+            {resultLabels[record.status] ?? record.status}
+          </BAIText>
+        );
+      },
+    },
+    {
+      key: 'description',
+      title: t('comp:BAIAuditLogNodes.Description'),
+      dataIndex: 'description',
+      onCell: () => ({ style: { maxWidth: 400 } }),
+      render: (__, record) =>
+        (record.status === 'ERROR' || record.status === 'DENIED') &&
+        record.description ? (
+          <BAIText ellipsis={{ tooltip: true }} style={{ width: '100%' }}>
+            {record.description}
+          </BAIText>
+        ) : (
+          '-'
+        ),
+    },
+    {
+      key: 'duration',
+      title: t('comp:BAIAuditLogNodes.Duration'),
+      dataIndex: 'durationMs',
+      render: (__, record) => {
+        return record.durationMs == null
+          ? '-'
+          : formatCompactDuration(record.durationMs);
+      },
+    },
+    {
+      key: 'triggeredBy',
+      title: t('comp:BAIAuditLogNodes.TriggeredBy'),
+      render: (__, record) => {
+        if (!record.triggeredBy) return '-';
+        const email = userEmails?.[record.triggeredBy];
+        return email ? (
+          <>
+            {email} &nbsp; (<BAIId uuid={record.triggeredBy} />)
+          </>
+        ) : (
+          <BAIId uuid={record.triggeredBy} />
+        );
+      },
+    },
+    {
+      key: 'clientIp',
+      title: t('comp:BAIAuditLogNodes.ClientIp'),
+      dataIndex: 'clientIp',
+      render: (__, record) => record.clientIp || '-',
+    },
+    {
+      key: 'entityType',
+      title: t('comp:BAIAuditLogNodes.EntityType'),
+      dataIndex: 'entityType',
+      defaultHidden: true,
+      render: (__, record) => record.entityType || '-',
+    },
+    {
+      key: 'entityId',
+      title: t('comp:BAIAuditLogNodes.EntityId'),
+      defaultHidden: true,
+      render: (__, record) =>
+        record.entityId ? <BAIId uuid={record.entityId} /> : '-',
+    },
+    {
+      key: 'requestId',
+      title: t('comp:BAIAuditLogNodes.RequestId'),
+      defaultHidden: true,
+      render: (__, record) =>
+        record.requestId ? <BAIId uuid={record.requestId} /> : '-',
+    },
+    {
+      key: 'actionId',
+      title: t('comp:BAIAuditLogNodes.ActionId'),
+      defaultHidden: true,
+      render: (__, record) =>
+        record.actionId ? <BAIId uuid={record.actionId} /> : '-',
+    },
+  ]);
 
   const allColumns = customizeColumns
     ? customizeColumns(baseColumns)
@@ -263,11 +218,6 @@ const BAIAuditLogNodes = ({
       size="small"
       dataSource={filterOutNullAndUndefined(auditLogs)}
       columns={allColumns}
-      onChangeOrder={(order) => {
-        onChangeOrder?.(
-          (order as (typeof availableAuditLogSorterValues)[number]) || null,
-        );
-      }}
       {...tableProps}
     />
   );

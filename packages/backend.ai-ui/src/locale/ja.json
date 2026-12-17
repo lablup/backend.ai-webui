@@ -51,9 +51,11 @@
       "DEPLOYMENTS": "デプロイメント",
       "LOGIN": "ログイン履歴",
       "LOGS": "ログ",
-      "RECONCILE_HISTORY": "調整履歴",
+      "PROJECTS": "プロジェクト",
       "ROLES_INVITATIONS": "ロールと招待",
+      "RUNTIME_OBSERVATIONS": "ランタイム観測記録",
       "SESSIONS": "セッション",
+      "TRANSITION_HISTORY": "状態遷移履歴",
       "USAGE_BUCKETS": "使用量バケット",
       "USAGE_RECORDS": "使用量記録"
     }
@@ -965,9 +967,7 @@
     "Result": "結果",
     "ResultDenied": "拒否",
     "ResultFailed": "失敗",
-    "ResultRunning": "実行中",
     "ResultSuccess": "成功",
-    "ResultUnknown": "不明",
     "Time": "時刻",
     "TriggeredBy": "起動者"
   },

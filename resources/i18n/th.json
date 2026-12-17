@@ -350,9 +350,7 @@
     "Result": "ผลลัพธ์",
     "ResultDenied": "ถูกปฏิเสธ",
     "ResultFailed": "ล้มเหลว",
-    "ResultRunning": "กำลังดำเนินการ",
     "ResultSuccess": "สำเร็จ",
-    "ResultUnknown": "ไม่ทราบ",
     "Time": "เวลา",
     "TriggeredBy": "เรียกใช้โดย",
     "TriggeredByFilterPlaceholder": "ค้นหาด้วย ID"
@@ -3239,9 +3237,11 @@
       "DEPLOYMENTS": "การปรับใช้",
       "LOGIN": "ประวัติการเข้าสู่ระบบ",
       "LOGS": "บันทึก",
-      "RECONCILE_HISTORY": "ประวัติการกระทบยอด",
+      "PROJECTS": "โปรเจกต์",
       "ROLES_INVITATIONS": "บทบาทและคำเชิญ",
+      "RUNTIME_OBSERVATIONS": "บันทึกการสังเกตรันไทม์",
       "SESSIONS": "เซสชัน",
+      "TRANSITION_HISTORY": "ประวัติการเปลี่ยนสถานะ",
       "USAGE_BUCKETS": "ข้อมูลรวมการใช้งาน",
       "USAGE_RECORDS": "บันทึกการใช้งาน"
     }
