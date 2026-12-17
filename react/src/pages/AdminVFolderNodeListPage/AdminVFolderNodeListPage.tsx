@@ -517,7 +517,8 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                     return {
                       disabled:
                         isDeletedCategory(record.state) &&
-                        record.state !== 'DELETED',
+                        (record.state !== 'DELETED' ||
+                          record.desiredState != null),
                     };
                   },
                   onChange: (selectedRowKeys) => {

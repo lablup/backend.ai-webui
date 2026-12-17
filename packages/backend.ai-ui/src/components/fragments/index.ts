@@ -72,6 +72,7 @@ export type {
 export { default as BAIEntityLabelBulkEditButton } from './BAIEntityLabelBulkEditButton';
 export type { BAIEntityLabelBulkEditButtonProps } from './BAIEntityLabelBulkEditButton';
 export { default as BAIEntityLabelSettingModal } from './BAIEntityLabelSettingModal';
+export { PARTIAL_BULK_ITEM_LIMIT } from './BAIEntityLabelSettingModal';
 export type {
   BAIEntityLabelSettingModalProps,
   BAIEntityLabelSettingModalTarget,

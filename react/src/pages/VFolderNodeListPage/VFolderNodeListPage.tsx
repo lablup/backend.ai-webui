@@ -533,7 +533,8 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                   return {
                     disabled:
                       isDeletedCategory(record.state) &&
-                      record.state !== 'DELETED',
+                      (record.state !== 'DELETED' ||
+                        record.desiredState != null),
                   };
                 },
                 onChange: (selectedRowKeys) => {

@@ -218,7 +218,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           icon: <RotateCcwIcon />,
           disabled: isPipelineFolder
             ? { reason: t('data.folders.CannotRestorePipelineFolder') }
-            : vfolder?.state !== 'DELETED'
+            : vfolder?.state !== 'DELETED' || vfolder?.desiredState != null
               ? { reason: t('data.folders.DeletionAlreadyStarted') }
               : false,
           popConfirm: {
@@ -238,7 +238,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           icon: <Trash2Icon />,
           type: 'danger' as const,
           disabled:
-            vfolder?.state !== 'DELETED'
+            vfolder?.state !== 'DELETED' || vfolder?.desiredState != null
               ? { reason: t('data.folders.DeletionAlreadyStarted') }
               : false,
           onClick: onDeleteForever,
