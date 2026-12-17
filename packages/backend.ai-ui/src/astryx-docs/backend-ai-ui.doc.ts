@@ -106,7 +106,7 @@ export const docs = {
       content: [
         {
           type: 'prose',
-          text: "BUI components bind to BUI's own i18next instance. Use `useBAIi18n()` / `<BAITrans>` inside packages/backend.ai-ui/src, with keys in packages/backend.ai-ui/src/locale/. Importing `useTranslation` / `Trans` from react-i18next inside BUI is blocked by ESLint — those belong to host components under react/src.",
+          text: "BUI components bind to BUI's own i18next instance. Use `useBAIi18n()` inside packages/backend.ai-ui/src, with keys in packages/backend.ai-ui/src/locale/. Importing `useTranslation` / `Trans` from react-i18next inside BUI is blocked by ESLint — those belong to host components under react/src.",
         },
       ],
     },

@@ -79,15 +79,13 @@ export default [
   // the single replacement for all three; we do not maintain a separate
   // BUI-instance-bound HOC or render-prop component.
   //
-  // `useBAIi18n.ts` and `BAITrans.tsx` are exempted because they are the
-  // two places that are *allowed* to call into `react-i18next` directly
-  // (with explicit `{ i18n }` binding). Every other BUI source file routes
-  // i18n access through them.
+  // `useBAIi18n.ts` is exempted because it is the one place that is *allowed*
+  // to call into `react-i18next` directly (with explicit `{ i18n }` binding).
+  // Every other BUI source file routes i18n access through it.
   {
     files: ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
     ignores: [
       "src/hooks/useBAIi18n.ts",
-      "src/components/BAITrans.tsx",
       "**/*.test.*",
       "**/*.stories.*",
       "**/__test__/**",
@@ -109,7 +107,7 @@ export default [
                 "I18nextProvider",
               ],
               message:
-                "Use `useBAIi18n` from `<relative path>/hooks/useBAIi18n` (replaces useTranslation / withTranslation / Translation) or `BAITrans` from `<relative path>/components/BAITrans` (replaces <Trans>) instead. BUI components must bind explicitly to BUI's i18n instance — see FR-2986 / packages/backend.ai-ui/src/hooks/useBAIi18n.ts.",
+                "Use `useBAIi18n` from `<relative path>/hooks/useBAIi18n` (replaces useTranslation / withTranslation / Translation) instead. BUI components must bind explicitly to BUI's i18n instance — see FR-2986 / packages/backend.ai-ui/src/hooks/useBAIi18n.ts.",
             },
           ],
         },
@@ -122,7 +120,6 @@ export default [
   {
     files: [
       "src/hooks/useBAIi18n.ts",
-      "src/components/BAITrans.tsx",
       "**/*.test.*",
       "**/*.stories.*",
       "**/__test__/**",
