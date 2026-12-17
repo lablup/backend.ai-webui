@@ -991,7 +991,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}}개 버전은 제외됐습니다.",
     "FailedToRemoveVersions": "버전을 제거하는데 실패했습니다.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "SCANNED 또는 PULLING이 아닌 버전만 제거 가능합니다.",
+    "OnlyCleanableVersionsCanBeRemoved": "NEEDS_APPROVAL, AVAILABLE, FAILED 또는 REJECTED인 버전만 제거 가능합니다.",
     "RemoveVersions": "목록에서 버전 제거하기",
     "Size": "크기",
     "SuccessFullyRemoved": "{{count}}개 버전을 제거했습니다.",

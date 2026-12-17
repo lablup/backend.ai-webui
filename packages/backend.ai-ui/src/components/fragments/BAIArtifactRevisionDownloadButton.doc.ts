@@ -8,7 +8,7 @@ export const docs = {
   keywords: ['artifact', 'revision', 'download', 'pull', 'import', 'button'],
   usage: {
     description:
-      'Icon-only button that starts a pull of one or more artifact revisions. It reads the plural fragment `BAIArtifactRevisionDownloadButtonFragment` on `ArtifactRevision` — only the `status` field — so the caller spreads that fragment on each revision node and passes an ARRAY, even for a single row (`revisionsFrgmt={[record]}`). The button enables itself only when at least one of those revisions has status `SCANNED`; otherwise it renders disabled, in the muted disabled colours instead of the info-tinted enabled ones. It fires nothing on its own: `onClick` is what opens the import modal. `icon` is fixed to the lucide Download glyph and omitted from the props type; every other BAIButton prop — `onClick`, `title`, `size`, `type`, `style` — passes through.',
+      'Icon-only button that starts a pull of one or more artifact revisions. It reads the plural fragment `BAIArtifactRevisionDownloadButtonFragment` on `ArtifactRevision` — the `state` and `desiredState` fields — so the caller spreads that fragment on each revision node and passes an ARRAY, even for a single row (`revisionsFrgmt={[record]}`). The button enables itself only when at least one of those revisions is in state `SCANNED` with no `desiredState` pending; otherwise it renders disabled, in the muted disabled colours instead of the info-tinted enabled ones. It fires nothing on its own: `onClick` is what opens the import modal. `icon` is fixed to the lucide Download glyph and omitted from the props type; every other BAIButton prop — `onClick`, `title`, `size`, `type`, `style` — passes through.',
     bestPractices: [
       {
         guidance: true,
@@ -33,7 +33,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Reimplement the "can this be pulled" check at the call site; the component already derives it from the revision statuses.',
+          'Reimplement the "can this be pulled" check at the call site; the component already derives it from the revision states.',
       },
     ],
   },
@@ -42,7 +42,7 @@ export const docs = {
       name: 'revisionsFrgmt',
       type: 'BAIArtifactRevisionDownloadButtonFragment$key',
       description:
-        'Plural Relay fragment reference — the `ArtifactRevision` nodes this button would pull. The button enables when at least one of them has status `SCANNED`.',
+        'Plural Relay fragment reference — the `ArtifactRevision` nodes this button would pull. The button enables when at least one of them is in state `SCANNED`.',
       required: true,
     },
     {
@@ -55,7 +55,7 @@ export const docs = {
       name: 'disabled',
       type: 'boolean',
       description:
-        'Disables the button regardless of revision status — used, for example, while the owning artifact is not `ALIVE`.',
+        'Disables the button regardless of revision state — used, for example, while the owning artifact is not `READY`.',
     },
     {
       name: 'style',

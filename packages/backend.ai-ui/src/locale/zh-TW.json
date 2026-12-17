@@ -991,7 +991,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}}版本被排除在外。",
     "FailedToRemoveVersions": "無法刪除版本。",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "只能刪除不進行拉或掃描的版本。",
+    "OnlyCleanableVersionsCanBeRemoved": "只能移除狀態為 NEEDS_APPROVAL、AVAILABLE、FAILED 或 REJECTED 的版本。",
     "RemoveVersions": "刪除版本",
     "Size": "尺寸",
     "SuccessFullyRemoved": "成功刪除了{{count}}版本。",

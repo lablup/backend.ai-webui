@@ -15,7 +15,7 @@ import { MemoryRouter } from 'react-router-dom';
  * - GraphQL fragment-based artifact and revision data
  * - Relay mutation for importing revisions
  * - Table showing selected revisions (version, size)
- * - Only SCANNED status revisions can be imported
+ * - Only SCANNED state revisions can be imported
  * - Alert when some revisions are excluded
  * - Artifact description display
  * - Success/error message handling
@@ -41,14 +41,13 @@ const meta: Meta<typeof BAIImportArtifactModal> = {
 | \`selectedArtifactRevisionFrgmt\` | \`BAIImportArtifactModalArtifactRevisionFragment$key\` | - | GraphQL fragment reference for artifact revisions (required) |
 | \`onOk\` | \`(e: React.MouseEvent, tasks: Array) => void\` | - | Called after successful mutation with task information |
 | \`onCancel\` | \`(e: React.MouseEvent) => void\` | - | Called when modal is cancelled |
-| \`connectionIds\` | \`string[]\` | - | Optional Relay connection IDs for cache updates |
 
 ## Features
 - **Revision Table**: Shows version and size columns for selected revisions
-- **Status Filtering**: Only SCANNED status revisions can be imported
+- **Status Filtering**: Only SCANNED state revisions can be imported
 - **Exclusion Alert**: Displays alert when some revisions are excluded from import
 - **Artifact Info**: Shows artifact description (name, type, architecture)
-- **Mutation Integration**: Uses \`importArtifacts\` mutation
+- **Mutation Integration**: Uses \`partialBulkImportArtifactRevision\` mutation
 - **Success/Error Handling**: Displays success/error messages via Ant Design message component
 - **Loading State**: Pull button shows loading state during mutation execution
 - **Smart Disabling**: Button disabled when no importable revisions or during execution
@@ -59,7 +58,7 @@ The modal is typically used with artifact revision selection:
 1. User selects one or more artifact revisions
 2. Clicks "Pull" button
 3. Modal shows table of selected revisions with artifact info
-4. Revisions without SCANNED status are filtered out with alert
+4. Revisions without SCANNED state are filtered out with alert
 5. On Pull, mutation executes and modal closes on success with task info
 
 For other props, refer to [Ant Design Modal](https://ant.design/components/modal).
@@ -104,7 +103,7 @@ Mutation is mocked and will execute successfully, closing the modal on completio
       table: {
         type: {
           summary:
-            '(e: React.MouseEvent, tasks: { taskId: string; version: string; artifact: { id: string; name: string } }[]) => void',
+            '(e: React.MouseEvent, tasks: { revisionId: string; version: string; artifact: { id: string; name: string } }[]) => void',
         },
       },
     },
@@ -113,13 +112,6 @@ Mutation is mocked and will execute successfully, closing the modal on completio
       description: 'Called when modal is cancelled',
       table: {
         type: { summary: '(e: React.MouseEvent) => void' },
-      },
-    },
-    connectionIds: {
-      control: false,
-      description: 'Optional Relay connection IDs for cache updates',
-      table: {
-        type: { summary: 'string[]' },
       },
     },
   },
@@ -138,22 +130,18 @@ type Story = StoryObj<typeof BAIImportArtifactModal>;
 const QueryResolver = () => {
   const [open, setOpen] = useState(false);
 
-  const { artifacts, artifactRevisions } =
+  const { adminArtifacts, adminArtifactRevisions } =
     useLazyLoadQuery<BAIImportArtifactModalStoriesQuery>(
       graphql`
         query BAIImportArtifactModalStoriesQuery {
-          artifacts(offset: 0, first: 1) {
-            edges {
-              node {
-                ...BAIImportArtifactModalArtifactFragment
-              }
+          adminArtifacts(offset: 0, limit: 1) {
+            items {
+              ...BAIImportArtifactModalArtifactFragment
             }
           }
-          artifactRevisions(offset: 0, first: 10) {
-            edges {
-              node {
-                ...BAIImportArtifactModalArtifactRevisionFragment
-              }
+          adminArtifactRevisions(offset: 0, limit: 10) {
+            items {
+              ...BAIImportArtifactModalArtifactRevisionFragment
             }
           }
         }
@@ -161,8 +149,8 @@ const QueryResolver = () => {
       {},
     );
 
-  const artifactNode = artifacts?.edges?.[0]?.node;
-  const revisionNodes = artifactRevisions?.edges?.map((edge: any) => edge.node);
+  const artifactNode = adminArtifacts?.items?.[0];
+  const revisionNodes = adminArtifactRevisions?.items;
 
   return (
     revisionNodes &&
@@ -192,7 +180,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Import multiple artifact revisions with SCANNED status. The modal displays a table with version and size columns.',
+          'Import multiple artifact revisions with SCANNED state. The modal displays a table with version and size columns.',
       },
     },
   },
@@ -205,48 +193,49 @@ export const Default: Story = {
           type: 'model',
           architecture: 'x86_64',
           description: 'PyTorch deep learning model',
-          source: {
-            name: 'HuggingFace Hub',
-            url: 'https://huggingface.co/pytorch/model',
+          sourceRegistryType: null,
+          registry: {
+            type: 'huggingface',
+            url: 'https://huggingface.co',
           },
         }),
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
-                version: 'v1.0.0',
-                size: '2147483648', // 2GB
-                status: 'SCANNED',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              version: 'v1.0.0',
+              sizeBytes: 2147483648, // 2GB
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
-                version: 'v1.1.0',
-                size: '3221225472', // 3GB
-                status: 'SCANNED',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
+              version: 'v1.1.0',
+              sizeBytes: 3221225472, // 3GB
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMw==',
-                version: 'v2.0.0',
-                size: '4294967296', // 4GB
-                status: 'SCANNED',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMw==',
+              version: 'v2.0.0',
+              sizeBytes: 4294967296, // 4GB
+              state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
-        ImportArtifactsPayload: () => ({
-          tasks: [
+        PartialBulkArtifactRevisionPayload: () => ({
+          successes: [
             {
-              taskId: 'task-1',
-              artifactRevision: {
-                version: 'v1.0.0',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              fieldId: '00000000-0000-4000-8000-000000000002',
+              version: 'v1.0.0',
+              state: 'PULLING',
+              desiredState: 'AVAILABLE',
+              progress: null,
             },
           ],
+          failed: [],
         }),
       }}
     >
@@ -256,7 +245,7 @@ export const Default: Story = {
 };
 
 /**
- * With excluded revisions (non-SCANNED status)
+ * With excluded revisions (non-SCANNED state)
  */
 export const WithExcludedRevisions: Story = {
   name: 'WithExcludedRevisions',
@@ -264,7 +253,7 @@ export const WithExcludedRevisions: Story = {
     docs: {
       description: {
         story:
-          'Some revisions are excluded from import because they are not in SCANNED status. An alert shows how many are excluded.',
+          'Some revisions are excluded from import because they are not in SCANNED state. An alert shows how many are excluded.',
       },
     },
   },
@@ -277,56 +266,56 @@ export const WithExcludedRevisions: Story = {
           type: 'dataset',
           architecture: 'noarch',
           description: 'TensorFlow training dataset',
-          source: {
-            name: 'Google Cloud Storage',
-            url: 'https://storage.googleapis.com/datasets/tf',
+          sourceRegistryType: null,
+          registry: {
+            type: 'huggingface',
+            url: 'https://huggingface.co',
           },
         }),
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
-                version: 'v1.0.0',
-                size: '1073741824',
-                status: 'SCANNED',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              version: 'v1.0.0',
+              sizeBytes: 1073741824,
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
-                version: 'v1.1.0',
-                size: '2147483648',
-                status: 'PULLING', // Will be excluded
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
+              version: 'v1.1.0',
+              sizeBytes: 2147483648,
+              state: 'PULLING', // Will be excluded
+              desiredState: null,
             },
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMw==',
-                version: 'v2.0.0',
-                size: '3221225472',
-                status: 'READY', // Will be excluded
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMw==',
+              version: 'v2.0.0',
+              sizeBytes: 3221225472,
+              state: 'AVAILABLE', // Will be excluded
+              desiredState: null,
             },
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtNA==',
-                version: 'v2.1.0',
-                size: '4294967296',
-                status: 'SCANNED',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtNA==',
+              version: 'v2.1.0',
+              sizeBytes: 4294967296,
+              state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
-        ImportArtifactsPayload: () => ({
-          tasks: [
+        PartialBulkArtifactRevisionPayload: () => ({
+          successes: [
             {
-              taskId: 'task-1',
-              artifactRevision: {
-                version: 'v1.0.0',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              fieldId: '00000000-0000-4000-8000-000000000002',
+              version: 'v1.0.0',
+              state: 'PULLING',
+              desiredState: 'AVAILABLE',
+              progress: null,
             },
           ],
+          failed: [],
         }),
       }}
     >
@@ -356,32 +345,35 @@ export const SingleRevision: Story = {
           type: 'model',
           architecture: 'x86_64',
           description: 'Large language model weights',
-          source: {
-            name: 'HuggingFace',
-            url: 'https://huggingface.co/llm/weights',
+          sourceRegistryType: null,
+          registry: {
+            type: 'huggingface',
+            url: 'https://huggingface.co',
           },
         }),
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
-                version: 'latest',
-                size: '10737418240', // 10GB
-                status: 'SCANNED',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              version: 'latest',
+              sizeBytes: 10737418240, // 10GB
+              state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
-        ImportArtifactsPayload: () => ({
-          tasks: [
+        PartialBulkArtifactRevisionPayload: () => ({
+          successes: [
             {
-              taskId: 'task-1',
-              artifactRevision: {
-                version: 'latest',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              fieldId: '00000000-0000-4000-8000-000000000002',
+              version: 'v1.0.0',
+              state: 'PULLING',
+              desiredState: 'AVAILABLE',
+              progress: null,
             },
           ],
+          failed: [],
         }),
       }}
     >
@@ -399,7 +391,7 @@ export const AllExcluded: Story = {
     docs: {
       description: {
         story:
-          'All revisions are not in SCANNED status, so the Pull button is disabled.',
+          'All revisions are not in SCANNED state, so the Pull button is disabled.',
       },
     },
   },
@@ -412,33 +404,42 @@ export const AllExcluded: Story = {
           type: 'model',
           architecture: 'aarch64',
           description: 'Artifact currently being processed',
-          source: {
-            name: 'Internal Registry',
-            url: 'https://registry.internal/artifacts',
+          sourceRegistryType: null,
+          registry: {
+            type: 'huggingface',
+            url: 'https://huggingface.co',
           },
         }),
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
-                version: 'v1.0.0',
-                size: '1073741824',
-                status: 'PULLING',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              version: 'v1.0.0',
+              sizeBytes: 1073741824,
+              state: 'PULLING',
+              desiredState: null,
             },
             {
-              node: {
-                id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
-                version: 'v2.0.0',
-                size: '2147483648',
-                status: 'READY',
-              },
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
+              version: 'v2.0.0',
+              sizeBytes: 2147483648,
+              state: 'AVAILABLE',
+              desiredState: null,
             },
           ],
         }),
-        ImportArtifactsPayload: () => ({
-          tasks: [],
+        PartialBulkArtifactRevisionPayload: () => ({
+          successes: [
+            {
+              id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMQ==',
+              fieldId: '00000000-0000-4000-8000-000000000002',
+              version: 'v1.0.0',
+              state: 'PULLING',
+              desiredState: 'AVAILABLE',
+              progress: null,
+            },
+          ],
+          failed: [],
         }),
       }}
     >

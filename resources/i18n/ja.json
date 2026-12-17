@@ -3046,6 +3046,7 @@
     "PullLatestVersion": "最新の（{{version}}）バージョンをプルします",
     "PullSelectedVersions": "選択したバージョンをプルします",
     "PullThisVersion": "このバージョンをプル",
+    "PulledArtifactNeedsApproval": "アーティファクト {{name}}: {{version}} を取得しました。承認が必要です。",
     "PullingArtifact": "artifactを引く{{name}}: {{version}}",
     "Registry": "レジストリ",
     "RemoveSelectedVersions": "選択したバージョンを削除します",
@@ -3316,6 +3317,8 @@
     "ModelStoreFolderMountTooltip": "Hugging Faceモデルを選択したフォルダに保存します。モデル利用方式が「モデルストア専用」のプロジェクトでのみ利用可能です。",
     "Scan": "スキャンする",
     "ScanFromHuggingFace": "Hugging Faceからスキャン",
+    "ScannedModel": "モデル {{modelId}} のスキャンが完了しました",
+    "ScanningModel": "モデル {{modelId}} をスキャン中",
     "SuccessfullyScannedModel": "Hugging Faceでのモデルスキャンのリクエストを正常に送信しました。",
     "Version": "バージョン"
   },

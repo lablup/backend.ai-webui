@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e78c86f3e22e9c173d8a96c4e520badf>>
+ * @generated SignedSource<<b2b726b967b6e133898564766f054f20>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ArtifactAvailability = "ALIVE" | "DELETED" | "%future added value";
-export type PartialBulkRestoreArtifactsInput = {
+export type ArtifactState = "DELETED" | "READY" | "%future added value";
+export type PartialBulkRestoreArtifactInput = {
   ids: ReadonlyArray<string>;
 };
 export type BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation$variables = {
-  input: PartialBulkRestoreArtifactsInput;
+  input: PartialBulkRestoreArtifactInput;
 };
 export type BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation$data = {
-  readonly partialBulkRestoreArtifacts: {
+  readonly partialBulkRestoreArtifact: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
     }>;
     readonly successes: ReadonlyArray<{
-      readonly availability: ArtifactAvailability;
       readonly id: string;
+      readonly state: ArtifactState;
     }>;
   };
 };
@@ -58,9 +58,9 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "PartialBulkArtifactsPayload",
+    "concreteType": "PartialBulkArtifactPayload",
     "kind": "LinkedField",
-    "name": "partialBulkRestoreArtifacts",
+    "name": "partialBulkRestoreArtifact",
     "plural": false,
     "selections": [
       {
@@ -76,7 +76,7 @@ v2 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "availability",
+            "name": "state",
             "storageKey": null
           }
         ],
@@ -123,16 +123,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "432d20cc8421a9533d0a1abdafb0584c",
+    "cacheID": "5d0dacc081f2642ecd594be10c73ed76",
     "id": null,
     "metadata": {},
     "name": "BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation(\n  $input: PartialBulkRestoreArtifactsInput!\n) {\n  partialBulkRestoreArtifacts(input: $input) {\n    successes {\n      id\n      availability\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation(\n  $input: PartialBulkRestoreArtifactInput!\n) {\n  partialBulkRestoreArtifact(input: $input) {\n    successes {\n      id\n      state\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fd1ec5137350e8e324994d4c7dfe351f";
+(node as any).hash = "c17c705b41ab9f97adbfd5f0ab2fd5dc";
 
 export default node;

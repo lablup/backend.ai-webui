@@ -19,6 +19,7 @@ import BAIText from '../BAIText';
 import BAIUnmountAfterClose from '../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable } from '../Table';
 import BAIArtifactDescriptions from './BAIArtifactDescriptions';
+import { isArtifactRevisionCleanable } from './artifactHelpers';
 import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -55,15 +56,16 @@ const BAIDeleteArtifactRevisionsModal = ({
   const [cleanupVersion, isInflightCleanupVersion] =
     useMutation<BAIDeleteArtifactRevisionsModalCleanupVersionMutation>(graphql`
       mutation BAIDeleteArtifactRevisionsModalCleanupVersionMutation(
-        $input: CleanupArtifactRevisionsInput!
+        $input: PartialBulkCleanupArtifactRevisionInput!
       ) {
-        cleanupArtifactRevisions(input: $input) {
-          artifactRevisions {
-            edges {
-              node {
-                status
-              }
-            }
+        partialBulkCleanupArtifactRevision(input: $input) {
+          successes {
+            id
+            ...BAIArtifactStatusBadgeFragment
+          }
+          failed {
+            id
+            message
           }
         }
       }
@@ -87,16 +89,22 @@ const BAIDeleteArtifactRevisionsModal = ({
           id
           fieldId
           version
-          size
-          status
+          sizeBytes
+          state
+          desiredState
         }
       `,
       selectedArtifactRevisionFrgmt,
     );
 
   const filteredSelectedRevisions = selectedArtifactRevision.filter(
-    (revision) =>
-      revision.status !== 'PULLING' && revision.status !== 'SCANNED',
+    (revision) => isArtifactRevisionCleanable(revision),
+  );
+  const versionOf = new Map(
+    selectedArtifactRevision.map((revision) => [
+      revision.fieldId,
+      revision.version,
+    ]),
   );
 
   const columns: BAIColumnsType<ArtifactRevision> = [
@@ -109,9 +117,9 @@ const BAIDeleteArtifactRevisionsModal = ({
     },
     {
       title: t('comp:BAIDeleteArtifactModal.Size'),
-      dataIndex: 'size',
-      key: 'size',
-      render: (size: string) => (
+      dataIndex: 'sizeBytes',
+      key: 'sizeBytes',
+      render: (size: number | null) => (
         <BAIText monospace>
           {size ? convertToDecimalUnit(size, 'auto')?.displayValue : 'N/A'}
         </BAIText>
@@ -127,7 +135,7 @@ const BAIDeleteArtifactRevisionsModal = ({
           cleanupVersion({
             variables: {
               input: {
-                artifactRevisionIds: filteredSelectedRevisions.map(
+                ids: filteredSelectedRevisions.map(
                   (revision) => revision.fieldId,
                 ),
               },
@@ -142,19 +150,23 @@ const BAIDeleteArtifactRevisionsModal = ({
                 });
                 return;
               }
-              const cleanupArtifactRevisions = res.cleanupArtifactRevisions;
-              if (!cleanupArtifactRevisions) {
+              const { successes, failed } =
+                res.partialBulkCleanupArtifactRevision;
+              failed.forEach((failure) => {
                 message.error(
-                  t('comp:BAIDeleteArtifactModal.FailedToRemoveVersions'),
+                  `${versionOf.get(failure.id) ?? failure.id}: ${failure.message}`,
                 );
+              });
+              if (successes.length > 0) {
+                message.success(
+                  t('comp:BAIDeleteArtifactModal.SuccessFullyRemoved', {
+                    count: successes.length,
+                  }),
+                );
+              }
+              if (failed.length > 0 && successes.length === 0) {
                 return;
               }
-              message.success(
-                t('comp:BAIDeleteArtifactModal.SuccessFullyRemoved', {
-                  count:
-                    cleanupArtifactRevisions.artifactRevisions.edges.length,
-                }),
-              );
               onOk(e);
             },
             onError: (err) => {
@@ -185,7 +197,7 @@ const BAIDeleteArtifactRevisionsModal = ({
               icon={
                 <BAIQuestionIconWithTooltip
                   title={t(
-                    'comp:BAIDeleteArtifactModal.OnlyVersionsNotInPULLINGOrSCANNED',
+                    'comp:BAIDeleteArtifactModal.OnlyCleanableVersionsCanBeRemoved',
                   )}
                   iconProps={{ style: { color: token('--color-info') } }}
                   style={{ marginRight: token('--spacing-2') }}

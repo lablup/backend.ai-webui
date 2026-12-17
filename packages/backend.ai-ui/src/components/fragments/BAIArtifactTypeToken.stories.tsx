@@ -54,7 +54,7 @@ const QueryResolver = () => {
   const { artifact } = useLazyLoadQuery<BAIArtifactTypeTokenStoriesQuery>(
     graphql`
       query BAIArtifactTypeTokenStoriesQuery {
-        artifact(id: "test-id") {
+        artifact(id: "00000000-0000-4000-8000-000000000001") {
           ...BAIArtifactTypeTokenFragment
         }
       }

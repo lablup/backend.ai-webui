@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dc5f51ac728520213e4e680be2783b1b>>
+ * @generated SignedSource<<9178fdc7ff30572d1a04f0a8ec60debb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,7 +26,7 @@ var v0 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "test-id"
+    "value": "00000000-0000-4000-8000-000000000001"
   }
 ];
 return {
@@ -50,7 +50,7 @@ return {
             "name": "BAIArtifactStatusBadgeFragment"
           }
         ],
-        "storageKey": "artifactRevision(id:\"test-id\")"
+        "storageKey": "artifactRevision(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ],
     "type": "Query",
@@ -74,32 +74,64 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "status",
+            "name": "id",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "id",
+            "name": "state",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "desiredState",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ArtifactImportProgress",
+            "kind": "LinkedField",
+            "name": "progress",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "totalBytes",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "downloadedBytes",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevision(id:\"test-id\")"
+        "storageKey": "artifactRevision(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ]
   },
   "params": {
-    "cacheID": "a4f1d2b684ddc6be1d5616d50d8506e1",
+    "cacheID": "d69dd1e9b21fe8cc3c4f172fc3f72ac0",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactStatusBadgeStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactStatusBadgeStoriesQuery {\n  artifactRevision(id: \"test-id\") {\n    ...BAIArtifactStatusBadgeFragment\n    id\n  }\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  status\n}\n"
+    "text": "query BAIArtifactStatusBadgeStoriesQuery {\n  artifactRevision(id: \"00000000-0000-4000-8000-000000000001\") {\n    ...BAIArtifactStatusBadgeFragment\n    id\n  }\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d7b63c13ed92e6096642716d77225775";
+(node as any).hash = "4c2224bd5bee43822a29ca9c191f8bda";
 
 export default node;

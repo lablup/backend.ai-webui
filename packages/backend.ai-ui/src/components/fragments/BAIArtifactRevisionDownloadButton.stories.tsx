@@ -36,8 +36,8 @@ const meta: Meta<typeof BAIArtifactRevisionDownloadButton> = {
 
 ## Downloadability Logic
 The button automatically determines if revisions are downloadable:
-- **Downloadable**: At least one revision with status === 'SCANNED'
-- **Not Downloadable**: No revisions have status 'SCANNED'
+- **Downloadable**: At least one revision with state === 'SCANNED'
+- **Not Downloadable**: No revisions have state 'SCANNED'
 
 ## Visual States
 - **Enabled**: Info colors (blue icon and background)
@@ -87,15 +87,13 @@ interface QueryResolverProps {
 }
 
 const QueryResolver = ({ loading = false, onClick }: QueryResolverProps) => {
-  const { artifactRevisions } =
+  const { adminArtifactRevisions } =
     useLazyLoadQuery<BAIArtifactRevisionDownloadButtonStoriesQuery>(
       graphql`
         query BAIArtifactRevisionDownloadButtonStoriesQuery {
-          artifactRevisions(offset: 0, first: 10) {
-            edges {
-              node {
-                ...BAIArtifactRevisionDownloadButtonFragment
-              }
+          adminArtifactRevisions(offset: 0, limit: 10) {
+            items {
+              ...BAIArtifactRevisionDownloadButtonFragment
             }
           }
         }
@@ -103,7 +101,7 @@ const QueryResolver = ({ loading = false, onClick }: QueryResolverProps) => {
       {},
     );
 
-  const revisions = artifactRevisions?.edges?.map((edge: any) => edge.node);
+  const revisions = adminArtifactRevisions?.items;
 
   return (
     revisions &&
@@ -131,24 +129,22 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Revisions with SCANNED status are downloadable. The button appears in info colors (blue).',
+          'Revisions with SCANNED state are downloadable. The button appears in info colors (blue).',
       },
     },
   },
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'SCANNED',
-              },
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'READY',
-              },
+              state: 'AVAILABLE',
+              desiredState: null,
             },
           ],
         }),
@@ -169,24 +165,22 @@ export const NotDownloadable: Story = {
     docs: {
       description: {
         story:
-          'No revisions have SCANNED status, making them non-downloadable. The button is automatically disabled with gray styling.',
+          'No revisions have SCANNED state, making them non-downloadable. The button is automatically disabled with gray styling.',
       },
     },
   },
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'READY',
-              },
+              state: 'AVAILABLE',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'PULLING',
-              },
+              state: 'PULLING',
+              desiredState: null,
             },
           ],
         }),
@@ -214,22 +208,19 @@ export const MixedStatus: Story = {
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'READY',
-              },
+              state: 'AVAILABLE',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'SCANNED',
-              },
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'PULLING',
-              },
+              state: 'PULLING',
+              desiredState: null,
             },
           ],
         }),
@@ -258,12 +249,11 @@ export const Loading: Story = {
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'SCANNED',
-              },
+              state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
@@ -293,12 +283,11 @@ export const AllStates: Story = {
         <span style={{ width: 140 }}>Downloadable:</span>
         <RelayResolver
           mockResolvers={{
-            ArtifactRevisionConnection: () => ({
-              edges: [
+            ArtifactRevisionPage: () => ({
+              items: [
                 {
-                  node: {
-                    status: 'SCANNED',
-                  },
+                  state: 'SCANNED',
+                  desiredState: null,
                 },
               ],
             }),
@@ -312,12 +301,11 @@ export const AllStates: Story = {
         <span style={{ width: 140 }}>Not Downloadable:</span>
         <RelayResolver
           mockResolvers={{
-            ArtifactRevisionConnection: () => ({
-              edges: [
+            ArtifactRevisionPage: () => ({
+              items: [
                 {
-                  node: {
-                    status: 'READY',
-                  },
+                  state: 'AVAILABLE',
+                  desiredState: null,
                 },
               ],
             }),
@@ -331,12 +319,11 @@ export const AllStates: Story = {
         <span style={{ width: 140 }}>Loading:</span>
         <RelayResolver
           mockResolvers={{
-            ArtifactRevisionConnection: () => ({
-              edges: [
+            ArtifactRevisionPage: () => ({
+              items: [
                 {
-                  node: {
-                    status: 'SCANNED',
-                  },
+                  state: 'SCANNED',
+                  desiredState: null,
                 },
               ],
             }),

@@ -36,8 +36,8 @@ const meta: Meta<typeof BAIArtifactRevisionDeleteButton> = {
 
 ## Deletability Logic
 The button automatically determines if revisions are deletable:
-- **Deletable**: At least one revision with status !== 'SCANNED' && status !== 'PULLING'
-- **Not Deletable**: All revisions have status 'SCANNED' or 'PULLING'
+- **Deletable**: At least one revision with state NEEDS_APPROVAL, AVAILABLE, FAILED or REJECTED
+- **Not Deletable**: Every revision is in another state (SCANNED, PULLING, VERIFYING or CLEANING)
 
 ## Visual States
 - **Enabled**: Error colors (red icon and background)
@@ -87,15 +87,13 @@ interface QueryResolverProps {
 }
 
 const QueryResolver = ({ loading = false, onClick }: QueryResolverProps) => {
-  const { artifactRevisions } =
+  const { adminArtifactRevisions } =
     useLazyLoadQuery<BAIArtifactRevisionDeleteButtonStoriesQuery>(
       graphql`
         query BAIArtifactRevisionDeleteButtonStoriesQuery {
-          artifactRevisions(offset: 0, first: 10) {
-            edges {
-              node {
-                ...BAIArtifactRevisionDeleteButtonFragment
-              }
+          adminArtifactRevisions(offset: 0, limit: 10) {
+            items {
+              ...BAIArtifactRevisionDeleteButtonFragment
             }
           }
         }
@@ -103,7 +101,7 @@ const QueryResolver = ({ loading = false, onClick }: QueryResolverProps) => {
       {},
     );
 
-  const revisions = artifactRevisions?.edges?.map((edge: any) => edge.node);
+  const revisions = adminArtifactRevisions?.items;
 
   return (
     revisions &&
@@ -131,24 +129,22 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Revisions with deletable status (not SCANNED or PULLING). The button appears in error colors (red).',
+          'Revisions with a deletable state (AVAILABLE, FAILED, NEEDS_APPROVAL or REJECTED). The button appears in error colors (red).',
       },
     },
   },
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'READY',
-              },
+              state: 'AVAILABLE',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'FAILED',
-              },
+              state: 'FAILED',
+              desiredState: null,
             },
           ],
         }),
@@ -160,7 +156,7 @@ export const Default: Story = {
 };
 
 /**
- * All revisions are SCANNED or PULLING - button is disabled
+ * No revision is in a deletable state - button is disabled
  */
 export const NotDeletable: Story = {
   name: 'NotDeletable',
@@ -169,24 +165,22 @@ export const NotDeletable: Story = {
     docs: {
       description: {
         story:
-          'All revisions are SCANNED or PULLING, making them non-deletable. The button is automatically disabled with gray styling.',
+          'No revision is in a deletable state, making them non-deletable. The button is automatically disabled with gray styling.',
       },
     },
   },
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'SCANNED',
-              },
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'PULLING',
-              },
+              state: 'PULLING',
+              desiredState: null,
             },
           ],
         }),
@@ -214,22 +208,19 @@ export const MixedStatus: Story = {
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'SCANNED',
-              },
+              state: 'SCANNED',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'READY',
-              },
+              state: 'AVAILABLE',
+              desiredState: null,
             },
             {
-              node: {
-                status: 'PULLING',
-              },
+              state: 'PULLING',
+              desiredState: null,
             },
           ],
         }),
@@ -258,12 +249,11 @@ export const Loading: Story = {
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        ArtifactRevisionConnection: () => ({
-          edges: [
+        ArtifactRevisionPage: () => ({
+          items: [
             {
-              node: {
-                status: 'READY',
-              },
+              state: 'AVAILABLE',
+              desiredState: null,
             },
           ],
         }),
@@ -293,12 +283,11 @@ export const AllStates: Story = {
         <span style={{ width: 120 }}>Deletable:</span>
         <RelayResolver
           mockResolvers={{
-            ArtifactRevisionConnection: () => ({
-              edges: [
+            ArtifactRevisionPage: () => ({
+              items: [
                 {
-                  node: {
-                    status: 'READY',
-                  },
+                  state: 'AVAILABLE',
+                  desiredState: null,
                 },
               ],
             }),
@@ -312,12 +301,11 @@ export const AllStates: Story = {
         <span style={{ width: 120 }}>Not Deletable:</span>
         <RelayResolver
           mockResolvers={{
-            ArtifactRevisionConnection: () => ({
-              edges: [
+            ArtifactRevisionPage: () => ({
+              items: [
                 {
-                  node: {
-                    status: 'SCANNED',
-                  },
+                  state: 'SCANNED',
+                  desiredState: null,
                 },
               ],
             }),
@@ -331,12 +319,11 @@ export const AllStates: Story = {
         <span style={{ width: 120 }}>Loading:</span>
         <RelayResolver
           mockResolvers={{
-            ArtifactRevisionConnection: () => ({
-              edges: [
+            ArtifactRevisionPage: () => ({
+              items: [
                 {
-                  node: {
-                    status: 'READY',
-                  },
+                  state: 'AVAILABLE',
+                  desiredState: null,
                 },
               ],
             }),

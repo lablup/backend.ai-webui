@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<53af1b671726e1ddcc75dfaa5c1eeb8a>>
+ * @generated SignedSource<<24c8987b7bd36588dd3ce61b082d8030>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,35 +9,40 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ImportArtifactsInput = {
-  artifactRevisionIds: ReadonlyArray<string>;
-  options?: ImportArtifactsOptions | null | undefined;
-  vfolderId?: string | null | undefined;
+import { FragmentRefs } from "relay-runtime";
+export type PartialBulkImportArtifactRevisionInput = {
+  items: ReadonlyArray<PartialBulkImportArtifactRevisionItemInput>;
 };
-export type ImportArtifactsOptions = {
-  force?: boolean;
+export type PartialBulkImportArtifactRevisionItemInput = {
+  id: string;
+  input: ImportArtifactRevisionInput;
+};
+export type ImportArtifactRevisionInput = {
+  force?: boolean | null | undefined;
+  storagePrefix?: string | null | undefined;
+  targetVfolderId?: string | null | undefined;
 };
 export type ImportArtifactRevisionToFolderModalMutation$variables = {
-  input: ImportArtifactsInput;
+  input: PartialBulkImportArtifactRevisionInput;
 };
 export type ImportArtifactRevisionToFolderModalMutation$data = {
-  readonly importArtifacts: {
-    readonly artifactRevisions: {
-      readonly count: number;
-    };
-    readonly tasks: ReadonlyArray<{
-      readonly artifactRevision: {
-        readonly artifact: {
-          readonly entityId: string;
-          readonly id: string;
-          readonly name: string;
-        } | null | undefined;
-        readonly id: string;
-        readonly version: string;
-      };
-      readonly taskId: string | null | undefined;
+  readonly partialBulkImportArtifactRevision: {
+    readonly failed: ReadonlyArray<{
+      readonly id: string;
+      readonly message: string;
     }>;
-  } | null | undefined;
+    readonly successes: ReadonlyArray<{
+      readonly artifact: {
+        readonly entityId: string;
+        readonly id: string;
+        readonly name: string;
+      } | null | undefined;
+      readonly fieldId: string;
+      readonly id: string;
+      readonly version: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactStatusBadgeFragment">;
+    }>;
+  };
 };
 export type ImportArtifactRevisionToFolderModalMutation = {
   response: ImportArtifactRevisionToFolderModalMutation$data;
@@ -52,120 +57,119 @@ var v0 = [
     "name": "input"
   }
 ],
-v1 = {
+v1 = [
+  {
+    "kind": "Variable",
+    "name": "input",
+    "variableName": "input"
+  }
+],
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v2 = [
-  {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
-      }
-    ],
-    "concreteType": "ImportArtifactsPayload",
-    "kind": "LinkedField",
-    "name": "importArtifacts",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ArtifactRevisionConnection",
-        "kind": "LinkedField",
-        "name": "artifactRevisions",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "count",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ArtifactRevisionImportTask",
-        "kind": "LinkedField",
-        "name": "tasks",
-        "plural": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "taskId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ArtifactRevision",
-            "kind": "LinkedField",
-            "name": "artifactRevision",
-            "plural": false,
-            "selections": [
-              (v1/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "version",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "Artifact",
-                "kind": "LinkedField",
-                "name": "artifact",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
-  }
-];
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "fieldId",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "version",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "Artifact",
+  "kind": "LinkedField",
+  "name": "artifact",
+  "plural": false,
+  "selections": [
+    (v2/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "name",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "PartialBulkFailure",
+  "kind": "LinkedField",
+  "name": "failed",
+  "plural": true,
+  "selections": [
+    (v2/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "message",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "ImportArtifactRevisionToFolderModalMutation",
-    "selections": (v2/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "PartialBulkArtifactRevisionPayload",
+        "kind": "LinkedField",
+        "name": "partialBulkImportArtifactRevision",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ArtifactRevision",
+            "kind": "LinkedField",
+            "name": "successes",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/),
+              (v4/*: any*/),
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "BAIArtifactStatusBadgeFragment"
+              },
+              (v5/*: any*/)
+            ],
+            "storageKey": null
+          },
+          (v6/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -174,19 +178,86 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "ImportArtifactRevisionToFolderModalMutation",
-    "selections": (v2/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "PartialBulkArtifactRevisionPayload",
+        "kind": "LinkedField",
+        "name": "partialBulkImportArtifactRevision",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ArtifactRevision",
+            "kind": "LinkedField",
+            "name": "successes",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/),
+              (v4/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ArtifactImportProgress",
+                "kind": "LinkedField",
+                "name": "progress",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "totalBytes",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "downloadedBytes",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              (v5/*: any*/)
+            ],
+            "storageKey": null
+          },
+          (v6/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "262f08ff2a989f5cccb0d71fe230e8ac",
+    "cacheID": "0b8a8ac3ded1da242d05a47fc7bd5979",
     "id": null,
     "metadata": {},
     "name": "ImportArtifactRevisionToFolderModalMutation",
     "operationKind": "mutation",
-    "text": "mutation ImportArtifactRevisionToFolderModalMutation(\n  $input: ImportArtifactsInput!\n) {\n  importArtifacts(input: $input) {\n    artifactRevisions {\n      count\n    }\n    tasks {\n      taskId\n      artifactRevision {\n        id\n        version\n        artifact {\n          id\n          entityId\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "mutation ImportArtifactRevisionToFolderModalMutation(\n  $input: PartialBulkImportArtifactRevisionInput!\n) {\n  partialBulkImportArtifactRevision(input: $input) {\n    successes {\n      id\n      fieldId\n      version\n      ...BAIArtifactStatusBadgeFragment\n      artifact {\n        id\n        entityId\n        name\n      }\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "259eea7c2fef122ffd906edd5d7b9a4c";
+(node as any).hash = "56dcaaeddf81f4999ff388a0417e5b48";
 
 export default node;

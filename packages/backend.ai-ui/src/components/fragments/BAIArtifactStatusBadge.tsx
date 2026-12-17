@@ -1,4 +1,5 @@
 import { BAIArtifactStatusBadgeFragment$key } from '../../__generated__/BAIArtifactStatusBadgeFragment.graphql';
+import { getArtifactRevisionStatusLabel } from './artifactHelpers';
 import { Badge } from '@lablup/ui-common/Badge';
 import { graphql, useFragment } from 'react-relay';
 
@@ -12,13 +13,21 @@ const BAIArtifactStatusBadge = ({
   const revision = useFragment<BAIArtifactStatusBadgeFragment$key>(
     graphql`
       fragment BAIArtifactStatusBadgeFragment on ArtifactRevision {
-        status
+        id
+        state
+        desiredState
+        progress {
+          totalBytes
+          downloadedBytes
+        }
       }
     `,
     artifactRevisionFrgmt,
   );
 
-  return <Badge variant="neutral" label={revision.status} />;
+  return (
+    <Badge variant="neutral" label={getArtifactRevisionStatusLabel(revision)} />
+  );
 };
 
 export default BAIArtifactStatusBadge;

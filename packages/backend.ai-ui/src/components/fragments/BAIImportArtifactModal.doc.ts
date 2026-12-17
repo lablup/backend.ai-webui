@@ -17,17 +17,12 @@ export const docs = {
   ],
   usage: {
     description:
-      'Confirmation modal for pulling artifact revisions into the local reservoir, used from both the Reservoir list and the artifact detail page. It reads two fragments the caller must spread: `BAIImportArtifactModalArtifactFragment` on the single `Artifact` (whose `id` and `name` are `@required(action: THROW)`, and which also spreads `BAIArtifactDescriptionsFragment` for the summary above the table) and the plural `BAIImportArtifactModalArtifactRevisionFragment` on the selected `ArtifactRevision` rows. Only revisions with status `SCANNED` can be pulled: the table lists just those, and a BAIAlert appears when the selection contained others, naming how many were excluded. Confirming runs `importArtifacts`, and its `@appendEdge` directive inserts the returned revisions into the Relay connections named by `connectionIds`, so a list showing pulling revisions updates without a refetch. `onOk` receives the started background tasks — those with a non-null `taskId`, each carrying the revision `version` and the artifact’s local id and name — for the caller to turn into progress notifications. Remaining props are spread onto BAIModal last, so a caller-supplied `title` or `okText` wins.',
+      'Confirmation modal for pulling artifact revisions into the local reservoir, used from both the Reservoir list and the artifact detail page. It reads two fragments the caller must spread: `BAIImportArtifactModalArtifactFragment` on the single `Artifact` (whose `id` and `name` are `@required(action: THROW)`, and which also spreads `BAIArtifactDescriptionsFragment` for the summary above the table) and the plural `BAIImportArtifactModalArtifactRevisionFragment` on the selected `ArtifactRevision` rows. Only revisions in state `SCANNED` can be pulled: the table lists just those, and a BAIAlert appears when the selection contained others, naming how many were excluded. Confirming runs `partialBulkImportArtifactRevision`, which only requests the import: the answer carries each revision with its new `desiredState` and the worker pulls it later. A revision the server refused is reported as an error message and left out. `onOk` receives the revisions whose import was requested, each carrying the revision Relay `id` as `revisionId`, its `version` and the artifact’s `entityId` and name — for the caller to poll and turn into progress notifications. Remaining props are spread onto BAIModal last, so a caller-supplied `title` or `okText` wins.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Pass the `__id` of every connection that renders pulling revisions in `connectionIds`, so the new revisions appear immediately instead of waiting for the next fetch.',
-      },
-      {
-        guidance: true,
-        description:
-          'Turn each task handed to `onOk` into a background-task notification keyed by its `taskId`; the mutation only starts the pull, it does not wait for it.',
+          'Poll each revision handed to `onOk` until it reaches a settled state and show it as a background-task notification; the mutation only requests the pull, it does not wait for it.',
       },
       {
         guidance: true,
@@ -39,11 +34,6 @@ export const docs = {
         description:
           'Filter the selection down to `SCANNED` before passing it — the modal needs the rest to count and report the exclusions in its alert.',
       },
-      {
-        guidance: false,
-        description:
-          'Rely on `connectionIds` for anything but the appended revision edges; the artifact row’s own counters still need a refetch.',
-      },
     ],
   },
   props: [
@@ -51,21 +41,21 @@ export const docs = {
       name: 'selectedArtifactFrgmt',
       type: 'BAIImportArtifactModalArtifactFragment$key | null',
       description:
-        'Fragment reference for the artifact being pulled from. It feeds the BAIArtifactDescriptions summary and supplies the id and name attached to each task reported through `onOk`; when `null`, the summary is omitted and those fields fall back to empty strings.',
+        'Fragment reference for the artifact being pulled from. It feeds the BAIArtifactDescriptions summary and supplies the `entityId` and name attached to each task reported through `onOk`; when `null`, the summary is omitted and those fields fall back to empty strings.',
       required: true,
     },
     {
       name: 'selectedArtifactRevisionFrgmt',
       type: 'BAIImportArtifactModalArtifactRevisionFragment$key',
       description:
-        'Plural fragment reference for the selected revisions, selecting `id`, `version`, `size` and `status`. Only the `SCANNED` entries are listed in the table and sent to `importArtifacts`.',
+        'Plural fragment reference for the selected revisions, selecting `id`, `fieldId`, `version`, `sizeBytes` and `state`. Only the `SCANNED` entries are listed in the table and sent to `partialBulkImportArtifactRevision`.',
       required: true,
     },
     {
       name: 'onOk',
-      type: '(e: React.MouseEvent<HTMLElement>, tasks: { taskId: string; version: string; artifact: { id: string; name: string } }[]) => void',
+      type: '(e: React.MouseEvent<HTMLElement>, tasks: { revisionId: string; version: string; artifact: { id: string; name: string } }[]) => void',
       description:
-        'Called after `importArtifacts` returns a payload with no errors, with the started tasks that have a non-null `taskId`. Not called on failure. Required.',
+        'Called after `partialBulkImportArtifactRevision` answers with at least one revision, with the revisions whose import was requested. Not called when every revision failed. Required.',
       required: true,
     },
     {
@@ -75,25 +65,14 @@ export const docs = {
         'Called when the user dismisses the modal. Required, because the caller owns the open state that the selection derives from.',
       required: true,
     },
-    {
-      name: 'connectionIds',
-      type: 'string[]',
-      description:
-        'Relay connection ids the newly pulled revision edges are appended to. Omitted, an empty list is sent and nothing is inserted into the store.',
-    },
   ],
   examples: [
     {
-      label: 'Pulling revisions and tracking each task as a notification',
+      label: 'Pulling revisions and tracking each one as a notification',
       code: `<BAIImportArtifactModal
   selectedArtifactFrgmt={artifact ?? null}
   selectedArtifactRevisionFrgmt={selectedRevisions}
   open={!!artifact && !_.isEmpty(selectedRevisions)}
-  connectionIds={
-    artifact?.pullingArtifactRevisions
-      ? [artifact.pullingArtifactRevisions.__id]
-      : undefined
-  }
   onOk={(_e, tasks) => {
     setSelectedRevisions([]);
     tasks.forEach((task) => {
@@ -105,7 +84,11 @@ export const docs = {
         type: 'info',
         open: true,
         duration: 0,
-        backgroundTask: { status: 'pending', taskId: task.taskId, promise: null, percent: 0 },
+        backgroundTask: {
+          status: 'pending',
+          promise: waitForArtifactRevision(environment, task.revisionId),
+          percent: 0,
+        },
       });
     });
   }}

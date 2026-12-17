@@ -57,12 +57,12 @@ const BAIActivateArtifactsModal = ({
     useMutation<BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation>(
       graphql`
         mutation BAIActivateArtifactsModalArtifactsFragmentRestoreArtifactsMutation(
-          $input: PartialBulkRestoreArtifactsInput!
+          $input: PartialBulkRestoreArtifactInput!
         ) {
-          partialBulkRestoreArtifacts(input: $input) {
+          partialBulkRestoreArtifact(input: $input) {
             successes {
               id
-              availability
+              state
             }
             failed {
               id
@@ -119,7 +119,7 @@ const BAIActivateArtifactsModal = ({
                   );
                   return;
                 }
-                const { failed } = res.partialBulkRestoreArtifacts;
+                const { failed } = res.partialBulkRestoreArtifact;
                 if (failed.length === 0) {
                   message.success(
                     t('comp:BAIActivateArtifactsModal.SuccessfullyActivated'),

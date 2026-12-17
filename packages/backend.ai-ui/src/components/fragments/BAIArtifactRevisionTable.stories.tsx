@@ -47,8 +47,8 @@ const meta: Meta<typeof BAIArtifactRevisionTable> = {
 | \`customizeColumns\` | \`(baseColumns) => BAIColumnType[]\` | - | Function to customize table columns |
 
 ## Pre-configured Columns
-- **Version**: Revision version with "Latest" badge and PULLED status badge
-- **Status**: Revision status (SCANNED, PULLING, VERIFYING, FAILED) with tag
+- **Version**: Revision version with "Latest" badge
+- **Status**: Revision state (SCANNED, PULLING, VERIFYING, FAILED, ...) with badge
 - **Size**: Revision size in human-readable format
 - **Updated**: Time since last update (relative time)
 
@@ -125,25 +125,18 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
   const { artifact } = useLazyLoadQuery<BAIArtifactRevisionTableStoriesQuery>(
     graphql`
       query BAIArtifactRevisionTableStoriesQuery {
-        artifact(id: "artifact-1") {
+        artifact(id: "00000000-0000-4000-8000-000000000001") {
           revisions(limit: 100, offset: 0) {
-            edges {
-              node {
-                ...BAIArtifactRevisionTableArtifactRevisionFragment
-              }
+            items {
+              ...BAIArtifactRevisionTableArtifactRevisionFragment
             }
           }
           latestVersion: revisions(
             limit: 1
-            orderBy: [
-              { field: VERSION, direction: DESC }
-              { field: UPDATED_AT, direction: DESC }
-            ]
+            orderBy: [{ version: DESC }, { updatedAt: DESC }]
           ) {
-            edges {
-              node {
-                ...BAIArtifactRevisionTableLatestRevisionFragment
-              }
+            items {
+              ...BAIArtifactRevisionTableLatestRevisionFragment
             }
           }
         }
@@ -152,12 +145,9 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
     {},
   );
 
-  const revisionNodes =
-    artifact?.revisions?.edges
-      .map((e) => e?.node)
-      .filter((node): node is NonNullable<typeof node> => !!node) ?? [];
+  const revisionNodes = artifact?.revisions?.items ?? [];
 
-  const latestRevisionNode = artifact?.latestVersion?.edges?.[0]?.node ?? null;
+  const latestRevisionNode = artifact?.latestVersion?.items?.[0] ?? null;
 
   return (
     <BAIArtifactRevisionTable
@@ -178,10 +168,12 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
 // =============================================================================
 
 const generateMockRevision = (id: number, overrides = {}) => ({
-  id: btoa(`ArtifactRevisionNode:revision-${id}`),
+  id: btoa(`ArtifactRevision:revision-${id}`),
   version: `v1.${id}.0`,
-  size: `${(id + 1) * 1024 * 1024 * 100}`,
-  status: 'SCANNED',
+  sizeBytes: (id + 1) * 1024 * 1024 * 100,
+  state: 'SCANNED',
+  desiredState: null,
+  progress: null,
   updatedAt: new Date(Date.now() - id * 24 * 60 * 60 * 1000).toISOString(),
   ...overrides,
 });
@@ -209,18 +201,16 @@ export const Default: Story = {
         Query: () => ({
           artifact: {
             revisions: {
-              edges: [
-                { node: generateMockRevision(1) },
-                { node: generateMockRevision(2, { status: 'PULLING' }) },
-                { node: generateMockRevision(3) },
-                { node: generateMockRevision(4, { status: 'VERIFYING' }) },
-                { node: generateMockRevision(5) },
+              items: [
+                generateMockRevision(1),
+                generateMockRevision(2, { state: 'PULLING' }),
+                generateMockRevision(3),
+                generateMockRevision(4, { state: 'VERIFYING' }),
+                generateMockRevision(5),
               ],
             },
             latestVersion: {
-              edges: [
-                { node: { id: btoa('ArtifactRevisionNode:revision-1') } },
-              ],
+              items: [{ id: btoa('ArtifactRevision:revision-1') }],
             },
           },
         }),
@@ -240,7 +230,7 @@ export const DifferentStatuses: Story = {
     docs: {
       description: {
         story:
-          'Displays artifact revisions with different statuses (SCANNED, PULLING, VERIFYING, FAILED, PULLED).',
+          'Displays artifact revisions with different statuses (SCANNED, PULLING, VERIFYING, FAILED, AVAILABLE).',
       },
     },
   },
@@ -250,43 +240,31 @@ export const DifferentStatuses: Story = {
         Query: () => ({
           artifact: {
             revisions: {
-              edges: [
-                {
-                  node: generateMockRevision(1, {
-                    status: 'SCANNED',
-                    version: 'v2.0.0',
-                  }),
-                },
-                {
-                  node: generateMockRevision(2, {
-                    status: 'PULLING',
-                    version: 'v1.9.0',
-                  }),
-                },
-                {
-                  node: generateMockRevision(3, {
-                    status: 'VERIFYING',
-                    version: 'v1.8.0',
-                  }),
-                },
-                {
-                  node: generateMockRevision(4, {
-                    status: 'FAILED',
-                    version: 'v1.7.0',
-                  }),
-                },
-                {
-                  node: generateMockRevision(5, {
-                    status: 'PULLED',
-                    version: 'v1.6.0',
-                  }),
-                },
+              items: [
+                generateMockRevision(1, {
+                  state: 'SCANNED',
+                  version: 'v2.0.0',
+                }),
+                generateMockRevision(2, {
+                  state: 'PULLING',
+                  version: 'v1.9.0',
+                }),
+                generateMockRevision(3, {
+                  state: 'VERIFYING',
+                  version: 'v1.8.0',
+                }),
+                generateMockRevision(4, {
+                  state: 'FAILED',
+                  version: 'v1.7.0',
+                }),
+                generateMockRevision(5, {
+                  state: 'AVAILABLE',
+                  version: 'v1.6.0',
+                }),
               ],
             },
             latestVersion: {
-              edges: [
-                { node: { id: btoa('ArtifactRevisionNode:revision-1') } },
-              ],
+              items: [{ id: btoa('ArtifactRevision:revision-1') }],
             },
           },
         }),
@@ -316,16 +294,14 @@ export const WithCustomColumns: Story = {
         Query: () => ({
           artifact: {
             revisions: {
-              edges: [
-                { node: generateMockRevision(1) },
-                { node: generateMockRevision(2) },
-                { node: generateMockRevision(3) },
+              items: [
+                generateMockRevision(1),
+                generateMockRevision(2),
+                generateMockRevision(3),
               ],
             },
             latestVersion: {
-              edges: [
-                { node: { id: btoa('ArtifactRevisionNode:revision-1') } },
-              ],
+              items: [{ id: btoa('ArtifactRevision:revision-1') }],
             },
           },
         }),
@@ -369,15 +345,10 @@ export const Loading: Story = {
         Query: () => ({
           artifact: {
             revisions: {
-              edges: [
-                { node: generateMockRevision(1) },
-                { node: generateMockRevision(2) },
-              ],
+              items: [generateMockRevision(1), generateMockRevision(2)],
             },
             latestVersion: {
-              edges: [
-                { node: { id: btoa('ArtifactRevisionNode:revision-1') } },
-              ],
+              items: [{ id: btoa('ArtifactRevision:revision-1') }],
             },
           },
         }),
@@ -407,10 +378,10 @@ export const Empty: Story = {
         Query: () => ({
           artifact: {
             revisions: {
-              edges: [],
+              items: [],
             },
             latestVersion: {
-              edges: [],
+              items: [],
             },
           },
         }),
@@ -457,48 +428,36 @@ export const RealWorldExample: Story = {
             Query: () => ({
               artifact: {
                 revisions: {
-                  edges: [
-                    {
-                      node: generateMockRevision(1, {
-                        version: 'v2.1.0',
-                        status: 'SCANNED',
-                        size: '524288000',
-                      }),
-                    },
-                    {
-                      node: generateMockRevision(2, {
-                        version: 'v2.0.1',
-                        status: 'PULLED',
-                        size: '520093696',
-                      }),
-                    },
-                    {
-                      node: generateMockRevision(3, {
-                        version: 'v2.0.0',
-                        status: 'SCANNED',
-                        size: '515899392',
-                      }),
-                    },
-                    {
-                      node: generateMockRevision(4, {
-                        version: 'v1.9.5',
-                        status: 'PULLING',
-                        size: '511705088',
-                      }),
-                    },
-                    {
-                      node: generateMockRevision(5, {
-                        version: 'v1.9.0',
-                        status: 'SCANNED',
-                        size: '507510784',
-                      }),
-                    },
+                  items: [
+                    generateMockRevision(1, {
+                      version: 'v2.1.0',
+                      state: 'SCANNED',
+                      sizeBytes: 524288000,
+                    }),
+                    generateMockRevision(2, {
+                      version: 'v2.0.1',
+                      state: 'AVAILABLE',
+                      sizeBytes: 520093696,
+                    }),
+                    generateMockRevision(3, {
+                      version: 'v2.0.0',
+                      state: 'SCANNED',
+                      sizeBytes: 515899392,
+                    }),
+                    generateMockRevision(4, {
+                      version: 'v1.9.5',
+                      state: 'PULLING',
+                      sizeBytes: 511705088,
+                    }),
+                    generateMockRevision(5, {
+                      version: 'v1.9.0',
+                      state: 'SCANNED',
+                      sizeBytes: 507510784,
+                    }),
                   ],
                 },
                 latestVersion: {
-                  edges: [
-                    { node: { id: btoa('ArtifactRevisionNode:revision-1') } },
-                  ],
+                  items: [{ id: btoa('ArtifactRevision:revision-1') }],
                 },
               },
             }),

@@ -4,7 +4,11 @@
  */
 import { ImportArtifactRevisionToFolderButtonFragment$key } from '../../../__generated__/ImportArtifactRevisionToFolderButtonFragment.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIButton, BAIButtonProps } from 'backend.ai-ui';
+import {
+  BAIButton,
+  BAIButtonProps,
+  isArtifactRevisionImportable,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { FolderInput } from 'lucide-react';
 import React from 'react';
@@ -24,15 +28,15 @@ const ImportArtifactRevisionToFolderButton: React.FC<
       graphql`
         fragment ImportArtifactRevisionToFolderButtonFragment on ArtifactRevision
         @relay(plural: true) {
-          status
+          state
+          desiredState
         }
       `,
       revisionsFrgmt,
     );
 
-  const isDownloadable = _.some(
-    revisions,
-    (revision) => revision.status === 'SCANNED',
+  const isDownloadable = _.some(revisions, (revision) =>
+    isArtifactRevisionImportable(revision),
   );
 
   const isDisabled =

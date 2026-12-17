@@ -3046,6 +3046,7 @@
     "PullLatestVersion": "Pull lasting ({{version}}) Version",
     "PullSelectedVersions": "Ziehen Sie ausgewählte Versionen",
     "PullThisVersion": "Diese Version herunterladen",
+    "PulledArtifactNeedsApproval": "Artefakt {{name}}: {{version}} wurde abgerufen und muss genehmigt werden.",
     "PullingArtifact": "Artefakt ziehen {{name}}: {{version}}",
     "Registry": "Registrierung",
     "RemoveSelectedVersions": "Entfernen Sie ausgewählte Versionen",
@@ -3316,6 +3317,8 @@
     "ModelStoreFolderMountTooltip": "Speichert das Hugging Face-Modell im ausgewählten Ordner. Nur in Model-Store-exklusiven Projekten im Modus „Modellnutzung“ verfügbar.",
     "Scan": "Scannen",
     "ScanFromHuggingFace": "Von Hugging Face scannen",
+    "ScannedModel": "Modell {{modelId}} gescannt",
+    "ScanningModel": "Modell {{modelId}} wird gescannt",
     "SuccessfullyScannedModel": "Anfrage zum Scannen des Modells bei Hugging Face erfolgreich gesendet.",
     "Version": "Version"
   },

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d97d9c858cf9d404ddd2dc2c3ce3d5c6>>
+ * @generated SignedSource<<5656e79f3f4270a59a6b5a0988f7ef4b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,144 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type VFolderAutoMountState = "DELETED" | "READY" | "%future added value";
+export type VFolderDesiredState = "PURGED" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
+export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
+export type VFolderScope = {
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
+};
+export type ScopedVFolderFilter = {
+  AND?: ReadonlyArray<ScopedVFolderFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedVFolderFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedVFolderFilter> | null | undefined;
+  autoMounts?: VFolderAutoMountRelationFilter | null | undefined;
+  cloneable?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  deletedAt?: DateTimeFilter | null | undefined;
+  desiredState?: VFolderDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  state?: VFolderStateEnumFilter | null | undefined;
+  storageVolumeId?: UUIDFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  usageMode?: VFolderUsageModeEnumFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type VFolderUsageModeEnumFilter = {
+  equals?: VFolderUsageMode | null | undefined;
+  in?: ReadonlyArray<VFolderUsageMode> | null | undefined;
+  notEquals?: VFolderUsageMode | null | undefined;
+  notIn?: ReadonlyArray<VFolderUsageMode> | null | undefined;
+};
+export type VFolderStateEnumFilter = {
+  equals?: VFolderState | null | undefined;
+  in?: ReadonlyArray<VFolderState> | null | undefined;
+  notEquals?: VFolderState | null | undefined;
+  notIn?: ReadonlyArray<VFolderState> | null | undefined;
+};
+export type VFolderDesiredStateEnumFilter = {
+  equals?: VFolderDesiredState | null | undefined;
+  in?: ReadonlyArray<VFolderDesiredState> | null | undefined;
+  notEquals?: VFolderDesiredState | null | undefined;
+  notIn?: ReadonlyArray<VFolderDesiredState> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type VFolderAutoMountRelationFilter = {
+  every?: VFolderAutoMountFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: VFolderAutoMountFilter | null | undefined;
+  some?: VFolderAutoMountFilter | null | undefined;
+};
+export type VFolderAutoMountFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  deletedAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  mountDestination?: StringFilter | null | undefined;
+  mountPermission?: VFolderMountPermissionEnumFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  state?: VFolderAutoMountStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+  vfolderId?: UUIDFilter | null | undefined;
+};
+export type VFolderMountPermissionEnumFilter = {
+  equals?: VFolderMountPermission | null | undefined;
+  in?: ReadonlyArray<VFolderMountPermission> | null | undefined;
+  notEquals?: VFolderMountPermission | null | undefined;
+  notIn?: ReadonlyArray<VFolderMountPermission> | null | undefined;
+};
+export type VFolderAutoMountStateEnumFilter = {
+  equals?: VFolderAutoMountState | null | undefined;
+  in?: ReadonlyArray<VFolderAutoMountState> | null | undefined;
+  notEquals?: VFolderAutoMountState | null | undefined;
+  notIn?: ReadonlyArray<VFolderAutoMountState> | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
 export type ImportHuggingFaceModelFormWritableFoldersQuery$variables = {
-  filter?: string | null | undefined;
-  first: number;
-  scopeId?: any | null | undefined;
+  filter?: ScopedVFolderFilter | null | undefined;
+  limit: number;
+  scope: VFolderScope;
 };
 export type ImportHuggingFaceModelFormWritableFoldersQuery$data = {
-  readonly vfolder_nodes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly row_id: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
+  readonly scopedVFolders: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly mountPermission: VFolderMountPermission;
+    }>;
+  };
 };
 export type ImportHuggingFaceModelFormWritableFoldersQuery = {
   response: ImportHuggingFaceModelFormWritableFoldersQuery$data;
@@ -37,12 +162,12 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "first"
+  "name": "limit"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scopeId"
+  "name": "scope"
 },
 v3 = [
   {
@@ -52,25 +177,32 @@ v3 = [
   },
   {
     "kind": "Variable",
-    "name": "first",
-    "variableName": "first"
+    "name": "limit",
+    "variableName": "limit"
   },
   {
     "kind": "Literal",
-    "name": "permission",
-    "value": "mount_rw"
+    "name": "offset",
+    "value": 0
   },
   {
     "kind": "Variable",
-    "name": "scope_id",
-    "variableName": "scopeId"
+    "name": "scope",
+    "variableName": "scope"
   }
 ],
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "row_id",
+  "name": "entityId",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "mountPermission",
   "storageKey": null
 };
 return {
@@ -87,31 +219,21 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "VirtualFolderConnection",
+        "concreteType": "VFolderPage",
         "kind": "LinkedField",
-        "name": "vfolder_nodes",
+        "name": "scopedVFolders",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "VirtualFolderEdge",
+            "concreteType": "VFolder",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "VirtualFolderNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v4/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v4/*: any*/),
+              (v5/*: any*/)
             ],
             "storageKey": null
           }
@@ -135,36 +257,26 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "VirtualFolderConnection",
+        "concreteType": "VFolderPage",
         "kind": "LinkedField",
-        "name": "vfolder_nodes",
+        "name": "scopedVFolders",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "VirtualFolderEdge",
+            "concreteType": "VFolder",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "VirtualFolderNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v4/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
@@ -176,16 +288,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bb62f91e601111e33ad8da684554c29b",
+    "cacheID": "f1affa19f8b514289d466d666b760043",
     "id": null,
     "metadata": {},
     "name": "ImportHuggingFaceModelFormWritableFoldersQuery",
     "operationKind": "query",
-    "text": "query ImportHuggingFaceModelFormWritableFoldersQuery(\n  $scopeId: ScopeField\n  $filter: String\n  $first: Int!\n) {\n  vfolder_nodes(scope_id: $scopeId, permission: \"mount_rw\", filter: $filter, first: $first) {\n    edges {\n      node {\n        row_id\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query ImportHuggingFaceModelFormWritableFoldersQuery(\n  $scope: VFolderScope!\n  $filter: ScopedVFolderFilter\n  $limit: Int!\n) {\n  scopedVFolders(scope: $scope, filter: $filter, limit: $limit, offset: 0) {\n    items {\n      entityId\n      mountPermission\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "eef7dd6cb729ffafcce83cb5d46e7c91";
+(node as any).hash = "77ab2c51ed18577feb064a7e954a8f08";
 
 export default node;

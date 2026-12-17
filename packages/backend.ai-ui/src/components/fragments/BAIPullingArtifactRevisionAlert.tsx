@@ -13,6 +13,7 @@ import BAIAlert from '../BAIAlert';
 import BAIButton from '../BAIButton';
 import BAIFlex from '../BAIFlex';
 import BAIText from '../BAIText';
+import { getArtifactRevisionProgressPercent } from './artifactHelpers';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
 export interface BAIPullingArtifactRevisionAlertProps {
@@ -33,23 +34,26 @@ const BAIPullingArtifactRevisionAlert = ({
         fragment BAIPullingArtifactRevisionAlertFragment on ArtifactRevision {
           id
           fieldId
-          status
           version
+          progress {
+            totalBytes
+            downloadedBytes
+          }
         }
       `,
       pullingArtifactRevisionFrgmt,
     );
 
+  const percent = getArtifactRevisionProgressPercent(
+    pullingArtifactRevision.progress,
+  );
+
   const [cancelPulling, isInflightCancelPulling] =
     useMutation<BAIPullingArtifactRevisionAlertCancelMutation>(graphql`
-      mutation BAIPullingArtifactRevisionAlertCancelMutation(
-        $input: CancelArtifactInput!
-      ) {
-        cancelImportArtifact(input: $input) {
-          artifactRevision {
-            id
-            status
-          }
+      mutation BAIPullingArtifactRevisionAlertCancelMutation($id: UUID!) {
+        cancelArtifactRevisionImport(id: $id) {
+          id
+          ...BAIArtifactStatusBadgeFragment
         }
       }
     `);
@@ -58,9 +62,9 @@ const BAIPullingArtifactRevisionAlert = ({
     <BAIAlert
       type="info"
       showIcon
-      title={t('comp:BAIPullingArtifactRevisionAlert.VersionIsPullingNow', {
+      title={`${t('comp:BAIPullingArtifactRevisionAlert.VersionIsPullingNow', {
         version: pullingArtifactRevision.version,
-      })}
+      })}${percent === null ? '' : ` (${percent}%)`}`}
       action={
         <BAIButton
           type="text"
@@ -98,9 +102,7 @@ const BAIPullingArtifactRevisionAlert = ({
               onOk: () => {
                 cancelPulling({
                   variables: {
-                    input: {
-                      artifactRevisionId: pullingArtifactRevision.fieldId,
-                    },
+                    id: pullingArtifactRevision.fieldId,
                   },
                   onCompleted: (_res, errors) => {
                     if (errors && errors.length > 0) {

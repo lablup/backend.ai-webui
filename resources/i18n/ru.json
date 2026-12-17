@@ -3044,6 +3044,7 @@
     "PullLatestVersion": "Вытащите последнюю версию ({{version}})",
     "PullSelectedVersions": "Вытащите выбранные версии",
     "PullThisVersion": "Загрузить эту версию",
+    "PulledArtifactNeedsApproval": "Артефакт {{name}}: {{version}} загружен и требует одобрения.",
     "PullingArtifact": "Вытягивание артефакта {{name}}: {{version}}",
     "Registry": "Реестр",
     "RemoveSelectedVersions": "Удалить выбранные версии",
@@ -3314,6 +3315,8 @@
     "ModelStoreFolderMountTooltip": "Сохраняет модель Hugging Face в выбранную папку. Доступно только для проектов хранилища моделей в режиме «использование модели».",
     "Scan": "Сканировать",
     "ScanFromHuggingFace": "Сканировать с Hugging Face",
+    "ScannedModel": "Модель {{modelId}} просканирована",
+    "ScanningModel": "Сканирование модели {{modelId}}",
     "SuccessfullyScannedModel": "Запрос на сканирование модели на Hugging Face успешно отправлен.",
     "Version": "Версия"
   },

@@ -137,26 +137,21 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
   const [order, setOrder] = useState<
     (typeof availableArtifactSorterValues)[number] | null
   >(null);
-  const { artifacts } = useLazyLoadQuery<BAIArtifactTableStoriesQuery>(
+  const { adminArtifacts } = useLazyLoadQuery<BAIArtifactTableStoriesQuery>(
     graphql`
       query BAIArtifactTableStoriesQuery {
-        artifacts(limit: 100, offset: 0) {
-          edges {
-            node {
-              ...BAIArtifactTableArtifactFragment
-            }
+        adminArtifacts(limit: 100, offset: 0) {
+          items {
+            ...BAIArtifactTableArtifactFragment
           }
-          count
+          totalCount
         }
       }
     `,
     {},
   );
 
-  const artifactNodes =
-    artifacts?.edges
-      .map((e) => e?.node)
-      .filter((node): node is NonNullable<typeof node> => !!node) ?? [];
+  const artifactNodes = adminArtifacts?.items ?? [];
 
   return (
     <BAIArtifactTable
@@ -168,7 +163,7 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
       onClickRestore={onClickRestore}
       loading={loading}
       pagination={{
-        total: artifacts?.count ?? 0,
+        total: adminArtifacts?.totalCount ?? 0,
         pageSize: 10,
       }}
     />
@@ -176,30 +171,28 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
 };
 
 const generateMockArtifact = (id: number, overrides = {}) => ({
-  id: btoa(`ArtifactNode:artifact-${id}`),
+  id: btoa(`Artifact:artifact-${id}`),
   name: `artifact-${id}`,
   description: `Description for artifact ${id}`,
   updatedAt: new Date(Date.now() - id * 24 * 60 * 60 * 1000).toISOString(),
   scannedAt: new Date(Date.now() - id * 12 * 60 * 60 * 1000).toISOString(),
-  availability: 'ALIVE',
+  state: 'READY',
   type: id % 3 === 0 ? 'MODEL' : id % 3 === 1 ? 'PACKAGE' : 'IMAGE',
+  sourceRegistryType: null,
   registry: {
-    name: 'docker.io',
-    url: 'https://hub.docker.com',
-  },
-  source: {
-    name: `github.com/org/repo-${id}`,
-    url: `https://github.com/org/repo-${id}`,
+    name: 'huggingface',
+    type: 'huggingface',
+    url: 'https://huggingface.co',
   },
   latestVersion: {
-    edges: [
+    items: [
       {
-        node: {
-          id: btoa(`ArtifactRevisionNode:revision-${id}`),
-          version: `v1.${id}.0`,
-          size: `${(id + 1) * 1024 * 1024 * 100}`,
-          status: 'SCANNED',
-        },
+        id: btoa(`ArtifactRevision:revision-${id}`),
+        version: `v1.${id}.0`,
+        sizeBytes: (id + 1) * 1024 * 1024 * 100,
+        state: 'SCANNED',
+        desiredState: null,
+        progress: null,
       },
     ],
   },
@@ -223,36 +216,32 @@ export const Default: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          artifacts: {
-            edges: [
-              { node: generateMockArtifact(1, { type: 'MODEL' }) },
-              { node: generateMockArtifact(2, { type: 'PACKAGE' }) },
-              { node: generateMockArtifact(3, { type: 'IMAGE' }) },
-              {
-                node: generateMockArtifact(4, {
-                  type: 'MODEL',
-                  availability: 'DELETED',
-                }),
-              },
-              {
-                node: generateMockArtifact(5, {
-                  type: 'PACKAGE',
-                  latestVersion: {
-                    edges: [
-                      {
-                        node: {
-                          id: btoa('ArtifactRevisionNode:revision-5'),
-                          version: 'v1.5.0',
-                          size: '524288000',
-                          status: 'PULLING',
-                        },
-                      },
-                    ],
-                  },
-                }),
-              },
+          adminArtifacts: {
+            items: [
+              generateMockArtifact(1, { type: 'MODEL' }),
+              generateMockArtifact(2, { type: 'PACKAGE' }),
+              generateMockArtifact(3, { type: 'IMAGE' }),
+              generateMockArtifact(4, {
+                type: 'MODEL',
+                state: 'DELETED',
+              }),
+              generateMockArtifact(5, {
+                type: 'PACKAGE',
+                latestVersion: {
+                  items: [
+                    {
+                      id: btoa('ArtifactRevision:revision-5'),
+                      version: 'v1.5.0',
+                      sizeBytes: 524288000,
+                      state: 'PULLING',
+                      desiredState: null,
+                      progress: null,
+                    },
+                  ],
+                },
+              }),
             ],
-            count: 5,
+            totalCount: 5,
           },
         }),
       }}
@@ -286,28 +275,22 @@ export const WithControls: Story = {
         <RelayResolver
           mockResolvers={{
             Query: () => ({
-              artifacts: {
-                edges: [
-                  {
-                    node: generateMockArtifact(1, {
-                      availability: 'ALIVE',
-                      type: 'MODEL',
-                    }),
-                  },
-                  {
-                    node: generateMockArtifact(2, {
-                      availability: 'DELETED',
-                      type: 'PACKAGE',
-                    }),
-                  },
-                  {
-                    node: generateMockArtifact(3, {
-                      availability: 'ALIVE',
-                      type: 'IMAGE',
-                    }),
-                  },
+              adminArtifacts: {
+                items: [
+                  generateMockArtifact(1, {
+                    state: 'READY',
+                    type: 'MODEL',
+                  }),
+                  generateMockArtifact(2, {
+                    state: 'DELETED',
+                    type: 'PACKAGE',
+                  }),
+                  generateMockArtifact(3, {
+                    state: 'READY',
+                    type: 'IMAGE',
+                  }),
                 ],
-                count: 3,
+                totalCount: 3,
               },
             }),
           }}
@@ -342,74 +325,66 @@ export const DifferentStatuses: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          artifacts: {
-            edges: [
-              {
-                node: generateMockArtifact(1, {
-                  latestVersion: {
-                    edges: [
-                      {
-                        node: {
-                          id: btoa('ArtifactRevisionNode:revision-1'),
-                          version: 'v1.1.0',
-                          size: '104857600',
-                          status: 'SCANNED',
-                        },
-                      },
-                    ],
-                  },
-                }),
-              },
-              {
-                node: generateMockArtifact(2, {
-                  latestVersion: {
-                    edges: [
-                      {
-                        node: {
-                          id: btoa('ArtifactRevisionNode:revision-2'),
-                          version: 'v1.2.0',
-                          size: '209715200',
-                          status: 'PULLING',
-                        },
-                      },
-                    ],
-                  },
-                }),
-              },
-              {
-                node: generateMockArtifact(3, {
-                  latestVersion: {
-                    edges: [
-                      {
-                        node: {
-                          id: btoa('ArtifactRevisionNode:revision-3'),
-                          version: 'v1.3.0',
-                          size: '314572800',
-                          status: 'VERIFYING',
-                        },
-                      },
-                    ],
-                  },
-                }),
-              },
-              {
-                node: generateMockArtifact(4, {
-                  latestVersion: {
-                    edges: [
-                      {
-                        node: {
-                          id: btoa('ArtifactRevisionNode:revision-4'),
-                          version: 'v1.4.0',
-                          size: '419430400',
-                          status: 'FAILED',
-                        },
-                      },
-                    ],
-                  },
-                }),
-              },
+          adminArtifacts: {
+            items: [
+              generateMockArtifact(1, {
+                latestVersion: {
+                  items: [
+                    {
+                      id: btoa('ArtifactRevision:revision-1'),
+                      version: 'v1.1.0',
+                      sizeBytes: 104857600,
+                      state: 'SCANNED',
+                      desiredState: null,
+                      progress: null,
+                    },
+                  ],
+                },
+              }),
+              generateMockArtifact(2, {
+                latestVersion: {
+                  items: [
+                    {
+                      id: btoa('ArtifactRevision:revision-2'),
+                      version: 'v1.2.0',
+                      sizeBytes: 209715200,
+                      state: 'PULLING',
+                      desiredState: null,
+                      progress: null,
+                    },
+                  ],
+                },
+              }),
+              generateMockArtifact(3, {
+                latestVersion: {
+                  items: [
+                    {
+                      id: btoa('ArtifactRevision:revision-3'),
+                      version: 'v1.3.0',
+                      sizeBytes: 314572800,
+                      state: 'VERIFYING',
+                      desiredState: null,
+                      progress: null,
+                    },
+                  ],
+                },
+              }),
+              generateMockArtifact(4, {
+                latestVersion: {
+                  items: [
+                    {
+                      id: btoa('ArtifactRevision:revision-4'),
+                      version: 'v1.4.0',
+                      sizeBytes: 419430400,
+                      state: 'FAILED',
+                      desiredState: null,
+                      progress: null,
+                    },
+                  ],
+                },
+              }),
             ],
-            count: 4,
+            totalCount: 4,
           },
         }),
       }}
@@ -440,12 +415,9 @@ export const Loading: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          artifacts: {
-            edges: [
-              { node: generateMockArtifact(1) },
-              { node: generateMockArtifact(2) },
-            ],
-            count: 2,
+          adminArtifacts: {
+            items: [generateMockArtifact(1), generateMockArtifact(2)],
+            totalCount: 2,
           },
         }),
       }}
@@ -476,9 +448,9 @@ export const Empty: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          artifacts: {
-            edges: [],
-            count: 0,
+          adminArtifacts: {
+            items: [],
+            totalCount: 0,
           },
         }),
       }}
@@ -536,58 +508,50 @@ export const RealWorldExample: Story = {
         <RelayResolver
           mockResolvers={{
             Query: () => ({
-              artifacts: {
-                edges: [
-                  {
-                    node: generateMockArtifact(1, {
-                      type: 'MODEL',
-                      availability: 'ALIVE',
-                    }),
-                  },
-                  {
-                    node: generateMockArtifact(2, {
-                      type: 'PACKAGE',
-                      availability: 'DELETED',
-                    }),
-                  },
-                  {
-                    node: generateMockArtifact(3, {
-                      type: 'IMAGE',
-                      availability: 'ALIVE',
-                      latestVersion: {
-                        edges: [
-                          {
-                            node: {
-                              id: btoa('ArtifactRevisionNode:revision-3'),
-                              version: 'v2.0.1',
-                              size: '314572800',
-                              status: 'SCANNED',
-                            },
-                          },
-                        ],
-                      },
-                    }),
-                  },
-                  {
-                    node: generateMockArtifact(4, {
-                      type: 'MODEL',
-                      availability: 'ALIVE',
-                      latestVersion: {
-                        edges: [
-                          {
-                            node: {
-                              id: btoa('ArtifactRevisionNode:revision-4'),
-                              version: 'v3.1.0',
-                              size: '524288000',
-                              status: 'PULLING',
-                            },
-                          },
-                        ],
-                      },
-                    }),
-                  },
+              adminArtifacts: {
+                items: [
+                  generateMockArtifact(1, {
+                    type: 'MODEL',
+                    state: 'READY',
+                  }),
+                  generateMockArtifact(2, {
+                    type: 'PACKAGE',
+                    state: 'DELETED',
+                  }),
+                  generateMockArtifact(3, {
+                    type: 'IMAGE',
+                    state: 'READY',
+                    latestVersion: {
+                      items: [
+                        {
+                          id: btoa('ArtifactRevision:revision-3'),
+                          version: 'v2.0.1',
+                          sizeBytes: 314572800,
+                          state: 'SCANNED',
+                          desiredState: null,
+                          progress: null,
+                        },
+                      ],
+                    },
+                  }),
+                  generateMockArtifact(4, {
+                    type: 'MODEL',
+                    state: 'READY',
+                    latestVersion: {
+                      items: [
+                        {
+                          id: btoa('ArtifactRevision:revision-4'),
+                          version: 'v3.1.0',
+                          sizeBytes: 524288000,
+                          state: 'PULLING',
+                          desiredState: null,
+                          progress: null,
+                        },
+                      ],
+                    },
+                  }),
                 ],
-                count: 4,
+                totalCount: 4,
               },
             }),
           }}

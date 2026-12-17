@@ -21,12 +21,12 @@ export type ArtifactRevision = NonNullable<
   NonNullable<BAIArtifactRevisionTableArtifactRevisionFragment$data>[number]
 >;
 
-// Each key snake_cases + uppercases into an `ArtifactRevisionOrderField` value, so the
-// caller can hand the emitted order string straight to `convertToOrderBy`.
+// Each key is a field of `ArtifactRevisionOrderBy`, so the caller can hand the
+// emitted order string straight to `convertToV2OrderBy`.
 export const availableArtifactRevisionSorterKeys = [
   'version',
-  'status',
-  'size',
+  'state',
+  'sizeBytes',
   'updatedAt',
 ] as const;
 export const availableArtifactRevisionSorterValues = [
@@ -70,8 +70,8 @@ const BAIArtifactRevisionTable = ({
         @relay(plural: true) {
           id
           version
-          size
-          status
+          sizeBytes
+          state
           updatedAt
           ...BAIArtifactStatusBadgeFragment
           ...BAIArtifactRevisionDownloadButtonFragment
@@ -106,28 +106,25 @@ const BAIArtifactRevisionTable = ({
               {latestRevision && latestRevision.id === record.id && (
                 <Badge variant="info" label="Latest" />
               )}
-              {record.status === 'PULLED' && (
-                <Badge variant="neutral" label={record.status} />
-              )}
             </BAIFlex>
           </div>
         ),
       },
       {
         title: t('comp:BAIArtifactRevisionTable.Status'),
-        dataIndex: 'status',
-        key: 'status',
-        sorter: isEnableSorter('status'),
+        dataIndex: 'state',
+        key: 'state',
+        sorter: isEnableSorter('state'),
         render: (_value: string, record: ArtifactRevision) => {
           return <BAIArtifactStatusBadge artifactRevisionFrgmt={record} />;
         },
       },
       {
         title: t('comp:BAIArtifactRevisionTable.Size'),
-        dataIndex: 'size',
-        key: 'size',
-        sorter: isEnableSorter('size'),
-        render: (size: number) => {
+        dataIndex: 'sizeBytes',
+        key: 'sizeBytes',
+        sorter: isEnableSorter('sizeBytes'),
+        render: (size: number | null) => {
           if (!size) return <BAIText monospace>N/A</BAIText>;
           return (
             <BAIText monospace>

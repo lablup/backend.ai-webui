@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dab7e7a81c630f857e30e9477bc2233a>>
+ * @generated SignedSource<<86f1814174485dd554623b925b1fa2eb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,35 +9,33 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type ArtifactAvailability = "ALIVE" | "DELETED" | "%future added value";
-export type ArtifactStatus = "AVAILABLE" | "FAILED" | "NEEDS_APPROVAL" | "PULLED" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
+export type ArtifactRevisionDesiredState = "AVAILABLE" | "SCANNED" | "%future added value";
+export type ArtifactRevisionState = "AVAILABLE" | "CLEANING" | "FAILED" | "NEEDS_APPROVAL" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
+export type ArtifactState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactTableArtifactFragment$data = ReadonlyArray<{
-  readonly availability: ArtifactAvailability;
   readonly description: string | null | undefined;
   readonly entityId: string;
   readonly id: string;
   readonly latestVersion: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly size: any | null | undefined;
-        readonly status: ArtifactStatus;
-        readonly version: string;
-        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDownloadButtonFragment" | "BAIArtifactStatusBadgeFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
+      readonly id: string;
+      readonly sizeBytes: number | null | undefined;
+      readonly state: ArtifactRevisionState;
+      readonly version: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDownloadButtonFragment" | "BAIArtifactStatusBadgeFragment">;
     }>;
-  } | null | undefined;
+  };
   readonly name: string;
   readonly registry: {
-    readonly name: string | null | undefined;
-    readonly url: string | null | undefined;
-  };
+    readonly name: string;
+    readonly type: string;
+    readonly url: string;
+  } | null | undefined;
   readonly scannedAt: string;
-  readonly source: {
-    readonly name: string | null | undefined;
-    readonly url: string | null | undefined;
-  };
+  readonly sourceRegistryType: string | null | undefined;
+  readonly state: ArtifactState;
   readonly updatedAt: string;
   readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactTypeTokenFragment">;
   readonly " $fragmentType": "BAIArtifactTableArtifactFragment";
@@ -62,16 +60,13 @@ v1 = {
   "name": "name",
   "storageKey": null
 },
-v2 = [
-  (v1/*: any*/),
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "url",
-    "storageKey": null
-  }
-];
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "state",
+  "storageKey": null
+};
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
@@ -110,31 +105,38 @@ return {
       "name": "scannedAt",
       "storageKey": null
     },
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "availability",
+      "name": "sourceRegistryType",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "SourceInfo",
+      "concreteType": "ArtifactRegistry",
       "kind": "LinkedField",
       "name": "registry",
       "plural": false,
-      "selections": (v2/*: any*/),
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "SourceInfo",
-      "kind": "LinkedField",
-      "name": "source",
-      "plural": false,
-      "selections": (v2/*: any*/),
+      "selections": [
+        (v1/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "type",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "url",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
@@ -155,17 +157,15 @@ return {
           "name": "orderBy",
           "value": [
             {
-              "direction": "DESC",
-              "field": "VERSION"
+              "version": "DESC"
             },
             {
-              "direction": "DESC",
-              "field": "UPDATED_AT"
+              "updatedAt": "DESC"
             }
           ]
         }
       ],
-      "concreteType": "ArtifactRevisionConnection",
+      "concreteType": "ArtifactRevisionPage",
       "kind": "LinkedField",
       "name": "revisions",
       "plural": false,
@@ -173,59 +173,49 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "ArtifactRevisionEdge",
+          "concreteType": "ArtifactRevision",
           "kind": "LinkedField",
-          "name": "edges",
+          "name": "items",
           "plural": true,
           "selections": [
+            (v0/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "ArtifactRevision",
-              "kind": "LinkedField",
-              "name": "node",
-              "plural": false,
-              "selections": [
-                (v0/*: any*/),
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "version",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "size",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "status",
-                  "storageKey": null
-                },
-                {
-                  "args": null,
-                  "kind": "FragmentSpread",
-                  "name": "BAIArtifactStatusBadgeFragment"
-                },
-                {
-                  "args": null,
-                  "kind": "FragmentSpread",
-                  "name": "BAIArtifactRevisionDownloadButtonFragment"
-                }
-              ],
+              "kind": "ScalarField",
+              "name": "version",
               "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "sizeBytes",
+              "storageKey": null
+            },
+            (v2/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "desiredState",
+              "storageKey": null
+            },
+            {
+              "args": null,
+              "kind": "FragmentSpread",
+              "name": "BAIArtifactStatusBadgeFragment"
+            },
+            {
+              "args": null,
+              "kind": "FragmentSpread",
+              "name": "BAIArtifactRevisionDownloadButtonFragment"
             }
           ],
           "storageKey": null
         }
       ],
-      "storageKey": "revisions(limit:1,orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
+      "storageKey": "revisions(limit:1,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
     }
   ],
   "type": "Artifact",
@@ -233,6 +223,6 @@ return {
 };
 })();
 
-(node as any).hash = "99d9088d9d3951f760b1f65d41b319f9";
+(node as any).hash = "820366039d1fa6878efb0468b8916a63";
 
 export default node;

@@ -54,12 +54,12 @@ const BAIDeactivateArtifactsModal = ({
   const [deleteArtifacts, isInflightDeleteArtifacts] =
     useMutation<BAIDeactivateArtifactsModalDeleteArtifactsMutation>(graphql`
       mutation BAIDeactivateArtifactsModalDeleteArtifactsMutation(
-        $input: PartialBulkDeleteArtifactsInput!
+        $input: PartialBulkDeleteArtifactInput!
       ) {
-        partialBulkDeleteArtifacts(input: $input) {
+        partialBulkDeleteArtifact(input: $input) {
           successes {
             id
-            availability
+            state
           }
           failed {
             id
@@ -116,7 +116,7 @@ const BAIDeactivateArtifactsModal = ({
                   );
                   return;
                 }
-                const { failed } = res.partialBulkDeleteArtifacts;
+                const { failed } = res.partialBulkDeleteArtifact;
                 if (failed.length === 0) {
                   message.success(
                     t(

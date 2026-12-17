@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7f7d049f1ced6ce4960fe28e36b9ab33>>
+ * @generated SignedSource<<e1b12917acfa6e9381e407788f821114>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactRevisionDeleteButtonStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAIArtifactRevisionDeleteButtonStoriesQuery$data = {
-  readonly artifactRevisions: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDeleteButtonFragment">;
-      };
+  readonly adminArtifactRevisions: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDeleteButtonFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIArtifactRevisionDeleteButtonStoriesQuery = {
   response: BAIArtifactRevisionDeleteButtonStoriesQuery$data;
@@ -29,7 +27,7 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 10
   },
   {
@@ -48,40 +46,29 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ArtifactRevisionConnection",
+        "concreteType": "ArtifactRevisionPage",
         "kind": "LinkedField",
-        "name": "artifactRevisions",
+        "name": "adminArtifactRevisions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionEdge",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevision",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIArtifactRevisionDeleteButtonFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIArtifactRevisionDeleteButtonFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevisions(first:10,offset:0)"
+        "storageKey": "adminArtifactRevisions(limit:10,offset:0)"
       }
     ],
     "type": "Query",
@@ -96,63 +83,59 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ArtifactRevisionConnection",
+        "concreteType": "ArtifactRevisionPage",
         "kind": "LinkedField",
-        "name": "artifactRevisions",
+        "name": "adminArtifactRevisions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionEdge",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevision",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevisions(first:10,offset:0)"
+        "storageKey": "adminArtifactRevisions(limit:10,offset:0)"
       }
     ]
   },
   "params": {
-    "cacheID": "f9256d5d3a660072ce8d48a252703e6f",
+    "cacheID": "43090164ddf4edf74a659f10a003678d",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactRevisionDeleteButtonStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactRevisionDeleteButtonStoriesQuery {\n  artifactRevisions(offset: 0, first: 10) {\n    edges {\n      node {\n        ...BAIArtifactRevisionDeleteButtonFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  status\n}\n"
+    "text": "query BAIArtifactRevisionDeleteButtonStoriesQuery {\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIArtifactRevisionDeleteButtonFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9ca7f892cff7056588b89ee6cae001e2";
+(node as any).hash = "f49dbbc7d4d06f936d241e972c261998";
 
 export default node;
