@@ -95,7 +95,6 @@ export const planEntityLabelChanges = ({
   ];
 };
 
-/** A failed item of either bulk mutation, with the names the failure list shows. */
 /**
  * Splits changes into requests of at most `limit` items. The changes of one
  * target stay in the same request unless that target alone exceeds `limit`.
@@ -132,6 +131,7 @@ export const chunkChangesByTarget = <
   return chunks;
 };
 
+/** A failed item of either bulk mutation, with the names the failure list shows. */
 interface LabelFailure {
   /** Identifies the failed item: `set:<entityId>:<label key>` or `purge:<labelId>`. */
   rowKey: string;
