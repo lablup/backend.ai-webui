@@ -30,13 +30,13 @@ interface AgentMoveResourceGroupModalProps extends BAIModalProps {
   onRequestClose: (success?: boolean) => void;
 }
 
-// The move is refused with a `*_conflict` code while the agent has an active
-// kernel or a session of another resource group designates it. `errors` are
+// The move is refused with `agent_update_conflict` while the agent has an
+// active kernel or a session of another resource group designates it. `errors` are
 // the GraphQL errors of the response.
 const hasConflictCode = (errors: ReadonlyArray<object> | undefined) =>
   _.some(errors, (item) => {
     const code = (item as { extensions?: { code?: unknown } }).extensions?.code;
-    return _.isString(code) && code.endsWith('_conflict');
+    return code === 'agent_update_conflict';
   });
 
 // A failed request carries its GraphQL errors in `source.errors`.
@@ -79,7 +79,11 @@ const ConflictingSessionsConfirm: React.FC<{
     <BAIDeleteConfirmModal
       open
       title={t('agent.MoveResourceGroup')}
-      description={t('agent.MoveBlockedBySessions')}
+      description={t(
+        _.isEmpty(agent?.sessions.items)
+          ? 'agent.MoveBlockedByDesignation'
+          : 'agent.MoveBlockedBySessions',
+      )}
       okText={t('agent.TerminateSessionsAndMove')}
       items={_.map(agent?.sessions.items, (session) => ({
         key: session.entityId,
