@@ -2854,6 +2854,8 @@
     "UserAssigned": "Benutzer wurde der Rolle erfolgreich zugewiesen.",
     "UserAssignmentsPartialFailureDescription": "Einige Benutzerzuweisungen sind fehlgeschlagen. Bitte überprüfen Sie die Einträge.",
     "UserNotAssigned": "Benutzer ist dieser Rolle nicht zugewiesen.",
+    "UserNotInProjectDomain": "Ein Benutzer einer anderen Domäne kann diesem Projekt nicht beitreten.",
+    "UserPurging": "Wird gelöscht",
     "UserRevoked": "Benutzer wurde erfolgreich aus der Rolle entfernt.",
     "UsersAlreadyAssignedSkipped": "{{count}} Benutzer übersprungen, die diese Rolle bereits haben: {{names}}",
     "UsersAssigned": "Benutzer wurden der Rolle erfolgreich zugewiesen.",

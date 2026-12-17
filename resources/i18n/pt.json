@@ -2854,6 +2854,8 @@
     "UserAssigned": "Utilizador atribuído à função com sucesso.",
     "UserAssignmentsPartialFailureDescription": "Algumas atribuições de utilizadores falharam. Verifique os itens.",
     "UserNotAssigned": "O utilizador não está atribuído a esta função.",
+    "UserNotInProjectDomain": "Um utilizador de outro domínio não pode aderir a este projeto.",
+    "UserPurging": "A ser eliminado",
     "UserRevoked": "Utilizador removido da função com sucesso.",
     "UsersAlreadyAssignedSkipped": "Ignorados {{count}} utilizador(es) que já têm esta função: {{names}}",
     "UsersAssigned": "Utilizadores atribuídos à função com sucesso.",

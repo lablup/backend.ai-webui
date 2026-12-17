@@ -185,7 +185,7 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
         };
       };
       // A user the project does not hold joins it with the role. A user the
-      // join leaves out (another domain) keeps the refusal of the link.
+      // join leaves out is of another domain.
       const join = async (refused: ReadonlyArray<FailedAssignment>) => {
         const results = await Promise.all(
           _.chunk(refused, ROLE_USER_BULK_MAX_ITEMS).map((chunk) =>
@@ -195,9 +195,11 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
             }).then(
               ({ joinProjectUsers: { changedUserIds } }) => ({
                 assigned: changedUserIds.length,
-                failed: chunk.filter(
-                  (item) => !changedUserIds.includes(item.userId),
-                ),
+                failed: chunk
+                  .filter((item) => !changedUserIds.includes(item.userId))
+                  .map((item) =>
+                    toFailure(item.userId, t('rbac.UserNotInProjectDomain')),
+                  ),
               }),
               (error) => {
                 logger.error('Failed to join project users', error);

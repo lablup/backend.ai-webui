@@ -2854,6 +2854,8 @@
     "UserAssigned": "用户已成功分配到角色。",
     "UserAssignmentsPartialFailureDescription": "部分用户分配失败。请检查相关条目。",
     "UserNotAssigned": "用户未分配到此角色。",
+    "UserNotInProjectDomain": "其他域的用户无法加入此项目。",
+    "UserPurging": "正在删除",
     "UserRevoked": "用户已成功从角色中移除。",
     "UsersAlreadyAssignedSkipped": "已跳过 {{count}} 位已拥有此角色的用户：{{names}}",
     "UsersAssigned": "用户已成功分配到角色。",

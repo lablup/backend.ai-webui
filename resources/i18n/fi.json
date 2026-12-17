@@ -2852,6 +2852,8 @@
     "UserAssigned": "Käyttäjä määritetty rooliin onnistuneesti.",
     "UserAssignmentsPartialFailureDescription": "Osa käyttäjämäärityksistä epäonnistui. Tarkista kohteet.",
     "UserNotAssigned": "Käyttäjää ei ole määritetty tähän rooliin.",
+    "UserNotInProjectDomain": "Toisen verkkotunnuksen käyttäjä ei voi liittyä tähän projektiin.",
+    "UserPurging": "Poistetaan",
     "UserRevoked": "Käyttäjä poistettu roolista onnistuneesti.",
     "UsersAlreadyAssignedSkipped": "Ohitettiin {{count}} käyttäjää, joilla tämä rooli on jo: {{names}}",
     "UsersAssigned": "Käyttäjät määritetty rooliin onnistuneesti.",

@@ -2839,6 +2839,8 @@
     "UserAssigned": "User assigned to role successfully.",
     "UserAssignmentsPartialFailureDescription": "Some user assignments failed. Please check the items.",
     "UserNotAssigned": "User is not assigned to this role.",
+    "UserNotInProjectDomain": "A user of another domain cannot join this project.",
+    "UserPurging": "Being deleted",
     "UserRevoked": "User removed from role successfully.",
     "UsersAlreadyAssignedSkipped": "Skipped {{count}} user(s) who already hold this role: {{names}}",
     "UsersAssigned": "Users assigned to role successfully.",

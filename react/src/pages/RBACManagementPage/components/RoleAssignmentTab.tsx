@@ -14,6 +14,7 @@ import { reasonMessage } from '../../../helper/mutationError';
 import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import AssignRoleModal from './AssignRoleModal';
 import { Banner } from '@lablup/ui-common/Banner';
+import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -28,6 +29,7 @@ import {
   BAITable,
   BAIUnmountAfterClose,
   combineFilters,
+  tokenColorForStatus,
   useBAILogger,
   useMutationWithPromise,
   usePartialBulkFailures,
@@ -137,6 +139,9 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     filter:
       combineFilters<AdminUserFilter>([
         { roles: { some: { roleId: { equals: roleId } } } },
+        // Without a state condition only ready users are listed; a deleted
+        // user still holds the role and can be revoked.
+        { state: { in: ['READY', 'DELETED', 'PURGING'] } },
         variables.filter,
       ]) ?? undefined,
   };
@@ -165,6 +170,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
             entityId
             email
             fullName
+            state
             roles(filter: { roleId: { equals: $roleId } }, limit: 1) {
               items {
                 grantedAt
@@ -186,6 +192,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     userId: user.entityId,
     email: user.email,
     fullName: user.fullName,
+    state: user.state,
     grantedAt: user.roles.items[0]?.grantedAt,
   }));
   const totalCount = adminUsers.totalCount;
@@ -335,8 +342,25 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
             key: 'username',
             dataIndex: 'username',
             title: t('credential.FullName'),
-            sorter: true,
             render: (_, record) => record.fullName || '-',
+          },
+          {
+            key: 'state',
+            title: t('rbac.Status'),
+            render: (_, record) =>
+              record.state === 'READY' ? null : (
+                <Token
+                  color={tokenColorForStatus(
+                    'role',
+                    record.state === 'DELETED' ? 'DELETED' : 'INACTIVE',
+                  )}
+                  label={
+                    record.state === 'DELETED'
+                      ? t('rbac.Deleted')
+                      : t('rbac.UserPurging')
+                  }
+                />
+              ),
           },
           {
             key: 'grantedAt',

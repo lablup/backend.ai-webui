@@ -2854,6 +2854,8 @@
     "UserAssigned": "Użytkownik został pomyślnie przypisany do roli.",
     "UserAssignmentsPartialFailureDescription": "Niektóre przypisania użytkowników nie powiodły się. Sprawdź pozycje.",
     "UserNotAssigned": "Użytkownik nie jest przypisany do tej roli.",
+    "UserNotInProjectDomain": "Użytkownik z innej domeny nie może dołączyć do tego projektu.",
+    "UserPurging": "Usuwanie",
     "UserRevoked": "Użytkownik został pomyślnie usunięty z roli.",
     "UsersAlreadyAssignedSkipped": "Pominięto użytkowników, którzy mają już tę rolę ({{count}}): {{names}}",
     "UsersAssigned": "Użytkownicy zostali pomyślnie przypisani do roli.",

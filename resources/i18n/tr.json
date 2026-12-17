@@ -2852,6 +2852,8 @@
     "UserAssigned": "Kullanıcı role başarıyla atandı.",
     "UserAssignmentsPartialFailureDescription": "Bazı kullanıcı atamaları başarısız oldu. Lütfen öğeleri kontrol edin.",
     "UserNotAssigned": "Kullanıcı bu role atanmamış.",
+    "UserNotInProjectDomain": "Başka bir etki alanındaki kullanıcı bu projeye katılamaz.",
+    "UserPurging": "Siliniyor",
     "UserRevoked": "Kullanıcı rolden başarıyla kaldırıldı.",
     "UsersAlreadyAssignedSkipped": "Bu role zaten sahip olan {{count}} kullanıcı atlandı: {{names}}",
     "UsersAssigned": "Kullanıcılar role başarıyla atandı.",

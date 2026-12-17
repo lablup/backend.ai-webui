@@ -2854,6 +2854,8 @@
     "UserAssigned": "ユーザーがロールに正常に割り当てられました。",
     "UserAssignmentsPartialFailureDescription": "一部のユーザー割り当てに失敗しました。項目を確認してください。",
     "UserNotAssigned": "ユーザーはこのロールに割り当てられていません。",
+    "UserNotInProjectDomain": "別のドメインのユーザーはこのプロジェクトに追加できません。",
+    "UserPurging": "削除中",
     "UserRevoked": "ユーザーがロールから正常に削除されました。",
     "UsersAlreadyAssignedSkipped": "すでにこのロールを持つユーザー{{count}}人はスキップしました: {{names}}",
     "UsersAssigned": "ユーザーがロールに正常に割り当てられました。",

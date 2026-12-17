@@ -2852,6 +2852,8 @@
     "UserAssigned": "Utente assegnato al ruolo con successo.",
     "UserAssignmentsPartialFailureDescription": "Alcune assegnazioni utente non sono riuscite. Controlla gli elementi.",
     "UserNotAssigned": "L'utente non è assegnato a questo ruolo.",
+    "UserNotInProjectDomain": "Un utente di un altro dominio non può unirsi a questo progetto.",
+    "UserPurging": "Eliminazione in corso",
     "UserRevoked": "Utente rimosso dal ruolo con successo.",
     "UsersAlreadyAssignedSkipped": "Saltati {{count}} utenti che hanno già questo ruolo: {{names}}",
     "UsersAssigned": "Utenti assegnati al ruolo con successo.",

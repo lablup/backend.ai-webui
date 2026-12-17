@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dec8dee90b4a1edbd0f1cdd26405b57d>>
+ * @generated SignedSource<<3d81c85015adaea69c9c6890b8ba1417>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -230,6 +230,7 @@ export type RoleAssignmentTabQuery$data = {
           readonly grantedAt: string;
         }>;
       };
+      readonly state: UserState;
     }>;
     readonly totalCount: number;
   };
@@ -315,7 +316,14 @@ v9 = {
   "name": "fullName",
   "storageKey": null
 },
-v10 = [
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "state",
+  "storageKey": null
+},
+v11 = [
   {
     "fields": [
       {
@@ -339,14 +347,14 @@ v10 = [
     "value": 1
   }
 ],
-v11 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "grantedAt",
   "storageKey": null
 },
-v12 = {
+v13 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -386,9 +394,10 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
-                "args": (v10/*: any*/),
+                "args": (v11/*: any*/),
                 "concreteType": "RoleUserPage",
                 "kind": "LinkedField",
                 "name": "roles",
@@ -402,7 +411,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v11/*: any*/)
+                      (v12/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -412,7 +421,7 @@ return {
             ],
             "storageKey": null
           },
-          (v12/*: any*/)
+          (v13/*: any*/)
         ],
         "storageKey": null
       }
@@ -452,9 +461,10 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
-                "args": (v10/*: any*/),
+                "args": (v11/*: any*/),
                 "concreteType": "RoleUserPage",
                 "kind": "LinkedField",
                 "name": "roles",
@@ -468,7 +478,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v11/*: any*/),
+                      (v12/*: any*/),
                       (v6/*: any*/)
                     ],
                     "storageKey": null
@@ -479,23 +489,23 @@ return {
             ],
             "storageKey": null
           },
-          (v12/*: any*/)
+          (v13/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "466ce8872fc74e294c13dcfa6a51cba2",
+    "cacheID": "25f9d548baeb0c378ae026ba419b1f1e",
     "id": null,
     "metadata": {},
     "name": "RoleAssignmentTabQuery",
     "operationKind": "query",
-    "text": "query RoleAssignmentTabQuery(\n  $filter: AdminUserFilter\n  $orderBy: [UserOrderBy!]\n  $limit: Int!\n  $offset: Int!\n  $roleId: UUID!\n) {\n  adminUsers(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      entityId\n      email\n      fullName\n      roles(filter: {roleId: {equals: $roleId}}, limit: 1) {\n        items {\n          grantedAt\n          id\n        }\n      }\n    }\n    totalCount\n  }\n}\n"
+    "text": "query RoleAssignmentTabQuery(\n  $filter: AdminUserFilter\n  $orderBy: [UserOrderBy!]\n  $limit: Int!\n  $offset: Int!\n  $roleId: UUID!\n) {\n  adminUsers(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      entityId\n      email\n      fullName\n      state\n      roles(filter: {roleId: {equals: $roleId}}, limit: 1) {\n        items {\n          grantedAt\n          id\n        }\n      }\n    }\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4b48ef07cecc829a3eeb0e6cf8d2893b";
+(node as any).hash = "e13ef38533f340d4a37df1d8eddf9926";
 
 export default node;

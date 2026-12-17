@@ -2854,6 +2854,8 @@
     "UserAssigned": "사용자가 역할에 할당되었습니다.",
     "UserAssignmentsPartialFailureDescription": "일부 사용자 할당에 실패했습니다. 항목을 확인해주세요.",
     "UserNotAssigned": "이 역할에 할당되지 않은 사용자입니다.",
+    "UserNotInProjectDomain": "다른 도메인의 사용자는 이 프로젝트에 추가할 수 없습니다.",
+    "UserPurging": "삭제 중",
     "UserRevoked": "사용자가 역할에서 제거되었습니다.",
     "UsersAlreadyAssignedSkipped": "이미 이 역할을 가진 사용자 {{count}}명은 건너뛰었습니다: {{names}}",
     "UsersAssigned": "사용자들이 역할에 할당되었습니다.",

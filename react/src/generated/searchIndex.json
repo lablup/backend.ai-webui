@@ -2522,6 +2522,8 @@
         "rbac.SystemRolePermissionReadOnly",
         "rbac.UnsavedPermissionChanges",
         "rbac.UserAssignmentsPartialFailureDescription",
+        "rbac.UserNotInProjectDomain",
+        "rbac.UserPurging",
         "rbac.UserRevoked",
         "rbac.UsersAlreadyAssignedSkipped",
         "rbac.UsersAssigned",
