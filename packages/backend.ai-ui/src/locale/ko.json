@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "생성자"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "시도 횟수",
-    "Category": "카테고리",
-    "CreatedAt": "생성일",
-    "ErrorCode": "오류 코드",
-    "From": "이전 상태",
-    "Message": "메시지",
-    "Phase": "단계",
-    "Result": "결과",
-    "To": "이후 상태",
-    "UpdatedAt": "수정일"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "배포를 선택해주세요"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "저하됨",
     "Deploying": "배포 중",
@@ -1028,6 +1013,7 @@
     "NotChecked": "미확인",
     "Pending": "대기 중",
     "Ready": "준비됨",
+    "RollingBack": "롤백 중",
     "Scaling": "스케일링 중",
     "Stopped": "중지됨",
     "Stopping": "중지 중",
@@ -1216,7 +1202,6 @@
     "Paused": "일시 중지됨",
     "PausedByAutoScaling": "오토스케일링",
     "PausedByUser": "직접 설정",
-    "PreferredDomainName": "선호 도메인",
     "Project": "프로젝트",
     "ProjectID": "프로젝트 ID",
     "ReplicaSummary": "복제본 수",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "제한없음"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "생성일",
-    "HealthStatus": "상태 확인 결과",
-    "RouteId": "라우트 ID",
-    "SchedulingHistory": "스케줄링 기록",
-    "SessionId": "세션 ID",
-    "Status": "라우트 상태",
-    "TrafficRatio": "트래픽 비율",
-    "TrafficStatus": "트래픽 상태"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "시도 횟수",
-    "Category": "카테고리",
-    "CreatedAt": "생성일",
-    "ErrorCode": "오류 코드",
-    "From": "이전 상태",
-    "Message": "메시지",
-    "Phase": "단계",
-    "Result": "결과",
-    "To": "이후 상태",
-    "UpdatedAt": "수정일"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "선택지 추가",
     "Category": "카테고리",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "런타임 변형을 선택해주세요"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "실행 주체",
     "Attempts": "시도 횟수",
     "Category": "카테고리",
     "CreatedAt": "생성일",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "스토리지 프록시를 선택해주세요"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "소요 시간",
-    "ErrorCode": "오류 코드",
-    "Message": "메시지",
-    "Result": "결과",
-    "ResultMarker": "이 시도의 결과 마커",
-    "Step": "세부단계",
-    "Time": "시간"
   },
   "comp:BAITable": {
     "CollapseAll": "모두 닫기",

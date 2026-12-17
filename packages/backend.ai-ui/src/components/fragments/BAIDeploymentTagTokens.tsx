@@ -1,11 +1,11 @@
-import { BAIDeploymentTagTokens_metadata$key } from '../../__generated__/BAIDeploymentTagTokens_metadata.graphql';
+import { BAIDeploymentTagTokens_deployment$key } from '../../__generated__/BAIDeploymentTagTokens_deployment.graphql';
 import BAIFlex from '../BAIFlex';
 import { Token } from '@lablup/ui-common/Token';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 export interface BAIDeploymentTagTokensProps {
-  metadataFrgmt: BAIDeploymentTagTokens_metadata$key | null | undefined;
+  deploymentFrgmt: BAIDeploymentTagTokens_deployment$key | null | undefined;
   /**
    * Called when a token is activated. When provided, tokens render as
    * interactive buttons; when omitted, they are plain labels.
@@ -21,27 +21,27 @@ export interface BAIDeploymentTagTokensProps {
 }
 
 /**
- * Render a deployment metadata's tags as tokens. Tag entries are split on
+ * Render a deployment's tags as tokens. Tag entries are split on
  * commas so legacy comma-joined values render as individual tokens.
  */
 const BAIDeploymentTagTokens: React.FC<BAIDeploymentTagTokensProps> = ({
-  metadataFrgmt,
+  deploymentFrgmt,
   onTagClick,
   stopRowClick = false,
   fallback = null,
 }) => {
   'use memo';
 
-  const metadata = useFragment(
+  const deployment = useFragment(
     graphql`
-      fragment BAIDeploymentTagTokens_metadata on ModelDeploymentMetadata {
+      fragment BAIDeploymentTagTokens_deployment on Deployment {
         tags
       }
     `,
-    metadataFrgmt ?? null,
+    deploymentFrgmt ?? null,
   );
 
-  const tags = (metadata?.tags ?? []).flatMap((tag) =>
+  const tags = (deployment?.tags ?? []).flatMap((tag) =>
     tag
       .split(',')
       .map((t) => t.trim())

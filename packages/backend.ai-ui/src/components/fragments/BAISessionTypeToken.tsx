@@ -18,18 +18,18 @@ const BAISessionTypeToken: React.FC<BAISessionTypeTokenProps> = ({
   const { t } = useBAIi18n();
   const session = useFragment(
     graphql`
-      fragment BAISessionTypeTokenFragment on ComputeSessionNode {
-        type
+      fragment BAISessionTypeTokenFragment on Session {
+        sessionType
       }
     `,
     sessionFrgmt,
   );
 
-  if (_.isEmpty(session.type)) {
+  if (_.isEmpty(session.sessionType)) {
     return <>-</>;
   }
 
-  const type = _.toUpper(session.type || '');
+  const type = _.toUpper(session.sessionType || '');
   return (
     <Token
       color={tokenColorForStatus('sessionType', type)}

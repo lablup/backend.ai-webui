@@ -83,23 +83,22 @@ const meta: Meta<typeof BAISessionAgentIds> = {
 export default meta;
 type Story = StoryObj<typeof BAISessionAgentIds>;
 
+const kernelsOf = (agentNames: ReadonlyArray<string>) => ({
+  items: agentNames.map((name) => ({ agent: { name } })),
+});
+
 const QueryResolver = (props?: { maxInline?: number; emptyText?: string }) => {
-  const { compute_session_node } =
-    useLazyLoadQuery<BAISessionAgentIdsStoriesQuery>(
-      graphql`
-        query BAISessionAgentIdsStoriesQuery {
-          compute_session_node(id: "test-id") {
-            ...BAISessionAgentIdsFragment
-          }
+  const { session } = useLazyLoadQuery<BAISessionAgentIdsStoriesQuery>(
+    graphql`
+      query BAISessionAgentIdsStoriesQuery {
+        session(id: "00000000-0000-0000-0000-000000000000") {
+          ...BAISessionAgentIdsFragment
         }
-      `,
-      {},
-    );
-  return (
-    compute_session_node && (
-      <BAISessionAgentIds sessionFrgmt={compute_session_node} {...props} />
-    )
+      }
+    `,
+    {},
   );
+  return session && <BAISessionAgentIds sessionFrgmt={session} {...props} />;
 };
 
 /**
@@ -122,14 +121,14 @@ export const Default: Story = {
   render: ({ maxInline, emptyText }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          agent_ids: [
+        Session: () => ({
+          kernels: kernelsOf([
             'i-1234567890abcdef0',
             'i-2345678901bcdef01',
             'i-3456789012cdef012',
             'i-4567890123def0123',
             'i-567890124ef01234',
-          ],
+          ]),
         }),
       }}
     >
@@ -156,8 +155,8 @@ export const SingleAgent: Story = {
   render: ({ maxInline, emptyText }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          agent_ids: ['i-1234567890abcdef0'],
+        Session: () => ({
+          kernels: kernelsOf(['i-1234567890abcdef0']),
         }),
       }}
     >
@@ -184,8 +183,8 @@ export const Empty: Story = {
   render: ({ maxInline, emptyText }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          agent_ids: [],
+        Session: () => ({
+          kernels: kernelsOf([]),
         }),
       }}
     >
@@ -212,8 +211,8 @@ export const CustomEmptyText: Story = {
   render: ({ maxInline, emptyText }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          agent_ids: [],
+        Session: () => ({
+          kernels: kernelsOf([]),
         }),
       }}
     >
@@ -241,8 +240,10 @@ export const ManyAgents: Story = {
   render: ({ maxInline, emptyText }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          agent_ids: Array.from({ length: 10 }, (_, i) => `i-agent-${i + 1}`),
+        Session: () => ({
+          kernels: kernelsOf(
+            Array.from({ length: 10 }, (_, i) => `i-agent-${i + 1}`),
+          ),
         }),
       }}
     >
@@ -294,8 +295,8 @@ export const AllVariants: Story = {
           <RelayResolver
             key={index}
             mockResolvers={{
-              ComputeSessionNode: () => ({
-                agent_ids: variant.agent_ids,
+              Session: () => ({
+                kernels: kernelsOf(variant.agent_ids),
               }),
             }}
           >

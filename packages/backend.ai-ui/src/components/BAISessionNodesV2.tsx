@@ -7,10 +7,10 @@ import {
   BAIEntityLabelCell,
   BAIFlex,
   BAIId,
-  BAIImageNodeSimpleTagV2,
   BAIIntervalView,
-  BAISessionClusterModeV2,
-  BAISessionTypeTokenV2,
+  BAISessionClusterMode,
+  BAISessionTypeToken,
+  BAIText,
   BAITable,
   BAITableProps,
   badgeVariantForStatus,
@@ -22,7 +22,7 @@ import {
 import type {
   BAISessionNodesV2Fragment$data,
   BAISessionNodesV2Fragment$key,
-  SessionV2Status,
+  SessionState,
 } from '../__generated__/BAISessionNodesV2Fragment.graphql';
 import { convertToBinaryUnit } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
@@ -41,14 +41,14 @@ export type SessionV2InList = NonNullable<
 
 // Canonical home for the status union: hosts filter session lists by it and
 // must not each pin it to an unrelated query artifact.
-export type { SessionV2Status };
+export type SessionV2Status = SessionState;
 
+// Keys of the v2 `SessionOrderBy` input, so `convertToV2OrderBy` needs no map.
 const availableSessionV2SorterKeys = [
   'name',
-  'status',
+  'state',
   'createdAt',
   'terminatedAt',
-  'id',
 ] as const;
 
 export const availableSessionV2SorterValues = [
@@ -60,10 +60,10 @@ const isEnableSorter = (key: string) => {
   return _.includes(availableSessionV2SorterKeys, key);
 };
 
-type ResourceEntry = { resourceType: string; quantity: string };
+type ResourceEntry = { slotName: string; quantity: string };
 
 const findEntry = (entries: ReadonlyArray<ResourceEntry>, type: string) =>
-  entries.find((entry) => entry.resourceType === type);
+  entries.find((entry) => entry.slotName === type);
 
 // Occupied slots: the actually-allocated (`used`) entries when present,
 // otherwise fall back to the `requested` entries. Mirrors the v1
@@ -72,17 +72,15 @@ const findEntry = (entries: ReadonlyArray<ResourceEntry>, type: string) =>
 const getOccupiedEntries = (
   allocation:
     | {
-        readonly requested?: { readonly entries: ReadonlyArray<ResourceEntry> };
-        readonly used?: {
-          readonly entries: ReadonlyArray<ResourceEntry>;
-        } | null;
+        readonly requested?: ReadonlyArray<ResourceEntry>;
+        readonly used?: ReadonlyArray<ResourceEntry> | null;
       }
     | null
     | undefined,
 ): ReadonlyArray<ResourceEntry> => {
-  const used = allocation?.used?.entries;
+  const used = allocation?.used;
   if (used && used.length > 0) return used;
-  return allocation?.requested?.entries ?? [];
+  return allocation?.requested ?? [];
 };
 
 const formatCpu = (entry?: ResourceEntry) =>
@@ -97,8 +95,8 @@ const formatMem = (entry?: ResourceEntry) =>
 const acceleratorEntries = (entries: ReadonlyArray<ResourceEntry>) =>
   entries.filter(
     (entry) =>
-      entry.resourceType !== 'cpu' &&
-      entry.resourceType !== 'mem' &&
+      entry.slotName !== 'cpu' &&
+      entry.slotName !== 'mem' &&
       Number(entry.quantity) > 0,
   );
 
@@ -154,60 +152,45 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
 
   const sessions = useFragment(
     graphql`
-      fragment BAISessionNodesV2Fragment on SessionV2 @relay(plural: true) {
+      fragment BAISessionNodesV2Fragment on Session @relay(plural: true) {
         id @required(action: NONE)
         entityId
+        name
+        state
+        createdAt
+        terminatedAt
         project {
           id
-          basicInfo {
-            name
-          }
-        }
-        metadata {
           name
-          ...BAISessionTypeTokenV2Fragment
-          ...BAISessionClusterModeV2Fragment
         }
-        lifecycle {
-          status
-          createdAt
-          terminatedAt
+        resourceGroup {
+          id
+          name
         }
-        resource {
-          resourceGroupName
-          allocation {
-            requested {
-              entries {
-                resourceType
-                quantity
-              }
-            }
-            used {
-              entries {
-                resourceType
-                quantity
-              }
-            }
+        resourceAllocation {
+          requested {
+            slotName
+            quantity
+          }
+          used {
+            slotName
+            quantity
           }
         }
-        images {
-          edges {
-            node {
-              id
-              ...BAIImageNodeSimpleTagV2Fragment
-            }
-          }
+        mainKernelGroup {
+          id
+          imageName
         }
         user {
           id
-          basicInfo {
-            email
-          }
+          email
         }
         entityLabels(limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }
+        ...BAISessionTypeTokenFragment
+        ...BAISessionClusterModeFragment
       }
     `,
     sessionsFrgmt,
@@ -221,13 +204,11 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         key: 'name',
         title: t('comp:SessionV2Nodes.SessionName'),
         // `dataIndex` doubles as the antd sorter `field`, which the table maps
-        // to the server order string (`name` → `NAME`). Display uses the
-        // custom `render` below, so the flat key is fine even though the value
-        // lives at `metadata.name`.
+        // to the `SessionOrderBy` key.
         dataIndex: 'name',
         // Plain string by default. Consumers add a name link / row actions
         // (e.g. terminate) via `customizeColumns`.
-        render: (__, session) => session.metadata?.name ?? '-',
+        render: (__, session) => session.name,
         sorter: isEnableSorter('name'),
         required: true,
         fixed: 'left',
@@ -242,12 +223,12 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         render: (__, session) => <BAIId uuid={session.entityId} />,
       },
       {
-        key: 'status',
+        key: 'state',
         title: t('comp:SessionV2Nodes.Status'),
-        dataIndex: 'status',
-        sorter: isEnableSorter('status'),
+        dataIndex: 'state',
+        sorter: isEnableSorter('state'),
         render: (__, session) => {
-          const status = session.lifecycle?.status;
+          const status = session.state;
           if (!status) return '-';
           return (
             <Badge
@@ -268,11 +249,11 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         title: t('comp:SessionV2Nodes.AIAccelerator'),
         render: (__, session) => {
           const occupied = acceleratorEntries(
-            getOccupiedEntries(session.resource?.allocation),
+            getOccupiedEntries(session.resourceAllocation),
           );
           if (occupied.length === 0) return '-';
           return occupied
-            .map((entry) => `${Number(entry.quantity)} ${entry.resourceType}`)
+            .map((entry) => `${Number(entry.quantity)} ${entry.slotName}`)
             .join(', ');
         },
       },
@@ -281,7 +262,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         title: t('comp:SessionV2Nodes.CPU'),
         render: (__, session) =>
           formatCpu(
-            findEntry(getOccupiedEntries(session.resource?.allocation), 'cpu'),
+            findEntry(getOccupiedEntries(session.resourceAllocation), 'cpu'),
           ),
       },
       {
@@ -289,15 +270,15 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         title: t('comp:SessionV2Nodes.Memory'),
         render: (__, session) =>
           formatMem(
-            findEntry(getOccupiedEntries(session.resource?.allocation), 'mem'),
+            findEntry(getOccupiedEntries(session.resourceAllocation), 'mem'),
           ),
       },
       {
         key: 'elapsedTime',
         title: t('comp:SessionV2Nodes.ElapsedTime'),
         render: (__, session) => {
-          const createdAt = session.lifecycle?.createdAt;
-          const terminatedAt = session.lifecycle?.terminatedAt;
+          const createdAt = session.createdAt;
+          const terminatedAt = session.terminatedAt;
           // If the session has already terminated, the elapsed time is fixed
           // and there is no point in re-running the timer every second.
           if (terminatedAt) {
@@ -317,14 +298,15 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         title: t('comp:SessionV2Nodes.Environments'),
         defaultHidden: true,
         render: (__, session) => {
-          const firstImage = session.images?.edges?.[0]?.node;
-          if (!firstImage) return '-';
+          const imageName = session.mainKernelGroup?.imageName;
+          if (!imageName) return '-';
           return (
-            <BAIImageNodeSimpleTagV2
-              imageFrgmt={firstImage}
-              copyable={false}
-              withoutTag
-            />
+            <BAIText
+              ellipsis={{ tooltip: imageName }}
+              style={{ maxWidth: 240 }}
+            >
+              {imageName}
+            </BAIText>
           );
         },
       },
@@ -332,29 +314,21 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         key: 'resourceGroup',
         title: t('comp:SessionV2Nodes.ResourceGroup'),
         defaultHidden: true,
-        render: (__, session) => session.resource?.resourceGroupName || '-',
+        render: (__, session) => session.resourceGroup?.name || '-',
       },
       {
         key: 'sessionType',
         title: t('comp:SessionV2Nodes.SessionType'),
         defaultHidden: true,
-        render: (__, session) =>
-          session.metadata ? (
-            <BAISessionTypeTokenV2 metadataFrgmt={session.metadata} />
-          ) : (
-            '-'
-          ),
+        render: (__, session) => <BAISessionTypeToken sessionFrgmt={session} />,
       },
       {
         key: 'clusterMode',
         title: t('comp:SessionV2Nodes.ClusterMode'),
         defaultHidden: true,
-        render: (__, session) =>
-          session.metadata ? (
-            <BAISessionClusterModeV2 metadataFrgmt={session.metadata} />
-          ) : (
-            '-'
-          ),
+        render: (__, session) => (
+          <BAISessionClusterMode sessionFrgmt={session} />
+        ),
       },
       {
         key: 'createdAt',
@@ -363,9 +337,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         defaultHidden: true,
         sorter: isEnableSorter('createdAt'),
         render: (__, session) =>
-          session.lifecycle?.createdAt
-            ? dayjs(session.lifecycle.createdAt).format('LLL')
-            : '-',
+          session.createdAt ? dayjs(session.createdAt).format('LLL') : '-',
       },
       {
         key: 'project',
@@ -373,12 +345,12 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
         // Hidden by default — on a project-scoped list every row is the same
         // project, but the column is still available via column settings.
         defaultHidden: true,
-        render: (__, session) => session.project?.basicInfo?.name || '-',
+        render: (__, session) => session.project?.name || '-',
       },
       {
         key: 'owner',
         title: t('comp:SessionV2Nodes.OwnerEmail'),
-        render: (__, session) => session.user?.basicInfo?.email || '-',
+        render: (__, session) => session.user?.email || '-',
       },
       isLabelable && {
         key: 'labels',

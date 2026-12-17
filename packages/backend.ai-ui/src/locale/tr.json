@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Oluşturan"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Denemeler",
-    "Category": "Kategori",
-    "CreatedAt": "Oluşturulma Tarihi",
-    "ErrorCode": "Hata Kodu",
-    "From": "Başlangıç durumu",
-    "Message": "Mesaj",
-    "Phase": "Aşama",
-    "Result": "Sonuç",
-    "To": "Hedef durum",
-    "UpdatedAt": "Güncelleme Tarihi"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Dağıtım seçin"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Bozulmuş",
     "Deploying": "Dağıtılıyor",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Kontrol Edilmedi",
     "Pending": "Bekliyor",
     "Ready": "Hazır",
+    "RollingBack": "Geri Alınıyor",
     "Scaling": "Ölçekleniyor",
     "Stopped": "Durduruldu",
     "Stopping": "Durduruluyor",
@@ -1216,7 +1202,6 @@
     "Paused": "Duraklatıldı",
     "PausedByAutoScaling": "Otomatik ölçekleme",
     "PausedByUser": "Kullanıcı tarafından ayarlandı",
-    "PreferredDomainName": "Tercih Edilen Alan Adı",
     "Project": "Proje",
     "ProjectID": "Proje Kimliği",
     "ReplicaSummary": "Kopyalar",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Sınırsız"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Oluşturulma Tarihi",
-    "HealthStatus": "Sağlık Durumu",
-    "RouteId": "Rota Kimliği",
-    "SchedulingHistory": "Zamanlama Geçmişi",
-    "SessionId": "Oturum Kimliği",
-    "Status": "Durum",
-    "TrafficRatio": "Trafik Oranı",
-    "TrafficStatus": "Trafik Durumu"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Denemeler",
-    "Category": "Kategori",
-    "CreatedAt": "Oluşturulma Tarihi",
-    "ErrorCode": "Hata Kodu",
-    "From": "Başlangıç durumu",
-    "Message": "Mesaj",
-    "Phase": "Aşama",
-    "Result": "Sonuç",
-    "To": "Hedef durum",
-    "UpdatedAt": "Güncelleme Tarihi"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Seçenek Ekle",
     "Category": "Kategori",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Çalışma Zamanı Varyantını Seç"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Yürütücü",
     "Attempts": "Denemeler",
     "Category": "Kategori",
     "CreatedAt": "Oluşturulma Tarihi",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Depolama Proxy'si Seç"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Süre",
-    "ErrorCode": "Hata Kodu",
-    "Message": "Mesaj",
-    "Result": "Sonuç",
-    "ResultMarker": "Bu denemenin sonuç işareti",
-    "Step": "Adım",
-    "Time": "Zaman"
   },
   "comp:BAITable": {
     "CollapseAll": "Tümünü daralt",

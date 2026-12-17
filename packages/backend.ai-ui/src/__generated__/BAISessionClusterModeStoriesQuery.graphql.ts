@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6fa1a866e3ddef8f2742f8e8757cfa63>>
+ * @generated SignedSource<<149f936cb548546026c522e21e5c4657>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,7 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAISessionClusterModeStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAISessionClusterModeStoriesQuery$data = {
-  readonly compute_session_node: {
+  readonly session: {
     readonly " $fragmentSpreads": FragmentRefs<"BAISessionClusterModeFragment">;
   } | null | undefined;
 };
@@ -26,7 +26,7 @@ var v0 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "test-id"
+    "value": "00000000-0000-0000-0000-000000000000"
   }
 ];
 return {
@@ -39,9 +39,9 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
@@ -50,7 +50,7 @@ return {
             "name": "BAISessionClusterModeFragment"
           }
         ],
-        "storageKey": "compute_session_node(id:\"test-id\")"
+        "storageKey": "session(id:\"00000000-0000-0000-0000-000000000000\")"
       }
     ],
     "type": "Query",
@@ -65,23 +65,23 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "cluster_mode",
+            "name": "clusterMode",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "cluster_size",
+            "name": "clusterSize",
             "storageKey": null
           },
           {
@@ -92,21 +92,21 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "compute_session_node(id:\"test-id\")"
+        "storageKey": "session(id:\"00000000-0000-0000-0000-000000000000\")"
       }
     ]
   },
   "params": {
-    "cacheID": "683c58f5cc7d486c656a52c4682ec43e",
+    "cacheID": "6083a616a0f4aea11eebfdff0f87a19e",
     "id": null,
     "metadata": {},
     "name": "BAISessionClusterModeStoriesQuery",
     "operationKind": "query",
-    "text": "query BAISessionClusterModeStoriesQuery {\n  compute_session_node(id: \"test-id\") {\n    ...BAISessionClusterModeFragment\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on ComputeSessionNode {\n  cluster_mode\n  cluster_size\n}\n"
+    "text": "query BAISessionClusterModeStoriesQuery {\n  session(id: \"00000000-0000-0000-0000-000000000000\") {\n    ...BAISessionClusterModeFragment\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cf1726a4d435182cb2fd3e04c772fb8c";
+(node as any).hash = "bedba668fd0fcd4b93980baba21e50f5";
 
 export default node;

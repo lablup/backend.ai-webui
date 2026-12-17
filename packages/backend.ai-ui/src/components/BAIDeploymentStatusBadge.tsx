@@ -10,6 +10,8 @@ export type BAIDeploymentStatus =
   | 'DEGRADED'
   | 'NOT_CHECKED'
   | 'DEPLOYING'
+  | 'ROLLING_BACK'
+  | 'TERMINATING'
   | 'SCALING'
   | 'STOPPED'
   | 'STOPPING'
@@ -25,6 +27,7 @@ export type BAIDeploymentStatus =
 export const DEPLOYMENT_STOPPED_CATEGORY_STATUSES = [
   'STOPPING',
   'STOPPED',
+  'TERMINATING',
   'TERMINATED',
 ] as const satisfies readonly BAIDeploymentStatus[];
 
@@ -52,6 +55,7 @@ export const isDeploymentInStoppedCategory = (
  */
 export const DEPLOYMENT_IN_PROGRESS_STATUSES = [
   'DEPLOYING',
+  'ROLLING_BACK',
   'SCALING',
 ] as const satisfies readonly BAIDeploymentStatus[];
 
@@ -99,6 +103,8 @@ const deploymentStatusI18nMap: Record<BAIDeploymentStatus, string> = {
   SCALING: 'comp:BAIDeploymentStatusBadge.Scaling',
   STOPPED: 'comp:BAIDeploymentStatusBadge.Stopped',
   STOPPING: 'comp:BAIDeploymentStatusBadge.Stopping',
+  ROLLING_BACK: 'comp:BAIDeploymentStatusBadge.RollingBack',
+  TERMINATING: 'comp:BAIDeploymentStatusBadge.Stopping',
   TERMINATED: 'comp:BAIDeploymentStatusBadge.Terminated',
   PENDING: 'comp:BAIDeploymentStatusBadge.Pending',
   READY: 'comp:BAIDeploymentStatusBadge.Ready',
