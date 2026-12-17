@@ -148,6 +148,8 @@ export const STATUS_BADGE_VARIANT = {
     CREATING: 'info',
     PULLING: 'info',
     RUNNING: 'success',
+    STOPPING: 'warning',
+    STOPPED: 'neutral',
     DEPRIORITIZING: 'warning',
     PREEMPTED: 'warning',
     RESCHEDULING: 'warning',
@@ -230,7 +232,7 @@ export const STATUS_BADGE_VARIANT = {
     STOPPED: 'neutral',
     TERMINATED: 'neutral',
   },
-  /** Route status incl. pre-26.4.0 merged health states (BAIRouteNodes). */
+  /** Route status incl. pre-26.4.0 merged health states. */
   route: {
     PROVISIONING: 'info',
     RUNNING: 'success',

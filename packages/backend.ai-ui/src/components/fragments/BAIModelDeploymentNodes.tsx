@@ -119,9 +119,9 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
           totalCount
         }
+        projectId @include(if: $withDetails)
         project @include(if: $withDetails) {
           id
-          entityId
           name
         }
         domain @include(if: $withDetails) {
@@ -297,7 +297,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         title: t('comp:BAIModelDeploymentNodes.Project'),
         defaultHidden: true,
         render: (__, record) => {
-          const projectId = record.project?.entityId;
+          const projectId = record.projectId;
           if (!projectId) {
             return <Text color="secondary">-</Text>;
           }

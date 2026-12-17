@@ -18,6 +18,8 @@ import { useRef, useState } from 'react';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
 const LABEL_MAX_LENGTH = 255;
+/** The server accepts at most this many `items` or `ids` in one partial bulk request. */
+export const PARTIAL_BULK_ITEM_LIMIT = 100;
 
 export interface BAIEntityLabelSettingModalTarget {
   /** The entity's UUID, not its Relay global id. */
@@ -94,7 +96,45 @@ export const planEntityLabelChanges = ({
 };
 
 /** A failed item of either bulk mutation, with the names the failure list shows. */
+/**
+ * Splits changes into requests of at most `limit` items. The changes of one
+ * target stay in the same request unless that target alone exceeds `limit`.
+ */
+export const chunkChangesByTarget = <
+  T extends { target: BAIEntityLabelSettingModalTarget },
+>(
+  changes: ReadonlyArray<T>,
+  limit: number,
+): T[][] => {
+  const byTarget = new Map<string, T[]>();
+  changes.forEach((change) => {
+    const group = byTarget.get(change.target.entityId) ?? [];
+    group.push(change);
+    byTarget.set(change.target.entityId, group);
+  });
+  const chunks: T[][] = [];
+  let current: T[] = [];
+  byTarget.forEach((group) => {
+    if (current.length > 0 && current.length + group.length > limit) {
+      chunks.push(current);
+      current = [];
+    }
+    for (let i = 0; i < group.length; i += limit) {
+      const part = group.slice(i, i + limit);
+      if (current.length > 0 && current.length + part.length > limit) {
+        chunks.push(current);
+        current = [];
+      }
+      current.push(...part);
+    }
+  });
+  if (current.length > 0) chunks.push(current);
+  return chunks;
+};
+
 interface LabelFailure {
+  /** Identifies the failed item: `set:<entityId>:<label key>` or `purge:<labelId>`. */
+  rowKey: string;
   target: string;
   label: string;
   message: string;
@@ -114,9 +154,7 @@ const BAIEntityLabelSettingModalContent = ({
   const formRef = useRef<FormInstance<LabelFormValues>>(null);
   const [isSaving, setIsSaving] = useState(false);
   const { failures, report, bulkErrorModalProps } =
-    usePartialBulkFailures<LabelFailure>(
-      (failure) => `${failure.target}:${failure.label}`,
-    );
+    usePartialBulkFailures<LabelFailure>((failure) => failure.rowKey);
 
   const isBulk = mode === 'add';
 
@@ -172,68 +210,100 @@ const BAIEntityLabelSettingModalContent = ({
     `,
   );
 
-  /** One request for every upsert; resolves with the failed items. */
   const setLabels = (changes: ReadonlyArray<EntityLabelChange>) =>
-    new Promise<LabelFailure[]>((resolve, reject) => {
-      if (changes.length === 0) return resolve([]);
-      commitSet({
-        variables: {
-          input: {
-            items: changes.map((change) => ({
-              target: { type: entityType, id: change.target.entityId },
-              key: change.key,
-              value: change.value,
-            })),
-          },
-        },
-        onCompleted: (res, errors) =>
-          errors?.length
-            ? reject(new Error(errors[0].message))
-            : resolve(
-                res.partialBulkSetEntityLabel.failed.map((failure) => {
-                  const change = changes.find(
-                    (c) =>
-                      c.target.entityId === failure.entityId &&
-                      c.key === failure.key,
-                  );
-                  return {
-                    target: change?.target.name ?? failure.entityId,
-                    label: change ? formatEntityLabel(change) : failure.key,
-                    message: failure.message,
-                  };
-                }),
-              ),
-        onError: reject,
-      });
-    });
+    Promise.all(
+      chunkChangesByTarget(changes, PARTIAL_BULK_ITEM_LIMIT).map(
+        (chunk) =>
+          new Promise<LabelFailure[]>((resolve) => {
+            const failAll = (message: string) =>
+              resolve(
+                chunk.map((change) => ({
+                  rowKey: `set:${change.target.entityId}:${change.key}`,
+                  target: change.target.name ?? change.target.entityId,
+                  label: formatEntityLabel(change),
+                  message,
+                })),
+              );
+            commitSet({
+              variables: {
+                input: {
+                  items: chunk.map((change) => ({
+                    target: { type: entityType, id: change.target.entityId },
+                    key: change.key,
+                    value: change.value,
+                  })),
+                },
+              },
+              onCompleted: (res, errors) =>
+                errors?.length
+                  ? failAll(errors[0].message)
+                  : resolve(
+                      res.partialBulkSetEntityLabel.failed.map((failure) => {
+                        const change = chunk.find(
+                          (c) =>
+                            c.target.entityId === failure.entityId &&
+                            c.key === failure.key,
+                        );
+                        return {
+                          rowKey: `set:${failure.entityId}:${failure.key}`,
+                          target: change?.target.name ?? failure.entityId,
+                          label: change
+                            ? formatEntityLabel(change)
+                            : failure.key,
+                          message: failure.message,
+                        };
+                      }),
+                    ),
+              onError: (error) => failAll(error.message),
+            });
+          }),
+      ),
+    ).then((lists) => lists.flat());
 
-  /** One request for every purge; resolves with the failed items. */
   const purgeLabels = (
     changes: ReadonlyArray<Extract<EntityLabelChange, { kind: 'purge' }>>,
   ) =>
-    new Promise<LabelFailure[]>((resolve, reject) => {
-      if (changes.length === 0) return resolve([]);
-      commitPurge({
-        variables: { input: { ids: changes.map((c) => c.labelId) } },
-        onCompleted: (res, errors) =>
-          errors?.length
-            ? reject(new Error(errors[0].message))
-            : resolve(
-                res.partialBulkPurgeEntityLabel.failed.map((failure) => {
-                  const change = changes.find((c) => c.labelId === failure.id);
-                  return {
-                    target:
-                      change?.target.name ??
-                      change?.target.entityId ??
-                      failure.id,
-                    label: change ? formatEntityLabel(change) : failure.id,
-                    message: failure.message,
-                  };
-                }),
-              ),
-        onError: reject,
-      });
-    });
+    Promise.all(
+      chunkChangesByTarget(changes, PARTIAL_BULK_ITEM_LIMIT).map(
+        (chunk) =>
+          new Promise<LabelFailure[]>((resolve) => {
+            const failAll = (message: string) =>
+              resolve(
+                chunk.map((change) => ({
+                  rowKey: `purge:${change.labelId}`,
+                  target: change.target.name ?? change.target.entityId,
+                  label: formatEntityLabel(change),
+                  message,
+                })),
+              );
+            commitPurge({
+              variables: { input: { ids: chunk.map((c) => c.labelId) } },
+              onCompleted: (res, errors) =>
+                errors?.length
+                  ? failAll(errors[0].message)
+                  : resolve(
+                      res.partialBulkPurgeEntityLabel.failed.map((failure) => {
+                        const change = chunk.find(
+                          (c) => c.labelId === failure.id,
+                        );
+                        return {
+                          rowKey: `purge:${failure.id}`,
+                          target:
+                            change?.target.name ??
+                            change?.target.entityId ??
+                            failure.id,
+                          label: change
+                            ? formatEntityLabel(change)
+                            : failure.id,
+                          message: failure.message,
+                        };
+                      }),
+                    ),
+              onError: (error) => failAll(error.message),
+            });
+          }),
+      ),
+    ).then((lists) => lists.flat());
 
   const save = async (values: LabelFormValues) => {
     const changes = planEntityLabelChanges({
@@ -250,26 +320,14 @@ const BAIEntityLabelSettingModalContent = ({
     }
 
     setIsSaving(true);
-    const results = await Promise.allSettled([
-      setLabels(changes.filter((change) => change.kind === 'upsert')),
-      purgeLabels(changes.filter((change) => change.kind === 'purge')),
-    ]);
+    const failed = (
+      await Promise.all([
+        setLabels(changes.filter((change) => change.kind === 'upsert')),
+        purgeLabels(changes.filter((change) => change.kind === 'purge')),
+      ])
+    ).flat();
     setIsSaving(false);
 
-    const failed = results.flatMap((result) =>
-      result.status === 'fulfilled'
-        ? result.value
-        : [
-            {
-              target: targets.map((t) => t.name ?? t.entityId).join(', '),
-              label: '-',
-              message:
-                result.reason instanceof Error
-                  ? result.reason.message
-                  : String(result.reason),
-            },
-          ],
-    );
     if (!report(failed)) {
       message.success(t('comp:BAIEntityLabelSettingModal.LabelsSaved'));
       onRequestClose(true);

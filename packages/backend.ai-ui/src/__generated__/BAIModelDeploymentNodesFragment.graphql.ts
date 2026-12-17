@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ef2aa3f86e61022c2b8cdeac2e2b2a41>>
+ * @generated SignedSource<<e68989bc870878b4b75746c4ebb894b0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -42,10 +42,10 @@ export type BAIModelDeploymentNodesFragment$data = ReadonlyArray<{
     readonly " $fragmentSpreads": FragmentRefs<"BAIDeploymentOwnerInfo_deployment">;
   } | null | undefined;
   readonly project?: {
-    readonly entityId: string;
     readonly id: string;
     readonly name: string;
   } | null | undefined;
+  readonly projectId?: string;
   readonly replicaCount: number;
   readonly resourceGroup: {
     readonly id: string;
@@ -77,19 +77,12 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v3 = [
+v2 = [
   (v0/*: any*/),
-  (v2/*: any*/)
+  (v1/*: any*/)
 ];
 return {
   "argumentDefinitions": [
@@ -106,8 +99,14 @@ return {
   "name": "BAIModelDeploymentNodesFragment",
   "selections": [
     (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
     (v1/*: any*/),
-    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -164,7 +163,7 @@ return {
       "kind": "LinkedField",
       "name": "resourceGroup",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v2/*: any*/),
       "storageKey": null
     },
     {
@@ -203,15 +202,18 @@ return {
         {
           "alias": null,
           "args": null,
+          "kind": "ScalarField",
+          "name": "projectId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
           "concreteType": "Project",
           "kind": "LinkedField",
           "name": "project",
           "plural": false,
-          "selections": [
-            (v0/*: any*/),
-            (v1/*: any*/),
-            (v2/*: any*/)
-          ],
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -221,7 +223,7 @@ return {
           "kind": "LinkedField",
           "name": "domain",
           "plural": false,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -276,7 +278,7 @@ return {
                   "kind": "LinkedField",
                   "name": "vfolder",
                   "plural": false,
-                  "selections": (v3/*: any*/),
+                  "selections": (v2/*: any*/),
                   "storageKey": null
                 }
               ],
@@ -336,6 +338,6 @@ return {
 };
 })();
 
-(node as any).hash = "6909fde3a831c0b65648b00d539621e3";
+(node as any).hash = "8fcf03e1f16717a197c2658bbbfe3811";
 
 export default node;

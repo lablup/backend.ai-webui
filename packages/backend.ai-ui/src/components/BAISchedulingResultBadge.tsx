@@ -20,8 +20,7 @@ export interface BAISchedulingResultBadgeProps extends Omit<
 
 /**
  * The one semantic mapping for a scheduling result. Exported so anything that
- * draws a result alongside the badge (the sub-step timeline's rail dots) picks
- * the same colour instead of inventing a second language.
+ * draws a result alongside the badge picks the same colour.
  */
 export const resultSemanticColorMap: Record<SchedulingResult, SemanticColor> = {
   SUCCESS: 'success',
