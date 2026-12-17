@@ -22,7 +22,6 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIComplexSelect,
   BAIFlex,
-  toGlobalId,
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
   type BAILabeledValue,
@@ -85,20 +84,16 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const { deployment: selectedDeployment } =
     useLazyLoadQuery<DeploymentSelectValueQuery>(
       graphql`
-        query DeploymentSelectValueQuery($deploymentId: ID!) {
+        query DeploymentSelectValueQuery($deploymentId: UUID!) {
           deployment(id: $deploymentId) {
             id
-            metadata {
-              name
-              projectId
-            }
+            name
+            projectId
           }
         }
       `,
       {
-        deploymentId: controllableValue
-          ? toGlobalId('ModelDeployment', controllableValue)
-          : '',
+        deploymentId: controllableValue ?? '',
       },
       {
         fetchPolicy: controllableValue ? 'store-or-network' : 'store-only',
@@ -112,7 +107,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
       } satisfies BAILabeledValue)
     : controllableValue
       ? ({
-          label: selectedDeployment?.metadata.name ?? controllableValue,
+          label: selectedDeployment?.name ?? controllableValue,
           value: controllableValue,
         } satisfies BAILabeledValue)
       : null;
@@ -129,7 +124,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
   const goToDeploymentDetailPage = () => {
     if (!controllableValue) return;
     const feature = `deployments/${controllableValue}`;
-    const deploymentProjectId = selectedDeployment?.metadata.projectId;
+    const deploymentProjectId = selectedDeployment?.projectId;
     const targetProject = deploymentProjectId
       ? [...(accessibleProjects ?? []), personalProject].find(
           (p) => p?.id === deploymentProjectId,

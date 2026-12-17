@@ -14,7 +14,6 @@ import { DEFAULT_CHAT_PARAMETERS } from '../Chat/ChatModel';
 import { useCustomEndpointApiKey } from '../Chat/customEndpointKeyStore';
 import { useCurrentLanguage } from '../DefaultProviders';
 import './WebUIAssistant.css';
-import WebUIAssistantKeyRestorer from './WebUIAssistantKeyRestorer';
 import { useCustomConnectionThisLoad } from './customConnectionThisLoad';
 import { WEBUI_ASSISTANT_PROFILE } from './webUIAssistantProfile';
 import {
@@ -106,7 +105,7 @@ const WebUIAssistantDrawer: React.FC = () => {
     : modelIds[0];
   const [conversationKey, setConversationKey] = useState(0);
   const [isWorking, setIsWorking] = useState(false);
-  // A link inside the modal (the token settings shortcut) leaves the page; the modal must not cover the new one.
+  // A link inside the modal (the deployment info button) leaves the page; the modal must not cover the new one.
   const { pathname } = useLocation();
   const [connectPathname, setConnectPathname] = useState(pathname);
   if (pathname !== connectPathname) {
@@ -116,7 +115,7 @@ const WebUIAssistantDrawer: React.FC = () => {
 
   const apiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
   const customBaseURLThisLoad = useCustomConnectionThisLoad();
-  // A deployment reconnects after a reload; a custom endpoint is connected again each time.
+  // A deployment without a token reconnects after a reload; one with a token (shown once when created) and a custom endpoint ask for it again.
   const isConnected =
     !!connection?.baseURL &&
     (connection.deploymentId
@@ -338,9 +337,6 @@ const WebUIAssistantDrawer: React.FC = () => {
           {chatContent}
         </BAIFlex>
       </BAIDrawer>
-      {connection?.deploymentId && connection.hasApiKey && !apiKey && (
-        <WebUIAssistantKeyRestorer connection={connection} />
-      )}
       <Suspense fallback={null}>
         <BAIUnmountAfterClose>
           <WebUIAssistantConnectModal

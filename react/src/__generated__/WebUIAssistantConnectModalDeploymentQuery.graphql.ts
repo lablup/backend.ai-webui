@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<62c0f73a08407c6c79678be43d92e44a>>
+ * @generated SignedSource<<25d61ac4d193f83a694f9e47acb35d4f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,9 +15,7 @@ export type WebUIAssistantConnectModalDeploymentQuery$variables = {
 };
 export type WebUIAssistantConnectModalDeploymentQuery$data = {
   readonly deployment: Result<{
-    readonly networkAccess: {
-      readonly endpointUrl: string | null | undefined;
-    };
+    readonly url: string | null | undefined;
   } | null | undefined, unknown>;
 };
 export type WebUIAssistantConnectModalDeploymentQuery = {
@@ -43,19 +41,8 @@ v1 = [
 v2 = {
   "alias": null,
   "args": null,
-  "concreteType": "ModelDeploymentNetworkAccess",
-  "kind": "LinkedField",
-  "name": "networkAccess",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "endpointUrl",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "url",
   "storageKey": null
 };
 return {
@@ -70,7 +57,7 @@ return {
         "field": {
           "alias": null,
           "args": (v1/*: any*/),
-          "concreteType": "ModelDeployment",
+          "concreteType": "Deployment",
           "kind": "LinkedField",
           "name": "deployment",
           "plural": false,
@@ -94,7 +81,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -113,16 +100,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "2b646462a0168045df889a8d9265bc73",
+    "cacheID": "ec35e9f2b2a7015cf37df91d8396ad1f",
     "id": null,
     "metadata": {},
     "name": "WebUIAssistantConnectModalDeploymentQuery",
     "operationKind": "query",
-    "text": "query WebUIAssistantConnectModalDeploymentQuery(\n  $id: ID!\n) {\n  deployment(id: $id) {\n    networkAccess {\n      endpointUrl\n    }\n    id\n  }\n}\n"
+    "text": "query WebUIAssistantConnectModalDeploymentQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    url\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ef062b9b7948a0f98c946b8c961b3857";
+(node as any).hash = "852c4a3edafb65b9f56be4ca3395c38f";
 
 export default node;

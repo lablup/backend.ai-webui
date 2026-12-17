@@ -14,7 +14,7 @@ import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
-import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
+import type { DeploymentScope } from '../../components/Chat/ScopedDeploymentSelect';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -51,13 +51,11 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
 
   const { myDeployments } = useLazyLoadQuery<ChatPageQuery>(
     graphql`
-      query ChatPageQuery($filter: DeploymentFilter) {
+      query ChatPageQuery($filter: ScopedDeploymentFilter) {
         myDeployments(filter: $filter, limit: 1, offset: 0) {
-          edges {
-            node {
-              id
-              entityId
-            }
+          items {
+            id
+            entityId
           }
         }
       }
@@ -69,25 +67,24 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
         ...(project?.id ? { projectId: { equals: project.id } } : undefined),
         replicas: {
           some: {
-            status: { equals: 'RUNNING' },
-            trafficStatus: { equals: 'ACTIVE' },
+            state: { equals: 'RUNNING' },
+            traffic: { equals: 'ACTIVE' },
           },
         },
       },
     },
   );
 
-  return myDeployments?.edges[0]?.node?.entityId;
+  return myDeployments.items[0]?.entityId;
 }
 
 export function useChatProviderData(
   defaultDeploymentId?: string,
 ): ChatProviderData {
-  const [{ deploymentId, modelId, agentId, apiKey, baseURL }] = useQueryStates({
+  const [{ deploymentId, modelId, agentId, baseURL }] = useQueryStates({
     deploymentId: parseAsString,
     agentId: parseAsString,
     modelId: parseAsString,
-    apiKey: parseAsString,
     baseURL: parseAsString,
   });
   // `?baseURL=` opens a custom endpoint; the key is never taken from the URL.
@@ -103,7 +100,6 @@ export function useChatProviderData(
       : (deploymentId ?? defaultDeploymentId ?? undefined),
     agentId: agentId ?? undefined,
     modelId: modelId ?? undefined,
-    apiKey: apiKey ?? undefined,
   };
 }
 
@@ -329,11 +325,11 @@ const PureChatPage = ({ id }: { id: string }) => {
   // project admin pages, and the user's own in the project otherwise.
   const currentDomain = useCurrentDomain();
   const routeScope = useRouteScope();
-  const deploymentScope: DeploymentSearchScope | null =
+  const deploymentScope: DeploymentScope | null =
     routeScope === 'admin' && currentDomain.id
-      ? { domain: [{ value: currentDomain.id }] }
+      ? { domainIds: [currentDomain.id] }
       : routeScope === 'projectAdmin' && project?.id
-        ? { project: [{ value: project.id }] }
+        ? { projectIds: [project.id] }
         : null;
   const defaultDeploymentId = useDefaultDeploymentId(project);
   const provider = useChatProviderData(defaultDeploymentId);

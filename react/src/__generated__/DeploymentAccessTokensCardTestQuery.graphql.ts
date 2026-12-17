@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a63639923052d48f0b06597990367785>>
+ * @generated SignedSource<<892033a579a2947cf69a3c5ac1b65d1d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -48,7 +48,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -74,18 +74,11 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
           {
             "alias": null,
             "args": null,
@@ -96,19 +89,15 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelDeploymentNetworkAccess",
-            "kind": "LinkedField",
-            "name": "networkAccess",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "endpointUrl",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "url",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
             "storageKey": null
           }
         ],
@@ -117,16 +106,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a4cf648a7b763f43fbb3df15d185c07a",
+    "cacheID": "ae256de7f1a8209a8314da2b9cbec6c9",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAccessTokensCardTestQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentAccessTokensCard_deployment\n    id\n  }\n}\n\nfragment DeploymentAccessTokensCard_deployment on ModelDeployment {\n  id\n  entityId\n  networkAccess {\n    endpointUrl\n  }\n}\n"
+    "text": "query DeploymentAccessTokensCardTestQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentAccessTokensCard_deployment\n    id\n  }\n}\n\nfragment DeploymentAccessTokensCard_deployment on Deployment {\n  entityId\n  url\n}\n"
   }
 };
 })();
 
-(node as any).hash = "06aa929b7c3569fcb44443a42e8bf7bb";
+(node as any).hash = "7ab617e34839b2b565d806a5f6fa3ff6";
 
 export default node;

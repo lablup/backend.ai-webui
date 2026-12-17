@@ -27,19 +27,16 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
   const deferredSearchStr = useDeferredValue(searchStr);
 
   const projectId = props.project?.id;
-  const sharedFilter = {
+  // A RUNNING, traffic-active replica.
+  const filter: MyDeploymentSelectQuery['variables']['filter'] = {
     ...(deferredSearchStr
       ? { name: { iContains: deferredSearchStr } }
       : undefined),
     ...(projectId ? { projectId: { equals: projectId } } : undefined),
-  };
-  // A RUNNING, traffic-active replica.
-  const filter: MyDeploymentSelectQuery['variables']['filter'] = {
-    ...sharedFilter,
     replicas: {
       some: {
-        status: { equals: 'RUNNING' },
-        trafficStatus: { equals: 'ACTIVE' },
+        state: { equals: 'RUNNING' },
+        traffic: { equals: 'ACTIVE' },
       },
     },
   };
@@ -51,28 +48,20 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
     isLoadingNext,
   } = useLazyPaginatedQuery<
     MyDeploymentSelectQuery,
-    NonNullable<
-      NonNullable<
-        MyDeploymentSelectQuery['response']['myDeployments']
-      >['edges'][number]
-    >['node']
+    MyDeploymentSelectQuery['response']['myDeployments']['items'][number]
   >(
     graphql`
       query MyDeploymentSelectQuery(
         $offset: Int!
         $limit: Int!
-        $filter: DeploymentFilter
+        $filter: ScopedDeploymentFilter
       ) {
         myDeployments(offset: $offset, limit: $limit, filter: $filter) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              metadata {
-                name
-              }
-            }
+          totalCount
+          items {
+            id
+            entityId
+            name
           }
         }
       }
@@ -84,17 +73,16 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
       fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
     },
     {
-      getTotal: (result) => result.myDeployments?.count,
-      getItem: (result) =>
-        result.myDeployments?.edges?.map((edge) => edge?.node),
+      getTotal: (result) => result.myDeployments.totalCount,
+      getItem: (result) => result.myDeployments.items,
       getId: (node) => node?.entityId,
     },
   );
 
   const options: Array<BAIComplexSelectOption> = _.compact(
     _.map(paginationData, (node) =>
-      node?.entityId && node.metadata.name
-        ? { value: node.entityId, label: node.metadata.name }
+      node?.entityId && node.name
+        ? { value: node.entityId, label: node.name }
         : null,
     ),
   );
@@ -109,7 +97,7 @@ const MyDeploymentSelect: React.FC<DeploymentListSelectProps> = ({
       isLoading={isLoading || searchStr !== deferredSearchStr}
       isLoadingNext={isLoadingNext}
       options={options}
-      total={myDeployments?.count ?? undefined}
+      total={myDeployments.totalCount}
       searchValue={searchStr}
       onSearch={setSearchStr}
       endReached={loadNext}
