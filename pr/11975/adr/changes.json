@@ -1,8 +1,8 @@
 {
   "base": "v2-go-api",
   "head": "refactor/gh-11969-v2-network",
-  "baseSha": "b31f590595aca61ab77347fb658a89b0a889d6ca",
-  "headSha": "84be994d8d153223a2a80e7170b79212a1aaa2c7",
+  "baseSha": "01ca3c2ce7909ed3f2a077efa920ebb11554e01c",
+  "headSha": "ab9daf9662f509365e7f7601a8e616d168266d61",
   "adrs": [
     {
       "id": "0006",

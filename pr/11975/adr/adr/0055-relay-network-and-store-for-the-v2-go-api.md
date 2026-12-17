@@ -61,7 +61,7 @@ flowchart LR
 | GraphQL, non-2xx         | `error_code` from `errors[0].extensions.code`, `msg` from `errors[0].message`                                                |
 | GraphQL root field error | `Client.query` throws it with `error_code`; Relay keeps `extensions.code` and adds `extensions.rawErrorMessage` for `@catch` |
 
-A screen chooses its message by the last `_` part of the code: `forbidden`, `not-found`, `not-implemented`, `bad-request`.
+A screen chooses its message by the last `_` part of the code: `bad-request`, `unauthorized`, `forbidden`, `not-found`, `conflict`, `not-implemented`.
 
 ### 4. Scalars and store keys
 
@@ -73,6 +73,8 @@ A screen chooses its message by the last `_` part of the code: `forbidden`, `not
 | `JSON`                     | `unknown`, narrowed where it is read                                           |
 
 `getDataID` in `RelayEnvironment.ts` returns `id` unchanged unless it is a bare UUID, which only a non-Node type has; that `id` becomes `<typename>:<uuid>`. `treatMissingFieldsAsNull` is off, since no field is removed before sending.
+
+The key holds the type and the UUID only, not the field arguments. A non-Node type whose value changes with the input, such as `ResourcePresetAvailability` per `projectId` and `resourceGroupId`, keeps one record per preset, and a read with other inputs overwrites it. The query that reads such a type with several inputs separates them with an alias per input or a path-based id; the session launcher work does this.
 
 ### 5. Reads and pages
 

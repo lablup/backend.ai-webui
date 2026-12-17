@@ -61,7 +61,7 @@ flowchart LR
 | GraphQL, 2xx 아님      | `error_code`는 `errors[0].extensions.code`, `msg`는 `errors[0].message`다                                                                 |
 | GraphQL 루트 필드 에러 | `Client.query`가 `error_code`와 함께 던진다. Relay는 `extensions.code`를 그대로 두고 `@catch`용으로 `extensions.rawErrorMessage`를 더한다 |
 
-화면은 코드의 마지막 `_` 뒤 부분으로 문구를 고른다: `forbidden`, `not-found`, `not-implemented`, `bad-request`.
+화면은 코드의 마지막 `_` 뒤 부분으로 문구를 고른다: `bad-request`, `unauthorized`, `forbidden`, `not-found`, `conflict`, `not-implemented`.
 
 ### 4. Scalar와 store 키
 
@@ -73,6 +73,8 @@ flowchart LR
 | `JSON`                     | `unknown`. 읽는 곳에서 좁힌다                                                 |
 
 `RelayEnvironment.ts`의 `getDataID`는 `id`를 그대로 돌려주고, 맨 UUID인 경우만 `<typename>:<uuid>`로 바꾼다. 맨 UUID `id`는 비 Node 타입만 가진다. 보내기 전에 지우는 필드가 없으므로 `treatMissingFieldsAsNull`은 끈다.
+
+키는 타입과 UUID만 담고 필드 인자는 담지 않는다. `ResourcePresetAvailability`처럼 입력(`projectId`, `resourceGroupId`)마다 값이 다른 비 Node 타입은 프리셋마다 record가 하나이고, 다른 입력으로 읽은 값이 그 record를 덮어쓴다. 이런 타입을 여러 입력으로 읽는 query는 입력마다 별칭을 두거나 path 기반 id로 나눈다. 이 일은 session launcher 작업이 한다.
 
 ### 5. 읽기와 page
 
