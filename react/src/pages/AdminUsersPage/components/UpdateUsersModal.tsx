@@ -6,6 +6,7 @@ import { UpdateUsersModalBulkUpdateMutation } from '../../../__generated__/Updat
 import { UpdateUsersModalFragment$key } from '../../../__generated__/UpdateUsersModalFragment.graphql';
 import { UpdateUsersModalJoinProjectMutation } from '../../../__generated__/UpdateUsersModalJoinProjectMutation.graphql';
 import { UpdateUsersModalLeaveProjectMutation } from '../../../__generated__/UpdateUsersModalLeaveProjectMutation.graphql';
+import { UpdateUsersModalProjectNamesQuery } from '../../../__generated__/UpdateUsersModalProjectNamesQuery.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
@@ -27,7 +28,13 @@ import {
 import * as _ from 'lodash-es';
 import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useMutation,
+  useRelayEnvironment,
+} from 'react-relay';
 
 interface UpdateUsersFormValues {
   project_ids?: string[];
@@ -53,6 +60,7 @@ const UpdateUsersModal = ({
   const { logger } = useBAILogger();
   const formRef = useRef<FormInstance<UpdateUsersFormValues>>(null);
   const [isPending, setIsPending] = useState(false);
+  const relayEnvironment = useRelayEnvironment();
   const users = useFragment(
     graphql`
       fragment UpdateUsersModalFragment on User @relay(plural: true) {
@@ -118,6 +126,33 @@ const UpdateUsersModal = ({
       }
     `);
 
+  // Names of the projects, for the failure message; an id stays as it is when
+  // the lookup fails.
+  const fetchProjectNames = async (projectIds: string[]) => {
+    try {
+      const res = await fetchQuery<UpdateUsersModalProjectNamesQuery>(
+        relayEnvironment,
+        graphql`
+          query UpdateUsersModalProjectNamesQuery($ids: [UUID!]!) {
+            adminProjects(filter: { entityId: { in: $ids } }, limit: 100) {
+              items {
+                entityId
+                name
+              }
+            }
+          }
+        `,
+        { ids: projectIds },
+      ).toPromise();
+      return _.fromPairs(
+        _.map(res?.adminProjects.items, (p) => [p.entityId, p.name]),
+      );
+    } catch (error) {
+      logger.error(error);
+      return {};
+    }
+  };
+
   const updateUsers = async (values: UpdateUsersFormValues) => {
     const input = _.omitBy(
       {
@@ -132,7 +167,7 @@ const UpdateUsersModal = ({
       _.isNil,
     );
     const userIds = users.map((user) => user.entityId);
-    let updatedCount = users.length;
+    let updatedCount = 0;
     let projectChanged = false;
     const failedProjectIds: string[] = [];
     const failedMessages: string[] = [];
@@ -162,7 +197,7 @@ const UpdateUsersModal = ({
       failedMessages.push(
         ...failed.map(
           (f) =>
-            `${users.find((user) => user.id === f.id || user.entityId === f.id)?.email ?? f.id}: ${f.message}`,
+            `${users.find((user) => user.entityId === f.id)?.email ?? f.id}: ${f.message}`,
         ),
       );
     }
@@ -212,12 +247,18 @@ const UpdateUsersModal = ({
         }
       });
       if (failedProjectIds.length > 0) {
+        const names = await fetchProjectNames(failedProjectIds);
         failedMessages.push(
           t('credential.UpdateUsersProjectsFailed', {
-            projects: failedProjectIds.join(', '),
+            projects: failedProjectIds.map((id) => names[id] ?? id).join(', '),
           }),
         );
       }
+    }
+    // With no user field to change, the users count as updated by the
+    // project requests that went through.
+    if (_.isEmpty(input)) {
+      updatedCount = projectChanged ? users.length : 0;
     }
     return { updatedCount, failedMessages, projectChanged };
   };
@@ -242,13 +283,15 @@ const UpdateUsersModal = ({
                 if (failedMessages.length > 0) {
                   message.error(failedMessages.join(', '));
                 }
-                if (updatedCount > 0 || projectChanged) {
+                if (updatedCount > 0) {
                   message.success(
                     t('credential.UpdatedUsers', {
                       count: updatedCount,
                       total: users.length,
                     }),
                   );
+                }
+                if (updatedCount > 0 || projectChanged) {
                   modalProps.onOk?.(e);
                 }
               })
