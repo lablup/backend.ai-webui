@@ -22,6 +22,10 @@ Boards, card settings, and the refresh control work the same way as on the user 
 
 ![](../images/admin_dashboard.webp)
 
+The **GPU Utilization by Node** card draws one line per node showing how busy its GPUs actually were (%) over the card's time range. Unlike allocated resources, a GPU held by a session that runs nothing shows 0%. Only superadmins can add this card; besides this Dashboard, they can add it to any other dashboard from the edit sidebar. The card reads its data from a [Prometheus query preset](#prometheus-query-presets) that charts GPU utilization. If no such preset exists, the card offers **Create Preset**, which opens the preset creation dialog pre-filled with a working query; save it to start charting. Only CUDA GPUs are supported.
+
+![=775px](../images/admin_dashboard_gpu_utilization_card.webp)
+
 <a id="create-and-update-users"></a>
 
 ## Browse and manage users
@@ -576,7 +580,7 @@ The same behavior applies to **bulk deletion** (the label becomes **Also delete 
 
 ## Prometheus query presets
 
-Backend.AI lets administrators define reusable **Prometheus query presets** that auto-scaling rules and other monitoring features can reference by name. A preset bundles a metric name, a PromQL query template, an optional time window, and optional filter / group labels so operators do not have to retype the same query for every rule.
+Backend.AI lets administrators define reusable **Prometheus query presets** that auto-scaling rules and other monitoring features can reference by name. A preset bundles a metric name, a PromQL query template, an optional time window, and optional filter / group labels so operators do not have to retype the same query for every rule. The **GPU Utilization by Node** card on the [Dashboard](#admin-dashboard) also charts its data from such a preset.
 
 The presets are managed from the **Prometheus Preset** tab on the Admin Deployments page (`/admin/deployments?tab=prometheus-preset`).
 
