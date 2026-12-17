@@ -2,7 +2,7 @@
   "base": "main",
   "head": "chore/gh-11909-adr-click-opened-modal-query",
   "baseSha": "7daac629ffcf13bfc64236bd6718b1f8655d6651",
-  "headSha": "cdeb164e08389d9b363f76ff8cb692485d15a611",
+  "headSha": "3fd86aaa095c6105c29780c9d3ff44ddb8257832",
   "adrs": [
     {
       "id": "0051",
