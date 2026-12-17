@@ -11,12 +11,15 @@ import {
   RoleOrderBy,
 } from '../../__generated__/RBACManagementPageQuery.graphql';
 import { RBACManagementPageScopeTypesQuery } from '../../__generated__/RBACManagementPageScopeTypesQuery.graphql';
+import type { RoleFormModalPermissionMatrixQuery } from '../../__generated__/RoleFormModalPermissionMatrixQuery.graphql';
 import { App } from '../../app-shim';
 import { convertToOrderBy } from '../../helper';
 import { rbacTypeI18nKey } from '../../helper/rbacElementTypes';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import RoleDetailDrawerV2 from './components/RoleDetailDrawerV2';
-import RoleFormModal from './components/RoleFormModal';
+import RoleFormModal, {
+  RoleFormPermissionMatrixQuery,
+} from './components/RoleFormModal';
 import RoleNodes, {
   type RoleNodeInList,
   availableRoleSorterValues,
@@ -58,7 +61,12 @@ import {
 } from 'nuqs';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import {
+  graphql,
+  useLazyLoadQuery,
+  useMutation,
+  useQueryLoader,
+} from 'react-relay';
 
 const statusFilterValues = ['ACTIVE', 'DELETED'] as const;
 const tabValues = ['roles', 'presets'] as const;
@@ -215,6 +223,10 @@ const RoleListTab: React.FC = () => {
     `);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [roleFormQueryRef, loadRoleFormQuery, disposeRoleFormQuery] =
+    useQueryLoader<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+    );
   const [purgingRole, setPurgingRole] = useState<RoleNodeInList | null>(null);
   const [{ roleDetail: selectedRoleId }, setRoleDetailParam] = useQueryStates(
     {
@@ -403,7 +415,10 @@ const RoleListTab: React.FC = () => {
             <BAIButton
               type="primary"
               icon={<PlusIcon />}
-              onClick={() => setIsCreateModalOpen(true)}
+              action={async () => {
+                loadRoleFormQuery({}, { fetchPolicy: 'network-only' });
+                setIsCreateModalOpen(true);
+              }}
             >
               {t('rbac.CreateRole')}
             </BAIButton>
@@ -512,15 +527,19 @@ const RoleListTab: React.FC = () => {
           }}
         />
       </BAIFlex>
-      <RoleFormModal
-        open={isCreateModalOpen}
-        onRequestClose={(success) => {
-          setIsCreateModalOpen(false);
-          if (success) {
-            updateFetchKey();
-          }
-        }}
-      />
+      {roleFormQueryRef != null && (
+        <RoleFormModal
+          queryRef={roleFormQueryRef}
+          open={isCreateModalOpen}
+          onRequestClose={(success) => {
+            setIsCreateModalOpen(false);
+            disposeRoleFormQuery();
+            if (success) {
+              updateFetchKey();
+            }
+          }}
+        />
+      )}
       <BAIUnmountAfterClose>
         <RoleDetailDrawerV2
           open={!!selectedRole}

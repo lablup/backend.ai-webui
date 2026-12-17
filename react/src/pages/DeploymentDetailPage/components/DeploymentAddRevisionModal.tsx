@@ -140,10 +140,13 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
+  PreloadedQuery,
   graphql,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
+  useQueryLoader,
   useRelayEnvironment,
 } from 'react-relay';
 
@@ -341,26 +344,24 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   return <Divider label={children} />;
 };
 
-// Loader for the preset-detail modal in this paginated context. The Preset
-// selector here (`BAIAvailablePresetSelect`) paginates independently of the
-// modal's main query, so we cannot spread `DeploymentPresetDetailModalFragment`
-// on a list edge. Instead, when the user opens the detail view, fire a tiny
-// singular query keyed by the selected presetId and hand the fragment ref
-// directly to `DeploymentPresetDetailModal`.
+const PresetDetailQuery = graphql`
+  query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
+    deploymentRevisionPreset(id: $id) {
+      ...DeploymentPresetDetailModalFragment
+    }
+  }
+`;
+
+// The preset selector (`BAIAvailablePresetSelect`) paginates on its own, so
+// the detail modal's fragment comes from a query keyed by the selected preset.
 const PresetDetailLoader: React.FC<{
-  presetId: string;
+  queryRef: PreloadedQuery<DeploymentAddRevisionModalPresetDetailQuery>;
   onCancel: () => void;
-}> = ({ presetId, onCancel }) => {
+}> = ({ queryRef, onCancel }) => {
   'use memo';
-  const data = useLazyLoadQuery<DeploymentAddRevisionModalPresetDetailQuery>(
-    graphql`
-      query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
-        deploymentRevisionPreset(id: $id) {
-          ...DeploymentPresetDetailModalFragment
-        }
-      }
-    `,
-    { id: presetId },
+  const data = usePreloadedQuery<DeploymentAddRevisionModalPresetDetailQuery>(
+    PresetDetailQuery,
+    queryRef,
   );
   return (
     <DeploymentPresetDetailModal
@@ -728,13 +729,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [customTransferPrefill, setCustomTransferPrefill] =
     useState<Partial<PresetFormValues> | null>(null);
 
-  // Preset detail modal target — opens DeploymentPresetDetailModal when the
-  // user clicks the (i) button next to the preset selector. The modal owns
-  // its own Relay query keyed by this id.
-  const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
-  // Drives the (i) button's loading spinner while the preset-detail prefetch
-  // query is in flight (see the persistent Suspense boundary below).
-  const [isPresetDetailPending, startPresetDetailTransition] = useTransition();
+  const [
+    presetDetailQueryRef,
+    loadPresetDetailQuery,
+    disposePresetDetailQuery,
+  ] =
+    useQueryLoader<DeploymentAddRevisionModalPresetDetailQuery>(
+      PresetDetailQuery,
+    );
   // Model card detail drawer target — opens ModelCardDrawer when the user
   // clicks the (i) button next to the model-card selector.
   const [modelCardDetailId, setModelCardDetailId] = useState<string | null>(
@@ -2371,13 +2373,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                               icon={<Info size="1em" />}
                               label={t('modelService.DeploymentPresetDetail')}
                               tooltip={t('modelService.DeploymentPresetDetail')}
-                              isLoading={isPresetDetailPending}
                               isDisabled={!selectedId}
-                              onClick={() => {
+                              clickAction={async () => {
                                 if (!selectedId) return;
-                                startPresetDetailTransition(() => {
-                                  setPresetDetailId(selectedId);
-                                });
+                                loadPresetDetailQuery(
+                                  { id: selectedId },
+                                  { fetchPolicy: 'network-only' },
+                                );
                               }}
                             />
                           );
@@ -2719,21 +2721,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </Collapsible>
         </Form>
       )}
-      {/*
-        Kept mounted (not gated by `presetDetailId`) for the same reason as the
-        model-card boundary below: revealing the preset modal recedes an
-        already-resolved boundary, so the `startPresetDetailTransition` update
-        holds `isPresetDetailPending` true and spins the (i) button while the
-        detail prefetch loads instead of committing the null fallback.
-      */}
-      <Suspense fallback={null}>
-        {presetDetailId && (
-          <PresetDetailLoader
-            presetId={presetDetailId}
-            onCancel={() => setPresetDetailId(null)}
-          />
-        )}
-      </Suspense>
+      {presetDetailQueryRef != null && (
+        <PresetDetailLoader
+          queryRef={presetDetailQueryRef}
+          onCancel={disposePresetDetailQuery}
+        />
+      )}
       {/*
         The boundary stays mounted (not gated by `modelCardDetailId`) so opening
         the drawer recedes an already-resolved boundary. Inside the
