@@ -37,7 +37,6 @@ export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'owner', fields: ['owner'] },
   { key: 'usage_mode', fields: ['usageMode'], defaultHidden: true },
   { key: 'cloneable', fields: ['cloneable'], defaultHidden: true },
-  { key: 'last_used', fields: ['lastUsed'], defaultHidden: true },
   { key: 'created_at', fields: ['createdAt'], defaultHidden: true },
 ];
 
@@ -69,28 +68,19 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     graphql`
       fragment WebMCPVFolderListToolsFragment on VFolder @relay(plural: true) {
         entityId
-        vfolderStatus: status
-        host
-        metadata {
+        name
+        state
+        usageMode
+        cloneable
+        createdAt
+        storageVolume {
           name
-          usageMode
-          createdAt
-          lastUsed
-          cloneable
         }
-        accessControl {
-          ownershipType
-        }
-        ownership {
-          user {
-            basicInfo {
-              email
-            }
-          }
-          project {
-            basicInfo {
-              name
-            }
+        project {
+          name
+          type
+          creator {
+            email
           }
         }
       }
@@ -102,18 +92,17 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     filterOutNullAndUndefined(vfolders),
     (vfolder) => ({
       id: vfolder.entityId,
-      name: vfolder.metadata?.name ?? null,
-      status: vfolder.vfolderStatus ?? null,
-      host: vfolder.host ?? null,
-      ownershipType: vfolder.accessControl?.ownershipType ?? null,
+      name: vfolder.name,
+      status: vfolder.state,
+      host: vfolder.storageVolume?.name ?? null,
+      ownershipType: vfolder.project?.type === 'PERSONAL' ? 'USER' : 'GROUP',
       owner:
-        (vfolder.accessControl?.ownershipType === 'USER'
-          ? vfolder.ownership?.user?.basicInfo?.email
-          : vfolder.ownership?.project?.basicInfo?.name) ?? null,
-      usageMode: vfolder.metadata?.usageMode ?? null,
-      cloneable: vfolder.metadata?.cloneable ?? null,
-      lastUsed: vfolder.metadata?.lastUsed ?? null,
-      createdAt: vfolder.metadata?.createdAt ?? null,
+        (vfolder.project?.type === 'PERSONAL'
+          ? vfolder.project.creator?.email
+          : vfolder.project?.name) ?? null,
+      usageMode: vfolder.usageMode,
+      cloneable: vfolder.cloneable,
+      createdAt: vfolder.createdAt,
     }),
   );
   const list = visibleRowsResult({
@@ -133,7 +122,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     noun: 'vfolder',
     plural: 'folders',
     rowFields:
-      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP), owner, usageMode, cloneable, lastUsed, createdAt.',
+      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP), owner, usageMode, cloneable, createdAt.',
     currentMeaning:
       'the folder open in the file explorer, with folderPath being the directory shown inside it',
     readRows: () => list,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3c8c70ff173ab0c0d221c5608f47b64c>>
+ * @generated SignedSource<<c8cb46b12419c4e8c65b30cac738f20c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type RestoreVFolderModalV2Fragment$data = ReadonlyArray<{
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly name: string;
-  };
+  readonly name: string;
   readonly " $fragmentType": "RestoreVFolderModalV2Fragment";
 }>;
 export type RestoreVFolderModalV2Fragment$key = ReadonlyArray<{
@@ -48,19 +46,8 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     }
   ],
@@ -68,6 +55,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "90f09d6d6de8549dea993b83105db7c1";
+(node as any).hash = "221f9b2840ca04a8971b56aed2d9c162";
 
 export default node;

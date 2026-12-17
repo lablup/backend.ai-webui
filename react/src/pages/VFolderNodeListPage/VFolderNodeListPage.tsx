@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  VFolderFilter,
+  ScopedVFolderFilter,
   VFolderNodeListPageQuery,
   VFolderNodeListPageQuery$data,
   VFolderOrderBy,
@@ -15,22 +15,24 @@ import DeleteVFolderModalV2 from '../../components/DeleteVFolderModalV2';
 import FolderCreateModal from '../../components/FolderCreateModal';
 import RestoreVFolderModalV2 from '../../components/RestoreVFolderModalV2';
 import VFolderNodesV2, {
+  VFOLDER_ORDER_FIELDS,
+  VFOLDER_ORDER_FIELD_NAME_MAP,
   VFolderNodeInList,
-  availableVFolderSorterValues,
 } from '../../components/VFolderNodesV2';
-import { convertToOrderBy, handleRowSelectionChange } from '../../helper';
+import { handleRowSelectionChange } from '../../helper';
 import {
-  VFOLDER_STATUS_FILTER_ACTIVE,
-  VFOLDER_STATUS_FILTER_TRASH,
+  VFOLDER_STATE_FILTER_ACTIVE,
+  VFOLDER_STATE_FILTER_TRASH,
   isDeletedCategory,
 } from '../../helper/vfolderStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useVFolderInvitations } from '../../hooks/useVFolderInvitations';
+import { useVFolderStatePolling } from '../../hooks/useVFolderStatePolling';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
 import WebMCPVFolderListTools from './components/WebMCPVFolderListTools';
@@ -45,10 +47,7 @@ import {
   BAIEntityLabelBulkEditButton,
   BAISelectionLabel,
   BAITabCountBadge,
-  INITIAL_FETCH_KEY,
   filterOutEmpty,
-  filterOutNullAndUndefined,
-  useFetchKey,
   useToggle,
   toEntityLabelFilter,
   useIsLabelableEntityType,
@@ -58,7 +57,6 @@ import {
 import * as _ from 'lodash-es';
 import { RotateCcwIcon, Trash2Icon, TrashIcon } from 'lucide-react';
 import {
-  parseAsJson,
   parseAsString,
   parseAsStringLiteral,
   useQueryState,
@@ -75,9 +73,8 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-type VFolderNodesType = NonNullableNodeOnEdges<
-  VFolderNodeListPageQuery$data['scopedVFoldersV2']
->;
+type VFolderNodesType =
+  VFolderNodeListPageQuery$data['scopedVFolders']['items'][number];
 
 interface VFolderNodeListPageProps {}
 
@@ -85,22 +82,18 @@ const DEFAULT_ORDER = '-created_at';
 const statusCategoryValues = ['active', 'deleted'] as const;
 const modeValues = ['all', 'general', 'data', 'model'] as const;
 
-// V2 `VFolderOperationStatus` has no PERFORMING / MOUNTED / ERROR values
-// (unlike V1's `VirtualFolderNode.status`), so the status filter property
-// below only offers the subset the schema actually supports.
-const VFOLDER_STATUSES_V2 = [
+const VFOLDER_STATES = [
+  'CREATING',
   'READY',
-  'CLONING',
-  'DELETE_PENDING',
-  'DELETE_ONGOING',
-  'DELETE_COMPLETE',
-  'DELETE_ERROR',
+  'FAILED',
+  'DELETED',
+  'PURGING',
 ] as const;
 
 // Module constants so each mode's filter keeps a stable identity; a fresh object
 // re-fires the deferred-value loading flash every render (FR-3594).
 const USAGE_MODE_FILTERS: Partial<
-  Record<(typeof modeValues)[number], VFolderFilter>
+  Record<(typeof modeValues)[number], ScopedVFolderFilter>
 > = {
   general: { usageMode: { equals: 'GENERAL' } },
   data: { usageMode: { equals: 'DATA' } },
@@ -153,19 +146,27 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   const [isOpenDeleteForeverModal, { toggle: toggleDeleteForeverModal }] =
     useToggle(false);
 
+  // `current`, `pageSize`, `order` and `filter` live in the URL.
+  const page = useBAIOffsetPageStateOnSearchParam<
+    ScopedVFolderFilter,
+    VFolderOrderBy
+  >({
+    pageSize: 10,
+    order: DEFAULT_ORDER,
+    orderFields: VFOLDER_ORDER_FIELDS,
+    orderFieldNameMap: VFOLDER_ORDER_FIELD_NAME_MAP,
+  });
   const {
-    baiPaginationOption,
+    variables,
+    queryOptions,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
+    fetchKey,
+    updateFetchKey,
+  } = page;
 
   const [queryParams, setQuery] = useQueryStates(
     {
-      order: parseAsStringLiteral(availableVFolderSorterValues),
-      filter: parseAsJson<VFolderFilter>((value) => value as VFolderFilter),
       statusCategory:
         parseAsStringLiteral(statusCategoryValues).withDefault('active'),
       mode: parseAsStringLiteral(modeValues).withDefault('all'),
@@ -173,32 +174,47 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     { history: 'replace' },
   );
 
-  const queryMapRef = useRef({
-    [queryParams.statusCategory]: { queryParams, tablePaginationOption },
-  });
+  // Each tab keeps its own mode, order, filter and page.
+  const queryMapRef = useRef<
+    Record<
+      string,
+      {
+        mode: (typeof modeValues)[number];
+        order?: string;
+        filter?: ScopedVFolderFilter;
+        tablePaginationOption: typeof tablePaginationOption;
+      }
+    >
+  >({});
   useEffect(() => {
     queryMapRef.current[queryParams.statusCategory] = {
-      queryParams,
+      mode: queryParams.mode,
+      order: page.order,
+      filter: page.filter,
       tablePaginationOption,
     };
-  }, [queryParams, tablePaginationOption]);
+  }, [
+    queryParams.statusCategory,
+    queryParams.mode,
+    page.order,
+    page.filter,
+    tablePaginationOption,
+  ]);
 
   const usageModeFilter = USAGE_MODE_FILTERS[queryParams.mode];
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-
   const statusFilter =
     queryParams.statusCategory === 'deleted'
-      ? VFOLDER_STATUS_FILTER_TRASH
-      : VFOLDER_STATUS_FILTER_ACTIVE;
+      ? VFOLDER_STATE_FILTER_TRASH
+      : VFOLDER_STATE_FILTER_ACTIVE;
 
   // Built from literals and stable references only (no helper call): the
   // compiler keeps unknown calls with mutable arguments un-memoized.
-  const combinedFilter: VFolderFilter = {
+  const combinedFilter: ScopedVFolderFilter = {
     AND: [
       statusFilter,
       ...(usageModeFilter ? [usageModeFilter] : []),
-      ...(queryParams.filter ? [queryParams.filter] : []),
+      ...(page.filter ? [page.filter] : []),
     ],
   };
 
@@ -214,86 +230,72 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   // Every project, the personal one included, lists its own folders and those
   // shared to it; the user scope is only the fallback when no project is set.
   const vfolderScope = projectContext
-    ? { project: [{ value: projectContext.id }] }
-    : { user: [{ value: currentUser.uuid }] };
+    ? { projectIds: [projectContext.id] }
+    : { userIds: [currentUser.uuid] };
 
   const queryVariables = {
     scope: vfolderScope,
-    offset: baiPaginationOption.offset,
-    limit: baiPaginationOption.limit,
+    limit: variables.limit,
+    offset: variables.offset,
     filter: combinedFilter,
-    orderBy: convertToOrderBy<VFolderOrderBy>(
-      queryParams.order || DEFAULT_ORDER,
-    ),
-    filterForActiveCount: VFOLDER_STATUS_FILTER_ACTIVE,
-    filterForDeletedCount: VFOLDER_STATUS_FILTER_TRASH,
+    orderBy: variables.orderBy,
+    filterForActiveCount: VFOLDER_STATE_FILTER_ACTIVE,
+    filterForDeletedCount: VFOLDER_STATE_FILTER_TRASH,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { scopedVFoldersV2, ...folderCounts } =
+  const { scopedVFolders, ...folderCounts } =
     useLazyLoadQuery<VFolderNodeListPageQuery>(
       graphql`
         query VFolderNodeListPageQuery(
           $scope: VFolderScope!
-          $offset: Int
-          $limit: Int
-          $filter: VFolderFilter
+          $limit: Int!
+          $offset: Int!
+          $filter: ScopedVFolderFilter
           $orderBy: [VFolderOrderBy!]
-          $filterForActiveCount: VFolderFilter
-          $filterForDeletedCount: VFolderFilter
+          $filterForActiveCount: ScopedVFolderFilter
+          $filterForDeletedCount: ScopedVFolderFilter
         ) {
-          scopedVFoldersV2(
+          scopedVFolders(
             scope: $scope
-            offset: $offset
             limit: $limit
+            offset: $offset
             filter: $filter
             orderBy: $orderBy
           ) {
-            edges @required(action: THROW) {
-              node @required(action: THROW) {
-                id @required(action: THROW)
-                entityId
-                vfolderStatus: status
-                metadata {
-                  name
-                }
-                ...VFolderNodesV2Fragment
-                ...WebMCPVFolderListToolsFragment
-                ...DeleteVFolderModalV2Fragment
-                ...DeleteForeverVFolderModalV2Fragment
-                ...RestoreVFolderModalV2Fragment
-              }
+            items {
+              id @required(action: THROW)
+              entityId
+              name
+              state
+              desiredState
+              ...VFolderNodesV2Fragment
+              ...WebMCPVFolderListToolsFragment
+              ...DeleteVFolderModalV2Fragment
+              ...DeleteForeverVFolderModalV2Fragment
+              ...RestoreVFolderModalV2Fragment
             }
-            count
+            totalCount
           }
-          active: scopedVFoldersV2(
-            scope: $scope
-            filter: $filterForActiveCount
-          ) {
-            count
+          active: scopedVFolders(scope: $scope, filter: $filterForActiveCount) {
+            totalCount
           }
-          deleted: scopedVFoldersV2(
+          deleted: scopedVFolders(
             scope: $scope
             filter: $filterForDeletedCount
           ) {
-            count
+            totalCount
           }
         }
       `,
       deferredQueryVariables,
-      {
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-        fetchKey: deferredFetchKey,
-      },
+      queryOptions,
     );
 
-  const vfolderNodes = filterOutNullAndUndefined(
-    _.map(scopedVFoldersV2?.edges, 'node'),
-  );
+  const vfolderNodes = scopedVFolders.items;
+
+  // A folder being created or purged reaches its next state without a click.
+  useVFolderStatePolling(vfolderNodes, () => updateFetchKey());
 
   return (
     <VStack align="stretch" gap={5} {...props}>
@@ -312,16 +314,15 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
         <BAITabs
           activeKey={queryParams.statusCategory}
           onChange={(key: string) => {
-            const storedQuery = queryMapRef.current[key] || {
-              mode: 'all',
-            };
-            setQuery(null);
+            const storedQuery = queryMapRef.current[key];
             setQuery({
-              ...storedQuery.queryParams,
               statusCategory: key as 'active' | 'deleted',
+              mode: storedQuery?.mode ?? 'all',
             });
+            page.setOrder(storedQuery?.order);
+            page.setFilter(storedQuery?.filter);
             setTablePaginationOption(
-              storedQuery.tablePaginationOption || { current: 1 },
+              storedQuery?.tablePaginationOption ?? { current: 1 },
             );
             setSelectedFolderList([]);
           }}
@@ -348,7 +349,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
             label,
             endContent: (
               <BAITabCountBadge
-                count={folderCounts[key]?.count}
+                count={folderCounts[key]?.totalCount}
                 selected={queryParams.statusCategory === key}
               />
             ),
@@ -384,10 +385,10 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                   />
                 ))}
               </BAISegmentedControl>
-              <BAIGraphQLPropertyFilter<VFolderFilter>
+              <BAIGraphQLPropertyFilter<ScopedVFolderFilter>
                 data-testid="vfolder-filter"
-                // TODO(needs-backend): V2 `VFolderFilter` has no ownership_type,
-                // permission or quota_scope_id filter (FR-4142).
+                // TODO(needs-backend): `ScopedVFolderFilter` has no ownership_type,
+                // permission, quota_scope_id or storage volume name filter.
                 filterProperties={[
                   {
                     key: 'name',
@@ -395,20 +396,15 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                     type: 'string',
                   },
                   {
-                    key: 'status',
+                    key: 'state',
                     propertyLabel: t('data.folders.Status'),
                     type: 'enum',
                     strictSelection: true,
                     defaultOperator: 'equals',
-                    options: _.map([...VFOLDER_STATUSES_V2], (status) => ({
-                      label: status,
-                      value: status,
+                    options: _.map([...VFOLDER_STATES], (state) => ({
+                      label: state,
+                      value: state,
                     })),
-                  },
-                  {
-                    key: 'host',
-                    propertyLabel: t('data.folders.Location'),
-                    type: 'string',
                   },
                   {
                     key: 'cloneable',
@@ -435,10 +431,9 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                       ]
                     : []),
                 ]}
-                value={queryParams.filter ?? undefined}
+                value={page.filter}
                 onChange={(value) => {
-                  setQuery({ filter: value ?? null });
-                  setTablePaginationOption({ current: 1 });
+                  page.setFilter(value);
                   setSelectedFolderList([]);
                 }}
               />
@@ -455,7 +450,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                       entityType="vfolder"
                       targets={selectedFolderList.map((folder) => ({
                         entityId: folder.entityId,
-                        name: folder.metadata?.name ?? undefined,
+                        name: folder.name,
                       }))}
                       onLabelsChanged={() => updateFetchKey()}
                     />
@@ -501,7 +496,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                 settingId="vfolder-list"
                 loading={
                   deferredQueryVariables !== queryVariables ||
-                  deferredFetchKey !== fetchKey
+                  queryOptions.fetchKey !== fetchKey
                 }
                 value={fetchKey}
                 onChange={(newFetchKey) => {
@@ -515,20 +510,19 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
             columnOverrides={columnOverrides}
             page={tablePaginationOption.current}
             pageSize={tablePaginationOption.pageSize}
-            total={scopedVFoldersV2?.count}
+            total={scopedVFolders.totalCount}
             pending={deferredQueryVariables !== queryVariables}
             viewParams={{
               ...queryParams,
-              filter: queryParams.filter
-                ? JSON.stringify(queryParams.filter)
-                : null,
+              order: page.order ?? null,
+              filter: page.filter ? JSON.stringify(page.filter) : null,
             }}
           />
           {/* FR-4009: a query suspending inside the table (useCurrentUserProjectRoles
               refetches after a folder mutation) must not blank the whole page. */}
           <Suspense fallback={<BAISkeleton rows={4} />}>
             <VFolderNodesV2
-              order={queryParams.order}
+              order={page.order}
               loading={deferredQueryVariables !== queryVariables}
               project={projectContext}
               vfoldersFrgmt={vfolderNodes}
@@ -538,8 +532,9 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                 getCheckboxProps(record: VFolderNodeInList) {
                   return {
                     disabled:
-                      isDeletedCategory(record.vfolderStatus) &&
-                      record.vfolderStatus !== 'DELETE_PENDING',
+                      isDeletedCategory(record.state) &&
+                      (record.state !== 'DELETED' ||
+                        record.desiredState != null),
                   };
                 },
                 onChange: (selectedRowKeys) => {
@@ -554,7 +549,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
               pagination={{
                 pageSize: tablePaginationOption.pageSize,
                 current: tablePaginationOption.current,
-                total: scopedVFoldersV2?.count ?? 0,
+                total: scopedVFolders.totalCount,
                 onChange(current, pageSize) {
                   if (_.isNumber(current) && _.isNumber(pageSize)) {
                     setTablePaginationOption({ current, pageSize });
@@ -562,16 +557,11 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                 },
               }}
               onChangeOrder={(order) => {
-                setQuery({
-                  order:
-                    (order as (typeof availableVFolderSorterValues)[number]) ??
-                    null,
-                });
+                page.setOrder(order);
               }}
               onLabelsChanged={() => updateFetchKey()}
               onLabelClick={(label) => {
-                setQuery({ filter: toEntityLabelFilter(label) });
-                setTablePaginationOption({ current: 1 });
+                page.setFilter(toEntityLabelFilter(label));
                 setSelectedFolderList([]);
               }}
               onRemoveRow={(removedId) => {

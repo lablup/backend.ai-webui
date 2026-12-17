@@ -3,9 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type {
+  AdminVFolderFilter,
   AdminVFolderNodeListPageQuery,
   AdminVFolderNodeListPageQuery$data,
-  VFolderFilter,
   VFolderOrderBy,
 } from '../../__generated__/AdminVFolderNodeListPageQuery.graphql';
 import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
@@ -16,18 +16,19 @@ import DeleteVFolderModalV2 from '../../components/DeleteVFolderModalV2';
 import FolderCreateModal from '../../components/FolderCreateModal';
 import RestoreVFolderModalV2 from '../../components/RestoreVFolderModalV2';
 import VFolderNodesV2, {
+  VFOLDER_ORDER_FIELDS,
+  VFOLDER_ORDER_FIELD_NAME_MAP,
   VFolderNodeInList,
-  availableVFolderSorterValues,
 } from '../../components/VFolderNodesV2';
-import { convertToOrderBy, handleRowSelectionChange } from '../../helper';
+import { handleRowSelectionChange } from '../../helper';
 import {
-  VFOLDER_STATUS_FILTER_ACTIVE,
-  VFOLDER_STATUS_FILTER_DELETE_COMPLETE,
-  VFOLDER_STATUS_FILTER_TRASH,
+  VFOLDER_STATE_FILTER_ACTIVE,
+  VFOLDER_STATE_FILTER_TRASH,
   isDeletedCategory,
 } from '../../helper/vfolderStatus';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
+import { useVFolderStatePolling } from '../../hooks/useVFolderStatePolling';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
@@ -39,10 +40,7 @@ import {
   BAIGraphQLPropertyFilter,
   BAIEntityLabelBulkEditButton,
   BAISelectionLabel,
-  INITIAL_FETCH_KEY,
   filterOutEmpty,
-  filterOutNullAndUndefined,
-  useFetchKey,
   useToggle,
   toEntityLabelFilter,
   useIsLabelableEntityType,
@@ -51,7 +49,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { PlusIcon, RotateCcwIcon, Trash2Icon, TrashIcon } from 'lucide-react';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, {
   Suspense,
   useDeferredValue,
@@ -62,37 +60,45 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-type VFolderNodesType = NonNullableNodeOnEdges<
-  AdminVFolderNodeListPageQuery$data['adminVfoldersV2']
->;
+type VFolderNodesType =
+  AdminVFolderNodeListPageQuery$data['adminVFolders']['items'][number];
 
 const DEFAULT_ORDER = '-created_at';
-const statusCategoryValues = ['active', 'deleted', 'deleteComplete'] as const;
+const statusCategoryValues = ['active', 'deleted'] as const;
 type StatusCategory = (typeof statusCategoryValues)[number];
-const STATUS_FILTERS: Record<StatusCategory, VFolderFilter> = {
-  active: VFOLDER_STATUS_FILTER_ACTIVE,
-  deleted: VFOLDER_STATUS_FILTER_TRASH,
-  deleteComplete: VFOLDER_STATUS_FILTER_DELETE_COMPLETE,
+const STATE_FILTERS: Record<StatusCategory, AdminVFolderFilter> = {
+  active: VFOLDER_STATE_FILTER_ACTIVE,
+  deleted: VFOLDER_STATE_FILTER_TRASH,
+};
+// The tab counts group every state; without a `state` condition only the
+// `READY` folders are counted.
+const ALL_STATES_FILTER: AdminVFolderFilter = {
+  state: {
+    in: ['CREATING', 'READY', 'FAILED', 'DELETED', 'PURGING'],
+  },
+};
+const TAB_STATES: Record<StatusCategory, ReadonlyArray<string>> = {
+  active: ['CREATING', 'READY', 'FAILED'],
+  deleted: ['DELETED', 'PURGING'],
 };
 const modeValues = ['all', 'general', 'data', 'automount', 'model'] as const;
 
 // Module constants so each mode's filter keeps a stable identity; a fresh object
 // re-fires the deferred-value loading flash every render (FR-3594).
 const USAGE_MODE_FILTERS: Partial<
-  Record<(typeof modeValues)[number], VFolderFilter>
+  Record<(typeof modeValues)[number], AdminVFolderFilter>
 > = {
   general: { usageMode: { equals: 'GENERAL' } },
   data: { usageMode: { equals: 'DATA' } },
   model: { usageMode: { equals: 'MODEL' } },
 };
 
-const VFOLDER_STATUS_OPTIONS = [
+const VFOLDER_STATES = [
+  'CREATING',
   'READY',
-  'CLONING',
-  'DELETE_PENDING',
-  'DELETE_ONGOING',
-  'DELETE_COMPLETE',
-  'DELETE_ERROR',
+  'FAILED',
+  'DELETED',
+  'PURGING',
 ] as const;
 
 const AdminVFolderNodeListPage: React.FC = (props) => {
@@ -117,19 +123,27 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
   const [isOpenDeleteForeverModal, { toggle: toggleDeleteForeverModal }] =
     useToggle(false);
 
+  // `current`, `pageSize`, `order` and `filter` live in the URL.
+  const page = useBAIOffsetPageStateOnSearchParam<
+    AdminVFolderFilter,
+    VFolderOrderBy
+  >({
+    pageSize: 10,
+    order: DEFAULT_ORDER,
+    orderFields: VFOLDER_ORDER_FIELDS,
+    orderFieldNameMap: VFOLDER_ORDER_FIELD_NAME_MAP,
+  });
   const {
-    baiPaginationOption,
+    variables,
+    queryOptions,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
+    fetchKey,
+    updateFetchKey,
+  } = page;
 
   const [queryParams, setQuery] = useQueryStates(
     {
-      order: parseAsStringLiteral(availableVFolderSorterValues),
-      filter: parseAsJson<VFolderFilter>((value) => value as VFolderFilter),
       statusCategory:
         parseAsStringLiteral(statusCategoryValues).withDefault('active'),
       mode: parseAsStringLiteral(modeValues).withDefault('all'),
@@ -137,9 +151,18 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
     { history: 'replace' },
   );
 
-  const queryMapRef = useRef({
-    [queryParams.statusCategory]: { queryParams, tablePaginationOption },
-  });
+  // Each tab keeps its own mode, order, filter and page.
+  const queryMapRef = useRef<
+    Record<
+      string,
+      {
+        mode: (typeof modeValues)[number];
+        order?: string;
+        filter?: AdminVFolderFilter;
+        tablePaginationOption: typeof tablePaginationOption;
+      }
+    >
+  >({});
 
   // Written in an effect: a render-phase ref write is a react-hooks/refs
   // violation that made the React Compiler bail out of this component, which
@@ -147,100 +170,99 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
   // loading states on unrelated re-renders (same symptom as FR-3510).
   useEffect(() => {
     queryMapRef.current[queryParams.statusCategory] = {
-      queryParams,
+      mode: queryParams.mode,
+      order: page.order,
+      filter: page.filter,
       tablePaginationOption,
     };
-  }, [queryParams, tablePaginationOption]);
+  }, [
+    queryParams.statusCategory,
+    queryParams.mode,
+    page.order,
+    page.filter,
+    tablePaginationOption,
+  ]);
 
   const usageModeFilter = USAGE_MODE_FILTERS[queryParams.mode];
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-
-  const statusFilter = STATUS_FILTERS[queryParams.statusCategory];
+  const statusFilter = STATE_FILTERS[queryParams.statusCategory];
 
   // Built from literals and stable references only (no helper call): the
   // compiler keeps unknown calls with mutable arguments un-memoized, and any
   // per-render identity here re-fires the deferred-value loading flash.
-  const combinedFilter: VFolderFilter = {
+  const combinedFilter: AdminVFolderFilter = {
     AND: [
       statusFilter,
       ...(usageModeFilter ? [usageModeFilter] : []),
-      ...(queryParams.filter ? [queryParams.filter] : []),
+      ...(page.filter ? [page.filter] : []),
     ],
   };
 
-  // scope is intentionally omitted: `adminVfoldersV2` (superadmin only) has
-  // no project/domain argument, so this page always sees every vfolder.
+  // No scope: `adminVFolders` (superadmin only) always sees every vfolder.
   const queryVariables = {
-    offset: baiPaginationOption.offset,
-    limit: baiPaginationOption.limit,
+    limit: variables.limit,
+    offset: variables.offset,
     filter: combinedFilter,
-    orderBy: convertToOrderBy<VFolderOrderBy>(
-      queryParams.order || DEFAULT_ORDER,
-    ),
-    filterForActiveCount: STATUS_FILTERS.active,
-    filterForDeletedCount: STATUS_FILTERS.deleted,
-    filterForDeleteCompleteCount: STATUS_FILTERS.deleteComplete,
+    orderBy: variables.orderBy,
+    filterForCounts: ALL_STATES_FILTER,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { adminVfoldersV2, ...folderCounts } =
+  const { adminVFolders, adminVFolderAggregate } =
     useLazyLoadQuery<AdminVFolderNodeListPageQuery>(
       graphql`
         query AdminVFolderNodeListPageQuery(
-          $offset: Int
-          $limit: Int
-          $filter: VFolderFilter
+          $limit: Int!
+          $offset: Int!
+          $filter: AdminVFolderFilter
           $orderBy: [VFolderOrderBy!]
-          $filterForActiveCount: VFolderFilter
-          $filterForDeletedCount: VFolderFilter
-          $filterForDeleteCompleteCount: VFolderFilter
+          $filterForCounts: AdminVFolderFilter
         ) {
-          adminVfoldersV2(
-            offset: $offset
+          adminVFolders(
             limit: $limit
+            offset: $offset
             filter: $filter
             orderBy: $orderBy
           ) {
-            edges @required(action: THROW) {
-              node @required(action: THROW) {
-                id @required(action: THROW)
-                entityId
-                vfolderStatus: status
-                metadata {
-                  name
-                }
-                ...VFolderNodesV2Fragment
-                ...DeleteVFolderModalV2Fragment
-                ...DeleteForeverVFolderModalV2Fragment
-                ...RestoreVFolderModalV2Fragment
-              }
+            items {
+              id @required(action: THROW)
+              entityId
+              name
+              state
+              desiredState
+              ...VFolderNodesV2Fragment
+              ...DeleteVFolderModalV2Fragment
+              ...DeleteForeverVFolderModalV2Fragment
+              ...RestoreVFolderModalV2Fragment
             }
-            count
+            totalCount
           }
-          active: adminVfoldersV2(filter: $filterForActiveCount) {
-            count
-          }
-          deleted: adminVfoldersV2(filter: $filterForDeletedCount) {
-            count
-          }
-          deleteComplete: adminVfoldersV2(
-            filter: $filterForDeleteCompleteCount
+          adminVFolderAggregate(
+            filter: $filterForCounts
+            groupBy: { state: {} }
           ) {
-            count
+            groups {
+              key {
+                state
+              }
+              count
+            }
           }
         }
       `,
       deferredQueryVariables,
-      {
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-        fetchKey: deferredFetchKey,
-      },
+      queryOptions,
     );
+
+  const vfolderNodes = adminVFolders.items;
+  const folderCounts = _.mapValues(TAB_STATES, (states) =>
+    _.sumBy(adminVFolderAggregate.groups, (group) =>
+      group.key.state && _.includes(states, group.key.state) ? group.count : 0,
+    ),
+  );
+
+  // A folder being created or purged reaches its next state without a click.
+  useVFolderStatePolling(vfolderNodes, () => updateFetchKey());
 
   return (
     <WebUIThemeProvider theme={admin}>
@@ -254,22 +276,15 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
           <BAITabs
             activeKey={queryParams.statusCategory}
             onChange={(key: string) => {
-              const storedQuery = queryMapRef.current[key] || {
-                mode: 'all',
-              };
-              // Reset the whole group first: nuqs partial updates merge, so
-              // without this the previous tab's filter/order/mode leak into a
-              // tab that has no cached state (legacy 'replace' cleared them).
-              setQuery(null);
-              setQuery(
-                {
-                  ...storedQuery.queryParams,
-                  statusCategory: key as StatusCategory,
-                },
-                { history: 'replace' },
-              );
+              const storedQuery = queryMapRef.current[key];
+              setQuery({
+                statusCategory: key as StatusCategory,
+                mode: storedQuery?.mode ?? 'all',
+              });
+              page.setOrder(storedQuery?.order);
+              page.setFilter(storedQuery?.filter);
               setTablePaginationOption(
-                storedQuery.tablePaginationOption || { current: 1 },
+                storedQuery?.tablePaginationOption ?? { current: 1 },
               );
               setSelectedFolderList([]);
             }}
@@ -277,11 +292,9 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
               {
                 active: t('data.Active'),
                 deleted: t('data.folders.TrashBin'),
-                deleteComplete: t('data.folders.DeleteCompleted'),
               },
               (label, key) => {
-                const count =
-                  folderCounts[key as keyof typeof folderCounts]?.count ?? 0;
+                const count = folderCounts[key as StatusCategory];
                 return {
                   key,
                   // Astryx `Tab` takes a STRING label plus a native `endContent`
@@ -347,13 +360,10 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                     />
                   ))}
                 </BAISegmentedControl>
-                <BAIGraphQLPropertyFilter<VFolderFilter>
+                <BAIGraphQLPropertyFilter<AdminVFolderFilter>
                   data-testid="vfolder-filter"
-                  // TODO(needs-backend): V2 `VFolderFilter` does not expose
-                  // group/project, creator, last_used, max_size,
-                  // ownership_type, or permission filters — only
-                  // name/host/status/usageMode/cloneable/createdAt are
-                  // supported (FR-4114).
+                  // TODO(needs-backend): `AdminVFolderFilter` has no ownership_type,
+                  // permission or storage volume name filter.
                   filterProperties={[
                     {
                       key: 'name',
@@ -361,18 +371,13 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                       type: 'string',
                     },
                     {
-                      key: 'host',
-                      propertyLabel: t('data.folders.Location'),
-                      type: 'string',
-                    },
-                    {
-                      key: 'status',
+                      key: 'state',
                       propertyLabel: t('data.folders.Status'),
                       type: 'enum',
                       strictSelection: true,
-                      options: _.map([...VFOLDER_STATUS_OPTIONS], (status) => ({
-                        label: status,
-                        value: status,
+                      options: _.map([...VFOLDER_STATES], (state) => ({
+                        label: state,
+                        value: state,
                       })),
                     },
                     {
@@ -405,10 +410,9 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                         ]
                       : []),
                   ]}
-                  value={queryParams.filter ?? undefined}
+                  value={page.filter}
                   onChange={(value) => {
-                    setQuery({ filter: value ?? null });
-                    setTablePaginationOption({ current: 1 });
+                    page.setFilter(value);
                     setSelectedFolderList([]);
                   }}
                 />
@@ -425,7 +429,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                         entityType="vfolder"
                         targets={selectedFolderList.map((folder) => ({
                           entityId: folder.entityId,
-                          name: folder.metadata?.name ?? undefined,
+                          name: folder.name,
                         }))}
                         onLabelsChanged={() => updateFetchKey()}
                       />
@@ -471,7 +475,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                   settingId="admin-vfolder-list"
                   loading={
                     deferredQueryVariables !== queryVariables ||
-                    deferredFetchKey !== fetchKey
+                    queryOptions.fetchKey !== fetchKey
                   }
                   value={fetchKey}
                   onChange={(newFetchKey) => {
@@ -492,7 +496,7 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                 refetches after a folder mutation) must not blank the whole page. */}
             <Suspense fallback={<BAISkeleton rows={4} />}>
               <VFolderNodesV2
-                order={queryParams.order}
+                order={page.order}
                 loading={deferredQueryVariables !== queryVariables}
                 // ADR-0001: super-admin page — no ambient project context. The
                 // deployment-creation escalation modal embeds its own required
@@ -505,39 +509,31 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                 // FileBrowser/SFTP disabled-with-tooltip treatment already
                 // applied to this page (FR-3412).
                 noDeployTooltip={t('data.folders.CannotDeployFromAdminMenu')}
-                vfoldersFrgmt={filterOutNullAndUndefined(
-                  _.map(adminVfoldersV2?.edges, 'node'),
-                )}
-                // DELETE_COMPLETE rows allow no action, so that tab has no selection column.
-                rowSelection={
-                  queryParams.statusCategory === 'deleteComplete'
-                    ? undefined
-                    : {
-                        type: 'checkbox',
-                        preserveSelectedRowKeys: true,
-                        getCheckboxProps(record: VFolderNodeInList) {
-                          return {
-                            disabled:
-                              isDeletedCategory(record.vfolderStatus) &&
-                              record.vfolderStatus !== 'DELETE_PENDING',
-                          };
-                        },
-                        onChange: (selectedRowKeys) => {
-                          handleRowSelectionChange(
-                            selectedRowKeys,
-                            filterOutNullAndUndefined(
-                              _.map(adminVfoldersV2?.edges, 'node'),
-                            ),
-                            setSelectedFolderList,
-                          );
-                        },
-                        selectedRowKeys: _.map(selectedFolderList, (i) => i.id),
-                      }
-                }
+                vfoldersFrgmt={vfolderNodes}
+                rowSelection={{
+                  type: 'checkbox',
+                  preserveSelectedRowKeys: true,
+                  getCheckboxProps(record: VFolderNodeInList) {
+                    return {
+                      disabled:
+                        isDeletedCategory(record.state) &&
+                        (record.state !== 'DELETED' ||
+                          record.desiredState != null),
+                    };
+                  },
+                  onChange: (selectedRowKeys) => {
+                    handleRowSelectionChange(
+                      selectedRowKeys,
+                      vfolderNodes,
+                      setSelectedFolderList,
+                    );
+                  },
+                  selectedRowKeys: _.map(selectedFolderList, (i) => i.id),
+                }}
                 pagination={{
                   pageSize: tablePaginationOption.pageSize,
                   current: tablePaginationOption.current,
-                  total: adminVfoldersV2?.count ?? 0,
+                  total: adminVFolders.totalCount,
                   onChange(current, pageSize) {
                     if (_.isNumber(current) && _.isNumber(pageSize)) {
                       setTablePaginationOption({ current, pageSize });
@@ -545,17 +541,12 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                   },
                 }}
                 onChangeOrder={(order) => {
-                  setQuery({
-                    order:
-                      (order as (typeof availableVFolderSorterValues)[number]) ??
-                      null,
-                  });
+                  page.setOrder(order);
                 }}
                 onLabelsChanged={() => updateFetchKey()}
                 showLabelsByDefault
                 onLabelClick={(label) => {
-                  setQuery({ filter: toEntityLabelFilter(label) });
-                  setTablePaginationOption({ current: 1 });
+                  page.setFilter(toEntityLabelFilter(label));
                   setSelectedFolderList([]);
                 }}
                 onRemoveRow={(removedId) => {
@@ -566,10 +557,9 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                 }}
                 tableSettings={{
                   columnOverrides: columnOverrides,
-                  // Storage oversight is this page's job, so the quota and
-                  // creation columns start visible here but stay hidden on /data.
+                  // Storage oversight is this page's job, so the creation
+                  // column starts visible here but stays hidden on /data.
                   defaultColumnOverrides: {
-                    max_size: { hidden: false },
                     created_at: { hidden: false },
                   },
                   onColumnOverridesChange: setColumnOverrides,

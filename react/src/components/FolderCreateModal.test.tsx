@@ -106,14 +106,6 @@ vi.mock('../hooks/useCurrentUserProjectRoles', async (importOriginal) => {
   };
 });
 
-vi.mock('./StorageSelect', async () => {
-  const React = await import('react');
-  return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-storage-select' }),
-  };
-});
-
 // The in-modal project selector is mocked to a button that reports a fixed
 // choice through the same `onSelectProject` surface the real component uses.
 // The contract under test is FolderCreateModal's (selector rendered or not,
@@ -141,14 +133,18 @@ vi.mock('./ProjectSelectForAdminPage', async () => {
   };
 });
 
-// The auto-mount permission check runs on mount and is not under test here.
+// The auto-mount permission check and the storage volume list run on mount
+// and are not under test here.
+const MOUNT_QUERIES = [
+  'FolderCreateModalAutoMountPermissionQuery',
+  'FolderCreateModalStorageVolumeQuery',
+];
 const folderOperations = (environment: RelayMockEnvironment) =>
   environment.mock
     .getAllOperations()
     .filter(
       (operation) =>
-        operation.request.node.params.name !==
-        'FolderCreateModalAutoMountPermissionQuery',
+        !MOUNT_QUERIES.includes(operation.request.node.params.name),
     );
 
 const renderModal = (
@@ -201,7 +197,9 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       'FolderCreateModalProjectMutation',
     );
     // The mutation carries exactly the project passed by the page.
-    expect(operation.request.variables.projectId).toBe('fixed-project-id');
+    expect(operation.request.variables.input.projectId).toBe(
+      'fixed-project-id',
+    );
     expect(operation.request.variables.input.name).toBe('contract-folder');
   });
 
@@ -256,7 +254,8 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       expect(folderOperations(environment)).toHaveLength(1);
     });
     expect(
-      environment.mock.getMostRecentOperation().request.variables.projectId,
+      environment.mock.getMostRecentOperation().request.variables.input
+        .projectId,
     ).toBe('fixed-project-id');
   });
 
@@ -271,13 +270,15 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       await waitFor(() => {
         expect(folderOperations(environment)).toHaveLength(1);
       });
-      const operation = environment.mock.getMostRecentOperation();
+      const operation = folderOperations(environment)[0];
       expect(operation.request.node.params.name).toBe(
         'FolderCreateModalPermissionQuery',
       );
       expect(operation.request.variables.projectId).toBe('fixed-project-id');
-      environment.mock.resolveMostRecentOperation({
-        data: { myScopePermissions: { item: { permissions: ['READ'] } } },
+      environment.mock.resolve(operation, {
+        data: {
+          myHeldPermissions: { items: [{ permissions: ['READ'] }] },
+        },
       });
 
       expect(
@@ -339,8 +340,12 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       expect(folderOperations(environment)).toHaveLength(1);
     });
     const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.variables.projectId).toBe('fixed-project-id');
-    expect(operation.request.variables.projectId).not.toBe('stale-project-id');
+    expect(operation.request.variables.input.projectId).toBe(
+      'fixed-project-id',
+    );
+    expect(operation.request.variables.input.projectId).not.toBe(
+      'stale-project-id',
+    );
   });
 
   it('closes with the created folder after the mutation resolves (non-null project)', async () => {
@@ -354,17 +359,8 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
     await waitFor(() => {
       expect(folderOperations(environment)).toHaveLength(1);
     });
-    // The payload's vfolder spreads a fragment defined on the abstract
-    // `Node` interface; pin the concrete type and give it a decodable
-    // global id (the success path calls `toLocalId`, which base64-decodes).
-    const VFOLDER_GLOBAL_ID = btoa(
-      'VFolder:00000000-0000-0000-0000-000000000001',
-    );
     environment.mock.resolveMostRecentOperation((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        Node: () => ({ __typename: 'VFolder', id: VFOLDER_GLOBAL_ID }),
-        VFolder: () => ({ id: VFOLDER_GLOBAL_ID }),
-      }),
+      MockPayloadGenerator.generate(operation),
     );
 
     await waitFor(() => {
@@ -430,13 +426,14 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
       'FolderCreateModalProjectMutation',
     );
     // The mutation carries exactly the project chosen inside the modal.
-    expect(operation.request.variables.projectId).toBe('chosen-project-id');
+    expect(operation.request.variables.input.projectId).toBe(
+      'chosen-project-id',
+    );
   });
 });
 
 describe('FolderCreateModal auto-mount', () => {
   const VFOLDER_UUID = '00000000-0000-0000-0000-000000000001';
-  const VFOLDER_GLOBAL_ID = btoa(`VFolder:${VFOLDER_UUID}`);
 
   const findOperation = (environment: RelayMockEnvironment, name: string) =>
     environment.mock
@@ -462,7 +459,7 @@ describe('FolderCreateModal auto-mount', () => {
     );
     environment.mock.resolve(
       findOperation(environment, 'FolderCreateModalAutoMountPermissionQuery')!,
-      { data: { myScopePermissions: { item: { permissions: ['CREATE'] } } } },
+      { data: { myHeldPermissions: { items: [{ permissions: ['CREATE'] }] } } },
     );
 
     const autoMountSwitch = screen.getByRole('switch', {
@@ -492,8 +489,7 @@ describe('FolderCreateModal auto-mount', () => {
     environment.mock.resolve(
       createOperation,
       MockPayloadGenerator.generate(createOperation, {
-        Node: () => ({ __typename: 'VFolder', id: VFOLDER_GLOBAL_ID }),
-        VFolder: () => ({ id: VFOLDER_GLOBAL_ID, entityId: VFOLDER_UUID }),
+        VFolder: () => ({ entityId: VFOLDER_UUID }),
       }),
     );
 
@@ -512,7 +508,7 @@ describe('FolderCreateModal auto-mount', () => {
       'USER',
     );
     expect(input).toMatchObject({
-      scope: { scopeType: 'USER', scopeId: 'current-user-uuid' },
+      userId: 'current-user-uuid',
       vfolderId: VFOLDER_UUID,
       mountDestination: '/home/work/data',
       subpath: '.',
@@ -526,7 +522,7 @@ describe('FolderCreateModal auto-mount', () => {
       name: 'fixed-project-name',
     });
     expect(input).toMatchObject({
-      scope: { scopeType: 'PROJECT', scopeId: 'fixed-project-id' },
+      projectId: 'fixed-project-id',
       vfolderId: VFOLDER_UUID,
       mountDestination: '/home/work/data',
     });

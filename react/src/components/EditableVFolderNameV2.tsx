@@ -20,14 +20,13 @@
  - `component`/`GetProps` polymorphism is replaced by `variant: 'text'|'title'`.
 */
 import { EditableVFolderNameV2Fragment$key } from '../__generated__/EditableVFolderNameV2Fragment.graphql';
-import { EditableVFolderNameV2RefetchQuery } from '../__generated__/EditableVFolderNameV2RefetchQuery.graphql';
+import { EditableVFolderNameV2RenameMutation } from '../__generated__/EditableVFolderNameV2RenameMutation.graphql';
 import { App } from '../app-shim';
 // Ticket 34: `Form` is the self-hosted engine; `Form.Item` IS BAIFormItem.
 import { Form } from '../form-engine';
 import { isDeletedCategory } from '../helper/vfolderStatus';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
+import { useWebUINavigate } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import { ProjectContextOrNull } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
@@ -40,12 +39,7 @@ import { BAITextInput, useErrorMessageResolver } from 'backend.ai-ui';
 import { PencilIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  graphql,
-  fetchQuery,
-  useFragment,
-  useRelayEnvironment,
-} from 'react-relay';
+import { graphql, useFragment, useMutation } from 'react-relay';
 
 interface EditableVFolderNameV2Props {
   vfolderNodeFrgmt: EditableVFolderNameV2Fragment$key;
@@ -82,32 +76,35 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
       fragment EditableVFolderNameV2Fragment on VFolder {
         id
         entityId
-        status
-        metadata {
-          name
-        }
-        ownership {
-          userId
-          projectId
+        state
+        name
+        projectId
+        project {
+          type
+          creatorId
         }
       }
     `,
     vfolderNodeFrgmt,
   );
-  const [optimisticName, setOptimisticName] = useState(
-    vfolderNode.metadata?.name,
-  );
+  const [optimisticName, setOptimisticName] = useState(vfolderNode.name);
   const [userInfo] = useCurrentUserInfo();
   // Not `useEffectiveAdminRole` — it resolves its target from the ambient
   // project, which this contract must not depend on.
   const { isSuperAdmin } = useCurrentUserProjectRoles();
-  const baiClient = useSuspendedBackendaiClient();
-  const renameMutation = useTanMutation({
-    mutationFn: (input: { id: string; name: string }) => {
-      return baiClient.vfolder.rename(input.name, vfolderNode.entityId);
-    },
-  });
-  const relayEnv = useRelayEnvironment();
+  // The answer is the folder itself, so the store patches the name.
+  const [commitRename, isRenaming] =
+    useMutation<EditableVFolderNameV2RenameMutation>(graphql`
+      mutation EditableVFolderNameV2RenameMutation(
+        $id: UUID!
+        $input: UpdateVFolderInput!
+      ) {
+        updateVFolder(id: $id, input: $input) {
+          id
+          name
+        }
+      }
+    `);
 
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -122,19 +119,18 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   // `project === null` the membership branch never matches.
   const isEditingAllowed =
     editable &&
-    (userInfo.uuid === vfolderNode.ownership?.userId ||
+    ((vfolderNode.project?.type === 'PERSONAL' &&
+      userInfo.uuid === vfolderNode.project.creatorId) ||
       isSuperAdmin ||
-      (project !== null &&
-        !!vfolderNode.ownership?.projectId &&
-        project.id === vfolderNode.ownership.projectId)) &&
-    !isDeletedCategory(vfolderNode.status);
+      (project !== null && project.id === vfolderNode.projectId)) &&
+    !isDeletedCategory(vfolderNode.state);
 
   const isPendingRenameMutation =
-    renameMutation.isPending || optimisticName !== vfolderNode.metadata?.name;
+    isRenaming || optimisticName !== vfolderNode.name;
 
   const displayedName = isPendingRenameMutation
     ? optimisticName
-    : vfolderNode.metadata?.name;
+    : vfolderNode.name;
   const folderPath = generateFolderPath(vfolderNode.entityId);
 
   const nameNode =
@@ -194,55 +190,31 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
         <Form
           onFinish={(values) => {
             stopEditing();
-            if (values.vfolderName === vfolderNode.metadata?.name) {
+            if (values.vfolderName === vfolderNode.name) {
               return;
             }
             setOptimisticName(values.vfolderName);
-            renameMutation.mutate(
-              {
-                id: vfolderNode.id,
-                name: values.vfolderName,
+            const handleError = (error: Error) => {
+              message.error(getErrorMessage(error));
+              setOptimisticName(vfolderNode.name);
+            };
+            commitRename({
+              variables: {
+                id: vfolderNode.entityId,
+                input: { name: values.vfolderName },
               },
-              {
-                onSuccess: () => {
-                  message.success(t('data.folders.FileRenamed'));
-                  return fetchQuery<EditableVFolderNameV2RefetchQuery>(
-                    relayEnv,
-                    graphql`
-                      query EditableVFolderNameV2RefetchQuery(
-                        $vfolderId: UUID!
-                      ) {
-                        vfolderV2(vfolderId: $vfolderId) {
-                          id
-                          metadata {
-                            name
-                          }
-                        }
-                      }
-                    `,
-                    {
-                      vfolderId: vfolderNode.entityId,
-                    },
-                  ).toPromise();
-                },
-                onError: (error) => {
-                  const errorMessage = getErrorMessage(error);
-                  if (
-                    errorMessage.includes(
-                      'One of your accessible vfolders already has the name you requested.',
-                    )
-                  ) {
-                    message.error(t('data.FolderAlreadyExists'));
-                  } else {
-                    message.error(errorMessage);
-                  }
-                  setOptimisticName(vfolderNode.metadata?.name);
-                },
+              onCompleted: (_data, errors) => {
+                if (errors && errors.length > 0) {
+                  handleError(new Error(errors[0]?.message ?? ''));
+                  return;
+                }
+                message.success(t('data.folders.FileRenamed'));
               },
-            );
+              onError: handleError,
+            });
           }}
           initialValues={{
-            vfolderName: vfolderNode.metadata?.name,
+            vfolderName: vfolderNode.name,
           }}
           style={{
             flex: 1,

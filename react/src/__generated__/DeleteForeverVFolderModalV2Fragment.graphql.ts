@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<408107fcec2575105bbad4f68a595e74>>
+ * @generated SignedSource<<2663f9facdffae8a10dccfc2ba6577b2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type DeleteForeverVFolderModalV2Fragment$data = ReadonlyArray<{
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly name: string;
-  };
+  readonly name: string;
   readonly " $fragmentType": "DeleteForeverVFolderModalV2Fragment";
 }>;
 export type DeleteForeverVFolderModalV2Fragment$key = ReadonlyArray<{
@@ -48,19 +46,8 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     }
   ],
@@ -68,6 +55,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "700c914e0ef4b5050894cea46e63352f";
+(node as any).hash = "85c6367e623149d90c8bfac4bf508859";
 
 export default node;

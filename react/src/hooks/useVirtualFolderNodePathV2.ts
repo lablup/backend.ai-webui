@@ -14,20 +14,17 @@ export const useVirtualFolderPathV2 = (
       fragment useVirtualFolderNodePathV2Fragment on VFolder {
         id
         entityId
-        metadata {
-          quotaScopeId
-        }
+        quotaScopeId
       }
     `,
     vfolderNodeFrgmt,
   );
 
-  // `quotaScopeId` is nullable on V2 `VFolder`, so split on an empty fallback
-  // to avoid `_.split(undefined, ':')`; default both destructured values to
-  // empty strings so downstream string operations (`.replaceAll`, etc.) never
-  // receive `undefined` when the source is missing a `:` delimiter.
+  // `quotaScopeId` is `user:<UUID>` or `project:<UUID>`. Default both
+  // destructured values to empty strings so downstream string operations
+  // (`.replaceAll`, etc.) never receive `undefined` when it has no `:`.
   const [quotaScopeType = '', quotaScopeIdWithoutType = ''] = _.split(
-    vfolderNode?.metadata?.quotaScopeId ?? '',
+    vfolderNode.quotaScopeId,
     ':',
   );
   const vfolderId = vfolderNode.entityId;
