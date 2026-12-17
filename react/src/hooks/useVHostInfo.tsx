@@ -2,8 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '.';
+import type { useVHostInfoQuery } from '../__generated__/useVHostInfoQuery.graphql';
 import { useSuspenseTanQuery } from './reactQueryAlias';
+import { graphql, useRelayEnvironment } from 'react-relay';
+import { fetchQuery } from 'relay-runtime';
 
 interface VHostVolumeInfo {
   backend: string;
@@ -11,7 +13,7 @@ interface VHostVolumeInfo {
   usage?: {
     percentage: number;
   };
-  sftp_scaling_groups?: string[];
+  sftp_scaling_groups: string[];
 }
 
 export interface VHostInfo {
@@ -23,17 +25,48 @@ export interface VHostInfo {
 }
 
 /**
- * Per-project volume host info (`vfolder.list_hosts(projectId)`), keyed to an
- * explicitly passed project (ADR-0001, FR-3412) instead of the ambient
- * current-project derived atom. Suspends while loading.
+ * The storage volumes the caller can reach, shaped like the old
+ * `vfolder.list_hosts()` answer. Suspends while loading.
+ *
+ * TODO(needs-backend): `StorageVolume` has no capability list, usage or SFTP
+ * resource group field (`usageExposure` only names the fields it may expose),
+ * so `capabilities` is empty and `usage` is missing. Quota screens read the
+ * volume as quota-less.
  */
-export const useVHostInfo = (projectId: string) => {
+export const useVHostInfo = () => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
+  const environment = useRelayEnvironment();
 
   const { data: vhostInfo } = useSuspenseTanQuery<VHostInfo>({
-    queryKey: ['vhostInfo', projectId],
-    queryFn: () => baiClient.vfolder.list_hosts(projectId),
+    queryKey: ['vhostInfo'],
+    queryFn: async () => {
+      const response = await fetchQuery<useVHostInfoQuery>(
+        environment,
+        graphql`
+          query useVHostInfoQuery {
+            myStorageVolumePermissions {
+              storageVolumeId
+              name
+            }
+          }
+        `,
+        {},
+        { fetchPolicy: 'network-only' },
+      ).toPromise();
+      const names = (response?.myStorageVolumePermissions ?? []).map(
+        (volume) => volume.name,
+      );
+      return {
+        allowed: names,
+        default: names[0] ?? '',
+        volume_info: Object.fromEntries(
+          names.map((name) => [
+            name,
+            { backend: '', capabilities: [], sftp_scaling_groups: [] },
+          ]),
+        ),
+      };
+    },
     staleTime: 1000 * 60 * 5,
   });
 

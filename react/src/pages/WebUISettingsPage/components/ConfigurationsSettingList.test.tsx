@@ -37,11 +37,25 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
   }),
 }));
 
+// The slot types come from `publicResourceSlotTypes` through `fetchQuery`.
 const getResourceSlots = vi.fn();
-vi.mock('../../../hooks', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../hooks')>()),
-  useSuspendedBackendaiClient: () => ({
-    get_resource_slots: getResourceSlots,
+vi.mock('react-relay', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-relay')>()),
+  useRelayEnvironment: () => ({}),
+}));
+vi.mock('relay-runtime', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('relay-runtime')>()),
+  fetchQuery: () => ({
+    toPromise: async () => ({
+      publicResourceSlotTypes: {
+        items: Object.entries(
+          (await getResourceSlots()) as Record<string, string>,
+        ).map(([slotName, slotType]) => ({
+          slotName,
+          slotType: slotType.toUpperCase(),
+        })),
+      },
+    }),
   }),
 }));
 

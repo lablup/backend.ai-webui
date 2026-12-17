@@ -131,23 +131,6 @@ export class VFolder {
   }
 
   /**
-   * List Virtual folder hosts that requested accessKey has permission to.
-   *
-   * @param {string} groupId - project(group) id
-   */
-  async list_hosts(groupId = null): Promise<any> {
-    let reqUrl = `${this.urlPrefix}/_/hosts`;
-    let params = {};
-    if (groupId) {
-      params['group_id'] = groupId;
-    }
-    const q = new URLSearchParams(params).toString();
-    reqUrl += `?${q}`;
-    let rqst = this.client.newSignedRequest('GET', reqUrl, null);
-    return this.client._wrapWithPromise(rqst);
-  }
-
-  /**
    * List all storage hosts connected to storage-proxy server
    */
   async list_all_hosts(): Promise<any> {

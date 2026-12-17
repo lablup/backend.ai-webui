@@ -4,6 +4,7 @@
  */
 import { useSuspendedBackendaiClient } from '.';
 import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
+import type { backendaiResourceSlotTypesQuery } from '../__generated__/backendaiResourceSlotTypesQuery.graphql';
 import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
 import { useSuspenseTanQuery, useTanQuery } from './reactQueryAlias';
@@ -13,12 +14,12 @@ import {
   ImageMetaData,
   ResourceSlotDetail,
   type ResourceSlotName,
-  useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery } from 'relay-runtime';
 
 export {
   baseResourceSlotNames,
@@ -40,16 +41,58 @@ export interface QuotaScope {
   };
 }
 
+const PUBLIC_RESOURCE_SLOT_TYPES_PAGE_SIZE = 100;
+
+/**
+ * The enabled resource slot types any signed-in user can read
+ * (`publicResourceSlotTypes`). The v2 page holds at most 100 rows.
+ */
+const useResourceSlotTypesFetcher = () => {
+  const environment = useRelayEnvironment();
+  return async () => {
+    const response = await fetchQuery<backendaiResourceSlotTypesQuery>(
+      environment,
+      graphql`
+        query backendaiResourceSlotTypesQuery($limit: Int!) {
+          publicResourceSlotTypes(
+            filter: { enabled: true }
+            orderBy: [{ rank: ASC }]
+            limit: $limit
+          ) {
+            items {
+              slotName
+              slotType
+              description
+              displayName
+              displayUnit
+              displayIcon
+              numberFormatBinary
+              numberFormatRoundLength
+            }
+          }
+        }
+      `,
+      { limit: PUBLIC_RESOURCE_SLOT_TYPES_PAGE_SIZE },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    return response?.publicResourceSlotTypes.items ?? [];
+  };
+};
+
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
-  const baiClient = useSuspendedBackendaiClient();
+  const fetchSlotTypes = useResourceSlotTypesFetcher();
   const { data: resourceSlots } = useSuspenseTanQuery<{
     [key in ResourceSlotName]?: string;
   }>({
     queryKey: ['useResourceSlots', key],
-    queryFn: () => {
-      return baiClient.get_resource_slots();
-    },
+    queryFn: async () =>
+      Object.fromEntries(
+        (await fetchSlotTypes()).map((slot) => [
+          slot.slotName,
+          slot.slotType.toLowerCase(),
+        ]),
+      ),
     staleTime: 0,
   });
   return [
@@ -96,24 +139,34 @@ export const useImageMetaData = () => {
  * This is the webui-side hook that performs actual API calls. BUI components
  * read the merged results from context (populated by BAIResourceSlotsProvider).
  */
+// TODO(needs-backend): `publicResourceSlotTypes` has no resource group scope, so
+// `resourceGroupName` only keys the cache and every group shows all enabled slots.
 export const useResourceSlotsDetails = (resourceGroupName?: string) => {
   'use memo';
   const [key, checkUpdate] = useUpdatableState('first');
-  const baiRequestWithPromise = useBAISignedRequestWithPromise();
+  const fetchSlotTypes = useResourceSlotTypesFetcher();
   const { data: deviceMetaData } = useDeviceMetaData();
   const { data: resourceSlotsInRG, isLoading } = useTanQuery<{
     [key: string]: ResourceSlotDetail | undefined;
   }>({
     queryKey: ['useResourceSlots', resourceGroupName, key],
-    queryFn: () => {
-      const search = new URLSearchParams();
-      resourceGroupName && search.set('sgroup', resourceGroupName);
-      const searchParamString = search.toString();
-      return baiRequestWithPromise({
-        method: 'GET',
-        url: `/config/resource-slots/details${searchParamString ? '?' + search.toString() : ''}`,
-      });
-    },
+    queryFn: async () =>
+      Object.fromEntries(
+        (await fetchSlotTypes()).map((slot) => [
+          slot.slotName,
+          {
+            slot_name: slot.slotName,
+            description: slot.description,
+            human_readable_name: slot.displayName,
+            display_unit: slot.displayUnit,
+            number_format: {
+              binary: slot.numberFormatBinary,
+              round_length: slot.numberFormatRoundLength,
+            },
+            display_icon: slot.displayIcon,
+          },
+        ]),
+      ),
     staleTime: 3000,
   });
 

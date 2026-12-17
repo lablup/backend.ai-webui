@@ -2,8 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
+import { useVHostInfo } from '../hooks/useVHostInfo';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIFlex,
@@ -30,14 +29,6 @@ export type VolumeInfo = {
   sftp_scaling_groups: string[];
 };
 
-interface VHostInfo {
-  default: string;
-  allowed: Array<string>;
-  volume_info?: {
-    [key: string]: VolumeInfo;
-  };
-}
-
 interface Props extends Omit<BAISelectProps, 'value' | 'onChange'> {
   autoSelectType?: 'usage' | 'default';
   showUsageStatus?: boolean;
@@ -56,15 +47,7 @@ const StorageSelect: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
 
-  const baiClient = useSuspendedBackendaiClient();
-
-  const { data: vhostInfo, isLoading: isLoadingVhostInfo } =
-    useSuspenseTanQuery<VHostInfo | null>({
-      queryKey: ['vhostInfo'],
-      queryFn: () => {
-        return baiClient.vfolder.list_hosts();
-      },
-    });
+  const { vhostInfo } = useVHostInfo();
 
   // An undefined `value` (or search value) leaves that state uncontrolled.
   const [controllableState, setControllableState] = useControllableValue(
@@ -104,7 +87,6 @@ const StorageSelect: React.FC<Props> = ({
   return (
     <BAISelect
       placeholder={t('data.SelectStorageHost')}
-      loading={isLoadingVhostInfo}
       popupMatchSelectWidth={false}
       value={controllableState}
       onChange={(host) => {

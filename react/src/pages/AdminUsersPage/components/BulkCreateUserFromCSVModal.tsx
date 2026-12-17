@@ -19,7 +19,6 @@ import {
   CanonicalUserColumn,
   RawUserRow,
   TEMPLATE_CSV,
-  buildDynamicColumnAliases,
   extractRawUserRows,
   findMissingRequiredColumns,
   mapUserCSVColumns,
@@ -54,7 +53,6 @@ import {
   BAIText,
   tokenColorForTagColor,
   useBAILogger,
-  useBAISignedRequestWithPromise,
   cssLengthToPx,
   BAICheckboxInput,
   BAIFileInput,
@@ -168,7 +166,6 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const { id: currentDomainId } = useCurrentDomain();
-  const baiRequest = useBAISignedRequestWithPromise();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -189,11 +186,6 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     needPasswordChange: false,
   });
   const [onlyErrors, setOnlyErrors] = useState(false);
-  // Dynamically fetched from /export/reports/users — maps localized field names
-  // to import canonical names, enabling export CSV round-trips regardless of locale.
-  const [dynamicColumnAliases, setDynamicColumnAliases] = useState<
-    Record<string, string>
-  >({});
   // Users the server refused to create. Reported inside the generated-keypair
   // result modal when some users were created, or in a standalone modal over
   // the preview when none were.
@@ -360,31 +352,9 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     loadPolicies();
   }, []);
 
-  const loadDynamicAliases = useEffectEvent(() => {
-    baiRequest({ method: 'GET', url: '/export/reports/users' })
-      .then(
-        (res: {
-          report?: { fields?: Array<{ key: string; name: string }> };
-        }) => {
-          setDynamicColumnAliases(
-            buildDynamicColumnAliases(res?.report?.fields ?? []),
-          );
-        },
-      )
-      .catch(() => {
-        // Silently ignore — static aliases cover the common cases
-      });
-  });
-
-  useEffect(() => {
-    loadDynamicAliases();
-  }, []);
-
-  // ── Derived state (React Compiler handles memoization) ──────────────────
-
-  // Merge static + dynamic aliases; dynamic aliases from the server's localized
-  // field names override static ones so export CSV round-trips work in any locale.
-  const columnAliases = mergeColumnAliases(dynamicColumnAliases);
+  // TODO(needs-backend): the localized field names came from
+  // `GET /export/reports/users`, which the v2 manager does not have.
+  const columnAliases = mergeColumnAliases({});
 
   const idToName = _.fromPairs(projectList.map((g) => [g.id, g.name]));
   const nameToId = _.fromPairs(projectList.map((g) => [g.name, g.id]));
