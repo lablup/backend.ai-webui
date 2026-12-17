@@ -17,6 +17,7 @@ import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
 import { useCurrentDomain } from '../../../hooks';
 import { Grid } from '@lablup/ui-common/Grid';
 import {
+  BAIAlert,
   BAIModal,
   BAIModalProps,
   BAIMultiSelector,
@@ -29,7 +30,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense, useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -61,9 +62,10 @@ const SESSION_TYPES: ReadonlyArray<SessionType> = [
 
 // Mounted inside the modal body, so the profiles are read only once it opens.
 const SchedulingProfileSelect: React.FC<{
+  disabled?: boolean;
   value?: string;
   onChange?: (value: string) => void;
-}> = ({ value, onChange }) => {
+}> = ({ disabled, value, onChange }) => {
   'use memo';
   const { t } = useTranslation();
   const { adminSchedulingProfiles } =
@@ -86,6 +88,7 @@ const SchedulingProfileSelect: React.FC<{
     <BAISelect
       aria-label={t('resourceGroup.SchedulingProfile')}
       value={value}
+      disabled={disabled}
       onChange={(next) => onChange?.(next as string)}
       options={_.map(adminSchedulingProfiles.items, (profile) => ({
         label: `${profile.name} (${_.toUpper(profile.scheduler)})`,
@@ -107,7 +110,8 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
   const { id: currentDomainId } = useCurrentDomain();
   const formRef = useRef<FormInstance>(null);
   // A group created by an earlier attempt whose domain link failed.
-  const createdGroupIdRef = useRef<string | null>(null);
+  const [createdGroupId, setCreatedGroupId] = useState<string | null>(null);
+  const isLocked = !!createdGroupId;
 
   const resourceGroup = useFragment(
     graphql`
@@ -196,7 +200,8 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
           : t('resourceGroup.CreateResourceGroup')
       }
       onCancel={() => {
-        onRequestClose?.(false);
+        // A group made before the failed link is in the list already.
+        onRequestClose?.(isLocked);
       }}
       okText={resourceGroup ? t('button.Save') : t('button.Create')}
       okButtonProps={{
@@ -254,26 +259,34 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                 },
                 onCompleted: (_res, linkErrors) => {
                   if (linkErrors && linkErrors.length > 0) {
-                    message.error(t('resourceGroup.CreatedButLinkFailed'));
+                    message.error(
+                      t('resourceGroup.CreatedButLinkFailed', {
+                        create: t('button.Create'),
+                      }),
+                    );
                     _.forEach(linkErrors, (error) =>
                       message.error(error.message),
                     );
                     return;
                   }
-                  createdGroupIdRef.current = null;
+                  setCreatedGroupId(null);
                   message.success(t('resourceGroup.ResourceGroupCreated'));
                   onRequestClose?.(true);
                 },
                 onError: (err) => {
-                  message.error(t('resourceGroup.CreatedButLinkFailed'));
+                  message.error(
+                    t('resourceGroup.CreatedButLinkFailed', {
+                      create: t('button.Create'),
+                    }),
+                  );
                   message.error(getErrorMessage(err));
                 },
               });
             };
 
             // A retry after a failed link only links the group made before.
-            if (createdGroupIdRef.current) {
-              linkDomain(createdGroupIdRef.current);
+            if (createdGroupId) {
+              linkDomain(createdGroupId);
               return;
             }
 
@@ -293,8 +306,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                   _.forEach(errors, (error) => message.error(error.message));
                   return;
                 }
-                createdGroupIdRef.current =
-                  res.adminCreateResourceGroup.entityId;
+                setCreatedGroupId(res.adminCreateResourceGroup.entityId);
                 linkDomain(res.adminCreateResourceGroup.entityId);
               },
               onError: (err) => {
@@ -307,6 +319,15 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
       {...modalProps}
     >
       <Suspense fallback={<BAISkeleton rows={6} />}>
+        {isLocked ? (
+          <BAIAlert
+            type="warning"
+            showIcon
+            title={t('resourceGroup.CreatedButLinkFailed', {
+              create: t('button.Create'),
+            })}
+          />
+        ) : null}
         <Form
           ref={formRef}
           initialValues={INITIAL_FORM_VALUES}
@@ -326,14 +347,17 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
           >
             <BAITextInput
               aria-label={t('resourceGroup.Name')}
-              disabled={!!resourceGroup}
+              disabled={!!resourceGroup || isLocked}
             />
           </BAIFormItem>
           <BAIFormItem
             label={t('resourceGroup.Description')}
             name="description"
           >
-            <BAITextArea aria-label={t('resourceGroup.Description')} />
+            <BAITextArea
+              aria-label={t('resourceGroup.Description')}
+              disabled={isLocked}
+            />
           </BAIFormItem>
           <BAIFormItem
             label={t('resourceGroup.AllowedSessionTypes')}
@@ -358,7 +382,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                     : Promise.resolve(),
               },
             ]}
-            help={
+            extra={
               hasSystemType
                 ? t('resourceGroup.SystemSessionTypeNotice')
                 : undefined
@@ -366,6 +390,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
           >
             <BAIMultiSelector
               aria-label={t('resourceGroup.AllowedSessionTypes')}
+              disabled={isLocked}
               options={_.map(SESSION_TYPES, (value) => ({
                 label: getSessionTypeLabel(t, value),
                 value,
@@ -378,7 +403,10 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
               label={t('resourceGroup.Active')}
               name="active"
             >
-              <BAISwitch aria-label={t('resourceGroup.Active')} />
+              <BAISwitch
+                aria-label={t('resourceGroup.Active')}
+                disabled={isLocked}
+              />
             </BAIFormItem>
             <BAIFormItem
               layout="horizontal"
@@ -386,7 +414,10 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
               name="public"
               tooltip={t('resourceGroup.PublicDesc')}
             >
-              <BAISwitch aria-label={t('resourceGroup.Public')} />
+              <BAISwitch
+                aria-label={t('resourceGroup.Public')}
+                disabled={isLocked}
+              />
             </BAIFormItem>
           </Grid>
           <BAIFormItem
@@ -394,7 +425,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
             name="schedulingProfileId"
             tooltip={t('resourceGroup.SchedulingProfileDesc')}
           >
-            <SchedulingProfileSelect />
+            <SchedulingProfileSelect disabled={isLocked} />
           </BAIFormItem>
         </Form>
       </Suspense>

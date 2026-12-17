@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "Erlaubte Sitzungstypen",
     "AppProxyAddress": "App-Proxy-Serveradresse",
     "CreateResourceGroup": "Ressourcengruppe erstellen",
-    "CreatedButLinkFailed": "Die Ressourcengruppe wurde erstellt, aber die Verknüpfung mit der Domain ist fehlgeschlagen. Erneut speichern, um die Verknüpfung zu wiederholen.",
+    "CreatedButLinkFailed": "Die Ressourcengruppe wurde erstellt, aber die Verknüpfung mit der Domain ist fehlgeschlagen. Die Felder sind gesperrt. Klicken Sie erneut auf „{{create}}“, um nur die Verknüpfung zu wiederholen.",
     "Deactivate": "Deaktivieren",
     "DeactivateResourceGroup": "Deaktivierung der Ressourcengruppe",
     "Default": "Standard",

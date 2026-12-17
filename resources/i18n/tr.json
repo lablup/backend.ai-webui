@@ -3071,7 +3071,7 @@
     "AllowedSessionTypes": "İzin verilen oturum türleri",
     "AppProxyAddress": "App Proxy Sunucu Adresi",
     "CreateResourceGroup": "Kaynak Grubu Oluştur",
-    "CreatedButLinkFailed": "Kaynak grubu oluşturuldu, ancak alan adına bağlanamadı. Bağlantıyı yeniden denemek için tekrar kaydedin.",
+    "CreatedButLinkFailed": "Kaynak grubu oluşturuldu, ancak alan adına bağlanamadı. Alanlar kilitli. Yalnızca bağlantıyı yeniden denemek için “{{create}}” düğmesine tekrar tıklayın.",
     "Deactivate": "Devre dışı bırakmak",
     "DeactivateResourceGroup": "Kaynak grubunu devre dışı bırak",
     "Default": "Varsayılan",

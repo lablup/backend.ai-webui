@@ -569,10 +569,12 @@ const ResourceGroupList: React.FC = () => {
           setDeletingResourceGroup(undefined);
         }}
       />
-      <ResourceGroupSettingModal
-        open={openCreateModal}
-        onRequestClose={closeCreateSettingModal}
-      />
+      <BAIUnmountAfterClose>
+        <ResourceGroupSettingModal
+          open={openCreateModal}
+          onRequestClose={closeCreateSettingModal}
+        />
+      </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
         <ResourceGroupDetailDrawer
           open={isDrawerOpen}

@@ -3071,7 +3071,7 @@
     "AllowedSessionTypes": "Sallitut istuntotyypit",
     "AppProxyAddress": "App Proxy-palvelimen osoite",
     "CreateResourceGroup": "Luo resurssiryhmä",
-    "CreatedButLinkFailed": "Resurssiryhmä luotiin, mutta sen liittäminen toimialueeseen epäonnistui. Tallenna uudelleen yrittääksesi liittämistä uudelleen.",
+    "CreatedButLinkFailed": "Resurssiryhmä luotiin, mutta sen liittäminen toimialueeseen epäonnistui. Kentät on lukittu. Valitse ”{{create}}” uudelleen yrittääksesi vain liittämistä.",
     "Deactivate": "Deaktivoida",
     "DeactivateResourceGroup": "Deaktivoi resurssiryhmä",
     "Default": "Oletus",

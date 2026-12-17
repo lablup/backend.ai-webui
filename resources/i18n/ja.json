@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "許可されたセッションタイプ",
     "AppProxyAddress": "App Proxy サーバアドレス",
     "CreateResourceGroup": "リソースグループの作成",
-    "CreatedButLinkFailed": "リソースグループは作成されましたが、ドメインへの接続に失敗しました。もう一度保存すると接続のみ再試行します。",
+    "CreatedButLinkFailed": "リソースグループは作成されましたが、ドメインへの接続に失敗しました。入力欄は固定されています。「{{create}}」をもう一度押すと接続のみ再試行します。",
     "Deactivate": "無効にします",
     "DeactivateResourceGroup": "リソースグループを無効にします",
     "Default": "デフォルト",

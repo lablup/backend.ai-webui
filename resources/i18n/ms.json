@@ -3071,7 +3071,7 @@
     "AllowedSessionTypes": "Jenis sesi yang dibenarkan",
     "AppProxyAddress": "Alamat Pelayan App Proxy",
     "CreateResourceGroup": "Buat Kumpulan Sumber",
-    "CreatedButLinkFailed": "Kumpulan sumber telah dicipta, tetapi pemautan ke domain gagal. Simpan semula untuk mencuba pautan sekali lagi.",
+    "CreatedButLinkFailed": "Kumpulan sumber telah dicipta, tetapi pemautan ke domain gagal. Medan dikunci. Klik “{{create}}” sekali lagi untuk mencuba pautan sahaja.",
     "Deactivate": "Menyahaktifkan",
     "DeactivateResourceGroup": "Kumpulan sumber menyahaktifkan",
     "Default": "Lalai",

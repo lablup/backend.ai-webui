@@ -3074,7 +3074,7 @@
     "AllowedSessionTypes": "Jenis sesi yang diizinkan",
     "AppProxyAddress": "Alamat Server App Proxy",
     "CreateResourceGroup": "Buat Grup Sumber Daya",
-    "CreatedButLinkFailed": "Grup sumber daya sudah dibuat, tetapi penautan ke domain gagal. Simpan lagi untuk mengulang penautan.",
+    "CreatedButLinkFailed": "Grup sumber daya sudah dibuat, tetapi penautan ke domain gagal. Kolom dikunci. Klik “{{create}}” lagi untuk mengulang penautan saja.",
     "Deactivate": "Menonaktifkan",
     "DeactivateResourceGroup": "Nonaktifkan Grup Sumber Daya",
     "Default": "Bawaan",

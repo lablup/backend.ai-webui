@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "허용된 세션 타입",
     "AppProxyAddress": "App Proxy 서버 주소",
     "CreateResourceGroup": "자원 그룹 추가",
-    "CreatedButLinkFailed": "자원 그룹은 만들었으나 도메인 연결에 실패했습니다. 다시 저장하면 연결만 다시 시도합니다.",
+    "CreatedButLinkFailed": "자원 그룹은 만들었으나 도메인 연결에 실패했습니다. 입력 칸은 잠겨 있습니다. “{{create}}” 를 다시 누르면 연결만 다시 시도합니다.",
     "Deactivate": "비활성화",
     "DeactivateResourceGroup": "자원 그룹 비활성화",
     "Default": "기본",

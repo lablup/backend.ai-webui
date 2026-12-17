@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "Types de session autorisés",
     "AppProxyAddress": "Adresse du serveur App Proxy",
     "CreateResourceGroup": "Créer un groupe de ressources",
-    "CreatedButLinkFailed": "Le groupe de ressources a été créé, mais son lien avec le domaine a échoué. Enregistrez à nouveau pour réessayer le lien.",
+    "CreatedButLinkFailed": "Le groupe de ressources a été créé, mais son lien avec le domaine a échoué. Les champs sont verrouillés. Cliquez de nouveau sur « {{create}} » pour réessayer uniquement le lien.",
     "Deactivate": "Désactiver",
     "DeactivateResourceGroup": "Désactiver le groupe de ressources",
     "Default": "Par défaut",

@@ -53,7 +53,6 @@ const SCHEDULING_KEYS = [
   'agentSelectionPolicy',
   'handlerOptions',
 ] as const;
-const SESSION_KEYS = ['clusterMode', 'sessionExecutionSpec'] as const;
 
 export type ResourceGroupDefaultSessionOptionsSection =
   'sessionExecutionSpec' | 'schedulerOptions';
@@ -245,17 +244,25 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
     formRef.current
       ?.validateFields()
       .then(async (values) => {
-        const hasChanged = (keys: ReadonlyArray<keyof FormValues>) =>
+        const merged = { ...initialValues, ...values };
+        const isSchedulingChanged = !_.isEqual(
+          _.pick(merged, SCHEDULING_KEYS),
+          _.pick(initialValues, SCHEDULING_KEYS),
+        );
+        // Compare the kernel as it would be sent, so a field that is not
+        // rendered (the batch box of a non-batch profile) is no change.
+        const isSessionChanged =
+          merged.clusterMode !== initialValues.clusterMode ||
           !_.isEqual(
-            _.pick({ ...initialValues, ...values }, keys),
-            _.pick(initialValues, keys),
+            toKernelExecutionSpecInput(merged.sessionExecutionSpec),
+            toKernelExecutionSpecInput(initialValues.sessionExecutionSpec),
           );
         setIsSaving(true);
         let isSchedulingSaved = false;
         try {
           // Two profiles, two mutations: scheduling first, so a failure there
           // leaves the session profile untouched.
-          if (schedulingProfile && hasChanged(SCHEDULING_KEYS)) {
+          if (schedulingProfile && isSchedulingChanged) {
             await new Promise<void>((resolve, reject) => {
               commitScheduling({
                 variables: {
@@ -274,9 +281,8 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
               });
             });
           }
-          isSchedulingSaved =
-            !!schedulingProfile && hasChanged(SCHEDULING_KEYS);
-          if (sessionProfile && hasChanged(SESSION_KEYS)) {
+          isSchedulingSaved = !!schedulingProfile && isSchedulingChanged;
+          if (sessionProfile && isSessionChanged) {
             await new Promise<void>((resolve, reject) => {
               commitSession({
                 variables: {

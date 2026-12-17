@@ -10,7 +10,8 @@ import ResourceGroupSettingModal from './ResourceGroupSettingModal';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense } from 'react';
+import { BAIUnmountAfterClose } from 'backend.ai-ui';
+import { Suspense, useState } from 'react';
 import {
   graphql,
   RelayEnvironmentProvider,
@@ -92,7 +93,29 @@ const EditModalHost = () => {
   );
 };
 
-const renderModal = (mode: 'edit' | 'create', failingOperation?: string) => {
+// Mounts the create modal the way the list does.
+const CreateHost = () => {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        reopen
+      </button>
+      <BAIUnmountAfterClose>
+        <ResourceGroupSettingModal
+          open={open}
+          onRequestClose={() => setOpen(false)}
+        />
+      </BAIUnmountAfterClose>
+    </>
+  );
+};
+
+const renderModal = (
+  mode: 'edit' | 'create' | 'createWithReopen',
+  failingOperation?: string,
+) => {
+  let failures = 0;
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<{
     name: string;
@@ -106,7 +129,10 @@ const renderModal = (mode: 'edit' | 'create', failingOperation?: string) => {
       variables: operation.request.variables,
     });
     environment.mock.queueOperationResolver((next) => resolve(next));
-    if (operation.request.node.params.name === failingOperation) {
+    if (
+      operation.request.node.params.name === failingOperation &&
+      failures++ === 0
+    ) {
       return new Error('link failed');
     }
     return MockPayloadGenerator.generate(operation, {
@@ -121,6 +147,8 @@ const renderModal = (mode: 'edit' | 'create', failingOperation?: string) => {
         <Suspense fallback={null}>
           {mode === 'edit' ? (
             <EditModalHost />
+          ) : mode === 'createWithReopen' ? (
+            <CreateHost />
           ) : (
             <ResourceGroupSettingModal open onRequestClose={vi.fn()} />
           )}
@@ -228,5 +256,66 @@ describe('ResourceGroupSettingModal', () => {
       expect(count('ResourceGroupSettingModalLinkDomainMutation')).toBe(2),
     );
     expect(count('ResourceGroupSettingModalCreateMutation')).toBe(1);
+  });
+
+  it('locks the fields after a failed link and links the earlier group only', async () => {
+    const user = userEvent.setup();
+    renderModal('create', 'ResourceGroupSettingModalLinkDomainMutation');
+    await user.type(
+      await screen.findByLabelText('resourceGroup.Name'),
+      'rg-new',
+    );
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('resourceGroup.Name')).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      ),
+    );
+    expect(screen.getByLabelText('resourceGroup.Description')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('creates a new group after a failed link, a close and a reopen', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderModal(
+      'createWithReopen',
+      'ResourceGroupSettingModalLinkDomainMutation',
+    );
+    const count = (name: string) =>
+      seenOperations.filter((operation) => operation.name === name).length;
+
+    await user.type(
+      await screen.findByLabelText('resourceGroup.Name'),
+      'rg-first',
+    );
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+    await waitFor(() =>
+      expect(count('ResourceGroupSettingModalLinkDomainMutation')).toBe(1),
+    );
+
+    await user.click(screen.getByRole('button', { name: /button.Cancel/ }));
+    await waitFor(() =>
+      expect(
+        screen.queryByLabelText('resourceGroup.Name'),
+      ).not.toBeInTheDocument(),
+    );
+    await user.click(screen.getByText('reopen'));
+    await user.type(
+      await screen.findByLabelText('resourceGroup.Name'),
+      'rg-second',
+    );
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+
+    await waitFor(() =>
+      expect(count('ResourceGroupSettingModalCreateMutation')).toBe(2),
+    );
+    const creates = seenOperations.filter(
+      (operation) =>
+        operation.name === 'ResourceGroupSettingModalCreateMutation',
+    );
+    expect(creates[1].variables.input.name).toBe('rg-second');
   });
 });

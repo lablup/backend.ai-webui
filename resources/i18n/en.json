@@ -3058,7 +3058,7 @@
     "AllowedSessionTypes": "Allowed session types",
     "AppProxyAddress": "App Proxy Server Address",
     "CreateResourceGroup": "Create Resource Group",
-    "CreatedButLinkFailed": "The resource group was created, but linking it to the domain failed. Save again to retry the link.",
+    "CreatedButLinkFailed": "The resource group was created, but linking it to the domain failed. The fields are locked. Click “{{create}}” again to retry only the link.",
     "Deactivate": "Deactivate",
     "DeactivateResourceGroup": "Deactivate resource group",
     "Default": "Default",

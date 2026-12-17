@@ -3071,7 +3071,7 @@
     "AllowedSessionTypes": "Tipi di sessione consentiti",
     "AppProxyAddress": "Indirizzo del server App Proxy",
     "CreateResourceGroup": "Crea gruppo di risorse",
-    "CreatedButLinkFailed": "Il gruppo di risorse è stato creato, ma il collegamento al dominio non è riuscito. Salva di nuovo per riprovare il collegamento.",
+    "CreatedButLinkFailed": "Il gruppo di risorse è stato creato, ma il collegamento al dominio non è riuscito. I campi sono bloccati. Fai di nuovo clic su «{{create}}» per riprovare solo il collegamento.",
     "Deactivate": "Disattivare",
     "DeactivateResourceGroup": "Disattiva il gruppo di risorse",
     "Default": "Predefinito",

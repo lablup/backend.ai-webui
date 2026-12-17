@@ -3075,7 +3075,7 @@
     "AllowedSessionTypes": "允许的会话类型",
     "AppProxyAddress": "App Proxy 伺服器位址",
     "CreateResourceGroup": "創建資源組",
-    "CreatedButLinkFailed": "資源組已建立，但關聯到網域失敗。再次儲存將重試關聯。",
+    "CreatedButLinkFailed": "資源組已建立，但關聯到網域失敗。欄位已鎖定。再次點擊「{{create}}」將僅重試關聯。",
     "Deactivate": "停用",
     "DeactivateResourceGroup": "停用資源組",
     "Default": "預設",

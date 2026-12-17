@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "允许的会话类型",
     "AppProxyAddress": "App Proxy 服务器地址",
     "CreateResourceGroup": "创建资源组",
-    "CreatedButLinkFailed": "资源组已创建，但关联到域失败。再次保存将重试关联。",
+    "CreatedButLinkFailed": "资源组已创建，但关联到域失败。输入项已锁定。再次点击“{{create}}”将仅重试关联。",
     "Deactivate": "停用",
     "DeactivateResourceGroup": "停用资源组",
     "Default": "默认",

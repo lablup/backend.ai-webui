@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "Dozwolone typy sesji",
     "AppProxyAddress": "Adres serwera App Proxy",
     "CreateResourceGroup": "Utwórz grupę zasobów",
-    "CreatedButLinkFailed": "Grupa zasobów została utworzona, ale powiązanie z domeną nie powiodło się. Zapisz ponownie, aby ponowić powiązanie.",
+    "CreatedButLinkFailed": "Grupa zasobów została utworzona, ale powiązanie z domeną nie powiodło się. Pola są zablokowane. Kliknij ponownie „{{create}}”, aby ponowić tylko powiązanie.",
     "Deactivate": "Dezaktywować",
     "DeactivateResourceGroup": "Dezaktywna grupa zasobów",
     "Default": "Domyślny",

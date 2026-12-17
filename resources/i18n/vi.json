@@ -3073,7 +3073,7 @@
     "AllowedSessionTypes": "Các loại phiên được phép",
     "AppProxyAddress": "Địa chỉ máy chủ App Proxy",
     "CreateResourceGroup": "Tạo nhóm tài nguyên",
-    "CreatedButLinkFailed": "Nhóm tài nguyên đã được tạo nhưng liên kết với miền thất bại. Lưu lại để thử liên kết lần nữa.",
+    "CreatedButLinkFailed": "Nhóm tài nguyên đã được tạo nhưng liên kết với miền thất bại. Các trường đã bị khóa. Nhấn “{{create}}” lần nữa để chỉ thử lại liên kết.",
     "Deactivate": "Vô hiệu hóa",
     "DeactivateResourceGroup": "Vô hiệu hóa nhóm tài nguyên",
     "Default": "Mặc định",
