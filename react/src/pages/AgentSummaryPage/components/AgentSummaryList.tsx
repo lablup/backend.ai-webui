@@ -2,39 +2,31 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
+import type {
+  AgentOrderBy,
   AgentSummaryListQuery,
-  AgentSummaryListQuery$data,
-  AgentSummaryListQuery$variables,
+  ScopedAgentFilter,
 } from '../../../__generated__/AgentSummaryListQuery.graphql';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
-import {
-  convertToBinaryUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
-import {
-  ResourceSlotName,
-  useResourceSlotsDetails,
-} from '../../../hooks/backendai';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useResourceSlotsDetails } from '../../../hooks/backendai';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { useResourceGroupsForCurrentProject } from '../../../hooks/useCurrentProject';
+import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
+  BAIGraphQLPropertyFilter,
   BAIProgressWithLabel,
-  BAIPropertyFilter,
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAITable,
-  INITIAL_FETCH_KEY,
   ResourceTypeIcon,
-  filterOutNullAndUndefined,
-  mergeFilterValues,
-  useFetchKey,
+  combineFilters,
+  convertToBinaryUnit,
+  toFixedFloorWithoutTrailingZeros,
   useToggle,
   type BAIColumnType,
   type BAIColumnsType,
@@ -43,13 +35,13 @@ import {
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleMinus, RotateCw } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
-import React, { useDeferredValue, useMemo } from 'react';
+import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 type AgentSummary = NonNullable<
-  NonNullable<AgentSummaryListQuery$data['agent_summary_list']>['items'][number]
->;
+  AgentSummaryListQuery['response']['scopedAgents']
+>['items'][number];
 
 interface AgentSummaryListProps {
   containerStyle?: React.CSSProperties;
@@ -70,100 +62,89 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
     useToggle();
 
   const {
-    baiPaginationOption,
+    variables,
+    order,
+    setOrder,
+    filter,
+    setFilter,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
+    fetchKey,
+    updateFetchKey,
+    queryOptions,
+  } = useBAIOffsetPageStateOnSearchParam<ScopedAgentFilter, AgentOrderBy>({
     current: 1,
     pageSize: 20,
+    order: 'name',
+    orderFields: ['name'],
   });
 
-  const [queryParams, setQuery] = useQueryStates(
-    {
-      order: parseAsString,
-      filter: parseAsString,
-      status: parseAsString.withDefault('ALIVE'),
-    },
+  const [{ status }, setQuery] = useQueryStates(
+    { status: parseAsString.withDefault('ALIVE') },
     { history: 'replace' },
   );
+  // The agents of the current project; without one, those of the domain.
+  const { project, domain } = useCurrentScope();
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const { sftpResourceGroups } = useResourceGroupsForCurrentProject();
-
-  const sftpExclusionFilter =
-    sftpResourceGroups && sftpResourceGroups.length > 0
-      ? `!(scaling_group in [${sftpResourceGroups.map((group) => `"${group}"`).join(', ')}])`
-      : undefined;
-
-  const queryVariables: AgentSummaryListQuery$variables = useMemo(
-    () => ({
-      limit: baiPaginationOption.limit,
-      offset: baiPaginationOption.offset,
-      filter: mergeFilterValues([queryParams.filter, sftpExclusionFilter]),
-      order: queryParams.order,
-      status: queryParams.status,
-    }),
-    [
-      baiPaginationOption.limit,
-      baiPaginationOption.offset,
-      queryParams.filter,
-      queryParams.order,
-      queryParams.status,
-      sftpExclusionFilter,
-    ],
-  );
+  const queryVariables = {
+    ...variables,
+    scope: project ?? domain,
+    filter: combineFilters<ScopedAgentFilter>([
+      filter,
+      { status: { equals: status === 'ALIVE' ? 'ALIVE' : 'TERMINATED' } },
+    ]),
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.AgentSummaryList',
   );
 
-  // TODO(needs-backend): #11077 agentsV2 is superadmin-only, and this page serves every role.
-  const { agent_summary_list } = useLazyLoadQuery<AgentSummaryListQuery>(
+  const { scopedAgents } = useLazyLoadQuery<AgentSummaryListQuery>(
     graphql`
       query AgentSummaryListQuery(
+        $scope: AgentScope!
         $limit: Int!
         $offset: Int!
-        $filter: String
-        $status: String
-        $order: String
+        $filter: ScopedAgentFilter
+        $orderBy: [AgentOrderBy!]
       ) {
-        agent_summary_list(
+        scopedAgents(
+          scope: $scope
           limit: $limit
           offset: $offset
           filter: $filter
-          status: $status
-          order: $order
+          orderBy: $orderBy
         ) {
           items {
             id
+            name
             status
             architecture
-            available_slots
-            occupied_slots
-            scaling_group
             schedulable
+            resourceGroupId
+            resourceGroup {
+              name
+            }
+            resources {
+              slotName
+              capacity
+              used
+            }
           }
-          total_count
+          totalCount
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+    queryOptions,
   );
 
   const columns: BAIColumnsType<AgentSummary> = [
     {
       title: <>ID</>,
-      key: 'id',
-      dataIndex: 'id',
+      key: 'name',
+      dataIndex: 'name',
       fixed: 'left',
       render: (value) => {
         return (
@@ -182,156 +163,68 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
     {
       title: t('agent.Allocation'),
       key: 'allocation',
-      render: (_value, record) => {
-        const parsedOccupiedSlots: {
-          [key in ResourceSlotName]: string | undefined;
-        } = JSON.parse(record?.occupied_slots || '{}');
-        const parsedAvailableSlots: {
-          [key in ResourceSlotName]: string | undefined;
-        } = JSON.parse(record?.available_slots || '{}');
-        return (
-          <BAIFlex direction="column" gap="xxs">
-            {_.map(
-              parsedAvailableSlots,
-              (_value: string | number, key: ResourceSlotName) => {
-                if (key === 'cpu') {
-                  const cpuPercent = _.toFinite(
-                    (_.toNumber(parsedOccupiedSlots.cpu) /
-                      _.toNumber(parsedAvailableSlots.cpu)) *
-                      100,
-                  );
-                  return (
-                    <BAIFlex
-                      key={key}
-                      justify="between"
-                      style={{ minWidth: 220 }}
-                    >
-                      <BAIFlex gap="xxs">
-                        <ResourceTypeIcon key={key} type={key} />
-                        <Text>
-                          {toFixedFloorWithoutTrailingZeros(
-                            parsedOccupiedSlots.cpu || 0,
-                            0,
-                          )}
-                          /
-                          {toFixedFloorWithoutTrailingZeros(
-                            parsedAvailableSlots.cpu || 0,
-                            0,
-                          )}
-                        </Text>
-                        <Text color="secondary" size="2xs">
-                          {mergedResourceSlots?.cpu?.display_unit}
-                        </Text>
-                      </BAIFlex>
-                      <BAIProgressWithLabel
-                        percent={cpuPercent}
-                        strokeColor={
-                          cpuPercent > 80
-                            ? token('--color-error')
-                            : token('--color-success')
-                        }
-                        width={120}
-                        valueLabel={
-                          toFixedFloorWithoutTrailingZeros(cpuPercent, 1) + ' %'
-                        }
-                      />
-                    </BAIFlex>
-                  );
-                } else if (key === 'mem') {
-                  const memPercent = _.toFinite(
-                    (_.toNumber(parsedOccupiedSlots.mem) /
-                      _.toNumber(parsedAvailableSlots.mem)) *
-                      100,
-                  );
-                  return (
-                    <BAIFlex
-                      key={'mem'}
-                      justify="between"
-                      style={{ minWidth: 220 }}
-                    >
-                      <BAIFlex gap="xxs">
-                        <ResourceTypeIcon type={'mem'} />
-                        <Text>
-                          {convertToBinaryUnit(parsedOccupiedSlots.mem, 'g', 0)
-                            ?.numberFixed ?? 0}
-                          /
-                          {convertToBinaryUnit(parsedAvailableSlots.mem, 'g', 0)
-                            ?.numberFixed ?? 0}
-                        </Text>
-                        <Text color="secondary" size="2xs">
-                          GiB
-                        </Text>
-                      </BAIFlex>
-                      <BAIProgressWithLabel
-                        percent={memPercent}
-                        strokeColor={
-                          memPercent > 80
-                            ? token('--color-error')
-                            : token('--color-success')
-                        }
-                        width={120}
-                        valueLabel={
-                          toFixedFloorWithoutTrailingZeros(memPercent, 1) + ' %'
-                        }
-                      />
-                    </BAIFlex>
-                  );
-                } else if (parsedAvailableSlots[key]) {
-                  const percent = _.toFinite(
-                    (_.toNumber(parsedOccupiedSlots[key]) /
-                      _.toNumber(parsedAvailableSlots[key])) *
-                      100,
-                  );
-                  return (
-                    <BAIFlex
-                      key={key}
-                      justify="between"
-                      style={{ minWidth: 220 }}
-                      gap="xxs"
-                    >
-                      <BAIFlex gap="xxs">
-                        <ResourceTypeIcon key={key} type={key} />
-                        <Text>
-                          {toFixedFloorWithoutTrailingZeros(
-                            parsedOccupiedSlots[key] || 0,
-                            2,
-                          )}
-                          /
-                          {toFixedFloorWithoutTrailingZeros(
-                            parsedAvailableSlots[key],
-                            2,
-                          )}
-                        </Text>
-                        <Text color="secondary" size="2xs">
-                          {mergedResourceSlots?.[key]?.display_unit}
-                        </Text>
-                      </BAIFlex>
-                      <BAIProgressWithLabel
-                        percent={percent}
-                        strokeColor={
-                          percent > 80
-                            ? token('--color-error')
-                            : token('--color-success')
-                        }
-                        width={120}
-                        valueLabel={
-                          toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'
-                        }
-                      />
-                    </BAIFlex>
-                  );
-                }
-              },
-            )}
-          </BAIFlex>
-        );
-      },
+      render: (_value, record) => (
+        <BAIFlex direction="column" gap="xxs">
+          {_.map(record.resources, (resource) => {
+            const key = resource.slotName;
+            const capacity = _.toNumber(resource.capacity);
+            if (!capacity) return null;
+            const percent = _.toFinite(
+              (_.toNumber(resource.used) / capacity) * 100,
+            );
+            const isMem = key === 'mem';
+            const digits = key === 'cpu' ? 0 : 2;
+            return (
+              <BAIFlex
+                key={key}
+                justify="between"
+                style={{ minWidth: 220 }}
+                gap="xxs"
+              >
+                <BAIFlex gap="xxs">
+                  <ResourceTypeIcon type={key} />
+                  <Text>
+                    {isMem
+                      ? (convertToBinaryUnit(resource.used, 'g', 0)
+                          ?.numberFixed ?? 0)
+                      : toFixedFloorWithoutTrailingZeros(resource.used, digits)}
+                    /
+                    {isMem
+                      ? (convertToBinaryUnit(resource.capacity, 'g', 0)
+                          ?.numberFixed ?? 0)
+                      : toFixedFloorWithoutTrailingZeros(
+                          resource.capacity,
+                          digits,
+                        )}
+                  </Text>
+                  <Text color="secondary" size="2xs">
+                    {isMem ? 'GiB' : mergedResourceSlots?.[key]?.display_unit}
+                  </Text>
+                </BAIFlex>
+                <BAIProgressWithLabel
+                  percent={percent}
+                  strokeColor={
+                    percent > 80
+                      ? token('--color-error')
+                      : token('--color-success')
+                  }
+                  width={120}
+                  valueLabel={
+                    toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'
+                  }
+                />
+              </BAIFlex>
+            );
+          })}
+        </BAIFlex>
+      ),
     },
     {
       title: t('general.ResourceGroup'),
-      key: 'scaling_group',
-      dataIndex: 'scaling_group',
-      sorter: true,
+      key: 'resourceGroup',
+      render: (_value, record) => (
+        <Text>{record.resourceGroup?.name ?? record.resourceGroupId}</Text>
+      ),
     },
     {
       title: t('agent.Schedulable'),
@@ -360,7 +253,6 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
           </BAIFlex>
         );
       },
-      sorter: true,
     },
   ];
   const [hiddenColumnKeys, setHiddenColumnKeys] =
@@ -377,9 +269,10 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
           wrap="wrap"
         >
           <BAISegmentedControl
-            value={queryParams.status}
+            value={status}
             onChange={(value) => {
               setQuery({ status: value });
+              setTablePaginationOption({ current: 1 });
             }}
           >
             <BAISegmentedControlItem
@@ -392,10 +285,10 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
             />
           </BAISegmentedControl>
 
-          <BAIPropertyFilter
+          <BAIGraphQLPropertyFilter<ScopedAgentFilter>
             filterProperties={[
               {
-                key: 'id',
+                key: 'name',
                 propertyLabel: 'ID',
                 type: 'string',
               },
@@ -415,10 +308,9 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
                 ],
               },
             ]}
-            value={queryParams.filter ?? undefined}
+            value={filter}
             onChange={(value) => {
-              setQuery({ filter: value ?? null });
-              setTablePaginationOption({ current: 1 });
+              setFilter(value);
             }}
           />
         </BAIFlex>
@@ -426,7 +318,7 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
           <IconButton
             label={t('button.Refresh')}
             tooltip={t('button.Refresh')}
-            isLoading={deferredFetchKey !== fetchKey}
+            isLoading={queryOptions.fetchKey !== fetchKey}
             onClick={() => updateFetchKey()}
             icon={<RotateCw size="1em" />}
           />
@@ -436,7 +328,7 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
         scroll={{ x: 'max-content' }}
         bordered
         rowKey={'id'}
-        dataSource={filterOutNullAndUndefined(agent_summary_list?.items)}
+        dataSource={scopedAgents.items}
         columns={
           _.filter(
             columns,
@@ -446,22 +338,25 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
-          total: agent_summary_list?.total_count ?? 0,
+          total: scopedAgents.totalCount,
           onChange(current, pageSize) {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
             }
           },
         }}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQuery({ order: order ?? null });
+        order={order}
+        onChangeOrder={(nextOrder) => {
+          setOrder(nextOrder);
         }}
         tableSettings={{
           columnOverrides: columnOverrides,
           onColumnOverridesChange: setColumnOverrides,
         }}
-        loading={deferredQueryVariables !== queryVariables}
+        loading={
+          deferredQueryVariables !== queryVariables ||
+          queryOptions.fetchKey !== fetchKey
+        }
         {...tableProps}
       />
       <TableColumnsSettingModal

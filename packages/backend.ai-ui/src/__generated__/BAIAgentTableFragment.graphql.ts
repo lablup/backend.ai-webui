@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ef14b39c60bc21759a2fab4b4a4dcd53>>
+ * @generated SignedSource<<2cb15069b769d1034031af4e6dcb6b4e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,32 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type AgentStatus = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIAgentTableFragment$data = ReadonlyArray<{
   readonly addr: string | null | undefined;
-  readonly architecture: string | null | undefined;
-  readonly available_slots: string | null | undefined;
-  readonly compute_plugins: string | null | undefined;
-  readonly first_contact: string | null | undefined;
+  readonly architecture: string;
+  readonly computePlugins: ReadonlyArray<{
+    readonly pluginName: string;
+    readonly value: string;
+  }>;
+  readonly entityId: string;
+  readonly firstContactAt: string | null | undefined;
   readonly id: string;
-  readonly live_stat: string | null | undefined;
-  readonly lost_at: string | null | undefined;
-  readonly occupied_slots: string | null | undefined;
+  readonly name: string;
   readonly region: string | null | undefined;
-  readonly row_id: string | null | undefined;
-  readonly scaling_group: string | null | undefined;
-  readonly schedulable: boolean | null | undefined;
-  readonly status: string | null | undefined;
-  readonly version: string | null | undefined;
+  readonly resourceGroup: {
+    readonly name: string;
+  } | null | undefined;
+  readonly resourceGroupId: string;
+  readonly resources: ReadonlyArray<{
+    readonly capacity: string;
+    readonly slotName: string;
+    readonly used: string;
+  }>;
+  readonly schedulable: boolean;
+  readonly status: AgentStatus;
+  readonly version: string;
   readonly " $fragmentType": "BAIAgentTableFragment";
 }>;
 export type BAIAgentTableFragment$key = ReadonlyArray<{
@@ -33,7 +42,15 @@ export type BAIAgentTableFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"BAIAgentTableFragment">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -52,9 +69,10 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "row_id",
+      "name": "entityId",
       "storageKey": null
     },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -80,28 +98,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "first_contact",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "occupied_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "available_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "live_stat",
+      "name": "firstContactAt",
       "storageKey": null
     },
     {
@@ -109,20 +106,6 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "status",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "scaling_group",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "compute_plugins",
       "storageKey": null
     },
     {
@@ -143,14 +126,84 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "lost_at",
+      "name": "resourceGroupId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "AgentComputePlugin",
+      "kind": "LinkedField",
+      "name": "computePlugins",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "pluginName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "value",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "AgentResource",
+      "kind": "LinkedField",
+      "name": "resources",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "slotName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "capacity",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "used",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "73cb32c95a2360f7165430aa991c1b7d";
+(node as any).hash = "4dc832f96ff5e297f42c397202784f4e";
 
 export default node;

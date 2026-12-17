@@ -4,15 +4,17 @@
  */
 import type {
   AgentSessionsQuery as AgentSessionsQueryType,
-  SessionV2OrderBy,
-  SessionV2Status,
+  SessionFilter,
+  SessionOrderBy,
 } from '../../__generated__/AgentSessionsQuery.graphql';
-import { convertToOrderBy } from '../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../helper';
 import {
   DEFAULT_SESSION_GRID_VIEW,
   type SessionGridViewParams,
 } from '../../helper/sessionResourceGridData';
-import { SESSION_V2_STATUS_BUCKETS } from '../../helper/sessionStatusBuckets';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
 import SessionDetailDrawer from '../SessionDetailDrawer';
@@ -25,7 +27,6 @@ import {
   BAISessionNodesV2,
   BAIUnmountAfterClose,
   availableSessionV2SorterValues,
-  filterOutNullAndUndefined,
   mergeFilterValues,
   useFetchKey,
   BAISegmentedControl,
@@ -42,37 +43,36 @@ import {
   UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
 
-// TODO(FR-3251): `AgentDetailDrawer` still runs on the legacy `AgentNode`
-// query because AgentV2 has no `live_stat` / `gpu_alloc_map` equivalents
-// yet. Once those land and the drawer migrates to `agentsV2`, drop this
-// standalone lookup query and read `AgentV2.sessions` as a fragment spread
-// on the drawer's agent node instead.
+const FINISHED_STATES = ['TERMINATED', 'CANCELLED'] as const;
+
+/** The session filter of the running and finished tabs. */
+export const agentSessionFilter = (
+  category: 'running' | 'finished',
+): SessionFilter =>
+  category === 'finished'
+    ? { state: { in: [...FINISHED_STATES] } }
+    : { state: { notIn: [...FINISHED_STATES] } };
+
 export const AgentSessionsQuery = graphql`
   query AgentSessionsQuery(
-    $agentFilter: AgentFilter
-    $sessionFilter: SessionV2Filter
-    $orderBy: [SessionV2OrderBy!]
+    $id: UUID!
+    $filter: SessionFilter
+    $orderBy: [SessionOrderBy!]
     $limit: Int
     $offset: Int
   ) {
-    agentsV2(filter: $agentFilter, limit: 1) {
-      edges {
-        node {
+    agent(id: $id) {
+      id
+      sessions(
+        filter: $filter
+        orderBy: $orderBy
+        limit: $limit
+        offset: $offset
+      ) {
+        totalCount
+        items {
           id
-          sessions(
-            filter: $sessionFilter
-            orderBy: $orderBy
-            limit: $limit
-            offset: $offset
-          ) {
-            count
-            edges {
-              node {
-                id
-                ...BAISessionNodesV2Fragment
-              }
-            }
-          }
+          ...BAISessionNodesV2Fragment
         }
       }
     }
@@ -81,10 +81,10 @@ export const AgentSessionsQuery = graphql`
 
 interface AgentSessionsProps {
   /**
-   * The agent's raw id (`AgentNode.row_id`, e.g. `i-node01`) — the value stored
-   * in `sessions.agent_ids`, used to scope the grid view's legacy query.
+   * The agent name (e.g. `i-node01`), the value stored in `sessions.agent_ids`,
+   * used to scope the grid view's legacy query.
    */
-  agentId: string;
+  agentName: string;
   queryRef: PreloadedQuery<AgentSessionsQueryType>;
   onReload: (
     variables: AgentSessionsQueryType['variables'],
@@ -98,14 +98,17 @@ interface AgentSessionsProps {
  * stay visible while the next result loads. Render inside a `Suspense`
  * boundary.
  */
-const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
+const AgentSessions = ({
+  agentName,
+  queryRef,
+  onReload,
+}: AgentSessionsProps) => {
   'use memo';
   const { t } = useTranslation();
   const [sessionDetailId, setSessionDetailId] = useState<string | null>(null);
 
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const statusBuckets = SESSION_V2_STATUS_BUCKETS;
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.AgentSessions',
@@ -126,7 +129,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
   );
 
   const statusCategory = _.includes(
-    queryRef.variables.sessionFilter?.status?.in,
+    queryRef.variables.filter?.state?.in,
     'TERMINATED',
   )
     ? 'finished'
@@ -136,7 +139,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
   // `agent_ids` onto an array column — any kernel on this agent matches.
   // Backslash before quote: the reverse order would re-escape what it just
   // wrote, and a lone trailing backslash breaks the minilang lexer outright.
-  const quotedAgentId = agentId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const quotedAgentId = agentName.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   const gridFilter = mergeFilterValues([
     `agent_ids == "${quotedAgentId}"`,
     statusCategory === 'running'
@@ -144,10 +147,8 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
       : 'status == "TERMINATED" | status == "CANCELLED"',
   ]);
 
-  const orderBy = queryRef.variables.orderBy?.[0];
-  const order = orderBy
-    ? (`${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}` as (typeof availableSessionV2SorterValues)[number])
-    : null;
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy) as
+    (typeof availableSessionV2SorterValues)[number] | null;
 
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -161,11 +162,9 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
     deferredQueryRef,
   );
 
-  const sessionConnection = data.agentsV2?.edges?.[0]?.node?.sessions;
-  const sessionNodes = filterOutNullAndUndefined(
-    sessionConnection?.edges?.map((edge) => edge?.node),
-  );
-  const total = sessionConnection?.count ?? 0;
+  const sessionPage = data.agent?.sessions;
+  const sessionNodes = sessionPage?.items ?? [];
+  const total = sessionPage?.totalCount ?? 0;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -177,11 +176,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
             onReload(
               {
                 ...queryRef.variables,
-                sessionFilter: {
-                  status: {
-                    in: statusBuckets[next] as readonly SessionV2Status[],
-                  },
-                },
+                filter: agentSessionFilter(next),
                 offset: 0,
               },
               { fetchPolicy: 'network-only' },
@@ -282,13 +277,8 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
             onReload(
               {
                 ...queryRef.variables,
-                orderBy: convertToOrderBy<Required<SessionV2OrderBy>>(
-                  nextOrder,
-                ) ?? [
-                  {
-                    field: 'CREATED_AT',
-                    direction: 'DESC',
-                  } as Required<SessionV2OrderBy>,
+                orderBy: convertToV2OrderBy<SessionOrderBy>(nextOrder) ?? [
+                  { createdAt: 'DESC' },
                 ],
               },
               { fetchPolicy: 'network-only' },
@@ -304,7 +294,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
                     type="hover"
                     onClick={() => setSessionDetailId(session.entityId)}
                   >
-                    {session.metadata?.name ?? '-'}
+                    {session.name ?? '-'}
                   </BAILink>
                 ),
               };

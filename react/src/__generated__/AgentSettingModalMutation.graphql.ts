@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b98a20d912bb8bece6193f100224dd3d>>
+ * @generated SignedSource<<f005a5f1c619496d0eedca5e0c0c8656>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,18 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModifyAgentInput = {
-  scaling_group?: string | null | undefined;
+export type UpdateAgentInput = {
   schedulable?: boolean | null | undefined;
 };
 export type AgentSettingModalMutation$variables = {
   id: string;
-  props: ModifyAgentInput;
+  input: UpdateAgentInput;
 };
 export type AgentSettingModalMutation$data = {
-  readonly modify_agent: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly updateAgent: {
+    readonly id: string;
+    readonly schedulable: boolean;
+  };
 };
 export type AgentSettingModalMutation = {
   response: AgentSettingModalMutation$data;
@@ -38,7 +37,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "props"
+    "name": "input"
   }
 ],
 v1 = [
@@ -52,27 +51,27 @@ v1 = [
       },
       {
         "kind": "Variable",
-        "name": "props",
-        "variableName": "props"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "ModifyAgent",
+    "concreteType": "Agent",
     "kind": "LinkedField",
-    "name": "modify_agent",
+    "name": "updateAgent",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
+        "name": "schedulable",
         "storageKey": null
       }
     ],
@@ -97,16 +96,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "1a9e43d4bc6e78f3949d1a2a397ff00e",
+    "cacheID": "52b24a4e259324203c17bc10036c921e",
     "id": null,
     "metadata": {},
     "name": "AgentSettingModalMutation",
     "operationKind": "mutation",
-    "text": "mutation AgentSettingModalMutation(\n  $id: String!\n  $props: ModifyAgentInput!\n) {\n  modify_agent(id: $id, props: $props) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation AgentSettingModalMutation(\n  $id: UUID!\n  $input: UpdateAgentInput!\n) {\n  updateAgent(id: $id, input: $input) {\n    id\n    schedulable\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "13b2a6a91c7f08bbced5fde155ded60e";
+(node as any).hash = "cd3e3aae4c1c49f13efaa5482d6f466c";
 
 export default node;

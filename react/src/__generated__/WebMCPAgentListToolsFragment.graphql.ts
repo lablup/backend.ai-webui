@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c5e8477b21741bb962383f0292b9ca74>>
+ * @generated SignedSource<<6d0ac19fc983e9d4d21dc5a8275249bb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,27 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type AgentStatus = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPAgentListToolsFragment$data = ReadonlyArray<{
   readonly addr: string | null | undefined;
-  readonly architecture: string | null | undefined;
-  readonly available_slots: string | null | undefined;
-  readonly first_contact: string | null | undefined;
-  readonly id: string;
-  readonly lost_at: string | null | undefined;
-  readonly occupied_slots: string | null | undefined;
+  readonly architecture: string;
+  readonly entityId: string;
+  readonly firstContactAt: string | null | undefined;
+  readonly name: string;
   readonly region: string | null | undefined;
-  readonly row_id: string | null | undefined;
-  readonly scaling_group: string | null | undefined;
-  readonly schedulable: boolean | null | undefined;
-  readonly status: string | null | undefined;
-  readonly version: string | null | undefined;
+  readonly resourceGroup: {
+    readonly name: string;
+  } | null | undefined;
+  readonly resourceGroupId: string;
+  readonly resources: ReadonlyArray<{
+    readonly capacity: string;
+    readonly slotName: string;
+    readonly used: string;
+  }>;
+  readonly schedulable: boolean;
+  readonly status: AgentStatus;
+  readonly version: string;
   readonly " $fragmentType": "WebMCPAgentListToolsFragment";
 }>;
 export type WebMCPAgentListToolsFragment$key = ReadonlyArray<{
@@ -31,7 +37,15 @@ export type WebMCPAgentListToolsFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"WebMCPAgentListToolsFragment">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -43,16 +57,10 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "row_id",
-      "storageKey": null
-    },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -85,35 +93,58 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "first_contact",
+      "name": "firstContactAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "AgentResource",
+      "kind": "LinkedField",
+      "name": "resources",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "slotName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "capacity",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "used",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "lost_at",
+      "name": "resourceGroupId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "occupied_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "available_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "scaling_group",
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
     },
     {
@@ -131,10 +162,11 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "ad8bb13c5722c3d70a5d2a9b4bb36cc6";
+(node as any).hash = "342614b18333fbf3baa05d0dc299007e";
 
 export default node;

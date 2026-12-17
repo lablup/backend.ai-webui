@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Alokasi",
     "Architecture": "Arsitektur",
-    "DiskPerc": "Disk %",
     "Endpoint": "Endpoint",
     "FailedToLoadCellData": "Gagal memuat data.",
     "LostAt": "Hilang Pada",
-    "NoAvailableLiveStat": "Tidak ada statistik langsung yang tersedia",
     "Region": "Wilayah",
     "ResourceGroup": "Grup Sumber Daya",
     "Running": "Berjalan",
     "Schedulable": "Dapat dijadwalkan",
     "Starts": "Mulai",
     "Status": "Status",
-    "Utilization": "Utilisasi",
     "Version": "Versi"
   },
   "comp:AllowedVfolderHostsWithPermission": {

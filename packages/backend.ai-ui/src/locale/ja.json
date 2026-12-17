@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "割り当て",
     "Architecture": "アーキテクチャ",
-    "DiskPerc": "ディスク使用率",
     "Endpoint": "エンドポイント",
     "FailedToLoadCellData": "データの読み込みに失敗しました。",
     "LostAt": "切断日時",
-    "NoAvailableLiveStat": "ライブ統計は利用できません",
     "Region": "リージョン",
     "ResourceGroup": "リソースグループ",
     "Running": "実行中",
     "Schedulable": "スケジュール可能",
     "Starts": "起動回数",
     "Status": "ステータス",
-    "Utilization": "使用率",
     "Version": "バージョン"
   },
   "comp:AllowedVfolderHostsWithPermission": {

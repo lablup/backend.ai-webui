@@ -51,6 +51,35 @@ interface AgentStatsProps extends Omit<
   queryRef: AgentStatsFragment$key;
 }
 
+type DecimalSum = { readonly sum: string | null | undefined };
+
+type SlotGroup = {
+  readonly key: { readonly slotName: string | null | undefined };
+  readonly capacity: DecimalSum;
+  readonly prereserved: DecimalSum;
+  readonly reserved: DecimalSum;
+  readonly used: DecimalSum;
+};
+
+/** The totals of each resource slot: `free` is `capacity - prereserved - reserved - used`. */
+const toSlotTotals = (groups: ReadonlyArray<SlotGroup>): AgentSlotTotals => {
+  const totals: AgentSlotTotals = { free: {}, used: {}, capacity: {} };
+  _.forEach(groups, (group) => {
+    const slotName = group.key.slotName;
+    if (!slotName) return;
+    const capacity = _.toNumber(group.capacity.sum ?? 0);
+    const used = _.toNumber(group.used.sum ?? 0);
+    totals.capacity[slotName] = capacity;
+    totals.used[slotName] = used;
+    totals.free[slotName] =
+      capacity -
+      used -
+      _.toNumber(group.reserved.sum ?? 0) -
+      _.toNumber(group.prereserved.sum ?? 0);
+  });
+  return totals;
+};
+
 const agentCountText = (alias: Parameters<typeof readCount>[0]) => {
   const { count, denied } = readCount(alias);
   return countText(denied ? null : count);
@@ -238,47 +267,57 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
   );
 };
 
-/** Cluster-wide agent totals; superadmins only (`agentStats`, `agentsV2`). */
+/** Cluster-wide agent totals; superadmins only (`adminAgentResourceAggregate`, `adminAgents`). */
 const AgentStats: React.FC<AgentStatsProps> = ({ queryRef, ...props }) => {
   'use memo';
   const [data] = useRefetchableFragment(
     graphql`
       fragment AgentStatsFragment on Query
       @refetchable(queryName: "AgentStatsRefetchQuery") {
-        agentStats @catch(to: RESULT) {
-          totalResource {
-            free
-            used
-            capacity
+        agentResources: adminAgentResourceAggregate(
+          filter: { status: { equals: ALIVE } }
+          groupBy: { slotName: {} }
+          limit: 100
+        ) @catch(to: RESULT) {
+          groups {
+            key {
+              slotName
+            }
+            capacity {
+              sum
+            }
+            prereserved {
+              sum
+            }
+            reserved {
+              sum
+            }
+            used {
+              sum
+            }
           }
         }
-        aliveAgents: agentsV2(filter: { status: { equals: ALIVE } }, limit: 1)
-          @catch(to: RESULT) {
-          count
+        aliveAgents: adminAgents(
+          filter: { status: { equals: ALIVE } }
+          limit: 1
+        ) @catch(to: RESULT) {
+          count: totalCount
         }
-        schedulableAgents: agentsV2(
+        schedulableAgents: adminAgents(
           filter: { status: { equals: ALIVE }, schedulable: true }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          count: totalCount
         }
       }
     `,
     queryRef,
   );
 
-  const totals = readPrimary(data.agentStats)?.totalResource;
+  const groups = readPrimary(data.agentResources)?.groups;
   return (
     <AgentStatsView
-      totalResource={
-        totals
-          ? {
-              free: totals.free as Record<string, number>,
-              used: totals.used as Record<string, number>,
-              capacity: totals.capacity as Record<string, number>,
-            }
-          : null
-      }
+      totalResource={groups ? toSlotTotals(groups) : null}
       schedulableText={agentCountText(data.schedulableAgents)}
       aliveText={agentCountText(data.aliveAgents)}
       {...props}

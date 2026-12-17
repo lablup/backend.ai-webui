@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Tahsis",
     "Architecture": "Mimari",
-    "DiskPerc": "Disk %",
     "Endpoint": "Uç Nokta",
     "FailedToLoadCellData": "Veriler yüklenemedi.",
     "LostAt": "Kayıp Zamanı",
-    "NoAvailableLiveStat": "Canlı istatistik yok",
     "Region": "Bölge",
     "ResourceGroup": "Kaynak Grubu",
     "Running": "Çalışıyor",
     "Schedulable": "Zamanlanabilir",
     "Starts": "Başlangıçlar",
     "Status": "Durum",
-    "Utilization": "Kullanım",
     "Version": "Sürüm"
   },
   "comp:AllowedVfolderHostsWithPermission": {

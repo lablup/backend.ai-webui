@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<03bf09f9dd6cbd1b58eca4e2df56214c>>
+ * @generated SignedSource<<5ee410b8c6a7432c34251fd88979e516>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,15 +25,31 @@ var v0 = {
 },
 v1 = {
   "kind": "Literal",
-  "name": "limit",
-  "value": 1
+  "name": "filter",
+  "value": {
+    "status": (v0/*: any*/)
+  }
 },
 v2 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "sum",
+    "storageKey": null
+  }
+],
+v3 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 1
+},
+v4 = [
+  {
+    "alias": "count",
+    "args": null,
+    "kind": "ScalarField",
+    "name": "totalCount",
     "storageKey": null
   }
 ];
@@ -60,66 +76,111 @@ return {
     "name": "AgentStatsRefetchQuery",
     "selections": [
       {
-        "alias": null,
-        "args": null,
-        "concreteType": "AgentStats",
+        "alias": "agentResources",
+        "args": [
+          (v1/*: any*/),
+          {
+            "kind": "Literal",
+            "name": "groupBy",
+            "value": {
+              "slotName": {}
+            }
+          },
+          {
+            "kind": "Literal",
+            "name": "limit",
+            "value": 100
+          }
+        ],
+        "concreteType": "AgentResourceAggregate",
         "kind": "LinkedField",
-        "name": "agentStats",
+        "name": "adminAgentResourceAggregate",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "AgentResource",
+            "concreteType": "AgentResourceAggregateGroup",
             "kind": "LinkedField",
-            "name": "totalResource",
-            "plural": false,
+            "name": "groups",
+            "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "free",
+                "concreteType": "AgentResourceGroupKey",
+                "kind": "LinkedField",
+                "name": "key",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "slotName",
+                    "storageKey": null
+                  }
+                ],
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "used",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
+                "concreteType": "AggregateDecimal",
+                "kind": "LinkedField",
                 "name": "capacity",
+                "plural": false,
+                "selections": (v2/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AggregateDecimal",
+                "kind": "LinkedField",
+                "name": "prereserved",
+                "plural": false,
+                "selections": (v2/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AggregateDecimal",
+                "kind": "LinkedField",
+                "name": "reserved",
+                "plural": false,
+                "selections": (v2/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AggregateDecimal",
+                "kind": "LinkedField",
+                "name": "used",
+                "plural": false,
+                "selections": (v2/*: any*/),
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": null
+        "storageKey": "adminAgentResourceAggregate(filter:{\"status\":{\"equals\":\"ALIVE\"}},groupBy:{\"slotName\":{}},limit:100)"
       },
       {
         "alias": "aliveAgents",
         "args": [
-          {
-            "kind": "Literal",
-            "name": "filter",
-            "value": {
-              "status": (v0/*: any*/)
-            }
-          },
-          (v1/*: any*/)
+          (v1/*: any*/),
+          (v3/*: any*/)
         ],
-        "concreteType": "AgentV2Connection",
+        "concreteType": "AgentPage",
         "kind": "LinkedField",
-        "name": "agentsV2",
+        "name": "adminAgents",
         "plural": false,
-        "selections": (v2/*: any*/),
-        "storageKey": "agentsV2(filter:{\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
+        "selections": (v4/*: any*/),
+        "storageKey": "adminAgents(filter:{\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
       },
       {
         "alias": "schedulableAgents",
@@ -132,28 +193,28 @@ return {
               "status": (v0/*: any*/)
             }
           },
-          (v1/*: any*/)
+          (v3/*: any*/)
         ],
-        "concreteType": "AgentV2Connection",
+        "concreteType": "AgentPage",
         "kind": "LinkedField",
-        "name": "agentsV2",
+        "name": "adminAgents",
         "plural": false,
-        "selections": (v2/*: any*/),
-        "storageKey": "agentsV2(filter:{\"schedulable\":true,\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
+        "selections": (v4/*: any*/),
+        "storageKey": "adminAgents(filter:{\"schedulable\":true,\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
       }
     ]
   },
   "params": {
-    "cacheID": "d855dbce20f7b0c70d997e3d7c80d024",
+    "cacheID": "0efbbfe3652e37e66644e0537e2d0db1",
     "id": null,
     "metadata": {},
     "name": "AgentStatsRefetchQuery",
     "operationKind": "query",
-    "text": "query AgentStatsRefetchQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentStats {\n    totalResource {\n      free\n      used\n      capacity\n    }\n  }\n  aliveAgents: agentsV2(filter: {status: {equals: ALIVE}}, limit: 1) {\n    count\n  }\n  schedulableAgents: agentsV2(filter: {status: {equals: ALIVE}, schedulable: true}, limit: 1) {\n    count\n  }\n}\n"
+    "text": "query AgentStatsRefetchQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentResources: adminAgentResourceAggregate(filter: {status: {equals: ALIVE}}, groupBy: {slotName: {}}, limit: 100) {\n    groups {\n      key {\n        slotName\n      }\n      capacity {\n        sum\n      }\n      prereserved {\n        sum\n      }\n      reserved {\n        sum\n      }\n      used {\n        sum\n      }\n    }\n  }\n  aliveAgents: adminAgents(filter: {status: {equals: ALIVE}}, limit: 1) {\n    count: totalCount\n  }\n  schedulableAgents: adminAgents(filter: {status: {equals: ALIVE}, schedulable: true}, limit: 1) {\n    count: totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e217cb656048f87c06a9d79f978a321b";
+(node as any).hash = "c05b188069cc8d93722e03ed7fd846ed";
 
 export default node;

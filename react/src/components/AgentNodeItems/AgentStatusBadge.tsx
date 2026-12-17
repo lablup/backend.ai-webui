@@ -14,11 +14,14 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 interface AgentStatusBadgeProps extends Omit<BAIDoubleBadgeProps, 'values'> {
-  agentNodeFrgmt?: AgentStatusBadgeFragment$key | null;
+  agentFrgmt?: AgentStatusBadgeFragment$key | null;
+  /** Time of the latest observed status change, read from the transition history. */
+  statusChangedAt?: string | null;
 }
 
 const AgentStatusBadge: React.FC<AgentStatusBadgeProps> = ({
-  agentNodeFrgmt,
+  agentFrgmt,
+  statusChangedAt,
   ...doubleBadgeProps
 }) => {
   'use memo';
@@ -27,13 +30,12 @@ const AgentStatusBadge: React.FC<AgentStatusBadgeProps> = ({
 
   const agent = useFragment(
     graphql`
-      fragment AgentStatusBadgeFragment on AgentNode {
+      fragment AgentStatusBadgeFragment on Agent {
         status
-        status_changed
         version
       }
     `,
-    agentNodeFrgmt,
+    agentFrgmt,
   );
 
   return (
@@ -50,17 +52,19 @@ const AgentStatusBadge: React.FC<AgentStatusBadgeProps> = ({
         ]}
         {...doubleBadgeProps}
       />
-      <BAIDoubleBadge
-        values={[
-          {
-            label: t('agent.StatusChanged'),
-          },
-          {
-            label: dayjs(agent?.status_changed).format('lll'),
-          },
-        ]}
-        {...doubleBadgeProps}
-      />
+      {statusChangedAt && (
+        <BAIDoubleBadge
+          values={[
+            {
+              label: t('agent.StatusChanged'),
+            },
+            {
+              label: dayjs(statusChangedAt).format('lll'),
+            },
+          ]}
+          {...doubleBadgeProps}
+        />
+      )}
     </BAIFlex>
   );
 };
