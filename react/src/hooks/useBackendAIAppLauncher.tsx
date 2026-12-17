@@ -1326,10 +1326,8 @@ export async function sendRequest(request: SendRequestConfig) {
         { cause: e },
       );
     }
-    // Network errors or other exceptions
-    throw new Error(
-      `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
-      { cause: e },
-    );
+    // The browser's message can quote the request URL, which carries the proxy
+    // token and permit_key, so it stays out of the message (#11960).
+    throw new Error('Request failed: network error.', { cause: e });
   }
 }

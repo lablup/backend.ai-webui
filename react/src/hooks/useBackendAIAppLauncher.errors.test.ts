@@ -339,6 +339,28 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
         uri: 'http://mock-appproxy/v2/proxy/token/session-id/add',
         method: 'GET',
       }),
-    ).rejects.toThrow('Request failed: Failed to fetch');
+    ).rejects.toThrow('Request failed: network error.');
+  });
+
+  it('sendRequest path: a fetch error quoting the request URL does not expose it', async () => {
+    const uri =
+      'http://mock-appproxy/v2/proxy/secret-token/session-id/add?app=jupyter&permit_key=secret-key';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError(
+          `Failed to execute 'fetch' on 'Window': Failed to parse URL from ${uri}`,
+        );
+      }),
+    );
+
+    const rejection = await sendRequest({ uri, method: 'GET' }).catch(
+      (e: unknown) => e,
+    );
+    expect(rejection).toBeInstanceOf(Error);
+    const error = rejection as Error;
+    expect(error.message).toBe('Request failed: network error.');
+    expect(error.stack ?? '').not.toContain('secret-token');
+    expect(error.stack ?? '').not.toContain('secret-key');
   });
 });
