@@ -954,6 +954,7 @@
       "Share": "Share",
       "StartedBefore": "Started before {{time}}",
       "Starting": "Starting",
+      "Stopped": "Stopped",
       "Succeeded": "Succeeded",
       "Terminated": "Terminated",
       "Terminating": "Terminating",
@@ -3960,8 +3961,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 Day",
-    "1Week": "1 Week",
     "CPUDesc": "The number of CPU cores allocated to the compute sessions.",
     "GPUDesc": "The number of GPU units allocated to the compute sessions. If the Fractional GPU feature is enabled, it may not match the physics GPU.",
     "IOReadDesc": "This amount of the data read from the compute session. (The amount of data read from externally mounted devices such as data folders is not included.)",
@@ -3970,7 +3969,7 @@
     "SelectPeriod": "Period",
     "SessionsDesc": "The number of compute sessions created.",
     "UsageHistory": "Usage History",
-    "UsageHistoryNote": "The usage history shown here are based on terminated compute sessions.",
+    "UsageHistoryNote": "The usage history shows the average resources allocated per day, observed while sessions were running.",
     "description": {
       "CPUUtilization": "Represents the amount of CPU time used by the session during the selected period. \n\nA single CPU core corresponds to a maximum of 100%.\nIf multiple cores are allocated, the total usage can exceed 100%, as it is calculated by summing up the maximum usage (100%) of each core.",
       "NetworkRx": "Indicates the network transfer rate. \n\nRepresents the rate at which the container is receiving network data.",

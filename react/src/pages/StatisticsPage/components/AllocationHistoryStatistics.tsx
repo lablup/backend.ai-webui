@@ -3,6 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AllocationHistoryStatisticsQuery } from '../../../__generated__/AllocationHistoryStatisticsQuery.graphql';
+import type { AllocationHistoryStatisticsSessionsQuery } from '../../../__generated__/AllocationHistoryStatisticsSessionsQuery.graphql';
+import { withinWindow } from '../../../components/DashboardPanels/timeRange';
 import { SizeUnit, convertToBinaryUnit } from '../../../helper';
 import {
   useCurrentScope,
@@ -39,18 +41,23 @@ const DAY_FORMAT = 'YYYY-MM-DD';
 export interface DailyUsage {
   /** Day start, epoch ms. */
   date: number;
+  /** Sessions created that day. */
+  sessions: number;
   cpu: number;
   mem: number;
   gpu: number;
 }
 
-type DailyUsageKey = 'cpu' | 'mem' | 'gpu';
+type DailyUsageKey = 'sessions' | 'cpu' | 'mem' | 'gpu';
 
 type Bucket = NonNullable<
   AllocationHistoryStatisticsQuery['response']['scopedUserUsageBuckets']
 >['items'][number];
 
-/** Sums the average daily usage of every resource group per day; memory is in bytes, the accelerators together. */
+/** The server reports a day's usage as quantity times seconds. */
+const SECONDS_PER_DAY = 24 * 60 * 60;
+
+/** Sums the average allocation of every resource group per day (quantity x seconds / 86400); memory is in bytes, the accelerators together. */
 export const toDailyUsage = (
   buckets: ReadonlyArray<
     Pick<Bucket, 'periodStart'> & {
@@ -67,10 +74,13 @@ export const toDailyUsage = (
         const slots = dayBuckets.flatMap((bucket) => bucket.averageDailyUsage);
         const sumOf = (pick: (slot: string) => boolean) =>
           _.sumBy(slots, (slot) =>
-            pick(slot.slotName) ? Number(slot.quantity) || 0 : 0,
+            pick(slot.slotName)
+              ? (Number(slot.quantity) || 0) / SECONDS_PER_DAY
+              : 0,
           );
         return {
           date: dayjs(day).valueOf(),
+          sessions: 0,
           cpu: sumOf((slot) => slot === 'cpu'),
           mem: sumOf((slot) => slot === 'mem'),
           gpu: sumOf((slot) => slot !== 'cpu' && slot !== 'mem'),
@@ -188,27 +198,32 @@ interface AllocationHistoryStatisticsProps {
   fetchKey?: string;
 }
 
-// TODO(needs-backend): the session count per day has no v2 value, so its graph is gone.
-const AllocationHistoryStatistics: React.FC<
-  AllocationHistoryStatisticsProps
-> = ({ fetchKey }) => {
+/** Reads the buckets page by page until a page is not full, then renders with all of them. */
+const BucketPages: React.FC<{
+  resourceGroupIds: ReadonlyArray<string>;
+  userId: string;
+  fetchKey?: string;
+  offset: number;
+  previous: ReadonlyArray<Bucket>;
+  children: (buckets: ReadonlyArray<Bucket>) => React.ReactNode;
+}> = ({ resourceGroupIds, userId, fetchKey, offset, previous, children }) => {
   'use memo';
-  const { t } = useTranslation();
-  const { userId } = useCurrentScope();
-  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
-  const resourceGroupIds = (nonSftpResourceGroups ?? []).map(
-    (group) => group.id,
-  );
   const data = useLazyLoadQuery<AllocationHistoryStatisticsQuery>(
     graphql`
       query AllocationHistoryStatisticsQuery(
         $scope: UserUsageBucketScope!
         $filter: ScopedUserUsageBucketFilter!
         $limit: Int!
+        $offset: Int!
         $hasScope: Boolean!
       ) {
-        scopedUserUsageBuckets(scope: $scope, filter: $filter, limit: $limit)
-          @include(if: $hasScope) {
+        scopedUserUsageBuckets(
+          scope: $scope
+          filter: $filter
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @include(if: $hasScope) {
           items {
             periodStart
             averageDailyUsage {
@@ -220,7 +235,7 @@ const AllocationHistoryStatistics: React.FC<
       }
     `,
     {
-      scope: { resourceGroupIds },
+      scope: { resourceGroupIds: [...resourceGroupIds] },
       filter: {
         userId: { equals: userId },
         periodStart: {
@@ -228,29 +243,161 @@ const AllocationHistoryStatistics: React.FC<
         },
       },
       limit: BUCKET_LIMIT,
+      offset,
       hasScope: resourceGroupIds.length > 0,
     },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const daily = toDailyUsage(data.scopedUserUsageBuckets?.items ?? []);
+  const items = data.scopedUserUsageBuckets?.items ?? [];
+  const buckets = [...previous, ...items];
+  return items.length < BUCKET_LIMIT ? (
+    <>{children(buckets)}</>
+  ) : (
+    <BucketPages
+      resourceGroupIds={resourceGroupIds}
+      userId={userId}
+      fetchKey={fetchKey}
+      offset={offset + BUCKET_LIMIT}
+      previous={buckets}
+    >
+      {children}
+    </BucketPages>
+  );
+};
+
+/** The sessions created on each of the last days, one count each. */
+const useDailySessionCounts = (
+  userId: string,
+  fetchKey?: string,
+): Array<number> => {
+  'use memo';
+  const today = dayjs().startOf('day');
+  const windows = _.range(HISTORY_DAYS).map((index) => {
+    const start = today.subtract(HISTORY_DAYS - 1 - index, 'day');
+    return withinWindow('createdAt', {
+      after: start.toISOString(),
+      before: start.add(1, 'day').toISOString(),
+    });
+  });
+  const data = useLazyLoadQuery<AllocationHistoryStatisticsSessionsQuery>(
+    graphql`
+      query AllocationHistoryStatisticsSessionsQuery(
+        $scope: SessionScope!
+        $d0: ScopedSessionFilter
+        $d1: ScopedSessionFilter
+        $d2: ScopedSessionFilter
+        $d3: ScopedSessionFilter
+        $d4: ScopedSessionFilter
+        $d5: ScopedSessionFilter
+        $d6: ScopedSessionFilter
+      ) {
+        c0: scopedSessions(scope: $scope, filter: $d0, limit: 1) {
+          totalCount
+        }
+        c1: scopedSessions(scope: $scope, filter: $d1, limit: 1) {
+          totalCount
+        }
+        c2: scopedSessions(scope: $scope, filter: $d2, limit: 1) {
+          totalCount
+        }
+        c3: scopedSessions(scope: $scope, filter: $d3, limit: 1) {
+          totalCount
+        }
+        c4: scopedSessions(scope: $scope, filter: $d4, limit: 1) {
+          totalCount
+        }
+        c5: scopedSessions(scope: $scope, filter: $d5, limit: 1) {
+          totalCount
+        }
+        c6: scopedSessions(scope: $scope, filter: $d6, limit: 1) {
+          totalCount
+        }
+      }
+    `,
+    {
+      scope: { userIds: [userId] },
+      d0: windows[0],
+      d1: windows[1],
+      d2: windows[2],
+      d3: windows[3],
+      d4: windows[4],
+      d5: windows[5],
+      d6: windows[6],
+    },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  return [data.c0, data.c1, data.c2, data.c3, data.c4, data.c5, data.c6].map(
+    (page) => page.totalCount,
+  );
+};
+
+const AllocationHistoryStatistics: React.FC<
+  AllocationHistoryStatisticsProps
+> = ({ fetchKey }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { userId } = useCurrentScope();
+  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
+  const resourceGroupIds = (nonSftpResourceGroups ?? []).map(
+    (group) => group.id,
+  );
+  const sessionCounts = useDailySessionCounts(userId, fetchKey);
 
   return (
-    <BAIFlex direction="column" align="start" gap="md">
-      <GraphCard title="CPU" tooltipText={t('statistics.CPUDesc')}>
-        <UsageBarChart data={daily} dataKey="cpu" displayUnit="count" />
-      </GraphCard>
-      <GraphCard title="Memory" tooltipText={t('statistics.MemoryDesc')}>
-        <UsageBarChart
-          data={daily}
-          dataKey="mem"
-          targetUnit="g"
-          displayUnit="GiB"
-        />
-      </GraphCard>
-      <GraphCard title="GPU" tooltipText={t('statistics.GPUDesc')}>
-        <UsageBarChart data={daily} dataKey="gpu" displayUnit="count" />
-      </GraphCard>
-    </BAIFlex>
+    <BucketPages
+      resourceGroupIds={resourceGroupIds}
+      userId={userId}
+      fetchKey={fetchKey}
+      offset={0}
+      previous={[]}
+    >
+      {(buckets) => {
+        const today = dayjs().startOf('day');
+        // Every day of the week gets a bar, also one without a bucket.
+        const byDay = _.keyBy(toDailyUsage(buckets), (day) =>
+          dayjs(day.date).format(DAY_FORMAT),
+        );
+        const daily = sessionCounts.map((sessions, index) => {
+          const date = today.subtract(HISTORY_DAYS - 1 - index, 'day');
+          const usage = byDay[date.format(DAY_FORMAT)];
+          return {
+            date: date.valueOf(),
+            sessions,
+            cpu: usage?.cpu ?? 0,
+            mem: usage?.mem ?? 0,
+            gpu: usage?.gpu ?? 0,
+          };
+        });
+        return (
+          <BAIFlex direction="column" align="start" gap="md">
+            <GraphCard
+              title="Sessions"
+              tooltipText={t('statistics.SessionsDesc')}
+            >
+              <UsageBarChart
+                data={daily}
+                dataKey="sessions"
+                displayUnit="count"
+              />
+            </GraphCard>
+            <GraphCard title="CPU" tooltipText={t('statistics.CPUDesc')}>
+              <UsageBarChart data={daily} dataKey="cpu" displayUnit="count" />
+            </GraphCard>
+            <GraphCard title="Memory" tooltipText={t('statistics.MemoryDesc')}>
+              <UsageBarChart
+                data={daily}
+                dataKey="mem"
+                targetUnit="g"
+                displayUnit="GiB"
+              />
+            </GraphCard>
+            <GraphCard title="GPU" tooltipText={t('statistics.GPUDesc')}>
+              <UsageBarChart data={daily} dataKey="gpu" displayUnit="count" />
+            </GraphCard>
+          </BAIFlex>
+        );
+      }}
+    </BucketPages>
   );
 };
 

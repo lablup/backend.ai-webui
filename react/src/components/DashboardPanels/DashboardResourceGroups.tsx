@@ -20,6 +20,8 @@ export interface DashboardResourceGroups extends AllowedResourceGroups {
   defaultResourceGroup: string | null;
   /** The name of `defaultResourceGroup`, for display. */
   defaultResourceGroupName: string | null;
+  /** The names of the allowed groups by UUID, for display. */
+  names?: Readonly<Record<string, string>>;
   /** The pickers' scope: the page's project, else the current domain. */
   scope: BAIScopedResourceGroupSelectProps['scope'];
   /** Slots the allowed groups offer (cpu and mem always); null when no capacity was read. */
@@ -104,6 +106,9 @@ export const DashboardResourceGroupsProvider: React.FC<{
         defaultResourceGroupName:
           items.find((item) => item.entityId === defaultResourceGroup)?.name ??
           null,
+        names: Object.fromEntries(
+          items.map((item) => [item.entityId, item.name]),
+        ),
         scope: pickerScope,
         offeredSlots,
       }}

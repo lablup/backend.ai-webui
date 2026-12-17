@@ -967,6 +967,7 @@
       "Share": "Proporción",
       "StartedBefore": "Iniciada antes de {{time}}",
       "Starting": "Iniciando",
+      "Stopped": "Detenido",
       "Succeeded": "Correctas",
       "Terminated": "Terminado",
       "Terminating": "Terminando",
@@ -3973,8 +3974,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 día",
-    "1Week": "1 semana",
     "CPUDesc": "Número de núcleos de CPU asignados a las sesiones de cálculo.",
     "GPUDesc": "El número de unidades GPU asignadas a las sesiones de cálculo. Si la función de GPU fraccionaria está activada, es posible que no coincida con la GPU de física.",
     "IOReadDesc": "Esta cantidad de los datos leídos de la sesión de cálculo. (No se incluye la cantidad de datos leídos desde dispositivos montados externamente, como carpetas de datos).",
@@ -3983,7 +3982,7 @@
     "SelectPeriod": "Período",
     "SessionsDesc": "Número de sesiones de cálculo creadas.",
     "UsageHistory": "Historial de uso",
-    "UsageHistoryNote": "El historial de uso que se muestra aquí se basa en sesiones de cómputo terminadas.",
+    "UsageHistoryNote": "El historial de uso muestra los recursos asignados de media por día, observados mientras se ejecutaban las sesiones.",
     "description": {
       "CPUUtilization": "Representa la cantidad de tiempo de CPU utilizado por la sesión durante el período seleccionado. \n\nUn solo núcleo de CPU corresponde a un máximo de 100%.\n\nSi se asignan múltiples núcleos, el uso total puede exceder el 100%, ya que se calcula sumando el uso máximo (100%) de cada núcleo.",
       "NetworkRx": "Indica la tasa de transferencia de red. \n\nRepresenta la tasa a la que el contenedor recibe datos de red.",

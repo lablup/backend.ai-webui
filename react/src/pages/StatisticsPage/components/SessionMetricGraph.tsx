@@ -176,7 +176,10 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     convertMetricFunction[metricName] ?? undefined,
   );
   // The server returns the series only; the average is taken here.
-  const usedNumbers = _.compact(metricData.map((point) => point.used));
+  const usedNumbers = _.filter(
+    metricData.map((point) => point.used),
+    (value): value is number => value !== undefined,
+  );
   const avgUsed = usedNumbers.length > 0 ? _.mean(usedNumbers) : undefined;
   const metricUnit = convertMetricUnit(undefined, metricName).numberUnit;
 

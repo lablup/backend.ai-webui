@@ -65,7 +65,13 @@ const SESSION_STATE_GROUPS = [
   {
     key: 'terminating',
     labelKey: 'dashboard.card.Terminating',
-    states: ['STOPPING', 'STOPPED', 'TERMINATING'],
+    states: ['STOPPING', 'TERMINATING'],
+  },
+  // A stopped session can be started again.
+  {
+    key: 'stopped',
+    labelKey: 'dashboard.card.Stopped',
+    states: ['STOPPED'],
   },
   {
     key: 'terminated',

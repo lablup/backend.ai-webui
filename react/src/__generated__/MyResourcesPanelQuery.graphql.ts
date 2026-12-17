@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<da8f089f342eece1b178a0a6867b4198>>
+ * @generated SignedSource<<2794c12f0ac686995d82105b77bfc17a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,28 +16,18 @@ export type MyResourcesPanelQuery$variables = {
 };
 export type MyResourcesPanelQuery$data = {
   readonly effectiveResourceLimits: Result<{
+    readonly assignable: ReadonlyArray<{
+      readonly quantity: string | null | undefined;
+      readonly slotName: string;
+    }>;
     readonly breakdown: {
-      readonly project: {
-        readonly assignable: ReadonlyArray<{
-          readonly quantity: string | null | undefined;
-          readonly slotName: string;
-        }>;
-      } | null | undefined;
       readonly resourceGroup: {
         readonly capacity: ReadonlyArray<{
           readonly quantity: string;
           readonly slotName: string;
         }>;
-        readonly free: ReadonlyArray<{
-          readonly quantity: string;
-          readonly slotName: string;
-        }>;
       } | null | undefined;
       readonly user: {
-        readonly assignable: ReadonlyArray<{
-          readonly quantity: string | null | undefined;
-          readonly slotName: string;
-        }>;
         readonly used: ReadonlyArray<{
           readonly quantity: string;
           readonly slotName: string;
@@ -82,16 +72,6 @@ v1 = [
 ],
 v2 = {
   "alias": null,
-  "args": null,
-  "concreteType": "ResourceLimit",
-  "kind": "LinkedField",
-  "name": "assignable",
-  "plural": true,
-  "selections": (v1/*: any*/),
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
   "args": [
     {
       "fields": [
@@ -118,6 +98,16 @@ v3 = {
     {
       "alias": null,
       "args": null,
+      "concreteType": "ResourceLimit",
+      "kind": "LinkedField",
+      "name": "assignable",
+      "plural": true,
+      "selections": (v1/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "EffectiveResourceLimitsBreakdown",
       "kind": "LinkedField",
       "name": "breakdown",
@@ -140,20 +130,7 @@ v3 = {
               "plural": true,
               "selections": (v1/*: any*/),
               "storageKey": null
-            },
-            (v2/*: any*/)
-          ],
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ScopeResourceUsage",
-          "kind": "LinkedField",
-          "name": "project",
-          "plural": false,
-          "selections": [
-            (v2/*: any*/)
+            }
           ],
           "storageKey": null
         },
@@ -171,16 +148,6 @@ v3 = {
               "concreteType": "ResourceSlotQuantity",
               "kind": "LinkedField",
               "name": "capacity",
-              "plural": true,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ResourceSlotQuantity",
-              "kind": "LinkedField",
-              "name": "free",
               "plural": true,
               "selections": (v1/*: any*/),
               "storageKey": null
@@ -203,7 +170,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v3/*: any*/),
+        "field": (v2/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -216,20 +183,20 @@ return {
     "kind": "Operation",
     "name": "MyResourcesPanelQuery",
     "selections": [
-      (v3/*: any*/)
+      (v2/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "2166fd13a756188d59c5a3556282e742",
+    "cacheID": "f667785e3d1ea878bd3da9f2d79596f8",
     "id": null,
     "metadata": {},
     "name": "MyResourcesPanelQuery",
     "operationKind": "query",
-    "text": "query MyResourcesPanelQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    breakdown {\n      user {\n        used {\n          slotName\n          quantity\n        }\n        assignable {\n          slotName\n          quantity\n        }\n      }\n      project {\n        assignable {\n          slotName\n          quantity\n        }\n      }\n      resourceGroup {\n        capacity {\n          slotName\n          quantity\n        }\n        free {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query MyResourcesPanelQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    assignable {\n      slotName\n      quantity\n    }\n    breakdown {\n      user {\n        used {\n          slotName\n          quantity\n        }\n      }\n      resourceGroup {\n        capacity {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fe1661fb9750b785ff09bfbe693e34b2";
+(node as any).hash = "c4a672685eb76c7ff51a021de0a75cf9";
 
 export default node;

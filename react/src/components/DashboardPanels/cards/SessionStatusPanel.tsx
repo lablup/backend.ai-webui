@@ -31,20 +31,22 @@ type SessionState =
   | 'STOPPED'
   | 'TERMINATING';
 
-// Every active state is in one group, so the groups add up to the type donut's total.
+// Every state of a live session is in one group, so the groups but `stopped` add up to the type donut's total.
 const STATUS_GROUPS = [
   { key: 'pending', states: ['PENDING'] },
   { key: 'starting', states: ['RESERVED', 'PREPARING', 'CREATING'] },
   { key: 'running', states: ['RUNNING'] },
-  { key: 'terminating', states: ['STOPPING', 'STOPPED', 'TERMINATING'] },
+  { key: 'terminating', states: ['STOPPING', 'TERMINATING'] },
+  // A stopped session can be started again, so it is not active.
+  { key: 'stopped', states: ['STOPPED'] },
 ] as const satisfies ReadonlyArray<{
   key: string;
   states: ReadonlyArray<SessionState>;
 }>;
 
-const ACTIVE_STATES: ReadonlyArray<SessionState> = STATUS_GROUPS.flatMap(
-  ({ states }) => states,
-);
+const ACTIVE_STATES: ReadonlyArray<SessionState> = STATUS_GROUPS.filter(
+  ({ key }) => key !== 'stopped',
+).flatMap(({ states }) => states);
 
 const SESSION_TYPES = [
   { key: 'interactive', type: 'INTERACTIVE' },
@@ -107,6 +109,7 @@ const SessionStatusView: React.FC<{
     starting: t('dashboard.card.Starting'),
     running: t('dashboard.card.Running'),
     terminating: t('dashboard.card.Terminating'),
+    stopped: t('dashboard.card.Stopped'),
   };
   // Every session has one of the four types, so the ring's sum is the active total.
   const typeRows = toDonutRows(
@@ -175,7 +178,7 @@ const SessionStatusView: React.FC<{
   );
 };
 
-/** One more than the (state, type) pairs the groups can have, so no group is cut. */
+/** Room for every (state, type) pair of the live states, so no group is cut. */
 const GROUP_LIMIT = 100;
 
 /** The sessions by state and type in one aggregate request; a scope the viewer may not read throws a denial. */
@@ -185,15 +188,17 @@ const SessionCounts: React.FC<{ scope: CardScope; fetchKey: string }> = ({
 }) => {
   'use memo';
   const [userInfo] = useCurrentUserInfo();
+  // Terminated sessions are left out of the request.
+  const live = { state: { in: [...ACTIVE_STATES, 'STOPPED' as const] } };
   const variables = useDeferredValue(
     scope.kind === 'mine'
       ? {
           scope: [{ userId: userInfo.uuid }],
-          filter: { projectId: { equals: scope.projectId } },
+          filter: { ...live, projectId: { equals: scope.projectId } },
         }
       : scope.kind === 'project'
-        ? { scope: [{ projectId: scope.projectId }], filter: null }
-        : { scope: [{ domainId: scope.domainId }], filter: null },
+        ? { scope: [{ projectId: scope.projectId }], filter: live }
+        : { scope: [{ domainId: scope.domainId }], filter: live },
   );
   const data = useLazyLoadQuery<SessionStatusPanelQuery>(
     graphql`

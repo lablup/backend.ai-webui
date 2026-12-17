@@ -967,6 +967,7 @@
       "Share": "Bahagian",
       "StartedBefore": "Dimulakan sebelum {{time}}",
       "Starting": "Bermula",
+      "Stopped": "Dihentikan",
       "Succeeded": "Berjaya",
       "Terminated": "Ditamatkan",
       "Terminating": "Sedang ditamatkan",
@@ -3973,8 +3974,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 hari",
-    "1Week": "1 minggu",
     "CPUDesc": "Bilangan teras CPU yang diperuntukkan kepada sesi pengiraan.",
     "GPUDesc": "Bilangan unit GPU yang diperuntukkan kepada sesi pengiraan. \nJika ciri GPU Pecahan didayakan, ia mungkin tidak sepadan dengan GPU fizik.",
     "IOReadDesc": "Jumlah data ini dibaca daripada sesi pengiraan. \n(Jumlah data yang dibaca daripada peranti yang dipasang secara luaran seperti folder data tidak disertakan.)",
@@ -3983,7 +3982,7 @@
     "SelectPeriod": "Tempoh",
     "SessionsDesc": "Bilangan sesi pengiraan yang dibuat.",
     "UsageHistory": "Sejarah Penggunaan",
-    "UsageHistoryNote": "Sejarah penggunaan yang ditunjukkan di sini adalah berdasarkan sesi pengiraan yang ditamatkan.",
+    "UsageHistoryNote": "Sejarah penggunaan memaparkan purata sumber yang diperuntukkan setiap hari, yang diperhatikan semasa sesi berjalan.",
     "description": {
       "CPUUtilization": "Mewakili jumlah masa CPU yang digunakan oleh sesi semasa tempoh yang dipilih. \n\nSatu teras CPU tunggal sepadan dengan maksimum 100%.\n\nJika pelbagai teras diperuntukkan, jumlah penggunaan boleh melebihi 100%, kerana ia dikira dengan menjumlahkan penggunaan maksimum (100%) bagi setiap teras.",
       "NetworkRx": "Menunjukkan kadar pemindahan rangkaian. \n\nMewakili kadar di mana bekas menerima data rangkaian.",

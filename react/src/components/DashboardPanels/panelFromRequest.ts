@@ -20,7 +20,6 @@ import {
   availableOperatorsOf,
   graphQLFilterOfConditions,
   type BAIGraphQLFilterProperty,
-  type FilterProperty,
   type GraphQLFilter,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -38,9 +37,10 @@ export interface PanelSourceSpec {
   label: string;
   panelTypes: ReadonlyArray<PanelType>;
   /** The filter properties the panel condition picker offers. */
-  filter:
-    | { kind: 'minilang'; properties: ReadonlyArray<FilterProperty> }
-    | { kind: 'graphql'; properties: ReadonlyArray<BAIGraphQLFilterProperty> };
+  filter: {
+    kind: 'graphql';
+    properties: ReadonlyArray<BAIGraphQLFilterProperty>;
+  };
   groupings: ReadonlyArray<{ key: string; label: string }>;
 }
 
@@ -63,32 +63,13 @@ const isEnum = (property: {
   property.type === 'boolean' ||
   (!!property.options && !!property.strictSelection);
 
-/** The operators the session panel's minilang offers per property (`BAIPropertyFilter`). */
-const minilangOperators = (property: FilterProperty): Array<string> =>
-  _.uniq([
-    ...(property.defaultOperator ? [property.defaultOperator] : []),
-    ...(isEnum(property)
-      ? ['==', '!=']
-      : property.type === 'string'
-        ? ['ilike', '==']
-        : property.type === 'number'
-          ? ['==', '!=', '>', '>=', '<', '<=']
-          : property.type === 'datetime'
-            ? ['>=', '<=', '==', '!=']
-            : ['==', '!=']),
-  ]);
-
 const operatorsOf = (source: PanelSourceSpec, key: string) => {
-  if (source.filter.kind === 'minilang') {
-    const property = source.filter.properties.find((p) => p.key === key);
-    return property ? minilangOperators(property) : [];
-  }
   const property = source.filter.properties.find((p) => p.key === key);
   return property ? availableOperatorsOf(property) : [];
 };
 
 const optionValuesOf = (
-  properties: ReadonlyArray<FilterProperty | BAIGraphQLFilterProperty>,
+  properties: ReadonlyArray<BAIGraphQLFilterProperty>,
   key: string,
 ): Array<string> | undefined => {
   const property = properties.find((p) => p.key === key);
@@ -101,7 +82,7 @@ const optionValuesOf = (
 
 const propertyLine = (
   source: PanelSourceSpec,
-  property: FilterProperty | BAIGraphQLFilterProperty,
+  property: BAIGraphQLFilterProperty,
 ) => {
   const values = optionValuesOf(source.filter.properties, property.key);
   return [
@@ -195,45 +176,18 @@ export const sanitizeConditions = (
       return [];
     if (values.some((v) => /^<.*>$/.test(v) || (rule && !rule.validate(v))))
       return [];
-    // BAIPropertyFilter splits minilang on every '"' and never unescapes, so such a value cannot round-trip.
-    if (
-      source.filter.kind === 'minilang' &&
-      values.some((v) => /["\\]/.test(v))
-    )
-      return [];
     const isList = operator === 'in' || operator === 'notIn';
     return [{ property, operator, value: isList ? values : values[0] }];
   });
 
-const quoteMinilang = (property: FilterProperty | undefined, value: string) =>
-  property?.type === 'number' || property?.type === 'boolean'
-    ? value
-    : `"${value}"`;
-
-/** The conditions in the source's own filter format: a minilang string or a `GraphQLFilter`. */
+/** The conditions as a `GraphQLFilter`. */
 export const filterOfConditions = (
   source: PanelSourceSpec,
   conditions: ReadonlyArray<PanelCondition>,
-): GraphQLFilter | string | undefined => {
-  if (!conditions.length) return undefined;
-  if (source.filter.kind === 'graphql') {
-    return graphQLFilterOfConditions(conditions, [...source.filter.properties]);
-  }
-  const properties = source.filter.properties;
-  const terms = conditions.flatMap(({ property, operator, value }) => {
-    const raw = String(Array.isArray(value) ? value[0] : value);
-    // Cannot be quoted for BAIPropertyFilter, which never unescapes.
-    if (/["\\]/.test(raw)) return [];
-    const wrapped = operator === 'ilike' ? `%${raw}%` : raw;
-    return [
-      `${property} ${operator} ${quoteMinilang(
-        properties.find((p) => p.key === property),
-        wrapped,
-      )}`,
-    ];
-  });
-  return terms.length ? terms.join(' & ') : undefined;
-};
+): GraphQLFilter | undefined =>
+  conditions.length
+    ? graphQLFilterOfConditions(conditions, [...source.filter.properties])
+    : undefined;
 
 /**
  * The source a reply that names none most likely means: the only one whose

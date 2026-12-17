@@ -41,26 +41,21 @@ const renderCard = () => {
 
 const user = {
   used: [{ slotName: 'cpu', quantity: '3' }],
-  assignable: [
-    { slotName: 'cpu', quantity: '4' },
-    { slotName: 'cuda.device', quantity: null },
-    { slotName: 'atom.device', quantity: null },
-  ],
 };
 
 const effectiveLimits = (
   resourceGroup: {
     capacity: Array<{ slotName: string; quantity: string }>;
-    free: Array<{ slotName: string; quantity: string }>;
   } | null,
   userOverride = user,
 ) => ({
   effectiveResourceLimits: {
-    breakdown: {
-      user: userOverride,
-      project: { assignable: [] },
-      resourceGroup,
-    },
+    assignable: [
+      { slotName: 'cpu', quantity: '4' },
+      { slotName: 'cuda.device', quantity: null },
+      { slotName: 'atom.device', quantity: null },
+    ],
+    breakdown: { user: userOverride, resourceGroup },
   },
 });
 
@@ -76,7 +71,6 @@ describe('MyResourcesInResourceGroup', () => {
           { slotName: 'cpu', quantity: '8' },
           { slotName: 'cuda.device', quantity: '2' },
         ],
-        free: [],
       }),
     });
 
@@ -90,7 +84,7 @@ describe('MyResourcesInResourceGroup', () => {
   it('keeps CPU and memory only when the group reports no capacity', async () => {
     const environment = renderCard();
     environment.mock.resolve(environment.mock.getMostRecentOperation(), {
-      data: effectiveLimits({ capacity: [], free: [] }),
+      data: effectiveLimits({ capacity: [] }),
     });
 
     const data = await readResourceData();

@@ -74,7 +74,7 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
            MAPPING §3.11 grades `steps` as NONE — it is a self-build — and
            `strokeColor` as NONE (P5, the variant enum is closed). NO live call
            site passes `percent` today (grepped: `StorageStatusPanelCard`,
-           `BulkCreateUserFromCSVModal`, `SessionCountDashboardItem` pass only
+           `BulkCreateUserFromCSVModal` pass only
            title/value/unit/color/style), so the segmented look has no render to
            regress; rebuilding 12 pills to keep an unused branch pixel-identical
            is exactly what the simplicity policy rules out. The `.ant-progress-

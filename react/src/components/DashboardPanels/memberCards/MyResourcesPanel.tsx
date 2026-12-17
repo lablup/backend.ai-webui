@@ -7,7 +7,7 @@ import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import MemberCard, { NoProjectText, mineProjectId } from './MemberCard';
 import ResourceUsageStatistics from './ResourceUsageStatistics';
-import { freeAsLimits, offeredSlotsOf, toUsageRows } from './memberCardData';
+import { offeredSlotsOf, toUsageRows } from './memberCardData';
 import { Text } from '@lablup/ui-common/Text';
 import React, { useDeferredValue } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -31,29 +31,19 @@ export const MyResourcesInResourceGroup: React.FC<{
         effectiveResourceLimits(
           input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
         ) @catch(to: RESULT) {
+          assignable {
+            slotName
+            quantity
+          }
           breakdown {
             user {
               used {
                 slotName
                 quantity
               }
-              assignable {
-                slotName
-                quantity
-              }
-            }
-            project {
-              assignable {
-                slotName
-                quantity
-              }
             }
             resourceGroup {
               capacity {
-                slotName
-                quantity
-              }
-              free {
                 slotName
                 quantity
               }
@@ -65,20 +55,17 @@ export const MyResourcesInResourceGroup: React.FC<{
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const breakdown = readPrimary(data.effectiveResourceLimits)?.breakdown;
-  const user = breakdown?.user;
-  const resourceGroup = breakdown?.resourceGroup;
+  const limits = readPrimary(data.effectiveResourceLimits);
+  const user = limits?.breakdown.user;
+  const resourceGroup = limits?.breakdown.resourceGroup;
   return (
     <ResourceUsageStatistics
       rows={
         user
           ? toUsageRows(
               user.used,
-              [
-                user.assignable,
-                breakdown.project?.assignable ?? [],
-                freeAsLimits(resourceGroup?.free),
-              ],
+              // The server's remaining quantity over every scope; a null quantity is unlimited.
+              [limits?.assignable ?? []],
               {
                 // A null, denied or empty read keeps CPU/RAM; `user.used` spans every group.
                 slots:

@@ -8,7 +8,10 @@ import AutoUpdateFetchKeyButton, {
 } from '../../../components/AutoUpdateFetchKeyButton';
 import { newLineToBrElement } from '../../../helper';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
-import { useCurrentUserInfo } from '../../../hooks/backendai';
+import {
+  useCurrentUserInfo,
+  useResourceSlotsDetails,
+} from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import SessionMetricGraph from './SessionMetricGraph';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -29,6 +32,17 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+/** The metric name of the container utilization presets. */
+const CONTAINER_METRIC = 'backendai_container_utilization';
+const BASE_METRIC_NAMES = [
+  'cpu_util',
+  'mem',
+  'net_rx',
+  'net_tx',
+  'io_read',
+  'io_write',
+];
 
 interface UserSessionsMetricsProps {}
 
@@ -68,19 +82,33 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
     },
   );
 
-  // The board keys its items by metric name; each name charts its first preset.
-  const presetIdByMetric = useMemo(
+  // The default preset: the lowest rank over the container utilization gauge. Each graph runs it
+  // for one `container_metric_name`.
+  const defaultPresetId = useMemo(
     () =>
-      Object.fromEntries(
-        _.reverse(
-          publicMetricPresets.items.filter(
-            (preset) => preset.targetType === 'SESSION',
-          ),
-        ).map((preset) => [preset.metricName, preset.entityId]),
-      ),
+      publicMetricPresets.items.find(
+        (preset) =>
+          preset.targetType === 'SESSION' &&
+          preset.metricName === CONTAINER_METRIC,
+      )?.entityId,
     [publicMetricPresets.items],
   );
-  const metricNames = _.keys(presetIdByMetric);
+  const { mergedResourceSlots } = useResourceSlotsDetails();
+  // v2 lists no metric names, so the graphs follow the known container metrics and the device slots.
+  const metricNames = useMemo(
+    () =>
+      defaultPresetId
+        ? [
+            ...BASE_METRIC_NAMES,
+            ..._.uniq(
+              _.keys(mergedResourceSlots)
+                .filter((slot) => slot !== 'cpu' && slot !== 'mem')
+                .map((slot) => slot.split('.')[0]),
+            ).flatMap((device) => [`${device}_util`, `${device}_mem`]),
+          ]
+        : [],
+    [defaultPresetId, mergedResourceSlots],
+  );
 
   const sortedMetricMetadata = useMemo(() => {
     const metrics = metricNames;
@@ -161,7 +189,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
               queryProps={{
                 startDate: dayjs(startDate).unix().toString(),
                 endDate: dayjs(endDate).unix().toString(),
-                presetId: presetIdByMetric[metric],
+                presetId: defaultPresetId ?? '',
                 metricName: metric,
                 userId: userInfo[0]?.uuid ?? '',
                 dayDiff: dayDiff,
@@ -317,7 +345,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
                             queryProps={{
                               startDate: dayjs(startDate).unix().toString(),
                               endDate: dayjs(endDate).unix().toString(),
-                              presetId: presetIdByMetric[item.id] ?? '',
+                              presetId: defaultPresetId ?? '',
                               metricName: item.id,
                               userId: userInfo[0]?.uuid ?? '',
                               dayDiff: dayDiff,

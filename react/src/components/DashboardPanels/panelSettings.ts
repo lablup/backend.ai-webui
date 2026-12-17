@@ -15,7 +15,7 @@ import {
   type PanelSettings,
   type PersistedPanelV2,
 } from './types';
-import type { BAITableColumnOverrideRecord } from 'backend.ai-ui';
+import { isValidUUID, type BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
@@ -144,7 +144,8 @@ export const sanitizePanelSettings = (
   if (
     hasSetting(definition, 'resourceGroup') &&
     typeof resourceGroup === 'string' &&
-    resourceGroup
+    // A board saved before the setting held UUIDs keeps a name, which no query accepts.
+    isValidUUID(resourceGroup)
   ) {
     settings.resourceGroups = [resourceGroup];
   }
@@ -165,9 +166,13 @@ export const sanitizePanelSettings = (
 export const panelSettingsParts = (
   settings: PanelSettings | undefined,
   t: TFunction,
+  /** The name of a resource group UUID; a group without one is left out. */
+  resourceGroupName?: (id: string) => string | undefined,
 ): string[] =>
   _.compact([
-    settings?.resourceGroups?.[0],
+    settings?.resourceGroups?.[0]
+      ? resourceGroupName?.(settings.resourceGroups[0])
+      : undefined,
     settings?.range && isStoredRange(settings.range)
       ? rangeLabel(settings.range, t)
       : undefined,
@@ -177,8 +182,9 @@ export const panelSettingsParts = (
 export const describePanelSettings = (
   settings: PanelSettings | undefined,
   t: TFunction,
+  resourceGroupName?: (id: string) => string | undefined,
 ): string | undefined => {
-  const parts = panelSettingsParts(settings, t);
+  const parts = panelSettingsParts(settings, t, resourceGroupName);
   return parts.length ? parts.join(' · ') : undefined;
 };
 

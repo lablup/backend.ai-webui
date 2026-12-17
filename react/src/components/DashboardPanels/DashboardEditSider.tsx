@@ -4,6 +4,7 @@
  */
 import { useCurrentUserRole } from '../../hooks/backendai';
 import './DashboardEditSider.css';
+import { useDashboardResourceGroups } from './DashboardResourceGroups';
 import { panelTitleKey, type CatalogEntry } from './boardModel';
 import { describePanelSettings } from './panelSettings';
 import { resolvePanelTitle } from './resourceRegistry';
@@ -92,6 +93,7 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
   boardSection,
 }) => {
   'use memo';
+  const resourceGroups = useDashboardResourceGroups();
   const { t } = useTranslation();
   const { token } = useTheme();
   const role = useCurrentUserRole();
@@ -121,8 +123,11 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
   const settingsSummaryOf = (id: string) => {
     const target = settingsTargetOf(id);
     return target
-      ? (describePanelSettings(target.settings, t) ??
-          t('dashboard.settings.DefaultSettings'))
+      ? (describePanelSettings(
+          target.settings,
+          t,
+          (id) => resourceGroups?.names?.[id],
+        ) ?? t('dashboard.settings.DefaultSettings'))
       : undefined;
   };
 

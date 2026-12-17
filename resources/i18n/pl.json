@@ -967,6 +967,7 @@
       "Share": "Udział",
       "StartedBefore": "Uruchomiona przed {{time}}",
       "Starting": "Uruchamianie",
+      "Stopped": "Zatrzymany",
       "Succeeded": "Udane",
       "Terminated": "Zakończono",
       "Terminating": "Kończenie",
@@ -3976,8 +3977,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 dzień",
-    "1Week": "1 tydzień",
     "CPUDesc": "Liczba rdzeni procesora przydzielonych do sesji obliczeniowych.",
     "GPUDesc": "Liczba jednostek GPU przydzielonych do sesji obliczeniowych. Jeśli funkcja Fractional GPU jest włączona, może nie odpowiadać fizycznym jednostkom GPU.",
     "IOReadDesc": "Ta ilość danych odczytanych z sesji obliczeniowej. (Ilość danych odczytanych z urządzeń zamontowanych zewnętrznie, takich jak foldery danych, nie jest uwzględniana).",
@@ -3986,7 +3985,7 @@
     "SelectPeriod": "Okres",
     "SessionsDesc": "Liczba utworzonych sesji obliczeniowych.",
     "UsageHistory": "Historia użytkowania",
-    "UsageHistoryNote": "Pokazana tutaj historia użytkowania oparta jest na zakończonych sesjach obliczeniowych.",
+    "UsageHistoryNote": "Historia użycia pokazuje średnie zasoby przydzielone dziennie, zaobserwowane podczas działania sesji.",
     "description": {
       "CPUUtilization": "Reprezentuje ilość czasu procesora używanego przez sesję w wybranym okresie. \n\nPojedynczy rdzeń procesora odpowiada maksymalnie 100%.\n\nJeśli przydzielono wiele rdzeni, całkowite zużycie może przekraczać 100%, ponieważ jest obliczane przez podsumowanie maksymalnego użycia (100%) każdego rdzenia.",
       "NetworkRx": "Wskazuje szybkość transferu sieci.\n\nReprezentuje szybkość, z jaką kontener odbiera dane sieciowe.",

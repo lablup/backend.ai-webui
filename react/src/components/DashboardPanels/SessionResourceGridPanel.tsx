@@ -5,6 +5,7 @@
 import { DEFAULT_SESSION_GRID_VIEW } from '../../helper/sessionResourceGridData';
 import { useWebUINavigate } from '../../hooks';
 import SessionResourceGrid from '../SessionResourceGrid';
+import { useDashboardResourceGroups } from './DashboardResourceGroups';
 import PanelFrame from './PanelFrame';
 import type { PanelKindProps } from './panelRegistry';
 import { resolvePanelTitle, withResourceGroupClause } from './resourceRegistry';
@@ -14,6 +15,51 @@ import { BAISkeleton } from 'backend.ai-ui';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+
+type FilterValue = {
+  equals?: string;
+  in?: ReadonlyArray<string>;
+  contains?: string;
+};
+
+const GRID_FILTER_FIELDS = {
+  name: 'name',
+  state: 'status',
+  sessionType: 'type',
+} as const;
+
+/**
+ * The legacy minilang of the grid for a panel's condition object: the name, state and session
+ * type conditions it knows, joined by AND; any other condition is left out.
+ */
+export const sessionFilterToMinilang = (filter: unknown): string | null => {
+  if (!filter || typeof filter !== 'object') return null;
+  const { AND, ...fields } = filter as Record<string, unknown> & {
+    AND?: ReadonlyArray<unknown>;
+  };
+  const clauses = [
+    ...Object.entries(GRID_FILTER_FIELDS).flatMap(([key, legacyKey]) => {
+      const value = fields[key] as FilterValue | undefined;
+      if (!value) return [];
+      if (value.equals)
+        return [`${legacyKey} == ${JSON.stringify(value.equals)}`];
+      if (value.in?.length) {
+        return [
+          `${legacyKey} in [${value.in.map((item) => JSON.stringify(item)).join(',')}]`,
+        ];
+      }
+      if (value.contains) {
+        return [`${legacyKey} ilike ${JSON.stringify(`%${value.contains}%`)}`];
+      }
+      return [];
+    }),
+    ...(AND ?? []).flatMap((item) => {
+      const clause = sessionFilterToMinilang(item);
+      return clause ? [`(${clause})`] : [];
+    }),
+  ];
+  return clauses.length ? clauses.join(' & ') : null;
+};
 
 /**
  * Session resource grid as a board panel (FR-3570; the gate lives in
@@ -60,17 +106,20 @@ export const SessionResourceGridContent: React.FC<{
 }> = ({ descriptor, fetchKey, onChangeViewParams, disableSessionDetail }) => {
   'use memo';
   const { projectId, domainName } = useDashboardQueryScope();
+  const resourceGroupNames = useDashboardResourceGroups()?.names;
   const webUINavigate = useWebUINavigate();
   const location = useLocation();
 
   return (
     <SessionResourceGrid
-      // The session resource's condition is the sessions page's own minilang
-      // filter string, which is exactly what this grid takes.
+      // The grid still reads the legacy list, which takes minilang and resource group names.
       filter={
         withResourceGroupClause(
-          typeof descriptor.filter === 'string' ? descriptor.filter : null,
-          descriptor.resourceGroups,
+          sessionFilterToMinilang(descriptor.filter),
+          descriptor.resourceGroups?.flatMap((id) => {
+            const name = resourceGroupNames?.[id];
+            return name ? [name] : [];
+          }),
         ) ?? null
       }
       order={descriptor.order ?? null}

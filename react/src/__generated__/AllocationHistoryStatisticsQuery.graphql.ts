@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d2ca2970ade3883ac58e6513e29fd659>>
+ * @generated SignedSource<<11b376de7e185a8777ec96f5b84a4290>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -40,6 +40,7 @@ export type AllocationHistoryStatisticsQuery$variables = {
   filter: ScopedUserUsageBucketFilter;
   hasScope: boolean;
   limit: number;
+  offset: number;
   scope: UserUsageBucketScope;
 };
 export type AllocationHistoryStatisticsQuery$data = {
@@ -77,9 +78,14 @@ v2 = {
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "offset"
+},
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "scope"
 },
-v4 = [
+v5 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -92,18 +98,32 @@ v4 = [
   },
   {
     "kind": "Variable",
+    "name": "offset",
+    "variableName": "offset"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "periodStart": "ASC"
+      }
+    ]
+  },
+  {
+    "kind": "Variable",
     "name": "scope",
     "variableName": "scope"
   }
 ],
-v5 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "periodStart",
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "concreteType": "ResourceSlotQuantity",
@@ -134,7 +154,8 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -147,7 +168,7 @@ return {
         "selections": [
           {
             "alias": null,
-            "args": (v4/*: any*/),
+            "args": (v5/*: any*/),
             "concreteType": "UserUsageBucketPage",
             "kind": "LinkedField",
             "name": "scopedUserUsageBuckets",
@@ -161,8 +182,8 @@ return {
                 "name": "items",
                 "plural": true,
                 "selections": [
-                  (v5/*: any*/),
-                  (v6/*: any*/)
+                  (v6/*: any*/),
+                  (v7/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -178,9 +199,10 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v3/*: any*/),
+      (v4/*: any*/),
       (v0/*: any*/),
       (v2/*: any*/),
+      (v3/*: any*/),
       (v1/*: any*/)
     ],
     "kind": "Operation",
@@ -193,7 +215,7 @@ return {
         "selections": [
           {
             "alias": null,
-            "args": (v4/*: any*/),
+            "args": (v5/*: any*/),
             "concreteType": "UserUsageBucketPage",
             "kind": "LinkedField",
             "name": "scopedUserUsageBuckets",
@@ -207,8 +229,8 @@ return {
                 "name": "items",
                 "plural": true,
                 "selections": [
-                  (v5/*: any*/),
                   (v6/*: any*/),
+                  (v7/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -227,16 +249,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c2200f1c1cf23e3e04ba34caf2230f2b",
+    "cacheID": "a580c528d9491deca4845121b1ede60e",
     "id": null,
     "metadata": {},
     "name": "AllocationHistoryStatisticsQuery",
     "operationKind": "query",
-    "text": "query AllocationHistoryStatisticsQuery(\n  $scope: UserUsageBucketScope!\n  $filter: ScopedUserUsageBucketFilter!\n  $limit: Int!\n  $hasScope: Boolean!\n) {\n  scopedUserUsageBuckets(scope: $scope, filter: $filter, limit: $limit) @include(if: $hasScope) {\n    items {\n      periodStart\n      averageDailyUsage {\n        slotName\n        quantity\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query AllocationHistoryStatisticsQuery(\n  $scope: UserUsageBucketScope!\n  $filter: ScopedUserUsageBucketFilter!\n  $limit: Int!\n  $offset: Int!\n  $hasScope: Boolean!\n) {\n  scopedUserUsageBuckets(scope: $scope, filter: $filter, orderBy: [{periodStart: ASC}], limit: $limit, offset: $offset) @include(if: $hasScope) {\n    items {\n      periodStart\n      averageDailyUsage {\n        slotName\n        quantity\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "449ecba8b0eea4e4b7a0e8338958b61e";
+(node as any).hash = "bade1ad3e16b52e3f07eabab1a65021b";
 
 export default node;
