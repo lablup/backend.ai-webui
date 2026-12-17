@@ -53,7 +53,6 @@ export type WebUISettingGroup =
   | 'menu'
   | 'downloads'
   | 'account'
-  | 'diagnostics'
   | 'plugins';
 
 export interface WebUISettingRow {
@@ -89,13 +88,6 @@ export const WEBUI_SETTING_ROWS: ReadonlyArray<WebUISettingRow> = [
   row('enableInteractiveLoginAccountSwitch', 'public', 'boolean', 'login'),
   row('singleSignOnVendors', 'public', 'stringList', 'login'),
   row('ssoRealmName', 'public', 'string', 'login'),
-  row(
-    'storageWarningThreshold',
-    'domain',
-    'number',
-    'diagnostics',
-    resources('storageWarningThreshold'),
-  ),
   row('pluginLogin', 'public', 'string', 'plugins', ['plugin', 'login']),
   row('pluginPage', 'public', 'stringList', 'plugins', ['plugin', 'page']),
 
@@ -216,7 +208,6 @@ export const WEBUI_SETTING_GROUPS: ReadonlyArray<WebUISettingGroup> = [
   'menu',
   'downloads',
   'account',
-  'diagnostics',
   'plugins',
 ];
 

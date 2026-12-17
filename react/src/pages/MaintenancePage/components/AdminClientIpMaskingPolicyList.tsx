@@ -4,9 +4,9 @@
  */
 import { AdminClientIpMaskingPolicyListPurgeMutation } from '../../../__generated__/AdminClientIpMaskingPolicyListPurgeMutation.graphql';
 import {
+  AdminClientIPMaskingPolicyFilter,
   AdminClientIpMaskingPolicyListQuery,
   AdminClientIpMaskingPolicyListQuery$data,
-  ClientIPMaskingPolicyFilter,
 } from '../../../__generated__/AdminClientIpMaskingPolicyListQuery.graphql';
 import { ClientIpMaskingPolicySettingModalFragment$key } from '../../../__generated__/ClientIpMaskingPolicySettingModalFragment.graphql';
 import { App } from '../../../app-shim';
@@ -26,7 +26,6 @@ import {
   BAINameActionCell,
   BAITable,
   BAIText,
-  filterOutNullAndUndefined,
   useUpdatableState,
   type BAIColumnType,
   type GraphQLFilter,
@@ -40,17 +39,19 @@ import React, { useDeferredValue, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
-type ClientIpMaskingPolicyNode = NonNullable<
-  NonNullable<
-    AdminClientIpMaskingPolicyListQuery$data['adminClientIpMaskingPolicies']
-  >['edges'][number]['node']
+type ClientIpMaskingPolicyNode =
+  AdminClientIpMaskingPolicyListQuery$data['adminClientIpMaskingPolicies']['items'][number];
+
+type ClientIpMaskingFilter = Pick<
+  AdminClientIPMaskingPolicyFilter,
+  'targetType' | 'mode'
 >;
 
 export const CLIENT_IP_MASKING_FILTER_KEYS = ['targetType', 'mode'] as const;
 
-const clientIpMaskingFilterParser = parseAsJson<ClientIPMaskingPolicyFilter>(
+const clientIpMaskingFilterParser = parseAsJson<ClientIpMaskingFilter>(
   (value) =>
-    _.pick(value as ClientIPMaskingPolicyFilter, CLIENT_IP_MASKING_FILTER_KEYS),
+    _.pick(value as ClientIpMaskingFilter, CLIENT_IP_MASKING_FILTER_KEYS),
 );
 
 const AdminClientIpMaskingPolicyList: React.FC = () => {
@@ -69,7 +70,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
     clientIpMaskingFilterParser.withOptions({ history: 'replace' }),
   );
   const filter = _.isEmpty(filterParam) ? null : filterParam;
-  const setFilter = (next: ClientIPMaskingPolicyFilter | null) => {
+  const setFilter = (next: ClientIpMaskingFilter | null) => {
     setFilterParam(_.isEmpty(next) ? null : next);
   };
   const deferredFilter = useDeferredValue(filter);
@@ -79,7 +80,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
     useLazyLoadQuery<AdminClientIpMaskingPolicyListQuery>(
       graphql`
         query AdminClientIpMaskingPolicyListQuery(
-          $filter: ClientIPMaskingPolicyFilter
+          $filter: AdminClientIPMaskingPolicyFilter
           $orderBy: [ClientIPMaskingPolicyOrderBy!]
           $limit: Int
         ) {
@@ -88,25 +89,22 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
             orderBy: $orderBy
             limit: $limit
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                targetType
-                mode
-                ipv4Prefix
-                ipv6Prefix
-                updatedAt
-                ...ClientIpMaskingPolicySettingModalFragment
-              }
+            items {
+              id
+              entityId
+              targetType
+              mode
+              ipv4Prefix
+              ipv6Prefix
+              updatedAt
+              ...ClientIpMaskingPolicySettingModalFragment
             }
           }
         }
       `,
       {
         filter: deferredFilter,
-        orderBy: [{ field: 'TARGET_TYPE', direction: 'ASC' }],
+        orderBy: [{ createdAt: 'ASC' }],
         // One policy per target at most, so a single page holds them all.
         limit: CLIENT_IP_MASKING_TARGETS.length,
       },
@@ -121,7 +119,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
     useMutation<AdminClientIpMaskingPolicyListPurgeMutation>(graphql`
       mutation AdminClientIpMaskingPolicyListPurgeMutation($id: UUID!) {
         purgeClientIpMaskingPolicy(id: $id) {
-          purgedId
+          id
           entityId
         }
       }
@@ -133,8 +131,8 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
     });
   };
 
-  const policies = filterOutNullAndUndefined(
-    _.map(adminClientIpMaskingPolicies?.edges, (edge) => edge?.node),
+  const policies = _.sortBy(adminClientIpMaskingPolicies.items, (policy) =>
+    CLIENT_IP_MASKING_TARGETS.indexOf(policy.targetType),
   );
 
   const targetLabel = (target: string) =>
@@ -245,7 +243,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
           singleCondition
           value={filter ?? undefined}
           onChange={(next) => {
-            const nextFilter: ClientIPMaskingPolicyFilter = next?.AND
+            const nextFilter: ClientIpMaskingFilter = next?.AND
               ? _.assign({}, ..._.castArray(next.AND))
               : (next ?? {});
             setFilter(_.isEmpty(nextFilter) ? null : nextFilter);
@@ -255,7 +253,6 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
               key: 'targetType',
               propertyLabel: t('clientIpMasking.Target'),
               type: 'enum',
-              valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
               options: _.map(CLIENT_IP_MASKING_TARGETS, (target) => ({
@@ -267,7 +264,6 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
               key: 'mode',
               propertyLabel: t('clientIpMasking.Mode'),
               type: 'enum',
-              valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
               options: _.map(CLIENT_IP_MASKING_MODES, (mode) => ({
@@ -312,7 +308,7 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
           policyFrgmt={editingPolicy}
           onViewExistingPolicy={(targetType) => {
             setIsOpenSettingModal(false);
-            setFilter({ targetType });
+            setFilter({ targetType: { equals: targetType } });
             refetch();
           }}
           onRequestClose={(success) => {

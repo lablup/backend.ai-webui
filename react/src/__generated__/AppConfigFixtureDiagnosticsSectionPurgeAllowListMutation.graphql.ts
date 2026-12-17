@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f5082f7a111a63c9533089824df22435>>
+ * @generated SignedSource<<cff88a90201fe73cae35bf4adad35f93>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ export type AppConfigFixtureDiagnosticsSectionPurgeAllowListMutation$variables =
   allowListIds: ReadonlyArray<string>;
 };
 export type AppConfigFixtureDiagnosticsSectionPurgeAllowListMutation$data = {
-  readonly partialBulkPurgeAppConfigAllowLists: {
+  readonly partialBulkPurgeAppConfigAllowListItem: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
@@ -49,9 +49,9 @@ v1 = [
         "name": "input"
       }
     ],
-    "concreteType": "PartialBulkAppConfigAllowListsPayload",
+    "concreteType": "PartialBulkAppConfigAllowListItemPayload",
     "kind": "LinkedField",
-    "name": "partialBulkPurgeAppConfigAllowLists",
+    "name": "partialBulkPurgeAppConfigAllowListItem",
     "plural": false,
     "selections": [
       {
@@ -101,16 +101,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "939d6b97e45c8f9c8e108fd732abddd6",
+    "cacheID": "bdfd43ba2cd3637f0f7cbe2e442d34e8",
     "id": null,
     "metadata": {},
     "name": "AppConfigFixtureDiagnosticsSectionPurgeAllowListMutation",
     "operationKind": "mutation",
-    "text": "mutation AppConfigFixtureDiagnosticsSectionPurgeAllowListMutation(\n  $allowListIds: [UUID!]!\n) {\n  partialBulkPurgeAppConfigAllowLists(input: {ids: $allowListIds}) {\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation AppConfigFixtureDiagnosticsSectionPurgeAllowListMutation(\n  $allowListIds: [UUID!]!\n) {\n  partialBulkPurgeAppConfigAllowListItem(input: {ids: $allowListIds}) {\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "df3837804669408e7e0db58ce62f9e5d";
+(node as any).hash = "a4e74cd1a335553a81db95af036a1fce";
 
 export default node;

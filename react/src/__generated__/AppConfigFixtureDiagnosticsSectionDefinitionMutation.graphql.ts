@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aa8fdb57ca8227f60531d763cefb00a7>>
+ * @generated SignedSource<<5d4aa126f3d687b06a125a4cba8870c0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,17 +10,16 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type CreateAppConfigDefinitionInput = {
-  configName: string;
+  name: string;
 };
 export type AppConfigFixtureDiagnosticsSectionDefinitionMutation$variables = {
   input: CreateAppConfigDefinitionInput;
 };
 export type AppConfigFixtureDiagnosticsSectionDefinitionMutation$data = {
   readonly adminCreateAppConfigDefinition: {
-    readonly appConfigDefinition: {
-      readonly id: string;
-    };
-  } | null | undefined;
+    readonly entityId: string;
+    readonly id: string;
+  };
 };
 export type AppConfigFixtureDiagnosticsSectionDefinitionMutation = {
   response: AppConfigFixtureDiagnosticsSectionDefinitionMutation$data;
@@ -45,7 +44,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateAppConfigDefinitionPayload",
+    "concreteType": "AppConfigDefinition",
     "kind": "LinkedField",
     "name": "adminCreateAppConfigDefinition",
     "plural": false,
@@ -53,19 +52,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "AppConfigDefinition",
-        "kind": "LinkedField",
-        "name": "appConfigDefinition",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
         "storageKey": null
       }
     ],
@@ -90,16 +85,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "9c9833746108e35e360ae2b5ff6f25fd",
+    "cacheID": "ffc74f44ddd29a82ed6241b73b7f9a84",
     "id": null,
     "metadata": {},
     "name": "AppConfigFixtureDiagnosticsSectionDefinitionMutation",
     "operationKind": "mutation",
-    "text": "mutation AppConfigFixtureDiagnosticsSectionDefinitionMutation(\n  $input: CreateAppConfigDefinitionInput!\n) {\n  adminCreateAppConfigDefinition(input: $input) {\n    appConfigDefinition {\n      id\n    }\n  }\n}\n"
+    "text": "mutation AppConfigFixtureDiagnosticsSectionDefinitionMutation(\n  $input: CreateAppConfigDefinitionInput!\n) {\n  adminCreateAppConfigDefinition(input: $input) {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c5645acf0d17eb896b873b7dcba68bd4";
+(node as any).hash = "b55378e1cff1467cad8a9277518b00fb";
 
 export default node;

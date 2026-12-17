@@ -4,7 +4,6 @@
  */
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
-import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { isValidUrl } from '../../../diagnostics/rules/configRules';
 import { Form, type FormInstance, type Rule } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
@@ -24,10 +23,10 @@ import {
   readPluginConfig,
 } from '../helper/pluginEtcdConfig';
 import ProjectNameSelect from './ProjectNameSelect';
+import ResourcePolicyNameSelect from './ResourcePolicyNameSelect';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Heading } from '@lablup/ui-common/Heading';
 import {
-  BAIAdminKeypairResourcePolicySelect,
   BAIDomainSelect,
   BAIDynamicList,
   BAIFlex,
@@ -499,7 +498,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                           >
                             <SuspendedControl
                               render={(controlProps) => (
-                                <UserResourcePolicySelect
+                                <ResourcePolicyNameSelect
                                   {...controlProps}
                                   allowClear
                                   placeholder={t('settings.sso.SelectValue')}
@@ -510,30 +509,7 @@ const OpenIDConnectSettingModal: React.FC<OpenIDConnectSettingModalProps> = ({
                           </Form.Item>
                         ),
                       },
-                      {
-                        key: 'keypair_resource_policy',
-                        header: t('resourcePolicy.KeypairResourcePolicy'),
-                        width: 1.6,
-                        render: ({ key: _key, name, ...rest }, index) => (
-                          <Form.Item
-                            {...rest}
-                            name={[name, 'keypair_resource_policy']}
-                            style={{ marginBottom: 0 }}
-                          >
-                            <SuspendedControl
-                              render={(controlProps) => (
-                                <BAIAdminKeypairResourcePolicySelect
-                                  {...controlProps}
-                                  label={`${t('resourcePolicy.KeypairResourcePolicy')} ${index + 1}`}
-                                  isLabelHidden
-                                  allowClear
-                                  placeholder={t('settings.sso.SelectValue')}
-                                />
-                              )}
-                            />
-                          </Form.Item>
-                        ),
-                      },
+                      // TODO(needs-backend): the keypair resource policy column is hidden; v2 has no keypair resource policy.
                     ]}
                   />
                 )}

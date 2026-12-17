@@ -3,14 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { RelayEnvironment } from '../RelayEnvironment';
+import { useAppConfigCreateMutation } from '../__generated__/useAppConfigCreateMutation.graphql';
 import { useAppConfigLoadQuery } from '../__generated__/useAppConfigLoadQuery.graphql';
-import { useAppConfigMyUpsertMutation } from '../__generated__/useAppConfigMyUpsertMutation.graphql';
+import type { useAppConfigMyUserQuery } from '../__generated__/useAppConfigMyUserQuery.graphql';
+import { useAppConfigPublicCreateMutation } from '../__generated__/useAppConfigPublicCreateMutation.graphql';
+import { useAppConfigPublicQuery } from '../__generated__/useAppConfigPublicQuery.graphql';
 import {
   useAppConfigScopedQuery,
   useAppConfigScopedQuery$data,
   useAppConfigScopedQuery$variables,
 } from '../__generated__/useAppConfigScopedQuery.graphql';
-import { useAppConfigUpsertMutation } from '../__generated__/useAppConfigUpsertMutation.graphql';
+import { useAppConfigUpdateMutation } from '../__generated__/useAppConfigUpdateMutation.graphql';
 import { useCurrentDomain } from './index';
 import { atom, createStore, useAtomValue, useStore } from 'jotai';
 import * as _ from 'lodash-es';
@@ -27,7 +30,6 @@ import {
   getRequest,
   type IEnvironment,
   type OperationDescriptor,
-  type RecordProxy,
 } from 'relay-runtime';
 
 /**
@@ -82,56 +84,180 @@ export const myAppConfigState = atom<MyAppConfigState>({
   configs: {},
 });
 
+// A scope holds at most one fragment per definition, so one page reads them all.
+const FRAGMENT_PAGE_LIMIT = 100;
+const MY_USER_CONFIG_NAME = 'userConfig';
+
 const loadQuery = graphql`
-  query useAppConfigLoadQuery($configNames: [String!]!) {
-    myAppConfigs(configNames: $configNames) {
-      configName
-      config
+  query useAppConfigLoadQuery($input: GetAppConfigsInput!) {
+    myAppConfigs(input: $input) {
+      items {
+        name
+        settings
+      }
+    }
+  }
+`;
+
+const myUserQuery = graphql`
+  query useAppConfigMyUserQuery {
+    myUser {
+      id
+      entityId
     }
   }
 `;
 
 const scopedQuery = graphql`
-  query useAppConfigScopedQuery(
-    $scope: AppConfigScopeRef!
-    $configNames: [String!]!
-  ) {
-    scopedAppConfigFragmentsByNames(scope: $scope, configNames: $configNames)
+  query useAppConfigScopedQuery($scope: AppConfigFragmentScope!, $limit: Int!) {
+    fragments: scopedAppConfigFragments(scope: $scope, limit: $limit)
       @catch(to: NULL) {
+      items {
+        id
+        entityId
+        name
+        settings
+      }
+    }
+  }
+`;
+
+const publicQuery = graphql`
+  query useAppConfigPublicQuery($limit: Int!) {
+    fragments: adminAppConfigFragments(
+      filter: { scopeType: { equals: PUBLIC } }
+      limit: $limit
+    ) @catch(to: NULL) {
+      items {
+        id
+        entityId
+        name
+        settings
+      }
+    }
+  }
+`;
+
+const createMutation = graphql`
+  mutation useAppConfigCreateMutation($input: CreateAppConfigFragmentInput!) {
+    createAppConfigFragment(input: $input) {
       id
-      configName
-      config
+      entityId
+      name
+      settings
     }
   }
 `;
 
-const myUpsertMutation = graphql`
-  mutation useAppConfigMyUpsertMutation(
-    $input: MyUpsertAppConfigFragmentsInput!
+const publicCreateMutation = graphql`
+  mutation useAppConfigPublicCreateMutation(
+    $input: AdminCreateAppConfigFragmentInput!
   ) {
-    myAtomicBulkUpsertAppConfigFragments(input: $input) {
-      items {
-        id
-        configName
-        config
-      }
+    adminCreateAppConfigFragment(input: $input) {
+      id
+      entityId
+      name
+      settings
     }
   }
 `;
 
-const upsertMutation = graphql`
-  mutation useAppConfigUpsertMutation(
-    $input: ScopedUpsertAppConfigFragmentsInput!
+const updateMutation = graphql`
+  mutation useAppConfigUpdateMutation(
+    $id: UUID!
+    $input: UpdateAppConfigFragmentInput!
   ) {
-    scopedAtomicBulkUpsertAppConfigFragments(input: $input) {
-      items {
-        id
-        configName
-        config
-      }
+    updateAppConfigFragment(id: $id, input: $input) {
+      id
+      entityId
+      name
+      settings
     }
   }
 `;
+
+const toErrorOrNull = (
+  errors: ReadonlyArray<{ message: string }> | null | undefined,
+) =>
+  errors?.length ? new Error(errors.map((e) => e.message).join('\n')) : null;
+
+/** The top-level keys that differ, as the `set` and `unset` of the update input; null when a value is null, which `set` refuses. */
+const diffTopLevel = (before: AppConfigDocument, after: AppConfigDocument) => {
+  const set: AppConfigDocument = {};
+  const unset: Array<string> = [];
+  for (const key of _.union(_.keys(before), _.keys(after))) {
+    if (_.isEqual(before[key], after[key])) continue;
+    if (after[key] === undefined) unset.push(key);
+    else if (after[key] === null) return null;
+    else set[key] = after[key];
+  }
+  return { set, unset };
+};
+
+const commitUpdateFragment = (
+  environment: IEnvironment,
+  fragmentId: string,
+  before: AppConfigDocument,
+  after: AppConfigDocument,
+) =>
+  new Promise<void>((resolve, reject) => {
+    const diff = diffTopLevel(before, after);
+    if (diff && _.isEmpty(diff.set) && _.isEmpty(diff.unset)) {
+      resolve();
+      return;
+    }
+    const input = diff
+      ? {
+          ...(_.isEmpty(diff.set) ? {} : { set: diff.set }),
+          ...(_.isEmpty(diff.unset) ? {} : { unset: diff.unset }),
+        }
+      : { settings: after };
+    commitMutation<useAppConfigUpdateMutation>(environment, {
+      mutation: updateMutation,
+      variables: { id: fragmentId, input },
+      onCompleted: (_response, errors) => {
+        const error = toErrorOrNull(errors);
+        if (error) reject(error);
+        else resolve();
+      },
+      onError: reject,
+    });
+  });
+
+/** Creates a USER or DOMAIN fragment; resolves with its `entityId`. */
+const commitCreateFragment = (
+  environment: IEnvironment,
+  input: useAppConfigCreateMutation['variables']['input'],
+) =>
+  new Promise<string>((resolve, reject) => {
+    commitMutation<useAppConfigCreateMutation>(environment, {
+      mutation: createMutation,
+      variables: { input },
+      onCompleted: (response, errors) => {
+        const error = toErrorOrNull(errors);
+        if (error) reject(error);
+        else resolve(response.createAppConfigFragment.entityId);
+      },
+      onError: reject,
+    });
+  });
+
+const commitCreatePublicFragment = (
+  environment: IEnvironment,
+  input: useAppConfigPublicCreateMutation['variables']['input'],
+) =>
+  new Promise<void>((resolve, reject) => {
+    commitMutation<useAppConfigPublicCreateMutation>(environment, {
+      mutation: publicCreateMutation,
+      variables: { input },
+      onCompleted: (_response, errors) => {
+        const error = toErrorOrNull(errors);
+        if (error) reject(error);
+        else resolve();
+      },
+      onError: reject,
+    });
+  });
 
 const applySubKey = (
   base: AppConfigDocument,
@@ -149,8 +275,8 @@ const applySubKey = (
   return next;
 };
 
-// The upsert replaces the whole document, so two overlapping writes to one
-// scope would drop a change: each runs after the previous one settles.
+// Each write is a diff against the document read, so overlapping writes to one
+// scope would build on a stale base: each runs after the previous one settles.
 const writeQueues = new Map<string, Promise<unknown>>();
 const MY_QUEUE_KEY = 'USER:me';
 
@@ -166,14 +292,17 @@ const serializeWrite = <T>(
   return next;
 };
 
-const toDocuments = (
-  rows: ReadonlyArray<{ configName: string; config: unknown } | null>,
-): AppConfigDocuments =>
+/** The `myAppConfigs` answer: one merged document per name asked for. */
+export interface MyAppConfigsAnswer {
+  items: ReadonlyArray<{ name: string; settings: unknown }>;
+}
+
+const toDocuments = (answer: MyAppConfigsAnswer): AppConfigDocuments =>
   Object.fromEntries(
-    _.compact(rows).map((row) => [
-      row.configName,
-      _.isPlainObject(row.config)
-        ? (row.config as AppConfigDocument)
+    answer.items.map((item) => [
+      item.name,
+      _.isPlainObject(item.settings)
+        ? (item.settings as AppConfigDocument)
         : undefined,
     ]),
   );
@@ -222,13 +351,10 @@ const withPaths = (
  */
 export const setMyAppConfigs = (
   store: JotaiStore,
-  rows:
-    | ReadonlyArray<{ configName: string; config: unknown } | null>
-    | null
-    | undefined,
+  answer: MyAppConfigsAnswer | null | undefined,
 ) => {
-  if (rows) {
-    const configs = toDocuments(rows);
+  if (answer) {
+    const configs = toDocuments(answer);
     const server = configs.userConfig ?? {};
     const confirmed = confirmedUserConfigs.get(store);
     const current = store.get(myAppConfigState).configs.userConfig;
@@ -249,6 +375,7 @@ export const setMyAppConfigs = (
 /** Back to the state before sign-in, for joining another server. */
 export const clearMyAppConfigs = (store: JotaiStore) => {
   confirmedUserConfigs.delete(store);
+  myUserFragmentTargets.delete(store);
   store.set(myAppConfigState, { status: 'idle', configs: {} });
 };
 
@@ -259,7 +386,7 @@ const readMyAppConfigs = async (
   const data = await fetchQuery<useAppConfigLoadQuery>(
     environment,
     loadQuery,
-    { configNames: [...MY_APP_CONFIG_NAMES] },
+    { input: { names: [...MY_APP_CONFIG_NAMES] } },
     { fetchPolicy: 'network-only' },
   )
     .toPromise()
@@ -298,24 +425,88 @@ export const loadMyAppConfig = (
   return queued;
 };
 
-const commitMyUserConfig = (
+interface MyUserFragmentTarget {
+  userId: string;
+  /** `null` until the USER document exists. */
+  fragmentId: string | null;
+  /** The settings of the USER fragment itself, without the DOMAIN keys of the merged view. */
+  settings: AppConfigDocument;
+}
+
+// The USER fragment the writes go to; read on the first write, kept until sign-out.
+const myUserFragmentTargets = new WeakMap<JotaiStore, MyUserFragmentTarget>();
+
+const resolveMyUserFragmentTarget = async (
+  store: JotaiStore,
   environment: IEnvironment,
+): Promise<MyUserFragmentTarget> => {
+  const known = myUserFragmentTargets.get(store);
+  if (known) return known;
+  const user = await fetchQuery<useAppConfigMyUserQuery>(
+    environment,
+    myUserQuery,
+    {},
+    { fetchPolicy: 'store-or-network' },
+  ).toPromise();
+  if (!user) throw new Error('The signed-in user could not be read');
+  const userId = user.myUser.entityId;
+  const read = await fetchQuery<useAppConfigScopedQuery>(
+    environment,
+    scopedQuery,
+    { scope: { userId }, limit: FRAGMENT_PAGE_LIMIT },
+    { fetchPolicy: 'network-only' },
+  ).toPromise();
+  if (!read?.fragments) throw new Error('userConfig could not be read');
+  const fragment = _.find(read.fragments.items, { name: MY_USER_CONFIG_NAME });
+  const target = {
+    userId,
+    fragmentId: fragment?.entityId ?? null,
+    settings: (fragment?.settings ?? {}) as AppConfigDocument,
+  };
+  myUserFragmentTargets.set(store, target);
+  return target;
+};
+
+const commitMyUserConfig = async (
+  store: JotaiStore,
+  environment: IEnvironment,
+  confirmed: AppConfigDocument,
   config: AppConfigDocument,
-) =>
-  new Promise<void>((resolve, reject) => {
-    commitMutation<useAppConfigMyUpsertMutation>(environment, {
-      mutation: myUpsertMutation,
-      variables: { input: { items: [{ configName: 'userConfig', config }] } },
-      onCompleted: (_response, errors) => {
-        if (errors) {
-          reject(new Error(errors.map((e) => e.message).join('\n')));
-        } else {
-          resolve();
-        }
-      },
-      onError: reject,
+) => {
+  try {
+    const target = await resolveMyUserFragmentTarget(store, environment);
+    // The merged view carries DOMAIN keys the USER fragment does not hold: only the keys this write changed go into it.
+    const next = { ...target.settings };
+    for (const key of _.uniq(_.map(changedPaths(confirmed, config), 0))) {
+      if (config[key] === undefined) delete next[key];
+      else next[key] = _.cloneDeep(config[key]);
+    }
+    if (target.fragmentId) {
+      await commitUpdateFragment(
+        environment,
+        target.fragmentId,
+        target.settings,
+        next,
+      );
+      myUserFragmentTargets.set(store, { ...target, settings: next });
+      return;
+    }
+    const created = await commitCreateFragment(environment, {
+      scope: { userId: target.userId },
+      name: MY_USER_CONFIG_NAME,
+      settings: next,
     });
-  });
+    myUserFragmentTargets.set(store, {
+      ...target,
+      fragmentId: created,
+      settings: next,
+    });
+  } catch (error) {
+    // The target may be stale (the fragment removed or created elsewhere): read it again next time.
+    myUserFragmentTargets.delete(store);
+    throw error;
+  }
+};
 
 /**
  * Changes `userConfig` in the atom at once; `sendMyUserConfig` stores it. Throws
@@ -330,7 +521,7 @@ export const applyMyUserConfig = (
   if (status !== 'loaded') {
     throw new Error('userConfig could not be read, so it is not written');
   }
-  // The merged view is the base: DOMAIN-scope `userConfig` keys are copied into the USER document.
+  // The merged view is the base; a write sends only the top-level keys that differ from the last confirmed view.
   store.set(myAppConfigState, {
     status,
     configs: {
@@ -349,7 +540,7 @@ const sendMyUserConfigNow = async (
   const confirmed = confirmedUserConfigs.get(store) ?? {};
   if (_.isEqual(sent, confirmed)) return;
   try {
-    await commitMyUserConfig(environment, sent);
+    await commitMyUserConfig(store, environment, confirmed, sent);
     confirmedUserConfigs.set(store, sent);
   } catch (error) {
     // Roll back only what this write carried, and only where nothing changed it since.
@@ -441,34 +632,47 @@ export function useMyAppConfig(
   return [value, set, reset, status];
 }
 
-const scopeRefOf = (scope: AppConfigScope) =>
-  scope.type === 'public'
-    ? { scopeType: 'PUBLIC' as const }
-    : {
-        scopeType:
-          scope.type === 'domain' ? ('DOMAIN' as const) : ('USER' as const),
-        scopeId: scope.id,
-      };
-
 const queueKeyOf = (scope: AppConfigScope) =>
   scope.type === 'public' ? 'PUBLIC:' : `${scope.type}:${scope.id}`;
 
+type ScopedFragments = NonNullable<
+  useAppConfigScopedQuery$data['fragments']
+>['items'];
+
+/** The read of one scope: the public scope has its own root field, with the same answer. */
+const readOf = (scope: AppConfigScope) =>
+  scope.type === 'public'
+    ? { query: publicQuery, variables: { limit: FRAGMENT_PAGE_LIMIT } }
+    : {
+        query: scopedQuery,
+        variables: {
+          scope:
+            scope.type === 'domain'
+              ? { domainId: scope.id }
+              : { userId: scope.id },
+          limit: FRAGMENT_PAGE_LIMIT,
+        },
+      };
+
 /** Each requested name's document; `undefined` when the scope was not readable. */
 const scopedDocumentsOf = (
-  fragments: useAppConfigScopedQuery$data['scopedAppConfigFragmentsByNames'],
+  fragments: ScopedFragments | undefined,
   names: ReadonlyArray<string>,
 ): AppConfigDocuments | undefined => {
   if (!fragments) return undefined;
   return Object.fromEntries(
-    names.map((name, index) => [
-      name,
-      (fragments[index]?.config ?? undefined) as AppConfigDocument | undefined,
-    ]),
+    names.map((name) => {
+      const settings = _.find(fragments, { name })?.settings;
+      return [
+        name,
+        _.isPlainObject(settings) ? (settings as AppConfigDocument) : undefined,
+      ];
+    }),
   );
 };
 
 /** The read as the store holds it once a read still in flight lands; from the network when Relay collected it. */
-const readCurrentDocuments = async (
+const readCurrentFragments = async (
   environment: IEnvironment,
   operation: OperationDescriptor,
 ): Promise<useAppConfigScopedQuery$data> => {
@@ -481,65 +685,34 @@ const readCurrentDocuments = async (
   }
   return fetchQuery<useAppConfigScopedQuery>(
     environment,
-    scopedQuery,
+    operation.request.node,
     operation.request.variables as useAppConfigScopedQuery$variables,
     { fetchPolicy: 'network-only' },
   ).toPromise() as Promise<useAppConfigScopedQuery$data>;
 };
 
-/** Points the read at each written fragment: a first write, or one after a purge, returns an id the read does not hold. */
-const linkWrittenFragments = (
-  root: RecordProxy,
-  args: useAppConfigScopedQuery$variables,
-  written: ReadonlyArray<RecordProxy | null>,
-) => {
-  const field = 'scopedAppConfigFragmentsByNames';
-  const names = args.configNames as ReadonlyArray<string>;
-  const read = root.getLinkedRecords(field, args) ?? names.map(() => null);
-  root.setLinkedRecords(
-    names.map(
-      (name, index) =>
-        written.find((record) => record?.getValue('configName') === name) ??
-        read[index] ??
-        null,
-    ),
-    field,
-    args,
-  );
-};
-
-const commitScopedUpsert = (
+const createScopedFragment = (
   environment: IEnvironment,
-  variables: useAppConfigScopedQuery$variables,
-  items: Array<{ configName: string; config: AppConfigDocument }>,
-) =>
-  new Promise<void>((resolve, reject) => {
-    commitMutation<useAppConfigUpsertMutation>(environment, {
-      mutation: upsertMutation,
-      variables: { input: { scope: variables.scope, items } },
-      updater: (store) =>
-        linkWrittenFragments(
-          store.getRoot(),
-          variables,
-          store
-            .getRootField('scopedAtomicBulkUpsertAppConfigFragments')
-            ?.getLinkedRecords('items') ?? [],
-        ),
-      onCompleted: (_response, errors) => {
-        if (errors) {
-          reject(new Error(errors.map((e) => e.message).join('\n')));
-        } else {
-          resolve();
-        }
-      },
-      onError: reject,
-    });
-  });
+  scope: AppConfigScope,
+  name: string,
+  settings: AppConfigDocument,
+) => {
+  if (scope.type === 'public') {
+    return commitCreatePublicFragment(environment, { name, settings });
+  }
+  return commitCreateFragment(environment, {
+    scope:
+      scope.type === 'domain' ? { domainId: scope.id } : { userId: scope.id },
+    name,
+    settings,
+  }).then(() => undefined);
+};
 
 /**
  * One scope's raw documents, read from the network each time the screen
- * mounts. `upsertScopedAppConfig` writes on the documents read, one mutation,
- * and resolves with what it wrote; a write to PUBLIC or the signed-in domain
+ * mounts. `upsertScopedAppConfig` writes on the documents read, one fragment
+ * per changed name (updated, or created when the scope has none), and
+ * resolves with what it wrote; a write to PUBLIC or the signed-in domain
  * reloads `myAppConfigState`. Suspends; post-login only.
  */
 export const useScopedAppConfig = (
@@ -550,15 +723,12 @@ export const useScopedAppConfig = (
   const environment = useRelayEnvironment();
   const store = useStore();
   const { id: signedInDomainId } = useCurrentDomain();
-  const variables: useAppConfigScopedQuery$variables = {
-    scope: scopeRefOf(scope),
-    configNames,
-  };
-  const data = useLazyLoadQuery<useAppConfigScopedQuery>(
-    scopedQuery,
-    variables,
-    { fetchPolicy: 'network-only' },
-  );
+  const { query, variables } = readOf(scope);
+  const data = useLazyLoadQuery<
+    useAppConfigScopedQuery | useAppConfigPublicQuery
+  >(query, variables as useAppConfigScopedQuery$variables, {
+    fetchPolicy: 'network-only',
+  });
 
   const upsertScopedAppConfig = async (
     changes: AppConfigChange | Array<AppConfigChange>,
@@ -570,18 +740,13 @@ export const useScopedAppConfig = (
         `useScopedAppConfig: ${missing.configName} was not requested`,
       );
     }
-    const operation = createOperationDescriptor(
-      getRequest(scopedQuery),
-      variables,
-    );
+    const operation = createOperationDescriptor(getRequest(query), variables);
     const written = await serializeWrite(queueKeyOf(scope), async () => {
-      const docs = scopedDocumentsOf(
-        (await readCurrentDocuments(environment, operation))
-          .scopedAppConfigFragmentsByNames,
-        configNames,
-      );
+      const fragments = (await readCurrentFragments(environment, operation))
+        .fragments?.items;
+      const docs = scopedDocumentsOf(fragments, configNames);
       // The base would be empty, so the write would erase the stored document.
-      if (!docs) {
+      if (!docs || !fragments) {
         throw new Error(`useScopedAppConfig: ${scope.type} could not be read`);
       }
       for (const change of list) {
@@ -592,27 +757,33 @@ export const useScopedAppConfig = (
         );
       }
       const touched = _.uniq(list.map((c) => c.configName));
-      await commitScopedUpsert(
-        environment,
-        variables,
-        touched.map((configName) => ({
-          configName,
-          config: docs[configName] ?? {},
-        })),
-      );
-      // A mount's read sent before the write landed would put the old document back: read once more after it.
+      let created = false;
+      for (const name of touched) {
+        const settings = docs[name] ?? {};
+        const existing = _.find(fragments, { name });
+        if (existing) {
+          await commitUpdateFragment(
+            environment,
+            existing.entityId,
+            (existing.settings ?? {}) as AppConfigDocument,
+            settings,
+          );
+        } else {
+          await createScopedFragment(environment, scope, name, settings);
+          created = true;
+        }
+      }
+      // A created fragment is not in the read yet, and a mount's read sent
+      // before the write landed would put the old document back: read once more.
       const lateRead = __internal.getPromiseForActiveRequest(
         environment,
         operation.request,
       );
-      if (lateRead) {
-        await lateRead.catch(() => undefined);
-        await fetchQuery<useAppConfigScopedQuery>(
-          environment,
-          scopedQuery,
-          variables,
-          { fetchPolicy: 'network-only' },
-        )
+      if (created || lateRead) {
+        await lateRead?.catch(() => undefined);
+        await fetchQuery(environment, query, variables, {
+          fetchPolicy: 'network-only',
+        })
           .toPromise()
           .catch(() => undefined);
       }
@@ -630,10 +801,7 @@ export const useScopedAppConfig = (
   };
 
   return {
-    scopedAppConfig: scopedDocumentsOf(
-      data.scopedAppConfigFragmentsByNames,
-      configNames,
-    ),
+    scopedAppConfig: scopedDocumentsOf(data.fragments?.items, configNames),
     upsertScopedAppConfig,
   };
 };

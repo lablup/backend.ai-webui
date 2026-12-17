@@ -792,13 +792,15 @@ No e2e tests.
 
 **Test files:** [`e2e/maintenance/maintenance.spec.ts`](maintenance/maintenance.spec.ts)
 
-| Feature                   | Status | Test                                 |
-| ------------------------- | ------ | ------------------------------------ |
-| Recalculate usage         | ✅     | `click the Recalculate Usage button` |
-| Rescan images             | ✅     | `click the Rescan Images button`     |
-| Other maintenance actions | ❌     | -                                    |
+| Feature                                     | Status | Test                                                   |
+| ------------------------------------------- | ------ | ------------------------------------------------------ |
+| Maintenance page                            | ✅     | `open the Maintenance page`                            |
+| Rescan images                               | ✅     | `click the Rescan Images button`                       |
+| Rescan images with failed namespaces        | ✅     | `Rescan Images reports the namespaces that failed`     |
+| Retention policy and client IP masking tabs | ✅     | `open the retention policy and client IP masking tabs` |
+| Other maintenance actions                   | ❌     | -                                                      |
 
-**Coverage: 🔶 2/3 features** (the system announcement moved to System Settings in #10713)
+**Coverage: 🔶 4/5 features** (the system announcement moved to System Settings in #10713)
 
 ---
 
@@ -1380,7 +1382,6 @@ The spec writes the cluster-wide `settings` documents, so it runs sequentially (
 | `defaultSessionEnvironment`, `allowManualImageNameForSession`, `allowCustomResourceAllocation`, `maxMemoryPerContainer`, `maxCountForPreopenPorts`, `showNonInstalledImages` → session launcher              | ✅     | `session launcher keys from the domain document`, `allowCustomResourceAllocation off hides custom allocation and showNonInstalledImages off filters installed images` |
 | `isDirectorySizeVisible`, `maxFileUploadSize` → folder explorer; `systemSSHImage`, `defaultFileBrowserImage` → session request body                                                                          | ✅     | `folder explorer keys from the domain document`                                                                                                                       |
 | `defaultImportEnvironment` → Import Notebook launcher URL                                                                                                                                                    | ✅     | `defaultImportEnvironment is the environment of an imported notebook`                                                                                                 |
-| `storageWarningThreshold` → Diagnostics storage warning                                                                                                                                                      | ✅     | `storageWarningThreshold from the domain document turns the diagnostics warning on`                                                                                   |
 | `allowSignupWithoutConfirmation` → sign-up modal invitation token (public)                                                                                                                                   | ✅     | `allowSignupWithoutConfirmation from the public document controls the invitation token field`                                                                         |
 | `openPortToPublic`, `allowPreferredPort`, `allowNonAuthTCP` → app launcher modal of a running session                                                                                                        | ✅     | `app launcher and commit controls follow the domain document (all on / all off)`                                                                                      |
 | `enableContainerCommit` → Request Container Commit button of a running session                                                                                                                               | ✅     | same test                                                                                                                                                             |

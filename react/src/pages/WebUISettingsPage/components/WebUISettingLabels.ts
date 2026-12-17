@@ -181,10 +181,6 @@ export const useWebUISettingLabels = (): {
         title: t('webuiSettings.FileUploadChunkSize'),
         description: t('webuiSettings.DescFileUploadChunkSize'),
       },
-      storageWarningThreshold: {
-        title: t('webuiSettings.StorageWarningThreshold'),
-        description: t('webuiSettings.DescStorageWarningThreshold'),
-      },
       menuBlocklist: {
         title: t('webuiSettings.MenuBlocklist'),
         description: t('webuiSettings.DescMenuBlocklist'),
@@ -263,7 +259,6 @@ export const useWebUISettingLabels = (): {
       menu: t('webuiSettings.group.Menu'),
       downloads: t('webuiSettings.group.Downloads'),
       account: t('webuiSettings.group.Account'),
-      diagnostics: t('webuiSettings.group.Diagnostics'),
       plugins: t('webuiSettings.group.Plugins'),
     },
   };

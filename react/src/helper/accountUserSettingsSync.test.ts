@@ -22,9 +22,9 @@ vi.mock('./actAs', () => ({ getActAsTarget: () => actAs.target }));
 const P = USER_SETTING_STORAGE_PREFIX;
 
 const signIn = (userConfig: Record<string, unknown> | null) =>
-  setMyAppConfigs(jotaiStore, [
-    { configName: 'userConfig', config: userConfig },
-  ]);
+  setMyAppConfigs(jotaiStore, {
+    items: [{ name: 'userConfig', settings: userConfig }],
+  });
 
 const accountSettings = () =>
   jotaiStore.get(myAppConfigState).configs.userConfig?.settings;

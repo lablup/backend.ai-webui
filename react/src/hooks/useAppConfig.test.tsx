@@ -8,6 +8,10 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { ReactNode, Suspense } from 'react';
 import { fetchQuery, RelayEnvironmentProvider } from 'react-relay';
+import type {
+  GraphQLSingularResponse,
+  OperationDescriptor,
+} from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
 
 vi.mock('./index', () => ({
@@ -18,15 +22,64 @@ const DOMAIN = { type: 'domain', id: 'domain-1' } as const;
 const OTHER_DOMAIN = { type: 'domain', id: 'domain-2' } as const;
 const PUBLIC = { type: 'public' } as const;
 
+type MockEnvironment = ReturnType<typeof createMockEnvironment>;
+type JotaiStore = ReturnType<typeof createStore>;
+type Doc = Record<string, unknown>;
+
+// What the server holds per fragment name, so an update response can echo the result of a `set` and `unset`.
+let stored: Record<string, Doc> = {};
+let userFragmentReads = 0;
+
+const fragmentOf = (name: string, settings: Doc) => ({
+  id: `fragid-${name}`,
+  entityId: `frag-${name}`,
+  name,
+  settings,
+});
+
+/**
+ * Answers what the USER write looks up before it writes: the signed-in user,
+ * then the user's `userConfig` fragment (`'none'`: the user has none yet).
+ */
+const installUserLookup = (
+  environment: MockEnvironment,
+  userFragment: 'exists' | 'none',
+) => {
+  const makeResolver =
+    () =>
+    (operation: OperationDescriptor): GraphQLSingularResponse | null => {
+      const { name } = operation.request.node.params;
+      const { scope } = operation.request.variables as {
+        scope?: { userId?: string };
+      };
+      if (name === 'useAppConfigMyUserQuery') {
+        environment.mock.queueOperationResolver(makeResolver());
+        return { data: { myUser: { id: 'user-node', entityId: 'user-1' } } };
+      }
+      if (name === 'useAppConfigScopedQuery' && scope?.userId === 'user-1') {
+        userFragmentReads += 1;
+        environment.mock.queueOperationResolver(makeResolver());
+        return {
+          data: {
+            fragments: {
+              items:
+                userFragment === 'exists'
+                  ? [fragmentOf('userConfig', { x: 1 })]
+                  : [],
+            },
+          },
+        };
+      }
+      return null;
+    };
+  environment.mock.queueOperationResolver(makeResolver());
+};
+
 // A fresh module per test: the write queue and the atom are module state.
 const loadHooks = async () => {
   vi.resetModules();
   return import('./useAppConfig');
 };
-
-type MockEnvironment = ReturnType<typeof createMockEnvironment>;
-type JotaiStore = ReturnType<typeof createStore>;
-type Doc = Record<string, unknown>;
 
 const operationsNamed = (environment: MockEnvironment, name: string) =>
   environment.mock
@@ -51,12 +104,31 @@ const wrapperFor = (environment: MockEnvironment, store: JotaiStore) => {
   return Wrapper;
 };
 
-const setup = async () => ({
-  hooks: await loadHooks(),
-  environment: createMockEnvironment(),
-  store: createStore(),
-});
+const setup = async (userFragment: 'exists' | 'none' = 'exists') => {
+  stored = {};
+  userFragmentReads = 0;
+  const environment = createMockEnvironment();
+  installUserLookup(environment, userFragment);
+  return {
+    hooks: await loadHooks(),
+    environment,
+    store: createStore(),
+  };
+};
 type Setup = Awaited<ReturnType<typeof setup>>;
+
+const readOperationName = (scope: AppConfigScope) =>
+  scope.type === 'public'
+    ? 'useAppConfigPublicQuery'
+    : 'useAppConfigScopedQuery';
+
+const fragmentsPayload = (answer: Record<string, Doc | null>) => ({
+  fragments: {
+    items: Object.entries(answer).flatMap(([name, settings]) =>
+      settings ? [fragmentOf(name, settings)] : [],
+    ),
+  },
+});
 
 /** Mounts `useScopedAppConfig` and answers its read (`'denied'`: a field error). */
 const mountScoped = async (
@@ -65,27 +137,22 @@ const mountScoped = async (
   answer: Record<string, Doc | null> | 'denied',
 ) => {
   const names = answer === 'denied' ? ['domainConfig'] : Object.keys(answer);
+  if (answer !== 'denied') {
+    for (const [name, doc] of Object.entries(answer))
+      if (doc) stored[name] = doc;
+  }
   const { result } = renderHook(
     () => hooks.useScopedAppConfig(scope, names as any),
     { wrapper: wrapperFor(environment, store) },
   );
-  const read = await waitForOperation(environment, 'useAppConfigScopedQuery');
+  const read = await waitForOperation(environment, readOperationName(scope));
   const payload =
     answer === 'denied'
       ? {
-          data: { scopedAppConfigFragmentsByNames: null },
-          errors: [
-            { message: 'denied', path: ['scopedAppConfigFragmentsByNames'] },
-          ],
+          data: { fragments: null },
+          errors: [{ message: 'denied', path: ['fragments'] }],
         }
-      : {
-          data: {
-            scopedAppConfigFragmentsByNames: Object.entries(answer).map(
-              ([configName, config], index) =>
-                config ? { id: `read-${index}`, configName, config } : null,
-            ),
-          },
-        };
+      : { data: fragmentsPayload(answer) };
   act(() => {
     environment.mock.resolve(read, payload as any);
   });
@@ -93,32 +160,49 @@ const mountScoped = async (
   return { result, read };
 };
 
-/** Answers the next mutation named `name` with the documents it sent. */
-const answerUpsert = async (
+const WRITES = {
+  update: {
+    operation: 'useAppConfigUpdateMutation',
+    field: 'updateAppConfigFragment',
+  },
+  create: {
+    operation: 'useAppConfigCreateMutation',
+    field: 'createAppConfigFragment',
+  },
+  publicCreate: {
+    operation: 'useAppConfigPublicCreateMutation',
+    field: 'adminCreateAppConfigFragment',
+  },
+} as const;
+
+/** Answers the next fragment write of `kind` with the document it sent. */
+const answerWrite = async (
   environment: MockEnvironment,
-  name: 'useAppConfigUpsertMutation' | 'useAppConfigMyUpsertMutation',
+  kind: keyof typeof WRITES,
 ) => {
-  const upsert = await waitForOperation(environment, name);
-  const sent = upsert.request.variables.input;
-  const field =
-    name === 'useAppConfigUpsertMutation'
-      ? 'scopedAtomicBulkUpsertAppConfigFragments'
-      : 'myAtomicBulkUpsertAppConfigFragments';
+  const write = await waitForOperation(environment, WRITES[kind].operation);
+  const variables = write.request.variables as {
+    id?: string;
+    input: {
+      name?: string;
+      settings?: Doc;
+      set?: Doc;
+      unset?: Array<string>;
+    };
+  };
+  const name = variables.input.name ?? variables.id?.replace('frag-', '') ?? '';
+  const next = variables.input.settings ?? {
+    ...(stored[name] ?? {}),
+    ...variables.input.set,
+  };
+  for (const key of variables.input.unset ?? []) delete next[key];
+  stored[name] = next;
   act(() => {
-    environment.mock.resolve(upsert, {
-      data: {
-        [field]: {
-          items: sent.items.map(
-            (item: { configName: string }, index: number) => ({
-              id: `written-${item.configName}-${index}`,
-              ...item,
-            }),
-          ),
-        },
-      },
+    environment.mock.resolve(write, {
+      data: { [WRITES[kind].field]: fragmentOf(name, next) },
     });
   });
-  return sent;
+  return variables;
 };
 
 describe('useScopedAppConfig', () => {
@@ -128,11 +212,22 @@ describe('useScopedAppConfig', () => {
       domainConfig: { settings: { a: 1 } },
     });
     expect(read.request.variables).toEqual({
-      scope: { scopeType: 'DOMAIN', scopeId: 'domain-1' },
-      configNames: ['domainConfig'],
+      scope: { domainId: 'domain-1' },
+      limit: 100,
     });
     expect(result.current.scopedAppConfig).toEqual({
       domainConfig: { settings: { a: 1 } },
+    });
+  });
+
+  it('reads the public scope through the admin fragment search', async () => {
+    const ctx = await setup();
+    const { read, result } = await mountScoped(ctx, PUBLIC, {
+      publicConfigByDomain: { default: { a: 1 } },
+    });
+    expect(read.request.variables).toEqual({ limit: 100 });
+    expect(result.current.scopedAppConfig).toEqual({
+      publicConfigByDomain: { default: { a: 1 } },
     });
   });
 
@@ -148,7 +243,10 @@ describe('useScopedAppConfig', () => {
       }),
     ).rejects.toThrow('domain could not be read');
     expect(
-      operationsNamed(ctx.environment, 'useAppConfigUpsertMutation'),
+      operationsNamed(ctx.environment, 'useAppConfigUpdateMutation'),
+    ).toHaveLength(0);
+    expect(
+      operationsNamed(ctx.environment, 'useAppConfigCreateMutation'),
     ).toHaveLength(0);
   });
 
@@ -164,18 +262,10 @@ describe('useScopedAppConfig', () => {
         subKey: ['settings', 'b'],
         value: (current: unknown) => (current ?? 0) as number,
       });
-      const sent = await answerUpsert(
-        ctx.environment,
-        'useAppConfigUpsertMutation',
-      );
+      const sent = await answerWrite(ctx.environment, 'update');
       expect(sent).toEqual({
-        scope: { scopeType: 'DOMAIN', scopeId: 'domain-2' },
-        items: [
-          {
-            configName: 'domainConfig',
-            config: { announcement: { title: 'x' }, settings: { a: 1, b: 0 } },
-          },
-        ],
+        id: 'frag-domainConfig',
+        input: { set: { settings: { a: 1, b: 0 } } },
       });
       written = await pending;
     });
@@ -194,7 +284,7 @@ describe('useScopedAppConfig', () => {
   it('builds a second write on the first one’s response', async () => {
     const ctx = await setup();
     const { result } = await mountScoped(ctx, OTHER_DOMAIN, {
-      domainConfig: null,
+      domainConfig: {},
     });
     await act(async () => {
       const first = result.current.upsertScopedAppConfig({
@@ -207,19 +297,78 @@ describe('useScopedAppConfig', () => {
         subKey: 'b',
         value: 2,
       });
-      await answerUpsert(ctx.environment, 'useAppConfigUpsertMutation');
+      await answerWrite(ctx.environment, 'update');
       await first;
       await waitFor(() =>
         expect(
-          operationsNamed(ctx.environment, 'useAppConfigUpsertMutation'),
+          operationsNamed(ctx.environment, 'useAppConfigUpdateMutation'),
         ).toHaveLength(1),
       );
-      const sent = await answerUpsert(
-        ctx.environment,
-        'useAppConfigUpsertMutation',
-      );
-      expect(sent.items[0].config).toEqual({ a: 1, b: 2 });
+      const sent = await answerWrite(ctx.environment, 'update');
+      expect(sent.input.set).toEqual({ b: 2 });
       await second;
+    });
+  });
+
+  it('creates the fragment of a name the scope has none for, then reads again', async () => {
+    const ctx = await setup();
+    const { result } = await mountScoped(ctx, OTHER_DOMAIN, {
+      domainConfig: null,
+    });
+    await act(async () => {
+      const pending = result.current.upsertScopedAppConfig({
+        configName: 'domainConfig',
+        subKey: 'a',
+        value: 1,
+      });
+      const sent = await answerWrite(ctx.environment, 'create');
+      expect(sent).toEqual({
+        input: {
+          scope: { domainId: 'domain-2' },
+          name: 'domainConfig',
+          settings: { a: 1 },
+        },
+      });
+      const again = await waitForOperation(
+        ctx.environment,
+        'useAppConfigScopedQuery',
+      );
+      ctx.environment.mock.resolve(again, {
+        data: fragmentsPayload({ domainConfig: { a: 1 } }),
+      });
+      await pending;
+    });
+    expect(result.current.scopedAppConfig?.domainConfig).toEqual({ a: 1 });
+  });
+
+  it('creates a public fragment through the admin mutation', async () => {
+    const ctx = await setup();
+    const { result } = await mountScoped(ctx, PUBLIC, {
+      publicConfigByDomain: null,
+    });
+    await act(async () => {
+      const pending = result.current.upsertScopedAppConfig({
+        configName: 'publicConfigByDomain',
+        subKey: ['default', 'a'],
+        value: 1,
+      });
+      const sent = await answerWrite(ctx.environment, 'publicCreate');
+      expect(sent).toEqual({
+        input: {
+          name: 'publicConfigByDomain',
+          settings: { default: { a: 1 } },
+        },
+      });
+      const again = await waitForOperation(
+        ctx.environment,
+        'useAppConfigPublicQuery',
+      );
+      ctx.environment.mock.resolve(again, {
+        data: fragmentsPayload({
+          publicConfigByDomain: { default: { a: 1 } },
+        }),
+      });
+      await pending;
     });
   });
 
@@ -234,34 +383,26 @@ describe('useScopedAppConfig', () => {
         subKey: 'a',
         value: 1,
       });
-      await waitForOperation(ctx.environment, 'useAppConfigUpsertMutation');
+      await waitForOperation(ctx.environment, 'useAppConfigUpdateMutation');
       // Another reader fetches the same documents while the mutation is in flight.
       fetchQuery(ctx.environment, scopedQueryNode, {
-        scope: { scopeType: 'DOMAIN', scopeId: 'domain-2' },
-        configNames: ['domainConfig'],
+        scope: { domainId: 'domain-2' },
+        limit: 100,
       }).subscribe({});
       const lateRead = await waitForOperation(
         ctx.environment,
         'useAppConfigScopedQuery',
       );
-      await answerUpsert(ctx.environment, 'useAppConfigUpsertMutation');
+      await answerWrite(ctx.environment, 'update');
       ctx.environment.mock.resolve(lateRead, {
-        data: {
-          scopedAppConfigFragmentsByNames: [
-            { id: 'read-0', configName: 'domainConfig', config: { a: 0 } },
-          ],
-        },
+        data: fragmentsPayload({ domainConfig: { a: 0 } }),
       });
       const again = await waitForOperation(
         ctx.environment,
         'useAppConfigScopedQuery',
       );
       ctx.environment.mock.resolve(again, {
-        data: {
-          scopedAppConfigFragmentsByNames: [
-            { id: 'read-0', configName: 'domainConfig', config: { a: 1 } },
-          ],
-        },
+        data: fragmentsPayload({ domainConfig: { a: 1 } }),
       });
       await pending;
     });
@@ -297,7 +438,7 @@ describe('useScopedAppConfig', () => {
           subKey: 'a',
           value: 1,
         });
-        await answerUpsert(ctx.environment, 'useAppConfigUpsertMutation');
+        await answerWrite(ctx.environment, 'update');
         await pending;
       });
       expect(
@@ -308,15 +449,17 @@ describe('useScopedAppConfig', () => {
 });
 
 describe('myAppConfigState', () => {
-  const rows = (userConfig: Doc | null) => [
-    { configName: 'publicConfigByDomain', config: { default: { t: 'p' } } },
-    { configName: 'domainConfig', config: { settings: { s: 1 } } },
-    { configName: 'userConfig', config: userConfig },
-  ];
+  const answer = (userConfig: Doc | null) => ({
+    items: [
+      { name: 'publicConfigByDomain', settings: { default: { t: 'p' } } },
+      { name: 'domainConfig', settings: { settings: { s: 1 } } },
+      { name: 'userConfig', settings: userConfig },
+    ],
+  });
 
   it('reads userConfig, domainConfig and publicConfigByDomain from the stored answer', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ themeFamily: 'dark' }));
+    hooks.setMyAppConfigs(store, answer({ themeFamily: 'dark' }));
     const wrapper = wrapperFor(environment, store);
     expect(
       renderHook(() => hooks.useMyAppConfig('userConfig', 'themeFamily'), {
@@ -338,9 +481,9 @@ describe('myAppConfigState', () => {
     ).toBe('p');
   });
 
-  it('writes the merged userConfig with the change to the USER scope', async () => {
+  it('writes the merged userConfig with the change to the fragment of the user', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ dashboard: { a: [1] }, x: 1 }));
+    hooks.setMyAppConfigs(store, answer({ dashboard: { a: [1] }, x: 1 }));
     const { result } = renderHook(
       () => hooks.useMyAppConfig<number>('userConfig', 'x'),
       {
@@ -349,23 +492,47 @@ describe('myAppConfigState', () => {
     );
     await act(async () => {
       const pending = result.current[1]((current) => (current ?? 0) + 1);
-      const sent = await answerUpsert(
-        environment,
-        'useAppConfigMyUpsertMutation',
-      );
+      const sent = await answerWrite(environment, 'update');
       expect(sent).toEqual({
-        items: [
-          { configName: 'userConfig', config: { dashboard: { a: [1] }, x: 2 } },
-        ],
+        id: 'frag-userConfig',
+        input: { set: { x: 2 } },
       });
       await pending;
     });
     expect(result.current[0]).toBe(2);
   });
 
+  it('creates the userConfig fragment on the first write of a user that has none', async () => {
+    const { hooks, environment, store } = await setup('none');
+    hooks.setMyAppConfigs(store, answer({ x: 1 }));
+    const { result } = renderHook(
+      () => hooks.useMyAppConfig<number>('userConfig', 'x'),
+      {
+        wrapper: wrapperFor(environment, store),
+      },
+    );
+    await act(async () => {
+      const first = result.current[1](2);
+      const sent = await answerWrite(environment, 'create');
+      expect(sent).toEqual({
+        input: {
+          scope: { userId: 'user-1' },
+          name: 'userConfig',
+          settings: { x: 2 },
+        },
+      });
+      await first;
+      // The next write updates the fragment the first one created.
+      const second = result.current[1](3);
+      const update = await answerWrite(environment, 'update');
+      expect(update.id).toBe('frag-userConfig');
+      await second;
+    });
+  });
+
   it('shows the change at once and rolls it back when the write fails', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 1 }));
+    hooks.setMyAppConfigs(store, answer({ x: 1 }));
     const { result } = renderHook(
       () => hooks.useMyAppConfig<number>('userConfig', 'x'),
       {
@@ -378,11 +545,11 @@ describe('myAppConfigState', () => {
     });
     expect(result.current[0]).toBe(5);
     await act(async () => {
-      const upsert = await waitForOperation(
+      const write = await waitForOperation(
         environment,
-        'useAppConfigMyUpsertMutation',
+        'useAppConfigUpdateMutation',
       );
-      environment.mock.reject(upsert, new Error('boom'));
+      environment.mock.reject(write, new Error('boom'));
       await expect(pending).rejects.toThrow('boom');
     });
     expect(result.current[0]).toBe(1);
@@ -390,62 +557,107 @@ describe('myAppConfigState', () => {
 
   it('rolls back only what the failed write carried', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 1, y: 1 }));
+    hooks.setMyAppConfigs(store, answer({ x: 1, y: 1 }));
     const userConfig = () =>
       store.get(hooks.myAppConfigState).configs.userConfig;
     await act(async () => {
       hooks.applyMyUserConfig(store, 'x', 5);
       const first = hooks.sendMyUserConfig(store, environment);
-      const upsert = await waitForOperation(
+      const write = await waitForOperation(
         environment,
-        'useAppConfigMyUpsertMutation',
+        'useAppConfigUpdateMutation',
       );
       // Made while the first write is in flight: y is new, x is changed again.
       hooks.applyMyUserConfig(store, 'y', 7);
       const second = hooks.sendMyUserConfig(store, environment);
-      environment.mock.reject(upsert, new Error('boom'));
+      environment.mock.reject(write, new Error('boom'));
       await expect(first).rejects.toThrow('boom');
       expect(userConfig()).toEqual({ x: 1, y: 7 });
-      const sent = await answerUpsert(
-        environment,
-        'useAppConfigMyUpsertMutation',
-      );
-      expect(sent.items[0].config).toEqual({ x: 1, y: 7 });
+      const sent = await answerWrite(environment, 'update');
+      expect(sent.input).toEqual({ set: { y: 7 } });
       await second;
     });
   });
 
-  it('keeps a later change to the key a failed write carried', async () => {
+  it('creates the userConfig fragment with only the keys the write changed', async () => {
+    const { hooks, environment, store } = await setup('none');
+    hooks.setMyAppConfigs(store, answer({ x: 1, fromDomain: 7 }));
+    const { result } = renderHook(
+      () => hooks.useMyAppConfig<number>('userConfig', 'x'),
+      { wrapper: wrapperFor(environment, store) },
+    );
+    await act(async () => {
+      const pending = result.current[1](2);
+      const sent = await answerWrite(environment, 'create');
+      expect(sent.input.settings).toEqual({ x: 2 });
+      await pending;
+    });
+  });
+
+  it('replaces the whole fragment on its own settings when a value is null', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 1 }));
+    hooks.setMyAppConfigs(store, answer({ x: 1, fromDomain: 7 }));
+    const { result } = renderHook(
+      () => hooks.useMyAppConfig<number | null>('userConfig', 'y'),
+      { wrapper: wrapperFor(environment, store) },
+    );
+    await act(async () => {
+      const pending = result.current[1](null as never);
+      const sent = await answerWrite(environment, 'update');
+      expect(sent.input).toEqual({ settings: { x: 1, y: null } });
+      await pending;
+    });
+  });
+
+  it('reads the fragment of the user again after a failed write', async () => {
+    const { hooks, environment, store } = await setup();
+    hooks.setMyAppConfigs(store, answer({ x: 1 }));
     await act(async () => {
       hooks.applyMyUserConfig(store, 'x', 5);
       const first = hooks.sendMyUserConfig(store, environment);
-      const upsert = await waitForOperation(
+      const write = await waitForOperation(
         environment,
-        'useAppConfigMyUpsertMutation',
+        'useAppConfigUpdateMutation',
+      );
+      environment.mock.reject(write, new Error('boom'));
+      await expect(first).rejects.toThrow('boom');
+      expect(userFragmentReads).toBe(1);
+      hooks.applyMyUserConfig(store, 'x', 6);
+      const second = hooks.sendMyUserConfig(store, environment);
+      await answerWrite(environment, 'update');
+      await second;
+    });
+    expect(userFragmentReads).toBe(2);
+  });
+
+  it('keeps a later change to the key a failed write carried', async () => {
+    const { hooks, environment, store } = await setup();
+    hooks.setMyAppConfigs(store, answer({ x: 1 }));
+    await act(async () => {
+      hooks.applyMyUserConfig(store, 'x', 5);
+      const first = hooks.sendMyUserConfig(store, environment);
+      const write = await waitForOperation(
+        environment,
+        'useAppConfigUpdateMutation',
       );
       hooks.applyMyUserConfig(store, 'x', 6);
       const second = hooks.sendMyUserConfig(store, environment);
-      environment.mock.reject(upsert, new Error('boom'));
+      environment.mock.reject(write, new Error('boom'));
       await expect(first).rejects.toThrow('boom');
-      const sent = await answerUpsert(
-        environment,
-        'useAppConfigMyUpsertMutation',
-      );
-      expect(sent.items[0].config).toEqual({ x: 6 });
+      const sent = await answerWrite(environment, 'update');
+      expect(sent.input).toEqual({ set: { x: 6 } });
       await second;
     });
   });
 
   it('keeps a change not sent yet when it reloads', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 1 }));
+    hooks.setMyAppConfigs(store, answer({ x: 1 }));
     hooks.applyMyUserConfig(store, 'x', 2);
     const pending = hooks.loadMyAppConfig(store, environment);
     const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
     environment.mock.resolve(read, {
-      data: { myAppConfigs: rows({ x: 1, z: 3 }) },
+      data: { myAppConfigs: answer({ x: 1, z: 3 }) },
     });
     await pending;
     expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
@@ -457,9 +669,9 @@ describe('myAppConfigState', () => {
   it.each([
     ['before sign-in', undefined],
     ['after a failed first read', null],
-  ] as const)('refuses to write %s', async (_label, answer) => {
+  ] as const)('refuses to write %s', async (_label, value) => {
     const { hooks, environment, store } = await setup();
-    if (answer === null) hooks.setMyAppConfigs(store, null);
+    if (value === null) hooks.setMyAppConfigs(store, null);
     const { result } = renderHook(
       () => hooks.useMyAppConfig<number>('userConfig', 'x'),
       {
@@ -473,7 +685,7 @@ describe('myAppConfigState', () => {
 
   it('keeps an earlier answer as the base when a later read fails', async () => {
     const { hooks, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 1 }));
+    hooks.setMyAppConfigs(store, answer({ x: 1 }));
     hooks.setMyAppConfigs(store, null);
     expect(store.get(hooks.myAppConfigState)).toMatchObject({
       status: 'loaded',
@@ -486,7 +698,9 @@ describe('myAppConfigState', () => {
     const pending = hooks.loadMyAppConfig(store, environment);
     const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
     expect(read.request.variables).toEqual({
-      configNames: ['publicConfigByDomain', 'domainConfig', 'userConfig'],
+      input: {
+        names: ['publicConfigByDomain', 'domainConfig', 'userConfig'],
+      },
     });
     environment.mock.reject(read, new Error('down'));
     await pending;
@@ -500,7 +714,9 @@ describe('myAppConfigState', () => {
     const third = hooks.loadMyAppConfig(store, environment);
     expect(second).toBe(third);
     const read = await waitForOperation(environment, 'useAppConfigLoadQuery');
-    environment.mock.resolve(read, { data: { myAppConfigs: rows({ x: 1 }) } });
+    environment.mock.resolve(read, {
+      data: { myAppConfigs: answer({ x: 1 }) },
+    });
     await first;
     await waitFor(() =>
       expect(
@@ -508,7 +724,9 @@ describe('myAppConfigState', () => {
       ).toHaveLength(1),
     );
     const again = operationsNamed(environment, 'useAppConfigLoadQuery')[0];
-    environment.mock.resolve(again, { data: { myAppConfigs: rows({ x: 2 }) } });
+    environment.mock.resolve(again, {
+      data: { myAppConfigs: answer({ x: 2 }) },
+    });
     await second;
     expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
       x: 2,
@@ -517,7 +735,7 @@ describe('myAppConfigState', () => {
 
   it('reset removes the key from the USER document, then reloads the domain default', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 9, y: 1 }));
+    hooks.setMyAppConfigs(store, answer({ x: 9, y: 1 }));
     const { result } = renderHook(
       () => hooks.useMyAppConfig<number>('userConfig', 'x'),
       {
@@ -526,17 +744,14 @@ describe('myAppConfigState', () => {
     );
     await act(async () => {
       const pending = result.current[2]();
-      const sent = await answerUpsert(
-        environment,
-        'useAppConfigMyUpsertMutation',
-      );
-      expect(sent.items[0].config).toEqual({ y: 1 });
+      const sent = await answerWrite(environment, 'update');
+      expect(sent.input).toEqual({ unset: ['x'] });
       const reload = await waitForOperation(
         environment,
         'useAppConfigLoadQuery',
       );
       environment.mock.resolve(reload, {
-        data: { myAppConfigs: rows({ x: 3, y: 1 }) },
+        data: { myAppConfigs: answer({ x: 3, y: 1 }) },
       });
       await pending;
     });
@@ -545,7 +760,7 @@ describe('myAppConfigState', () => {
 
   it('queues the reload after a scoped write behind a pending set', async () => {
     const ctx = await setup();
-    ctx.hooks.setMyAppConfigs(ctx.store, rows({ x: 1 }));
+    ctx.hooks.setMyAppConfigs(ctx.store, answer({ x: 1 }));
     const { result: scoped } = await mountScoped(ctx, PUBLIC, {
       publicConfigByDomain: {},
     });
@@ -562,15 +777,15 @@ describe('myAppConfigState', () => {
         subKey: 'a',
         value: 1,
       });
-      await answerUpsert(ctx.environment, 'useAppConfigMyUpsertMutation');
-      await answerUpsert(ctx.environment, 'useAppConfigUpsertMutation');
+      await answerWrite(ctx.environment, 'update');
+      await answerWrite(ctx.environment, 'update');
       await Promise.all([set, write]);
       const reload = await waitForOperation(
         ctx.environment,
         'useAppConfigLoadQuery',
       );
       ctx.environment.mock.resolve(reload, {
-        data: { myAppConfigs: rows({ x: 2 }) },
+        data: { myAppConfigs: answer({ x: 2 }) },
       });
     });
     await waitFor(() => expect(my.current[0]).toBe(2));
@@ -578,7 +793,7 @@ describe('myAppConfigState', () => {
 
   it('sends a change made during a reset after its reload', async () => {
     const { hooks, environment, store } = await setup();
-    hooks.setMyAppConfigs(store, rows({ x: 9 }));
+    hooks.setMyAppConfigs(store, answer({ x: 9 }));
     const { result } = renderHook(
       () => hooks.useMyAppConfig<number>('userConfig', 'x'),
       {
@@ -589,28 +804,25 @@ describe('myAppConfigState', () => {
       const reset = result.current[2]();
       hooks.applyMyUserConfig(store, 'y', 5);
       const set = hooks.sendMyUserConfig(store, environment);
-      const resetWrite = await answerUpsert(
-        environment,
-        'useAppConfigMyUpsertMutation',
-      );
+      const resetWrite = await answerWrite(environment, 'update');
       // The reset's write already carries y: the atom held it when the write was sent.
-      expect(resetWrite.items[0].config).toEqual({ y: 5 });
+      expect(resetWrite.input).toEqual({ set: { y: 5 }, unset: ['x'] });
       const reload = await waitForOperation(
         environment,
         'useAppConfigLoadQuery',
       );
       expect(
-        operationsNamed(environment, 'useAppConfigMyUpsertMutation'),
+        operationsNamed(environment, 'useAppConfigUpdateMutation'),
       ).toHaveLength(0);
       environment.mock.resolve(reload, {
-        data: { myAppConfigs: rows({ x: 3, y: 5 }) },
+        data: { myAppConfigs: answer({ x: 3, y: 5 }) },
       });
       await reset;
       await set;
     });
     // y was confirmed by the reset's write, so nothing is sent again.
     expect(
-      operationsNamed(environment, 'useAppConfigMyUpsertMutation'),
+      operationsNamed(environment, 'useAppConfigUpdateMutation'),
     ).toHaveLength(0);
     expect(store.get(hooks.myAppConfigState).configs.userConfig).toEqual({
       x: 3,

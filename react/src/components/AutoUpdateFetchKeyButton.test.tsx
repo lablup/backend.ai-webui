@@ -43,9 +43,9 @@ const SETTING_NAME = 'fetchKeyAutoUpdateDelay.session-list';
 
 // The sign-in read of `userConfig`, whose `settings` hold the account settings.
 const signIn = (settings: Record<string, unknown>) =>
-  setMyAppConfigs(jotaiStore, [
-    { configName: 'userConfig', config: { settings } },
-  ]);
+  setMyAppConfigs(jotaiStore, {
+    items: [{ name: 'userConfig', settings: { settings } }],
+  });
 const accountSettings = () =>
   jotaiStore.get(myAppConfigState).configs.userConfig?.settings;
 

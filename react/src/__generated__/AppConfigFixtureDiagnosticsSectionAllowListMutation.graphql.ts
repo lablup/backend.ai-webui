@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<706c25a0acd7b04f9760bd945db22912>>
+ * @generated SignedSource<<d6ade56751ac06e6a30a427b0334830c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,20 +10,18 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type AppConfigScopeType = "DOMAIN" | "PUBLIC" | "USER" | "%future added value";
-export type CreateAppConfigAllowListInput = {
-  configName: string;
+export type CreateAppConfigAllowListItemInput = {
+  definitionId: string;
   rank?: number | null | undefined;
   scopeType: AppConfigScopeType;
 };
 export type AppConfigFixtureDiagnosticsSectionAllowListMutation$variables = {
-  input: CreateAppConfigAllowListInput;
+  input: CreateAppConfigAllowListItemInput;
 };
 export type AppConfigFixtureDiagnosticsSectionAllowListMutation$data = {
-  readonly adminCreateAppConfigAllowList: {
-    readonly appConfigAllowList: {
-      readonly id: string;
-    };
-  } | null | undefined;
+  readonly adminCreateAppConfigAllowListItem: {
+    readonly id: string;
+  };
 };
 export type AppConfigFixtureDiagnosticsSectionAllowListMutation = {
   response: AppConfigFixtureDiagnosticsSectionAllowListMutation$data;
@@ -48,27 +46,16 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateAppConfigAllowListPayload",
+    "concreteType": "AppConfigAllowListItem",
     "kind": "LinkedField",
-    "name": "adminCreateAppConfigAllowList",
+    "name": "adminCreateAppConfigAllowListItem",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "AppConfigAllowList",
-        "kind": "LinkedField",
-        "name": "appConfigAllowList",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -93,16 +80,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "0756c71baa1129cd9aa99d947fec25cd",
+    "cacheID": "a7396a8e0d69385993a3d6aebb4e109f",
     "id": null,
     "metadata": {},
     "name": "AppConfigFixtureDiagnosticsSectionAllowListMutation",
     "operationKind": "mutation",
-    "text": "mutation AppConfigFixtureDiagnosticsSectionAllowListMutation(\n  $input: CreateAppConfigAllowListInput!\n) {\n  adminCreateAppConfigAllowList(input: $input) {\n    appConfigAllowList {\n      id\n    }\n  }\n}\n"
+    "text": "mutation AppConfigFixtureDiagnosticsSectionAllowListMutation(\n  $input: CreateAppConfigAllowListItemInput!\n) {\n  adminCreateAppConfigAllowListItem(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "32e67e956f30c35b772755d3d3818123";
+(node as any).hash = "2efa8051bb2dd39386436b04f7f7bef7";
 
 export default node;

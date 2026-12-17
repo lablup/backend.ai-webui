@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b02f724b25c9719420873a930e8f3467>>
+ * @generated SignedSource<<176755d20bdc13f93c581b91f6bffa85>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,15 +10,51 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type AppConfigScopeType = "DOMAIN" | "PUBLIC" | "USER" | "%future added value";
-export type AppConfigFragmentFilter = {
-  AND?: ReadonlyArray<AppConfigFragmentFilter> | null | undefined;
-  NOT?: ReadonlyArray<AppConfigFragmentFilter> | null | undefined;
-  OR?: ReadonlyArray<AppConfigFragmentFilter> | null | undefined;
-  configName?: StringFilter | null | undefined;
+export type AdminAppConfigFragmentFilter = {
+  AND?: ReadonlyArray<AdminAppConfigFragmentFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminAppConfigFragmentFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminAppConfigFragmentFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  definition?: AppConfigDefinitionRelationFilter | null | undefined;
+  definitionId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
+  scopeType?: AppConfigScopeTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type AppConfigScopeTypeEnumFilter = {
+  equals?: AppConfigScopeType | null | undefined;
+  in?: ReadonlyArray<AppConfigScopeType> | null | undefined;
+  notEquals?: AppConfigScopeType | null | undefined;
+  notIn?: ReadonlyArray<AppConfigScopeType> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
   createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  scopeType?: AppConfigFragmentScopeTypeFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
   updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -42,31 +78,25 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type AppConfigFragmentScopeTypeFilter = {
-  equals?: AppConfigScopeType | null | undefined;
-  in?: ReadonlyArray<AppConfigScopeType> | null | undefined;
-  notEquals?: AppConfigScopeType | null | undefined;
-  notIn?: ReadonlyArray<AppConfigScopeType> | null | undefined;
+export type AppConfigDefinitionRelationFilter = {
+  every?: AppConfigDefinitionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: AppConfigDefinitionFilter | null | undefined;
+  some?: AppConfigDefinitionFilter | null | undefined;
 };
-export type DateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+export type AppConfigDefinitionFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type AppConfigFixtureDiagnosticsSectionPurgeImpactQuery$variables = {
-  filter: AppConfigFragmentFilter;
+  filter: AdminAppConfigFragmentFilter;
 };
 export type AppConfigFixtureDiagnosticsSectionPurgeImpactQuery$data = {
   readonly adminAppConfigFragments: {
-    readonly count: number;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type AppConfigFixtureDiagnosticsSectionPurgeImpactQuery = {
   response: AppConfigFixtureDiagnosticsSectionPurgeImpactQuery$data;
@@ -101,7 +131,7 @@ v1 = [
         "value": 0
       }
     ],
-    "concreteType": "AppConfigFragmentConnection",
+    "concreteType": "AppConfigFragmentPage",
     "kind": "LinkedField",
     "name": "adminAppConfigFragments",
     "plural": false,
@@ -110,7 +140,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "count",
+        "name": "totalCount",
         "storageKey": null
       }
     ],
@@ -135,16 +165,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "013662d96955ebcd76aa8287cf0ab5d1",
+    "cacheID": "6d22f676185bf3039a19827187257adb",
     "id": null,
     "metadata": {},
     "name": "AppConfigFixtureDiagnosticsSectionPurgeImpactQuery",
     "operationKind": "query",
-    "text": "query AppConfigFixtureDiagnosticsSectionPurgeImpactQuery(\n  $filter: AppConfigFragmentFilter!\n) {\n  adminAppConfigFragments(filter: $filter, limit: 1, offset: 0) {\n    count\n  }\n}\n"
+    "text": "query AppConfigFixtureDiagnosticsSectionPurgeImpactQuery(\n  $filter: AdminAppConfigFragmentFilter!\n) {\n  adminAppConfigFragments(filter: $filter, limit: 1, offset: 0) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c51a37633e505c336b45f750a18d28e1";
+(node as any).hash = "b559cb2519e044afc9080ac572b3c302";
 
 export default node;

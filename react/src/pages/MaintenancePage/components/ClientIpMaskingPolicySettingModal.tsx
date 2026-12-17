@@ -2,13 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ClientIpMaskingPolicySettingModalFragment$key } from '../../../__generated__/ClientIpMaskingPolicySettingModalFragment.graphql';
-import { ClientIpMaskingPolicySettingModalTargetCheckQuery } from '../../../__generated__/ClientIpMaskingPolicySettingModalTargetCheckQuery.graphql';
 import {
   ClientIPMaskingMode,
   ClientIPMaskingTarget,
-  ClientIpMaskingPolicySettingModalUpsertMutation,
-} from '../../../__generated__/ClientIpMaskingPolicySettingModalUpsertMutation.graphql';
+  ClientIpMaskingPolicySettingModalCreateMutation,
+} from '../../../__generated__/ClientIpMaskingPolicySettingModalCreateMutation.graphql';
+import { ClientIpMaskingPolicySettingModalFragment$key } from '../../../__generated__/ClientIpMaskingPolicySettingModalFragment.graphql';
+import { ClientIpMaskingPolicySettingModalTargetCheckQuery } from '../../../__generated__/ClientIpMaskingPolicySettingModalTargetCheckQuery.graphql';
+import { ClientIpMaskingPolicySettingModalUpdateMutation } from '../../../__generated__/ClientIpMaskingPolicySettingModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form, FormInstance } from '../../../form-engine';
 import {
@@ -203,21 +204,31 @@ const ClientIpMaskingPolicySettingModal: React.FC<
     policyFrgmt ?? null,
   );
 
-  const [commitUpsert, isInFlightUpsert] =
-    useMutation<ClientIpMaskingPolicySettingModalUpsertMutation>(graphql`
-      mutation ClientIpMaskingPolicySettingModalUpsertMutation(
-        $input: UpsertClientIPMaskingPolicyInput!
+  const [commitCreate, isInFlightCreate] =
+    useMutation<ClientIpMaskingPolicySettingModalCreateMutation>(graphql`
+      mutation ClientIpMaskingPolicySettingModalCreateMutation(
+        $input: CreateClientIPMaskingPolicyInput!
       ) {
-        upsertClientIpMaskingPolicy(input: $input) {
-          policy {
-            id
-            entityId
-            targetType
-            mode
-            ipv4Prefix
-            ipv6Prefix
-            updatedAt
-          }
+        adminCreateClientIpMaskingPolicy(input: $input) {
+          id
+          entityId
+        }
+      }
+    `);
+  const [commitUpdate, isInFlightUpdate] =
+    useMutation<ClientIpMaskingPolicySettingModalUpdateMutation>(graphql`
+      mutation ClientIpMaskingPolicySettingModalUpdateMutation(
+        $id: UUID!
+        $input: UpdateClientIPMaskingPolicyInput!
+      ) {
+        updateClientIpMaskingPolicy(id: $id, input: $input) {
+          id
+          entityId
+          targetType
+          mode
+          ipv4Prefix
+          ipv6Prefix
+          updatedAt
         }
       }
     `);
@@ -231,19 +242,17 @@ const ClientIpMaskingPolicySettingModal: React.FC<
         relayEnv,
         graphql`
           query ClientIpMaskingPolicySettingModalTargetCheckQuery(
-            $filter: ClientIPMaskingPolicyFilter
+            $filter: AdminClientIPMaskingPolicyFilter
           ) {
             adminClientIpMaskingPolicies(filter: $filter, limit: 1) {
-              edges {
-                node {
-                  id
-                  entityId
-                }
+              items {
+                id
+                entityId
               }
             }
           }
         `,
-        { filter: { targetType } },
+        { filter: { targetType: { equals: targetType } } },
         { fetchPolicy: 'network-only' },
       )
         .toPromise()
@@ -253,7 +262,7 @@ const ClientIpMaskingPolicySettingModal: React.FC<
         })
         .finally(() => setPendingTargetChecks((n) => n - 1));
     const existingEntityId =
-      result?.adminClientIpMaskingPolicies?.edges[0]?.node?.entityId;
+      result?.adminClientIpMaskingPolicies?.items[0]?.entityId;
     if (existingEntityId && existingEntityId !== policy?.entityId) {
       throw (
         <Trans
@@ -273,16 +282,15 @@ const ClientIpMaskingPolicySettingModal: React.FC<
       ?.validateFields()
       .then((values) => {
         const isTruncate = values.mode === 'TRUNCATE';
-        commitUpsert({
-          variables: {
-            input: {
-              targetType: values.targetType,
-              mode: values.mode,
-              ipv4Prefix: isTruncate ? (values.ipv4Prefix ?? null) : null,
-              ipv6Prefix: isTruncate ? (values.ipv6Prefix ?? null) : null,
-            },
-          },
-          onCompleted: (_res, errors) => {
+        const prefixes = {
+          ipv4Prefix: isTruncate ? (values.ipv4Prefix ?? null) : null,
+          ipv6Prefix: isTruncate ? (values.ipv6Prefix ?? null) : null,
+        };
+        const handlers = {
+          onCompleted: (
+            _res: unknown,
+            errors: ReadonlyArray<{ message: string }> | null,
+          ) => {
             if (errors && errors.length > 0) {
               message.error(errors[0]?.message || t('general.ErrorOccurred'));
               return;
@@ -290,9 +298,29 @@ const ClientIpMaskingPolicySettingModal: React.FC<
             message.success(t('clientIpMasking.SuccessfullySaved'));
             onRequestClose(true);
           },
-          onError: (error) => {
+          onError: (error: Error) => {
             message.error(error?.message || t('general.ErrorOccurred'));
           },
+        };
+        if (policy) {
+          commitUpdate({
+            variables: {
+              id: policy.entityId,
+              input: { mode: values.mode, ...prefixes },
+            },
+            ...handlers,
+          });
+          return;
+        }
+        commitCreate({
+          variables: {
+            input: {
+              targetType: values.targetType,
+              mode: values.mode,
+              ...prefixes,
+            },
+          },
+          ...handlers,
         });
       })
       .catch(() => {});
@@ -307,7 +335,9 @@ const ClientIpMaskingPolicySettingModal: React.FC<
           : t('clientIpMasking.CreatePolicy')
       }
       okText={policy ? t('button.Save') : t('button.Create')}
-      confirmLoading={pendingTargetChecks > 0 || isInFlightUpsert}
+      confirmLoading={
+        pendingTargetChecks > 0 || isInFlightCreate || isInFlightUpdate
+      }
       onOk={handleOk}
       onCancel={() => onRequestClose(false)}
     >

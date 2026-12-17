@@ -2,62 +2,55 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { checkStorageVolumeHealth } from '../storageProxyRules';
+import { checkStorageVolumeState } from '../storageProxyRules';
 import type { StorageVolumeInfo } from '../storageProxyRules';
 
-describe('checkStorageVolumeHealth', () => {
-  it('should return null when usage data is missing', () => {
-    const volume: StorageVolumeInfo = { id: 'vol-1', backend: 'ceph' };
-    expect(checkStorageVolumeHealth(volume)).toBeNull();
-  });
-
-  it('should return null when usage is below threshold', () => {
+describe('checkStorageVolumeState', () => {
+  it('returns null for a ready volume with a storage backend', () => {
     const volume: StorageVolumeInfo = {
       id: 'vol-1',
-      backend: 'ceph',
-      usage: { used_bytes: 500, capacity_bytes: 1000 },
+      name: 'local:volume1',
+      state: 'READY',
+      storageBackendId: 'backend-1',
     };
-    expect(checkStorageVolumeHealth(volume)).toBeNull();
+    expect(checkStorageVolumeState(volume)).toBeNull();
   });
 
-  it('should return warning when usage exceeds threshold', () => {
+  it('returns a warning for a ready volume without a storage backend', () => {
     const volume: StorageVolumeInfo = {
       id: 'vol-1',
-      backend: 'ceph',
-      usage: { used_bytes: 950, capacity_bytes: 1000 },
+      name: 'local:volume1',
+      state: 'READY',
+      storageBackendId: null,
     };
-    const result = checkStorageVolumeHealth(volume);
-    expect(result).not.toBeNull();
+    const result = checkStorageVolumeState(volume);
     expect(result?.severity).toBe('warning');
     expect(result?.category).toBe('storage');
-    expect(result?.interpolationValues?.percentage).toBe('95');
+    expect(result?.titleKey).toBe('diagnostics.StorageVolumeNoBackend');
+    expect(result?.interpolationValues?.volumeName).toBe('local:volume1');
   });
 
-  it('should support custom threshold', () => {
+  it('returns a warning for a deleted volume', () => {
     const volume: StorageVolumeInfo = {
-      id: 'vol-1',
-      backend: 'ceph',
-      usage: { used_bytes: 750, capacity_bytes: 1000 },
+      id: 'vol-2',
+      name: 'local:volume2',
+      state: 'DELETED',
+      storageBackendId: 'backend-1',
     };
-    expect(checkStorageVolumeHealth(volume, 70)).not.toBeNull();
-    expect(checkStorageVolumeHealth(volume, 80)).toBeNull();
+    const result = checkStorageVolumeState(volume);
+    expect(result?.severity).toBe('warning');
+    expect(result?.titleKey).toBe('diagnostics.StorageVolumeDeleted');
+    expect(result?.id).toBe('storage-volume-deleted-vol-2');
   });
 
-  it('should return warning when usage is exactly at threshold', () => {
+  it('reports a deleted volume without a backend as deleted only', () => {
     const volume: StorageVolumeInfo = {
-      id: 'vol-1',
-      backend: 'ceph',
-      usage: { used_bytes: 900, capacity_bytes: 1000 },
+      id: 'vol-3',
+      name: 'local:volume3',
+      state: 'DELETED',
     };
-    expect(checkStorageVolumeHealth(volume)).not.toBeNull();
-  });
-
-  it('should return null when capacity_bytes is zero', () => {
-    const volume: StorageVolumeInfo = {
-      id: 'vol-1',
-      backend: 'ceph',
-      usage: { used_bytes: 100, capacity_bytes: 0 },
-    };
-    expect(checkStorageVolumeHealth(volume)).toBeNull();
+    expect(checkStorageVolumeState(volume)?.titleKey).toBe(
+      'diagnostics.StorageVolumeDeleted',
+    );
   });
 });

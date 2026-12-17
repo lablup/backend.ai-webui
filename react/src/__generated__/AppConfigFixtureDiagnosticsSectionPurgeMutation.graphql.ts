@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9564fbe2188a50ff9355efa9a1adb0f7>>
+ * @generated SignedSource<<bec28586b1b331521997f9b8674209bd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ export type AppConfigFixtureDiagnosticsSectionPurgeMutation$variables = {
   definitionIds: ReadonlyArray<string>;
 };
 export type AppConfigFixtureDiagnosticsSectionPurgeMutation$data = {
-  readonly partialBulkPurgeAppConfigDefinitions: {
+  readonly partialBulkPurgeAppConfigDefinition: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
@@ -49,9 +49,9 @@ v1 = [
         "name": "input"
       }
     ],
-    "concreteType": "PartialBulkAppConfigDefinitionsPayload",
+    "concreteType": "PartialBulkAppConfigDefinitionPayload",
     "kind": "LinkedField",
-    "name": "partialBulkPurgeAppConfigDefinitions",
+    "name": "partialBulkPurgeAppConfigDefinition",
     "plural": false,
     "selections": [
       {
@@ -101,16 +101,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "380fa76a2cf3b730dab87f32b6ccc0d1",
+    "cacheID": "9b368a573c8f4958c7908dd9f1d08678",
     "id": null,
     "metadata": {},
     "name": "AppConfigFixtureDiagnosticsSectionPurgeMutation",
     "operationKind": "mutation",
-    "text": "mutation AppConfigFixtureDiagnosticsSectionPurgeMutation(\n  $definitionIds: [UUID!]!\n) {\n  partialBulkPurgeAppConfigDefinitions(input: {ids: $definitionIds}) {\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation AppConfigFixtureDiagnosticsSectionPurgeMutation(\n  $definitionIds: [UUID!]!\n) {\n  partialBulkPurgeAppConfigDefinition(input: {ids: $definitionIds}) {\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3504eb48c0db99fbbbd471482deabf8c";
+(node as any).hash = "1a4bd6d8adb6c5e00fe038504f3c86a6";
 
 export default node;

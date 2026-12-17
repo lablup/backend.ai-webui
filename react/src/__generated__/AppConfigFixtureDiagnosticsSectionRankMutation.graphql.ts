@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c76c261e573e265ffe9ab4d3af731930>>
+ * @generated SignedSource<<9365698574fa8c4a46b1f67ba74f972f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,15 +9,18 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UpdateAppConfigAllowListInput = {
+export type PartialBulkUpdateAppConfigAllowListItemItemInput = {
   id: string;
-  rank?: number | null | undefined;
+  input: UpdateAppConfigAllowListItemInput;
+};
+export type UpdateAppConfigAllowListItemInput = {
+  rank: number;
 };
 export type AppConfigFixtureDiagnosticsSectionRankMutation$variables = {
-  items: ReadonlyArray<UpdateAppConfigAllowListInput>;
+  items: ReadonlyArray<PartialBulkUpdateAppConfigAllowListItemItemInput>;
 };
 export type AppConfigFixtureDiagnosticsSectionRankMutation$data = {
-  readonly partialBulkUpdateAppConfigAllowLists: {
+  readonly partialBulkUpdateAppConfigAllowListItem: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
@@ -53,9 +56,9 @@ v1 = [
         "name": "input"
       }
     ],
-    "concreteType": "PartialBulkAppConfigAllowListsPayload",
+    "concreteType": "PartialBulkAppConfigAllowListItemPayload",
     "kind": "LinkedField",
-    "name": "partialBulkUpdateAppConfigAllowLists",
+    "name": "partialBulkUpdateAppConfigAllowListItem",
     "plural": false,
     "selections": [
       {
@@ -105,16 +108,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c41ea91ae9e7bd641216cbe2c87b55cb",
+    "cacheID": "581167729014fcd112df237774bf8eaa",
     "id": null,
     "metadata": {},
     "name": "AppConfigFixtureDiagnosticsSectionRankMutation",
     "operationKind": "mutation",
-    "text": "mutation AppConfigFixtureDiagnosticsSectionRankMutation(\n  $items: [UpdateAppConfigAllowListInput!]!\n) {\n  partialBulkUpdateAppConfigAllowLists(input: {items: $items}) {\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation AppConfigFixtureDiagnosticsSectionRankMutation(\n  $items: [PartialBulkUpdateAppConfigAllowListItemItemInput!]!\n) {\n  partialBulkUpdateAppConfigAllowListItem(input: {items: $items}) {\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e50683994df94db7837e3d9897b89c63";
+(node as any).hash = "e6814ae97331ff81727916d088febe58";
 
 export default node;
