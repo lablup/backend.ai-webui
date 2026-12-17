@@ -255,14 +255,15 @@ export function rootFieldIn(
  * defect that `validateSchema` rejects. The rule is skipped so documents still
  * validate; every other schema error is kept.
  */
-const ONE_OF_DEFAULT_ERROR = /^OneOf input field .+ cannot have a default value\.$/;
+const ONE_OF_DEFAULT_ERROR =
+  /^OneOf input field .+ cannot have a default value\.$/;
 
 /** Same error cap as graphql-js `validate`. */
 const MAX_ERRORS = 100;
 
-/** `validate` from graphql-js, minus the `@oneOf` default-value schema error. */
 const ABORT = new Error('validation aborted');
 
+/** `validate` from graphql-js, minus the `@oneOf` default-value schema error. */
 function validateDocument(
   schema: GraphQLSchema,
   document: DocumentNode,
@@ -342,7 +343,9 @@ function addInputValueIds(
   }
   if (!isInputObjectType(named) || typeof value !== 'object') return;
   const fields = named.getFields();
-  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+  for (const [key, nested] of Object.entries(
+    value as Record<string, unknown>,
+  )) {
     const field = fields[key];
     if (!field) continue;
     ids.add(`${named.name}.${key}`);

@@ -424,7 +424,9 @@ Each command narrows the comparison to what it touched: `schema show` and
 field its document names — including the fields inside a `--var` value, since a
 filter input usually carries no marker of its own while its fields do. `query`
 runs the gate **before** the request, so `--strict` refuses a document the
-manager cannot answer instead of sending it.
+manager cannot answer instead of sending it. The v2 manager documents no
+version endpoint yet, so today the check does not run against it: `--strict`
+prints a warning that the alignment was not checked and lets the command go on.
 
 The manager version is read from `GET <endpoint>/api/v2/version`, which should
 answer `{ version, manager }` (the v2 manager documents no version endpoint

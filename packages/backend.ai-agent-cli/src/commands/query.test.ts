@@ -1105,13 +1105,13 @@ describe('version alignment', () => {
     expect(jsonErr().code).toBe('version_mismatch');
   });
 
-  it('says nothing when the manager version cannot be read', async () => {
+  it('says the check was skipped under --strict when the version cannot be read', async () => {
     stubFetch({ data: { mySessions: { items: [] } } });
 
     await expect(run(['query', DOC, '--strict', '--json'])).resolves.toBe(
       EXIT.ok,
     );
-    expect(err.join('')).not.toContain('warning:');
+    expect(err.join('')).toContain('alignment was not checked');
     expect(jsonOut().data.alignment).toBeUndefined();
   });
 });

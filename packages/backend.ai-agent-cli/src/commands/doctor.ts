@@ -4,6 +4,7 @@ import { readConfig } from '../config.js';
 import { CliError, EXIT } from '../errors.js';
 import {
   fetchManagerVersion,
+  VERSION_PATHS,
   fetchPublicManagerVersion,
   fetchWhoAmI,
 } from '../manager.js';
@@ -636,12 +637,16 @@ const alignmentGroup: CheckGroup = {
         group: 'alignment',
         check: 'manager version',
         status: 'warn',
-        detail: error instanceof Error ? error.message : String(error),
+        detail:
+          error instanceof CliError && error.code === 'auth_required'
+            ? error.message
+            : `the manager does not answer the version path (${VERSION_PATHS.join(', ')})`,
         hint:
-          session ||
-          (error instanceof CliError && error.code === 'auth_required')
+          error instanceof CliError && error.code === 'auth_required'
             ? `${CLI_NAME} login --endpoint ${endpoint}`
-            : `${CLI_NAME} init --endpoint <manager url>`,
+            : session
+              ? `${CLI_NAME} schema sync --dry-run`
+              : `${CLI_NAME} init --endpoint <manager url>`,
       });
       checks.push({
         group: 'alignment',
