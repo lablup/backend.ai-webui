@@ -5,8 +5,9 @@
 import { useCurrentDomain, useSuspendedBackendaiClient } from '.';
 import { RelayEnvironment } from '../RelayEnvironment';
 import type { useCurrentProjectResourceGroupsQuery } from '../__generated__/useCurrentProjectResourceGroupsQuery.graphql';
+import type { useCurrentProjectViewerQuery } from '../__generated__/useCurrentProjectViewerQuery.graphql';
 import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes';
-import { useRecentProjectGroup } from './backendai';
+import { useCurrentUserInfo, useRecentProjectGroup } from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault } from 'jotai/utils';
@@ -146,26 +147,31 @@ export interface CurrentScope {
   domainId: string;
   projectId: string | null;
   resourceGroupId: string | null;
+  userId: string;
   domain: { domainIds: string[] };
   project: { projectIds: string[] } | null;
   resourceGroup: { resourceGroupIds: string[] } | null;
+  user: { userIds: string[] };
 }
 
-/** The `scope` inputs of the v2 scoped searches for the current domain, project and resource group. */
+/** The `scope` inputs of the v2 scoped searches for the current domain, project, resource group and user. */
 export const useCurrentScope = (): CurrentScope => {
   const { id: domainId } = useCurrentDomain();
   const { id: projectId } = useCurrentProjectValue();
   const resourceGroup = useCurrentResourceGroup();
   const resourceGroupId = resourceGroup?.id ?? null;
+  const [{ uuid: userId }] = useCurrentUserInfo();
   return {
     domainId,
     projectId: projectId ?? null,
     resourceGroupId,
+    userId,
     domain: { domainIds: [domainId] },
     project: projectId ? { projectIds: [projectId] } : null,
     resourceGroup: resourceGroupId
       ? { resourceGroupIds: [resourceGroupId] }
       : null,
+    user: { userIds: [userId] },
   };
 };
 
@@ -180,6 +186,27 @@ const emptyResourceGroupsResult: ResourceGroupsForCurrentProject = {
   sftpResourceGroups: undefined,
 };
 
+// Read once per store: the scope of the resource group search needs the user's ids and role.
+const viewerAtom = atom(() =>
+  fetchQuery<useCurrentProjectViewerQuery>(
+    RelayEnvironment,
+    graphql`
+      query useCurrentProjectViewerQuery {
+        myUser {
+          id
+          entityId
+          domainId
+          role
+        }
+      }
+    `,
+    {},
+    { fetchPolicy: 'network-only' },
+  )
+    .toPromise()
+    .catch(() => undefined),
+);
+
 const resourceGroupsForCurrentProjectAtom = atom(
   async (get): Promise<ResourceGroupsForCurrentProject> => {
     // NOTE: cannot use hook inside atom
@@ -188,13 +215,25 @@ const resourceGroupsForCurrentProjectAtom = atom(
       return emptyResourceGroupsResult;
     }
 
+    const viewer = await get(viewerAtom);
+    if (!viewer) {
+      return emptyResourceGroupsResult;
+    }
+    const { entityId: userId, domainId, role } = viewer.myUser;
+    const isAdmin = role === 'SUPERADMIN' || role === 'ADMIN';
+
+    // The groups reached through the domain, the project or the user, as the
+    // legacy list merged them; a non-admin sees only the public ones.
     const data = await fetchQuery<useCurrentProjectResourceGroupsQuery>(
       RelayEnvironment,
       graphql`
-        query useCurrentProjectResourceGroupsQuery($projectId: UUID!) {
+        query useCurrentProjectResourceGroupsQuery(
+          $scope: ResourceGroupScope!
+          $filter: ScopedResourceGroupFilter!
+        ) {
           scopedResourceGroups(
-            scope: { projectIds: [$projectId] }
-            filter: { isActive: true }
+            scope: $scope
+            filter: $filter
             orderBy: [{ name: ASC }]
             limit: 100
           ) {
@@ -206,7 +245,16 @@ const resourceGroupsForCurrentProjectAtom = atom(
           }
         }
       `,
-      { projectId: currentProject.id },
+      {
+        scope: {
+          domainIds: [domainId],
+          projectIds: [currentProject.id],
+          userIds: [userId],
+        },
+        filter: isAdmin
+          ? { isActive: true }
+          : { isActive: true, isPublic: true },
+      },
       { fetchPolicy: 'network-only' },
     )
       .toPromise()

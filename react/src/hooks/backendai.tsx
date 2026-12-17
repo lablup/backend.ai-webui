@@ -4,7 +4,6 @@
  */
 import { useSuspendedBackendaiClient } from '.';
 import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
-import type { backendaiUpdateMyUserMutation } from '../__generated__/backendaiUpdateMyUserMutation.graphql';
 import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
 import { useSuspenseTanQuery, useTanQuery } from './reactQueryAlias';
@@ -19,7 +18,7 @@ import {
   useViewer,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export {
   baseResourceSlotNames,
@@ -149,16 +148,6 @@ export const useCurrentUserInfo = () => {
     {},
     { fetchPolicy: 'store-or-network' },
   );
-  const [commitUpdateMyUser, isInFlightUpdateMyUser] =
-    useMutation<backendaiUpdateMyUserMutation>(graphql`
-      mutation backendaiUpdateMyUserMutation($input: UpdateMyUserInput!) {
-        updateMyUser(input: $input) {
-          id
-          fullName
-        }
-      }
-    `);
-
   const fullName = myUser.fullName ?? '';
   const name = _.trim(fullName).length > 0 ? fullName : myUser.email;
 
@@ -168,25 +157,6 @@ export const useCurrentUserInfo = () => {
       email: myUser.email,
       uuid: myUser.entityId,
       username: loginConfig.maskUserInfo ? maskUserIdentity(name) : name,
-      isPendingMutation: isInFlightUpdateMyUser,
-    },
-    {
-      updateFullName: (
-        newFullName: string,
-        options?: mutationOptions<string>,
-      ) => {
-        commitUpdateMyUser({
-          variables: { input: { fullName: newFullName } },
-          onCompleted: (_response, errors) => {
-            if (errors && errors.length > 0) {
-              options?.onError?.(errors);
-              return;
-            }
-            options?.onSuccess?.(newFullName);
-          },
-          onError: (error) => options?.onError?.(error),
-        });
-      },
     },
   ] as const;
 };

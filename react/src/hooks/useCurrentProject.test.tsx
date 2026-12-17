@@ -41,6 +41,7 @@ vi.mock('../RelayEnvironment', () => ({
 }));
 vi.mock('./backendai', () => ({
   useRecentProjectGroup: () => ({ writeRecentProjectGroup: vi.fn() }),
+  useCurrentUserInfo: () => [{ uuid: 'user-1' }],
 }));
 
 const renderAt = (pathname: string) => {
@@ -81,6 +82,46 @@ describe('useCurrentProjectValue dev-mode straggler warning (FR-3414)', () => {
 });
 
 describe('useCurrentScope', () => {
+  const operationNamed = (
+    environment: ReturnType<typeof createMockEnvironment>,
+    name: string,
+    projectId?: string,
+  ) =>
+    environment.mock
+      .getAllOperations()
+      .find(
+        (op) =>
+          op.request.node.params.name === name &&
+          (projectId === undefined ||
+            op.request.variables.scope?.projectIds?.[0] === projectId),
+      );
+
+  const resolveViewer = async (
+    environment: ReturnType<typeof createMockEnvironment>,
+    role: string,
+  ) => {
+    await waitFor(() =>
+      expect(
+        operationNamed(environment, 'useCurrentProjectViewerQuery'),
+      ).toBeDefined(),
+    );
+    await act(async () => {
+      environment.mock.resolve(
+        operationNamed(environment, 'useCurrentProjectViewerQuery')!,
+        {
+          data: {
+            myUser: {
+              id: 'User:user-1',
+              entityId: 'user-1',
+              domainId: 'domain-1',
+              role,
+            },
+          },
+        },
+      );
+    });
+  };
+
   const resolveResourceGroups = async (
     environment: ReturnType<typeof createMockEnvironment>,
     projectId: string,
@@ -88,14 +129,18 @@ describe('useCurrentScope', () => {
   ) => {
     await waitFor(() =>
       expect(
-        environment.mock
-          .getAllOperations()
-          .some((op) => op.request.variables.projectId === projectId),
-      ).toBe(true),
+        operationNamed(
+          environment,
+          'useCurrentProjectResourceGroupsQuery',
+          projectId,
+        ),
+      ).toBeDefined(),
     );
-    const operation = environment.mock
-      .getAllOperations()
-      .find((op) => op.request.variables.projectId === projectId)!;
+    const operation = operationNamed(
+      environment,
+      'useCurrentProjectResourceGroupsQuery',
+      projectId,
+    )!;
     await act(async () => {
       environment.mock.resolve(operation, {
         data: {
@@ -109,6 +154,7 @@ describe('useCurrentScope', () => {
         },
       });
     });
+    return operation;
   };
 
   beforeEach(() => {
@@ -124,8 +170,7 @@ describe('useCurrentScope', () => {
     vi.restoreAllMocks();
   });
 
-  it('returns the scope of the current project after the project changes', async () => {
-    const environment = environmentRef.current!;
+  const mountScope = async () => {
     const store = createStore();
     const probe: {
       current?: {
@@ -162,17 +207,46 @@ describe('useCurrentScope', () => {
         </Provider>,
       );
     });
-    const result = probe as Required<typeof probe>;
+    return probe as Required<typeof probe>;
+  };
 
-    await resolveResourceGroups(environment, 'project-a-uuid', ['rg-1']);
+  it('reads every active resource group for an admin', async () => {
+    const environment = environmentRef.current!;
+    await mountScope();
+    await resolveViewer(environment, 'ADMIN');
+    const read = await resolveResourceGroups(environment, 'project-a-uuid', [
+      'rg-1',
+    ]);
+    expect(read.request.variables.filter).toEqual({ isActive: true });
+  });
+
+  it('returns the scope of the current project after the project changes', async () => {
+    const environment = environmentRef.current!;
+    const result = await mountScope();
+    await resolveViewer(environment, 'USER');
+    const firstRead = await resolveResourceGroups(
+      environment,
+      'project-a-uuid',
+      ['rg-1'],
+    );
+    expect(firstRead.request.variables).toEqual({
+      scope: {
+        domainIds: ['domain-1'],
+        projectIds: ['project-a-uuid'],
+        userIds: ['user-1'],
+      },
+      filter: { isActive: true, isPublic: true },
+    });
     await waitFor(() =>
       expect(result.current?.scope).toEqual({
         domainId: 'domain-1',
         projectId: 'project-a-uuid',
         resourceGroupId: 'rg-1-uuid',
+        userId: 'user-1',
         domain: { domainIds: ['domain-1'] },
         project: { projectIds: ['project-a-uuid'] },
         resourceGroup: { resourceGroupIds: ['rg-1-uuid'] },
+        user: { userIds: ['user-1'] },
       }),
     );
 
