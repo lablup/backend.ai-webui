@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { UserSessionsMetricsQuery } from '../../../__generated__/UserSessionsMetricsQuery.graphql';
+import { UserSessionsMetricsQuery as UserSessionsMetricsQueryType } from '../../../__generated__/UserSessionsMetricsQuery.graphql';
 import AutoUpdateFetchKeyButton, {
   LONG_AUTO_UPDATE_DELAY_OPTIONS,
 } from '../../../components/AutoUpdateFetchKeyButton';
@@ -25,13 +25,41 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 
-interface UserSessionsMetricsProps {}
+export const UserSessionsMetricsQuery = graphql`
+  query UserSessionsMetricsQuery {
+    container_utilization_metric_metadata {
+      metric_names
+    }
+  }
+`;
 
-const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
+interface UserSessionsMetricsProps {
+  queryRef: PreloadedQuery<UserSessionsMetricsQueryType>;
+  onReload: (
+    variables: UserSessionsMetricsQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
+}
+
+const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
+  queryRef,
+  onReload,
+}) => {
   'use memo';
   const { t } = useTranslation();
 
@@ -49,19 +77,9 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
   const dayDiff = dayjs(endDate).diff(dayjs(startDate), 'day');
 
   const { container_utilization_metric_metadata } =
-    useLazyLoadQuery<UserSessionsMetricsQuery>(
-      graphql`
-        query UserSessionsMetricsQuery {
-          container_utilization_metric_metadata {
-            metric_names
-          }
-        }
-      `,
-      {},
-      {
-        fetchKey: usageFetchKey,
-        fetchPolicy: 'store-and-network',
-      },
+    usePreloadedQuery<UserSessionsMetricsQueryType>(
+      UserSessionsMetricsQuery,
+      useDeferredValue(queryRef),
     );
 
   const sortedMetricMetadata = useMemo(() => {
@@ -250,6 +268,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
           loading={isPendingUsageTransition}
           value={usageFetchKey}
           onChange={() => {
+            onReload({}, { fetchPolicy: 'store-and-network' });
             startUsageTransition(() => {
               updateUsageFetchKey();
             });

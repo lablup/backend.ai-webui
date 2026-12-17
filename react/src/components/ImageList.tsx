@@ -3,17 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  ImageListQuery,
+  ImageListQuery as ImageListQueryType,
   ImageListQuery$data,
-  ImageListQuery$variables,
 } from '../__generated__/ImageListQuery.graphql';
 import { App } from '../app-shim';
 import { getImageCanonical, getImageFullName, isPrivateImage } from '../helper';
 import {
+  useEventWhileMounted,
   useBackendAIImageMetaData,
   useSuspendedBackendaiClient,
 } from '../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../hooks/reactPaginationQueryOptions';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
 import { useDescribeScanImageError, useScanImage } from '../hooks/useScanImage';
 import { ProjectContextOrNull } from '../types/projectContext';
@@ -40,12 +39,10 @@ import {
   BAIBooleanToken,
   BAITokenRow,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
   convertToBinaryUnit,
   filterOutEmpty,
   filterOutNullAndUndefined,
   type BAIColumnType,
-  useFetchKey,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -58,16 +55,14 @@ import {
   ScanSearch,
   SquarePenIcon,
 } from 'lucide-react';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
-import {
-  Key,
-  Suspense,
-  useDeferredValue,
-  useState,
-  useTransition,
-} from 'react';
+import { Key, Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 
 export type EnvironmentImage = NonNullableNodeOnEdges<
   ImageListQuery$data['image_nodes']
@@ -84,7 +79,7 @@ const availableImageSorterKeys = [
   'is_local',
   'accelerators',
 ] as const;
-const availableImageSorterValues = [
+export const availableImageSorterValues = [
   ...availableImageSorterKeys,
   ...availableImageSorterKeys.map((key) => `-${key}` as const),
 ] as const;
@@ -97,7 +92,9 @@ const isEnableSorter = (key: string) =>
  * status condition, so the column would read ALIVE on every row by default.
  */
 /** Newest registration first, so an image imported a moment ago is on page 1. */
-const DEFAULT_IMAGE_ORDER = '-created_at';
+export const DEFAULT_IMAGE_ORDER = '-created_at';
+
+export const IMAGE_LIST_DEFAULT_PAGE_SIZE = 20;
 
 const DEFAULT_HIDDEN_IMAGE_COLUMN_KEYS = [
   'status',
@@ -131,7 +128,70 @@ const hasStatusCondition = (filter: string) =>
 export const filterByStatusesFor = (filter: string) =>
   hasStatusCondition(filter) ? [...ALL_IMAGE_STATUSES] : undefined;
 
+export const ImageListQuery = graphql`
+  query ImageListQuery(
+    $scopeId: ScopeField!
+    $offset: Int
+    $first: Int
+    $filter: String
+    $order: String
+    $filterByStatuses: [ImageStatus]
+  ) {
+    image_nodes(
+      scope_id: $scopeId
+      offset: $offset
+      first: $first
+      filter: $filter
+      order: $order
+      filter_by_statuses: $filterByStatuses
+    ) {
+      edges @required(action: THROW) {
+        node @required(action: THROW) {
+          id @required(action: THROW)
+          tag
+          registry
+          architecture
+          digest
+          installed
+          labels {
+            key
+            value
+          }
+          humanized_name
+          resource_limits {
+            key
+            min
+            max
+          }
+          namespace
+          base_image_name
+          tags {
+            key
+            value
+          }
+          version
+          size_bytes
+          is_local
+          supported_accelerators
+          status
+          type
+          aliases
+          ...AliasedImageTagTokensFragment
+          ...ManageImageResourceLimitModal_image
+          ...ManageAppsModal_image
+        }
+      }
+      count
+    }
+  }
+`;
+
 interface ImageListProps {
+  queryRef: PreloadedQuery<ImageListQueryType>;
+  onReload: (
+    variables: ImageListQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
   /**
    * Explicit project prop contract (ADR-0001, FR-3415). The Environments page
    * owns the (URL-persisted) choice; this component never reads the ambient
@@ -154,6 +214,8 @@ interface ImageListProps {
 }
 
 const ImageList: React.FC<ImageListProps> = ({
+  queryRef,
+  onReload,
   project,
   onChangeProject,
   style,
@@ -162,19 +224,6 @@ const ImageList: React.FC<ImageListProps> = ({
 
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-
-  // `image_nodes(scope_id:)` is NON-NULL, so there is no "omit it" form — but
-  // `ScopeField` accepts `<TYPE>:<ID>` for TYPE in system/domain/project/user
-  // (manager `api/gql_legacy/fields.py`). With no project filter the list
-  // therefore defaults to the caller's own DOMAIN: the widest scope this page
-  // may legitimately show, and an exact match for a domain admin's authority
-  // (`/admin/environment` is `access: 'admin'`). `system:` is deliberately NOT
-  // used — the manager derives it from the caller's own project memberships
-  // and raises `IndexError` for an admin who belongs to zero projects
-  // (`models/image/row.py`). See ADR-0001.
-  const scopeId = project
-    ? `project:${project.id}`
-    : `domain:${baiClient._config.domainName}`;
 
   const projectSelect = (
     <BAIFlex gap="xs" align="center" wrap="wrap">
@@ -214,23 +263,25 @@ const ImageList: React.FC<ImageListProps> = ({
 
   return (
     <ImageListInScope
-      scopeId={scopeId}
+      queryRef={queryRef}
+      onReload={onReload}
       projectSelect={projectSelect}
       style={style}
     />
   );
 };
 
-interface ImageListInScopeProps {
-  /** `project:<id>` when the filter is active, `domain:<name>` otherwise. */
-  scopeId: string;
+interface ImageListInScopeProps extends Omit<
+  ImageListProps,
+  'project' | 'onChangeProject'
+> {
   /** The project filter control, rendered inside the filter row. */
   projectSelect: React.ReactNode;
-  style?: React.CSSProperties;
 }
 
 const ImageListInScope: React.FC<ImageListInScopeProps> = ({
-  scopeId,
+  queryRef,
+  onReload,
   projectSelect,
   style,
 }) => {
@@ -246,120 +297,44 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   const [isOpenInstallModal, setIsOpenInstallModal] = useState<boolean>(false);
   const [isOpenImportImageModal, setIsOpenImportImageModal] =
     useState<boolean>(false);
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const [, startTransition] = useTransition();
   const [installingImages, setInstallingImages] = useState<string[]>([]);
   const { message } = App.useApp();
-  const [imageFilter, setImageFilter] = useState('');
   const columnSetting = useBAITableSettingModal();
-  const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const scanImage = useScanImage();
   const describeScanError = useDescribeScanImageError();
+
+  const variables = queryRef.variables;
+  const pageSize = variables.first ?? IMAGE_LIST_DEFAULT_PAGE_SIZE;
+  const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
 
   // Selected rows belong to one scope. Reset during render rather than
   // remounting on a `key`, which would discard the deferred scope transition
   // below (it renders the previous list while the new scope loads).
-  const [selectedRowsScopeId, setSelectedRowsScopeId] = useState(scopeId);
-  if (selectedRowsScopeId !== scopeId) {
-    setSelectedRowsScopeId(scopeId);
+  const [selectedRowsScopeId, setSelectedRowsScopeId] = useState(
+    variables.scopeId,
+  );
+  if (selectedRowsScopeId !== variables.scopeId) {
+    setSelectedRowsScopeId(variables.scopeId);
     setSelectedRows([]);
   }
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 20,
-  });
-
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableImageSorterValues),
-    },
-    { history: 'replace' },
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isPending = deferredQueryRef !== queryRef;
+  const refreshList = useEventWhileMounted(() =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
-
-  const queryVariables: ImageListQuery$variables = {
-    scopeId,
-    offset: baiPaginationOption.offset,
-    first: baiPaginationOption.first,
-    filter: imageFilter || undefined,
-    order: queryParams.order || DEFAULT_IMAGE_ORDER,
-    filterByStatuses: filterByStatusesFor(imageFilter),
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
+  const refreshFromFirstPage = useEventWhileMounted(() =>
+    onReload(
+      { ...queryRef.variables, offset: 0 },
+      { fetchPolicy: 'network-only' },
+    ),
+  );
 
   // TODO(needs-backend): #10300 ImageV2 has no `installed`, registry, tag, version, type or is_local
   // field, and `ImageV2Filter` has no equivalent of the legacy filter string.
-  const { image_nodes } = useLazyLoadQuery<ImageListQuery>(
-    graphql`
-      query ImageListQuery(
-        $scopeId: ScopeField!
-        $offset: Int
-        $first: Int
-        $filter: String
-        $order: String
-        $filterByStatuses: [ImageStatus]
-      ) {
-        image_nodes(
-          scope_id: $scopeId
-          offset: $offset
-          first: $first
-          filter: $filter
-          order: $order
-          filter_by_statuses: $filterByStatuses
-        ) {
-          edges @required(action: THROW) {
-            node @required(action: THROW) {
-              id @required(action: THROW)
-              tag
-              registry
-              architecture
-              digest
-              installed
-              labels {
-                key
-                value
-              }
-              humanized_name
-              resource_limits {
-                key
-                min
-                max
-              }
-              namespace
-              base_image_name
-              tags {
-                key
-                value
-              }
-              version
-              size_bytes
-              is_local
-              supported_accelerators
-              status
-              type
-              aliases
-              ...AliasedImageTagTokensFragment
-              ...ManageImageResourceLimitModal_image
-              ...ManageAppsModal_image
-            }
-          }
-          count
-        }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
-    },
+  const { image_nodes } = usePreloadedQuery<ImageListQueryType>(
+    ImageListQuery,
+    deferredQueryRef,
   );
 
   const imageData = filterOutNullAndUndefined(
@@ -618,7 +593,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   message.success(
                     t('environment.RescanImageSuccess', { name: canonical }),
                   );
-                  updateFetchKey();
+                  refreshList();
                 } catch (error) {
                   message.error(
                     describeScanError(error, {
@@ -756,10 +731,14 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   type: 'string',
                 },
               ])}
-              value={imageFilter || undefined}
+              value={variables.filter ?? undefined}
               onChange={(value) => {
-                setImageFilter(value || '');
-                setTablePaginationOption({ current: 1 });
+                onReload({
+                  ...variables,
+                  filter: value || undefined,
+                  filterByStatuses: filterByStatusesFor(value || ''),
+                  offset: 0,
+                });
               }}
             />
           </BAIFlex>
@@ -774,10 +753,10 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               label={t('button.Refresh')}
               tooltip={t('button.Refresh')}
               icon={<RotateCw size="1em" />}
-              isLoading={isPendingRefreshTransition}
+              isLoading={isPending}
               onClick={() => {
                 setSelectedRows([]);
-                startRefreshTransition(() => updateFetchKey());
+                refreshList();
               }}
             />
             {/* `adminScanImage` is superadmin-only, a narrower role than this
@@ -818,9 +797,14 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           rowKey="id"
           pagination={{
             total: image_nodes?.count ?? undefined,
-            ...tablePaginationOption,
+            current,
+            pageSize,
             onChange: (page, pageSize) => {
-              setTablePaginationOption({ current: page, pageSize });
+              onReload({
+                ...variables,
+                first: pageSize,
+                offset: (page - 1) * pageSize,
+              });
             },
             extraContent: (
               <IconButton
@@ -836,17 +820,16 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
             columns,
             (column) => !_.includes(hiddenColumnKeys, _.toString(column?.key)),
           )}
-          loading={
-            deferredFetchKey !== fetchKey ||
-            deferredQueryVariables !== queryVariables
+          loading={isPending}
+          order={
+            variables.order === DEFAULT_IMAGE_ORDER ? null : variables.order
           }
-          order={queryParams.order}
           onChangeOrder={(order) => {
-            setQueryParams({
-              order: order as
-                (typeof availableImageSorterValues)[number] | null,
+            onReload({
+              ...variables,
+              order: order || DEFAULT_IMAGE_ORDER,
+              offset: 0,
             });
-            setTablePaginationOption({ current: 1 });
           }}
           rowSelection={{
             type: 'checkbox',
@@ -873,10 +856,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         open={!!managingResourceLimit}
         onRequestClose={(success) => {
           setManagingResourceLimit(null);
-          if (success)
-            startTransition(() => {
-              updateFetchKey();
-            });
+          if (success) refreshList();
         }}
         imageFrgmt={managingResourceLimit}
       />
@@ -884,10 +864,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         open={!!managingApp}
         onRequestClose={(success) => {
           setManagingApp(null);
-          if (success)
-            startTransition(() => {
-              updateFetchKey();
-            });
+          if (success) refreshList();
         }}
         imageFrgmt={managingApp}
       />
@@ -895,12 +872,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         <ImportImageModal
           open={isOpenImportImageModal}
           onRequestClose={() => setIsOpenImportImageModal(false)}
-          onAdded={() => {
-            startTransition(() => {
-              setTablePaginationOption({ current: 1 });
-              updateFetchKey();
-            });
-          }}
+          onAdded={() => refreshFromFirstPage()}
         />
       </BAIUnmountAfterClose>
       {/* No project is handed down: installing an image enqueues a session,

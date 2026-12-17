@@ -4,14 +4,15 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
+import type { ResourceGroupListQuery as ResourceGroupListQueryType } from '../../../__generated__/ResourceGroupListQuery.graphql';
 import { BAIApp } from '../../../app-shim';
-import ResourceGroupList from './ResourceGroupList';
+import ResourceGroupList, { ResourceGroupListQuery } from './ResourceGroupList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import { Suspense, useEffect } from 'react';
+import { RelayEnvironmentProvider, useQueryLoader } from 'react-relay';
 import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -115,13 +116,31 @@ const findOperation = (environment: RelayMockEnvironment, name: string) =>
     .getAllOperations()
     .find((operation) => operation.request.node.params.name === name);
 
+/** Stand-in for the page, which owns the query loader. */
+const PreloadedResourceGroupList = () => {
+  const [queryRef, loadQuery] = useQueryLoader<ResourceGroupListQueryType>(
+    ResourceGroupListQuery,
+  );
+  useEffect(() => {
+    loadQuery({
+      limit: 10,
+      offset: 0,
+      filter: { isActive: true },
+      orderBy: null,
+    });
+  }, [loadQuery]);
+  return queryRef ? (
+    <ResourceGroupList queryRef={queryRef} onReload={loadQuery} />
+  ) : null;
+};
+
 const renderList = (environment: RelayMockEnvironment) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RelayEnvironmentProvider environment={environment}>
         <BAIApp>
           <Suspense fallback={null}>
-            <ResourceGroupList />
+            <PreloadedResourceGroupList />
           </Suspense>
         </BAIApp>
       </RelayEnvironmentProvider>
