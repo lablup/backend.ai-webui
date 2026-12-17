@@ -15,7 +15,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The shared compute-session table, driven by a plural Relay fragment on Session. It reads BAISessionNodesV2Fragment off the nodes it is handed and renders a BAITable with the standard session column set: name, session ID, state badge, AI accelerator, CPU, memory, live elapsed time, environment, resource group, session type, cluster mode, created-at, project and owner email — the less-used ones hidden by default and reachable through column settings. Occupied resources fall back from the allocated (used) entries to the requested ones, matching the former session list, and elapsed time ticks once a second through BAIIntervalView until the session terminates. Only name, state, createdAt and terminatedAt are sortable server-side, using the keys of the v2 SessionOrderBy input, so onChangeOrder emits one of availableSessionV2SorterValues or null. Everything else — loading, order, rowSelection, pagination — passes through to BAITable, except dataSource, columns and onChangeOrder, which this component owns.',
+      'The shared compute-session table, driven by a plural Relay fragment on Session. It reads BAISessionNodesV2Fragment off the nodes it is handed and renders a BAITable with the standard session column set: name, session ID, state badge, AI accelerator, CPU, memory, live elapsed time, environment, resource group, session type, cluster mode, created-at, project, owner email and labels — the less-used ones hidden by default and reachable through column settings. Occupied resources fall back from the allocated (used) entries to the requested ones, matching the former session list, and elapsed time ticks once a second through BAIIntervalView until the session terminates. Only name, state, createdAt and terminatedAt are sortable server-side, using the keys of the v2 SessionOrderBy input, so onChangeOrder emits one of availableSessionV2SorterValues or null. Everything else — loading, order, rowSelection, pagination — passes through to BAITable, except dataSource, columns and onChangeOrder, which this component owns.',
     bestPractices: [
       {
         guidance: true,
@@ -57,6 +57,23 @@ export const docs = {
       type: '(baseColumns: BAIColumnType<SessionV2InList>[]) => BAIColumnType<SessionV2InList>[]',
       description:
         'Last-pass hook over the generated columns. Use it to swap the plain-text name cell for a link or a BAINameActionCell, or to add app-only columns; the returned array is what the table renders.',
+    },
+    {
+      name: 'onEditLabels',
+      type: '(session: SessionV2InList) => void',
+      description: 'Adds "Edit labels" to the Labels column’s hover actions.',
+    },
+    {
+      name: 'onLabelClick',
+      type: '(label: BAIEntityLabel) => void',
+      description: 'Called with the clicked label token of the Labels column.',
+    },
+    {
+      name: 'showLabelsByDefault',
+      type: 'boolean',
+      description:
+        'Shows the Labels column at the start; otherwise it starts hidden and is revealed from the column settings. The column exists only when `useIsLabelableEntityType("session")` is true.',
+      default: 'false',
     },
     {
       name: 'disableSorter',

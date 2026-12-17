@@ -20,7 +20,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Spread `...BAIDeploymentOwnerInfo_deployment` on the `Deployment` node in the list or detail query and hand the whole record to `deploymentFrgmt`, as BAIModelDeploymentNodes does in its owner column.',
+          'Spread `...BAIDeploymentOwnerInfo_deployment` on the `Deployment` node in the list or detail query and hand it to `deploymentFrgmt`. When the fragment is spread under an `@alias` (BAIModelDeploymentNodes uses `@alias(as: "ownerInfo")`), pass `record.ownerInfo`, as its owner column does.',
       },
       {
         guidance: true,

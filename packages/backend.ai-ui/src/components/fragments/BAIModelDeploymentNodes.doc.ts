@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The model-deployment list table shared by the user and admin deployment pages. It reads the plural Relay fragment `BAIModelDeploymentNodesFragment` on `Deployment`, so the caller spreads that fragment on each deployment node in its own query and passes the array as `deploymentsFrgmt`; the fragment also pulls `BAIDeploymentOwnerInfo_deployment`, so that child component is fed from the same record. Seventeen columns are built internally — name, revision number, state, replica summary, model and created-at are visible by default, and the remaining eleven (replicas, deployment id, project, domain, resource group, current revision id, open-to-public, endpoint URL, strategy type, owner, updated-at) ship as `defaultHidden` so a surface opts into them through table settings. Rows are keyed by `id`, resizing is on and size is "small"; every BAITable prop except `dataSource`, `columns` and `onChangeOrder` passes through.',
+      'The model-deployment list table shared by the user and admin deployment pages. It reads the plural Relay fragment `BAIModelDeploymentNodesFragment` on `Deployment`, so the caller spreads that fragment on each deployment node in its own query and passes the array as `deploymentsFrgmt`; the fragment also pulls `BAIDeploymentOwnerInfo_deployment`, so that child component is fed from the same record. Seventeen columns are built internally — name, revision number, state, replica summary, model and created-at are visible by default, and the remaining eleven, plus a Labels column (hidden unless `showLabelsByDefault`) (replicas, deployment id, project, domain, resource group, current revision id, open-to-public, endpoint URL, strategy type, owner, updated-at) ship as `defaultHidden` so a surface opts into them through table settings. Rows are keyed by `id`, resizing is on and size is "small"; every BAITable prop except `dataSource`, `columns` and `onChangeOrder` passes through.',
     bestPractices: [
       {
         guidance: true,
@@ -60,6 +60,29 @@ export const docs = {
         'Transforms the base columns into the final column set — filter out admin-only keys, reorder, or splice in an action column. Left unset, the base columns are used as-is.',
     },
     {
+      name: 'withDetails',
+      type: 'boolean (fragment argument)',
+      description:
+        'Argument of `BAIModelDeploymentNodesFragment`, default true. Pass `false` (`...BAIModelDeploymentNodesFragment @arguments(withDetails: false)`) to skip the project, domain, URL, strategy, current revision, labels and owner that only the optional columns read.',
+    },
+    {
+      name: 'onEditLabels',
+      type: '(deployment: ModelDeploymentNodeInList) => void',
+      description: 'Adds "Edit labels" to the Labels column’s hover actions.',
+    },
+    {
+      name: 'onLabelClick',
+      type: '(label: BAIEntityLabel) => void',
+      description: 'Called with the clicked label token of the Labels column.',
+    },
+    {
+      name: 'showLabelsByDefault',
+      type: 'boolean',
+      description:
+        'Shows the Labels column at the start; otherwise it starts hidden and is revealed from the column settings. The column exists only when `useIsLabelableEntityType("deployment")` is true.',
+      default: 'false',
+    },
+    {
       name: 'disableSorter',
       type: 'boolean',
       description:
@@ -69,7 +92,7 @@ export const docs = {
       name: 'onChangeOrder',
       type: '(order: (typeof availableDeploymentSorterValues)[number] | null) => void',
       description:
-        'Called with the active sort key ("name", "createdAt", "domain", "project", "resourceGroup", "tag", or their "-" prefixed descending form), or null when sorting is cleared. The created-at column starts sorted descending.',
+        'Called with the active sort key ("name", "state", "createdAt", "updatedAt", or their "-" prefixed descending form), or null when sorting is cleared. The created-at column starts sorted descending.',
     },
   ],
   examples: [

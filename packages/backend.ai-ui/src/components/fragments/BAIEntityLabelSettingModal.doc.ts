@@ -13,7 +13,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Refetch the list in `onRequestClose(true)` — a new label changes the `entityLabels` connection, which the mutation payload does not patch.',
+          'Refetch the list in `onRequestClose(true)` — a new label changes the `entityLabels` page, which the mutation payload does not patch.',
       },
       {
         guidance: true,
@@ -30,7 +30,7 @@ export const docs = {
   props: [
     {
       name: 'entityType',
-      type: "'session' | 'vfolder' | 'deployment' | 'resource_group'",
+      type: "'session' | 'vfolder' | 'deployment' | 'resource_group' | 'user' | 'role' | 'role_preset' | 'model_card' | 'artifact' | 'deployment_preset'",
       description: 'The entity type name, as `entityTypes` lists it.',
       required: true,
     },
@@ -49,7 +49,7 @@ export const docs = {
     {
       name: 'entityLabelsFrgmt',
       type: 'BAIEntityLabelSettingModalFragment$key | null',
-      description: 'The target’s `entityLabels` connection, for `edit`.',
+      description: 'The target’s `entityLabels` page, for `edit`.',
     },
     {
       name: 'onRequestClose',

@@ -21,7 +21,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Spread `...BAISessionTypeTokenFragment` next to the other session fragments and hand over the whole node, rather than reading `type` yourself and rendering a hand-rolled token.',
+          'Spread `...BAISessionTypeTokenFragment` next to the other session fragments and hand over the whole node, rather than reading `sessionType` yourself and rendering a hand-rolled token.',
       },
       {
         guidance: true,

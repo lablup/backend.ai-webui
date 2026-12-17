@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'BAIEntityLabelCell plus its editor for a detail drawer, modal or table row whose entity type has no `entityLabels` field: it loads the labels through the root `scopedEntityLabels(scope:)` query by entity type and UUID, opens BAIEntityLabelSettingModal from "Edit labels", and refetches after a save. In a table it is one query per row, so it suits paged admin lists, not long scrolling ones.',
+      'BAIEntityLabelCell plus its editor for a detail drawer, modal or table row where only the entity type and UUID are at hand, not a node that carries `entityLabels`: it loads the labels through the root `scopedEntityLabels(scope:)` query by entity type and UUID, opens BAIEntityLabelSettingModal from "Edit labels", and refetches after a save. In a table it is one query per row, so it suits paged admin lists, not long scrolling ones.',
     bestPractices: [
       {
         guidance: true,
@@ -75,9 +75,9 @@ export const docs = {
       code: `{isLabelable && (
   <MetadataListItem label={t('entityLabel.Labels')}>
     <BAIEntityLabelTargetCell
-      entityType="role"
-      entityId={role.entityId}
-      name={role.name}
+      entityType="deployment_preset"
+      entityId={preset.entityId}
+      name={preset.name}
     />
   </MetadataListItem>
 )}`,

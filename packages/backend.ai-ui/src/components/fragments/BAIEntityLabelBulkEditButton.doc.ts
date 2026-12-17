@@ -20,7 +20,7 @@ export const docs = {
   props: [
     {
       name: 'entityType',
-      type: "'session' | 'vfolder' | 'deployment' | 'resource_group'",
+      type: "'session' | 'vfolder' | 'deployment' | 'resource_group' | 'user' | 'role' | 'role_preset' | 'model_card' | 'artifact' | 'deployment_preset'",
       description: 'The entity type name, as `entityTypes` lists it.',
       required: true,
     },
@@ -41,7 +41,7 @@ export const docs = {
       label: 'In a selection toolbar',
       code: `<BAIEntityLabelBulkEditButton
   entityType="vfolder"
-  targets={selectedFolders.map((f) => ({ entityId: f.entityId, name: f.metadata?.name ?? undefined }))}
+  targets={selectedFolders.map((f) => ({ entityId: f.entityId, name: f.name }))}
   onLabelsChanged={() => updateFetchKey()}
 />`,
     },

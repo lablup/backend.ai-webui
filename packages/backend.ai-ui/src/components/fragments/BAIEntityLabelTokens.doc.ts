@@ -26,7 +26,7 @@ export const docs = {
     {
       name: 'entityLabelsFrgmt',
       type: 'BAIEntityLabelTokensFragment$key | null | undefined',
-      description: 'The entity’s `entityLabels` connection.',
+      description: 'The entity’s `entityLabels` page (`EntityLabelPage`).',
       required: true,
     },
     {
