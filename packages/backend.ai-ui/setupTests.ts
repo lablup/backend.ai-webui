@@ -10,8 +10,10 @@ import './src/__test__/matchMedia.mock.cjs';
 // polling uses `setTimeout`, which never fires under faked timers.
 // (None of our test code references `jest.*` directly anymore; this is
 // purely a `@testing-library/dom` integration hook.)
+import { installV2MockResolvers } from './src/__test__/relayMockResolvers';
 import { loadBAILanguage } from './src/locale';
 import '@testing-library/jest-dom';
+import { MockPayloadGenerator } from 'relay-test-utils';
 import { beforeAll, vi } from 'vitest';
 
 // The `@rc-component/motion` transitionend auto-completer that used to live
@@ -30,6 +32,8 @@ import { beforeAll, vi } from 'vitest';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).jest = vi;
+
+installV2MockResolvers(MockPayloadGenerator);
 
 // Polyfill the native <dialog> API for jsdom (to-astryx phase 3 / ticket B).
 //

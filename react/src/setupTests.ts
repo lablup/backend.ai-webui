@@ -17,9 +17,13 @@ import '@testing-library/jest-dom';
 // purely a `@testing-library/dom` integration hook.)
 import { configure } from '@testing-library/react';
 import { loadBAILanguage } from 'backend.ai-ui/locale/index';
+import { installV2MockResolvers } from 'backend.ai-ui/test-utils/relay-mock-resolvers';
+import { MockPayloadGenerator } from 'relay-test-utils';
 import { beforeAll, vi } from 'vitest';
 
 (globalThis as any).jest = vi;
+
+installV2MockResolvers(MockPayloadGenerator);
 
 // `waitFor`'s 1000ms default leaves almost no headroom: the ADR-0001
 // project-prop-contract tests (`DeploymentSettingModal`, `FolderCreateModal`)
