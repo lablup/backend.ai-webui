@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ec6565b322ea0a15a2e4912338e31179>>
+ * @generated SignedSource<<a2c9ccaf3ba1fc663ca3d3fd067150ef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 export type launcherImagesNamespacesQuery$variables = {
   domainIds?: ReadonlyArray<string> | null | undefined;
   limit: number;
+  offset: number;
   projectIds?: ReadonlyArray<string> | null | undefined;
 };
 export type launcherImagesNamespacesQuery$data = {
@@ -19,6 +20,7 @@ export type launcherImagesNamespacesQuery$data = {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
     }>;
+    readonly totalCount: number;
   };
 };
 export type launcherImagesNamespacesQuery = {
@@ -40,9 +42,14 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "offset"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "projectIds"
 },
-v3 = [
+v4 = [
   {
     "kind": "Literal",
     "name": "filter",
@@ -54,6 +61,11 @@ v3 = [
     "kind": "Variable",
     "name": "limit",
     "variableName": "limit"
+  },
+  {
+    "kind": "Variable",
+    "name": "offset",
+    "variableName": "offset"
   },
   {
     "fields": [
@@ -72,7 +84,14 @@ v3 = [
     "name": "scope"
   }
 ],
-v4 = {
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -84,7 +103,8 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -92,12 +112,13 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v3/*: any*/),
+        "args": (v4/*: any*/),
         "concreteType": "ContainerRegistryNamespacePage",
         "kind": "LinkedField",
         "name": "scopedContainerRegistryNamespaces",
         "plural": false,
         "selections": [
+          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -106,7 +127,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v4/*: any*/)
+              (v6/*: any*/)
             ],
             "storageKey": null
           }
@@ -121,6 +142,7 @@ return {
   "operation": {
     "argumentDefinitions": [
       (v0/*: any*/),
+      (v3/*: any*/),
       (v2/*: any*/),
       (v1/*: any*/)
     ],
@@ -129,12 +151,13 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v3/*: any*/),
+        "args": (v4/*: any*/),
         "concreteType": "ContainerRegistryNamespacePage",
         "kind": "LinkedField",
         "name": "scopedContainerRegistryNamespaces",
         "plural": false,
         "selections": [
+          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -143,7 +166,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v4/*: any*/),
+              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -160,16 +183,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "de1a0b29501dd95024015f1562a2bc7a",
+    "cacheID": "d00cdabfe686c87e6696497e248acd70",
     "id": null,
     "metadata": {},
     "name": "launcherImagesNamespacesQuery",
     "operationKind": "query",
-    "text": "query launcherImagesNamespacesQuery(\n  $domainIds: [UUID!]\n  $projectIds: [UUID!]\n  $limit: Int!\n) {\n  scopedContainerRegistryNamespaces(scope: {domainIds: $domainIds, projectIds: $projectIds}, filter: {isGlobal: false}, limit: $limit) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query launcherImagesNamespacesQuery(\n  $domainIds: [UUID!]\n  $projectIds: [UUID!]\n  $offset: Int!\n  $limit: Int!\n) {\n  scopedContainerRegistryNamespaces(scope: {domainIds: $domainIds, projectIds: $projectIds}, filter: {isGlobal: false}, offset: $offset, limit: $limit) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6e971dcdc069d942765b9f3600f3e81a";
+(node as any).hash = "a0482a1c1f089896d83654e1574d894e";
 
 export default node;

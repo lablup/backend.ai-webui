@@ -126,36 +126,51 @@ export const fetchLauncherImages = async (
     }
   }
 
-  const namespaces = await fetchQuery<launcherImagesNamespacesQuery>(
-    env,
-    graphql`
-      query launcherImagesNamespacesQuery(
-        $domainIds: [UUID!]
-        $projectIds: [UUID!]
-        $limit: Int!
-      ) {
-        scopedContainerRegistryNamespaces(
-          scope: { domainIds: $domainIds, projectIds: $projectIds }
-          filter: { isGlobal: false }
-          limit: $limit
+  const namespaceIds: string[] = [];
+  for (let offset = 0; ; offset += NAMESPACE_LIMIT) {
+    const page = await fetchQuery<launcherImagesNamespacesQuery>(
+      env,
+      graphql`
+        query launcherImagesNamespacesQuery(
+          $domainIds: [UUID!]
+          $projectIds: [UUID!]
+          $offset: Int!
+          $limit: Int!
         ) {
-          items {
-            entityId
+          scopedContainerRegistryNamespaces(
+            scope: { domainIds: $domainIds, projectIds: $projectIds }
+            filter: { isGlobal: false }
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              entityId
+            }
           }
         }
-      }
-    `,
-    {
-      domainIds: [domainId],
-      projectIds: projectId ? [projectId] : null,
-      limit: NAMESPACE_LIMIT,
-    },
-    { fetchPolicy: 'network-only' },
-  ).toPromise();
-  const namespaceIds = _.map(
-    namespaces?.scopedContainerRegistryNamespaces.items,
-    'entityId',
-  );
+      `,
+      {
+        domainIds: [domainId],
+        projectIds: projectId ? [projectId] : null,
+        offset,
+        limit: NAMESPACE_LIMIT,
+      },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    namespaceIds.push(
+      ..._.map(
+        page?.scopedContainerRegistryNamespaces.items,
+        (item) => item.entityId,
+      ),
+    );
+    if (
+      offset + NAMESPACE_LIMIT >=
+      (page?.scopedContainerRegistryNamespaces.totalCount ?? 0)
+    ) {
+      break;
+    }
+  }
   for (let offset = 0; !_.isEmpty(namespaceIds); offset += IMAGE_PAGE_LIMIT) {
     const page = await fetchQuery<launcherImagesScopedQuery>(
       env,

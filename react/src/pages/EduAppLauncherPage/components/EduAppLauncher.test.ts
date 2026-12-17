@@ -241,12 +241,12 @@ describe('add-bai-notification event contract', () => {
     expect(events[0].detail.description).toBe('Network unreachable');
   });
 
-  it('ContainerRegistryList / ImageInstallModal error dispatch produces type:"error"', () => {
+  it('ContainerRegistryList error dispatch produces type:"error"', () => {
     const events: CustomEvent[] = [];
     const handler = (e: Event) => events.push(e as CustomEvent);
     document.addEventListener('add-bai-notification', handler);
 
-    // Reproduce the error-dispatch pattern used in ContainerRegistryList and ImageInstallModal
+    // Reproduce the error-dispatch pattern used in ContainerRegistryList
     document.dispatchEvent(
       new CustomEvent('add-bai-notification', {
         detail: {

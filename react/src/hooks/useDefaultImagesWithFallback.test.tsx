@@ -50,7 +50,7 @@ const render = (images: ReturnType<typeof image>[]) => {
   ) =>
     MockPayloadGenerator.generate(operation, {
       ImagePage: () => ({ items: images, totalCount: images.length }),
-      ContainerRegistryNamespacePage: () => ({ items: [] }),
+      ContainerRegistryNamespacePage: () => ({ items: [], totalCount: 0 }),
     });
   for (let i = 0; i < 4; i++) {
     environment.mock.queueOperationResolver((operation) => resolve(operation));

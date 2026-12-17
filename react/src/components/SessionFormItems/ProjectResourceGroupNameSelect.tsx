@@ -4,6 +4,7 @@
  */
 import type { ProjectResourceGroupNameSelectDefaultQuery } from '../../__generated__/ProjectResourceGroupNameSelectDefaultQuery.graphql';
 import type { ProjectResourceGroupNameSelectNameQuery } from '../../__generated__/ProjectResourceGroupNameSelectNameQuery.graphql';
+import { App } from '../../app-shim';
 import { useResourceGroupIdByName } from '../../hooks/useSessionResourcePresets';
 import { BAIScopedResourceGroupSelect } from 'backend.ai-ui';
 import { useEffect, useEffectEvent, useTransition } from 'react';
@@ -34,6 +35,7 @@ const ProjectResourceGroupNameSelect: React.FC<
 > = ({ projectId, autoSelectDefault, value, onChange }) => {
   'use memo';
   const { t } = useTranslation();
+  const app = App.useApp();
   const relayEnv = useRelayEnvironment();
   const [isPending, startTransition] = useTransition();
   const valueId = useResourceGroupIdByName({
@@ -126,7 +128,9 @@ const ProjectResourceGroupNameSelect: React.FC<
         )
           .toPromise()
           .then((data) => commit(data?.scopedResourceGroups.items[0]?.name))
-          .catch(() => {});
+          .catch(() => {
+            app.message.error(t('error.UnexpectedError'));
+          });
       }}
     />
   );
