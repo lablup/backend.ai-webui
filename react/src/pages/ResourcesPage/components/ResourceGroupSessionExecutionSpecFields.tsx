@@ -170,16 +170,6 @@ export const toKernelExecutionSpecInput = (
   };
 };
 
-// The manager also requires `imageId` once any other spec value is set.
-export const specHasValueBesidesImage = (
-  value?: SessionExecutionSpecFormValue,
-) => {
-  const input = toKernelExecutionSpecInput({ ...value, imageId: null });
-  return (
-    !_.every(_.omit(input, 'resources'), _.isNil) || !_.isEmpty(input.resources)
-  );
-};
-
 const ImageSelectField: React.FC<{
   value?: string | null;
   onChange?: (value: string | Array<string> | undefined) => void;
@@ -329,23 +319,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
       title={t('resourceGroup.SessionExecutionOptions')}
       defaultIsOpen={defaultIsOpen}
     >
-      <BAIFormItem
-        label={t('general.Image')}
-        name={[name, 'imageId']}
-        rules={[
-          {
-            validator: (_rule, imageId: string | null | undefined) =>
-              _.isEmpty(imageId) &&
-              specHasValueBesidesImage(form.getFieldValue(name))
-                ? Promise.reject(
-                    new Error(
-                      t('general.ValueRequired', { name: t('general.Image') }),
-                    ),
-                  )
-                : Promise.resolve(),
-          },
-        ]}
-      >
+      <BAIFormItem label={t('general.Image')} name={[name, 'imageId']}>
         <ImageSelectField />
       </BAIFormItem>
       <BAIFormItem label={t('adminDeploymentPreset.ResourceSlots')}>

@@ -5,6 +5,7 @@
 import { ResourceGroupDefaultSessionOptionsModalFragment$key } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalFragment.graphql';
 import { ResourceGroupDefaultSessionOptionsModalSchedulingMutation } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSchedulingMutation.graphql';
 import { ResourceGroupDefaultSessionOptionsModalSessionMutation } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSessionMutation.graphql';
+import { ResourceGroupDefaultSessionOptionsModalSharingQuery } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSharingQuery.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
@@ -28,9 +29,14 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useRef, useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useMutation,
+} from 'react-relay';
 
 type FormValues = {
   priority: number;
@@ -61,6 +67,39 @@ interface ResourceGroupDefaultSessionOptionsModalProps extends Omit<
   initialOpenSection?: ResourceGroupDefaultSessionOptionsSection;
   onRequestClose: (success: boolean) => void;
 }
+
+// Counts the resource groups that share the session profile.
+const SessionProfileSharedAlert: React.FC<{ sessionProfileId: string }> = ({
+  sessionProfileId,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { adminResourceGroups } =
+    useLazyLoadQuery<ResourceGroupDefaultSessionOptionsModalSharingQuery>(
+      graphql`
+        query ResourceGroupDefaultSessionOptionsModalSharingQuery(
+          $sessionProfileId: UUID!
+        ) {
+          adminResourceGroups(
+            filter: { sessionProfileId: { equals: $sessionProfileId } }
+          ) {
+            totalCount
+          }
+        }
+      `,
+      { sessionProfileId },
+      { fetchPolicy: 'network-only' },
+    );
+  return adminResourceGroups.totalCount > 1 ? (
+    <BAIAlert
+      type="warning"
+      showIcon
+      title={t('resourceGroup.SessionProfileSharedWarning', {
+        count: adminResourceGroups.totalCount,
+      })}
+    />
+  ) : null;
+};
 
 const isJsonObject = (text: string) => {
   try {
@@ -207,8 +246,12 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
       ?.validateFields()
       .then(async (values) => {
         const hasChanged = (keys: ReadonlyArray<keyof FormValues>) =>
-          !_.isEqual(_.pick(values, keys), _.pick(initialValues, keys));
+          !_.isEqual(
+            _.pick({ ...initialValues, ...values }, keys),
+            _.pick(initialValues, keys),
+          );
         setIsSaving(true);
+        let isSchedulingSaved = false;
         try {
           // Two profiles, two mutations: scheduling first, so a failure there
           // leaves the session profile untouched.
@@ -231,6 +274,8 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
               });
             });
           }
+          isSchedulingSaved =
+            !!schedulingProfile && hasChanged(SCHEDULING_KEYS);
           if (sessionProfile && hasChanged(SESSION_KEYS)) {
             await new Promise<void>((resolve, reject) => {
               commitSession({
@@ -254,6 +299,9 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
           onRequestClose(true);
         } catch (error) {
           message.error(getErrorMessage(error));
+          if (isSchedulingSaved) {
+            message.warning(t('resourceGroup.SchedulingProfileAlreadySaved'));
+          }
         } finally {
           setIsSaving(false);
         }
@@ -276,7 +324,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
           showIcon
           title={t('resourceGroup.DefaultOptionsReplaceNotice')}
         />
-        {sharingCount > 1 ? (
+        {sharingCount > 1 && initialOpenSection === 'schedulerOptions' ? (
           <BAIAlert
             type="warning"
             showIcon
@@ -284,6 +332,13 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
               count: sharingCount,
             })}
           />
+        ) : null}
+        {sessionProfile && initialOpenSection === 'sessionExecutionSpec' ? (
+          <Suspense fallback={null}>
+            <SessionProfileSharedAlert
+              sessionProfileId={sessionProfile.entityId}
+            />
+          </Suspense>
         ) : null}
         <Form ref={formRef} initialValues={initialValues} layout="vertical">
           <BAIFlex direction="column" align="stretch" gap="sm">

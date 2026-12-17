@@ -92,7 +92,7 @@ const EditModalHost = () => {
   );
 };
 
-const renderModal = (mode: 'edit' | 'create') => {
+const renderModal = (mode: 'edit' | 'create', failingOperation?: string) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const seenOperations: Array<{
     name: string;
@@ -106,6 +106,9 @@ const renderModal = (mode: 'edit' | 'create') => {
       variables: operation.request.variables,
     });
     environment.mock.queueOperationResolver((next) => resolve(next));
+    if (operation.request.node.params.name === failingOperation) {
+      return new Error('link failed');
+    }
     return MockPayloadGenerator.generate(operation, {
       ResourceGroup: () => EXISTING_GROUP,
       SchedulingProfilePage: () => ({ items: PROFILES }),
@@ -151,7 +154,6 @@ describe('ResourceGroupSettingModal', () => {
         description: 'edited',
         isActive: true,
         isPublic: true,
-        allowedSessionTypes: ['BATCH'],
         schedulingProfileId: EXISTING_GROUP.schedulingProfileId,
       });
     });
@@ -184,5 +186,47 @@ describe('ResourceGroupSettingModal', () => {
         resourceGroupId: expect.any(String),
       });
     });
+  });
+
+  it('sends allowedSessionTypes only when edited and drops SYSTEM from the choices', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderModal('edit');
+
+    await screen.findByLabelText('resourceGroup.Description');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const update = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourceGroupSettingModalUpdateMutation',
+      );
+      expect(update).toBeDefined();
+      expect(update?.variables.input).not.toHaveProperty('allowedSessionTypes');
+    });
+  });
+
+  it('retries only the domain link after the link failed', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderModal(
+      'create',
+      'ResourceGroupSettingModalLinkDomainMutation',
+    );
+    const count = (name: string) =>
+      seenOperations.filter((operation) => operation.name === name).length;
+
+    await user.type(
+      await screen.findByLabelText('resourceGroup.Name'),
+      'rg-new',
+    );
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+    await waitFor(() =>
+      expect(count('ResourceGroupSettingModalLinkDomainMutation')).toBe(1),
+    );
+
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+    await waitFor(() =>
+      expect(count('ResourceGroupSettingModalLinkDomainMutation')).toBe(2),
+    );
+    expect(count('ResourceGroupSettingModalCreateMutation')).toBe(1);
   });
 });

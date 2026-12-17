@@ -52,11 +52,11 @@ interface ResourceGroupSettingModalProps extends BAIModalProps {
   onRequestClose?: (success: boolean) => void;
 }
 
+// v2 rejects the SYSTEM session type.
 const SESSION_TYPES: ReadonlyArray<SessionType> = [
   'BATCH',
   'INTERACTIVE',
   'INFERENCE',
-  'SYSTEM',
 ];
 
 // Mounted inside the modal body, so the profiles are read only once it opens.
@@ -106,6 +106,8 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
   const { id: currentDomainId } = useCurrentDomain();
   const formRef = useRef<FormInstance>(null);
+  // A group created by an earlier attempt whose domain link failed.
+  const createdGroupIdRef = useRef<string | null>(null);
 
   const resourceGroup = useFragment(
     graphql`
@@ -120,6 +122,11 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
       }
     `,
     resourceGroupFrgmt,
+  );
+
+  const hasSystemType = _.includes(
+    resourceGroup?.allowedSessionTypes,
+    'SYSTEM',
   );
 
   const [commitUpdateResourceGroup, isInFlightCommitUpdateResourceGroup] =
@@ -210,7 +217,18 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                     description: values.description ?? null,
                     isActive: values.active,
                     isPublic: values.public,
-                    allowedSessionTypes: values.allowedSessionTypes,
+                    // Sent only when edited: the stored SYSTEM value is kept.
+                    ...(_.isEqual(
+                      _.sortBy(values.allowedSessionTypes),
+                      _.sortBy(resourceGroup.allowedSessionTypes),
+                    )
+                      ? {}
+                      : {
+                          allowedSessionTypes: _.without(
+                            values.allowedSessionTypes,
+                            'SYSTEM',
+                          ),
+                        }),
                     schedulingProfileId: values.schedulingProfileId,
                   },
                 },
@@ -226,6 +244,36 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                   message.error(getErrorMessage(err));
                 },
               });
+              return;
+            }
+
+            const linkDomain = (resourceGroupId: string) => {
+              commitLinkDomain({
+                variables: {
+                  input: { domainId: currentDomainId, resourceGroupId },
+                },
+                onCompleted: (_res, linkErrors) => {
+                  if (linkErrors && linkErrors.length > 0) {
+                    message.error(t('resourceGroup.CreatedButLinkFailed'));
+                    _.forEach(linkErrors, (error) =>
+                      message.error(error.message),
+                    );
+                    return;
+                  }
+                  createdGroupIdRef.current = null;
+                  message.success(t('resourceGroup.ResourceGroupCreated'));
+                  onRequestClose?.(true);
+                },
+                onError: (err) => {
+                  message.error(t('resourceGroup.CreatedButLinkFailed'));
+                  message.error(getErrorMessage(err));
+                },
+              });
+            };
+
+            // A retry after a failed link only links the group made before.
+            if (createdGroupIdRef.current) {
+              linkDomain(createdGroupIdRef.current);
               return;
             }
 
@@ -245,27 +293,9 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                   _.forEach(errors, (error) => message.error(error.message));
                   return;
                 }
-                commitLinkDomain({
-                  variables: {
-                    input: {
-                      domainId: currentDomainId,
-                      resourceGroupId: res.adminCreateResourceGroup.entityId,
-                    },
-                  },
-                  onCompleted: (_res, linkErrors) => {
-                    if (linkErrors && linkErrors.length > 0) {
-                      _.forEach(linkErrors, (error) =>
-                        message.error(error.message),
-                      );
-                      return;
-                    }
-                    message.success(t('resourceGroup.ResourceGroupCreated'));
-                    onRequestClose?.(true);
-                  },
-                  onError: (err) => {
-                    message.error(getErrorMessage(err));
-                  },
-                });
+                createdGroupIdRef.current =
+                  res.adminCreateResourceGroup.entityId;
+                linkDomain(res.adminCreateResourceGroup.entityId);
               },
               onError: (err) => {
                 message.error(getErrorMessage(err));
@@ -315,7 +345,24 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupSettingModalProps> = ({
                   name: t('resourceGroup.AllowedSessionTypes'),
                 }),
               },
+              {
+                validator: (_rule, value: SessionType[] | undefined) =>
+                  _.isEmpty(_.without(value, 'SYSTEM'))
+                    ? Promise.reject(
+                        new Error(
+                          t('general.ValueRequired', {
+                            name: t('resourceGroup.AllowedSessionTypes'),
+                          }),
+                        ),
+                      )
+                    : Promise.resolve(),
+              },
             ]}
+            help={
+              hasSystemType
+                ? t('resourceGroup.SystemSessionTypeNotice')
+                : undefined
+            }
           >
             <BAIMultiSelector
               aria-label={t('resourceGroup.AllowedSessionTypes')}
