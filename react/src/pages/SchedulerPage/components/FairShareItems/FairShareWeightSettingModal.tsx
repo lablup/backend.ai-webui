@@ -50,7 +50,7 @@ interface WeightFormValues {
 }
 
 // A weight is more than 0, and the input minimum cannot leave 0 out.
-const MIN_WEIGHT = 0.01;
+const MIN_WEIGHT = 0.0001;
 
 /** `null` leaves the weight to the default weight of the scheduling profile. */
 const toDecimal = (weight: number | null | undefined) =>
@@ -257,6 +257,13 @@ const FairShareWeightSettingModal: React.FC<
   };
 
   const resourceGroupId = resourceGroup?.entityId ?? '';
+
+  const positiveWeightRule = {
+    validator: (_rule: unknown, value: number | null | undefined) =>
+      _.isNil(value) || value > 0
+        ? Promise.resolve()
+        : Promise.reject(new Error(t('fairShare.WeightMustBePositive'))),
+  };
 
   const formRef = useRef<FormInstance<WeightFormValues>>(null);
 
@@ -478,6 +485,7 @@ const FairShareWeightSettingModal: React.FC<
                 </BAIFlex>
               }
               name="weight"
+              rules={[positiveWeightRule]}
             >
               <BAINumberInput
                 width="100%"
@@ -497,6 +505,7 @@ const FairShareWeightSettingModal: React.FC<
                 </BAIFlex>
               }
               name="weight"
+              rules={[positiveWeightRule]}
             >
               <BAINumberInput
                 width="100%"

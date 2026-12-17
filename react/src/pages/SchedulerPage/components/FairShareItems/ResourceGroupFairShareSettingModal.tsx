@@ -40,7 +40,7 @@ interface FairShareSettingFormValues {
 }
 
 // A weight is more than 0, and the input minimum cannot leave 0 out.
-const MIN_WEIGHT = 0.01;
+const MIN_WEIGHT = 0.0001;
 
 const ResourceGroupFairShareSettingModal: React.FC<
   ResourceGroupFairShareTableProps

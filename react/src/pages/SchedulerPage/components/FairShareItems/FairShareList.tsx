@@ -7,7 +7,11 @@ import DomainFairShareStep from './DomainFairShareStep';
 import ProjectFairShareStep from './ProjectFairShareStep';
 import ResourceGroupFairShareStep from './ResourceGroupFairShareStep';
 import UserFairShareStep from './UserFairShareStep';
-import { InvalidFairShareUrlError, isUUID } from './invalidUrl';
+import {
+  InvalidFairShareUrlError,
+  assertFairShareUrlTarget,
+  isUUID,
+} from './invalidUrl';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
@@ -95,46 +99,55 @@ const FairShareList: React.FC = () => {
     throw new InvalidFairShareUrlError();
   }
 
-  const { resourceGroup, domain, project } =
-    useLazyLoadQuery<FairShareListNamesQuery>(
-      graphql`
-        query FairShareListNamesQuery(
-          $resourceGroupId: UUID!
-          $domainId: UUID!
-          $projectId: UUID!
-          $skipResourceGroup: Boolean!
-          $skipDomain: Boolean!
-          $skipProject: Boolean!
-        ) {
-          resourceGroup(id: $resourceGroupId) @skip(if: $skipResourceGroup) {
-            name
-          }
-          domain(id: $domainId) @skip(if: $skipDomain) {
-            name
-          }
-          project(id: $projectId) @skip(if: $skipProject) {
-            name
-          }
+  const {
+    resourceGroup: resourceGroupResult,
+    domain: domainResult,
+    project: projectResult,
+  } = useLazyLoadQuery<FairShareListNamesQuery>(
+    graphql`
+      query FairShareListNamesQuery(
+        $resourceGroupId: UUID!
+        $domainId: UUID!
+        $projectId: UUID!
+        $skipResourceGroup: Boolean!
+        $skipDomain: Boolean!
+        $skipProject: Boolean!
+      ) {
+        resourceGroup(id: $resourceGroupId)
+          @skip(if: $skipResourceGroup)
+          @catch(to: RESULT) {
+          name
         }
-      `,
-      {
-        resourceGroupId: deferredStepQueryParams.resourceGroup,
-        domainId: deferredStepQueryParams.domain,
-        projectId: deferredStepQueryParams.project,
-        skipResourceGroup: !deferredStepQueryParams.resourceGroup,
-        skipDomain: !deferredStepQueryParams.domain,
-        skipProject: !deferredStepQueryParams.project,
-      },
-    );
+        domain(id: $domainId) @skip(if: $skipDomain) @catch(to: RESULT) {
+          name
+        }
+        project(id: $projectId) @skip(if: $skipProject) @catch(to: RESULT) {
+          name
+        }
+      }
+    `,
+    {
+      resourceGroupId: deferredStepQueryParams.resourceGroup,
+      domainId: deferredStepQueryParams.domain,
+      projectId: deferredStepQueryParams.project,
+      skipResourceGroup: !deferredStepQueryParams.resourceGroup,
+      skipDomain: !deferredStepQueryParams.domain,
+      skipProject: !deferredStepQueryParams.project,
+    },
+  );
 
-  // `null` is a UUID that names no resource, or one the viewer may not read.
-  if (
-    (deferredStepQueryParams.resourceGroup && !resourceGroup) ||
-    (deferredStepQueryParams.domain && !domain) ||
-    (deferredStepQueryParams.project && !project)
-  ) {
-    throw new InvalidFairShareUrlError();
-  }
+  // A UUID that names no resource is an invalid address; other errors stay errors.
+  assertFairShareUrlTarget(
+    deferredStepQueryParams.resourceGroup,
+    resourceGroupResult,
+  );
+  assertFairShareUrlTarget(deferredStepQueryParams.domain, domainResult);
+  assertFairShareUrlTarget(deferredStepQueryParams.project, projectResult);
+  const resourceGroup = resourceGroupResult?.ok
+    ? resourceGroupResult.value
+    : null;
+  const domain = domainResult?.ok ? domainResult.value : null;
+  const project = projectResult?.ok ? projectResult.value : null;
 
   const stepItems: Array<StepItem> = [
     {
