@@ -18,7 +18,10 @@ import ContainerRegistryEditorModal, {
 } from '../../../components/ContainerRegistryEditorModal';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
 import { convertToOrderBy } from '../../../helper';
-import { useSuspendedBackendaiClient } from '../../../hooks';
+import {
+  useEventWhileMounted,
+  useSuspendedBackendaiClient,
+} from '../../../hooks';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
 import { usePainKiller } from '../../../hooks/usePainKiller';
@@ -37,7 +40,6 @@ import {
   type BAIColumnType,
   type BAIColumnsType,
   useBAILogger,
-  useEventNotStable,
   BAISwitch,
   useErrorMessageResolver,
   BAIUnmountAfterClose,
@@ -182,7 +184,7 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
 
   const deferredQueryRef = useDeferredValue(queryRef);
   const isPending = deferredQueryRef !== queryRef;
-  const refreshList = useEventNotStable(() =>
+  const refreshList = useEventWhileMounted(() =>
     onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
 

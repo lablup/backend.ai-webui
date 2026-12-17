@@ -9,6 +9,7 @@ import {
 import { App } from '../app-shim';
 import { getImageCanonical, getImageFullName, isPrivateImage } from '../helper';
 import {
+  useEventWhileMounted,
   useBackendAIImageMetaData,
   useSuspendedBackendaiClient,
 } from '../hooks';
@@ -42,7 +43,6 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   type BAIColumnType,
-  useEventNotStable,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -320,8 +320,14 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
 
   const deferredQueryRef = useDeferredValue(queryRef);
   const isPending = deferredQueryRef !== queryRef;
-  const refreshList = useEventNotStable(() =>
+  const refreshList = useEventWhileMounted(() =>
     onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
+  );
+  const refreshFromFirstPage = useEventWhileMounted(() =>
+    onReload(
+      { ...queryRef.variables, offset: 0 },
+      { fetchPolicy: 'network-only' },
+    ),
   );
 
   // TODO(needs-backend): #10300 ImageV2 has no `installed`, registry, tag, version, type or is_local
@@ -866,12 +872,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         <ImportImageModal
           open={isOpenImportImageModal}
           onRequestClose={() => setIsOpenImportImageModal(false)}
-          onAdded={() => {
-            onReload(
-              { ...variables, offset: 0 },
-              { fetchPolicy: 'network-only' },
-            );
-          }}
+          onAdded={() => refreshFromFirstPage()}
         />
       </BAIUnmountAfterClose>
       {/* No project is handed down: installing an image enqueues a session,

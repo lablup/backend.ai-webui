@@ -7,6 +7,7 @@ import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   useEventListener,
+  useEventNotStable,
   preserveDotStartCase,
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
@@ -171,6 +172,22 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
     },
     [nuqsSearchParams],
   );
+};
+
+export const useEventWhileMounted = <Args extends unknown[]>(
+  handler: (...args: Args) => void,
+) => {
+  'use memo';
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  return useEventNotStable((...args: Args) => {
+    if (isMountedRef.current) handler(...args);
+  });
 };
 
 export const useLoadOnNavigation = (load: (search: string) => void) => {

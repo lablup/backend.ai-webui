@@ -10,6 +10,7 @@ import {
 import { ResourcePresetSettingModalFragment$key } from '../../../__generated__/ResourcePresetSettingModalFragment.graphql';
 import { App } from '../../../app-shim';
 import { reasonMessage } from '../../../helper/mutationError';
+import { useEventWhileMounted } from '../../../hooks';
 import ResourcePresetSettingModal from './ResourcePresetSettingModal';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -19,7 +20,6 @@ import {
   BAIFlex,
   BAINumberWithUnit,
   BAIPropertyFilter,
-  useEventNotStable,
   BAIResourceNumberWithIcon,
   BAINameActionCell,
   BAIDeleteConfirmModal,
@@ -86,7 +86,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
   const variables = queryRef.variables;
   const deferredQueryRef = useDeferredValue(queryRef);
   const isPending = deferredQueryRef !== queryRef;
-  const refreshList = useEventNotStable(() =>
+  const refreshList = useEventWhileMounted(() =>
     onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
 
