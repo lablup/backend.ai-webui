@@ -18,7 +18,6 @@ import {
 } from '../hooks/useCustomThemeConfig';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import MyKeypairManagementModal from './MyKeypairManagementModal';
 import SSHKeypairManagementModal from './SSHKeypairManagementModal';
 import SettingList, { SettingGroup } from './SettingList';
 import ShellScriptEditModal, { ShellScriptType } from './ShellScriptEditModal';
@@ -86,8 +85,6 @@ const UserSettingsGeneralPane = () => {
   const [, setLanguage] = useBAISettingGeneralState('language');
   const [autoAutomaticUpdateCheck, setAutoAutomaticUpdateCheck] =
     useBAISettingUserState('automatic_update_check');
-  const [isOpenSSHKeypairInfoModal, { toggle: toggleSSHKeypairInfoModal }] =
-    useToggle(false);
   const [
     isOpenSSHKeypairManagementModal,
     { toggle: toggleSSHKeypairManagementModal },
@@ -315,20 +312,6 @@ const UserSettingsGeneralPane = () => {
           onChange: setAutoAutomaticUpdateCheck,
         },
         {
-          'data-testid': 'items-my-keypair-info',
-          type: 'custom',
-          title: t('userSettings.MyKeypairInfo'),
-          description: t('userSettings.DescMyKeypairInfo'),
-          children: (
-            <Button
-              icon={<Settings size="1em" />}
-              label={t('button.Config')}
-              onClick={() => toggleSSHKeypairInfoModal()}
-            />
-          ),
-          showResetButton: false,
-        },
-        {
           'data-testid': 'items-ssh-keypair-management',
           type: 'custom',
           title: t('userSettings.SSHKeypairManagement'),
@@ -471,10 +454,6 @@ const UserSettingsGeneralPane = () => {
         showResetButton
         showSearchBar
         hideGroupNav
-      />
-      <MyKeypairManagementModal
-        open={isOpenSSHKeypairInfoModal}
-        onRequestClose={toggleSSHKeypairInfoModal}
       />
       <SSHKeypairManagementModal
         open={isOpenSSHKeypairManagementModal}
