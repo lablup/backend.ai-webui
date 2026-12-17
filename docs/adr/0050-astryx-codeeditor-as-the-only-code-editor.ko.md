@@ -29,13 +29,13 @@ flowchart LR
 ### 1. `BAICodeEditor`는 `react/`의 유일한 editor component다
 
 - **Where the editing lives**: `@lablup/ui-common/lab`은 Astryx lab의 것 대신 ui-common의 `CodeEditor`를 제공한다. props는 lab의 것에 `isWrapped`를 더한 것이다(lablup/ui-common#208). 아래의 undo history, final newline, key handling, language tokenizer는 이 component의 동작이다. `BAICodeEditor`는 BUI가 그 위에 두는 adapter다(`bui-component-home.md` 3번 rule).
-- **Adapter**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx`는 `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `isWrapped`, `maxHeight`를 빼고 확장하며, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`, `style.height`로 넘긴다)로 바꿔 받는다. `value`는 uncontrolled로 둘 수 있다. `lineWrapping`은 line number를 숨긴다.
+- **Adapter**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx`는 `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `isWrapped`, `maxHeight`를 빼고 확장하며, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`, `style.height`로 넘긴다)로 바꿔 받는다. `value`는 uncontrolled로 둘 수 있다. `lineWrapping`은 line number를 숨긴다. `isLocked`(3절)를 더한다. 편집할 수 있는 editor를 잠시 읽기 전용으로 두고, `aria-busy`로 표시하고, 반투명 film으로 덮는다.
 - **Required label**: `CodeEditor`가 `label`을 text box의 accessible name으로 쓰기 때문에 `label`은 필수다.
 - **Undo history**: `CodeEditor`는 undo와 redo history를 직접 보관하고 Cmd/Ctrl+Z를 직접 처리한다. lab의 editor는 Tab, Enter, bracket auto-close를 DOM에 직접 쓰는데, browser의 undo stack은 그 쓰기를 기록하지 않는다. history의 한 단계는 문서 사본이 아니라 지워진 text와 들어간 text를 보관한다. component가 만들지 않은 `value`가 들어오면 history를 새로 시작한다.
 - **Final newline**: browser는 text를 끝내는 newline에 별도의 line을 주지 않는다. 그래서 편집 가능한 `CodeEditor`는 `value`보다 newline 하나를 더 보여 준다. 이 newline은 표시용이다. `onChange`와 undo history에는 들어가지 않는다.
 - **Key handling**: `CodeEditor`는 key 네 가지를 lab의 editor보다 먼저 처리한다. Enter는 line을 나누고 그 line의 들여쓰기를 이어 가며, 닫는 bracket이나 quote를 입력하면 이미 있는 문자 위로 caret을 옮기며, IME 조합 중에 누른 key는 browser에 맡기고, 첫 Escape는 editor 안에 머물러서 Escape 다음 Tab으로 둘러싼 modal을 닫지 않고 editor를 벗어날 수 있다. 호출하는 쪽의 `onKeyDownCapture`와 `onKeyDown`이 먼저 실행되고, 호출하는 쪽이 `onKeyDownCapture`에서 막은 key는 거기서 멈춘다.
-- **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이고, `value`와 `onChange`를 item에서 받는다. item의 상태는 보여주지 않는다. issue는 3절의 alert에 나타난다.
-- **Layout**: `CodeEditor`의 text box는 호출하는 쪽이 editor에 준 높이를 채우고, `isWrapped`는 긴 줄을 줄바꿈하며, browser가 그리지 않는 line에 lab이 붙이는 line number는 숨긴다. `BAICodeEditor`에는 자체 stylesheet가 없다.
+- **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이고, `value`와 `onChange`를 item에서 받는다. item의 상태는 보여주지 않는다. issue는 3절의 alert에 나타난다. item의 `aria-describedby`와 `aria-invalid`는 `CodeEditor`의 root에서 text box로 옮겨, `CodeEditor`의 hint id 옆에 둔다.
+- **Layout**: `CodeEditor`의 text box는 호출하는 쪽이 editor에 준 높이를 채우고, `isWrapped`는 긴 줄을 줄바꿈하며, browser가 그리지 않는 line에 lab이 붙이는 line number는 숨긴다. `BAICodeEditor`의 stylesheet에는 `isLocked`의 film만 있다.
 
 ### 2. language는 이름이다
 
@@ -67,7 +67,8 @@ flowchart LR
 ### 5. Monaco는 다시 추가하지 않는다
 
 - **Removed pieces**: `copymonaco` script, `monacoStaticPlugin`, `react/src/helper/` 아래의 `monaco*` helper는 삭제된다.
-- **New editor features**: `CodeEditor`에 없는 기능은 ui-common의 `CodeEditor`나 upstream에 추가한다. prop만 바꿔 넘기는 `BAICodeEditor`에는 추가하지 않는다. 두 번째 editor library를 들이려면 새 ADR이 필요하다.
+- **New editor features**: `CodeEditor`에 없는 기능은 ui-common의 `CodeEditor`나 upstream에 추가한다. prop을 바꿔 넘기는 `BAICodeEditor`에는 추가하지 않는다. 두 번째 editor library를 들이려면 새 ADR이 필요하다.
+- **Two behaviours wait in the adapter**: `isLocked`의 film과, `aria-describedby`와 `aria-invalid`를 text box에 두는 일은 ui-common의 `CodeEditor`가 맡을 때까지 `BAICodeEditor`에 있다. ui-common의 `main`은 `react/`가 아직 받지 않은 Astryx 0.7.26 위에 있어서, 이 둘을 담은 ui-common release는 그 upgrade 전에는 pin할 수 없다.
 
 ## 대안과 기각 사유
 
@@ -92,4 +93,5 @@ flowchart LR
 - #11873(2026-12-14)이 3절을 바꿨다. 검증을 제출 handler에서 Form rule로 옮겼고, rule은 입력이 멈췄을 때에도 실행한다.
 - #11890(2026-12-15)이 1절과 2절을 바꿨다. 편집 동작과 language tokenizer를 `BAICodeEditor`에서 ui-common의 `CodeEditor`로 옮겼고(lablup/ui-common#208), `BAICodeEditor`는 `backend.ai-ui`의 adapter가 됐다.
 - #11920(2026-12-16)이 3절을 바꿨다. 제출을 검사하는 동안 editor는 읽기 전용이므로, 그때 입력한 text를 제출의 것으로 잘못 다루지 않는다.
+- #11884(2026-12-17)가 1절, 3절, 5절을 바꿨다. issue alert는 live region이 아니고 hook이 issue를 알린다. `isLocked`와 text box의 `aria-describedby`, `aria-invalid`는 ui-common의 `CodeEditor`가 맡을 때까지 `BAICodeEditor`에 있다.
 - 관련: [0009 — ui-common as the single entry point to Astryx](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md), [0030 — Dev-only tools as Vite plugin packages](0030-dev-only-tools-as-vite-plugin-packages.ko.md).

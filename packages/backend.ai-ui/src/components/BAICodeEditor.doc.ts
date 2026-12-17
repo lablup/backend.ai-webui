@@ -23,7 +23,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Make it the control of a `Form.Item` and validate the text with a `validator` rule of that item. It does not show the item status: show the issues outside the editor (ADR 0050, section 3).',
+          "Make it the control of a `Form.Item` and validate the text with a `validator` rule of that item. It does not show the item status: show the issues outside the editor (ADR 0050, section 3). The item's `aria-describedby` and `aria-invalid` go onto the textbox, so give the element that shows the issues the id the item names.",
       },
       {
         guidance: true,
@@ -59,6 +59,12 @@ export const docs = {
       name: 'editable',
       type: 'boolean',
       description: 'Allows editing. Defaults to `false` (a viewer).',
+    },
+    {
+      name: 'isLocked',
+      type: 'boolean',
+      description:
+        'An editable editor whose text cannot change for now, as while a submit is checked: it is read-only, marked busy, and a translucent film covers it.',
     },
     {
       name: 'showLineNumbers',

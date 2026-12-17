@@ -29,13 +29,13 @@ flowchart LR
 ### 1. `BAICodeEditor` is the one editor component of `react/`
 
 - **Where the editing lives**: `@lablup/ui-common/lab` serves ui-common's own `CodeEditor` in place of Astryx lab's, with lab's props plus `isWrapped` (lablup/ui-common#208). The undo history, the final newline, the key handling, and the language tokenizers below are its behaviour. `BAICodeEditor` is the adapter BUI keeps over it (`bui-component-home.md` rule 3).
-- **Adapter**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx` extends `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `isWrapped`, and `maxHeight`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`, set as `style.height`). `value` may be left uncontrolled. `lineWrapping` hides the line numbers.
+- **Adapter**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx` extends `CodeEditorProps` except `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `isWrapped`, and `maxHeight`, and replaces them with the prop names its call sites already used: `editable` (default `false`), `showLineNumbers`, `lineWrapping`, and `height` (default `200`, set as `style.height`). `value` may be left uncontrolled. `lineWrapping` hides the line numbers. It adds `isLocked` (section 3): an editable editor that is read-only for now, marked `aria-busy`, and covered by a translucent film.
 - **Required label**: `label` is required because `CodeEditor` uses it as the accessible name of the text box.
 - **Undo history**: `CodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. Lab's editor writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A step stores the text it removed and the text it inserted, not a copy of the document. A `value` the component did not produce starts a new history.
 - **Final newline**: a browser gives a newline that ends the text no line of its own. An editable `CodeEditor` therefore shows one more newline than `value` has. That newline is for display only: `onChange` and the undo history never carry it.
 - **Key handling**: `CodeEditor` handles four keys before lab's editor does. Enter breaks the line and repeats its indentation, a typed closing bracket or quote moves the caret over the one already there, a key pressed during IME composition is left to the browser, and the first Escape stays in the editor so that Escape then Tab leaves it without closing the modal around it. The caller's `onKeyDownCapture` and `onKeyDown` run first, and a key the caller prevents in `onKeyDownCapture` stops there.
-- **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control and takes `value` and `onChange` from the item. It does not show the item's status: the issues are in the alert of section 3.
-- **Layout**: `CodeEditor`'s text box fills the height the caller gives the editor, `isWrapped` wraps long lines, and the line number lab gives a line the browser does not draw is hidden. `BAICodeEditor` has no stylesheet of its own.
+- **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control and takes `value` and `onChange` from the item. It does not show the item's status: the issues are in the alert of section 3. It moves the item's `aria-describedby` and `aria-invalid` from `CodeEditor`'s root onto the text box, next to `CodeEditor`'s own hint id.
+- **Layout**: `CodeEditor`'s text box fills the height the caller gives the editor, `isWrapped` wraps long lines, and the line number lab gives a line the browser does not draw is hidden. `BAICodeEditor`'s stylesheet holds only the film of `isLocked`.
 
 ### 2. A language is a name
 
@@ -67,7 +67,8 @@ flowchart LR
 ### 5. Monaco is not added back
 
 - **Removed pieces**: the `copymonaco` script, `monacoStaticPlugin`, and the `monaco*` helpers under `react/src/helper/` are deleted.
-- **New editor features**: a feature `CodeEditor` lacks is added to ui-common's `CodeEditor` or upstream, not to `BAICodeEditor`, which only maps props. A second editor library needs a new ADR.
+- **New editor features**: a feature `CodeEditor` lacks is added to ui-common's `CodeEditor` or upstream, not to `BAICodeEditor`, which maps props. A second editor library needs a new ADR.
+- **Two behaviours wait in the adapter**: `isLocked`'s film and the placement of `aria-describedby` and `aria-invalid` on the text box are in `BAICodeEditor` until ui-common's `CodeEditor` has them. ui-common's `main` is on Astryx 0.7.26, which `react/` has not taken, so a ui-common release that carries them cannot be pinned before that upgrade.
 
 ## Rejected alternatives
 
@@ -92,4 +93,5 @@ flowchart LR
 - #11873 (2026-12-14) changed section 3: validation moved from the submit handlers into Form rules that also run when typing pauses.
 - #11890 (2026-12-15) changed sections 1 and 2: the editing behaviours and the language tokenizers moved from `BAICodeEditor` into ui-common's `CodeEditor` (lablup/ui-common#208), and `BAICodeEditor` became its adapter in `backend.ai-ui`.
 - #11920 (2026-12-16) changed section 3: the editor is read-only while a submit is checked, so text typed then cannot be taken for the submit's.
+- #11884 (2026-12-17) changed sections 1, 3, and 5: the issue alerts are not live regions and the hook announces the issues; `isLocked` and the text box's `aria-describedby` and `aria-invalid` are in `BAICodeEditor` until ui-common's `CodeEditor` has them.
 - Related: [0009 — ui-common as the single entry point to Astryx](0009-ui-common-as-the-single-entry-point-to-astryx.md), [0030 — Dev-only tools as Vite plugin packages](0030-dev-only-tools-as-vite-plugin-packages.md).
