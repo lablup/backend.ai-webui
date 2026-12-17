@@ -513,14 +513,18 @@ const ResourceAllocationFormItems: React.FC<
       {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
           call site passes no `title`/`extra`/`tabList`, so nothing needs
           composing around it — only the bottom margin, which stays. */}
-      {_.isEmpty(resourceSlotsInRG) && (
-        <div style={{ marginBottom: token('--spacing-4') }}>
+      {resourceSlotsInRG && _.isEmpty(resourceSlotsInRG) && (
+        <BAIFlex
+          direction="column"
+          align="stretch"
+          style={{ marginBottom: token('--spacing-4') }}
+        >
           <Banner
             role="alert"
             status="warning"
             title={t('resourcePreset.NoResourceSlotsAvailable')}
           />
-        </div>
+        </BAIFlex>
       )}
       <Card style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item

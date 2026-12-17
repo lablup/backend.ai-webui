@@ -121,10 +121,21 @@ describe('ConfigurationsSettingList', () => {
   });
 
   it('shows unchecked rows when the slot read is refused', async () => {
-    getResourceSlots.mockRejectedValue({
-      statusCode: 403,
-      error_code: 'permission_access_forbidden',
-    });
+    // A v2 resolver error answers HTTP 200 with errors[] and null data;
+    // Relay throws "No data returned" and keeps the errors on `source`.
+    getResourceSlots.mockRejectedValue(
+      Object.assign(new Error('No data returned for operation'), {
+        source: {
+          data: null,
+          errors: [
+            {
+              message: 'forbidden',
+              extensions: { code: 'resource-slot-type_search_forbidden' },
+            },
+          ],
+        },
+      }),
+    );
     renderTab();
 
     expect(await findCheckbox('ROCMGPUSupport')).not.toBeChecked();

@@ -10,6 +10,7 @@ import { useCurrentUserRole } from './backendai';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
+import { useEffect, useEffectEvent } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { FetchPolicy } from 'relay-runtime';
 
@@ -400,6 +401,11 @@ export const useAccessibleProjects = (
     },
   );
 
+  const problems: Array<{
+    level: 'warn' | 'error';
+    message: string;
+    detail: unknown;
+  }> = [];
   const readProjects = (
     name: string,
     caughtPages: ReadonlyArray<
@@ -416,23 +422,37 @@ export const useAccessibleProjects = (
     >,
   ): ReadonlyArray<AccessibleProjectNode> | undefined => {
     const first = caughtPages[0];
-    if (!first) return undefined;
+    // A field that was skipped or failed on its first page has no list, so the
+    // caller falls back to the next source.
+    if (!first?.ok) {
+      if (first) {
+        problems.push({
+          // A refusal is expected for some roles; any other error is a failure.
+          level: isPermissionDenied(first.errors) ? 'warn' : 'error',
+          message: `${name} was not read`,
+          detail: first.errors,
+        });
+      }
+      return undefined;
+    }
     caughtPages.forEach((page, index) => {
       if (page && !page.ok) {
-        // A refusal is expected for some roles; any other error is a failure.
-        const log = isPermissionDenied(page.errors)
-          ? logger.warn
-          : logger.error;
-        log(`${name} page ${index} was not read`, page.errors);
+        problems.push({
+          level: isPermissionDenied(page.errors) ? 'warn' : 'error',
+          message: `${name} page ${index} was not read`,
+          detail: page.errors,
+        });
       }
     });
     const items = caughtPages.flatMap((page) =>
       page?.ok ? page.value.items : [],
     );
-    if (first.ok && first.value.totalCount > items.length) {
-      logger.warn(
-        `${name} lists ${items.length} of ${first.value.totalCount} projects`,
-      );
+    if (first.value.totalCount > items.length) {
+      problems.push({
+        level: 'warn',
+        message: `${name} lists ${items.length} of ${first.value.totalCount} projects`,
+        detail: null,
+      });
     }
     return items;
   };
@@ -458,8 +478,26 @@ export const useAccessibleProjects = (
     data.scoped4,
   ]);
   if (domainLookupError) {
-    logger.error(`the domain "${domainName}" was not found`, adminDomains);
+    problems.push({
+      level: 'error',
+      message: `the domain "${domainName}" was not found`,
+      detail: adminDomains,
+    });
   }
+  // Logged once per change, not on every render.
+  const problemKey = problems.map((problem) => problem.message).join('\n');
+  const reportProblems = useEffectEvent(() => {
+    problems.forEach((problem) => {
+      if (problem.level === 'warn') {
+        logger.warn(problem.message, problem.detail);
+      } else {
+        logger.error(problem.message, problem.detail);
+      }
+    });
+  });
+  useEffect(() => {
+    reportProblems();
+  }, [problemKey]);
 
   const hiddenTypes: ReadonlyArray<string> =
     (userRole === 'admin' || userRole === 'superadmin') &&
@@ -480,6 +518,7 @@ export const useAccessibleProjects = (
   const accessibleProjects = _.reject(memberProjects, (project) =>
     _.includes(hiddenTypes, project.type),
   );
+  // A failed `adminProjects` falls back to `scopedProjects`, then to the membership.
   const domainProjects = adminItems ?? scopedItems;
   const groups = domainProjects
     ? _.reject(_.map(domainProjects, toAccessibleProject), (project) =>
