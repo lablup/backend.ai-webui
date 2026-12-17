@@ -69,7 +69,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
       fragment WebMCPVFolderListToolsFragment on VFolder @relay(plural: true) {
         entityId
         name
-        state
+        vfolderState: state
         usageMode
         cloneable
         createdAt
@@ -93,7 +93,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     (vfolder) => ({
       id: vfolder.entityId,
       name: vfolder.name,
-      status: vfolder.state,
+      status: vfolder.vfolderState,
       host: vfolder.storageVolume?.name ?? null,
       ownershipType: vfolder.project?.type === 'PERSONAL' ? 'USER' : 'GROUP',
       owner:

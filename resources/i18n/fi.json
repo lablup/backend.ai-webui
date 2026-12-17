@@ -735,7 +735,6 @@
     "KeypairIsInactive": "Tämä avainpari ei ole aktiivinen.",
     "KeypairRestored": "Avainpari palautettu.",
     "LastUsed": "Viimeksi käytetty",
-    "LoginNotUnblocked": "Kirjautumisestoa ei poistettu. Käyttäjä ei ehkä ollut estetty.",
     "LoginSessions": "Kirjautumisistunnot",
     "LoginUnblocked": "Kirjautumisesto on poistettu. Käyttäjä voi kirjautua uudelleen.",
     "MainAccessKey": "Pääkäyttöavain",
@@ -4145,18 +4144,15 @@
     "Week": "viikko"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "Oletko varma, ettet halua käyttää kaksitekijätodennusta?",
     "EnterConfirmationCode": "Anna nyt autentikaattorin luoma OTP vahvistaaksesi.",
     "InvalidTotpCode": "Virheellinen OTP",
     "OTP": "Kertasalasana",
     "RegistrationTokenExpired": "Kaksitekijätodennuksen käyttöönottolinkkisi on vanhentunut. Kirjaudu sisään uudelleen saadaksesi uuden linkin.",
     "RegistrationTokenInvalid": "Tämä kaksitekijätodennuksen käyttöönottolinkki ei ole kelvollinen. Kirjaudu sisään uudelleen saadaksesi uuden linkin.",
-    "RemoveTotpSetupCompleted": "2FA pois käytöstä",
     "RequireOTP": "Kirjoita OTP.",
     "ScanQRToEnable": "Skannaa QR-koodi todennuslaitteellasi aloittaaksesi kaksitekijätodennuksen käyttöönoton.",
     "TotpSetupCompleted": "Käytössä 2FA",
     "TotpSetupNotAvailable": "Kaksitekijätodennusta ei voi ottaa käyttöön.",
-    "TurnOffTotp": "Ota kaksitekijätodennus pois käytöstä",
     "TypeInAuthKey": "Vaihtoehtoisesti voit kirjoittaa alla olevan todennuskoodin manuaalisesti."
   },
   "tourGuide": {

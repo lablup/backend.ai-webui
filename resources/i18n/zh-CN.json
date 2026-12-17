@@ -735,7 +735,6 @@
     "KeypairIsInactive": "此密钥对处于停用状态。",
     "KeypairRestored": "密钥对已恢复。",
     "LastUsed": "最后使用",
-    "LoginNotUnblocked": "登录锁定未解除。该用户可能并未被锁定。",
     "LoginSessions": "登录会话",
     "LoginUnblocked": "登录锁定已解除，用户可以重新登录。",
     "MainAccessKey": "主访问密钥",
@@ -4147,18 +4146,15 @@
     "Week": "星期"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "您确定不使用双因素身份验证吗？",
     "EnterConfirmationCode": "现在输入验证器生成的 OTP 进行验证。",
     "InvalidTotpCode": "无效的 OTP",
     "OTP": "一次性密码",
     "RegistrationTokenExpired": "您的双因素身份验证设置链接已过期。请重新登录以获取新链接。",
     "RegistrationTokenInvalid": "此双因素身份验证设置链接无效。请重新登录以获取新链接。",
-    "RemoveTotpSetupCompleted": "禁用 2FA",
     "RequireOTP": "写入一次性密码。",
     "ScanQRToEnable": "使用身份验证器扫描二维码，开始设置双因素身份验证。",
     "TotpSetupCompleted": "已启用 2FA",
     "TotpSetupNotAvailable": "无法设置双因素身份验证。",
-    "TurnOffTotp": "关闭双因素身份验证",
     "TypeInAuthKey": "或者，您也可以在下面手动输入验证码。"
   },
   "tourGuide": {

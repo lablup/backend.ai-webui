@@ -228,8 +228,8 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
               id @required(action: THROW)
               entityId
               name
-              state
-              desiredState
+              vfolderState: state
+              vfolderDesiredState: desiredState
               ...VFolderNodesV2Fragment
               ...DeleteVFolderModalV2Fragment
               ...DeleteForeverVFolderModalV2Fragment
@@ -516,9 +516,9 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                   getCheckboxProps(record: VFolderNodeInList) {
                     return {
                       disabled:
-                        isDeletedCategory(record.state) &&
-                        (record.state !== 'DELETED' ||
-                          record.desiredState != null),
+                        isDeletedCategory(record.vfolderState) &&
+                        (record.vfolderState !== 'DELETED' ||
+                          record.vfolderDesiredState != null),
                     };
                   },
                   onChange: (selectedRowKeys) => {

@@ -735,7 +735,6 @@
     "KeypairIsInactive": "Pasangan kunci ini tidak aktif.",
     "KeypairRestored": "Pasangan kunci dipulihkan.",
     "LastUsed": "Terakhir digunakan",
-    "LoginNotUnblocked": "Blokir login tidak dihapus. Pengguna mungkin tidak sedang diblokir.",
     "LoginSessions": "Sesi Login",
     "LoginUnblocked": "Blokir login telah dihapus. Pengguna dapat masuk kembali.",
     "MainAccessKey": "Kunci Akses Utama",
@@ -4149,18 +4148,15 @@
     "Week": "pekan"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "Apakah Anda yakin untuk tidak menggunakan autentikasi dua faktor?",
     "EnterConfirmationCode": "Sekarang masukkan OTP yang dihasilkan oleh autentikator untuk memverifikasi.",
     "InvalidTotpCode": "OTP tidak valid",
     "OTP": "Kata sandi satu kali",
     "RegistrationTokenExpired": "Tautan penyiapan autentikasi dua faktor Anda telah kedaluwarsa. Masuk kembali untuk menerima tautan baru.",
     "RegistrationTokenInvalid": "Tautan penyiapan autentikasi dua faktor ini tidak valid. Masuk kembali untuk menerima tautan baru.",
-    "RemoveTotpSetupCompleted": "Menonaktifkan 2FA",
     "RequireOTP": "Tulis OTP.",
     "ScanQRToEnable": "Pindai kode QR dengan autentikator Anda untuk mulai menyiapkan autentikasi dua faktor.",
     "TotpSetupCompleted": "Mengaktifkan 2FA",
     "TotpSetupNotAvailable": "Autentikasi dua faktor tidak dapat diatur.",
-    "TurnOffTotp": "Menonaktifkan autentikasi dua faktor",
     "TypeInAuthKey": "Sebagai alternatif, Anda dapat mengetikkan kode autentikasi di bawah ini secara manual."
   },
   "tourGuide": {

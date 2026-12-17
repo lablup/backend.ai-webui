@@ -735,7 +735,6 @@
     "KeypairIsInactive": "Este par de chaves está inativo.",
     "KeypairRestored": "Par de chaves restaurado.",
     "LastUsed": "Usado por último",
-    "LoginNotUnblocked": "O bloqueio de início de sessão não foi removido. O utilizador pode não estar bloqueado.",
     "LoginSessions": "Sessões de login",
     "LoginUnblocked": "O bloqueio de início de sessão foi removido. O utilizador pode iniciar sessão novamente.",
     "MainAccessKey": "Chave de acesso principal",
@@ -4147,18 +4146,15 @@
     "Week": "semana"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "Tem a certeza de que não quer utilizar a autenticação de dois factores?",
     "EnterConfirmationCode": "Agora insira o OTP gerado pelo autenticador para verificar.",
     "InvalidTotpCode": "OTP inválido",
     "OTP": "Palavra-passe única",
     "RegistrationTokenExpired": "O seu link de configuração da autenticação de dois factores expirou. Inicie sessão novamente para receber um novo.",
     "RegistrationTokenInvalid": "Este link de configuração da autenticação de dois factores não é válido. Inicie sessão novamente para receber um novo.",
-    "RemoveTotpSetupCompleted": "2FA desactivada",
     "RequireOTP": "Escreva OTP.",
     "ScanQRToEnable": "Digitalize o código QR com o seu autenticador para começar a configurar a autenticação de dois factores.",
     "TotpSetupCompleted": "Ativado 2FA",
     "TotpSetupNotAvailable": "A autenticação de dois factores não pode ser configurada.",
-    "TurnOffTotp": "Desativar a autenticação de dois factores",
     "TypeInAuthKey": "Em alternativa, pode introduzir manualmente o código de autenticação abaixo."
   },
   "tourGuide": {

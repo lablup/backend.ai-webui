@@ -10,19 +10,14 @@ import { UserProfileSettingModalBodyUpdateUserMutation } from '../__generated__/
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { isIpIncludedInList, isValidIPOrCidr } from '../helper';
-import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
-import TOTPActivateModal from './TOTPActivateModalLazy';
 import { Text } from '@lablup/ui-common/Text';
 import {
   BAIText,
   useErrorMessageResolver,
-  useToggle,
   BAISwitch,
   BAITagsInput,
   BAITextInput,
 } from 'backend.ai-ui';
-import { CircleAlert } from 'lucide-react';
 import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -47,7 +42,6 @@ type UserProfileFormValues = {
 
 const UserProfileSettingModalBody: React.FC<Props> = ({
   onRequestClose,
-  onRequestRefresh,
   totpSupported,
   userFrgmt,
   currentClientIp,
@@ -59,10 +53,7 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
 
   const { t } = useTranslation();
   const formRef = useRef<FormInstance<UserProfileFormValues>>(null);
-  const { message, modal } = App.useApp();
-  const [isOpenTOTPActivateModal, { toggle: toggleTOTPActivateModal }] =
-    useToggle(false);
-  const baiClient = useSuspendedBackendaiClient();
+  const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
 
   const user = useFragment(
@@ -75,7 +66,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
         totp {
           activated
         }
-        ...TOTPActivateModalFragment
       }
     `,
     userFrgmt,
@@ -97,12 +87,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
       }
     `);
 
-  const mutationToRemoveTotp = useTanMutation({
-    mutationFn: () => {
-      return baiClient.remove_totp();
-    },
-  });
-
   const onSubmit = () => {
     formRef.current
       ?.validateFields()
@@ -116,10 +100,10 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           variables: {
             input: {
               fullName: values.full_name,
-              allowedClientIps: values.allowed_client_ip ?? [],
-              // An empty list leaves out the current client IP, which the
-              // server rejects unless it is forced.
-              force: !values.allowed_client_ip?.length,
+              // `null` clears the restriction; an empty list would be stored as is.
+              allowedClientIps: values.allowed_client_ip?.length
+                ? values.allowed_client_ip
+                : null,
             },
           },
           onCompleted: (_res, errors) => {
@@ -273,64 +257,10 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           >
             {/* TODO(needs-backend): v2 has no API to set up or remove the
                 TOTP of the caller, so the switch only shows the state. */}
-            <BAISwitch
-              disabled
-              aria-label={t('webui.menu.TotpActivated')}
-              isLoading={mutationToRemoveTotp.isPending}
-              onChange={(checked: boolean) => {
-                if (checked) {
-                  toggleTOTPActivateModal();
-                } else {
-                  if (user?.totp?.activated) {
-                    formRef.current?.setFieldValue('totp_activated', true);
-                    modal.confirm({
-                      title: t('totp.TurnOffTotp'),
-                      icon: <CircleAlert size="1em" />,
-                      content: t('totp.ConfirmTotpRemovalBody'),
-                      okText: t('button.Yes'),
-                      okType: 'danger',
-                      cancelText: t('button.No'),
-                      onOk() {
-                        mutationToRemoveTotp.mutate(undefined, {
-                          onSuccess: () => {
-                            message.success(t('totp.RemoveTotpSetupCompleted'));
-                            onRequestRefresh();
-
-                            formRef.current?.setFieldValue(
-                              'totp_activated',
-                              false,
-                            );
-                          },
-                          onError: (error) => {
-                            message.error(getErrorMessage(error));
-                          },
-                        });
-                      },
-                      onCancel() {
-                        formRef.current?.setFieldValue('totp_activated', true);
-                      },
-                    });
-                  }
-                }
-              }}
-            />
+            <BAISwitch disabled aria-label={t('webui.menu.TotpActivated')} />
           </Form.Item>
         )}
       </Form>
-      {!!totpSupported && (
-        <TOTPActivateModal
-          userFrgmt={user}
-          open={isOpenTOTPActivateModal}
-          onRequestClose={(success) => {
-            if (success) {
-              onRequestRefresh();
-            } else {
-              formRef.current?.setFieldValue('totp_activated', false);
-            }
-            toggleTOTPActivateModal();
-          }}
-        />
-      )}
     </>
   );
 };

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c8f1dc0b084afc4504a08ef8210f12ec>>
+ * @generated SignedSource<<01682dcf8c51230b3d089a6e568e4cee>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -141,12 +141,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "cfd92b6404bb94eba2de348f5fa28143",
+    "cacheID": "8cf40e024e4baa0f33e1e1931e979d7f",
     "id": null,
     "metadata": {},
     "name": "UserDropdownMenuQuery",
     "operationKind": "query",
-    "text": "query UserDropdownMenuQuery {\n  myUser {\n    fullName\n    ...UserProfileSettingModalBodyFragment\n    id\n  }\n  myClientIp {\n    clientIp\n  }\n}\n\nfragment TOTPActivateModalFragment on User {\n  email\n  totp {\n    activated\n  }\n}\n\nfragment UserProfileSettingModalBodyFragment on User {\n  id\n  email\n  fullName\n  allowedClientIps\n  totp {\n    activated\n  }\n  ...TOTPActivateModalFragment\n}\n"
+    "text": "query UserDropdownMenuQuery {\n  myUser {\n    fullName\n    ...UserProfileSettingModalBodyFragment\n    id\n  }\n  myClientIp {\n    clientIp\n  }\n}\n\nfragment UserProfileSettingModalBodyFragment on User {\n  id\n  email\n  fullName\n  allowedClientIps\n  totp {\n    activated\n  }\n}\n"
   }
 };
 })();

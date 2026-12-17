@@ -735,7 +735,6 @@
     "KeypairIsInactive": "Cette paire de clés est inactive.",
     "KeypairRestored": "Paire de clés restaurée.",
     "LastUsed": "Dernière utilisation",
-    "LoginNotUnblocked": "Le blocage de connexion n'a pas été levé. L'utilisateur n'était peut-être pas bloqué.",
     "LoginSessions": "Sessions de connexion",
     "LoginUnblocked": "Le blocage de connexion a été levé. L'utilisateur peut à nouveau se connecter.",
     "MainAccessKey": "Clé d'accès principale",
@@ -4148,18 +4147,15 @@
     "Week": "semaine"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "Êtes-vous sûr de ne pas utiliser l'authentification à deux facteurs ?",
     "EnterConfirmationCode": "Entrez maintenant l'OTP généré par l'authentificateur pour vérifier.",
     "InvalidTotpCode": "OTP non valide",
     "OTP": "Mot de passe unique",
     "RegistrationTokenExpired": "Votre lien de configuration de l'authentification à deux facteurs a expiré. Reconnectez-vous pour en recevoir un nouveau.",
     "RegistrationTokenInvalid": "Ce lien de configuration de l'authentification à deux facteurs n'est pas valide. Reconnectez-vous pour en recevoir un nouveau.",
-    "RemoveTotpSetupCompleted": "2FA désactivé",
     "RequireOTP": "Écrivez OTP.",
     "ScanQRToEnable": "Scannez le code QR avec votre authentificateur pour commencer à configurer l'authentification à deux facteurs.",
     "TotpSetupCompleted": "Activé 2FA",
     "TotpSetupNotAvailable": "L'authentification à deux facteurs ne peut pas être configurée.",
-    "TurnOffTotp": "Désactiver l'authentification à deux facteurs",
     "TypeInAuthKey": "Vous pouvez également saisir manuellement le code d'authentification ci-dessous."
   },
   "tourGuide": {

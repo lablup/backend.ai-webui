@@ -225,9 +225,6 @@ export function isNoAnswerError(err: unknown): boolean {
  * Ask the manager for the signed-in user's bootstrap data. `null` means no
  * session. Thrown: no answer, or `LoginBootstrapIncompleteError`; an HTTP error
  * answer counts as no answer when `checkReachable` then throws.
- * On success the client adopts the identity `login-check` used to supply;
- * when the session id is not known locally, `check_login` supplies it and
- * its verdict wins.
  */
 export async function probeLoginSession(
   client: BackendAIClient,
@@ -262,8 +259,6 @@ export async function probeLoginSession(
     }
     return null;
   }
-  // TODO(needs-backend): v2 has no keypair, so there is no access key to adopt
-  // from the bootstrap; `check_login` supplies the session's own.
-  if (!(await client.check_login())) return null;
+  // `myUser` resolved, so the session is live; v2 has no `login-check` call.
   return bootstrap;
 }

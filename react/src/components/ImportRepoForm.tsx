@@ -36,6 +36,7 @@ const IMPORT_REPO_FORM_CREATE_VFOLDER_MUTATION = graphql`
       id
       entityId
       name
+      ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
     }
   }
 `;
@@ -288,8 +289,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
     upsertNotification({
       key: `folder-create-success-${vfolderLocalId}`,
       icon: 'folder',
-      // TODO(v2-notification): pass the folder as the notification node once
-      // the notification item reads the v2 types.
+      node: vfolder.notificationFrgmt,
       message: `${t('general.Folder')}: ${vfolder.name}`,
       description: t('data.folders.FolderCreated'),
       open: true,

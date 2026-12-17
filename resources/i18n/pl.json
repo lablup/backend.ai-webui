@@ -735,7 +735,6 @@
     "KeypairIsInactive": "Ta para kluczy jest nieaktywna.",
     "KeypairRestored": "Para kluczy została przywrócona.",
     "LastUsed": "Ostatnio używane",
-    "LoginNotUnblocked": "Blokada logowania nie została usunięta. Użytkownik mógł nie być zablokowany.",
     "LoginSessions": "Sesje logowania",
     "LoginUnblocked": "Blokada logowania została usunięta. Użytkownik może się ponownie zalogować.",
     "MainAccessKey": "Główny klucz dostępu",
@@ -4148,18 +4147,15 @@
     "Week": "tydzień"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "Czy na pewno chcesz zrezygnować z uwierzytelniania dwuskładnikowego?",
     "EnterConfirmationCode": "Teraz wprowadź hasło jednorazowe wygenerowane przez moduł uwierzytelniający w celu weryfikacji.",
     "InvalidTotpCode": "Nieprawidłowy OTP",
     "OTP": "Hasło jednorazowe",
     "RegistrationTokenExpired": "Twój link konfiguracyjny uwierzytelniania dwuskładnikowego wygasł. Zaloguj się ponownie, aby otrzymać nowy.",
     "RegistrationTokenInvalid": "Ten link konfiguracyjny uwierzytelniania dwuskładnikowego jest nieprawidłowy. Zaloguj się ponownie, aby otrzymać nowy.",
-    "RemoveTotpSetupCompleted": "Wyłączone 2FA",
     "RequireOTP": "Napisz OTP.",
     "ScanQRToEnable": "Zeskanuj kod QR za pomocą narzędzia uwierzytelniającego, aby rozpocząć konfigurację uwierzytelniania dwuskładnikowego.",
     "TotpSetupCompleted": "Włączone 2FA",
     "TotpSetupNotAvailable": "Nie można skonfigurować uwierzytelniania dwuskładnikowego.",
-    "TurnOffTotp": "Wyłącz uwierzytelnianie dwuskładnikowe",
     "TypeInAuthKey": "Alternatywnie, możesz wpisać poniższy kod uwierzytelniający ręcznie."
   },
   "tourGuide": {

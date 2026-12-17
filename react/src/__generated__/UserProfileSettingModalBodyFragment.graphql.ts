@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<48db2c2052149979498c728884130439>>
+ * @generated SignedSource<<4d55a6c42ca42397e9546e9f6720e7a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,7 +18,6 @@ export type UserProfileSettingModalBodyFragment$data = {
   readonly totp: {
     readonly activated: boolean;
   };
-  readonly " $fragmentSpreads": FragmentRefs<"TOTPActivateModalFragment">;
   readonly " $fragmentType": "UserProfileSettingModalBodyFragment";
 };
 export type UserProfileSettingModalBodyFragment$key = {
@@ -77,17 +76,12 @@ const node: ReaderFragment = {
         }
       ],
       "storageKey": null
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "TOTPActivateModalFragment"
     }
   ],
   "type": "User",
   "abstractKey": null
 };
 
-(node as any).hash = "e8780ca045834ab1b8af15363b247e16";
+(node as any).hash = "5383a100369bb3e11af6f07e7dc6dd9c";
 
 export default node;

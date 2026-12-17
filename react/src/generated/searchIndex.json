@@ -3483,7 +3483,6 @@
         "totp.RequireOTP",
         "totp.ScanQRToEnable",
         "totp.TotpSetupCompleted",
-        "totp.TotpSetupNotAvailable",
         "totp.TypeInAuthKey",
         "webui.menu.InvalidPasswordMessage",
         "webui.menu.NewPassword",

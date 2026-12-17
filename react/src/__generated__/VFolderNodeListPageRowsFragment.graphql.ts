@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1e381910b8dc8f13a886b5ef860e3f31>>
+ * @generated SignedSource<<41ebd4f207202c2d16277080b83a7d41>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,11 +14,11 @@ export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READ
 import { FragmentRefs } from "relay-runtime";
 export type VFolderNodeListPageRowsFragment$data = {
   readonly items: ReadonlyArray<{
-    readonly desiredState: VFolderDesiredState | null | undefined;
     readonly entityId: string;
     readonly id: string;
     readonly name: string;
-    readonly state: VFolderState;
+    readonly vfolderDesiredState: VFolderDesiredState | null | undefined;
+    readonly vfolderState: VFolderState;
     readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "DeleteVFolderModalV2Fragment" | "RestoreVFolderModalV2Fragment" | "VFolderNodesV2Fragment" | "WebMCPVFolderListToolsFragment">;
   }>;
   readonly totalCount: number;
@@ -69,14 +69,14 @@ const node: ReaderFragment = {
           "storageKey": null
         },
         {
-          "alias": null,
+          "alias": "vfolderState",
           "args": null,
           "kind": "ScalarField",
           "name": "state",
           "storageKey": null
         },
         {
-          "alias": null,
+          "alias": "vfolderDesiredState",
           "args": null,
           "kind": "ScalarField",
           "name": "desiredState",
@@ -122,6 +122,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "77f3ead6ff08a96ede36b828f6ad2398";
+(node as any).hash = "126cd852805df581c7d4460391cb6f45";
 
 export default node;

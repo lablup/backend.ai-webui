@@ -735,7 +735,6 @@
     "KeypairIsInactive": "Bu anahtar çifti etkin değil.",
     "KeypairRestored": "Anahtar çifti geri yüklendi.",
     "LastUsed": "Son kullanılan",
-    "LoginNotUnblocked": "Giriş engeli kaldırılmadı. Kullanıcı engellenmemiş olabilir.",
     "LoginSessions": "Oturum Açma Oturumları",
     "LoginUnblocked": "Giriş engeli kaldırıldı. Kullanıcı yeniden giriş yapabilir.",
     "MainAccessKey": "Ana Erişim Anahtarı",
@@ -4145,18 +4144,15 @@
     "Week": "hafta"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "İki faktörlü kimlik doğrulamayı kullanmaktan vazgeçtiğinizden emin misiniz?",
     "EnterConfirmationCode": "Şimdi doğrulamak için kimlik doğrulayıcı tarafından oluşturulan OTP'yi girin.",
     "InvalidTotpCode": "Geçersiz OTP",
     "OTP": "Tek kullanımlık şifre",
     "RegistrationTokenExpired": "İki faktörlü kimlik doğrulama kurulum bağlantınızın süresi doldu. Yeni bir bağlantı almak için tekrar oturum açın.",
     "RegistrationTokenInvalid": "Bu iki faktörlü kimlik doğrulama kurulum bağlantısı geçerli değil. Yeni bir bağlantı almak için tekrar oturum açın.",
-    "RemoveTotpSetupCompleted": "Devre Dışı 2FA",
     "RequireOTP": "OTP'yi yazın.",
     "ScanQRToEnable": "İki faktörlü kimlik doğrulamayı ayarlamaya başlamak için kimlik doğrulayıcınızla QR kodunu tarayın.",
     "TotpSetupCompleted": "Etkinleştirilmiş 2FA",
     "TotpSetupNotAvailable": "İki faktörlü kimlik doğrulama ayarlanamaz.",
-    "TurnOffTotp": "İki faktörlü kimlik doğrulamayı kapatın",
     "TypeInAuthKey": "Alternatif olarak, aşağıdaki kimlik doğrulama kodunu manuel olarak yazabilirsiniz."
   },
   "tourGuide": {

@@ -49,50 +49,15 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-const {
-  mockBaiClient,
-  mockCreateIfNotExists,
-  mockListHosts,
-  mockStartSessionWithDefault,
-} = vi.hoisted(() => {
-  const mockCreateIfNotExists = vi.fn().mockResolvedValue({
-    created: true,
-    status: 'PENDING',
-    sessionId: 'created-session-id',
-  });
-  const mockListHosts = vi.fn(() =>
-    Promise.resolve({
-      allowed: ['local:volume1'],
-      default: 'local:volume1',
-      volume_info: {
-        'local:volume1': {
-          backend: 'vfs',
-          capabilities: [],
-          sftp_scaling_groups: [],
-        },
-      },
-    }),
-  );
+const { mockBaiClient, mockStartSessionWithDefault } = vi.hoisted(() => {
   const mockBaiClient = {
-    _config: {
-      accessKey: 'test-access-key',
-      domainName: 'default',
-    },
+    _config: { domainName: 'default' },
     isManagerVersionCompatibleWith: () => false,
-    createIfNotExists: mockCreateIfNotExists,
-    vfolder: {
-      list_hosts: mockListHosts,
-    },
   };
   const mockStartSessionWithDefault = vi
     .fn()
     .mockResolvedValue({ fulfilled: [], rejected: [] });
-  return {
-    mockBaiClient,
-    mockCreateIfNotExists,
-    mockListHosts,
-    mockStartSessionWithDefault,
-  };
+  return { mockBaiClient, mockStartSessionWithDefault };
 });
 
 vi.mock('../hooks', async (importOriginal) => {
@@ -248,9 +213,7 @@ const renderButton = (
 
 describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
   beforeEach(() => {
-    mockCreateIfNotExists.mockClear();
     mockStartSessionWithDefault.mockClear();
-    mockListHosts.mockClear();
   });
 
   it('renders disabled with the caller-provided tooltip when project is null', async () => {

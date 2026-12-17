@@ -735,7 +735,6 @@
     "KeypairIsInactive": "このキーペアは無効です。",
     "KeypairRestored": "キーペアが復元されました。",
     "LastUsed": "最後に使用した",
-    "LoginNotUnblocked": "ログインブロックは解除されませんでした。ブロックされていなかった可能性があります。",
     "LoginSessions": "ログインセッション",
     "LoginUnblocked": "ログインブロックを解除しました。ユーザーは再度ログインできます。",
     "MainAccessKey": "メインアクセスキー",
@@ -4147,18 +4146,15 @@
     "Week": "週"
   },
   "totp": {
-    "ConfirmTotpRemovalBody": "本当に二要素認証を無効にしますか？",
     "EnterConfirmationCode": "次に、認証システムによって生成された OTP を入力して確認します。",
     "InvalidTotpCode": "正しくない二要素認証コードです、",
     "OTP": "二要素認証",
     "RegistrationTokenExpired": "二要素認証の設定リンクの有効期限が切れました。再度ログインして新しいリンクを受け取ってください。",
     "RegistrationTokenInvalid": "この二要素認証の設定リンクは有効ではありません。再度ログインして新しいリンクを受け取ってください。",
-    "RemoveTotpSetupCompleted": "二要素認証が無効になりました。",
     "RequireOTP": "OTPを書き込みます。",
     "ScanQRToEnable": "二要素認証プログラムで下部のQRコードをスキャンして二要素認証を認証機に登録してください。",
     "TotpSetupCompleted": "二要素認証が有効になりました。",
     "TotpSetupNotAvailable": "二要素認証の設定ができません。",
-    "TurnOffTotp": "二要素認証を無効にする",
     "TypeInAuthKey": "または、下の認証コードを入力して直接二要素認証を有効にすることもできます。"
   },
   "tourGuide": {

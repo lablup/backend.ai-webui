@@ -128,7 +128,7 @@ describe('probeLoginSession', () => {
     expect((body as { query: string }).query).toMatch(
       /^query loginBootstrapQuery\b/,
     );
-    expect(client.check_login).toHaveBeenCalledTimes(1);
+    expect(client.check_login).not.toHaveBeenCalled();
   });
 
   it('returns null for a session the webserver does not hold', async () => {
@@ -277,7 +277,7 @@ describe('probeLoginSession', () => {
     expect(client.probeServer).not.toHaveBeenCalled();
   });
 
-  it('rejects, without asking check_login, when the identity fails to resolve', async () => {
+  it('rejects when the identity fails to resolve', async () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockResolvedValue({
         data: { myUser: null },
@@ -288,13 +288,6 @@ describe('probeLoginSession', () => {
       LoginBootstrapIncompleteError,
     );
     expect(client.check_login).not.toHaveBeenCalled();
-  });
-
-  it('reports no session when check_login refuses', async () => {
-    const client = makeClient({
-      check_login: vi.fn().mockResolvedValue(false),
-    });
-    await expect(probeLoginSession(client)).resolves.toBeNull();
   });
 });
 
