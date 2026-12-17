@@ -36,14 +36,8 @@ import { graphql, useFragment } from 'react-relay';
 
 export type RoleNodeInList = NonNullable<RoleNodesFragment$data[number]>;
 
-// The camelCase spellings the columns' `dataIndex` already emits;
-// `convertToOrderBy` snake-cases + uppercases them into RoleOrderField.
-const availableRoleSorterKeys = ['name', 'createdAt', 'updatedAt'] as const;
-
-export const availableRoleSorterValues = [
-  ...availableRoleSorterKeys,
-  ...availableRoleSorterKeys.map((key) => `-${key}` as const),
-] as const;
+/** The `RoleOrderBy` fields the columns sort by. */
+export const roleOrderFields = ['name', 'createdAt', 'updatedAt'] as const;
 
 interface RoleNodesProps extends Omit<
   BAITableProps<RoleNodeInList>,
@@ -53,9 +47,7 @@ interface RoleNodesProps extends Omit<
   customizeColumns?: (
     baseColumns: BAIColumnType<RoleNodeInList>[],
   ) => BAIColumnType<RoleNodeInList>[];
-  onChangeOrder?: (
-    order: (typeof availableRoleSorterValues)[number] | null,
-  ) => void;
+  onChangeOrder?: (order: string | null) => void;
   /** Fired when a label token is clicked; the surface filters its list by it. */
   onLabelClick?: (label: BAIEntityLabel) => void;
 }
@@ -82,7 +74,7 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
         name @required(action: NONE)
         description
         source
-        status
+        state
         autoAssign
         createdAt
         updatedAt
@@ -93,42 +85,14 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
           name
         }
         scope {
-          ... on ProjectV2 {
-            basicInfo {
-              projectName: name
-            }
-          }
-          ... on DomainV2 {
-            basicInfo {
-              domainName: name
-            }
-          }
-          ... on UserV2 {
-            basicInfo {
-              userEmail: email
-            }
-          }
-          ... on VFolder {
-            metadata {
-              name
-            }
-          }
-          ... on SessionV2 {
-            metadata {
-              sessionName: name
-            }
-          }
-          ... on ModelDeployment {
-            metadata {
-              name
-            }
-          }
-          ... on ResourceGroup {
+          ... on Domain {
             name
           }
-          ... on ContainerRegistryV2 {
-            registryName
-            project
+          ... on Project {
+            name
+          }
+          ... on User {
+            email
           }
         }
       }
@@ -295,9 +259,7 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
             : pagination
         }
         onChangeOrder={(order) => {
-          onChangeOrder?.(
-            (order as (typeof availableRoleSorterValues)[number]) || null,
-          );
+          onChangeOrder?.(order || null);
         }}
       />
       <TableColumnsSettingModal

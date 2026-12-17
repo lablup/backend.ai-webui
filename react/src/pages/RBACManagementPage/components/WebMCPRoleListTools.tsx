@@ -69,7 +69,7 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
         name
         description
         source
-        status
+        state
         autoAssign
         createdAt
         updatedAt
@@ -88,7 +88,7 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
     scopeType: role.scopeType ?? null,
     scopeId: role.scopeId ?? null,
     source: role.source ?? null,
-    status: role.status ?? null,
+    state: role.state,
     autoAssign: role.autoAssign ?? null,
     createdAt: role.createdAt ?? null,
     updatedAt: role.updatedAt ?? null,
@@ -111,7 +111,7 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
     noun: 'role',
     plural: 'roles',
     rowFields:
-      'Row fields: id (role UUID), name, description, scopeType, scopeId, source, status, autoAssign, createdAt, updatedAt, path (pass it to bai_navigate to open the role).',
+      'Row fields: id (role UUID), name, description, scopeType, scopeId, source, state, autoAssign, createdAt, updatedAt, path (pass it to bai_navigate to open the role).',
     currentMeaning: 'the role whose detail drawer is open',
     readRows: () => list,
     readViewState: () =>

@@ -8,6 +8,7 @@ import { RolePresetPermissionTableQuery } from '../../../__generated__/RolePrese
 import { RolePresetPermissionTableRemoveMutation } from '../../../__generated__/RolePresetPermissionTableRemoveMutation.graphql';
 import { reasonMessage } from '../../../helper/mutationError';
 import RBACPermissionGrid, {
+  PERMISSION_BULK_MAX_ITEMS,
   type RBACPermissionChanges,
   type RBACPermissionSaveFailure,
 } from './RBACPermissionGrid';
@@ -56,23 +57,21 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   const data = useLazyLoadQuery<RolePresetPermissionTableQuery>(
     graphql`
       query RolePresetPermissionTableQuery(
-        $rolePresetId: ID!
+        $rolePresetId: UUID!
         $permissionLimit: Int
       ) {
-        adminRolePreset(id: $rolePresetId) {
+        rolePreset(id: $rolePresetId) {
           # The list row reads the unargumented field; refetching it here
           # keeps its Permissions count current after a save.
           permissionCount: permissionPresets {
-            count
+            totalCount
           }
           permissionPresets(limit: $permissionLimit) {
-            edges {
-              node {
-                id
-                fieldId
-                entityType
-                permission
-              }
+            items {
+              id
+              fieldId
+              entityType
+              permission
             }
           }
         }
@@ -91,11 +90,16 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   const addPermissions =
     useMutationWithPromise<RolePresetPermissionTableAddMutation>(graphql`
       mutation RolePresetPermissionTableAddMutation(
-        $input: BulkAddRolePermissionPresetsInput!
+        $input: PartialBulkAddRolePresetPermissionInput!
       ) {
-        atomicBulkAddRolePresetPermissions(input: $input) {
-          items {
+        partialBulkAddRolePresetPermission(input: $input) {
+          successes {
             id
+          }
+          failed {
+            entityType
+            permission
+            message
           }
         }
       }
@@ -103,76 +107,107 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   const removePermissions =
     useMutationWithPromise<RolePresetPermissionTableRemoveMutation>(graphql`
       mutation RolePresetPermissionTableRemoveMutation(
-        $input: PartialBulkRemoveRolePresetPermissionsInput!
+        $input: PartialBulkRemoveRolePresetPermissionInput!
       ) {
-        partialBulkRemoveRolePresetPermissions(input: $input) {
+        partialBulkRemoveRolePresetPermission(input: $input) {
           successes {
             id
           }
           failed {
-            id
+            permissionPresetId
             message
           }
         }
       }
     `);
 
-  const grants = _.compact(
-    (data.adminRolePreset?.permissionPresets?.edges ?? []).map(
-      (edge) => edge?.node,
-    ),
-  ).map((node) => ({
-    id: node.fieldId,
-    entityType: node.entityType,
-    permission: node.permission,
-  }));
+  const grants = (data.rolePreset?.permissionPresets.items ?? []).map(
+    (node) => ({
+      id: node.fieldId,
+      entityType: node.entityType,
+      permission: node.permission,
+    }),
+  );
 
   const save = async ({ toGrant, toRevoke }: RBACPermissionChanges) => {
-    // The add is all or nothing, so it goes first: a rejection saves nothing
-    // and reaches the grid as one error.
-    if (toGrant.length > 0) {
-      await addPermissions({
-        input: {
-          rolePresetId,
-          permissions: toGrant.map(({ entityType, bit }) => ({
-            entityType,
-            permission: bit,
-          })),
-        },
-      }).catch((error) => {
-        logger.error('Failed to add preset permissions', error);
-        throw error;
-      });
-    }
-    if (toRevoke.length === 0) {
-      return [];
-    }
-
-    // The remove answers per entry; a rejected request fails every entry.
-    try {
-      const result = await removePermissions({
-        input: { ids: toRevoke.map(({ id }) => id) },
-      });
-      const failedById = new Map(
-        result.partialBulkRemoveRolePresetPermissions.failed.map((failure) => [
-          String(failure.id),
-          failure.message,
-        ]),
-      );
-      return toRevoke.flatMap(({ entityType, bit, id }) => {
-        const failureMessage = failedById.get(id);
-        if (failureMessage === undefined) return [];
-        logger.error('Failed to remove preset permission', failureMessage);
-        return [{ entityType, bit, message: failureMessage }];
-      });
-    } catch (error) {
-      logger.error('Failed to remove preset permissions', error);
-      return toRevoke.map(({ entityType, bit }): RBACPermissionSaveFailure => ({
-        entityType,
-        bit,
-        message: reasonMessage(error),
-      }));
-    }
+    const failures: RBACPermissionSaveFailure[] = [];
+    const addRequests = _.chunk(toGrant, PERMISSION_BULK_MAX_ITEMS).map(
+      (chunk) =>
+        addPermissions({
+          input: {
+            rolePresetId,
+            permissions: chunk.map(({ entityType, bit }) => ({
+              entityType,
+              permission: bit,
+            })),
+          },
+        }).then(
+          (result) => {
+            result.partialBulkAddRolePresetPermission.failed.forEach(
+              (failure) => {
+                logger.error(
+                  'Failed to add preset permission',
+                  failure.message,
+                );
+                failures.push({
+                  entityType: failure.entityType ?? '',
+                  bit: failure.permission ?? '',
+                  message: failure.message,
+                });
+              },
+            );
+          },
+          (reason) => {
+            logger.error('Failed to add preset permissions', reason);
+            chunk.forEach(({ entityType, bit }) =>
+              failures.push({
+                entityType,
+                bit,
+                message: reasonMessage(reason),
+              }),
+            );
+          },
+        ),
+    );
+    const removeRequests = _.chunk(toRevoke, PERMISSION_BULK_MAX_ITEMS).map(
+      (chunk) =>
+        removePermissions({
+          input: { permissionPresetIds: chunk.map(({ id }) => id) },
+        }).then(
+          (result) => {
+            const failedById = new Map(
+              result.partialBulkRemoveRolePresetPermission.failed.map(
+                (failure) => [
+                  String(failure.permissionPresetId),
+                  failure.message,
+                ],
+              ),
+            );
+            chunk.forEach(({ entityType, bit, id }) => {
+              const failureMessage = failedById.get(id);
+              if (failureMessage !== undefined) {
+                logger.error(
+                  'Failed to remove preset permission',
+                  failureMessage,
+                );
+                failures.push({ entityType, bit, message: failureMessage });
+              }
+            });
+          },
+          (reason) => {
+            logger.error('Failed to remove preset permissions', reason);
+            chunk.forEach(({ entityType, bit }) =>
+              failures.push({
+                entityType,
+                bit,
+                message: reasonMessage(reason),
+              }),
+            );
+          },
+        ),
+    );
+    await Promise.all([...addRequests, ...removeRequests]);
+    return failures;
   };
 
   return (

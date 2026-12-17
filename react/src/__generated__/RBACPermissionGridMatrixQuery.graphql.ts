@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b7d64671b4804f4f1ebe28faf71bcaf5>>
+ * @generated SignedSource<<d3d90f13eb81370d45f299cf4b1d3c95>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,15 +12,13 @@ import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type RBACPermissionGridMatrixQuery$variables = Record<PropertyKey, never>;
 export type RBACPermissionGridMatrixQuery$data = {
-  readonly rbacPermissionMatrix: ReadonlyArray<{
-    readonly entities: ReadonlyArray<{
-      readonly actions: ReadonlyArray<{
-        readonly requiredPermission: PermissionBit;
-      }>;
+  readonly permissionMatrix: {
+    readonly items: ReadonlyArray<{
       readonly entityType: string;
+      readonly permissions: ReadonlyArray<PermissionBit>;
+      readonly scopeType: string;
     }>;
-    readonly scopeType: string;
-  }> | null | undefined;
+  };
 };
 export type RBACPermissionGridMatrixQuery = {
   response: RBACPermissionGridMatrixQuery$data;
@@ -32,26 +30,26 @@ var v0 = [
   {
     "alias": null,
     "args": null,
-    "concreteType": "ScopeEntityOperationCombination",
+    "concreteType": "PermissionMatrix",
     "kind": "LinkedField",
-    "name": "rbacPermissionMatrix",
-    "plural": true,
+    "name": "permissionMatrix",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "scopeType",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "EntityActionInfo",
+        "concreteType": "PermissionMatrixRow",
         "kind": "LinkedField",
-        "name": "entities",
+        "name": "items",
         "plural": true,
         "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "scopeType",
+            "storageKey": null
+          },
           {
             "alias": null,
             "args": null,
@@ -62,19 +60,8 @@ var v0 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "OperationInfo",
-            "kind": "LinkedField",
-            "name": "actions",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "requiredPermission",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "permissions",
             "storageKey": null
           }
         ],
@@ -102,16 +89,16 @@ return {
     "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "9580a47725b444ee510329cd965e57b4",
+    "cacheID": "ccfee0a1da94744fdfed08fdcd96c275",
     "id": null,
     "metadata": {},
     "name": "RBACPermissionGridMatrixQuery",
     "operationKind": "query",
-    "text": "query RBACPermissionGridMatrixQuery {\n  rbacPermissionMatrix {\n    scopeType\n    entities {\n      entityType\n      actions {\n        requiredPermission\n      }\n    }\n  }\n}\n"
+    "text": "query RBACPermissionGridMatrixQuery {\n  permissionMatrix {\n    items {\n      scopeType\n      entityType\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cb11ce8cccf14a2e04880fbe3b1f9a71";
+(node as any).hash = "8d20858cbda33c47c68ca7296f44bd9a";
 
 export default node;

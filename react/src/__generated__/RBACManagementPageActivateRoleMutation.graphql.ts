@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b822b0a5e00c9e7885b9c456d2f3fc97>>
+ * @generated SignedSource<<ee4605a77c00623d56c7bd9bfcc0b7fd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,14 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
+export type RoleState = "DELETED" | "READY" | "%future added value";
 export type RBACManagementPageActivateRoleMutation$variables = {
   id: string;
 };
 export type RBACManagementPageActivateRoleMutation$data = {
   readonly restoreRole: {
-    readonly role: {
-      readonly id: string;
-      readonly status: RoleStatus;
-    };
+    readonly id: string;
+    readonly state: RoleState;
   };
 };
 export type RBACManagementPageActivateRoleMutation = {
@@ -44,7 +42,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "RestoreRolePayload",
+    "concreteType": "Role",
     "kind": "LinkedField",
     "name": "restoreRole",
     "plural": false,
@@ -52,26 +50,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "Role",
-        "kind": "LinkedField",
-        "name": "role",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -96,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "8563612d276a3780ec05bf25d908f39e",
+    "cacheID": "6f4ec14b4f5911894f5ed42e80eb8106",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPageActivateRoleMutation",
     "operationKind": "mutation",
-    "text": "mutation RBACManagementPageActivateRoleMutation(\n  $id: UUID!\n) {\n  restoreRole(id: $id) {\n    role {\n      id\n      status\n    }\n  }\n}\n"
+    "text": "mutation RBACManagementPageActivateRoleMutation(\n  $id: UUID!\n) {\n  restoreRole(id: $id) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "aa6c7a5ecd326f26b7aaa6dd38520b14";
+(node as any).hash = "d8b7172dbae4505abee3d7ada694cb65";
 
 export default node;

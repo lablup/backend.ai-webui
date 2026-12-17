@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0b7fe24e4f87ab2e636b3fecdbbc8398>>
+ * @generated SignedSource<<67eba9e8f7096c1603468e6f6f2bbdd6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -128,7 +128,7 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "deleted",
+                "name": "state",
                 "storageKey": null
               },
               {
@@ -155,16 +155,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "abe5f88e9bd2d633725c5c4bcdfa508f",
+    "cacheID": "86e475ce1ef08a81d6c3bf3897d99229",
     "id": null,
     "metadata": {},
     "name": "RolePresetDetailDrawerRefetchQuery",
     "operationKind": "query",
-    "text": "query RolePresetDetailDrawerRefetchQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...RolePresetDetailDrawerFragment\n    id\n  }\n}\n\nfragment RolePresetDetailDrawerFragment on RolePreset {\n  id\n  entityId\n  name\n  scopeType\n  autoAssign\n  deleted\n  createdAt\n  updatedAt\n  ...RolePresetPermissionTableFragment\n}\n\nfragment RolePresetPermissionTableFragment on RolePreset {\n  id\n  entityId\n  scopeType\n}\n"
+    "text": "query RolePresetDetailDrawerRefetchQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...RolePresetDetailDrawerFragment\n    id\n  }\n}\n\nfragment RolePresetDetailDrawerFragment on RolePreset {\n  id\n  entityId\n  name\n  scopeType\n  autoAssign\n  state\n  createdAt\n  updatedAt\n  ...RolePresetPermissionTableFragment\n}\n\nfragment RolePresetPermissionTableFragment on RolePreset {\n  id\n  entityId\n  scopeType\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5b26127ba85e4f6334868c4239bf5f60";
+(node as any).hash = "a81d5e8e4eb501a581d10cbc3beba296";
 
 export default node;

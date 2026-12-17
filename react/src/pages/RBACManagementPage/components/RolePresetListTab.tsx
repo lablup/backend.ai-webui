@@ -3,17 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  RolePresetFilter,
+  AdminRolePresetFilter,
   RolePresetListTabQuery,
   RolePresetOrderBy,
 } from '../../../__generated__/RolePresetListTabQuery.graphql';
-import { convertToOrderBy } from '../../../helper';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import RolePresetDetailDrawer from './RolePresetDetailDrawer';
 import RolePresetNodes, {
   type RolePresetNodeInList,
-  availableRolePresetSorterValues,
+  rolePresetOrderFields,
 } from './RolePresetNodes';
 import {
   BAIFetchKeyButton,
@@ -23,79 +22,68 @@ import {
   BAINameActionCell,
   BAISegmentedControl,
   BAISegmentedControlItem,
-  INITIAL_FETCH_KEY,
-  useFetchKey,
+  combineFilters,
   toEntityLabelFilter,
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import {
-  parseAsJson,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from 'nuqs';
+import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const statusFilterValues = ['ACTIVE', 'DELETED'] as const;
+const presetStateOfStatus = {
+  ACTIVE: 'READY',
+  DELETED: 'DELETED',
+} as const;
 
 const RolePresetListTab: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role_preset');
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
-
+  const { variables, queryOptions, order, setOrder, setFilter, ...page } =
+    useBAIOffsetPageStateOnSearchParam<
+      AdminRolePresetFilter,
+      RolePresetOrderBy
+    >({
+      pageSize: 10,
+      orderFields: rolePresetOrderFields,
+    });
   const [queryParams, setQueryParams] = useQueryStates(
     {
       status: parseAsStringLiteral(statusFilterValues).withDefault('ACTIVE'),
-      order: parseAsStringLiteral(availableRolePresetSorterValues),
-      filter: parseAsJson<RolePresetFilter>(
-        (value) => value as RolePresetFilter,
-      ),
     },
     { history: 'replace' },
   );
   const [{ presetDetail: selectedRolePresetId }, setPresetDetailParam] =
     useQueryStates({ presetDetail: parseAsString }, { history: 'push' });
+  const { fetchKey, updateFetchKey } = page;
 
   // The property filter and a label-token click both land here.
-  const applyFilter = (value: RolePresetFilter | undefined) => {
-    setQueryParams({ filter: value ?? null });
-    setTablePaginationOption({ current: 1 });
+  const applyFilter = (value: AdminRolePresetFilter | undefined) => {
+    setFilter(value ?? null);
   };
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-
   const queryVariables = {
-    filter: {
-      ...queryParams.filter,
-      // Soft-deleted presets are excluded unless `deleted` is set explicitly.
-      deleted: queryParams.status === 'DELETED',
-    },
-    orderBy: convertToOrderBy<RolePresetOrderBy>(queryParams.order),
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    ...variables,
+    // Soft-deleted presets are excluded unless `state` is set explicitly.
+    filter:
+      combineFilters<AdminRolePresetFilter>([
+        { state: { in: [presetStateOfStatus[queryParams.status]] } },
+        variables.filter,
+      ]) ?? undefined,
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
   const { adminRolePresets } = useLazyLoadQuery<RolePresetListTabQuery>(
     graphql`
       query RolePresetListTabQuery(
-        $filter: RolePresetFilter
+        $filter: AdminRolePresetFilter
         $orderBy: [RolePresetOrderBy!]
-        $limit: Int
-        $offset: Int
+        $limit: Int!
+        $offset: Int!
       ) {
         adminRolePresets(
           filter: $filter
@@ -103,29 +91,20 @@ const RolePresetListTab: React.FC = () => {
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
-              id
-              ...RolePresetNodesFragment
-              ...RolePresetDetailDrawerFragment
-            }
+          items {
+            id
+            ...RolePresetNodesFragment
+            ...RolePresetDetailDrawerFragment
           }
+          totalCount
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
-    },
+    queryOptions,
   );
 
-  const rolePresetNodes =
-    adminRolePresets?.edges?.map((edge) => edge.node) ?? [];
+  const rolePresetNodes = adminRolePresets.items;
   const selectedRolePreset = rolePresetNodes.find(
     (rolePreset) => rolePreset.id === selectedRolePresetId,
   );
@@ -138,7 +117,7 @@ const RolePresetListTab: React.FC = () => {
             value={queryParams.status}
             onChange={(value) => {
               setQueryParams({ status: value as typeof queryParams.status });
-              setTablePaginationOption({ current: 1 });
+              page.setTablePaginationOption({ current: 1 });
             }}
           >
             <BAISegmentedControlItem value="ACTIVE" label={t('rbac.Active')} />
@@ -147,11 +126,11 @@ const RolePresetListTab: React.FC = () => {
               label={t('rbac.Deleted')}
             />
           </BAISegmentedControl>
-          <BAIGraphQLPropertyFilter<RolePresetFilter>
+          <BAIGraphQLPropertyFilter<AdminRolePresetFilter>
             filterProperties={[
               // The role drawer's View Presets link filters by id.
               {
-                key: 'id',
+                key: 'entityId',
                 propertyLabel: t('general.ID'),
                 type: 'uuid',
               },
@@ -180,14 +159,14 @@ const RolePresetListTab: React.FC = () => {
                   })
                 : []),
             ]}
-            value={queryParams.filter ?? undefined}
+            value={variables.filter}
             onChange={applyFilter}
           />
         </BAIFlex>
         <BAIFetchKeyButton
           loading={
             deferredQueryVariables !== queryVariables ||
-            deferredFetchKey !== fetchKey
+            queryOptions.fetchKey !== fetchKey
           }
           value={fetchKey}
           onChange={(newFetchKey) => {
@@ -199,10 +178,8 @@ const RolePresetListTab: React.FC = () => {
         onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
         rolePresetsFrgmt={rolePresetNodes}
         loading={deferredQueryVariables !== queryVariables}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({ order });
-        }}
+        order={order}
+        onChangeOrder={setOrder}
         customizeColumns={(columns) =>
           columns.map((col) =>
             col.key === 'name'
@@ -221,11 +198,11 @@ const RolePresetListTab: React.FC = () => {
           )
         }
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          current: tablePaginationOption.current,
-          total: adminRolePresets?.count ?? 0,
+          pageSize: page.tablePaginationOption.pageSize,
+          current: page.tablePaginationOption.current,
+          total: adminRolePresets.totalCount,
           onChange: (current, pageSize) => {
-            setTablePaginationOption({ current, pageSize });
+            page.setTablePaginationOption({ current, pageSize });
           },
         }}
       />

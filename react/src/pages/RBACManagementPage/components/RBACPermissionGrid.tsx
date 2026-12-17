@@ -42,6 +42,9 @@ const PERMISSION_BITS: ReadonlyArray<RBACPermissionBit> = [
 
 const ENTITY_COLUMN_WIDTH = 300;
 
+/** The most items one partial bulk permission mutation takes. */
+export const PERMISSION_BULK_MAX_ITEMS = 100;
+
 /** The bits grouped under the Read / Write column headers. */
 const PERMISSION_GROUPS: ReadonlyArray<{
   key: string;
@@ -84,7 +87,7 @@ export interface RBACPermissionChanges {
 
 interface EntityRow {
   entityType: string;
-  /** The bits the permission matrix lets this entity take. */
+  /** The bits the permission matrix lets this scope give on this entity. */
   grantable: ReadonlySet<string>;
   /** Granted bit → permission row id. */
   granted: ReadonlyMap<string, string>;
@@ -136,24 +139,21 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
 
-  const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RBACPermissionGridMatrixQuery>(
-      graphql`
-        query RBACPermissionGridMatrixQuery {
-          rbacPermissionMatrix {
+  const { permissionMatrix } = useLazyLoadQuery<RBACPermissionGridMatrixQuery>(
+    graphql`
+      query RBACPermissionGridMatrixQuery {
+        permissionMatrix {
+          items {
             scopeType
-            entities {
-              entityType
-              actions {
-                requiredPermission
-              }
-            }
+            entityType
+            permissions
           }
         }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
-    );
+      }
+    `,
+    {},
+    { fetchPolicy: 'store-and-network' },
+  );
 
   const grantedByEntity = new Map<string, Map<string, string>>();
   grants.forEach((grant) => {
@@ -170,19 +170,16 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
   const bitLabel = (bit: string) =>
     t(`rbac.operations.${bit}`, { defaultValue: bit });
 
-  const rows: EntityRow[] = (
-    (rbacPermissionMatrix ?? []).find(
-      (combination) =>
-        combination.scopeType.toUpperCase() === scopeType.toUpperCase(),
-    )?.entities ?? []
-  )
-    .filter((entity) => entity.actions.length > 0)
-    .map((entity) => ({
-      entityType: entity.entityType,
-      grantable: new Set<string>(
-        entity.actions.map((action) => action.requiredPermission),
-      ),
-      granted: grantedByEntity.get(entity.entityType) ?? new Map(),
+  const rows: EntityRow[] = permissionMatrix.items
+    .filter(
+      (row) =>
+        row.scopeType.toLowerCase() === scopeType.toLowerCase() &&
+        row.permissions.length > 0,
+    )
+    .map((row) => ({
+      entityType: row.entityType,
+      grantable: new Set<string>(row.permissions),
+      granted: grantedByEntity.get(row.entityType) ?? new Map(),
     }));
 
   // A re-read of the grants (after a save, or the refresh button) retires

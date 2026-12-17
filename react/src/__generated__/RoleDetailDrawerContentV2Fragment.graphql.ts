@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3edea0ee1dea3eca8dee7432e5e20aca>>
+ * @generated SignedSource<<b9e541a92c2989fce79f6a29cfc7dca7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
+export type RoleState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type RoleDetailDrawerContentV2Fragment$data = {
   readonly autoAssign: boolean;
@@ -21,22 +21,13 @@ export type RoleDetailDrawerContentV2Fragment$data = {
   readonly name: string;
   readonly rolePresetId: string | null | undefined;
   readonly scope: {
-    readonly basicInfo?: {
-      readonly email?: string;
-      readonly name: string;
-    };
-    readonly metadata?: {
-      readonly name: string;
-      readonly sessionName?: string;
-    };
+    readonly email?: string;
     readonly name?: string;
-    readonly project?: string | null | undefined;
-    readonly registryName?: string;
   } | null | undefined;
   readonly scopeId: string;
   readonly scopeType: string;
   readonly source: RoleSource;
-  readonly status: RoleStatus;
+  readonly state: RoleState;
   readonly updatedAt: string;
   readonly " $fragmentSpreads": FragmentRefs<"RoleAssignmentTabFragment" | "RolePermissionSummaryTableFragment">;
   readonly " $fragmentType": "RoleDetailDrawerContentV2Fragment";
@@ -96,7 +87,7 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
@@ -144,126 +135,14 @@ return {
       "selections": [
         {
           "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "DomainBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "type": "DomainV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "type": "ProjectV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "UserV2BasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "email",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "type": "UserV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "VFolderMetadataInfo",
-              "kind": "LinkedField",
-              "name": "metadata",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "type": "VFolder",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "SessionV2MetadataInfo",
-              "kind": "LinkedField",
-              "name": "metadata",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": "sessionName",
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "type": "SessionV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ModelDeploymentMetadata",
-              "kind": "LinkedField",
-              "name": "metadata",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "type": "ModelDeployment",
+          "selections": (v1/*: any*/),
+          "type": "Domain",
           "abstractKey": null
         },
         {
           "kind": "InlineFragment",
           "selections": (v1/*: any*/),
-          "type": "ResourceGroup",
+          "type": "Project",
           "abstractKey": null
         },
         {
@@ -273,18 +152,11 @@ return {
               "alias": null,
               "args": null,
               "kind": "ScalarField",
-              "name": "registryName",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "project",
+              "name": "email",
               "storageKey": null
             }
           ],
-          "type": "ContainerRegistryV2",
+          "type": "User",
           "abstractKey": null
         }
       ],
@@ -313,6 +185,6 @@ return {
 };
 })();
 
-(node as any).hash = "c09b05518571bb06999e16016f24b3b0";
+(node as any).hash = "039b0cc8d7f0a50e5630fa6f6d1ae58e";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1bc520c03451867f85825eee1ce1b03a>>
+ * @generated SignedSource<<907199538aa591df4e1c77c7251aad95>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,33 +10,35 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
+export type RoleState = "DELETED" | "READY" | "%future added value";
 export type CreateRoleInput = {
-  autoAssign?: boolean;
+  autoAssign?: boolean | null | undefined;
   description?: string | null | undefined;
   name: string;
-  scope?: ScopeInput | null | undefined;
-  scopes?: ReadonlyArray<ScopeInput> | null | undefined;
-  source?: RoleSource | null | undefined;
+  scope: RoleOwnerScope;
 };
-export type ScopeInput = {
-  scopeId: string;
-  scopeType: string;
+export type RoleOwnerScope = {
+  domainId?: string | null | undefined;
+  projectId?: string | null | undefined;
+  userId?: string | null | undefined;
 };
 export type RoleFormModalCreateMutation$variables = {
   input: CreateRoleInput;
 };
 export type RoleFormModalCreateMutation$data = {
-  readonly adminCreateRole: {
+  readonly createRole: {
     readonly autoAssign: boolean;
     readonly createdAt: string;
     readonly description: string | null | undefined;
+    readonly entityId: string;
     readonly id: string;
     readonly name: string;
+    readonly scopeId: string;
+    readonly scopeType: string;
     readonly source: RoleSource;
-    readonly status: RoleStatus;
+    readonly state: RoleState;
     readonly updatedAt: string;
-  } | null | undefined;
+  };
 };
 export type RoleFormModalCreateMutation = {
   response: RoleFormModalCreateMutation$data;
@@ -63,7 +65,7 @@ v1 = [
     ],
     "concreteType": "Role",
     "kind": "LinkedField",
-    "name": "adminCreateRole",
+    "name": "createRole",
     "plural": false,
     "selections": [
       {
@@ -71,6 +73,13 @@ v1 = [
         "args": null,
         "kind": "ScalarField",
         "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
         "storageKey": null
       },
       {
@@ -98,7 +107,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "status",
+        "name": "state",
         "storageKey": null
       },
       {
@@ -106,6 +115,20 @@ v1 = [
         "args": null,
         "kind": "ScalarField",
         "name": "autoAssign",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "scopeType",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "scopeId",
         "storageKey": null
       },
       {
@@ -144,16 +167,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "84f42f3304d32d5014f199055fef1bf8",
+    "cacheID": "90decff92073be275c042beb032f3b82",
     "id": null,
     "metadata": {},
     "name": "RoleFormModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation RoleFormModalCreateMutation(\n  $input: CreateRoleInput!\n) {\n  adminCreateRole(input: $input) {\n    id\n    name\n    description\n    source\n    status\n    autoAssign\n    createdAt\n    updatedAt\n  }\n}\n"
+    "text": "mutation RoleFormModalCreateMutation(\n  $input: CreateRoleInput!\n) {\n  createRole(input: $input) {\n    id\n    entityId\n    name\n    description\n    source\n    state\n    autoAssign\n    scopeType\n    scopeId\n    createdAt\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "bc5c0da936725137a3a6ac2990723ae8";
+(node as any).hash = "33c2954fffe7251207c8de40a636b894";
 
 export default node;

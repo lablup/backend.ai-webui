@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<11379d14ba8c8a6d65b0f2aa056977c3>>
+ * @generated SignedSource<<ab12e30650a44a3ec079d545d3d11070>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,22 +12,34 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type RBACElementType = "AGENT" | "APP_CONFIG" | "APP_CONFIG_ALLOW_LIST" | "APP_CONFIG_DEFINITION" | "APP_CONFIG_FRAGMENT" | "ARTIFACT" | "ARTIFACT_REGISTRY" | "ARTIFACT_REVISION" | "AUDIT_LOG" | "CONTAINER_REGISTRY" | "DEPLOYMENT_POLICY" | "DEPLOYMENT_REVISION" | "DEPLOYMENT_TOKEN" | "DOMAIN" | "DOMAIN_ADMIN_PAGE" | "EVENT_LOG" | "IDLE_CHECKER_ASSIGNMENT" | "IMAGE" | "IMAGE_ALIAS" | "KERNEL" | "KERNEL_HISTORY" | "KEYPAIR" | "KEYPAIR_RESOURCE_POLICY" | "MODEL_CARD" | "MODEL_DEPLOYMENT" | "NETWORK" | "NOTIFICATION_CHANNEL" | "NOTIFICATION_RULE" | "PROJECT" | "PROJECT_ADMIN_PAGE" | "PROJECT_RESOURCE_POLICY" | "RESOURCE_GROUP" | "RESOURCE_PRESET" | "ROLE" | "ROLE_ASSIGNMENT" | "ROUTING" | "SESSION" | "SESSION_APP_SERVICE" | "SESSION_TEMPLATE" | "STORAGE_HOST" | "USER" | "USER_EMAIL" | "USER_RESOURCE_POLICY" | "VFOLDER" | "VFOLDER_DATA" | "%future added value";
-export type RoleOrderField = "CREATED_AT" | "NAME" | "UPDATED_AT" | "%future added value";
+export type RolePresetState = "DELETED" | "READY" | "%future added value";
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
-export type RoleFilter = {
-  AND?: ReadonlyArray<RoleFilter> | null | undefined;
-  NOT?: ReadonlyArray<RoleFilter> | null | undefined;
-  OR?: ReadonlyArray<RoleFilter> | null | undefined;
-  assignedUser?: RoleUserNestedFilter | null | undefined;
+export type RoleState = "DELETED" | "READY" | "%future added value";
+export type AdminRoleFilter = {
+  AND?: ReadonlyArray<AdminRoleFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminRoleFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminRoleFilter> | null | undefined;
+  autoAssign?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  mappedScope?: RoleMappedScopeNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
-  permissions?: RolePermissionNestedFilter | null | undefined;
-  source?: RoleSourceFilter | null | undefined;
-  status?: RoleStatusFilter | null | undefined;
+  permissions?: PermissionRelationFilter | null | undefined;
+  rolePreset?: RolePresetRelationFilter | null | undefined;
+  rolePresetId?: UUIDFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
+  scopeType?: StringFilter | null | undefined;
+  source?: RoleSourceEnumFilter | null | undefined;
+  state?: RoleStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  users?: RoleUserRelationFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -51,60 +63,17 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type RoleSourceFilter = {
+export type RoleSourceEnumFilter = {
   equals?: RoleSource | null | undefined;
   in?: ReadonlyArray<RoleSource> | null | undefined;
   notEquals?: RoleSource | null | undefined;
   notIn?: ReadonlyArray<RoleSource> | null | undefined;
 };
-export type RoleStatusFilter = {
-  equals?: RoleStatus | null | undefined;
-  in?: ReadonlyArray<RoleStatus> | null | undefined;
-  notEquals?: RoleStatus | null | undefined;
-  notIn?: ReadonlyArray<RoleStatus> | null | undefined;
-};
-export type RoleUserNestedFilter = {
-  AND?: ReadonlyArray<RoleUserNestedFilter> | null | undefined;
-  NOT?: ReadonlyArray<RoleUserNestedFilter> | null | undefined;
-  OR?: ReadonlyArray<RoleUserNestedFilter> | null | undefined;
-  userId?: UUIDFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type RoleMappedScopeNestedFilter = {
-  AND?: ReadonlyArray<RoleMappedScopeNestedFilter> | null | undefined;
-  NOT?: ReadonlyArray<RoleMappedScopeNestedFilter> | null | undefined;
-  OR?: ReadonlyArray<RoleMappedScopeNestedFilter> | null | undefined;
-  scopeId?: UUIDFilter | null | undefined;
-  scopeType?: StringFilter | null | undefined;
-};
-export type RolePermissionNestedFilter = {
-  every?: PermissionFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: PermissionFilter | null | undefined;
-  some?: PermissionFilter | null | undefined;
-};
-export type PermissionFilter = {
-  AND?: ReadonlyArray<PermissionFilter> | null | undefined;
-  NOT?: ReadonlyArray<PermissionFilter> | null | undefined;
-  OR?: ReadonlyArray<PermissionFilter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  permission?: PermissionBitFilter | null | undefined;
-  roleId?: UUIDFilter | null | undefined;
-  scopeId?: StringFilter | null | undefined;
-  scopeType?: RBACElementTypeFilter | null | undefined;
-};
-export type PermissionBitFilter = {
-  equals?: PermissionBit | null | undefined;
-  in?: ReadonlyArray<PermissionBit> | null | undefined;
-  notEquals?: PermissionBit | null | undefined;
-  notIn?: ReadonlyArray<PermissionBit> | null | undefined;
+export type RoleStateEnumFilter = {
+  equals?: RoleState | null | undefined;
+  in?: ReadonlyArray<RoleState> | null | undefined;
+  notEquals?: RoleState | null | undefined;
+  notIn?: ReadonlyArray<RoleState> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -112,48 +81,95 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type RBACElementTypeFilter = {
-  equals?: RBACElementType | null | undefined;
-  in?: ReadonlyArray<RBACElementType> | null | undefined;
-  notEquals?: RBACElementType | null | undefined;
-  notIn?: ReadonlyArray<RBACElementType> | null | undefined;
+export type RoleUserRelationFilter = {
+  every?: RoleUserFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: RoleUserFilter | null | undefined;
+  some?: RoleUserFilter | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type RoleUserFilter = {
+  grantedAt?: DateTimeFilter | null | undefined;
+  grantedBy?: UUIDFilter | null | undefined;
+  roleId?: UUIDFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type PermissionRelationFilter = {
+  every?: PermissionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: PermissionFilter | null | undefined;
+  some?: PermissionFilter | null | undefined;
+};
+export type PermissionFilter = {
+  allFields?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  permission?: PermissionBitEnumFilter | null | undefined;
+  roleId?: UUIDFilter | null | undefined;
+};
+export type PermissionBitEnumFilter = {
+  equals?: PermissionBit | null | undefined;
+  in?: ReadonlyArray<PermissionBit> | null | undefined;
+  notEquals?: PermissionBit | null | undefined;
+  notIn?: ReadonlyArray<PermissionBit> | null | undefined;
+};
+export type RolePresetRelationFilter = {
+  every?: RolePresetFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: RolePresetFilter | null | undefined;
+  some?: RolePresetFilter | null | undefined;
+};
+export type RolePresetFilter = {
+  autoAssign?: boolean | null | undefined;
+  autoAssignToOwner?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
+  scopeType?: StringFilter | null | undefined;
+  state?: RolePresetStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type RolePresetStateEnumFilter = {
+  equals?: RolePresetState | null | undefined;
+  in?: ReadonlyArray<RolePresetState> | null | undefined;
+  notEquals?: RolePresetState | null | undefined;
+  notIn?: ReadonlyArray<RolePresetState> | null | undefined;
+};
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
 export type RoleOrderBy = {
-  direction?: OrderDirection;
-  field: RoleOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type RBACManagementPageQuery$variables = {
-  filter?: RoleFilter | null | undefined;
-  limit?: number | null | undefined;
-  offset?: number | null | undefined;
+  filter?: AdminRoleFilter | null | undefined;
+  limit: number;
+  offset: number;
   orderBy?: ReadonlyArray<RoleOrderBy> | null | undefined;
 };
 export type RBACManagementPageQuery$data = {
   readonly adminRoles: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"RoleDetailDrawerV2Fragment" | "RoleNodesFragment" | "WebMCPRoleListToolsFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"RoleDetailDrawerV2Fragment" | "RoleNodesFragment" | "WebMCPRoleListToolsFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type RBACManagementPageQuery = {
   response: RBACManagementPageQuery$data;
@@ -207,14 +223,14 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "id",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "totalCount",
   "storageKey": null
 },
 v7 = {
@@ -226,9 +242,6 @@ v7 = {
 },
 v8 = [
   (v7/*: any*/)
-],
-v9 = [
-  (v6/*: any*/)
 ];
 return {
   "fragment": {
@@ -245,50 +258,39 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RoleConnection",
+        "concreteType": "RolePage",
         "kind": "LinkedField",
         "name": "adminRoles",
         "plural": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RoleEdge",
+            "concreteType": "Role",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v5/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "Role",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "RoleNodesFragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "WebMCPRoleListToolsFragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "RoleDetailDrawerV2Fragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "RoleNodesFragment"
+              },
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "WebMCPRoleListToolsFragment"
+              },
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "RoleDetailDrawerV2Fragment"
               }
             ],
             "storageKey": null
-          }
+          },
+          (v6/*: any*/)
         ],
         "storageKey": null
       }
@@ -310,335 +312,169 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RoleConnection",
+        "concreteType": "RolePage",
         "kind": "LinkedField",
         "name": "adminRoles",
         "plural": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RoleEdge",
+            "concreteType": "Role",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v5/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Role",
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              (v7/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "source",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "autoAssign",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "scopeType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "scopeId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "rolePresetId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RolePreset",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "rolePreset",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
                   (v7/*: any*/),
+                  (v5/*: any*/)
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": null,
+                "kind": "LinkedField",
+                "name": "scope",
+                "plural": false,
+                "selections": [
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "description",
+                    "name": "__typename",
                     "storageKey": null
                   },
                   {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "source",
-                    "storageKey": null
+                    "kind": "InlineFragment",
+                    "selections": (v8/*: any*/),
+                    "type": "Domain",
+                    "abstractKey": null
                   },
                   {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
+                    "kind": "InlineFragment",
+                    "selections": (v8/*: any*/),
+                    "type": "Project",
+                    "abstractKey": null
                   },
                   {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "autoAssign",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scopeType",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scopeId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "rolePresetId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RolePreset",
-                    "kind": "LinkedField",
-                    "name": "rolePreset",
-                    "plural": false,
-                    "selections": [
-                      (v7/*: any*/),
-                      (v6/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": null,
-                    "kind": "LinkedField",
-                    "name": "scope",
-                    "plural": false,
+                    "kind": "InlineFragment",
                     "selections": [
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "__typename",
+                        "name": "email",
                         "storageKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ProjectBasicInfo",
-                            "kind": "LinkedField",
-                            "name": "basicInfo",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": "projectName",
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "name",
-                                "storageKey": null
-                              },
-                              (v7/*: any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "ProjectV2",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "DomainBasicInfo",
-                            "kind": "LinkedField",
-                            "name": "basicInfo",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": "domainName",
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "name",
-                                "storageKey": null
-                              },
-                              (v7/*: any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "DomainV2",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "UserV2BasicInfo",
-                            "kind": "LinkedField",
-                            "name": "basicInfo",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": "userEmail",
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "email",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "email",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "UserV2",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "VFolderMetadataInfo",
-                            "kind": "LinkedField",
-                            "name": "metadata",
-                            "plural": false,
-                            "selections": (v8/*: any*/),
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "VFolder",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "SessionV2MetadataInfo",
-                            "kind": "LinkedField",
-                            "name": "metadata",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": "sessionName",
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "name",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "SessionV2",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ModelDeploymentMetadata",
-                            "kind": "LinkedField",
-                            "name": "metadata",
-                            "plural": false,
-                            "selections": (v8/*: any*/),
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "ModelDeployment",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": (v8/*: any*/),
-                        "type": "ResourceGroup",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "registryName",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "project",
-                            "storageKey": null
-                          }
-                        ],
-                        "type": "ContainerRegistryV2",
-                        "abstractKey": null
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": (v9/*: any*/),
-                        "type": "Node",
-                        "abstractKey": "__isNode"
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": (v9/*: any*/),
-                        "type": "ArtifactRegistry",
-                        "abstractKey": null
                       }
                     ],
-                    "storageKey": null
-                  }
+                    "type": "User",
+                    "abstractKey": null
+                  },
+                  (v5/*: any*/)
                 ],
                 "storageKey": null
               }
             ],
             "storageKey": null
-          }
+          },
+          (v6/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "836c05667a83b2bbf4792fb12735e9f7",
+    "cacheID": "fc32aebbbdebb670dce25cbdc21e703f",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPageQuery",
     "operationKind": "query",
-    "text": "query RBACManagementPageQuery(\n  $filter: RoleFilter\n  $orderBy: [RoleOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminRoles(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        ...RoleNodesFragment\n        ...WebMCPRoleListToolsFragment\n        ...RoleDetailDrawerV2Fragment\n      }\n    }\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  status\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on DomainV2 {\n      basicInfo {\n        name\n      }\n    }\n    ... on ProjectV2 {\n      basicInfo {\n        name\n      }\n    }\n    ... on UserV2 {\n      basicInfo {\n        email\n      }\n    }\n    ... on VFolder {\n      metadata {\n        name\n      }\n    }\n    ... on SessionV2 {\n      metadata {\n        sessionName: name\n      }\n    }\n    ... on ModelDeployment {\n      metadata {\n        name\n      }\n    }\n    ... on ResourceGroup {\n      name\n    }\n    ... on ContainerRegistryV2 {\n      registryName\n      project\n    }\n    ... on Node {\n      __isNode: __typename\n      id\n    }\n    ... on ArtifactRegistry {\n      id\n    }\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RoleNodesFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  status\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  rolePresetId\n  rolePreset {\n    name\n    id\n  }\n  scope {\n    __typename\n    ... on ProjectV2 {\n      basicInfo {\n        projectName: name\n      }\n    }\n    ... on DomainV2 {\n      basicInfo {\n        domainName: name\n      }\n    }\n    ... on UserV2 {\n      basicInfo {\n        userEmail: email\n      }\n    }\n    ... on VFolder {\n      metadata {\n        name\n      }\n    }\n    ... on SessionV2 {\n      metadata {\n        sessionName: name\n      }\n    }\n    ... on ModelDeployment {\n      metadata {\n        name\n      }\n    }\n    ... on ResourceGroup {\n      name\n    }\n    ... on ContainerRegistryV2 {\n      registryName\n      project\n    }\n    ... on Node {\n      __isNode: __typename\n      id\n    }\n    ... on ArtifactRegistry {\n      id\n    }\n  }\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  status\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
+    "text": "query RBACManagementPageQuery(\n  $filter: AdminRoleFilter\n  $orderBy: [RoleOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoles(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      ...RoleNodesFragment\n      ...WebMCPRoleListToolsFragment\n      ...RoleDetailDrawerV2Fragment\n    }\n    totalCount\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RoleNodesFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  rolePresetId\n  rolePreset {\n    name\n    id\n  }\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8167ca05a07a38ae9010cdc5fd94404c";
+(node as any).hash = "70ee4a2cce01c5aab0e00f44c8049db5";
 
 export default node;

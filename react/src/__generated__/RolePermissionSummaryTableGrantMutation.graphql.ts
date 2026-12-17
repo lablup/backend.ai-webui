@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<640818b8469cb36a598d3cbaa539f92e>>
+ * @generated SignedSource<<05cd7f4d3351999f0983bde982b3b37a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,31 +9,26 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type OperationType = "CREATE" | "GRANT_ALL" | "GRANT_HARD_DELETE" | "GRANT_READ" | "GRANT_SOFT_DELETE" | "GRANT_UPDATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type RBACElementType = "AGENT" | "APP_CONFIG" | "APP_CONFIG_ALLOW_LIST" | "APP_CONFIG_DEFINITION" | "APP_CONFIG_FRAGMENT" | "ARTIFACT" | "ARTIFACT_REGISTRY" | "ARTIFACT_REVISION" | "AUDIT_LOG" | "CONTAINER_REGISTRY" | "DEPLOYMENT_POLICY" | "DEPLOYMENT_REVISION" | "DEPLOYMENT_TOKEN" | "DOMAIN" | "DOMAIN_ADMIN_PAGE" | "EVENT_LOG" | "IDLE_CHECKER_ASSIGNMENT" | "IMAGE" | "IMAGE_ALIAS" | "KERNEL" | "KERNEL_HISTORY" | "KEYPAIR" | "KEYPAIR_RESOURCE_POLICY" | "MODEL_CARD" | "MODEL_DEPLOYMENT" | "NETWORK" | "NOTIFICATION_CHANNEL" | "NOTIFICATION_RULE" | "PROJECT" | "PROJECT_ADMIN_PAGE" | "PROJECT_RESOURCE_POLICY" | "RESOURCE_GROUP" | "RESOURCE_PRESET" | "ROLE" | "ROLE_ASSIGNMENT" | "ROUTING" | "SESSION" | "SESSION_APP_SERVICE" | "SESSION_TEMPLATE" | "STORAGE_HOST" | "USER" | "USER_EMAIL" | "USER_RESOURCE_POLICY" | "VFOLDER" | "VFOLDER_DATA" | "%future added value";
-export type BulkAddRolePermissionsInput = {
-  permissions: ReadonlyArray<CreatePermissionInput>;
-};
-export type CreatePermissionInput = {
-  entityType: string;
-  operation?: OperationType | null | undefined;
-  permission: PermissionBit;
+export type PartialBulkAddRolePermissionInput = {
+  permissions: ReadonlyArray<RolePermissionInput>;
   roleId: string;
-  scopeId?: string | null | undefined;
-  scopeType?: RBACElementType | null | undefined;
+};
+export type RolePermissionInput = {
+  entityType: string;
+  permission: PermissionBit;
 };
 export type RolePermissionSummaryTableGrantMutation$variables = {
-  input: BulkAddRolePermissionsInput;
+  input: PartialBulkAddRolePermissionInput;
 };
 export type RolePermissionSummaryTableGrantMutation$data = {
-  readonly partialBulkAddRolePermissions: {
+  readonly partialBulkAddRolePermission: {
     readonly failed: ReadonlyArray<{
-      readonly entityType: string;
+      readonly entityType: string | null | undefined;
       readonly message: string;
-      readonly permission: PermissionBit;
+      readonly permission: PermissionBit | null | undefined;
     }>;
-    readonly items: ReadonlyArray<{
+    readonly successes: ReadonlyArray<{
       readonly entityType: string;
       readonly id: string;
       readonly permission: PermissionBit;
@@ -77,9 +72,9 @@ v3 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkAddRolePermissionsPayload",
+    "concreteType": "PartialBulkRolePermissionPayload",
     "kind": "LinkedField",
-    "name": "partialBulkAddRolePermissions",
+    "name": "partialBulkAddRolePermission",
     "plural": false,
     "selections": [
       {
@@ -87,7 +82,7 @@ v3 = [
         "args": null,
         "concreteType": "Permission",
         "kind": "LinkedField",
-        "name": "items",
+        "name": "successes",
         "plural": true,
         "selections": [
           {
@@ -105,7 +100,7 @@ v3 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "BulkAddRolePermissionFailureInfo",
+        "concreteType": "PartialBulkPermissionFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
@@ -144,16 +139,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "eab852e9d6b4cf64e53f881c95e333b9",
+    "cacheID": "30c4ed8c392b4024e8d2766300315143",
     "id": null,
     "metadata": {},
     "name": "RolePermissionSummaryTableGrantMutation",
     "operationKind": "mutation",
-    "text": "mutation RolePermissionSummaryTableGrantMutation(\n  $input: BulkAddRolePermissionsInput!\n) {\n  partialBulkAddRolePermissions(input: $input) {\n    items {\n      id\n      entityType\n      permission\n    }\n    failed {\n      entityType\n      permission\n      message\n    }\n  }\n}\n"
+    "text": "mutation RolePermissionSummaryTableGrantMutation(\n  $input: PartialBulkAddRolePermissionInput!\n) {\n  partialBulkAddRolePermission(input: $input) {\n    successes {\n      id\n      entityType\n      permission\n    }\n    failed {\n      entityType\n      permission\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "22bed8ec78360d9be6870557ddb70ee5";
+(node as any).hash = "e91a71e2252fd06f245827467a3d966c";
 
 export default node;

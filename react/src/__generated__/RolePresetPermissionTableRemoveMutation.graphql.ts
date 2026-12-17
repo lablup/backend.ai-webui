@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8f21fd709371af239f98dc2556c2d53c>>
+ * @generated SignedSource<<c8fc945c11f9efe82073b025543f9acc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type PartialBulkRemoveRolePresetPermissionsInput = {
-  ids: ReadonlyArray<string>;
+export type PartialBulkRemoveRolePresetPermissionInput = {
+  permissionPresetIds: ReadonlyArray<string>;
 };
 export type RolePresetPermissionTableRemoveMutation$variables = {
-  input: PartialBulkRemoveRolePresetPermissionsInput;
+  input: PartialBulkRemoveRolePresetPermissionInput;
 };
 export type RolePresetPermissionTableRemoveMutation$data = {
-  readonly partialBulkRemoveRolePresetPermissions: {
+  readonly partialBulkRemoveRolePresetPermission: {
     readonly failed: ReadonlyArray<{
-      readonly id: string;
       readonly message: string;
+      readonly permissionPresetId: string | null | undefined;
     }>;
     readonly successes: ReadonlyArray<{
       readonly id: string;
@@ -39,14 +39,7 @@ var v0 = [
     "name": "input"
   }
 ],
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v2 = [
+v1 = [
   {
     "alias": null,
     "args": [
@@ -56,9 +49,9 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "PartialBulkRolePresetPermissionsPayload",
+    "concreteType": "PartialBulkRolePresetPermissionPayload",
     "kind": "LinkedField",
-    "name": "partialBulkRemoveRolePresetPermissions",
+    "name": "partialBulkRemoveRolePresetPermission",
     "plural": false,
     "selections": [
       {
@@ -69,19 +62,31 @@ v2 = [
         "name": "successes",
         "plural": true,
         "selections": [
-          (v1/*: any*/)
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
         ],
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "PartialBulkFailure",
+        "concreteType": "PartialBulkPermissionPresetFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
         "selections": [
-          (v1/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "permissionPresetId",
+            "storageKey": null
+          },
           {
             "alias": null,
             "args": null,
@@ -102,7 +107,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "RolePresetPermissionTableRemoveMutation",
-    "selections": (v2/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -111,19 +116,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "RolePresetPermissionTableRemoveMutation",
-    "selections": (v2/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f00878abe495bbf98a3aba1998c5441d",
+    "cacheID": "2df4f7925570c920e4d9c4d0358f9e72",
     "id": null,
     "metadata": {},
     "name": "RolePresetPermissionTableRemoveMutation",
     "operationKind": "mutation",
-    "text": "mutation RolePresetPermissionTableRemoveMutation(\n  $input: PartialBulkRemoveRolePresetPermissionsInput!\n) {\n  partialBulkRemoveRolePresetPermissions(input: $input) {\n    successes {\n      id\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation RolePresetPermissionTableRemoveMutation(\n  $input: PartialBulkRemoveRolePresetPermissionInput!\n) {\n  partialBulkRemoveRolePresetPermission(input: $input) {\n    successes {\n      id\n    }\n    failed {\n      permissionPresetId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2fc727ea4bcd40501c487cd1448229d5";
+(node as any).hash = "9c96734f2c906ce80c681787d79d7d78";
 
 export default node;

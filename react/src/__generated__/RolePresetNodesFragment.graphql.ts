@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d0644be21692ca16f277359907cf4b7e>>
+ * @generated SignedSource<<3e6d07dce0aaa6b12122325d7bb7eecf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,8 +17,8 @@ export type RolePresetNodesFragment$data = ReadonlyArray<{
   readonly id: string;
   readonly name: string;
   readonly permissionPresets: {
-    readonly count: number;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
   readonly scopeType: string;
   readonly updatedAt: string;
   readonly " $fragmentType": "RolePresetNodesFragment";
@@ -88,7 +88,7 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "RolePermissionPresetConnection",
+      "concreteType": "RolePermissionPresetPage",
       "kind": "LinkedField",
       "name": "permissionPresets",
       "plural": false,
@@ -97,7 +97,7 @@ const node: ReaderFragment = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "count",
+          "name": "totalCount",
           "storageKey": null
         }
       ],
@@ -108,6 +108,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "9a0244e2c2f1d2032ce92c145496c756";
+(node as any).hash = "c0f90b0e080f98630009164fc81d09ae";
 
 export default node;

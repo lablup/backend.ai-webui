@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3db6932de36b254f4c7774701cc10e60>>
+ * @generated SignedSource<<a0d275594862e9c15a65d9c6636a1861>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,15 +9,16 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type RolePresetState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type RolePresetDetailDrawerFragment$data = {
   readonly autoAssign: boolean;
   readonly createdAt: string;
-  readonly deleted: boolean;
   readonly entityId: string;
   readonly id: string;
   readonly name: string;
   readonly scopeType: string;
+  readonly state: RolePresetState;
   readonly updatedAt: string;
   readonly " $fragmentSpreads": FragmentRefs<"RolePresetPermissionTableFragment">;
   readonly " $fragmentType": "RolePresetDetailDrawerFragment";
@@ -86,7 +87,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "deleted",
+      "name": "state",
       "storageKey": null
     },
     {
@@ -113,6 +114,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "5b26127ba85e4f6334868c4239bf5f60";
+(node as any).hash = "a81d5e8e4eb501a581d10cbc3beba296";
 
 export default node;

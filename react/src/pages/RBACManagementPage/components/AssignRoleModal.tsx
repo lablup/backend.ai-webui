@@ -3,10 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AssignRoleModalBulkAssignMutation } from '../../../__generated__/AssignRoleModalBulkAssignMutation.graphql';
+import { AssignRoleModalJoinProjectMutation } from '../../../__generated__/AssignRoleModalJoinProjectMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { reasonMessage } from '../../../helper/mutationError';
-import { isAlreadyAssignedFailure } from '../helper/roleAssignment';
+import {
+  assignUsersToRole,
+  isAlreadyAssignedFailure,
+} from '../helper/roleAssignment';
 import {
   BAIAdminUserV2Select,
   BAIBulkErrorModal,
@@ -15,7 +19,9 @@ import {
   BAISelect,
   useBAILogger,
   useMutationWithPromise,
+  usePartialBulkFailures,
   type BAIColumnsType,
+  type PartialBulkFailureRow,
 } from 'backend.ai-ui';
 import _ from 'lodash';
 import React, { Suspense, useRef, useState } from 'react';
@@ -24,22 +30,26 @@ import { graphql } from 'react-relay';
 
 interface AssignRoleModalProps extends BAIModalProps {
   roleId: string;
-  /** Present when the role is scoped to a project. */
+  /** The project of a project role; users outside it join it with the role. */
   projectId?: string;
   onRequestClose: (success: boolean) => void;
 }
 
-/** One failed assignment, shaped for the shared `BAIBulkErrorModal` table. */
+/** One refused assignment, as `RoleUserFailure` reports it, with the user's label. */
 interface FailedAssignment {
-  key: string;
+  roleId: string;
+  userId: string;
   userLabel: string;
   message: string;
 }
 
 const MAX_SKIPPED_NAMES = 3;
 
+/** The most pairs one partial bulk link takes. */
+const ROLE_USER_BULK_MAX_ITEMS = 100;
+
 /**
- * Assigns users to a role via `partialBulkAssignRoles`. Users who
+ * Assigns users to a role via `partialBulkLinkRoleUser`. Users who
  * already hold the role are skipped with an info toast. On failure the modal
  * stays open with only the failed users selected (error border) and
  * `BAIBulkErrorModal` lists each of them.
@@ -58,10 +68,10 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [isAssigning, setIsAssigning] = useState(false);
   // One row per user the server rejected on the last save; the error modal
-  // is open while non-empty.
-  const [failedAssignments, setFailedAssignments] = useState<
-    FailedAssignment[]
-  >([]);
+  // is open while there are rows.
+  const assignmentFailures = usePartialBulkFailures<FailedAssignment>(
+    (failure) => failure.userId,
+  );
   // Some assignments reached the backend, so the parent must refetch on
   // close even if the user then cancels.
   const [hasAssignedAny, setHasAssignedAny] = useState(false);
@@ -72,18 +82,34 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
 
   const bulkAssignRole =
     useMutationWithPromise<AssignRoleModalBulkAssignMutation>(graphql`
-      mutation AssignRoleModalBulkAssignMutation($input: BulkAssignRoleInput!) {
-        partialBulkAssignRoles(input: $input) {
-          assigned {
+      mutation AssignRoleModalBulkAssignMutation(
+        $input: PartialBulkLinkRoleUserInput!
+      ) {
+        partialBulkLinkRoleUser(input: $input) {
+          successes {
             id
+            roleId
             userId
             grantedBy
             grantedAt
           }
           failed {
+            roleId
             userId
             message
           }
+        }
+      }
+    `);
+
+  const joinProject =
+    useMutationWithPromise<AssignRoleModalJoinProjectMutation>(graphql`
+      mutation AssignRoleModalJoinProjectMutation(
+        $id: UUID!
+        $input: JoinProjectUsersInput!
+      ) {
+        joinProjectUsers(id: $id, input: $input) {
+          changedUserIds
         }
       }
     `);
@@ -104,8 +130,8 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   };
 
   // Keep only the failed users selected so the next Assign retries them.
-  const markFailures = (failures: FailedAssignment[]) => {
-    const failedIds = failures.map((failure) => failure.key);
+  const markFailures = (failures: ReadonlyArray<FailedAssignment>) => {
+    const failedIds = failures.map((failure) => failure.userId);
     setSelectedUserIds(failedIds);
     formRef.current?.setFieldsValue({ userIds: failedIds });
     // Empty-string error: error status (red border) without printing a
@@ -113,24 +139,95 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
     // the selection revalidates the `required` rule and clears it.
     formRef.current?.setFields([{ name: 'userIds', errors: [''] }]);
     message.error(t('rbac.UserAssignmentsPartialFailureDescription'));
-    setFailedAssignments(failures);
+    assignmentFailures.report(failures);
   };
 
   const handleAssign = async () => {
     setIsAssigning(true);
     try {
-      const result = await bulkAssignRole({
-        input: {
-          userIds: selectedUserIds,
-          roleId,
-          ...(projectId ? { projectId } : {}),
-        },
+      const toFailure = (
+        userId: string,
+        message: string,
+      ): FailedAssignment => ({
+        roleId,
+        userId,
+        userLabel: userLabelOf(userId),
+        message,
+      });
+      // One request per chunk; a rejected chunk fails every user in it.
+      const link = async (userIds: ReadonlyArray<string>) => {
+        const results = await Promise.all(
+          _.chunk(userIds, ROLE_USER_BULK_MAX_ITEMS).map((chunk) =>
+            bulkAssignRole({
+              input: { items: chunk.map((userId) => ({ roleId, userId })) },
+            }).then(
+              ({ partialBulkLinkRoleUser: { successes, failed } }) => ({
+                assigned: successes.length,
+                failed: failed.map((failure) =>
+                  toFailure(failure.userId, failure.message),
+                ),
+              }),
+              (error) => {
+                logger.error('Failed to bulk assign role', error);
+                return {
+                  assigned: 0,
+                  failed: chunk.map((userId) =>
+                    toFailure(userId, reasonMessage(error)),
+                  ),
+                };
+              },
+            ),
+          ),
+        );
+        return {
+          assigned: _.sumBy(results, 'assigned'),
+          failed: results.flatMap((result) => result.failed),
+        };
+      };
+      // A user the project does not hold joins it with the role. A user the
+      // join leaves out is of another domain.
+      const join = async (refused: ReadonlyArray<FailedAssignment>) => {
+        const results = await Promise.all(
+          _.chunk(refused, ROLE_USER_BULK_MAX_ITEMS).map((chunk) =>
+            joinProject({
+              id: projectId as string,
+              input: { userIds: chunk.map((item) => item.userId), roleId },
+            }).then(
+              ({ joinProjectUsers: { changedUserIds } }) => ({
+                assigned: changedUserIds.length,
+                failed: chunk
+                  .filter((item) => !changedUserIds.includes(item.userId))
+                  .map((item) =>
+                    toFailure(item.userId, t('rbac.UserNotInProjectDomain')),
+                  ),
+              }),
+              (error) => {
+                logger.error('Failed to join project users', error);
+                return {
+                  assigned: 0,
+                  failed: chunk.map((item) =>
+                    toFailure(item.userId, reasonMessage(error)),
+                  ),
+                };
+              },
+            ),
+          ),
+        );
+        return {
+          assigned: _.sumBy(results, 'assigned'),
+          failed: results.flatMap((result) => result.failed),
+        };
+      };
+      const result = await assignUsersToRole({
+        userIds: selectedUserIds,
+        link,
+        join: projectId ? join : undefined,
       });
       const [skipped, failed] = _.partition(
-        result.partialBulkAssignRoles.failed,
+        result.failed,
         isAlreadyAssignedFailure,
       );
-      const hasAssigned = !_.isEmpty(result.partialBulkAssignRoles.assigned);
+      const hasAssigned = result.assigned > 0;
       if (!_.isEmpty(skipped)) {
         notifySkipped(skipped.map((failure) => failure.userId));
       }
@@ -149,29 +246,15 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       failed.forEach((failure) =>
         logger.error('Failed to assign user', failure.message),
       );
-      markFailures(
-        failed.map((failure) => ({
-          key: failure.userId,
-          userLabel: userLabelOf(failure.userId),
-          message: failure.message,
-        })),
-      );
-    } catch (error) {
-      // A rejected request counts every requested user as failed.
-      logger.error('Failed to bulk assign role', error);
-      markFailures(
-        selectedUserIds.map((userId) => ({
-          key: userId,
-          userLabel: userLabelOf(userId),
-          message: reasonMessage(error),
-        })),
-      );
+      markFailures(failed);
     } finally {
       setIsAssigning(false);
     }
   };
 
-  const failureColumns: BAIColumnsType<FailedAssignment> = [
+  const failureColumns: BAIColumnsType<
+    PartialBulkFailureRow<FailedAssignment>
+  > = [
     {
       key: 'user',
       title: t('credential.UserID'),
@@ -235,12 +318,10 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       </Form>
       {/* Per-user errors of a failed assignment (FR-3357). The assign modal
           (and the failed selection) stays open behind it. */}
-      <BAIBulkErrorModal<FailedAssignment>
-        open={!_.isEmpty(failedAssignments)}
+      <BAIBulkErrorModal<PartialBulkFailureRow<FailedAssignment>>
         alertDescription={t('rbac.UserAssignmentsPartialFailureDescription')}
         columns={failureColumns}
-        dataSource={failedAssignments}
-        onRequestClose={() => setFailedAssignments([])}
+        {...assignmentFailures.bulkErrorModalProps}
       />
     </BAIModal>
   );
