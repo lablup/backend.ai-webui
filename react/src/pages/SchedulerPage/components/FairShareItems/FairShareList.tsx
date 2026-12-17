@@ -7,6 +7,7 @@ import DomainFairShareStep from './DomainFairShareStep';
 import ProjectFairShareStep from './ProjectFairShareStep';
 import ResourceGroupFairShareStep from './ResourceGroupFairShareStep';
 import UserFairShareStep from './UserFairShareStep';
+import { InvalidFairShareUrlError, isUUID } from './invalidUrl';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
@@ -84,6 +85,16 @@ const FairShareList: React.FC = () => {
 
   const isStepTransitionPending = stepQueryParams !== deferredStepQueryParams;
 
+  // A step reads by UUID, so an address that names no UUID has nothing to read.
+  if (
+    _.some(
+      _.values(deferredStepQueryParams),
+      (value) => !!value && !isUUID(value),
+    )
+  ) {
+    throw new InvalidFairShareUrlError();
+  }
+
   const { resourceGroup, domain, project } =
     useLazyLoadQuery<FairShareListNamesQuery>(
       graphql`
@@ -115,6 +126,15 @@ const FairShareList: React.FC = () => {
         skipProject: !deferredStepQueryParams.project,
       },
     );
+
+  // `null` is a UUID that names no resource, or one the viewer may not read.
+  if (
+    (deferredStepQueryParams.resourceGroup && !resourceGroup) ||
+    (deferredStepQueryParams.domain && !domain) ||
+    (deferredStepQueryParams.project && !project)
+  ) {
+    throw new InvalidFairShareUrlError();
+  }
 
   const stepItems: Array<StepItem> = [
     {

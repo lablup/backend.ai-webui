@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c5edbf02001a1fe0b277b2bc9df4b91c>>
+ * @generated SignedSource<<1738eb5b8161429c53c44db3a248ddf3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -182,36 +182,32 @@ return {
         "storageKey": null
       },
       {
-        "kind": "RequiredField",
-        "field": {
-          "alias": "projectFairShares",
-          "args": (v6/*: any*/),
-          "concreteType": "ProjectFairSharePage",
-          "kind": "LinkedField",
-          "name": "scopedProjectFairShares",
-          "plural": false,
-          "selections": [
-            (v7/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectFairShare",
-              "kind": "LinkedField",
-              "name": "items",
-              "plural": true,
-              "selections": [
-                {
-                  "args": null,
-                  "kind": "FragmentSpread",
-                  "name": "ProjectFairShareTableFragment"
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        "action": "THROW"
+        "alias": "projectFairShares",
+        "args": (v6/*: any*/),
+        "concreteType": "ProjectFairSharePage",
+        "kind": "LinkedField",
+        "name": "scopedProjectFairShares",
+        "plural": false,
+        "selections": [
+          (v7/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ProjectFairShare",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "ProjectFairShareTableFragment"
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "type": "Query",
@@ -437,6 +433,6 @@ return {
 };
 })();
 
-(node as any).hash = "a1789621b51b36aa85498ac1fafdecf0";
+(node as any).hash = "f863c1f9b225825090dc321c8c008d98";
 
 export default node;

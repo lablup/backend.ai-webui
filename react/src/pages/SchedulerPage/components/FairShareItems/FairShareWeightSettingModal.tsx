@@ -49,6 +49,9 @@ interface WeightFormValues {
   weight?: number | null;
 }
 
+// A weight is more than 0, and the input minimum cannot leave 0 out.
+const MIN_WEIGHT = 0.01;
+
 /** `null` leaves the weight to the default weight of the scheduling profile. */
 const toDecimal = (weight: number | null | undefined) =>
   _.isNil(weight) ? null : String(weight);
@@ -479,7 +482,7 @@ const FairShareWeightSettingModal: React.FC<
               <BAINumberInput
                 width="100%"
                 aria-label={t('fairShare.Weight')}
-                min={0}
+                min={MIN_WEIGHT}
                 step={0.1}
               />
             </BAIBulkEditFormItem>
@@ -498,7 +501,7 @@ const FairShareWeightSettingModal: React.FC<
               <BAINumberInput
                 width="100%"
                 aria-label={t('fairShare.Weight')}
-                min={0}
+                min={MIN_WEIGHT}
                 step={0.1}
               />
             </Form.Item>

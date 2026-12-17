@@ -2,10 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  UsageBucketChartContentQuery,
-  UsageBucketChartContentQuery$variables,
-} from '../../../../__generated__/UsageBucketChartContentQuery.graphql';
+import { UsageBucketChartContentDomainBucketsQuery } from '../../../../__generated__/UsageBucketChartContentDomainBucketsQuery.graphql';
+import { UsageBucketChartContentProjectBucketsQuery } from '../../../../__generated__/UsageBucketChartContentProjectBucketsQuery.graphql';
+import { UsageBucketChartContentUserBucketsQuery } from '../../../../__generated__/UsageBucketChartContentUserBucketsQuery.graphql';
 import { UsageBucketChartContent_DomainFragment$key } from '../../../../__generated__/UsageBucketChartContent_DomainFragment.graphql';
 import { UsageBucketChartContent_ProjectFragment$key } from '../../../../__generated__/UsageBucketChartContent_ProjectFragment.graphql';
 import { UsageBucketChartContent_UserFragment$key } from '../../../../__generated__/UsageBucketChartContent_UserFragment.graphql';
@@ -20,13 +19,14 @@ import {
   BAIText,
   INITIAL_FETCH_KEY,
   convertToBinaryUnit,
+  useLazyOffsetPageQuery,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
-import { useDeferredValue, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 import {
   Area,
   AreaChart,
@@ -37,6 +37,25 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+
+// The largest `limit` the search of the server accepts.
+const USAGE_BUCKET_PAGE_SIZE = 100;
+
+type DomainBucketNode = NonNullable<
+  NonNullable<
+    UsageBucketChartContentDomainBucketsQuery['response']['domainBuckets']
+  >['items']
+>[number];
+type ProjectBucketNode = NonNullable<
+  NonNullable<
+    UsageBucketChartContentProjectBucketsQuery['response']['projectBuckets']
+  >['items']
+>[number];
+type UserBucketNode = NonNullable<
+  NonNullable<
+    UsageBucketChartContentUserBucketsQuery['response']['userBuckets']
+  >['items']
+>[number];
 
 interface UsageBucketChartContentProps {
   domainFairShareFrgmt?: UsageBucketChartContent_DomainFragment$key | null;
@@ -129,133 +148,234 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
   );
   const selectedUserIds: string[] = _.compact(_.map(userFairShares, 'userId'));
 
-  const days = Math.max(dateRange[1].diff(dateRange[0], 'day'), 1);
-
-  const queryVariables: UsageBucketChartContentQuery$variables = {
-    resourceGroupId: selectedResourceGroupId,
+  const periodVariables = {
     periodStart: { after: dateRange[0].format('YYYY-MM-DD') },
     periodEnd: { before: dateRange[1].format('YYYY-MM-DD') },
-    skipResourceGroup: entityType !== 'domain',
-    skipDomain: entityType === 'user',
-    skipProject: entityType === 'domain',
-    skipUser: entityType !== 'user',
-    domainIds: selectedDomainIds,
-    projectIds: selectedProjectIds,
-    userIds: selectedUserIds,
-    // A page holds the buckets of every selected entity, one per day.
-    domainLimit: days * Math.max(selectedDomainIds.length, 1),
-    projectLimit: days * Math.max(selectedProjectIds.length, 1),
-    userLimit: days * Math.max(selectedUserIds.length, 1),
   };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
+  const queryOptions = {
+    fetchKey,
+    fetchPolicy:
+      fetchKey === INITIAL_FETCH_KEY
+        ? ('store-and-network' as const)
+        : ('network-only' as const),
+  };
 
-  const { resourceGroup, domainBuckets, projectBuckets, userBuckets } =
-    useLazyLoadQuery<UsageBucketChartContentQuery>(
-      graphql`
-        query UsageBucketChartContentQuery(
-          $resourceGroupId: UUID!
-          $domainIds: [UUID!]!
-          $projectIds: [UUID!]!
-          $userIds: [UUID!]!
-          $periodStart: DateFilter
-          $periodEnd: DateFilter
-          $skipResourceGroup: Boolean!
-          $skipDomain: Boolean!
-          $skipProject: Boolean!
-          $skipUser: Boolean!
-          $domainLimit: Int
-          $projectLimit: Int
-          $userLimit: Int
-        ) {
-          resourceGroup(id: $resourceGroupId) @skip(if: $skipResourceGroup) {
-            name
-            resourceInfo {
-              capacity {
-                slotName
-                quantity
-              }
-            }
-          }
-          domainBuckets: scopedDomainUsageBuckets(
-            scope: { resourceGroupIds: [$resourceGroupId] }
-            filter: {
-              domainId: { in: $domainIds }
-              periodStart: $periodStart
-              periodEnd: $periodEnd
-            }
-            orderBy: [{ periodStart: ASC }]
-            limit: $domainLimit
-          ) @skip(if: $skipDomain) {
-            items {
-              domainId
-              periodStart
-              averageDailyUsage {
-                slotName
-                quantity
-              }
-              domain {
-                name
-              }
-            }
-          }
-          projectBuckets: scopedProjectUsageBuckets(
-            scope: { resourceGroupIds: [$resourceGroupId] }
-            filter: {
-              projectId: { in: $projectIds }
-              periodStart: $periodStart
-              periodEnd: $periodEnd
-            }
-            orderBy: [{ periodStart: ASC }]
-            limit: $projectLimit
-          ) @skip(if: $skipProject) {
-            items {
-              projectId
-              periodStart
-              averageDailyUsage {
-                slotName
-                quantity
-              }
-              project {
-                name
-              }
-            }
-          }
-          userBuckets: scopedUserUsageBuckets(
-            scope: { resourceGroupIds: [$resourceGroupId] }
-            filter: {
-              userId: { in: $userIds }
-              projectId: { in: $projectIds }
-              periodStart: $periodStart
-              periodEnd: $periodEnd
-            }
-            orderBy: [{ periodStart: ASC }]
-            limit: $userLimit
-          ) @skip(if: $skipUser) {
-            items {
-              userId
-              periodStart
-              averageDailyUsage {
-                slotName
-                quantity
-              }
-              user {
-                email
-              }
+  // A page holds at most `USAGE_BUCKET_PAGE_SIZE` buckets, so each query reads
+  // its pages one after another until every bucket is loaded.
+  const domainPages = useLazyOffsetPageQuery<
+    UsageBucketChartContentDomainBucketsQuery,
+    DomainBucketNode
+  >(
+    graphql`
+      query UsageBucketChartContentDomainBucketsQuery(
+        $resourceGroupId: UUID!
+        $domainIds: [UUID!]!
+        $periodStart: DateFilter
+        $periodEnd: DateFilter
+        $skipResourceGroup: Boolean!
+        $skipBuckets: Boolean!
+        $limit: Int!
+        $offset: Int!
+      ) {
+        resourceGroup(id: $resourceGroupId) @skip(if: $skipResourceGroup) {
+          name
+          resourceInfo {
+            capacity {
+              slotName
+              quantity
             }
           }
         }
-      `,
-      deferredQueryVariables,
-      {
-        fetchKey,
-        fetchPolicy:
-          fetchKey === INITIAL_FETCH_KEY ? 'store-and-network' : 'network-only',
-      },
-    );
+        domainBuckets: scopedDomainUsageBuckets(
+          scope: { resourceGroupIds: [$resourceGroupId] }
+          filter: {
+            domainId: { in: $domainIds }
+            periodStart: $periodStart
+            periodEnd: $periodEnd
+          }
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $skipBuckets) {
+          totalCount
+          items {
+            id
+            domainId
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+            domain {
+              name
+            }
+          }
+        }
+      }
+    `,
+    { limit: USAGE_BUCKET_PAGE_SIZE },
+    {
+      resourceGroupId: selectedResourceGroupId,
+      domainIds: selectedDomainIds,
+      ...periodVariables,
+      skipResourceGroup: entityType !== 'domain',
+      skipBuckets: entityType === 'user',
+    },
+    queryOptions,
+    {
+      getPage: (result) =>
+        result.domainBuckets
+          ? {
+              items: result.domainBuckets.items,
+              totalCount: result.domainBuckets.totalCount,
+            }
+          : undefined,
+    },
+  );
+  const projectPages = useLazyOffsetPageQuery<
+    UsageBucketChartContentProjectBucketsQuery,
+    ProjectBucketNode
+  >(
+    graphql`
+      query UsageBucketChartContentProjectBucketsQuery(
+        $resourceGroupId: UUID!
+        $projectIds: [UUID!]!
+        $periodStart: DateFilter
+        $periodEnd: DateFilter
+        $skipBuckets: Boolean!
+        $limit: Int!
+        $offset: Int!
+      ) {
+        projectBuckets: scopedProjectUsageBuckets(
+          scope: { resourceGroupIds: [$resourceGroupId] }
+          filter: {
+            projectId: { in: $projectIds }
+            periodStart: $periodStart
+            periodEnd: $periodEnd
+          }
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $skipBuckets) {
+          totalCount
+          items {
+            id
+            projectId
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+            project {
+              name
+            }
+          }
+        }
+      }
+    `,
+    { limit: USAGE_BUCKET_PAGE_SIZE },
+    {
+      resourceGroupId: selectedResourceGroupId,
+      projectIds: selectedProjectIds,
+      ...periodVariables,
+      skipBuckets: entityType === 'domain',
+    },
+    queryOptions,
+    {
+      getPage: (result) =>
+        result.projectBuckets
+          ? {
+              items: result.projectBuckets.items,
+              totalCount: result.projectBuckets.totalCount,
+            }
+          : undefined,
+    },
+  );
+  const userPages = useLazyOffsetPageQuery<
+    UsageBucketChartContentUserBucketsQuery,
+    UserBucketNode
+  >(
+    graphql`
+      query UsageBucketChartContentUserBucketsQuery(
+        $resourceGroupId: UUID!
+        $userIds: [UUID!]!
+        $projectIds: [UUID!]!
+        $periodStart: DateFilter
+        $periodEnd: DateFilter
+        $skipBuckets: Boolean!
+        $limit: Int!
+        $offset: Int!
+      ) {
+        userBuckets: scopedUserUsageBuckets(
+          scope: { resourceGroupIds: [$resourceGroupId] }
+          filter: {
+            userId: { in: $userIds }
+            projectId: { in: $projectIds }
+            periodStart: $periodStart
+            periodEnd: $periodEnd
+          }
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $skipBuckets) {
+          totalCount
+          items {
+            id
+            userId
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+            user {
+              email
+            }
+          }
+        }
+      }
+    `,
+    { limit: USAGE_BUCKET_PAGE_SIZE },
+    {
+      resourceGroupId: selectedResourceGroupId,
+      userIds: selectedUserIds,
+      projectIds: selectedProjectIds,
+      ...periodVariables,
+      skipBuckets: entityType !== 'user',
+    },
+    queryOptions,
+    {
+      getPage: (result) =>
+        result.userBuckets
+          ? {
+              items: result.userBuckets.items,
+              totalCount: result.userBuckets.totalCount,
+            }
+          : undefined,
+    },
+  );
+
+  const hasNextPage =
+    domainPages.hasNext || projectPages.hasNext || userPages.hasNext;
+  const isLoadingNextPage =
+    domainPages.isLoadingNext ||
+    projectPages.isLoadingNext ||
+    userPages.isLoadingNext;
+  const loadNextPages = useEffectEvent(() => {
+    domainPages.hasNext && domainPages.loadNext();
+    projectPages.hasNext && projectPages.loadNext();
+    userPages.hasNext && userPages.loadNext();
+  });
+  useEffect(() => {
+    if (hasNextPage && !isLoadingNextPage) {
+      loadNextPages();
+    }
+  }, [hasNextPage, isLoadingNextPage]);
+
+  const resourceGroup = domainPages.result.resourceGroup;
 
   // The buckets of the selected entities and of their parent scope.
   const domainItems: ReadonlyArray<BucketItem> = _.map(
-    domainBuckets?.items,
+    domainPages.paginationData,
     (item) => ({
       entityId: item.domainId,
       entityName: item.domain?.name ?? item.domainId,
@@ -264,7 +384,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
     }),
   );
   const projectItems: ReadonlyArray<BucketItem> = _.map(
-    projectBuckets?.items,
+    projectPages.paginationData,
     (item) => ({
       entityId: item.projectId,
       entityName: item.project?.name ?? item.projectId,
@@ -273,7 +393,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
     }),
   );
   const userItems: ReadonlyArray<BucketItem> = _.map(
-    userBuckets?.items,
+    userPages.paginationData,
     (item) => ({
       entityId: item.userId,
       entityName: item.user?.email ?? item.userId,

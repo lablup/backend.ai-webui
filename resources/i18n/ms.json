@@ -2095,6 +2095,7 @@
     "LookbackDaysDescription": "Julat sejarah penggunaan yang diambil kira dalam pengiraan Fair Share. Penggunaan sebelum tempoh ini dikecualikan daripada pengiraan. Adalah disyorkan untuk menetapkannya sebagai gandaan suku hayat.",
     "Name": "Nama",
     "PleaseInputFieldWithFieldName": "Sila masukkan {{field}}",
+    "ProfileSavedButWeightsFailed": "Nilai profil telah disimpan, tetapi berat slot tidak dapat disimpan: {{message}}",
     "Project": "Projek",
     "ProjectDescription": "Projek menentukan berat yang dikonfigurasikan dan penggunaan kumulatif sepanjang tempoh pengagregatan. <br />Berat projek digunakan untuk mengira pekali keutamaan bagi pengguna yang tergolong dalam projek tersebut. <br />Pengguna dalam projek berbeza tidak mempengaruhi pengiraan keutamaan antara satu sama lain.",
     "ProjectNotAllowedInResourceGroup": "Kumpulan sumber yang dipilih ({{ resourceGroup }}) tidak dibenarkan untuk projek ini.",
@@ -2116,6 +2117,7 @@
     "UsingDefault": "lalai",
     "Weight": "Berat",
     "WeightDescription": "Pengganda yang menentukan keutamaan penjadualan Fair Share. Bobot yang lebih tinggi memberi keutamaan lebih tinggi. Nilai lalai ialah '1.0'. Bobot '2.0' mempunyai dua kali keutamaan berbanding '1.0'.",
+    "WeightMustBePositive": "Berat mesti lebih besar daripada 0.",
     "step": {
       "Description": "Tetapan Fair Share dilakukan mengikut kumpulan sumber dan mengikut hierarki domain, projek, dan pengguna. Untuk membuat tetapan pada peringkat anak, klik setiap entri dalam jadual.",
       "PleaseSelectDomain": "Sila pilih domain.",

@@ -2095,6 +2095,7 @@
     "LookbackDaysDescription": "Intervallo della cronologia di utilizzo considerato nei calcoli di Fair Share. L'utilizzo precedente a questo intervallo viene escluso dai calcoli. Si consiglia di impostarlo come multiplo della mezza-vita.",
     "Name": "Nome",
     "PleaseInputFieldWithFieldName": "Inserisci {{field}}",
+    "ProfileSavedButWeightsFailed": "I valori del profilo sono stati salvati, ma non è stato possibile salvare i pesi degli slot: {{message}}",
     "Project": "Progetto",
     "ProjectDescription": "Il progetto definisce il peso configurato e l'utilizzo cumulativo durante il periodo di aggregazione. <br />Il peso del progetto viene utilizzato per calcolare il coefficiente di priorità per gli utenti appartenenti a quel progetto. <br /> Gli utenti di progetti diversi non influenzano i calcoli di priorità reciproci.",
     "ProjectNotAllowedInResourceGroup": "Il gruppo di risorse selezionato ({{ resourceGroup }}) non è consentito per questo progetto.",
@@ -2116,6 +2117,7 @@
     "UsingDefault": "predefinito",
     "Weight": "Peso",
     "WeightDescription": "Il moltiplicatore che determina la priorità dello scheduling Fair Share. Un peso maggiore comporta una priorità più alta. Il valore predefinito è '1.0'. Un peso di '2.0' ha il doppio della priorità di '1.0'.",
+    "WeightMustBePositive": "Il peso deve essere maggiore di 0.",
     "step": {
       "Description": "Le impostazioni Fair Share sono definite per gruppo di risorse in base alla gerarchia dominio → progetto → utente. Per accedere alle impostazioni secondarie, fai clic su ogni elemento della tabella.",
       "PleaseSelectDomain": "Seleziona un dominio.",

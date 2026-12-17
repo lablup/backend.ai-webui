@@ -80,9 +80,7 @@ const ProjectFairShareStep: React.FC<ProjectFairShareStepProps> = ({
             orderBy: $orderBy
             limit: $limit
             offset: $offset
-          )
-            # FIXME: @required(action: THROW) can detect invalid URL params, but cannot distinguish other errors that cause null.
-            @required(action: THROW) {
+          ) {
             totalCount
             items {
               ...ProjectFairShareTableFragment

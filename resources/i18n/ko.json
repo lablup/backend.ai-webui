@@ -2097,6 +2097,7 @@
     "ModifiedAt": "수정일",
     "Name": "이름",
     "PleaseInputFieldWithFieldName": "{{field}}을(를) 입력해주세요.",
+    "ProfileSavedButWeightsFailed": "프로필 값은 저장했지만 slot 가중치는 저장하지 못했습니다: {{message}}",
     "Project": "프로젝트",
     "ProjectDescription": "프로젝트 에서는 프로젝트에 설정된 가중치와 집계 기간동안의 누적 사용량을 확인할 수 있습니다. <br /> 프로젝트 가중치는 해당 프로젝트에 속한 사용자의 우선순위 계수 계산에 사용됩니다. 서로 다른 프로젝트에 속한 사용자들은 서로의 우선순위에 영향을 주지 않습니다.",
     "ProjectNotAllowedInResourceGroup": "선택한 자원 그룹({{ resourceGroup }})은 이 프로젝트에서 허용되지 않습니다.",
@@ -2118,6 +2119,7 @@
     "UsingDefault": "기본값",
     "Weight": "가중치",
     "WeightDescription": "Fair Share 스케줄링 우선순위를 결정하는 배율입니다. 가중치가 높을수록 높은 우선순위를 받습니다. 기본값은 '1.0'이며, 가중치 '2.0'은 '1.0'보다 2배 높은 우선순위를 가집니다.",
+    "WeightMustBePositive": "가중치는 0보다 커야 합니다.",
     "step": {
       "Description": "Fair Share 설정은 자원 그룹별로 도메인, 프로젝트, 사용자 계층 구조에 따라 이루어집니다. 하위 설정을 위해서는 테이블의 각 항목을 클릭하여 이동하세요.",
       "PleaseSelectDomain": "도메인을 선택해 주세요.",

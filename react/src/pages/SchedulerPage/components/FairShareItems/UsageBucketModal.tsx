@@ -8,6 +8,7 @@ import { UsageBucketModal_UserFragment$key } from '../../../../__generated__/Usa
 import UsageBucketChartContent from './UsageBucketChartContent';
 import type { ISODateString } from '@lablup/ui-common/Calendar';
 import type { DateRange } from '@lablup/ui-common/DateRangeInput';
+import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
   BAISkeleton,
@@ -22,7 +23,9 @@ import {
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
+import { TriangleAlertIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -252,15 +255,27 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
           ) : null}
         </BAIMetadataList>
 
-        <Suspense fallback={<BAISkeleton variant="paragraph" rows={8} />}>
-          <UsageBucketChartContent
-            domainFairShareFrgmt={domainFairShares}
-            projectFairShareFrgmt={projectFairShares}
-            userFairShareFrgmt={userFairShares}
-            dateRange={dateRange}
-            fetchKey={deferredFetchKey}
-          />
-        </Suspense>
+        {/* A failed usage read stays in the modal and keeps the fair share steps. */}
+        <ErrorBoundary
+          resetKeys={[deferredFetchKey, dateRange]}
+          fallbackRender={() => (
+            <EmptyState
+              icon={<TriangleAlertIcon size={40} />}
+              title={t('fairShare.UnknownErrorOccurred')}
+              description={t('fairShare.UnknownErrorDescription')}
+            />
+          )}
+        >
+          <Suspense fallback={<BAISkeleton variant="paragraph" rows={8} />}>
+            <UsageBucketChartContent
+              domainFairShareFrgmt={domainFairShares}
+              projectFairShareFrgmt={projectFairShares}
+              userFairShareFrgmt={userFairShares}
+              dateRange={dateRange}
+              fetchKey={deferredFetchKey}
+            />
+          </Suspense>
+        </ErrorBoundary>
       </BAIFlex>
     </BAIModal>
   );

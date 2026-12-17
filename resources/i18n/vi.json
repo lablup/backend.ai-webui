@@ -2097,6 +2097,7 @@
     "ModifiedAt": "Cập nhật lúc",
     "Name": "Tên",
     "PleaseInputFieldWithFieldName": "Vui lòng nhập {{field}}",
+    "ProfileSavedButWeightsFailed": "Đã lưu các giá trị của hồ sơ nhưng không lưu được trọng số của slot: {{message}}",
     "Project": "Dự án",
     "ProjectDescription": "Dự án xác định trọng số đã cấu hình và mức sử dụng lũy kế trong kỳ tổng hợp. <br />Trọng số dự án được dùng để tính hệ số ưu tiên cho người dùng thuộc dự án đó. <br />Người dùng ở các dự án khác nhau không ảnh hưởng tới nhau trong việc tính hệ số ưu tiên.",
     "ProjectNotAllowedInResourceGroup": "Nhóm tài nguyên được chọn ({{ resourceGroup }}) không được phép sử dụng cho dự án này.",
@@ -2118,6 +2119,7 @@
     "UsingDefault": "Mặc định",
     "Weight": "Trọng số",
     "WeightDescription": "Hệ số nhân cơ bản xác định mức ưu tiên lập lịch Fair Share. Giá trị lớn hơn sẽ dẫn đến mức ưu tiên cao hơn. Mặc định là '1.0'. Trọng số '2.0' có mức ưu tiên gấp hai lần '1.0'.",
+    "WeightMustBePositive": "Trọng số phải lớn hơn 0.",
     "step": {
       "Description": "Cài đặt Fair Share được thực hiện theo cấu trúc phân cấp (miền, dự án, người dùng) cho từng nhóm tài nguyên. Để truy cập các cài đặt cấp con, hãy nhấp vào mỗi mục trong bảng.",
       "PleaseSelectDomain": "Vui lòng chọn một miền.",

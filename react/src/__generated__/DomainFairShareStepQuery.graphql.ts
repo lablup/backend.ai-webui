@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<58e445519b1c3bc8212c8f33d036bf2e>>
+ * @generated SignedSource<<404112ca78c784bb96dd3e935ee33b40>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -154,36 +154,32 @@ return {
         "storageKey": null
       },
       {
-        "kind": "RequiredField",
-        "field": {
-          "alias": "domainFairShares",
-          "args": (v5/*: any*/),
-          "concreteType": "DomainFairSharePage",
-          "kind": "LinkedField",
-          "name": "scopedDomainFairShares",
-          "plural": false,
-          "selections": [
-            (v6/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "DomainFairShare",
-              "kind": "LinkedField",
-              "name": "items",
-              "plural": true,
-              "selections": [
-                {
-                  "args": null,
-                  "kind": "FragmentSpread",
-                  "name": "DomainFairShareTableFragment"
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        "action": "THROW"
+        "alias": "domainFairShares",
+        "args": (v5/*: any*/),
+        "concreteType": "DomainFairSharePage",
+        "kind": "LinkedField",
+        "name": "scopedDomainFairShares",
+        "plural": false,
+        "selections": [
+          (v6/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "DomainFairShare",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "DomainFairShareTableFragment"
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "type": "Query",
@@ -394,6 +390,6 @@ return {
 };
 })();
 
-(node as any).hash = "98987d3c86fde82c4d4dd1472c4f1c03";
+(node as any).hash = "ade0fb6099d7b8deb40ee1b45831e4dd";
 
 export default node;

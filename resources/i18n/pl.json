@@ -2096,6 +2096,7 @@
     "LookbackDaysDescription": "Zakres historii użycia uwzględniany w obliczeniach Fair Share. Użycie sprzed tego okresu jest wykluczone z obliczeń. Zaleca się ustawienie tego jako wielokrotności czasu połowicznego zaniku.",
     "Name": "Nazwa",
     "PleaseInputFieldWithFieldName": "Proszę wprowadzić {{field}}",
+    "ProfileSavedButWeightsFailed": "Wartości profilu zostały zapisane, ale nie udało się zapisać wag slotów: {{message}}",
     "Project": "Projekt",
     "ProjectDescription": "Projekt określa skonfigurowaną wagę oraz skumulowane użycie w okresie agregacji. <br />Waga projektu jest używana do obliczania współczynnika priorytetu dla użytkowników należących do tego projektu. <br />Użytkownicy z różnych projektów nie wpływają wzajemnie na swoje obliczenia priorytetu.",
     "ProjectNotAllowedInResourceGroup": "Wybrana grupa zasobów ({{ resourceGroup }}) nie jest dozwolona dla tego projektu.",
@@ -2117,6 +2118,7 @@
     "UsingDefault": "Domyślny",
     "Weight": "Waga",
     "WeightDescription": "Mnożnik określający priorytet w planowaniu Fair Share. Wyższa waga daje wyższy priorytet. Wartość domyślna to '1.0'. Waga '2.0' ma dwukrotnie wyższy priorytet niż '1.0'.",
+    "WeightMustBePositive": "Waga musi być większa niż 0.",
     "step": {
       "Description": "Ustawienia Fair Share są konfigurowane dla każdej grupy zasobów zgodnie z hierarchią domeny, projektu i użytkownika. Aby przejść do ustawień podrzędnych, kliknij poszczególne elementy w tabeli.",
       "PleaseSelectDomain": "Proszę wybrać domenę.",

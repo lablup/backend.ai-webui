@@ -39,6 +39,9 @@ interface FairShareSettingFormValues {
   resourceWeights: Record<string, number | null | undefined>;
 }
 
+// A weight is more than 0, and the input minimum cannot leave 0 out.
+const MIN_WEIGHT = 0.01;
+
 const ResourceGroupFairShareSettingModal: React.FC<
   ResourceGroupFairShareTableProps
 > = ({ resourceGroupNodeFrgmt, onRequestClose, ...modalProps }) => {
@@ -136,6 +139,19 @@ const ResourceGroupFairShareSettingModal: React.FC<
     resourceWeights: weightBySlot,
   };
 
+  // The profile values are already saved when the weights request fails.
+  const handleWeightsError = (reason: string) => {
+    message.error(
+      t('fairShare.ProfileSavedButWeightsFailed', { message: reason }),
+    );
+    logger.error(reason);
+  };
+  const positiveWeightRule = {
+    validator: (_rule: unknown, value: number | null | undefined) =>
+      _.isNil(value) || value > 0
+        ? Promise.resolve()
+        : Promise.reject(new Error(t('fairShare.WeightMustBePositive'))),
+  };
   const handleError = (error: Error) => {
     message.error(error.message);
     logger.error(error);
@@ -185,9 +201,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
                   },
                   onCompleted: (_weightsRes, weightsErrors) => {
                     if (weightsErrors && weightsErrors.length > 0) {
-                      _.forEach(weightsErrors, (error) =>
-                        message.error(error.message),
-                      );
+                      handleWeightsError(weightsErrors[0].message);
                       return;
                     }
                     message.success(
@@ -195,7 +209,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
                     );
                     onRequestClose?.(true);
                   },
-                  onError: handleError,
+                  onError: (error) => handleWeightsError(error.message),
                 });
               },
               onError: handleError,
@@ -328,12 +342,13 @@ const ResourceGroupFairShareSettingModal: React.FC<
                   field: t('fairShare.DefaultWeight'),
                 }),
               },
+              positiveWeightRule,
             ]}
           >
             <BAINumberInput
               width="100%"
               aria-label={t('fairShare.DefaultWeight')}
-              min={0}
+              min={MIN_WEIGHT}
               step={0.1}
             />
           </Form.Item>
@@ -371,12 +386,13 @@ const ResourceGroupFairShareSettingModal: React.FC<
                     style={{ minWidth: 0 }}
                     label={weightLabel}
                     name={['resourceWeights', slotName]}
+                    rules={[positiveWeightRule]}
                   >
                     <BAINumberInput
                       width="100%"
                       aria-label={weightLabel}
                       placeholder={`${profile?.fairShare?.defaultWeight ?? ''} (${t('fairShare.UsingDefault')})`}
-                      min={0}
+                      min={MIN_WEIGHT}
                       step={0.1}
                     />
                   </Form.Item>

@@ -2098,6 +2098,7 @@
     "ModifiedAt": "Diubah pada",
     "Name": "Nama",
     "PleaseInputFieldWithFieldName": "Silakan masukkan {{field}}",
+    "ProfileSavedButWeightsFailed": "Nilai profil telah disimpan, tetapi bobot slot gagal disimpan: {{message}}",
     "Project": "Proyek",
     "ProjectDescription": "Proyek menentukan bobot yang dikonfigurasi dan penggunaan kumulatif selama periode agregasi. <br />Bobot proyek digunakan untuk menghitung koefisien prioritas bagi pengguna yang termasuk dalam proyek tersebut. <br />Pengguna di proyek yang berbeda tidak saling memengaruhi dalam perhitungan prioritas.",
     "ProjectNotAllowedInResourceGroup": "Grup sumber daya terpilih ({{ resourceGroup }}) tidak diizinkan untuk proyek ini.",
@@ -2119,6 +2120,7 @@
     "UsingDefault": "bawaan",
     "Weight": "Bobot",
     "WeightDescription": "Pengali dasar yang menentukan prioritas penjadwalan Fair Share. Nilai lebih tinggi menghasilkan prioritas lebih tinggi. Nilai default adalah '1.0'. Bobot '2.0' memiliki dua kali prioritas dibanding '1.0'.",
+    "WeightMustBePositive": "Bobot harus lebih besar dari 0.",
     "step": {
       "Description": "Pengaturan Fair Share dilakukan per grup sumber daya sesuai hierarki domain, proyek, dan pengguna. Untuk pengaturan tingkat bawah, klik setiap entri pada tabel untuk membukanya.",
       "PleaseSelectDomain": "Silakan pilih domain.",

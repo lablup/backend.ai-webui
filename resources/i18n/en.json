@@ -2082,6 +2082,7 @@
     "LookbackDaysDescription": "The range of usage history reflected in Fair Share calculations. Usage prior to this period is excluded from calculations. It is recommended to set this as a multiple of half-life.",
     "Name": "Name",
     "PleaseInputFieldWithFieldName": "Please input {{field}}",
+    "ProfileSavedButWeightsFailed": "The profile values were saved, but the weights of the slots could not be saved: {{message}}",
     "Project": "Project",
     "ProjectDescription": "Project defines the configured weight and cumulative usage during the aggregation period. <br />The project weight is used to calculate the priority coefficient for users belonging to that project. <br /> Users in different projects do not affect each other's priority calculations.",
     "ProjectNotAllowedInResourceGroup": "The selected resource group({{ resourceGroup }}) is not allowed for this project.",
@@ -2103,6 +2104,7 @@
     "UsingDefault": "default",
     "Weight": "Weight",
     "WeightDescription": "The multiplier that determines Fair Share scheduling priority. Higher weight results in higher priority. Default value is '1.0'. A weight of '2.0' has twice the priority of '1.0'.",
+    "WeightMustBePositive": "Weight must be greater than 0.",
     "step": {
       "Description": "Fair Share settings are organized per resource group according to domain, project, and user hierarchy. To access sub-settings, click an item in the table.",
       "PleaseSelectDomain": "Please select a domain.",

@@ -2095,6 +2095,7 @@
     "LookbackDaysDescription": "Fair Share hesaplamalarında yansıtılan kullanım geçmişinin aralığı. Bu dönemin öncesindeki kullanım hesaplamalara dahil edilmez. Bunun yarı ömrün katı olarak ayarlanması önerilir.",
     "Name": "Ad",
     "PleaseInputFieldWithFieldName": "Lütfen {{field}} girin",
+    "ProfileSavedButWeightsFailed": "Profil değerleri kaydedildi ancak slot ağırlıkları kaydedilemedi: {{message}}",
     "Project": "Proje",
     "ProjectDescription": "Proje, toplama dönemi boyunca yapılandırılmış ağırlığı ve kümülatif kullanımı tanımlar. <br />Proje ağırlığı, o projeye ait kullanıcıların öncelik katsayısını hesaplamak için kullanılır. <br />Farklı projelerdeki kullanıcılar birbirlerinin öncelik hesaplamalarını etkilemez.",
     "ProjectNotAllowedInResourceGroup": "Seçilen kaynak grubu ({{ resourceGroup }}) bu proje için izinli değil.",
@@ -2116,6 +2117,7 @@
     "UsingDefault": "varsayılan",
     "Weight": "Ağırlık",
     "WeightDescription": "Fair Share zamanlama önceliğini belirleyen çarpan. Daha yüksek ağırlık daha yüksek öncelik sağlar. Varsayılan değer '1.0'dır. '2.0' ağırlığı, '1.0'ın iki katı önceliğe sahiptir.",
+    "WeightMustBePositive": "Ağırlık 0'dan büyük olmalıdır.",
     "step": {
       "Description": "Fair Share ayarları, kaynak grubu bazında domain, proje ve kullanıcı hiyerarşisine göre düzenlenir. Alt düzey ayarlara erişmek için tablodaki ilgili öğeye tıklayın.",
       "PleaseSelectDomain": "Lütfen bir domain seçin.",

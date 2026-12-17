@@ -2097,6 +2097,7 @@
     "ModifiedAt": "更新日時",
     "Name": "名前",
     "PleaseInputFieldWithFieldName": "{{field}}を入力してください",
+    "ProfileSavedButWeightsFailed": "プロファイルの値は保存しましたが、slotの重みを保存できませんでした: {{message}}",
     "Project": "プロジェクト",
     "ProjectDescription": "プロジェクトは、集計期間中の設定された重みと累積使用量を定義します。<br />プロジェクトの重みは、そのプロジェクトに属するユーザーの優先度係数を算出するために使用されます。<br />異なるプロジェクトのユーザーは互いの優先度計算に影響を与えません。",
     "ProjectNotAllowedInResourceGroup": "選択したリソースグループ({{ resourceGroup }})はこのプロジェクトでは許可されていません。",
@@ -2118,6 +2119,7 @@
     "UsingDefault": "デフォルト",
     "Weight": "重み",
     "WeightDescription": "Fair Shareスケジューリングの優先度を決定する基本倍率。値が大きいほど優先度が高くなります。デフォルトは '1.0'。重み '2.0' は '1.0' の2倍の優先度です。",
+    "WeightMustBePositive": "重みは0より大きくする必要があります。",
     "step": {
       "Description": "Fair Share設定はリソースグループごとに、ドメイン・プロジェクト・ユーザーの階層構造に従って行われます。下位設定に移動するには、テーブルの各項目をクリックしてください。",
       "PleaseSelectDomain": "ドメインを選択してください。",
