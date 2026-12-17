@@ -1,7 +1,4 @@
-/**
- @license
- Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
- */
+import { mockNodeId } from './relayMockResolvers';
 import { type ConcreteRequest, createOperationDescriptor } from 'relay-runtime';
 import { MockPayloadGenerator } from 'relay-test-utils';
 import { describe, expect, it } from 'vitest';
@@ -18,12 +15,15 @@ const scalarFields: Record<string, string> = {
   config: 'JSON',
 };
 
-const buildRequest = (withTypeInfo: boolean): ConcreteRequest => {
+const buildRequest = (
+  withTypeInfo: boolean,
+  concreteType: string | null,
+): ConcreteRequest => {
   const selections = [
     {
       alias: null,
       args: null,
-      concreteType: 'Domain',
+      concreteType,
       kind: 'LinkedField',
       name: 'domains',
       plural: true,
@@ -47,7 +47,7 @@ const buildRequest = (withTypeInfo: boolean): ConcreteRequest => {
       { enumValues: null, nullable: false, plural: false, type },
     ]),
   ]);
-  const name = withTypeInfo ? 'SetupTestsTypedQuery' : 'SetupTestsQuery';
+  const name = `RelayMockResolvers${withTypeInfo ? 'Typed' : ''}${concreteType ?? 'Abstract'}Query`;
   return {
     kind: 'Request',
     fragment: {
@@ -79,8 +79,12 @@ const buildRequest = (withTypeInfo: boolean): ConcreteRequest => {
 const generateDomains = (
   withTypeInfo: boolean,
   mockResolvers?: Parameters<typeof MockPayloadGenerator.generate>[1],
+  concreteType: string | null = 'Domain',
 ) => {
-  const operation = createOperationDescriptor(buildRequest(withTypeInfo), {});
+  const operation = createOperationDescriptor(
+    buildRequest(withTypeInfo, concreteType),
+    {},
+  );
   const payload = MockPayloadGenerator.generate(operation, mockResolvers);
   return (payload.data as { domains: Array<Record<string, unknown>> }).domains;
 };
@@ -93,14 +97,20 @@ describe('shared Relay mock resolvers', () => {
     const [domain] = generateDomains(true);
 
     expect(domain.entityId).toMatch(UUID_PATTERN);
-    expect(atob(domain.id as string)).toBe(`Domain:${domain.entityId}`);
+    expect(domain.id).toBe(mockNodeId('Domain', domain.entityId as string));
   });
 
   it('gives entityId a UUID for a query without @relay_test_operation', () => {
     const [domain] = generateDomains(false);
 
     expect(domain.entityId).toMatch(UUID_PATTERN);
-    expect(atob(domain.id as string)).toBe(`Domain:${domain.entityId}`);
+    expect(domain.id).toBe(mockNodeId('Domain', domain.entityId as string));
+  });
+
+  it("keeps relay-test-utils' default id for an object of unknown type", () => {
+    const [domain] = generateDomains(false, undefined, null);
+
+    expect(domain.id).toMatch(/^<mock-id-\d+>$/);
   });
 
   it('mocks the v2 scalars in their wire format', () => {
@@ -108,7 +118,7 @@ describe('shared Relay mock resolvers', () => {
 
     expect(domain.ownerId).toMatch(UUID_PATTERN);
     expect(domain.ownerId).not.toBe(domain.entityId);
-    expect(domain.createdAt).toBe('2026-01-31T00:00:00+00:00');
+    expect(domain.createdAt).toBe('2026-01-31T00:00:00Z');
     expect(domain.startDate).toBe('2026-01-31');
     expect(domain.amount).toBe('1.5');
     expect(domain.sizeBytes).toBe(1024);

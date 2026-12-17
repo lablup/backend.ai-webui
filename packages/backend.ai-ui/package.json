@@ -39,7 +39,10 @@
       "import": "./dist/theme.js",
       "types": "./dist/theme/index.d.ts"
     },
-    "./styles.css": "./dist/backend.ai-ui.css"
+    "./styles.css": "./dist/backend.ai-ui.css",
+    "./test-utils/relay-mock-resolvers": {
+      "@backend.ai/source": "./src/__test__/relayMockResolvers.ts"
+    }
   },
   "files": [
     "dist"

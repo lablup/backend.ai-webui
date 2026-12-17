@@ -19,9 +19,14 @@ const crossPackageRelativeImportBan = {
 // below can re-declare the rule (flat-config rule configs replace, not merge)
 // without duplicating these entries.
 const baseRestrictedImportPatterns = [
-  // `locale` and `theme` are published subpath exports, not deep reaches into internals.
+  // `locale`, `theme` and `test-utils` are subpath exports, not deep reaches into internals.
   {
-    group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
+    group: [
+      'backend.ai-ui/*',
+      '!backend.ai-ui/locale',
+      '!backend.ai-ui/theme',
+      '!backend.ai-ui/test-utils',
+    ],
   },
   {
     group: ['backend.ai-client/*'],
