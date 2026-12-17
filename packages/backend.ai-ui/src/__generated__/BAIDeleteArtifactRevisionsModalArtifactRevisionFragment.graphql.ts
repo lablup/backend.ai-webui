@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<637617bb0870c639c53c4cd30d73102d>>
+ * @generated SignedSource<<1f7f4410f26fd3892b5d651ec45637c0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,9 +9,11 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ArtifactRevisionDesiredState = "AVAILABLE" | "SCANNED" | "%future added value";
 export type ArtifactRevisionState = "AVAILABLE" | "CLEANING" | "FAILED" | "NEEDS_APPROVAL" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIDeleteArtifactRevisionsModalArtifactRevisionFragment$data = ReadonlyArray<{
+  readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
   readonly fieldId: string;
   readonly id: string;
   readonly sizeBytes: number | null | undefined;
@@ -66,12 +68,19 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "state",
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
+      "storageKey": null
     }
   ],
   "type": "ArtifactRevision",
   "abstractKey": null
 };
 
-(node as any).hash = "374cba41abd9cdf533d4eab84cbd6e45";
+(node as any).hash = "994b9e511e4e44b95e296f0d5c529158";
 
 export default node;

@@ -91,13 +91,20 @@ const BAIDeleteArtifactRevisionsModal = ({
           version
           sizeBytes
           state
+          desiredState
         }
       `,
       selectedArtifactRevisionFrgmt,
     );
 
   const filteredSelectedRevisions = selectedArtifactRevision.filter(
-    (revision) => isArtifactRevisionCleanable(revision.state),
+    (revision) => isArtifactRevisionCleanable(revision),
+  );
+  const versionOf = new Map(
+    selectedArtifactRevision.map((revision) => [
+      revision.fieldId,
+      revision.version,
+    ]),
   );
 
   const columns: BAIColumnsType<ArtifactRevision> = [
@@ -146,7 +153,9 @@ const BAIDeleteArtifactRevisionsModal = ({
               const { successes, failed } =
                 res.partialBulkCleanupArtifactRevision;
               failed.forEach((failure) => {
-                message.error(failure.message);
+                message.error(
+                  `${versionOf.get(failure.id) ?? failure.id}: ${failure.message}`,
+                );
               });
               if (successes.length > 0) {
                 message.success(

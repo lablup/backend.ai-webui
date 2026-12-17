@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<433bc44cc6c5b0d8c53ade4cc8de43d0>>
+ * @generated SignedSource<<e84d31d8490e84a5d92eacdc0eceef72>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -251,6 +251,13 @@ return {
                 "kind": "ScalarField",
                 "name": "state",
                 "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredState",
+                "storageKey": null
               }
             ],
             "storageKey": null
@@ -261,12 +268,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b69c6c7a1161db90738245b6d62c21c9",
+    "cacheID": "ceb9e24081bbf7a4c09c94889fe197c4",
     "id": null,
     "metadata": {},
     "name": "BAIImportArtifactModalStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIImportArtifactModalStoriesQuery {\n  adminArtifacts(offset: 0, limit: 1) {\n    items {\n      ...BAIImportArtifactModalArtifactFragment\n      id\n    }\n  }\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIImportArtifactModalArtifactRevisionFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactDescriptionsFragment on Artifact {\n  name\n  description\n  sourceRegistryType\n  registry {\n    type\n    url\n    id\n  }\n  ...BAIArtifactTypeTokenFragment\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n\nfragment BAIImportArtifactModalArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  sizeBytes\n  state\n}\n"
+    "text": "query BAIImportArtifactModalStoriesQuery {\n  adminArtifacts(offset: 0, limit: 1) {\n    items {\n      ...BAIImportArtifactModalArtifactFragment\n      id\n    }\n  }\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIImportArtifactModalArtifactRevisionFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactDescriptionsFragment on Artifact {\n  name\n  description\n  sourceRegistryType\n  registry {\n    type\n    url\n    id\n  }\n  ...BAIArtifactTypeTokenFragment\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n\nfragment BAIImportArtifactModalArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  sizeBytes\n  state\n  desiredState\n}\n"
   }
 };
 })();

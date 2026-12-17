@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b28b813f2d8bf48d7ce444e8589d335c>>
+ * @generated SignedSource<<711a080f134e3e1a3d8c18ad5ac1d00a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -279,12 +279,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "dcf6ca2255a5410f48bd67d2213cac28",
+    "cacheID": "bd58156a0a95a52e0b81e7b2f37a3f90",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactRevisionTableStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactRevisionTableStoriesQuery {\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    revisions(limit: 100, offset: 0) {\n      items {\n        ...BAIArtifactRevisionTableArtifactRevisionFragment\n        id\n      }\n    }\n    latestVersion: revisions(limit: 1, orderBy: [{version: DESC}, {updatedAt: DESC}]) {\n      items {\n        ...BAIArtifactRevisionTableLatestRevisionFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n}\n\nfragment BAIArtifactRevisionTableArtifactRevisionFragment on ArtifactRevision {\n  id\n  version\n  sizeBytes\n  state\n  updatedAt\n  ...BAIArtifactStatusBadgeFragment\n  ...BAIArtifactRevisionDownloadButtonFragment\n  ...BAIArtifactRevisionDeleteButtonFragment\n}\n\nfragment BAIArtifactRevisionTableLatestRevisionFragment on ArtifactRevision {\n  id\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
+    "text": "query BAIArtifactRevisionTableStoriesQuery {\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    revisions(limit: 100, offset: 0) {\n      items {\n        ...BAIArtifactRevisionTableArtifactRevisionFragment\n        id\n      }\n    }\n    latestVersion: revisions(limit: 1, orderBy: [{version: DESC}, {updatedAt: DESC}]) {\n      items {\n        ...BAIArtifactRevisionTableLatestRevisionFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n\nfragment BAIArtifactRevisionTableArtifactRevisionFragment on ArtifactRevision {\n  id\n  version\n  sizeBytes\n  state\n  updatedAt\n  ...BAIArtifactStatusBadgeFragment\n  ...BAIArtifactRevisionDownloadButtonFragment\n  ...BAIArtifactRevisionDeleteButtonFragment\n}\n\nfragment BAIArtifactRevisionTableLatestRevisionFragment on ArtifactRevision {\n  id\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();

@@ -48,7 +48,7 @@ export interface ImportArtifactRevisionToFolderModalProps extends Omit<
   onOk?: (
     e: React.MouseEvent<HTMLElement>,
     tasks: {
-      /** `fieldId` of the revision. */
+      /** Relay `id` of the revision. */
       revisionId: string;
       version: string;
       artifact: {
@@ -89,6 +89,7 @@ const ImportArtifactRevisionToFolderModal = ({
       @relay(plural: true) {
         id @required(action: THROW)
         fieldId
+        version
       }
     `,
     selectedArtifactRevisionFrgmt,
@@ -195,7 +196,15 @@ const ImportArtifactRevisionToFolderModal = ({
                   }
                   const { successes, failed } =
                     res.partialBulkImportArtifactRevision;
-                  failed.forEach((failure) => message.error(failure.message));
+                  failed.forEach((failure) =>
+                    message.error(
+                      `${
+                        selectedArtifactRevisions.find(
+                          (revision) => revision.fieldId === failure.id,
+                        )?.version ?? failure.id
+                      }: ${failure.message}`,
+                    ),
+                  );
                   if (successes.length === 0) {
                     if (failed.length === 0) {
                       message.error(
@@ -210,7 +219,7 @@ const ImportArtifactRevisionToFolderModal = ({
                     ),
                   );
                   const tasks = successes.map((revision) => ({
-                    revisionId: revision.fieldId,
+                    revisionId: revision.id,
                     version: revision.version,
                     artifact: {
                       id: revision.artifact?.entityId ?? '',

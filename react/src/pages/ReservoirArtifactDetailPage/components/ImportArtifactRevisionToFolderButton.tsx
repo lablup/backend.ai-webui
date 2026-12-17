@@ -29,13 +29,14 @@ const ImportArtifactRevisionToFolderButton: React.FC<
         fragment ImportArtifactRevisionToFolderButtonFragment on ArtifactRevision
         @relay(plural: true) {
           state
+          desiredState
         }
       `,
       revisionsFrgmt,
     );
 
   const isDownloadable = _.some(revisions, (revision) =>
-    isArtifactRevisionImportable(revision.state),
+    isArtifactRevisionImportable(revision),
   );
 
   const isDisabled =

@@ -344,8 +344,7 @@ const ReservoirArtifactDetailPage = () => {
               setSelectedRevisions([latestArtifact]);
             }}
             isDisabled={
-              !latestArtifact ||
-              !isArtifactRevisionImportable(latestArtifact.state)
+              !latestArtifact || !isArtifactRevisionImportable(latestArtifact)
             }
             label={
               latestArtifact

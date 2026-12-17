@@ -25,13 +25,14 @@ const BAIArtifactRevisionDeleteButton = ({
       fragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision
       @relay(plural: true) {
         state
+        desiredState
       }
     `,
     revisionsFrgmt,
   );
 
   const isDeletable = revisions.some((revision) =>
-    isArtifactRevisionCleanable(revision.state),
+    isArtifactRevisionCleanable(revision),
   );
 
   const isDisabled =

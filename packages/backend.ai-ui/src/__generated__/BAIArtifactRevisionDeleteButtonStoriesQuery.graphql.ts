@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<86942e1d37e9e7a9e46a857cec6d6836>>
+ * @generated SignedSource<<e1b12917acfa6e9381e407788f821114>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -107,6 +107,13 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "desiredState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "id",
                 "storageKey": null
               }
@@ -119,12 +126,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "32ebd4932c6702a5bbf1e809b792e939",
+    "cacheID": "43090164ddf4edf74a659f10a003678d",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactRevisionDeleteButtonStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactRevisionDeleteButtonStoriesQuery {\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIArtifactRevisionDeleteButtonFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n}\n"
+    "text": "query BAIArtifactRevisionDeleteButtonStoriesQuery {\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIArtifactRevisionDeleteButtonFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n"
   }
 };
 })();

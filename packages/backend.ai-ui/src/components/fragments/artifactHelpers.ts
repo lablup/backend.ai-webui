@@ -28,30 +28,29 @@ const CLEANABLE_STATES: ReadonlyArray<string> = [
   'REJECTED',
 ];
 
-/** Whether `cleanupArtifactRevision` accepts a revision in `state`. */
-export const isArtifactRevisionCleanable = (state: string): boolean =>
-  CLEANABLE_STATES.includes(state);
+type RevisionStateInput = {
+  state: string;
+  desiredState?: string | null;
+};
 
-/** Whether an import can start from a revision in `state`. */
-export const isArtifactRevisionImportable = (state: string): boolean =>
-  state === 'SCANNED';
+/** Whether `cleanupArtifactRevision` accepts the revision: a cleanable state with no request pending. */
+export const isArtifactRevisionCleanable = ({
+  state,
+  desiredState,
+}: RevisionStateInput): boolean =>
+  CLEANABLE_STATES.includes(state) && _.isNil(desiredState);
+
+/** Whether an import can start from the revision: `SCANNED` with no request pending. */
+export const isArtifactRevisionImportable = ({
+  state,
+  desiredState,
+}: RevisionStateInput): boolean => state === 'SCANNED' && _.isNil(desiredState);
 
 const WORKING_STATES: ReadonlyArray<string> = [
   'PULLING',
   'VERIFYING',
   'CLEANING',
 ];
-
-const SETTLED_STATES: ReadonlyArray<string> = [
-  'NEEDS_APPROVAL',
-  'FAILED',
-  'REJECTED',
-];
-
-type RevisionStateInput = {
-  state: string;
-  desiredState?: string | null;
-};
 
 /**
  * Whether the worker still has something to do with the revision: it is
@@ -62,11 +61,7 @@ export const isArtifactRevisionInTransition = ({
   desiredState,
 }: RevisionStateInput): boolean => {
   if (WORKING_STATES.includes(state)) return true;
-  return (
-    !_.isNil(desiredState) &&
-    desiredState !== state &&
-    !SETTLED_STATES.includes(state)
-  );
+  return !_.isNil(desiredState) && desiredState !== state;
 };
 
 type RevisionProgressInput = {

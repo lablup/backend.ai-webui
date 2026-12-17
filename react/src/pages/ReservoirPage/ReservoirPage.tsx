@@ -540,7 +540,9 @@ const ReservoirPage: React.FC = () => {
         }}
       />
       {/* TODO(needs-backend): HuggingFace registry setting modal is hidden
-         until storage-proxy applies DB config via Redis stateful state sharing. */}
+         until storage-proxy applies DB config via Redis stateful state sharing.
+         When it is shown again, spread `...BAIHuggingFaceRegistrySettingModalFragment`
+         on the registry items of `huggingfaceRegistries` in the page query. */}
       {/* <BAIHuggingFaceRegistrySettingModal
         open={openHuggingFaceSettingModal}
         huggingFaceRegistryFrgmt={

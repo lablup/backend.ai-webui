@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b3118c0af3827e23fa3943eb17bb825f>>
+ * @generated SignedSource<<62d2fba036cd3dcadd32ff7c2f448d33>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -79,6 +79,12 @@ v5 = {
   "nullable": false,
   "plural": false,
   "type": "ID"
+},
+v6 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "String"
 };
 return {
   "fragment": {
@@ -230,6 +236,13 @@ return {
                     "kind": "ScalarField",
                     "name": "fieldId",
                     "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "version",
+                    "storageKey": null
                   }
                 ],
                 "storageKey": null
@@ -244,7 +257,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "78db9498d3349b5d3ac7b169b5b5fd35",
+    "cacheID": "fbdf1847d4e5e918e2030686ed9126dc",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -262,12 +275,7 @@ return {
         },
         "adminProjects.items.entityId": (v4/*: any*/),
         "adminProjects.items.id": (v5/*: any*/),
-        "adminProjects.items.name": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "String"
-        },
+        "adminProjects.items.name": (v6/*: any*/),
         "artifact": {
           "enumValues": null,
           "nullable": true,
@@ -288,12 +296,13 @@ return {
           "type": "ArtifactRevision"
         },
         "artifact.revisions.items.fieldId": (v4/*: any*/),
-        "artifact.revisions.items.id": (v5/*: any*/)
+        "artifact.revisions.items.id": (v5/*: any*/),
+        "artifact.revisions.items.version": (v6/*: any*/)
       }
     },
     "name": "ImportArtifactRevisionToFolderModalTestQuery",
     "operationKind": "query",
-    "text": "query ImportArtifactRevisionToFolderModalTestQuery {\n  adminProjects(filter: {type: {equals: MODEL_STORE}}, limit: 100) {\n    items {\n      ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment\n      id\n    }\n  }\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    revisions(limit: 1) {\n      items {\n        ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment ImportArtifactRevisionToFolderModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n}\n\nfragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Project {\n  entityId\n  name\n}\n"
+    "text": "query ImportArtifactRevisionToFolderModalTestQuery {\n  adminProjects(filter: {type: {equals: MODEL_STORE}}, limit: 100) {\n    items {\n      ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment\n      id\n    }\n  }\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    revisions(limit: 1) {\n      items {\n        ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment ImportArtifactRevisionToFolderModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n}\n\nfragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Project {\n  entityId\n  name\n}\n"
   }
 };
 })();

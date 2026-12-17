@@ -41,7 +41,7 @@ export interface BAIImportArtifactModalProps extends Omit<
   onOk: (
     e: React.MouseEvent<HTMLElement>,
     tasks: {
-      /** `fieldId` of the revision whose import was requested. */
+      /** Relay `id` of the revision whose import was requested. */
       revisionId: string;
       version: string;
       artifact: {
@@ -85,6 +85,7 @@ const BAIImportArtifactModal = ({
           version
           sizeBytes
           state
+          desiredState
         }
       `,
       selectedArtifactRevisionFrgmt,
@@ -111,7 +112,13 @@ const BAIImportArtifactModal = ({
     `);
 
   const filteredSelectedRevisions = selectedArtifactRevision.filter(
-    (revision) => isArtifactRevisionImportable(revision.state),
+    (revision) => isArtifactRevisionImportable(revision),
+  );
+  const versionOf = new Map(
+    selectedArtifactRevision.map((revision) => [
+      revision.fieldId,
+      revision.version,
+    ]),
   );
 
   const columns: BAIColumnsType<ArtifactRevision> = [
@@ -162,7 +169,9 @@ const BAIImportArtifactModal = ({
               const { successes, failed } =
                 res.partialBulkImportArtifactRevision;
               failed.forEach((failure) => {
-                message.error(failure.message);
+                message.error(
+                  `${versionOf.get(failure.id) ?? failure.id}: ${failure.message}`,
+                );
               });
               if (successes.length === 0) {
                 if (failed.length === 0) {
@@ -180,7 +189,7 @@ const BAIImportArtifactModal = ({
               onOk(
                 e,
                 successes.map((revision) => ({
-                  revisionId: revision.fieldId,
+                  revisionId: revision.id,
                   version: revision.version,
                   artifact: {
                     id: selectedArtifact?.entityId ?? '',

@@ -9,21 +9,34 @@ import {
 
 describe('artifact revision state helpers', () => {
   it.each([
-    ['NEEDS_APPROVAL', true],
-    ['AVAILABLE', true],
-    ['FAILED', true],
-    ['REJECTED', true],
-    ['SCANNED', false],
-    ['PULLING', false],
-    ['VERIFYING', false],
-    ['CLEANING', false],
-  ])('cleanable(%s) is %s', (state, expected) => {
-    expect(isArtifactRevisionCleanable(state)).toBe(expected);
+    ['NEEDS_APPROVAL', null, true],
+    ['AVAILABLE', null, true],
+    ['FAILED', undefined, true],
+    ['REJECTED', null, true],
+    ['AVAILABLE', 'SCANNED', false],
+    ['FAILED', 'AVAILABLE', false],
+    ['SCANNED', null, false],
+    ['PULLING', null, false],
+    ['VERIFYING', null, false],
+    ['CLEANING', null, false],
+  ])('cleanable(%s, %s) is %s', (state, desiredState, expected) => {
+    expect(isArtifactRevisionCleanable({ state, desiredState })).toBe(expected);
   });
 
-  it('allows an import only from SCANNED', () => {
-    expect(isArtifactRevisionImportable('SCANNED')).toBe(true);
-    expect(isArtifactRevisionImportable('AVAILABLE')).toBe(false);
+  it('allows an import only from SCANNED with no request pending', () => {
+    expect(
+      isArtifactRevisionImportable({ state: 'SCANNED', desiredState: null }),
+    ).toBe(true);
+    expect(isArtifactRevisionImportable({ state: 'SCANNED' })).toBe(true);
+    expect(
+      isArtifactRevisionImportable({
+        state: 'SCANNED',
+        desiredState: 'AVAILABLE',
+      }),
+    ).toBe(false);
+    expect(
+      isArtifactRevisionImportable({ state: 'AVAILABLE', desiredState: null }),
+    ).toBe(false);
   });
 
   it.each([
@@ -34,9 +47,9 @@ describe('artifact revision state helpers', () => {
     [{ state: 'AVAILABLE', desiredState: 'SCANNED' }, true],
     [{ state: 'AVAILABLE', desiredState: 'AVAILABLE' }, false],
     [{ state: 'AVAILABLE', desiredState: null }, false],
-    [{ state: 'NEEDS_APPROVAL', desiredState: 'AVAILABLE' }, false],
-    [{ state: 'FAILED', desiredState: 'AVAILABLE' }, false],
-    [{ state: 'REJECTED', desiredState: 'SCANNED' }, false],
+    [{ state: 'NEEDS_APPROVAL', desiredState: 'AVAILABLE' }, true],
+    [{ state: 'FAILED', desiredState: 'SCANNED' }, true],
+    [{ state: 'REJECTED', desiredState: 'SCANNED' }, true],
   ])('in transition %j is %s', (revision, expected) => {
     expect(isArtifactRevisionInTransition(revision)).toBe(expected);
   });

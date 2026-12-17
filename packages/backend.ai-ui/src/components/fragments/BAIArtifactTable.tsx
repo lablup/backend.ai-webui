@@ -243,7 +243,7 @@ const BAIArtifactTable = ({
           <BAIFlex gap={'xs'} wrap="wrap" align="center">
             <BAIText monospace>{latestVersion.version}</BAIText>
             <BAIArtifactStatusBadge artifactRevisionFrgmt={latestVersion} />
-            {isArtifactRevisionImportable(latestVersion.state) ? (
+            {isArtifactRevisionImportable(latestVersion) ? (
               <BAIArtifactRevisionDownloadButton
                 title={t('comp:BAIArtifactTable.PullLatestVersion')}
                 revisionsFrgmt={[latestVersion]}

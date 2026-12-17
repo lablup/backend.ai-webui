@@ -24,13 +24,14 @@ const BAIArtifactRevisionDownloadButton = ({
       fragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision
       @relay(plural: true) {
         state
+        desiredState
       }
     `,
     revisionsFrgmt,
   );
 
   const isDownloadable = revisions.some((revision) =>
-    isArtifactRevisionImportable(revision.state),
+    isArtifactRevisionImportable(revision),
   );
 
   const isDisabled =

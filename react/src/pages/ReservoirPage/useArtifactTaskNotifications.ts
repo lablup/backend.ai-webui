@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useRelayEnvironment } from 'react-relay';
 
 export interface ArtifactRevisionTask {
-  /** `fieldId` of the revision. */
+  /** Relay `id` of the revision. */
   revisionId: string;
   version: string;
   artifact: {

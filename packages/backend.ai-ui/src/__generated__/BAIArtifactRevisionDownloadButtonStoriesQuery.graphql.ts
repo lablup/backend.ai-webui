@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ddffa57676114a7ac8f10340db5559c1>>
+ * @generated SignedSource<<d4b824ba3b37e62e7005a2ebaaaff4a3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -107,6 +107,13 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "desiredState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "id",
                 "storageKey": null
               }
@@ -119,12 +126,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c94c32c1a99d6c74e4f81ee5cc060041",
+    "cacheID": "0320c45f11b09b41b62fdad1fc22e709",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactRevisionDownloadButtonStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactRevisionDownloadButtonStoriesQuery {\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIArtifactRevisionDownloadButtonFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n}\n"
+    "text": "query BAIArtifactRevisionDownloadButtonStoriesQuery {\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIArtifactRevisionDownloadButtonFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n"
   }
 };
 })();
