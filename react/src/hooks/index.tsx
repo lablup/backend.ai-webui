@@ -178,13 +178,17 @@ export const useLoadOnNavigation = (load: (search: string) => void) => {
   const handleLoad = useEffectEvent(load);
   const { key, search } = useWebUILocation();
   const navigationType = useNavigationType();
-  const handledKeyRef = useRef<string>(undefined);
+  const handledKeyRef = useRef(key);
+
+  const loadOnMount = useEffectEvent(() => load(search));
+  useEffect(() => {
+    loadOnMount();
+  }, []);
 
   useEffect(() => {
     if (key === handledKeyRef.current) return;
-    const isMount = handledKeyRef.current === undefined;
     handledKeyRef.current = key;
-    if (isMount || navigationType !== 'REPLACE') handleLoad(search);
+    if (navigationType !== 'REPLACE') handleLoad(search);
   }, [key, navigationType, search]);
 };
 

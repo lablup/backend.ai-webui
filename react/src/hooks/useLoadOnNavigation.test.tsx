@@ -68,4 +68,14 @@ describe('useLoadOnNavigation', () => {
       expect(load).not.toHaveBeenCalled();
     },
   );
+
+  it('loads again when StrictMode remounts the effects, which dispose the first query', () => {
+    const load = vi.fn();
+    renderHook(() => useLoadOnNavigation(load), {
+      wrapper,
+      reactStrictMode: true,
+    });
+
+    expect(load.mock.calls).toEqual([['?tab=storages'], ['?tab=storages']]);
+  });
 });
