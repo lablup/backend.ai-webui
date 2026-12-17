@@ -109,6 +109,78 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
 - **Suspense**: a component never wraps its own output in `<Suspense>`, nor through another
   component in its file; whoever renders it places the boundary (ADR 0051,
   `.claude/rules/suspense-boundary-at-caller.md`).
+- **A modal opened by a button gets its query preloaded**
+  ([ADR 0053](../../docs/adr/0053-preloaded-queries-for-click-opened-modals.md)).
+  It does not call `useLazyLoadQuery`: it takes a `queryRef` (`PreloadedQuery<…>`) and reads
+  it with `usePreloadedQuery`, and its file exports the query only when the opener is in
+  another file. The opener owns
+  `useQueryLoader`, and calls `loadQuery` and opens the modal in the button's action: a
+  `BAIButton` `action`, Astryx `clickAction`, or a `BAINameActionCell` action's `action`,
+  never `onClick`:
+
+  ```tsx
+  const [queryRef, loadQuery, disposeQuery] =
+    useQueryLoader<FooModalQuery>(FooQuery);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <BAIButton
+        action={async () => {
+          loadQuery(variables, { fetchPolicy: "network-only" });
+          setOpen(true);
+        }}
+      />
+      {queryRef != null && (
+        <FooModal
+          open={open}
+          queryRef={queryRef}
+          onReload={loadQuery}
+          onCancel={() => {
+            setOpen(false);
+            disposeQuery();
+          }}
+        />
+      )}
+    </>
+  );
+  ```
+
+  - Await nothing before the two calls, and use no `fetchQuery` and no standalone
+    `startTransition`. The action already runs in a transition, so the modal suspends, the
+    page stays as it is, and the button shows loading until the modal can render.
+  - Open with `network-only`, and set the open state (`setOpen(true)`), never toggle it: a
+    second click while loading would undo the first.
+  - Put no `<Suspense>` inside the `queryRef != null &&` condition: it would show its
+    fallback at once and end the button's loading state early. A
+    `<Suspense fallback={null}>` that stays mounted around the condition is allowed, and
+    needed when a child of the modal can suspend after the modal is open.
+  - Do not catch a failed request. The modal's render throws it to the nearest error
+    boundary above the modal; put no error boundary with a `null` fallback inside the modal.
+    A field error on HTTP 200 does not throw: the root field is `null`, and the modal shows
+    a state of its own for it (ADR 0049). A modal that edits one record never renders a
+    `null` record as "create".
+  - A modal that reloads takes `onReload` (the opener's `loadQuery`) and calls it from an
+    event handler with `{ ...queryRef.variables, …changes }` and a fetch policy:
+    `{ fetchPolicy: 'network-only' }` for a refresh and after a mutation. It reads
+    `usePreloadedQuery(Query, useDeferredValue(queryRef))` and shows
+    `deferredQueryRef !== queryRef` as its loading state. A failed reload throws to the same
+    boundary and unmounts everything under it, the open modal included: keep one-time or
+    unsaved content above that boundary, or start no reload while it is on screen.
+  - The close handler calls `disposeQuery()` (also when other state mounts the modal), so
+    the `queryRef != null` condition unmounts the modal and each open starts with no form,
+    filter, sort or page state from the last one. Do not wrap it in `BAIUnmountAfterClose`.
+    `afterClose` does not fire for it: do that work in the close handler.
+  - An action folded into the More menu of `BAINameActionCell` runs the same code with no
+    loading state and no guard against a second click.
+  - Out of scope, each keeping its own loading: a drawer, a modal opened by a row click, a
+    title click, a link, a search param or an event, a query whose variables are decided
+    inside the modal, and a query owned by a shared component or hook (a form select such
+    as `ProjectSelect`). An out-of-scope opener of a converted modal owns its own
+    `useQueryLoader`, calls `loadQuery` in its handler and keeps its own Suspense boundary.
+  - #11905 converts the first modals to this shape; `RouteSchedulingHistoryModal.tsx` shows
+    the `queryRef` and `onReload` contract.
+
 - **Prop naming**: `queryRef` for a `Query` type ref; `{typeName}Frgmt` for everything else
   (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`).
 - Colocate fragments with the component that reads them; request only the fields you need;
@@ -205,7 +277,8 @@ interfaces, enum members.
 - `useFetchKey` drives manual refetch / cache invalidation; wire it into the query that must
   re-run after a mutation.
 - `BAIUnmountAfterClose` must wrap modal/drawer content that holds a form — otherwise form
-  state goes stale across open/close.
+  state goes stale across open/close. A preloaded modal (ADR 0053) resets by disposing its
+  query on close instead.
 - Irreversible destructive actions require typed confirmation, not a popconfirm — see
   `.claude/rules/destructive-confirmation.md`.
 
@@ -275,7 +348,8 @@ templates — copy the nearest one and adapt.
 - [ ] Data hooks return raw data and take explicit options; version gates follow
       ADR 0010 / ADR 0011.
 - [ ] `BAIButton action` for async work; `useFetchKey` where refetch is needed;
-      `BAIUnmountAfterClose` around form-bearing modals/drawers.
+      `BAIUnmountAfterClose` around form-bearing modals/drawers (a preloaded modal disposes
+      its query on close instead).
 - [ ] Forms (ADR 0040): `<Form ref={formRef}>` by default. Every new `Form.useForm()` is one
       of the rule 2 cases in `.claude/rules/form-store-ownership.md` (render-time read outside the `<Form>`, or input that
       must survive a brief unmount).
