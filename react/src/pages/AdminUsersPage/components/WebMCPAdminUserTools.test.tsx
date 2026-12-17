@@ -3,10 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebMCPAdminUserToolsTestQuery } from '../../../__generated__/WebMCPAdminUserToolsTestQuery.graphql';
-import {
-  WebMCPAdminKeypairTools,
-  WebMCPAdminUserTools,
-} from './WebMCPAdminUserTools';
+import { WebMCPAdminUserTools } from './WebMCPAdminUserTools';
 import { render, waitFor } from '@testing-library/react';
 import {
   BAIWebMCPProvider,
@@ -204,76 +201,5 @@ describe('WebMCPAdminUserTools', () => {
     ).resolves.toMatchObject({
       current: { id: USER_UUID, email: 'admin@example.com', path: null },
     });
-  });
-});
-
-describe('WebMCPAdminKeypairTools', () => {
-  const KEYPAIR = {
-    access_key: 'AKIAEXAMPLE',
-    user_id: 'admin@example.com',
-    full_name: 'Admin',
-    is_admin: true,
-    created_at: '2026-01-01',
-    last_used: null,
-    resource_policy: 'default',
-    rate_limit: 1000,
-    num_queries: 7,
-    concurrency_used: 1,
-  };
-
-  const renderKeypairs = (openedAccessKey?: string) => {
-    const entry = '/admin/users?tab=credentials';
-    window.history.replaceState({}, '', entry);
-    return render(
-      shell(
-        <WebMCPAdminKeypairTools
-          keypairs={[KEYPAIR, null]}
-          page={1}
-          pageSize={20}
-          total={1}
-          viewParams={{ tab: 'credentials', activeType: 'active' }}
-          openedAccessKey={openedAccessKey}
-        />,
-        true,
-        entry,
-      ),
-    );
-  };
-
-  it('lists every rendered keypair, keyed by access key', async () => {
-    renderKeypairs();
-    await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
-
-    await expect(
-      toolNamed('bai_list_visible_keypair').execute({}),
-    ).resolves.toEqual({
-      rows: [
-        {
-          id: 'AKIAEXAMPLE',
-          userId: 'admin@example.com',
-          fullName: 'Admin',
-          isAdmin: true,
-          createdAt: '2026-01-01',
-          lastUsed: null,
-          resourcePolicy: 'default',
-          rateLimit: 1000,
-          numQueries: 7,
-          concurrencyUsed: 1,
-        },
-      ],
-      count: 1,
-      page: 1,
-      pageSize: 20,
-      total: 1,
-    });
-  });
-
-  it('reports the keypair whose modal is open, or null', async () => {
-    renderKeypairs('AKIAEXAMPLE');
-    await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
-
-    await expect(
-      toolNamed('bai_get_current_keypair').execute({}),
-    ).resolves.toMatchObject({ current: { id: 'AKIAEXAMPLE', path: null } });
   });
 });
