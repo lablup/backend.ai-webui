@@ -55,7 +55,9 @@ export const useAccessibleProjects = (
   // A domain admin lists the projects of the own domain through its UUID; the
   // `domain` option is a name, and only the current domain has a known UUID.
   const isDomainAdmin =
-    userRole === 'admin' && domainName === currentDomainName;
+    userRole === 'admin' &&
+    domainName === currentDomainName &&
+    !!currentDomainId;
   // `myProjects` is the membership. A superadmin lists every project of the
   // domain through `adminProjects`, a domain admin through `scopedProjects`;
   // any other user reads the membership.
