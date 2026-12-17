@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11906-tab-preloaded-query",
+  "baseSha": "20ae6bff1d23ef09021e1e9927c6395819ec07b7",
+  "headSha": "5786c57c520867422b82ddca19b0673ca0cb62dc",
+  "adrs": [
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
