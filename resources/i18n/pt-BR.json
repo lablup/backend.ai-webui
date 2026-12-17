@@ -2104,6 +2104,8 @@
     "ResourceWeightsDescription": "O peso para cada tipo de recurso.",
     "SchedulerDescription": "O Escalonador Fair Share é um método de escalonamento que determina a prioridade de execução das sessões com base no uso histórico de recursos. Ele atribui prioridade mais alta a usuários que consumiram menos recursos, garantindo que todos tenham acesso justo aos recursos ao longo do tempo.\n<br /> <br />\nAdministradores podem configurar pesos nos níveis de Domínio, Projeto e Usuário para alocar mais recursos a grupos específicos. A prioridade é expressa por um valor entre 0,0 e 1,0, onde valores mais próximos de 1,0 indicam prioridade maior.",
     "SchedulerDoesNotAppliedToResourceGroup": "O Agendador Fair Share não está habilitado para o grupo de recursos selecionado ({{resourceGroup}}). Para usar o Agendador, atualize as configurações do grupo de recursos.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Uso total",
     "UnknownErrorDescription": "Ocorreu um erro inesperado. Por favor, tente novamente mais tarde.",
     "UnknownErrorOccurred": "Algo deu errado",

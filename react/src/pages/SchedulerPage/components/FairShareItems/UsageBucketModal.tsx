@@ -61,9 +61,7 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
       @relay(plural: true) {
         id
         domain {
-          basicInfo {
-            name
-          }
+          name
         }
         resourceGroup {
           name
@@ -82,13 +80,9 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
         resourceGroup {
           name
         }
-        domain {
-          basicInfo {
-            name
-          }
-        }
         project {
-          basicInfo {
+          name
+          domain {
             name
           }
         }
@@ -106,20 +100,14 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
         resourceGroup {
           name
         }
-        domain {
-          basicInfo {
-            name
-          }
-        }
         project {
-          basicInfo {
+          name
+          domain {
             name
           }
         }
         user {
-          basicInfo {
-            email
-          }
+          email
         }
         ...UsageBucketChartContent_UserFragment
       }
@@ -133,11 +121,10 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
     userFairShares?.[0]?.resourceGroup?.name ||
     '';
   const selectedDomainName =
-    projectFairShares?.[0]?.domain?.basicInfo?.name ||
-    userFairShares?.[0]?.domain?.basicInfo?.name ||
+    projectFairShares?.[0]?.project?.domain?.name ||
+    userFairShares?.[0]?.project?.domain?.name ||
     '';
-  const selectedProjectName =
-    userFairShares?.[0]?.project?.basicInfo?.name || '';
+  const selectedProjectName = userFairShares?.[0]?.project?.name || '';
 
   const entityType = !_.isEmpty(domainFairShares)
     ? 'domain'
@@ -245,30 +232,21 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
           {domainFairShares && domainFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.Domain')}>
               <BAITokenList
-                items={_.map(
-                  domainFairShares,
-                  (d) => d.domain?.basicInfo?.name || '',
-                )}
+                items={_.map(domainFairShares, (d) => d.domain?.name || '')}
               />
             </MetadataListItem>
           ) : null}
           {projectFairShares && projectFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.Project')}>
               <BAITokenList
-                items={_.map(
-                  projectFairShares,
-                  (p) => p?.project?.basicInfo?.name || '',
-                )}
+                items={_.map(projectFairShares, (p) => p?.project?.name || '')}
               />
             </MetadataListItem>
           ) : null}
           {userFairShares && userFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.User')}>
               <BAITokenList
-                items={_.map(
-                  userFairShares,
-                  (u) => u?.user?.basicInfo?.email || '',
-                )}
+                items={_.map(userFairShares, (u) => u?.user?.email || '')}
               />
             </MetadataListItem>
           ) : null}

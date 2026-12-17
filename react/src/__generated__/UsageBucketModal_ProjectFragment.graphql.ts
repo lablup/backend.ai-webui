@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1edec727db0b3c1516237143b0ae7d02>>
+ * @generated SignedSource<<a7cd6e8dc94c6404b75ac695a1b9fbcb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,16 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UsageBucketModal_ProjectFragment$data = ReadonlyArray<{
-  readonly domain: {
-    readonly basicInfo: {
-      readonly name: string;
-    };
-  } | null | undefined;
   readonly id: string;
   readonly project: {
-    readonly basicInfo: {
+    readonly domain: {
       readonly name: string;
-    };
+    } | null | undefined;
+    readonly name: string;
   } | null | undefined;
   readonly resourceGroup: {
     readonly name: string;
@@ -34,14 +30,15 @@ export type UsageBucketModal_ProjectFragment$key = ReadonlyArray<{
 }>;
 
 const node: ReaderFragment = (function(){
-var v0 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  }
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v1 = [
+  (v0/*: any*/)
 ];
 return {
   "argumentDefinitions": [],
@@ -65,46 +62,26 @@ return {
       "kind": "LinkedField",
       "name": "resourceGroup",
       "plural": false,
-      "selections": (v0/*: any*/),
+      "selections": (v1/*: any*/),
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "DomainV2",
-      "kind": "LinkedField",
-      "name": "domain",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "DomainBasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": (v0/*: any*/),
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ProjectV2",
+      "concreteType": "Project",
       "kind": "LinkedField",
       "name": "project",
       "plural": false,
       "selections": [
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "ProjectBasicInfo",
+          "concreteType": "Domain",
           "kind": "LinkedField",
-          "name": "basicInfo",
+          "name": "domain",
           "plural": false,
-          "selections": (v0/*: any*/),
+          "selections": (v1/*: any*/),
           "storageKey": null
         }
       ],
@@ -121,6 +98,6 @@ return {
 };
 })();
 
-(node as any).hash = "c0f4c8c2cc8fa5d005300d0308bb8537";
+(node as any).hash = "c119c91e7f8e898639be07bbe3e85b3f";
 
 export default node;

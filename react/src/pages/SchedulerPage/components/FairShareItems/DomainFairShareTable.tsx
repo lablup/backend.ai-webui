@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { DomainFairShareOrderField } from '../../../../__generated__/DomainFairShareStepQuery.graphql';
 import {
   DomainFairShareTableFragment$data,
   DomainFairShareTableFragment$key,
@@ -25,36 +24,19 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-export type Domain = NonNullable<
-  NonNullable<DomainFairShareTableFragment$data[number]>
->['domain'];
 export type DomainFairShare = NonNullable<
   NonNullable<DomainFairShareTableFragment$data[number]>
 >;
 
-const availableDomainFairShareSorterKeys = [
-  'domainName',
+export const domainFairShareOrderFields = [
   'fairShareFactor',
   'createdAt',
 ] as const;
-export const domainFairShareOrderFieldMap: Record<
-  (typeof availableDomainFairShareSorterKeys)[number],
-  DomainFairShareOrderField
-> = {
-  domainName: 'DOMAIN_NAME',
-  fairShareFactor: 'FAIR_SHARE_FACTOR',
-  createdAt: 'CREATED_AT',
-};
-export const availableDomainFairShareSorterValues = [
-  ...availableDomainFairShareSorterKeys,
-  ...availableDomainFairShareSorterKeys.map((key) => `-${key}` as const),
-] as const;
 const isEnableSorter = (key: string) => {
-  return _.includes(availableDomainFairShareSorterKeys, key);
+  return _.includes(domainFairShareOrderFields, key);
 };
 
 interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
@@ -65,7 +47,7 @@ interface DomainFairShareTableProps extends BAITableProps<DomainFairShare> {
     currentPageItems: readonly DomainFairShare[],
   ) => void;
   onOpenWeightSetting?: (row: DomainFairShare) => void;
-  onClickDomainName?: (domainName: string) => void;
+  onClickDomain?: (domainId: string) => void;
 }
 
 const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
@@ -73,7 +55,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
-  onClickDomainName,
+  onClickDomain,
   ...tableProps
 }) => {
   'use memo';
@@ -81,46 +63,27 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
   const { t } = useTranslation();
   const { token } = useTheme();
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableDomainFairShareSorterValues),
-    },
-    {
-      history: 'replace',
-    },
-  );
-
   const domain = useFragment(
     graphql`
       fragment DomainFairShareTableFragment on DomainFairShare
       @relay(plural: true) {
-        domain {
-          basicInfo {
-            name
-          }
-          lifecycle {
-            isActive
-          }
-        }
         id
-        resourceGroupName
-        domainName
-        spec {
-          weight
-          usesDefault
-        }
+        domainId
+        weight
+        effectiveWeight
         calculationSnapshot {
           fairShareFactor
-          normalizedUsage
           averageDailyDecayedUsage {
-            entries {
-              resourceType
-              quantity
-            }
+            slotName
+            quantity
           }
         }
         createdAt
         updatedAt
+        domain {
+          name
+          state
+        }
 
         ...DomainResourceGroupWarningIconFragment
         ...FairShareWeightSettingModal_DomainFragment
@@ -135,17 +98,14 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
       title: t('fairShare.Name'),
       key: 'domainName',
       fixed: 'left',
-      dataIndex: 'domainName',
-      sorter: isEnableSorter('domainName'),
+      dataIndex: ['domain', 'name'],
       render: (_name, record) => (
         <BAINameActionCell
           icon={
             <DomainResourceGroupWarningIcon domainFairShareFrgmt={record} />
           }
-          title={record?.domain?.basicInfo?.name || '-'}
-          onTitleClick={() =>
-            onClickDomainName?.(record?.domain?.basicInfo?.name || '')
-          }
+          title={record?.domain?.name || '-'}
+          onTitleClick={() => onClickDomain?.(record.domainId)}
           showActions="always"
           actions={[
             {
@@ -170,7 +130,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         </BAIFlex>
       ),
       key: 'weight',
-      dataIndex: ['spec', 'weight'],
+      dataIndex: 'effectiveWeight',
       render: (weight, record) => {
         return (
           <BAIFlex gap="xxs">
@@ -183,9 +143,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
               color="secondary"
               style={{ fontSize: token('--font-size-sm') }}
             >
-              {record.spec.usesDefault
-                ? `(${t('fairShare.UsingDefault')})`
-                : ''}
+              {_.isNil(record.weight) ? `(${t('fairShare.UsingDefault')})` : ''}
             </Text>
           </BAIFlex>
         );
@@ -219,46 +177,44 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         </BAIFlex>
       ),
       key: 'totalUsage',
-      dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage', 'entries'],
+      dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage'],
       render: (entries) => {
         const hasData =
-          !_.isEmpty(entries) && _.some(entries, (e) => e.quantity > 0);
+          !_.isEmpty(entries) &&
+          _.some(entries, (e) => parseFloat(e.quantity) > 0);
         return !hasData ? (
           '-'
         ) : (
           <BAIFlex wrap="wrap" gap="sm" align="center">
-            {_.map(
-              entries,
-              (entry: { resourceType: string; quantity: number }, index) => (
-                <BAIFlex key={entry.resourceType} gap="sm" align="center">
-                  {index > 0 && <Divider orientation="vertical" />}
-                  <BAIResourceNumberWithIcon
-                    type={entry.resourceType}
-                    value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
-                    extra={
-                      <Text color="secondary">/ {t('fairShare.DayUnit')}</Text>
-                    }
-                  />
-                </BAIFlex>
-              ),
-            )}
+            {_.map(entries, (entry, index) => (
+              <BAIFlex key={entry.slotName} gap="sm" align="center">
+                {index > 0 && <Divider orientation="vertical" />}
+                <BAIResourceNumberWithIcon
+                  type={entry.slotName}
+                  value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
+                  extra={
+                    <Text color="secondary">/ {t('fairShare.DayUnit')}</Text>
+                  }
+                />
+              </BAIFlex>
+            ))}
           </BAIFlex>
         );
       },
     },
     {
       title: t('general.Status'),
-      key: 'domainIsActive',
-      dataIndex: ['domain', 'lifecycle', 'isActive'],
-      sortKey: 'domainIsActive',
-      sorter: isEnableSorter('domainIsActive'),
-      render: (isActive: boolean | null | undefined) =>
-        _.isNil(isActive) ? (
+      key: 'domainState',
+      dataIndex: ['domain', 'state'],
+      render: (state: string | null | undefined) =>
+        _.isNil(state) ? (
           '-'
         ) : (
           <BAIBadge
-            color={isActive ? 'success' : 'default'}
-            text={isActive ? t('general.Active') : t('general.Inactive')}
+            color={state === 'READY' ? 'success' : 'default'}
+            text={
+              state === 'READY' ? t('general.Active') : t('general.Inactive')
+            }
           />
         ),
     },
@@ -266,21 +222,21 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
       title: t('general.ModifiedAt'),
       key: 'updatedAt',
       dataIndex: ['updatedAt'],
-      render: (date) => dayjs(date).format('lll'),
+      render: (date) => (date ? dayjs(date).format('lll') : '-'),
     },
     {
       title: t('general.CreatedAt'),
       key: 'createdAt',
       dataIndex: ['createdAt'],
       sorter: isEnableSorter('createdAt'),
-      render: (date) => dayjs(date).format('lll'),
+      render: (date) => (date ? dayjs(date).format('lll') : '-'),
     },
   ];
 
   return (
     <BAITable
       scroll={{ x: 'max-content' }}
-      rowKey={'domainName'}
+      rowKey={'id'}
       {...tableProps}
       dataSource={domain || []}
       columns={columns}
@@ -289,15 +245,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
         onChange: (selectedRowKeys) => {
           onRowSelect(selectedRowKeys, domain || []);
         },
-        selectedRowKeys: _.map(selectedRows, 'domainName'),
-      }}
-      order={queryParams.order}
-      onChangeOrder={(order) => {
-        setQueryParams({
-          order:
-            (order as (typeof availableDomainFairShareSorterValues)[number]) ||
-            null,
-        });
+        selectedRowKeys: _.map(selectedRows, 'id'),
       }}
     />
   );

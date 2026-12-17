@@ -9,16 +9,16 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // `FairShareList` passes none) — see the note in DomainResourceGroupAlert.tsx.
 interface UserResourceGroupAlertProps {
   isModalOpen?: boolean;
-  resourceGroupName: string;
-  domainName: string;
+  resourceGroupId: string;
+  domainId: string;
   projectId: string;
   style?: CSSProperties;
 }
 
 const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
   isModalOpen,
-  resourceGroupName,
-  domainName,
+  resourceGroupId,
+  domainId,
   projectId,
   ...bannerProps
 }) => {
@@ -26,39 +26,45 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
 
   const { t } = useTranslation();
 
-  const { domain, group } = useLazyLoadQuery<UserResourceGroupAlertQuery>(
-    graphql`
-      query UserResourceGroupAlertQuery(
-        $projectId: UUID!
-        $domainName: String
-      ) {
-        domain(name: $domainName) {
-          scaling_groups
+  const { project, resourceGroup, allowed } =
+    useLazyLoadQuery<UserResourceGroupAlertQuery>(
+      graphql`
+        query UserResourceGroupAlertQuery(
+          $resourceGroupId: UUID!
+          $domainId: UUID!
+          $projectId: UUID!
+        ) {
+          project(id: $projectId) {
+            name
+          }
+          resourceGroup(id: $resourceGroupId) {
+            name
+          }
+          allowed: adminResourceGroups(
+            filter: {
+              entityId: { equals: $resourceGroupId }
+              OR: [
+                { domains: { some: { domainId: { equals: $domainId } } } }
+                { projects: { some: { projectId: { equals: $projectId } } } }
+              ]
+            }
+            limit: 1
+          ) {
+            totalCount
+          }
         }
-        group(id: $projectId, domain_name: $domainName) {
-          name
-          scaling_groups
-        }
-      }
-    `,
-    { projectId, domainName },
-    {
-      fetchPolicy: _.isUndefined(isModalOpen)
-        ? 'network-only'
-        : isModalOpen
+      `,
+      { resourceGroupId, domainId, projectId },
+      {
+        fetchPolicy: _.isUndefined(isModalOpen)
           ? 'network-only'
-          : 'store-only',
-    },
-  );
+          : isModalOpen
+            ? 'network-only'
+            : 'store-only',
+      },
+    );
 
-  const domainScalingGroups = domain?.scaling_groups ?? [];
-  const projectScalingGroups = group?.scaling_groups ?? [];
-
-  if (
-    !resourceGroupName ||
-    _.includes(domainScalingGroups, resourceGroupName) ||
-    _.includes(projectScalingGroups, resourceGroupName)
-  ) {
+  if (!resourceGroupId || allowed.totalCount > 0) {
     return null;
   }
 
@@ -67,8 +73,8 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
       role="alert"
       status="warning"
       title={t('fairShare.UserNotAllowedInResourceGroup', {
-        project: group?.name,
-        resourceGroup: resourceGroupName,
+        project: project?.name,
+        resourceGroup: resourceGroup?.name ?? '',
       })}
       {...bannerProps}
     />

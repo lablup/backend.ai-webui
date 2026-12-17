@@ -6,46 +6,36 @@ import {
   UserFairShareOrderBy,
   UserFairShareStepQuery,
 } from '../../../../__generated__/UserFairShareStepQuery.graphql';
-import { convertToOrderBy, handleRowSelectionChange } from '../../../../helper';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
+import { handleRowSelectionChange } from '../../../../helper';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
 import FairShareStepToolbar from './FairShareStepToolbar';
 import FairShareWeightSettingModal from './FairShareWeightSettingModal';
 import ResourceGroupSchedulerTypeAlert from './ResourceGroupSchedulerTypeAlert';
 import UsageBucketModal from './UsageBucketModal';
 import UserFairShareTable, {
-  availableUserFairShareSorterValues,
-  userFairShareOrderFieldMap,
+  userFairShareOrderFields,
   UserFairShare,
 } from './UserFairShareTable';
 import UserResourceGroupAlert from './UserResourceGroupAlert';
-import {
-  BAIFlex,
-  BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
-  useFetchKey,
-} from 'backend.ai-ui';
+import { BAIFlex, BAIUnmountAfterClose } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense, useDeferredValue, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface UserFairShareStepProps {
-  resourceGroupName: string;
-  domainName: string;
+  resourceGroupId: string;
+  domainId: string;
   projectId: string;
   loading?: boolean;
 }
 
 const UserFairShareStep: React.FC<UserFairShareStepProps> = ({
-  resourceGroupName,
-  domainName,
+  resourceGroupId,
+  domainId,
   projectId,
   loading,
 }) => {
   'use memo';
-
-  const { t } = useTranslation();
 
   const [selectedRows, setSelectedRows] = useState<Array<UserFairShare>>([]);
   const [selectedSingleRow, setSelectedSingleRow] =
@@ -53,138 +43,71 @@ const UserFairShareStep: React.FC<UserFairShareStepProps> = ({
   const [openWeightSettingModal, setOpenWeightSettingModal] = useState(false);
   const [openUsageModal, setOpenUsageModal] = useState(false);
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+  const page = useBAIOffsetPageStateOnSearchParam<never, UserFairShareOrderBy>({
     pageSize: 10,
+    order: '-createdAt',
+    orderFields: userFairShareOrderFields,
   });
-
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableUserFairShareSorterValues),
-      filter: parseAsJson<any>((value) => value),
-    },
-    {
-      history: 'replace',
-    },
-  );
-
   const queryVariables = {
-    resourceGroupName,
-    domainName,
+    resourceGroupId,
     projectId,
-    filter: {
-      ...(queryParams.filter || {}),
-    },
-    order: convertToOrderBy<UserFairShareOrderBy>(
-      queryParams.order,
-      userFairShareOrderFieldMap,
-    ) || [{ field: 'CREATED_AT', direction: 'DESC' }],
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    limit: page.variables.limit,
+    offset: page.variables.offset,
+    orderBy: page.variables.orderBy,
   };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredVariables = useDeferredValue(queryVariables);
+  const deferredFetchKey = page.queryOptions.fetchKey;
 
-  const { resourceGroups, userFairShares } =
+  const { resourceGroup, userFairShares } =
     useLazyLoadQuery<UserFairShareStepQuery>(
       graphql`
         query UserFairShareStepQuery(
-          $resourceGroupName: String!
-          $domainName: String!
-          $projectId: String!
-          $filter: RGUserFairShareFilter
-          $order: [UserFairShareOrderBy!]
+          $resourceGroupId: UUID!
+          $projectId: UUID!
+          $orderBy: [UserFairShareOrderBy!]
           $limit: Int
           $offset: Int
         ) {
-          resourceGroups: adminResourceGroups(
-            filter: { name: { equals: $resourceGroupName } }
-            limit: 1
-          ) {
-            edges {
-              node {
-                ...ResourceGroupSchedulerTypeAlertFragment
-                ...FairShareWeightSettingModal_ResourceGroupFragment
-              }
-            }
+          resourceGroup(id: $resourceGroupId) {
+            ...ResourceGroupSchedulerTypeAlertFragment
+            ...FairShareWeightSettingModal_ResourceGroupFragment
           }
-          userFairShares: rgUserFairShares(
-            scope: {
-              resourceGroupName: $resourceGroupName
-              domainName: $domainName
-              projectId: $projectId
-            }
-            filter: $filter
-            orderBy: $order
+          userFairShares: scopedUserFairShares(
+            scope: { resourceGroupIds: [$resourceGroupId] }
+            filter: { projectId: { equals: $projectId } }
+            orderBy: $orderBy
             limit: $limit
             offset: $offset
           )
             # FIXME: @required(action: THROW) can detect invalid URL params, but cannot distinguish other errors that cause null.
             @required(action: THROW) {
-            count
-            edges {
-              node {
-                ...UserFairShareTableFragment
-              }
+            totalCount
+            items {
+              ...UserFairShareTableFragment
             }
           }
         }
       `,
-      deferredQueryVariables,
-      {
-        fetchKey: deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
+      deferredVariables,
+      page.queryOptions,
     );
 
-  const resourceGroupNode = resourceGroups?.edges?.[0]?.node;
+  const resourceGroupNode = resourceGroup;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="xs">
       <ResourceGroupSchedulerTypeAlert resourceGroupFrgmt={resourceGroupNode} />
       <Suspense fallback={null}>
         <UserResourceGroupAlert
-          resourceGroupName={resourceGroupName}
-          domainName={domainName}
+          resourceGroupId={resourceGroupId}
+          domainId={domainId}
           projectId={projectId}
         />
       </Suspense>
       <FairShareStepToolbar
-        filterProperties={[
-          {
-            key: 'user.email',
-            propertyLabel: t('fairShare.Email'),
-            type: 'string',
-          },
-          {
-            key: 'user.username',
-            propertyLabel: t('fairShare.Name'),
-            type: 'string',
-          },
-          {
-            key: 'user.isActive',
-            propertyLabel: t('fairShare.ActiveStatus'),
-            type: 'boolean',
-          },
-        ]}
-        filterValue={queryParams.filter || {}}
-        onChangeFilter={(filter) => {
-          setQueryParams({
-            filter: filter || null,
-          });
-          setTablePaginationOption({ current: 1 });
-        }}
-        fetchKeyLoading={fetchKey !== deferredFetchKey}
+        fetchKeyLoading={page.fetchKey !== deferredFetchKey}
         onRefresh={() => {
-          updateFetchKey();
+          page.updateFetchKey();
         }}
         selection={{
           selectedCount: selectedRows.length,
@@ -194,33 +117,32 @@ const UserFairShareStep: React.FC<UserFairShareStepProps> = ({
         }}
       />
       <UserFairShareTable
-        userFairShareNodeFragment={
-          userFairShares?.edges?.map((edge) => edge?.node) || null
-        }
+        userFairShareNodeFragment={userFairShares?.items || null}
         loading={
           loading ||
-          queryVariables !== deferredQueryVariables ||
-          fetchKey !== deferredFetchKey
+          queryVariables !== deferredVariables ||
+          page.fetchKey !== deferredFetchKey
         }
+        order={page.order}
+        onChangeOrder={(order) => page.setOrder(order)}
         selectedRows={selectedRows}
         onRowSelect={(selectedRowKeys, currentPageItems) => {
           handleRowSelectionChange(
             selectedRowKeys,
             currentPageItems,
             setSelectedRows,
-            'userUuid',
           );
         }}
         onOpenWeightSetting={(row) => {
           setSelectedSingleRow(row);
         }}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          total: userFairShares?.count || 0,
-          current: tablePaginationOption.current,
+          pageSize: page.tablePaginationOption.pageSize,
+          total: userFairShares?.totalCount || 0,
+          current: page.tablePaginationOption.current,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
+              page.setTablePaginationOption({
                 current,
                 pageSize,
               });
@@ -238,7 +160,7 @@ const UserFairShareStep: React.FC<UserFairShareStepProps> = ({
           resourceGroupFrgmt={resourceGroupNode}
           onRequestClose={(success) => {
             if (success) {
-              updateFetchKey();
+              page.updateFetchKey();
               setSelectedRows([]);
             }
             setSelectedSingleRow(null);

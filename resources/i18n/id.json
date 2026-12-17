@@ -2107,6 +2107,8 @@
     "ResourceWeightsDescription": "Bobot untuk setiap jenis sumber daya.",
     "SchedulerDescription": "Fair Share Scheduler adalah metode penjadwalan yang menentukan prioritas eksekusi sesi berdasarkan penggunaan sumber daya di masa lalu. Metode ini memberikan prioritas lebih tinggi kepada pengguna yang telah menggunakan lebih sedikit sumber daya, memastikan semua pengguna dapat mengakses sumber daya secara adil dari waktu ke waktu.\n<br /> <br />\nAdministrator dapat mengonfigurasi bobot pada tingkat Domain, Proyek, dan Pengguna untuk mengalokasikan lebih banyak sumber daya ke grup tertentu. Prioritas dinyatakan sebagai nilai antara 0.0 dan 1.0, di mana nilai yang mendekati 1.0 menunjukkan prioritas lebih tinggi.",
     "SchedulerDoesNotAppliedToResourceGroup": "Fair Share Scheduler tidak diaktifkan untuk grup sumber daya yang dipilih ({{resourceGroup}}). Untuk menggunakan penjadwal ini, silakan perbarui pengaturan grup sumber daya.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Total penggunaan",
     "UnknownErrorDescription": "Terjadi kesalahan tak terduga. Silakan coba lagi nanti.",
     "UnknownErrorOccurred": "Terjadi kesalahan",

@@ -3,17 +3,15 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ResourceGroupFairShareSettingModalFragment$key } from '../../../../__generated__/ResourceGroupFairShareSettingModalFragment.graphql';
-import {
-  ResourceGroupFairShareSettingModalMutation,
-  ResourceGroupFairShareSettingModalMutation$variables,
-} from '../../../../__generated__/ResourceGroupFairShareSettingModalMutation.graphql';
+import { ResourceGroupFairShareSettingModalMutation } from '../../../../__generated__/ResourceGroupFairShareSettingModalMutation.graphql';
+import { ResourceGroupFairShareSettingModalWeightsMutation } from '../../../../__generated__/ResourceGroupFairShareSettingModalWeightsMutation.graphql';
 import { App } from '../../../../app-shim';
 import { Form, FormInstance } from '../../../../form-engine';
 import { useResourceSlotsDetails } from '../../../../hooks/backendai';
+import { Banner } from '@lablup/ui-common/Banner';
 import { Grid } from '@lablup/ui-common/Grid';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAIAlert,
   BAICard,
   BAIFlex,
   BAIModal,
@@ -33,6 +31,14 @@ interface ResourceGroupFairShareTableProps extends BAIModalProps {
   onRequestClose?: (success: boolean) => void;
 }
 
+interface FairShareSettingFormValues {
+  profileName: string;
+  halfLifeDays: number;
+  lookbackDays: number;
+  defaultWeight: number;
+  resourceWeights: Record<string, number | null | undefined>;
+}
+
 const ResourceGroupFairShareSettingModal: React.FC<
   ResourceGroupFairShareTableProps
 > = ({ resourceGroupNodeFrgmt, onRequestClose, ...modalProps }) => {
@@ -48,72 +54,91 @@ const ResourceGroupFairShareSettingModal: React.FC<
     graphql`
       fragment ResourceGroupFairShareSettingModalFragment on ResourceGroup {
         name
-        fairShareSpec {
-          decayUnitDays
-          halfLifeDays
-          lookbackDays
-          defaultWeight
-          resourceWeights {
-            resourceType
-            weight
-            usesDefault
+        resourceInfo {
+          capacity {
+            slotName
+          }
+        }
+        schedulingProfile {
+          entityId
+          name
+          fairShare {
+            halfLifeDays
+            lookbackDays
+            defaultWeight
+            resourceWeights {
+              slotName
+              weight
+            }
+          }
+          resourceGroups(limit: 1) {
+            totalCount
           }
         }
       }
     `,
     resourceGroupNodeFrgmt,
   );
+  const profile = resourceGroup?.schedulingProfile;
 
-  const [
-    commitModifyResourceGroupFairShareSpec,
-    isInflightCommitModifyResourceGroupFairShareSpec,
-  ] = useMutation<ResourceGroupFairShareSettingModalMutation>(graphql`
-    mutation ResourceGroupFairShareSettingModalMutation(
-      $input: UpdateResourceGroupFairShareSpecInput!
-    ) {
-      updateResourceGroupFairShareSpec(input: $input) {
-        resourceGroup {
+  const [commitUpdateProfile, isInflightUpdateProfile] =
+    useMutation<ResourceGroupFairShareSettingModalMutation>(graphql`
+      mutation ResourceGroupFairShareSettingModalMutation(
+        $id: UUID!
+        $input: UpdateSchedulingProfileInput!
+      ) {
+        updateSchedulingProfile(id: $id, input: $input) {
           id
-          name
-          fairShareSpec {
+          fairShare {
             halfLifeDays
             lookbackDays
-            decayUnitDays
             defaultWeight
+          }
+        }
+      }
+    `);
+
+  const [commitReplaceWeights, isInflightReplaceWeights] =
+    useMutation<ResourceGroupFairShareSettingModalWeightsMutation>(graphql`
+      mutation ResourceGroupFairShareSettingModalWeightsMutation(
+        $id: UUID!
+        $input: ReplaceSchedulingProfileFairShareWeightsInput!
+      ) {
+        replaceSchedulingProfileFairShareWeights(id: $id, input: $input) {
+          id
+          fairShare {
             resourceWeights {
-              resourceType
+              slotName
               weight
-              usesDefault
             }
           }
         }
       }
-    }
-  `);
+    `);
 
-  const formRef =
-    useRef<
-      FormInstance<
-        ResourceGroupFairShareSettingModalMutation$variables['input']
-      >
-    >(null);
+  const formRef = useRef<FormInstance<FairShareSettingFormValues>>(null);
 
-  const INITIAL_FORM_VALUES = {
-    resourceGroupName: resourceGroup?.name ?? '',
-    decayUnitDays: resourceGroup?.fairShareSpec?.decayUnitDays ?? 1,
-    halfLifeDays: resourceGroup?.fairShareSpec?.halfLifeDays ?? 7,
-    lookbackDays: resourceGroup?.fairShareSpec?.lookbackDays ?? 28,
-    defaultWeight: resourceGroup?.fairShareSpec?.defaultWeight ?? 1,
-    resourceWeights: _.reduce(
-      resourceGroup?.fairShareSpec?.resourceWeights,
-      (acc, entry) => {
-        if (entry?.resourceType) {
-          acc[entry.resourceType] = entry.weight;
-        }
-        return acc;
-      },
-      {} as Record<string, number>,
-    ),
+  // A slot with no weight is left empty and uses the default weight.
+  const weightBySlot = _.mapValues(
+    _.keyBy(profile?.fairShare?.resourceWeights, 'slotName'),
+    (entry) => Number(entry.weight),
+  );
+  const slotNames = _.uniq([
+    ..._.map(resourceGroup?.resourceInfo?.capacity, 'slotName'),
+    ..._.keys(weightBySlot),
+  ]);
+
+  const INITIAL_FORM_VALUES: FairShareSettingFormValues = {
+    profileName: profile?.name ?? '',
+    halfLifeDays: profile?.fairShare?.halfLifeDays ?? 7,
+    lookbackDays: profile?.fairShare?.lookbackDays ?? 28,
+    defaultWeight: Number(profile?.fairShare?.defaultWeight ?? 1),
+    resourceWeights: weightBySlot,
+  };
+
+  const handleError = (error: Error) => {
+    message.error(error.message);
+    logger.error(error);
   };
 
   return (
@@ -123,47 +148,57 @@ const ResourceGroupFairShareSettingModal: React.FC<
       })}
       onCancel={() => onRequestClose?.(false)}
       onOk={() => {
+        if (!profile) return;
         formRef.current
           ?.validateFields()
-          .then((response) => {
-            commitModifyResourceGroupFairShareSpec({
+          .then((values) => {
+            commitUpdateProfile({
               variables: {
+                id: profile.entityId,
                 input: {
-                  resourceGroupName: resourceGroup?.name ?? '',
-                  decayUnitDays: response?.decayUnitDays,
-                  halfLifeDays: response?.halfLifeDays,
-                  lookbackDays: response?.lookbackDays,
-                  defaultWeight: response?.defaultWeight,
-                  resourceWeights: _.map(
-                    response?.resourceWeights || {},
-                    (quantity, resourceType) => ({
-                      resourceType: resourceType,
-                      weight: quantity,
-                    }),
-                  ),
+                  fairShare: {
+                    halfLifeDays: values.halfLifeDays,
+                    lookbackDays: values.lookbackDays,
+                    defaultWeight: String(values.defaultWeight),
+                  },
                 },
               },
-              onCompleted: (res, errors) => {
-                if (!res?.updateResourceGroupFairShareSpec) {
-                  message.error(t('dialog.ErrorOccurred'));
+              onCompleted: (_res, errors) => {
+                if (errors && errors.length > 0) {
+                  _.forEach(errors, (error) => message.error(error.message));
                   return;
                 }
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                  }
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
+                commitReplaceWeights({
+                  variables: {
+                    id: profile.entityId,
+                    input: {
+                      weights: _.map(
+                        _.pickBy(values.resourceWeights, (weight) =>
+                          _.isNumber(weight),
+                        ),
+                        (weight, slotName) => ({
+                          slotName,
+                          weight: String(weight),
+                        }),
+                      ),
+                    },
+                  },
+                  onCompleted: (_weightsRes, weightsErrors) => {
+                    if (weightsErrors && weightsErrors.length > 0) {
+                      _.forEach(weightsErrors, (error) =>
+                        message.error(error.message),
+                      );
+                      return;
+                    }
+                    message.success(
+                      t('fairShare.FairShareSettingsSuccessfullyUpdated'),
+                    );
+                    onRequestClose?.(true);
+                  },
+                  onError: handleError,
+                });
               },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              onError: handleError,
             });
           })
           .catch((error) => {
@@ -171,55 +206,34 @@ const ResourceGroupFairShareSettingModal: React.FC<
           });
       }}
       okButtonProps={{
-        loading: isInflightCommitModifyResourceGroupFairShareSpec,
+        loading: isInflightUpdateProfile || isInflightReplaceWeights,
+        disabled: !profile,
       }}
       {...modalProps}
     >
-      <BAIAlert
-        type="warning"
-        description={t('fairShare.FairShareSettingDescription')}
-        showIcon
+      <Banner
+        role="status"
+        status="warning"
+        title={t('fairShare.SchedulingProfileSharedNotice', {
+          count: profile?.resourceGroups?.totalCount ?? 0,
+          profile: profile?.name ?? '',
+        })}
+        style={{ marginBottom: token('--spacing-5') }}
+      />
+      <Banner
+        role="status"
+        status="info"
+        title={t('fairShare.FairShareSettingDescription')}
         style={{ marginBottom: token('--spacing-5') }}
       />
       <Form ref={formRef} layout="vertical" initialValues={INITIAL_FORM_VALUES}>
-        <Form.Item
-          label={t('fairShare.ResourceGroup')}
-          name="resourceGroupName"
-          required
-        >
-          <BAITextInput aria-label={t('fairShare.ResourceGroup')} disabled />
+        <Form.Item label={t('fairShare.SchedulingProfile')} name="profileName">
+          <BAITextInput
+            aria-label={t('fairShare.SchedulingProfile')}
+            disabled
+          />
         </Form.Item>
-
-        {/* antd `Row gutter={[24,16]}` + `Col span={12}` (a fixed 2-up over
-            antd's 24-column grid, no breakpoint props) -> Astryx `Grid
-            columns={2}`. `gutter` resolves to the spacing steps by VALUE, not
-            by name (P9): 24px = step 6 across, 16px = step 4 down. The `Col`
-            wrappers with `alignSelf: 'start'` become the grid's own
-            `align="start"`. */}
         <Grid columns={2} columnGap={6} rowGap={4} align="start" width="100%">
-          <Form.Item
-            hidden
-            style={{ minWidth: 0 }}
-            label={
-              <BAIFlex gap="xxs">
-                {t('fairShare.DecayUnitDays')}
-                <BAIQuestionIconWithTooltip
-                  title={t('fairShare.DecayUnitDaysDescription')}
-                />
-              </BAIFlex>
-            }
-            name="decayUnitDays"
-          >
-            {/* antd `InputNumber suffix` (a unit string) -> `NumberInput
-                units` (MAPPING §3.17). */}
-            <BAINumberInput
-              width="100%"
-              aria-label={t('fairShare.DecayUnitDays')}
-              min={1}
-              step={1}
-              units={t('fairShare.Days')}
-            />
-          </Form.Item>
           <Form.Item
             style={{ minWidth: 0 }}
             label={
@@ -324,7 +338,6 @@ const ResourceGroupFairShareSettingModal: React.FC<
             />
           </Form.Item>
         </Grid>
-
         <Form.Item
           label={
             <BAIFlex gap="xxs">
@@ -334,7 +347,7 @@ const ResourceGroupFairShareSettingModal: React.FC<
               />
             </BAIFlex>
           }
-          hidden={_.isEmpty(resourceGroup?.fairShareSpec?.resourceWeights)}
+          hidden={_.isEmpty(slotNames)}
         >
           <BAICard
             styles={{
@@ -348,20 +361,21 @@ const ResourceGroupFairShareSettingModal: React.FC<
               align="start"
               width="100%"
             >
-              {_.map(resourceGroup?.fairShareSpec?.resourceWeights, (entry) => {
+              {_.map(slotNames, (slotName) => {
                 const weightLabel =
-                  _.get(mergedResourceSlots, entry?.resourceType)
-                    ?.description || _.upperCase(entry?.resourceType || '');
+                  _.get(mergedResourceSlots, slotName)?.description ||
+                  _.upperCase(slotName);
                 return (
                   <Form.Item
-                    key={entry?.resourceType}
+                    key={slotName}
                     style={{ minWidth: 0 }}
                     label={weightLabel}
-                    name={['resourceWeights', entry?.resourceType]}
+                    name={['resourceWeights', slotName]}
                   >
                     <BAINumberInput
                       width="100%"
                       aria-label={weightLabel}
+                      placeholder={`${profile?.fairShare?.defaultWeight ?? ''} (${t('fairShare.UsingDefault')})`}
                       min={0}
                       step={0.1}
                     />

@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { FairShareListProjectNameQuery } from '../../../../__generated__/FairShareListProjectNameQuery.graphql';
+import { FairShareListNamesQuery } from '../../../../__generated__/FairShareListNamesQuery.graphql';
 import DomainFairShareStep from './DomainFairShareStep';
 import ProjectFairShareStep from './ProjectFairShareStep';
 import ResourceGroupFairShareStep from './ResourceGroupFairShareStep';
@@ -32,8 +32,8 @@ type FairShareStepKey = 'resource-group' | 'domain' | 'project' | 'user';
 
 /**
  * `Step.label` and `Step.description` are required STRINGS, so each step's
- * section name and selected value go in those two slots; the selected
- * project's name comes from this component's own `@skip`ped `projectV2` query.
+ * section name and selected value go in those two slots; the selected names
+ * come from this component's own `@skip`ped query.
  */
 type StepItem = {
   key: FairShareStepKey;
@@ -84,32 +84,44 @@ const FairShareList: React.FC = () => {
 
   const isStepTransitionPending = stepQueryParams !== deferredStepQueryParams;
 
-  const { project } = useLazyLoadQuery<FairShareListProjectNameQuery>(
-    graphql`
-      query FairShareListProjectNameQuery(
-        $projectId: UUID!
-        $skipProject: Boolean!
-      ) {
-        project: projectV2(projectId: $projectId) @skip(if: $skipProject) {
-          basicInfo {
+  const { resourceGroup, domain, project } =
+    useLazyLoadQuery<FairShareListNamesQuery>(
+      graphql`
+        query FairShareListNamesQuery(
+          $resourceGroupId: UUID!
+          $domainId: UUID!
+          $projectId: UUID!
+          $skipResourceGroup: Boolean!
+          $skipDomain: Boolean!
+          $skipProject: Boolean!
+        ) {
+          resourceGroup(id: $resourceGroupId) @skip(if: $skipResourceGroup) {
+            name
+          }
+          domain(id: $domainId) @skip(if: $skipDomain) {
+            name
+          }
+          project(id: $projectId) @skip(if: $skipProject) {
             name
           }
         }
-      }
-    `,
-    {
-      projectId: deferredStepQueryParams.project,
-      skipProject: !deferredStepQueryParams.project,
-    },
-  );
-  const selectedProjectName = project?.basicInfo?.name || '';
+      `,
+      {
+        resourceGroupId: deferredStepQueryParams.resourceGroup,
+        domainId: deferredStepQueryParams.domain,
+        projectId: deferredStepQueryParams.project,
+        skipResourceGroup: !deferredStepQueryParams.resourceGroup,
+        skipDomain: !deferredStepQueryParams.domain,
+        skipProject: !deferredStepQueryParams.project,
+      },
+    );
 
   const stepItems: Array<StepItem> = [
     {
       key: 'resource-group',
       label: t('fairShare.ResourceGroup'),
       description: deferredStepQueryParams.resourceGroup
-        ? `(${deferredStepQueryParams.resourceGroup})`
+        ? `(${resourceGroup?.name ?? ''})`
         : undefined,
       onClick: () => {
         setStepQueryParams({
@@ -123,7 +135,7 @@ const FairShareList: React.FC = () => {
       key: 'domain',
       label: t('fairShare.Domain'),
       description: deferredStepQueryParams.domain
-        ? `(${deferredStepQueryParams.domain})`
+        ? `(${domain?.name ?? ''})`
         : undefined,
       onClick: () => {
         setStepQueryParams({
@@ -136,7 +148,7 @@ const FairShareList: React.FC = () => {
       key: 'project',
       label: t('fairShare.Project'),
       description: deferredStepQueryParams.project
-        ? `(${selectedProjectName})`
+        ? `(${project?.name ?? ''})`
         : undefined,
       onClick: () => {
         setStepQueryParams({
@@ -226,28 +238,28 @@ const FairShareList: React.FC = () => {
           {currentStep === 'resource-group' && (
             <ResourceGroupFairShareStep
               loading={isStepTransitionPending}
-              onClickResourceGroupName={(resourceGroupName) => {
-                setStepQueryParams({ resourceGroup: resourceGroupName });
+              onClickResourceGroup={(resourceGroupId) => {
+                setStepQueryParams({ resourceGroup: resourceGroupId });
                 resetPerStepQueryParams();
               }}
             />
           )}
           {currentStep === 'domain' && (
             <DomainFairShareStep
-              resourceGroupName={deferredStepQueryParams.resourceGroup}
+              resourceGroupId={deferredStepQueryParams.resourceGroup}
               loading={isStepTransitionPending}
-              onClickDomainName={(domainName) => {
-                setStepQueryParams({ domain: domainName });
+              onClickDomain={(domainId) => {
+                setStepQueryParams({ domain: domainId });
                 resetPerStepQueryParams();
               }}
             />
           )}
           {currentStep === 'project' && (
             <ProjectFairShareStep
-              resourceGroupName={deferredStepQueryParams.resourceGroup}
-              domainName={deferredStepQueryParams.domain}
+              resourceGroupId={deferredStepQueryParams.resourceGroup}
+              domainId={deferredStepQueryParams.domain}
               loading={isStepTransitionPending}
-              onClickProjectName={(projectId) => {
+              onClickProject={(projectId) => {
                 setStepQueryParams({ project: projectId });
                 resetPerStepQueryParams();
               }}
@@ -255,8 +267,8 @@ const FairShareList: React.FC = () => {
           )}
           {currentStep === 'user' && (
             <UserFairShareStep
-              resourceGroupName={deferredStepQueryParams.resourceGroup}
-              domainName={deferredStepQueryParams.domain}
+              resourceGroupId={deferredStepQueryParams.resourceGroup}
+              domainId={deferredStepQueryParams.domain}
               projectId={deferredStepQueryParams.project}
               loading={isStepTransitionPending}
             />

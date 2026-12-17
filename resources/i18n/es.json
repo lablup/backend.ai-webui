@@ -2104,6 +2104,8 @@
     "ResourceWeightsDescription": "Peso por tipo de recurso.",
     "SchedulerDescription": "El planificador Fair Share es un método de planificación que determina la prioridad de ejecución de las sesiones en función del uso histórico de recursos. Asigna mayor prioridad a los usuarios que han consumido menos recursos, garantizando que todos los usuarios puedan acceder a los recursos de forma equitativa a lo largo del tiempo.\n<br /> <br />\nLos administradores pueden configurar pesos a nivel de Dominio, Proyecto y Usuario para asignar más recursos a grupos específicos. La prioridad se expresa mediante un valor entre 0.0 y 1.0, donde los valores más próximos a 1.0 indican mayor prioridad.",
     "SchedulerDoesNotAppliedToResourceGroup": "El planificador Fair Share no está habilitado para el grupo de recursos seleccionado ({{resourceGroup}}). Para usar el planificador, actualice la configuración del grupo de recursos.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Uso total",
     "UnknownErrorDescription": "Se produjo un error inesperado. Por favor, inténtelo de nuevo más tarde.",
     "UnknownErrorOccurred": "Algo salió mal",

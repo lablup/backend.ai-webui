@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fe5ee9cdf6d10481ebd340a2fff2daff>>
+ * @generated SignedSource<<c95face02af594281e8a0d816753ec97>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,8 +11,11 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DomainResourceGroupAlertFragment$data = {
-  readonly domainName: string;
-  readonly resourceGroupName: string;
+  readonly domainId: string;
+  readonly resourceGroup: {
+    readonly name: string;
+  } | null | undefined;
+  readonly resourceGroupId: string;
   readonly " $fragmentType": "DomainResourceGroupAlertFragment";
 };
 export type DomainResourceGroupAlertFragment$key = {
@@ -30,14 +33,32 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "domainName",
+      "name": "resourceGroupId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "resourceGroupName",
+      "name": "domainId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -45,6 +66,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "5438a38ef5c6aa2af381abd2d07a2d5c";
+(node as any).hash = "46e1f2f896349873eb44b922ded214eb";
 
 export default node;

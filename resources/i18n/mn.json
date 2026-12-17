@@ -2105,6 +2105,8 @@
     "ResourceWeightsDescription": "Нөөцийн төрөл бүрийн жин.",
     "SchedulerDescription": "Fair Share хуваарилагч нь түүхэн нөөцийн хэрэглээнд үндэслэн сешний гүйцэтгэлийн эрэмбийг тодорхойлдог. Бага нөөц хэрэглэсэн хэрэглэгчдэд илүү өндөр эрэмбэ олгож, бүх хэрэглэгчид цаг хугацааны туршид нөөцөд шударгаар хандах боломжийг олгодог.\n<br /> <br />\nАдминистраторууд Домэйн, Төсөл, Хэрэглэгчийн түвшинд жин тохируулж тодорхой бүлгүүдэд илүү нөөц хуваарилж болно. Эрэмбэ нь 0.0-аас 1.0 хүртэлх утгаар илэрхийлэгдэх ба 1.0-д ойр утга нь өндөр эрэмбийг илэрхийлнэ.",
     "SchedulerDoesNotAppliedToResourceGroup": "Сонгосон нөөцийн бүлэг ({{resourceGroup}})-т Fair Share Scheduler идэвхжээгүй байна. Fair Share Scheduler-ийг ашиглахын тулд нөөцийн бүлгийн тохиргоог шинэчилнэ үү.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Нийт хэрэглээ",
     "UnknownErrorDescription": "Тодорхойгүй алдаа гарлаа. Дараа дахин оролдоно уу.",
     "UnknownErrorOccurred": "Алдаа гарлаа",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7520857f20dfb4213425d57e8f1dee0e>>
+ * @generated SignedSource<<1492f4ae9f889035c625c7cce70ae6ed>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,328 +9,76 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
-export type DomainV2Filter = {
-  AND?: ReadonlyArray<DomainV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<DomainV2Filter> | null | undefined;
-  OR?: ReadonlyArray<DomainV2Filter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  description?: StringFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  modifiedAt?: DateTimeFilter | null | undefined;
-  name?: StringFilter | null | undefined;
-  project?: DomainProjectNestedFilter | null | undefined;
-  user?: DomainUserNestedFilter | null | undefined;
-};
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
-  equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type DateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type DomainProjectNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type DomainUserNestedFilter = {
-  email?: StringFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  username?: StringFilter | null | undefined;
-};
-export type ProjectV2Filter = {
-  AND?: ReadonlyArray<ProjectV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<ProjectV2Filter> | null | undefined;
-  OR?: ReadonlyArray<ProjectV2Filter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  description?: StringFilter | null | undefined;
-  domain?: ProjectDomainNestedFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  integrationName?: StringFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  modifiedAt?: DateTimeFilter | null | undefined;
-  name?: StringFilter | null | undefined;
-  type?: ProjectTypeV2EnumFilter | null | undefined;
-  user?: ProjectUserNestedFilter | null | undefined;
-};
-export type ProjectTypeV2EnumFilter = {
-  equals?: ProjectTypeV2 | null | undefined;
-  in_?: ReadonlyArray<ProjectTypeV2> | null | undefined;
-  notEquals?: ProjectTypeV2 | null | undefined;
-  notIn?: ReadonlyArray<ProjectTypeV2> | null | undefined;
-};
-export type ProjectDomainNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type ProjectUserNestedFilter = {
-  email?: StringFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  username?: StringFilter | null | undefined;
-};
-export type UserV2Filter = {
-  AND?: ReadonlyArray<UserV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<UserV2Filter> | null | undefined;
-  OR?: ReadonlyArray<UserV2Filter> | null | undefined;
-  containerGids?: IntArrayFilter | null | undefined;
-  containerMainGid?: IntFilter | null | undefined;
-  containerUid?: IntFilter | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  description?: StringFilter | null | undefined;
-  domain?: UserDomainNestedFilter | null | undefined;
-  domainId?: UUIDFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  email?: StringFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  fullName?: StringFilter | null | undefined;
-  integrationName?: StringFilter | null | undefined;
-  keypairs?: UserKeypairNestedFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  modifiedAt?: DateTimeFilter | null | undefined;
-  needPasswordChange?: boolean | null | undefined;
-  project?: UserProjectNestedFilter | null | undefined;
-  resourcePolicy?: StringFilter | null | undefined;
-  role?: UserRoleV2EnumFilter | null | undefined;
-  status?: UserStatusV2EnumFilter | null | undefined;
-  statusInfo?: StringFilter | null | undefined;
-  sudoSessionEnabled?: boolean | null | undefined;
-  totpActivated?: boolean | null | undefined;
-  totpActivatedAt?: NullableDateTimeFilter | null | undefined;
-  username?: StringFilter | null | undefined;
-  uuid?: UUIDFilter | null | undefined;
-};
-export type UserStatusV2EnumFilter = {
-  equals?: UserStatusV2 | null | undefined;
-  in?: ReadonlyArray<UserStatusV2> | null | undefined;
-  notEquals?: UserStatusV2 | null | undefined;
-  notIn?: ReadonlyArray<UserStatusV2> | null | undefined;
-};
-export type UserRoleV2EnumFilter = {
-  equals?: UserRoleV2 | null | undefined;
-  in?: ReadonlyArray<UserRoleV2> | null | undefined;
-  notEquals?: UserRoleV2 | null | undefined;
-  notIn?: ReadonlyArray<UserRoleV2> | null | undefined;
-};
-export type IntFilter = {
-  equals?: number | null | undefined;
-  greaterThan?: number | null | undefined;
-  greaterThanOrEqual?: number | null | undefined;
-  lessThan?: number | null | undefined;
-  lessThanOrEqual?: number | null | undefined;
-  notEquals?: number | null | undefined;
-};
-export type IntArrayFilter = {
-  contains?: number | null | undefined;
-  containsAll?: ReadonlyArray<number> | null | undefined;
-  containsAny?: ReadonlyArray<number> | null | undefined;
-};
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type UserKeypairNestedFilter = {
-  every?: KeypairFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: KeypairFilter | null | undefined;
-  some?: KeypairFilter | null | undefined;
-};
-export type KeypairFilter = {
-  AND?: ReadonlyArray<KeypairFilter> | null | undefined;
-  NOT?: ReadonlyArray<KeypairFilter> | null | undefined;
-  OR?: ReadonlyArray<KeypairFilter> | null | undefined;
-  accessKey?: StringFilter | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  isAdmin?: boolean | null | undefined;
-  isDefault?: boolean | null | undefined;
-  lastUsed?: DateTimeFilter | null | undefined;
-  resourcePolicy?: StringFilter | null | undefined;
-  userId?: UUIDFilter | null | undefined;
-};
-export type UserDomainNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type UserProjectNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
 export type DateFilter = {
-  after?: any | null | undefined;
-  before?: any | null | undefined;
-  equals?: any | null | undefined;
-  notEquals?: any | null | undefined;
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
 };
 export type UsageBucketChartContentQuery$variables = {
-  domainFilter?: DomainV2Filter | null | undefined;
-  domainLimit: number;
-  limit?: number | null | undefined;
+  domainIds: ReadonlyArray<string>;
+  domainLimit?: number | null | undefined;
   periodEnd?: DateFilter | null | undefined;
   periodStart?: DateFilter | null | undefined;
-  projectFilter?: ProjectV2Filter | null | undefined;
-  projectLimit: number;
-  selectedProjectId: string;
-  selectedResourceGroupName: string;
+  projectIds: ReadonlyArray<string>;
+  projectLimit?: number | null | undefined;
+  resourceGroupId: string;
   skipDomain: boolean;
   skipProject: boolean;
+  skipResourceGroup: boolean;
   skipUser: boolean;
-  userFilter?: UserV2Filter | null | undefined;
-  userLimit: number;
+  userIds: ReadonlyArray<string>;
+  userLimit?: number | null | undefined;
 };
 export type UsageBucketChartContentQuery$data = {
-  readonly domains?: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly usageBuckets: {
-          readonly count: number;
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly averageDailyUsage: {
-                readonly entries: ReadonlyArray<{
-                  readonly quantity: any;
-                  readonly resourceType: string;
-                }>;
-              } | null | undefined;
-              readonly domainName: string;
-              readonly metadata: {
-                readonly periodStart: any;
-              };
-            };
-          }>;
-        } | null | undefined;
-      };
-    }>;
-  } | null | undefined;
-  readonly projects?: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly name: string;
-        };
-        readonly id: string;
-        readonly usageBuckets: {
-          readonly count: number;
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly averageDailyUsage: {
-                readonly entries: ReadonlyArray<{
-                  readonly quantity: any;
-                  readonly resourceType: string;
-                }>;
-              } | null | undefined;
-              readonly domainName: string;
-              readonly metadata: {
-                readonly periodStart: any;
-              };
-              readonly projectId: string;
-            };
-          }>;
-        } | null | undefined;
-      };
-    }>;
-  } | null | undefined;
-  readonly resourceGroups: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
+  readonly domainBuckets?: {
+    readonly items: ReadonlyArray<{
+      readonly averageDailyUsage: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+      readonly domain: {
         readonly name: string;
-        readonly resourceInfo: {
-          readonly capacity: {
-            readonly entries: ReadonlyArray<{
-              readonly quantity: any;
-              readonly resourceType: string;
-            }>;
-          };
-        } | null | undefined;
-      };
+      } | null | undefined;
+      readonly domainId: string;
+      readonly periodStart: string;
     }>;
-  } | null | undefined;
-  readonly users?: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly email: string;
-        };
-        readonly id: string;
-        readonly usageBuckets: {
-          readonly count: number;
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly averageDailyUsage: {
-                readonly entries: ReadonlyArray<{
-                  readonly quantity: any;
-                  readonly resourceType: string;
-                }>;
-              } | null | undefined;
-              readonly domainName: string;
-              readonly metadata: {
-                readonly periodStart: any;
-              };
-              readonly projectId: string;
-              readonly userUuid: string;
-            };
-          }>;
-        } | null | undefined;
-      };
+  };
+  readonly projectBuckets?: {
+    readonly items: ReadonlyArray<{
+      readonly averageDailyUsage: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+      readonly periodStart: string;
+      readonly project: {
+        readonly name: string;
+      } | null | undefined;
+      readonly projectId: string;
     }>;
+  };
+  readonly resourceGroup?: {
+    readonly name: string;
+    readonly resourceInfo: {
+      readonly capacity: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+    };
   } | null | undefined;
+  readonly userBuckets?: {
+    readonly items: ReadonlyArray<{
+      readonly averageDailyUsage: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+      readonly periodStart: string;
+      readonly user: {
+        readonly email: string;
+      } | null | undefined;
+      readonly userId: string;
+    }>;
+  };
 };
 export type UsageBucketChartContentQuery = {
   response: UsageBucketChartContentQuery$data;
@@ -341,7 +89,7 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "domainFilter"
+  "name": "domainIds"
 },
 v1 = {
   "defaultValue": null,
@@ -351,119 +99,89 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "periodEnd"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "periodEnd"
+  "name": "periodStart"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "periodStart"
+  "name": "projectIds"
 },
 v5 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "projectFilter"
+  "name": "projectLimit"
 },
 v6 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "projectLimit"
+  "name": "resourceGroupId"
 },
 v7 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "selectedProjectId"
+  "name": "skipDomain"
 },
 v8 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "selectedResourceGroupName"
+  "name": "skipProject"
 },
 v9 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "skipDomain"
+  "name": "skipResourceGroup"
 },
 v10 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "skipProject"
+  "name": "skipUser"
 },
 v11 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "skipUser"
+  "name": "userIds"
 },
 v12 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "userFilter"
-},
-v13 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
   "name": "userLimit"
 },
-v14 = [
+v13 = [
   {
-    "fields": [
-      {
-        "fields": [
-          {
-            "kind": "Variable",
-            "name": "equals",
-            "variableName": "selectedResourceGroupName"
-          }
-        ],
-        "kind": "ObjectValue",
-        "name": "name"
-      }
-    ],
-    "kind": "ObjectValue",
-    "name": "filter"
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "resourceGroupId"
   }
 ],
-v15 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v16 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "quantity",
-  "storageKey": null
-},
-v17 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "resourceType",
-  "storageKey": null
-},
-v18 = [
+v15 = [
   {
     "alias": null,
     "args": null,
-    "concreteType": "ResourceSlotEntry",
-    "kind": "LinkedField",
-    "name": "entries",
-    "plural": true,
-    "selections": [
-      (v16/*: any*/),
-      (v17/*: any*/)
-    ],
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
     "storageKey": null
   }
 ],
-v19 = {
+v16 = {
   "alias": null,
   "args": null,
   "concreteType": "ResourceInfo",
@@ -474,234 +192,197 @@ v19 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceSlot",
+      "concreteType": "ResourceSlotQuantity",
       "kind": "LinkedField",
       "name": "capacity",
-      "plural": false,
-      "selections": (v18/*: any*/),
+      "plural": true,
+      "selections": (v15/*: any*/),
       "storageKey": null
     }
   ],
   "storageKey": null
 },
-v20 = [
+v17 = {
+  "kind": "Variable",
+  "name": "periodEnd",
+  "variableName": "periodEnd"
+},
+v18 = {
+  "kind": "Variable",
+  "name": "periodStart",
+  "variableName": "periodStart"
+},
+v19 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "periodStart": "ASC"
+    }
+  ]
+},
+v20 = {
+  "fields": [
+    {
+      "items": [
+        {
+          "kind": "Variable",
+          "name": "resourceGroupIds.0",
+          "variableName": "resourceGroupId"
+        }
+      ],
+      "kind": "ListValue",
+      "name": "resourceGroupIds"
+    }
+  ],
+  "kind": "ObjectValue",
+  "name": "scope"
+},
+v21 = [
   {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "domainFilter"
+    "fields": [
+      {
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "in",
+            "variableName": "domainIds"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "domainId"
+      },
+      (v17/*: any*/),
+      (v18/*: any*/)
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
   },
   {
     "kind": "Variable",
     "name": "limit",
     "variableName": "domainLimit"
-  }
+  },
+  (v19/*: any*/),
+  (v20/*: any*/)
 ],
-v21 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
 v22 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "domainId",
   "storageKey": null
 },
 v23 = {
-  "fields": [
-    {
-      "kind": "Variable",
-      "name": "periodEnd",
-      "variableName": "periodEnd"
-    },
-    {
-      "kind": "Variable",
-      "name": "periodStart",
-      "variableName": "periodStart"
-    }
-  ],
-  "kind": "ObjectValue",
-  "name": "filter"
-},
-v24 = {
-  "kind": "Variable",
-  "name": "limit",
-  "variableName": "limit"
-},
-v25 = {
-  "kind": "Literal",
-  "name": "orderBy",
-  "value": [
-    {
-      "direction": "ASC",
-      "field": "PERIOD_START"
-    }
-  ]
-},
-v26 = {
-  "kind": "Variable",
-  "name": "resourceGroupName",
-  "variableName": "selectedResourceGroupName"
-},
-v27 = [
-  (v23/*: any*/),
-  (v24/*: any*/),
-  (v25/*: any*/),
-  {
-    "fields": [
-      (v26/*: any*/)
-    ],
-    "kind": "ObjectValue",
-    "name": "scope"
-  }
-],
-v28 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "domainName",
+  "name": "periodStart",
   "storageKey": null
 },
-v29 = {
+v24 = {
   "alias": null,
   "args": null,
-  "concreteType": "UsageBucketMetadata",
-  "kind": "LinkedField",
-  "name": "metadata",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "periodStart",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v30 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourceSlot",
+  "concreteType": "ResourceSlotQuantity",
   "kind": "LinkedField",
   "name": "averageDailyUsage",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourceSlotEntry",
-      "kind": "LinkedField",
-      "name": "entries",
-      "plural": true,
-      "selections": [
-        (v17/*: any*/),
-        (v16/*: any*/)
-      ],
-      "storageKey": null
-    }
-  ],
+  "plural": true,
+  "selections": (v15/*: any*/),
   "storageKey": null
 },
-v31 = [
+v25 = [
+  (v14/*: any*/)
+],
+v26 = {
+  "fields": [
+    {
+      "kind": "Variable",
+      "name": "in",
+      "variableName": "projectIds"
+    }
+  ],
+  "kind": "ObjectValue",
+  "name": "projectId"
+},
+v27 = [
   {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "projectFilter"
+    "fields": [
+      (v17/*: any*/),
+      (v18/*: any*/),
+      (v26/*: any*/)
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
   },
   {
     "kind": "Variable",
     "name": "limit",
     "variableName": "projectLimit"
-  }
+  },
+  (v19/*: any*/),
+  (v20/*: any*/)
 ],
-v32 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ProjectBasicInfo",
-  "kind": "LinkedField",
-  "name": "basicInfo",
-  "plural": false,
-  "selections": [
-    (v15/*: any*/)
-  ],
-  "storageKey": null
-},
-v33 = {
+v28 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "projectId",
   "storageKey": null
 },
-v34 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourceSlot",
-  "kind": "LinkedField",
-  "name": "averageDailyUsage",
-  "plural": false,
-  "selections": (v18/*: any*/),
-  "storageKey": null
-},
-v35 = [
+v29 = [
   {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "userFilter"
+    "fields": [
+      (v17/*: any*/),
+      (v18/*: any*/),
+      (v26/*: any*/),
+      {
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "in",
+            "variableName": "userIds"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "userId"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
   },
   {
     "kind": "Variable",
     "name": "limit",
     "variableName": "userLimit"
-  }
+  },
+  (v19/*: any*/),
+  (v20/*: any*/)
 ],
-v36 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "UserV2BasicInfo",
-  "kind": "LinkedField",
-  "name": "basicInfo",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "email",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v37 = [
-  (v23/*: any*/),
-  (v24/*: any*/),
-  (v25/*: any*/),
-  {
-    "fields": [
-      {
-        "kind": "Variable",
-        "name": "projectId",
-        "variableName": "selectedProjectId"
-      },
-      (v26/*: any*/)
-    ],
-    "kind": "ObjectValue",
-    "name": "scope"
-  }
-],
-v38 = {
+v30 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "userUuid",
+  "name": "userId",
   "storageKey": null
-};
+},
+v31 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "email",
+  "storageKey": null
+},
+v32 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v33 = [
+  (v14/*: any*/),
+  (v32/*: any*/)
+];
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -717,47 +398,31 @@ return {
       (v9/*: any*/),
       (v10/*: any*/),
       (v11/*: any*/),
-      (v12/*: any*/),
-      (v13/*: any*/)
+      (v12/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "UsageBucketChartContentQuery",
     "selections": [
       {
-        "alias": "resourceGroups",
-        "args": (v14/*: any*/),
-        "concreteType": "ResourceGroupConnection",
-        "kind": "LinkedField",
-        "name": "adminResourceGroups",
-        "plural": false,
+        "condition": "skipResourceGroup",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroupEdge",
+            "args": (v13/*: any*/),
+            "concreteType": "ResourceGroup",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "resourceGroup",
+            "plural": false,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v15/*: any*/),
-                  (v19/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v14/*: any*/),
+              (v16/*: any*/)
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       },
       {
         "condition": "skipDomain",
@@ -765,69 +430,32 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "domains",
-            "args": (v20/*: any*/),
-            "concreteType": "DomainV2Connection",
+            "alias": "domainBuckets",
+            "args": (v21/*: any*/),
+            "concreteType": "DomainUsageBucketPage",
             "kind": "LinkedField",
-            "name": "adminDomainsV2",
+            "name": "scopedDomainUsageBuckets",
             "plural": false,
             "selections": [
-              (v21/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "DomainV2Edge",
+                "concreteType": "DomainUsageBucket",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v22/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "DomainV2",
+                    "concreteType": "Domain",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "domain",
                     "plural": false,
-                    "selections": [
-                      (v22/*: any*/),
-                      {
-                        "alias": null,
-                        "args": (v27/*: any*/),
-                        "concreteType": "DomainUsageBucketConnection",
-                        "kind": "LinkedField",
-                        "name": "usageBuckets",
-                        "plural": false,
-                        "selections": [
-                          (v21/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "DomainUsageBucketEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "DomainUsageBucket",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v28/*: any*/),
-                                  (v29/*: any*/),
-                                  (v30/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
+                    "selections": (v25/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -844,71 +472,32 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "projects",
-            "args": (v31/*: any*/),
-            "concreteType": "ProjectV2Connection",
+            "alias": "projectBuckets",
+            "args": (v27/*: any*/),
+            "concreteType": "ProjectUsageBucketPage",
             "kind": "LinkedField",
-            "name": "adminProjectsV2",
+            "name": "scopedProjectUsageBuckets",
             "plural": false,
             "selections": [
-              (v21/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ProjectV2Edge",
+                "concreteType": "ProjectUsageBucket",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v28/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ProjectV2",
+                    "concreteType": "Project",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "project",
                     "plural": false,
-                    "selections": [
-                      (v22/*: any*/),
-                      (v32/*: any*/),
-                      {
-                        "alias": null,
-                        "args": (v27/*: any*/),
-                        "concreteType": "ProjectUsageBucketConnection",
-                        "kind": "LinkedField",
-                        "name": "usageBuckets",
-                        "plural": false,
-                        "selections": [
-                          (v21/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ProjectUsageBucketEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "ProjectUsageBucket",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v28/*: any*/),
-                                  (v33/*: any*/),
-                                  (v29/*: any*/),
-                                  (v34/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
+                    "selections": (v25/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -925,71 +514,33 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "users",
-            "args": (v35/*: any*/),
-            "concreteType": "UserV2Connection",
+            "alias": "userBuckets",
+            "args": (v29/*: any*/),
+            "concreteType": "UserUsageBucketPage",
             "kind": "LinkedField",
-            "name": "adminUsersV2",
+            "name": "scopedUserUsageBuckets",
             "plural": false,
             "selections": [
-              (v21/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "UserV2Edge",
+                "concreteType": "UserUsageBucket",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v30/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "UserV2",
+                    "concreteType": "User",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "user",
                     "plural": false,
                     "selections": [
-                      (v22/*: any*/),
-                      (v36/*: any*/),
-                      {
-                        "alias": null,
-                        "args": (v37/*: any*/),
-                        "concreteType": "UserUsageBucketConnection",
-                        "kind": "LinkedField",
-                        "name": "usageBuckets",
-                        "plural": false,
-                        "selections": [
-                          (v21/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "UserUsageBucketEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "UserUsageBucket",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v28/*: any*/),
-                                  (v33/*: any*/),
-                                  (v38/*: any*/),
-                                  (v29/*: any*/),
-                                  (v30/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
+                      (v31/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -1008,59 +559,43 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v0/*: any*/),
-      (v5/*: any*/),
-      (v12/*: any*/),
-      (v9/*: any*/),
-      (v10/*: any*/),
-      (v11/*: any*/),
-      (v4/*: any*/),
-      (v3/*: any*/),
-      (v8/*: any*/),
-      (v7/*: any*/),
-      (v2/*: any*/),
-      (v1/*: any*/),
       (v6/*: any*/),
-      (v13/*: any*/)
+      (v0/*: any*/),
+      (v4/*: any*/),
+      (v11/*: any*/),
+      (v3/*: any*/),
+      (v2/*: any*/),
+      (v9/*: any*/),
+      (v7/*: any*/),
+      (v8/*: any*/),
+      (v10/*: any*/),
+      (v1/*: any*/),
+      (v5/*: any*/),
+      (v12/*: any*/)
     ],
     "kind": "Operation",
     "name": "UsageBucketChartContentQuery",
     "selections": [
       {
-        "alias": "resourceGroups",
-        "args": (v14/*: any*/),
-        "concreteType": "ResourceGroupConnection",
-        "kind": "LinkedField",
-        "name": "adminResourceGroups",
-        "plural": false,
+        "condition": "skipResourceGroup",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroupEdge",
+            "args": (v13/*: any*/),
+            "concreteType": "ResourceGroup",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "resourceGroup",
+            "plural": false,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v15/*: any*/),
-                  (v19/*: any*/),
-                  (v22/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v14/*: any*/),
+              (v16/*: any*/),
+              (v32/*: any*/)
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       },
       {
         "condition": "skipDomain",
@@ -1068,72 +603,35 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "domains",
-            "args": (v20/*: any*/),
-            "concreteType": "DomainV2Connection",
+            "alias": "domainBuckets",
+            "args": (v21/*: any*/),
+            "concreteType": "DomainUsageBucketPage",
             "kind": "LinkedField",
-            "name": "adminDomainsV2",
+            "name": "scopedDomainUsageBuckets",
             "plural": false,
             "selections": [
-              (v21/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "DomainV2Edge",
+                "concreteType": "DomainUsageBucket",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v22/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "DomainV2",
+                    "concreteType": "Domain",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "domain",
                     "plural": false,
-                    "selections": [
-                      (v22/*: any*/),
-                      {
-                        "alias": null,
-                        "args": (v27/*: any*/),
-                        "concreteType": "DomainUsageBucketConnection",
-                        "kind": "LinkedField",
-                        "name": "usageBuckets",
-                        "plural": false,
-                        "selections": [
-                          (v21/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "DomainUsageBucketEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "DomainUsageBucket",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v28/*: any*/),
-                                  (v29/*: any*/),
-                                  (v30/*: any*/),
-                                  (v22/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
+                    "selections": (v33/*: any*/),
                     "storageKey": null
-                  }
+                  },
+                  (v32/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -1148,74 +646,35 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "projects",
-            "args": (v31/*: any*/),
-            "concreteType": "ProjectV2Connection",
+            "alias": "projectBuckets",
+            "args": (v27/*: any*/),
+            "concreteType": "ProjectUsageBucketPage",
             "kind": "LinkedField",
-            "name": "adminProjectsV2",
+            "name": "scopedProjectUsageBuckets",
             "plural": false,
             "selections": [
-              (v21/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ProjectV2Edge",
+                "concreteType": "ProjectUsageBucket",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v28/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ProjectV2",
+                    "concreteType": "Project",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "project",
                     "plural": false,
-                    "selections": [
-                      (v22/*: any*/),
-                      (v32/*: any*/),
-                      {
-                        "alias": null,
-                        "args": (v27/*: any*/),
-                        "concreteType": "ProjectUsageBucketConnection",
-                        "kind": "LinkedField",
-                        "name": "usageBuckets",
-                        "plural": false,
-                        "selections": [
-                          (v21/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ProjectUsageBucketEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "ProjectUsageBucket",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v28/*: any*/),
-                                  (v33/*: any*/),
-                                  (v29/*: any*/),
-                                  (v34/*: any*/),
-                                  (v22/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
+                    "selections": (v33/*: any*/),
                     "storageKey": null
-                  }
+                  },
+                  (v32/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -1230,75 +689,38 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "users",
-            "args": (v35/*: any*/),
-            "concreteType": "UserV2Connection",
+            "alias": "userBuckets",
+            "args": (v29/*: any*/),
+            "concreteType": "UserUsageBucketPage",
             "kind": "LinkedField",
-            "name": "adminUsersV2",
+            "name": "scopedUserUsageBuckets",
             "plural": false,
             "selections": [
-              (v21/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "UserV2Edge",
+                "concreteType": "UserUsageBucket",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v30/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "UserV2",
+                    "concreteType": "User",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "user",
                     "plural": false,
                     "selections": [
-                      (v22/*: any*/),
-                      (v36/*: any*/),
-                      {
-                        "alias": null,
-                        "args": (v37/*: any*/),
-                        "concreteType": "UserUsageBucketConnection",
-                        "kind": "LinkedField",
-                        "name": "usageBuckets",
-                        "plural": false,
-                        "selections": [
-                          (v21/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "UserUsageBucketEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "UserUsageBucket",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v28/*: any*/),
-                                  (v33/*: any*/),
-                                  (v38/*: any*/),
-                                  (v29/*: any*/),
-                                  (v30/*: any*/),
-                                  (v22/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
+                      (v31/*: any*/),
+                      (v32/*: any*/)
                     ],
                     "storageKey": null
-                  }
+                  },
+                  (v32/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -1310,16 +732,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6cac203ff9b6713b1035686b3fbe5365",
+    "cacheID": "fe8d83bfb3e9c1a88573de74b1e3c491",
     "id": null,
     "metadata": {},
     "name": "UsageBucketChartContentQuery",
     "operationKind": "query",
-    "text": "query UsageBucketChartContentQuery(\n  $domainFilter: DomainV2Filter\n  $projectFilter: ProjectV2Filter\n  $userFilter: UserV2Filter\n  $skipDomain: Boolean!\n  $skipProject: Boolean!\n  $skipUser: Boolean!\n  $periodStart: DateFilter\n  $periodEnd: DateFilter\n  $selectedResourceGroupName: String!\n  $selectedProjectId: UUID!\n  $limit: Int\n  $domainLimit: Int!\n  $projectLimit: Int!\n  $userLimit: Int!\n) {\n  resourceGroups: adminResourceGroups(filter: {name: {equals: $selectedResourceGroupName}}) {\n    edges {\n      node {\n        name\n        resourceInfo {\n          capacity {\n            entries {\n              quantity\n              resourceType\n            }\n          }\n        }\n        id\n      }\n    }\n  }\n  domains: adminDomainsV2(filter: $domainFilter, limit: $domainLimit) @skip(if: $skipDomain) {\n    count\n    edges {\n      node {\n        id\n        usageBuckets(scope: {resourceGroupName: $selectedResourceGroupName}, filter: {periodStart: $periodStart, periodEnd: $periodEnd}, orderBy: [{field: PERIOD_START, direction: ASC}], limit: $limit) {\n          count\n          edges {\n            node {\n              domainName\n              metadata {\n                periodStart\n              }\n              averageDailyUsage {\n                entries {\n                  resourceType\n                  quantity\n                }\n              }\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n  projects: adminProjectsV2(filter: $projectFilter, limit: $projectLimit) @skip(if: $skipProject) {\n    count\n    edges {\n      node {\n        id\n        basicInfo {\n          name\n        }\n        usageBuckets(scope: {resourceGroupName: $selectedResourceGroupName}, filter: {periodStart: $periodStart, periodEnd: $periodEnd}, orderBy: [{field: PERIOD_START, direction: ASC}], limit: $limit) {\n          count\n          edges {\n            node {\n              domainName\n              projectId\n              metadata {\n                periodStart\n              }\n              averageDailyUsage {\n                entries {\n                  quantity\n                  resourceType\n                }\n              }\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n  users: adminUsersV2(filter: $userFilter, limit: $userLimit) @skip(if: $skipUser) {\n    count\n    edges {\n      node {\n        id\n        basicInfo {\n          email\n        }\n        usageBuckets(scope: {resourceGroupName: $selectedResourceGroupName, projectId: $selectedProjectId}, filter: {periodStart: $periodStart, periodEnd: $periodEnd}, orderBy: [{field: PERIOD_START, direction: ASC}], limit: $limit) {\n          count\n          edges {\n            node {\n              domainName\n              projectId\n              userUuid\n              metadata {\n                periodStart\n              }\n              averageDailyUsage {\n                entries {\n                  resourceType\n                  quantity\n                }\n              }\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query UsageBucketChartContentQuery(\n  $resourceGroupId: UUID!\n  $domainIds: [UUID!]!\n  $projectIds: [UUID!]!\n  $userIds: [UUID!]!\n  $periodStart: DateFilter\n  $periodEnd: DateFilter\n  $skipResourceGroup: Boolean!\n  $skipDomain: Boolean!\n  $skipProject: Boolean!\n  $skipUser: Boolean!\n  $domainLimit: Int\n  $projectLimit: Int\n  $userLimit: Int\n) {\n  resourceGroup(id: $resourceGroupId) @skip(if: $skipResourceGroup) {\n    name\n    resourceInfo {\n      capacity {\n        slotName\n        quantity\n      }\n    }\n    id\n  }\n  domainBuckets: scopedDomainUsageBuckets(scope: {resourceGroupIds: [$resourceGroupId]}, filter: {domainId: {in: $domainIds}, periodStart: $periodStart, periodEnd: $periodEnd}, orderBy: [{periodStart: ASC}], limit: $domainLimit) @skip(if: $skipDomain) {\n    items {\n      domainId\n      periodStart\n      averageDailyUsage {\n        slotName\n        quantity\n      }\n      domain {\n        name\n        id\n      }\n      id\n    }\n  }\n  projectBuckets: scopedProjectUsageBuckets(scope: {resourceGroupIds: [$resourceGroupId]}, filter: {projectId: {in: $projectIds}, periodStart: $periodStart, periodEnd: $periodEnd}, orderBy: [{periodStart: ASC}], limit: $projectLimit) @skip(if: $skipProject) {\n    items {\n      projectId\n      periodStart\n      averageDailyUsage {\n        slotName\n        quantity\n      }\n      project {\n        name\n        id\n      }\n      id\n    }\n  }\n  userBuckets: scopedUserUsageBuckets(scope: {resourceGroupIds: [$resourceGroupId]}, filter: {userId: {in: $userIds}, projectId: {in: $projectIds}, periodStart: $periodStart, periodEnd: $periodEnd}, orderBy: [{periodStart: ASC}], limit: $userLimit) @skip(if: $skipUser) {\n    items {\n      userId\n      periodStart\n      averageDailyUsage {\n        slotName\n        quantity\n      }\n      user {\n        email\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a6262b294f65cb1622c11dcbeb5fa78a";
+(node as any).hash = "ac081d8ed3503d501fca6eb5b07839bd";
 
 export default node;

@@ -3,102 +3,70 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
+  AdminResourceGroupFilter,
   ResourceGroupFairShareStepQuery,
   ResourceGroupOrderBy,
 } from '../../../../__generated__/ResourceGroupFairShareStepQuery.graphql';
-import { convertToOrderBy } from '../../../../helper';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
 import FairShareStepToolbar from './FairShareStepToolbar';
 import ResourceGroupFairShareTable, {
-  availableResourceGroupSorterValues,
-  resourceGroupOrderFieldMap,
+  resourceGroupOrderFields,
 } from './ResourceGroupFairShareTable';
-import { BAIFlex, INITIAL_FETCH_KEY, useFetchKey } from 'backend.ai-ui';
+import { BAIFlex } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface ResourceGroupFairShareStepProps {
   loading?: boolean;
-  onClickResourceGroupName?: (resourceGroupName: string) => void;
+  onClickResourceGroup?: (resourceGroupId: string) => void;
 }
 
 const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
   loading,
-  onClickResourceGroupName,
+  onClickResourceGroup,
 }) => {
   'use memo';
 
   const { t } = useTranslation();
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+  const page = useBAIOffsetPageStateOnSearchParam<
+    AdminResourceGroupFilter,
+    ResourceGroupOrderBy
+  >({
     pageSize: 10,
+    order: 'name',
+    orderFields: resourceGroupOrderFields,
   });
+  const deferredVariables = useDeferredValue(page.variables);
+  const deferredFetchKey = page.queryOptions.fetchKey;
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableResourceGroupSorterValues),
-      filter: parseAsJson<any>((value) => value),
-    },
-    {
-      history: 'replace',
-    },
-  );
-
-  const queryVariables = {
-    filter: {
-      ...(queryParams.filter || {}),
-    },
-    order: convertToOrderBy<ResourceGroupOrderBy>(
-      queryParams.order,
-      resourceGroupOrderFieldMap,
-    ) || [{ field: 'NAME', direction: 'ASC' }],
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const deferredFetchKey = useDeferredValue(fetchKey);
-
-  const { resourceGroups } = useLazyLoadQuery<ResourceGroupFairShareStepQuery>(
-    graphql`
-      query ResourceGroupFairShareStepQuery(
-        $filter: ResourceGroupFilter
-        $order: [ResourceGroupOrderBy!]
-        $limit: Int
-        $offset: Int
-      ) {
-        resourceGroups: adminResourceGroups(
-          filter: $filter
-          orderBy: $order
-          limit: $limit
-          offset: $offset
+  const { adminResourceGroups } =
+    useLazyLoadQuery<ResourceGroupFairShareStepQuery>(
+      graphql`
+        query ResourceGroupFairShareStepQuery(
+          $filter: AdminResourceGroupFilter
+          $orderBy: [ResourceGroupOrderBy!]
+          $limit: Int
+          $offset: Int
         ) {
-          count
-          edges {
-            node {
+          adminResourceGroups(
+            filter: $filter
+            orderBy: $orderBy
+            limit: $limit
+            offset: $offset
+          ) {
+            totalCount
+            items {
               ...ResourceGroupFairShareTableFragment
             }
           }
         }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
-  );
+      `,
+      deferredVariables,
+      page.queryOptions,
+    );
 
   return (
     <BAIFlex direction="column" align="stretch" gap="xs">
@@ -125,37 +93,30 @@ const ResourceGroupFairShareStep: React.FC<ResourceGroupFairShareStepProps> = ({
             type: 'boolean',
           },
         ]}
-        filterValue={queryParams.filter || {}}
-        onChangeFilter={(filter) => {
-          setQueryParams({
-            filter: filter || null,
-          });
-          setTablePaginationOption({ current: 1 });
-        }}
-        fetchKeyLoading={fetchKey !== deferredFetchKey}
+        filterValue={page.filter || {}}
+        onChangeFilter={(filter) => page.setFilter(filter)}
+        fetchKeyLoading={page.fetchKey !== deferredFetchKey}
         onRefresh={() => {
-          updateFetchKey();
+          page.updateFetchKey();
         }}
       />
       <ResourceGroupFairShareTable
-        resourceGroupNodeFragment={
-          resourceGroups?.edges?.map((edge) => edge?.node) || null
-        }
-        onClickGroupName={(name) => {
-          onClickResourceGroupName?.(name);
-        }}
+        resourceGroupNodeFragment={adminResourceGroups?.items || null}
+        onClickGroup={onClickResourceGroup}
         loading={
           loading ||
-          queryVariables !== deferredQueryVariables ||
-          fetchKey !== deferredFetchKey
+          page.variables !== deferredVariables ||
+          page.fetchKey !== deferredFetchKey
         }
+        order={page.order}
+        onChangeOrder={(order) => page.setOrder(order)}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          total: resourceGroups?.count || 0,
-          current: tablePaginationOption.current,
+          pageSize: page.tablePaginationOption.pageSize,
+          total: adminResourceGroups?.totalCount || 0,
+          current: page.tablePaginationOption.current,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
+              page.setTablePaginationOption({
                 current,
                 pageSize,
               });

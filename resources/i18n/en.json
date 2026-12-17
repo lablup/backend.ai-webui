@@ -2091,6 +2091,8 @@
     "ResourceWeightsDescription": "The weight for each resource type.",
     "SchedulerDescription": "The Fair Share Scheduler is a scheduling method that determines session execution priority based on historical resource usage. It assigns higher priority to users who have consumed fewer resources, ensuring that all users can access resources fairly over time.\n<br /> <br />\nAdministrators can configure weights at the Domain, Project, and User levels to allocate more resources to specific groups. Priority is expressed as a value between 0.0 and 1.0, where values closer to 1.0 indicate higher priority.",
     "SchedulerDoesNotAppliedToResourceGroup": "The Fair Share Scheduler is not enabled for the selected resource group ({{resourceGroup}}). To use the scheduler, please update the resource group settings.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Total Usage",
     "UnknownErrorDescription": "An unexpected error occurred. Please try again later.",
     "UnknownErrorOccurred": "Something Went Wrong",

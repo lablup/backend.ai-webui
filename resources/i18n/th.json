@@ -2096,6 +2096,8 @@
     "ResourceWeightsDescription": "ค่าน้ำหนักสำหรับแต่ละประเภททรัพยากร",
     "SchedulerDescription": "ตัวจัดตารางแบบ Fair Share เป็นวิธีการจัดตารางที่กำหนดลำดับความสำคัญในการรันเซสชันตามการใช้ทรัพยากรในอดีต โดยให้ลำดับความสำคัญสูงกว่าแก่ผู้ใช้ที่ใช้ทรัพยากรน้อยกว่า เพื่อให้ผู้ใช้ทุกคนเข้าถึงทรัพยากรได้อย่างเป็นธรรมตลอดเวลา<br /> <br />\nผู้ดูแลระบบสามารถกำหนดค่าน้ำหนักได้ที่ระดับโดเมน โปรเจ็กต์ และผู้ใช้ เพื่อจัดสรรทรัพยากรให้กับกลุ่มเฉพาะมากขึ้น ลำดับความสำคัญแสดงเป็นค่าระหว่าง 0.0 ถึง 1.0 โดยค่าที่ใกล้เคียง 1.0 มากขึ้นหมายถึงลำดับความสำคัญที่สูงกว่า",
     "SchedulerDoesNotAppliedToResourceGroup": "Fair Share Scheduler ยังไม่ได้เปิดใช้งานสำหรับกลุ่มทรัพยากรที่เลือก ({{resourceGroup}}). เพื่อใช้งาน โปรดอัปเดตการตั้งค่ากลุ่มทรัพยากร।",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "การใช้งานทั้งหมด",
     "UnknownErrorDescription": "เกิดข้อผิดพลาดที่ไม่คาดคิด โปรดลองอีกครั้งในภายหลัง",
     "UnknownErrorOccurred": "เกิดข้อผิดพลาด",

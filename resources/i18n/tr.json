@@ -2104,6 +2104,8 @@
     "ResourceWeightsDescription": "Her kaynak türü için ağırlık.",
     "SchedulerDescription": "Adil Paylaşım Zamanlayıcısı, oturum yürütme önceliğini geçmiş kaynak kullanımına göre belirleyen bir zamanlama yöntemidir. Daha az kaynak tüketmiş kullanıcılara daha yüksek öncelik vererek tüm kullanıcıların zaman içinde kaynaklara adil erişimini sağlar.\n<br /> <br />\nYöneticiler belirli gruplara daha fazla kaynak tahsis etmek için Domain, Proje ve Kullanıcı düzeylerinde ağırlıkları yapılandırabilir. Öncelik 0.0 ile 1.0 arasında bir değerle ifade edilir; 1.0'a yakın değerler daha yüksek önceliği gösterir.",
     "SchedulerDoesNotAppliedToResourceGroup": "Seçili kaynak grubu ({{resourceGroup}}) için Fair Share Scheduler etkin değil. Planlayıcıyı kullanmak için lütfen kaynak grubu ayarlarını güncelleyin.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Toplam Kullanım",
     "UnknownErrorDescription": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
     "UnknownErrorOccurred": "Bir şeyler yanlış gitti",

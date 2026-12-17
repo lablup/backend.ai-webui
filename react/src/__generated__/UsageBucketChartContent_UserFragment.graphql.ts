@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c9757c439f84973d249ad0ff99396019>>
+ * @generated SignedSource<<9e20f6310420fe7b309b54e7901934ce>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,13 +11,10 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UsageBucketChartContent_UserFragment$data = ReadonlyArray<{
-  readonly domainName: string;
   readonly id: string;
   readonly projectId: string;
-  readonly resourceGroup: {
-    readonly name: string;
-  } | null | undefined;
-  readonly userUuid: string;
+  readonly resourceGroupId: string;
+  readonly userId: string;
   readonly " $fragmentType": "UsageBucketChartContent_UserFragment";
 }>;
 export type UsageBucketChartContent_UserFragment$key = ReadonlyArray<{
@@ -44,7 +41,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "domainName",
+      "name": "resourceGroupId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "userId",
       "storageKey": null
     },
     {
@@ -53,37 +57,12 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "projectId",
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "userUuid",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourceGroup",
-      "kind": "LinkedField",
-      "name": "resourceGroup",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
     }
   ],
   "type": "UserFairShare",
   "abstractKey": null
 };
 
-(node as any).hash = "7de8368f8513bc7237dc4df90ab5474a";
+(node as any).hash = "0373727b2ace4f7391a8071ab11cf60b";
 
 export default node;

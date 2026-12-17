@@ -2104,6 +2104,8 @@
     "ResourceWeightsDescription": "Kunkin resurssityypin paino.",
     "SchedulerDescription": "Fair Share Scheduler on aikataulutusmenetelmä, joka määrittää istunnon suoritusprioriteetin aiemman resurssikäytön perusteella. Se antaa korkeamman prioriteetin käyttäjille, jotka ovat käyttäneet vähemmän resursseja, varmistaen, että kaikki käyttäjät pääsevät resursseihin tasapuolisesti ajan myötä.\n<br /> <br />\nJärjestelmänvalvojat voivat määrittää painot Domain-, Project- ja User-tasoilla kohdentamaan enemmän resursseja tietyille ryhmille. Prioriteetti ilmaistaan arvona välillä 0.0–1.0, jossa arvo lähellä 1.0 tarkoittaa korkeampaa prioriteettia.",
     "SchedulerDoesNotAppliedToResourceGroup": "Fair Share Scheduler ei ole käytössä valitussa resurssiryhmässä ({{resourceGroup}}). Ota se käyttöön päivittämällä resurssiryhmän asetukset.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Kokonaiskäyttö",
     "UnknownErrorDescription": "Tapahtui odottamaton virhe. Yritä uudelleen myöhemmin.",
     "UnknownErrorOccurred": "Jotain meni pieleen",

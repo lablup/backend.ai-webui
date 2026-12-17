@@ -2107,6 +2107,8 @@
     "ResourceWeightsDescription": "各資源類型的權重。",
     "SchedulerDescription": "公平分配排程器（Fair Share Scheduler）是一種根據歷史資源使用量決定會話執行優先順序的排程方法。它會將較高的優先權分配給過去消耗較少資源的使用者，確保所有使用者能隨時間公平地存取資源。<br /> <br />\n管理員可以在網域（Domain）、專案（Project）和使用者（User）層級設定權重，以將更多資源分配給特定群組。優先權以 0.0 到 1.0 的值表示，數值越接近 1.0 表示優先權越高。",
     "SchedulerDoesNotAppliedToResourceGroup": "所選資源群組（{{resourceGroup}}）未啟用公平分享排程器。若要使用排程器，請更新該資源群組的設定。",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "總使用量",
     "UnknownErrorDescription": "發生意外錯誤。請稍後再試。",
     "UnknownErrorOccurred": "發生錯誤",

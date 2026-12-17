@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ProjectFairShareOrderField } from '../../../../__generated__/ProjectFairShareStepQuery.graphql';
 import {
   ProjectFairShareTableFragment$data,
   ProjectFairShareTableFragment$key,
@@ -25,7 +24,6 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -33,23 +31,12 @@ export type ProjectFairShare = NonNullable<
   ProjectFairShareTableFragment$data[number]
 >;
 
-const availableProjectFairShareSorterKeys = [
+export const projectFairShareOrderFields = [
   'fairShareFactor',
   'createdAt',
 ] as const;
-export const projectFairShareOrderFieldMap: Record<
-  (typeof availableProjectFairShareSorterKeys)[number],
-  ProjectFairShareOrderField
-> = {
-  fairShareFactor: 'FAIR_SHARE_FACTOR',
-  createdAt: 'CREATED_AT',
-};
-export const availableProjectFairShareSorterValues = [
-  ...availableProjectFairShareSorterKeys,
-  ...availableProjectFairShareSorterKeys.map((key) => `-${key}` as const),
-] as const;
 const isEnableSorter = (key: string) => {
-  return _.includes(availableProjectFairShareSorterKeys, key);
+  return _.includes(projectFairShareOrderFields, key);
 };
 
 interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
@@ -60,7 +47,7 @@ interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
     currentPageItems: readonly ProjectFairShare[],
   ) => void;
   onOpenWeightSetting?: (row: ProjectFairShare) => void;
-  onClickProjectName?: (projectId: string) => void;
+  onClickProject?: (projectId: string) => void;
 }
 
 const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
@@ -68,7 +55,7 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
   selectedRows,
   onRowSelect,
   onOpenWeightSetting,
-  onClickProjectName,
+  onClickProject,
   ...tableProps
 }) => {
   'use memo';
@@ -76,46 +63,27 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
   const { t } = useTranslation();
   const { token } = useTheme();
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableProjectFairShareSorterValues),
-    },
-    {
-      history: 'replace',
-    },
-  );
-
   const projectFairShares = useFragment(
     graphql`
       fragment ProjectFairShareTableFragment on ProjectFairShare
       @relay(plural: true) {
-        project {
-          basicInfo {
-            name
-          }
-          lifecycle {
-            isActive
-          }
-        }
         id
-        resourceGroupName
-        domainName
         projectId
-        spec {
-          weight
-          usesDefault
-        }
+        weight
+        effectiveWeight
         calculationSnapshot {
           fairShareFactor
           averageDailyDecayedUsage {
-            entries {
-              resourceType
-              quantity
-            }
+            slotName
+            quantity
           }
         }
         createdAt
         updatedAt
+        project {
+          name
+          state
+        }
         ...ProjectResourceGroupWarningIconFragment
         ...FairShareWeightSettingModal_ProjectFragment
         ...UsageBucketModal_ProjectFragment
@@ -129,16 +97,14 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
       title: t('fairShare.Name'),
       key: 'projectName',
       fixed: 'left',
-      dataIndex: 'projectName',
-      sortKey: 'projectName',
-      sorter: isEnableSorter('projectName'),
+      dataIndex: ['project', 'name'],
       render: (_name, record) => (
         <BAINameActionCell
           icon={
             <ProjectResourceGroupWarningIcon projectFairShareFrgmt={record} />
           }
-          title={record?.project?.basicInfo?.name}
-          onTitleClick={() => onClickProjectName?.(record?.projectId)}
+          title={record?.project?.name}
+          onTitleClick={() => onClickProject?.(record.projectId)}
           showActions="always"
           actions={[
             {
@@ -163,7 +129,7 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
         </BAIFlex>
       ),
       key: 'weight',
-      dataIndex: ['spec', 'weight'],
+      dataIndex: 'effectiveWeight',
       render: (weight, record) => (
         <BAIFlex gap="xxs">
           <Text>
@@ -172,7 +138,7 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
               : toFixedFloorWithoutTrailingZeros(weight, 1)}
           </Text>
           <Text color="secondary" style={{ fontSize: token('--font-size-sm') }}>
-            {record.spec.usesDefault ? `(${t('fairShare.UsingDefault')})` : ''}
+            {_.isNil(record.weight) ? `(${t('fairShare.UsingDefault')})` : ''}
           </Text>
         </BAIFlex>
       ),
@@ -205,46 +171,44 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
         </BAIFlex>
       ),
       key: 'totalUsage',
-      dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage', 'entries'],
+      dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage'],
       render: (entries) => {
         const hasData =
-          !_.isEmpty(entries) && _.some(entries, (e) => e.quantity > 0);
+          !_.isEmpty(entries) &&
+          _.some(entries, (e) => parseFloat(e.quantity) > 0);
         return !hasData ? (
           '-'
         ) : (
           <BAIFlex wrap="wrap" gap="sm" align="center">
-            {_.map(
-              entries,
-              (entry: { resourceType: string; quantity: number }, index) => (
-                <BAIFlex key={entry.resourceType} gap="sm" align="center">
-                  {index > 0 && <Divider orientation="vertical" />}
-                  <BAIResourceNumberWithIcon
-                    type={entry.resourceType}
-                    value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
-                    extra={
-                      <Text color="secondary">/ {t('fairShare.DayUnit')}</Text>
-                    }
-                  />
-                </BAIFlex>
-              ),
-            )}
+            {_.map(entries, (entry, index) => (
+              <BAIFlex key={entry.slotName} gap="sm" align="center">
+                {index > 0 && <Divider orientation="vertical" />}
+                <BAIResourceNumberWithIcon
+                  type={entry.slotName}
+                  value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
+                  extra={
+                    <Text color="secondary">/ {t('fairShare.DayUnit')}</Text>
+                  }
+                />
+              </BAIFlex>
+            ))}
           </BAIFlex>
         );
       },
     },
     {
       title: t('general.Status'),
-      key: 'projectIsActive',
-      dataIndex: ['project', 'lifecycle', 'isActive'],
-      sortKey: 'projectIsActive',
-      sorter: isEnableSorter('projectIsActive'),
-      render: (isActive: boolean | null | undefined) =>
-        _.isNil(isActive) ? (
+      key: 'projectState',
+      dataIndex: ['project', 'state'],
+      render: (state: string | null | undefined) =>
+        _.isNil(state) ? (
           '-'
         ) : (
           <BAIBadge
-            color={isActive ? 'success' : 'default'}
-            text={isActive ? t('general.Active') : t('general.Inactive')}
+            color={state === 'READY' ? 'success' : 'default'}
+            text={
+              state === 'READY' ? t('general.Active') : t('general.Inactive')
+            }
           />
         ),
     },
@@ -252,14 +216,14 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
       title: t('general.ModifiedAt'),
       key: 'updatedAt',
       dataIndex: 'updatedAt',
-      render: (date) => dayjs(date).format('lll'),
+      render: (date) => (date ? dayjs(date).format('lll') : '-'),
     },
     {
       title: t('general.CreatedAt'),
       key: 'createdAt',
       dataIndex: 'createdAt',
       sorter: isEnableSorter('createdAt'),
-      render: (date) => dayjs(date).format('lll'),
+      render: (date) => (date ? dayjs(date).format('lll') : '-'),
     },
   ];
 
@@ -277,14 +241,6 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
             onRowSelect(selectedRowKeys, projectFairShares || []);
           },
           selectedRowKeys: _.map(selectedRows, (row) => row.id),
-        }}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({
-            order:
-              (order as (typeof availableProjectFairShareSorterValues)[number]) ||
-              null,
-          });
         }}
       />
     </>

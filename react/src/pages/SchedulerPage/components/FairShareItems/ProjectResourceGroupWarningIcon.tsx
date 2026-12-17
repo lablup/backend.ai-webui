@@ -2,7 +2,6 @@ import type { ProjectResourceGroupWarningIconFragment$key } from '../../../../__
 import type { ProjectResourceGroupWarningIconQuery } from '../../../../__generated__/ProjectResourceGroupWarningIconQuery.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIIconWithTooltip } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -19,50 +18,59 @@ const ProjectResourceGroupWarningIcon: React.FC<
   const { t } = useTranslation();
   const { token } = useTheme();
 
-  const { projectId, domainName, resourceGroupName } = useFragment(
+  const { resourceGroupId, projectId, project, resourceGroup } = useFragment(
     graphql`
       fragment ProjectResourceGroupWarningIconFragment on ProjectFairShare {
+        resourceGroupId
         projectId
-        domainName
-        resourceGroupName
+        project {
+          domainId
+        }
+        resourceGroup {
+          name
+        }
       }
     `,
     projectFairShareFrgmt,
   );
 
-  const { group, domain } =
-    useLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
-      graphql`
-        query ProjectResourceGroupWarningIconQuery(
-          $projectId: UUID!
-          $domainName: String
+  // The project may also use the resource groups of its domain.
+  const { allowed } = useLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
+    graphql`
+      query ProjectResourceGroupWarningIconQuery(
+        $resourceGroupId: UUID!
+        $projectId: UUID!
+        $domainId: UUID!
+      ) {
+        allowed: adminResourceGroups(
+          filter: {
+            entityId: { equals: $resourceGroupId }
+            OR: [
+              { projects: { some: { projectId: { equals: $projectId } } } }
+              { domains: { some: { domainId: { equals: $domainId } } } }
+            ]
+          }
+          limit: 1
         ) {
-          group(id: $projectId, domain_name: $domainName) {
-            scaling_groups
-          }
-          domain(name: $domainName) {
-            scaling_groups
-          }
+          totalCount
         }
-      `,
-      { projectId, domainName },
-    );
+      }
+    `,
+    {
+      resourceGroupId,
+      projectId,
+      domainId: project?.domainId ?? '',
+    },
+  );
 
-  const projectScalingGroups = group?.scaling_groups ?? [];
-  const domainScalingGroups = domain?.scaling_groups ?? [];
-
-  if (
-    !resourceGroupName ||
-    _.includes(projectScalingGroups, resourceGroupName) ||
-    _.includes(domainScalingGroups, resourceGroupName)
-  ) {
+  if (allowed.totalCount > 0) {
     return null;
   }
 
   return (
     <BAIIconWithTooltip
       content={t('fairShare.ProjectNotAllowedInResourceGroup', {
-        resourceGroup: resourceGroupName,
+        resourceGroup: resourceGroup?.name ?? '',
       })}
       icon={<TriangleAlert style={{ color: token('--color-warning') }} />}
     />

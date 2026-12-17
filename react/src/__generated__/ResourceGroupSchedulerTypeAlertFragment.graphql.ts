@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c05fc7782d087350e8c65d29d914aa26>>
+ * @generated SignedSource<<75bf81fe8ff0def98a66053fa0c3c5b4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,12 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type SchedulerType = "DRF" | "FAIR_SHARE" | "FIFO" | "LIFO" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupSchedulerTypeAlertFragment$data = {
   readonly name: string;
-  readonly scheduler: {
-    readonly type: SchedulerType;
-  };
+  readonly schedulingProfile: {
+    readonly scheduler: string;
+  } | null | undefined;
   readonly " $fragmentType": "ResourceGroupSchedulerTypeAlertFragment";
 };
 export type ResourceGroupSchedulerTypeAlertFragment$key = {
@@ -39,16 +38,16 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroupSchedulerConfig",
+      "concreteType": "SchedulingProfile",
       "kind": "LinkedField",
-      "name": "scheduler",
+      "name": "schedulingProfile",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "type",
+          "name": "scheduler",
           "storageKey": null
         }
       ],
@@ -59,6 +58,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "576f585c9f1465f6a5a715b631fdfda8";
+(node as any).hash = "b2bc57541fbaa5359d9788085bb321a4";
 
 export default node;

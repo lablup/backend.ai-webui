@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a73abb944db187c1cb7f4c57b381e256>>
+ * @generated SignedSource<<c5edbf02001a1fe0b277b2bc9df4b91c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,83 +11,26 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type ProjectFairShareOrderField = "CREATED_AT" | "FAIR_SHARE_FACTOR" | "PROJECT_IS_ACTIVE" | "PROJECT_NAME" | "%future added value";
-export type ProjectFairShareTypeEnum = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
-export type RGProjectFairShareFilter = {
-  AND?: ReadonlyArray<RGProjectFairShareFilter> | null | undefined;
-  NOT?: ReadonlyArray<RGProjectFairShareFilter> | null | undefined;
-  OR?: ReadonlyArray<RGProjectFairShareFilter> | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  project?: ProjectFairShareProjectNestedFilter | null | undefined;
-  projectId?: UUIDFilter | null | undefined;
-  resourceGroup?: StringFilter | null | undefined;
-};
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
-  equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type ProjectFairShareProjectNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-  type?: ProjectFairShareTypeEnumFilter | null | undefined;
-};
-export type ProjectFairShareTypeEnumFilter = {
-  equals?: ProjectFairShareTypeEnum | null | undefined;
-  in?: ReadonlyArray<ProjectFairShareTypeEnum> | null | undefined;
-  notEquals?: ProjectFairShareTypeEnum | null | undefined;
-  notIn?: ReadonlyArray<ProjectFairShareTypeEnum> | null | undefined;
-};
 export type ProjectFairShareOrderBy = {
-  direction?: OrderDirection;
-  field: ProjectFairShareOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  fairShareFactor?: OrderDirection | null | undefined;
 };
 export type ProjectFairShareStepQuery$variables = {
-  domainName: string;
-  filter?: RGProjectFairShareFilter | null | undefined;
+  domainId: string;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
-  order?: ReadonlyArray<ProjectFairShareOrderBy> | null | undefined;
-  resourceGroupName: string;
+  orderBy?: ReadonlyArray<ProjectFairShareOrderBy> | null | undefined;
+  resourceGroupId: string;
 };
 export type ProjectFairShareStepQuery$data = {
   readonly projectFairShares: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"ProjectFairShareTableFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"ProjectFairShareTableFragment">;
     }>;
+    readonly totalCount: number;
   };
-  readonly resourceGroups: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"FairShareWeightSettingModal_ResourceGroupFragment" | "ResourceGroupSchedulerTypeAlertFragment">;
-      };
-    }>;
+  readonly resourceGroup: {
+    readonly " $fragmentSpreads": FragmentRefs<"FairShareWeightSettingModal_ResourceGroupFragment" | "ResourceGroupSchedulerTypeAlertFragment">;
   } | null | undefined;
 };
 export type ProjectFairShareStepQuery = {
@@ -99,33 +42,35 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "domainName"
+  "name": "domainId"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "filter"
+  "name": "limit"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "offset"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "orderBy"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "order"
+  "name": "resourceGroupId"
 },
-v5 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "resourceGroupName"
-},
+v5 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "resourceGroupId"
+  }
+],
 v6 = [
   {
     "fields": [
@@ -134,27 +79,15 @@ v6 = [
           {
             "kind": "Variable",
             "name": "equals",
-            "variableName": "resourceGroupName"
+            "variableName": "domainId"
           }
         ],
         "kind": "ObjectValue",
-        "name": "name"
+        "name": "domainId"
       }
     ],
     "kind": "ObjectValue",
     "name": "filter"
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  }
-],
-v7 = [
-  {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
   },
   {
     "kind": "Variable",
@@ -169,47 +102,49 @@ v7 = [
   {
     "kind": "Variable",
     "name": "orderBy",
-    "variableName": "order"
+    "variableName": "orderBy"
   },
   {
     "fields": [
       {
-        "kind": "Variable",
-        "name": "domainName",
-        "variableName": "domainName"
-      },
-      {
-        "kind": "Variable",
-        "name": "resourceGroupName",
-        "variableName": "resourceGroupName"
+        "items": [
+          {
+            "kind": "Variable",
+            "name": "resourceGroupIds.0",
+            "variableName": "resourceGroupId"
+          }
+        ],
+        "kind": "ListValue",
+        "name": "resourceGroupIds"
       }
     ],
     "kind": "ObjectValue",
     "name": "scope"
   }
 ],
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
-v9 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v10 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v11 = [
+v10 = [
+  (v8/*: any*/),
   (v9/*: any*/)
 ];
 return {
@@ -219,52 +154,29 @@ return {
       (v1/*: any*/),
       (v2/*: any*/),
       (v3/*: any*/),
-      (v4/*: any*/),
-      (v5/*: any*/)
+      (v4/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "ProjectFairShareStepQuery",
     "selections": [
       {
-        "alias": "resourceGroups",
-        "args": (v6/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "alias": null,
+        "args": (v5/*: any*/),
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "adminResourceGroups",
+        "name": "resourceGroup",
         "plural": false,
         "selections": [
           {
-            "alias": null,
             "args": null,
-            "concreteType": "ResourceGroupEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "ResourceGroupSchedulerTypeAlertFragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "FairShareWeightSettingModal_ResourceGroupFragment"
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
+            "kind": "FragmentSpread",
+            "name": "ResourceGroupSchedulerTypeAlertFragment"
+          },
+          {
+            "args": null,
+            "kind": "FragmentSpread",
+            "name": "FairShareWeightSettingModal_ResourceGroupFragment"
           }
         ],
         "storageKey": null
@@ -273,36 +185,25 @@ return {
         "kind": "RequiredField",
         "field": {
           "alias": "projectFairShares",
-          "args": (v7/*: any*/),
-          "concreteType": "ProjectFairShareConnection",
+          "args": (v6/*: any*/),
+          "concreteType": "ProjectFairSharePage",
           "kind": "LinkedField",
-          "name": "rgProjectFairShares",
+          "name": "scopedProjectFairShares",
           "plural": false,
           "selections": [
-            (v8/*: any*/),
+            (v7/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "ProjectFairShareEdge",
+              "concreteType": "ProjectFairShare",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
                 {
-                  "alias": null,
                   "args": null,
-                  "concreteType": "ProjectFairShare",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    {
-                      "args": null,
-                      "kind": "FragmentSpread",
-                      "name": "ProjectFairShareTableFragment"
-                    }
-                  ],
-                  "storageKey": null
+                  "kind": "FragmentSpread",
+                  "name": "ProjectFairShareTableFragment"
                 }
               ],
               "storageKey": null
@@ -319,285 +220,202 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v5/*: any*/),
-      (v0/*: any*/),
-      (v1/*: any*/),
       (v4/*: any*/),
-      (v2/*: any*/),
-      (v3/*: any*/)
+      (v0/*: any*/),
+      (v3/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/)
     ],
     "kind": "Operation",
     "name": "ProjectFairShareStepQuery",
     "selections": [
       {
-        "alias": "resourceGroups",
-        "args": (v6/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "alias": null,
+        "args": (v5/*: any*/),
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "adminResourceGroups",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroupEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v9/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ResourceGroupSchedulerConfig",
-                    "kind": "LinkedField",
-                    "name": "scheduler",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "type",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  (v10/*: any*/)
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": "projectFairShares",
-        "args": (v7/*: any*/),
-        "concreteType": "ProjectFairShareConnection",
-        "kind": "LinkedField",
-        "name": "rgProjectFairShares",
+        "name": "resourceGroup",
         "plural": false,
         "selections": [
           (v8/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ProjectFairShareEdge",
+            "concreteType": "SchedulingProfile",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "schedulingProfile",
+            "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ProjectFairShare",
+                "kind": "ScalarField",
+                "name": "scheduler",
+                "storageKey": null
+              },
+              (v9/*: any*/)
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          (v9/*: any*/)
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": "projectFairShares",
+        "args": (v6/*: any*/),
+        "concreteType": "ProjectFairSharePage",
+        "kind": "LinkedField",
+        "name": "scopedProjectFairShares",
+        "plural": false,
+        "selections": [
+          (v7/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ProjectFairShare",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              (v9/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "projectId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "weight",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "effectiveWeight",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "FairShareCalculationSnapshot",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "calculationSnapshot",
                 "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ProjectV2",
+                    "kind": "ScalarField",
+                    "name": "fairShareFactor",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceSlotQuantity",
                     "kind": "LinkedField",
-                    "name": "project",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ProjectBasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": (v11/*: any*/),
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ProjectLifecycleInfo",
-                        "kind": "LinkedField",
-                        "name": "lifecycle",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "isActive",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      },
-                      (v10/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  (v10/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "resourceGroupName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "domainName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "projectId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "FairShareSpec",
-                    "kind": "LinkedField",
-                    "name": "spec",
-                    "plural": false,
+                    "name": "averageDailyDecayedUsage",
+                    "plural": true,
                     "selections": [
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "weight",
+                        "name": "slotName",
                         "storageKey": null
                       },
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "usesDefault",
+                        "name": "quantity",
                         "storageKey": null
                       }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "FairShareCalculationSnapshot",
-                    "kind": "LinkedField",
-                    "name": "calculationSnapshot",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "fairShareFactor",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ResourceSlot",
-                        "kind": "LinkedField",
-                        "name": "averageDailyDecayedUsage",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ResourceSlotEntry",
-                            "kind": "LinkedField",
-                            "name": "entries",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "resourceType",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "quantity",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ResourceGroup",
-                    "kind": "LinkedField",
-                    "name": "resourceGroup",
-                    "plural": false,
-                    "selections": [
-                      (v9/*: any*/),
-                      (v10/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "DomainV2",
-                    "kind": "LinkedField",
-                    "name": "domain",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "DomainBasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": (v11/*: any*/),
-                        "storageKey": null
-                      },
-                      (v10/*: any*/)
                     ],
                     "storageKey": null
                   }
                 ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Project",
+                "kind": "LinkedField",
+                "name": "project",
+                "plural": false,
+                "selections": [
+                  (v8/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "state",
+                    "storageKey": null
+                  },
+                  (v9/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "domainId",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "Domain",
+                    "kind": "LinkedField",
+                    "name": "domain",
+                    "plural": false,
+                    "selections": (v10/*: any*/),
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "resourceGroupId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceGroup",
+                "kind": "LinkedField",
+                "name": "resourceGroup",
+                "plural": false,
+                "selections": (v10/*: any*/),
                 "storageKey": null
               }
             ],
@@ -609,16 +427,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3f999d2a29c147a76b6454d1a4f6c9d8",
+    "cacheID": "8c56e423d54eea857d766fd59367e1ef",
     "id": null,
     "metadata": {},
     "name": "ProjectFairShareStepQuery",
     "operationKind": "query",
-    "text": "query ProjectFairShareStepQuery(\n  $resourceGroupName: String!\n  $domainName: String!\n  $filter: RGProjectFairShareFilter\n  $order: [ProjectFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroups: adminResourceGroups(filter: {name: {equals: $resourceGroupName}}, limit: 1) {\n    edges {\n      node {\n        ...ResourceGroupSchedulerTypeAlertFragment\n        ...FairShareWeightSettingModal_ResourceGroupFragment\n        id\n      }\n    }\n  }\n  projectFairShares: rgProjectFairShares(scope: {resourceGroupName: $resourceGroupName, domainName: $domainName}, filter: $filter, orderBy: $order, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...ProjectFairShareTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment FairShareWeightSettingModal_ProjectFragment on ProjectFairShare {\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    basicInfo {\n      name\n    }\n    id\n  }\n  project {\n    basicInfo {\n      name\n    }\n    id\n  }\n  projectId\n  spec {\n    weight\n  }\n  ...ProjectResourceGroupAlertFragment\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  scheduler {\n    type\n  }\n  name\n}\n\nfragment ProjectFairShareTableFragment on ProjectFairShare {\n  project {\n    basicInfo {\n      name\n    }\n    lifecycle {\n      isActive\n    }\n    id\n  }\n  id\n  resourceGroupName\n  domainName\n  projectId\n  spec {\n    weight\n    usesDefault\n  }\n  calculationSnapshot {\n    fairShareFactor\n    averageDailyDecayedUsage {\n      entries {\n        resourceType\n        quantity\n      }\n    }\n  }\n  createdAt\n  updatedAt\n  ...ProjectResourceGroupWarningIconFragment\n  ...FairShareWeightSettingModal_ProjectFragment\n  ...UsageBucketModal_ProjectFragment\n}\n\nfragment ProjectResourceGroupAlertFragment on ProjectFairShare {\n  projectId\n  domainName\n  resourceGroupName\n}\n\nfragment ProjectResourceGroupWarningIconFragment on ProjectFairShare {\n  projectId\n  domainName\n  resourceGroupName\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  scheduler {\n    type\n  }\n}\n\nfragment UsageBucketChartContent_ProjectFragment on ProjectFairShare {\n  id\n  domainName\n  projectId\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment UsageBucketModal_ProjectFragment on ProjectFairShare {\n  id\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    basicInfo {\n      name\n    }\n    id\n  }\n  project {\n    basicInfo {\n      name\n    }\n    id\n  }\n  ...UsageBucketChartContent_ProjectFragment\n}\n"
+    "text": "query ProjectFairShareStepQuery(\n  $resourceGroupId: UUID!\n  $domainId: UUID!\n  $orderBy: [ProjectFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroup(id: $resourceGroupId) {\n    ...ResourceGroupSchedulerTypeAlertFragment\n    ...FairShareWeightSettingModal_ResourceGroupFragment\n    id\n  }\n  projectFairShares: scopedProjectFairShares(scope: {resourceGroupIds: [$resourceGroupId]}, filter: {domainId: {equals: $domainId}}, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...ProjectFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment FairShareWeightSettingModal_ProjectFragment on ProjectFairShare {\n  projectId\n  weight\n  project {\n    name\n    id\n  }\n  ...ProjectResourceGroupAlertFragment\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  entityId\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment ProjectFairShareTableFragment on ProjectFairShare {\n  id\n  projectId\n  weight\n  effectiveWeight\n  calculationSnapshot {\n    fairShareFactor\n    averageDailyDecayedUsage {\n      slotName\n      quantity\n    }\n  }\n  createdAt\n  updatedAt\n  project {\n    name\n    state\n    id\n  }\n  ...ProjectResourceGroupWarningIconFragment\n  ...FairShareWeightSettingModal_ProjectFragment\n  ...UsageBucketModal_ProjectFragment\n}\n\nfragment ProjectResourceGroupAlertFragment on ProjectFairShare {\n  resourceGroupId\n  projectId\n  project {\n    domainId\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment ProjectResourceGroupWarningIconFragment on ProjectFairShare {\n  resourceGroupId\n  projectId\n  project {\n    domainId\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment UsageBucketChartContent_ProjectFragment on ProjectFairShare {\n  id\n  resourceGroupId\n  projectId\n  project {\n    domainId\n    id\n  }\n}\n\nfragment UsageBucketModal_ProjectFragment on ProjectFairShare {\n  id\n  resourceGroup {\n    name\n    id\n  }\n  project {\n    name\n    domain {\n      name\n      id\n    }\n    id\n  }\n  ...UsageBucketChartContent_ProjectFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dfdc5241b1220afbd5387275a657b4ed";
+(node as any).hash = "a1789621b51b36aa85498ac1fafdecf0";
 
 export default node;

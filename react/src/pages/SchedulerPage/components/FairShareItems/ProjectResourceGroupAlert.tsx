@@ -1,7 +1,6 @@
 import type { ProjectResourceGroupAlertFragment$key } from '../../../../__generated__/ProjectResourceGroupAlertFragment.graphql';
 import type { ProjectResourceGroupAlertQuery } from '../../../../__generated__/ProjectResourceGroupAlertQuery.graphql';
 import { Banner } from '@lablup/ui-common/Banner';
-import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -23,37 +22,55 @@ const ProjectResourceGroupAlert: React.FC<ProjectResourceGroupAlertProps> = ({
 
   const { t } = useTranslation();
 
-  const { projectId, domainName, resourceGroupName } = useFragment(
+  const { resourceGroupId, projectId, project, resourceGroup } = useFragment(
     graphql`
       fragment ProjectResourceGroupAlertFragment on ProjectFairShare {
+        resourceGroupId
         projectId
-        domainName
-        resourceGroupName
+        project {
+          domainId
+        }
+        resourceGroup {
+          name
+        }
       }
     `,
     projectFairShareFrgmt,
   );
 
-  const { group } = useLazyLoadQuery<ProjectResourceGroupAlertQuery>(
+  // The project may also use the resource groups of its domain.
+  const { allowed } = useLazyLoadQuery<ProjectResourceGroupAlertQuery>(
     graphql`
       query ProjectResourceGroupAlertQuery(
+        $resourceGroupId: UUID!
         $projectId: UUID!
-        $domainName: String
+        $domainId: UUID!
       ) {
-        group(id: $projectId, domain_name: $domainName) {
-          scaling_groups
+        allowed: adminResourceGroups(
+          filter: {
+            entityId: { equals: $resourceGroupId }
+            OR: [
+              { projects: { some: { projectId: { equals: $projectId } } } }
+              { domains: { some: { domainId: { equals: $domainId } } } }
+            ]
+          }
+          limit: 1
+        ) {
+          totalCount
         }
       }
     `,
-    { projectId, domainName },
+    {
+      resourceGroupId,
+      projectId,
+      domainId: project?.domainId ?? '',
+    },
     {
       fetchPolicy: isModalOpen ? 'network-only' : 'store-only',
     },
   );
 
-  const scalingGroups = group?.scaling_groups ?? [];
-
-  if (!resourceGroupName || _.includes(scalingGroups, resourceGroupName)) {
+  if (allowed.totalCount > 0) {
     return null;
   }
 
@@ -62,7 +79,7 @@ const ProjectResourceGroupAlert: React.FC<ProjectResourceGroupAlertProps> = ({
       role="alert"
       status="warning"
       title={t('fairShare.ProjectNotAllowedInResourceGroup', {
-        resourceGroup: resourceGroupName,
+        resourceGroup: resourceGroup?.name ?? '',
       })}
       {...bannerProps}
     />

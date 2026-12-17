@@ -2105,6 +2105,8 @@
     "ResourceWeightsDescription": "Waga dla każdego typu zasobu.",
     "SchedulerDescription": "Fair Share Scheduler to metoda planowania, która ustala priorytet wykonywania sesji na podstawie historycznego zużycia zasobów. Przyznaje wyższy priorytet użytkownikom, którzy zużyli mniej zasobów, zapewniając sprawiedny dostęp do zasobów dla wszystkich użytkowników w czasie.\n<br /> <br />\nAdministratorzy mogą konfigurować wagi na poziomie domeny, projektu i użytkownika, aby przydzielać więcej zasobów konkretnym grupom. Priorytet jest wyrażany jako wartość między 0.0 a 1.0, gdzie wartości bliższe 1.0 oznaczają wyższy priorytet.",
     "SchedulerDoesNotAppliedToResourceGroup": "Fair Share Scheduler nie jest włączony dla wybranej grupy zasobów ({{resourceGroup}}). Aby z niego korzystać, zaktualizuj ustawienia grupy zasobów.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Łączne użycie",
     "UnknownErrorDescription": "Wystąpił nieoczekiwany błąd. Proszę spróbować ponownie później.",
     "UnknownErrorOccurred": "Coś poszło nie tak",

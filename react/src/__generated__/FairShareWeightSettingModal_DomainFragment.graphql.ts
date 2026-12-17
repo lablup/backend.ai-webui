@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2c36f4f949e9bd48487abb9bc209b584>>
+ * @generated SignedSource<<fe5259de2e18a2db36e28ee5b1ba6f18>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,16 +12,10 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type FairShareWeightSettingModal_DomainFragment$data = ReadonlyArray<{
   readonly domain: {
-    readonly basicInfo: {
-      readonly name: string;
-    };
-  } | null | undefined;
-  readonly resourceGroup: {
     readonly name: string;
   } | null | undefined;
-  readonly spec: {
-    readonly weight: any;
-  };
+  readonly domainId: string;
+  readonly weight: string | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"DomainResourceGroupAlertFragment">;
   readonly " $fragmentType": "FairShareWeightSettingModal_DomainFragment";
 }>;
@@ -30,17 +24,7 @@ export type FairShareWeightSettingModal_DomainFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"FairShareWeightSettingModal_DomainFragment">;
 }>;
 
-const node: ReaderFragment = (function(){
-var v0 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  }
-];
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -51,17 +35,21 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroup",
-      "kind": "LinkedField",
-      "name": "resourceGroup",
-      "plural": false,
-      "selections": (v0/*: any*/),
+      "kind": "ScalarField",
+      "name": "domainId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "DomainV2",
+      "kind": "ScalarField",
+      "name": "weight",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Domain",
       "kind": "LinkedField",
       "name": "domain",
       "plural": false,
@@ -69,29 +57,8 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "DomainBasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": (v0/*: any*/),
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "FairShareSpec",
-      "kind": "LinkedField",
-      "name": "spec",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
           "kind": "ScalarField",
-          "name": "weight",
+          "name": "name",
           "storageKey": null
         }
       ],
@@ -106,8 +73,7 @@ return {
   "type": "DomainFairShare",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "a5f09277a6d88b6d5f5fa7c79a3ce75d";
+(node as any).hash = "7840883cf5ec79d51e4419946d90fc08";
 
 export default node;

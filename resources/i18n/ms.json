@@ -2104,6 +2104,8 @@
     "ResourceWeightsDescription": "Berat bagi setiap jenis sumber.",
     "SchedulerDescription": "Fair Share Scheduler ialah kaedah penjadualan yang menentukan keutamaan pelaksanaan sesi berdasarkan penggunaan sumber terdahulu. Ia memberi keutamaan lebih tinggi kepada pengguna yang telah menggunakan lebih sedikit sumber, memastikan semua pengguna dapat mengakses sumber secara adil dari masa ke masa.\n<br /> <br />\nPentadbir boleh menetapkan wajaran pada peringkat Domain, Projek, dan Pengguna untuk memperuntukkan lebih banyak sumber kepada kumpulan tertentu. Keutamaan dinyatakan sebagai nilai antara 0.0 dan 1.0, di mana nilai yang lebih dekat dengan 1.0 menunjukkan keutamaan yang lebih tinggi.",
     "SchedulerDoesNotAppliedToResourceGroup": "Fair Share Scheduler tidak diaktifkan untuk kumpulan sumber yang dipilih ({{resourceGroup}}). Untuk menggunakan penjadual ini, sila kemas kini tetapan kumpulan sumber.",
+    "SchedulingProfile": "Scheduling Profile",
+    "SchedulingProfileSharedNotice": "The scheduling profile \"{{profile}}\" is shared by {{count}} resource groups. A change applies to all of them.",
     "TotalUsage": "Jumlah Penggunaan",
     "UnknownErrorDescription": "Ralat tidak dijangka berlaku. Sila cuba lagi kemudian.",
     "UnknownErrorOccurred": "Ralat berlaku",
