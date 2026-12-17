@@ -1106,8 +1106,8 @@
     "TokenUpdatedSuccessfully": "Токен амжилттай шинэчлэгдлээ."
   },
   "comp:BAIImageSelect": {
-    "ProjectImages": "Төслийн дүрс",
-    "PublicImages": "Нийтийн дүрс",
+    "ProjectImages": "Төслийн имаж",
+    "PublicImages": "Нийтийн имаж",
     "SelectImage": "Зураг сонгох"
   },
   "comp:BAIImportArtifactModal": {
