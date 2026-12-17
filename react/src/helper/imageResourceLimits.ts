@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from './index';
+import { compareNumberWithUnits, convertToBinaryUnit } from './index';
 import * as _ from 'lodash-es';
 
 const MIN_LABEL_PREFIX = 'ai.backend.resource.min.';
@@ -13,10 +13,38 @@ export interface ImageResourceLimit {
   max: string | null;
 }
 
+/** Compares two minimums of a slot; `mem` carries units, `cpu` is a number. */
+const compareMin = (slotName: string, a: string, b: string): number => {
+  try {
+    return slotName === 'mem'
+      ? compareNumberWithUnits(a, b)
+      : Number(a) - Number(b);
+  } catch {
+    return 0;
+  }
+};
+
+/**
+ * The minimum of a slot. `cpu` and `mem` take the larger of the administrator's
+ * value and the label's, as the manager does; any other slot takes the
+ * administrator's value first.
+ */
+const pickMin = (
+  slotName: string,
+  admin: string | null | undefined,
+  label: string | null | undefined,
+): string | null => {
+  if (admin == null) return label ?? null;
+  if (label == null) return admin;
+  if (slotName === 'cpu' || slotName === 'mem') {
+    return compareMin(slotName, admin, label) >= 0 ? admin : label;
+  }
+  return admin;
+};
+
 /**
  * The slots of an image: the minimums its `ai.backend.resource.min.<slot>`
- * labels declare, with the limits an administrator set on top. A value the
- * administrator set wins over the label.
+ * labels declare, with the limits an administrator set on top (see `pickMin`).
  */
 export const mergeImageResourceLimits = (
   labels: ReadonlyArray<{ key: string; value: string }> | null | undefined,
@@ -40,7 +68,7 @@ export const mergeImageResourceLimits = (
     const label = merged.get(slotName);
     merged.set(slotName, {
       slotName,
-      min: min ?? label?.min ?? null,
+      min: pickMin(slotName, min, label?.min),
       max: max ?? label?.max ?? null,
     });
   }
@@ -70,4 +98,20 @@ export const applyLabelOverrides = (
     else merged.set(key, value);
   }
   return Array.from(merged, ([key, value]) => ({ key, value }));
+};
+
+/**
+ * A value for the form: `mem` arrives as decimal bytes (`"1073741824"`) from the
+ * API and is shown with a unit (`"1g"`); other slots are shown as they are.
+ */
+export const toInputValue = (
+  slotName: string,
+  value: string | null | undefined,
+): string | null | undefined => {
+  if (slotName !== 'mem' || !value) return value;
+  try {
+    return convertToBinaryUnit(value, 'auto')?.value ?? value;
+  } catch {
+    return value;
+  }
 };

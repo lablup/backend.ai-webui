@@ -15,8 +15,8 @@ import {
 import { queryWithinOpenModal } from '../helper/openModalRoot';
 import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useCurrentScope } from '../hooks/useCurrentProject';
-import { usePainKiller } from '../hooks/usePainKiller';
 import {
+  useDescribeScanImageError,
   useScanContainerRegistryNamespace,
   type ScanError,
 } from '../hooks/useScanImage';
@@ -246,7 +246,7 @@ const ImportImageModalContent: React.FC<{
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
-  const painKiller = usePainKiller();
+  const describeScanError = useDescribeScanImageError();
   const { domainId } = useCurrentScope();
 
   const [text, setText] = useState('');
@@ -403,11 +403,12 @@ const ImportImageModalContent: React.FC<{
         namespaceId: row.entityId,
         reference: `${resolved.imageName}:${resolved.tag}`,
         signal: abortRef.current?.signal,
+        pauseWhenHidden: true,
       });
       return null;
     } catch (error) {
       if ((error as ScanError).isAborted) throw error;
-      return describeScanError(error as ScanError);
+      return describeError(error);
     }
   };
 
@@ -439,49 +440,13 @@ const ImportImageModalContent: React.FC<{
     return resolved.reason ? reasons[resolved.reason] : null;
   };
 
-  // A scan that ends `SUCCEEDED` with no image written is a tag the registry
-  // does not have (`skipped`) or an image it could not read (`failed`); one
-  // that ends `FAILED` or does not end in time is reported as such.
-  const describeScanError = (error: ScanError) => {
-    if (error.noImage === 'skipped') {
-      return t('environment.ImageNotFoundInRegistry');
-    }
-    if (error.noImage === 'failed') {
-      return t('environment.ImageScanReadFailed');
-    }
-    if (error.scanState === 'FAILED') {
-      return t('environment.ImportImageScanFailedOnServer');
-    }
-    if (error.isTimeout) {
-      return t('environment.ImportImageScanTimedOut');
-    }
-    return describeError(error);
-  };
-
   // Called from a `catch`, so it must never throw and must always return
   // something the reader can act on.
-  const describeError = (error: any) => {
-    const statusCode = error?.statusCode;
-    if (statusCode === 403) {
-      return t('environment.ImportImageRequiresSuperadmin');
-    }
-    // `client.ts` stamps 408 on both its own 30s deadline and a user abort;
-    // the manager keeps scanning either way, so a retry is safe.
-    if (statusCode === 408) {
-      return t('environment.ImportImageScanTimedOut');
-    }
-    if (_.isNumber(statusCode) && statusCode >= 500 && statusCode <= 599) {
-      return t('environment.ImportImageScanFailedOnServer');
-    }
-    const title = _.isString(error?.title) ? error.title : undefined;
-    const relieved = title ? painKiller.relieve(title) : undefined;
-    return (
-      relieved ||
-      title ||
-      (error?.isError ? error?.message : undefined) ||
-      t('error.UnexpectedError')
-    );
-  };
+  const describeError = (error: unknown) =>
+    describeScanError(error, {
+      notFound: t('environment.ImageNotFoundInRegistry'),
+      forbidden: t('environment.ImportImageRequiresSuperadmin'),
+    });
 
   // The `finally` is the whole point: anything that throws past the per-line
   // `catch` — `describeError`, `onAdded`, a toast — would otherwise leave the

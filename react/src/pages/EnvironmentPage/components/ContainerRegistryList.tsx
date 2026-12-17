@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { ContainerRegistryListDomainRelationsQuery } from '../../../__generated__/ContainerRegistryListDomainRelationsQuery.graphql';
 import { ContainerRegistryListLinkDomainMutation } from '../../../__generated__/ContainerRegistryListLinkDomainMutation.graphql';
 import { ContainerRegistryListPurgeNamespaceMutation } from '../../../__generated__/ContainerRegistryListPurgeNamespaceMutation.graphql';
 import { ContainerRegistryListPurgeServerMutation } from '../../../__generated__/ContainerRegistryListPurgeServerMutation.graphql';
@@ -134,7 +135,7 @@ const ContainerRegistryList: React.FC<{
       queryOptions,
     );
 
-  const { adminContainerRegistryNamespaces, adminDomainContainerRegistries } =
+  const { adminContainerRegistryNamespaces } =
     useLazyLoadQuery<ContainerRegistryListQuery>(
       graphql`
         query ContainerRegistryListQuery(
@@ -142,8 +143,6 @@ const ContainerRegistryList: React.FC<{
           $orderBy: [ContainerRegistryNamespaceOrderBy!]
           $limit: Int!
           $offset: Int!
-          $domainId: UUID!
-          $relationLimit: Int!
         ) {
           adminContainerRegistryNamespaces(
             filter: $filter
@@ -190,16 +189,6 @@ const ContainerRegistryList: React.FC<{
               ...ContainerRegistryNamespaceModalFragment
             }
           }
-          # Enabled = the domain is related to the namespace.
-          adminDomainContainerRegistries(
-            filter: { domainId: { equals: $domainId } }
-            limit: $relationLimit
-          ) {
-            items {
-              id
-              containerRegistryId
-            }
-          }
         }
       `,
       {
@@ -210,14 +199,43 @@ const ContainerRegistryList: React.FC<{
         orderBy: variables.orderBy,
         limit: variables.limit,
         offset: variables.offset,
-        domainId,
-        relationLimit: SERVER_LIMIT,
       },
       queryOptions,
     );
   const namespaces = adminContainerRegistryNamespaces?.items ?? [];
+  const pageNamespaceIds = _.map(namespaces, 'entityId');
+
+  // Enabled = the domain is related to the namespace. Only the namespaces of
+  // this page are asked about.
+  const { adminDomainContainerRegistries } =
+    useLazyLoadQuery<ContainerRegistryListDomainRelationsQuery>(
+      graphql`
+        query ContainerRegistryListDomainRelationsQuery(
+          $filter: AdminDomainContainerRegistryFilter
+          $limit: Int!
+          $skip: Boolean!
+        ) {
+          adminDomainContainerRegistries(filter: $filter, limit: $limit)
+            @skip(if: $skip) {
+            items {
+              id
+              containerRegistryId
+            }
+          }
+        }
+      `,
+      {
+        filter: {
+          domainId: { equals: domainId },
+          containerRegistryId: { in: pageNamespaceIds },
+        },
+        limit: Math.max(pageNamespaceIds.length, 1),
+        skip: _.isEmpty(pageNamespaceIds),
+      },
+      queryOptions,
+    );
   const enabledNamespaceIds = new Set(
-    _.map(adminDomainContainerRegistries.items, 'containerRegistryId'),
+    _.map(adminDomainContainerRegistries?.items, 'containerRegistryId'),
   );
 
   const [commitPurgeNamespace, isInFlightPurgeNamespace] =
@@ -306,7 +324,11 @@ const ContainerRegistryList: React.FC<{
       open: true,
       backgroundTask: {
         status: 'pending',
-        promise: scanNamespace({ namespaceId: record.entityId }),
+        // The notification outlives the list, so no `signal`; a hidden tab still pauses.
+        promise: scanNamespace({
+          namespaceId: record.entityId,
+          pauseWhenHidden: true,
+        }),
         onChange: {
           pending: t('registry.RescanImages'),
           resolved: (scan: FinishedScan) => {

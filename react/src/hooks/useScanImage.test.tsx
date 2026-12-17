@@ -237,4 +237,75 @@ describe('useScanContainerRegistryNamespace', () => {
       error_code: 'image_forbidden',
     });
   });
+
+  it('holds the polling while the tab is hidden when asked to', async () => {
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    try {
+      const { environment, scan } = setup();
+      void scan({ namespaceId: 'ns-1', pauseWhenHidden: true }).catch(
+        () => undefined,
+      );
+      await vi.waitFor(() =>
+        expect(
+          operationNamed(environment, 'useScanImageNamespaceMutation'),
+        ).toBeDefined(),
+      );
+      environment.mock.resolve(
+        operationNamed(
+          environment,
+          'useScanImageNamespaceMutation',
+        ) as NonNullable<ReturnType<typeof operationNamed>>,
+        {
+          data: { scanContainerRegistryNamespace: scanPayload('RUNNING') },
+        },
+      );
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(
+        operationNamed(environment, 'useScanImageStateQuery'),
+      ).toBeUndefined();
+
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(
+        operationNamed(environment, 'useScanImageStateQuery'),
+      ).toBeDefined();
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps polling in a hidden tab when not asked to pause', async () => {
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    try {
+      const { environment, scan } = setup();
+      void scan({ namespaceId: 'ns-1' }).catch(() => undefined);
+      await vi.waitFor(() =>
+        expect(
+          operationNamed(environment, 'useScanImageNamespaceMutation'),
+        ).toBeDefined(),
+      );
+      environment.mock.resolve(
+        operationNamed(
+          environment,
+          'useScanImageNamespaceMutation',
+        ) as NonNullable<ReturnType<typeof operationNamed>>,
+        {
+          data: { scanContainerRegistryNamespace: scanPayload('RUNNING') },
+        },
+      );
+
+      await vi.advanceTimersByTimeAsync(2500);
+      expect(
+        operationNamed(environment, 'useScanImageStateQuery'),
+      ).toBeDefined();
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+  });
 });

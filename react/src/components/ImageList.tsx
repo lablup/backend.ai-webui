@@ -29,7 +29,6 @@ import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting'
 import { useDescribeScanImageError, useScanImage } from '../hooks/useScanImage';
 import { ProjectContextOrNull } from '../types/projectContext';
 import AliasedImageTagTokens from './AliasedImageTagTokens';
-import ImageInstallModal from './ImageInstallModal';
 import ImportImageModal from './ImportImageModal';
 import ManageAppsModal from './ManageAppsModal';
 import ManageImageResourceLimitModal from './ManageImageResourceLimitModal';
@@ -85,7 +84,7 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 type ImageRow = ImageListRowsFragment$data[number];
 
 /**
- * The flat shape `ImageInstallModal` and the image name helpers read: the
+ * The flat shape `ImageInstallModal` and the image name helpers still type against: the
  * registry host, the namespace (`image`) and the tag of the canonical name,
  * with the install state, the labels and the resource limits.
  */
@@ -113,21 +112,6 @@ const getResourceLimits = (row: ImageRow) =>
 
 /** An image is installed when an agent the caller can read has it. */
 const isInstalled = (row: ImageRow) => row.installedAgents.totalCount > 0;
-
-const toEnvironmentImage = (row: ImageRow): EnvironmentImage => ({
-  id: row.id,
-  registry: row.registryHost,
-  namespace: row.image,
-  tag: row.tag ?? null,
-  architecture: row.architecture,
-  installed: isInstalled(row),
-  labels: applyLabelOverrides(row.labels, row.labelOverrides),
-  resource_limits: _.map(getResourceLimits(row), ({ slotName, min, max }) => ({
-    key: slotName,
-    min,
-    max,
-  })),
-});
 
 /** `image` holds the project as its first path segment; the base image name does not. */
 const getBaseImageName = (row: ImageRow) =>
@@ -264,11 +248,9 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   const [managingApp, setManagingApp] = useState<ImageRow | null>(null);
   const [managingResourceLimit, setManagingResourceLimit] =
     useState<ImageRow | null>(null);
-  const [isOpenInstallModal, setIsOpenInstallModal] = useState<boolean>(false);
   const [isOpenImportImageModal, setIsOpenImportImageModal] =
     useState<boolean>(false);
   const [, startTransition] = useTransition();
-  const [installingImages, setInstallingImages] = useState<string[]>([]);
   const { message } = App.useApp();
   const columnSetting = useBAITableSettingModal();
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
@@ -449,9 +431,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       key: 'installed',
       render: (_text, row) => (
         <BAIFlex direction="row" gap="xxs" wrap="wrap">
-          {row?.id && installingImages.includes(row.id) ? (
-            <Badge variant="info" label={t('environment.Installing')} />
-          ) : isInstalled(row) ? (
+          {isInstalled(row) ? (
             <Badge variant="success" label={t('environment.Installed')} />
           ) : null}
           {/* An installed private image cannot be picked in the session
@@ -678,6 +658,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   await scanImage({
                     imageId: row.entityId,
                     signal: abortRef.current?.signal,
+                    pauseWhenHidden: true,
                   });
                   message.success(
                     t('environment.RescanImageSuccess', { name: row.name }),
@@ -840,8 +821,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
             {/* TODO(needs-backend): the v2 schema has no mutation that pulls an
                 image onto an agent. Searched `install`, `pull` and `preload`
                 in the Mutation type; only `scanImage` and `purgeAgentImages`
-                touch images and agents. The install modal still runs the REST
-                install session, so the button stays off until v2 has one. */}
+                touch images and agents. The button stays off until v2 has one,
+                and `ImageInstallModal` (REST install session) is not opened. */}
             <Tooltip content={t('environment.InstallImageNotAvailable')}>
               <span>
                 <Button
@@ -849,17 +830,6 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   icon={<ArrowDownToLine size="1em" />}
                   label={t('environment.InstallImage')}
                   isDisabled
-                  onClick={() => {
-                    if (selectedRows.length === 0) {
-                      message.error(t('environment.NoImagesAreSelected'));
-                      return;
-                    }
-                    if (selectedRows.some((image) => !isInstalled(image))) {
-                      setIsOpenInstallModal(true);
-                      return;
-                    }
-                    message.error(t('environment.AlreadyInstalledImage'));
-                  }}
                 />
               </span>
             </Tooltip>
@@ -960,23 +930,6 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               page.updateFetchKey();
             });
           }}
-        />
-      </BAIUnmountAfterClose>
-      {/* No project is handed down: installing an image enqueues a session,
-          and the modal asks for that session's own project and resource group.
-          The list's project filter only decides which images are on screen.
-          Wrapped in `BAIUnmountAfterClose` so the modal keeps its exit
-          animation instead of vanishing instantly, while still fully
-          unmounting between opens - which is what resets the project /
-          resource-group selectors on every fresh open. */}
-      <BAIUnmountAfterClose>
-        <ImageInstallModal
-          open={isOpenInstallModal}
-          onRequestClose={() => {
-            setIsOpenInstallModal(false);
-          }}
-          setInstallingImages={setInstallingImages}
-          selectedRows={_.map(selectedRows, toEnvironmentImage)}
         />
       </BAIUnmountAfterClose>
       <TableColumnsSettingModal

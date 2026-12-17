@@ -29,11 +29,6 @@
       "count": 1
     }
   },
-  "src/components/ManageAppsModal.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
   "src/components/RecentlyCreatedSession.test.tsx": {
     "id-denylist": {
       "count": 1

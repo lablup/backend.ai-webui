@@ -10,6 +10,7 @@ import { compareNumberWithUnits } from '../helper';
 import {
   applyLabelOverrides,
   mergeImageResourceLimits,
+  toInputValue,
   toLimitValue,
 } from '../helper/imageResourceLimits';
 import { useResourceSlotsDetails } from '../hooks/backendai';
@@ -165,7 +166,10 @@ const ManageImageResourceLimitModal: React.FC<
           ref={formRef}
           layout="vertical"
           initialValues={_.fromPairs(
-            _.map(limits, (item) => [item.slotName, item.min]),
+            _.map(limits, (item) => [
+              item.slotName,
+              toInputValue(item.slotName, item.min),
+            ]),
           )}
         >
           {/* ADR 0020 R2: a fixed two-column split. */}

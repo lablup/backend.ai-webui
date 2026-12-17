@@ -60,17 +60,23 @@ export interface ScanError {
 }
 
 /**
- * Waits `ms`, and while the tab is hidden waits until it is shown again. Rejects
- * with `isAborted` when `signal` fires. Without a `signal` the wait is plain.
+ * Waits `ms`; with `pauseWhenHidden`, while the tab is hidden waits until it is
+ * shown again. Rejects with `isAborted` when `signal` fires.
  */
-const sleep = (ms: number, signal?: AbortSignal) =>
+const sleep = (
+  ms: number,
+  {
+    signal,
+    pauseWhenHidden,
+  }: { signal?: AbortSignal; pauseWhenHidden?: boolean },
+) =>
   new Promise<void>((resolve, reject) => {
     const abort = () => {
       cleanup();
       reject({ isAborted: true } satisfies ScanError);
     };
     const timer = setTimeout(() => {
-      if (signal && document.hidden) return;
+      if (pauseWhenHidden && document.hidden) return;
       cleanup();
       resolve();
     }, ms);
@@ -87,7 +93,9 @@ const sleep = (ms: number, signal?: AbortSignal) =>
     };
     if (signal?.aborted) return abort();
     signal?.addEventListener('abort', abort);
-    if (signal) document.addEventListener('visibilitychange', onVisible);
+    if (pauseWhenHidden) {
+      document.addEventListener('visibilitychange', onVisible);
+    }
   });
 
 const isFinished = (
@@ -103,6 +111,14 @@ type RequestedScan = {
   failedCount: number;
 };
 
+/** How a wait for a scan ends early or pauses. */
+export interface ScanWaitOptions {
+  /** Stops the polling, e.g. when the screen unmounts. */
+  signal?: AbortSignal;
+  /** Holds the polling while the tab is hidden. Independent of `signal`. */
+  pauseWhenHidden?: boolean;
+}
+
 /**
  * Reads the scan with `node(id)` until it is `SUCCEEDED` or `FAILED`. v2 has
  * no subscription, so the state is polled.
@@ -110,7 +126,7 @@ type RequestedScan = {
 const waitForScan = async (
   environment: IEnvironment,
   requested: RequestedScan,
-  signal?: AbortSignal,
+  { signal, pauseWhenHidden }: ScanWaitOptions = {},
 ): Promise<FinishedScan> => {
   const deadline = Date.now() + SCAN_POLL_TIMEOUT_MS;
   let scan: RequestedScan = requested;
@@ -118,7 +134,7 @@ const waitForScan = async (
     if (Date.now() > deadline) {
       throw { isTimeout: true } satisfies ScanError;
     }
-    await sleep(SCAN_POLL_INTERVAL_MS, signal);
+    await sleep(SCAN_POLL_INTERVAL_MS, { signal, pauseWhenHidden });
     if (signal?.aborted) throw { isAborted: true } satisfies ScanError;
     const data = await fetchQuery<useScanImageStateQuery>(
       environment,
@@ -178,13 +194,11 @@ const toScanError = (errors: ReadonlyArray<PayloadError>): ScanError => {
   return { error_code: error?.extensions?.code, title: error?.message };
 };
 
-export interface ScanNamespaceVariables {
+export interface ScanNamespaceVariables extends ScanWaitOptions {
   /** The container registry namespace `entityId`. */
   namespaceId: string;
   /** One image and tag of the namespace (`python:3.9`). Left out, the whole namespace is scanned. */
   reference?: string;
-  /** Stops the polling, e.g. when the screen unmounts. */
-  signal?: AbortSignal;
 }
 
 /**
@@ -210,7 +224,12 @@ export const useScanContainerRegistryNamespace = () => {
     }
   `);
 
-  return ({ namespaceId, reference, signal }: ScanNamespaceVariables) =>
+  return ({
+    namespaceId,
+    reference,
+    signal,
+    pauseWhenHidden,
+  }: ScanNamespaceVariables) =>
     new Promise<RequestedScan>((resolve, reject) => {
       commitScan({
         variables: {
@@ -229,15 +248,15 @@ export const useScanContainerRegistryNamespace = () => {
         onError: reject,
       });
     })
-      .then((requested) => waitForScan(environment, requested, signal))
+      .then((requested) =>
+        waitForScan(environment, requested, { signal, pauseWhenHidden }),
+      )
       .then((scan) => (reference ? requireImage(scan) : scan));
 };
 
-export interface ScanImageVariables {
+export interface ScanImageVariables extends ScanWaitOptions {
   /** The image `entityId`. */
   imageId: string;
-  /** Stops the polling, e.g. when the screen unmounts. */
-  signal?: AbortSignal;
 }
 
 /**
@@ -259,7 +278,7 @@ export const useScanImage = () => {
     }
   `);
 
-  return ({ imageId, signal }: ScanImageVariables) =>
+  return ({ imageId, signal, pauseWhenHidden }: ScanImageVariables) =>
     new Promise<RequestedScan>((resolve, reject) => {
       commitScanImage({
         variables: { id: imageId },
@@ -275,7 +294,9 @@ export const useScanImage = () => {
         onError: reject,
       });
     })
-      .then((requested) => waitForScan(environment, requested, signal))
+      .then((requested) =>
+        waitForScan(environment, requested, { signal, pauseWhenHidden }),
+      )
       .then(requireImage);
 };
 
