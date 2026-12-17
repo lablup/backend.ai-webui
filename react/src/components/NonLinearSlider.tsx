@@ -17,8 +17,11 @@
    equivalent and no consumer.
  - Name it with `aria-label`, or put it in a `Form.Item` whose label names it.
 */
-import useControllableState_deprecated from '../hooks/useControllableState';
-import { BAISlider, type BAISliderProps } from 'backend.ai-ui';
+import {
+  BAISlider,
+  type BAISliderProps,
+  useControllableValue,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 
@@ -63,12 +66,12 @@ const NonLinearSlider: React.FC<NonLinearSliderProps> = ({
     return step;
   });
 
-  const [controlledValue, setControlledValue] = useControllableState_deprecated(
-    {
-      value,
-      defaultValue: defaultValue ?? normalizedSteps[0]?.value,
-      onChange,
-    },
+  const initialValue = defaultValue ?? normalizedSteps[0]?.value;
+  // An undefined `value` leaves the slider uncontrolled.
+  const [controlledValue, setControlledValue] = useControllableValue(
+    value === undefined
+      ? { defaultValue: initialValue, onChange }
+      : { value, defaultValue: initialValue, onChange },
   );
 
   const isFirstAndLast = (index: number) =>

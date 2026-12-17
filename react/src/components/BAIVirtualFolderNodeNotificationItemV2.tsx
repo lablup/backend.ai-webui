@@ -32,11 +32,8 @@ interface BAIVirtualFolderNodeNotificationItemV2Props {
   showDate?: boolean;
 }
 
-// V2 counterpart of `BAIVirtualFolderNodeNotificationItem`. Operates on the
-// Strawberry V2 `VFolder` type (`VFolder implements Node`, FR-2573) so V2
-// list/mutation flows can pass `node: vfolder` to `upsertNotification` and
-// get the same rich folder-link + extra-description rendering as the legacy
-// V1 path. The V1 component stays in place until all callers migrate.
+// Folder notification for the v2 `VFolder` node that folder flows pass to
+// `upsertNotification` as `node`.
 const BAIVirtualFolderNodeNotificationItemV2: React.FC<
   BAIVirtualFolderNodeNotificationItemV2Props
 > = ({ notification, vfolderFrgmt, showDate }) => {

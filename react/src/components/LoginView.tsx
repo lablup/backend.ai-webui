@@ -999,6 +999,24 @@ const LoginView: React.FC<{
         return;
       }
       if (isCancelled()) return;
+      // A session a failed logout left on the server may belong to another
+      // account; sign in as the account typed in instead of reusing it (#10667).
+      // An act-as tab shares the super admin's cookie; never log it out.
+      if (bootstrap && showError && userId && !getActAsTarget()) {
+        // Exact match on email, as the manager looks a login account up.
+        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
+          await client.logout().catch(() => {});
+          if (isCancelled()) return;
+          client = createBackendAIClient(
+            userId,
+            password,
+            ep,
+            'SESSION',
+          ).client;
+          clientRef.current = client;
+          bootstrap = null;
+        }
+      }
       if (bootstrap) {
         await probe.managerVersion;
         try {

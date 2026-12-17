@@ -7,7 +7,6 @@ import {
   useDeviceMetaData,
   useResourceSlots,
 } from '../hooks/backendai';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import type { ResourcePreset as CheckedResourcePreset } from '../hooks/useResourceLimitAndRemaining';
 import {
   type PresetAvailabilityV2,
@@ -26,6 +25,7 @@ import {
   BAISelect,
   type BAISelectOption,
   localeCompare,
+  useControllableValue,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';
@@ -192,8 +192,12 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   const { t } = useTranslation();
   const { token } = useTheme();
   const [isPendingUpdate, _startTransition] = useTransition();
-  const [controllableValue, setControllableValue] =
-    useControllableState_deprecated(selectProps);
+  // An undefined `value` leaves the select uncontrolled.
+  const [controllableValue, setControllableValue] = useControllableValue(
+    selectProps.value === undefined
+      ? _.omit(selectProps, 'value')
+      : selectProps,
+  );
   const updateFetchKeyUnderTransition = () => {
     _startTransition(() => {
       updateFetchKeyThrottled();
