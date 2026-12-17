@@ -46,17 +46,6 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-vi.mock('../hooks', async (importOriginal) => {
-  const originalModule = await importOriginal<typeof import('../hooks')>();
-  return {
-    ...originalModule,
-    useSuspendedBackendaiClient: () => ({
-      isManagerVersionCompatibleWith: () => false,
-      vfolder: { rename: vi.fn() },
-    }),
-  };
-});
-
 vi.mock('../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/backendai')>();
@@ -111,17 +100,17 @@ const TestRenderer: React.FC<{ project: ProjectContextOrNull }> = ({
     graphql`
       query EditableVFolderNameV2TestQuery($vfolderId: UUID!)
       @relay_test_operation {
-        vfolderV2(vfolderId: $vfolderId) {
+        vfolder(id: $vfolderId) {
           ...EditableVFolderNameV2Fragment
         }
       }
     `,
     { vfolderId: '00000000-0000-0000-0000-000000000000' },
   );
-  if (!data.vfolderV2) return null;
+  if (!data.vfolder) return null;
   return (
     <EditableVFolderNameV2
-      vfolderNodeFrgmt={data.vfolderV2}
+      vfolderNodeFrgmt={data.vfolder}
       project={project}
       enableLink={false}
       editable
@@ -142,13 +131,11 @@ const renderName = ({
   environment.mock.queueOperationResolver((operation: any) =>
     MockPayloadGenerator.generate(operation, {
       VFolder: () => ({
-        id: btoa('VFolder:folder-0000'),
-        status: 'ready',
-        metadata: { name: 'test-folder' },
-        ownership: {
-          userId: ownerUserId,
-          projectId: ownershipProjectId,
-        },
+        state: 'READY',
+        name: 'test-folder',
+        projectId: ownershipProjectId,
+        // The owner of a personal project is its creator.
+        project: { type: 'PERSONAL', creatorId: ownerUserId },
       }),
     }),
   );

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<09db4c48abd40fd3d86c5b3119ecb39f>>
+ * @generated SignedSource<<89b767809149f1b3beb42f69f368ede7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,20 +9,24 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type PartialBulkDeleteVFoldersInput = {
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
+export type PartialBulkDeleteVFolderInput = {
   ids: ReadonlyArray<string>;
 };
 export type DeleteVFolderModalV2Mutation$variables = {
-  input: PartialBulkDeleteVFoldersInput;
+  input: PartialBulkDeleteVFolderInput;
 };
 export type DeleteVFolderModalV2Mutation$data = {
-  readonly partialBulkDeleteVfoldersV2: {
+  readonly partialBulkDeleteVFolder: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
     }>;
     readonly successes: ReadonlyArray<{
+      readonly deletedAt: string | null | undefined;
+      readonly entityId: string;
       readonly id: string;
+      readonly state: VFolderState;
     }>;
   };
 };
@@ -56,9 +60,9 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "PartialBulkVFoldersPayload",
+    "concreteType": "PartialBulkVFolderPayload",
     "kind": "LinkedField",
-    "name": "partialBulkDeleteVfoldersV2",
+    "name": "partialBulkDeleteVFolder",
     "plural": false,
     "selections": [
       {
@@ -69,7 +73,28 @@ v2 = [
         "name": "successes",
         "plural": true,
         "selections": [
-          (v1/*: any*/)
+          (v1/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "state",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "deletedAt",
+            "storageKey": null
+          }
         ],
         "storageKey": null
       },
@@ -114,16 +139,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "1ff832acf0156922e96d7cf547782928",
+    "cacheID": "e25075e229485e0ab16a46fc0ded4cdf",
     "id": null,
     "metadata": {},
     "name": "DeleteVFolderModalV2Mutation",
     "operationKind": "mutation",
-    "text": "mutation DeleteVFolderModalV2Mutation(\n  $input: PartialBulkDeleteVFoldersInput!\n) {\n  partialBulkDeleteVfoldersV2(input: $input) {\n    successes {\n      id\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation DeleteVFolderModalV2Mutation(\n  $input: PartialBulkDeleteVFolderInput!\n) {\n  partialBulkDeleteVFolder(input: $input) {\n    successes {\n      id\n      entityId\n      state\n      deletedAt\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "91b3a7847e9621ea2eb99f528f586114";
+(node as any).hash = "84d5255cf2ec05cb5bdb47fb8ef80715";
 
 export default node;

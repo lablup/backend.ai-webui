@@ -1189,6 +1189,7 @@
       "RenameAFolder": "Zmień nazwę folderu",
       "RetryingOperation": "Ponowne ustanowienie sesji ...",
       "RunSSH/SFTPserver": "Uruchom serwer SFTP",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "Nie udało się utworzyć sesji SFTP",
       "SFTPSessionFailureHint": "Jeśli nadal działa wiele sesji przesyłania, zamknięcie nieużywanych może zwolnić zasoby na hoście SFTP.",
       "ShareFolder": "Udostępnij folder",

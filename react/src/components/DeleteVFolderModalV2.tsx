@@ -58,9 +58,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
       fragment DeleteVFolderModalV2Fragment on VFolder @relay(plural: true) {
         id
         entityId
-        metadata {
-          name
-        }
+        name
         permissions
       }
     `,
@@ -70,11 +68,14 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
   const [commitBulkDeleteMutation, isInFlightBulkDelete] =
     useMutation<DeleteVFolderModalV2Mutation>(graphql`
       mutation DeleteVFolderModalV2Mutation(
-        $input: PartialBulkDeleteVFoldersInput!
+        $input: PartialBulkDeleteVFolderInput!
       ) {
-        partialBulkDeleteVfoldersV2(input: $input) {
+        partialBulkDeleteVFolder(input: $input) {
           successes {
             id
+            entityId
+            state
+            deletedAt
           }
           failed {
             id
@@ -140,7 +141,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
             reportFailures(
               _.map(folders, (v) => ({
                 key: v.id,
-                name: v.metadata?.name ?? v.entityId,
+                name: v.name ?? v.entityId,
                 message: errorMessage,
               })),
               0,
@@ -153,7 +154,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
                 failAll(firstError?.message ?? getErrorMessage(firstError));
                 return;
               }
-              const { successes, failed } = data.partialBulkDeleteVfoldersV2;
+              const { successes, failed } = data.partialBulkDeleteVFolder;
               // The mutation answers per id, so a partial failure arrives as a
               // success with `failed` populated rather than as a top-level error.
               if (failed.length > 0) {
@@ -161,7 +162,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
                 reportFailures(
                   _.map(failed, (f) => ({
                     key: folderByLocalId[f.id]?.id ?? f.id,
-                    name: folderByLocalId[f.id]?.metadata?.name ?? f.id,
+                    name: folderByLocalId[f.id]?.name ?? f.id,
                     message: f.message,
                   })),
                   successes.length,
@@ -171,7 +172,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
               if (folders.length === 1) {
                 message.success(
                   t('data.folders.FolderDeleted', {
-                    folderName: folders[0]?.metadata?.name,
+                    folderName: folders[0]?.name,
                   }),
                 );
               } else {
@@ -200,14 +201,14 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
               })}
               items={_.map(undeletable, (vfolder) => ({
                 key: vfolder.id,
-                content: vfolder.metadata?.name,
+                content: vfolder.name,
               }))}
             />
           )}
           <Text>
             {folders.length === 1
               ? t('data.folders.MoveToTrashDescription', {
-                  folderName: folders[0]?.metadata?.name,
+                  folderName: folders[0]?.name,
                 })
               : t('data.folders.MoveToTrashMultipleDescription', {
                   folderLength: folders.length,

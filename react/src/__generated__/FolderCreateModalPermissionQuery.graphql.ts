@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bb290f355ebb92fef4c47806d89cc27f>>
+ * @generated SignedSource<<5488e674e2cff4ebfb8156a47e76f718>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,11 +14,11 @@ export type FolderCreateModalPermissionQuery$variables = {
   projectId: string;
 };
 export type FolderCreateModalPermissionQuery$data = {
-  readonly myScopePermissions: {
-    readonly item: {
+  readonly myHeldPermissions: {
+    readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
-    };
-  } | null | undefined;
+    }>;
+  };
 };
 export type FolderCreateModalPermissionQuery = {
   response: FolderCreateModalPermissionQuery$data;
@@ -40,43 +40,49 @@ v1 = [
       {
         "fields": [
           {
-            "fields": [
+            "items": [
               {
-                "kind": "Literal",
-                "name": "entityType",
-                "value": "vfolder"
-              },
-              {
-                "kind": "Variable",
-                "name": "scopeId",
-                "variableName": "projectId"
-              },
-              {
-                "kind": "Literal",
-                "name": "scopeType",
-                "value": "project"
+                "fields": [
+                  {
+                    "kind": "Literal",
+                    "name": "entityType",
+                    "value": "vfolder"
+                  },
+                  {
+                    "kind": "Variable",
+                    "name": "scopeId",
+                    "variableName": "projectId"
+                  },
+                  {
+                    "kind": "Literal",
+                    "name": "scopeType",
+                    "value": "project"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "items.0"
               }
             ],
-            "kind": "ObjectValue",
-            "name": "target"
+            "kind": "ListValue",
+            "name": "items"
           }
         ],
         "kind": "ObjectValue",
         "name": "input"
       }
     ],
-    "concreteType": "MyScopePermissionsPayload",
+    "concreteType": "MyHeldPermissionsPayload",
     "kind": "LinkedField",
-    "name": "myScopePermissions",
+    "name": "myHeldPermissions",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ScopeEntityPermission",
+        "concreteType": "HeldPermission",
         "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
+        "name": "items",
+        "plural": true,
         "selections": [
           {
             "alias": null,
@@ -110,16 +116,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "7eb68cf6f19d5a704d5c3384481aeb3e",
+    "cacheID": "9daadaba3410a3a0b40c7d1c4ea4259d",
     "id": null,
     "metadata": {},
     "name": "FolderCreateModalPermissionQuery",
     "operationKind": "query",
-    "text": "query FolderCreateModalPermissionQuery(\n  $projectId: UUID!\n) {\n  myScopePermissions(input: {target: {scopeType: \"project\", scopeId: $projectId, entityType: \"vfolder\"}}) {\n    item {\n      permissions\n    }\n  }\n}\n"
+    "text": "query FolderCreateModalPermissionQuery(\n  $projectId: UUID!\n) {\n  myHeldPermissions(input: {items: [{scopeType: \"project\", scopeId: $projectId, entityType: \"vfolder\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8067e8be7c6d01e0f19603af09d11b76";
+(node as any).hash = "cfd3df0b040dc9ac76606d6f429e5263";
 
 export default node;

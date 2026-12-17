@@ -1189,6 +1189,7 @@
       "RenameAFolder": "Хавтасны нэрийг өөрчлөх",
       "RetryingOperation": "Сешнийг тогтоохын тулд дахин оролдож үзэх ...",
       "RunSSH/SFTPserver": "SFTP серверийг ажиллуул",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "SFTP сессийг үүсгэж чадсангүй",
       "SFTPSessionFailureHint": "Олон байршуулах сессийг ажиллаж байгаа бол ашиглагдаагүй сессийг хаах нь SFTP хостын нөөцийг чөлөөлж болно.",
       "ShareFolder": "Фолдерыг хуваалцах",

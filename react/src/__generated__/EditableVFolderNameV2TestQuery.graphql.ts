@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ddcea07bbd452f550654e18124500f84>>
+ * @generated SignedSource<<01f398328adbee14ca52d88b57af5249>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type EditableVFolderNameV2TestQuery$variables = {
   vfolderId: string;
 };
 export type EditableVFolderNameV2TestQuery$data = {
-  readonly vfolderV2: {
+  readonly vfolder: {
     readonly " $fragmentSpreads": FragmentRefs<"EditableVFolderNameV2Fragment">;
   } | null | undefined;
 };
@@ -34,15 +34,28 @@ var v0 = [
 v1 = [
   {
     "kind": "Variable",
-    "name": "vfolderId",
+    "name": "id",
     "variableName": "vfolderId"
   }
 ],
 v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v3 = {
   "enumValues": null,
-  "nullable": true,
+  "nullable": false,
   "plural": false,
   "type": "UUID"
+},
+v4 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "ID"
 };
 return {
   "fragment": {
@@ -56,7 +69,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -82,16 +95,10 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -103,49 +110,46 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "status",
+            "name": "state",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderMetadataInfo",
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "projectId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "metadata",
+            "name": "project",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "VFolderOwnershipInfo",
-            "kind": "LinkedField",
-            "name": "ownership",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "userId",
+                "name": "type",
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "projectId",
+                "name": "creatorId",
                 "storageKey": null
-              }
+              },
+              (v2/*: any*/)
             ],
             "storageKey": null
           }
@@ -155,71 +159,69 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d17784ca732eefc2820a978cab1f082f",
+    "cacheID": "eac7d5797d34e37eb86677551b7b4ae4",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "vfolderV2": {
+        "vfolder": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "VFolder"
         },
-        "vfolderV2.entityId": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UUID"
-        },
-        "vfolderV2.id": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ID"
-        },
-        "vfolderV2.metadata": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderMetadataInfo"
-        },
-        "vfolderV2.metadata.name": {
+        "vfolder.entityId": (v3/*: any*/),
+        "vfolder.id": (v4/*: any*/),
+        "vfolder.name": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "String"
         },
-        "vfolderV2.ownership": {
+        "vfolder.project": {
           "enumValues": null,
-          "nullable": false,
+          "nullable": true,
           "plural": false,
-          "type": "VFolderOwnershipInfo"
+          "type": "Project"
         },
-        "vfolderV2.ownership.projectId": (v2/*: any*/),
-        "vfolderV2.ownership.userId": (v2/*: any*/),
-        "vfolderV2.status": {
+        "vfolder.project.creatorId": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "UUID"
+        },
+        "vfolder.project.id": (v4/*: any*/),
+        "vfolder.project.type": {
           "enumValues": [
-            "READY",
-            "CREATING",
-            "CLONING",
-            "DELETE_PENDING",
-            "DELETE_ONGOING",
-            "DELETE_COMPLETE",
-            "DELETE_ERROR"
+            "GENERAL",
+            "MODEL_STORE",
+            "PERSONAL"
           ],
           "nullable": false,
           "plural": false,
-          "type": "VFolderOperationStatus"
+          "type": "ProjectType"
+        },
+        "vfolder.projectId": (v3/*: any*/),
+        "vfolder.state": {
+          "enumValues": [
+            "CREATING",
+            "READY",
+            "FAILED",
+            "DELETED",
+            "PURGING"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "VFolderState"
         }
       }
     },
     "name": "EditableVFolderNameV2TestQuery",
     "operationKind": "query",
-    "text": "query EditableVFolderNameV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...EditableVFolderNameV2Fragment\n    id\n  }\n}\n\nfragment EditableVFolderNameV2Fragment on VFolder {\n  id\n  entityId\n  status\n  metadata {\n    name\n  }\n  ownership {\n    userId\n    projectId\n  }\n}\n"
+    "text": "query EditableVFolderNameV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...EditableVFolderNameV2Fragment\n    id\n  }\n}\n\nfragment EditableVFolderNameV2Fragment on VFolder {\n  id\n  entityId\n  state\n  name\n  projectId\n  project {\n    type\n    creatorId\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9cb8af61d6af9b23321b6fb17a5384a1";
+(node as any).hash = "718b69778cbfc90da7f20f5c6be14a8c";
 
 export default node;

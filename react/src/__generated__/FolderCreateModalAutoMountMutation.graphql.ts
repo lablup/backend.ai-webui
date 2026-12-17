@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c08efc067ab540b084b4d9a678357081>>
+ * @generated SignedSource<<7d62df0d6231a0c484d06678459ce92c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,28 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type MountPermission = "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type VFolderAutoMountScopeType = "PROJECT" | "USER" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type CreateVFolderAutoMountInput = {
   mountDestination: string;
-  mountPermission: MountPermission;
-  scope: VFolderAutoMountScopeRef;
-  subpath?: string;
+  mountPermission: VFolderMountPermission;
+  projectId?: string | null | undefined;
+  subpath?: string | null | undefined;
+  userId?: string | null | undefined;
   vfolderId: string;
-};
-export type VFolderAutoMountScopeRef = {
-  scopeId: string;
-  scopeType: VFolderAutoMountScopeType;
 };
 export type FolderCreateModalAutoMountMutation$variables = {
   input: CreateVFolderAutoMountInput;
 };
 export type FolderCreateModalAutoMountMutation$data = {
-  readonly createVfolderAutoMount: {
-    readonly vfolderAutoMount: {
-      readonly id: string;
-    };
-  } | null | undefined;
+  readonly createVFolderAutoMount: {
+    readonly id: string;
+  };
 };
 export type FolderCreateModalAutoMountMutation = {
   response: FolderCreateModalAutoMountMutation$data;
@@ -55,27 +49,16 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateVFolderAutoMountPayload",
+    "concreteType": "VFolderAutoMount",
     "kind": "LinkedField",
-    "name": "createVfolderAutoMount",
+    "name": "createVFolderAutoMount",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "VFolderAutoMount",
-        "kind": "LinkedField",
-        "name": "vfolderAutoMount",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -100,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "2394efd0d279bb1edaf16288f39c97a9",
+    "cacheID": "046a37e18e34d8d83e7c6d02a7fda6b5",
     "id": null,
     "metadata": {},
     "name": "FolderCreateModalAutoMountMutation",
     "operationKind": "mutation",
-    "text": "mutation FolderCreateModalAutoMountMutation(\n  $input: CreateVFolderAutoMountInput!\n) {\n  createVfolderAutoMount(input: $input) {\n    vfolderAutoMount {\n      id\n    }\n  }\n}\n"
+    "text": "mutation FolderCreateModalAutoMountMutation(\n  $input: CreateVFolderAutoMountInput!\n) {\n  createVFolderAutoMount(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cc3bbd18629e0ddff68f4b83b9de7cce";
+(node as any).hash = "5faf7f63bad51424260e90ece88b0b0d";
 
 export default node;

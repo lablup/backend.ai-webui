@@ -1189,6 +1189,7 @@
       "RenameAFolder": "重命名文件夹",
       "RetryingOperation": "重试建立会话...",
       "RunSSH/SFTPserver": "运行 SFTP 服务器",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "创建 SFTP 会话失败",
       "SFTPSessionFailureHint": "如果仍有许多上传会话正在运行，关闭未使用的会话可以释放 SFTP 主机上的资源。",
       "ShareFolder": "共享文件夹",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4247299d8135d5590e5c47075bf633f0>>
+ * @generated SignedSource<<b5fd078eadd01f6e7a3bb99d0c9eb314>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,11 @@ export type FolderCreateModalAutoMountPermissionQuery$variables = {
   scopeType: string;
 };
 export type FolderCreateModalAutoMountPermissionQuery$data = {
-  readonly myScopePermissions: {
-    readonly item: {
+  readonly myHeldPermissions: {
+    readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
-    };
-  } | null | undefined;
+    }>;
+  };
 };
 export type FolderCreateModalAutoMountPermissionQuery = {
   response: FolderCreateModalAutoMountPermissionQuery$data;
@@ -44,43 +44,49 @@ v2 = [
       {
         "fields": [
           {
-            "fields": [
+            "items": [
               {
-                "kind": "Literal",
-                "name": "entityType",
-                "value": "vfolder_auto_mount"
-              },
-              {
-                "kind": "Variable",
-                "name": "scopeId",
-                "variableName": "scopeId"
-              },
-              {
-                "kind": "Variable",
-                "name": "scopeType",
-                "variableName": "scopeType"
+                "fields": [
+                  {
+                    "kind": "Literal",
+                    "name": "entityType",
+                    "value": "vfolder_auto_mount"
+                  },
+                  {
+                    "kind": "Variable",
+                    "name": "scopeId",
+                    "variableName": "scopeId"
+                  },
+                  {
+                    "kind": "Variable",
+                    "name": "scopeType",
+                    "variableName": "scopeType"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "items.0"
               }
             ],
-            "kind": "ObjectValue",
-            "name": "target"
+            "kind": "ListValue",
+            "name": "items"
           }
         ],
         "kind": "ObjectValue",
         "name": "input"
       }
     ],
-    "concreteType": "MyScopePermissionsPayload",
+    "concreteType": "MyHeldPermissionsPayload",
     "kind": "LinkedField",
-    "name": "myScopePermissions",
+    "name": "myHeldPermissions",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ScopeEntityPermission",
+        "concreteType": "HeldPermission",
         "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
+        "name": "items",
+        "plural": true,
         "selections": [
           {
             "alias": null,
@@ -120,16 +126,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "5383df8f12b85b2bd83c0a6b6378fce5",
+    "cacheID": "78a6bf09970aadf5291ad2d63bcb0e5c",
     "id": null,
     "metadata": {},
     "name": "FolderCreateModalAutoMountPermissionQuery",
     "operationKind": "query",
-    "text": "query FolderCreateModalAutoMountPermissionQuery(\n  $scopeType: String!\n  $scopeId: UUID!\n) {\n  myScopePermissions(input: {target: {scopeType: $scopeType, scopeId: $scopeId, entityType: \"vfolder_auto_mount\"}}) {\n    item {\n      permissions\n    }\n  }\n}\n"
+    "text": "query FolderCreateModalAutoMountPermissionQuery(\n  $scopeType: String!\n  $scopeId: UUID!\n) {\n  myHeldPermissions(input: {items: [{scopeType: $scopeType, scopeId: $scopeId, entityType: \"vfolder_auto_mount\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "61d6ec8eabbd270e6378712714f01140";
+(node as any).hash = "914d5553c3b203431df0fad33823726d";
 
 export default node;

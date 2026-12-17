@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d5b1c53d9da5d5df6e1503dbd9a6ab3b>>
+ * @generated SignedSource<<0b61267a90fc2282006a71bf3cb810f7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type SFTPServerButtonV2TestQuery$variables = {
   vfolderId: string;
 };
 export type SFTPServerButtonV2TestQuery$data = {
-  readonly vfolderV2: {
+  readonly vfolder: {
     readonly " $fragmentSpreads": FragmentRefs<"SFTPServerButtonV2Fragment">;
   } | null | undefined;
 };
@@ -34,16 +34,10 @@ var v0 = [
 v1 = [
   {
     "kind": "Variable",
-    "name": "vfolderId",
+    "name": "id",
     "variableName": "vfolderId"
   }
-],
-v2 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "String"
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -56,7 +50,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -82,7 +76,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -91,38 +85,6 @@ return {
             "kind": "ScalarField",
             "name": "id",
             "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "host",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "VFolderMetadataInfo",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
           }
         ],
         "storageKey": null
@@ -130,45 +92,31 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4a4940ad255af666a4f7a2ff67975efa",
+    "cacheID": "29c90f1a5ddb97a7262c58de906c1746",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "vfolderV2": {
+        "vfolder": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "VFolder"
         },
-        "vfolderV2.entityId": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UUID"
-        },
-        "vfolderV2.host": (v2/*: any*/),
-        "vfolderV2.id": {
+        "vfolder.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
-        },
-        "vfolderV2.metadata": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderMetadataInfo"
-        },
-        "vfolderV2.metadata.name": (v2/*: any*/)
+        }
       }
     },
     "name": "SFTPServerButtonV2TestQuery",
     "operationKind": "query",
-    "text": "query SFTPServerButtonV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...SFTPServerButtonV2Fragment\n    id\n  }\n}\n\nfragment SFTPServerButtonV2Fragment on VFolder {\n  id\n  entityId\n  host\n  metadata {\n    name\n  }\n}\n"
+    "text": "query SFTPServerButtonV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...SFTPServerButtonV2Fragment\n    id\n  }\n}\n\nfragment SFTPServerButtonV2Fragment on VFolder {\n  id\n}\n"
   }
 };
 })();
 
-(node as any).hash = "be98268f63d95a680c61700ce31ab80a";
+(node as any).hash = "b6f30770084d0bbe78d67f71e8f7daf5";
 
 export default node;

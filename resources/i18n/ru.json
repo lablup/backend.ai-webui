@@ -1189,6 +1189,7 @@
       "RenameAFolder": "Переименовать папку",
       "RetryingOperation": "Потаните в попытку создать сессию ...",
       "RunSSH/SFTPserver": "Запустить SFTP-сервер",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "Не удалось создать SFTP-сессию",
       "SFTPSessionFailureHint": "Если ещё выполняется много сессий загрузки, завершение неиспользуемых может освободить ресурсы на SFTP-хосте.",
       "ShareFolder": "Поделиться папкой",

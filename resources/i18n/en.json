@@ -1176,6 +1176,7 @@
       "RenameAFolder": "Rename Folder",
       "RetryingOperation": "Retrying to establish session...",
       "RunSSH/SFTPserver": "Run SFTP server",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "Failed to create SFTP session",
       "SFTPSessionFailureHint": "If many upload sessions are still running, closing unused ones may free up resources on the SFTP host.",
       "ShareFolder": "Share Folder",

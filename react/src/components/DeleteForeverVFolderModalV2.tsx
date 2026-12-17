@@ -53,9 +53,7 @@ const DeleteForeverVFolderModalV2: React.FC<
       @relay(plural: true) {
         id
         entityId
-        metadata {
-          name
-        }
+        name
       }
     `,
     vfolderFrgmts,
@@ -64,12 +62,16 @@ const DeleteForeverVFolderModalV2: React.FC<
   const [commitBulkPurgeMutation, isInFlightBulkPurge] =
     useMutation<DeleteForeverVFolderModalV2Mutation>(graphql`
       mutation DeleteForeverVFolderModalV2Mutation(
-        $input: BulkPurgeVFoldersV2Input!
+        $input: PartialBulkPurgeVFolderInput!
       ) {
-        bulkPurgeVfoldersV2(input: $input) {
-          successes
+        partialBulkPurgeVFolder(input: $input) {
+          successes {
+            id
+            state
+            desiredState
+          }
           failed {
-            vfolderId
+            id
             message
           }
         }
@@ -83,7 +85,7 @@ const DeleteForeverVFolderModalV2: React.FC<
   // so every string is supplied explicitly from `resources/i18n`.
   const confirmText =
     purgeable.length === 1
-      ? (purgeable[0]?.metadata?.name ?? t('button.Delete'))
+      ? (purgeable[0]?.name ?? t('button.Delete'))
       : t('button.Delete');
 
   const failureColumns: BAIColumnsType<DeleteFailure> = [
@@ -107,7 +109,7 @@ const DeleteForeverVFolderModalV2: React.FC<
         description={
           purgeable.length === 1
             ? t('data.folders.DeleteForeverDescription', {
-                folderName: purgeable[0]?.metadata?.name ?? '',
+                folderName: purgeable[0]?.name ?? '',
               })
             : undefined
         }
@@ -117,7 +119,7 @@ const DeleteForeverVFolderModalV2: React.FC<
         confirmLoading={isInFlightBulkPurge}
         items={_.map(purgeable, (vfolder) => ({
           key: vfolder.id ?? '',
-          label: vfolder.metadata?.name ?? '',
+          label: vfolder.name ?? '',
         }))}
         requireConfirmInput
         confirmText={confirmText}
@@ -141,29 +143,26 @@ const DeleteForeverVFolderModalV2: React.FC<
                 return;
               }
               const purgedCount =
-                data?.bulkPurgeVfoldersV2?.successes?.length ?? 0;
-              const failed = data?.bulkPurgeVfoldersV2?.failed ?? [];
+                data?.partialBulkPurgeVFolder?.successes?.length ?? 0;
+              const failed = data?.partialBulkPurgeVFolder?.failed ?? [];
               // The mutation answers per id, so a partial failure arrives as a
               // success with `failed` populated rather than as a top-level error.
               if (failed.length > 0) {
                 const nameByLocalId = _.fromPairs(
-                  _.map(purgeable, (v) => [v.entityId, v.metadata?.name]),
+                  _.map(purgeable, (v) => [v.entityId, v.name]),
                 );
                 setFailureReport({
                   total: purgeable.length,
                   failures: _.map(failed, (f) => ({
-                    key: f.vfolderId,
-                    name: nameByLocalId[f.vfolderId] ?? f.vfolderId,
+                    key: f.id,
+                    name: nameByLocalId[f.id] ?? f.id,
                     message: f.message,
                   })),
                 });
               } else if (purgedCount === 0) {
                 message.error(
                   t('data.folders.FailedToDeleteFolders', {
-                    folderNames: _.map(
-                      purgeable,
-                      (v) => v?.metadata?.name,
-                    ).join(', '),
+                    folderNames: _.map(purgeable, (v) => v?.name).join(', '),
                   }),
                 );
               }
@@ -173,7 +172,7 @@ const DeleteForeverVFolderModalV2: React.FC<
               if (purgeable.length === 1) {
                 message.success(
                   t('data.folders.FolderDeletedForever', {
-                    folderName: purgeable[0]?.metadata?.name,
+                    folderName: purgeable[0]?.name,
                   }),
                 );
               } else {

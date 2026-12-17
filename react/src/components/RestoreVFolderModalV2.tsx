@@ -13,10 +13,9 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
-import { commitMutation } from 'relay-runtime';
+import { graphql, useFragment, useMutation } from 'react-relay';
 
 interface RestoreVFolderModalV2Props extends Omit<
   BAIModalProps,
@@ -37,47 +36,44 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { getErrorMessage } = useErrorMessageResolver();
-  const environment = useRelayEnvironment();
-  const [isRestoring, setIsRestoring] = useState(false);
 
   const vfolders = useFragment(
     graphql`
       fragment RestoreVFolderModalV2Fragment on VFolder @relay(plural: true) {
         id
         entityId
-        metadata {
-          name
-        }
+        name
       }
     `,
     vfolderFrgmts,
   );
 
-  // TODO: replace this fan-out with a single bulk mutation once the manager
-  // exposes one. Today only a per-folder `restoreVFolder` mutation exists, so
-  // bulk restore commits one mutation per folder and aggregates results,
-  // mirroring the legacy modal.
-  const restoreSingle = (vfolderId: string) =>
-    new Promise<void>((resolve, reject) => {
-      commitMutation<RestoreVFolderModalV2Mutation>(environment, {
-        mutation: graphql`
-          mutation RestoreVFolderModalV2Mutation($vfolderId: UUID!) {
-            restoreVFolder(vfolderId: $vfolderId) {
-              id
-            }
+  const [commitBulkRestore, isRestoring] =
+    useMutation<RestoreVFolderModalV2Mutation>(graphql`
+      mutation RestoreVFolderModalV2Mutation(
+        $input: PartialBulkRestoreVFolderInput!
+      ) {
+        partialBulkRestoreVFolder(input: $input) {
+          successes {
+            id
+            state
+            desiredState
+            deletedAt
           }
-        `,
-        variables: { vfolderId },
-        onCompleted: (_data, errors) => {
-          if (errors && errors.length > 0) {
-            reject(errors[0]);
-            return;
+          failed {
+            id
+            message
           }
-          resolve();
-        },
-        onError: (error) => reject(error),
-      });
+        }
+      }
+    `);
+
+  const reportFailure = (errorMessage: string) => {
+    upsertNotification({
+      message: errorMessage,
+      open: true,
     });
+  };
 
   return (
     <BAIModal
@@ -90,38 +86,44 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
       okText={t('data.folders.Restore')}
       confirmLoading={isRestoring}
       onOk={() => {
-        const promises = _.map(vfolders, (vfolder) =>
-          restoreSingle(vfolder.entityId).catch((error) => {
-            upsertNotification({
-              message: getErrorMessage(error),
-              description: error?.description,
-              open: true,
-            });
-            return Promise.reject(error);
-          }),
-        );
-        setIsRestoring(true);
-        Promise.allSettled(promises).then((results) => {
-          setIsRestoring(false);
-          const success = results.every(
-            (result) => result.status === 'fulfilled',
-          );
-          if (success) {
-            if (vfolders?.length === 1) {
-              message.success(
-                t('data.folders.FolderRestored', {
-                  folderName: vfolders?.[0]?.metadata?.name,
-                }),
-              );
-            } else {
-              message.success(
-                t('data.folders.MultipleFolderRestored', {
-                  folderLength: vfolders?.length,
-                }),
-              );
+        const ids = _.map(vfolders, (vfolder) => vfolder.entityId);
+        if (ids.length === 0) {
+          onRequestClose?.(false);
+          return;
+        }
+        commitBulkRestore({
+          variables: { input: { ids } },
+          onCompleted: (data, errors) => {
+            if (errors && errors.length > 0) {
+              reportFailure(errors[0]?.message ?? '');
+              onRequestClose?.(false);
+              return;
             }
-          }
-          onRequestClose?.(success);
+            const { successes, failed } = data.partialBulkRestoreVFolder;
+            // The mutation answers per id: a partial failure is a success
+            // with `failed` populated.
+            _.forEach(failed, (failure) => reportFailure(failure.message));
+            if (failed.length === 0) {
+              if (vfolders?.length === 1) {
+                message.success(
+                  t('data.folders.FolderRestored', {
+                    folderName: vfolders[0]?.name,
+                  }),
+                );
+              } else {
+                message.success(
+                  t('data.folders.MultipleFolderRestored', {
+                    folderLength: successes.length,
+                  }),
+                );
+              }
+            }
+            onRequestClose?.(failed.length === 0);
+          },
+          onError: (error) => {
+            reportFailure(getErrorMessage(error));
+            onRequestClose?.(false);
+          },
         });
       }}
       {...baiModalProps}
@@ -129,7 +131,7 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
       <Text>
         {vfolders?.length === 1
           ? t('data.folders.RestoreDescription', {
-              folderName: vfolders?.[0]?.metadata?.name,
+              folderName: vfolders?.[0]?.name,
             })
           : t('data.folders.RestoreMultipleDescription', {
               folderLength: vfolders?.length,

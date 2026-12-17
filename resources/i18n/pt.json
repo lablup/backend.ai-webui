@@ -1189,6 +1189,7 @@
       "RenameAFolder": "Renomear pasta",
       "RetryingOperation": "Representando para estabelecer sessão ...",
       "RunSSH/SFTPserver": "Executar o servidor SFTP",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "Falha ao criar sessão SFTP",
       "SFTPSessionFailureHint": "Se ainda há muitas sessões de envio em execução, fechar as não utilizadas pode libertar recursos no host SFTP.",
       "ShareFolder": "Compartilhar pasta",

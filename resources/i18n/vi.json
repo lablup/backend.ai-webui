@@ -1189,6 +1189,7 @@
       "RenameAFolder": "Đổi tên thư mục",
       "RetryingOperation": "Thử lại để thiết lập phiên ...",
       "RunSSH/SFTPserver": "Chạy máy chủ SFTP",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "Không thể tạo phiên SFTP",
       "SFTPSessionFailureHint": "Nếu còn nhiều phiên tải lên đang chạy, việc đóng các phiên không dùng có thể giải phóng tài nguyên trên máy chủ SFTP.",
       "ShareFolder": "Chia sẻ thư mục",

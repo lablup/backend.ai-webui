@@ -1189,6 +1189,7 @@
       "RenameAFolder": "重新命名資料夾",
       "RetryingOperation": "重試建立會話...",
       "RunSSH/SFTPserver": "运行 SFTP 服务器",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "建立 SFTP 工作階段失敗",
       "SFTPSessionFailureHint": "若有許多上傳工作階段仍在執行中，關閉未使用的工作階段可釋放 SFTP 主機上的資源。",
       "ShareFolder": "共享文件夾",

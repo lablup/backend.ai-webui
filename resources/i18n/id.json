@@ -1189,6 +1189,7 @@
       "RenameAFolder": "Mengganti nama folder",
       "RetryingOperation": "Mencoba lagi untuk menetapkan sesi ...",
       "RunSSH/SFTPserver": "Jalankan server SFTP",
+      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
       "SFTPSessionCreationFailed": "Gagal membuat sesi SFTP",
       "SFTPSessionFailureHint": "Jika banyak sesi unggah masih berjalan, menutup yang tidak digunakan dapat membebaskan sumber daya pada host SFTP.",
       "ShareFolder": "Bagikan Folder",

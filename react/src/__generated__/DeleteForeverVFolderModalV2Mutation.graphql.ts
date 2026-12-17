@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<968052caac758d86a0edcdf925791ffb>>
+ * @generated SignedSource<<50ffc166b46398eb3cb028d2a5a150c9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,25 +9,28 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BulkPurgeVFoldersV2Input = {
+export type VFolderDesiredState = "PURGED" | "%future added value";
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
+export type PartialBulkPurgeVFolderInput = {
+  cascadeModelCard?: boolean | null | undefined;
+  force?: boolean | null | undefined;
   ids: ReadonlyArray<string>;
-  options?: PurgeVFolderOptionsInput | null | undefined;
-};
-export type PurgeVFolderOptionsInput = {
-  cascadeModelCard?: boolean;
-  force?: boolean;
 };
 export type DeleteForeverVFolderModalV2Mutation$variables = {
-  input: BulkPurgeVFoldersV2Input;
+  input: PartialBulkPurgeVFolderInput;
 };
 export type DeleteForeverVFolderModalV2Mutation$data = {
-  readonly bulkPurgeVfoldersV2: {
+  readonly partialBulkPurgeVFolder: {
     readonly failed: ReadonlyArray<{
+      readonly id: string;
       readonly message: string;
-      readonly vfolderId: string;
     }>;
-    readonly successes: ReadonlyArray<string>;
-  } | null | undefined;
+    readonly successes: ReadonlyArray<{
+      readonly desiredState: VFolderDesiredState | null | undefined;
+      readonly id: string;
+      readonly state: VFolderState;
+    }>;
+  };
 };
 export type DeleteForeverVFolderModalV2Mutation = {
   response: DeleteForeverVFolderModalV2Mutation$data;
@@ -42,7 +45,14 @@ var v0 = [
     "name": "input"
   }
 ],
-v1 = [
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v2 = [
   {
     "alias": null,
     "args": [
@@ -52,33 +62,46 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkPurgeVFoldersV2Payload",
+    "concreteType": "PartialBulkVFolderPayload",
     "kind": "LinkedField",
-    "name": "bulkPurgeVfoldersV2",
+    "name": "partialBulkPurgeVFolder",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
+        "concreteType": "VFolder",
+        "kind": "LinkedField",
         "name": "successes",
+        "plural": true,
+        "selections": [
+          (v1/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "state",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "desiredState",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "BulkPurgeVFolderV2Error",
+        "concreteType": "PartialBulkFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "vfolderId",
-            "storageKey": null
-          },
+          (v1/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -99,7 +122,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "DeleteForeverVFolderModalV2Mutation",
-    "selections": (v1/*: any*/),
+    "selections": (v2/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -108,19 +131,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "DeleteForeverVFolderModalV2Mutation",
-    "selections": (v1/*: any*/)
+    "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "08f62ce93b257312e680011ac516ce05",
+    "cacheID": "ca046050c57789b7ac438702d1a1a470",
     "id": null,
     "metadata": {},
     "name": "DeleteForeverVFolderModalV2Mutation",
     "operationKind": "mutation",
-    "text": "mutation DeleteForeverVFolderModalV2Mutation(\n  $input: BulkPurgeVFoldersV2Input!\n) {\n  bulkPurgeVfoldersV2(input: $input) {\n    successes\n    failed {\n      vfolderId\n      message\n    }\n  }\n}\n"
+    "text": "mutation DeleteForeverVFolderModalV2Mutation(\n  $input: PartialBulkPurgeVFolderInput!\n) {\n  partialBulkPurgeVFolder(input: $input) {\n    successes {\n      id\n      state\n      desiredState\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "473054b15aa5bd925d740ed06bbaf73c";
+(node as any).hash = "ee6d1c12f24bfa07a510514af9c786bb";
 
 export default node;

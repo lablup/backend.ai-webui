@@ -11,10 +11,9 @@
 */
 import { VFolderNodeDescriptionV2Fragment$key } from '../__generated__/VFolderNodeDescriptionV2Fragment.graphql';
 import { VFolderNodeDescriptionV2LabelsRefreshQuery } from '../__generated__/VFolderNodeDescriptionV2LabelsRefreshQuery.graphql';
-import { VFolderNodeDescriptionV2MountPolicyQuery } from '../__generated__/VFolderNodeDescriptionV2MountPolicyQuery.graphql';
 import { useCurrentUserInfo } from '../hooks/backendai';
 import { useVirtualFolderPathV2 } from '../hooks/useVirtualFolderNodePathV2';
-import { formatBinarySizeInfo } from './VFolderNodesV2';
+import { variantForVFolderState } from './VFolderNodesV2';
 import VirtualFolderPathV2 from './VirtualFolderNodeItems/VirtualFolderPathV2';
 import { Badge } from '@lablup/ui-common/Badge';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -24,9 +23,7 @@ import {
   BAIEntityLabelSettingModal,
   BAIMetadataList,
   BAIMetadataListItem,
-  BAISkeleton,
   filterOutEmpty,
-  badgeVariantForStatus,
   BAIText,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
@@ -38,19 +35,16 @@ import {
   UserIcon,
   UsersIcon,
 } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
   graphql,
   useFragment,
-  useLazyLoadQuery,
   useRelayEnvironment,
 } from 'react-relay';
 
-// `VFolderMountPermission`, read as a string: RW_DELETE folds into read &
-// write and NONE (or an unknown value) is no mount permission.
+// `VFolderMountPermission`: `NONE` is no mount permission.
 const MountPermissionText: React.FC<{
   permission: string | null | undefined;
 }> = ({ permission }) => {
@@ -60,44 +54,10 @@ const MountPermissionText: React.FC<{
     <BAIText>
       {permission === 'READ_ONLY'
         ? t('data.ReadOnly')
-        : permission === 'READ_WRITE' || permission === 'RW_DELETE'
+        : permission === 'READ_WRITE'
           ? t('data.ReadWrite')
           : t('data.folders.NoMountPermission')}
     </BAIText>
-  );
-};
-
-// The level the caller mounts at, the way the manager's `resolve_mount_policy`
-// answers for a non-owner: the caller's own policy row, else the folder's
-// default (`accessControl.permission`). The policy list is read here, inside
-// the row, because it can be refused on its own (#10647).
-const MyMountPermission: React.FC<{
-  vfolderId: string;
-  defaultPermission: string;
-}> = ({ vfolderId, defaultPermission }) => {
-  'use memo';
-  const [currentUser] = useCurrentUserInfo();
-  const { vfolderMountPolicies } =
-    useLazyLoadQuery<VFolderNodeDescriptionV2MountPolicyQuery>(
-      graphql`
-        query VFolderNodeDescriptionV2MountPolicyQuery($vfolderId: UUID!) {
-          vfolderMountPolicies(vfolderId: $vfolderId) @catch(to: NULL) {
-            items {
-              userId
-              permission
-            }
-          }
-        }
-      `,
-      { vfolderId },
-    );
-  const myPolicy = _.find(vfolderMountPolicies?.items, {
-    userId: currentUser?.uuid,
-  });
-  return (
-    <MountPermissionText
-      permission={myPolicy?.permission ?? defaultPermission}
-    />
   );
 };
 
@@ -117,45 +77,32 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       fragment VFolderNodeDescriptionV2Fragment on VFolder {
         id
         entityId
-        host
-        status
+        name
+        state
+        usageMode
+        cloneable
+        createdAt
+        creatorId
+        projectId
         unmanagedPath
         permissions
+        # The level the caller mounts at, resolved by the server.
+        mountPermission
+        storageVolume {
+          name
+        }
         entityLabels(limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }
-        metadata {
+        # Null where the caller may not read the owning project (a share
+        # recipient): named "Unknown project" below (#10647).
+        project {
           name
-          usageMode
-          cloneable
-          createdAt
-        }
-        accessControl {
-          ownershipType
-          permission
-        }
-        quota {
-          maxFiles
-          maxSize {
-            expr
-          }
-        }
-        ownership {
-          userId
-          projectId
+          type
           creatorId
-          user {
-            basicInfo {
-              email
-            }
-          }
-          # Readable folder, unreadable owning project (a share recipient):
-          # null here, named "Unknown project" below (#10647).
-          project @catch(to: NULL) {
-            basicInfo {
-              name
-            }
+          creator {
+            email
           }
         }
         ...useVirtualFolderNodePathV2Fragment
@@ -166,6 +113,12 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
 
   const { vfolderPath } = useVirtualFolderPathV2(vfolderNode);
 
+  // A folder is owned by a project; a user's own folders belong to the
+  // personal project, whose creator is the owner.
+  const isPersonal = vfolderNode.project?.type === 'PERSONAL';
+  const isOwner =
+    isPersonal && vfolderNode.project?.creatorId === currentUser?.uuid;
+
   const relayEnv = useRelayEnvironment();
   const isLabelable = useIsLabelableEntityType('vfolder');
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
@@ -174,7 +127,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       relayEnv,
       graphql`
         query VFolderNodeDescriptionV2LabelsRefreshQuery($vfolderId: UUID!) {
-          vfolderV2(vfolderId: $vfolderId) {
+          vfolder(id: $vfolderId) {
             id
             entityLabels(limit: 100) {
               ...BAIEntityLabelTokensFragment
@@ -203,48 +156,37 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       label: t('data.folders.Status'),
       children: (
         <Badge
-          variant={badgeVariantForStatus('vfolder', vfolderNode.status)}
-          label={_.toUpper(vfolderNode.status ?? '')}
+          variant={variantForVFolderState(vfolderNode.state)}
+          label={vfolderNode.state}
         />
       ),
     },
     {
       key: 'host',
       label: t('data.Host'),
-      children: vfolderNode.host,
+      children: vfolderNode.storageVolume?.name,
     },
     {
       key: 'ownership_type',
       label: t('data.folders.Ownership'),
-      children:
-        vfolderNode?.accessControl?.ownershipType === 'USER' ? (
-          <HStack gap={2} align="center">
-            <Text>{t('data.User')}</Text>
-            <UserIcon size="1em" />
-          </HStack>
-        ) : (
-          <HStack gap={2} align="center">
-            <Text>{t('data.Project')}</Text>
-            <UsersIcon size="1em" />
-          </HStack>
-        ),
+      children: isPersonal ? (
+        <HStack gap={2} align="center">
+          <Text>{t('data.User')}</Text>
+          <UserIcon size="1em" />
+        </HStack>
+      ) : (
+        <HStack gap={2} align="center">
+          <Text>{t('data.Project')}</Text>
+          <UsersIcon size="1em" />
+        </HStack>
+      ),
     },
     // The owner always mounts read & write, so the row is for everyone else.
-    vfolderNode.ownership?.userId !== currentUser?.uuid && {
+    !isOwner && {
       key: 'mount_permission',
       label: t('data.folders.MountPermission'),
       children: (
-        <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-          fallback={null}
-        >
-          <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
-            <MyMountPermission
-              vfolderId={vfolderNode.entityId}
-              defaultPermission={vfolderNode.accessControl.permission}
-            />
-          </Suspense>
-        </ErrorBoundary>
+        <MountPermissionText permission={vfolderNode.mountPermission} />
       ),
     },
     {
@@ -252,7 +194,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
       label: t('data.folders.Owner'),
       children: (
         <HStack justify="start">
-          {vfolderNode?.ownership?.creatorId === currentUser?.uuid ? (
+          {vfolderNode.creatorId === currentUser?.uuid ? (
             <CircleCheckIcon size="1em" />
           ) : (
             <CircleXIcon size="1em" />
@@ -260,28 +202,25 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         </HStack>
       ),
     },
-    vfolderNode.ownership?.user?.basicInfo?.email && {
-      key: 'user_email',
-      label: t('data.User'),
-      children: (
-        <BAIText copyable>
-          {vfolderNode.ownership?.user?.basicInfo?.email ?? ''}
-        </BAIText>
-      ),
-    },
-    vfolderNode.ownership?.projectId && {
+    isPersonal &&
+      vfolderNode.project?.creator?.email && {
+        key: 'user_email',
+        label: t('data.User'),
+        children: (
+          <BAIText copyable>{vfolderNode.project.creator.email}</BAIText>
+        ),
+      },
+    !isPersonal && {
       key: 'group_name',
       label: t('data.Project'),
-      children:
-        vfolderNode.ownership.project?.basicInfo?.name ??
-        t('data.folders.UnknownProject'),
+      children: vfolderNode.project?.name ?? t('data.folders.UnknownProject'),
     },
     {
       key: 'cloneable',
       label: t('data.folders.Cloneable'),
       children: (
         <HStack justify="start">
-          {vfolderNode.metadata?.cloneable ? (
+          {vfolderNode.cloneable ? (
             <CircleCheckIcon size="1em" />
           ) : (
             <CircleXIcon size="1em" />
@@ -289,24 +228,11 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         </HStack>
       ),
     },
-    // A null `maxSize` / a zero `maxFiles` is "no limit".
-    {
-      key: 'max_size',
-      label: t('data.folders.MaxSize'),
-      children: formatBinarySizeInfo(vfolderNode.quota.maxSize) ?? '∞',
-    },
-    {
-      key: 'max_files',
-      label: t('data.folders.MaxFiles'),
-      children: vfolderNode.quota.maxFiles
-        ? vfolderNode.quota.maxFiles.toLocaleString()
-        : '∞',
-    },
     {
       key: 'usage',
       label: t('data.UsageMode'),
       children: (() => {
-        switch (vfolderNode.metadata?.usageMode) {
+        switch (vfolderNode.usageMode) {
           case 'GENERAL':
             return t('data.General');
           case 'DATA':
@@ -314,15 +240,15 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
           case 'MODEL':
             return t('data.Models');
           default:
-            return vfolderNode.metadata?.usageMode;
+            return vfolderNode.usageMode;
         }
       })(),
     },
     {
       key: 'created_at',
       label: t('data.folders.CreatedAt'),
-      children: vfolderNode.metadata?.createdAt
-        ? dayjs(vfolderNode.metadata.createdAt).format('lll')
+      children: vfolderNode.createdAt
+        ? dayjs(vfolderNode.createdAt).format('lll')
         : '-',
     },
     // Tokens are display-only here: the explorer opens over any page, so
@@ -360,7 +286,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
           targets={[
             {
               entityId: vfolderNode.entityId,
-              name: vfolderNode.metadata?.name ?? undefined,
+              name: vfolderNode.name,
             },
           ]}
           entityLabelsFrgmt={vfolderNode.entityLabels}
