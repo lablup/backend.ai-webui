@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2e01d4ab76c558f4c75278b851e535ec>>
+ * @generated SignedSource<<8feb2e45820bc35c847a04ae62b360bb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,10 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupSettingModalTestQuery$variables = {
-  name: string;
+  id: string;
 };
 export type ResourceGroupSettingModalTestQuery$data = {
-  readonly scaling_group: {
+  readonly resourceGroup: {
     readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupSettingModalFragment">;
   } | null | undefined;
 };
@@ -28,14 +28,14 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "name"
+    "name": "id"
   }
 ],
 v1 = [
   {
     "kind": "Variable",
-    "name": "name",
-    "variableName": "name"
+    "name": "id",
+    "variableName": "id"
   }
 ];
 return {
@@ -48,9 +48,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ScalingGroup",
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "scaling_group",
+        "name": "resourceGroup",
         "plural": false,
         "selections": [
           {
@@ -74,11 +74,18 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ScalingGroup",
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "scaling_group",
+        "name": "resourceGroup",
         "plural": false,
         "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
           {
             "alias": null,
             "args": null,
@@ -97,35 +104,35 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "is_active",
+            "name": "isActive",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "is_public",
+            "name": "isPublic",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "wsproxy_addr",
+            "name": "allowedSessionTypes",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "scheduler",
+            "name": "schedulingProfileId",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "scheduler_opts",
+            "name": "id",
             "storageKey": null
           }
         ],
@@ -134,16 +141,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bb062782868fa8c4b4f15f60317a3fd8",
+    "cacheID": "6fd233d57debc7bf74f8aa7dc8af45f0",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupSettingModalTestQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupSettingModalTestQuery(\n  $name: String!\n) {\n  scaling_group(name: $name) {\n    ...ResourceGroupSettingModalFragment\n  }\n}\n\nfragment ResourceGroupSettingModalFragment on ScalingGroup {\n  name\n  description\n  is_active\n  is_public\n  wsproxy_addr\n  scheduler\n  scheduler_opts\n}\n"
+    "text": "query ResourceGroupSettingModalTestQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    ...ResourceGroupSettingModalFragment\n    id\n  }\n}\n\nfragment ResourceGroupSettingModalFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  allowedSessionTypes\n  schedulingProfileId\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e65a4a8e7ff41aa8a01c29bfbb5a4b2a";
+(node as any).hash = "246a6a78f66cd650ec11db6291b618e5";
 
 export default node;

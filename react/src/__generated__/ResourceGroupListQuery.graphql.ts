@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4821cc792add53e891462ad7d2aacd92>>
+ * @generated SignedSource<<c4208901816df6ba46da5b8bc6c0fe13>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,20 +10,39 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type ResourceGroupOrderField = "CREATED_AT" | "IS_ACTIVE" | "NAME" | "%future added value";
-export type SchedulerType = "DRF" | "FAIR_SHARE" | "FIFO" | "LIFO" | "%future added value";
-export type ResourceGroupFilter = {
-  AND?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  NOT?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  OR?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type AdminResourceGroupFilter = {
+  AND?: ReadonlyArray<AdminResourceGroupFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminResourceGroupFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminResourceGroupFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deployments?: DeploymentRelationFilter | null | undefined;
   description?: StringFilter | null | undefined;
+  domains?: DomainResourceGroupRelationFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   isActive?: boolean | null | undefined;
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  projects?: ProjectResourceGroupRelationFilter | null | undefined;
+  schedulingProfileId?: UUIDFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  sessions?: SessionRelationFilter | null | undefined;
+  users?: UserResourceGroupRelationFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -47,68 +66,197 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+export type DomainResourceGroupRelationFilter = {
+  every?: DomainResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DomainResourceGroupFilter | null | undefined;
+  some?: DomainResourceGroupFilter | null | undefined;
+};
+export type DomainResourceGroupFilter = {
+  domainId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+};
+export type ProjectResourceGroupRelationFilter = {
+  every?: ProjectResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ProjectResourceGroupFilter | null | undefined;
+  some?: ProjectResourceGroupFilter | null | undefined;
+};
+export type ProjectResourceGroupFilter = {
+  projectId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+};
+export type UserResourceGroupRelationFilter = {
+  every?: UserResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: UserResourceGroupFilter | null | undefined;
+  some?: UserResourceGroupFilter | null | undefined;
+};
+export type UserResourceGroupFilter = {
+  resourceGroupId?: UUIDFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type SessionRelationFilter = {
+  every?: SessionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: SessionFilter | null | undefined;
+  some?: SessionFilter | null | undefined;
+};
+export type SessionFilter = {
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
+export type DeploymentRelationFilter = {
+  every?: DeploymentFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentFilter | null | undefined;
+  some?: DeploymentFilter | null | undefined;
+};
+export type DeploymentFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  desiredReplicaCount?: IntFilter | null | undefined;
+  desiredState?: DeploymentDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  openToPublic?: boolean | null | undefined;
+  ownerId?: UUIDFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  state?: DeploymentStateEnumFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
+  tags?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  url?: StringFilter | null | undefined;
+};
+export type DeploymentDesiredStateEnumFilter = {
+  equals?: DeploymentDesiredState | null | undefined;
+  in?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+  notEquals?: DeploymentDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+};
+export type DeploymentStateEnumFilter = {
+  equals?: DeploymentState | null | undefined;
+  in?: ReadonlyArray<DeploymentState> | null | undefined;
+  notEquals?: DeploymentState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentState> | null | undefined;
 };
 export type ResourceGroupOrderBy = {
-  direction?: OrderDirection;
-  field: ResourceGroupOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
 };
 export type ResourceGroupListQuery$variables = {
-  filter?: ResourceGroupFilter | null | undefined;
-  limit?: number | null | undefined;
-  offset?: number | null | undefined;
+  filter?: AdminResourceGroupFilter | null | undefined;
+  limit: number;
+  offset: number;
   orderBy?: ReadonlyArray<ResourceGroupOrderBy> | null | undefined;
 };
 export type ResourceGroupListQuery$data = {
   readonly adminResourceGroups: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly entityLabels: {
-          readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
-        } | null | undefined;
-        readonly id: string;
-        readonly metadata: {
-          readonly createdAt: string;
-          readonly description: string | null | undefined;
-        };
-        readonly name: string;
-        readonly network: {
-          readonly wsproxyAddr: string | null | undefined;
-        };
-        readonly scheduler: {
-          readonly type: SchedulerType;
-        };
-        readonly status: {
-          readonly isActive: boolean;
-          readonly isDefault: boolean;
-          readonly isPublic: boolean;
-        };
-        readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupDetailDrawerFragment">;
+    readonly items: ReadonlyArray<{
+      readonly createdAt: string;
+      readonly description: string | null | undefined;
+      readonly entityId: string;
+      readonly entityLabels: {
+        readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
       };
+      readonly id: string;
+      readonly isActive: boolean;
+      readonly isDefault: boolean;
+      readonly isPublic: boolean;
+      readonly name: string;
+      readonly schedulingProfile: {
+        readonly name: string;
+        readonly scheduler: string;
+      } | null | undefined;
+      readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupDetailDrawerFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type ResourceGroupListQuery = {
   response: ResourceGroupListQuery$data;
@@ -162,7 +310,7 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v6 = {
@@ -186,104 +334,53 @@ v8 = {
   "name": "name",
   "storageKey": null
 },
-v9 = [
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "description",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isActive",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isPublic",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isDefault",
+  "storageKey": null
+},
+v13 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "createdAt",
+  "storageKey": null
+},
+v14 = [
   {
     "kind": "Literal",
     "name": "limit",
     "value": 100
   }
 ],
-v10 = {
+v15 = {
   "alias": null,
   "args": null,
-  "concreteType": "ResourceGroupStatus",
-  "kind": "LinkedField",
-  "name": "status",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "isActive",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "isPublic",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "isDefault",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v11 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourceGroupMetadata",
-  "kind": "LinkedField",
-  "name": "metadata",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "description",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "createdAt",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v12 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourceGroupNetworkConfig",
-  "kind": "LinkedField",
-  "name": "network",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "wsproxyAddr",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v13 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourceGroupSchedulerConfig",
-  "kind": "LinkedField",
+  "kind": "ScalarField",
   "name": "scheduler",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "type",
-      "storageKey": null
-    }
-  ],
   "storageKey": null
 };
 return {
@@ -301,7 +398,7 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
         "name": "adminResourceGroups",
         "plural": false,
@@ -310,54 +407,57 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroupEdge",
+            "concreteType": "ResourceGroup",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
+              (v11/*: any*/),
+              (v12/*: any*/),
+              (v13/*: any*/),
               {
                 "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
+                "args": (v14/*: any*/),
+                "concreteType": "EntityLabelPage",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "entityLabels",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  {
-                    "alias": null,
-                    "args": (v9/*: any*/),
-                    "concreteType": "EntityLabelConnection",
-                    "kind": "LinkedField",
-                    "name": "entityLabels",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIEntityLabelTokensFragment"
-                      },
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIEntityLabelSettingModalFragment"
-                      }
-                    ],
-                    "storageKey": "entityLabels(limit:100)"
-                  },
-                  (v10/*: any*/),
-                  (v11/*: any*/),
-                  (v12/*: any*/),
-                  (v13/*: any*/),
                   {
                     "args": null,
                     "kind": "FragmentSpread",
-                    "name": "ResourceGroupDetailDrawerFragment"
+                    "name": "BAIEntityLabelTokensFragment"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAIEntityLabelSettingModalFragment"
                   }
                 ],
+                "storageKey": "entityLabels(limit:100)"
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "SchedulingProfile",
+                "kind": "LinkedField",
+                "name": "schedulingProfile",
+                "plural": false,
+                "selections": [
+                  (v8/*: any*/),
+                  (v15/*: any*/)
+                ],
                 "storageKey": null
+              },
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "ResourceGroupDetailDrawerFragment"
               }
             ],
             "storageKey": null
@@ -383,7 +483,7 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
         "name": "adminResourceGroups",
         "plural": false,
@@ -392,82 +492,96 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroupEdge",
+            "concreteType": "ResourceGroup",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
+              (v11/*: any*/),
+              (v12/*: any*/),
+              (v13/*: any*/),
               {
                 "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
+                "args": (v14/*: any*/),
+                "concreteType": "EntityLabelPage",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "entityLabels",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
                   {
                     "alias": null,
-                    "args": (v9/*: any*/),
-                    "concreteType": "EntityLabelConnection",
+                    "args": null,
+                    "concreteType": "EntityLabel",
                     "kind": "LinkedField",
-                    "name": "entityLabels",
-                    "plural": false,
+                    "name": "items",
+                    "plural": true,
                     "selections": [
                       {
                         "alias": null,
                         "args": null,
-                        "concreteType": "EntityLabelEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "EntityLabel",
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "key",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "value",
-                                "storageKey": null
-                              },
-                              (v6/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "fieldId",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
+                        "kind": "ScalarField",
+                        "name": "key",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "value",
+                        "storageKey": null
+                      },
+                      (v6/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "fieldId",
                         "storageKey": null
                       }
                     ],
-                    "storageKey": "entityLabels(limit:100)"
-                  },
-                  (v10/*: any*/),
-                  (v11/*: any*/),
-                  (v12/*: any*/),
-                  (v13/*: any*/)
+                    "storageKey": null
+                  }
                 ],
+                "storageKey": "entityLabels(limit:100)"
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "SchedulingProfile",
+                "kind": "LinkedField",
+                "name": "schedulingProfile",
+                "plural": false,
+                "selections": [
+                  (v8/*: any*/),
+                  (v15/*: any*/),
+                  (v6/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "pendingTimeoutSeconds",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "allowedSessionTypes",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "schedulingProfileId",
                 "storageKey": null
               }
             ],
@@ -479,16 +593,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d4b0a4f803627be6e293cc7b4c2ff92c",
+    "cacheID": "d69e570ee4a62ffee1b5dbec37cb9fbe",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupListQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupListQuery(\n  $limit: Int\n  $offset: Int\n  $filter: ResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n) {\n  adminResourceGroups(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        entityLabels(limit: 100) {\n          ...BAIEntityLabelTokensFragment\n          ...BAIEntityLabelSettingModalFragment\n        }\n        status {\n          isActive\n          isPublic\n          isDefault\n        }\n        metadata {\n          description\n          createdAt\n        }\n        network {\n          wsproxyAddr\n        }\n        scheduler {\n          type\n        }\n        ...ResourceGroupDetailDrawerFragment\n      }\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelConnection {\n  edges {\n    node {\n      fieldId\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelConnection {\n  edges {\n    node {\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment ResourceGroupDetailDrawerFragment on ResourceGroup {\n  name\n  status {\n    isActive\n    isPublic\n  }\n  metadata {\n    description\n    createdAt\n  }\n  network {\n    wsproxyAddr\n  }\n  scheduler {\n    type\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n  }\n}\n"
+    "text": "query ResourceGroupListQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n) {\n  adminResourceGroups(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      description\n      isActive\n      isPublic\n      isDefault\n      createdAt\n      entityLabels(limit: 100) {\n        ...BAIEntityLabelTokensFragment\n        ...BAIEntityLabelSettingModalFragment\n      }\n      schedulingProfile {\n        name\n        scheduler\n        id\n      }\n      ...ResourceGroupDetailDrawerFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment ResourceGroupDetailDrawerFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  createdAt\n  allowedSessionTypes\n  schedulingProfile {\n    name\n    scheduler\n    pendingTimeoutSeconds\n    id\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n  }\n  ...ResourceGroupSettingModalFragment\n}\n\nfragment ResourceGroupSettingModalFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  allowedSessionTypes\n  schedulingProfileId\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f608be51ab1449c0a52494c949e40ba5";
+(node as any).hash = "c29a9580794639aee496b36e99b91caa";
 
 export default node;

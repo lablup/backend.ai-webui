@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b7b4c67a781b5ec2dcf26454b6848859>>
+ * @generated SignedSource<<0c54c93b9483d12d81b2bf5545e74e3b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,18 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupSettingModalFragment$data = {
+  readonly allowedSessionTypes: ReadonlyArray<SessionType>;
   readonly description: string | null | undefined;
-  readonly is_active: boolean | null | undefined;
-  readonly is_public: boolean | null | undefined;
+  readonly entityId: string;
+  readonly isActive: boolean;
+  readonly isPublic: boolean;
   readonly name: string;
-  readonly scheduler: string | null | undefined;
-  readonly scheduler_opts: string | null | undefined;
-  readonly wsproxy_addr: string | null | undefined;
+  readonly schedulingProfileId: string;
   readonly " $fragmentType": "ResourceGroupSettingModalFragment";
-} | null | undefined;
+};
 export type ResourceGroupSettingModalFragment$key = {
   readonly " $data"?: ResourceGroupSettingModalFragment$data;
   readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupSettingModalFragment">;
@@ -32,15 +33,18 @@ const node: ReaderFragment = {
   "name": "ResourceGroupSettingModalFragment",
   "selections": [
     {
-      "kind": "RequiredField",
-      "field": {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "name",
-        "storageKey": null
-      },
-      "action": "NONE"
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "name",
+      "storageKey": null
     },
     {
       "alias": null,
@@ -53,42 +57,35 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "is_active",
+      "name": "isActive",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "is_public",
+      "name": "isPublic",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "wsproxy_addr",
+      "name": "allowedSessionTypes",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "scheduler",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "scheduler_opts",
+      "name": "schedulingProfileId",
       "storageKey": null
     }
   ],
-  "type": "ScalingGroup",
+  "type": "ResourceGroup",
   "abstractKey": null
 };
 
-(node as any).hash = "738d94e03577df0f1298c085d29dcb12";
+(node as any).hash = "aafe330bb86f4c7d3940a08ad260dc71";
 
 export default node;

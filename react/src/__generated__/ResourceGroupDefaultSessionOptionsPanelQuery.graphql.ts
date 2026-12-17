@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8a81fe9ce6a53647ff1168e291332ad6>>
+ * @generated SignedSource<<833147fcecdf0f273e7871732c16d584>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,72 +10,12 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type ResourceGroupFilter = {
-  AND?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  NOT?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  OR?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  description?: StringFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  isDefault?: boolean | null | undefined;
-  isPublic?: boolean | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
-  equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
-};
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
 export type ResourceGroupDefaultSessionOptionsPanelQuery$variables = {
-  filter?: ResourceGroupFilter | null | undefined;
+  id: string;
 };
 export type ResourceGroupDefaultSessionOptionsPanelQuery$data = {
-  readonly adminResourceGroups: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupDefaultSessionOptionsPanelFragment">;
-      };
-    }>;
+  readonly resourceGroup: {
+    readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupDefaultSessionOptionsPanelFragment">;
   } | null | undefined;
 };
 export type ResourceGroupDefaultSessionOptionsPanelQuery = {
@@ -88,33 +28,35 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "filter"
+    "name": "id"
   }
 ],
 v1 = [
   {
     "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
-  {
-    "kind": "Literal",
-    "name": "first",
-    "value": 1
+    "name": "id",
+    "variableName": "id"
   }
 ],
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "timeoutSec",
+  "name": "name",
   "storageKey": null
 },
 v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "maxRetryCount",
+  "name": "id",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
   "storageKey": null
 };
 return {
@@ -127,37 +69,15 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "adminResourceGroups",
+        "name": "resourceGroup",
         "plural": false,
         "selections": [
           {
-            "alias": null,
             "args": null,
-            "concreteType": "ResourceGroupEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "ResourceGroupDefaultSessionOptionsPanelFragment"
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
+            "kind": "FragmentSpread",
+            "name": "ResourceGroupDefaultSessionOptionsPanelFragment"
           }
         ],
         "storageKey": null
@@ -175,201 +95,122 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "adminResourceGroups",
+        "name": "resourceGroup",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroupEdge",
+            "concreteType": "SchedulingProfile",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "schedulingProfile",
+            "plural": false,
             "selections": [
+              (v2/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ResourceGroup",
+                "kind": "ScalarField",
+                "name": "defaultPriority",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "defaultIsPreemptible",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "defaultAgentSelectionPolicy",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "handlerOptions",
+                "storageKey": null
+              },
+              (v3/*: any*/),
+              (v4/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceGroupPage",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "resourceGroups",
                 "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "DefaultSessionOptionsInfo",
+                    "kind": "ScalarField",
+                    "name": "totalCount",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "SessionProfile",
+            "kind": "LinkedField",
+            "name": "sessionProfile",
+            "plural": false,
+            "selections": [
+              (v2/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clusterMode",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "SessionProfileKernel",
+                "kind": "LinkedField",
+                "name": "kernel",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "sharedMemory",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceSlotQuantity",
                     "kind": "LinkedField",
-                    "name": "defaultSessionOptions",
-                    "plural": false,
+                    "name": "resources",
+                    "plural": true,
                     "selections": [
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "priority",
+                        "name": "slotName",
                         "storageKey": null
                       },
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "isPreemptible",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "clusterMode",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "defaultFailurePolicy",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "agentSelectionPolicy",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "DefaultSessionHandlerOptionsPolicyInfo",
-                        "kind": "LinkedField",
-                        "name": "handlerOptions",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "DefaultSessionHandlerOptionsInfo",
-                            "kind": "LinkedField",
-                            "name": "default",
-                            "plural": false,
-                            "selections": [
-                              (v2/*: any*/),
-                              (v3/*: any*/)
-                            ],
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "DefaultSessionHandlerOptionsEntryInfo",
-                            "kind": "LinkedField",
-                            "name": "byHandler",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "handlerName",
-                                "storageKey": null
-                              },
-                              (v2/*: any*/),
-                              (v3/*: any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "DefaultSessionKernelExecutionSpecInfo",
-                        "kind": "LinkedField",
-                        "name": "defaultKernelExecutionSpec",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "imageId",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ResourceSlotEntry",
-                            "kind": "LinkedField",
-                            "name": "resources",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "resourceType",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "quantity",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "DefaultSessionResourceOptsInfo",
-                            "kind": "LinkedField",
-                            "name": "resourceOpts",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "shmem",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "startupCommand",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "bootstrapScript",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "startsAt",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "batchTimeoutSec",
-                            "storageKey": null
-                          }
-                        ],
+                        "name": "quantity",
                         "storageKey": null
                       }
                     ],
@@ -379,38 +220,108 @@ return {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "id",
+                    "name": "startupCommand",
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "name",
+                    "name": "bootstrapScript",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "batchTimeoutSeconds",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "Image",
+                    "kind": "LinkedField",
+                    "name": "image",
+                    "plural": false,
+                    "selections": [
+                      (v2/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "tag",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "architecture",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ImageLabel",
+                        "kind": "LinkedField",
+                        "name": "labels",
+                        "plural": true,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "key",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "value",
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      },
+                      (v3/*: any*/)
+                    ],
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "imageId",
                     "storageKey": null
                   }
                 ],
                 "storageKey": null
-              }
+              },
+              (v3/*: any*/),
+              (v4/*: any*/)
             ],
             "storageKey": null
-          }
+          },
+          (v2/*: any*/),
+          (v3/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "dfdc73ff74c3abb94883875e932f430b",
+    "cacheID": "c6140c635bea995896886df3348be022",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupDefaultSessionOptionsPanelQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupDefaultSessionOptionsPanelQuery(\n  $filter: ResourceGroupFilter\n) {\n  adminResourceGroups(filter: $filter, first: 1) {\n    edges {\n      node {\n        ...ResourceGroupDefaultSessionOptionsPanelFragment\n        id\n      }\n    }\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {\n  id\n  name\n  defaultSessionOptions {\n    ...ResourceGroupDefaultSessionOptionsModal_options\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModal_options on DefaultSessionOptionsInfo {\n  priority\n  isPreemptible\n  clusterMode\n  defaultFailurePolicy\n  agentSelectionPolicy\n  handlerOptions {\n    default {\n      timeoutSec\n      maxRetryCount\n    }\n    byHandler {\n      handlerName\n      timeoutSec\n      maxRetryCount\n    }\n  }\n  defaultKernelExecutionSpec {\n    imageId\n    resources {\n      resourceType\n      quantity\n    }\n    resourceOpts {\n      shmem\n    }\n    startupCommand\n    bootstrapScript\n    startsAt\n    batchTimeoutSec\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsPanelFragment on ResourceGroup {\n  defaultSessionOptions {\n    ...ResourceGroupDefaultSessionOptionsPanel_options\n  }\n  ...ResourceGroupDefaultSessionOptionsModalFragment\n}\n\nfragment ResourceGroupDefaultSessionOptionsPanel_options on DefaultSessionOptionsInfo {\n  priority\n  isPreemptible\n  clusterMode\n  defaultFailurePolicy\n  agentSelectionPolicy\n  handlerOptions {\n    default {\n      timeoutSec\n      maxRetryCount\n    }\n    byHandler {\n      handlerName\n      timeoutSec\n      maxRetryCount\n    }\n  }\n  defaultKernelExecutionSpec {\n    imageId\n    resources {\n      resourceType\n      quantity\n    }\n    resourceOpts {\n      shmem\n    }\n    startupCommand\n    bootstrapScript\n    startsAt\n    batchTimeoutSec\n  }\n}\n"
+    "text": "query ResourceGroupDefaultSessionOptionsPanelQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    ...ResourceGroupDefaultSessionOptionsPanelFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    entityId\n    defaultPriority\n    defaultIsPreemptible\n    defaultAgentSelectionPolicy\n    handlerOptions\n    resourceGroups {\n      totalCount\n    }\n    id\n  }\n  sessionProfile {\n    entityId\n    clusterMode\n    kernel {\n      imageId\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n    }\n    id\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsPanelFragment on ResourceGroup {\n  schedulingProfile {\n    name\n    defaultPriority\n    defaultIsPreemptible\n    defaultAgentSelectionPolicy\n    handlerOptions\n    id\n  }\n  sessionProfile {\n    name\n    clusterMode\n    kernel {\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n      image {\n        ...BAIImageNodeSimpleTagV2Fragment\n        id\n      }\n    }\n    id\n  }\n  ...ResourceGroupDefaultSessionOptionsModalFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "39b3cc90598dcd46d32b1ab4949792d9";
+(node as any).hash = "623062aa8025bd4a142b4ca1807e50ea";
 
 export default node;
