@@ -109,8 +109,8 @@ flowchart TD
 - **Snapshot**: `useKeyedSnapshot<TabKey, TabSnapshot>(queryParams.tab, currentSnapshot)` returns `[currentTab, setCurrentTab, peekTabSnapshot]`. Each page defines its own `TabSnapshot` type, shaped `{ queryParams, tablePaginationOption }` without `tab`.
 - **Tab click**: The handler reads `peekTabSnapshot(tab) ?? <defaults>`, calls `setCurrentTab(tab)`, starts the tab's query with `useQueryLoader`'s load function, and writes the snapshot to the URL with `history: 'push'`.
 - **Reload inside a tab**: The child's `onReload` loads the query and mirrors the variables back to the URL with `history: 'replace'`. A refresh with the same variables writes nothing to the URL, because it can finish after the user has left the tab. A refresh that follows an asynchronous call reads the latest variables through `useEventNotStable`.
-- **Mount and back/forward**: A `useEffectEvent` called from an empty-deps effect loads the tab the URL describes on mount. `useBrowserPopstateEffect` loads it again after a back or forward, once nuqs state matches the address bar.
-- **Router push**: `useRouterPushEffect` does the same after a link that keeps the page mounted, such as the page's own sidebar entry. It tells a link from the page's own URL writes by the navigation type: nuqs writes reach the router as `REPLACE`, a link as `PUSH`. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage` and `StatisticsPage` call it. A new page calls it too.
+- **Mount, back/forward and links**: `useLoadOnNavigation` calls the page with the router's query string on mount, after a back or forward, and after a link that keeps the page mounted, such as the page's own sidebar entry. The page parses the string with nuqs `createLoader` over the parsers it gives to `useQueryStates`. It does not read its nuqs state there, because nuqs applies an external URL change in a transition and the state can still describe the previous entry. The hook skips the page's own URL writes, which nuqs sends to the router as `REPLACE`. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage` and `StatisticsPage` call it. A new page calls it too.
+- **Pages on the earlier hook**: `AdminUsersPage`, `MaintenancePage` and `ResourcePolicyPage` load on mount from an effect and after a back or forward with `useBrowserPopstateEffect`, which waits for nuqs.
 - **Callers**: `AdminSessionPage`, `AdminUsersPage`, `EnvironmentPage`, `MaintenancePage`, `ResourcePolicyPage`, and `ResourcesPage`.
 
 ### 5. A component that switches its own list keeps a `queryMapRef`
@@ -129,8 +129,8 @@ flowchart TD
 
 ### 7. A link to another tab of the page on screen reloads the document
 
-- **Cause**: A router navigation to the current pathname with another query keeps the page mounted and fires no `popstate`, so a section 4 page without `useRouterPushEffect` starts no query. `AdminUsersPage`, `MaintenancePage` and `ResourcePolicyPage` are such pages, and so is `AdminDeploymentPage`.
-- **Rule**: An in-app caller that can target such a page while it is on screen calls `location.assign(href)` instead of `navigate`. A link inside a page that calls `useRouterPushEffect`, such as View Presets in the role drawer of `RBACManagementPage`, stays a router link. `GlobalSearchPalette` and the walkthrough client (`packages/backend.ai-review-overlay/client/guided.ts`) do this.
+- **Cause**: A router navigation to the current pathname with another query keeps the page mounted and fires no `popstate`, so a section 4 page without `useLoadOnNavigation` starts no query. `AdminUsersPage`, `MaintenancePage` and `ResourcePolicyPage` are such pages, and so is `AdminDeploymentPage`.
+- **Rule**: An in-app caller that can target such a page while it is on screen calls `location.assign(href)` instead of `navigate`. A link inside a page that calls `useLoadOnNavigation`, such as View Presets in the role drawer of `RBACManagementPage`, stays a router link. `GlobalSearchPalette` and the walkthrough client (`packages/backend.ai-review-overlay/client/guided.ts`) do this.
 - **Electron exception**: `GlobalSearchPalette` calls `location.assign` only when `globalThis.isElectron` is false. In Electron it keeps routing, because a `file://` window cannot load a deep path.
 
 ### 8. A widget tab keeps only its tab key in the URL
@@ -157,7 +157,7 @@ flowchart TD
 - **Reload and deep links**: A reload or a shared link reproduces the active tab with its filter, order, and page.
 - **Tab history**: A tab switch on a section 3 or section 4 page adds a browser history entry, so back returns to the previous tab with its state. The section 5 components, `AdminDeploymentPage` included, write with `history: 'replace'`, so back leaves the page instead.
 - **Snapshot lifetime**: The snapshots live in memory for the page's lifetime. A tab visited before a reload comes back with its defaults, not its last state.
-- **Same-path links**: A link to another tab of the page on screen costs a full document load on a page without `useRouterPushEffect` (section 7).
+- **Same-path links**: A link to another tab of the page on screen costs a full document load on a page without `useLoadOnNavigation` (section 7).
 - **Wider page files**: A section 4 page knows the URL keys and the query variables of every tab.
 - **Shape changes**: Moving a page from section 3 to section 4 changes its children: they lose their URL keys and take a `queryRef` and `onReload` instead.
 
@@ -166,9 +166,9 @@ flowchart TD
 - GitHub: #8173 (FR-3267), PR #8251 (`useTabQuerySnapshot` and the page migrations), decided 2026-07-22.
 - GitHub: #8418 (FR-3387), PR #8588 (`useKeyedSnapshot` and `useBrowserPopstateEffect` on `AdminUsersPage`), 2026-08-19; #9197 (FR-3735), PR #9198 (`ResourcePolicyPage`), 2026-08-31; FR-4136, PR #10101 (`MaintenancePage` tabs).
 - GitHub: #10265, PR #10336 (same-path links reload the document), 2026-10-20.
-- GitHub: #11906 (the pages of section 3 that read Relay lists move to section 4; `useRouterPushEffect`), 2026-12-17.
+- GitHub: #11906 (the pages of section 3 that read Relay lists move to section 4; `useLoadOnNavigation`), 2026-12-17.
 - GitHub: #10802 (absorbed into this ADR, 2026-11-03). Formerly `.specs/FR-3267-tab-url-state/migration-targets.md` and rule 5 of section 1 in `.specs/FR-3482-astryx-migration/CONVERSION-IDIOMS.md` (removed in #10802; see git history).
-- Code: `react/src/hooks/index.tsx` (`useTabQuerySnapshot`, `useKeyedSnapshot`, `useBrowserPopstateEffect`, `useRouterPushEffect`, `useWebUILocation`), `react/src/hooks/useKeyedSnapshot.test.tsx`, `react/src/hooks/useBrowserPopstateEffect.test.tsx`, `react/src/hooks/useRouterPushEffect.test.tsx`.
+- Code: `react/src/hooks/index.tsx` (`useTabQuerySnapshot`, `useKeyedSnapshot`, `useBrowserPopstateEffect`, `useLoadOnNavigation`, `useWebUILocation`), `react/src/hooks/useKeyedSnapshot.test.tsx`, `react/src/hooks/useBrowserPopstateEffect.test.tsx`, `react/src/hooks/useLoadOnNavigation.test.tsx`.
 - Related: [ADR 0004](0004-walkthrough-stops-in-the-v3-anchor.md) (walkthrough stops) and [ADR 0008](0008-host-agnostic-review-overlay-client.md) (the review-overlay client), whose client reloads a same-path stop; [ADR 0018](0018-adrs-as-the-only-design-record.md) (ADRs as the only design record).
 
 ## Glossary
