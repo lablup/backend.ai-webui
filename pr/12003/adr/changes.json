@@ -1,0 +1,42 @@
+{
+  "base": "v2-go-api",
+  "head": "refactor/gh-11969-v2-integration-cleanup",
+  "baseSha": "a0803463342807d6c4280c97cbd10d5b6cf868ad",
+  "headSha": "3fb639957997b99aded5082bf6c399eb9513df47",
+  "adrs": [
+    {
+      "id": "0052",
+      "status": "modified",
+      "title": "Sign-in block on an unsupported manager version",
+      "files": {
+        "en": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0055",
+      "status": "modified",
+      "title": "Relay network and store for the v2 Go API",
+      "files": {
+        "en": {
+          "path": "adr/0055-relay-network-and-store-for-the-v2-go-api.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0055-relay-network-and-store-for-the-v2-go-api.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
