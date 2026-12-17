@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "커널 시작 진행률",
     "KernelTerminationProgress": "커널 종료 진행률"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "클러스터 크기",
-    "Concurrency": "동시실행 세션 수",
-    "CreatedAt": "생성 날짜",
-    "DefaultForUnspecified": "기본값",
-    "DefaultForUnspecifiedTooltipDesc1": "특정 CPU 또는 메모리가 요청되지 않은 경우 기본 정책을 설정합니다.",
-    "DefaultForUnspecifiedTooltipDesc2": "'UNLIMITED'을 사용하면 에이전트 노드의 용량까지 사용을 허용하는 반면, 'LIMITED'는 명시적으로 설정되지 않는 한 리소스를 거부합니다. \n대부분의 경우 'UNLIMITED'을 권장합니다.",
-    "IdleTimeout": "유휴 대기 시간",
-    "MaxConcurrentSFTPSessions": "최대 동시 SFTP 세션",
-    "MaxPendingSessionCount": "최대 대기 세션",
-    "MaxPendingSessionResourceSlots": "최대 대기 세션 리소스 슬롯",
-    "MaxSessionLifetime": "최대 세션 수명 시간",
-    "Name": "이름",
-    "StorageNodes": "저장소 노드",
-    "TotalResourceSlots": "자원 정책"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "클라이언트 IP",
     "Domain": "도메인",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "다음 프로젝트(들)이 업데이트됩니다.",
     "ProjectResourcePolicy": "프로젝트 자원 정책",
     "UpdateMultipleProjects": "프로젝트 일괄 업데이트"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "생성 날짜",
-    "MaxNetworkCount": "최대 네트워크 수",
-    "MaxQuotaScopeSize": "최대 폴더 크기",
-    "MaxVFolderCount": "최대 폴더 수",
-    "Name": "이름"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "프로젝트를 선택해주세요"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "할당 자원 / 요청 자원"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Allow Sudo",
+    "ClusterSize": "Cluster Size",
+    "Concurrency": "Concurrent Sessions",
+    "ContainerUidMax": "Max Container UID",
+    "ContainerUidMin": "Min Container UID",
+    "CreatedAt": "Created At",
+    "DefaultForUnspecified": "Default For Unspecified",
+    "DefaultForUnspecifiedTooltipDesc1": "특정 CPU 또는 메모리가 요청되지 않은 경우 기본 정책을 설정합니다.",
+    "DefaultForUnspecifiedTooltipDesc2": "'UNLIMITED'을 사용하면 에이전트 노드의 용량까지 사용을 허용하는 반면, 'LIMITED'는 명시적으로 설정되지 않는 한 리소스를 거부합니다. \n대부분의 경우 'UNLIMITED'을 권장합니다.",
+    "MaxConcurrentLogins": "최대 동시 로그인",
+    "MaxConcurrentSFTPSessions": "최대 동시 SFTP 세션",
+    "MaxCustomizedImageCount": "최대 사용자 정의 이미지 수",
+    "MaxNetworkCount": "최대 네트워크 수",
+    "MaxPendingSessionCount": "최대 대기 세션",
+    "MaxPendingSessionResourceSlots": "최대 대기 세션 리소스 슬롯",
+    "MaxSessionCountPerModelSession": "모델 세션당 최대 세션 수",
+    "MaxTier": "Max Tier",
+    "Name": "이름",
+    "TotalResourceSlots": "자원 정책"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "제한없음"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "스토리지 호스트를 선택해주세요"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "생성 날짜",
+    "MaxQuotaScopeSize": "최대 폴더 크기",
+    "MaxVFolderCount": "최대 폴더 수",
+    "Name": "이름",
+    "Permissions": "Permissions"
+  },
   "comp:BAITable": {
     "CollapseAll": "모두 닫기",
     "ExpandAll": "모두 열기",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "테스트"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "생성 날짜",
-    "MaxConcurrentLogins": "최대 동시 로그인",
-    "MaxCustomizedImageCount": "최대 사용자 정의 이미지 수",
-    "MaxQuotaScopeSize": "최대 폴더 크기",
-    "MaxSessionCountPerModelSession": "모델 세션당 최대 세션 수",
-    "MaxVFolderCount": "최대 폴더 수",
-    "Name": "이름"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "사용자를 선택해주세요"

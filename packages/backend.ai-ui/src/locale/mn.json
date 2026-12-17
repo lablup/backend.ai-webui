@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Кернел эхлүүлэх явц",
     "KernelTerminationProgress": "Кернел зогсоох явц"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Кластерийн хэмжээ",
-    "Concurrency": "Зэрэгцээ сессүүд",
-    "CreatedAt": "Үүсгэсэн",
-    "DefaultForUnspecified": "Тодорхойлогдоогүй тохиолдолд анхдагч",
-    "DefaultForUnspecifiedTooltipDesc1": "Тодорхой CPU эсвэл санах ой байхгүй үед үндсэн бодлогыг тохируулна.",
-    "DefaultForUnspecifiedTooltipDesc2": "'Хязгааргүй' нь агент зангилааны хүчин чадлыг ашиглах боломжийг олгодог бөгөөд 'Хязгаарлагдмал' нөөцийг ашиглахгүй бол нөөцийг үгүйсгэхгүй. \nИхэнх тохиолдолд 'Хязгааргүй' зөвлөж байна.",
-    "IdleTimeout": "Сул зогсолтын хугацаа",
-    "MaxConcurrentSFTPSessions": "Макс тохиролцсон SFTP хуралдаанууд",
-    "MaxPendingSessionCount": "Макс хүлээгдэж буй хуралдааны тоо",
-    "MaxPendingSessionResourceSlots": "Макс хүлээгдэж буй сешний нөөцийн слотууд",
-    "MaxSessionLifetime": "Хамгийн их сессийн ашиглалтын хугацаа",
-    "Name": "Нэр",
-    "StorageNodes": "Хадгалах цэгүүд",
-    "TotalResourceSlots": "Нөөцийн бодлого"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "Клиентийн IP",
     "Domain": "Домэйн",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Дараах төсөл(үүд) шинэчлэгдэх болно.",
     "ProjectResourcePolicy": "Төслийн нөөцийн бодлого",
     "UpdateMultipleProjects": "Олон төслийг шинэчлэх"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Үүсгэсэн",
-    "MaxNetworkCount": "Хамгийн их сүлжээний тоо",
-    "MaxQuotaScopeSize": "Хавтасны хамгийн их хэмжээ",
-    "MaxVFolderCount": "Хамгийн их хавтасны тоо",
-    "Name": "Нэр"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Төсөл сонгох"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Хуваарилсан / Хүссэн"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Allow Sudo",
+    "ClusterSize": "Cluster Size",
+    "Concurrency": "Concurrent Sessions",
+    "ContainerUidMax": "Max Container UID",
+    "ContainerUidMin": "Min Container UID",
+    "CreatedAt": "Created At",
+    "DefaultForUnspecified": "Default For Unspecified",
+    "DefaultForUnspecifiedTooltipDesc1": "Тодорхой CPU эсвэл санах ой байхгүй үед үндсэн бодлогыг тохируулна.",
+    "DefaultForUnspecifiedTooltipDesc2": "'Хязгааргүй' нь агент зангилааны хүчин чадлыг ашиглах боломжийг олгодог бөгөөд 'Хязгаарлагдмал' нөөцийг ашиглахгүй бол нөөцийг үгүйсгэхгүй. \nИхэнх тохиолдолд 'Хязгааргүй' зөвлөж байна.",
+    "MaxConcurrentLogins": "Хамгийн их зэрэгцээ нэвтрэлт",
+    "MaxConcurrentSFTPSessions": "Макс тохиролцсон SFTP хуралдаанууд",
+    "MaxCustomizedImageCount": "Хамгийн их тохируулсан зургийн тоо",
+    "MaxNetworkCount": "Хамгийн их сүлжээний тоо",
+    "MaxPendingSessionCount": "Макс хүлээгдэж буй хуралдааны тоо",
+    "MaxPendingSessionResourceSlots": "Макс хүлээгдэж буй сешний нөөцийн слотууд",
+    "MaxSessionCountPerModelSession": "Загвар бүрийн хамгийн их сеанс тоо",
+    "MaxTier": "Max Tier",
+    "Name": "Нэр",
+    "TotalResourceSlots": "Нөөцийн бодлого"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Хязгааргүй"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Хадгалах хост сонгох"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Үүсгэсэн",
+    "MaxQuotaScopeSize": "Хавтасны хамгийн их хэмжээ",
+    "MaxVFolderCount": "Хамгийн их хавтасны тоо",
+    "Name": "Нэр",
+    "Permissions": "Permissions"
+  },
   "comp:BAITable": {
     "CollapseAll": "Бүгдийг хураах",
     "ExpandAll": "Бүгдийг дэлгэх",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "турших"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Үүсгэсэн",
-    "MaxConcurrentLogins": "Хамгийн их зэрэгцээ нэвтрэлт",
-    "MaxCustomizedImageCount": "Хамгийн их тохируулсан зургийн тоо",
-    "MaxQuotaScopeSize": "Хавтасны хамгийн их хэмжээ",
-    "MaxSessionCountPerModelSession": "Загвар бүрийн хамгийн их сеанс тоо",
-    "MaxVFolderCount": "Хамгийн их хавтасны тоо",
-    "Name": "Нэр"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Хэрэглэгч сонгох"

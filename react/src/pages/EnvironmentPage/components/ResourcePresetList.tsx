@@ -7,19 +7,24 @@ import {
   ResourcePresetListQuery,
   ResourcePresetListQuery$data,
 } from '../../../__generated__/ResourcePresetListQuery.graphql';
+import type {
+  AdminResourcePresetFilter,
+  ResourcePresetOrderBy,
+} from '../../../__generated__/ResourcePresetListQuery.graphql';
 import { ResourcePresetSettingModalFragment$key } from '../../../__generated__/ResourcePresetSettingModalFragment.graphql';
 import { App } from '../../../app-shim';
 import { reasonMessage } from '../../../helper/mutationError';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import ResourcePresetSettingModal from './ResourcePresetSettingModal';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import {
-  filterOutNullAndUndefined,
   BAITable,
   BAIFlex,
   BAINumberWithUnit,
-  BAIPropertyFilter,
-  useUpdatableState,
+  BAIGraphQLPropertyFilter,
+  BAIResourceGroupSelect,
+  BAISelect,
   BAIResourceNumberWithIcon,
   BAINameActionCell,
   BAIDeleteConfirmModal,
@@ -28,7 +33,6 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw, Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, {
   Suspense,
   useDeferredValue,
@@ -39,16 +43,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 type ResourcePreset = NonNullable<
-  NonNullable<ResourcePresetListQuery$data['resource_presets']>[number]
->;
-
-// Keys of the backend's `_queryorder_colmap` for `resource_presets`; anything
-// else — including from a hand-edited URL — would raise server-side.
-const availableSorterKeys = ['name', 'scaling_group_name'] as const;
-const availableSorterValues = [
-  ...availableSorterKeys,
-  ...availableSorterKeys.map((key) => `-${key}` as const),
-] as const;
+  ResourcePresetListQuery$data['adminResourcePresets']
+>['items'][number];
 
 interface ResourcePresetListProps {}
 
@@ -57,57 +53,75 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [isRefetchPending, startRefetchTransition] = useTransition();
-  const [resourcePresetsFetchKey, updateResourcePresetsFetchKey] =
-    useUpdatableState('initial-fetch');
   const [editingResourcePreset, setEditingResourcePreset] =
     useState<ResourcePresetSettingModalFragment$key | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [deletingPresetId, setDeletingPresetId] = useState<string | null>(null);
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      filter: parseAsString,
-      order: parseAsStringLiteral(availableSorterValues),
-    },
-    { history: 'replace' },
-  );
+  const {
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    tablePaginationOption,
+    setTablePaginationOption,
+    updateFetchKey,
+  } = useBAIOffsetPageStateOnSearchParam<
+    AdminResourcePresetFilter,
+    ResourcePresetOrderBy
+  >({
+    pageSize: 10,
+    order: 'name',
+    orderFields: ['name', 'createdAt'],
+  });
+  const deferredVariables = useDeferredValue(variables);
 
-  const queryVariables = {
-    filter: queryParams.filter || undefined,
-    order: queryParams.order || undefined,
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-
-  const { resource_presets } = useLazyLoadQuery<ResourcePresetListQuery>(
+  const { adminResourcePresets } = useLazyLoadQuery<ResourcePresetListQuery>(
     graphql`
-      query ResourcePresetListQuery($filter: String, $order: String) {
-        resource_presets(filter: $filter, order: $order) {
-          id
-          name
-          resource_slots
-          shared_memory
-          scaling_group_name
-          ...ResourcePresetSettingModalFragment
+      query ResourcePresetListQuery(
+        $limit: Int!
+        $offset: Int!
+        $filter: AdminResourcePresetFilter
+        $orderBy: [ResourcePresetOrderBy!]
+      ) {
+        adminResourcePresets(
+          limit: $limit
+          offset: $offset
+          filter: $filter
+          orderBy: $orderBy
+        ) {
+          items {
+            id
+            entityId
+            name
+            resourceSlots {
+              slotName
+              quantity
+            }
+            sharedMemory
+            resourceGroup {
+              id
+              name
+            }
+            ...ResourcePresetSettingModalFragment
+          }
+          totalCount
         }
       }
     `,
-    deferredQueryVariables,
-    {
-      fetchPolicy:
-        resourcePresetsFetchKey === 'initial-fetch'
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: resourcePresetsFetchKey,
-    },
+    deferredVariables,
+    queryOptions,
   );
-  const presets = filterOutNullAndUndefined(resource_presets);
+  const presets = adminResourcePresets?.items ?? [];
 
   const [commitDelete, isDeleteInFlight] =
     useMutation<ResourcePresetListDeleteMutation>(graphql`
       mutation ResourcePresetListDeleteMutation($id: UUID!) {
-        delete_resource_preset(id: $id) {
-          ok
-          msg
+        purgeResourcePreset(id: $id) {
+          id
+          entityId
         }
       }
     `);
@@ -138,7 +152,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
               icon: <Trash2 size="1em" />,
               type: 'danger',
               onClick: () => {
-                setDeletingPresetId(record?.id ?? null);
+                setDeletingPresetId(record?.entityId ?? null);
               },
             },
           ]}
@@ -147,12 +161,16 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
     },
     {
       title: t('resourcePreset.Resources'),
-      dataIndex: 'resource_slots',
-      render: (text) => (
+      dataIndex: 'resourceSlots',
+      render: (__, record) => (
         <BAIFlex gap="xxs">
-          {!_.isEmpty(text)
-            ? _.map(JSON.parse(text), (value, key) => (
-                <BAIResourceNumberWithIcon key={key} type={key} value={value} />
+          {!_.isEmpty(record.resourceSlots)
+            ? _.map(record.resourceSlots, (entry) => (
+                <BAIResourceNumberWithIcon
+                  key={entry.slotName}
+                  type={entry.slotName}
+                  value={entry.quantity}
+                />
               ))
             : '-'}
         </BAIFlex>
@@ -160,14 +178,14 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
     },
     {
       title: t('resourcePreset.SharedMemory'),
-      dataIndex: 'shared_memory',
-      render: (text) => {
-        if (!text) {
+      dataIndex: 'sharedMemory',
+      render: (value) => {
+        if (!value) {
           return '-';
         }
         return (
           <BAINumberWithUnit
-            numberUnit={text}
+            numberUnit={_.toString(value)}
             targetUnit="g"
             unitType="binary"
           />
@@ -176,34 +194,56 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
     },
     {
       title: t('general.ResourceGroup'),
-      dataIndex: 'scaling_group_name',
-      sorter: true,
+      dataIndex: ['resourceGroup', 'name'],
       render: (text) => text ?? '-',
     },
   ];
 
   const deletingPresetName =
-    _.find(presets, (preset) => preset.id === deletingPresetId)?.name ?? '';
+    _.find(presets, (preset) => preset.entityId === deletingPresetId)?.name ??
+    '';
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       <BAIFlex direction="row" gap={'xs'} justify="between" wrap="wrap">
-        <BAIPropertyFilter
+        <BAIGraphQLPropertyFilter
           filterProperties={[
             {
               key: 'name',
               propertyLabel: t('resourcePreset.Name'),
               type: 'string',
+              fixedOperator: 'contains',
             },
             {
-              key: 'scaling_group_name',
+              key: 'resourceGroupId',
               propertyLabel: t('general.ResourceGroup'),
-              type: 'string',
+              type: 'uuid',
+              fixedOperator: 'equals',
+              renderInput: ({ onAddCondition, value, isDisabled }) => (
+                <Suspense fallback={<BAISelect disabled loading />}>
+                  <BAIResourceGroupSelect
+                    value={value}
+                    disabled={isDisabled}
+                    aria-label={t('general.ResourceGroup')}
+                    style={{ width: 200 }}
+                    onChange={(next, option) =>
+                      // The picker emits the resource group UUID; forward the
+                      // option label (name) so the condition tag stays readable.
+                      onAddCondition(
+                        next as string | undefined,
+                        Array.isArray(option)
+                          ? option[0]?.label
+                          : option?.label,
+                      )
+                    }
+                  />
+                </Suspense>
+              ),
             },
           ]}
-          value={queryParams.filter ?? undefined}
+          value={filter}
           onChange={(value) => {
-            setQueryParams({ filter: value || null });
+            setFilter(value);
           }}
         />
         <BAIFlex
@@ -219,7 +259,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
             isLoading={isRefetchPending}
             onClick={() => {
               startRefetchTransition(() => {
-                updateResourcePresetsFetchKey();
+                updateFetchKey();
               });
             }}
           />
@@ -238,12 +278,18 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
         rowKey="id"
         dataSource={presets}
         columns={columns}
-        loading={deferredQueryVariables !== queryVariables}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({
-            order: order as (typeof availableSorterValues)[number] | null,
-          });
+        loading={deferredVariables !== variables}
+        order={order}
+        onChangeOrder={(nextOrder) => {
+          setOrder(nextOrder);
+        }}
+        pagination={{
+          pageSize: tablePaginationOption.pageSize,
+          current: tablePaginationOption.current,
+          total: adminResourcePresets?.totalCount ?? 0,
+          onChange: (current, pageSize) => {
+            setTablePaginationOption({ current, pageSize });
+          },
         }}
       />
       <BAIDeleteConfirmModal
@@ -271,7 +317,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
               } else {
                 message.success(t('resourcePreset.Deleted'));
                 startRefetchTransition(() => {
-                  updateResourcePresetsFetchKey();
+                  updateFetchKey();
                 });
                 setDeletingPresetId(null);
               }
@@ -293,7 +339,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = () => {
               setIsCreating(false);
               if (success) {
                 startRefetchTransition(() => {
-                  updateResourcePresetsFetchKey();
+                  updateFetchKey();
                 });
               }
             }}

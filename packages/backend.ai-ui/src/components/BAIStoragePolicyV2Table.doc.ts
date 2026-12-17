@@ -2,12 +2,11 @@ import type { ComponentDoc } from '@astryxdesign/cli/authoring';
 
 export const docs = {
   type: 'component',
-  name: 'BAIProjectResourcePolicyV2Table',
-  displayName: 'BAI Project Resource Policy V2 Table',
+  name: 'BAIStoragePolicyV2Table',
+  displayName: 'BAI Storage Policy V2 Table',
   category: 'Table & List',
   keywords: [
-    'resource policy',
-    'project',
+    'storage policy',
     'quota',
     'limit',
     'table',
@@ -17,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The presentational table over a plural `ProjectResourcePolicyV2` Relay fragment, used by the project resource policy admin page. It renders the policy name, max vfolder count, max quota scope size, max network count, the node ID, and the creation time. Unlimited values are shown as an infinity sign — a zero vfolder count, a network count of -1, and a quota scope expression of "-1" all mean "no limit" — and the quota size itself is humanized through `convertToDecimalUnit`. Every column except the ID is server-sortable and the choice is emitted as an order string rather than sorted locally. Filtering, pagination, query orchestration and row actions belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
+      'The presentational table over a plural `StoragePolicy` Relay fragment, used by the resource policy admin page. One policy applies to a user, a project and a domain, so the table shows the limits of the folders and the allowed operations: the maximum folder count, the maximum quota scope size and the permissions. A `null` limit is shown as an infinity sign. Only the name and the creation time are server-sortable, and the choice is emitted as an order string rather than sorted locally. Filtering, pagination, query orchestration and row actions belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
     bestPractices: [
       {
         guidance: true,
@@ -27,7 +26,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Translate `onChangeOrder` into the query `orderBy` and reset the offset to 0, so a re-sort starts from the first page.',
+          'Translate `onChangeOrder` into the query `orderBy` with `convertToV2OrderBy` and reset the offset to 0, so a re-sort starts from the first page.',
       },
       {
         guidance: true,
@@ -37,7 +36,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Render an unlimited value as 0 or -1 in a custom column renderer — the built-in columns already normalize those sentinels to the infinity sign, and a second spelling of "unlimited" reads as a different setting.',
+          'Render an unlimited value as 0 or -1 in a custom column renderer. A `null` limit already shows as the infinity sign, and 0 is a real limit of zero.',
       },
       {
         guidance: false,
@@ -48,17 +47,17 @@ export const docs = {
   },
   props: [
     {
-      name: 'projectResourcePoliciesFrgmt',
-      type: 'BAIProjectResourcePolicyV2TableFragment$key',
+      name: 'storagePoliciesFrgmt',
+      type: 'BAIStoragePolicyV2TableFragment$key',
       description:
-        'Plural fragment reference for the `ProjectResourcePolicyV2` rows to render. Null and undefined entries are dropped before the table sees them.',
+        'Plural fragment reference for the `StoragePolicy` rows to render. Null and undefined entries are dropped before the table sees them.',
       required: true,
     },
     {
       name: 'customizeColumns',
-      type: '(baseColumns: BAIColumnsType<ProjectResourcePolicyV2InList>) => BAIColumnsType<ProjectResourcePolicyV2InList>',
+      type: '(baseColumns: BAIColumnsType<StoragePolicyV2InList>) => BAIColumnsType<StoragePolicyV2InList>',
       description:
-        'Transforms the built-in column list before render — the hook for adding row actions, removing columns, or setting widths. Receives the columns in display order and must return the full list.',
+        'Transforms the built-in column list before render, the hook for adding row actions, removing columns, or setting widths. Receives the columns in display order and must return the full list.',
     },
     {
       name: 'disableSorter',
@@ -68,7 +67,7 @@ export const docs = {
     },
     {
       name: 'onChangeOrder',
-      type: "(order: 'name' | '-name' | 'createdAt' | … | null) => void",
+      type: "(order: 'name' | '-name' | 'createdAt' | '-createdAt' | null) => void",
       description:
         'Fired when the user sorts, with a key optionally prefixed by "-" for descending, or null when sorting is cleared. Convert it to the query `orderBy`; the table does not sort its own rows.',
     },
@@ -76,16 +75,14 @@ export const docs = {
   examples: [
     {
       label: 'Policy list with row actions',
-      code: `<BAIProjectResourcePolicyV2Table
-  projectResourcePoliciesFrgmt={filterOutNullAndUndefined(
-    _.map(data.adminProjectResourcePoliciesV2?.edges, 'node'),
-  )}
+      code: `<BAIStoragePolicyV2Table
+  storagePoliciesFrgmt={data.adminStoragePolicies.items}
   loading={isRefetching}
   order={order}
   onChangeOrder={(nextOrder) =>
     onReload({
       ...queryRef.variables,
-      orderBy: convertToOrderBy<ProjectResourcePolicyV2OrderBy>(nextOrder),
+      orderBy: convertToV2OrderBy<StoragePolicyOrderBy>(nextOrder),
       offset: 0,
     })
   }

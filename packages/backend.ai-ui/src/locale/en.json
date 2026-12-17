@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Kernel startup progress",
     "KernelTerminationProgress": "Kernel termination progress"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Cluster Size",
-    "Concurrency": "Concurrent Sessions",
-    "CreatedAt": "Created At",
-    "DefaultForUnspecified": "Default For Unspecified",
-    "DefaultForUnspecifiedTooltipDesc1": "Sets the default policy when no specific CPU or memory is requested.",
-    "DefaultForUnspecifiedTooltipDesc2": "'UNLIMITED' allows usage up to the agent node’s capacity, while 'LIMITED' denies resources unless explicitly set. In most cases, 'UNLIMITED' is recommended.",
-    "IdleTimeout": "Idle Timeout",
-    "MaxConcurrentSFTPSessions": "Max Concurrent SFTP Sessions",
-    "MaxPendingSessionCount": "Max Pending Session Count",
-    "MaxPendingSessionResourceSlots": "Max Pending Session Resource Slots",
-    "MaxSessionLifetime": "Max Session Lifetime",
-    "Name": "Name",
-    "StorageNodes": "Storage Nodes",
-    "TotalResourceSlots": "Resource Policy"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "Client IP",
     "Domain": "Domain",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "The following project(s) will be updated.",
     "ProjectResourcePolicy": "Project Resource Policy",
     "UpdateMultipleProjects": "Update Multiple Projects"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Created At",
-    "MaxNetworkCount": "Max Network Count",
-    "MaxQuotaScopeSize": "Max Folder Size",
-    "MaxVFolderCount": "Max Folder Count",
-    "Name": "Name"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Select Project"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Allocated / Requested"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Allow Sudo",
+    "ClusterSize": "Cluster Size",
+    "Concurrency": "Concurrent Sessions",
+    "ContainerUidMax": "Max Container UID",
+    "ContainerUidMin": "Min Container UID",
+    "CreatedAt": "Created At",
+    "DefaultForUnspecified": "Default For Unspecified",
+    "DefaultForUnspecifiedTooltipDesc1": "Sets the default policy when no specific CPU or memory is requested.",
+    "DefaultForUnspecifiedTooltipDesc2": "'UNLIMITED' allows usage up to the agent node’s capacity, while 'LIMITED' denies resources unless explicitly set. In most cases, 'UNLIMITED' is recommended.",
+    "MaxConcurrentLogins": "Max Concurrent Logins",
+    "MaxConcurrentSFTPSessions": "Max Concurrent SFTP Sessions",
+    "MaxCustomizedImageCount": "Max Customized Image Count",
+    "MaxNetworkCount": "Max Network Count",
+    "MaxPendingSessionCount": "Max Pending Session Count",
+    "MaxPendingSessionResourceSlots": "Max Pending Session Resource Slots",
+    "MaxSessionCountPerModelSession": "Max Session Count Per Model Session",
+    "MaxTier": "Max Tier",
+    "Name": "Name",
+    "TotalResourceSlots": "Resource Policy"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Unlimited"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Select Storage Host"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Created At",
+    "MaxQuotaScopeSize": "Max Folder Size",
+    "MaxVFolderCount": "Max Folder Count",
+    "Name": "Name",
+    "Permissions": "Permissions"
+  },
   "comp:BAITable": {
     "CollapseAll": "Collapse all",
     "ExpandAll": "Expand all",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "Test"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Created At",
-    "MaxConcurrentLogins": "Max Concurrent Logins",
-    "MaxCustomizedImageCount": "Max Customized Image Count",
-    "MaxQuotaScopeSize": "Max Folder Size",
-    "MaxSessionCountPerModelSession": "Max Session Count Per Model Session",
-    "MaxVFolderCount": "Max Folder Count",
-    "Name": "Name"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Select User"

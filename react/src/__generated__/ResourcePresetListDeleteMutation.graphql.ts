@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a9cc4086cacc677934ce60376ff76090>>
+ * @generated SignedSource<<df88354e79fe1d50f014750e7f681afa>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,10 +13,10 @@ export type ResourcePresetListDeleteMutation$variables = {
   id: string;
 };
 export type ResourcePresetListDeleteMutation$data = {
-  readonly delete_resource_preset: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly purgeResourcePreset: {
+    readonly entityId: string;
+    readonly id: string;
+  };
 };
 export type ResourcePresetListDeleteMutation = {
   response: ResourcePresetListDeleteMutation$data;
@@ -41,23 +41,23 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "DeleteResourcePreset",
+    "concreteType": "ResourcePreset",
     "kind": "LinkedField",
-    "name": "delete_resource_preset",
+    "name": "purgeResourcePreset",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
+        "name": "entityId",
         "storageKey": null
       }
     ],
@@ -82,16 +82,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "58389c5f66119f423bdc0ab87f80b78b",
+    "cacheID": "ab536470fdcb540142168c9765f2b8ef",
     "id": null,
     "metadata": {},
     "name": "ResourcePresetListDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation ResourcePresetListDeleteMutation(\n  $id: UUID!\n) {\n  delete_resource_preset(id: $id) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation ResourcePresetListDeleteMutation(\n  $id: UUID!\n) {\n  purgeResourcePreset(id: $id) {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5de901cb26d98b82df1074c65c78c3a1";
+(node as any).hash = "8c18ddd2413f26111ab88b997777d297";
 
 export default node;

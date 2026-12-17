@@ -3,18 +3,20 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  CreateProjectResourcePolicyInputV2,
-  ProjectResourcePolicyV2SettingModalCreateMutation,
-} from '../../../__generated__/ProjectResourcePolicyV2SettingModalCreateMutation.graphql';
-import { ProjectResourcePolicyV2SettingModalFragment$key } from '../../../__generated__/ProjectResourcePolicyV2SettingModalFragment.graphql';
+  CreateStoragePolicyInput,
+  StoragePolicyV2SettingModalCreateMutation,
+  StorageVolumePermission,
+} from '../../../__generated__/StoragePolicyV2SettingModalCreateMutation.graphql';
+import { StoragePolicyV2SettingModalFragment$key } from '../../../__generated__/StoragePolicyV2SettingModalFragment.graphql';
 import {
-  ProjectResourcePolicyV2SettingModalModifyMutation,
-  UpdateProjectResourcePolicyInput,
-} from '../../../__generated__/ProjectResourcePolicyV2SettingModalModifyMutation.graphql';
+  StoragePolicyV2SettingModalModifyMutation,
+  UpdateStoragePolicyInput,
+} from '../../../__generated__/StoragePolicyV2SettingModalModifyMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
 import { GBToBytes, bytesToGB } from '../../../helper';
+import { PERMISSION_DISPLAY_MAP } from '../../../helper/storageHostPermission';
 import FormItemWithUnlimited from './FormItemWithUnlimited';
 import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -23,6 +25,7 @@ import {
   BAIModal,
   BAIModalProps,
   BAINumberInput,
+  BAISelect,
   BAITextInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
@@ -31,23 +34,38 @@ import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-interface ProjectResourcePolicyV2SettingModalProps extends Omit<
+// The kebab key of each permission names its label in `PERMISSION_DISPLAY_MAP`.
+const PERMISSION_LABEL_KEYS: Record<
+  Exclude<StorageVolumePermission, '%future added value'>,
+  string
+> = {
+  CREATE: PERMISSION_DISPLAY_MAP['create-vfolder'].labelKey,
+  MODIFY: PERMISSION_DISPLAY_MAP['modify-vfolder'].labelKey,
+  DELETE: PERMISSION_DISPLAY_MAP['delete-vfolder'].labelKey,
+  MOUNT_IN_SESSION: PERMISSION_DISPLAY_MAP['mount-in-session'].labelKey,
+  UPLOAD_FILE: PERMISSION_DISPLAY_MAP['upload-file'].labelKey,
+  DOWNLOAD_FILE: PERMISSION_DISPLAY_MAP['download-file'].labelKey,
+  INVITE_OTHERS: PERMISSION_DISPLAY_MAP['invite-others'].labelKey,
+  SET_USER_PERM:
+    PERMISSION_DISPLAY_MAP['set-user-specific-permission'].labelKey,
+};
+
+const ALL_PERMISSIONS = _.keys(PERMISSION_LABEL_KEYS) as Array<
+  keyof typeof PERMISSION_LABEL_KEYS
+>;
+
+interface StoragePolicyV2SettingModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
-  projectResourcePolicyFrgmt: ProjectResourcePolicyV2SettingModalFragment$key | null;
+  storagePolicyFrgmt: StoragePolicyV2SettingModalFragment$key | null;
   onOk: () => void;
   onCancel: () => void;
 }
 
-const ProjectResourcePolicyV2SettingModal: React.FC<
-  ProjectResourcePolicyV2SettingModalProps
-> = ({
-  projectResourcePolicyFrgmt = null,
-  onOk,
-  onCancel,
-  ...baiModalProps
-}) => {
+const StoragePolicyV2SettingModal: React.FC<
+  StoragePolicyV2SettingModalProps
+> = ({ storagePolicyFrgmt = null, onOk, onCancel, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -55,95 +73,80 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
 
   const formRef = useRef<FormInstance>(null);
 
-  const projectResourcePolicy = useFragment(
+  const storagePolicy = useFragment(
     graphql`
-      fragment ProjectResourcePolicyV2SettingModalFragment on ProjectResourcePolicyV2 {
+      fragment StoragePolicyV2SettingModalFragment on StoragePolicy {
         id
         entityId
         name
         maxVfolderCount
-        maxQuotaScopeSize {
-          expr
-        }
-        maxNetworkCount
+        maxQuotaScopeSize
+        permissions
       }
     `,
-    projectResourcePolicyFrgmt,
+    storagePolicyFrgmt,
   );
 
-  const [
-    commitCreateProjectResourcePolicy,
-    isInFlightCommitCreateProjectResourcePolicy,
-  ] = useMutation<ProjectResourcePolicyV2SettingModalCreateMutation>(graphql`
-    mutation ProjectResourcePolicyV2SettingModalCreateMutation(
-      $input: CreateProjectResourcePolicyInputV2!
-    ) {
-      adminCreateProjectResourcePolicyV2(input: $input) {
-        projectResourcePolicy {
+  const [commitCreateStoragePolicy, isInFlightCommitCreateStoragePolicy] =
+    useMutation<StoragePolicyV2SettingModalCreateMutation>(graphql`
+      mutation StoragePolicyV2SettingModalCreateMutation(
+        $input: CreateStoragePolicyInput!
+      ) {
+        adminCreateStoragePolicy(input: $input) {
           id
         }
       }
-    }
-  `);
+    `);
 
-  const [
-    commitModifyProjectResourcePolicy,
-    isInFlightCommitModifyProjectResourcePolicy,
-  ] = useMutation<ProjectResourcePolicyV2SettingModalModifyMutation>(graphql`
-    mutation ProjectResourcePolicyV2SettingModalModifyMutation(
-      $id: UUID!
-      $input: UpdateProjectResourcePolicyInput!
-    ) {
-      updateProjectResourcePolicyV2(id: $id, input: $input) {
-        projectResourcePolicy {
+  const [commitModifyStoragePolicy, isInFlightCommitModifyStoragePolicy] =
+    useMutation<StoragePolicyV2SettingModalModifyMutation>(graphql`
+      mutation StoragePolicyV2SettingModalModifyMutation(
+        $id: UUID!
+        $input: UpdateStoragePolicyInput!
+      ) {
+        updateStoragePolicy(id: $id, input: $input) {
           id
           name
           createdAt
           maxVfolderCount
-          maxQuotaScopeSize {
-            expr
-          }
-          maxNetworkCount
+          maxQuotaScopeSize
+          permissions
         }
       }
-    }
-  `);
+    `);
 
-  // `expr` is the exact byte count as a decimal string ('-1' = unlimited).
-  const rawMaxQuotaScopeSize = projectResourcePolicy?.maxQuotaScopeSize.expr;
-  const initialMaxQuotaScopeSize =
-    _.isUndefined(rawMaxQuotaScopeSize) || rawMaxQuotaScopeSize === '-1'
-      ? -1
-      : Number(bytesToGB(Number(rawMaxQuotaScopeSize)));
+  // `null` is no limit; the form shows the size in GB.
   const initialValues = {
-    name: projectResourcePolicy?.name,
-    max_vfolder_count: projectResourcePolicy?.maxVfolderCount ?? 0,
-    max_quota_scope_size: initialMaxQuotaScopeSize,
-    max_network_count: projectResourcePolicy?.maxNetworkCount ?? -1,
+    name: storagePolicy?.name,
+    max_vfolder_count: storagePolicy?.maxVfolderCount ?? null,
+    max_quota_scope_size: _.isNil(storagePolicy?.maxQuotaScopeSize)
+      ? null
+      : Number(bytesToGB(storagePolicy.maxQuotaScopeSize)),
+    permissions: storagePolicy
+      ? [...storagePolicy.permissions]
+      : ALL_PERMISSIONS,
   };
 
   const handleOk = () => {
     return formRef?.current
       ?.validateFields()
       .then((values) => {
-        const maxQuotaScopeSizeExpr =
-          values?.max_quota_scope_size === -1
-            ? '-1'
-            : String(GBToBytes(values?.max_quota_scope_size));
         const commonInput = {
-          maxVfolderCount: values?.max_vfolder_count || 0,
-          maxQuotaScopeSize: { expr: maxQuotaScopeSizeExpr },
-          maxNetworkCount: values?.max_network_count ?? -1,
+          maxVfolderCount: values?.max_vfolder_count ?? null,
+          maxQuotaScopeSize: _.isNil(values?.max_quota_scope_size)
+            ? null
+            : GBToBytes(values.max_quota_scope_size),
+          permissions: (values?.permissions ?? []) as StorageVolumePermission[],
         };
-        if (!projectResourcePolicy) {
-          const input: CreateProjectResourcePolicyInputV2 = {
+        if (!storagePolicy) {
+          const input: CreateStoragePolicyInput = {
             name: values?.name,
             ...commonInput,
           };
-          commitCreateProjectResourcePolicy({
+          commitCreateStoragePolicy({
             variables: { input },
             onCompleted(res, errors) {
-              if (!res?.adminCreateProjectResourcePolicyV2 || errors) {
+              if (!res?.adminCreateStoragePolicy || errors) {
                 message.error(
                   errors?.[0]?.message ||
                     t('resourcePolicy.CannotCreateResourcePolicy'),
@@ -162,11 +165,11 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
             },
           });
         } else {
-          const input: UpdateProjectResourcePolicyInput = commonInput;
-          commitModifyProjectResourcePolicy({
-            variables: { id: projectResourcePolicy.entityId, input },
-            onCompleted(res, errors) {
-              if (!res?.updateProjectResourcePolicyV2 || errors) {
+          const input: UpdateStoragePolicyInput = commonInput;
+          commitModifyStoragePolicy({
+            variables: { id: storagePolicy.entityId, input },
+            onCompleted(_res, errors) {
+              if (errors) {
                 message.error(
                   errors?.[0]?.message ||
                     t('resourcePolicy.CannotUpdateResourcePolicy'),
@@ -192,24 +195,22 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
   return (
     <BAIModal
       title={
-        projectResourcePolicy === null
-          ? t('resourcePolicy.CreateProjectResourcePolicy')
-          : t('resourcePolicy.UpdateProjectResourcePolicy')
+        storagePolicy === null
+          ? t('resourcePolicy.CreateStoragePolicy')
+          : t('resourcePolicy.UpdateStoragePolicy')
       }
-      okText={
-        projectResourcePolicy === null ? t('button.Create') : t('button.Save')
-      }
+      okText={storagePolicy === null ? t('button.Create') : t('button.Save')}
       onOk={handleOk}
       onCancel={() => onCancel()}
       confirmLoading={
-        isInFlightCommitCreateProjectResourcePolicy ||
-        isInFlightCommitModifyProjectResourcePolicy
+        isInFlightCommitCreateStoragePolicy ||
+        isInFlightCommitModifyStoragePolicy
       }
       {...baiModalProps}
     >
       <Banner
         role="alert"
-        title={t('storageHost.BeCarefulToSetProjectResourcePolicy')}
+        title={t('storageHost.BeCarefulToSetUserResourcePolicy')}
         status="warning"
         style={{ marginBottom: token('--spacing-5') }}
       />
@@ -229,13 +230,13 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
               message: t('data.explorer.ValueRequired'),
             },
             {
-              max: 255,
+              max: 256,
             },
           ]}
         >
           <BAITextInput
             aria-label={t('resourcePolicy.Name')}
-            disabled={!!projectResourcePolicy}
+            disabled={!!storagePolicy}
           />
         </BAIFormItem>
         <BAIFlex
@@ -246,7 +247,7 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
         >
           <FormItemWithUnlimited
             name={'max_vfolder_count'}
-            unlimitedValue={0}
+            unlimitedValue={null}
             label={t('resourcePolicy.MaxFolderCount')}
             style={{ width: '100%', margin: 0 }}
           >
@@ -259,7 +260,7 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
           </FormItemWithUnlimited>
           <FormItemWithUnlimited
             name={'max_quota_scope_size'}
-            unlimitedValue={-1}
+            unlimitedValue={null}
             label={t('storageHost.MaxFolderSize')}
             style={{ width: '100%', margin: 0 }}
           >
@@ -272,23 +273,24 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
               units="GB"
             />
           </FormItemWithUnlimited>
-          <FormItemWithUnlimited
-            name={'max_network_count'}
-            unlimitedValue={-1}
-            label={t('resourcePolicy.MaxNetworkCount')}
-            style={{ width: '100%', margin: 0 }}
-          >
-            <BAINumberInput
-              width="100%"
-              aria-label={t('resourcePolicy.MaxNetworkCount')}
-              min={0}
-              max={SIGNED_32BIT_MAX_INT}
-            />
-          </FormItemWithUnlimited>
         </BAIFlex>
+        <BAIFormItem
+          name="permissions"
+          label={t('resourcePolicy.StoragePermissions')}
+        >
+          <BAISelect
+            mode="multiple"
+            showSearch={false}
+            aria-label={t('resourcePolicy.StoragePermissions')}
+            options={_.map(PERMISSION_LABEL_KEYS, (labelKey, value) => ({
+              label: t(labelKey),
+              value,
+            }))}
+          />
+        </BAIFormItem>
       </Form>
     </BAIModal>
   );
 };
 
-export default ProjectResourcePolicyV2SettingModal;
+export default StoragePolicyV2SettingModal;

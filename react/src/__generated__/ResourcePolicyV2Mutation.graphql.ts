@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<090116a97e12626471e463aadc9fd63e>>
+ * @generated SignedSource<<d7b4de52f91a647ca120bbfb722dfdc7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,18 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type KeypairResourcePolicyV2Mutation$variables = {
+export type ResourcePolicyV2Mutation$variables = {
   id: string;
 };
-export type KeypairResourcePolicyV2Mutation$data = {
-  readonly purgeKeypairResourcePolicyV2: {
+export type ResourcePolicyV2Mutation$data = {
+  readonly purgeResourcePolicy: {
     readonly entityId: string;
+    readonly id: string;
   };
 };
-export type KeypairResourcePolicyV2Mutation = {
-  response: KeypairResourcePolicyV2Mutation$data;
-  variables: KeypairResourcePolicyV2Mutation$variables;
+export type ResourcePolicyV2Mutation = {
+  response: ResourcePolicyV2Mutation$data;
+  variables: ResourcePolicyV2Mutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -40,11 +41,18 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "PurgeKeypairResourcePolicyPayload",
+    "concreteType": "ResourcePolicy",
     "kind": "LinkedField",
-    "name": "purgeKeypairResourcePolicyV2",
+    "name": "purgeResourcePolicy",
     "plural": false,
     "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
       {
         "alias": null,
         "args": null,
@@ -61,7 +69,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "KeypairResourcePolicyV2Mutation",
+    "name": "ResourcePolicyV2Mutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -70,20 +78,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "KeypairResourcePolicyV2Mutation",
+    "name": "ResourcePolicyV2Mutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "5769effe6001aac23d922c5c29a8d165",
+    "cacheID": "6d73994dfd0277e0f1b717d47d32b8af",
     "id": null,
     "metadata": {},
-    "name": "KeypairResourcePolicyV2Mutation",
+    "name": "ResourcePolicyV2Mutation",
     "operationKind": "mutation",
-    "text": "mutation KeypairResourcePolicyV2Mutation(\n  $id: UUID!\n) {\n  purgeKeypairResourcePolicyV2(id: $id) {\n    entityId\n  }\n}\n"
+    "text": "mutation ResourcePolicyV2Mutation(\n  $id: UUID!\n) {\n  purgeResourcePolicy(id: $id) {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d2d8a7918184eda64abd73283effc631";
+(node as any).hash = "a2fea48d4015da59df6588c3c7f37b46";
 
 export default node;

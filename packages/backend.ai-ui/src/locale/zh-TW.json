@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "核心啟動進度",
     "KernelTerminationProgress": "核心終止進度"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "簇的大小",
-    "Concurrency": "並發會話數",
-    "CreatedAt": "創建於",
-    "DefaultForUnspecified": "未指定的默認值",
-    "DefaultForUnspecifiedTooltipDesc1": "當不請求特定的CPU或內存時，設置默認策略。",
-    "DefaultForUnspecifiedTooltipDesc2": "“無限”允許使用代理節點的容量，而“有限”拒絕資源，除非明確設置。在大多數情況下，建議“無限”。",
-    "IdleTimeout": "空閒超時",
-    "MaxConcurrentSFTPSessions": "最大並發SFTP會話",
-    "MaxPendingSessionCount": "最大待定會話計數",
-    "MaxPendingSessionResourceSlots": "最大待處理會話資源插槽",
-    "MaxSessionLifetime": "最大会话寿命",
-    "Name": "名稱",
-    "StorageNodes": "存儲節點",
-    "TotalResourceSlots": "資源政策"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "用戶端 IP",
     "Domain": "網域",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "下列專案將會更新。",
     "ProjectResourcePolicy": "專案資源政策",
     "UpdateMultipleProjects": "更新多個專案"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "創建於",
-    "MaxNetworkCount": "最大網路數",
-    "MaxQuotaScopeSize": "文件夹最大尺寸",
-    "MaxVFolderCount": "最大資料夾數",
-    "Name": "名稱"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "選擇專案"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "已分配 / 請求"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Allow Sudo",
+    "ClusterSize": "Cluster Size",
+    "Concurrency": "Concurrent Sessions",
+    "ContainerUidMax": "Max Container UID",
+    "ContainerUidMin": "Min Container UID",
+    "CreatedAt": "Created At",
+    "DefaultForUnspecified": "Default For Unspecified",
+    "DefaultForUnspecifiedTooltipDesc1": "當不請求特定的CPU或內存時，設置默認策略。",
+    "DefaultForUnspecifiedTooltipDesc2": "“無限”允許使用代理節點的容量，而“有限”拒絕資源，除非明確設置。在大多數情況下，建議“無限”。",
+    "MaxConcurrentLogins": "最大並發登入數",
+    "MaxConcurrentSFTPSessions": "最大並發SFTP會話",
+    "MaxCustomizedImageCount": "最大自訂圖像數量",
+    "MaxNetworkCount": "最大網路數",
+    "MaxPendingSessionCount": "最大待定會話計數",
+    "MaxPendingSessionResourceSlots": "最大待處理會話資源插槽",
+    "MaxSessionCountPerModelSession": "每個模型會話的最大會話計數",
+    "MaxTier": "Max Tier",
+    "Name": "名稱",
+    "TotalResourceSlots": "資源政策"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "無限"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "選擇儲存主機"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "創建於",
+    "MaxQuotaScopeSize": "文件夹最大尺寸",
+    "MaxVFolderCount": "最大資料夾數",
+    "Name": "名稱",
+    "Permissions": "Permissions"
+  },
   "comp:BAITable": {
     "CollapseAll": "收合全部",
     "ExpandAll": "展開全部",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "測試"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "創建於",
-    "MaxConcurrentLogins": "最大並發登入數",
-    "MaxCustomizedImageCount": "最大自訂圖像數量",
-    "MaxQuotaScopeSize": "文件夹最大尺寸",
-    "MaxSessionCountPerModelSession": "每個模型會話的最大會話計數",
-    "MaxVFolderCount": "最大資料夾數",
-    "Name": "名稱"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "選擇使用者"

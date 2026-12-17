@@ -3,23 +3,19 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  CreateKeypairResourcePolicyInput,
-  KeypairResourcePolicyV2SettingModalCreateMutation,
-} from '../../../__generated__/KeypairResourcePolicyV2SettingModalCreateMutation.graphql';
-import { KeypairResourcePolicyV2SettingModalFragment$key } from '../../../__generated__/KeypairResourcePolicyV2SettingModalFragment.graphql';
+  CreateResourcePolicyInput,
+  ResourcePolicyV2SettingModalCreateMutation,
+} from '../../../__generated__/ResourcePolicyV2SettingModalCreateMutation.graphql';
+import { ResourcePolicyV2SettingModalFragment$key } from '../../../__generated__/ResourcePolicyV2SettingModalFragment.graphql';
 import {
-  KeypairResourcePolicyV2SettingModalModifyMutation,
-  UpdateKeypairResourcePolicyInput,
-} from '../../../__generated__/KeypairResourcePolicyV2SettingModalModifyMutation.graphql';
+  ResourcePolicyV2SettingModalModifyMutation,
+  UpdateResourcePolicyInput,
+} from '../../../__generated__/ResourcePolicyV2SettingModalModifyMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
 import { convertToBinaryUnit } from '../../../helper';
 import { MAX_CPU_QUOTA } from '../../../helper/const-vars';
-import {
-  MOUNT_IN_SESSION_PERMISSION,
-  v2PermissionToKey,
-} from '../../../helper/storageHostPermission';
 import {
   useResourceSlots,
   useResourceSlotsDetails,
@@ -30,7 +26,6 @@ import { Grid } from '@lablup/ui-common/Grid';
 import { Icon } from '@lablup/ui-common/Icon';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
-  BAIAllowedHostNamesSelect,
   BAIDynamicUnitInputNumber,
   BAIFlex,
   BAIModal,
@@ -46,40 +41,29 @@ import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-/**
- * The permission set granted to a storage host the admin newly allows. Same
- * list the V1 modal used; the V2 mutation validates these kebab keys against
- * the V1 `VFolderHostPermission` enum, not the `VFolderHostPermissionV2` names
- * the read side returns.
- */
-const DEFAULT_VFOLDER_HOST_PERMISSIONS = [
-  'create-vfolder',
-  'modify-vfolder',
-  'delete-vfolder',
-  MOUNT_IN_SESSION_PERMISSION,
-  'upload-file',
-  'download-file',
-  'invite-others',
-  'set-user-specific-permission',
-];
+// `allowSudo` is a tri-state: `null` is no restriction.
+const SUDO_UNRESTRICTED = 'unrestricted';
+const SUDO_ALLOW = 'allow';
+const SUDO_DENY = 'deny';
 
-interface KeypairResourcePolicyV2SettingModalProps extends Omit<
+const sudoToFormValue = (allowSudo: boolean | null | undefined) =>
+  _.isNil(allowSudo) ? SUDO_UNRESTRICTED : allowSudo ? SUDO_ALLOW : SUDO_DENY;
+
+const sudoFromFormValue = (value: string | undefined) =>
+  value === SUDO_ALLOW ? true : value === SUDO_DENY ? false : null;
+
+interface ResourcePolicyV2SettingModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onCancel'
 > {
-  keypairResourcePolicyFrgmt: KeypairResourcePolicyV2SettingModalFragment$key | null;
+  resourcePolicyFrgmt: ResourcePolicyV2SettingModalFragment$key | null;
   onOk: () => void;
   onCancel: () => void;
 }
 
-const KeypairResourcePolicyV2SettingModal: React.FC<
-  KeypairResourcePolicyV2SettingModalProps
-> = ({
-  keypairResourcePolicyFrgmt = null,
-  onOk,
-  onCancel,
-  ...baiModalProps
-}) => {
+const ResourcePolicyV2SettingModal: React.FC<
+  ResourcePolicyV2SettingModalProps
+> = ({ resourcePolicyFrgmt = null, onOk, onCancel, ...baiModalProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -87,93 +71,86 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
   const [resourceSlots] = useResourceSlots();
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
-  const keypairResourcePolicy = useFragment(
+  const resourcePolicy = useFragment(
     graphql`
-      fragment KeypairResourcePolicyV2SettingModalFragment on KeypairResourcePolicyV2 {
+      fragment ResourcePolicyV2SettingModalFragment on ResourcePolicy {
         id
         entityId
         name
         defaultForUnspecified
         totalResourceSlots {
-          resourceType
+          slotName
           quantity
-          unlimited
         }
-        maxSessionLifetime
         maxConcurrentSessions
-        maxContainersPerSession
-        idleTimeout
-        maxPendingSessionCount
         maxConcurrentSftpSessions
-        allowedVfolderHosts {
-          host
-          permissions
-        }
+        maxContainersPerSession
+        maxPendingSessionCount
+        maxTier
+        allowSudo
+        containerUidMin
+        containerUidMax
+        maxSessionCountPerModelSession
+        maxCustomizedImageCount
+        maxConcurrentLogins
+        maxNetworkCount
       }
     `,
-    keypairResourcePolicyFrgmt,
+    resourcePolicyFrgmt,
   );
 
-  const [
-    commitCreateKeypairResourcePolicy,
-    isInFlightCommitCreateKeypairResourcePolicy,
-  ] = useMutation<KeypairResourcePolicyV2SettingModalCreateMutation>(graphql`
-    mutation KeypairResourcePolicyV2SettingModalCreateMutation(
-      $input: CreateKeypairResourcePolicyInput!
-    ) {
-      adminCreateKeypairResourcePolicyV2(input: $input) {
-        keypairResourcePolicy {
+  const [commitCreateResourcePolicy, isInFlightCommitCreateResourcePolicy] =
+    useMutation<ResourcePolicyV2SettingModalCreateMutation>(graphql`
+      mutation ResourcePolicyV2SettingModalCreateMutation(
+        $input: CreateResourcePolicyInput!
+      ) {
+        adminCreateResourcePolicy(input: $input) {
           id
         }
       }
-    }
-  `);
+    `);
 
-  const [
-    commitModifyKeypairResourcePolicy,
-    isInFlightCommitModifyKeypairResourcePolicy,
-  ] = useMutation<KeypairResourcePolicyV2SettingModalModifyMutation>(graphql`
-    mutation KeypairResourcePolicyV2SettingModalModifyMutation(
-      $id: UUID!
-      $input: UpdateKeypairResourcePolicyInput!
-    ) {
-      updateKeypairResourcePolicyV2(id: $id, input: $input) {
-        keypairResourcePolicy {
+  const [commitModifyResourcePolicy, isInFlightCommitModifyResourcePolicy] =
+    useMutation<ResourcePolicyV2SettingModalModifyMutation>(graphql`
+      mutation ResourcePolicyV2SettingModalModifyMutation(
+        $id: UUID!
+        $input: UpdateResourcePolicyInput!
+      ) {
+        updateResourcePolicy(id: $id, input: $input) {
           id
           name
           createdAt
           defaultForUnspecified
           totalResourceSlots {
-            resourceType
+            slotName
             quantity
-            unlimited
           }
-          maxSessionLifetime
-          maxConcurrentSessions
-          maxPendingSessionCount
           maxPendingSessionResourceSlots {
-            resourceType
+            slotName
             quantity
-            unlimited
           }
+          maxConcurrentSessions
           maxConcurrentSftpSessions
           maxContainersPerSession
-          idleTimeout
-          allowedVfolderHosts {
-            host
-            permissions
-          }
+          maxPendingSessionCount
+          maxTier
+          allowSudo
+          containerUidMin
+          containerUidMax
+          maxSessionCountPerModelSession
+          maxCustomizedImageCount
+          maxConcurrentLogins
+          maxNetworkCount
         }
       }
-    }
-  `);
+    `);
 
-  // An unlimited slot has no numeric limit to prefill, so it is left out and
+  // A slot with no limit has no numeric limit to prefill, so it is left out and
   // the field renders as "unlimited" (empty).
   const initialTotalResourceSlots: Record<string, string> = {};
-  _.forEach(keypairResourcePolicy?.totalResourceSlots, (entry) => {
-    if (entry.unlimited || _.isNil(entry.quantity)) return;
-    if (_.includes(entry.resourceType, 'mem')) {
+  _.forEach(resourcePolicy?.totalResourceSlots, (entry) => {
+    if (_.isNil(entry.quantity)) return;
+    if (_.includes(entry.slotName, 'mem')) {
       let autoUnitResult = convertToBinaryUnit(
         _.toString(entry.quantity),
         'auto',
@@ -188,33 +165,32 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
           true,
         );
       }
-      initialTotalResourceSlots[entry.resourceType] =
-        autoUnitResult?.value || '0g';
+      initialTotalResourceSlots[entry.slotName] = autoUnitResult?.value || '0g';
     } else {
-      initialTotalResourceSlots[entry.resourceType] = _.toString(
-        entry.quantity,
-      );
+      initialTotalResourceSlots[entry.slotName] = _.toString(entry.quantity);
     }
   });
 
+  // `null` is no limit for every number below.
   const initialValues = {
-    name: keypairResourcePolicy?.name ?? '',
+    name: resourcePolicy?.name ?? '',
     default_for_unspecified:
-      keypairResourcePolicy?.defaultForUnspecified || 'UNLIMITED',
+      resourcePolicy?.defaultForUnspecified || 'UNLIMITED',
     total_resource_slots: initialTotalResourceSlots,
-    max_session_lifetime: keypairResourcePolicy?.maxSessionLifetime ?? 0,
-    max_concurrent_sessions: keypairResourcePolicy?.maxConcurrentSessions ?? 0,
-    max_containers_per_session:
-      keypairResourcePolicy?.maxContainersPerSession ?? 1,
-    idle_timeout: keypairResourcePolicy?.idleTimeout ?? 0,
-    max_pending_session_count:
-      keypairResourcePolicy?.maxPendingSessionCount ?? null,
+    max_containers_per_session: resourcePolicy?.maxContainersPerSession ?? null,
+    max_pending_session_count: resourcePolicy?.maxPendingSessionCount ?? null,
+    max_concurrent_sessions: resourcePolicy?.maxConcurrentSessions ?? null,
     max_concurrent_sftp_sessions:
-      keypairResourcePolicy?.maxConcurrentSftpSessions ?? 0,
-    allowed_vfolder_hosts: _.map(
-      keypairResourcePolicy?.allowedVfolderHosts,
-      (entry) => entry.host,
-    ),
+      resourcePolicy?.maxConcurrentSftpSessions ?? null,
+    max_tier: resourcePolicy?.maxTier ?? null,
+    allow_sudo: sudoToFormValue(resourcePolicy?.allowSudo),
+    container_uid_min: resourcePolicy?.containerUidMin ?? null,
+    container_uid_max: resourcePolicy?.containerUidMax ?? null,
+    max_session_count_per_model_session:
+      resourcePolicy?.maxSessionCountPerModelSession ?? null,
+    max_customized_image_count: resourcePolicy?.maxCustomizedImageCount ?? null,
+    max_concurrent_logins: resourcePolicy?.maxConcurrentLogins ?? null,
+    max_network_count: resourcePolicy?.maxNetworkCount ?? null,
   };
 
   const handleOk = () => {
@@ -226,53 +202,42 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
             values.total_resource_slots,
             (value) => !_.isNil(value) && value !== '',
           ),
-          (value, resourceType) => ({
-            resourceType,
-            quantity: _.includes(resourceType, 'mem')
+          (value, slotName) => ({
+            slotName,
+            quantity: _.includes(slotName, 'mem')
               ? _.toString(convertToBinaryUnit(value, '', 0)?.numberFixed)
               : _.toString(value),
-          }),
-        );
-
-        // Keep the permissions an already-allowed host carries; a host the
-        // admin just added starts with the full default set.
-        const existingPermissionsByHost = _.fromPairs(
-          _.map(keypairResourcePolicy?.allowedVfolderHosts, (entry) => [
-            entry.host,
-            _.map(entry.permissions, v2PermissionToKey),
-          ]),
-        );
-        const allowedVfolderHosts = _.map(
-          values.allowed_vfolder_hosts ?? [],
-          (host: string) => ({
-            host,
-            permissions:
-              existingPermissionsByHost[host] ??
-              DEFAULT_VFOLDER_HOST_PERMISSIONS,
           }),
         );
 
         const commonInput = {
           defaultForUnspecified: values.default_for_unspecified,
           totalResourceSlots,
-          maxSessionLifetime: values.max_session_lifetime ?? 0,
-          maxConcurrentSessions: values.max_concurrent_sessions ?? 0,
-          maxContainersPerSession: values.max_containers_per_session ?? 1,
-          idleTimeout: values.idle_timeout ?? 0,
+          maxContainersPerSession: values.max_containers_per_session ?? null,
           maxPendingSessionCount: values.max_pending_session_count ?? null,
-          maxConcurrentSftpSessions: values.max_concurrent_sftp_sessions ?? 0,
-          allowedVfolderHosts,
+          maxConcurrentSessions: values.max_concurrent_sessions ?? null,
+          maxConcurrentSftpSessions:
+            values.max_concurrent_sftp_sessions ?? null,
+          maxTier: values.max_tier ?? null,
+          allowSudo: sudoFromFormValue(values.allow_sudo),
+          containerUidMin: values.container_uid_min ?? null,
+          containerUidMax: values.container_uid_max ?? null,
+          maxSessionCountPerModelSession:
+            values.max_session_count_per_model_session ?? null,
+          maxCustomizedImageCount: values.max_customized_image_count ?? null,
+          maxConcurrentLogins: values.max_concurrent_logins ?? null,
+          maxNetworkCount: values.max_network_count ?? null,
         };
 
-        if (!keypairResourcePolicy) {
-          const input: CreateKeypairResourcePolicyInput = {
+        if (!resourcePolicy) {
+          const input: CreateResourcePolicyInput = {
             name: values.name,
             ...commonInput,
           };
-          commitCreateKeypairResourcePolicy({
+          commitCreateResourcePolicy({
             variables: { input },
             onCompleted(res, errors) {
-              if (!res?.adminCreateKeypairResourcePolicyV2 || errors) {
+              if (!res?.adminCreateResourcePolicy || errors) {
                 message.error(
                   errors?.[0]?.message ||
                     t('resourcePolicy.CannotCreateResourcePolicy'),
@@ -291,11 +256,11 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
             },
           });
         } else {
-          const input: UpdateKeypairResourcePolicyInput = commonInput;
-          commitModifyKeypairResourcePolicy({
-            variables: { id: keypairResourcePolicy.entityId, input },
+          const input: UpdateResourcePolicyInput = commonInput;
+          commitModifyResourcePolicy({
+            variables: { id: resourcePolicy.entityId, input },
             onCompleted(res, errors) {
-              if (!res?.updateKeypairResourcePolicyV2 || errors) {
+              if (!res?.updateResourcePolicy || errors) {
                 message.error(
                   errors?.[0]?.message ||
                     t('resourcePolicy.CannotUpdateResourcePolicy'),
@@ -318,24 +283,42 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
       .catch(() => {});
   };
 
+  const numberField = (
+    name: string,
+    label: string,
+    options: { max?: number; disableUnlimited?: boolean } = {},
+  ) => (
+    <FormItemWithUnlimited
+      name={name}
+      unlimitedValue={null}
+      label={label}
+      disableUnlimited={options.disableUnlimited}
+    >
+      <BAINumberInput
+        width="100%"
+        aria-label={label}
+        min={0}
+        max={options.max ?? SIGNED_32BIT_MAX_INT}
+      />
+    </FormItemWithUnlimited>
+  );
+
   return (
     <BAIModal
       // The widest cell holds a number input plus a unit selector; 800px left
       // it colliding with the next column at the 3-column track width.
       width={960}
       title={
-        keypairResourcePolicy === null
-          ? t('resourcePolicy.CreateKeypairResourcePolicy')
-          : t('resourcePolicy.UpdateKeypairResourcePolicy')
+        resourcePolicy === null
+          ? t('resourcePolicy.CreateResourcePolicy')
+          : t('resourcePolicy.UpdateResourcePolicy')
       }
-      okText={
-        keypairResourcePolicy === null ? t('button.Create') : t('button.Save')
-      }
+      okText={resourcePolicy === null ? t('button.Create') : t('button.Save')}
       onOk={handleOk}
       onCancel={() => onCancel()}
       confirmLoading={
-        isInFlightCommitCreateKeypairResourcePolicy ||
-        isInFlightCommitModifyKeypairResourcePolicy
+        isInFlightCommitCreateResourcePolicy ||
+        isInFlightCommitModifyResourcePolicy
       }
       {...baiModalProps}
     >
@@ -355,13 +338,13 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
               message: t('data.explorer.ValueRequired'),
             },
             {
-              max: 64,
+              max: 256,
             },
           ]}
         >
           <BAITextInput
             aria-label={t('resourcePolicy.Name')}
-            disabled={!!keypairResourcePolicy}
+            disabled={!!resourcePolicy}
           />
         </BAIFormItem>
         <BAIFormItem
@@ -457,89 +440,73 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
         <BAIFormItem label={t('resourcePolicy.Sessions')}>
           <Card padding={4}>
             <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
-              <FormItemWithUnlimited
-                label={t('resourcePolicy.ClusterSize')}
-                name="max_containers_per_session"
-                disableUnlimited
+              {numberField(
+                'max_containers_per_session',
+                t('resourcePolicy.ClusterSize'),
+              )}
+              {numberField(
+                'max_pending_session_count',
+                t('resourcePolicy.MaxPendingSessionCount'),
+              )}
+              {numberField(
+                'max_concurrent_sessions',
+                t('resourcePolicy.Concurrency'),
+              )}
+              {numberField(
+                'max_concurrent_sftp_sessions',
+                t('resourcePolicy.MaxConcurrentSFTPSessions'),
+              )}
+              {numberField('max_tier', t('resourcePolicy.MaxTier'), {
+                max: 100,
+              })}
+              <BAIFormItem
+                name="allow_sudo"
+                label={t('resourcePolicy.AllowSudo')}
               >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourcePolicy.ClusterSize')}
-                  min={0}
-                  max={SIGNED_32BIT_MAX_INT}
+                <BAISelect
+                  showSearch={false}
+                  aria-label={t('resourcePolicy.AllowSudo')}
+                  options={[
+                    {
+                      label: t('resourcePolicy.Unrestricted'),
+                      value: SUDO_UNRESTRICTED,
+                    },
+                    { label: t('resourcePolicy.Allow'), value: SUDO_ALLOW },
+                    { label: t('resourcePolicy.Deny'), value: SUDO_DENY },
+                  ]}
                 />
-              </FormItemWithUnlimited>
-              <FormItemWithUnlimited
-                name="max_session_lifetime"
-                unlimitedValue={0}
-                label={t('resourcePolicy.MaxSessionLifetime')}
-              >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourcePolicy.MaxSessionLifetime')}
-                  min={0}
-                  max={SIGNED_32BIT_MAX_INT}
-                />
-              </FormItemWithUnlimited>
-              <FormItemWithUnlimited
-                name="max_pending_session_count"
-                unlimitedValue={null}
-                label={t('resourcePolicy.MaxPendingSessionCount')}
-              >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourcePolicy.MaxPendingSessionCount')}
-                  min={0}
-                  max={SIGNED_32BIT_MAX_INT}
-                />
-              </FormItemWithUnlimited>
-              <FormItemWithUnlimited
-                name="max_concurrent_sessions"
-                unlimitedValue={0}
-                label={t('resourcePolicy.Concurrency')}
-              >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourcePolicy.Concurrency')}
-                  min={0}
-                  max={SIGNED_32BIT_MAX_INT}
-                />
-              </FormItemWithUnlimited>
-              <FormItemWithUnlimited
-                name="idle_timeout"
-                unlimitedValue={0}
-                label={t('resourcePolicy.IdleTimeoutSec')}
-              >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourcePolicy.IdleTimeoutSec')}
-                  min={0}
-                  max={SIGNED_32BIT_MAX_INT}
-                />
-              </FormItemWithUnlimited>
-              <FormItemWithUnlimited
-                name="max_concurrent_sftp_sessions"
-                unlimitedValue={0}
-                label={t('resourcePolicy.MaxConcurrentSFTPSessions')}
-              >
-                <BAINumberInput
-                  width="100%"
-                  aria-label={t('resourcePolicy.MaxConcurrentSFTPSessions')}
-                  min={0}
-                  max={SIGNED_32BIT_MAX_INT}
-                />
-              </FormItemWithUnlimited>
+              </BAIFormItem>
+              {numberField(
+                'container_uid_min',
+                t('resourcePolicy.ContainerUidMin'),
+              )}
+              {numberField(
+                'container_uid_max',
+                t('resourcePolicy.ContainerUidMax'),
+              )}
             </Grid>
           </Card>
         </BAIFormItem>
-        <BAIFormItem label={t('resourcePolicy.Folders')}>
+        <BAIFormItem label={t('resourcePolicy.PerUserAndProject')}>
           <Card padding={4}>
-            <BAIFormItem
-              label={t('resourcePolicy.AllowedHosts')}
-              name="allowed_vfolder_hosts"
-            >
-              <BAIAllowedHostNamesSelect mode="multiple" />
-            </BAIFormItem>
+            <Grid columns={{ minWidth: 240, max: 3 }} columnGap={8} rowGap={6}>
+              {numberField(
+                'max_concurrent_logins',
+                t('resourcePolicy.MaxConcurrentLogins'),
+              )}
+              {numberField(
+                'max_session_count_per_model_session',
+                t('resourcePolicy.MaxSessionCountPerModelSession'),
+              )}
+              {numberField(
+                'max_customized_image_count',
+                t('resourcePolicy.MaxCustomizedImageCount'),
+              )}
+              {numberField(
+                'max_network_count',
+                t('resourcePolicy.MaxNetworkCount'),
+              )}
+            </Grid>
           </Card>
         </BAIFormItem>
       </Form>
@@ -547,4 +514,4 @@ const KeypairResourcePolicyV2SettingModal: React.FC<
   );
 };
 
-export default KeypairResourcePolicyV2SettingModal;
+export default ResourcePolicyV2SettingModal;

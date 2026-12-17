@@ -2,12 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { UserResourcePolicySelectQuery } from '../__generated__/UserResourcePolicySelectQuery.graphql';
-import { localeCompare } from '../helper';
-import { BAISelect } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { BAIProjectResourcePolicySelect } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
  * PILOT-DECISION: the props no longer `extend SelectProps` (antd); they are
@@ -15,7 +11,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * UserSettingModal, BulkCreateUserFromCSVModal) plus what `Form.Item` injects.
  */
 interface Props {
-  /** Injected by `Form.Item`. */
+  /** Injected by `Form.Item`. The resource policy `entityId` (UUID). */
   value?: string;
   /** Injected by `Form.Item`. */
   onChange?: (value: string | undefined) => void;
@@ -26,45 +22,18 @@ interface Props {
   'aria-label'?: string;
 }
 
+/**
+ * A user takes the same resource policy as a project and a domain, so this
+ * lists the resource policies of `BAIProjectResourcePolicySelect`. The value
+ * is the resource policy `entityId` (UUID), the label its name.
+ */
 const UserResourcePolicySelect: React.FC<Props> = (selectProps) => {
   'use memo';
   const { t } = useTranslation();
-  const { user_resource_policies } =
-    useLazyLoadQuery<UserResourcePolicySelectQuery>(
-      graphql`
-        query UserResourcePolicySelectQuery {
-          user_resource_policies {
-            id
-            name
-            created_at
-            # follows version of https://github.com/lablup/backend.ai/pull/1993
-            # --------------- START --------------------
-            max_vfolder_count
-            max_session_count_per_model_session
-            max_quota_scope_size
-            # ---------------- END ---------------------
-            max_customized_image_count
-          }
-        }
-      `,
-      {},
-      {
-        fetchPolicy: 'store-and-network',
-      },
-    );
-
   return (
-    <BAISelect
-      // user_resource_policy has no server-side filter, so the search stays
-      // client-side.
+    <BAIProjectResourcePolicySelect
       aria-label={t('resourcePolicy.ResourcePolicy')}
       placeholder={t('credential.SelectPolicy')}
-      options={_.map(user_resource_policies, (policy) => {
-        return {
-          value: policy?.name ?? '',
-          label: policy?.name ?? '',
-        };
-      }).sort((a, b) => localeCompare(a?.label, b?.label))}
       {...selectProps}
     />
   );

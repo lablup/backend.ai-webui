@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Tiến trình khởi động kernel",
     "KernelTerminationProgress": "Tiến trình kết thúc kernel"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Kích thước cụm",
-    "Concurrency": "Phiên đồng thời",
-    "CreatedAt": "Được tạo tại",
-    "DefaultForUnspecified": "Mặc định cho không xác định",
-    "DefaultForUnspecifiedTooltipDesc1": "Đặt chính sách mặc định khi không yêu cầu CPU hoặc bộ nhớ cụ thể.",
-    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' cho phép sử dụng theo công suất của nút đại lý, trong khi 'giới hạn' từ chối tài nguyên trừ khi được thiết lập rõ ràng. \nTrong hầu hết các trường hợp, 'không giới hạn' được khuyến nghị.",
-    "IdleTimeout": "Hết thời gian chờ",
-    "MaxConcurrentSFTPSessions": "Phiên SFTP đồng thời tối đa",
-    "MaxPendingSessionCount": "Số lượng phiên đang chờ xử lý tối đa",
-    "MaxPendingSessionResourceSlots": "Các khe cắm tài nguyên phiên đang chờ xử lý tối đa",
-    "MaxSessionLifetime": "Thời gian tồn tại của phiên tối đa",
-    "Name": "Tên",
-    "StorageNodes": "Nút lưu trữ",
-    "TotalResourceSlots": "Chính sách tài nguyên"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP máy khách",
     "Domain": "Miền",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Dự án sau sẽ được cập nhật.",
     "ProjectResourcePolicy": "Chính sách tài nguyên dự án",
     "UpdateMultipleProjects": "Cập nhật nhiều dự án"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Được tạo tại",
-    "MaxNetworkCount": "Số lượng mạng tối đa",
-    "MaxQuotaScopeSize": "Kích thước thư mục tối đa",
-    "MaxVFolderCount": "Số lượng thư mục tối đa",
-    "Name": "Tên"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Chọn dự án"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Đã cấp phát / Đã yêu cầu"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Allow Sudo",
+    "ClusterSize": "Cluster Size",
+    "Concurrency": "Concurrent Sessions",
+    "ContainerUidMax": "Max Container UID",
+    "ContainerUidMin": "Min Container UID",
+    "CreatedAt": "Created At",
+    "DefaultForUnspecified": "Default For Unspecified",
+    "DefaultForUnspecifiedTooltipDesc1": "Đặt chính sách mặc định khi không yêu cầu CPU hoặc bộ nhớ cụ thể.",
+    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' cho phép sử dụng theo công suất của nút đại lý, trong khi 'giới hạn' từ chối tài nguyên trừ khi được thiết lập rõ ràng. \nTrong hầu hết các trường hợp, 'không giới hạn' được khuyến nghị.",
+    "MaxConcurrentLogins": "Số lần đăng nhập đồng thời tối đa",
+    "MaxConcurrentSFTPSessions": "Phiên SFTP đồng thời tối đa",
+    "MaxCustomizedImageCount": "Số lượng hình ảnh tùy chỉnh tối đa",
+    "MaxNetworkCount": "Số lượng mạng tối đa",
+    "MaxPendingSessionCount": "Số lượng phiên đang chờ xử lý tối đa",
+    "MaxPendingSessionResourceSlots": "Các khe cắm tài nguyên phiên đang chờ xử lý tối đa",
+    "MaxSessionCountPerModelSession": "Số phiên tối đa trên mỗi phiên mô hình",
+    "MaxTier": "Max Tier",
+    "Name": "Tên",
+    "TotalResourceSlots": "Chính sách tài nguyên"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Không giới hạn"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Chọn máy chủ lưu trữ"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Được tạo tại",
+    "MaxQuotaScopeSize": "Kích thước thư mục tối đa",
+    "MaxVFolderCount": "Số lượng thư mục tối đa",
+    "Name": "Tên",
+    "Permissions": "Permissions"
+  },
   "comp:BAITable": {
     "CollapseAll": "Thu gọn tất cả",
     "ExpandAll": "Mở rộng tất cả",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "kiểm tra"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Được tạo tại",
-    "MaxConcurrentLogins": "Số lần đăng nhập đồng thời tối đa",
-    "MaxCustomizedImageCount": "Số lượng hình ảnh tùy chỉnh tối đa",
-    "MaxQuotaScopeSize": "Kích thước thư mục tối đa",
-    "MaxSessionCountPerModelSession": "Số phiên tối đa trên mỗi phiên mô hình",
-    "MaxVFolderCount": "Số lượng thư mục tối đa",
-    "Name": "Tên"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Chọn người dùng"

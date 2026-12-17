@@ -2,28 +2,31 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ProjectResourcePolicyV2Mutation } from '../../../__generated__/ProjectResourcePolicyV2Mutation.graphql';
+import { ResourcePolicyV2Mutation } from '../../../__generated__/ResourcePolicyV2Mutation.graphql';
 import type {
-  ProjectResourcePolicyV2OrderBy,
-  ProjectResourcePolicyV2Query as ProjectResourcePolicyV2QueryType,
-} from '../../../__generated__/ProjectResourcePolicyV2Query.graphql';
+  ResourcePolicyOrderBy,
+  ResourcePolicyV2Query as ResourcePolicyV2QueryType,
+} from '../../../__generated__/ResourcePolicyV2Query.graphql';
 import { App } from '../../../app-shim';
-import { convertToDecimalUnit, convertToOrderBy } from '../../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../../helper';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
 import { CSV_EXPORT_MAX_ROWS } from '../../../helper/pagedExport';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { usePagedCSVExport } from '../../../hooks/usePagedCSVExport';
-import ProjectResourcePolicyV2SettingModal from './ProjectResourcePolicyV2SettingModal';
+import ResourcePolicyV2SettingModal from './ResourcePolicyV2SettingModal';
 import {
-  availableProjectResourcePolicyExportFields,
+  availableResourcePolicyExportFields,
   BAIButton,
   BAIDeleteConfirmModal,
   BAIFetchKeyButton,
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAINameActionCell,
-  BAIProjectResourcePolicyV2Table,
-  type BAIProjectResourcePolicyV2TableProps,
+  BAIResourcePolicyV2Table,
+  type BAIResourcePolicyV2TableProps,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useFetchKey,
@@ -43,56 +46,77 @@ import {
   useRelayEnvironment,
 } from 'react-relay';
 
-export const ProjectResourcePolicyV2Query = graphql`
-  query ProjectResourcePolicyV2Query(
-    $filter: ProjectResourcePolicyV2Filter
-    $orderBy: [ProjectResourcePolicyV2OrderBy!]
+export const ResourcePolicyV2Query = graphql`
+  query ResourcePolicyV2Query(
+    $filter: AdminResourcePolicyFilter
+    $orderBy: [ResourcePolicyOrderBy!]
     $limit: Int
     $offset: Int
   ) {
-    adminProjectResourcePoliciesV2(
+    adminResourcePolicies(
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          id
-          entityId
-          name
-          maxVfolderCount
-          maxQuotaScopeSize {
-            expr
-          }
-          maxNetworkCount
-          createdAt
-          ...BAIProjectResourcePolicyV2TableFragment
-          ...ProjectResourcePolicyV2SettingModalFragment
+      totalCount
+      items {
+        id
+        entityId
+        name
+        defaultForUnspecified
+        totalResourceSlots {
+          slotName
+          quantity
         }
+        maxPendingSessionResourceSlots {
+          slotName
+          quantity
+        }
+        maxConcurrentSessions
+        maxConcurrentSftpSessions
+        maxContainersPerSession
+        maxPendingSessionCount
+        maxTier
+        allowSudo
+        containerUidMin
+        containerUidMax
+        maxSessionCountPerModelSession
+        maxCustomizedImageCount
+        maxConcurrentLogins
+        maxNetworkCount
+        createdAt
+        ...BAIResourcePolicyV2TableFragment
+        ...ResourcePolicyV2SettingModalFragment
       }
     }
   }
 `;
 
-type ProjectResourcePolicyV2Node = NonNullable<
-  NonNullable<
-    NonNullable<
-      ProjectResourcePolicyV2QueryType['response']['adminProjectResourcePoliciesV2']
-    >['edges'][number]
-  >['node']
->;
+type ResourcePolicyV2Node = NonNullable<
+  ResourcePolicyV2QueryType['response']['adminResourcePolicies']
+>['items'][number];
 
 // Fails to compile if the query above stops selecting an exportable field.
-type ProjectResourcePolicyExportRow = Pick<
-  ProjectResourcePolicyV2Node,
-  (typeof availableProjectResourcePolicyExportFields)[number]
+type ResourcePolicyExportRow = Pick<
+  ResourcePolicyV2Node,
+  (typeof availableResourcePolicyExportFields)[number]
 >;
 
-export interface ProjectResourcePolicyV2Props extends Omit<
-  BAIProjectResourcePolicyV2TableProps,
-  | 'projectResourcePoliciesFrgmt'
+const formatResourceSlots = (
+  entries: ResourcePolicyV2Node['totalResourceSlots'] | null,
+) =>
+  _.isEmpty(entries)
+    ? '-'
+    : _.map(
+        entries,
+        (entry) =>
+          `${entry.slotName}: ${_.isNil(entry.quantity) ? '∞' : entry.quantity}`,
+      ).join(', ');
+
+export interface ResourcePolicyV2Props extends Omit<
+  BAIResourcePolicyV2TableProps,
+  | 'resourcePoliciesFrgmt'
   | 'loading'
   | 'order'
   | 'onChangeOrder'
@@ -101,18 +125,18 @@ export interface ProjectResourcePolicyV2Props extends Omit<
   | 'customizeColumns'
   | 'exportSettings'
 > {
-  queryRef: PreloadedQuery<ProjectResourcePolicyV2QueryType>;
+  queryRef: PreloadedQuery<ResourcePolicyV2QueryType>;
   onReload: (
-    variables: ProjectResourcePolicyV2QueryType['variables'],
+    variables: ResourcePolicyV2QueryType['variables'],
     options?: UseQueryLoaderLoadQueryOptions,
   ) => void;
 }
 
-const ProjectResourcePolicyV2 = ({
+const ResourcePolicyV2 = ({
   queryRef,
   onReload,
   ...tableProps
-}: ProjectResourcePolicyV2Props) => {
+}: ResourcePolicyV2Props) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -121,20 +145,17 @@ const ProjectResourcePolicyV2 = ({
   const exportPagedCSV = usePagedCSVExport();
 
   const [isCreatingPolicySetting, setIsCreatingPolicySetting] = useState(false);
-  const [editingProjectResourcePolicy, setEditingProjectResourcePolicy] =
-    useState<ProjectResourcePolicyV2Node | null>(null);
+  const [editingResourcePolicy, setEditingResourcePolicy] =
+    useState<ResourcePolicyV2Node | null>(null);
   const [deletingPolicy, setDeletingPolicy] =
-    useState<ProjectResourcePolicyV2Node | null>(null);
+    useState<ResourcePolicyV2Node | null>(null);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
-    'table_column_overrides.ProjectResourcePolicyV2',
+    'table_column_overrides.ResourcePolicyV2',
   );
 
   const filter = queryRef.variables.filter ?? undefined;
-  const orderBy = queryRef.variables.orderBy?.[0];
-  const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
-    : null;
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -142,24 +163,21 @@ const ProjectResourcePolicyV2 = ({
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
 
-  const data = usePreloadedQuery<ProjectResourcePolicyV2QueryType>(
-    ProjectResourcePolicyV2Query,
+  const data = usePreloadedQuery<ResourcePolicyV2QueryType>(
+    ResourcePolicyV2Query,
     deferredQueryRef,
   );
 
-  const [commitDelete] = useMutation<ProjectResourcePolicyV2Mutation>(graphql`
-    mutation ProjectResourcePolicyV2Mutation($id: UUID!) {
-      purgeProjectResourcePolicyV2(id: $id) {
+  const [commitDelete] = useMutation<ResourcePolicyV2Mutation>(graphql`
+    mutation ResourcePolicyV2Mutation($id: UUID!) {
+      purgeResourcePolicy(id: $id) {
+        id
         entityId
       }
     }
   `);
 
-  const projectResourcePolicies = filterOutNullAndUndefined(
-    (data.adminProjectResourcePoliciesV2?.edges ?? []).map(
-      (edge) => edge?.node,
-    ),
-  );
+  const resourcePolicies = data.adminResourcePolicies?.items ?? [];
 
   const handleExportCSV = (selectedExportKeys: string[]) => {
     if (_.isEmpty(selectedExportKeys)) {
@@ -167,15 +185,15 @@ const ProjectResourcePolicyV2 = ({
       return;
     }
     const exportKeys = selectedExportKeys as Array<
-      keyof ProjectResourcePolicyExportRow
+      keyof ResourcePolicyExportRow
     >;
     // Walks the current filter and order page by page (see `usePagedCSVExport`),
     // so the file is not limited to the page on screen.
-    void exportPagedCSV<ProjectResourcePolicyV2Node>({
+    void exportPagedCSV<ResourcePolicyV2Node>({
       fetchPage: async (limit, offset) => {
-        const page = await fetchQuery<ProjectResourcePolicyV2QueryType>(
+        const page = await fetchQuery<ResourcePolicyV2QueryType>(
           relayEnvironment,
-          ProjectResourcePolicyV2Query,
+          ResourcePolicyV2Query,
           {
             filter: queryRef.variables.filter,
             orderBy: queryRef.variables.orderBy,
@@ -185,25 +203,30 @@ const ProjectResourcePolicyV2 = ({
           { fetchPolicy: 'network-only' },
         ).toPromise();
         return {
-          count: page?.adminProjectResourcePoliciesV2?.count ?? 0,
-          rows: filterOutNullAndUndefined(
-            (page?.adminProjectResourcePoliciesV2?.edges ?? []).map(
-              (edge) => edge?.node,
-            ),
-          ),
+          count: page?.adminResourcePolicies?.totalCount ?? 0,
+          rows: filterOutNullAndUndefined(page?.adminResourcePolicies?.items),
         };
       },
       writeCSV: (policies) => {
-        const exportRows: Array<Partial<ProjectResourcePolicyExportRow>> =
-          _.map(policies, (policy) => _.pick(policy, exportKeys));
-        exportCSVWithFormattingRules(exportRows, 'project_resource_policies', {
-          maxVfolderCount: (value) => (_.toNumber(value) === 0 ? '∞' : value),
-          maxQuotaScopeSize: (value) =>
-            value?.expr === '-1'
-              ? '∞'
-              : (convertToDecimalUnit(value?.expr, 'auto')?.displayValue ??
-                '-'),
-          maxNetworkCount: (value) => (_.toNumber(value) === -1 ? '∞' : value),
+        const exportRows: Array<Partial<ResourcePolicyExportRow>> = _.map(
+          policies,
+          (policy) => _.pick(policy, exportKeys),
+        );
+        // A `null` limit is no limit.
+        const limitOrInfinity = (value: number | null | undefined) =>
+          _.isNil(value) ? '∞' : value;
+        exportCSVWithFormattingRules(exportRows, 'resource_policies', {
+          totalResourceSlots: formatResourceSlots,
+          maxPendingSessionResourceSlots: formatResourceSlots,
+          maxConcurrentSessions: limitOrInfinity,
+          maxContainersPerSession: limitOrInfinity,
+          maxPendingSessionCount: limitOrInfinity,
+          maxConcurrentSftpSessions: limitOrInfinity,
+          maxTier: limitOrInfinity,
+          maxSessionCountPerModelSession: limitOrInfinity,
+          maxCustomizedImageCount: limitOrInfinity,
+          maxConcurrentLogins: limitOrInfinity,
+          maxNetworkCount: limitOrInfinity,
           createdAt: (value) => (value ? dayjs(value).format('lll') : '-'),
         });
       },
@@ -239,8 +262,44 @@ const ProjectResourcePolicyV2 = ({
               defaultOperator: 'after',
             },
             {
-              key: 'maxVfolderCount',
-              propertyLabel: t('resourcePolicy.MaxVFolderCount'),
+              key: 'maxConcurrentSessions',
+              propertyLabel: t('resourcePolicy.Concurrency'),
+              type: 'number',
+              defaultOperator: 'greaterThanOrEqual',
+            },
+            {
+              key: 'maxContainersPerSession',
+              propertyLabel: t('resourcePolicy.ClusterSize'),
+              type: 'number',
+              defaultOperator: 'greaterThanOrEqual',
+            },
+            {
+              key: 'maxConcurrentSftpSessions',
+              propertyLabel: t('resourcePolicy.MaxConcurrentSFTPSessions'),
+              type: 'number',
+              defaultOperator: 'greaterThanOrEqual',
+            },
+            {
+              key: 'maxPendingSessionCount',
+              propertyLabel: t('resourcePolicy.MaxPendingSessionCount'),
+              type: 'number',
+              defaultOperator: 'greaterThanOrEqual',
+            },
+            {
+              key: 'maxConcurrentLogins',
+              propertyLabel: t('resourcePolicy.MaxConcurrentLogins'),
+              type: 'number',
+              defaultOperator: 'greaterThanOrEqual',
+            },
+            {
+              key: 'maxSessionCountPerModelSession',
+              propertyLabel: t('resourcePolicy.MaxSessionCountPerModelSession'),
+              type: 'number',
+              defaultOperator: 'greaterThanOrEqual',
+            },
+            {
+              key: 'maxCustomizedImageCount',
+              propertyLabel: t('resourcePolicy.MaxCustomizedImageCount'),
               type: 'number',
               defaultOperator: 'greaterThanOrEqual',
             },
@@ -272,7 +331,7 @@ const ProjectResourcePolicyV2 = ({
           </BAIButton>
         </BAIFlex>
       </BAIFlex>
-      <BAIProjectResourcePolicyV2Table
+      <BAIResourcePolicyV2Table
         loading={isRefetching}
         tableSettings={{
           columnOverrides,
@@ -283,8 +342,7 @@ const ProjectResourcePolicyV2 = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy:
-                convertToOrderBy<ProjectResourcePolicyV2OrderBy>(nextOrder),
+              orderBy: convertToV2OrderBy<ResourcePolicyOrderBy>(nextOrder),
               offset: 0,
             },
             { fetchPolicy: 'network-only' },
@@ -293,7 +351,7 @@ const ProjectResourcePolicyV2 = ({
         pagination={{
           pageSize,
           current,
-          total: data.adminProjectResourcePoliciesV2?.count ?? 0,
+          total: data.adminResourcePolicies?.totalCount ?? 0,
           onChange: (nextCurrent, nextPageSize) => {
             onReload(
               {
@@ -320,8 +378,8 @@ const ProjectResourcePolicyV2 = ({
                           title: t('button.Edit'),
                           icon: <SquarePenIcon />,
                           onClick: () => {
-                            setEditingProjectResourcePolicy(
-                              _.find(projectResourcePolicies, {
+                            setEditingResourcePolicy(
+                              _.find(resourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );
@@ -334,7 +392,7 @@ const ProjectResourcePolicyV2 = ({
                           type: 'danger',
                           onClick: () => {
                             setDeletingPolicy(
-                              _.find(projectResourcePolicies, {
+                              _.find(resourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );
@@ -347,15 +405,14 @@ const ProjectResourcePolicyV2 = ({
               : column,
           )
         }
-        projectResourcePoliciesFrgmt={projectResourcePolicies}
+        resourcePoliciesFrgmt={resourcePolicies}
         exportSettings={{
-          supportedFields: [...availableProjectResourcePolicyExportFields],
+          supportedFields: [...availableResourcePolicyExportFields],
           notice:
-            (data.adminProjectResourcePoliciesV2?.count ?? 0) >
-            CSV_EXPORT_MAX_ROWS
+            (data.adminResourcePolicies?.totalCount ?? 0) > CSV_EXPORT_MAX_ROWS
               ? t('resourcePolicy.ExportCapNotice', {
                   limit: CSV_EXPORT_MAX_ROWS,
-                  count: data.adminProjectResourcePoliciesV2?.count,
+                  count: data.adminResourcePolicies?.totalCount,
                 })
               : undefined,
           onExport: async (selectedExportKeys) => {
@@ -365,9 +422,9 @@ const ProjectResourcePolicyV2 = ({
         {...tableProps}
       />
       <BAIUnmountAfterClose>
-        <ProjectResourcePolicyV2SettingModal
-          open={!!editingProjectResourcePolicy || isCreatingPolicySetting}
-          projectResourcePolicyFrgmt={editingProjectResourcePolicy}
+        <ResourcePolicyV2SettingModal
+          open={!!editingResourcePolicy || isCreatingPolicySetting}
+          resourcePolicyFrgmt={editingResourcePolicy}
           onOk={() => {
             // A create adds a new row the offset query can't know about, so it
             // needs a refetch. An update returns every field, so Relay merges the
@@ -375,11 +432,11 @@ const ProjectResourcePolicyV2 = ({
             if (isCreatingPolicySetting) {
               onReload(queryRef.variables, { fetchPolicy: 'network-only' });
             }
-            setEditingProjectResourcePolicy(null);
+            setEditingResourcePolicy(null);
             setIsCreatingPolicySetting(false);
           }}
           onCancel={() => {
-            setEditingProjectResourcePolicy(null);
+            setEditingResourcePolicy(null);
             setIsCreatingPolicySetting(false);
           }}
         />
@@ -433,4 +490,4 @@ const ProjectResourcePolicyV2 = ({
   );
 };
 
-export default ProjectResourcePolicyV2;
+export default ResourcePolicyV2;

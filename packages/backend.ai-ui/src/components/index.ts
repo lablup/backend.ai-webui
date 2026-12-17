@@ -197,32 +197,23 @@ export {
 } from './BAISessionNodesV2';
 export type { SessionV2InList, SessionV2Status } from './BAISessionNodesV2';
 export {
-  default as BAIUserResourcePolicyV2Table,
-  availableUserResourcePolicySorterValues,
-  availableUserResourcePolicyExportFields,
-} from './BAIUserResourcePolicyV2Table';
+  default as BAIResourcePolicyV2Table,
+  availableResourcePolicySorterValues,
+  availableResourcePolicyExportFields,
+} from './BAIResourcePolicyV2Table';
 export type {
-  BAIUserResourcePolicyV2TableProps,
-  UserResourcePolicyV2InList,
-} from './BAIUserResourcePolicyV2Table';
+  BAIResourcePolicyV2TableProps,
+  ResourcePolicyV2InList,
+} from './BAIResourcePolicyV2Table';
 export {
-  default as BAIKeypairResourcePolicyV2Table,
-  availableKeypairResourcePolicySorterValues,
-  availableKeypairResourcePolicyExportFields,
-} from './BAIKeypairResourcePolicyV2Table';
+  default as BAIStoragePolicyV2Table,
+  availableStoragePolicySorterValues,
+  availableStoragePolicyExportFields,
+} from './BAIStoragePolicyV2Table';
 export type {
-  BAIKeypairResourcePolicyV2TableProps,
-  KeypairResourcePolicyV2InList,
-} from './BAIKeypairResourcePolicyV2Table';
-export {
-  default as BAIProjectResourcePolicyV2Table,
-  availableProjectResourcePolicySorterValues,
-  availableProjectResourcePolicyExportFields,
-} from './BAIProjectResourcePolicyV2Table';
-export type {
-  BAIProjectResourcePolicyV2TableProps,
-  ProjectResourcePolicyV2InList,
-} from './BAIProjectResourcePolicyV2Table';
+  BAIStoragePolicyV2TableProps,
+  StoragePolicyV2InList,
+} from './BAIStoragePolicyV2Table';
 export {
   default as BAIAdminRetentionPolicyTable,
   availableRetentionPolicySorterValues,

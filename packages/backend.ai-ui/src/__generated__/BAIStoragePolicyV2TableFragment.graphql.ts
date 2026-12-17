@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a12145ac62f6131e8c18fe8bae1af5ff>>
+ * @generated SignedSource<<fb832bc22044f2822841224eaedce15d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,21 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type StorageVolumePermission = "CREATE" | "DELETE" | "DOWNLOAD_FILE" | "INVITE_OTHERS" | "MODIFY" | "MOUNT_IN_SESSION" | "SET_USER_PERM" | "UPLOAD_FILE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
-export type BAIProjectResourcePolicyV2TableFragment$data = ReadonlyArray<{
-  readonly createdAt: string | null | undefined;
+export type BAIStoragePolicyV2TableFragment$data = ReadonlyArray<{
+  readonly createdAt: string;
   readonly entityId: string;
   readonly id: string;
-  readonly maxNetworkCount: number;
-  readonly maxQuotaScopeSize: {
-    readonly expr: string;
-  };
-  readonly maxVfolderCount: number;
+  readonly maxQuotaScopeSize: number | null | undefined;
+  readonly maxVfolderCount: number | null | undefined;
   readonly name: string;
-  readonly " $fragmentType": "BAIProjectResourcePolicyV2TableFragment";
+  readonly permissions: ReadonlyArray<StorageVolumePermission>;
+  readonly " $fragmentType": "BAIStoragePolicyV2TableFragment";
 }>;
-export type BAIProjectResourcePolicyV2TableFragment$key = ReadonlyArray<{
-  readonly " $data"?: BAIProjectResourcePolicyV2TableFragment$data;
-  readonly " $fragmentSpreads": FragmentRefs<"BAIProjectResourcePolicyV2TableFragment">;
+export type BAIStoragePolicyV2TableFragment$key = ReadonlyArray<{
+  readonly " $data"?: BAIStoragePolicyV2TableFragment$data;
+  readonly " $fragmentSpreads": FragmentRefs<"BAIStoragePolicyV2TableFragment">;
 }>;
 
 const node: ReaderFragment = {
@@ -33,7 +32,7 @@ const node: ReaderFragment = {
   "metadata": {
     "plural": true
   },
-  "name": "BAIProjectResourcePolicyV2TableFragment",
+  "name": "BAIStoragePolicyV2TableFragment",
   "selections": [
     {
       "alias": null,
@@ -73,33 +72,22 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "BinarySizeInfo",
-      "kind": "LinkedField",
+      "kind": "ScalarField",
       "name": "maxQuotaScopeSize",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "expr",
-          "storageKey": null
-        }
-      ],
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "maxNetworkCount",
+      "name": "permissions",
       "storageKey": null
     }
   ],
-  "type": "ProjectResourcePolicyV2",
+  "type": "StoragePolicy",
   "abstractKey": null
 };
 
-(node as any).hash = "21c033ae1905c96c88b3874348e8d212";
+(node as any).hash = "bff49f8e3b86097c85ab218ea50b292e";
 
 export default node;
