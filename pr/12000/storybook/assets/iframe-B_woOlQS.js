@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-BCO-UYVS.js";e();
