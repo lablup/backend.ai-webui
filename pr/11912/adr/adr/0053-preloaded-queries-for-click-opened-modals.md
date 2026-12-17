@@ -50,7 +50,7 @@ sequenceDiagram
 
 - **Scope**: The rule binds a modal in `react/` or `packages/backend.ai-ui/` when both hold: a button (`BAIButton`, Astryx `Button` or `IconButton`) or a `BAINameActionCell` action opens it, and the opener knows the body query variables at the click. Which prop the button uses today does not decide the scope: a button that opens such a modal from `onClick` is in scope and does not follow section 2. A modal opened from a button inside a drawer is in scope, as `RoleFormModal` opened from the edit button of `RoleDetailDrawerV2` is. Section 6 lists what is out of scope.
 - **Modal contract**: The modal declares its query at module level, takes the required prop `queryRef: PreloadedQuery<…>` and reads it with `usePreloadedQuery`. It does not call `useLazyLoadQuery` for that query.
-- **Null root field**: The manager answers a denied or failed field with HTTP 200, `null` for that field and an entry in `errors[]`, and `usePreloadedQuery` then returns `null` without throwing. The modal handles a `null` root field with a visible state of its own ([ADR 0049](0049-error-boundary-fallback-policy.md)). A modal that edits one record never renders a `null` record as its create mode; the setting modal in `ResourceGroupDetailDrawer.tsx` avoids that by closing.
+- **Null root field**: The manager answers a denied or failed field with HTTP 200, `null` for that field and an entry in `errors[]`, and `usePreloadedQuery` then returns `null` without throwing. The modal handles a `null` root field with a visible state of its own ([ADR 0049](0049-error-boundary-fallback-policy.md)). A modal that edits one record never renders a `null` record as its create mode.
 - **Query export**: The modal's file exports the query when the opener is in another file (`export const FooQuery = graphql…`), and keeps it unexported when the opener is in the same file. A BUI modal also exports the query and its operation type from the package.
 - **Opener contract**: The opener calls `useQueryLoader<…>(Query)` and renders the modal only while `queryRef != null`.
 - **State reset**: A preloaded modal stays mounted while it is closed, and the opener loads the default variables on each click. The opener wraps the modal in `BAIUnmountAfterClose` at the call site when the modal keeps state that the new load would contradict: form values, a filter, a sort order or a page.
@@ -99,9 +99,9 @@ sequenceDiagram
 
 ### 5. Modals that #11905 converts
 
-- **Conversion list**: #11905 converts the modals in the table to sections 1 to 4. Until it lands, each of them calls `useLazyLoadQuery`.
+- **Conversion list**: #11905 converts the modals in the table to sections 1 to 4. Until it lands, each of them calls `useLazyLoadQuery`, and several of the buttons open with `onClick`. The last column is the button's prop after #11905.
 
-| Modal                                                    | Opener                                                                | Button                                                                 |
+| Modal                                                    | Opener                                                                | Button's prop after #11905                                             |
 | -------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `AgentSettingModal`                                      | `AgentActionButtons`                                                  | `IconButton` `clickAction`                                             |
 | `SessionSchedulingHistoryModal`                          | `SessionDetailContent`                                                | `clickAction`                                                          |

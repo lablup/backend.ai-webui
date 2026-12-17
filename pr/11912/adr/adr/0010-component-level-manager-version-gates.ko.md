@@ -78,11 +78,11 @@ flowchart TD
 - **Call site check**: 매니저 버전으로 갈리는 분기는 그 분기를 가진 component나 hook이 `baiClient.isManagerVersionCompatibleWith('<version>')`을 직접 부른다. `react/`는 `useSuspendedBackendaiClient()`, BUI는 `useConnectedBAIClient()`로 client를 얻는다.
 - **Non-component code**: hook을 부를 수 없는 코드는 같은 method를 다른 길로 부른다. 전역 검색 palette의 순수 함수는 `SearchContext.isManagerVersionCompatibleWith`를 인자로 받고, `RelayEnvironment.ts`는 `globalThis.backendaiclient`의 method를 부른다.
 - **Version loaded first**: `_managerVersion`이 비어 있으면 `isManagerVersionCompatibleWith`는 모든 버전에 `false`를 답한다. login 경로가 `get_manager_version()`을 부른 뒤 `backend-ai-connected`를 보내고 `useSuspendedBackendaiClient()`는 그 뒤에 client를 돌려주므로, component 안의 check는 버전이 채워진 client를 본다.
-- **Named constant**: 결과를 두 번 이상 쓰면 component 본문 위쪽의 상수에 담고, 이름은 기능을 드러낸다. 한 번만 쓰는 조건은 JSX나 식 안에 inline으로 둔다. `BAILoginHistoryTable`의 `const isClientIpSupported = baiClient.isManagerVersionCompatibleWith('26.9.0')`, `ResourceGroupList`의 `const supportsSubFilter = baiClient.isManagerVersionCompatibleWith('26.7.0')`가 그 모양이다.
+- **Named constant**: 결과를 두 번 이상 쓰면 component 본문 위쪽의 상수에 담고, 이름은 기능을 드러낸다. 한 번만 쓰는 조건은 JSX나 식 안에 inline으로 둔다. `const supportsSubFilter = baiClient.isManagerVersionCompatibleWith('<version>')`가 그 모양이다.
 - **Version string**: 인자는 그 field나 동작을 처음 낸 매니저 버전을 정확히 적는다. pre-release에서 shape이 바뀌었으면 `26.9.0a4`, `26.9.0rc3`처럼 그 pre-release를 적는다. 같은 기능을 여러 곳에서 판정하면 모두 같은 문자열을 쓴다.
 - **Backported features**: 한 기능이 여러 minor line에 따로 들어갔으면 배열 `isManagerVersionCompatibleWith(['26.4.4', '26.9.0'])`을 쓴다. `pep440.ts`의 `isCompatibleMultipleConditions`는 연결된 매니저와 minor가 같은 항목과 비교하고, 같은 minor가 없으면 가장 높은 항목과 비교한다. graphql tag 안의 `@sinceMultiple(versions: [...])`은 이 규칙을 따르지 않는다. `RelayEnvironment.ts`의 `isNotCompatibleWithVersion`은 배열의 모든 버전 이상일 때만 field를 남긴다.
-- **Field selection**: graphql tag 안에서 field 선택을 가르는 일은 ADR 0006의 `@since(version: V)`·`@deprecatedSince(version: V)`가 맡는다. component는 같은 V로 `isManagerVersionCompatibleWith(V)`를 불러, 그 field를 읽는 코드와 `@include`·`@skip` variable을 맞춘다. `useCurrentUserProjectRoles`는 `$supportsMyRolesV2`를 `isManagerVersionCompatibleWith('26.9.0a4')`의 결과로 보낸다.
-- **Same rule outside GraphQL**: GraphQL이 아닌 분기도 같은 check를 쓴다. `RBACManagementPage`는 `isManagerVersionCompatibleWith('26.9.0a4')`로 mount할 role drawer를 고른다.
+- **Field selection**: graphql tag 안에서 field 선택을 가르는 일은 ADR 0006의 `@since(version: V)`·`@deprecatedSince(version: V)`가 맡는다. component는 같은 V로 `isManagerVersionCompatibleWith(V)`를 불러, 그 field를 읽는 코드와 `@include`·`@skip` variable을 맞춘다.
+- **Same rule outside GraphQL**: GraphQL이 아닌 분기도 같은 check를 쓴다.
 
 ### 3. Client는 이름 붙은 flag를 켜지 않는다
 
@@ -90,18 +90,18 @@ flowchart TD
 - **supports() surface**: `react/`, BUI, e2e의 코드는 `supports`를 부르지 않는다. `Client.supports(name)`은 API로 남지만 `_features`가 늘 비어 있어 모든 이름에 `false`를 답한다.
 - **ADR 0006 flags**: ADR 0006이 이름으로 부르는 flag는 아래 check가 대신한다.
 
-| ADR 0006의 flag            | 최소 버전 | 대신하는 check                                                                                                                                                                                             |
-| -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rbac-single-scope-role`   | 26.9.0a4  | `useCurrentUserProjectRoles`, `RoleFormModal`, `RBACManagementPage`의 drawer 선택, `RoleAssignmentTab`, `ProjectAdminSettingModal`, `ProjectPage`가 `isManagerVersionCompatibleWith('26.9.0a4')`를 부른다. |
-| `rbac-filter-wrapper`      | 26.4.4rc9 | check가 없다. `useCurrentUserProjectRoles`, `LegacyRolePermissionTab`, `LegacyRoleScopeTab`은 permission filter의 `entityType`을 늘 `{ equals: ... }` shape으로 보낸다.                                    |
-| `role-mapped-scope-filter` | 26.8.0    | `RoleDetailDrawerContent`, `RoleAssignmentTab`, `RBACManagementPage`, `ProjectPage`가 `isManagerVersionCompatibleWith('26.8.0')`를 부른다.                                                                 |
-| `my-roles`                 | 26.4.0    | check가 없다. `useCurrentUserProjectRoles`는 주 query를 늘 `store-or-network`로 읽는다.                                                                                                                    |
+| ADR 0006의 flag            | 최소 버전 | 대신하는 check                                                                                                                                                                                        |
+| -------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rbac-single-scope-role`   | 26.9.0a4  | check가 없다. `RoleFormModal`은 늘 `CreateRoleInput.scope`를 보내고, `RBACManagementPage`는 늘 `RoleDetailDrawerV2`를 mount하며, `useCurrentUserProjectRoles`는 `$supportsMyRolesV2`를 보내지 않는다. |
+| `rbac-filter-wrapper`      | 26.4.4rc9 | check가 없고, permission filter를 `entityType`으로 보내는 RBAC 코드도 없다.                                                                                                                           |
+| `role-mapped-scope-filter` | 26.8.0    | check가 없다. `RoleDetailDrawerContent`와 그것이 고르던 legacy role tab은 지워졌고, `RoleDetailDrawerContentV2`에는 버전 분기가 없다.                                                                 |
+| `my-roles`                 | 26.4.0    | check가 없다. `useCurrentUserProjectRoles`는 주 query를 늘 `store-or-network`로 읽는다.                                                                                                               |
 
 ### 4. 테스트와 palette도 버전으로 판정한다
 
 - **E2E gate**: `e2e/utils/feature-gate-util.ts`의 `skipUnlessManagerVersion(page, version, reason)`이 페이지의 `backendaiclient.isManagerVersionCompatibleWith(version)`을 불러, `false`면 test를 skip한다. 같은 test에는 `@requires-manager-v26.9` 같은 version tag를 붙여 `--grep-invert`로 뺄 수 있게 한다.
 - **E2E records every minimum version as a tag**: 1절의 지원 기준은 애플리케이션 코드에 적용한다. e2e에서 매니저 버전에 따라 갈리는 test는 통과하는 최소 버전을 `@requires-manager-vX.Y` tag로 남기고, 그 버전이 26.4 이하여도 tag를 단다. 더 오래된 매니저를 상대로 돌리는 run은 `--grep-invert`로 그 test를 뺀다. 26.4 이하 버전에는 `skipUnlessManagerVersion`을 두지 않는다. `dashboard.spec.ts`의 Agent Statistics test는 `@requires-manager-v25.15`, `deployment-lifecycle.spec.ts`의 preset test는 `@requires-manager-v26.4` tag만 단다.
-- **E2E overrides**: 연결된 매니저와 다른 버전의 경로를 강제하는 spec은 `isManagerVersionCompatibleWith`를 감싸 특정 버전 문자열에 `true`나 `false`를 답하게 한다. `e2e/admin/deployments/admin-preset-service-config.spec.ts`가 그 예다.
+- **E2E overrides**: 연결된 매니저와 다른 버전의 경로를 강제하는 spec은 `isManagerVersionCompatibleWith`를 감싸 특정 버전 문자열에 `true`나 `false`를 답하게 한다. 지금은 그런 spec이 없다.
 - **Palette context**: `react/src/components/GlobalSearchPalette/types.ts`의 `SearchContext`는 `supports` 대신 `isManagerVersionCompatibleWith`를 갖는다.
 - **Palette gates**: `visibility.ts`의 `TAB_GATES`에 매니저 버전 gate를 둘 때는 탭을 그리는 page와 같은 버전 문자열로 `ctx.isManagerVersionCompatibleWith`를 부른다. 지금 `TAB_GATES`에 버전 gate 항목은 없다.
 
