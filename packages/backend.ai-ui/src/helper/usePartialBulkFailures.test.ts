@@ -26,9 +26,38 @@ describe('usePartialBulkFailures', () => {
     });
     expect(reported).toBe(true);
     expect(result.current.bulkErrorModalProps.open).toBe(true);
+    expect(result.current.bulkErrorModalProps.idKey).toBe('failureRowKey');
     expect(result.current.bulkErrorModalProps.dataSource).toEqual([
-      { id: 'u1', message: 'not found', key: 'u1' },
-      { id: 'u2', message: 'forbidden', key: 'u2' },
+      { id: 'u1', message: 'not found', failureRowKey: 'u1' },
+      { id: 'u2', message: 'forbidden', failureRowKey: 'u2' },
+    ]);
+  });
+
+  it('keeps a key field of the failure itself', () => {
+    type LabelFailure = {
+      entityType: string;
+      entityId: string;
+      key: string;
+      message: string;
+    };
+    const { result } = renderHook(() =>
+      usePartialBulkFailures<LabelFailure>(
+        (failure) => `${failure.entityId}:${failure.key}`,
+      ),
+    );
+    act(() => {
+      result.current.report([
+        { entityType: 'user', entityId: 'u1', key: 'team', message: 'taken' },
+      ]);
+    });
+    expect(result.current.bulkErrorModalProps.dataSource).toEqual([
+      {
+        entityType: 'user',
+        entityId: 'u1',
+        key: 'team',
+        message: 'taken',
+        failureRowKey: 'u1:team',
+      },
     ]);
   });
 

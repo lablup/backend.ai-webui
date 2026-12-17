@@ -73,8 +73,8 @@ entity too; select them.
 
 ## 3. Update input: send only the changed fields
 
-A v2 update input leaves a missing field as it is and clears a field sent as
-`null`. Sending the whole form therefore clears every empty field. Build the
+A v2 update input leaves a missing field as it is and clears a nullable field
+sent as `null`; a non-null field sent as `null` keeps its value. Sending the whole form therefore clears every empty field. Build the
 input with `buildUpdateInput` (`backend.ai-ui`), which keeps only the fields
 that differ from the initial values and sends a cleared field as `null`:
 
@@ -84,15 +84,17 @@ commitUpdate({ variables: { id: domain.entityId, input } });
 ```
 
 Map form names to input names before the call when they differ. If the
-result is empty, skip the mutation.
+result is empty, skip the mutation. A cleared antd `Input` gives `''`, which
+is sent as `''`; map it to `null` when the field should be cleared.
 
 ### Input validation errors
 
 An input that breaks a rule fails with `extensions.code`
 `request_validate_bad-request` and `extensions.errors: [{ field, rule, param }]`,
 where `field` is the JSON path inside the input argument (`name`,
-`parts[1].label`). Show them on
-the form fields:
+`parts[1].label`). For a list argument the path starts with the element
+(`[0].name`); for a rule on the argument itself (such as the length of a
+list) it is the argument name. Show them on the form fields:
 
 ```tsx
 const { getFormFieldErrors } = useErrorMessageResolver();
@@ -122,12 +124,16 @@ const { report, bulkErrorModalProps } = usePartialBulkFailures<Failure>(
 // after the mutation
 if (!report(result.partialBulkUpdateDomain.failed)) onRequestClose(true);
 
-<BAIBulkErrorModal<Failure & { key: string }>
+<BAIBulkErrorModal<PartialBulkFailureRow<Failure>>
   columns={failureColumns}
   alertDescription={t("...")}
   {...bulkErrorModalProps}
 />;
 ```
+
+The row key goes in its own property and reaches the modal as `idKey`, so a
+failure's own `key` field (the label key of `PartialBulkSetEntityLabelFailure`)
+stays as it is.
 
 A partial bulk create or soft delete still changed list membership: refetch
 the list when `successes` is not empty (§6).

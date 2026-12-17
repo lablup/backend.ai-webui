@@ -3,8 +3,15 @@ import { useState } from 'react';
 /** Every v2 partial bulk failure type carries the reason in `message`. */
 export type PartialBulkFailureItem = { readonly message: string };
 
+/**
+ * Row identity of a failure row. A failure type may have its own `key` or
+ * `id` field (`PartialBulkSetEntityLabelFailure.key` is the label key), so
+ * the row key lives in a property no failure type uses.
+ */
+export const PARTIAL_BULK_FAILURE_ROW_KEY = 'failureRowKey';
+
 export type PartialBulkFailureRow<TFailure extends PartialBulkFailureItem> =
-  TFailure & { key: string };
+  TFailure & { [PARTIAL_BULK_FAILURE_ROW_KEY]: string };
 
 /**
  * Holds the `failed` list of a v2 partial bulk payload and the props that
@@ -22,7 +29,10 @@ export function usePartialBulkFailures<TFailure extends PartialBulkFailureItem>(
   /** Shows the failed items; returns whether any item failed. */
   const report = (failed: ReadonlyArray<TFailure>): boolean => {
     setFailures(
-      failed.map((failure) => ({ ...failure, key: getKey(failure) })),
+      failed.map((failure) => ({
+        ...failure,
+        [PARTIAL_BULK_FAILURE_ROW_KEY]: getKey(failure),
+      })),
     );
     return failed.length > 0;
   };
@@ -37,6 +47,7 @@ export function usePartialBulkFailures<TFailure extends PartialBulkFailureItem>(
     bulkErrorModalProps: {
       open: failures.length > 0,
       dataSource: failures,
+      idKey: PARTIAL_BULK_FAILURE_ROW_KEY,
       onRequestClose: clear,
     },
   };
