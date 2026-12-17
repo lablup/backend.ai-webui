@@ -2663,7 +2663,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           <SectionHeader>{t('session.launcher.Environments')}</SectionHeader>
 
           <Suspense fallback={<BAISkeleton rows={2} />}>
-            <ImageEnvironmentSelectFormItems />
+            <ImageEnvironmentSelectFormItems
+              projectId={deploymentProject?.id}
+            />
           </Suspense>
           <EnvVarFormList
             name="environ"

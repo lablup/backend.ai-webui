@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ResourceAllocationFormItemsQuery } from '../../__generated__/ResourceAllocationFormItemsQuery.graphql';
 import { Form, type NamePath, type Store } from '../../form-engine';
 import { compareNumberWithUnits, convertToBinaryUnit } from '../../helper';
 import {
@@ -35,6 +34,7 @@ import ResourcePresetSelect, {
   presetUnavailableReasonText,
   getUnavailableSlotNames,
 } from '../ResourcePresetSelect';
+import ProjectResourceGroupNameSelect from './ProjectResourceGroupNameSelect';
 import SharedMemoryFormItems from './SharedMemoryFormItems';
 import {
   AllocationMode,
@@ -72,11 +72,9 @@ import React, {
   useDeferredValue,
   useEffect,
   useEffectEvent,
-  useState,
   useTransition,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export {
   AUTOMATIC_DEFAULT_SHMEM,
@@ -130,7 +128,7 @@ interface ResourceAllocationFormItemsProps {
   /**
    * Opt-in: when the form field has no value, auto-select the project's
    * "default" resource group (or the first available one). Forwarded to
-   * `ResourceGroupNameSelect`'s `autoSelectDefault` prop. Off by
+   * `ProjectResourceGroupNameSelect`'s `autoSelectDefault` prop. Off by
    * default to preserve existing behavior for shared callers like
    * `SessionLauncherPage` / `ServiceLauncherPageContent` that pre-fill
    * the form themselves.
@@ -138,7 +136,7 @@ interface ResourceAllocationFormItemsProps {
   autoSelectFirstResourceGroup?: boolean;
   /**
    * Hide the resource group selector while still mounting the underlying
-   * `ResourceGroupNameSelect` (so `autoSelectFirstResourceGroup` and
+   * `ProjectResourceGroupNameSelect` (so `autoSelectFirstResourceGroup` and
    * any external `form.setFieldValue('resourceGroup', ...)` still flow
    * through). Used by the deployment-revision flow where the resource
    * group is sourced from the parent deployment rather than chosen here.
@@ -218,67 +216,6 @@ const ClusterModeSegmented: React.FC<{
   );
 };
 
-/**
- * The resource group picker. The form keeps the group by name; the options are
- * the names of the project's groups.
- */
-const ResourceGroupNameSelect: React.FC<{
-  resourceGroupNames: string[];
-  autoSelectDefault: boolean;
-  /** Injected by `Form.Item`. */
-  value?: string;
-  /** Injected by `Form.Item`. */
-  onChange?: (value: string | undefined) => void;
-}> = ({ resourceGroupNames, autoSelectDefault, value, onChange }) => {
-  'use memo';
-  const [isPending, startTransition] = useTransition();
-  const [optimisticValue, setOptimisticValue] = useState(value);
-  const commit = (next: string | undefined) => {
-    startTransition(() => {
-      onChange?.(next);
-    });
-  };
-  const changeInTransition = (next: string | undefined) => {
-    setOptimisticValue(next);
-    commit(next);
-  };
-
-  // A name the project's groups lack is cleared. An empty list means the
-  // groups are not known yet, so a pre-filled value stays.
-  const invalidValue =
-    !!value &&
-    resourceGroupNames.length > 0 &&
-    !_.includes(resourceGroupNames, value);
-  const defaultName = _.includes(resourceGroupNames, 'default')
-    ? 'default'
-    : resourceGroupNames[0];
-
-  const syncValue = useEffectEvent(() => {
-    if (invalidValue) {
-      commit(undefined);
-    } else if (autoSelectDefault && !value && defaultName) {
-      commit(defaultName);
-    }
-  });
-  useEffect(() => {
-    syncValue();
-  }, [invalidValue, autoSelectDefault, defaultName, value]);
-
-  return (
-    <BAISelect
-      showSearch
-      loading={isPending}
-      disabled={isPending}
-      options={_.map(resourceGroupNames, (name) => ({
-        value: name,
-        label: name,
-      }))}
-      value={isPending ? optimisticValue : value}
-      onChange={changeInTransition}
-    />
-  );
-};
-
 const ResourceAllocationFormItems: React.FC<
   ResourceAllocationFormItemsProps
 > = ({
@@ -309,32 +246,6 @@ const ResourceAllocationFormItems: React.FC<
       form,
       preserve: true,
     }) || form.getFieldValue('resourceGroup');
-
-  const { scopedResourceGroups } =
-    useLazyLoadQuery<ResourceAllocationFormItemsQuery>(
-      graphql`
-        query ResourceAllocationFormItemsQuery($projectId: UUID!) {
-          scopedResourceGroups(
-            scope: { projectIds: [$projectId] }
-            filter: { isActive: true }
-            orderBy: [{ name: ASC }]
-            limit: 100
-          ) {
-            items {
-              entityId
-              name
-            }
-          }
-        }
-      `,
-      {
-        projectId: project.id,
-      },
-      {
-        fetchPolicy: 'store-and-network',
-      },
-    );
-  const resourceGroupNames = _.map(scopedResourceGroups.items, 'name');
 
   const currentImage = Form.useWatch(['environments', 'image'], {
     form,
@@ -497,8 +408,8 @@ const ResourceAllocationFormItems: React.FC<
           },
         ]}
       >
-        <ResourceGroupNameSelect
-          resourceGroupNames={resourceGroupNames}
+        <ProjectResourceGroupNameSelect
+          projectId={project.id}
           autoSelectDefault={autoSelectFirstResourceGroup}
         />
       </Form.Item>
@@ -547,21 +458,16 @@ const ResourceAllocationFormItems: React.FC<
                   }
                   return;
                 }
-                // An id the deferred group's preset availability lacks
-                // gets only the scope check, not `not-allocatable`.
-                const checked = preset;
                 const reason = getPresetUnavailableReason(
                   {
                     ...preset,
                     scaling_group_name: preset.resource_group_name,
-                    resource_slots: checked?.resource_slots,
+                    resource_slots: preset.resource_slots,
                   },
                   {
                     resourceGroup: getFieldValue('resourceGroup'),
-                    slotsInRG: checked ? slotNamesInRG : undefined,
-                    allocatablePresetIds: checked
-                      ? allocatablePresetIds
-                      : undefined,
+                    slotsInRG: slotNamesInRG,
+                    allocatablePresetIds,
                   },
                 );
                 const message = presetUnavailableReasonText(

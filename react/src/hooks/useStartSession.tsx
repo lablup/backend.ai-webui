@@ -615,7 +615,7 @@ const resolveResourceGroupId = async (
   env: Environment,
   name: string,
   projectId: string,
-): Promise<string | undefined> => {
+): Promise<string> => {
   const result = await fetchQuery<useStartSessionResourceGroupQuery>(
     env,
     graphql`
@@ -637,7 +637,12 @@ const resolveResourceGroupId = async (
     { projectIds: [projectId], name },
     { fetchPolicy: 'store-or-network' },
   ).toPromise();
-  return result?.scopedResourceGroups.items[0]?.entityId;
+  const id = result?.scopedResourceGroups.items[0]?.entityId;
+  // Never let the server pick a resource group in place of the named one.
+  if (!id) {
+    throw new Error(`The resource group "${name}" was not found.`);
+  }
+  return id;
 };
 
 /** The agent select holds agent names; the input takes their `entityId`s. */
@@ -672,5 +677,9 @@ const resolveAgentIds = async (
     },
     { fetchPolicy: 'network-only' },
   ).toPromise();
-  return _.map(result?.scopedAgents.items, 'entityId');
+  const found = _.map(result?.scopedAgents.items, 'entityId');
+  if (found.length !== _.uniq(names).length) {
+    throw new Error('Some of the selected agents were not found.');
+  }
+  return found;
 };

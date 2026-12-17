@@ -152,19 +152,23 @@ const renderFormItems = ({
 };
 
 describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
-  it('scopes the accessible resource-group query to exactly the passed project', async () => {
-    // Leave the operation pending so its request is inspectable.
-    const { environment } = renderFormItems({ autoResolve: false });
+  it('lists the resource groups of exactly the passed project', async () => {
+    const { resolvedOperations } = renderFormItems();
 
     await waitFor(() => {
-      expect(environment.mock.getAllOperations()).not.toHaveLength(0);
+      expect(_.map(resolvedOperations, 'name')).toContain(
+        'BAIScopedResourceGroupSelectValueQuery',
+      );
     });
-    const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.node.params.name).toBe(
-      'ResourceAllocationFormItemsQuery',
+    const selectQueries = _.filter(resolvedOperations, (operation) =>
+      _.startsWith(operation.name, 'BAIScopedResourceGroupSelect'),
     );
-    // The query carries exactly the passed project's id — never the ambient one.
-    expect(operation.request.variables.projectId).toBe('passed-project-id');
+    expect(selectQueries.length).toBeGreaterThan(0);
+    _.forEach(selectQueries, (operation) => {
+      expect(operation.variables.scope).toEqual({
+        projectIds: ['passed-project-id'],
+      });
+    });
   });
 
   it('scopes the preset availability and the limits to the passed project', async () => {

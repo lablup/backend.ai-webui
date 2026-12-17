@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<01c8f0d3c1a8736f8000be3024b8f0d8>>
+ * @generated SignedSource<<3b3a489d5a061bf70248ca8b5836eb3c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,77 +9,68 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ResourceAllocationFormItemsQuery$variables = {
-  projectId: string;
+export type ProjectResourceGroupNameSelectNameQuery$variables = {
+  id: string;
+  projectIds: ReadonlyArray<string>;
 };
-export type ResourceAllocationFormItemsQuery$data = {
+export type ProjectResourceGroupNameSelectNameQuery$data = {
   readonly scopedResourceGroups: {
     readonly items: ReadonlyArray<{
-      readonly entityId: string;
       readonly name: string;
     }>;
   };
 };
-export type ResourceAllocationFormItemsQuery = {
-  response: ResourceAllocationFormItemsQuery$data;
-  variables: ResourceAllocationFormItemsQuery$variables;
+export type ProjectResourceGroupNameSelectNameQuery = {
+  response: ProjectResourceGroupNameSelectNameQuery$data;
+  variables: ProjectResourceGroupNameSelectNameQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "id"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "projectIds"
+},
+v2 = [
   {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "projectId"
-  }
-],
-v1 = [
-  {
-    "kind": "Literal",
-    "name": "filter",
-    "value": {
-      "isActive": true
-    }
+    "fields": [
+      {
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "equals",
+            "variableName": "id"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "entityId"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
   },
   {
     "kind": "Literal",
     "name": "limit",
-    "value": 100
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "name": "ASC"
-      }
-    ]
+    "value": 1
   },
   {
     "fields": [
       {
-        "items": [
-          {
-            "kind": "Variable",
-            "name": "projectIds.0",
-            "variableName": "projectId"
-          }
-        ],
-        "kind": "ListValue",
-        "name": "projectIds"
+        "kind": "Variable",
+        "name": "projectIds",
+        "variableName": "projectIds"
       }
     ],
     "kind": "ObjectValue",
     "name": "scope"
   }
 ],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
 v3 = {
   "alias": null,
   "args": null,
@@ -89,14 +80,17 @@ v3 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "ResourceAllocationFormItemsQuery",
+    "name": "ProjectResourceGroupNameSelectNameQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": (v2/*: any*/),
         "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
         "name": "scopedResourceGroups",
@@ -110,7 +104,6 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v2/*: any*/),
               (v3/*: any*/)
             ],
             "storageKey": null
@@ -124,13 +117,16 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/)
+    ],
     "kind": "Operation",
-    "name": "ResourceAllocationFormItemsQuery",
+    "name": "ProjectResourceGroupNameSelectNameQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": (v2/*: any*/),
         "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
         "name": "scopedResourceGroups",
@@ -144,7 +140,6 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v2/*: any*/),
               (v3/*: any*/),
               {
                 "alias": null,
@@ -162,16 +157,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6fb88fd2240722ce49c5d91c3b9e2308",
+    "cacheID": "f1f6574f2562a642137034ddfe6af719",
     "id": null,
     "metadata": {},
-    "name": "ResourceAllocationFormItemsQuery",
+    "name": "ProjectResourceGroupNameSelectNameQuery",
     "operationKind": "query",
-    "text": "query ResourceAllocationFormItemsQuery(\n  $projectId: UUID!\n) {\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, orderBy: [{name: ASC}], limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query ProjectResourceGroupNameSelectNameQuery(\n  $projectIds: [UUID!]!\n  $id: UUID!\n) {\n  scopedResourceGroups(scope: {projectIds: $projectIds}, filter: {entityId: {equals: $id}}, limit: 1) {\n    items {\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dcc8bf839d0dc254ad3f125002cb85d6";
+(node as any).hash = "b7468949ec41d5fd09b4b8bb517fcd99";
 
 export default node;

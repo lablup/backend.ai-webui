@@ -317,16 +317,15 @@ export const useResourceLimitAndRemaining = ({
     [key: string]: number;
   };
 
-  // The ceiling of a slot: the policy limits of the user, the project and the
-  // domain, and, with the resource group, the largest free share of one agent.
+  // The ceiling of a slot of one session, as the server's preset check reads it:
+  // what the scopes still assign, and, with the resource group, the most one
+  // agent offers.
   const limitOf = (
     slot: string,
     includeResourceGroupLimits: boolean,
   ): number | undefined =>
     minOfSlot(slot, [
-      limitInfo?.user.limits,
-      limitInfo?.project?.limits,
-      limitInfo?.domain.limits,
+      limitInfo?.assignable,
       includeResourceGroupLimits
         ? limitInfo?.resourceGroup?.maxPerNode
         : undefined,
@@ -424,44 +423,35 @@ export const useResourceLimitAndRemaining = ({
 
   // What is left to assign: the least of every scope's assignable amount and,
   // with the resource group, the free amount of the group.
-  const remainingOf = (
-    slot: string,
-    includeScalingGroupRemaining: boolean,
-  ): number | undefined =>
+  const remainingOf = (slot: string): number | undefined =>
     minOfSlot(slot, [
       limitInfo?.user.assignable,
       limitInfo?.project?.assignable,
       limitInfo?.domain.assignable,
       limitInfo?.assignable,
-      includeScalingGroupRemaining ? limitInfo?.resourceGroup?.free : undefined,
+      limitInfo?.resourceGroup?.free,
     ]);
 
-  // Helper function to create remaining slots with optional scaling group remaining
-  const createRemainingSlots = (
-    includeScalingGroupRemaining: boolean,
-  ): RemainingSlots => ({
+  const createRemainingSlots = (): RemainingSlots => ({
     accelerators: _.reduce(
       acceleratorSlots,
       (result, _value, key) => {
-        result[key] = remainingOf(key, includeScalingGroupRemaining);
+        result[key] = remainingOf(key);
         return result;
       },
       {} as RemainingSlots['accelerators'],
     ),
-    cpu: remainingOf('cpu', includeScalingGroupRemaining),
-    mem: remainingOf('mem', includeScalingGroupRemaining),
+    cpu: remainingOf('cpu'),
+    mem: remainingOf('mem'),
   });
 
-  const remaining = createRemainingSlots(true);
-
-  const remainingWithoutResourceGroup = createRemainingSlots(false);
+  const remaining = createRemainingSlots();
 
   return [
     {
       resourceLimits,
       resourceLimitsWithoutResourceGroup,
       remaining,
-      remainingWithoutResourceGroup,
       currentImageMinM,
       limitInfo,
     },

@@ -60,7 +60,6 @@ import { Step, Stepper } from '@lablup/ui-common/Stepper';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import type { SessionResources as ClientSessionResources } from 'backend.ai-client';
 import {
   BAIPopconfirm,
   BAICard,
@@ -119,45 +118,8 @@ type SessionLauncherFormData = Omit<
   'mounts'
 >;
 
-export interface SessionResources {
-  group_name?: string;
-  domain?: string;
-  /** Sent instead of `group_name` / `domain`. */
-  project_id?: string;
-  type?: 'interactive' | 'batch' | 'inference' | 'system';
-  cluster_mode: 'single-node' | 'multi-node';
-  cluster_size: number;
-  maxWaitSeconds?: number;
-  starts_at?: string;
-  startupCommand?: string;
-  bootstrap_script?: string;
-  enqueueOnly?: boolean;
-  reuseIfExists?: boolean;
-  dependencies?: string[];
-  config?: {
-    resources?: {
-      cpu: number;
-      mem: string;
-      [key: string]: number | string;
-    };
-    resource_opts?: {
-      shmem?: string;
-      allow_fractional_resource_fragmentation?: boolean;
-    };
-    environ?: {
-      [key: string]: string;
-    };
-    scaling_group?: string;
-    preopen_ports?: number[];
-    agent_list?: string[];
-  } & Pick<
-    NonNullable<ClientSessionResources['config']>,
-    'mount_ids' | 'mount_id_map' | 'mount_options'
-  >;
-}
-
 interface SessionLauncherValue {
-  sessionType: 'interactive' | 'batch' | 'inference' | 'system';
+  sessionType: 'interactive' | 'batch';
   batch: {
     enabled: boolean;
     scheduleDate?: string;
@@ -1034,28 +996,6 @@ const SessionLauncherPageContent: React.FC<{
                   </StepCard>
                 )}
 
-                {sessionType === 'inference' && (
-                  <StepCard title={t('session.launcher.InferenceModeConfig')}>
-                    <Form.Item
-                      name={['inference', 'vFolderName']}
-                      label={t('session.launcher.ModelStorageToMount')}
-                      rules={[
-                        {
-                          required: true,
-                        },
-                      ]}
-                    >
-                      {/* Optionless placeholder left behind when the model
-                          folder select was removed from this step. */}
-                      <BAISelect
-                        showSearch={false}
-                        aria-label={t('session.launcher.ModelStorageToMount')}
-                        options={[]}
-                      />
-                    </Form.Item>
-                  </StepCard>
-                )}
-
                 {/* Step Start*/}
                 <StepCard
                   title={t('session.launcher.Environments')}
@@ -1067,7 +1007,9 @@ const SessionLauncherPageContent: React.FC<{
                       return null;
                     }}
                   >
-                    <ImageEnvironmentSelectFormItems />
+                    <ImageEnvironmentSelectFormItems
+                      projectId={currentProjectContext.id}
+                    />
                   </ErrorBoundary>
                   <Form.Item label={t('session.launcher.EnvironmentVariable')}>
                     <EnvVarFormList

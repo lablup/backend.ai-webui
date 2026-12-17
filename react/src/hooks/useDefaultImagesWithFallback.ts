@@ -3,47 +3,39 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  useDefaultImagesWithFallbackQuery,
-  useDefaultImagesWithFallbackQuery$data,
-} from '../__generated__/useDefaultImagesWithFallbackQuery.graphql';
-import {
   getImageFullName,
   parseImageString,
   resolveImageFullName,
 } from '../helper';
+import { launcherImagesQueryOptions } from '../helper/launcherImages';
+import type { Image } from '../helper/launcherImages';
+import { useCurrentDomain } from './index';
+import { useCurrentProjectValue } from './useCurrentProject';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
+import { useQueryClient } from '@tanstack/react-query';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
 import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent } from 'react';
-import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
+import { useRelayEnvironment } from 'react-relay';
 
-// TODO(needs-backend): #10300 `ImageV2Filter` has no installed-on-an-agent filter and ImageV2 has
-// no registry or tag field, so this stays on `images`.
-const IMAGES_QUERY = graphql`
-  query useDefaultImagesWithFallbackQuery($installed: Boolean) {
-    images(is_installed: $installed) {
-      id
-      tag
-      registry
-      architecture
-      namespace
-      labels {
-        key
-        value
-      }
-      tags {
-        key
-        value
-      }
-      resource_limits {
-        key
-        min
-        max
-      }
-    }
-  }
-`;
+/**
+ * The launcher's image list: the public images and those of the registry
+ * namespaces of the domain and the current project.
+ */
+// TODO(needs-backend): the image filters have no "installed on an agent"
+// condition, so every image is a candidate.
+const useFetchLauncherImages = () => {
+  'use memo';
+  const relayEnv = useRelayEnvironment();
+  const queryClient = useQueryClient();
+  const { id: domainId } = useCurrentDomain();
+  const { id: projectId } = useCurrentProjectValue();
+  return () =>
+    queryClient.fetchQuery(
+      launcherImagesQueryOptions(relayEnv, domainId, projectId ?? undefined),
+    );
+};
 
 // The image found in the image list while the setting is empty; a set value always wins.
 const defaultFileBrowserImageFallbackAtom = atom<string | null | undefined>(
@@ -52,8 +44,7 @@ const defaultFileBrowserImageFallbackAtom = atom<string | null | undefined>(
 const systemSSHImageFallbackAtom = atom<string | null | undefined>(undefined);
 const configuredImage = (image: string | undefined) =>
   _.isEmpty(image) ? undefined : image;
-const systemSSHImageInfoAtom =
-  atom<NonNullable<useDefaultImagesWithFallbackQuery$data['images']>[number]>();
+const systemSSHImageInfoAtom = atom<Image>();
 
 export const useDefaultFileBrowserImageWithFallback = () => {
   'use memo';
@@ -61,29 +52,19 @@ export const useDefaultFileBrowserImageWithFallback = () => {
     useEffectiveLoginConfig().defaultFileBrowserImage,
   );
   const [fallback, setFallback] = useAtom(defaultFileBrowserImageFallbackAtom);
-  const relayEnv = useRelayEnvironment();
+  const fetchImages = useFetchLauncherImages();
 
   const getImage = useEffectEvent(() => {
     if (configured === undefined && fallback === undefined) {
       // TODO: Currently, file browser filtering by server-side is not supported.
       // Once supported, modify the query to fetch only relevant images.
-      fetchQuery<useDefaultImagesWithFallbackQuery>(
-        relayEnv,
-        IMAGES_QUERY,
-        {
-          installed: true,
-        },
-        {
-          fetchPolicy: 'store-or-network',
-        },
-      )
-        .toPromise()
-        .then((response) =>
-          response?.images?.filter((image) =>
-            image?.labels?.find(
+      fetchImages()
+        .then((images) =>
+          images.filter((image) =>
+            image.labels.find(
               (label) =>
-                label?.key === 'ai.backend.service-ports' &&
-                label?.value?.toLowerCase().includes('filebrowser'),
+                label.key === 'ai.backend.service-ports' &&
+                label.value?.toLowerCase().includes('filebrowser'),
             ),
           ),
         )
@@ -112,29 +93,19 @@ export const useDefaultSystemSSHImageWithFallback = () => {
   const [systemSSHImageInfo, setSystemSSHImageInfo] = useAtom(
     systemSSHImageInfoAtom,
   );
-  const relayEnv = useRelayEnvironment();
+  const fetchImages = useFetchLauncherImages();
 
   const getImage = useEffectEvent(() => {
     if (configured === undefined && fallback === undefined) {
       // TODO: Currently, SSH/SFTP filtering by server-side is not supported.
       // Once supported, modify the query to fetch only relevant images.
-      fetchQuery<useDefaultImagesWithFallbackQuery>(
-        relayEnv,
-        IMAGES_QUERY,
-        {
-          installed: true,
-        },
-        {
-          fetchPolicy: 'store-or-network',
-        },
-      )
-        .toPromise()
-        .then((response) =>
-          response?.images?.filter((image) =>
-            image?.labels?.find(
+      fetchImages()
+        .then((images) =>
+          images.filter((image) =>
+            image.labels.find(
               (label) =>
-                label?.key === 'ai.backend.role' &&
-                label?.value?.toLowerCase().includes('system'),
+                label.key === 'ai.backend.role' &&
+                label.value?.toLowerCase().includes('system'),
             ),
           ),
         )
@@ -178,16 +149,8 @@ export const useDefaultSystemSSHImageWithFallback = () => {
  */
 export const useResolveImageReference = () => {
   'use memo';
-  const relayEnv = useRelayEnvironment();
-  const loginConfig = useEffectiveLoginConfig();
+  const fetchImages = useFetchLauncherImages();
   const { logger } = useBAILogger();
-  // Mirror the candidate set `ImageEnvironmentSelectFormItems` queries, so both
-  // launch paths resolve the same reference to the same image. Narrowing to
-  // installed images here would make a tag-less default pick an older image
-  // than the launcher form does when `showNonInstalledImages` is enabled.
-  const imageQueryVariables = loginConfig.showNonInstalledImages
-    ? {}
-    : { installed: true };
 
   const resolveImageReference = async (
     imageString: string | undefined,
@@ -199,16 +162,10 @@ export const useResolveImageReference = () => {
     if (hasTag && hasArch) return imageString;
 
     try {
-      const response = await fetchQuery<useDefaultImagesWithFallbackQuery>(
-        relayEnv,
-        IMAGES_QUERY,
-        imageQueryVariables,
-        {
-          fetchPolicy: 'store-or-network',
-        },
-      ).toPromise();
-
-      return resolveImageFullName(imageString, response?.images) ?? imageString;
+      // The same candidate set as `ImageEnvironmentSelectFormItems`, so both
+      // launch paths resolve a reference to the same image.
+      const images = await fetchImages();
+      return resolveImageFullName(imageString, images) ?? imageString;
     } catch (error) {
       // Keep the original value so the launch surfaces the server-side error
       // instead of silently doing nothing.
