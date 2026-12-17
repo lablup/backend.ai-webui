@@ -20,6 +20,7 @@ const STATUS_GROUP_LIMIT = 10;
 
 const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   'use memo';
+  const { t } = useTranslation();
   const {
     baiPaginationOption,
     tablePaginationOption,
@@ -49,6 +50,13 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
           totalCount
           items {
             ...BAIAgentTableFragment
+            entityId
+            runningKernels: kernels(
+              filter: { state: { equals: RUNNING } }
+              limit: 1
+            ) {
+              totalCount
+            }
           }
         }
       }
@@ -57,6 +65,12 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   const agents = readPrimary(data.agents);
+  const runningKernelsOf = new Map(
+    (agents?.items ?? []).map((agent) => [
+      agent.entityId,
+      agent.runningKernels.totalCount,
+    ]),
+  );
   const statuses = readPrimary(data.statuses);
   const counts = Object.fromEntries(
     AGENT_STATUSES.map((status) => [
@@ -84,13 +98,20 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
         loading={deferredVariables !== variables}
         scroll={{ x: 'max-content' }}
         // The card lists who and where the agents are, and their state.
-        customizeColumns={(baseColumns) =>
-          baseColumns.filter((column) =>
+        customizeColumns={(baseColumns) => [
+          ...baseColumns.filter((column) =>
             ['name', 'resourceGroup', 'status', 'schedulable'].includes(
               String(column.key),
             ),
-          )
-        }
+          ),
+          {
+            key: 'containers',
+            title: t('dashboard.card.Containers'),
+            align: 'right',
+            render: (_value, agent) =>
+              runningKernelsOf.get(agent.entityId) ?? '-',
+          },
+        ]}
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,

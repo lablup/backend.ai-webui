@@ -291,6 +291,7 @@ const useDailySessionCounts = (
     graphql`
       query AllocationHistoryStatisticsSessionsQuery(
         $scope: SessionScope!
+        $hasScope: Boolean!
         $d0: ScopedSessionFilter
         $d1: ScopedSessionFilter
         $d2: ScopedSessionFilter
@@ -299,31 +300,39 @@ const useDailySessionCounts = (
         $d5: ScopedSessionFilter
         $d6: ScopedSessionFilter
       ) {
-        c0: scopedSessions(scope: $scope, filter: $d0, limit: 1) {
+        c0: scopedSessions(scope: $scope, filter: $d0, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
-        c1: scopedSessions(scope: $scope, filter: $d1, limit: 1) {
+        c1: scopedSessions(scope: $scope, filter: $d1, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
-        c2: scopedSessions(scope: $scope, filter: $d2, limit: 1) {
+        c2: scopedSessions(scope: $scope, filter: $d2, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
-        c3: scopedSessions(scope: $scope, filter: $d3, limit: 1) {
+        c3: scopedSessions(scope: $scope, filter: $d3, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
-        c4: scopedSessions(scope: $scope, filter: $d4, limit: 1) {
+        c4: scopedSessions(scope: $scope, filter: $d4, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
-        c5: scopedSessions(scope: $scope, filter: $d5, limit: 1) {
+        c5: scopedSessions(scope: $scope, filter: $d5, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
-        c6: scopedSessions(scope: $scope, filter: $d6, limit: 1) {
+        c6: scopedSessions(scope: $scope, filter: $d6, limit: 1)
+          @include(if: $hasScope) {
           totalCount
         }
       }
     `,
     {
       scope: { userIds: [userId] },
+      hasScope: resourceGroupIds.length > 0,
       d0: windows[0],
       d1: windows[1],
       d2: windows[2],
@@ -335,7 +344,7 @@ const useDailySessionCounts = (
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   return [data.c0, data.c1, data.c2, data.c3, data.c4, data.c5, data.c6].map(
-    (page) => page.totalCount,
+    (page) => page?.totalCount ?? 0,
   );
 };
 

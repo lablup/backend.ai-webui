@@ -25,7 +25,6 @@ import {
   availableLiveStatMetrics,
   availableResourceOptions,
   isNotYetAllocatedSession,
-  liveStatOfAllocations,
   MAX_UNITS_PER_SESSION,
   memKeyForSlot,
   parseResourceValue,
@@ -266,7 +265,7 @@ const SessionResourceGrid = ({
             ...SessionResourceGridFragment
           }
         }
-        agent(id: $agentId) @include(if: $hasAgent) {
+        agent(id: $agentId) @include(if: $hasAgent) @catch(to: RESULT) {
           sessions(
             filter: $agentFilter
             orderBy: $orderBy
@@ -300,7 +299,12 @@ const SessionResourceGrid = ({
   // Degrade a rejected query (e.g. a filter/order the server rejects) to a
   // banner instead of escalating to the app-shell boundary.
   const listResult = queryData.scopedSessions;
-  const page = listResult?.ok ? listResult.value : queryData.agent?.sessions;
+  const agentResult = queryData.agent;
+  const page = listResult?.ok
+    ? listResult.value
+    : agentResult?.ok
+      ? agentResult.value?.sessions
+      : undefined;
   const totalCount = page?.totalCount ?? 0;
   const sessionRefs: SessionResourceGridFragment$key = page?.items ?? [];
   const sessionNodes = useFragment(
@@ -338,20 +342,14 @@ const SessionResourceGrid = ({
             clusterRole
             clusterHostname
             state
-            resourceAllocations(limit: 64) {
-              items {
-                slotName
-                reserved
-                used
-              }
-            }
           }
         }
       }
     `,
     sessionRefs,
   );
-  const failed = !!listResult && !listResult.ok;
+  const failed =
+    (!!listResult && !listResult.ok) || (!!agentResult && !agentResult.ok);
   const sessions: GridSession[] = sessionNodes.map((item) => {
     const { slots } = slotMapOfAllocation(item.resourceAllocation);
     const kernels: GridKernel[] = item.kernels.items.map((kernel) => ({
@@ -359,7 +357,8 @@ const SessionResourceGrid = ({
       role: kernel.clusterRole,
       hostname: kernel.clusterHostname,
       status: kernel.state,
-      liveStat: liveStatOfAllocations(kernel.resourceAllocations.items),
+      // TODO: fill from the container utilization preset (pct) once the list hook lands.
+      liveStat: {},
     }));
     return {
       id: item.entityId,

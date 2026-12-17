@@ -71,40 +71,6 @@ export const isNotYetAllocatedSession = (status: string): boolean =>
 
 export type SlotMap = Record<string, string>;
 
-/** A slot quantity of a v2 resource allocation: `used` is null until measured. */
-export interface SlotUsage {
-  slotName: string;
-  reserved: string;
-  used?: string | null;
-}
-
-/**
- * The live stat of a kernel from its resource allocations: each slot's `used` against its
- * `reserved` amount, under the key the grid reads (`cpu_util`, `mem`, `<family>_util`).
- * A slot not measured yet has no entry.
- */
-export const liveStatOfAllocations = (
-  allocations: ReadonlyArray<SlotUsage>,
-): SessionLiveStats =>
-  Object.fromEntries(
-    allocations.flatMap(({ slotName, reserved, used }) => {
-      const capacity = parseFloat(reserved);
-      const current = used == null ? NaN : parseFloat(used);
-      if (!Number.isFinite(current) || !(capacity > 0)) return [];
-      return [
-        [
-          utilKeyForSlot(slotName),
-          {
-            current: used ?? '',
-            capacity: reserved,
-            pct: String((current / capacity) * 100),
-            unit_hint: '',
-          },
-        ],
-      ];
-    }),
-  );
-
 /** The slot map of a v2 session: what is used, else what is requested. */
 export const slotMapOfAllocation = (allocation: {
   readonly used: ReadonlyArray<{ slotName: string; quantity: string }>;
@@ -116,34 +82,6 @@ export const slotMapOfAllocation = (allocation: {
   const slotsAreRequested = _.isEmpty(used);
   return {
     slots: slotsAreRequested ? toMap(allocation.requested) : used,
-    slotsAreRequested,
-  };
-};
-
-const parseJSONObject = (raw?: string | null): Record<string, any> => {
-  try {
-    const parsed = JSON.parse(raw || '{}');
-    return _.isPlainObject(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
-};
-
-/**
- * Flat slot map of a session (`cpu`, `mem` in bytes, dynamic
- * `<family>.<unit>` accelerator keys). Falls back to `requested_slots`
- * while nothing is occupied yet (e.g. PENDING).
- */
-export const parseSlotMap = (
-  occupiedSlots?: string | null,
-  requestedSlots?: string | null,
-): { slots: SlotMap; slotsAreRequested: boolean } => {
-  const occupied = parseJSONObject(occupiedSlots) as SlotMap;
-  const slotsAreRequested = _.isEmpty(occupied);
-  return {
-    slots: slotsAreRequested
-      ? (parseJSONObject(requestedSlots) as SlotMap)
-      : occupied,
     slotsAreRequested,
   };
 };

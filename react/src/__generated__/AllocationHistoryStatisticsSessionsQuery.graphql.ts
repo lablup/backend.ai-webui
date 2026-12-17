@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d2dfbbb512ff69a52c1f7fb1041b04ef>>
+ * @generated SignedSource<<81cb198101c75e9afa9782c13a6d0fbe>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -175,28 +175,29 @@ export type AllocationHistoryStatisticsSessionsQuery$variables = {
   d4?: ScopedSessionFilter | null | undefined;
   d5?: ScopedSessionFilter | null | undefined;
   d6?: ScopedSessionFilter | null | undefined;
+  hasScope: boolean;
   scope: SessionScope;
 };
 export type AllocationHistoryStatisticsSessionsQuery$data = {
-  readonly c0: {
+  readonly c0?: {
     readonly totalCount: number;
   };
-  readonly c1: {
+  readonly c1?: {
     readonly totalCount: number;
   };
-  readonly c2: {
+  readonly c2?: {
     readonly totalCount: number;
   };
-  readonly c3: {
+  readonly c3?: {
     readonly totalCount: number;
   };
-  readonly c4: {
+  readonly c4?: {
     readonly totalCount: number;
   };
-  readonly c5: {
+  readonly c5?: {
     readonly totalCount: number;
   };
-  readonly c6: {
+  readonly c6?: {
     readonly totalCount: number;
   };
 };
@@ -244,19 +245,24 @@ v6 = {
 v7 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "hasScope"
 },
 v8 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scope"
+},
+v9 = {
   "kind": "Literal",
   "name": "limit",
   "value": 1
 },
-v9 = {
+v10 = {
   "kind": "Variable",
   "name": "scope",
   "variableName": "scope"
 },
-v10 = [
+v11 = [
   {
     "alias": null,
     "args": null,
@@ -265,132 +271,139 @@ v10 = [
     "storageKey": null
   }
 ],
-v11 = [
+v12 = [
   {
-    "alias": "c0",
-    "args": [
+    "condition": "hasScope",
+    "kind": "Condition",
+    "passingValue": true,
+    "selections": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d0"
+        "alias": "c0",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d0"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
       },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "c1",
-    "args": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d1"
+        "alias": "c1",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d1"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
       },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "c2",
-    "args": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d2"
+        "alias": "c2",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d2"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
       },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "c3",
-    "args": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d3"
+        "alias": "c3",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d3"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
       },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "c4",
-    "args": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d4"
+        "alias": "c4",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d4"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
       },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "c5",
-    "args": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d5"
+        "alias": "c5",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d5"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
       },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "c6",
-    "args": [
       {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "d6"
-      },
-      (v8/*: any*/),
-      (v9/*: any*/)
-    ],
-    "concreteType": "SessionPage",
-    "kind": "LinkedField",
-    "name": "scopedSessions",
-    "plural": false,
-    "selections": (v10/*: any*/),
-    "storageKey": null
+        "alias": "c6",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "d6"
+          },
+          (v9/*: any*/),
+          (v10/*: any*/)
+        ],
+        "concreteType": "SessionPage",
+        "kind": "LinkedField",
+        "name": "scopedSessions",
+        "plural": false,
+        "selections": (v11/*: any*/),
+        "storageKey": null
+      }
+    ]
   }
 ];
 return {
@@ -403,18 +416,20 @@ return {
       (v4/*: any*/),
       (v5/*: any*/),
       (v6/*: any*/),
-      (v7/*: any*/)
+      (v7/*: any*/),
+      (v8/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "AllocationHistoryStatisticsSessionsQuery",
-    "selections": (v11/*: any*/),
+    "selections": (v12/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v8/*: any*/),
       (v7/*: any*/),
       (v0/*: any*/),
       (v1/*: any*/),
@@ -426,19 +441,19 @@ return {
     ],
     "kind": "Operation",
     "name": "AllocationHistoryStatisticsSessionsQuery",
-    "selections": (v11/*: any*/)
+    "selections": (v12/*: any*/)
   },
   "params": {
-    "cacheID": "d7cd6f8ec0cd2d4c08991fac193cbbad",
+    "cacheID": "db341cfb2c4328cc4e4ff710a282b1b0",
     "id": null,
     "metadata": {},
     "name": "AllocationHistoryStatisticsSessionsQuery",
     "operationKind": "query",
-    "text": "query AllocationHistoryStatisticsSessionsQuery(\n  $scope: SessionScope!\n  $d0: ScopedSessionFilter\n  $d1: ScopedSessionFilter\n  $d2: ScopedSessionFilter\n  $d3: ScopedSessionFilter\n  $d4: ScopedSessionFilter\n  $d5: ScopedSessionFilter\n  $d6: ScopedSessionFilter\n) {\n  c0: scopedSessions(scope: $scope, filter: $d0, limit: 1) {\n    totalCount\n  }\n  c1: scopedSessions(scope: $scope, filter: $d1, limit: 1) {\n    totalCount\n  }\n  c2: scopedSessions(scope: $scope, filter: $d2, limit: 1) {\n    totalCount\n  }\n  c3: scopedSessions(scope: $scope, filter: $d3, limit: 1) {\n    totalCount\n  }\n  c4: scopedSessions(scope: $scope, filter: $d4, limit: 1) {\n    totalCount\n  }\n  c5: scopedSessions(scope: $scope, filter: $d5, limit: 1) {\n    totalCount\n  }\n  c6: scopedSessions(scope: $scope, filter: $d6, limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query AllocationHistoryStatisticsSessionsQuery(\n  $scope: SessionScope!\n  $hasScope: Boolean!\n  $d0: ScopedSessionFilter\n  $d1: ScopedSessionFilter\n  $d2: ScopedSessionFilter\n  $d3: ScopedSessionFilter\n  $d4: ScopedSessionFilter\n  $d5: ScopedSessionFilter\n  $d6: ScopedSessionFilter\n) {\n  c0: scopedSessions(scope: $scope, filter: $d0, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c1: scopedSessions(scope: $scope, filter: $d1, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c2: scopedSessions(scope: $scope, filter: $d2, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c3: scopedSessions(scope: $scope, filter: $d3, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c4: scopedSessions(scope: $scope, filter: $d4, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c5: scopedSessions(scope: $scope, filter: $d5, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c6: scopedSessions(scope: $scope, filter: $d6, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6e368ef8cce0e1a65a366b3f390f3a8d";
+(node as any).hash = "446b5996d0d1c693885a2e3798cf9d80";
 
 export default node;

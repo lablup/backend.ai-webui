@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<41ec95b576107df7a4bec37bd31244c1>>
+ * @generated SignedSource<<a5066b1609ee0cd9dc5b8a58fa98b4f8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,13 +24,6 @@ export type SessionResourceGridFragment$data = ReadonlyArray<{
       readonly clusterHostname: string;
       readonly clusterRole: string;
       readonly fieldId: string;
-      readonly resourceAllocations: {
-        readonly items: ReadonlyArray<{
-          readonly reserved: string;
-          readonly slotName: string;
-          readonly used: string | null | undefined;
-        }>;
-      };
       readonly state: KernelState;
     }>;
   };
@@ -77,28 +70,20 @@ v1 = {
   "name": "state",
   "storageKey": null
 },
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "slotName",
-  "storageKey": null
-},
-v3 = [
-  (v2/*: any*/),
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
     "name": "quantity",
     "storageKey": null
-  }
-],
-v4 = [
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 64
   }
 ];
 return {
@@ -205,7 +190,7 @@ return {
           "kind": "LinkedField",
           "name": "requested",
           "plural": true,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -215,7 +200,7 @@ return {
           "kind": "LinkedField",
           "name": "used",
           "plural": true,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         }
       ],
@@ -223,7 +208,13 @@ return {
     },
     {
       "alias": null,
-      "args": (v4/*: any*/),
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 64
+        }
+      ],
       "concreteType": "KernelPage",
       "kind": "LinkedField",
       "name": "kernels",
@@ -258,44 +249,7 @@ return {
               "name": "clusterHostname",
               "storageKey": null
             },
-            (v1/*: any*/),
-            {
-              "alias": null,
-              "args": (v4/*: any*/),
-              "concreteType": "ResourceAllocationPage",
-              "kind": "LinkedField",
-              "name": "resourceAllocations",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "ResourceAllocation",
-                  "kind": "LinkedField",
-                  "name": "items",
-                  "plural": true,
-                  "selections": [
-                    (v2/*: any*/),
-                    {
-                      "alias": null,
-                      "args": null,
-                      "kind": "ScalarField",
-                      "name": "reserved",
-                      "storageKey": null
-                    },
-                    {
-                      "alias": null,
-                      "args": null,
-                      "kind": "ScalarField",
-                      "name": "used",
-                      "storageKey": null
-                    }
-                  ],
-                  "storageKey": null
-                }
-              ],
-              "storageKey": "resourceAllocations(limit:64)"
-            }
+            (v1/*: any*/)
           ],
           "storageKey": null
         }
@@ -308,6 +262,6 @@ return {
 };
 })();
 
-(node as any).hash = "979d21327c4f57e1fdabfa5b599041f4";
+(node as any).hash = "aa9d3094cad4dcf6e67bb98918dc1037";
 
 export default node;

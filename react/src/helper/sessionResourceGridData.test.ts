@@ -9,14 +9,12 @@ import {
   availableResourceSlots,
   isNotYetAllocatedSession,
   kernelMetricPct,
-  liveStatOfAllocations,
   sessionGridTabFilter,
   slotMapOfAllocation,
   memKeyForSlot,
   parseResourceValue,
   sessionHasResource,
   MAX_UNITS_PER_SESSION,
-  parseSlotMap,
   sessionGridUnits,
   sessionUtilizationPct,
   utilizationFill,
@@ -33,47 +31,6 @@ const fills: UtilizationFills = {
 
 const liveStatWithPct = (key: string, pct: string): SessionLiveStats => ({
   [key]: { current: '0', capacity: '0', pct, unit_hint: '' },
-});
-
-describe('parseSlotMap', () => {
-  it('parses occupied slots including dynamic accelerator keys', () => {
-    const { slots, slotsAreRequested } = parseSlotMap(
-      JSON.stringify({
-        cpu: '4',
-        mem: String(8 * GiB),
-        'cuda.shares': '2.5',
-        'hyperaccel-lpu.device': '1',
-      }),
-      '{}',
-    );
-    expect(slotsAreRequested).toBe(false);
-    expect(slots).toEqual({
-      cpu: '4',
-      mem: String(8 * GiB),
-      'cuda.shares': '2.5',
-      'hyperaccel-lpu.device': '1',
-    });
-  });
-
-  it('falls back to requested_slots while occupied is empty (PENDING)', () => {
-    const { slots, slotsAreRequested } = parseSlotMap(
-      '{}',
-      JSON.stringify({ cpu: '2', mem: String(GiB) }),
-    );
-    expect(slotsAreRequested).toBe(true);
-    expect(slots).toEqual({ cpu: '2', mem: String(GiB) });
-  });
-
-  it('treats null/invalid/non-object payloads as empty', () => {
-    expect(parseSlotMap(null, null)).toEqual({
-      slots: {},
-      slotsAreRequested: true,
-    });
-    expect(parseSlotMap('{broken', '[1]')).toEqual({
-      slots: {},
-      slotsAreRequested: true,
-    });
-  });
 });
 
 describe('utilKeyForSlot', () => {
@@ -276,7 +233,10 @@ describe('sessionGridUnits — resource mode', () => {
   });
 
   it('colors PENDING sessions (requested fallback, no live data) as no-data', () => {
-    const { slots } = parseSlotMap('{}', JSON.stringify({ cpu: '2' }));
+    const { slots } = slotMapOfAllocation({
+      used: [],
+      requested: [{ slotName: 'cpu', quantity: '2' }],
+    });
     const units = sessionGridUnits(
       { status: 'PENDING', slots, liveStat: {}, kernels: [] },
       baseOptions,
@@ -572,17 +532,6 @@ describe('resource-mode util/mem dimensions', () => {
 });
 
 describe('v2 allocations', () => {
-  it('turns used against reserved into the live stat keys of the grid', () => {
-    const stat = liveStatOfAllocations([
-      { slotName: 'cpu', reserved: '4', used: '1' },
-      { slotName: 'mem', reserved: '1000', used: '500' },
-      { slotName: 'cuda.device', reserved: '1', used: null },
-    ]);
-    expect(stat.cpu_util?.pct).toBe('25');
-    expect(stat.mem?.pct).toBe('50');
-    expect(stat.cuda_util).toBeUndefined();
-  });
-
   it('reads the used slots, else the requested ones', () => {
     const requested = [{ slotName: 'cpu', quantity: '2' }];
     expect(slotMapOfAllocation({ used: [], requested }).slots).toEqual({

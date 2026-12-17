@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3ad201a5689e2cde3a9bc59d7d71b637>>
+ * @generated SignedSource<<61be9bde826721d3de69f1f4998169ea>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -218,14 +218,14 @@ export type SessionResourceGridQuery$variables = {
   scope: SessionScope;
 };
 export type SessionResourceGridQuery$data = {
-  readonly agent?: {
+  readonly agent?: Result<{
     readonly sessions: {
       readonly items: ReadonlyArray<{
         readonly " $fragmentSpreads": FragmentRefs<"SessionResourceGridFragment">;
       }>;
       readonly totalCount: number;
     };
-  } | null | undefined;
+  } | null | undefined, unknown>;
   readonly scopedSessions?: Result<{
     readonly items: ReadonlyArray<{
       readonly " $fragmentSpreads": FragmentRefs<"SessionResourceGridFragment">;
@@ -378,15 +378,14 @@ v19 = {
   "name": "id",
   "storageKey": null
 },
-v20 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "slotName",
-  "storageKey": null
-},
-v21 = [
-  (v20/*: any*/),
+v20 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
   {
     "alias": null,
     "args": null,
@@ -395,14 +394,7 @@ v21 = [
     "storageKey": null
   }
 ],
-v22 = [
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 64
-  }
-],
-v23 = [
+v21 = [
   (v13/*: any*/),
   {
     "alias": null,
@@ -510,7 +502,7 @@ v23 = [
             "kind": "LinkedField",
             "name": "requested",
             "plural": true,
-            "selections": (v21/*: any*/),
+            "selections": (v20/*: any*/),
             "storageKey": null
           },
           {
@@ -520,7 +512,7 @@ v23 = [
             "kind": "LinkedField",
             "name": "used",
             "plural": true,
-            "selections": (v21/*: any*/),
+            "selections": (v20/*: any*/),
             "storageKey": null
           }
         ],
@@ -528,7 +520,13 @@ v23 = [
       },
       {
         "alias": null,
-        "args": (v22/*: any*/),
+        "args": [
+          {
+            "kind": "Literal",
+            "name": "limit",
+            "value": 64
+          }
+        ],
         "concreteType": "KernelPage",
         "kind": "LinkedField",
         "name": "kernels",
@@ -564,44 +562,6 @@ v23 = [
                 "storageKey": null
               },
               (v18/*: any*/),
-              {
-                "alias": null,
-                "args": (v22/*: any*/),
-                "concreteType": "ResourceAllocationPage",
-                "kind": "LinkedField",
-                "name": "resourceAllocations",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ResourceAllocation",
-                    "kind": "LinkedField",
-                    "name": "items",
-                    "plural": true,
-                    "selections": [
-                      (v20/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "reserved",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "used",
-                        "storageKey": null
-                      },
-                      (v19/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": "resourceAllocations(limit:64)"
-              },
               (v19/*: any*/)
             ],
             "storageKey": null
@@ -658,25 +618,29 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
-            "args": (v15/*: any*/),
-            "concreteType": "Agent",
-            "kind": "LinkedField",
-            "name": "agent",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": (v16/*: any*/),
-                "concreteType": "SessionPage",
-                "kind": "LinkedField",
-                "name": "sessions",
-                "plural": false,
-                "selections": (v14/*: any*/),
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v15/*: any*/),
+              "concreteType": "Agent",
+              "kind": "LinkedField",
+              "name": "agent",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": (v16/*: any*/),
+                  "concreteType": "SessionPage",
+                  "kind": "LinkedField",
+                  "name": "sessions",
+                  "plural": false,
+                  "selections": (v14/*: any*/),
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            },
+            "to": "RESULT"
           }
         ]
       }
@@ -712,7 +676,7 @@ return {
             "kind": "LinkedField",
             "name": "scopedSessions",
             "plural": false,
-            "selections": (v23/*: any*/),
+            "selections": (v21/*: any*/),
             "storageKey": null
           }
         ]
@@ -737,7 +701,7 @@ return {
                 "kind": "LinkedField",
                 "name": "sessions",
                 "plural": false,
-                "selections": (v23/*: any*/),
+                "selections": (v21/*: any*/),
                 "storageKey": null
               },
               (v19/*: any*/)
@@ -749,16 +713,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "2f9ad9ff964082103746e5c4f176a3e7",
+    "cacheID": "ffd42f858801eae72d4954c5ceb2d736",
     "id": null,
     "metadata": {},
     "name": "SessionResourceGridQuery",
     "operationKind": "query",
-    "text": "query SessionResourceGridQuery(\n  $scope: SessionScope!\n  $hasScope: Boolean!\n  $filter: ScopedSessionFilter\n  $agentId: UUID!\n  $hasAgent: Boolean!\n  $agentFilter: SessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedSessions(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) @include(if: $hasScope) {\n    totalCount\n    items {\n      ...SessionResourceGridFragment\n      id\n    }\n  }\n  agent(id: $agentId) @include(if: $hasAgent) {\n    sessions(filter: $agentFilter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        ...SessionResourceGridFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment SessionResourceGridFragment on Session {\n  entityId\n  name\n  sessionType\n  state\n  createdAt\n  startedAt\n  terminatedAt\n  clusterMode\n  clusterSize\n  resourceGroup {\n    name\n    id\n  }\n  mainKernelGroup {\n    imageName\n    id\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  kernels(limit: 64) {\n    items {\n      fieldId\n      clusterRole\n      clusterHostname\n      state\n      resourceAllocations(limit: 64) {\n        items {\n          slotName\n          reserved\n          used\n          id\n        }\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query SessionResourceGridQuery(\n  $scope: SessionScope!\n  $hasScope: Boolean!\n  $filter: ScopedSessionFilter\n  $agentId: UUID!\n  $hasAgent: Boolean!\n  $agentFilter: SessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedSessions(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) @include(if: $hasScope) {\n    totalCount\n    items {\n      ...SessionResourceGridFragment\n      id\n    }\n  }\n  agent(id: $agentId) @include(if: $hasAgent) {\n    sessions(filter: $agentFilter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        ...SessionResourceGridFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment SessionResourceGridFragment on Session {\n  entityId\n  name\n  sessionType\n  state\n  createdAt\n  startedAt\n  terminatedAt\n  clusterMode\n  clusterSize\n  resourceGroup {\n    name\n    id\n  }\n  mainKernelGroup {\n    imageName\n    id\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  kernels(limit: 64) {\n    items {\n      fieldId\n      clusterRole\n      clusterHostname\n      state\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "39d0c6c000d90f20280702a45b76e771";
+(node as any).hash = "24745b48fba0c189c012490626bf01a9";
 
 export default node;
