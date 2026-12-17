@@ -304,6 +304,7 @@ describe('ImportImageModal', () => {
       expect(mockScanRequest).toHaveBeenCalledWith({
         namespaceId: REGISTRY.entityId,
         reference: 'python:3.9-ubuntu20.04',
+        signal: expect.any(AbortSignal),
       }),
     );
   });

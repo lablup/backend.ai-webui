@@ -50,6 +50,16 @@ import {
 /** A customized image of the user, read from the public images or from the user's projects. */
 type CustomizedImageRow = CustomizedImageListRowFragment$data[number];
 
+/** The flat shape the image name helpers in `helper/index.tsx` read. */
+export interface CommittedImage {
+  id: string;
+  registry: string;
+  namespace: string;
+  tag: string | null;
+  architecture: string;
+  labels: ReadonlyArray<{ key: string; value: string }>;
+}
+
 /** The projects, and so the registry namespaces, the user reads are at most this many. */
 const SCOPE_LIMIT = 100;
 /** The customized images of one list are at most this many; the list is not paged. */

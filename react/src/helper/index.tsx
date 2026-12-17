@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { CommittedImage } from '../components/CustomizedImageList';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { EnvironmentImage } from '../components/ImageList';
 import { useSuspendedBackendaiClient } from '../hooks';
@@ -406,7 +407,7 @@ export const isOutsideRangeWithUnits = (
 };
 
 export const getImageFullName = (
-  image: DeepPartial<Image | EnvironmentImage>,
+  image: DeepPartial<Image | CommittedImage | EnvironmentImage>,
 ) => {
   return image
     ? `${image.registry}/${image.namespace}:${image.tag}@${image.architecture}`
@@ -419,7 +420,7 @@ export const getImageFullName = (
  * `ImageNode.name` is NOT this — it resolves to `row.image`, the namespace.
  */
 export const getImageCanonical = (
-  image: DeepPartial<Image | EnvironmentImage>,
+  image: DeepPartial<Image | CommittedImage | EnvironmentImage>,
 ) => {
   return image
     ? `${image.registry}/${image.namespace}:${image.tag}`
@@ -540,7 +541,9 @@ export const compareImageVersions = (
   return 0;
 };
 
-type PartialImageRef = NonNullable<DeepPartial<Image | EnvironmentImage>>;
+type PartialImageRef = NonNullable<
+  DeepPartial<Image | CommittedImage | EnvironmentImage>
+>;
 
 /**
  * Whether an image is marked private via the `ai.backend.features` label.
@@ -550,7 +553,12 @@ type PartialImageRef = NonNullable<DeepPartial<Image | EnvironmentImage>>;
 export const isPrivateImage = (
   image: PartialImageRef | null | undefined,
 ): boolean => {
-  return _.some(image?.labels, (label) => {
+  const labels = image?.labels as
+    | ReadonlyArray<
+        { key?: string | null; value?: string | null } | null | undefined
+      >
+    | undefined;
+  return _.some(labels, (label) => {
     return (
       label?.key === 'ai.backend.features' &&
       label?.value?.split(' ').includes('private')
