@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Выделение",
     "Architecture": "Архитектура",
-    "DiskPerc": "Диск %",
     "Endpoint": "Конечная точка",
     "FailedToLoadCellData": "Не удалось загрузить данные.",
     "LostAt": "Потерян",
-    "NoAvailableLiveStat": "Живая статистика недоступна",
     "Region": "Регион",
     "ResourceGroup": "Группа ресурсов",
     "Running": "Запущено",
     "Schedulable": "Доступно для планирования",
     "Starts": "Запуски",
     "Status": "Статус",
-    "Utilization": "Использование",
     "Version": "Версия"
   },
   "comp:AllowedVfolderHostsWithPermission": {

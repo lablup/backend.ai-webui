@@ -24,9 +24,9 @@ vi.mock('react-relay', async (importOriginal) => {
     ...actual,
     useRefetchableFragment: () => [
       {
-        agentStats: { totalResource: { free: {}, used: {}, capacity: {} } },
-        aliveAgents: { count: 2 },
-        schedulableAgents: { count: 1 },
+        agentResources: { ok: true, value: { groups: [] } },
+        aliveAgents: { ok: true, value: { count: 2 } },
+        schedulableAgents: { ok: true, value: { count: 1 } },
       },
       vi.fn(),
     ],

@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Allokointi",
     "Architecture": "Arkkitehtuuri",
-    "DiskPerc": "Levy %",
     "Endpoint": "Päätepiste",
     "FailedToLoadCellData": "Tietojen lataaminen epäonnistui.",
     "LostAt": "Menetetty",
-    "NoAvailableLiveStat": "Reaaliaikaisia tilastoja ei ole saatavilla",
     "Region": "Alue",
     "ResourceGroup": "Resurssiryhmä",
     "Running": "Käynnissä",
     "Schedulable": "Ajastettava",
     "Starts": "Käynnistykset",
     "Status": "Tila",
-    "Utilization": "Käyttöaste",
     "Version": "Versio"
   },
   "comp:AllowedVfolderHostsWithPermission": {

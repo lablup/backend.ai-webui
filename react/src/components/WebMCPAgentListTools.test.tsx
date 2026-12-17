@@ -3,10 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebMCPAgentListToolsTestQuery } from '../__generated__/WebMCPAgentListToolsTestQuery.graphql';
-import WebMCPAgentListTools, { parseSlots } from './WebMCPAgentListTools';
+import WebMCPAgentListTools from './WebMCPAgentListTools';
 import { render, waitFor } from '@testing-library/react';
 import { BAIWebMCPProvider, type WebMCPToolDescriptor } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -17,12 +16,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const AGENT_A_ID = '00000000-0000-0000-0000-00000000000a';
+const AGENT_GONE_ID = '00000000-0000-0000-0000-00000000000b';
+
 const registerTool =
   vi.fn<
     (tool: WebMCPToolDescriptor, options: { signal: AbortSignal }) => void
   >();
-
-const globalId = (localId: string) => btoa(`AgentNode:${localId}`);
 
 const TestRenderer: React.FC<{
   openedAgentId?: string;
@@ -31,11 +31,9 @@ const TestRenderer: React.FC<{
   const data = useLazyLoadQuery<WebMCPAgentListToolsTestQuery>(
     graphql`
       query WebMCPAgentListToolsTestQuery @relay_test_operation {
-        agent_nodes(first: 10) {
-          edges {
-            node {
-              ...WebMCPAgentListToolsFragment
-            }
+        adminAgents(limit: 10) {
+          items {
+            ...WebMCPAgentListToolsFragment
           }
         }
       }
@@ -44,7 +42,7 @@ const TestRenderer: React.FC<{
   );
   return (
     <WebMCPAgentListTools
-      agentsFrgmt={_.compact(_.map(data.agent_nodes?.edges, 'node'))}
+      agentsFrgmt={data.adminAgents.items}
       page={1}
       pageSize={10}
       total={1}
@@ -63,24 +61,21 @@ const renderTools = ({
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       Query: () => ({
-        agent_nodes: {
-          edges: [
+        adminAgents: {
+          items: [
             {
-              node: {
-                id: globalId('i-agent-a'),
-                row_id: 'i-agent-a',
-                addr: '10.0.0.1:6001',
-                region: 'local',
-                architecture: 'x86_64',
-                version: '26.9.0',
-                first_contact: '2026-09-25T00:00:00Z',
-                lost_at: null,
-                occupied_slots: '{"cpu":"2"}',
-                available_slots: 'not json',
-                scaling_group: 'default',
-                status: 'ALIVE',
-                schedulable: true,
-              },
+              entityId: AGENT_A_ID,
+              name: 'i-agent-a',
+              addr: '10.0.0.1:6001',
+              region: 'local',
+              architecture: 'x86_64',
+              version: '26.9.0',
+              firstContactAt: '2026-09-25T00:00:00Z',
+              resources: [{ slotName: 'cpu', capacity: '16', used: '2' }],
+              resourceGroupId: '00000000-0000-0000-0000-0000000000aa',
+              resourceGroup: { name: 'default' },
+              status: 'ALIVE',
+              schedulable: true,
             },
           ],
         },
@@ -116,7 +111,7 @@ afterEach(() => {
 });
 
 describe('WebMCPAgentListTools', () => {
-  it('lists agents with parsed slots and only the default columns', async () => {
+  it('lists agents with their resources and only the default columns', async () => {
     renderTools();
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
@@ -126,15 +121,14 @@ describe('WebMCPAgentListTools', () => {
     expect(result.rows[0]).toMatchObject({
       id: 'i-agent-a',
       endpoint: '10.0.0.1:6001',
-      occupiedSlots: { cpu: '2' },
-      availableSlots: null,
+      resources: [{ slotName: 'cpu', capacity: '16', used: '2' }],
       resourceGroup: 'default',
     });
     expect(result.rows[0]).not.toHaveProperty('version');
   });
 
   it('reports the open agent from its rendered row', async () => {
-    renderTools({ openedAgentId: globalId('i-agent-a') });
+    renderTools({ openedAgentId: AGENT_A_ID });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(
@@ -144,13 +138,13 @@ describe('WebMCPAgentListTools', () => {
     });
   });
 
-  it('reports the local id of an open agent that left the page', async () => {
-    renderTools({ openedAgentId: globalId('i-agent-gone') });
+  it('reports the id of an open agent that left the page', async () => {
+    renderTools({ openedAgentId: AGENT_GONE_ID });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(
       toolNamed('bai_get_current_agent').execute({}),
-    ).resolves.toEqual({ current: { id: 'i-agent-gone', path: null } });
+    ).resolves.toEqual({ current: { id: AGENT_GONE_ID, path: null } });
   });
 
   it('answers null when no drawer is open', async () => {
@@ -172,14 +166,5 @@ describe('WebMCPAgentListTools', () => {
     await expect(
       toolNamed('bai_get_agent_filter').execute({}),
     ).resolves.toMatchObject({ pending: true });
-  });
-});
-
-describe('parseSlots', () => {
-  it('parses a JSON object and rejects anything else', () => {
-    expect(parseSlots('{"mem":"1g"}')).toEqual({ mem: '1g' });
-    expect(parseSlots('[1]')).toBeNull();
-    expect(parseSlots('nope')).toBeNull();
-    expect(parseSlots(null)).toBeNull();
   });
 });

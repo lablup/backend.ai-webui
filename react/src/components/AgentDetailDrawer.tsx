@@ -2,83 +2,76 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { AgentDetailDrawerFragment$key } from '../__generated__/AgentDetailDrawerFragment.graphql';
+import { AgentDetailDrawerQuery } from '../__generated__/AgentDetailDrawerQuery.graphql';
 import AgentDetailDrawerContent from './AgentDetailDrawerContent';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
   BAIDrawer,
   type BAIDrawerProps,
   BAISkeleton,
-  toLocalId,
-  useBAILogger,
+  INITIAL_FETCH_KEY,
+  useFetchKey,
 } from 'backend.ai-ui';
-import { Suspense, useEffect, useEffectEvent, useTransition } from 'react';
+import { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useMutation, useRefetchableFragment } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface AgentDetailDrawerProps extends Omit<
   BAIDrawerProps,
   'onClose' | 'title' | 'extra' | 'children'
 > {
   onRequestClose?: () => void;
-  agentNodeFrgmt?: AgentDetailDrawerFragment$key | null;
+  /** `entityId` (UUID) of the agent to show. */
+  agentId?: string | null;
 }
+
+const AgentDetailDrawerBody: React.FC<{
+  agentId: string;
+  fetchKey: string;
+}> = ({ agentId, fetchKey }) => {
+  'use memo';
+  const data = useLazyLoadQuery<AgentDetailDrawerQuery>(
+    graphql`
+      query AgentDetailDrawerQuery($id: UUID!) {
+        agent(id: $id) {
+          ...AgentDetailDrawerContentFragment
+        }
+        statusHistories: scopedTransitionHistories(
+          target: { type: "agent", id: $id }
+          filter: { category: { equals: OBSERVED_STATE } }
+          limit: 1
+        ) {
+          items {
+            createdAt
+          }
+        }
+      }
+    `,
+    { id: agentId },
+    {
+      fetchKey,
+      fetchPolicy:
+        fetchKey === INITIAL_FETCH_KEY ? 'store-and-network' : 'network-only',
+    },
+  );
+
+  return data.agent ? (
+    <AgentDetailDrawerContent
+      agentFrgmt={data.agent}
+      statusChangedAt={data.statusHistories.items[0]?.createdAt}
+    />
+  ) : null;
+};
 
 const AgentDetailDrawer: React.FC<AgentDetailDrawerProps> = ({
   onRequestClose,
-  agentNodeFrgmt,
+  agentId,
   ...drawerProps
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { logger } = useBAILogger();
-  const [isPendingRefetch, startRefetchTransition] = useTransition();
-
-  const [agent, refetch] = useRefetchableFragment(
-    graphql`
-      fragment AgentDetailDrawerFragment on Node
-      @refetchable(queryName: "AgentDetailDrawerRefetchQuery") {
-        ... on AgentNode {
-          id
-          ...AgentDetailDrawerContentFragment @alias(as: "agentNodeFrgmt")
-        }
-      }
-    `,
-    agentNodeFrgmt,
-  );
-
-  const [rescanGPUAllocationMap] = useMutation(graphql`
-    mutation AgentDetailDrawerRescanGPUAllocationMapMutation(
-      $agentId: String!
-    ) {
-      rescan_gpu_alloc_maps(agent_id: $agentId) {
-        task_id
-      }
-    }
-  `);
-
-  const initialFetch = useEffectEvent(() => {
-    if (agent?.id) {
-      startRefetchTransition(() => {
-        rescanGPUAllocationMap({
-          variables: {
-            agentId: toLocalId(agent.id),
-          },
-          onError: (error) => logger.error(error),
-        });
-        agentNodeFrgmt &&
-          refetch(
-            {},
-            {
-              fetchPolicy: 'network-only',
-            },
-          );
-      });
-    }
-  });
-  useEffect(() => {
-    initialFetch();
-  }, []);
+  const [fetchKey, updateFetchKey] = useFetchKey();
+  const deferredFetchKey = useDeferredValue(fetchKey);
 
   return (
     <BAIDrawer
@@ -90,30 +83,18 @@ const AgentDetailDrawer: React.FC<AgentDetailDrawerProps> = ({
       extra={
         <AutoUpdateFetchKeyButton
           settingId="agent-detail"
-          loading={isPendingRefetch}
-          value=""
-          onChange={() => {
-            startRefetchTransition(() => {
-              rescanGPUAllocationMap({
-                variables: {
-                  agentId: toLocalId(agent?.id || ''),
-                },
-                onError: (error) => logger.error(error),
-              });
-              refetch(
-                {},
-                {
-                  fetchPolicy: 'network-only',
-                },
-              );
-            });
-          }}
+          loading={deferredFetchKey !== fetchKey}
+          value={fetchKey}
+          onChange={(next) => updateFetchKey(next)}
         />
       }
     >
       <Suspense fallback={<BAISkeleton />}>
-        {agent?.agentNodeFrgmt && (
-          <AgentDetailDrawerContent agentNodeFrgmt={agent?.agentNodeFrgmt} />
+        {agentId && (
+          <AgentDetailDrawerBody
+            agentId={agentId}
+            fetchKey={deferredFetchKey}
+          />
         )}
       </Suspense>
     </BAIDrawer>

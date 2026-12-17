@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<76ff5419c638e9a556d981093f38a0f5>>
+ * @generated SignedSource<<1dbaf4647a94ead1f42c0cd89bfb2c12>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,11 +9,11 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type AgentStatus = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AgentStatusBadgeFragment$data = {
-  readonly status: string | null | undefined;
-  readonly status_changed: string | null | undefined;
-  readonly version: string | null | undefined;
+  readonly status: AgentStatus;
+  readonly version: string;
   readonly " $fragmentType": "AgentStatusBadgeFragment";
 };
 export type AgentStatusBadgeFragment$key = {
@@ -38,21 +38,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status_changed",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "version",
       "storageKey": null
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
 
-(node as any).hash = "b54e3b2fc5ebb963991910c26f13f154";
+(node as any).hash = "0a2e084c8b7d12dcd6ed42bf52aa631c";
 
 export default node;

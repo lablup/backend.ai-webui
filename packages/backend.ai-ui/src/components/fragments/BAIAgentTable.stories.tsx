@@ -8,7 +8,7 @@ import {
 import BAIButton from '../BAIButton';
 import { BAIConfigProvider } from '../provider/BAIConfigProvider';
 import { BAIMetaDataProvider } from '../provider/BAIMetaDataProvider';
-import BAIAgentTable, { AgentNodeInList } from './BAIAgentTable';
+import BAIAgentTable, { AgentInList } from './BAIAgentTable';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -43,34 +43,27 @@ const meta: Meta<typeof BAIAgentTable> = {
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | \`agentsFragment\` | \`BAIAgentTableFragment$key\` | - | GraphQL fragment reference (required) |
-| \`onClickAgentName\` | \`(agent: AgentNodeInList) => void\` | - | Callback when agent name is clicked |
+| \`onClickAgentName\` | \`(agent: AgentInList) => void\` | - | Callback when agent name is clicked |
 | \`onChangeOrder\` | \`(order: string \\| undefined) => void\` | - | Callback for sorting with typed order values |
+| \`lostAtByAgentId\` | \`Record<string, string \\| null \\| undefined>\` | - | Latest lost time keyed by agent \`entityId\` |
 | \`customizeColumns\` | \`(baseColumns: BAIColumnType[]) => BAIColumnType[]\` | - | Function to customize table columns |
 
 ## Available Sorter Keys
-- \`id\` (the ID column renders \`row_id\` but the server orders by \`id\`)
-- \`first_contact\`
-- \`scaling_group\`
-- \`status\`
-- \`schedulable\`
-- \`region\`
-- \`version\`
-- \`lost_at\`
+- \`name\`
+- \`firstContactAt\`
 
-Use with prefix \`-\` for descending order (e.g., \`'-first_contact'\`).
-The list mirrors \`_queryorder_colmap\` of the graphene \`agent_nodes\` resolver.
+Use with prefix \`-\` for descending order (e.g., \`'-firstContactAt'\`).
+The list is the key set of the v2 \`AgentOrderBy\` input.
 
 ## Pre-configured Columns
-- **ID / Endpoint**: Agent row ID and address
+- **ID / Endpoint**: Agent name and address
 - **Region**: Agent region
-- **Architecture**: CPU architecture (no server order key, so not sortable)
-- **Version**: Agent version — \`defaultHidden\`; the status cell already prints it, so the column exists to make the \`version\` ordering reachable
+- **Architecture**: CPU architecture
+- **Version**: Agent version — \`defaultHidden\`; the status cell already prints it
 - **Starts**: First contact time and running duration
-- **Lost At**: When the agent was lost — \`defaultHidden\`; only meaningful on terminated agents, and makes the \`lost_at\` ordering reachable
-- **Allocation**: Resource allocation (CPU, memory, GPU, etc.) with progress bars
-- **Utilization**: Live resource utilization statistics
-- **Disk %**: Disk usage percentage
-- **Resource Group**: Scaling group name
+- **Lost At**: When the agent was last observed lost — \`defaultHidden\`; the table reads it from the \`lostAtByAgentId\` prop
+- **Allocation**: Used and capacity of each resource slot with progress bars
+- **Resource Group**: Resource group name
 - **Status**: Agent status, CUDA version, plugin info
 - **Schedulable**: Whether agent can schedule new sessions
 
@@ -98,7 +91,7 @@ For other props (loading, pagination, etc.), refer to [BAITable](?path=/docs/tab
       action: 'agent-name-clicked',
       description: 'Callback when agent name is clicked',
       table: {
-        type: { summary: '(agent: AgentNodeInList) => void' },
+        type: { summary: '(agent: AgentInList) => void' },
       },
     },
     onChangeOrder: {
@@ -157,37 +150,31 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
   loading,
   order,
 }) => {
-  const { agent_nodes } = useLazyLoadQuery<BAIAgentTableStoriesQuery>(
+  const { adminAgents } = useLazyLoadQuery<BAIAgentTableStoriesQuery>(
     graphql`
       query BAIAgentTableStoriesQuery {
-        agent_nodes(offset: 0, first: 100) {
-          edges {
-            node {
-              ...BAIAgentTableFragment
-            }
+        adminAgents(offset: 0, limit: 100) {
+          items {
+            id
+            ...BAIAgentTableFragment
           }
-          count
+          totalCount
         }
       }
     `,
     {},
   );
 
-  const agents =
-    agent_nodes?.edges
-      .map((e) => e?.node)
-      .filter((node): node is NonNullable<typeof node> => !!node) ?? [];
-
   return (
     <BAIAgentTable
-      agentsFragment={agents}
+      agentsFragment={adminAgents.items}
       onClickAgentName={onClickAgentName}
       onChangeOrder={onChangeOrder}
       customizeColumns={customizeColumns}
       loading={loading}
       order={order}
       pagination={{
-        total: agent_nodes?.count ?? 0,
+        total: adminAgents.totalCount,
         pageSize: 10,
       }}
     />
@@ -195,77 +182,38 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
 };
 
 const generateMockAgent = (id: number, overrides = {}) => ({
-  id: `agent-${id}`,
-  row_id: `agent-00${id}`,
+  id: btoa(`Agent:00000000-0000-0000-0000-00000000000${id}`),
+  entityId: `00000000-0000-0000-0000-00000000000${id}`,
+  name: `agent-00${id}`,
   addr: `192.168.1.${100 + id}:6001`,
   region: id % 2 === 0 ? 'us-west-2' : 'us-east-1',
   architecture: 'x86_64',
-  first_contact: new Date(Date.now() - id * 24 * 60 * 60 * 1000).toISOString(),
-  occupied_slots: JSON.stringify({
-    cpu: '4',
-    mem: '8589934592',
-    'cuda.device': '1',
-  }),
-  available_slots: JSON.stringify({
-    cpu: '16',
-    mem: '34359738368',
-    'cuda.device': '2',
-    'cuda.shares': '2.0',
-  }),
-  live_stat: JSON.stringify({
-    node: {
-      cpu_util: {
-        current: 25.5 + id * 5,
-        capacity: 100,
-        pct: 25.5 + id * 5,
-      },
-      mem: {
-        current: '8589934592',
-        capacity: '34359738368',
-        pct: '25',
-      },
-      disk: {
-        current: '107374182400',
-        capacity: '536870912000',
-        pct: '20',
-      },
-      net_rx: {
-        current: '1048576',
-      },
-      net_tx: {
-        current: '524288',
-      },
-      cuda_util: {
-        current: '50',
-        capacity: '100',
-      },
-      cuda_mem: {
-        current: '4294967296',
-        capacity: '8589934592',
-        pct: '50',
-      },
-    },
-    devices: {
-      cpu_util: {
-        0: 25.5,
-        1: 30.0,
-        2: 20.0,
-        3: 28.5,
-      },
-    },
-  }),
+  firstContactAt: new Date(Date.now() - id * 24 * 60 * 60 * 1000).toISOString(),
+  resources: [
+    { slotName: 'cpu', capacity: '16', used: '4' },
+    { slotName: 'mem', capacity: '34359738368', used: '8589934592' },
+    { slotName: 'cuda.device', capacity: '2', used: '1' },
+    { slotName: 'cuda.shares', capacity: '2.0', used: '0.5' },
+  ],
   status: 'ALIVE',
-  scaling_group: 'default',
-  compute_plugins: JSON.stringify({
-    cuda: {
-      version: '12.0.1',
-      cuda_version: '12.0',
+  resourceGroupId: '00000000-0000-0000-0000-0000000000aa',
+  resourceGroup: { name: 'default' },
+  computePlugins: [
+    {
+      pluginName: 'cuda',
+      value: JSON.stringify({ version: '12.0.1', cuda_version: '12.0' }),
     },
-  }),
+  ],
   version: '24.03.0',
   schedulable: true,
-  lost_at: null,
   ...overrides,
+});
+
+const mockAgents = (agents: ReadonlyArray<object>) => ({
+  adminAgents: {
+    items: agents,
+    totalCount: agents.length,
+  },
 });
 
 /**
@@ -284,18 +232,14 @@ export const Default: Story = {
   render: (args) => (
     <RelayResolver
       mockResolvers={{
-        Query: () => ({
-          agent_nodes: {
-            edges: [
-              { node: generateMockAgent(1) },
-              { node: generateMockAgent(2, { status: 'TERMINATED' }) },
-              { node: generateMockAgent(3) },
-              { node: generateMockAgent(4, { schedulable: false }) },
-              { node: generateMockAgent(5) },
-            ],
-            count: 5,
-          },
-        }),
+        Query: () =>
+          mockAgents([
+            generateMockAgent(1),
+            generateMockAgent(2, { status: 'TERMINATED' }),
+            generateMockAgent(3),
+            generateMockAgent(4, { schedulable: false }),
+            generateMockAgent(5),
+          ]),
       }}
     >
       <QueryResolver {...args} />
@@ -317,7 +261,7 @@ export const WithClickableAgentNames: Story = {
     },
   },
   render: () => {
-    const [selectedAgent, setSelectedAgent] = useState<AgentNodeInList | null>(
+    const [selectedAgent, setSelectedAgent] = useState<AgentInList | null>(
       null,
     );
 
@@ -325,20 +269,16 @@ export const WithClickableAgentNames: Story = {
       <div>
         <div style={{ marginBottom: 16 }}>
           <strong>Selected Agent:</strong>{' '}
-          {selectedAgent ? selectedAgent.row_id : 'None'}
+          {selectedAgent ? selectedAgent.name : 'None'}
         </div>
         <RelayResolver
           mockResolvers={{
-            Query: () => ({
-              agent_nodes: {
-                edges: [
-                  { node: generateMockAgent(1) },
-                  { node: generateMockAgent(2) },
-                  { node: generateMockAgent(3) },
-                ],
-                count: 3,
-              },
-            }),
+            Query: () =>
+              mockAgents([
+                generateMockAgent(1),
+                generateMockAgent(2),
+                generateMockAgent(3),
+              ]),
           }}
         >
           <QueryResolver
@@ -368,16 +308,12 @@ export const WithCustomColumns: Story = {
   render: () => (
     <RelayResolver
       mockResolvers={{
-        Query: () => ({
-          agent_nodes: {
-            edges: [
-              { node: generateMockAgent(1) },
-              { node: generateMockAgent(2) },
-              { node: generateMockAgent(3) },
-            ],
-            count: 3,
-          },
-        }),
+        Query: () =>
+          mockAgents([
+            generateMockAgent(1),
+            generateMockAgent(2),
+            generateMockAgent(3),
+          ]),
       }}
     >
       <QueryResolver
@@ -390,7 +326,7 @@ export const WithCustomColumns: Story = {
             render: (_value, record) => (
               <BAIButton
                 size="small"
-                onClick={() => alert(`Managing agent: ${record.row_id}`)}
+                onClick={() => alert(`Managing agent: ${record.name}`)}
               >
                 Manage
               </BAIButton>
@@ -418,15 +354,7 @@ export const Loading: Story = {
   render: () => (
     <RelayResolver
       mockResolvers={{
-        Query: () => ({
-          agent_nodes: {
-            edges: [
-              { node: generateMockAgent(1) },
-              { node: generateMockAgent(2) },
-            ],
-            count: 2,
-          },
-        }),
+        Query: () => mockAgents([generateMockAgent(1), generateMockAgent(2)]),
       }}
     >
       <QueryResolver loading={true} />
@@ -449,12 +377,7 @@ export const Empty: Story = {
   render: () => (
     <RelayResolver
       mockResolvers={{
-        Query: () => ({
-          agent_nodes: {
-            edges: [],
-            count: 0,
-          },
-        }),
+        Query: () => mockAgents([]),
       }}
     >
       <QueryResolver />
@@ -478,37 +401,25 @@ export const DifferentStatuses: Story = {
   render: () => (
     <RelayResolver
       mockResolvers={{
-        Query: () => ({
-          agent_nodes: {
-            edges: [
-              {
-                node: generateMockAgent(1, {
-                  status: 'ALIVE',
-                  schedulable: true,
-                }),
-              },
-              {
-                node: generateMockAgent(2, {
-                  status: 'TERMINATED',
-                  schedulable: false,
-                }),
-              },
-              {
-                node: generateMockAgent(3, {
-                  status: 'ALIVE',
-                  schedulable: false,
-                }),
-              },
-              {
-                node: generateMockAgent(4, {
-                  status: 'LOST',
-                  schedulable: false,
-                }),
-              },
-            ],
-            count: 4,
-          },
-        }),
+        Query: () =>
+          mockAgents([
+            generateMockAgent(1, {
+              status: 'ALIVE',
+              schedulable: true,
+            }),
+            generateMockAgent(2, {
+              status: 'TERMINATED',
+              schedulable: false,
+            }),
+            generateMockAgent(3, {
+              status: 'ALIVE',
+              schedulable: false,
+            }),
+            generateMockAgent(4, {
+              status: 'LOST',
+              schedulable: false,
+            }),
+          ]),
       }}
     >
       <QueryResolver />
@@ -530,10 +441,10 @@ export const RealWorldExample: Story = {
     },
   },
   render: () => {
-    const [selectedAgent, setSelectedAgent] = useState<AgentNodeInList | null>(
+    const [selectedAgent, setSelectedAgent] = useState<AgentInList | null>(
       null,
     );
-    const [order, setOrder] = useState<string | undefined>('-first_contact');
+    const [order, setOrder] = useState<string | undefined>('-firstContactAt');
 
     return (
       <div>
@@ -547,7 +458,7 @@ export const RealWorldExample: Story = {
         >
           <div>
             <strong>Selected Agent:</strong>{' '}
-            {selectedAgent ? selectedAgent.row_id : 'None'}
+            {selectedAgent ? selectedAgent.name : 'None'}
           </div>
           <div>
             <strong>Sort Order:</strong> {order || 'None'}
@@ -555,19 +466,15 @@ export const RealWorldExample: Story = {
         </div>
         <RelayResolver
           mockResolvers={{
-            Query: () => ({
-              agent_nodes: {
-                edges: [
-                  { node: generateMockAgent(1) },
-                  { node: generateMockAgent(2, { status: 'TERMINATED' }) },
-                  { node: generateMockAgent(3) },
-                  { node: generateMockAgent(4, { schedulable: false }) },
-                  { node: generateMockAgent(5) },
-                  { node: generateMockAgent(6) },
-                ],
-                count: 6,
-              },
-            }),
+            Query: () =>
+              mockAgents([
+                generateMockAgent(1),
+                generateMockAgent(2, { status: 'TERMINATED' }),
+                generateMockAgent(3),
+                generateMockAgent(4, { schedulable: false }),
+                generateMockAgent(5),
+                generateMockAgent(6),
+              ]),
           }}
         >
           <QueryResolver

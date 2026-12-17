@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d761c5bc683f70aeed5baa1c699f97f5>>
+ * @generated SignedSource<<d31ab2963166659e080957931fbacbfc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,8 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type AgentSettingModalFragment$data = {
-  readonly id: string;
-  readonly scaling_group: string | null | undefined;
-  readonly schedulable: boolean | null | undefined;
+  readonly entityId: string;
+  readonly schedulable: boolean;
   readonly " $fragmentType": "AgentSettingModalFragment";
 };
 export type AgentSettingModalFragment$key = {
@@ -31,14 +30,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "scaling_group",
+      "name": "entityId",
       "storageKey": null
     },
     {
@@ -49,10 +41,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
 
-(node as any).hash = "8673f355108b2116c72c67467cee7058";
+(node as any).hash = "332f38e9bf0e6f56202cf6065fcb9676";
 
 export default node;

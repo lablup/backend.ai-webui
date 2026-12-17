@@ -30,18 +30,25 @@
   - `allowClear` is not offered (P26-8); the field always holds a value, and
     `fallbackToAuto` is what resets it.
 */
-import { AgentSelectPaginatedQuery } from '../__generated__/AgentSelectPaginatedQuery.graphql';
+import {
+  AgentSelectPaginatedQuery,
+  ScopedAgentFilter,
+} from '../__generated__/AgentSelectPaginatedQuery.graphql';
+import {
+  useCurrentScope,
+  useResourceGroupsForCurrentProject,
+} from '../hooks/useCurrentProject';
 import {
   BAIComplexSelect,
   BAIFlex,
   BAIResourceNumberWithIcon,
+  combineFilters,
   filterOutEmpty,
-  mergeFilterValues,
   type BAIComplexSelectOption,
   type BAIComplexSelectValue,
   type BAILabeledValue,
   useControllableValue,
-  useLazyPaginatedQuery,
+  useLazyOffsetPageQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, {
@@ -54,12 +61,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
 
 type AgentSummaryItem = NonNullable<
-  NonNullable<
-    NonNullable<
-      AgentSelectPaginatedQuery['response']['agent_summary_list']
-    >['items']
-  >[number]
->;
+  AgentSelectPaginatedQuery['response']['scopedAgents']
+>['items'][number];
 
 interface Props {
   fallbackToAuto?: boolean;
@@ -107,82 +110,90 @@ const AgentSelect: React.FC<Props> = ({
   const deferredSearchStr = useDeferredValue(searchStr);
   const multiple = mode === 'multiple';
 
+  // The agents of the resource group, or of the current project when none is
+  // chosen. A resource group arrives by name, a scope takes its UUID.
+  const {
+    resourceGroup: resourceGroupScope,
+    project,
+    domain,
+  } = useCurrentScope();
+  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
+  const resourceGroupId = resourceGroup
+    ? _.find(nonSftpResourceGroups, { name: resourceGroup })?.id
+    : undefined;
+  const scope = resourceGroupId
+    ? { resourceGroupIds: [resourceGroupId] }
+    : (project ?? resourceGroupScope ?? domain);
+
   // Offset pages accumulate as the popup scrolls (`endReached` -> `loadNext`);
   // a new search string, resource group or refetch starts over from page one.
-  // TODO(needs-backend): #11077 agentsV2 is superadmin-only; the launcher shows this to every role.
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<AgentSelectPaginatedQuery, AgentSummaryItem>(
+    useLazyOffsetPageQuery<AgentSelectPaginatedQuery, AgentSummaryItem>(
       graphql`
         query AgentSelectPaginatedQuery(
           $limit: Int!
           $offset: Int!
-          $status: String
-          $filter: String
-          $scaling_group: String
+          $scope: AgentScope!
+          $filter: ScopedAgentFilter
+          $orderBy: [AgentOrderBy!]
         ) {
-          agent_summary_list(
+          scopedAgents(
+            scope: $scope
             limit: $limit
             offset: $offset
-            status: $status
             filter: $filter
-            scaling_group: $scaling_group
+            orderBy: $orderBy
           ) {
             items {
               id
-              status
-              schedulable
-              available_slots
-              occupied_slots
-              architecture
+              name
+              resources {
+                slotName
+                free
+              }
             }
-            total_count
+            totalCount
           }
         }
       `,
       { limit: 50 },
       {
-        status: 'ALIVE',
-        filter: mergeFilterValues([
-          'schedulable is true',
-          deferredSearchStr ? `id ilike "%${deferredSearchStr}%"` : null,
-        ]),
-        scaling_group: resourceGroup,
+        scope,
+        filter:
+          combineFilters<ScopedAgentFilter>([
+            { status: { equals: 'ALIVE' }, schedulable: true },
+            deferredSearchStr
+              ? { name: { iContains: deferredSearchStr } }
+              : null,
+          ]) ?? undefined,
+        orderBy: [{ name: 'ASC' }],
       },
       {
         fetchPolicy: 'network-only',
         fetchKey,
       },
-      {
-        getTotal: (r) => r.agent_summary_list?.total_count ?? undefined,
-        getItem: (r) => r.agent_summary_list?.items,
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.scopedAgents },
     );
 
-  const agentOptions: Array<BAIComplexSelectOption> = _.compact(
-    _.map(paginationData, (agent) => {
-      if (!agent?.id) return null;
-      const availableSlotsInfo: {
-        [key in string]: string;
-      } = JSON.parse(agent?.available_slots ?? '{}');
-      const occupiedSlotsInfo: {
-        [key in string]: string;
-      } = JSON.parse(agent?.occupied_slots ?? '{}');
+  const agentOptions: Array<BAIComplexSelectOption> = _.map(
+    paginationData,
+    (agent) => {
       const remainingSlotsInfo: {
         [key in string]: number;
-      } = _.mapValues(availableSlotsInfo, (value, key) => {
-        if (key.endsWith('.shares')) {
-          return parseFloat(value) - parseFloat(occupiedSlotsInfo[key] ?? 0);
-        } else {
-          return parseInt(value) - parseInt(occupiedSlotsInfo[key] ?? 0);
-        }
-      });
+      } = _.fromPairs(
+        _.map(agent.resources, (resource) => [
+          resource.slotName,
+          resource.slotName.endsWith('.shares')
+            ? parseFloat(resource.free)
+            : parseInt(resource.free),
+        ]),
+      );
 
       return {
         // P26-3: the label is the string that fills the trigger, the
         // accessible name and the live region; the figures go in `extra`.
-        label: agent.id,
-        value: agent.id,
+        label: agent.name,
+        value: agent.name,
         extra: (
           <BAIFlex direction="row" gap={'xxs'}>
             {_.map(remainingSlotsInfo, (slot, key) => {
@@ -199,7 +210,7 @@ const AgentSelect: React.FC<Props> = ({
           </BAIFlex>
         ),
       };
-    }),
+    },
   );
 
   const autoSelectIfMatch = _.includes(
@@ -256,7 +267,7 @@ const AgentSelect: React.FC<Props> = ({
       isLoading={searchStr !== deferredSearchStr}
       searchValue={searchStr}
       onSearch={setSearchStr}
-      total={result.agent_summary_list?.total_count ?? undefined}
+      total={result.scopedAgents?.totalCount}
       isLoadingNext={isLoadingNext}
       endReached={loadNext}
       options={options}

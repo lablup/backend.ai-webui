@@ -5,8 +5,6 @@ import {
 import {
   badgeVariantForStatus,
   convertToBinaryUnit,
-  convertToDecimalUnit,
-  convertUnitValue,
   toFixedFloorWithoutTrailingZeros,
 } from '../../helper';
 import { useBAILogger } from '../../hooks';
@@ -19,7 +17,6 @@ import BAIIntervalView from '../BAIIntervalView';
 import BAILink from '../BAILink';
 import BAIProgressWithLabel from '../BAIProgressWithLabel';
 import { ResourceTypeIcon } from '../BAIResourceNumberWithIcon';
-import BAIText from '../BAIText';
 import {
   BAIColumnType,
   BAIColumnsType,
@@ -45,21 +42,12 @@ import {
 } from 'react-error-boundary';
 import { graphql, useFragment } from 'react-relay';
 
-export type AgentNodeInList = NonNullable<
+export type AgentInList = NonNullable<
   NonNullable<BAIAgentTableFragment$data>[number]
 >;
 
-// Mirrors `_queryorder_colmap` of the graphene `agent_nodes` resolver.
-export const availableAgentSorterKeys = [
-  'id',
-  'first_contact',
-  'scaling_group',
-  'status',
-  'schedulable',
-  'region',
-  'version',
-  'lost_at',
-] as const;
+// Keys of the v2 `AgentOrderBy` input the table sorts by.
+export const availableAgentSorterKeys = ['name', 'firstContactAt'] as const;
 
 export const availableAgentSorterValues = [
   ...availableAgentSorterKeys,
@@ -98,458 +86,83 @@ const CellErrorBoundary: React.FC<
   );
 };
 
-const AllocationCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
+const AllocationCell: React.FC<{
+  resources: AgentInList['resources'];
+}> = ({ resources }) => {
   'use memo';
   const { token } = useTheme();
   const { mergedResourceSlots } = useBAIResourceSlots();
-  const parsedOccupiedSlots: {
-    [key in ResourceSlotName]: string | undefined;
-  } = JSON.parse(record?.occupied_slots || '{}');
-  const parsedAvailableSlots: {
-    [key in ResourceSlotName]: string | undefined;
-  } = JSON.parse(record?.available_slots || '{}');
   return (
     <BAIFlex direction="column" gap="xxs">
-      {_.map(
-        parsedAvailableSlots,
-        (_value: string | number, key: ResourceSlotName) => {
-          if (key === 'cpu') {
-            const cpuPercent = _.toFinite(
-              (_.toNumber(parsedOccupiedSlots.cpu) /
-                _.toNumber(parsedAvailableSlots.cpu)) *
-                100,
-            );
-            return (
-              <BAIFlex
-                key={key}
-                justify="between"
-                style={{ width: '100%' }}
-                gap={'xs'}
+      {_.map(resources, (resource) => {
+        const key = resource.slotName as ResourceSlotName;
+        const capacity = _.toNumber(resource.capacity);
+        const used = _.toNumber(resource.used);
+        if (!capacity) return null;
+        const percent = _.toFinite((used / capacity) * 100);
+        const usedLabel =
+          key === 'mem'
+            ? `${convertToBinaryUnit(resource.used, 'g', 0)?.numberFixed ?? 0}`
+            : toFixedFloorWithoutTrailingZeros(
+                resource.used,
+                key === 'cpu' ? 0 : 2,
+              );
+        const capacityLabel =
+          key === 'mem'
+            ? `${convertToBinaryUnit(resource.capacity, 'g', 0)?.numberFixed ?? 0}`
+            : toFixedFloorWithoutTrailingZeros(
+                resource.capacity,
+                key === 'cpu' ? 0 : 2,
+              );
+        return (
+          <BAIFlex
+            key={key}
+            justify="between"
+            style={{ width: '100%' }}
+            gap={'xs'}
+          >
+            <BAIFlex gap="xxs">
+              <ResourceTypeIcon type={key} />
+              <Text>
+                {usedLabel}
+                &nbsp;/&nbsp;
+                {capacityLabel}
+              </Text>
+              <Text
+                color="secondary"
+                style={{ fontSize: token('--spacing-2') }}
               >
-                <BAIFlex gap="xxs">
-                  <ResourceTypeIcon key={key} type={key} />
-                  <Text>
-                    {toFixedFloorWithoutTrailingZeros(
-                      parsedOccupiedSlots.cpu || 0,
-                      0,
-                    )}
-                    &nbsp;/&nbsp;
-                    {toFixedFloorWithoutTrailingZeros(
-                      parsedAvailableSlots.cpu || 0,
-                      0,
-                    )}
-                  </Text>
-                  <Text
-                    color="secondary"
-                    style={{ fontSize: token('--spacing-2') }}
-                  >
-                    {mergedResourceSlots.cpu?.display_unit}
-                  </Text>
-                </BAIFlex>
-                <BAIProgressWithLabel
-                  percent={cpuPercent}
-                  strokeColor={
-                    cpuPercent > 80
-                      ? token('--color-error')
-                      : token('--color-success')
-                  }
-                  width={120}
-                  valueLabel={
-                    toFixedFloorWithoutTrailingZeros(cpuPercent, 1) + ' %'
-                  }
-                />
-              </BAIFlex>
-            );
-          } else if (key === 'mem') {
-            const memPercent = _.toFinite(
-              (_.toNumber(parsedOccupiedSlots.mem) /
-                _.toNumber(parsedAvailableSlots.mem)) *
-                100,
-            );
-            return (
-              <BAIFlex
-                key={'mem'}
-                justify="between"
-                style={{ width: '100%' }}
-                gap={'xs'}
-              >
-                <BAIFlex gap="xxs">
-                  <ResourceTypeIcon type={'mem'} />
-                  <Text>
-                    {convertToBinaryUnit(parsedOccupiedSlots.mem, 'g', 0)
-                      ?.numberFixed ?? 0}
-                    &nbsp;/&nbsp;
-                    {convertToBinaryUnit(parsedAvailableSlots.mem, 'g', 0)
-                      ?.numberFixed ?? 0}
-                  </Text>
-                  <Text
-                    color="secondary"
-                    style={{ fontSize: token('--spacing-2') }}
-                  >
-                    GiB
-                  </Text>
-                </BAIFlex>
-                <BAIProgressWithLabel
-                  percent={memPercent}
-                  strokeColor={
-                    memPercent > 80
-                      ? token('--color-error')
-                      : token('--color-success')
-                  }
-                  width={120}
-                  valueLabel={
-                    toFixedFloorWithoutTrailingZeros(memPercent, 1) + ' %'
-                  }
-                />
-              </BAIFlex>
-            );
-          } else if (parsedAvailableSlots[key]) {
-            const percent = _.toFinite(
-              (_.toNumber(parsedOccupiedSlots[key]) /
-                _.toNumber(parsedAvailableSlots[key])) *
-                100,
-            );
-            return (
-              <BAIFlex
-                key={key}
-                justify="between"
-                gap={'xs'}
-                style={{ width: '100%' }}
-              >
-                <BAIFlex gap="xxs">
-                  <ResourceTypeIcon key={key} type={key} />
-                  <Text>
-                    {toFixedFloorWithoutTrailingZeros(
-                      parsedOccupiedSlots[key] || 0,
-                      2,
-                    )}
-                    &nbsp;/&nbsp;
-                    {toFixedFloorWithoutTrailingZeros(
-                      parsedAvailableSlots[key],
-                      2,
-                    )}
-                  </Text>
-                  <Text
-                    color="secondary"
-                    style={{ fontSize: token('--spacing-2') }}
-                  >
-                    {mergedResourceSlots[key]?.display_unit}
-                  </Text>
-                </BAIFlex>
-                <BAIProgressWithLabel
-                  percent={percent}
-                  strokeColor={
-                    percent > 80
-                      ? token('--color-error')
-                      : token('--color-success')
-                  }
-                  width={120}
-                  valueLabel={
-                    toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'
-                  }
-                />
-              </BAIFlex>
-            );
-          }
-        },
-      )}
-    </BAIFlex>
-  );
-};
-
-const UtilizationCell: React.FC<{
-  value: string | null | undefined;
-  record: AgentNodeInList;
-  hiddenLiveStatKeys?: ReadonlyArray<string>;
-}> = ({ value, record, hiddenLiveStatKeys }) => {
-  'use memo';
-  const { t } = useBAIi18n();
-  const { mergedResourceSlots } = useBAIResourceSlots();
-  const parsedValue = JSON.parse(value || '{}');
-  const available_slots = JSON.parse(record?.available_slots || '{}');
-  if (record?.status === 'ALIVE') {
-    const liveStat = {
-      cpu_util: { capacity: 0, current: 0, ratio: 0 },
-      mem_util: { capacity: 0, current: 0, ratio: 0 },
-    };
-    if (parsedValue && parsedValue.node && parsedValue.devices) {
-      const numCores = _.keys(parsedValue.devices.cpu_util).length;
-      liveStat.cpu_util.capacity = _.toFinite(
-        parsedValue.node.cpu_util.capacity,
-      );
-      liveStat.cpu_util.current = _.toFinite(parsedValue.node.cpu_util.current);
-      liveStat.cpu_util.ratio = Math.min(
-        _.toFinite(parsedValue.node.cpu_util.pct) / 100 / (numCores || 1),
-        1,
-      );
-      liveStat.mem_util.capacity = _.toInteger(
-        available_slots.mem || parsedValue.node.mem.capacity,
-      );
-      liveStat.mem_util.current = _.toInteger(parsedValue.node.mem.current);
-      liveStat.mem_util.ratio =
-        liveStat.mem_util.current / liveStat.mem_util.capacity || 0;
-    }
-    _.forEach(_.keys(parsedValue?.node), (statKey) => {
-      if (['cpu_util', 'mem', 'disk', 'net_rx', 'net_tx'].includes(statKey))
-        return;
-      if (_.includes(statKey, '_util')) {
-        // core utilization
-        liveStat[statKey as keyof typeof liveStat] = {
-          capacity: _.toFinite(parsedValue.node[statKey].capacity) || 100,
-          current: _.toFinite(parsedValue.node[statKey].current),
-          ratio: _.toFinite(parsedValue.node[statKey].current) / 100 || 0,
-        };
-      } else if (statKey.includes('_mem')) {
-        // memory utilization
-        liveStat[statKey as keyof typeof liveStat] = {
-          capacity: _.toFinite(parsedValue.node[statKey].capacity),
-          current: _.toFinite(parsedValue.node[statKey].current),
-          ratio: _.toFinite(parsedValue.node[statKey].pct) / 100 || 0,
-        };
-      }
-    });
-    const baseUnit =
-      convertUnitValue(_.toString(liveStat.mem_util.capacity), 'auto')?.unit ||
-      'g';
-    return (
-      <BAIFlex direction="column" gap="xxs">
-        <BAIFlex
-          // CPU
-          justify="between"
-          style={{ minWidth: 200, width: '100%' }}
-          data-testid="live-stat-cpu"
-        >
-          <Text>{mergedResourceSlots.cpu?.human_readable_name}</Text>
-          <BAIProgressWithLabel
-            percent={liveStat.cpu_util.ratio * 100}
-            width={120}
-            valueLabel={
-              toFixedFloorWithoutTrailingZeros(
-                _.toFinite(liveStat.cpu_util.ratio * 100),
-                1,
-              ) + ' %'
-            }
-          />
-        </BAIFlex>
-        <BAIFlex
-          // MEM
-          justify="between"
-          style={{ minWidth: 200, width: '100%' }}
-          data-testid="live-stat-mem"
-        >
-          <Text>{mergedResourceSlots.mem?.human_readable_name}</Text>
-          <BAIProgressWithLabel
-            percent={liveStat.mem_util.ratio * 100}
-            width={120}
-            valueLabel={
-              convertToBinaryUnit(
-                _.toString(liveStat.mem_util.current),
-                baseUnit,
-              )?.numberFixed +
-              ' / ' +
-              convertToBinaryUnit(
-                _.toString(liveStat.mem_util.capacity),
-                baseUnit,
-              )?.displayValue
-            }
-          />
-        </BAIFlex>
-        {_.map(_.keys(parsedValue?.node), (statKey) => {
-          if (
-            ['cpu_util', 'mem', 'disk'].includes(statKey) ||
-            _.includes(hiddenLiveStatKeys, statKey)
-          ) {
-            return;
-          }
-          if (_.includes(statKey, '_util')) {
-            const deviceName = _.split(statKey, '_')[0] + '.device';
-            return (
-              <BAIFlex
-                key={statKey}
-                justify="between"
-                style={{ minWidth: 200, width: '100%' }}
-                gap="xxs"
-                data-testid={`live-stat-${statKey}`}
-              >
-                <Text>
-                  {mergedResourceSlots[deviceName]?.human_readable_name}
-                  (util)
-                </Text>
-                <BAIProgressWithLabel
-                  width={120}
-                  percent={
-                    (liveStat[statKey as keyof typeof liveStat].current /
-                      liveStat[statKey as keyof typeof liveStat].capacity) *
-                      100 || 0
-                  }
-                  valueLabel={
-                    _.toFinite(
-                      toFixedFloorWithoutTrailingZeros(
-                        liveStat[statKey as keyof typeof liveStat].ratio * 100,
-                        1,
-                      ),
-                    ) + ' %'
-                  }
-                />
-              </BAIFlex>
-            );
-          }
-          if (_.includes(statKey, '_mem')) {
-            const deviceName = _.split(statKey, '_')[0] + '.device';
-            const baseUnit =
-              convertUnitValue(
-                _.toString(liveStat[statKey as keyof typeof liveStat].capacity),
-                'auto',
-              )?.unit || 'g';
-            return (
-              <BAIFlex
-                key={statKey}
-                justify="between"
-                style={{ minWidth: 200, width: '100%' }}
-                gap="xxs"
-                data-testid={`live-stat-${statKey}`}
-              >
-                <Text>
-                  {mergedResourceSlots[deviceName]?.human_readable_name}
-                  (mem)
-                </Text>
-                <BAIProgressWithLabel
-                  width={120}
-                  percent={
-                    (liveStat[statKey as keyof typeof liveStat].current /
-                      liveStat[statKey as keyof typeof liveStat].capacity) *
-                      100 || 0
-                  }
-                  valueLabel={
-                    convertToBinaryUnit(
-                      _.toString(
-                        liveStat[statKey as keyof typeof liveStat].current,
-                      ),
-                      baseUnit,
-                    )?.numberFixed +
-                    ' / ' +
-                    convertToBinaryUnit(
-                      _.toString(
-                        liveStat[statKey as keyof typeof liveStat].capacity,
-                      ),
-                      baseUnit,
-                    )?.displayValue
-                  }
-                />
-              </BAIFlex>
-            );
-          }
-          if (_.includes(statKey, '_power')) {
-            const deviceName =
-              _.split(statKey, '_').slice(0, -1).join('-') + '.device';
-            const humanReadableName =
-              mergedResourceSlots[deviceName]?.human_readable_name;
-            return (
-              <BAIFlex
-                key={statKey}
-                justify="between"
-                style={{ minWidth: 200, width: '100%' }}
-                gap="xxs"
-                data-testid={`live-stat-${statKey}`}
-              >
-                <BAIText>{`${humanReadableName}(power)`}</BAIText>
-                <BAIText>{`${toFixedFloorWithoutTrailingZeros(parsedValue.node[statKey]?.current, 2)} ${parsedValue.node[statKey].unit_hint}`}</BAIText>
-              </BAIFlex>
-            );
-          }
-          if (_.includes(statKey, '_temperature')) {
-            const deviceName =
-              _.split(statKey, '_').slice(0, -1).join('_') + '.device';
-            const humanReadableName =
-              mergedResourceSlots[deviceName]?.human_readable_name;
-            return (
-              <BAIFlex
-                key={statKey}
-                justify="between"
-                style={{ minWidth: 200, width: '100%' }}
-                gap="xxs"
-                data-testid={`live-stat-${statKey}`}
-              >
-                <BAIText>{`${humanReadableName}(temp)`}</BAIText>
-                <BAIText>{`${toFixedFloorWithoutTrailingZeros(parsedValue.node[statKey]?.current, 2)} °C`}</BAIText>
-              </BAIFlex>
-            );
-          }
-          if (_.includes(['net_rx', 'net_tx'], statKey)) {
-            const convertedValue = convertToDecimalUnit(
-              parsedValue.node[statKey]?.current,
-              'auto',
-            );
-            return (
-              <BAIFlex
-                key={statKey}
-                justify="between"
-                style={{ minWidth: 200, width: '100%' }}
-                gap="xxs"
-                data-testid={`live-stat-${statKey}`}
-              >
-                <BAIText>{statKey === 'net_rx' ? 'Net Rx' : 'Net Tx'}</BAIText>
-                <BAIText>
-                  {`${convertedValue?.numberFixed ?? 0} ${convertedValue?.unit.toUpperCase() ?? ''}bps`}
-                </BAIText>
-              </BAIFlex>
-            );
-          }
-          return (
-            <BAIFlex
-              key={statKey}
-              justify="between"
-              style={{ minWidth: 200, width: '100%' }}
-              gap="xxs"
-              data-testid={`live-stat-${statKey}`}
-            >
-              <BAIText>{statKey}</BAIText>
-              <BAIText>{`${toFixedFloorWithoutTrailingZeros(parsedValue.node[statKey]?.current ?? 0, 2)}${parsedValue.node[statKey]?.unit_hint ? ` ${parsedValue.node[statKey].unit_hint}` : ''}`}</BAIText>
+                {key === 'mem' ? 'GiB' : mergedResourceSlots[key]?.display_unit}
+              </Text>
             </BAIFlex>
-          );
-        })}
-      </BAIFlex>
-    );
-  } else {
-    return <>{t('comp:AgentTable.NoAvailableLiveStat')}</>;
-  }
-};
-
-const DiskPctCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
-  'use memo';
-  const { token } = useTheme();
-  const parsedDisk = JSON.parse(record?.live_stat || '{}')?.node?.disk ?? {};
-  const pctValue = _.toFinite(parsedDisk.pct) || 0;
-  const pct = _.toFinite(toFixedFloorWithoutTrailingZeros(pctValue, 2));
-  const color = pct > 80 ? token('--color-error') : token('--color-success');
-  const baseUnit =
-    convertUnitValue(parsedDisk?.capacity, 'auto', { base: 1000 })?.unit || 'g';
-  return (
-    <BAIFlex direction="column" align="end">
-      <BAIProgressWithLabel
-        valueLabel={toFixedFloorWithoutTrailingZeros(pct, 1) + ' %'}
-        percent={pct}
-        strokeColor={color}
-        width={120}
-      />
-      {!_.isEmpty(parsedDisk) && (
-        <Text style={{ fontSize: token('--font-size-sm') }}>
-          {convertToDecimalUnit(parsedDisk?.current, baseUnit)?.numberFixed}
-          &nbsp;/&nbsp;
-          {convertToDecimalUnit(parsedDisk?.capacity, baseUnit)?.displayValue}
-        </Text>
-      )}
+            <BAIProgressWithLabel
+              percent={percent}
+              strokeColor={
+                percent > 80 ? token('--color-error') : token('--color-success')
+              }
+              width={120}
+              valueLabel={toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'}
+            />
+          </BAIFlex>
+        );
+      })}
     </BAIFlex>
   );
 };
 
 const StatusCell: React.FC<{
   value: string | null | undefined;
-  record: AgentNodeInList;
+  record: AgentInList;
 }> = ({ value, record }) => {
   'use memo';
-  const parsedComputePlugins = JSON.parse(record?.compute_plugins || '{}');
-  const parsedAvailableSlots = JSON.parse(record?.available_slots || '{}');
+  const cuda = _.find(record?.computePlugins, { pluginName: 'cuda' });
+  const parsedCuda: { version?: string; cuda_version?: string } | null = cuda
+    ? JSON.parse(cuda.value || '{}')
+    : null;
+  const hasFractionalGPU = _.some(
+    record?.resources,
+    (resource) => resource.slotName === 'cuda.shares',
+  );
   return (
     <BAIFlex direction="column" gap="xxs" align="start">
       <BAIDoubleBadge
@@ -564,14 +177,14 @@ const StatusCell: React.FC<{
       {value && value !== 'ALIVE' ? (
         <Badge variant={badgeVariantForStatus('agent', value)} label={value} />
       ) : null}
-      {parsedComputePlugins?.cuda ? (
+      {parsedCuda ? (
         <>
-          {parsedComputePlugins?.cuda?.cuda_version ? (
+          {parsedCuda.cuda_version ? (
             <BAIDoubleToken
               values={[
                 { label: 'CUDA' },
                 {
-                  label: parsedComputePlugins?.cuda?.cuda_version,
+                  label: parsedCuda.cuda_version,
                   color: 'green',
                 },
               ]}
@@ -583,12 +196,12 @@ const StatusCell: React.FC<{
             values={[
               { label: 'CUDA Plugin' },
               {
-                label: parsedComputePlugins?.cuda?.version,
+                label: parsedCuda.version ?? '',
                 color: 'blue',
               },
             ]}
           />
-          {_.includes(_.keys(parsedAvailableSlots), 'cuda.shares') ? (
+          {hasFractionalGPU ? (
             <Token color="blue" label="Fractional GPU™" />
           ) : null}
         </>
@@ -602,15 +215,19 @@ export interface BAIAgentTableProps extends Omit<
   'dataSource' | 'columns' | 'onChangeOrder'
 > {
   agentsFragment: BAIAgentTableFragment$key;
-  onClickAgentName?: (agent: AgentNodeInList) => void;
+  onClickAgentName?: (agent: AgentInList) => void;
   onChangeOrder?: (
     order: (typeof availableAgentSorterValues)[number] | undefined,
   ) => void;
   customizeColumns?: (
-    baseColumns: BAIColumnType<AgentNodeInList>[],
-  ) => BAIColumnType<AgentNodeInList>[];
-  /** `live_stat.node` keys the utilization cell leaves out, such as `net_rx` and `net_tx`. */
-  hiddenLiveStatKeys?: ReadonlyArray<string>;
+    baseColumns: BAIColumnType<AgentInList>[],
+  ) => BAIColumnType<AgentInList>[];
+  /**
+   * The time of the latest `lost` observation, keyed by the agent `entityId`.
+   * The agent has no lost time field: the caller reads it from the transition
+   * history. Without an entry the Lost At column shows `-`.
+   */
+  lostAtByAgentId?: Readonly<Record<string, string | null | undefined>>;
 }
 
 const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
@@ -618,7 +235,7 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
   onClickAgentName,
   onChangeOrder,
   customizeColumns,
-  hiddenLiveStatKeys,
+  lostAtByAgentId,
   ...tableProps
 }) => {
   'use memo';
@@ -628,32 +245,40 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
 
   const agents = useFragment(
     graphql`
-      fragment BAIAgentTableFragment on AgentNode @relay(plural: true) {
+      fragment BAIAgentTableFragment on Agent @relay(plural: true) {
         id
-        row_id
+        entityId
+        name
         addr
         region
         architecture
-        first_contact
-        occupied_slots
-        available_slots
-        live_stat
+        firstContactAt
         status
-        scaling_group
-        compute_plugins
         version
         schedulable
-        lost_at
+        resourceGroupId
+        resourceGroup {
+          name
+        }
+        computePlugins {
+          pluginName
+          value
+        }
+        resources {
+          slotName
+          capacity
+          used
+        }
       }
     `,
     agentsFragment,
   );
 
-  const columns: BAIColumnsType<AgentNodeInList> = [
+  const columns: BAIColumnsType<AgentInList> = [
     {
       title: <>ID / {t('comp:AgentTable.Endpoint')}</>,
-      key: 'row_id',
-      dataIndex: 'row_id',
+      key: 'name',
+      dataIndex: 'name',
       fixed: 'left',
       render: (value, record) => {
         return (
@@ -674,40 +299,34 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
           </BAIFlex>
         );
       },
-      // The column shows `row_id`, but the server orders this entity by `id`.
-      sortKey: 'id',
-      sorter: isEnableSorter('id'),
+      sorter: isEnableSorter('name'),
     },
     {
       title: t('comp:AgentTable.Region'),
       key: 'region',
       dataIndex: 'region',
-      sorter: isEnableSorter('region'),
     },
     {
       title: t('comp:AgentTable.Architecture'),
       key: 'architecture',
       dataIndex: 'architecture',
-      sorter: isEnableSorter('architecture'),
     },
     {
       title: t('comp:AgentTable.Version'),
       key: 'version',
       dataIndex: 'version',
-      // The status cell already prints the version; this column exists so the
-      // server-side `version` ordering is reachable.
+      // The status cell already prints the version.
       defaultHidden: true,
-      sorter: isEnableSorter('version'),
     },
     {
       title: t('comp:AgentTable.Starts'),
-      key: 'first_contact',
-      dataIndex: 'first_contact',
+      key: 'firstContactAt',
+      dataIndex: 'firstContactAt',
       render: (value, record) => {
         return (
           <BAIFlex direction="column" align="start">
-            <Text>{dayjs(value).format('ll LTS')}</Text>
-            {record?.status === 'ALIVE' && (
+            <Text>{value ? dayjs(value).format('ll LTS') : '-'}</Text>
+            {value && record?.status === 'ALIVE' && (
               <BAIIntervalView
                 callback={() => {
                   return baiClient.utils.elapsedTime(value, Date.now());
@@ -726,57 +345,32 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
           </BAIFlex>
         );
       },
-      sorter: isEnableSorter('first_contact'),
+      sorter: isEnableSorter('firstContactAt'),
     },
     {
       title: t('comp:AgentTable.LostAt'),
-      key: 'lost_at',
-      dataIndex: 'lost_at',
+      key: 'lostAt',
       defaultHidden: true,
-      render: (value) => (
-        <Text>{value ? dayjs(value).format('ll LTS') : '-'}</Text>
-      ),
-      sorter: isEnableSorter('lost_at'),
+      render: (_value, record) => {
+        const lostAt = lostAtByAgentId?.[record.entityId];
+        return <Text>{lostAt ? dayjs(lostAt).format('ll LTS') : '-'}</Text>;
+      },
     },
     {
       title: t('comp:AgentTable.Allocation'),
-      key: 'allocated_resources',
+      key: 'allocation',
       render: (_value, record) => (
-        <CellErrorBoundary
-          resetKeys={[record?.occupied_slots, record?.available_slots]}
-        >
-          <AllocationCell record={record} />
-        </CellErrorBoundary>
-      ),
-    },
-    {
-      title: t('comp:AgentTable.Utilization'),
-      key: 'live_stat',
-      dataIndex: 'live_stat',
-      render: (value, record) => (
-        <CellErrorBoundary resetKeys={[value, record?.available_slots]}>
-          <UtilizationCell
-            value={value}
-            record={record}
-            hiddenLiveStatKeys={hiddenLiveStatKeys}
-          />
-        </CellErrorBoundary>
-      ),
-    },
-    {
-      title: t('comp:AgentTable.DiskPerc'),
-      key: 'disk_pct',
-      render: (_value, record) => (
-        <CellErrorBoundary resetKeys={[record?.live_stat]}>
-          <DiskPctCell record={record} />
+        <CellErrorBoundary resetKeys={[record?.resources]}>
+          <AllocationCell resources={record.resources} />
         </CellErrorBoundary>
       ),
     },
     {
       title: t('comp:AgentTable.ResourceGroup'),
-      key: 'scaling_group',
-      dataIndex: 'scaling_group',
-      sorter: isEnableSorter('scaling_group'),
+      key: 'resourceGroup',
+      render: (_value, record) => (
+        <Text>{record?.resourceGroup?.name ?? record?.resourceGroupId}</Text>
+      ),
     },
     {
       title: t('comp:AgentTable.Status'),
@@ -784,12 +378,11 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
       dataIndex: 'status',
       render: (value, record) => (
         <CellErrorBoundary
-          resetKeys={[value, record?.compute_plugins, record?.available_slots]}
+          resetKeys={[value, record?.computePlugins, record?.resources]}
         >
           <StatusCell value={value} record={record} />
         </CellErrorBoundary>
       ),
-      sorter: isEnableSorter('status'),
     },
     {
       title: t('comp:AgentTable.Schedulable'),
@@ -818,14 +411,13 @@ const BAIAgentTable: React.FC<BAIAgentTableProps> = ({
           </BAIFlex>
         );
       },
-      sorter: isEnableSorter('schedulable'),
     },
   ];
 
   const mergedColumns = customizeColumns ? customizeColumns(columns) : columns;
 
   return (
-    <BAITable<AgentNodeInList>
+    <BAITable<AgentInList>
       scroll={{ x: 'max-content' }}
       {...tableProps}
       rowKey={(record) => record.id}
