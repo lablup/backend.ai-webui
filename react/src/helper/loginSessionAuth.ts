@@ -294,8 +294,8 @@ export async function connectViaGQL(
     (globalThis as any).backendaiutils._peekRecentProjectGroup() ?? '';
   let response: loginSessionAuthMyUserQuery['response'] | undefined;
   try {
-    // The manager tells its version only to an authenticated caller; the
-    // Relay query needs it to keep version-gated fields.
+    // The v2 manager has no version endpoint, so the version is unknown and
+    // the check passes (ADR 0052).
     const managerVersion = await client.get_manager_version();
     if (isCancelled?.()) throw cancel();
     if (!isSupportedManagerVersion(managerVersion)) {
@@ -304,7 +304,7 @@ export async function connectViaGQL(
       if (!isActingAs && client._config.connectionMode === 'SESSION')
         await client.logout().catch(() => {});
       throw new UnsupportedManagerVersionError(
-        managerVersion,
+        String(managerVersion),
         MIN_SUPPORTED_MANAGER_LINE,
       );
     }

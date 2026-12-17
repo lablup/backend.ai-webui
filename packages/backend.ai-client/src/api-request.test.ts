@@ -33,6 +33,15 @@ describe('newSignedRequest', () => {
 
     expect(rqst.uri).toBe('https://example.com/api/v2/domains/search');
   });
+
+  it.each(['/server/login', '/server/logout', '/server/token-login'])(
+    'sends the login path %s to the endpoint without a prefix',
+    (path) => {
+      const rqst = makeClient('SESSION').newSignedRequest('POST', path, {});
+
+      expect(rqst.uri).toBe(`https://example.com${path}`);
+    },
+  );
 });
 
 describe('_wrapWithPromise errors', () => {

@@ -44,13 +44,13 @@ flowchart LR
 
 ### 2. Requests
 
-| Item         | Value                                                                                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| URL          | `Client.apiURL`: `/admin/gql` becomes `<endpoint>/api/admin/gql`, any other path `<endpoint>/api/v2<path>`, in both connection modes                                      |
-| Credential   | `_wrapWithPromise` sends `credentials: 'include'`. No `Authorization`, `X-BackendAI-Version`, `X-BackendAI-Date` or `X-BackendAI-SessionID` header                        |
-| Relay fetch  | `createFetchFn` posts the operation text unchanged through `newSignedRequest('POST', '/admin/gql')` and hands Relay the whole body. A 401 becomes an `AuthorizationError` |
-| Subscription | None. `createRelayEnvironment(fetch)` creates the network without a subscribe function; `graphql-sse` is not a dependency                                                 |
-| Reachability | `Client.probeServer` posts `/api/v2/app-configs/public/get`, the path open before login. A problem+json 4xx counts as an answer                                           |
+| Item         | Value                                                                                                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| URL          | `Client.apiURL`: `/admin/gql` becomes `<endpoint>/api/admin/gql`, a `/server` path `<endpoint><path>` (the login endpoints), any other path `<endpoint>/api/v2<path>`, in both connection modes |
+| Credential   | `_wrapWithPromise` sends `credentials: 'include'`. No `Authorization`, `X-BackendAI-Version`, `X-BackendAI-Date` or `X-BackendAI-SessionID` header                                              |
+| Relay fetch  | `createFetchFn` posts the operation text unchanged through `newSignedRequest('POST', '/admin/gql')` and hands Relay the whole body. A 401 becomes an `AuthorizationError`                       |
+| Subscription | None. `createRelayEnvironment(fetch)` creates the network without a subscribe function; `graphql-sse` is not a dependency                                                                       |
+| Reachability | `Client.probeServer` posts `/api/v2/app-configs/public/get`, the path open before login. A problem+json 4xx counts as an answer                                                                 |
 
 ### 3. Errors
 
