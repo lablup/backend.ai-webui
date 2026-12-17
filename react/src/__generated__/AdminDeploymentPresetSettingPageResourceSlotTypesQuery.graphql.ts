@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d463cbf2b9e32dba356e36b1c7f9031e>>
+ * @generated SignedSource<<c1d7e31e79dcd19e7027dd92787ea3d1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,20 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ResourceSlotKind = "BYTES" | "COUNT" | "UNIFIED" | "UNIQUE" | "%future added value";
 export type AdminDeploymentPresetSettingPageResourceSlotTypesQuery$variables = Record<PropertyKey, never>;
 export type AdminDeploymentPresetSettingPageResourceSlotTypesQuery$data = {
-  readonly resourceSlotTypes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly displayName: string;
-        readonly displayUnit: string;
-        readonly id: string;
-        readonly numberFormat: {
-          readonly binary: boolean;
-          readonly roundLength: number;
-        };
-        readonly slotName: string;
-        readonly slotType: string;
-      };
+  readonly publicResourceSlotTypes: {
+    readonly items: ReadonlyArray<{
+      readonly displayName: string;
+      readonly displayUnit: string;
+      readonly id: string;
+      readonly numberFormatBinary: boolean;
+      readonly numberFormatRoundLength: number;
+      readonly slotName: string;
+      readonly slotType: ResourceSlotKind;
     }>;
-  } | null | undefined;
+  };
 };
 export type AdminDeploymentPresetSettingPageResourceSlotTypesQuery = {
   response: AdminDeploymentPresetSettingPageResourceSlotTypesQuery$data;
@@ -47,101 +44,78 @@ var v0 = [
         "name": "orderBy",
         "value": [
           {
-            "direction": "ASC",
-            "field": "RANK"
+            "rank": "ASC"
           }
         ]
       }
     ],
-    "concreteType": "ResourceSlotTypeConnection",
+    "concreteType": "ResourceSlotTypePage",
     "kind": "LinkedField",
-    "name": "resourceSlotTypes",
+    "name": "publicResourceSlotTypes",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ResourceSlotTypeEdge",
+        "concreteType": "ResourceSlotType",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceSlotType",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "slotName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "slotType",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "displayName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "displayUnit",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "NumberFormat",
-                "kind": "LinkedField",
-                "name": "numberFormat",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "binary",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "roundLength",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "slotName",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "slotType",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "displayName",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "displayUnit",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "numberFormatBinary",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "numberFormatRoundLength",
             "storageKey": null
           }
         ],
         "storageKey": null
       }
     ],
-    "storageKey": "resourceSlotTypes(limit:100,orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+    "storageKey": "publicResourceSlotTypes(limit:100,orderBy:[{\"rank\":\"ASC\"}])"
   }
 ];
 return {
@@ -162,16 +136,16 @@ return {
     "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "68f80d05b5bb6ddc639f1aada8bc212d",
+    "cacheID": "23d02f6213d0525797bae34560ac8c55",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageResourceSlotTypesQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageResourceSlotTypesQuery {\n  resourceSlotTypes(limit: 100, orderBy: [{field: RANK, direction: ASC}]) {\n    edges {\n      node {\n        id\n        slotName\n        slotType\n        displayName\n        displayUnit\n        numberFormat {\n          binary\n          roundLength\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageResourceSlotTypesQuery {\n  publicResourceSlotTypes(limit: 100, orderBy: [{rank: ASC}]) {\n    items {\n      id\n      slotName\n      slotType\n      displayName\n      displayUnit\n      numberFormatBinary\n      numberFormatRoundLength\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a33ee9b5175e22a3cc8c62b176539a39";
+(node as any).hash = "752f6e28f193c2919e8b67f381a6ebdd";
 
 export default node;

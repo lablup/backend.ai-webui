@@ -29,16 +29,6 @@
       "count": 1
     }
   },
-  "src/pages/AdminDeploymentPresetSettingPage/AdminDeploymentPresetSettingPage.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/pages/DeploymentDetailPage/components/DeploymentAddRevisionModal.tsx": {
-    "id-denylist": {
-      "count": 2
-    }
-  },
   "src/pages/DeploymentDetailPage/components/SwitchToProjectButton.tsx": {
     "id-denylist": {
       "count": 2

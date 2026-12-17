@@ -11,6 +11,7 @@ import type { DeploymentListPageTerminateMutation } from '../../__generated__/De
 import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { App } from '../../app-shim';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
+import { DeploymentFirstRevisionModal } from '../../components/DeploymentAddRevisionModal';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import DeploymentSettingModal from '../../components/DeploymentSettingModal';
 import DeploymentStatusCategoryControl, {
@@ -437,6 +438,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
             open={isCreating || !!editingDeployment}
             deploymentFrgmt={editingDeployment ?? null}
             project={pageProject}
+            FirstRevisionModal={DeploymentFirstRevisionModal}
             onRequestClose={(success) => {
               onCloseCreate();
               setEditingDeploymentId(null);

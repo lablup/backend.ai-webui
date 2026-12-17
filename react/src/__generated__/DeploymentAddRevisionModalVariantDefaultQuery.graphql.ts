@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d9bd029f8fd29bf5103584f552d81d52>>
+ * @generated SignedSource<<a853cd09d7bdf9b906a29144064296db>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,25 +15,7 @@ export type DeploymentAddRevisionModalVariantDefaultQuery$variables = {
 };
 export type DeploymentAddRevisionModalVariantDefaultQuery$data = {
   readonly runtimeVariant?: {
-    readonly defaultModelDefinition: {
-      readonly models: ReadonlyArray<{
-        readonly modelPath: string | null | undefined;
-        readonly name: string | null | undefined;
-        readonly service: {
-          readonly command: string | null | undefined;
-          readonly healthCheck: {
-            readonly expectedStatusCode: number | null | undefined;
-            readonly initialDelay: number | null | undefined;
-            readonly interval: number | null | undefined;
-            readonly maxRetries: number | null | undefined;
-            readonly maxWaitTime: number | null | undefined;
-            readonly path: string | null | undefined;
-          } | null | undefined;
-          readonly port: number | null | undefined;
-          readonly shell: string | null | undefined;
-        } | null | undefined;
-      }> | null | undefined;
-    };
+    readonly defaultModelDefinition: unknown;
     readonly id: string;
   } | null | undefined;
 };
@@ -85,122 +67,8 @@ v1 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "RuntimeVariantModelDefinition",
-            "kind": "LinkedField",
+            "kind": "ScalarField",
             "name": "defaultModelDefinition",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "RuntimeVariantModelConfig",
-                "kind": "LinkedField",
-                "name": "models",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "modelPath",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RuntimeVariantModelServiceConfig",
-                    "kind": "LinkedField",
-                    "name": "service",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "command",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "shell",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "port",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "RuntimeVariantModelHealthCheck",
-                        "kind": "LinkedField",
-                        "name": "healthCheck",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "path",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "interval",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "maxRetries",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "maxWaitTime",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "expectedStatusCode",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "initialDelay",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
             "storageKey": null
           }
         ],
@@ -227,16 +95,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "1f62256da213b713e4e83f1a86e26ef0",
+    "cacheID": "0771f3a053a17149c52fbef4cdd1d343",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalVariantDefaultQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalVariantDefaultQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    id\n    defaultModelDefinition {\n      models {\n        name\n        modelPath\n        service {\n          command\n          shell\n          port\n          healthCheck {\n            path\n            interval\n            maxRetries\n            maxWaitTime\n            expectedStatusCode\n            initialDelay\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalVariantDefaultQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    id\n    defaultModelDefinition\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0f304b92652a00f3b9b74378a1ed1622";
+(node as any).hash = "33209d64ddde2b0c9c99bc4bb60d3003";
 
 export default node;

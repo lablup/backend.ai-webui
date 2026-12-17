@@ -4,6 +4,8 @@
  *
  * Uses the `yaml` package (already a project dependency).
  */
+import { parseModelDefinition } from './deploymentRevisionJson';
+import { formatShellCommand } from './parseCliCommand';
 import * as _ from 'lodash-es';
 import { parse as parseYaml } from 'yaml';
 
@@ -95,34 +97,8 @@ export function parseModelDefinitionYamlPartial(
 }
 
 /**
- * Minimal shape of the GraphQL `RuntimeVariantModelDefinition` selection
- * consumed by {@link modelDefinitionFromGraphQL}. Kept intentionally loose
- * (all fields nullable) so it structurally accepts the Relay-generated
- * response type without importing it here.
- */
-export interface GraphQLModelDefinitionNode {
-  models?: ReadonlyArray<{
-    name?: string | null;
-    modelPath?: string | null;
-    service?: {
-      command?: string | null;
-      shell?: string | null;
-      port?: number | null;
-      healthCheck?: {
-        path?: string | null;
-        interval?: number | null;
-        maxRetries?: number | null;
-        maxWaitTime?: number | null;
-        expectedStatusCode?: number | null;
-        initialDelay?: number | null;
-      } | null;
-    } | null;
-  } | null> | null;
-}
-
-/**
- * Normalize a GraphQL `defaultModelDefinition` struct (a runtime variant's
- * built-in baseline) into the same partial shape
+ * Normalize a runtime variant's `defaultModelDefinition` JSON (its built-in
+ * baseline, snake_case keys) into the same partial shape
  * {@link parseModelDefinitionYamlPartial} produces, so the variant baseline and
  * the vfolder `model-definition.yaml` feed the placeholder merge through one
  * type.
@@ -136,21 +112,23 @@ export interface GraphQLModelDefinitionNode {
  *
  * The command is surfaced raw: a plain string passed through with no
  * tokenize/join round-trip and no re-quoting, so the hint matches exactly what
- * the backend stores. The sibling `shell` carries the exec-vs-shell distinction
- * but does not alter the surfaced command text.
+ * the backend stores. A token list is joined with shell quoting.
  *
  * Returns `null` when there is no first model / service to map.
  */
-export function modelDefinitionFromGraphQL(
-  node: GraphQLModelDefinitionNode | null | undefined,
+export function modelDefinitionFromJson(
+  json: unknown,
 ): Partial<ParsedModelDefinition> | null {
-  const model = node?.models?.[0];
+  const model = parseModelDefinition(json)[0];
   const service = model?.service;
   if (!service) {
     return null;
   }
 
   const healthCheck = service.healthCheck;
+  const command =
+    service.command ??
+    (service.startCommand ? formatShellCommand([...service.startCommand]) : '');
 
   // `omitBy` drops the keys outright rather than leaving them `undefined`: an
   // undefined-valued key would still win a spread and blank the other layer of
@@ -158,8 +136,7 @@ export function modelDefinitionFromGraphQL(
   // is treated as "not defined" for the same reason — it is not a usable hint.
   return _.omitBy(
     {
-      // Raw command string, verbatim. No shell tokenization / re-quoting.
-      startCommand: service.command || undefined,
+      startCommand: command || undefined,
       port: service.port,
       healthCheckPath: healthCheck?.path,
       modelMountDestination: model?.modelPath,

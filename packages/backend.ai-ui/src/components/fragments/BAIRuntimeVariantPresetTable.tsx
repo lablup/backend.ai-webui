@@ -3,6 +3,7 @@ import {
   BAIRuntimeVariantPresetTableFragment$key,
 } from '../../__generated__/BAIRuntimeVariantPresetTableFragment.graphql';
 import { filterOutEmpty, filterOutNullAndUndefined } from '../../helper';
+import { parseRuntimeVariantPresetUIOption } from '../../helper/runtimeVariantPresetUI';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIBooleanToken from '../BAIBooleanToken';
 import BAIFlex from '../BAIFlex';
@@ -73,16 +74,12 @@ const BAIRuntimeVariantPresetTable = ({
         category
         displayName
         rank
-        targetSpec {
-          presetTarget
-          valueType
-          defaultValue
-          key
-        }
+        presetTarget
+        valueType
+        defaultValue
+        key
         required
-        uiOption {
-          uiType
-        }
+        uiOption
         createdAt
         updatedAt
       }
@@ -148,8 +145,8 @@ const BAIRuntimeVariantPresetTable = ({
         render: (__, record) => record.displayName ?? '-',
       },
       {
-        // Not sortable: the manager's `RuntimeVariantPresetOrderField` exposes
-        // NAME / RANK / CREATED_AT only, which `availablePresetSorterKeys` mirrors.
+        // Not sortable: `RuntimeVariantPresetOrderBy` exposes name, rank and
+        // createdAt only, which `availablePresetSorterKeys` mirrors.
         key: 'runtimeVariantId',
         title: t('comp:BAIRuntimeVariantPresetTable.RuntimeVariantWithID'),
         dataIndex: 'runtimeVariantId',
@@ -190,9 +187,8 @@ const BAIRuntimeVariantPresetTable = ({
         title: t('comp:BAIRuntimeVariantPresetTable.PresetTarget'),
         sorter: isEnableSorter('presetTarget'),
         render: (__, record) =>
-          record.targetSpec?.presetTarget
-            ? (presetTargetLabels[record.targetSpec.presetTarget] ??
-              record.targetSpec.presetTarget)
+          record.presetTarget
+            ? (presetTargetLabels[record.presetTarget] ?? record.presetTarget)
             : '-',
       },
       {
@@ -200,9 +196,8 @@ const BAIRuntimeVariantPresetTable = ({
         title: t('comp:BAIRuntimeVariantPresetTable.ValueType'),
         sorter: isEnableSorter('valueType'),
         render: (__, record) =>
-          record.targetSpec?.valueType
-            ? (valueTypeLabels[record.targetSpec.valueType] ??
-              record.targetSpec.valueType)
+          record.valueType
+            ? (valueTypeLabels[record.valueType] ?? record.valueType)
             : '-',
       },
       // Directly after the value type: the two describe one decision, and the
@@ -211,7 +206,9 @@ const BAIRuntimeVariantPresetTable = ({
         key: 'uiType',
         title: t('comp:BAIRuntimeVariantPresetTable.UIType'),
         render: (__, record) => {
-          const stored = record.uiOption?.uiType;
+          const stored = parseRuntimeVariantPresetUIOption(
+            record.uiOption,
+          ).uiType;
           // An unrecognised control shows verbatim rather than as '-', so a
           // type this build predates is still visible to the admin.
           return stored ? (uiTypeLabels[stored] ?? stored) : '-';
@@ -224,9 +221,9 @@ const BAIRuntimeVariantPresetTable = ({
         title: t('comp:BAIRuntimeVariantPresetTable.Key'),
         sorter: isEnableSorter('key'),
         render: (__, record) =>
-          record.targetSpec?.key ? (
+          record.key ? (
             <BAIText code copyable ellipsis={{ tooltip: true }}>
-              {record.targetSpec.key}
+              {record.key}
             </BAIText>
           ) : (
             '-'
@@ -236,7 +233,7 @@ const BAIRuntimeVariantPresetTable = ({
         key: 'defaultValue',
         title: t('comp:BAIRuntimeVariantPresetTable.DefaultValue'),
         sorter: isEnableSorter('defaultValue'),
-        render: (__, record) => record.targetSpec?.defaultValue ?? '-',
+        render: (__, record) => record.defaultValue ?? '-',
       },
       {
         key: 'required',

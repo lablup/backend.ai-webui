@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useRuntimeParameterSchemaPresetsQuery } from '../__generated__/useRuntimeParameterSchemaPresetsQuery.graphql';
-import { useRuntimeParameterSchemaVariantsQuery } from '../__generated__/useRuntimeParameterSchemaVariantsQuery.graphql';
+import { useRuntimeParameterSchemaQuery } from '../__generated__/useRuntimeParameterSchemaQuery.graphql';
+import { parseRuntimeVariantPresetUIOption } from 'backend.ai-ui';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -72,9 +72,8 @@ export interface RuntimeParameterGroup {
  * Hook that fetches runtime variant presets from the API and returns them
  * grouped by category and sorted by rank.
  *
- * Uses two Relay queries:
- * 1. Resolves the runtime variant name to a UUID via `runtimeVariants`
- * 2. Fetches presets for that variant via `runtimeVariantPresets`
+ * One query finds the runtime variant by name and reads its presets
+ * (`runtimeVariant.presets`, ordered by rank).
  *
  * @param runtimeVariant - The selected runtime variant name (e.g., "vllm", "sglang")
  * @returns Grouped preset definitions, or null if the variant has no presets
@@ -82,19 +81,30 @@ export interface RuntimeParameterGroup {
 export function useRuntimeParameterSchema(
   runtimeVariant: string | undefined,
 ): RuntimeParameterGroup[] | null {
-  // Step 1: Resolve variant name → UUID
-  const variantData = useLazyLoadQuery<useRuntimeParameterSchemaVariantsQuery>(
+  const data = useLazyLoadQuery<useRuntimeParameterSchemaQuery>(
     graphql`
-      query useRuntimeParameterSchemaVariantsQuery(
-        $filter: RuntimeVariantFilter
-      ) {
-        runtimeVariantsResult: runtimeVariants(filter: $filter, first: 1)
-          @catch(to: RESULT) {
-          edges {
-            node {
-              id
-              entityId
-              name
+      query useRuntimeParameterSchemaQuery($filter: RuntimeVariantFilter) {
+        publicRuntimeVariants(filter: $filter, limit: 1) @catch(to: RESULT) {
+          items {
+            id
+            entityId
+            name
+            presets(orderBy: [{ rank: ASC }], limit: 100) {
+              items {
+                id
+                entityId
+                name
+                description
+                rank
+                category
+                displayName
+                required
+                presetTarget
+                valueType
+                defaultValue
+                key
+                uiOption
+              }
             }
           }
         }
@@ -108,91 +118,19 @@ export function useRuntimeParameterSchema(
     { fetchPolicy: 'store-or-network' },
   );
 
-  const variantId =
-    variantData.runtimeVariantsResult?.ok === true
-      ? (variantData.runtimeVariantsResult.value?.edges?.[0]?.node?.entityId ??
-        null)
-      : null;
-
-  // Step 2: Fetch presets for the resolved variant
-  const presetsData = useLazyLoadQuery<useRuntimeParameterSchemaPresetsQuery>(
-    graphql`
-      query useRuntimeParameterSchemaPresetsQuery(
-        $filter: RuntimeVariantPresetFilter
-        $orderBy: [RuntimeVariantPresetOrderBy!]
-      ) {
-        runtimeVariantPresetsResult: runtimeVariantPresets(
-          filter: $filter
-          orderBy: $orderBy
-          first: 100
-        ) @catch(to: RESULT) {
-          edges {
-            node {
-              id
-              entityId
-              name
-              description
-              rank
-              category
-              displayName
-              required
-              targetSpec {
-                presetTarget
-                valueType
-                defaultValue
-                key
-              }
-              uiOption {
-                uiType
-                slider {
-                  min
-                  max
-                  step
-                }
-                number {
-                  min
-                  max
-                }
-                choices {
-                  items {
-                    value
-                    label
-                  }
-                }
-                text {
-                  placeholder
-                }
-              }
-            }
-          }
-        }
-      }
-    `,
-    {
-      filter: variantId
-        ? { runtimeVariantId: { equals: variantId } }
-        : // When no variant UUID, use an impossible filter to get 0 results
-          { name: { equals: '__none__' } },
-      orderBy: [{ field: 'RANK', direction: 'ASC' }],
-    },
-    { fetchPolicy: 'store-or-network' },
-  );
-
   return useMemo(() => {
-    if (!runtimeVariant || !variantId) return null;
+    if (!runtimeVariant) return null;
 
-    const edges =
-      presetsData.runtimeVariantPresetsResult?.ok === true
-        ? (presetsData.runtimeVariantPresetsResult.value?.edges ?? [])
-        : [];
+    const variant =
+      data.publicRuntimeVariants?.ok === true
+        ? data.publicRuntimeVariants.value?.items?.[0]
+        : null;
+    const nodes = variant?.presets.items ?? [];
+    if (nodes.length === 0) return null;
 
-    if (edges.length === 0) return null;
-
-    // Map edges to preset definitions
-    const presets: RuntimeVariantPresetDef[] = edges
-      .map((edge) => edge?.node)
-      .filter(Boolean)
-      .map((node) => ({
+    const presets: RuntimeVariantPresetDef[] = nodes.map((node) => {
+      const uiOption = parseRuntimeVariantPresetUIOption(node.uiOption);
+      return {
         entityId: node.entityId,
         name: node.name,
         description: node.description ?? null,
@@ -200,36 +138,17 @@ export function useRuntimeParameterSchema(
         category: node.category ?? null,
         displayName: node.displayName ?? null,
         required: node.required,
-        presetTarget: node.targetSpec.presetTarget as PresetTarget,
-        valueType: node.targetSpec.valueType as PresetValueType,
-        defaultValue: node.targetSpec.defaultValue ?? null,
-        key: node.targetSpec.key,
-        uiType: (node.uiOption?.uiType as PresetUIType) ?? null,
-        slider: node.uiOption?.slider
-          ? {
-              min: node.uiOption.slider.min,
-              max: node.uiOption.slider.max,
-              step: node.uiOption.slider.step,
-            }
-          : null,
-        number: node.uiOption?.number
-          ? {
-              min: node.uiOption.number.min ?? null,
-              max: node.uiOption.number.max ?? null,
-            }
-          : null,
-        choices: node.uiOption?.choices
-          ? {
-              items: node.uiOption.choices.items.map((item) => ({
-                value: item.value,
-                label: item.label,
-              })),
-            }
-          : null,
-        text: node.uiOption?.text
-          ? { placeholder: node.uiOption.text.placeholder ?? null }
-          : null,
-      }));
+        presetTarget: node.presetTarget as PresetTarget,
+        valueType: node.valueType as PresetValueType,
+        defaultValue: node.defaultValue ?? null,
+        key: node.key,
+        uiType: (uiOption.uiType as PresetUIType) ?? null,
+        slider: uiOption.slider,
+        number: uiOption.number,
+        choices: uiOption.choices,
+        text: uiOption.text,
+      };
+    });
 
     // Group by category, maintaining rank order (already sorted by API)
     const grouped = new Map<string, RuntimeVariantPresetDef[]>();
@@ -245,7 +164,7 @@ export function useRuntimeParameterSchema(
       category,
       params,
     }));
-  }, [runtimeVariant, variantId, presetsData]);
+  }, [runtimeVariant, data]);
 }
 
 /**

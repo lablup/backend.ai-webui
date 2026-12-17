@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5d36d90d63e6ce8af7eaa413550809fe>>
+ * @generated SignedSource<<aafef47b71130e3670b04814cc33ff39>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,6 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type PresetTarget = "ARGS" | "ENV" | "%future added value";
 export type PresetValueType = "BOOL" | "FLAG" | "FLOAT" | "INT" | "STR" | "%future added value";
-export type RuntimeVariantPresetUIType = "CHECKBOX" | "NUMBER_INPUT" | "SELECT" | "SLIDER" | "TEXT_INPUT" | "%future added value";
 export type UpdateRuntimeVariantPresetInput = {
   addedVersion?: string | null | undefined;
   category?: string | null | undefined;
@@ -19,85 +18,35 @@ export type UpdateRuntimeVariantPresetInput = {
   deprecatedVersion?: string | null | undefined;
   description?: string | null | undefined;
   displayName?: string | null | undefined;
-  id: string;
   key?: string | null | undefined;
   name?: string | null | undefined;
   presetTarget?: PresetTarget | null | undefined;
   rank?: number | null | undefined;
   required?: boolean | null | undefined;
-  uiOption?: RuntimeVariantPresetUIOptionInput | null | undefined;
+  uiOption?: unknown | null | undefined;
   valueType?: PresetValueType | null | undefined;
 };
-export type RuntimeVariantPresetUIOptionInput = {
-  choices?: RuntimeVariantPresetChoiceOptionInput | null | undefined;
-  number?: RuntimeVariantPresetNumberOptionInput | null | undefined;
-  slider?: RuntimeVariantPresetSliderOptionInput | null | undefined;
-  text?: RuntimeVariantPresetTextOptionInput | null | undefined;
-  uiType: RuntimeVariantPresetUIType;
-};
-export type RuntimeVariantPresetSliderOptionInput = {
-  max: number;
-  min: number;
-  step?: number;
-};
-export type RuntimeVariantPresetNumberOptionInput = {
-  max?: number | null | undefined;
-  min?: number | null | undefined;
-};
-export type RuntimeVariantPresetChoiceOptionInput = {
-  items: ReadonlyArray<RuntimeVariantPresetChoiceItemInput>;
-};
-export type RuntimeVariantPresetChoiceItemInput = {
-  label: string;
-  value: string;
-};
-export type RuntimeVariantPresetTextOptionInput = {
-  placeholder?: string | null | undefined;
-};
 export type BAIRuntimeVariantPresetSettingModalUpdateMutation$variables = {
+  id: string;
   input: UpdateRuntimeVariantPresetInput;
 };
 export type BAIRuntimeVariantPresetSettingModalUpdateMutation$data = {
   readonly updateRuntimeVariantPreset: {
-    readonly preset: {
-      readonly category: string | null | undefined;
-      readonly createdAt: string;
-      readonly description: string | null | undefined;
-      readonly displayName: string | null | undefined;
-      readonly id: string;
-      readonly name: string;
-      readonly rank: number;
-      readonly required: boolean;
-      readonly runtimeVariantId: string;
-      readonly targetSpec: {
-        readonly defaultValue: string | null | undefined;
-        readonly key: string;
-        readonly presetTarget: PresetTarget;
-        readonly valueType: PresetValueType;
-      };
-      readonly uiOption: {
-        readonly choices: {
-          readonly items: ReadonlyArray<{
-            readonly label: string;
-            readonly value: string;
-          }>;
-        } | null | undefined;
-        readonly number: {
-          readonly max: number | null | undefined;
-          readonly min: number | null | undefined;
-        } | null | undefined;
-        readonly slider: {
-          readonly max: number;
-          readonly min: number;
-          readonly step: number;
-        } | null | undefined;
-        readonly text: {
-          readonly placeholder: string | null | undefined;
-        } | null | undefined;
-        readonly uiType: string;
-      } | null | undefined;
-      readonly updatedAt: string | null | undefined;
-    };
+    readonly category: string | null | undefined;
+    readonly createdAt: string;
+    readonly defaultValue: string | null | undefined;
+    readonly description: string | null | undefined;
+    readonly displayName: string | null | undefined;
+    readonly id: string;
+    readonly key: string;
+    readonly name: string;
+    readonly presetTarget: PresetTarget;
+    readonly rank: number;
+    readonly required: boolean;
+    readonly runtimeVariantId: string;
+    readonly uiOption: unknown | null | undefined;
+    readonly updatedAt: string;
+    readonly valueType: PresetValueType;
   };
 };
 export type BAIRuntimeVariantPresetSettingModalUpdateMutation = {
@@ -110,34 +59,30 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
+    "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
     "name": "input"
   }
 ],
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "min",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "max",
-  "storageKey": null
-},
-v3 = [
+v1 = [
   {
     "alias": null,
     "args": [
+      {
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      },
       {
         "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "UpdateRuntimeVariantPresetPayload",
+    "concreteType": "RuntimeVariantPreset",
     "kind": "LinkedField",
     "name": "updateRuntimeVariantPreset",
     "plural": false,
@@ -145,226 +90,106 @@ v3 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "RuntimeVariantPreset",
-        "kind": "LinkedField",
-        "name": "preset",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "runtimeVariantId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "description",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "rank",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "PresetTargetSpec",
-            "kind": "LinkedField",
-            "name": "targetSpec",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "presetTarget",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "valueType",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "defaultValue",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "key",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "required",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "category",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "displayName",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "UIOption",
-            "kind": "LinkedField",
-            "name": "uiOption",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "uiType",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "SliderOption",
-                "kind": "LinkedField",
-                "name": "slider",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  (v2/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "step",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "NumberOption",
-                "kind": "LinkedField",
-                "name": "number",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  (v2/*: any*/)
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ChoiceOption",
-                "kind": "LinkedField",
-                "name": "choices",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ChoiceItem",
-                    "kind": "LinkedField",
-                    "name": "items",
-                    "plural": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "value",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "label",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "TextOption",
-                "kind": "LinkedField",
-                "name": "text",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "placeholder",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "createdAt",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "updatedAt",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "runtimeVariantId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "description",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "rank",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "presetTarget",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "valueType",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "defaultValue",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "key",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "required",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "category",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "displayName",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "uiOption",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "createdAt",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "updatedAt",
         "storageKey": null
       }
     ],
@@ -377,7 +202,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIRuntimeVariantPresetSettingModalUpdateMutation",
-    "selections": (v3/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -386,19 +211,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "BAIRuntimeVariantPresetSettingModalUpdateMutation",
-    "selections": (v3/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "73592f11c3a57e39dfec90fb175e984f",
+    "cacheID": "9a62f7b9fd5053a4c31c4d1bec875953",
     "id": null,
     "metadata": {},
     "name": "BAIRuntimeVariantPresetSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIRuntimeVariantPresetSettingModalUpdateMutation(\n  $input: UpdateRuntimeVariantPresetInput!\n) {\n  updateRuntimeVariantPreset(input: $input) {\n    preset {\n      id\n      runtimeVariantId\n      name\n      description\n      rank\n      targetSpec {\n        presetTarget\n        valueType\n        defaultValue\n        key\n      }\n      required\n      category\n      displayName\n      uiOption {\n        uiType\n        slider {\n          min\n          max\n          step\n        }\n        number {\n          min\n          max\n        }\n        choices {\n          items {\n            value\n            label\n          }\n        }\n        text {\n          placeholder\n        }\n      }\n      createdAt\n      updatedAt\n    }\n  }\n}\n"
+    "text": "mutation BAIRuntimeVariantPresetSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateRuntimeVariantPresetInput!\n) {\n  updateRuntimeVariantPreset(id: $id, input: $input) {\n    id\n    runtimeVariantId\n    name\n    description\n    rank\n    presetTarget\n    valueType\n    defaultValue\n    key\n    required\n    category\n    displayName\n    uiOption\n    createdAt\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5d07a7c297bbd9a654b1dd3e004664cd";
+(node as any).hash = "07bd649c736edaabaeff46af79dad1f9";
 
 export default node;

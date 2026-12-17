@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<667e2245277d7da887bc420b8a9e83cb>>
+ * @generated SignedSource<<8c4c58e6374ec6eb81bc4ecf4c391053>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,29 +9,16 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ImageSearchScope = {
-  containerRegistry?: ReadonlyArray<UUIDScope> | null | undefined;
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  public?: boolean;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
-};
 export type AdminDeploymentPresetSettingPageContentSourceImageQuery$variables = {
   ids?: ReadonlyArray<string> | null | undefined;
-  scope: ImageSearchScope;
   skip: boolean;
 };
 export type AdminDeploymentPresetSettingPageContentSourceImageQuery$data = {
-  readonly scopedImagesV2?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-      };
+  readonly publicImages?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type AdminDeploymentPresetSettingPageContentSourceImageQuery = {
   response: AdminDeploymentPresetSettingPageContentSourceImageQuery$data;
@@ -44,11 +31,6 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "ids"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "scope"
   },
   {
     "defaultValue": null,
@@ -68,7 +50,7 @@ v1 = [
           }
         ],
         "kind": "ObjectValue",
-        "name": "id"
+        "name": "entityId"
       }
     ],
     "kind": "ObjectValue",
@@ -78,11 +60,6 @@ v1 = [
     "kind": "Literal",
     "name": "limit",
     "value": 1
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
   }
 ],
 v2 = {
@@ -107,31 +84,20 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "ImageV2Connection",
+            "concreteType": "ImagePage",
             "kind": "LinkedField",
-            "name": "scopedImagesV2",
+            "name": "publicImages",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ImageV2Edge",
+                "concreteType": "Image",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ImageV2",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v2/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v2/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -158,36 +124,25 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "ImageV2Connection",
+            "concreteType": "ImagePage",
             "kind": "LinkedField",
-            "name": "scopedImagesV2",
+            "name": "publicImages",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ImageV2Edge",
+                "concreteType": "Image",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v2/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ImageV2",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v2/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "id",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "id",
                     "storageKey": null
                   }
                 ],
@@ -201,16 +156,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "304941e775628b9e1eaac5fe5c1ce2ba",
+    "cacheID": "e3b4bcebbe005b583cf3081fa517ef95",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageContentSourceImageQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageContentSourceImageQuery(\n  $ids: [UUID!]\n  $scope: ImageSearchScope!\n  $skip: Boolean!\n) {\n  scopedImagesV2(scope: $scope, filter: {id: {in: $ids}}, limit: 1) @skip(if: $skip) {\n    edges {\n      node {\n        entityId\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageContentSourceImageQuery(\n  $ids: [UUID!]\n  $skip: Boolean!\n) {\n  publicImages(filter: {entityId: {in: $ids}}, limit: 1) @skip(if: $skip) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8f3dba01e3686e0b02aabd120c30383d";
+(node as any).hash = "97b276d15dcb9d49c71771def9a6a973";
 
 export default node;

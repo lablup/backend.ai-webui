@@ -1,7 +1,6 @@
 import type {
   BAIRuntimeVariantPresetSettingModalCreateMutation,
   CreateRuntimeVariantPresetInput,
-  RuntimeVariantPresetUIOptionInput,
 } from '../../__generated__/BAIRuntimeVariantPresetSettingModalCreateMutation.graphql';
 import type { BAIRuntimeVariantPresetSettingModalFragment$key } from '../../__generated__/BAIRuntimeVariantPresetSettingModalFragment.graphql';
 import type {
@@ -11,7 +10,9 @@ import type {
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
 import {
+  buildRuntimeVariantPresetUIOptionJson,
   isValueTypeCompatibleWithUIType,
+  parseRuntimeVariantPresetUIOption,
   READ_UI_TYPE_TO_FORM_UI_TYPE,
   type RuntimeVariantPresetUIType as UIType,
   type RuntimeVariantPresetValueType as ValueType,
@@ -70,45 +71,45 @@ function normalizeOptionalText(value?: string): string | null {
   return trimmed ? trimmed : null;
 }
 
-/** Builds the `uiOption` mutation input from the flattened form fields, or `undefined` when no UI type was chosen. */
+/** Builds the `uiOption` JSON from the flattened form fields, or `undefined` when no UI type was chosen. */
 function buildUIOptionInput(
   values: RuntimeVariantPresetFormValues,
-): RuntimeVariantPresetUIOptionInput | undefined {
+): Record<string, unknown> | undefined {
   switch (values.uiType) {
     case 'SLIDER':
-      return {
-        uiType: 'SLIDER',
+      return buildRuntimeVariantPresetUIOptionJson({
+        uiType: 'slider',
         slider: {
           min: values.sliderMin ?? 0,
           max: values.sliderMax ?? 100,
           step: values.sliderStep ?? 1,
         },
-      };
+      });
     case 'NUMBER_INPUT':
-      return {
-        uiType: 'NUMBER_INPUT',
+      return buildRuntimeVariantPresetUIOptionJson({
+        uiType: 'number_input',
         number: {
           min: values.numberMin ?? null,
           max: values.numberMax ?? null,
         },
-      };
+      });
     case 'SELECT':
-      return {
-        uiType: 'SELECT',
+      return buildRuntimeVariantPresetUIOptionJson({
+        uiType: 'select',
         choices: {
           items: (values.choices ?? []).map((item) => ({
             value: item.value,
             label: item.label,
           })),
         },
-      };
+      });
     case 'CHECKBOX':
-      return { uiType: 'CHECKBOX' };
+      return buildRuntimeVariantPresetUIOptionJson({ uiType: 'checkbox' });
     case 'TEXT_INPUT':
-      return {
-        uiType: 'TEXT_INPUT',
+      return buildRuntimeVariantPresetUIOptionJson({
+        uiType: 'text_input',
         text: { placeholder: values.textPlaceholder ?? null },
-      };
+      });
     default:
       return undefined;
   }
@@ -143,40 +144,20 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
         name
         description
         rank
-        targetSpec {
-          presetTarget
-          valueType
-          defaultValue
-          key
-        }
+        presetTarget
+        valueType
+        defaultValue
+        key
         required
         category
         displayName
-        uiOption {
-          uiType
-          slider {
-            min
-            max
-            step
-          }
-          number {
-            min
-            max
-          }
-          choices {
-            items {
-              value
-              label
-            }
-          }
-          text {
-            placeholder
-          }
-        }
+        uiOption
       }
     `,
     presetFrgmt,
   );
+
+  const storedUIOption = parseRuntimeVariantPresetUIOption(preset?.uiOption);
 
   // Derived synchronously from `preset` at mount (not via `Form.useWatch`,
   // which returns `undefined` on the very first render by design). With
@@ -187,8 +168,8 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
   // their edit-mode initial values (Form.List keeps the row *count* but
   // not the per-row content).
   const [uiType, setUiType] = useState<UIType | undefined>(() =>
-    preset?.uiOption?.uiType
-      ? READ_UI_TYPE_TO_FORM_UI_TYPE[preset.uiOption.uiType]
+    storedUIOption.uiType
+      ? READ_UI_TYPE_TO_FORM_UI_TYPE[storedUIOption.uiType]
       : undefined,
   );
 
@@ -198,15 +179,13 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
   // is SENTINEL-defaulted). Omit the key instead and leave the server's value
   // alone.
   const hasUnknownUIType =
-    !!preset?.uiOption?.uiType &&
-    !READ_UI_TYPE_TO_FORM_UI_TYPE[preset.uiOption.uiType];
+    !!storedUIOption.uiType &&
+    !READ_UI_TYPE_TO_FORM_UI_TYPE[storedUIOption.uiType];
 
   // Mirrors `uiType` above, and for the same reason — the form store is not a
   // safe read on the first render.
   const [valueType, setValueType] = useState<ValueType | undefined>(
-    () =>
-      (preset?.targetSpec?.valueType as ValueType | undefined) ??
-      DEFAULT_VALUE_TYPE,
+    () => (preset?.valueType as ValueType | undefined) ?? DEFAULT_VALUE_TYPE,
   );
 
   // Distinguishes "the admin never went near the pairing" from "the admin
@@ -214,11 +193,10 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
   // and only the first one may keep an unrepresentable server value.
   const [hasTouchedPairing, setHasTouchedPairing] = useState(false);
 
-  const storedUIType = preset?.uiOption?.uiType
-    ? READ_UI_TYPE_TO_FORM_UI_TYPE[preset.uiOption.uiType]
+  const storedUIType = storedUIOption.uiType
+    ? READ_UI_TYPE_TO_FORM_UI_TYPE[storedUIOption.uiType]
     : undefined;
-  const storedValueType = preset?.targetSpec?.valueType as
-    ValueType | undefined;
+  const storedValueType = preset?.valueType as ValueType | undefined;
 
   // The value type constrains the CONTROL, not the other way round: the preset
   // describes a runtime parameter that already exists, so its type is a given
@@ -294,45 +272,21 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
         $input: CreateRuntimeVariantPresetInput!
       ) {
         adminCreateRuntimeVariantPreset(input: $input) {
-          preset {
-            id
-            runtimeVariantId
-            name
-            description
-            rank
-            targetSpec {
-              presetTarget
-              valueType
-              defaultValue
-              key
-            }
-            required
-            category
-            displayName
-            uiOption {
-              uiType
-              slider {
-                min
-                max
-                step
-              }
-              number {
-                min
-                max
-              }
-              choices {
-                items {
-                  value
-                  label
-                }
-              }
-              text {
-                placeholder
-              }
-            }
-            createdAt
-            updatedAt
-          }
+          id
+          runtimeVariantId
+          name
+          description
+          rank
+          presetTarget
+          valueType
+          defaultValue
+          key
+          required
+          category
+          displayName
+          uiOption
+          createdAt
+          updatedAt
         }
       }
     `);
@@ -340,48 +294,25 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
   const [commitUpdate, isInFlightUpdate] =
     useMutation<BAIRuntimeVariantPresetSettingModalUpdateMutation>(graphql`
       mutation BAIRuntimeVariantPresetSettingModalUpdateMutation(
+        $id: UUID!
         $input: UpdateRuntimeVariantPresetInput!
       ) {
-        updateRuntimeVariantPreset(input: $input) {
-          preset {
-            id
-            runtimeVariantId
-            name
-            description
-            rank
-            targetSpec {
-              presetTarget
-              valueType
-              defaultValue
-              key
-            }
-            required
-            category
-            displayName
-            uiOption {
-              uiType
-              slider {
-                min
-                max
-                step
-              }
-              number {
-                min
-                max
-              }
-              choices {
-                items {
-                  value
-                  label
-                }
-              }
-              text {
-                placeholder
-              }
-            }
-            createdAt
-            updatedAt
-          }
+        updateRuntimeVariantPreset(id: $id, input: $input) {
+          id
+          runtimeVariantId
+          name
+          description
+          rank
+          presetTarget
+          valueType
+          defaultValue
+          key
+          required
+          category
+          displayName
+          uiOption
+          createdAt
+          updatedAt
         }
       }
     `);
@@ -425,7 +356,6 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
         };
         if (preset) {
           const input: UpdateRuntimeVariantPresetInput = {
-            id: preset.entityId,
             name: values.name,
             description: values.description ?? null,
             rank: values.rank,
@@ -437,7 +367,7 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
             ...uiMetadataFields,
           };
           commitUpdate({
-            variables: { input },
+            variables: { id: preset.entityId, input },
             ...buildMutationCallbacks<
               BAIRuntimeVariantPresetSettingModalUpdateMutation['response']
             >('comp:BAIRuntimeVariantPresetSettingModal.PresetUpdated'),
@@ -526,29 +456,28 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
                 name: preset.name,
                 description: preset.description ?? undefined,
                 rank: preset.rank,
-                presetTarget: preset.targetSpec?.presetTarget,
-                valueType: preset.targetSpec?.valueType,
-                defaultValue: preset.targetSpec?.defaultValue ?? undefined,
-                key: preset.targetSpec?.key,
+                presetTarget: preset.presetTarget,
+                valueType: preset.valueType,
+                defaultValue: preset.defaultValue ?? undefined,
+                key: preset.key,
                 required: preset.required ?? false,
                 category: preset.category ?? undefined,
                 displayName: preset.displayName ?? undefined,
-                uiType: preset.uiOption?.uiType
-                  ? READ_UI_TYPE_TO_FORM_UI_TYPE[preset.uiOption.uiType]
+                uiType: storedUIOption.uiType
+                  ? READ_UI_TYPE_TO_FORM_UI_TYPE[storedUIOption.uiType]
                   : undefined,
-                sliderMin: preset.uiOption?.slider?.min ?? undefined,
-                sliderMax: preset.uiOption?.slider?.max ?? undefined,
-                sliderStep: preset.uiOption?.slider?.step ?? undefined,
-                numberMin: preset.uiOption?.number?.min ?? undefined,
-                numberMax: preset.uiOption?.number?.max ?? undefined,
-                choices: preset.uiOption?.choices?.items
-                  ? preset.uiOption.choices.items.map((item) => ({
+                sliderMin: storedUIOption.slider?.min ?? undefined,
+                sliderMax: storedUIOption.slider?.max ?? undefined,
+                sliderStep: storedUIOption.slider?.step ?? undefined,
+                numberMin: storedUIOption.number?.min ?? undefined,
+                numberMax: storedUIOption.number?.max ?? undefined,
+                choices: storedUIOption.choices?.items
+                  ? storedUIOption.choices.items.map((item) => ({
                       value: item.value,
                       label: item.label,
                     }))
                   : undefined,
-                textPlaceholder:
-                  preset.uiOption?.text?.placeholder ?? undefined,
+                textPlaceholder: storedUIOption.text?.placeholder ?? undefined,
               }
             : {
                 presetTarget: 'ENV',

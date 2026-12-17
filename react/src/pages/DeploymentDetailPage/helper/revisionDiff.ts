@@ -2,37 +2,44 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  jsonToEntries,
+  parseModelDefinition,
+} from '../../../helper/deploymentRevisionJson';
 import { formatShellCommand } from '../../../helper/parseCliCommand';
 
 type Maybe<T> = T | null | undefined;
-type Entries = Maybe<ReadonlyArray<{ name?: Maybe<string>; value?: unknown }>>;
 
-/** The `ModelRevision` fields the compare view reads, all optional. */
+/** The `DeploymentRevision` fields the compare view reads, all optional. */
 export interface RevisionDiffInput {
-  clusterConfig?: Maybe<{ mode?: Maybe<string>; size?: Maybe<number> }>;
+  clusterMode?: Maybe<string>;
+  clusterSize?: Maybe<number>;
+  resourceGroup?: Maybe<{ name?: Maybe<string> }>;
   resourceSlots?: Maybe<
     ReadonlyArray<{ slotName?: Maybe<string>; quantity?: unknown }>
   >;
-  resourceConfig?: Maybe<{
-    resourceGroupName?: Maybe<string>;
-    resourceOpts?: Maybe<{ entries?: Entries }>;
+  /** JSON object of option names and values. */
+  resourceOpts?: unknown;
+  runtimeVariant?: Maybe<{
+    name?: Maybe<string>;
+    presets?: Maybe<{
+      items: ReadonlyArray<{
+        entityId: string;
+        name?: Maybe<string>;
+        displayName?: Maybe<string>;
+        key?: Maybe<string>;
+      }>;
+    }>;
   }>;
-  modelRuntimeConfig?: Maybe<{
-    runtimeVariant?: Maybe<{ name?: Maybe<string> }>;
-    inferenceRuntimeConfig?: unknown;
-    environ?: Maybe<{ entries?: Entries }>;
-    runtimeVariantPresetValues?: Maybe<
-      ReadonlyArray<{
-        presetId: string;
-        value?: Maybe<string>;
-        preset?: Maybe<{
-          name?: Maybe<string>;
-          displayName?: Maybe<string>;
-          targetSpec?: Maybe<{ key?: Maybe<string> }>;
-        }>;
-      }>
-    >;
-  }>;
+  /** JSON object of variable names and values. */
+  environ?: unknown;
+  presetValues?: Maybe<
+    ReadonlyArray<{
+      runtimeVariantPresetId?: Maybe<string>;
+      key: string;
+      value?: Maybe<string>;
+    }>
+  >;
   modelMountConfig?: Maybe<{
     vfolderId?: Maybe<string>;
     mountDestination?: Maybe<string>;
@@ -40,36 +47,19 @@ export interface RevisionDiffInput {
     subpath?: Maybe<string>;
     vfolder?: Maybe<{ name?: Maybe<string> }>;
   }>;
-  extraMounts?: Maybe<
+  mounts?: Maybe<
     ReadonlyArray<{
-      vfolderId: string;
+      vfolderId?: Maybe<string>;
       mountDestination?: Maybe<string>;
-      mountPerm?: Maybe<string>;
-      vfolder?: Maybe<{ name?: Maybe<string> }>;
+      mountPermission?: Maybe<string>;
     }>
   >;
-  imageV2?: Maybe<{
-    identity?: Maybe<{
-      canonicalName?: Maybe<string>;
-      architecture?: Maybe<string>;
-    }>;
+  image?: Maybe<{
+    name?: Maybe<string>;
+    architecture?: Maybe<string>;
   }>;
-  modelDefinition?: Maybe<{
-    models?: Maybe<
-      ReadonlyArray<{
-        name?: Maybe<string>;
-        modelPath?: Maybe<string>;
-        service?: Maybe<{
-          command?: Maybe<string>;
-          startCommand?: Maybe<ReadonlyArray<string>>;
-          shell?: Maybe<string>;
-          port?: Maybe<number>;
-          healthCheck?: unknown;
-          preStartActions?: unknown;
-        }>;
-      }>
-    >;
-  }>;
+  /** JSON, `models` with snake_case keys. */
+  modelDefinition?: unknown;
 }
 
 export type RevisionDiffGroup =
@@ -124,10 +114,10 @@ const statusOf = (
   return 'changed';
 };
 
-const entriesToMap = (entries: Entries): Map<string, string | null> => {
+const jsonToMap = (json: unknown): Map<string, string | null> => {
   const map = new Map<string, string | null>();
-  for (const entry of entries ?? []) {
-    if (entry?.name) map.set(entry.name, toText(entry.value, true));
+  for (const entry of jsonToEntries(json)) {
+    map.set(entry.name, toText(entry.value, true));
   }
   return map;
 };
@@ -170,23 +160,22 @@ export const flattenJson = (
 };
 
 const imageText = (revision: Maybe<RevisionDiffInput>) => {
-  const identity = revision?.imageV2?.identity;
-  if (!identity?.canonicalName) return null;
-  return identity.architecture
-    ? `${identity.canonicalName}@${identity.architecture}`
-    : identity.canonicalName;
+  const image = revision?.image;
+  if (!image?.name) return null;
+  return image.architecture
+    ? `${image.name}@${image.architecture}`
+    : image.name;
 };
 
 const presetMap = (revision: Maybe<RevisionDiffInput>) => {
   const map = new Map<string, { label: string; value: string | null }>();
-  for (const entry of revision?.modelRuntimeConfig
-    ?.runtimeVariantPresetValues ?? []) {
-    map.set(entry.presetId, {
-      label:
-        entry.preset?.displayName ||
-        entry.preset?.name ||
-        entry.preset?.targetSpec?.key ||
-        entry.presetId,
+  const presets = revision?.runtimeVariant?.presets?.items ?? [];
+  for (const entry of revision?.presetValues ?? []) {
+    const preset = presets.find(
+      (item) => item.entityId === entry.runtimeVariantPresetId,
+    );
+    map.set(entry.runtimeVariantPresetId ?? entry.key, {
+      label: preset?.displayName || preset?.name || entry.key,
       value: toText(entry.value),
     });
   }
@@ -195,15 +184,16 @@ const presetMap = (revision: Maybe<RevisionDiffInput>) => {
 
 const extraMountMap = (revision: Maybe<RevisionDiffInput>) => {
   const map = new Map<string, { label: string; value: string }>();
-  for (const mount of revision?.extraMounts ?? []) {
+  (revision?.mounts ?? []).forEach((mount, index) => {
     const destination = mount.mountDestination || '-';
-    map.set(mount.vfolderId, {
-      label: mount.vfolder?.name || mount.vfolderId,
-      value: mount.mountPerm
-        ? `${destination} (${mount.mountPerm})`
+    const id = mount.vfolderId ?? `#${index + 1}`;
+    map.set(id, {
+      label: id,
+      value: mount.mountPermission
+        ? `${destination} (${mount.mountPermission})`
         : destination,
     });
-  }
+  });
   return map;
 };
 
@@ -231,23 +221,23 @@ const looksSecret = (name: string | undefined) =>
 // pair nothing across that edit.
 const modelMap = (revision: Maybe<RevisionDiffInput>) => {
   const map = new Map<number, Record<ModelField, string | null>>();
-  (revision?.modelDefinition?.models ?? []).forEach((model, index) => {
+  parseModelDefinition(revision?.modelDefinition).forEach((model, index) => {
     const service = model.service;
-    // Same fallback as the revision detail view: the deprecated token list.
+    // Same fallback as the revision detail view: the token list.
     const command =
       service?.command ||
-      (service?.startCommand ? formatShellCommand(service.startCommand) : null);
+      (service?.startCommand
+        ? formatShellCommand([...service.startCommand])
+        : null);
     map.set(index, {
       modelName: toText(model.name),
       modelPath: toText(model.modelPath),
       command: toText(command),
       shell: toText(service?.shell),
       port: toText(service?.port),
-      preStartActions:
-        Array.isArray(service?.preStartActions) &&
-        service.preStartActions.length > 0
-          ? toText(service.preStartActions)
-          : null,
+      preStartActions: service?.preStartActions.length
+        ? toText(service.preStartActions)
+        : null,
     });
   });
   return map;
@@ -300,8 +290,8 @@ export const diffRevisions = (
   push(
     'resources',
     'resourceGroup',
-    toText(left?.resourceConfig?.resourceGroupName),
-    toText(right?.resourceConfig?.resourceGroupName),
+    toText(left?.resourceGroup?.name),
+    toText(right?.resourceGroup?.name),
   );
   const leftSlots = new Map<string, string | null>();
   const rightSlots = new Map<string, string | null>();
@@ -320,8 +310,8 @@ export const diffRevisions = (
       { name: slot, keySuffix: slot },
     );
   }
-  const leftOpts = entriesToMap(left?.resourceConfig?.resourceOpts?.entries);
-  const rightOpts = entriesToMap(right?.resourceConfig?.resourceOpts?.entries);
+  const leftOpts = jsonToMap(left?.resourceOpts);
+  const rightOpts = jsonToMap(right?.resourceOpts);
   for (const opt of unionKeys(leftOpts, rightOpts)) {
     push(
       'resources',
@@ -334,21 +324,21 @@ export const diffRevisions = (
   push(
     'resources',
     'clusterMode',
-    toText(left?.clusterConfig?.mode),
-    toText(right?.clusterConfig?.mode),
+    toText(left?.clusterMode),
+    toText(right?.clusterMode),
   );
   push(
     'resources',
     'clusterSize',
-    toText(left?.clusterConfig?.size),
-    toText(right?.clusterConfig?.size),
+    toText(left?.clusterSize),
+    toText(right?.clusterSize),
   );
 
   push(
     'runtime',
     'runtimeVariant',
-    toText(left?.modelRuntimeConfig?.runtimeVariant?.name),
-    toText(right?.modelRuntimeConfig?.runtimeVariant?.name),
+    toText(left?.runtimeVariant?.name),
+    toText(right?.runtimeVariant?.name),
   );
   const leftPresets = presetMap(left);
   const rightPresets = presetMap(right);
@@ -362,24 +352,8 @@ export const diffRevisions = (
       isSecret: looksSecret(label),
     });
   }
-  const leftJson = flattenJson(
-    left?.modelRuntimeConfig?.inferenceRuntimeConfig,
-  );
-  const rightJson = flattenJson(
-    right?.modelRuntimeConfig?.inferenceRuntimeConfig,
-  );
-  for (const path of unionKeys(leftJson, rightJson)) {
-    push(
-      'runtime',
-      'inferenceRuntimeConfig',
-      leftJson.get(path) ?? null,
-      rightJson.get(path) ?? null,
-      { name: path, keySuffix: path, isSecret: looksSecret(path) },
-    );
-  }
-
-  const leftEnv = entriesToMap(left?.modelRuntimeConfig?.environ?.entries);
-  const rightEnv = entriesToMap(right?.modelRuntimeConfig?.environ?.entries);
+  const leftEnv = jsonToMap(left?.environ);
+  const rightEnv = jsonToMap(right?.environ);
   for (const name of unionKeys(leftEnv, rightEnv)) {
     push(
       'environ',
@@ -443,10 +417,12 @@ export const diffRevisions = (
         keySuffix: String(index),
       });
     }
-    const leftModel = left?.modelDefinition?.models?.[index];
-    const rightModel = right?.modelDefinition?.models?.[index];
-    const leftCheck = flattenJson(leftModel?.service?.healthCheck);
-    const rightCheck = flattenJson(rightModel?.service?.healthCheck);
+    const leftCheck = flattenJson(
+      parseModelDefinition(left?.modelDefinition)[index]?.service?.healthCheck,
+    );
+    const rightCheck = flattenJson(
+      parseModelDefinition(right?.modelDefinition)[index]?.service?.healthCheck,
+    );
     for (const path of unionKeys(leftCheck, rightCheck)) {
       push(
         'modelDefinition',

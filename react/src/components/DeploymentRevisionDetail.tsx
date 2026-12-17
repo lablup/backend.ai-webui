@@ -2,8 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentRevisionDetailMountFolderQuery } from '../__generated__/DeploymentRevisionDetailMountFolderQuery.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { convertToBinaryUnit } from '../helper';
+import {
+  jsonToEntries,
+  parseModelDefinition,
+} from '../helper/deploymentRevisionJson';
 import { formatShellCommand } from '../helper/parseCliCommand';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // Co-located CSS (P17): keeps long values (model paths, image refs, shell
@@ -27,14 +32,13 @@ import {
   BAIResourceNumberWithIcon,
   BAIText,
   filterOutEmpty,
-  filterOutNullAndUndefined,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LoaderCircle } from 'lucide-react';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 const renderFallback = () => <Text color="secondary">-</Text>;
 
@@ -54,6 +58,29 @@ interface RevisionDetailItem {
   children: React.ReactNode;
 }
 
+// `DeploymentRevisionMount` carries the folder id only, so the name is read here.
+const ExtraMountFolderLink: React.FC<{ folderId: string }> = ({ folderId }) => {
+  'use memo';
+  const { vfolder } =
+    useLazyLoadQuery<DeploymentRevisionDetailMountFolderQuery>(
+      graphql`
+        query DeploymentRevisionDetailMountFolderQuery($id: UUID!) {
+          vfolder(id: $id) {
+            entityId
+            name
+          }
+        }
+      `,
+      { id: folderId },
+      { fetchPolicy: 'store-or-network' },
+    );
+  return vfolder ? (
+    <FolderLink folderId={vfolder.entityId} folderName={vfolder.name} />
+  ) : (
+    <Text color="secondary">{folderId}</Text>
+  );
+};
+
 const DeploymentRevisionDetail: React.FC<{
   revisionFrgmt: DeploymentRevisionDetail_revision$key;
   status?: 'current' | 'deploying' | 'none';
@@ -72,49 +99,37 @@ const DeploymentRevisionDetail: React.FC<{
 
   const revision = useFragment(
     graphql`
-      fragment DeploymentRevisionDetail_revision on ModelRevision {
+      fragment DeploymentRevisionDetail_revision on DeploymentRevision {
         id
         fieldId
         revisionNumber
         createdAt
-        clusterConfig {
-          mode
-          size
-        }
+        clusterMode
+        clusterSize
         resourceSlots {
           slotName
           quantity
         }
-        resourceConfig {
-          resourceOpts {
-            entries {
+        resourceOpts
+        runtimeVariantId
+        runtimeVariant {
+          name
+          # The names of the preset values are read from the preset list of the
+          # runtime variant. A preset past the 100th shows its key.
+          presets(limit: 100) {
+            items {
+              entityId
               name
-              value
+              displayName
+              key
             }
           }
         }
-        modelRuntimeConfig {
-          runtimeVariant {
-            name
-          }
-          inferenceRuntimeConfig
-          environ {
-            entries {
-              name
-              value
-            }
-          }
-          runtimeVariantPresetValues {
-            presetId
-            value
-            preset {
-              name
-              displayName
-              targetSpec {
-                key
-              }
-            }
-          }
+        environ
+        presetValues {
+          runtimeVariantPresetId
+          key
+          value
         }
         modelMountConfig {
           vfolderId
@@ -122,101 +137,55 @@ const DeploymentRevisionDetail: React.FC<{
           definitionPath
           subpath
           vfolder {
-            id
+            entityId
             name
-            ...FolderLink_vfolderNode
           }
         }
-        extraMounts {
+        mounts {
           vfolderId
           mountDestination
-          mountPerm
-          vfolder {
-            id
-            name
-            ...FolderLink_vfolderNode
-          }
+          mountPermission
+          subpath
         }
-        imageV2 {
+        image {
           id
-          identity {
-            canonicalName
-            architecture
-          }
+          entityId
           ...BAIImageNodeSimpleTagV2Fragment
         }
-        modelDefinition {
-          models {
-            name
-            modelPath
-            service {
-              command
-              startCommand
-              shell
-              port
-              preStartActions {
-                action
-                args
-              }
-              healthCheck {
-                path
-                initialDelay
-                maxRetries
-                interval
-                maxWaitTime
-                expectedStatusCode
-              }
-            }
-          }
-        }
+        modelDefinition
       }
     `,
     revisionFrgmt,
   );
 
-  const clusterConfig = revision.clusterConfig;
-  const runtimeConfig = revision.modelRuntimeConfig;
   const mountConfig = revision.modelMountConfig;
-  const extraMounts = revision.extraMounts ?? [];
-  const environEntries = runtimeConfig?.environ?.entries ?? [];
+  const extraMounts = revision.mounts;
   // Drop empty / unnamed entries so the rendered shell block doesn't show
   // bare `="value"` lines if the backend ever returns one.
-  const namedEnvironEntries = environEntries.filter(
-    (entry): entry is typeof entry & { name: string } => !!entry.name,
-  );
+  const namedEnvironEntries = jsonToEntries(revision.environ);
   // Runtime-variant preset values the revision was built with (the same
   // parameters set in the Add Revision "Runtime Parameters" form, e.g. DType /
-  // Quantization).
-  // The preset's display label is resolved inline via the `preset` DataLoader
-  // field; mirror the Add Revision form's `displayName ?? name` resolution,
-  // then fall back to the CLI/env key or the raw preset id.
-  const presetValues = (runtimeConfig?.runtimeVariantPresetValues ?? []).map(
-    (entry) => ({
-      presetId: entry.presetId,
-      value: entry.value,
-      label:
-        entry.preset?.displayName ||
-        entry.preset?.name ||
-        entry.preset?.targetSpec?.key ||
-        entry.presetId,
-    }),
-  );
-  const resourceSlots = revision.resourceSlots ?? [];
-  // Shared memory lives in resourceConfig.resourceOpts as a `{ name, value }`
-  // entry keyed `shmem` (e.g. "64m"); surface just that entry per FR-3005.
-  const shmemValue = (
-    revision.resourceConfig?.resourceOpts?.entries ?? []
-  ).find((entry) => entry.name === 'shmem')?.value;
-  // Runtime-specific (vLLM/SGLang/…) config is a free-form JSON blob. Treat an
-  // empty object as "nothing to show".
-  const inferenceRuntimeConfig = runtimeConfig?.inferenceRuntimeConfig;
-  const hasInferenceRuntimeConfig =
-    inferenceRuntimeConfig != null &&
-    !(
-      typeof inferenceRuntimeConfig === 'object' &&
-      Object.keys(inferenceRuntimeConfig).length === 0
+  // Quantization). The label is the display name of the preset in the
+  // runtime variant's preset list, then its name; a preset that list does not
+  // hold (deleted, or past the first 100) shows the key the value was saved with.
+  const variantPresets = revision.runtimeVariant?.presets.items ?? [];
+  const presetValues = revision.presetValues.map((entry) => {
+    const preset = variantPresets.find(
+      (item) => item.entityId === entry.runtimeVariantPresetId,
     );
-  const imageV2 = revision.imageV2;
+    return {
+      id: entry.runtimeVariantPresetId ?? entry.key,
+      value: entry.value,
+      label: preset?.displayName || preset?.name || entry.key,
+    };
+  });
+  const resourceSlots = revision.resourceSlots;
+  // Shared memory lives in `resourceOpts` as a `shmem` entry (e.g. "64m");
+  // surface just that entry per FR-3005.
+  const shmemValue = jsonToEntries(revision.resourceOpts).find(
+    (entry) => entry.name === 'shmem',
+  )?.value;
+  const image = revision.image;
 
   const statusBadge =
     status === 'current' ? (
@@ -251,12 +220,12 @@ const DeploymentRevisionDetail: React.FC<{
           key: 'revision',
           label: t('deployment.RevisionNumberWithID'),
           children:
-            revision.revisionNumber != null || revision.id ? (
+            revision.revisionNumber != null || revision.fieldId ? (
               <BAIFlex gap="xs" align="center">
                 {revision.revisionNumber != null ? (
                   <BAIText>{`#${revision.revisionNumber}`}</BAIText>
                 ) : null}
-                {revision.id ? (
+                {revision.fieldId ? (
                   <BAIFlex gap={0} align="center" style={{ minWidth: 0 }}>
                     {'('}
                     <BAIId uuid={revision.fieldId} />
@@ -282,7 +251,7 @@ const DeploymentRevisionDetail: React.FC<{
     !mergeRevisionInfo && {
       key: 'revision-id',
       label: t('modelService.RevisionID'),
-      children: revision.id ? (
+      children: revision.fieldId ? (
         <BAIFlex gap="xs" align="center">
           <BAIId uuid={revision.fieldId} style={{ maxWidth: '100%' }} />
           {statusBadge}
@@ -343,7 +312,10 @@ const DeploymentRevisionDetail: React.FC<{
       label: t('deployment.ModelFolder'),
       children: mountConfig?.vfolder ? (
         <BAIFlex direction="column" align="start">
-          <FolderLink vfolderNodeFragment={mountConfig.vfolder} />
+          <FolderLink
+            folderId={mountConfig.vfolder.entityId}
+            folderName={mountConfig.vfolder.name}
+          />
           {mountConfig.mountDestination && (
             <Text color="secondary">{mountConfig.mountDestination}</Text>
           )}
@@ -376,16 +348,20 @@ const DeploymentRevisionDetail: React.FC<{
                 direction="column"
                 align="start"
               >
-                {mount.vfolder ? (
-                  <FolderLink vfolderNodeFragment={mount.vfolder} />
+                {mount.vfolderId ? (
+                  <Suspense
+                    fallback={<Text color="secondary">{mount.vfolderId}</Text>}
+                  >
+                    <ExtraMountFolderLink folderId={mount.vfolderId} />
+                  </Suspense>
                 ) : (
-                  <Text color="secondary">{mount.vfolderId}</Text>
+                  renderFallback()
                 )}
                 <BAIFlex gap="xs" align="center" wrap="wrap">
                   {mount.mountDestination && (
                     <Text color="secondary">{mount.mountDestination}</Text>
                   )}
-                  {mount.mountPerm && <Token label={mount.mountPerm} />}
+                  <Token label={mount.mountPermission} />
                 </BAIFlex>
               </BAIFlex>
             ))}
@@ -397,7 +373,7 @@ const DeploymentRevisionDetail: React.FC<{
     {
       key: 'runtime-variant',
       label: t('deployment.RuntimeVariant'),
-      children: runtimeConfig?.runtimeVariant?.name || renderFallback(),
+      children: revision.runtimeVariant?.name || renderFallback(),
     },
     {
       key: 'runtime-preset-values',
@@ -406,7 +382,7 @@ const DeploymentRevisionDetail: React.FC<{
         presetValues.length > 0 ? (
           <BAIFlex direction="column" align="start" gap="xxs">
             {presetValues.map((preset) => (
-              <Text key={preset.presetId}>
+              <Text key={preset.id}>
                 {`- ${preset.label}: ${preset.value}`}
               </Text>
             ))}
@@ -416,21 +392,10 @@ const DeploymentRevisionDetail: React.FC<{
         ),
     },
     {
-      key: 'inference-runtime-config',
-      label: t('modelService.RuntimeConfiguration'),
-      children: hasInferenceRuntimeConfig ? (
-        <SourceCodeView language="json">
-          {JSON.stringify(inferenceRuntimeConfig, null, 2)}
-        </SourceCodeView>
-      ) : (
-        renderFallback()
-      ),
-    },
-    {
       key: 'image',
       label: t('deployment.Image'),
-      children: imageV2 ? (
-        <BAIImageNodeSimpleTagV2 imageFrgmt={imageV2} />
+      children: image ? (
+        <BAIImageNodeSimpleTagV2 imageFrgmt={image} />
       ) : (
         renderFallback()
       ),
@@ -438,12 +403,10 @@ const DeploymentRevisionDetail: React.FC<{
     {
       key: 'cluster-mode',
       label: t('deployment.ClusterMode'),
-      children: clusterConfig ? (
+      children: (
         <Text>
-          {clusterConfig.mode} / {clusterConfig.size}
+          {revision.clusterMode} / {revision.clusterSize}
         </Text>
-      ) : (
-        renderFallback()
       ),
     },
     {
@@ -473,8 +436,7 @@ const DeploymentRevisionDetail: React.FC<{
     },
   ]);
 
-  const rawModels = revision.modelDefinition?.models;
-  const models = filterOutNullAndUndefined(rawModels);
+  const models = parseModelDefinition(revision.modelDefinition);
   const modelItems: RevisionDetailItem[] = models.flatMap((model, idx) => {
     const prefix = models.length > 1 ? `[${idx}] ` : '';
     const items: RevisionDetailItem[] = filterOutEmpty([
@@ -496,18 +458,13 @@ const DeploymentRevisionDetail: React.FC<{
               children:
                 model.service.command || model.service.startCommand ? (
                   <SourceCodeView language="shell">
-                    {/* Prefer the single-string `command` — shown
-                        verbatim so quotes and shell syntax are preserved.
-                        Fall back to the deprecated token list, joined with
-                        shell-quoting so it round-trips instead of being
-                        flattened by a plain `.join(' ')`. */}
-                    {model.service.command
-                      ? model.service.command
-                      : Array.isArray(model.service.startCommand)
-                        ? formatShellCommand(model.service.startCommand)
-                        : typeof model.service.startCommand === 'string'
-                          ? model.service.startCommand
-                          : JSON.stringify(model.service.startCommand)}
+                    {/* The single string is shown verbatim so quotes and
+                        shell syntax are preserved. A token list is joined
+                        with shell-quoting so it round-trips. */}
+                    {model.service.command ??
+                      formatShellCommand([
+                        ...(model.service.startCommand ?? []),
+                      ])}
                   </SourceCodeView>
                 ) : (
                   renderFallback()
@@ -527,7 +484,7 @@ const DeploymentRevisionDetail: React.FC<{
               key: `model-pre-start-actions-${idx}`,
               label: `${prefix}${t('modelService.PreStartActions')}`,
               children:
-                (model.service.preStartActions?.length ?? 0) > 0 ? (
+                model.service.preStartActions.length > 0 ? (
                   <SourceCodeView language="shell">
                     {model.service.preStartActions
                       .map((pre) => {

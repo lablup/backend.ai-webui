@@ -5,11 +5,14 @@
 import type { AdminDeploymentPresetDeleteMutation } from '../../../__generated__/AdminDeploymentPresetDeleteMutation.graphql';
 import type {
   AdminDeploymentPresetQuery as AdminDeploymentPresetQueryType,
-  DeploymentRevisionPresetFilter,
+  AdminDeploymentRevisionPresetFilter,
   DeploymentRevisionPresetOrderBy,
 } from '../../../__generated__/AdminDeploymentPresetQuery.graphql';
 import { App } from '../../../app-shim';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
 import { useWebUINavigate } from '../../../hooks';
 import AdminDeploymentPresetTable, {
@@ -24,12 +27,10 @@ import {
   BAIRuntimeVariantSelect,
   type BAITableSettings,
   useBAILogger,
-  filterOutNullAndUndefined,
   toEntityLabelFilter,
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,23 +44,21 @@ import {
 
 export const AdminDeploymentPresetQuery = graphql`
   query AdminDeploymentPresetQuery(
-    $filter: DeploymentRevisionPresetFilter
+    $filter: AdminDeploymentRevisionPresetFilter
     $orderBy: [DeploymentRevisionPresetOrderBy!]
     $limit: Int
     $offset: Int
   ) {
-    deploymentRevisionPresets(
+    adminDeploymentRevisionPresets(
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          name
-          ...AdminDeploymentPresetTableFragment
-        }
+      totalCount
+      items {
+        name
+        ...AdminDeploymentPresetTableFragment
       }
     }
   }
@@ -92,13 +91,15 @@ const AdminDeploymentPreset = ({
   const filter = queryRef.variables.filter ?? undefined;
   const isLabelable = useIsLabelableEntityType('deployment_preset');
   // The property filter and a label-token click both land here.
-  const applyFilter = (value: DeploymentRevisionPresetFilter | undefined) => {
+  const applyFilter = (
+    value: AdminDeploymentRevisionPresetFilter | undefined,
+  ) => {
     onReload(
       { ...queryRef.variables, filter: value ?? undefined, offset: 0 },
       { fetchPolicy: 'network-only' },
     );
   };
-  const order = convertFirstOrderByToString(queryRef.variables.orderBy);
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -106,7 +107,7 @@ const AdminDeploymentPreset = ({
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
 
-  const { deploymentRevisionPresets } =
+  const { adminDeploymentRevisionPresets } =
     usePreloadedQuery<AdminDeploymentPresetQueryType>(
       AdminDeploymentPresetQuery,
       deferredQueryRef,
@@ -143,7 +144,7 @@ const AdminDeploymentPreset = ({
     <BAIFlex direction="column" align="stretch" gap={'sm'}>
       <BAIFlex justify="between" wrap="wrap" gap={'sm'}>
         <BAIFlex gap={'sm'} align="start" wrap="wrap" style={{ flexShrink: 1 }}>
-          <BAIGraphQLPropertyFilter<DeploymentRevisionPresetFilter>
+          <BAIGraphQLPropertyFilter<AdminDeploymentRevisionPresetFilter>
             filterProperties={[
               {
                 key: 'name',
@@ -174,7 +175,7 @@ const AdminDeploymentPreset = ({
                   })
                 : []),
             ]}
-            value={filter as DeploymentRevisionPresetFilter | undefined}
+            value={filter as AdminDeploymentRevisionPresetFilter | undefined}
             onChange={applyFilter}
           />
         </BAIFlex>
@@ -196,9 +197,7 @@ const AdminDeploymentPreset = ({
       </BAIFlex>
       <AdminDeploymentPresetTable
         onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
-        presetsFrgmt={filterOutNullAndUndefined(
-          _.map(deploymentRevisionPresets?.edges, 'node'),
-        )}
+        presetsFrgmt={adminDeploymentRevisionPresets?.items ?? []}
         loading={isRefetching}
         order={order}
         onEdit={handleEditPreset}
@@ -207,7 +206,7 @@ const AdminDeploymentPreset = ({
         pagination={{
           pageSize,
           current,
-          total: deploymentRevisionPresets?.count ?? 0,
+          total: adminDeploymentRevisionPresets?.totalCount ?? 0,
           onChange: (nextCurrent, nextPageSize) => {
             onReload(
               {
@@ -223,7 +222,7 @@ const AdminDeploymentPreset = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy: convertToOrderBy<DeploymentRevisionPresetOrderBy>(
+              orderBy: convertToV2OrderBy<DeploymentRevisionPresetOrderBy>(
                 order ?? undefined,
               ),
               offset: 0,

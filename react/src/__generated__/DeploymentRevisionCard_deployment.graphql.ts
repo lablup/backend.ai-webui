@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<69cc8fdf802d52317ee8187e02aca7ee>>
+ * @generated SignedSource<<68cb007b7c6e649bf6caeb9ddaa5c4ef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -52,10 +52,10 @@ const node: ReaderFragment = {
       "name": "DeploymentRevisionHistoryTab_deployment"
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "1f3164549b0389ce19a3063cfab29aea";
+(node as any).hash = "62aa29d3597c74b7ec8e8e1cc91a5eef";
 
 export default node;

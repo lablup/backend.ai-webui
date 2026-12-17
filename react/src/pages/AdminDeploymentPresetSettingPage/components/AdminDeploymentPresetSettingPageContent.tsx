@@ -22,6 +22,10 @@ import RuntimeParameterFormSection, {
 } from '../../../components/RuntimeParameterFormSection';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance } from '../../../form-engine';
+import {
+  jsonToEntries,
+  parseModelDefinition,
+} from '../../../helper/deploymentRevisionJson';
 import { useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
@@ -135,8 +139,7 @@ export interface AdminDeploymentPresetSettingPageContentProps {
 
 /** The images the preset form's image select offers. */
 const imageSelectScope = (domainId: string) => ({
-  domain: [{ value: domainId }],
-  public: true,
+  domainIds: [domainId],
 });
 
 const ImageSelectField: React.FC<{
@@ -259,25 +262,13 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         runtimeVariant {
           name
         }
-        cluster {
-          clusterMode
-          clusterSize
-        }
-        execution {
-          imageId
-          startupCommand
-          bootstrapScript
-          environ {
-            key
-            value
-          }
-        }
-        resource {
-          resourceOpts {
-            name
-            value
-          }
-        }
+        clusterMode
+        clusterSize
+        imageId
+        startupCommand
+        bootstrapScript
+        environ
+        resourceOpts
         resourceSlots {
           slotName
           quantity
@@ -286,175 +277,71 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           openToPublic
           replicaCount
           revisionHistoryLimit
-          deploymentStrategy
+          strategy
         }
         presetValues {
-          presetId
+          runtimeVariantPresetId
           value
         }
-        modelDefinition {
-          models {
-            name
-            modelPath
-            service {
-              preStartActions {
-                action
-                args
-              }
-              command
-              startCommand
-              shell
-              port
-              healthCheck {
-                enable
-                interval
-                path
-                maxRetries
-                maxWaitTime
-                expectedStatusCode
-                initialDelay
-              }
-            }
-            metadata {
-              author
-              title
-              version
-              created
-              lastModified
-              description
-              task
-              category
-              architecture
-              framework
-              label
-              license
-              minResource
-            }
-          }
-        }
+        modelDefinition
       }
     `,
     presetFrgmt ?? null,
   );
   const sourceRevision = useFragment(
     graphql`
-      fragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {
+      fragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {
         revisionNumber
-        clusterConfig {
-          mode
-          size
-        }
-        resourceConfig {
-          resourceOpts {
-            entries {
-              name
-              value
-            }
-          }
-        }
+        imageId
+        clusterMode
+        clusterSize
+        resourceOpts
         resourceSlots {
           slotName
           quantity
         }
-        modelRuntimeConfig {
-          runtimeVariantId
-          environ {
-            entries {
-              name
-              value
-            }
-          }
-          runtimeVariantPresetValues {
-            presetId
-            value
-          }
+        runtimeVariantId
+        environ
+        presetValues {
+          runtimeVariantPresetId
+          value
         }
-        modelDefinition {
-          models {
-            name
-            modelPath
-            service {
-              preStartActions {
-                action
-                args
-              }
-              command
-              startCommand
-              shell
-              port
-              healthCheck {
-                enable
-                interval
-                path
-                maxRetries
-                maxWaitTime
-                expectedStatusCode
-                initialDelay
-              }
-            }
-            metadata {
-              author
-              title
-              version
-              description
-              task
-              category
-              architecture
-              framework
-              label
-              license
-            }
-          }
-        }
-        imageV2 {
-          entityId
-        }
+        modelDefinition
         deployment {
-          metadata {
-            name
-          }
-          networkAccess {
-            openToPublic
-          }
-          replicaState {
-            replicaCount
-          }
+          name
+          openToPublic
+          replicaCount
         }
       }
     `,
     sourceRevisionFrgmt ?? null,
   );
-  // The revision's image may sit outside the image select's scope (it was
-  // picked under the deployment's project); such an image is not seeded, so
-  // the required field asks for one instead of showing a raw UUID.
-  const { id: currentDomainId } = useCurrentDomain();
-  const sourceImageId = sourceRevision?.imageV2?.entityId;
-  const { scopedImagesV2: sourceImageInScope } =
+  // The revision's image may be a private one (it was picked under the
+  // deployment's project); such an image is not seeded, so the required field
+  // asks for one instead of showing a raw UUID.
+  const sourceImageId = sourceRevision?.imageId;
+  const { publicImages: sourceImageInScope } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageContentSourceImageQuery>(
       graphql`
         query AdminDeploymentPresetSettingPageContentSourceImageQuery(
           $ids: [UUID!]
-          $scope: ImageSearchScope!
           $skip: Boolean!
         ) {
-          scopedImagesV2(scope: $scope, filter: { id: { in: $ids } }, limit: 1)
+          publicImages(filter: { entityId: { in: $ids } }, limit: 1)
             @skip(if: $skip) {
-            edges {
-              node {
-                entityId
-              }
+            items {
+              entityId
             }
           }
         }
       `,
       {
         ids: sourceImageId ? [sourceImageId] : [],
-        scope: imageSelectScope(currentDomainId),
         skip: !sourceImageId,
       },
       { fetchPolicy: sourceImageId ? 'store-or-network' : 'store-only' },
     );
-  const isSourceImageSelectable = !!sourceImageInScope?.edges?.length;
+  const isSourceImageSelectable = !!sourceImageInScope?.items.length;
 
   // URL-synced step + form values (create mode only; sensitive fields excluded)
   const [
@@ -497,14 +384,16 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const initialRuntimePresetValues:
     ReadonlyArray<RuntimeVariantPresetValueEntry> | undefined =
     mode === 'edit'
-      ? (preset?.presetValues?.map((pv) => ({
-          presetId: pv.presetId,
+      ? (preset?.presetValues.map((pv) => ({
+          presetId: pv.runtimeVariantPresetId,
           value: pv.value,
         })) ?? undefined)
       : initialRuntimeParamsFromURL.length > 0
         ? initialRuntimeParamsFromURL
-        : (sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues?.map(
-            (pv) => ({ presetId: pv.presetId, value: pv.value }),
+        : (sourceRevision?.presetValues.flatMap((pv) =>
+            pv.runtimeVariantPresetId
+              ? [{ presetId: pv.runtimeVariantPresetId, value: pv.value }]
+              : [],
           ) ?? undefined);
 
   // Runtime parameter state. The values themselves live in the enclosing antd
@@ -591,30 +480,24 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         name: preset.name,
         description: preset.description ?? undefined,
         runtimeVariantId: preset.runtimeVariantId,
-        imageId: preset.execution?.imageId ?? undefined,
+        imageId: preset.imageId,
         clusterMode:
-          (preset.cluster?.clusterMode as
-            'SINGLE_NODE' | 'MULTI_NODE' | undefined) ?? undefined,
-        clusterSize: preset.cluster?.clusterSize ?? undefined,
+          preset.clusterMode === 'MULTI_NODE' ? 'MULTI_NODE' : 'SINGLE_NODE',
+        clusterSize: preset.clusterSize,
         ...resourceSlotsToFormValue(preset.resourceSlots),
-        startupCommand: preset.execution?.startupCommand ?? undefined,
-        bootstrapScript: preset.execution?.bootstrapScript ?? undefined,
-        environ:
-          preset.execution?.environ?.map((e) => ({
-            variable: e.key,
-            value: e.value,
-          })) ?? [],
-        resourceOpts:
-          preset.resource?.resourceOpts?.map((o) => ({
-            name: o.name,
-            value: o.value,
-          })) ?? [],
-        openToPublic: preset.deploymentDefaults?.openToPublic ?? undefined,
-        replicaCount: preset.deploymentDefaults?.replicaCount ?? undefined,
+        startupCommand: preset.startupCommand ?? undefined,
+        bootstrapScript: preset.bootstrapScript ?? undefined,
+        environ: jsonToEntries(preset.environ).map((e) => ({
+          variable: e.name,
+          value: e.value,
+        })),
+        resourceOpts: jsonToEntries(preset.resourceOpts),
+        openToPublic: preset.deploymentDefaults.openToPublic ?? undefined,
+        replicaCount: preset.deploymentDefaults.replicaCount,
         revisionHistoryLimit:
-          preset.deploymentDefaults?.revisionHistoryLimit ?? undefined,
+          preset.deploymentDefaults.revisionHistoryLimit ?? undefined,
         modelDefinition: modelDefinitionToFormValue(
-          preset.modelDefinition?.models,
+          parseModelDefinition(preset.modelDefinition),
         ),
       };
     }
@@ -863,6 +746,8 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 aria-label={t('adminDeploymentPreset.Runtime')}
                 options={runtimeVariantOptions}
                 placeholder={t('adminDeploymentPreset.SelectRuntimeVariant')}
+                // The runtime variant of a saved preset cannot be changed.
+                disabled={mode === 'edit'}
               />
             </BAIFormItem>
 
