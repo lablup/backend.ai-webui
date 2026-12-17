@@ -102,8 +102,9 @@ const RESOLVERS = {
     usageMode: 'GENERAL',
     defaultMountPermission: 'READ_ONLY',
     projectId: 'personal-project-id',
-    // The current user owns the folder, so the settings card offers Edit.
-    project: { type: 'PERSONAL', creatorId: 'owner-uuid' },
+    quotaScopeId: 'user:owner-uuid',
+    // The caller holds UPDATE on the folder, so the settings card offers Edit.
+    permissions: ['READ', 'UPDATE'],
   }),
   EntitySharePage: () => ({
     items: [

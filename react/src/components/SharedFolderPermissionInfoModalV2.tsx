@@ -64,7 +64,7 @@ const requireField = <T,>(value: T | null | undefined, field: string): T => {
 /**
  * The accepted share of the folder the caller may leave: `recipientProject`'s,
  * or their own when it is null (`myEntityShares` never lists project shares).
- * Leaving takes `SOFT_DELETE` on `entity_share` in the scope the share is
+ * Leaving takes `UPDATE` on `entity_share` in the scope the share is
  * addressed to (lablup/backend.ai#17162); `null` when there is no such share.
  */
 const findLeavableShare = async (
@@ -118,7 +118,7 @@ const findLeavableShare = async (
     const canLeave = _.includes(
       requireField(mine?.myHeldPermissions, 'myHeldPermissions').items[0]
         ?.permissions,
-      'SOFT_DELETE',
+      'UPDATE',
     );
     return own && canLeave
       ? { shareId: own.entityId, isProjectShare: false }
@@ -148,15 +148,12 @@ const findLeavableShare = async (
       },
       { fetchPolicy: 'network-only' },
     ).toPromise();
-  // Finding the project's share takes `READ` next to the `SOFT_DELETE` leaving takes.
+  // Finding the project's share takes `READ` next to the `UPDATE` leaving takes.
   const projectBits = requireField(
     permissions?.myHeldPermissions,
     'myHeldPermissions',
   ).items[0]?.permissions;
-  if (
-    !_.includes(projectBits, 'SOFT_DELETE') ||
-    !_.includes(projectBits, 'READ')
-  )
+  if (!_.includes(projectBits, 'UPDATE') || !_.includes(projectBits, 'READ'))
     return null;
   const shares =
     await fetchQuery<SharedFolderPermissionInfoModalV2ProjectSharesQuery>(
@@ -232,9 +229,9 @@ const SharedFolderPermissionInfoModalV2: React.FC<
         id
         entityId
         name
-        # null where the caller may not read the owning project.
+        quotaScopeId
+        # null where the caller may not read the owning project, as a share recipient may not.
         project {
-          type
           creator {
             email
           }
@@ -260,8 +257,9 @@ const SharedFolderPermissionInfoModalV2: React.FC<
       `,
     );
 
-  // A user's own folders belong to their personal project.
-  const isUserOwned = vfolder?.project?.type === 'PERSONAL';
+  // `quotaScopeId` is `user:<UUID>` or `project:<UUID>`; the project is not
+  // readable by a share recipient.
+  const isUserOwned = !!vfolder?.quotaScopeId.startsWith('user:');
   const folderId = vfolder?.entityId;
   const userId = currentUser.uuid;
   // On the caller's personal project the folder is reached through their own

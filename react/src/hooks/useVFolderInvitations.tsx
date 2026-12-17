@@ -24,7 +24,7 @@ import { fetchQuery, graphql } from 'react-relay';
 const VFOLDER_ENTITY_TYPE = 'vfolder';
 const PROJECT_ENTITY_TYPE = 'project';
 // The v2 share search takes at most 100 recipient projects.
-const MAX_PERMISSION_TARGETS = 100;
+const MAX_RECIPIENT_PROJECTS = 100;
 
 /** A pending folder share offered to the current user or to the project the page is on. */
 export interface InvitationItem {
@@ -247,7 +247,7 @@ const loadAllInvitations = async (): Promise<InvitationItem[]> => {
   const projects = members?.myProjects?.items ?? [];
   // A project's shares are an addition: failing to read them keeps the caller's own.
   const projectShares = await loadProjectShares(
-    _.map(projects, 'entityId').slice(0, MAX_PERMISSION_TARGETS),
+    _.map(projects, 'entityId').slice(0, MAX_RECIPIENT_PROJECTS),
   ).catch(() => []);
   return toInvitationItems(
     [...own, ...projectShares],

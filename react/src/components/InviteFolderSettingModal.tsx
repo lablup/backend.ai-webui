@@ -7,7 +7,7 @@
  vfolder mount policy — two axes, two controls. A share can go to a project
  (#10659); its members mount at the folder default, as mount policies are
  per user. The folder's own default mount permission is edited from the
- Folder Info section (#10647). See the TODO(needs-backend) on `handleInvite`.
+ Folder Info section (#10647).
 */
 import { InviteFolderSettingModalCancelShareMutation } from '../__generated__/InviteFolderSettingModalCancelShareMutation.graphql';
 import { InviteFolderSettingModalCreateShareMutation } from '../__generated__/InviteFolderSettingModalCreateShareMutation.graphql';
@@ -21,7 +21,6 @@ import { App } from '../app-shim';
 import { localeCompare } from '../helper';
 import { useCurrentUserInfo } from '../hooks/backendai';
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
-import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import FolderDefaultMountPermissionModal, {
   type FolderMountLevel,
 } from './FolderDefaultMountPermissionModal';
@@ -423,19 +422,15 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
         usageMode
         defaultMountPermission
         projectId
-        # null where the caller may not read the owning project.
-        project {
-          type
-          creatorId
-        }
+        quotaScopeId
+        permissions
       }
     `,
     vfolderFrgmt,
   );
 
-  // A folder is owned by a project; a user's own folders belong to the
-  // personal project, whose creator is the owner.
-  const isPersonal = vfolder?.project?.type === 'PERSONAL';
+  // `quotaScopeId` is `user:<UUID>` or `project:<UUID>`.
+  const isPersonal = !!vfolder?.quotaScopeId.startsWith('user:');
 
   return (
     <BAIModal
@@ -458,7 +453,7 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
           }
           // Model project folders stay read-only (FR-1290).
           restrictToReadOnly={vfolder.usageMode === 'MODEL' && !isPersonal}
-          ownerUserId={isPersonal ? (vfolder.project?.creatorId ?? null) : null}
+          canEditDefaultMount={_.includes(vfolder.permissions, 'UPDATE')}
           ownerProjectId={vfolder.projectId}
           onSharingStopped={() => setSharingStopped(true)}
         />
@@ -472,7 +467,7 @@ const InviteFolderSettingModalBody: React.FC<{
   folderName: string;
   defaultMountLevel: MountLevel;
   restrictToReadOnly: boolean;
-  ownerUserId: string | null;
+  canEditDefaultMount: boolean;
   ownerProjectId: string | null;
   onSharingStopped: () => void;
 }> = ({
@@ -480,7 +475,7 @@ const InviteFolderSettingModalBody: React.FC<{
   folderName,
   defaultMountLevel,
   restrictToReadOnly,
-  ownerUserId,
+  canEditDefaultMount,
   ownerProjectId,
   onSharingStopped,
 }) => {
@@ -617,8 +612,6 @@ const InviteFolderSettingModalBody: React.FC<{
       // The offer is an entity share capped at the picked bits; the mount
       // level is a policy row, which an address without an account only
       // gets at the folder default once it has one.
-      // TODO(needs-backend): the manager rejects the OneOf `recipient` input
-      // with one key set (BA-8482), so the invite fails until that lands.
       await createShare({
         input: {
           targetEntityType: VFOLDER_ENTITY_TYPE,
@@ -665,8 +658,7 @@ const InviteFolderSettingModalBody: React.FC<{
         <FolderInfoSection
           folderName={folderName}
           defaultMountLevel={defaultMountLevel}
-          ownerUserId={ownerUserId}
-          ownerProjectId={ownerProjectId}
+          canEdit={canEditDefaultMount}
           onEdit={() => setIsDefaultMountModalOpen(true)}
         />
       </Suspense>
@@ -890,31 +882,16 @@ const InviteFolderSettingModalBody: React.FC<{
 };
 
 // The folder's own info: its name and how a shared user mounts it by default.
-// Editing is for the owner, a superadmin or an admin of the owning project;
-// domain admins have no per-project ownership rights.
+// Editing is for a caller holding `UPDATE` on the folder.
 const FolderInfoSection: React.FC<{
   folderName: string;
   defaultMountLevel: MountLevel;
-  ownerUserId: string | null;
-  ownerProjectId: string | null;
+  canEdit: boolean;
   onEdit: () => void;
-}> = ({
-  folderName,
-  defaultMountLevel,
-  ownerUserId,
-  ownerProjectId,
-  onEdit,
-}) => {
+}> = ({ folderName, defaultMountLevel, canEdit, onEdit }) => {
   'use memo';
   const { t } = useTranslation();
-  const [currentUser] = useCurrentUserInfo();
-  const { isSuperAdmin, projectAdminIds } = useCurrentUserProjectRoles();
   const { labelOf: mountLevelLabel } = useMountLevelLabels();
-
-  const canEdit =
-    (!!ownerUserId && ownerUserId === currentUser?.uuid) ||
-    isSuperAdmin ||
-    (!!ownerProjectId && projectAdminIds.includes(ownerProjectId));
 
   return (
     <VStack gap={3} align="stretch">
