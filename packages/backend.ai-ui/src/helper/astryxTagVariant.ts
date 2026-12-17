@@ -177,20 +177,6 @@ export const STATUS_BADGE_VARIANT = {
     CANCELLED: 'error',
     ERROR: 'error',
   },
-  /** Session `status_info` reason strings (SessionStatusDetailModal). */
-  sessionStatusInfo: {
-    'idle-timeout': 'success',
-    'user-requested': 'success',
-    scheduled: 'success',
-    'self-terminated': 'success',
-    'failed-to-start': 'error',
-    PREEMPTED_BY_SCHEDULER: 'warning',
-    RESCHEDULED: 'info',
-    'preemption-reservation': 'info',
-    'preempted-by-reservation': 'warning',
-    'creation-failed': 'error',
-    'no-available-instances': 'error',
-  },
   /** Session type — category colors (BAISessionTypeToken[V2]). geekblue→blue. */
   sessionType: {
     INTERACTIVE: 'blue',

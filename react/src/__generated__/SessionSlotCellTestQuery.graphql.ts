@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2689aeb8cd0bdd162ad072b982264685>>
+ * @generated SignedSource<<db0c53750d9bb6ad28846e2c3faa7a1c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,10 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SessionSlotCellTestQuery$variables = {
-  id: any;
+  id: string;
 };
 export type SessionSlotCellTestQuery$data = {
-  readonly compute_session_node: {
+  readonly session: {
     readonly " $fragmentSpreads": FragmentRefs<"SessionSlotCellFragment">;
   } | null | undefined;
 };
@@ -38,30 +38,39 @@ v1 = [
     "variableName": "id"
   }
 ],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+],
 v3 = {
   "enumValues": null,
   "nullable": false,
-  "plural": false,
-  "type": "ID"
+  "plural": true,
+  "type": "ResourceSlotQuantity"
 },
 v4 = {
   "enumValues": null,
-  "nullable": true,
+  "nullable": false,
   "plural": false,
-  "type": "String"
+  "type": "Decimal"
 },
 v5 = {
   "enumValues": null,
-  "nullable": true,
+  "nullable": false,
   "plural": false,
-  "type": "JSONString"
+  "type": "String"
 };
 return {
   "fragment": {
@@ -73,9 +82,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
@@ -99,31 +108,30 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "status",
+            "name": "id",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "occupied_slots",
+            "name": "entityId",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "requested_slots",
+            "name": "state",
             "storageKey": null
           },
           {
@@ -136,46 +144,29 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "KernelConnection",
+            "concreteType": "SessionResourceAllocation",
             "kind": "LinkedField",
-            "name": "kernel_nodes",
+            "name": "resourceAllocation",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "KernelEdge",
+                "concreteType": "ResourceSlotQuantity",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "requested",
                 "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "KernelNode",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "live_stat",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "cluster_role",
-                        "storageKey": null
-                      },
-                      (v2/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "selections": (v2/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceSlotQuantity",
+                "kind": "LinkedField",
+                "name": "used",
+                "plural": true,
+                "selections": (v2/*: any*/),
                 "storageKey": null
               }
             ],
@@ -187,51 +178,72 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bd273390b436a0a8c0ccec931fb1364a",
+    "cacheID": "6f8d7b57ea4839658bd2cc6a71783d3c",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "compute_session_node": {
+        "session": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ComputeSessionNode"
+          "type": "Session"
         },
-        "compute_session_node.id": (v3/*: any*/),
-        "compute_session_node.kernel_nodes": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "KernelConnection"
-        },
-        "compute_session_node.kernel_nodes.edges": {
+        "session.entityId": {
           "enumValues": null,
           "nullable": false,
-          "plural": true,
-          "type": "KernelEdge"
+          "plural": false,
+          "type": "UUID"
         },
-        "compute_session_node.kernel_nodes.edges.node": {
+        "session.id": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "ID"
+        },
+        "session.resourceAllocation": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "SessionResourceAllocation"
+        },
+        "session.resourceAllocation.requested": (v3/*: any*/),
+        "session.resourceAllocation.requested.quantity": (v4/*: any*/),
+        "session.resourceAllocation.requested.slotName": (v5/*: any*/),
+        "session.resourceAllocation.used": (v3/*: any*/),
+        "session.resourceAllocation.used.quantity": (v4/*: any*/),
+        "session.resourceAllocation.used.slotName": (v5/*: any*/),
+        "session.state": {
+          "enumValues": [
+            "PENDING",
+            "RESERVED",
+            "PREPARING",
+            "CREATING",
+            "RUNNING",
+            "STOPPING",
+            "STOPPED",
+            "TERMINATING",
+            "TERMINATED",
+            "CANCELLED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionState"
+        },
+        "session.tag": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "KernelNode"
-        },
-        "compute_session_node.kernel_nodes.edges.node.cluster_role": (v4/*: any*/),
-        "compute_session_node.kernel_nodes.edges.node.id": (v3/*: any*/),
-        "compute_session_node.kernel_nodes.edges.node.live_stat": (v5/*: any*/),
-        "compute_session_node.occupied_slots": (v5/*: any*/),
-        "compute_session_node.requested_slots": (v5/*: any*/),
-        "compute_session_node.status": (v4/*: any*/),
-        "compute_session_node.tag": (v4/*: any*/)
+          "type": "String"
+        }
       }
     },
     "name": "SessionSlotCellTestQuery",
     "operationKind": "query",
-    "text": "query SessionSlotCellTestQuery(\n  $id: GlobalIDField!\n) {\n  compute_session_node(id: $id) {\n    ...SessionSlotCellFragment\n    id\n  }\n}\n\nfragment SessionSlotCellFragment on ComputeSessionNode {\n  id\n  status\n  occupied_slots\n  requested_slots\n  tag\n  ...useSessionNodeLiveStatSessionFragment\n}\n\nfragment useSessionNodeLiveStatSessionFragment on ComputeSessionNode {\n  id\n  kernel_nodes {\n    edges {\n      node {\n        live_stat\n        cluster_role\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query SessionSlotCellTestQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...SessionSlotCellFragment\n    id\n  }\n}\n\nfragment SessionSlotCellFragment on Session {\n  id\n  entityId\n  state\n  tag\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "36f5306cc3c1ce6d3ae6fd38a3333f61";
+(node as any).hash = "b8e1e45b7498a70b089cf288bda0df78";
 
 export default node;

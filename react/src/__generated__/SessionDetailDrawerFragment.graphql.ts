@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4837a722a58b7a0e4acb050e329067ce>>
+ * @generated SignedSource<<37aab642ab82421633bf3db736f5d84f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,7 +12,6 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SessionDetailDrawerFragment$data = {
   readonly id: string;
-  readonly project_id: string | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"SessionDetailContentFragment">;
   readonly " $fragmentType": "SessionDetailDrawerFragment";
 };
@@ -35,22 +34,15 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "project_id",
-      "storageKey": null
-    },
-    {
       "args": null,
       "kind": "FragmentSpread",
       "name": "SessionDetailContentFragment"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "eb57207016a6a8cf6abbf348456840de";
+(node as any).hash = "f0de12a97fb34df58c62e01664005ef9";
 
 export default node;

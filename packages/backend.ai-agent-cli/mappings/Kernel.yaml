@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=./schema.json
+type: Kernel
+concept: compute-session
+docs: sessions_all#session-detail-panel
+meaning: One container of a compute session, running on an agent.
+fields:
+  state:
+    meaning: Lifecycle state of the container as the agent ran it.
+    docs: sessions_all#session-detail-panel
+    values:
+      PENDING:
+        label: Pending
+        meaning: The container is queued and has not been placed on an agent yet.
+        variant: neutral
+      PREPARING:
+        label: Preparing
+        meaning: The agent is setting the container up before it can start.
+        variant: info
+      PREPARED:
+        label: Prepared
+        meaning: The container is set up and waits to be created.
+        variant: info
+      CREATING:
+        label: Creating
+        meaning: The container is being created on the agent.
+        variant: info
+      RUNNING:
+        label: Running
+        meaning: The container is up and accepting work.
+        variant: success
+      TERMINATING:
+        label: Terminating
+        meaning: The container is shutting down and its resources are being released.
+        variant: warning
+      TERMINATED:
+        label: Terminated
+        meaning: The container finished and no longer holds any resources.
+        variant: neutral
+      CANCELLED:
+        label: Cancelled
+        meaning: The container was cancelled before it ever started running.
+        variant: error

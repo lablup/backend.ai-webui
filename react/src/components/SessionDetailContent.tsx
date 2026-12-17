@@ -7,31 +7,27 @@ import { SessionDetailContentFragment$key } from '../__generated__/SessionDetail
 import { SessionDetailContentQuery } from '../__generated__/SessionDetailContentQuery.graphql';
 import { convertToBinaryUnit } from '../helper';
 import { getUnifiedSlotNameFromTag } from '../helper/unifiedAcceleratorSlot';
-import { useCurrentDomain } from '../hooks';
 import {
   useCurrentUserInfo,
   useCurrentUserRole,
   useResourceSlotsDetails,
 } from '../hooks/backendai';
-import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageState } from '../hooks/reactPaginationQueryOptions';
 import { ProjectContextOrNull } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import ConnectedKernelList from './ComputeSessionNodeItems/ConnectedKernelList';
 import EditableSessionName from './ComputeSessionNodeItems/EditableSessionName';
-import SessionAccessKey from './ComputeSessionNodeItems/SessionAccessKey';
 import SessionActionButtons from './ComputeSessionNodeItems/SessionActionButtons';
 import SessionIdleChecks, {
-  IdleChecks,
+  getRemainingSeconds,
 } from './ComputeSessionNodeItems/SessionIdleChecks';
 import SessionReservation from './ComputeSessionNodeItems/SessionReservation';
 import SessionStatusBadge from './ComputeSessionNodeItems/SessionStatusBadge';
+import FolderLink from './FolderLink';
 import IdleCheckDescriptionModal from './IdleCheckDescriptionModal';
-import { UNSAFELazySessionImageTag } from './ImageTags';
-import MountedVFolderLinks from './MountedVFolderLinks';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
 import SessionSchedulingHistoryModal from './SessionSchedulingHistoryModal';
-import SessionUsageMonitor from './SessionUsageMonitor';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -42,7 +38,7 @@ import {
   BAICard,
   BAIFlex,
   BAIIconWithTooltip,
-  BAIImageNodeSimpleTag,
+  BAIImageNodeSimpleTagV2,
   BAILink,
   BAIMetadataList,
   BAISessionAgentIds,
@@ -50,11 +46,7 @@ import {
   BAISessionTypeToken,
   BAISkeleton,
   BAIText,
-  filterOutNullAndUndefined,
   INITIAL_FETCH_KEY,
-  toGlobalId,
-  UNSAFELazyUserEmailView,
-  useMemoizedJSONParse,
   useToggle,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
@@ -73,28 +65,43 @@ import { useLocation } from 'react-router-dom';
 // The highlighter modal carries shiki; load it when the modal first opens.
 const CodeHighlighterModal = React.lazy(() => import('./CodeHighlighterModal'));
 
-// When a session is tagged as using a unified-memory accelerator slot, its
-// quantity is auto-allocated and not meaningfully stored in `requested_slots`.
-// Surface that slot as the accelerator type so `ResourceNumbersOfSession`
-// renders it as the device description, and drop it from the numeric slot map
-// to avoid showing it twice.
-const buildResourceWithUnifiedSlot = (
-  requestedSlots?: string | null,
-  tag?: string | null,
-) => {
-  const slots = JSON.parse(requestedSlots || '{}');
-  const unifiedSlotName = getUnifiedSlotNameFromTag(tag);
-  return unifiedSlotName
-    ? { ..._.omit(slots, unifiedSlotName), acceleratorType: unifiedSlotName }
-    : slots;
+type ResourceNumbersResource = React.ComponentProps<
+  typeof ResourceNumbersOfSession
+>['resource'];
+
+type SlotQuantity = {
+  readonly slotName: string;
+  readonly quantity: string | number;
 };
 
-// Parse a resource-slot JSON string into a numeric map, dropping zero-valued
-// slots so that requested vs. allocated slots compare equal when they only
-// differ by absent/zero entries.
-const parseSlotsToNumbers = (slots?: string | null) =>
+/** A slot list as a `{ slotName: quantity }` map. */
+const slotsToMap = (slots?: ReadonlyArray<SlotQuantity> | null) =>
+  _.fromPairs(
+    _.map(slots, (slot) => [slot.slotName, String(slot.quantity)]),
+  ) as Record<string, string>;
+
+// When a session is tagged as using a unified-memory accelerator slot, its
+// quantity is auto-allocated and not meaningfully stored in the requested
+// slots. Surface that slot as the accelerator type so
+// `ResourceNumbersOfSession` renders it as the device description, and drop it
+// from the numeric slot map to avoid showing it twice.
+const buildResourceWithUnifiedSlot = (
+  slots?: ReadonlyArray<SlotQuantity> | null,
+  tag?: string | null,
+) => {
+  const slotMap = slotsToMap(slots);
+  const unifiedSlotName = getUnifiedSlotNameFromTag(tag);
+  return (unifiedSlotName
+    ? { ..._.omit(slotMap, unifiedSlotName), acceleratorType: unifiedSlotName }
+    : slotMap) as unknown as ResourceNumbersResource;
+};
+
+// Parse a slot list into a numeric map, dropping zero-valued slots so that
+// requested vs. allocated slots compare equal when they only differ by
+// absent/zero entries.
+const parseSlotsToNumbers = (slots?: ReadonlyArray<SlotQuantity> | null) =>
   _.omitBy(
-    _.mapValues(JSON.parse(slots || '{}'), (value) => _.toNumber(value)),
+    _.mapValues(slotsToMap(slots), (value) => _.toNumber(value)),
     (value) => value === 0,
   );
 
@@ -120,14 +127,9 @@ const SessionDetailContent: React.FC<{
 
   const [currentUser] = useCurrentUserInfo();
   const userRole = useCurrentUserRole();
-  const { id: domainId } = useCurrentDomain();
 
   const [openIdleCheckDescriptionModal, setOpenIdleCheckDescriptionModal] =
     useState<boolean>(false);
-  // PILOT-DECISION (ticket 17): the usage-target antd Select rendered with
-  // `display: 'none'` (dead UI); it is removed instead of being ported to an
-  // Astryx Selector, and the display target stays at its only reachable value.
-  const usageMonitorDisplayTarget = 'current' as const;
   const [activeTabKey, setActiveTabKey] = useState<'kernels' | 'auditLog'>(
     'kernels',
   );
@@ -140,8 +142,8 @@ const SessionDetailContent: React.FC<{
   const [auditLogQueryRef, loadAuditLogQuery] =
     useQueryLoader<ScopedAuditLogQueryType>(ScopedAuditLogQuery);
 
-  const { baiPaginationOption, setTablePaginationOption } =
-    useBAIPaginationOptionState({ current: 1, pageSize: 10 });
+  const { variables: pageVariables, setTablePaginationOption } =
+    useBAIOffsetPageState({ pageSize: 10, orderFields: [] });
   const reloadAuditLogQuery: React.ComponentProps<
     typeof ScopedAuditLog
   >['onReload'] = (variables, options) => {
@@ -156,14 +158,14 @@ const SessionDetailContent: React.FC<{
   // TODO: Remove useLazyLoadQuery and use useRefetchableFragment instead of useFragment to fetch session data when deprecatedProjectId is removed.
   const { internalLoadedSession } = useLazyLoadQuery<SessionDetailContentQuery>(
     graphql`
-      query SessionDetailContentQuery($id: GlobalIDField!) {
-        internalLoadedSession: compute_session_node(id: $id) {
+      query SessionDetailContentQuery($id: UUID!) {
+        internalLoadedSession: session(id: $id) {
           ...SessionDetailContentFragment
         }
       }
     `,
     {
-      id: toGlobalId('ComputeSessionNode', id),
+      id,
     },
     {
       fetchPolicy:
@@ -179,69 +181,65 @@ const SessionDetailContent: React.FC<{
 
   const session = useFragment(
     graphql`
-      fragment SessionDetailContentFragment on ComputeSessionNode {
+      fragment SessionDetailContentFragment on Session {
         id
-        row_id
+        entityId
         name
-        project_id
-        user_id
-        owner {
+        sessionType
+        state
+        tag
+        createdAt @required(action: NONE)
+        terminatedAt
+        project {
+          entityId
+        }
+        user {
+          entityId
           email
         }
-        resource_opts
-        status
-        vfolder_mounts
-        vfolder_nodes {
-          edges {
-            node {
-              ...FolderLink_vfolderNode
-            }
-          }
-          count
+        resourceGroup {
+          name
         }
-        created_at @required(action: NONE)
-        terminated_at
-        scaling_group
-        agent_ids
-        requested_slots
-        occupied_slots
-        tag
-        idle_checks
-        type
-        startup_command
-
-        kernel_nodes {
-          edges {
-            node {
-              image {
-                ...BAIImageNodeSimpleTagFragment
+        resourceAllocation {
+          requested {
+            slotName
+            quantity
+          }
+          used {
+            slotName
+            quantity
+          }
+        }
+        mainKernelGroup {
+          imageName
+          startupCommand
+          image {
+            ...BAIImageNodeSimpleTagV2Fragment
+          }
+          vfolderMounts(limit: 100) {
+            items {
+              fieldId
+              mountDestination
+              vfolder {
+                entityId
+                name
               }
-              ...ConnectedKernelListFragment
             }
           }
         }
-
-        dependees {
-          edges {
-            node {
-              id
-              row_id
-              name
-              status
-            }
+        kernels(limit: 100) {
+          items {
+            ...ConnectedKernelListFragment
           }
-          count
         }
-        dependents {
-          edges {
-            node {
-              id
-              row_id
-              name
-              status
-            }
+        idleChecks(limit: 20) {
+          items {
+            expireAt
           }
-          count
+        }
+        dependencies {
+          entityId
+          name
         }
 
         ...SessionStatusBadgeFragment
@@ -250,30 +248,24 @@ const SessionDetailContent: React.FC<{
         ...EditableSessionNameFragment
         ...SessionReservationFragment
         ...ContainerLogModalFragment
-        ...SessionUsageMonitorFragment
-        ...ContainerCommitModalFragment
         ...SessionIdleChecksNodeFragment
-        ...AppLauncherModalFragment
-        ...MountedVFolderLinksFragment
         ...BAISessionAgentIdsFragment
         ...BAISessionClusterModeFragment
-        ...SessionAccessKeyFragment
       }
     `,
     (internalLoadedSession as SessionDetailContentFragment$key) || sessionFrgmt,
   );
 
   const imminentExpirationTime = _.min(
-    _.values(
-      useMemoizedJSONParse<IdleChecks>(session?.idle_checks, {
-        fallbackValue: {},
-      }),
-    )
-      .map((check) => check.remaining)
-      .filter(Boolean),
+    _.filter(
+      _.map(session?.idleChecks.items, (check) =>
+        getRemainingSeconds(check.expireAt),
+      ),
+      (remaining): remaining is number => remaining !== null,
+    ),
   );
 
-  const resolvedProjectIdOfSession = session?.project_id;
+  const resolvedProjectIdOfSession = session?.project?.entityId;
 
   // Pass both the requested and the actually-allocated (occupied_slots)
   // resources to `ResourceNumbersOfSession`, which surfaces the allocation as
@@ -282,15 +274,15 @@ const SessionDetailContent: React.FC<{
   // compute whether *any* slot differs, to flag the section label with a warning
   // icon.
   const requestedResource = buildResourceWithUnifiedSlot(
-    session?.requested_slots,
+    session?.resourceAllocation.requested,
     session?.tag,
   );
   const occupiedResource = buildResourceWithUnifiedSlot(
-    session?.occupied_slots,
+    session?.resourceAllocation.used,
     session?.tag,
   );
   const hasOccupiedSlots = !_.isEmpty(
-    parseSlotsToNumbers(session?.occupied_slots),
+    parseSlotsToNumbers(session?.resourceAllocation.used),
   );
   // The unified-memory accelerator slot is auto-allocated and rendered as a
   // quantity-less chip (it is stripped from the numeric map by
@@ -298,11 +290,11 @@ const SessionDetailContent: React.FC<{
   // what is actually displayed.
   const unifiedSlotName = getUnifiedSlotNameFromTag(session?.tag) ?? '';
   const requestedSlotNumbers = _.omit(
-    parseSlotsToNumbers(session?.requested_slots),
+    parseSlotsToNumbers(session?.resourceAllocation.requested),
     unifiedSlotName,
   ) as Record<string, number>;
   const occupiedSlotNumbers = _.omit(
-    parseSlotsToNumbers(session?.occupied_slots),
+    parseSlotsToNumbers(session?.resourceAllocation.used),
     unifiedSlotName,
   ) as Record<string, number>;
   // Normalize a slot value to its displayed precision (binary slots render as
@@ -344,20 +336,21 @@ const SessionDetailContent: React.FC<{
           title={t('session.NotInProject')}
         />
       )}
-      {currentUser.uuid !== session?.user_id && (
+      {currentUser.uuid !== session?.user?.entityId && (
         <Banner
           role="alert"
           status="warning"
           title={t('session.AnotherUserSession')}
         />
       )}
-      {imminentExpirationTime && imminentExpirationTime < 3600 && (
-        <Banner
-          role="alert"
-          status="warning"
-          title={t('session.IdleCheckExpirationWarning')}
-        />
-      )}
+      {imminentExpirationTime !== undefined &&
+        imminentExpirationTime < 3600 && (
+          <Banner
+            role="alert"
+            status="warning"
+            title={t('session.IdleCheckExpirationWarning')}
+          />
+        )}
       <BAIFlex direction="column" gap={'sm'} align="stretch">
         <BAIFlex
           direction="row"
@@ -371,10 +364,8 @@ const SessionDetailContent: React.FC<{
           <EditableSessionName
             sessionFrgmt={session}
             level={3}
-            dimmed={['TERMINATED', 'CANCELLED'].includes(session.status || '')}
-            editable={
-              !['TERMINATED', 'CANCELLED'].includes(session.status || '')
-            }
+            dimmed={['TERMINATED', 'CANCELLED'].includes(session.state)}
+            editable={!['TERMINATED', 'CANCELLED'].includes(session.state)}
           />
           <SessionActionButtons size={'large'} compact sessionFrgmt={session} />
         </BAIFlex>
@@ -386,30 +377,14 @@ const SessionDetailContent: React.FC<{
           <BAIMetadataList columns={md ? 2 : 1}>
             <MetadataListItem label={t('session.SessionId')}>
               <BAIText code copyable ellipsis={{ tooltip: true }}>
-                {session.row_id ?? ''}
+                {session.entityId}
               </BAIText>
             </MetadataListItem>
             {(userRole === 'admin' || userRole === 'superadmin') && (
               <MetadataListItem label={t('credential.UserID')}>
-                {session.owner?.email ? (
-                  session.owner.email
-                ) : session.user_id && domainId ? (
-                  <Suspense
-                    fallback={<BAISkeleton variant="input" size="small" />}
-                  >
-                    <UNSAFELazyUserEmailView
-                      uuid={session.user_id}
-                      scope={{ domain: [{ value: domainId }] }}
-                    />
-                  </Suspense>
-                ) : (
-                  '-'
-                )}
+                {session.user?.email || '-'}
               </MetadataListItem>
             )}
-            <MetadataListItem label={t('general.AccessKey')}>
-              <SessionAccessKey sessionFrgmt={session} copyable />
-            </MetadataListItem>
             <MetadataListItem label={t('session.Status')}>
               <BAIFlex gap="xs">
                 <SessionStatusBadge sessionFrgmt={session} />
@@ -433,37 +408,42 @@ const SessionDetailContent: React.FC<{
                 <BAISessionTypeToken sessionFrgmt={session} />
                 {/* QA-FINDINGS Q-37 — legacy `BAIButton type="link"`, so the
                     accent here is a straight parity restoration. */}
-                {session.type === 'batch' && session.startup_command && (
-                  <IconButton
-                    className="bai-action-accent"
-                    variant="ghost"
-                    size="sm"
-                    icon={<Info size="1em" />}
-                    label={t('session.ViewStartupCommand')}
-                    tooltip={t('session.ViewStartupCommand')}
-                    onClick={() => toggleOpenCodeHighlighterModal()}
-                  />
-                )}
+                {session.sessionType === 'BATCH' &&
+                  session.mainKernelGroup?.startupCommand && (
+                    <IconButton
+                      className="bai-action-accent"
+                      variant="ghost"
+                      size="sm"
+                      icon={<Info size="1em" />}
+                      label={t('session.ViewStartupCommand')}
+                      tooltip={t('session.ViewStartupCommand')}
+                      onClick={() => toggleOpenCodeHighlighterModal()}
+                    />
+                  )}
               </BAIFlex>
             </MetadataListItem>
             <MetadataListItem label={t('session.launcher.Environments')}>
-              {session.kernel_nodes?.edges[0]?.node?.image ? (
-                <BAIImageNodeSimpleTag
-                  imageFrgmt={
-                    session.kernel_nodes?.edges[0]?.node?.image || null
-                  }
+              {session.mainKernelGroup?.image ? (
+                <BAIImageNodeSimpleTagV2
+                  imageFrgmt={session.mainKernelGroup.image}
                 />
-              ) : session.row_id ? (
-                <Suspense
-                  fallback={<BAISkeleton variant="input" size="small" />}
-                >
-                  <UNSAFELazySessionImageTag sessionId={session.row_id} />
-                </Suspense>
-              ) : null}
+              ) : (
+                (session.mainKernelGroup?.imageName ?? '-')
+              )}
             </MetadataListItem>
             <MetadataListItem label={t('session.launcher.MountedFolders')}>
               <BAIFlex gap="xs" wrap="wrap">
-                <MountedVFolderLinks sessionFrgmt={session} />
+                {_.map(session.mainKernelGroup?.vfolderMounts.items, (mount) =>
+                  mount.vfolder ? (
+                    <FolderLink
+                      key={mount.fieldId}
+                      folderId={mount.vfolder.entityId}
+                      folderName={mount.vfolder.name}
+                    />
+                  ) : (
+                    <Token key={mount.fieldId} label={mount.mountDestination} />
+                  ),
+                )}
               </BAIFlex>
             </MetadataListItem>
             <MetadataListItem label={t('session.launcher.ResourceAllocation')}>
@@ -480,7 +460,7 @@ const SessionDetailContent: React.FC<{
                   />
                 )}
                 <Tooltip content={t('session.ResourceGroup')}>
-                  <Token label={session.scaling_group ?? ''} />
+                  <Token label={session.resourceGroup?.name ?? ''} />
                 </Tooltip>
                 <ResourceNumbersOfSession
                   resource={
@@ -504,7 +484,8 @@ const SessionDetailContent: React.FC<{
             <MetadataListItem label={t('session.ClusterMode')}>
               <BAISessionClusterMode sessionFrgmt={session} showSize />
             </MetadataListItem>
-            {session.status === 'RUNNING' && imminentExpirationTime ? (
+            {session.state === 'RUNNING' &&
+            imminentExpirationTime !== undefined ? (
               <MetadataListItem label={t('session.ReclamationStatus')}>
                 <BAIFlex gap="xxs" align="start">
                   <Suspense
@@ -539,63 +520,25 @@ const SessionDetailContent: React.FC<{
                 </BAIFlex>
               </MetadataListItem>
             ) : null}
-            <MetadataListItem label={t('session.ResourceUsage')}>
-              <SessionUsageMonitor
-                sessionFrgmt={session}
-                displayTarget={usageMonitorDisplayTarget}
-              />
-            </MetadataListItem>
-            {(session.dependees?.count ?? 0) > 0 && (
+            {session.dependencies.length > 0 && (
               <MetadataListItem label={t('session.DependsOn')}>
                 <BAIFlex gap="xs" wrap="wrap">
-                  {session.dependees?.edges
-                    ?.map((edge) => edge?.node)
-                    .filter(Boolean)
-                    .map((node) => {
-                      const searchParams = new URLSearchParams(location.search);
-                      if (node?.row_id) {
-                        searchParams.set('sessionDetail', node.row_id);
-                      }
-                      return (
-                        <BAILink
-                          key={node?.row_id}
-                          type="hover"
-                          to={{
-                            pathname: location.pathname,
-                            search: searchParams.toString(),
-                          }}
-                        >
-                          {node?.name}
-                        </BAILink>
-                      );
-                    })}
-                </BAIFlex>
-              </MetadataListItem>
-            )}
-            {(session.dependents?.count ?? 0) > 0 && (
-              <MetadataListItem label={t('session.DependedByOthers')}>
-                <BAIFlex gap="xs" wrap="wrap">
-                  {session.dependents?.edges
-                    ?.map((edge) => edge?.node)
-                    .filter(Boolean)
-                    .map((node) => {
-                      const searchParams = new URLSearchParams(location.search);
-                      if (node?.row_id) {
-                        searchParams.set('sessionDetail', node.row_id);
-                      }
-                      return (
-                        <BAILink
-                          key={node?.row_id}
-                          type="hover"
-                          to={{
-                            pathname: location.pathname,
-                            search: searchParams.toString(),
-                          }}
-                        >
-                          {node?.name}
-                        </BAILink>
-                      );
-                    })}
+                  {_.map(session.dependencies, (dependency) => {
+                    const searchParams = new URLSearchParams(location.search);
+                    searchParams.set('sessionDetail', dependency.entityId);
+                    return (
+                      <BAILink
+                        key={dependency.entityId}
+                        type="hover"
+                        to={{
+                          pathname: location.pathname,
+                          search: searchParams.toString(),
+                        }}
+                      >
+                        {dependency.name}
+                      </BAILink>
+                    );
+                  })}
                 </BAIFlex>
               </MetadataListItem>
             )}
@@ -609,17 +552,17 @@ const SessionDetailContent: React.FC<{
           hasDivider
           value={activeTabKey}
           onChange={(key) => {
-            if (key === 'auditLog' && session.row_id && !auditLogQueryRef) {
+            if (key === 'auditLog' && session.entityId && !auditLogQueryRef) {
               loadAuditLogQuery(
                 {
                   scope: {
                     entity: [
-                      { entityType: 'SESSION', entityId: session.row_id },
+                      { entityType: 'SESSION', entityId: session.entityId },
                     ],
                   },
                   orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
-                  limit: baiPaginationOption.limit,
-                  offset: baiPaginationOption.offset,
+                  limit: pageVariables.limit,
+                  offset: pageVariables.offset,
                 },
                 { fetchPolicy: 'store-and-network' },
               );
@@ -628,21 +571,17 @@ const SessionDetailContent: React.FC<{
           }}
         >
           <Tab value="kernels" label={t('kernel.Kernels')} />
-          {session.row_id ? (
-            <Tab value="auditLog" label={t('auditLog.AuditLog')} />
-          ) : null}
+          <Tab value="auditLog" label={t('auditLog.AuditLog')} />
         </TabList>
         {activeTabKey === 'kernels' && (
           <Suspense fallback={<BAISkeleton />}>
             <ConnectedKernelList
-              kernelsFrgmt={filterOutNullAndUndefined(
-                session.kernel_nodes?.edges.map((e) => e?.node),
-              )}
+              kernelsFrgmt={session.kernels.items}
               sessionFrgmtForLogModal={session}
             />
           </Suspense>
         )}
-        {activeTabKey === 'auditLog' && session.row_id && (
+        {activeTabKey === 'auditLog' && (
           <BAIErrorBoundary>
             {auditLogQueryRef ? (
               <Suspense fallback={<BAISkeleton />}>
@@ -667,7 +606,7 @@ const SessionDetailContent: React.FC<{
           <CodeHighlighterModal
             open={openCodeHighlighterModal}
             language="shell"
-            content={session.startup_command || ''}
+            content={session.mainKernelGroup?.startupCommand || ''}
             title={t('session.StartupCommand')}
             okText={t('button.Close')}
             onOk={toggleOpenCodeHighlighterModal}
@@ -677,7 +616,7 @@ const SessionDetailContent: React.FC<{
         </Suspense>
       )}
       <SessionSchedulingHistoryModal
-        sessionId={id}
+        sessionId={session.entityId}
         open={openSessionSchedulingHistoryModal}
         onCancel={toggleOpenSessionSchedulingHistoryModal}
       />

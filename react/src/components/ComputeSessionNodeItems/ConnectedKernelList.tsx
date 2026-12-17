@@ -7,7 +7,6 @@ import {
   ConnectedKernelListFragment$key,
 } from '../../__generated__/ConnectedKernelListFragment.graphql';
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
-// import BAIPropertyFilter from '../BAIPropertyFilter';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
 import ContainerLogModal from './ContainerLogModalLazy';
 import { Badge } from '@lablup/ui-common/Badge';
@@ -19,7 +18,6 @@ import {
   filterOutNullAndUndefined,
   BAITable,
   BAIUnmountAfterClose,
-  BAIDoubleBadge,
   BAIFlex,
   BAIId,
   type BAIColumnType,
@@ -50,25 +48,30 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
 
   const kernelNodes = useFragment(
     graphql`
-      fragment ConnectedKernelListFragment on KernelNode @relay(plural: true) {
+      fragment ConnectedKernelListFragment on Kernel @relay(plural: true) {
         id
-        row_id
-        cluster_hostname
-        cluster_idx
-        cluster_role
-        status
-        status_info
-        agent_id
-        container_id
+        fieldId
+        clusterHostname
+        clusterIdx
+        clusterRole
+        state
+        containerId
+        agent {
+          entityId
+          name
+        }
       }
     `,
     kernelsFrgmt,
   );
 
+  // `agent` is null for a viewer without read permission on agents.
+  const hasAgent = _.some(kernelNodes, (kernel) => !!kernel?.agent);
+
   const columns = filterOutEmpty<BAIColumnType<Kernel>>([
     {
       title: t('kernel.Hostname'),
-      dataIndex: 'cluster_hostname',
+      dataIndex: 'clusterHostname',
       render: (hostname, record) => {
         return (
           <BAIFlex gap="xxs">
@@ -77,11 +80,11 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
               variant="ghost"
               size="sm"
               icon={<ScrollTextIcon />}
-              isDisabled={isNotYetAllocatedSession(record.status ?? '')}
+              isDisabled={isNotYetAllocatedSession(record.state)}
               label={t('session.SeeContainerLogs')}
               tooltip={t('session.SeeContainerLogs')}
               onClick={() => {
-                record.row_id && setKernelIdForLogModal(record.row_id);
+                setKernelIdForLogModal(record.fieldId);
               }}
             />
           </BAIFlex>
@@ -90,78 +93,38 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     },
     {
       title: t('kernel.Status'),
-      dataIndex: 'status',
-      render: (status, record) => {
-        return (
-          <>
-            {record?.status_info !== '' ? (
-              <BAIDoubleBadge
-                values={[
-                  {
-                    label: status,
-                    variant: badgeVariantForStatus('kernel', status),
-                  },
-                  {
-                    label: record?.status_info ?? '',
-                    variant: badgeVariantForStatus(
-                      'kernel',
-                      record?.status_info,
-                    ),
-                  },
-                ]}
-              />
-            ) : (
-              <Badge
-                variant={badgeVariantForStatus('kernel', status)}
-                label={status}
-              />
-            )}
-          </>
-        );
-      },
+      dataIndex: 'state',
+      render: (state) => (
+        <Badge variant={badgeVariantForStatus('kernel', state)} label={state} />
+      ),
     },
-    {
+    hasAgent && {
       title: t('kernel.AgentId'),
-      dataIndex: 'agent_id',
-      render: (id) => (_.isEmpty(id) ? '-' : <BAIText copyable>{id}</BAIText>),
+      dataIndex: ['agent', 'name'],
+      render: (__, record) =>
+        record.agent ? <BAIText copyable>{record.agent.name}</BAIText> : '-',
     },
     {
       title: t('kernel.KernelId'),
       fixed: 'left',
-      dataIndex: 'row_id',
-      render: (row_id) => (_.isEmpty(row_id) ? '-' : <BAIId uuid={row_id} />),
+      dataIndex: 'fieldId',
+      render: (fieldId) => <BAIId uuid={fieldId} />,
     },
     {
       title: t('kernel.ContainerId'),
-      dataIndex: 'container_id',
+      dataIndex: 'containerId',
       render: (id) => (_.isEmpty(id) ? '-' : <BAIId uuid={id} />),
     },
   ]);
 
   const sortedKernels = useMemo(() => {
     return _.orderBy(filterOutNullAndUndefined(kernelNodes), [
-      'cluster_role',
-      'cluster_idx',
+      'clusterRole',
+      'clusterIdx',
     ] as Array<keyof Kernel>);
   }, [kernelNodes]);
   return (
     <>
-      {/* TODO: implement filter when compute_session_node query supports filter */}
-      {/* <BAIPropertyFilter
-        filterProperties={[
-          {
-            key: 'agent_id',
-            propertyLabel: t('kernel.AgentId'),
-            type: 'string',
-          },
-        ]}
-        value={filterString}
-        onChange={(value) => {
-          startFilterTransition(() => {
-            setFilterString(value);
-          });
-        }}
-      /> */}
       <BAITable
         scroll={{ x: 'max-content' }}
         bordered

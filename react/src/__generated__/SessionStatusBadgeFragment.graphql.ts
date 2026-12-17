@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5233e7397b2045adb656dbed93274c89>>
+ * @generated SignedSource<<17423853f708b7641c7e01ba58444ff9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,22 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type KernelState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARED" | "PREPARING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SessionStatusBadgeFragment$data = {
-  readonly cluster_size: number | null | undefined;
+  readonly clusterSize: number;
+  readonly desiredState: SessionDesiredState;
+  readonly entityId: string;
   readonly id: string;
-  readonly kernel_nodes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly status: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
-  readonly queue_position: number | null | undefined;
-  readonly status: string | null | undefined;
-  readonly status_info: string | null | undefined;
+  readonly kernels: {
+    readonly items: ReadonlyArray<{
+      readonly fieldId: string;
+      readonly state: KernelState;
+    }>;
+  };
+  readonly state: SessionState;
   readonly " $fragmentType": "SessionStatusBadgeFragment";
 };
 export type SessionStatusBadgeFragment$key = {
@@ -36,14 +37,7 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "status",
+  "name": "state",
   "storageKey": null
 };
 return {
@@ -52,70 +46,77 @@ return {
   "metadata": null,
   "name": "SessionStatusBadgeFragment",
   "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "id",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
     (v0/*: any*/),
-    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status_info",
+      "name": "desiredState",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "queue_position",
+      "name": "clusterSize",
       "storageKey": null
     },
     {
       "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "cluster_size",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "KernelConnection",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        }
+      ],
+      "concreteType": "KernelPage",
       "kind": "LinkedField",
-      "name": "kernel_nodes",
+      "name": "kernels",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "KernelEdge",
+          "concreteType": "Kernel",
           "kind": "LinkedField",
-          "name": "edges",
+          "name": "items",
           "plural": true,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "KernelNode",
-              "kind": "LinkedField",
-              "name": "node",
-              "plural": false,
-              "selections": [
-                (v0/*: any*/),
-                (v1/*: any*/)
-              ],
+              "kind": "ScalarField",
+              "name": "fieldId",
               "storageKey": null
-            }
+            },
+            (v0/*: any*/)
           ],
           "storageKey": null
         }
       ],
-      "storageKey": null
+      "storageKey": "kernels(limit:100)"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "6683bbe3682d73fdc5a6483d5081b3a6";
+(node as any).hash = "da6f36e2e14d1915fa333fceb5379199";
 
 export default node;

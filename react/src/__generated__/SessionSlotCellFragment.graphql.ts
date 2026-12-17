@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a4b01db56ff709531a24c0776e91cda4>>
+ * @generated SignedSource<<0c962a53307d94caaf0b860ec43be488>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,14 +9,23 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SessionSlotCellFragment$data = {
+  readonly entityId: string;
   readonly id: string;
-  readonly occupied_slots: string | null | undefined;
-  readonly requested_slots: string | null | undefined;
-  readonly status: string | null | undefined;
+  readonly resourceAllocation: {
+    readonly requested: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+    readonly used: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+  };
+  readonly state: SessionState;
   readonly tag: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"useSessionNodeLiveStatSessionFragment">;
   readonly " $fragmentType": "SessionSlotCellFragment";
 };
 export type SessionSlotCellFragment$key = {
@@ -24,7 +33,24 @@ export type SessionSlotCellFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"SessionSlotCellFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+];
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -41,21 +67,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "occupied_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "requested_slots",
+      "name": "state",
       "storageKey": null
     },
     {
@@ -66,15 +85,42 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
+      "alias": null,
       "args": null,
-      "kind": "FragmentSpread",
-      "name": "useSessionNodeLiveStatSessionFragment"
+      "concreteType": "SessionResourceAllocation",
+      "kind": "LinkedField",
+      "name": "resourceAllocation",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceSlotQuantity",
+          "kind": "LinkedField",
+          "name": "requested",
+          "plural": true,
+          "selections": (v0/*: any*/),
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceSlotQuantity",
+          "kind": "LinkedField",
+          "name": "used",
+          "plural": true,
+          "selections": (v0/*: any*/),
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "02d149e3b45c67f7738ddf713f4ce27a";
+(node as any).hash = "ecab60ac3470ed07b038a1bd8a3ead8b";
 
 export default node;

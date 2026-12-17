@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5a6b40da83865189dcd34dc13a4f804f>>
+ * @generated SignedSource<<c3132e51a04fab124cb1b74fadcda69d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,17 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIComputeSessionNodeNotificationItemFragment$data = {
+  readonly desiredState: SessionDesiredState;
+  readonly entityId: string;
   readonly id: string;
-  readonly name: string | null | undefined;
-  readonly status: string | null | undefined;
-  readonly status_data: string | null | undefined;
-  readonly status_info: string | null | undefined;
+  readonly name: string;
+  readonly result: SessionResult;
+  readonly state: SessionState;
   readonly " $fragmentSpreads": FragmentRefs<"SessionActionButtonsFragment" | "SessionStatusBadgeFragment">;
   readonly " $fragmentType": "BAIComputeSessionNodeNotificationItemFragment";
 };
@@ -41,6 +45,13 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "name",
       "storageKey": null
     },
@@ -48,21 +59,21 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status_info",
+      "name": "desiredState",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status_data",
+      "name": "result",
       "storageKey": null
     },
     {
@@ -76,10 +87,10 @@ const node: ReaderFragment = {
       "name": "SessionStatusBadgeFragment"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "8d53c71903c9d2d640979e4ab2758dfe";
+(node as any).hash = "75633ee762125b446069282663430a04";
 
 export default node;

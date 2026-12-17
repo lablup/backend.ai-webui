@@ -7,7 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import type { SessionStatusBadgeTestQuery } from '../../__generated__/SessionStatusBadgeTestQuery.graphql';
 import SessionStatusBadge from './SessionStatusBadge';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -19,8 +19,7 @@ import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 /**
  * FR-3923: the badge's spinner becomes a determinate ring fed by the kernel
- * statuses. The fraction is counted on the client because the manager ignores
- * every `kernel_nodes` argument.
+ * states. The fraction is counted on the client from the session's kernels.
  */
 
 vi.mock('react-i18next', () => ({
@@ -36,21 +35,17 @@ const TestRenderer: React.FC<{ showTooltip?: boolean }> = ({ showTooltip }) => {
   'use memo';
   const data = useLazyLoadQuery<SessionStatusBadgeTestQuery>(
     graphql`
-      query SessionStatusBadgeTestQuery($id: GlobalIDField!)
-      @relay_test_operation {
-        compute_session_node(id: $id) {
+      query SessionStatusBadgeTestQuery($id: UUID!) @relay_test_operation {
+        session(id: $id) {
           ...SessionStatusBadgeFragment
         }
       }
     `,
-    { id: 'session-id' },
+    { id: '11111111-1111-4111-8111-111111111111' },
   );
-  if (!data.compute_session_node) return null;
+  if (!data.session) return null;
   return (
-    <SessionStatusBadge
-      sessionFrgmt={data.compute_session_node}
-      showTooltip={showTooltip}
-    />
+    <SessionStatusBadge sessionFrgmt={data.session} showTooltip={showTooltip} />
   );
 };
 
@@ -58,24 +53,20 @@ const renderTag = (session: {
   status: string;
   cluster_size: number;
   kernelStatuses?: Array<string>;
-  kernelEdges?: Array<unknown>;
   showTooltip?: boolean;
 }) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      ComputeSessionNode: () => ({
+      Session: () => ({
         id: 'session-id',
-        status: session.status,
-        status_info: null,
-        queue_position: null,
-        cluster_size: session.cluster_size,
-        kernel_nodes: {
-          edges:
-            session.kernelEdges ??
-            (session.kernelStatuses ?? []).map((status, index) => ({
-              node: { id: `kernel-${index}`, status },
-            })),
+        state: session.status,
+        clusterSize: session.cluster_size,
+        kernels: {
+          items: (session.kernelStatuses ?? []).map((state, index) => ({
+            id: `kernel-${index}`,
+            state,
+          })),
         },
       }),
     }),
@@ -192,13 +183,13 @@ describe('SessionStatusBadge kernel breakdown popover (FR-3924)', () => {
     expect(breakdown()).toBeNull();
   });
 
-  it('gives a connection of empty edges no breakdown trigger', async () => {
-    // Relay permits null edges and nodes; the edge COUNT alone used to open a
-    // hover card reporting every bucket as zero.
+  it('gives a cluster session with no kernels listed no breakdown trigger', async () => {
+    // The cluster size alone used to open a hover card reporting every bucket
+    // as zero.
     renderTag({
       status: 'TERMINATING',
       cluster_size: 120,
-      kernelEdges: [null, { node: null }],
+      kernelStatuses: [],
     });
 
     await userEvent.hover(await screen.findByText('TERMINATING'));
@@ -232,5 +223,50 @@ describe('SessionStatusBadge kernel breakdown popover (FR-3924)', () => {
     await userEvent.hover(await screen.findByText('RUNNING'));
 
     expect(breakdown()).toBeNull();
+  });
+});
+
+describe('SessionStatusBadge reason', () => {
+  it('asks for the latest state transition only once the badge is hovered', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        Session: () => ({
+          id: 'session-id',
+          state: 'CANCELLED',
+          clusterSize: 1,
+          kernels: { items: [] },
+        }),
+      }),
+    );
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <TestRenderer />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    const label = await screen.findByText('CANCELLED');
+    const requested = () =>
+      environment.mock
+        .getAllOperations()
+        .some(
+          (operation) =>
+            operation.request.node.operation.name ===
+            'SessionStatusBadgeReasonQuery',
+        );
+    expect(requested()).toBe(false);
+
+    await userEvent.hover(label);
+
+    await waitFor(() => expect(requested()).toBe(true));
+    const reason = environment.mock
+      .getAllOperations()
+      .find(
+        (operation) =>
+          operation.request.node.operation.name ===
+          'SessionStatusBadgeReasonQuery',
+      )!;
+    expect(reason.request.variables.id).toBeDefined();
   });
 });

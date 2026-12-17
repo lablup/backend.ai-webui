@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { BAIComputeSessionNodeNotificationItemFailureQuery } from '../__generated__/BAIComputeSessionNodeNotificationItemFailureQuery.graphql';
 import { BAIComputeSessionNodeNotificationItemFragment$key } from '../__generated__/BAIComputeSessionNodeNotificationItemFragment.graphql';
 import { useWebUINavigate } from '../hooks';
 import {
@@ -9,6 +10,7 @@ import {
   useSetBAINotification,
 } from '../hooks/useBAINotification';
 import { useProjectPath } from '../hooks/useRouteScope';
+import { useSessionStatusPolling } from '../hooks/useSessionStatusPolling';
 import './BAINodeNotificationItem.css';
 import SessionActionButtons, {
   PrimaryAppOption,
@@ -20,13 +22,12 @@ import {
   BAILink,
   BAINotificationItem,
   BAIText,
-  toLocalId,
   useUpdateEffect,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useSubscription } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 interface BAINodeNotificationItemProps {
   notification: NotificationState;
@@ -42,16 +43,16 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
   const { closeNotification } = useSetBAINotification();
   const { t } = useTranslation();
   const navigate = useWebUINavigate();
-  const { token } = useTheme();
   const buildProjectPath = useProjectPath();
   const node = useFragment(
     graphql`
-      fragment BAIComputeSessionNodeNotificationItemFragment on ComputeSessionNode {
+      fragment BAIComputeSessionNodeNotificationItemFragment on Session {
         id
+        entityId
         name
-        status
-        status_info
-        status_data
+        state
+        desiredState
+        result
         ...SessionActionButtonsFragment
         ...SessionStatusBadgeFragment
       }
@@ -59,29 +60,20 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
     sessionFrgmt,
   );
 
+  // The sessions in transition are refreshed through `nodes(ids)`.
+  useSessionStatusPolling(
+    node
+      ? [{ id: node.id, state: node.state, desiredState: node.desiredState }]
+      : [],
+  );
+
   useUpdateEffect(() => {
-    if (node?.status === 'TERMINATED' || node?.status === 'CANCELLED') {
+    if (node?.state === 'TERMINATED' || node?.state === 'CANCELLED') {
       setTimeout(() => {
         closeNotification(notification.key);
       }, 3000);
     }
-  }, [node?.status]);
-
-  const errorDetail = (() => {
-    if (!node?.status_data) return null;
-    try {
-      const parsed = JSON.parse(node.status_data);
-      return (
-        parsed?.error?.repr ?? parsed?.error?.collection?.[0]?.repr ?? null
-      );
-    } catch {
-      return null;
-    }
-  })();
-
-  const hasError =
-    (node?.status === 'ERROR' || node?.status === 'CANCELLED') &&
-    (!!errorDetail || !!node?.status_info);
+  }, [node?.state]);
 
   return (
     node && (
@@ -98,7 +90,7 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
                 title={node.name || ''}
                 onClick={() => {
                   navigate(
-                    `${buildProjectPath('session', { scope: 'project' })}${node.id ? `?${new URLSearchParams({ sessionDetail: toLocalId(node.id) }).toString()}` : ''}`,
+                    `${buildProjectPath('session', { scope: 'project' })}${node.entityId ? `?${new URLSearchParams({ sessionDetail: node.entityId }).toString()}` : ''}`,
                   );
                   closeNotification(notification.key);
                 }}
@@ -112,7 +104,6 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
               <BAIFlex justify="between" style={{ width: '100%' }}>
                 <SessionStatusBadge
                   sessionFrgmt={node || null}
-                  showQueuePosition={false}
                   showTooltip={false}
                 />
                 <SessionActionButtons
@@ -123,30 +114,17 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
                   primaryAppOption={primaryAppOption}
                 />
               </BAIFlex>
-              {hasError && (
-                <BAIFlex direction="column" gap="xs" style={{ width: '100%' }}>
-                  <BAIText
-                    type="secondary"
-                    style={{
-                      fontSize: token('--font-size-sm'),
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {errorDetail ?? node.status_info}
-                  </BAIText>
-                </BAIFlex>
-              )}
+              {node.result === 'FAILURE' || node.state === 'CANCELLED' ? (
+                <Suspense fallback={null}>
+                  <SessionFailureReason sessionId={node.entityId} />
+                </Suspense>
+              ) : null}
             </BAIFlex>
           }
           footer={
             showDate ? dayjs(notification.created).format('lll') : undefined
           }
         />
-        {node.id ? (
-          <SessionStatusRefresherUsingSubscription
-            sessionRowId={toLocalId(node.id)}
-          />
-        ) : null}
       </>
     )
   );
@@ -154,57 +132,41 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
 
 export default BAIComputeSessionNodeNotificationItem;
 
-const SessionStatusRefresherUsingSubscription: React.FC<{
-  sessionRowId: string;
-}> = ({ sessionRowId }) => {
+/** The latest FAILURE transition of the session: its message, or its error code. */
+const SessionFailureReason: React.FC<{ sessionId: string }> = ({
+  sessionId,
+}) => {
   'use memo';
-  useSubscription({
-    subscription: graphql`
-      subscription BAIComputeSessionNodeNotificationItemSubscription(
-        $session_id: ID!
-      ) {
-        schedulingEventsBySession(sessionId: $session_id) {
-          reason
-          # Only the fields a scheduling event changes: Relay patches them onto the
-          # normalized session record, so every component reading them re-renders.
-          session {
-            status
-            status_info
-            status_data
-            result
-            service_ports
-            commit_status
-            agent_ids
-            occupied_slots
-            created_at
-            starts_at
-            terminated_at
-            queue_position
-            idle_checks
-            kernel_nodes {
-              edges {
-                node {
-                  status
-                  status_info
-                  agent_id
-                  container_id
-                  # An event can be the first time the store sees a kernel, so
-                  # carry what the list and detail rows render it by.
-                  row_id
-                  cluster_role
-                  cluster_idx
-                  cluster_hostname
-                  image {
-                    ...BAIImageNodeSimpleTagFragment
-                  }
-                }
-              }
+  const { token } = useTheme();
+  const { scopedTransitionHistories } =
+    useLazyLoadQuery<BAIComputeSessionNodeNotificationItemFailureQuery>(
+      graphql`
+        query BAIComputeSessionNodeNotificationItemFailureQuery($id: UUID!) {
+          scopedTransitionHistories(
+            target: { type: "session", id: $id }
+            filter: { result: { equals: FAILURE } }
+            limit: 1
+          ) {
+            items {
+              id
+              message
+              errorCode
             }
           }
         }
-      }
-    `,
-    variables: { session_id: sessionRowId },
-  });
-  return null;
+      `,
+      { id: sessionId },
+      { fetchPolicy: 'network-only' },
+    );
+  const latest = scopedTransitionHistories.items[0];
+  const reason = latest?.message || latest?.errorCode;
+  if (!reason) return null;
+  return (
+    <BAIText
+      type="secondary"
+      style={{ fontSize: token('--font-size-sm'), wordBreak: 'break-word' }}
+    >
+      {reason}
+    </BAIText>
+  );
 };

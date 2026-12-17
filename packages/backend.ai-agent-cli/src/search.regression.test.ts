@@ -4,11 +4,11 @@ import { runCli } from './run.js';
 import { loadDocsPages } from './search/docs-corpus.js';
 import { DOMAINS, runSearch } from './search/engine.js';
 import type { SearchData } from './search/engine.js';
-import { SCORE } from './search/rank.js';
 import {
   buildI18nReverseIndex,
   clearI18nIndexCache,
 } from './search/i18n-index.js';
+import { SCORE } from './search/rank.js';
 import { clearSchemaCache, loadSchema } from './search/schema-sdl.js';
 import {
   clearSchemaEntryCache,
@@ -123,9 +123,7 @@ const EXPECTATIONS: Expectation[] = [
     query: 'keypair',
     top: 'term:keypair',
     reason: 'exact-title',
-    contains: [
-      'docs:admin_menu#admin_menu-manage-users-keypairs',
-    ],
+    contains: ['docs:admin_menu#admin_menu-manage-users-keypairs'],
     normalisedTo: ['keypair', 'Keypair'],
   },
   {
@@ -146,11 +144,12 @@ const EXPECTATIONS: Expectation[] = [
   },
   {
     // Qualified name: `Session state` is the field's own spelling-independent
-    // key, so it is an exact match (the enum `SessionState` ties at 100).
+    // key, so it is an exact match. The enum `SessionState` ties at 100, and
+    // the field wins the tie because the session list renders it.
     query: 'Session state',
-    top: 'schema:SessionState',
+    top: 'schema:Session.state',
     reason: 'name-exact',
-    contains: ['schema:Session.state'],
+    contains: ['schema:SessionState'],
   },
   {
     // The schema has no keypair type, so the manual's own heading carries all
@@ -168,7 +167,7 @@ const EXPECTATIONS: Expectation[] = [
     contains: [
       'docs:admin_menu#admin_menu-resource-group',
       'schema:ResourceGroup',
-      'schema:Agent.resourceGroup',
+      'schema:Session.resourceGroup',
     ],
     normalisedTo: ['resource group'],
   },
@@ -444,8 +443,7 @@ describe('schema show', () => {
 
   it('leaves a non-connection field without a pagination block', () => {
     expect(
-      showSchemaEntry(context, { id: 'Session.state', lang: 'en' })
-        .pagination,
+      showSchemaEntry(context, { id: 'Session.state', lang: 'en' }).pagination,
     ).toBeUndefined();
   });
 
@@ -502,12 +500,7 @@ describe('search, docs and schema commands', () => {
   });
 
   it('mirrors the JSON envelope of schema show in the text output', async () => {
-    const json = await invoke([
-      'schema',
-      'show',
-      'Role.name',
-      '--json',
-    ]);
+    const json = await invoke(['schema', 'show', 'Role.name', '--json']);
     const text = await invoke(['schema', 'show', 'Role.name']);
     const { data } = JSON.parse(json.stdout);
     for (const value of [data.id, data.type, data.addedIn, data.url]) {

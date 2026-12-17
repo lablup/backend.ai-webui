@@ -12,15 +12,13 @@ import {
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { getIdleChecksBadgeVariant } from '../ComputeSessionNodeItems/SessionIdleChecks';
 import SessionStatusBadge from '../ComputeSessionNodeItems/SessionStatusBadge';
-import SessionMonitorUtilizationBars from './SessionMonitorUtilizationBars';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAIIntervalView, BAILink, toLocalId } from 'backend.ai-ui';
+import { BAIFlex, BAIIntervalView, BAILink } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 interface SessionMonitorItemProps {
@@ -37,20 +35,27 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
   onOpenDetail,
 }) => {
   'use memo';
-  const { t } = useTranslation();
   const { token } = useTheme();
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
   const session = useFragment(
     graphql`
-      fragment SessionMonitorItemFragment on ComputeSessionNode {
+      fragment SessionMonitorItemFragment on Session {
         id
+        entityId
         name
-        status
-        created_at
-        occupied_slots
-        requested_slots
-        ...SessionMonitorUtilizationBarsFragment
+        state
+        createdAt
+        resourceAllocation {
+          requested {
+            slotName
+            quantity
+          }
+          used {
+            slotName
+            quantity
+          }
+        }
         ...SessionStatusBadgeFragment
       }
     `,
@@ -58,11 +63,16 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
   );
 
   const { nearest, deadline } = entry;
-  const isRunning = isRunningStatus(session.status);
+  const isRunning = isRunningStatus(session.state);
 
   // "GPU 2 · RAM 32G": the allocation, or the request while starting.
-  const slots: Record<string, string | undefined> = JSON.parse(
-    (isRunning ? session.occupied_slots : session.requested_slots) || '{}',
+  const slots = _.fromPairs(
+    _.map(
+      isRunning
+        ? session.resourceAllocation.used
+        : session.resourceAllocation.requested,
+      (slot) => [slot.slotName, String(slot.quantity)],
+    ),
   );
   const allocation = _.compact(
     _.map(slots, (value, key) => {
@@ -75,18 +85,9 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
       return `${name} ${parseFloat(value)}`;
     }),
   ).join(' · ');
-  const elapsed = session.created_at
-    ? dayjs(session.created_at).fromNow(true)
+  const elapsed = session.createdAt
+    ? dayjs(session.createdAt).fromNow(true)
     : null;
-
-  const idleCheckLabel = (
-    key: NonNullable<SessionMonitorEntry['nearest']>['key'],
-  ) =>
-    key === 'utilization'
-      ? t('session.UtilizationIdleTimeout')
-      : key === 'network_timeout'
-        ? t('session.NetworkIdleTimeout')
-        : t('session.MaxSessionLifetime');
 
   return (
     <BAIFlex
@@ -110,11 +111,11 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
       >
         <BAIFlex direction="row" align="center" gap="xs">
           <BAILink
-            onClick={() => onOpenDetail?.(toLocalId(session.id))}
+            onClick={() => onOpenDetail?.(session.entityId)}
             ellipsis
             style={{ minWidth: 0, fontWeight: 500 }}
           >
-            {session.name ?? toLocalId(session.id)}
+            {session.name}
           </BAILink>
         </BAIFlex>
         <BAIFlex direction="row" align="center" gap="xs">
@@ -132,9 +133,6 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
           )}
         </BAIFlex>
       </BAIFlex>
-      <div style={{ width: 160, flex: 'none' }}>
-        {isRunning && <SessionMonitorUtilizationBars sessionFrgmt={session} />}
-      </div>
       {
         <BAIFlex
           direction="column"
@@ -143,7 +141,7 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
           style={{ width: 140, flex: 'none', textAlign: 'end' }}
         >
           <BAIFlex justify="end">
-            <SessionStatusBadge sessionFrgmt={session} showQueuePosition />
+            <SessionStatusBadge sessionFrgmt={session} />
           </BAIFlex>
           {nearest && deadline !== null && (
             <>
@@ -168,21 +166,14 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
                 render={({ remainingSec, text }) => (
                   <BAIFlex justify="end">
                     <Badge
-                      variant={getIdleChecksBadgeVariant(
-                        {
-                          remaining: remainingSec,
-                          remaining_time_type: nearest.remainingTimeType,
-                          extra: null,
-                        },
-                        'remaining',
-                      )}
+                      variant={getIdleChecksBadgeVariant(remainingSec)}
                       label={text}
                     />
                   </BAIFlex>
                 )}
               />
               <Text type="supporting" maxLines={1} justify="end">
-                {idleCheckLabel(nearest.key)}
+                {nearest.name}
               </Text>
             </>
           )}

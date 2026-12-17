@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9aa8fcf17a7ce8ded3c7807684699ce9>>
+ * @generated SignedSource<<248a78f9111e1a68839ef0fef19959fe>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPSessionListToolsTestQuery$variables = Record<PropertyKey, never>;
 export type WebMCPSessionListToolsTestQuery$data = {
-  readonly compute_session_nodes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"WebMCPSessionListToolsFragment">;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
+  readonly mySessions: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"WebMCPSessionListToolsFragment">;
+    }>;
+  };
 };
 export type WebMCPSessionListToolsTestQuery = {
   response: WebMCPSessionListToolsTestQuery$data;
@@ -29,7 +27,7 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 10
   }
 ],
@@ -37,21 +35,20 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "name",
   "storageKey": null
 },
 v2 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "DateTime"
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
 },
-v3 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "String"
-},
+v3 = [
+  (v1/*: any*/),
+  (v2/*: any*/)
+],
 v4 = {
   "enumValues": null,
   "nullable": false,
@@ -60,9 +57,15 @@ v4 = {
 },
 v5 = {
   "enumValues": null,
-  "nullable": true,
+  "nullable": false,
   "plural": false,
-  "type": "UUID"
+  "type": "String"
+},
+v6 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "Int"
 };
 return {
   "fragment": {
@@ -74,40 +77,29 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ComputeSessionConnection",
+        "concreteType": "SessionPage",
         "kind": "LinkedField",
-        "name": "compute_session_nodes",
+        "name": "mySessions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ComputeSessionEdge",
+            "concreteType": "Session",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "ComputeSessionNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "WebMCPSessionListToolsFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "WebMCPSessionListToolsFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "compute_session_nodes(first:10)"
+        "storageKey": "mySessions(limit:10)"
       }
     ],
     "type": "Query",
@@ -122,200 +114,312 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ComputeSessionConnection",
+        "concreteType": "SessionPage",
         "kind": "LinkedField",
-        "name": "compute_session_nodes",
+        "name": "mySessions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ComputeSessionEdge",
+            "concreteType": "Session",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ComputeSessionNode",
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              (v1/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "tier",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "priority",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "result",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "sessionType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "terminatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceGroup",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "resourceGroup",
+                "plural": false,
+                "selections": (v3/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Domain",
+                "kind": "LinkedField",
+                "name": "domain",
+                "plural": false,
+                "selections": (v3/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Project",
+                "kind": "LinkedField",
+                "name": "project",
+                "plural": false,
+                "selections": (v3/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "limit",
+                    "value": 100
+                  }
+                ],
+                "concreteType": "KernelPage",
+                "kind": "LinkedField",
+                "name": "kernels",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "Kernel",
+                    "kind": "LinkedField",
+                    "name": "items",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "Agent",
+                        "kind": "LinkedField",
+                        "name": "agent",
+                        "plural": false,
+                        "selections": (v3/*: any*/),
+                        "storageKey": null
+                      },
+                      (v2/*: any*/)
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "kernels(limit:100)"
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "User",
+                "kind": "LinkedField",
+                "name": "user",
                 "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "row_id",
+                    "name": "email",
                     "storageKey": null
                   },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status_info",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "result",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "type",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scaling_group",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "created_at",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "terminated_at",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "domain_name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "project_id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "agent_ids",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserNode",
-                    "kind": "LinkedField",
-                    "name": "owner",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "email",
-                        "storageKey": null
-                      },
-                      (v1/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  (v1/*: any*/)
+                  (v2/*: any*/)
                 ],
                 "storageKey": null
-              }
+              },
+              (v2/*: any*/)
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "compute_session_nodes(first:10)"
+        "storageKey": "mySessions(limit:10)"
       }
     ]
   },
   "params": {
-    "cacheID": "fbafe42226d637427b971a28af49e340",
+    "cacheID": "a04d3b805e4c9dadc2c5a984a1871726",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "compute_session_nodes": {
+        "mySessions": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": false,
-          "type": "ComputeSessionConnection"
+          "type": "SessionPage"
         },
-        "compute_session_nodes.edges": {
+        "mySessions.items": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "ComputeSessionEdge"
+          "type": "Session"
         },
-        "compute_session_nodes.edges.node": {
+        "mySessions.items.createdAt": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "DateTime"
+        },
+        "mySessions.items.domain": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ComputeSessionNode"
+          "type": "Domain"
         },
-        "compute_session_nodes.edges.node.agent_ids": {
+        "mySessions.items.domain.id": (v4/*: any*/),
+        "mySessions.items.domain.name": (v5/*: any*/),
+        "mySessions.items.entityId": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
+          "plural": false,
+          "type": "UUID"
+        },
+        "mySessions.items.id": (v4/*: any*/),
+        "mySessions.items.kernels": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "KernelPage"
+        },
+        "mySessions.items.kernels.items": {
+          "enumValues": null,
+          "nullable": false,
           "plural": true,
-          "type": "String"
+          "type": "Kernel"
         },
-        "compute_session_nodes.edges.node.created_at": (v2/*: any*/),
-        "compute_session_nodes.edges.node.domain_name": (v3/*: any*/),
-        "compute_session_nodes.edges.node.id": (v4/*: any*/),
-        "compute_session_nodes.edges.node.name": (v3/*: any*/),
-        "compute_session_nodes.edges.node.owner": {
+        "mySessions.items.kernels.items.agent": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "UserNode"
+          "type": "Agent"
         },
-        "compute_session_nodes.edges.node.owner.email": (v3/*: any*/),
-        "compute_session_nodes.edges.node.owner.id": (v4/*: any*/),
-        "compute_session_nodes.edges.node.project_id": (v5/*: any*/),
-        "compute_session_nodes.edges.node.result": (v3/*: any*/),
-        "compute_session_nodes.edges.node.row_id": (v5/*: any*/),
-        "compute_session_nodes.edges.node.scaling_group": (v3/*: any*/),
-        "compute_session_nodes.edges.node.status": (v3/*: any*/),
-        "compute_session_nodes.edges.node.status_info": (v3/*: any*/),
-        "compute_session_nodes.edges.node.terminated_at": (v2/*: any*/),
-        "compute_session_nodes.edges.node.type": (v3/*: any*/)
+        "mySessions.items.kernels.items.agent.id": (v4/*: any*/),
+        "mySessions.items.kernels.items.agent.name": (v5/*: any*/),
+        "mySessions.items.kernels.items.id": (v4/*: any*/),
+        "mySessions.items.name": (v5/*: any*/),
+        "mySessions.items.priority": (v6/*: any*/),
+        "mySessions.items.project": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "Project"
+        },
+        "mySessions.items.project.id": (v4/*: any*/),
+        "mySessions.items.project.name": (v5/*: any*/),
+        "mySessions.items.resourceGroup": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "ResourceGroup"
+        },
+        "mySessions.items.resourceGroup.id": (v4/*: any*/),
+        "mySessions.items.resourceGroup.name": (v5/*: any*/),
+        "mySessions.items.result": {
+          "enumValues": [
+            "UNDEFINED",
+            "SUCCESS",
+            "FAILURE"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionResult"
+        },
+        "mySessions.items.sessionType": {
+          "enumValues": [
+            "INTERACTIVE",
+            "BATCH",
+            "INFERENCE",
+            "SYSTEM"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionType"
+        },
+        "mySessions.items.state": {
+          "enumValues": [
+            "PENDING",
+            "RESERVED",
+            "PREPARING",
+            "CREATING",
+            "RUNNING",
+            "STOPPING",
+            "STOPPED",
+            "TERMINATING",
+            "TERMINATED",
+            "CANCELLED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionState"
+        },
+        "mySessions.items.terminatedAt": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "DateTime"
+        },
+        "mySessions.items.tier": (v6/*: any*/),
+        "mySessions.items.user": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "User"
+        },
+        "mySessions.items.user.email": (v5/*: any*/),
+        "mySessions.items.user.id": (v4/*: any*/)
       }
     },
     "name": "WebMCPSessionListToolsTestQuery",
     "operationKind": "query",
-    "text": "query WebMCPSessionListToolsTestQuery {\n  compute_session_nodes(first: 10) {\n    edges {\n      node {\n        ...WebMCPSessionListToolsFragment\n        id\n      }\n    }\n  }\n}\n\nfragment WebMCPSessionListToolsFragment on ComputeSessionNode {\n  row_id\n  name\n  status\n  status_info\n  result\n  type\n  scaling_group\n  created_at\n  terminated_at\n  domain_name\n  project_id\n  agent_ids\n  owner {\n    email\n    id\n  }\n}\n"
+    "text": "query WebMCPSessionListToolsTestQuery {\n  mySessions(limit: 10) {\n    items {\n      ...WebMCPSessionListToolsFragment\n      id\n    }\n  }\n}\n\nfragment WebMCPSessionListToolsFragment on Session {\n  entityId\n  name\n  state\n  tier\n  priority\n  result\n  sessionType\n  createdAt\n  terminatedAt\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    name\n    id\n  }\n  project {\n    name\n    id\n  }\n  kernels(limit: 100) {\n    items {\n      agent {\n        name\n        id\n      }\n      id\n    }\n  }\n  user {\n    email\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cdf61ee1d6c30fb4b2a26cd70d87eb71";
+(node as any).hash = "55f7ba228ef4905318ce69c96ad99e22";
 
 export default node;

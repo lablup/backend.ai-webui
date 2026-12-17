@@ -74,6 +74,34 @@ fields:
         label: System
         meaning: A session Backend.AI runs for itself, such as an SFTP or FileBrowser helper.
         variant: neutral
+  result:
+    meaning: How the session ended, once it has.
+    docs: sessions_all#session-detail-panel
+    values:
+      UNDEFINED:
+        label: Undefined
+        meaning: The session has not ended, so it has no result yet.
+        variant: neutral
+      SUCCESS:
+        label: Success
+        meaning: The session ended without an error.
+        variant: success
+      FAILURE:
+        label: Failure
+        meaning: The session ended with an error.
+        variant: error
+  clusterMode:
+    meaning: Whether the session runs on one node or on several.
+    docs: sessions_all#session-detail-panel
+    values:
+      SINGLE_NODE:
+        label: Single node
+        meaning: All containers of the session run on one agent.
+        variant: neutral
+      MULTI_NODE:
+        label: Multi node
+        meaning: The containers of the session run on more than one agent.
+        variant: neutral
   priority:
     meaning: The priority compared when the session is preempted.
     docs: sessions_all#session-scheduling-history

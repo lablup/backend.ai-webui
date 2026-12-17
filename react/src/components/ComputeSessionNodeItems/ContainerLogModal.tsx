@@ -4,10 +4,10 @@
  */
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
 import { downloadBlob } from '../../helper/csv-util';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useMemoWithPrevious } from '../../hooks/useMemoWithPrevious';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
+import { fetchContainerLogs } from './fetchContainerLogs';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -54,27 +54,22 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   ...modalProps
 }) => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
   const [copiedSessionId, setCopiedSessionId] = useState(false);
 
   const session = useFragment(
     graphql`
-      fragment ContainerLogModalFragment on ComputeSessionNode {
+      fragment ContainerLogModalFragment on Session {
         id
-        row_id @required(action: NONE)
+        entityId
         name
-        status
-        access_key
-        kernel_nodes {
-          edges {
-            node {
-              id
-              row_id
-              container_id
-              cluster_idx
-              cluster_role
-              cluster_hostname
-            }
+        state
+        kernels(limit: 100) {
+          items {
+            fieldId
+            containerId
+            clusterIdx
+            clusterRole
+            clusterHostname
           }
         }
       }
@@ -82,11 +77,11 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
     sessionFrgmt,
   );
 
-  const kernelNodes = session?.kernel_nodes?.edges?.map((e) => e?.node) || [];
+  const kernels = session?.kernels.items ?? [];
   const [selectedKernelId, setSelectedKernelId] = useState(
     defaultKernelId ||
-      _.find(kernelNodes, (e) => e?.cluster_role === 'main')?.row_id ||
-      kernelNodes[0]?.row_id,
+      _.find(kernels, (kernel) => kernel.clusterRole === 'main')?.fieldId ||
+      kernels[0]?.fieldId,
   );
 
   const {
@@ -101,23 +96,15 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   } = useTanQuery<string>({
     queryKey: [
       'containerLog',
-      session?.row_id,
-      session?.access_key,
+      session?.entityId,
       selectedKernelId,
       modalProps.open,
     ],
     queryFn: async () => {
-      if (
-        !modalProps.open ||
-        !session?.row_id ||
-        !session?.access_key ||
-        !selectedKernelId
-      ) {
+      if (!modalProps.open || !session?.entityId || !selectedKernelId) {
         return '';
       }
-      return await baiClient
-        .get_logs(session?.row_id, session?.access_key, selectedKernelId, 15000)
-        .then((req: any) => req.result.logs);
+      return await fetchContainerLogs(session.entityId, selectedKernelId);
     },
   });
 
@@ -149,7 +136,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             <>
               <Text maxLines={1}>{session?.name}</Text>
               <Text type="code">
-                ({md ? session?.row_id : session?.row_id.split('-')?.[0]})
+                ({md ? session.entityId : session.entityId.split('-')[0]})
               </Text>
               <IconButton
                 variant="ghost"
@@ -169,7 +156,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
                 })}
                 isDisabled={copiedSessionId}
                 onClick={() => {
-                  void navigator.clipboard?.writeText(session?.row_id ?? '');
+                  void navigator.clipboard?.writeText(session?.entityId ?? '');
                   setCopiedSessionId(true);
                   setTimeout(() => setCopiedSessionId(false), 1500);
                 }}
@@ -208,22 +195,20 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             autoSelectOption
             options={_.map(
               _.sortBy(
-                session?.kernel_nodes?.edges,
-                (e) => `${e?.node?.cluster_role} ${e?.node?.cluster_idx}`,
+                kernels,
+                (kernel) => `${kernel.clusterRole} ${kernel.clusterIdx}`,
               ),
-              (e) => {
-                return {
-                  label: (
-                    <>
-                      {e?.node?.cluster_hostname}
-                      <Text type="code" color="secondary" size="sm">
-                        ({(e?.node?.row_id || '').substring(0, 5)})
-                      </Text>
-                    </>
-                  ),
-                  value: e?.node?.row_id,
-                };
-              },
+              (kernel) => ({
+                label: (
+                  <>
+                    {kernel.clusterHostname}
+                    <Text type="code" color="secondary" size="sm">
+                      ({kernel.fieldId.substring(0, 5)})
+                    </Text>
+                  </>
+                ),
+                value: kernel.fieldId,
+              }),
             )}
           />
           <Divider orientation="vertical" />

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d14e58c1fed52fdd07c529601384b71c>>
+ * @generated SignedSource<<81b513d2dc3598874d9560c3527bd068>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,13 +10,171 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type SessionScope = {
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
+};
+export type ScopedSessionFilter = {
+  AND?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  kernelGroupEnviron?: KernelGroupEnvironRelationFilter | null | undefined;
+  kernelGroupResourceSlots?: KernelGroupResourceSlotRelationFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type KernelGroupEnvironRelationFilter = {
+  every?: KernelGroupEnvironFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupEnvironFilter | null | undefined;
+  some?: KernelGroupEnvironFilter | null | undefined;
+};
+export type KernelGroupEnvironFilter = {
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+};
+export type KernelGroupResourceSlotRelationFilter = {
+  every?: KernelGroupResourceSlotFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupResourceSlotFilter | null | undefined;
+  some?: KernelGroupResourceSlotFilter | null | undefined;
+};
+export type KernelGroupResourceSlotFilter = {
+  fieldId?: UUIDFilter | null | undefined;
+  quantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: string | null | undefined;
+  greaterThan?: string | null | undefined;
+  greaterThanOrEqual?: string | null | undefined;
+  lessThan?: string | null | undefined;
+  lessThanOrEqual?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
 export type useSessionMonitorQuery$variables = {
-  errorFilter?: string | null | undefined;
-  filter?: string | null | undefined;
-  first?: number | null | undefined;
-  runningFilter?: string | null | undefined;
-  scopeId?: any | null | undefined;
-  startingFilter?: string | null | undefined;
+  errorFilter?: ScopedSessionFilter | null | undefined;
+  filter?: ScopedSessionFilter | null | undefined;
+  limit?: number | null | undefined;
+  runningFilter?: ScopedSessionFilter | null | undefined;
+  scope: SessionScope;
+  startingFilter?: ScopedSessionFilter | null | undefined;
   withBreakdown: boolean;
   withEntries: boolean;
   withErrors: boolean;
@@ -25,34 +183,48 @@ export type useSessionMonitorQuery$variables = {
   withStarting: boolean;
 };
 export type useSessionMonitorQuery$data = {
-  readonly compute_session_nodes?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly created_at: string | null | undefined;
-        readonly id: string;
-        readonly idle_checks: string | null | undefined;
-        readonly name: string | null | undefined;
-        readonly occupied_slots?: string | null | undefined;
-        readonly row?: {
-          readonly " $fragmentSpreads": FragmentRefs<"SessionMonitorItemFragment">;
-        } | null | undefined;
-        readonly status: string | null | undefined;
-        readonly user_id: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
   readonly errorCount?: {
-    readonly count: number | null | undefined;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
   readonly matching: {
-    readonly count: number | null | undefined;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
   readonly runningCount?: {
-    readonly count: number | null | undefined;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
+  readonly sessions?: {
+    readonly items: ReadonlyArray<{
+      readonly createdAt: string;
+      readonly entityId: string;
+      readonly id: string;
+      readonly idleChecks: {
+        readonly items: ReadonlyArray<{
+          readonly expireAt: string | null | undefined;
+          readonly idleChecker: {
+            readonly name: string;
+            readonly type: string;
+          } | null | undefined;
+        }>;
+      };
+      readonly name: string;
+      readonly resourceAllocation?: {
+        readonly used: ReadonlyArray<{
+          readonly quantity: string;
+          readonly slotName: string;
+        }>;
+      };
+      readonly row?: {
+        readonly " $fragmentSpreads": FragmentRefs<"SessionMonitorItemFragment">;
+      } | null | undefined;
+      readonly state: SessionState;
+      readonly user: {
+        readonly entityId: string;
+      } | null | undefined;
+    }>;
+  };
   readonly startingCount?: {
-    readonly count: number | null | undefined;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type useSessionMonitorQuery = {
   response: useSessionMonitorQuery$data;
@@ -73,7 +245,7 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "first"
+  "name": "limit"
 },
 v3 = {
   "defaultValue": null,
@@ -83,7 +255,7 @@ v3 = {
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scopeId"
+  "name": "scope"
 },
 v5 = {
   "defaultValue": null,
@@ -127,20 +299,20 @@ v12 = {
 },
 v13 = {
   "kind": "Literal",
-  "name": "first",
-  "value": 0
+  "name": "limit",
+  "value": 1
 },
 v14 = {
   "kind": "Variable",
-  "name": "scope_id",
-  "variableName": "scopeId"
+  "name": "scope",
+  "variableName": "scope"
 },
 v15 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
@@ -151,9 +323,9 @@ v16 = {
     (v13/*: any*/),
     (v14/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
   "selections": (v15/*: any*/),
   "storageKey": null
@@ -174,9 +346,9 @@ v17 = {
         (v13/*: any*/),
         (v14/*: any*/)
       ],
-      "concreteType": "ComputeSessionConnection",
+      "concreteType": "SessionPage",
       "kind": "LinkedField",
-      "name": "compute_session_nodes",
+      "name": "scopedSessions",
       "plural": false,
       "selections": (v15/*: any*/),
       "storageKey": null
@@ -199,9 +371,9 @@ v18 = {
         (v13/*: any*/),
         (v14/*: any*/)
       ],
-      "concreteType": "ComputeSessionConnection",
+      "concreteType": "SessionPage",
       "kind": "LinkedField",
-      "name": "compute_session_nodes",
+      "name": "scopedSessions",
       "plural": false,
       "selections": (v15/*: any*/),
       "storageKey": null
@@ -224,9 +396,9 @@ v19 = {
         (v13/*: any*/),
         (v14/*: any*/)
       ],
-      "concreteType": "ComputeSessionConnection",
+      "concreteType": "SessionPage",
       "kind": "LinkedField",
-      "name": "compute_session_nodes",
+      "name": "scopedSessions",
       "plural": false,
       "selections": (v15/*: any*/),
       "storageKey": null
@@ -237,13 +409,17 @@ v20 = [
   (v12/*: any*/),
   {
     "kind": "Variable",
-    "name": "first",
-    "variableName": "first"
+    "name": "limit",
+    "variableName": "limit"
   },
   {
     "kind": "Literal",
-    "name": "order",
-    "value": "-created_at"
+    "name": "orderBy",
+    "value": [
+      {
+        "createdAt": "DESC"
+      }
+    ]
   },
   (v14/*: any*/)
 ],
@@ -258,50 +434,94 @@ v22 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "entityId",
   "storageKey": null
 },
 v23 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "status",
+  "name": "name",
   "storageKey": null
 },
 v24 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "created_at",
+  "name": "state",
   "storageKey": null
 },
 v25 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "user_id",
+  "name": "createdAt",
   "storageKey": null
 },
-v26 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "idle_checks",
-  "storageKey": null
-},
+v26 = [
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 20
+  }
+],
 v27 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "occupied_slots",
+  "name": "expireAt",
   "storageKey": null
 },
 v28 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "type",
+  "storageKey": null
+},
+v29 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+],
+v30 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "ResourceSlotQuantity",
+  "kind": "LinkedField",
+  "name": "used",
+  "plural": true,
+  "selections": (v29/*: any*/),
+  "storageKey": null
+},
+v31 = {
   "condition": "withSlots",
   "kind": "Condition",
   "passingValue": true,
   "selections": [
-    (v27/*: any*/)
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "SessionResourceAllocation",
+      "kind": "LinkedField",
+      "name": "resourceAllocation",
+      "plural": false,
+      "selections": [
+        (v30/*: any*/)
+      ],
+      "storageKey": null
+    }
   ]
 };
 return {
@@ -334,61 +554,97 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
+            "alias": "sessions",
             "args": (v20/*: any*/),
-            "concreteType": "ComputeSessionConnection",
+            "concreteType": "SessionPage",
             "kind": "LinkedField",
-            "name": "compute_session_nodes",
+            "name": "scopedSessions",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ComputeSessionEdge",
+                "concreteType": "Session",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v21/*: any*/),
+                  (v22/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
+                  (v25/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ComputeSessionNode",
+                    "concreteType": "User",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "user",
                     "plural": false,
                     "selections": [
-                      (v21/*: any*/),
-                      (v22/*: any*/),
-                      (v23/*: any*/),
-                      (v24/*: any*/),
-                      (v25/*: any*/),
-                      (v26/*: any*/),
-                      (v28/*: any*/),
-                      {
-                        "condition": "withRows",
-                        "kind": "Condition",
-                        "passingValue": true,
-                        "selections": [
-                          {
-                            "fragment": {
-                              "kind": "InlineFragment",
-                              "selections": [
-                                {
-                                  "args": null,
-                                  "kind": "FragmentSpread",
-                                  "name": "SessionMonitorItemFragment"
-                                }
-                              ],
-                              "type": "ComputeSessionNode",
-                              "abstractKey": null
-                            },
-                            "kind": "AliasedInlineFragmentSpread",
-                            "name": "row"
-                          }
-                        ]
-                      }
+                      (v22/*: any*/)
                     ],
                     "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": (v26/*: any*/),
+                    "concreteType": "SessionIdleCheckPage",
+                    "kind": "LinkedField",
+                    "name": "idleChecks",
+                    "plural": false,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "SessionIdleCheck",
+                        "kind": "LinkedField",
+                        "name": "items",
+                        "plural": true,
+                        "selections": [
+                          (v27/*: any*/),
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "IdleChecker",
+                            "kind": "LinkedField",
+                            "name": "idleChecker",
+                            "plural": false,
+                            "selections": [
+                              (v23/*: any*/),
+                              (v28/*: any*/)
+                            ],
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": "idleChecks(limit:20)"
+                  },
+                  (v31/*: any*/),
+                  {
+                    "condition": "withRows",
+                    "kind": "Condition",
+                    "passingValue": true,
+                    "selections": [
+                      {
+                        "fragment": {
+                          "kind": "InlineFragment",
+                          "selections": [
+                            {
+                              "args": null,
+                              "kind": "FragmentSpread",
+                              "name": "SessionMonitorItemFragment"
+                            }
+                          ],
+                          "type": "Session",
+                          "abstractKey": null
+                        },
+                        "kind": "AliasedInlineFragmentSpread",
+                        "name": "row"
+                      }
+                    ]
                   }
                 ],
                 "storageKey": null
@@ -431,123 +687,156 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
+            "alias": "sessions",
             "args": (v20/*: any*/),
-            "concreteType": "ComputeSessionConnection",
+            "concreteType": "SessionPage",
             "kind": "LinkedField",
-            "name": "compute_session_nodes",
+            "name": "scopedSessions",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ComputeSessionEdge",
+                "concreteType": "Session",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v21/*: any*/),
+                  (v22/*: any*/),
+                  (v23/*: any*/),
+                  (v24/*: any*/),
+                  (v25/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ComputeSessionNode",
+                    "concreteType": "User",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "user",
                     "plural": false,
                     "selections": [
-                      (v21/*: any*/),
                       (v22/*: any*/),
-                      (v23/*: any*/),
-                      (v24/*: any*/),
-                      (v25/*: any*/),
-                      (v26/*: any*/),
-                      (v28/*: any*/),
+                      (v21/*: any*/)
+                    ],
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": (v26/*: any*/),
+                    "concreteType": "SessionIdleCheckPage",
+                    "kind": "LinkedField",
+                    "name": "idleChecks",
+                    "plural": false,
+                    "selections": [
                       {
-                        "condition": "withRows",
-                        "kind": "Condition",
-                        "passingValue": true,
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "SessionIdleCheck",
+                        "kind": "LinkedField",
+                        "name": "items",
+                        "plural": true,
                         "selections": [
                           (v27/*: any*/),
                           {
                             "alias": null,
                             "args": null,
-                            "kind": "ScalarField",
-                            "name": "requested_slots",
+                            "concreteType": "IdleChecker",
+                            "kind": "LinkedField",
+                            "name": "idleChecker",
+                            "plural": false,
+                            "selections": [
+                              (v23/*: any*/),
+                              (v28/*: any*/),
+                              (v21/*: any*/)
+                            ],
                             "storageKey": null
-                          },
+                          }
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": "idleChecks(limit:20)"
+                  },
+                  (v31/*: any*/),
+                  {
+                    "condition": "withRows",
+                    "kind": "Condition",
+                    "passingValue": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "SessionResourceAllocation",
+                        "kind": "LinkedField",
+                        "name": "resourceAllocation",
+                        "plural": false,
+                        "selections": [
                           {
                             "alias": null,
                             "args": null,
-                            "concreteType": "KernelConnection",
+                            "concreteType": "ResourceSlotQuantity",
                             "kind": "LinkedField",
-                            "name": "kernel_nodes",
-                            "plural": false,
+                            "name": "requested",
+                            "plural": true,
+                            "selections": (v29/*: any*/),
+                            "storageKey": null
+                          },
+                          (v30/*: any*/)
+                        ],
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "desiredState",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "clusterSize",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": [
+                          {
+                            "kind": "Literal",
+                            "name": "limit",
+                            "value": 100
+                          }
+                        ],
+                        "concreteType": "KernelPage",
+                        "kind": "LinkedField",
+                        "name": "kernels",
+                        "plural": false,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "Kernel",
+                            "kind": "LinkedField",
+                            "name": "items",
+                            "plural": true,
                             "selections": [
                               {
                                 "alias": null,
                                 "args": null,
-                                "concreteType": "KernelEdge",
-                                "kind": "LinkedField",
-                                "name": "edges",
-                                "plural": true,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "KernelNode",
-                                    "kind": "LinkedField",
-                                    "name": "node",
-                                    "plural": false,
-                                    "selections": [
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "kind": "ScalarField",
-                                        "name": "live_stat",
-                                        "storageKey": null
-                                      },
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "kind": "ScalarField",
-                                        "name": "cluster_role",
-                                        "storageKey": null
-                                      },
-                                      (v21/*: any*/),
-                                      (v23/*: any*/)
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
+                                "kind": "ScalarField",
+                                "name": "fieldId",
                                 "storageKey": null
-                              }
+                              },
+                              (v24/*: any*/),
+                              (v21/*: any*/)
                             ],
                             "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "status_info",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "queue_position",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "cluster_size",
-                            "storageKey": null
                           }
-                        ]
+                        ],
+                        "storageKey": "kernels(limit:100)"
                       }
-                    ],
-                    "storageKey": null
+                    ]
                   }
                 ],
                 "storageKey": null
@@ -560,16 +849,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "278fc76bfb75d0f11ecda2d1e3e7fd66",
+    "cacheID": "394f3a6bd0f0f905177e6282ec6534f0",
     "id": null,
     "metadata": {},
     "name": "useSessionMonitorQuery",
     "operationKind": "query",
-    "text": "query useSessionMonitorQuery(\n  $scopeId: ScopeField\n  $filter: String\n  $runningFilter: String\n  $startingFilter: String\n  $errorFilter: String\n  $first: Int\n  $withEntries: Boolean!\n  $withSlots: Boolean!\n  $withRows: Boolean!\n  $withBreakdown: Boolean!\n  $withStarting: Boolean!\n  $withErrors: Boolean!\n) {\n  matching: compute_session_nodes(scope_id: $scopeId, filter: $filter, first: 0) {\n    count\n  }\n  runningCount: compute_session_nodes(scope_id: $scopeId, filter: $runningFilter, first: 0) @include(if: $withBreakdown) {\n    count\n  }\n  startingCount: compute_session_nodes(scope_id: $scopeId, filter: $startingFilter, first: 0) @include(if: $withStarting) {\n    count\n  }\n  errorCount: compute_session_nodes(scope_id: $scopeId, filter: $errorFilter, first: 0) @include(if: $withErrors) {\n    count\n  }\n  compute_session_nodes(scope_id: $scopeId, filter: $filter, order: \"-created_at\", first: $first) @include(if: $withEntries) {\n    edges {\n      node {\n        id\n        name\n        status\n        created_at\n        user_id\n        idle_checks\n        occupied_slots @include(if: $withSlots)\n        ...SessionMonitorItemFragment @include(if: $withRows)\n      }\n    }\n  }\n}\n\nfragment SessionMonitorItemFragment on ComputeSessionNode {\n  id\n  name\n  status\n  created_at\n  occupied_slots\n  requested_slots\n  ...SessionMonitorUtilizationBarsFragment\n  ...SessionStatusBadgeFragment\n}\n\nfragment SessionMonitorUtilizationBarsFragment on ComputeSessionNode {\n  occupied_slots\n  ...useSessionNodeLiveStatSessionFragment\n}\n\nfragment SessionStatusBadgeFragment on ComputeSessionNode {\n  id\n  status\n  status_info\n  queue_position\n  cluster_size\n  kernel_nodes {\n    edges {\n      node {\n        id\n        status\n      }\n    }\n  }\n}\n\nfragment useSessionNodeLiveStatSessionFragment on ComputeSessionNode {\n  id\n  kernel_nodes {\n    edges {\n      node {\n        live_stat\n        cluster_role\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query useSessionMonitorQuery(\n  $scope: SessionScope!\n  $filter: ScopedSessionFilter\n  $runningFilter: ScopedSessionFilter\n  $startingFilter: ScopedSessionFilter\n  $errorFilter: ScopedSessionFilter\n  $limit: Int\n  $withEntries: Boolean!\n  $withSlots: Boolean!\n  $withRows: Boolean!\n  $withBreakdown: Boolean!\n  $withStarting: Boolean!\n  $withErrors: Boolean!\n) {\n  matching: scopedSessions(scope: $scope, filter: $filter, limit: 1) {\n    totalCount\n  }\n  runningCount: scopedSessions(scope: $scope, filter: $runningFilter, limit: 1) @include(if: $withBreakdown) {\n    totalCount\n  }\n  startingCount: scopedSessions(scope: $scope, filter: $startingFilter, limit: 1) @include(if: $withStarting) {\n    totalCount\n  }\n  errorCount: scopedSessions(scope: $scope, filter: $errorFilter, limit: 1) @include(if: $withErrors) {\n    totalCount\n  }\n  sessions: scopedSessions(scope: $scope, filter: $filter, orderBy: [{createdAt: DESC}], limit: $limit) @include(if: $withEntries) {\n    items {\n      id\n      entityId\n      name\n      state\n      createdAt\n      user {\n        entityId\n        id\n      }\n      idleChecks(limit: 20) {\n        items {\n          expireAt\n          idleChecker {\n            name\n            type\n            id\n          }\n        }\n      }\n      resourceAllocation @include(if: $withSlots) {\n        used {\n          slotName\n          quantity\n        }\n      }\n      ...SessionMonitorItemFragment @include(if: $withRows)\n    }\n  }\n}\n\nfragment SessionMonitorItemFragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  ...SessionStatusBadgeFragment\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "34cb245866ff6338b418d82efd68f70e";
+(node as any).hash = "bcaf9cdda93b69f4725cf7b862dcb011";
 
 export default node;
