@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-11944-eslint-bulk-suppressions",
-  "baseSha": "20ae6bff1d23ef09021e1e9927c6395819ec07b7",
-  "headSha": "ebd0e79724608abd3f2beacb5591908db12223b4",
+  "baseSha": "f03abfbf0b3a0eb10149f7a77eb116192f9125da",
+  "headSha": "3928251ed07ea9ef2cffdf8e48867850c403ada4",
   "adrs": [
     {
       "id": "0054",
