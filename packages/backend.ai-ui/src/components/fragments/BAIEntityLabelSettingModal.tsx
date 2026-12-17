@@ -1,8 +1,9 @@
 import { BAIEntityLabelSettingModalFragment$key } from '../../__generated__/BAIEntityLabelSettingModalFragment.graphql';
 import { BAIEntityLabelSettingModalPurgeMutation } from '../../__generated__/BAIEntityLabelSettingModalPurgeMutation.graphql';
-import { BAIEntityLabelSettingModalUpsertMutation } from '../../__generated__/BAIEntityLabelSettingModalUpsertMutation.graphql';
+import { BAIEntityLabelSettingModalSetMutation } from '../../__generated__/BAIEntityLabelSettingModalSetMutation.graphql';
 import { App } from '../../app-shim';
 import { Form, type FormInstance } from '../../form-engine';
+import { usePartialBulkFailures } from '../../helper/usePartialBulkFailures';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import type { BAILabelableEntityType } from '../../hooks/useLabelableEntityTypes';
 import BAIBulkErrorModal from '../BAIBulkErrorModal';
@@ -92,11 +93,11 @@ export const planEntityLabelChanges = ({
   ];
 };
 
+/** A failed item of either bulk mutation, with the names the failure list shows. */
 interface LabelFailure {
-  key: string;
   target: string;
   label: string;
-  error: string;
+  message: string;
 }
 
 const BAIEntityLabelSettingModalContent = ({
@@ -112,36 +113,42 @@ const BAIEntityLabelSettingModalContent = ({
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<LabelFormValues>>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [failures, setFailures] = useState<LabelFailure[]>([]);
+  const { failures, report, bulkErrorModalProps } =
+    usePartialBulkFailures<LabelFailure>(
+      (failure) => `${failure.target}:${failure.label}`,
+    );
 
   const isBulk = mode === 'add';
 
   const entityLabels = useFragment(
     graphql`
-      fragment BAIEntityLabelSettingModalFragment on EntityLabelConnection {
-        edges {
-          node {
-            fieldId
-            key
-            value
-          }
+      fragment BAIEntityLabelSettingModalFragment on EntityLabelPage {
+        items {
+          fieldId
+          key
+          value
         }
       }
     `,
     isBulk ? null : entityLabelsFrgmt,
   );
-  const currentLabels = (entityLabels?.edges ?? []).map((edge) => edge.node);
+  const currentLabels = entityLabels?.items ?? [];
 
-  const [commitUpsert] = useMutation<BAIEntityLabelSettingModalUpsertMutation>(
+  const [commitSet] = useMutation<BAIEntityLabelSettingModalSetMutation>(
     graphql`
-      mutation BAIEntityLabelSettingModalUpsertMutation(
-        $input: UpsertEntityLabelInput!
+      mutation BAIEntityLabelSettingModalSetMutation(
+        $input: PartialBulkSetEntityLabelInput!
       ) {
-        upsertEntityLabel(input: $input) {
-          label {
+        partialBulkSetEntityLabel(input: $input) {
+          successes {
             id
             key
             value
+          }
+          failed {
+            entityId
+            key
+            message
           }
         }
       }
@@ -149,82 +156,123 @@ const BAIEntityLabelSettingModalContent = ({
   );
   const [commitPurge] = useMutation<BAIEntityLabelSettingModalPurgeMutation>(
     graphql`
-      mutation BAIEntityLabelSettingModalPurgeMutation($id: ID!) {
-        purgeEntityLabel(id: $id) {
-          label {
+      mutation BAIEntityLabelSettingModalPurgeMutation(
+        $input: PartialBulkPurgeEntityLabelInput!
+      ) {
+        partialBulkPurgeEntityLabel(input: $input) {
+          successes {
             id
+          }
+          failed {
+            id
+            message
           }
         }
       }
     `,
   );
 
-  const upsert = (entityId: string, key: string, value: string) =>
-    new Promise<void>((resolve, reject) => {
-      commitUpsert({
-        variables: { input: { target: { entityType, entityId }, key, value } },
-        onCompleted: (_res, errors) =>
-          errors?.length ? reject(new Error(errors[0].message)) : resolve(),
+  /** One request for every upsert; resolves with the failed items. */
+  const setLabels = (changes: ReadonlyArray<EntityLabelChange>) =>
+    new Promise<LabelFailure[]>((resolve, reject) => {
+      if (changes.length === 0) return resolve([]);
+      commitSet({
+        variables: {
+          input: {
+            items: changes.map((change) => ({
+              target: { type: entityType, id: change.target.entityId },
+              key: change.key,
+              value: change.value,
+            })),
+          },
+        },
+        onCompleted: (res, errors) =>
+          errors?.length
+            ? reject(new Error(errors[0].message))
+            : resolve(
+                res.partialBulkSetEntityLabel.failed.map((failure) => {
+                  const change = changes.find(
+                    (c) =>
+                      c.target.entityId === failure.entityId &&
+                      c.key === failure.key,
+                  );
+                  return {
+                    target: change?.target.name ?? failure.entityId,
+                    label: change ? formatEntityLabel(change) : failure.key,
+                    message: failure.message,
+                  };
+                }),
+              ),
         onError: reject,
       });
     });
 
-  const purge = (labelId: string) =>
-    new Promise<void>((resolve, reject) => {
+  /** One request for every purge; resolves with the failed items. */
+  const purgeLabels = (
+    changes: ReadonlyArray<Extract<EntityLabelChange, { kind: 'purge' }>>,
+  ) =>
+    new Promise<LabelFailure[]>((resolve, reject) => {
+      if (changes.length === 0) return resolve([]);
       commitPurge({
-        variables: { id: labelId },
-        onCompleted: (_res, errors) =>
-          errors?.length ? reject(new Error(errors[0].message)) : resolve(),
+        variables: { input: { ids: changes.map((c) => c.labelId) } },
+        onCompleted: (res, errors) =>
+          errors?.length
+            ? reject(new Error(errors[0].message))
+            : resolve(
+                res.partialBulkPurgeEntityLabel.failed.map((failure) => {
+                  const change = changes.find((c) => c.labelId === failure.id);
+                  return {
+                    target:
+                      change?.target.name ??
+                      change?.target.entityId ??
+                      failure.id,
+                    label: change ? formatEntityLabel(change) : failure.id,
+                    message: failure.message,
+                  };
+                }),
+              ),
         onError: reject,
       });
     });
 
   const save = async (values: LabelFormValues) => {
-    const tasks = planEntityLabelChanges({
+    const changes = planEntityLabelChanges({
       mode,
       targets,
       currentLabels,
       rows: values.labels.flatMap((row) =>
         row?.key ? [{ key: row.key, value: row.value ?? '' }] : [],
       ),
-    }).map((change) => ({
-      target: change.target,
-      label: formatEntityLabel(change),
-      run: () =>
-        change.kind === 'upsert'
-          ? upsert(change.target.entityId, change.key, change.value)
-          : purge(change.labelId),
-    }));
-    if (tasks.length === 0) {
+    });
+    if (changes.length === 0) {
       onRequestClose(false);
       return;
     }
 
     setIsSaving(true);
-    // One request per label until the manager offers a bulk mutation.
-    const results = await Promise.allSettled(tasks.map((task) => task.run()));
+    const results = await Promise.allSettled([
+      setLabels(changes.filter((change) => change.kind === 'upsert')),
+      purgeLabels(changes.filter((change) => change.kind === 'purge')),
+    ]);
     setIsSaving(false);
 
-    const failed = results.flatMap((result, index) =>
-      result.status === 'rejected'
-        ? [
+    const failed = results.flatMap((result) =>
+      result.status === 'fulfilled'
+        ? result.value
+        : [
             {
-              key: String(index),
-              target: tasks[index].target.name ?? tasks[index].target.entityId,
-              label: tasks[index].label,
-              error:
+              target: targets.map((t) => t.name ?? t.entityId).join(', '),
+              label: '-',
+              message:
                 result.reason instanceof Error
                   ? result.reason.message
                   : String(result.reason),
             },
-          ]
-        : [],
+          ],
     );
-    if (failed.length === 0) {
+    if (!report(failed)) {
       message.success(t('comp:BAIEntityLabelSettingModal.LabelsSaved'));
       onRequestClose(true);
-    } else {
-      setFailures(failed);
     }
   };
 
@@ -366,7 +414,7 @@ const BAIEntityLabelSettingModalContent = ({
         </BAIFlex>
       </BAIModal>
       <BAIBulkErrorModal<LabelFailure>
-        open={failures.length > 0}
+        {...bulkErrorModalProps}
         title={t('comp:BAIEntityLabelSettingModal.SomeLabelsFailed', {
           count: failures.length,
         })}
@@ -382,14 +430,13 @@ const BAIEntityLabelSettingModalContent = ({
             title: t('comp:BAIEntityLabelSettingModal.Label'),
           },
           {
-            key: 'error',
-            dataIndex: 'error',
+            key: 'message',
+            dataIndex: 'message',
             title: t('comp:BAIEntityLabelSettingModal.Error'),
           },
         ]}
-        dataSource={failures}
         onRequestClose={() => {
-          setFailures([]);
+          bulkErrorModalProps.onRequestClose();
           onRequestClose(true);
         }}
       />

@@ -52,18 +52,16 @@ const BAIEntityLabelTokens: React.FC<BAIEntityLabelTokensProps> = ({
   'use memo';
   const entityLabels = useFragment(
     graphql`
-      fragment BAIEntityLabelTokensFragment on EntityLabelConnection {
-        edges {
-          node {
-            key
-            value
-          }
+      fragment BAIEntityLabelTokensFragment on EntityLabelPage {
+        items {
+          key
+          value
         }
       }
     `,
     entityLabelsFrgmt,
   );
-  const labels = (entityLabels?.edges ?? []).map((edge) => edge.node);
+  const labels = entityLabels?.items ?? [];
 
   if (labels.length === 0) return <>{fallback}</>;
 
