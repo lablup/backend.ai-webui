@@ -4082,6 +4082,7 @@
     "permission": {
       "All": "全部",
       "AssignedKeypairs": "已分配的密钥对",
+      "ConfirmUnassign": "要取消此存储组的分配吗？其存储策略和存储配置将不再生效。",
       "Create": "创建",
       "Delete": "删除",
       "Domains": "域",
@@ -4119,7 +4120,7 @@
       "SelectDomainFirst": "选择一个域以查看该域下的项目。",
       "SelectUserToSeeKeypairs": "选择用户以查看已应用的密钥对。",
       "SetPermission": "设置权限",
-      "StorageGroupAssignmentNote": "该存储卷的存储组的存储策略和存储配置分配给域和每个项目。",
+      "StorageGroupAssignmentNote": "该存储卷的存储组的存储策略和存储配置分配给域和每个项目。该分配适用于同一存储组的所有存储卷。",
       "StoragePolicies": "存储策略",
       "StoragePolicyPermissionsNote": "存储策略规定用户、项目和域共用的文件夹限制和权限。",
       "UnselectAll": "取消全选",

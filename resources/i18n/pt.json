@@ -4082,6 +4082,7 @@
     "permission": {
       "All": "Tudo",
       "AssignedKeypairs": "Keypairs atribuídos",
+      "ConfirmUnassign": "Remover a atribuição deste grupo de armazenamento? A sua política e o seu perfil de armazenamento deixam de se aplicar.",
       "Create": "Criar",
       "Delete": "Eliminar",
       "Domains": "Domínios",
@@ -4119,7 +4120,7 @@
       "SelectDomainFirst": "Selecione um domínio para ver os projetos que lhe pertencem.",
       "SelectUserToSeeKeypairs": "Selecione um utilizador para ver os keypairs aplicados.",
       "SetPermission": "Definir permissão",
-      "StorageGroupAssignmentNote": "A política e o perfil de armazenamento do grupo de armazenamento deste volume são atribuídos ao domínio e a cada projeto.",
+      "StorageGroupAssignmentNote": "A política e o perfil de armazenamento do grupo de armazenamento deste volume são atribuídos ao domínio e a cada projeto. A atribuição aplica-se a todos os volumes do mesmo grupo de armazenamento.",
       "StoragePolicies": "Políticas de armazenamento",
       "StoragePolicyPermissionsNote": "As políticas de armazenamento definem os limites de pastas e as permissões partilhadas por utilizadores, projetos e domínios.",
       "UnselectAll": "Desmarcar tudo",

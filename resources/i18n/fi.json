@@ -4080,6 +4080,7 @@
     "permission": {
       "All": "Kaikki",
       "AssignedKeypairs": "Määritetyt avainparit",
+      "ConfirmUnassign": "Poistetaanko tämän tallennusryhmän määritys? Sen tallennuskäytäntö ja -profiili eivät enää ole voimassa.",
       "Create": "Luo",
       "Delete": "Poista",
       "Domains": "Verkkotunnukset",
@@ -4117,7 +4118,7 @@
       "SelectDomainFirst": "Valitse toimialue nähdäksesi sen alla olevat projektit.",
       "SelectUserToSeeKeypairs": "Valitse käyttäjä nähdäksesi käytetyt avainparit.",
       "SetPermission": "Aseta oikeus",
-      "StorageGroupAssignmentNote": "Tämän taltion tallennusryhmän tallennuskäytäntö ja -profiili määritetään toimialueelle ja jokaiselle projektille.",
+      "StorageGroupAssignmentNote": "Tämän taltion tallennusryhmän tallennuskäytäntö ja -profiili määritetään toimialueelle ja jokaiselle projektille. Määritys koskee kaikkia saman tallennusryhmän taltioita.",
       "StoragePolicies": "Tallennuskäytännöt",
       "StoragePolicyPermissionsNote": "Tallennuskäytännöt määrittävät kansiorajat ja oikeudet, joita käyttäjät, projektit ja toimialueet jakavat.",
       "UnselectAll": "Poista kaikki valinnat",

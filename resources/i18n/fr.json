@@ -4083,6 +4083,7 @@
     "permission": {
       "All": "Tout",
       "AssignedKeypairs": "Paires de clés assignées",
+      "ConfirmUnassign": "Supprimer l'affectation de ce groupe de stockage ? Sa politique et son profil de stockage ne s'appliqueront plus.",
       "Create": "Créer",
       "Delete": "Supprimer",
       "Domains": "Domaines",
@@ -4120,7 +4121,7 @@
       "SelectDomainFirst": "Sélectionnez un domaine pour afficher les projets qui lui appartiennent.",
       "SelectUserToSeeKeypairs": "Sélectionnez un utilisateur pour voir les paires de clés appliquées.",
       "SetPermission": "Définir l'autorisation",
-      "StorageGroupAssignmentNote": "La politique et le profil de stockage du groupe de stockage de ce volume sont affectés au domaine et à chaque projet.",
+      "StorageGroupAssignmentNote": "La politique et le profil de stockage du groupe de stockage de ce volume sont affectés au domaine et à chaque projet. L'affectation s'applique à tous les volumes du même groupe de stockage.",
       "StoragePolicies": "Politiques de stockage",
       "StoragePolicyPermissionsNote": "Les politiques de stockage définissent les limites de dossiers et les autorisations partagées par les utilisateurs, les projets et les domaines.",
       "UnselectAll": "Tout désélectionner",

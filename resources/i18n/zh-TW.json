@@ -4084,6 +4084,7 @@
     "permission": {
       "All": "全部",
       "AssignedKeypairs": "已指派的金鑰對",
+      "ConfirmUnassign": "要取消此儲存群組的指派嗎？其儲存原則和儲存設定檔將不再生效。",
       "Create": "建立",
       "Delete": "刪除",
       "Domains": "網域",
@@ -4121,7 +4122,7 @@
       "SelectDomainFirst": "選取網域以檢視該網域下的專案。",
       "SelectUserToSeeKeypairs": "選取使用者以檢視已套用的金鑰對。",
       "SetPermission": "設定權限",
-      "StorageGroupAssignmentNote": "此儲存區的儲存群組之儲存原則和儲存設定檔會指派給網域和每個專案。",
+      "StorageGroupAssignmentNote": "此儲存區的儲存群組之儲存原則和儲存設定檔會指派給網域和每個專案。此指派適用於同一儲存群組的所有儲存區。",
       "StoragePolicies": "儲存原則",
       "StoragePolicyPermissionsNote": "儲存原則規定使用者、專案和網域共用的資料夾限制和權限。",
       "UnselectAll": "取消全選",

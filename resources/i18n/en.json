@@ -4067,6 +4067,7 @@
     "permission": {
       "All": "All",
       "AssignedKeypairs": "Assigned Keypairs",
+      "ConfirmUnassign": "Remove the assignment of this storage group? Its storage policy and storage profile no longer apply.",
       "Create": "Create",
       "Delete": "Delete",
       "Domains": "Domains",
@@ -4104,7 +4105,7 @@
       "SelectDomainFirst": "Select a domain to view the projects under it.",
       "SelectUserToSeeKeypairs": "Select a user to see the applied keypairs.",
       "SetPermission": "Set Permission",
-      "StorageGroupAssignmentNote": "The storage policy and storage profile of this volume's storage group are assigned to the domain and to each project.",
+      "StorageGroupAssignmentNote": "The storage policy and storage profile of this volume's storage group are assigned to the domain and to each project. The assignment applies to every volume of the same storage group.",
       "StoragePolicies": "Storage Policies",
       "StoragePolicyPermissionsNote": "Storage policies set the folder limits and the permissions that users, projects and domains share.",
       "UnselectAll": "Unselect All",

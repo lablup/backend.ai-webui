@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { ProjectStoragePermissionTableLatestQuery } from '../../../__generated__/ProjectStoragePermissionTableLatestQuery.graphql';
 import {
   ProjectStoragePermissionTableQuery as ProjectStoragePermissionTableQueryType,
   type AdminProjectFilter,
@@ -37,10 +38,12 @@ import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  fetchQuery,
   graphql,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  useRelayEnvironment,
 } from 'react-relay';
 
 type ProjectRow = NonNullable<
@@ -145,6 +148,7 @@ const ProjectStoragePermissionTable: React.FC<
 
   const rows = _.compact(adminProjects?.items);
 
+  const environment = useRelayEnvironment();
   const [commitReplace] =
     useMutation<ProjectStoragePermissionTableReplaceMutation>(graphql`
       mutation ProjectStoragePermissionTableReplaceMutation(
@@ -165,32 +169,53 @@ const ProjectStoragePermissionTable: React.FC<
       (item) => item.storageGroupId === storageGroupId,
     );
 
-  const commitRow = (
+  const commitRow = async (
     row: ProjectRow,
     policyId: string | null,
     profileId: string | null,
   ): Promise<{ ok: boolean; msg?: string | null }> => {
     if (!storageGroupId) {
-      return Promise.resolve({
+      return {
         ok: false,
         msg: t('storageHost.permission.SaveFailed'),
-      });
+      };
     }
     // The mutation replaces every assignment of the project, so the other
-    // storage groups are sent back as they are.
+    // storage groups are sent back as they are, read again just before saving.
+    const latest = await fetchQuery<ProjectStoragePermissionTableLatestQuery>(
+      environment,
+      graphql`
+        query ProjectStoragePermissionTableLatestQuery($id: UUID!) {
+          project(id: $id) {
+            storageGroupAssignments {
+              storageGroupId
+              storagePolicyId
+              storageProfileId
+            }
+          }
+        }
+      `,
+      { id: row.entityId },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
     const items = [
-      ...row.storageGroupAssignments
+      ...(latest?.project?.storageGroupAssignments ?? [])
         .filter((item) => item.storageGroupId !== storageGroupId)
         .map((item) => ({
           storageGroupId: item.storageGroupId,
           storagePolicyId: item.storagePolicyId,
           storageProfileId: item.storageProfileId,
         })),
-      {
-        storageGroupId,
-        storagePolicyId: policyId,
-        storageProfileId: profileId,
-      },
+      // Both empty removes the assignment of this storage group.
+      ...(policyId || profileId
+        ? [
+            {
+              storageGroupId,
+              storagePolicyId: policyId,
+              storageProfileId: profileId,
+            },
+          ]
+        : []),
     ];
     return new Promise((resolve) => {
       commitReplace({

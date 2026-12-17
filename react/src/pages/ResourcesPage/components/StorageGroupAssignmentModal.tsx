@@ -117,7 +117,7 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
 
   const initial = () => ({
     policyId: targets.length === 1 ? (targets[0].policyId ?? null) : null,
@@ -140,6 +140,17 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
   }
 
   const handleOk = async (): Promise<void> => {
+    if (!policyId && !profileId) {
+      const confirmed = await new Promise<boolean>((resolve) => {
+        modal.confirm({
+          title: t('storageHost.permission.ConfirmUnassign'),
+          okText: t('storageHost.permission.Update'),
+          onOk: () => resolve(true),
+          onCancel: () => resolve(false),
+        });
+      });
+      if (!confirmed) return;
+    }
     setIsSaving(true);
     try {
       const result = await onSave(policyId, profileId);
@@ -163,7 +174,6 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
       }
       open={open}
       okText={t('storageHost.permission.Update')}
-      okButtonProps={{ disabled: !policyId && !profileId }}
       confirmLoading={isSaving}
       onOk={handleOk}
       onCancel={onRequestClose}

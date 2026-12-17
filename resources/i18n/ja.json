@@ -4082,6 +4082,7 @@
     "permission": {
       "All": "すべて",
       "AssignedKeypairs": "割り当てられたキーペア",
+      "ConfirmUnassign": "このストレージグループの割り当てを解除しますか？ そのストレージポリシーとプロファイルは適用されなくなります。",
       "Create": "作成",
       "Delete": "削除",
       "Domains": "ドメイン",
@@ -4119,7 +4120,7 @@
       "SelectDomainFirst": "ドメインを選択すると、そのドメイン配下のプロジェクトが表示されます。",
       "SelectUserToSeeKeypairs": "適用されているキーペアを確認するには、ユーザーを選択してください。",
       "SetPermission": "権限を設定",
-      "StorageGroupAssignmentNote": "このボリュームのストレージグループのストレージポリシーとプロファイルを、ドメインと各プロジェクトに割り当てます。",
+      "StorageGroupAssignmentNote": "このボリュームのストレージグループのストレージポリシーとプロファイルを、ドメインと各プロジェクトに割り当てます。割り当ては同じストレージグループのすべてのボリュームに適用されます。",
       "StoragePolicies": "ストレージポリシー",
       "StoragePolicyPermissionsNote": "ストレージポリシーは、ユーザー、プロジェクト、ドメインが共有するフォルダーの上限と権限を定めます。",
       "UnselectAll": "すべて解除",

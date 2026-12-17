@@ -4082,6 +4082,7 @@
     "permission": {
       "All": "Tất cả",
       "AssignedKeypairs": "Keypair được gán",
+      "ConfirmUnassign": "Gỡ phân công của nhóm lưu trữ này? Chính sách và hồ sơ lưu trữ của nhóm sẽ không còn áp dụng.",
       "Create": "Tạo",
       "Delete": "Xóa",
       "Domains": "Miền",
@@ -4119,7 +4120,7 @@
       "SelectDomainFirst": "Chọn miền để xem các dự án thuộc miền đó.",
       "SelectUserToSeeKeypairs": "Chọn người dùng để xem các keypair được áp dụng.",
       "SetPermission": "Đặt quyền",
-      "StorageGroupAssignmentNote": "Chính sách và hồ sơ lưu trữ của nhóm lưu trữ thuộc volume này được phân công cho miền và từng dự án.",
+      "StorageGroupAssignmentNote": "Chính sách và hồ sơ lưu trữ của nhóm lưu trữ thuộc volume này được phân công cho miền và từng dự án. Phân công áp dụng cho mọi volume của cùng nhóm lưu trữ.",
       "StoragePolicies": "Chính sách lưu trữ",
       "StoragePolicyPermissionsNote": "Chính sách lưu trữ quy định giới hạn thư mục và quyền mà người dùng, dự án và miền dùng chung.",
       "UnselectAll": "Bỏ chọn tất cả",

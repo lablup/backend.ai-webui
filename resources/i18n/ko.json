@@ -4083,6 +4083,7 @@
     "permission": {
       "All": "전체",
       "AssignedKeypairs": "할당 키페어",
+      "ConfirmUnassign": "이 스토리지 그룹의 지정을 해제할까요? 해당 스토리지 정책과 프로필이 더 이상 적용되지 않습니다.",
       "Create": "생성",
       "Delete": "삭제",
       "Domains": "도메인",
@@ -4120,7 +4121,7 @@
       "SelectDomainFirst": "도메인을 선택하면 해당 도메인 하위의 프로젝트가 표시됩니다.",
       "SelectUserToSeeKeypairs": "해당 자원 정책이 적용된 키페어를 확인하려면 사용자를 선택해주세요.",
       "SetPermission": "권한 설정",
-      "StorageGroupAssignmentNote": "이 볼륨의 스토리지 그룹에 대한 스토리지 정책과 프로필을 도메인과 각 프로젝트에 지정합니다.",
+      "StorageGroupAssignmentNote": "이 볼륨의 스토리지 그룹에 대한 스토리지 정책과 프로필을 도메인과 각 프로젝트에 지정합니다. 지정은 같은 스토리지 그룹의 모든 볼륨에 적용됩니다.",
       "StoragePolicies": "스토리지 정책",
       "StoragePolicyPermissionsNote": "스토리지 정책은 사용자, 프로젝트, 도메인이 함께 쓰는 폴더 한도와 권한을 정합니다.",
       "UnselectAll": "전체 해제",

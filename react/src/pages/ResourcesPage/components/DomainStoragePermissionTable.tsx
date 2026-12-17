@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { DomainStoragePermissionTableLatestQuery } from '../../../__generated__/DomainStoragePermissionTableLatestQuery.graphql';
 import { DomainStoragePermissionTableReplaceMutation } from '../../../__generated__/DomainStoragePermissionTableReplaceMutation.graphql';
 import { DomainStoragePermissionTable_domainFrgmt$key } from '../../../__generated__/DomainStoragePermissionTable_domainFrgmt.graphql';
 import { DomainStoragePermissionTable_storageVolumeFrgmt$key } from '../../../__generated__/DomainStoragePermissionTable_storageVolumeFrgmt.graphql';
@@ -22,7 +23,13 @@ import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useMutation,
+  useRelayEnvironment,
+} from 'react-relay';
 
 interface DomainRow {
   entityId: string;
@@ -86,6 +93,7 @@ const DomainStoragePermissionTable: React.FC<
     domainFrgmt ?? null,
   );
 
+  const environment = useRelayEnvironment();
   const [commitReplace] =
     useMutation<DomainStoragePermissionTableReplaceMutation>(graphql`
       mutation DomainStoragePermissionTableReplaceMutation(
@@ -126,20 +134,41 @@ const DomainStoragePermissionTable: React.FC<
       return { ok: false, msg: t('storageHost.permission.SaveFailed') };
     }
     // The mutation replaces every assignment of the domain, so the other
-    // storage groups are sent back as they are.
+    // storage groups are sent back as they are, read again just before saving.
+    const latest = await fetchQuery<DomainStoragePermissionTableLatestQuery>(
+      environment,
+      graphql`
+        query DomainStoragePermissionTableLatestQuery($id: UUID!) {
+          domain(id: $id) {
+            storageGroupAssignments {
+              storageGroupId
+              storagePolicyId
+              storageProfileId
+            }
+          }
+        }
+      `,
+      { id: domain.entityId },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
     const items = [
-      ...domain.storageGroupAssignments
+      ...(latest?.domain?.storageGroupAssignments ?? [])
         .filter((item) => item.storageGroupId !== storageGroupId)
         .map((item) => ({
           storageGroupId: item.storageGroupId,
           storagePolicyId: item.storagePolicyId,
           storageProfileId: item.storageProfileId,
         })),
-      {
-        storageGroupId,
-        storagePolicyId: policyId,
-        storageProfileId: profileId,
-      },
+      // Both empty removes the assignment of this storage group.
+      ...(policyId || profileId
+        ? [
+            {
+              storageGroupId,
+              storagePolicyId: policyId,
+              storageProfileId: profileId,
+            },
+          ]
+        : []),
     ];
     return new Promise((resolve) => {
       commitReplace({

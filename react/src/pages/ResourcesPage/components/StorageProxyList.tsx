@@ -4,23 +4,16 @@
  */
 import { StorageProxyListQuery } from '../../../__generated__/StorageProxyListQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
-import {
-  convertToDecimalUnit,
-  convertUnitValue,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import StorageHostDetailDrawer from './StorageHostDetailDrawer';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
-import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAICephIcon,
   BAIColumnsType,
   BAIDoubleToken,
   BAIFlex,
   BAILink,
-  BAIProgressWithLabel,
   BAIPureStorageIcon,
   BAITable,
   BAIUnmountAfterClose,
@@ -48,14 +41,11 @@ const backendTypeIcon: Record<string, React.ReactNode> = {
 };
 
 type StorageVolume = NonNullable<
-  NonNullable<
-    StorageProxyListQuery['response']['storage_volume_list']
-  >['items'][number]
->;
+  StorageProxyListQuery['response']['adminStorageVolumes']
+>['items'][number];
 
 const StorageProxyList = () => {
   'use memo';
-  const { token } = useTheme();
   const { t } = useTranslation();
   const [drawerStorageHostId, setDrawerStorageHostId] = useState<string | null>(
     null,
@@ -78,20 +68,31 @@ const StorageProxyList = () => {
   );
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const { storage_volume_list } = useLazyLoadQuery<StorageProxyListQuery>(
+  const { adminStorageVolumes } = useLazyLoadQuery<StorageProxyListQuery>(
     graphql`
       query StorageProxyListQuery($offset: Int!, $limit: Int!) {
-        storage_volume_list(limit: $limit, offset: $offset) {
+        adminStorageVolumes(
+          limit: $limit
+          offset: $offset
+          orderBy: [{ name: ASC }]
+        ) {
+          totalCount
           items {
             id
-            backend
-            capabilities
-            path
-            fsprefix
-            usage
+            name
+            state
+            storageBackend {
+              name
+              storageBackendType {
+                name
+                capabilities
+              }
+            }
+            storageGroup {
+              name
+            }
             ...StorageHostDetailDrawerFragment @alias(as: "storageVolumeFrgmt")
           }
-          total_count
         }
       }
     `,
@@ -105,117 +106,83 @@ const StorageProxyList = () => {
     },
   );
 
+  // TODO(needs-backend): usage and capacity columns, until the storage proxy
+  // usage API exists.
   const columns: BAIColumnsType<StorageVolume> = [
     {
-      title: <>ID / {t('agent.Endpoint')}</>,
-      key: 'id',
-      dataIndex: 'id',
+      title: t('storageHost.permission.Name'),
+      key: 'name',
+      dataIndex: 'name',
       fixed: 'left',
-      render: (value, record) => {
-        return (
-          <BAIFlex direction="column" align="start">
-            <BAILink
-              onClick={() => {
-                setDrawerStorageHostId(record.id ?? null);
-              }}
-            >
-              {value}
-            </BAILink>
-            <Text color="secondary">{record.path}</Text>
-          </BAIFlex>
-        );
-      },
+      render: (value, record) => (
+        <BAILink onClick={() => setDrawerStorageHostId(record.id ?? null)}>
+          {value}
+        </BAILink>
+      ),
+    },
+    {
+      title: t('general.Status'),
+      key: 'state',
+      dataIndex: 'state',
     },
     {
       title: t('agent.BackendType'),
       key: 'backend',
-      dataIndex: 'backend',
-      render: (value) => {
-        const icon = backendTypeIcon[value];
-
+      render: (_value, record) => {
+        const typeName = record.storageBackend?.storageBackendType?.name;
+        const icon = typeName ? backendTypeIcon[typeName] : undefined;
         return (
-          <BAIFlex gap="xxs">
-            {icon ?? <Server />}
-            <BAIDoubleToken
-              values={[
-                { label: 'Backend' },
-                {
-                  label: value,
-                  color: icon
-                    ? tokenColorForStatus('storageBackend', value)
-                    : 'yellow',
-                },
-              ]}
-            />
+          <BAIFlex direction="column" align="start" gap="xxs">
+            <Text>{record.storageBackend?.name ?? '-'}</Text>
+            {typeName ? (
+              <BAIFlex gap="xxs">
+                {icon ?? <Server />}
+                <BAIDoubleToken
+                  values={[
+                    { label: 'Backend' },
+                    {
+                      label: typeName,
+                      color: icon
+                        ? tokenColorForStatus('storageBackend', typeName)
+                        : 'yellow',
+                    },
+                  ]}
+                />
+              </BAIFlex>
+            ) : null}
           </BAIFlex>
         );
       },
     },
     {
-      title: t('agent.Resources'),
-      key: 'usage',
-      dataIndex: 'usage',
-      render: (value) => {
-        const usage = JSON.parse(value);
-        const ratio =
-          usage?.capacity_bytes > 0
-            ? usage.used_bytes / usage.capacity_bytes
-            : 0;
-        const percent = _.toFinite(
-          toFixedFloorWithoutTrailingZeros(ratio * 100, 2),
-        );
-        const color =
-          percent > 80 ? token('--color-error') : token('--color-success');
-        const baseUnit =
-          convertUnitValue(_.toString(usage?.capacity_bytes), 'auto', {
-            base: 1000,
-          })?.unit || 'g';
-        return (
-          <>
-            <BAIProgressWithLabel
-              valueLabel={toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'}
-              percent={percent}
-              strokeColor={color}
-              width={120}
-            />
-            <Text size="xsm">
-              {usage.used_bytes
-                ? convertToDecimalUnit(usage.used_bytes, baseUnit)?.numberFixed
-                : '-'}
-              &nbsp;/&nbsp;
-              {usage.capacity_bytes
-                ? convertToDecimalUnit(usage.capacity_bytes, baseUnit)
-                    ?.displayValue
-                : '-'}
-            </Text>
-          </>
-        );
-      },
+      title: t('storageHost.StorageGroup'),
+      key: 'storageGroup',
+      render: (_value, record) => record.storageGroup?.name ?? '-',
     },
     {
       title: t('agent.Capabilities'),
       key: 'capabilities',
-      dataIndex: 'capabilities',
       width: 150,
-      render: (value) => {
-        return (
-          <BAIFlex gap="xxs" align="start" wrap="wrap">
-            {_.map(value, (item) => (
+      render: (_value, record) => (
+        <BAIFlex gap="xxs" align="start" wrap="wrap">
+          {_.map(
+            record.storageBackend?.storageBackendType?.capabilities,
+            (item) => (
               <Token key={item} color="blue" label={item} />
-            ))}
-          </BAIFlex>
-        );
-      },
+            ),
+          )}
+        </BAIFlex>
+      ),
     },
   ];
 
   useEffect(() => {
-    if (!_.isEmpty(storage_volume_list?.items)) {
+    if (!_.isEmpty(adminStorageVolumes?.items)) {
       // This event is being listened to by the plugin
       const event = new CustomEvent('backend-ai-storage-proxy-updated', {});
       document.dispatchEvent(event);
     }
-  }, [storage_volume_list]);
+  }, [adminStorageVolumes]);
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -247,7 +214,7 @@ const StorageProxyList = () => {
         resizable
         size="small"
         rowKey={'id'}
-        dataSource={filterOutNullAndUndefined(storage_volume_list?.items)}
+        dataSource={filterOutNullAndUndefined(adminStorageVolumes?.items)}
         columns={columns}
         loading={
           deferredQueryVariables !== queryVariables ||
@@ -256,7 +223,7 @@ const StorageProxyList = () => {
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
-          total: storage_volume_list?.total_count ?? 0,
+          total: adminStorageVolumes?.totalCount ?? 0,
           onChange(current, pageSize) {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({
@@ -272,7 +239,7 @@ const StorageProxyList = () => {
           open={!!drawerStorageHostId}
           storageVolumeFrgmt={
             _.find(
-              storage_volume_list?.items,
+              adminStorageVolumes?.items,
               (v) => v?.id === drawerStorageHostId,
             )?.storageVolumeFrgmt ?? null
           }

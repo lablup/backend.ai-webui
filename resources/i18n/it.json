@@ -4080,6 +4080,7 @@
     "permission": {
       "All": "Tutto",
       "AssignedKeypairs": "Keypair assegnati",
+      "ConfirmUnassign": "Rimuovere l'assegnazione di questo gruppo di archiviazione? Il suo criterio e il suo profilo di archiviazione non saranno più applicati.",
       "Create": "Crea",
       "Delete": "Elimina",
       "Domains": "Domini",
@@ -4117,7 +4118,7 @@
       "SelectDomainFirst": "Seleziona un dominio per visualizzare i progetti ad esso associati.",
       "SelectUserToSeeKeypairs": "Seleziona un utente per vedere i keypair applicati.",
       "SetPermission": "Imposta autorizzazione",
-      "StorageGroupAssignmentNote": "Il criterio e il profilo di archiviazione del gruppo di archiviazione di questo volume sono assegnati al dominio e a ogni progetto.",
+      "StorageGroupAssignmentNote": "Il criterio e il profilo di archiviazione del gruppo di archiviazione di questo volume sono assegnati al dominio e a ogni progetto. L'assegnazione vale per tutti i volumi dello stesso gruppo di archiviazione.",
       "StoragePolicies": "Criteri di archiviazione",
       "StoragePolicyPermissionsNote": "I criteri di archiviazione definiscono i limiti delle cartelle e i permessi condivisi da utenti, progetti e domini.",
       "UnselectAll": "Deseleziona tutto",

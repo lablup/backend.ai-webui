@@ -4080,6 +4080,7 @@
     "permission": {
       "All": "Semua",
       "AssignedKeypairs": "Keypair yang Ditetapkan",
+      "ConfirmUnassign": "Alih keluar penetapan kumpulan storan ini? Dasar dan profil storannya tidak lagi terpakai.",
       "Create": "Cipta",
       "Delete": "Padam",
       "Domains": "Domain",
@@ -4117,7 +4118,7 @@
       "SelectDomainFirst": "Pilih domain untuk melihat projek-projek di bawahnya.",
       "SelectUserToSeeKeypairs": "Pilih pengguna untuk melihat keypair yang digunakan.",
       "SetPermission": "Tetapkan Kebenaran",
-      "StorageGroupAssignmentNote": "Dasar dan profil storan bagi kumpulan storan volum ini ditetapkan kepada domain dan setiap projek.",
+      "StorageGroupAssignmentNote": "Dasar dan profil storan bagi kumpulan storan volum ini ditetapkan kepada domain dan setiap projek. Penetapan terpakai pada semua volum dalam kumpulan storan yang sama.",
       "StoragePolicies": "Dasar Storan",
       "StoragePolicyPermissionsNote": "Dasar storan menetapkan had folder dan kebenaran yang dikongsi oleh pengguna, projek dan domain.",
       "UnselectAll": "Nyahpilih Semua",

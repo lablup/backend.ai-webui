@@ -4080,6 +4080,7 @@
     "permission": {
       "All": "Tümü",
       "AssignedKeypairs": "Atanmış Anahtar Çiftleri",
+      "ConfirmUnassign": "Bu depolama grubunun ataması kaldırılsın mı? Depolama ilkesi ve profili artık uygulanmaz.",
       "Create": "Oluştur",
       "Delete": "Sil",
       "Domains": "Alanlar",
@@ -4117,7 +4118,7 @@
       "SelectDomainFirst": "O etki alanına ait projeleri görüntülemek için bir etki alanı seçin.",
       "SelectUserToSeeKeypairs": "Uygulanan anahtar çiftlerini görmek için bir kullanıcı seçin.",
       "SetPermission": "İzni Ayarla",
-      "StorageGroupAssignmentNote": "Bu birimin depolama grubunun depolama ilkesi ve profili etki alanına ve her projeye atanır.",
+      "StorageGroupAssignmentNote": "Bu birimin depolama grubunun depolama ilkesi ve profili etki alanına ve her projeye atanır. Atama, aynı depolama grubundaki tüm birimler için geçerlidir.",
       "StoragePolicies": "Depolama ilkeleri",
       "StoragePolicyPermissionsNote": "Depolama ilkeleri, kullanıcıların, projelerin ve etki alanlarının ortak kullandığı klasör sınırlarını ve izinleri belirler.",
       "UnselectAll": "Tüm Seçimi Kaldır",

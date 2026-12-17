@@ -4084,6 +4084,7 @@
     "permission": {
       "All": "Semua",
       "AssignedKeypairs": "Keypair yang Ditetapkan",
+      "ConfirmUnassign": "Hapus penetapan grup penyimpanan ini? Kebijakan dan profil penyimpanannya tidak berlaku lagi.",
       "Create": "Buat",
       "Delete": "Hapus",
       "Domains": "Domain",
@@ -4121,7 +4122,7 @@
       "SelectDomainFirst": "Pilih domain untuk melihat proyek-proyek di bawahnya.",
       "SelectUserToSeeKeypairs": "Pilih pengguna untuk melihat keypair yang diterapkan.",
       "SetPermission": "Atur Izin",
-      "StorageGroupAssignmentNote": "Kebijakan dan profil penyimpanan dari grup penyimpanan volume ini ditetapkan ke domain dan setiap proyek.",
+      "StorageGroupAssignmentNote": "Kebijakan dan profil penyimpanan dari grup penyimpanan volume ini ditetapkan ke domain dan setiap proyek. Penetapan berlaku untuk semua volume dalam grup penyimpanan yang sama.",
       "StoragePolicies": "Kebijakan Penyimpanan",
       "StoragePolicyPermissionsNote": "Kebijakan penyimpanan menentukan batas folder dan izin yang dipakai bersama oleh pengguna, proyek, dan domain.",
       "UnselectAll": "Batalkan Semua",

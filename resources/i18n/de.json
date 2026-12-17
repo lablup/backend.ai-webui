@@ -4082,6 +4082,7 @@
     "permission": {
       "All": "Alle",
       "AssignedKeypairs": "Zugewiesene Schlüsselpaare",
+      "ConfirmUnassign": "Die Zuweisung dieser Speichergruppe entfernen? Die zugehörige Speicherrichtlinie und das Speicherprofil gelten dann nicht mehr.",
       "Create": "Erstellen",
       "Delete": "Löschen",
       "Domains": "Domänen",
@@ -4119,7 +4120,7 @@
       "SelectDomainFirst": "Wählen Sie eine Domäne aus, um die Projekte darunter anzuzeigen.",
       "SelectUserToSeeKeypairs": "Wählen Sie einen Benutzer aus, um die zugewiesenen Schlüsselpaare anzuzeigen.",
       "SetPermission": "Berechtigung festlegen",
-      "StorageGroupAssignmentNote": "Die Speicherrichtlinie und das Speicherprofil der Speichergruppe dieses Volumes werden der Domäne und jedem Projekt zugewiesen.",
+      "StorageGroupAssignmentNote": "Die Speicherrichtlinie und das Speicherprofil der Speichergruppe dieses Volumes werden der Domäne und jedem Projekt zugewiesen. Die Zuweisung gilt für jedes Volume derselben Speichergruppe.",
       "StoragePolicies": "Speicherrichtlinien",
       "StoragePolicyPermissionsNote": "Speicherrichtlinien legen die Ordnerlimits und Berechtigungen fest, die Benutzer, Projekte und Domänen gemeinsam nutzen.",
       "UnselectAll": "Auswahl aufheben",

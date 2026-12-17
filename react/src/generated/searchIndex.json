@@ -261,6 +261,7 @@
         "storageHost.StoragePolicy",
         "storageHost.StorageProfile",
         "storageHost.permission.All",
+        "storageHost.permission.ConfirmUnassign",
         "storageHost.permission.Domains",
         "storageHost.permission.EditAssignmentAction",
         "storageHost.permission.EditPermissionsAction",

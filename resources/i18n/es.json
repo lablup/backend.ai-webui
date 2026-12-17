@@ -4080,6 +4080,7 @@
     "permission": {
       "All": "Todo",
       "AssignedKeypairs": "Pares de claves asignados",
+      "ConfirmUnassign": "¿Quitar la asignación de este grupo de almacenamiento? Su política y su perfil de almacenamiento dejarán de aplicarse.",
       "Create": "Crear",
       "Delete": "Eliminar",
       "Domains": "Dominios",
@@ -4117,7 +4118,7 @@
       "SelectDomainFirst": "Seleccione un dominio para ver los proyectos que pertenecen a él.",
       "SelectUserToSeeKeypairs": "Seleccione un usuario para ver los pares de claves aplicados.",
       "SetPermission": "Establecer permiso",
-      "StorageGroupAssignmentNote": "La política y el perfil de almacenamiento del grupo de almacenamiento de este volumen se asignan al dominio y a cada proyecto.",
+      "StorageGroupAssignmentNote": "La política y el perfil de almacenamiento del grupo de almacenamiento de este volumen se asignan al dominio y a cada proyecto. La asignación se aplica a todos los volúmenes del mismo grupo de almacenamiento.",
       "StoragePolicies": "Políticas de almacenamiento",
       "StoragePolicyPermissionsNote": "Las políticas de almacenamiento definen los límites de carpetas y los permisos que comparten usuarios, proyectos y dominios.",
       "UnselectAll": "Deseleccionar todo",

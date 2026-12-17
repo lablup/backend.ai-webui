@@ -4083,6 +4083,7 @@
     "permission": {
       "All": "Wszystkie",
       "AssignedKeypairs": "Przypisane pary kluczy",
+      "ConfirmUnassign": "Usunąć przypisanie tej grupy magazynu? Jej zasada i profil magazynu przestaną obowiązywać.",
       "Create": "Utwórz",
       "Delete": "Usuń",
       "Domains": "Domeny",
@@ -4120,7 +4121,7 @@
       "SelectDomainFirst": "Wybierz domenę, aby wyświetlić projekty należące do niej.",
       "SelectUserToSeeKeypairs": "Wybierz użytkownika, aby zobaczyć przypisane pary kluczy.",
       "SetPermission": "Ustaw uprawnienie",
-      "StorageGroupAssignmentNote": "Zasada i profil magazynu grupy magazynu tego wolumenu są przypisywane do domeny i do każdego projektu.",
+      "StorageGroupAssignmentNote": "Zasada i profil magazynu grupy magazynu tego wolumenu są przypisywane do domeny i do każdego projektu. Przypisanie dotyczy wszystkich wolumenów tej samej grupy magazynu.",
       "StoragePolicies": "Zasady magazynu",
       "StoragePolicyPermissionsNote": "Zasady magazynu określają limity folderów i uprawnienia wspólne dla użytkowników, projektów i domen.",
       "UnselectAll": "Odznacz wszystkie",
