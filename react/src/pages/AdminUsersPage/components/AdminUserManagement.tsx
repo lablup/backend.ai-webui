@@ -48,9 +48,6 @@ import {
   filterOutNullAndUndefined,
   useBAILogger,
   useToggle,
-  toEntityLabelFilter,
-  entityLabelFilterProperties,
-  useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -145,7 +142,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const { logger } = useBAILogger();
   const { t } = useTranslation();
   const { token } = useTheme();
-  const isLabelable = useIsLabelableEntityType('user');
 
   const bailClient = useSuspendedBackendaiClient();
   const currentDomainName = useCurrentDomainValue();
@@ -425,14 +421,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     );
   };
 
-  // Container UID/GID filters map to a raw GraphQL Int; reject non-integer
-  // input before BAIGraphQLPropertyFilter coerces it via Number(...), which
-  // would otherwise produce NaN / invalid Int variables.
-  const integerRule = {
-    message: t('error.OnlyIntegersAreAllowed'),
-    validate: (value: string) => /^-?\d+$/.test(String(value).trim()),
-  };
-
   const extendedFilterProperties: Array<BAIGraphQLFilterProperty> = [
     {
       key: 'fullName',
@@ -443,28 +431,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       key: 'description',
       propertyLabel: t('credential.Description'),
       type: 'string',
-    },
-    {
-      key: 'needPasswordChange',
-      propertyLabel: t('credential.DescRequirePasswordChange'),
-      type: 'boolean',
-    },
-    {
-      key: 'totpActivated',
-      propertyLabel: t('credential.2FAEnabled'),
-      type: 'boolean',
-    },
-    {
-      key: 'containerUid',
-      propertyLabel: t('credential.ContainerUID'),
-      type: 'number',
-      rule: integerRule,
-    },
-    {
-      key: 'containerMainGid',
-      propertyLabel: t('credential.ContainerGID'),
-      type: 'number',
-      rule: integerRule,
     },
   ];
 
@@ -482,11 +448,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     {
       key: 'username',
       propertyLabel: t('credential.Name'),
-      type: 'string',
-    },
-    {
-      key: 'projects.some.name',
-      propertyLabel: t('general.Project'),
       type: 'string',
     },
     {
@@ -525,15 +486,8 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       ],
     },
     ...extendedFilterProperties,
-    ...(isLabelable
-      ? entityLabelFilterProperties({
-          key: t('entityLabel.LabelKey'),
-          value: t('entityLabel.LabelValue'),
-        })
-      : []),
   ]);
 
-  // The property filter and a label-token click both land here.
   const applyPropertyFilter = (value: ScopedUserFilter | undefined) => {
     onReload({ ...listState, filter: value ?? null, current: 1 });
     setSelectedUserList([]);
@@ -597,6 +551,14 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       style={{ color: token('--color-error') }}
                       size="1em"
                     />
+                  }
+                  // Only a deleted user can be purged; the others need a delete
+                  // first.
+                  disabled={
+                    !_.every(
+                      selectedUserList,
+                      (user) => user.state === 'DELETED' && !user.desiredState,
+                    )
                   }
                   onClick={togglePurgeUsersModal}
                 />
@@ -667,9 +629,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         }
       />
       <BAIAdminUserV2Table
-        onLabelClick={(label) =>
-          applyPropertyFilter(toEntityLabelFilter(label))
-        }
         usersFrgmt={users}
         withProjects
         customizeColumns={(baseColumns) => [

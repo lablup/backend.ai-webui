@@ -20,9 +20,6 @@ import {
   combineFilters,
   BAISegmentedControl,
   BAISegmentedControlItem,
-  toEntityLabelFilter,
-  entityLabelFilterProperties,
-  useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { Suspense, useDeferredValue } from 'react';
@@ -40,7 +37,6 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const isLabelable = useIsLabelableEntityType('user');
 
   const {
     variables,
@@ -61,7 +57,6 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
     { history: 'replace' },
   );
 
-  // The property filter and a label-token click both land here.
   const applyFilter = (value: ScopedUserFilter | undefined) => {
     setFilter(value ?? null);
   };
@@ -170,12 +165,6 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
                 propertyLabel: t('general.CreatedAt'),
                 type: 'datetime',
               },
-              ...(isLabelable
-                ? entityLabelFilterProperties({
-                    key: t('entityLabel.LabelKey'),
-                    value: t('entityLabel.LabelValue'),
-                  })
-                : []),
             ]}
             value={filter ?? undefined}
             onChange={applyFilter}
@@ -189,7 +178,6 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
         />
       </BAIFlex>
       <BAIAdminUserV2Table
-        onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
         usersFrgmt={scopedUsers.items}
         loading={isLoading}
         order={order}

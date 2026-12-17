@@ -5,6 +5,7 @@
 import { UpdateUsersModalBulkUpdateMutation } from '../../../__generated__/UpdateUsersModalBulkUpdateMutation.graphql';
 import { UpdateUsersModalFragment$key } from '../../../__generated__/UpdateUsersModalFragment.graphql';
 import { UpdateUsersModalJoinProjectMutation } from '../../../__generated__/UpdateUsersModalJoinProjectMutation.graphql';
+import { UpdateUsersModalLeaveProjectMutation } from '../../../__generated__/UpdateUsersModalLeaveProjectMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
@@ -30,7 +31,7 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 
 interface UpdateUsersFormValues {
   project_ids?: string[];
-  status?: 'active' | 'inactive';
+  status?: 'active' | 'inactive' | 'before-verification';
   resource_policy_id?: string;
   container_uid?: number;
   container_main_gid?: number;
@@ -58,6 +59,12 @@ const UpdateUsersModal = ({
         id
         entityId
         email
+        projects(limit: 100) {
+          items {
+            entityId
+            type
+          }
+        }
       }
     `,
     usersFrgmt,
@@ -85,6 +92,17 @@ const UpdateUsersModal = ({
         }
       }
     `);
+  const commitLeaveProject =
+    useMutationWithPromise<UpdateUsersModalLeaveProjectMutation>(graphql`
+      mutation UpdateUsersModalLeaveProjectMutation(
+        $projectId: UUID!
+        $input: LeaveProjectUsersInput!
+      ) {
+        leaveProjectUsers(id: $projectId, input: $input) {
+          changedUserIds
+        }
+      }
+    `);
   const commitJoinProject =
     useMutationWithPromise<UpdateUsersModalJoinProjectMutation>(graphql`
       mutation UpdateUsersModalJoinProjectMutation(
@@ -101,6 +119,9 @@ const UpdateUsersModal = ({
     const input = _.omitBy(
       {
         isActive: values.status ? values.status === 'active' : undefined,
+        emailVerified: values.status
+          ? values.status !== 'before-verification'
+          : undefined,
         resourcePolicyId: values.resource_policy_id,
         containerUid: values.container_uid,
         containerMainGid: values.container_main_gid,
@@ -136,13 +157,37 @@ const UpdateUsersModal = ({
       failedMessages.push(...failed.map((f) => f.message));
     }
 
-    // Projects are added to the users; a user already in a project keeps it.
-    if (!_.isEmpty(values.project_ids)) {
-      await Promise.all(
-        _.map(values.project_ids, (projectId) =>
+    // The selection replaces the project membership of every user: the
+    // projects of a user outside the selection are left, and the selected ones
+    // are joined. The personal and model store projects follow the user and
+    // stay. An empty selection leaves the membership as it is.
+    const selectedProjectIds = values.project_ids ?? [];
+    if (!_.isEmpty(selectedProjectIds)) {
+      const leaves = new Map<string, string[]>();
+      for (const user of users) {
+        for (const project of user.projects.items) {
+          if (
+            project.type === 'GENERAL' &&
+            !selectedProjectIds.includes(project.entityId)
+          ) {
+            leaves.set(project.entityId, [
+              ...(leaves.get(project.entityId) ?? []),
+              user.entityId,
+            ]);
+          }
+        }
+      }
+      await Promise.all([
+        ...[...leaves].map(([projectId, leavingUserIds]) =>
+          commitLeaveProject({
+            projectId,
+            input: { userIds: leavingUserIds },
+          }),
+        ),
+        ...selectedProjectIds.map((projectId) =>
           commitJoinProject({ projectId, input: { userIds } }),
         ),
-      );
+      ]);
     }
     return { updatedCount, failedMessages };
   };
@@ -230,6 +275,10 @@ const UpdateUsersModal = ({
                 {
                   value: 'inactive',
                   label: t('general.Inactive'),
+                },
+                {
+                  value: 'before-verification',
+                  label: t('credential.BeforeVerification'),
                 },
               ]}
             />

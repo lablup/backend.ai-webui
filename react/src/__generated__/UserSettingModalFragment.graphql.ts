@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4a5c6b4aa72784de6161f45c68209b90>>
+ * @generated SignedSource<<0a2eb40fc5923456eda20e57c3d8f0bd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,6 +21,7 @@ export type UserSettingModalFragment$data = {
   readonly description: string | null | undefined;
   readonly domainId: string;
   readonly email: string;
+  readonly emailVerified: boolean;
   readonly entityId: string;
   readonly fullName: string | null | undefined;
   readonly id: string;
@@ -112,6 +113,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "isActive",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "emailVerified",
       "storageKey": null
     },
     {
@@ -246,6 +254,6 @@ return {
 };
 })();
 
-(node as any).hash = "7d2e3c66aef77f7da4e2786cea286f89";
+(node as any).hash = "01f692cf9beb7d109aa9b1de1c95e6b2";
 
 export default node;

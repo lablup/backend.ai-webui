@@ -17,9 +17,8 @@ import UserResourcePolicySelect from '../../../components/UserResourcePolicySele
 import { Form, FormInstance } from '../../../form-engine';
 import { isValidIPOrCidr } from '../../../helper';
 import { roleFromV2 } from '../../../helper/userRole';
-import { useCurrentDomain, useSuspendedBackendaiClient } from '../../../hooks';
+import { useCurrentDomain } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
-import { useTanMutation } from '../../../hooks/reactQueryAlias';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
@@ -49,7 +48,6 @@ import {
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { CircleAlert } from 'lucide-react';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -71,6 +69,19 @@ const permissionRangeOfRoleChanges: RoleRange = {
   ],
 };
 
+// The three statuses of the form as the fields a user has.
+const statusToFields = (status: FormValues['status'] | undefined) => {
+  switch (status) {
+    case 'inactive':
+      return { isActive: false };
+    case 'before-verification':
+      return { isActive: false, emailVerified: false };
+    case 'active':
+    case undefined:
+      return { isActive: true };
+  }
+};
+
 type FormValues = {
   email: string;
   password?: string;
@@ -79,7 +90,7 @@ type FormValues = {
   description?: string;
   role: string;
   project_ids?: string[];
-  status: 'active' | 'inactive';
+  status: 'active' | 'inactive' | 'before-verification';
   allowed_client_ip?: string[];
   need_password_change: boolean;
   totp_activated?: boolean;
@@ -186,14 +197,13 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const { modal, message } = App.useApp();
+  const { message } = App.useApp();
   const formRef = useRef<FormInstance<FormValues>>(null);
   const { logger } = useBAILogger();
   const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
 
   const currentUserRole = useCurrentUserRole();
   const { id: currentDomainId } = useCurrentDomain();
-  const baiClient = useSuspendedBackendaiClient();
   const deferredOpen = useDeferredValue(baiModalProps.open);
 
   // Users the server refused to create, reported in a standalone modal over
@@ -212,9 +222,6 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   // the modal is unmounted on close (BAIUnmountAfterClose), so the next
   // session starts from false. Mirrors `AssignRoleModal`'s `hasAssignedAny`.
   const [hasCreatedAny, setHasCreatedAny] = useState(false);
-  // Whether the 2FA of the user was removed here; the list behind this modal
-  // still shows it until it reloads.
-  const [hasRemovedTotp, setHasRemovedTotp] = useState(false);
 
   const user = useFragment(
     graphql`
@@ -227,6 +234,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
         description
         role
         isActive
+        emailVerified
         password {
           changeRequired
         }
@@ -356,12 +364,6 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
       }
     `);
 
-  const mutationToRemoveTotp = useTanMutation({
-    mutationFn: (email: string) => {
-      return baiClient.remove_totp(email);
-    },
-  });
-
   const isInFlight =
     isInFlightUpdateUser ||
     isInFlightCommitCreateUser ||
@@ -422,7 +424,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
         password: bulkValues.password as string,
         domainId: currentDomainId,
         needPasswordChange: bulkValues.need_password_change || false,
-        isActive: bulkValues.status !== 'inactive',
+        ...statusToFields(bulkValues.status),
         role: _.toUpper(bulkValues.role || 'user') as UserRole,
         description: bulkValues.description || null,
         projectIds: bulkValues.project_ids || null,
@@ -484,6 +486,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
         fullName: user.fullName,
         description: user.description,
         isActive: user.isActive,
+        emailVerified: user.emailVerified,
         role: user.role,
         allowedClientIps: user.allowedClientIps,
         needPasswordChange: user.password?.changeRequired ?? false,
@@ -497,7 +500,9 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
         ...(values.password ? { password: values.password } : {}),
         fullName: values.full_name,
         description: values.description,
-        isActive: values.status === 'active',
+        ...statusToFields(values.status),
+        // Leaving the before-verification status verifies the email.
+        emailVerified: values.status !== 'before-verification',
         role: values.role
           ? (_.toUpper(values.role) as typeof initialValues.role)
           : initialValues.role,
@@ -541,7 +546,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             password: values.password as string,
             domainId: currentDomainId,
             needPasswordChange: values.need_password_change || false,
-            isActive: values.status !== 'inactive',
+            ...statusToFields(values.status),
             role: _.toUpper(values.role || 'user') as UserRole,
             fullName: values.full_name || null,
             description: values.description || null,
@@ -586,7 +591,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
       // that creates nothing cannot erase an earlier attempt's success. Stays
       // false on the single-create and edit paths, which keeps their behaviour
       // unchanged.
-      onCancel={() => onRequestClose(hasCreatedAny || hasRemovedTotp)}
+      onCancel={() => onRequestClose(hasCreatedAny)}
       loading={deferredOpen !== baiModalProps.open}
       {...baiModalProps}
     >
@@ -605,7 +610,11 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   full_name: user.fullName ?? undefined,
                   description: user.description ?? undefined,
                   need_password_change: user.password?.changeRequired ?? false,
-                  status: user.isActive ? 'active' : 'inactive',
+                  status: user.isActive
+                    ? 'active'
+                    : user.emailVerified
+                      ? 'inactive'
+                      : 'before-verification',
                   role: roleFromV2[user.role],
                   resource_policy_id: user.resourcePolicyId,
                   totp_activated: user.totp.activated,
@@ -895,6 +904,10 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   value: 'inactive',
                   label: t('general.Inactive'),
                 },
+                {
+                  value: 'before-verification',
+                  label: t('credential.BeforeVerification'),
+                },
               ]}
             />
           </BAIFormItem>
@@ -917,50 +930,14 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               </BAIFormItem>
             )}
           {!!user && (
+            // TODO(needs-backend): v2 has no API to turn the 2FA of a user off
+            // or on, so the state is shown read-only.
             <BAIFormItem
               name="totp_activated"
               label={t('webui.menu.TotpActivated')}
               valuePropName="checked"
-              extra={
-                <Text type="supporting">
-                  {t('credential.AdminCanOnlyRemoveTotp')}
-                </Text>
-              }
             >
-              {/* An administrator can only turn the 2FA of a user off; the user
-                  turns it on in the own settings. */}
-              <BAISwitch
-                aria-label={t('webui.menu.TotpActivated')}
-                isLoading={mutationToRemoveTotp.isPending}
-                disabled={!user.totp.activated || hasRemovedTotp}
-                onChange={(checked: boolean) => {
-                  if (checked) return;
-                  formRef.current?.setFieldValue('totp_activated', true);
-                  modal.confirm({
-                    title: t('totp.TurnOffTotp'),
-                    icon: <CircleAlert size="1em" />,
-                    content: t('totp.ConfirmTotpRemovalBody'),
-                    okText: t('button.Yes'),
-                    okType: 'danger',
-                    cancelText: t('button.No'),
-                    onOk() {
-                      mutationToRemoveTotp.mutate(user.email, {
-                        onSuccess: () => {
-                          message.success(t('totp.RemoveTotpSetupCompleted'));
-                          setHasRemovedTotp(true);
-                          formRef.current?.setFieldValue(
-                            'totp_activated',
-                            false,
-                          );
-                        },
-                        onError: (err) => {
-                          logger.error(err);
-                        },
-                      });
-                    },
-                  });
-                }}
-              />
+              <BAISwitch aria-label={t('webui.menu.TotpActivated')} disabled />
             </BAIFormItem>
           )}
           <BAIFormItem

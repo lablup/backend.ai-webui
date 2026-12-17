@@ -129,7 +129,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
           // reload) then runs once the report is dismissed.
           if (failed.length === 0 || succeeded > 0) {
             message.success(
-              t('credential.UsersPermanentlyDeleted', {
+              t('credential.UsersPurgeRequested', {
                 total: userList.length,
                 count: succeeded,
               }),
@@ -174,7 +174,7 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         requireConfirmInput
         confirmText={t('credential.PermanentlyDelete')}
         inputProps={{ placeholder: t('credential.PermanentlyDelete') }}
-        cannotBeUndoneText={t('dialog.warning.CannotBeUndone')}
+        cannotBeUndoneText={`${t('credential.PurgeUsersPendingNotice')} ${t('dialog.warning.CannotBeUndone')}`}
         okText={t('credential.PermanentlyDelete')}
         cancelText={t('button.Cancel')}
         onOk={handleAction}

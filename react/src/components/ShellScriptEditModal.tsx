@@ -3,8 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ShellScriptEditModalBootstrapCreateMutation } from '../__generated__/ShellScriptEditModalBootstrapCreateMutation.graphql';
+import type { ShellScriptEditModalBootstrapPurgeMutation } from '../__generated__/ShellScriptEditModalBootstrapPurgeMutation.graphql';
 import type { ShellScriptEditModalBootstrapQuery } from '../__generated__/ShellScriptEditModalBootstrapQuery.graphql';
 import type { ShellScriptEditModalBootstrapReviseMutation } from '../__generated__/ShellScriptEditModalBootstrapReviseMutation.graphql';
+import type { ShellScriptEditModalBootstrapSwitchDefaultMutation } from '../__generated__/ShellScriptEditModalBootstrapSwitchDefaultMutation.graphql';
+import type { ShellScriptEditModalBootstrapUnsetDefaultMutation } from '../__generated__/ShellScriptEditModalBootstrapUnsetDefaultMutation.graphql';
 import type { ShellScriptEditModalDotfileCreateMutation } from '../__generated__/ShellScriptEditModalDotfileCreateMutation.graphql';
 import type { ShellScriptEditModalDotfilePurgeMutation } from '../__generated__/ShellScriptEditModalDotfilePurgeMutation.graphql';
 import type { ShellScriptEditModalDotfileReviseMutation } from '../__generated__/ShellScriptEditModalDotfileReviseMutation.graphql';
@@ -83,6 +86,37 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
         createBootstrapScript(input: $input) {
           fieldId
           isDefault
+        }
+      }
+    `);
+  const commitBootstrapSwitchDefault =
+    useMutationWithPromise<ShellScriptEditModalBootstrapSwitchDefaultMutation>(
+      graphql`
+        mutation ShellScriptEditModalBootstrapSwitchDefaultMutation(
+          $id: UUID!
+        ) {
+          switchDefaultBootstrapScript(id: $id) {
+            fieldId
+            isDefault
+          }
+        }
+      `,
+    );
+  const commitBootstrapUnsetDefault =
+    useMutationWithPromise<ShellScriptEditModalBootstrapUnsetDefaultMutation>(
+      graphql`
+        mutation ShellScriptEditModalBootstrapUnsetDefaultMutation($id: UUID!) {
+          unsetDefaultBootstrapScript(id: $id) {
+            fieldId
+          }
+        }
+      `,
+    );
+  const commitBootstrapPurge =
+    useMutationWithPromise<ShellScriptEditModalBootstrapPurgeMutation>(graphql`
+      mutation ShellScriptEditModalBootstrapPurgeMutation($id: UUID!) {
+        purgeBootstrapScript(id: $id) {
+          fieldId
         }
       }
     `);
@@ -212,9 +246,12 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
         input: { script: nextScript },
       });
     } else {
-      // The first script of the user becomes the default one.
-      await commitBootstrapCreate({
+      // A new script is not the default one; make it the one that is used.
+      const created = await commitBootstrapCreate({
         input: { userId: currentUserId, script: nextScript },
+      });
+      await commitBootstrapSwitchDefault({
+        id: created.createBootstrapScript.fieldId,
       });
     }
   };
@@ -292,14 +329,12 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
 
   const deleteScript = () => {
     if (shellInfo === 'bootstrap') {
-      // The bootstrap script has no delete API; an empty revision clears it.
+      // The default script cannot be purged; unset it first.
       run(
         async () => {
           if (bootstrapScriptId) {
-            await commitBootstrapRevise({
-              id: bootstrapScriptId,
-              input: { script: '' },
-            });
+            await commitBootstrapUnsetDefault({ id: bootstrapScriptId });
+            await commitBootstrapPurge({ id: bootstrapScriptId });
           }
         },
         () => {
