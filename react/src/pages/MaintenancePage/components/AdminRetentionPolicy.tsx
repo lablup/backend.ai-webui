@@ -146,7 +146,6 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
               key: 'category',
               propertyLabel: t('retentionPolicy.Category'),
               type: 'enum',
-              valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
               options: _.map(RETENTION_CATEGORIES, (category) => ({

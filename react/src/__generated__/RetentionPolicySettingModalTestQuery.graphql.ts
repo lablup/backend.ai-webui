@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<080cb18bfcafcdd33e0737696b6d2dc5>>
+ * @generated SignedSource<<8b7dddf746edbc897eee5a574af401ea>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,12 +13,10 @@ import { FragmentRefs } from "relay-runtime";
 export type RetentionPolicySettingModalTestQuery$variables = Record<PropertyKey, never>;
 export type RetentionPolicySettingModalTestQuery$data = {
   readonly adminRetentionPolicies: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"RetentionPolicySettingModalFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"RetentionPolicySettingModalFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type RetentionPolicySettingModalTestQuery = {
   response: RetentionPolicySettingModalTestQuery$data;
@@ -35,7 +33,7 @@ const node: ConcreteRequest = {
       {
         "alias": null,
         "args": null,
-        "concreteType": "RetentionPolicyConnection",
+        "concreteType": "RetentionPolicyPage",
         "kind": "LinkedField",
         "name": "adminRetentionPolicies",
         "plural": false,
@@ -43,26 +41,15 @@ const node: ConcreteRequest = {
           {
             "alias": null,
             "args": null,
-            "concreteType": "RetentionPolicyEdge",
+            "concreteType": "RetentionPolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "RetentionPolicy",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "RetentionPolicySettingModalFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "RetentionPolicySettingModalFragment"
               }
             ],
             "storageKey": null
@@ -83,7 +70,7 @@ const node: ConcreteRequest = {
       {
         "alias": null,
         "args": null,
-        "concreteType": "RetentionPolicyConnection",
+        "concreteType": "RetentionPolicyPage",
         "kind": "LinkedField",
         "name": "adminRetentionPolicies",
         "plural": false,
@@ -91,55 +78,44 @@ const node: ConcreteRequest = {
           {
             "alias": null,
             "args": null,
-            "concreteType": "RetentionPolicyEdge",
+            "concreteType": "RetentionPolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RetentionPolicy",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "category",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "retentionPeriodDays",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "enabled",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "category",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "retentionPeriodDays",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "enabled",
                 "storageKey": null
               }
             ],
@@ -151,15 +127,15 @@ const node: ConcreteRequest = {
     ]
   },
   "params": {
-    "cacheID": "9b4fb23ebadb9405a9699d271c83af22",
+    "cacheID": "3567d93330079400dc44585ba87ca9e1",
     "id": null,
     "metadata": {},
     "name": "RetentionPolicySettingModalTestQuery",
     "operationKind": "query",
-    "text": "query RetentionPolicySettingModalTestQuery {\n  adminRetentionPolicies {\n    edges {\n      node {\n        ...RetentionPolicySettingModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment RetentionPolicySettingModalFragment on RetentionPolicy {\n  id\n  entityId\n  category\n  retentionPeriodDays\n  enabled\n}\n"
+    "text": "query RetentionPolicySettingModalTestQuery {\n  adminRetentionPolicies {\n    items {\n      ...RetentionPolicySettingModalFragment\n      id\n    }\n  }\n}\n\nfragment RetentionPolicySettingModalFragment on RetentionPolicy {\n  id\n  entityId\n  category\n  retentionPeriodDays\n  enabled\n}\n"
   }
 };
 
-(node as any).hash = "810a651db3402953e54843b64b1c78e1";
+(node as any).hash = "f3a46d54512804a354bde305056b8976";
 
 export default node;

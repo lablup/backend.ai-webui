@@ -162,19 +162,20 @@ const RetentionPolicySettingModal: React.FC<
       ?.validateFields()
       .then((values) => {
         if (policy) {
+          const input = {
+            ...(values.retentionPeriodDays !== policy.retentionPeriodDays && {
+              retentionPeriodDays: values.retentionPeriodDays,
+            }),
+            ...(values.enabled !== policy.enabled && {
+              enabled: values.enabled,
+            }),
+          };
+          if (_.isEmpty(input)) {
+            onRequestClose(false);
+            return;
+          }
           commitUpdate({
-            variables: {
-              id: policy.entityId,
-              input: {
-                ...(values.retentionPeriodDays !==
-                  policy.retentionPeriodDays && {
-                  retentionPeriodDays: values.retentionPeriodDays,
-                }),
-                ...(values.enabled !== policy.enabled && {
-                  enabled: values.enabled,
-                }),
-              },
-            },
+            variables: { id: policy.entityId, input },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
                 message.error(errors[0]?.message || t('general.ErrorOccurred'));
