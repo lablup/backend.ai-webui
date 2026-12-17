@@ -11,7 +11,7 @@ describe('artifact revision state helpers', () => {
   it.each([
     ['NEEDS_APPROVAL', null, true],
     ['AVAILABLE', null, true],
-    ['FAILED', undefined, true],
+    ['FAILED', null, true],
     ['REJECTED', null, true],
     ['AVAILABLE', 'SCANNED', false],
     ['FAILED', 'AVAILABLE', false],
@@ -27,7 +27,6 @@ describe('artifact revision state helpers', () => {
     expect(
       isArtifactRevisionImportable({ state: 'SCANNED', desiredState: null }),
     ).toBe(true);
-    expect(isArtifactRevisionImportable({ state: 'SCANNED' })).toBe(true);
     expect(
       isArtifactRevisionImportable({
         state: 'SCANNED',

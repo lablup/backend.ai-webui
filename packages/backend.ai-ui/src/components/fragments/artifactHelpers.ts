@@ -30,7 +30,7 @@ const CLEANABLE_STATES: ReadonlyArray<string> = [
 
 type RevisionStateInput = {
   state: string;
-  desiredState?: string | null;
+  desiredState: string | null | undefined;
 };
 
 /** Whether `cleanupArtifactRevision` accepts the revision: a cleanable state with no request pending. */

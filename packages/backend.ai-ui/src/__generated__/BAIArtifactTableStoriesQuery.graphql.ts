@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<daa08b201b1bb9e7c9951f3399a7362f>>
+ * @generated SignedSource<<5941d6386a83e9c7b8e9a06cc93a8289>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -291,12 +291,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4fd576d1b49631dab374b68418d05da6",
+    "cacheID": "498695b2cd95d01b76d25e949d661371",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactTableStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactTableStoriesQuery {\n  adminArtifacts(limit: 100, offset: 0) {\n    items {\n      ...BAIArtifactTableArtifactFragment\n      id\n    }\n    totalCount\n  }\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n\nfragment BAIArtifactTableArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  description\n  updatedAt\n  scannedAt\n  state\n  sourceRegistryType\n  registry {\n    name\n    type\n    url\n    id\n  }\n  ...BAIArtifactTypeTokenFragment\n  latestVersion: revisions(limit: 1, orderBy: [{version: DESC}, {updatedAt: DESC}]) {\n    items {\n      id\n      version\n      sizeBytes\n      state\n      ...BAIArtifactStatusBadgeFragment\n      ...BAIArtifactRevisionDownloadButtonFragment\n    }\n  }\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n"
+    "text": "query BAIArtifactTableStoriesQuery {\n  adminArtifacts(limit: 100, offset: 0) {\n    items {\n      ...BAIArtifactTableArtifactFragment\n      id\n    }\n    totalCount\n  }\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n\nfragment BAIArtifactTableArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  description\n  updatedAt\n  scannedAt\n  state\n  sourceRegistryType\n  registry {\n    name\n    type\n    url\n    id\n  }\n  ...BAIArtifactTypeTokenFragment\n  latestVersion: revisions(limit: 1, orderBy: [{version: DESC}, {updatedAt: DESC}]) {\n    items {\n      id\n      version\n      sizeBytes\n      state\n      desiredState\n      ...BAIArtifactStatusBadgeFragment\n      ...BAIArtifactRevisionDownloadButtonFragment\n    }\n  }\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n"
   }
 };
 })();

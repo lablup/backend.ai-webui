@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<828c2d7c46ff143b3a03651017d51f79>>
+ * @generated SignedSource<<86f1814174485dd554623b925b1fa2eb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ArtifactRevisionDesiredState = "AVAILABLE" | "SCANNED" | "%future added value";
 export type ArtifactRevisionState = "AVAILABLE" | "CLEANING" | "FAILED" | "NEEDS_APPROVAL" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
 export type ArtifactState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -18,6 +19,7 @@ export type BAIArtifactTableArtifactFragment$data = ReadonlyArray<{
   readonly id: string;
   readonly latestVersion: {
     readonly items: ReadonlyArray<{
+      readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
       readonly id: string;
       readonly sizeBytes: number | null | undefined;
       readonly state: ArtifactRevisionState;
@@ -193,6 +195,13 @@ return {
             },
             (v2/*: any*/),
             {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "desiredState",
+              "storageKey": null
+            },
+            {
               "args": null,
               "kind": "FragmentSpread",
               "name": "BAIArtifactStatusBadgeFragment"
@@ -214,6 +223,6 @@ return {
 };
 })();
 
-(node as any).hash = "2bfce97c8223eeb43ce240c9c5d31af7";
+(node as any).hash = "820366039d1fa6878efb0468b8916a63";
 
 export default node;

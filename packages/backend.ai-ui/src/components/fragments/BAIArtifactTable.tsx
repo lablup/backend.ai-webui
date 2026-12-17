@@ -155,6 +155,7 @@ const BAIArtifactTable = ({
             version
             sizeBytes
             state
+            desiredState
             ...BAIArtifactStatusBadgeFragment
             ...BAIArtifactRevisionDownloadButtonFragment
           }

@@ -59,7 +59,7 @@ const nodesQuery = graphql`
 `;
 
 class ArtifactTaskPoller {
-  private tasks = new Map<string, PendingTask>();
+  private tasks = new Map<string, PendingTask[]>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = false;
   private errors = 0;
@@ -71,11 +71,12 @@ class ArtifactTaskPoller {
 
   add<T>(id: string, check: (node: PolledNode) => PollStep<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {
-      this.tasks.set(id, {
+      const task: PendingTask = {
         check,
         resolve: resolve as (value: unknown) => void,
         reject,
-      });
+      };
+      this.tasks.set(id, [...(this.tasks.get(id) ?? []), task]);
       this.schedule();
     });
   }
@@ -121,7 +122,7 @@ class ArtifactTaskPoller {
       this.errors += 1;
       if (this.errors >= MAX_CONSECUTIVE_ERRORS) {
         this.errors = 0;
-        const failed = Array.from(this.tasks.values());
+        const failed = Array.from(this.tasks.values()).flat();
         this.tasks.clear();
         failed.forEach((task) => task.reject(error));
       }
@@ -131,22 +132,25 @@ class ArtifactTaskPoller {
   }
 
   private settle(id: string, node: PolledNode) {
-    const task = this.tasks.get(id);
-    if (!task) return;
-    try {
-      const step = task.check(node);
-      if (!step.done) return;
-      this.tasks.delete(id);
-      task.resolve(step.value);
-    } catch (error) {
-      this.tasks.delete(id);
-      task.reject(error);
-    }
+    const waiting = this.tasks.get(id) ?? [];
+    const rest: PendingTask[] = [];
+    waiting.forEach((task) => {
+      try {
+        const step = task.check(node);
+        if (step.done) task.resolve(step.value);
+        else rest.push(task);
+      } catch (error) {
+        task.reject(error);
+      }
+    });
+    if (rest.length > 0) this.tasks.set(id, rest);
+    else this.tasks.delete(id);
   }
 }
 
 const pollers = new WeakMap<Environment, ArtifactTaskPoller>();
 
+/** The poller of an environment keeps the interval of the call that created it. */
 const getPoller = (environment: Environment, intervalMs: number) => {
   let poller = pollers.get(environment);
   if (!poller) {

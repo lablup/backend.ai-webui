@@ -149,7 +149,7 @@ const createHuggingFaceDownloadScript = (
 const WRITABLE_FOLDER_LIMIT = 100;
 
 /**
- * Model folders in the current project the user can mount read-write. The list
+ * Model folders in the user's own scope and the current project's the user can mount read-write. The list
  * and labels come from `scopedVFolders`; the read-write set is the folders
  * whose `mountPermission` is `READ_WRITE`, because the filter has no
  * condition on the caller's mount level.

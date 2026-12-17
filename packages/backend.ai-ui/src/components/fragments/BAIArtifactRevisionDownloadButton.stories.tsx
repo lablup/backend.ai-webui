@@ -140,9 +140,11 @@ export const Default: Story = {
           items: [
             {
               state: 'SCANNED',
+              desiredState: null,
             },
             {
               state: 'AVAILABLE',
+              desiredState: null,
             },
           ],
         }),
@@ -174,9 +176,11 @@ export const NotDownloadable: Story = {
           items: [
             {
               state: 'AVAILABLE',
+              desiredState: null,
             },
             {
               state: 'PULLING',
+              desiredState: null,
             },
           ],
         }),
@@ -208,12 +212,15 @@ export const MixedStatus: Story = {
           items: [
             {
               state: 'AVAILABLE',
+              desiredState: null,
             },
             {
               state: 'SCANNED',
+              desiredState: null,
             },
             {
               state: 'PULLING',
+              desiredState: null,
             },
           ],
         }),
@@ -246,6 +253,7 @@ export const Loading: Story = {
           items: [
             {
               state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
@@ -279,6 +287,7 @@ export const AllStates: Story = {
               items: [
                 {
                   state: 'SCANNED',
+                  desiredState: null,
                 },
               ],
             }),
@@ -296,6 +305,7 @@ export const AllStates: Story = {
               items: [
                 {
                   state: 'AVAILABLE',
+                  desiredState: null,
                 },
               ],
             }),
@@ -313,6 +323,7 @@ export const AllStates: Story = {
               items: [
                 {
                   state: 'SCANNED',
+                  desiredState: null,
                 },
               ],
             }),

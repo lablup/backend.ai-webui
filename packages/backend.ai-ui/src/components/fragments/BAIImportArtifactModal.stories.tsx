@@ -206,18 +206,21 @@ export const Default: Story = {
               version: 'v1.0.0',
               sizeBytes: 2147483648, // 2GB
               state: 'SCANNED',
+              desiredState: null,
             },
             {
               id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
               version: 'v1.1.0',
               sizeBytes: 3221225472, // 3GB
               state: 'SCANNED',
+              desiredState: null,
             },
             {
               id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMw==',
               version: 'v2.0.0',
               sizeBytes: 4294967296, // 4GB
               state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
@@ -276,24 +279,28 @@ export const WithExcludedRevisions: Story = {
               version: 'v1.0.0',
               sizeBytes: 1073741824,
               state: 'SCANNED',
+              desiredState: null,
             },
             {
               id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
               version: 'v1.1.0',
               sizeBytes: 2147483648,
               state: 'PULLING', // Will be excluded
+              desiredState: null,
             },
             {
               id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMw==',
               version: 'v2.0.0',
               sizeBytes: 3221225472,
               state: 'AVAILABLE', // Will be excluded
+              desiredState: null,
             },
             {
               id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtNA==',
               version: 'v2.1.0',
               sizeBytes: 4294967296,
               state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
@@ -351,6 +358,7 @@ export const SingleRevision: Story = {
               version: 'latest',
               sizeBytes: 10737418240, // 10GB
               state: 'SCANNED',
+              desiredState: null,
             },
           ],
         }),
@@ -409,12 +417,14 @@ export const AllExcluded: Story = {
               version: 'v1.0.0',
               sizeBytes: 1073741824,
               state: 'PULLING',
+              desiredState: null,
             },
             {
               id: 'QXJ0aWZhY3RSZXZpc2lvbjpyZXYtMg==',
               version: 'v2.0.0',
               sizeBytes: 2147483648,
               state: 'AVAILABLE',
+              desiredState: null,
             },
           ],
         }),
