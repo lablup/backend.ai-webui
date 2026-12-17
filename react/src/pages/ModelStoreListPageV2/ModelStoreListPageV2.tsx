@@ -504,8 +504,7 @@ const ModelStoreListPageV2: React.FC = () => {
         // override (transparent item background) has no equivalent — Astryx
         // `Pagination` has no per-instance background token (MAPPING.md §5.6
         // notes Astryx theming is semantic-key, not per-call-site CSS).
-        // `variant="count"` replaces `showTotal` (ticket-19 idiom, see
-        // ImageInstallModal).
+        // `variant="count"` replaces `showTotal` (ticket-19 idiom).
         <BAIFlex justify="end" gap="xs">
           <Pagination
             size="sm"

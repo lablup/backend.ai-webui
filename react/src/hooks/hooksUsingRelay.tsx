@@ -2,8 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentDomain } from '.';
-import { hooksUsingRelay_ImageCanonicalNameQuery } from '../__generated__/hooksUsingRelay_ImageCanonicalNameQuery.graphql';
 import { hooksUsingRelay_ResourcePolicyQuery } from '../__generated__/hooksUsingRelay_ResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
 import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
@@ -89,75 +87,34 @@ export const useCurrentResourcePolicyLazyLoadQuery = (
 };
 
 /**
- * Resolve an image id (raw UUID stored on `execution.imageId`) to its
- * canonical name via the user-scoped `imageV2` query. Returns `null` when no
- * `imageId` is passed; otherwise returns the canonical name or falls back to
- * the `imageId` itself when the image cannot be resolved.
- */
-export const useImageCanonicalName = (
-  imageId: string | null | undefined,
-  options: FetchOptions = { fetchPolicy: 'store-or-network' },
-): string | null => {
-  'use memo';
-  const data = useLazyLoadQuery<hooksUsingRelay_ImageCanonicalNameQuery>(
-    graphql`
-      query hooksUsingRelay_ImageCanonicalNameQuery($id: ID!) {
-        imageV2(id: $id) {
-          identity {
-            canonicalName
-          }
-        }
-      }
-    `,
-    { id: imageId ?? '' },
-    imageId ? options : { ...options, fetchPolicy: 'store-only' },
-  );
-  if (!imageId) return null;
-  return data.imageV2?.identity.canonicalName ?? imageId;
-};
-
-/**
- * Resolves an image id to its full reference `<canonicalName>@<architecture>`
- * through `scopedImagesV2` over the current domain and public registries
- * (ADR 0012), for admin pages. Returns `null` when no `imageId` is passed;
- * otherwise falls back to the canonical name alone, then the raw id.
+ * Resolves an image id to its full reference `<canonicalName>@<architecture>`,
+ * for admin pages. Returns `null` when no `imageId` is passed; otherwise falls
+ * back to the raw id when the image cannot be read.
  */
 export const useScopedImageReference = (
   imageId: string | null | undefined,
   options: FetchOptions = { fetchPolicy: 'store-or-network' },
 ): string | null => {
   'use memo';
-  const { id: currentDomainId } = useCurrentDomain();
-  const domainScope = { domain: [{ value: currentDomainId }] };
   const data = useLazyLoadQuery<hooksUsingRelay_ScopedImageReferenceQuery>(
     graphql`
       query hooksUsingRelay_ScopedImageReferenceQuery(
         $id: UUID!
-        $scope: ImageSearchScope!
+        $skip: Boolean!
       ) {
-        scopedImagesV2(
-          scope: $scope
-          filter: { id: { equals: $id } }
-          limit: 1
-        ) {
-          edges {
-            node {
-              identity {
-                canonicalName
-                architecture
-              }
-            }
-          }
+        image(id: $id) @skip(if: $skip) {
+          name
+          architecture
         }
       }
     `,
-    { id: imageId ?? '', scope: { ...domainScope, public: true } },
+    { id: imageId ?? '', skip: !imageId },
     imageId ? options : { ...options, fetchPolicy: 'store-only' },
   );
   if (!imageId) return null;
-  const identity = data.scopedImagesV2?.edges?.[0]?.node?.identity;
-  if (!identity?.canonicalName) return imageId;
-  return identity.architecture
-    ? `${identity.canonicalName}@${identity.architecture}`
-    : identity.canonicalName;
+  const image = data.image;
+  if (!image?.name) return imageId;
+  return image.architecture
+    ? `${image.name}@${image.architecture}`
+    : image.name;
 };

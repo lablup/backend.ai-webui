@@ -125,7 +125,6 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
 // contract tests) and pull in the BAI client provider, so they are stubbed.
 vi.mock('./ManageImageResourceLimitModal', () => ({ default: () => null }));
 vi.mock('./ManageAppsModal', () => ({ default: () => null }));
-vi.mock('./ImageInstallModal', () => ({ default: () => null }));
 vi.mock('./ImportImageModal', () => ({ default: () => null }));
 vi.mock('./TableColumnsSettingModal', () => ({ default: () => null }));
 

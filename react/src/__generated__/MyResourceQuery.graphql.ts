@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ce5dafa54767713cb7284b2eb641d86f>>
+ * @generated SignedSource<<470da9ad1756d99e0249bbd66fb63558>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,33 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs } from "relay-runtime";
+import { Result } from "relay-runtime";
 export type MyResourceQuery$variables = {
   projectId: string;
+  resourceGroupId: string;
+  skip: boolean;
 };
 export type MyResourceQuery$data = {
-  readonly " $fragmentSpreads": FragmentRefs<"MyResourceV2StatisticsFragment">;
+  readonly effectiveResourceLimits?: Result<{
+    readonly assignable: ReadonlyArray<{
+      readonly quantity: string | null | undefined;
+      readonly slotName: string;
+    }>;
+    readonly breakdown: {
+      readonly resourceGroup: {
+        readonly capacity: ReadonlyArray<{
+          readonly quantity: string;
+          readonly slotName: string;
+        }>;
+      } | null | undefined;
+      readonly user: {
+        readonly used: ReadonlyArray<{
+          readonly quantity: string;
+          readonly slotName: string;
+        }>;
+      };
+    };
+  }, unknown>;
 };
 export type MyResourceQuery = {
   response: MyResourceQuery$data;
@@ -27,48 +48,120 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "projectId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "resourceGroupId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "skip"
   }
 ],
 v1 = [
   {
-    "kind": "Variable",
-    "name": "projectId",
-    "variableName": "projectId"
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
   }
 ],
 v2 = {
   "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "resourceType",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "quantity",
-  "storageKey": null
-},
-v4 = [
-  (v2/*: any*/),
-  (v3/*: any*/)
-],
-v5 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourceLimitEntry",
+  "args": [
+    {
+      "fields": [
+        {
+          "kind": "Variable",
+          "name": "projectId",
+          "variableName": "projectId"
+        },
+        {
+          "kind": "Variable",
+          "name": "resourceGroupId",
+          "variableName": "resourceGroupId"
+        }
+      ],
+      "kind": "ObjectValue",
+      "name": "input"
+    }
+  ],
+  "concreteType": "EffectiveResourceLimits",
   "kind": "LinkedField",
-  "name": "assignable",
-  "plural": true,
+  "name": "effectiveResourceLimits",
+  "plural": false,
   "selections": [
-    (v2/*: any*/),
-    (v3/*: any*/),
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "unlimited",
+      "concreteType": "ResourceLimit",
+      "kind": "LinkedField",
+      "name": "assignable",
+      "plural": true,
+      "selections": (v1/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "EffectiveResourceLimitsBreakdown",
+      "kind": "LinkedField",
+      "name": "breakdown",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ScopeResourceUsage",
+          "kind": "LinkedField",
+          "name": "user",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ResourceSlotQuantity",
+              "kind": "LinkedField",
+              "name": "used",
+              "plural": true,
+              "selections": (v1/*: any*/),
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceGroupUsage",
+          "kind": "LinkedField",
+          "name": "resourceGroup",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ResourceSlotQuantity",
+              "kind": "LinkedField",
+              "name": "capacity",
+              "plural": true,
+              "selections": (v1/*: any*/),
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -82,9 +175,16 @@ return {
     "name": "MyResourceQuery",
     "selections": [
       {
-        "args": (v1/*: any*/),
-        "kind": "FragmentSpread",
-        "name": "MyResourceV2StatisticsFragment"
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          {
+            "kind": "CatchField",
+            "field": (v2/*: any*/),
+            "to": "RESULT"
+          }
+        ]
       }
     ],
     "type": "Query",
@@ -97,175 +197,26 @@ return {
     "name": "MyResourceQuery",
     "selections": [
       {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserResourceAllocationV2",
-        "kind": "LinkedField",
-        "name": "myUserResourceAllocationV2",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ScopeResourceUsageV2",
-            "kind": "LinkedField",
-            "name": "user",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceSlotEntry",
-                "kind": "LinkedField",
-                "name": "used",
-                "plural": true,
-                "selections": (v4/*: any*/),
-                "storageKey": null
-              },
-              (v5/*: any*/)
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ProjectResourceAllocationV2",
-        "kind": "LinkedField",
-        "name": "projectResourceAllocationV2",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ScopeResourceUsageV2",
-            "kind": "LinkedField",
-            "name": "project",
-            "plural": false,
-            "selections": [
-              (v5/*: any*/)
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": [
-          {
-            "kind": "Literal",
-            "name": "limit",
-            "value": 100
-          },
-          {
-            "fields": [
-              {
-                "items": [
-                  {
-                    "fields": [
-                      {
-                        "kind": "Variable",
-                        "name": "value",
-                        "variableName": "projectId"
-                      }
-                    ],
-                    "kind": "ObjectValue",
-                    "name": "project.0"
-                  }
-                ],
-                "kind": "ListValue",
-                "name": "project"
-              }
-            ],
-            "kind": "ObjectValue",
-            "name": "scope"
-          }
-        ],
-        "concreteType": "ResourceGroupConnection",
-        "kind": "LinkedField",
-        "name": "scopedResourceGroups",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroupEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ResourceInfo",
-                    "kind": "LinkedField",
-                    "name": "resourceInfo",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ResourceSlot",
-                        "kind": "LinkedField",
-                        "name": "capacity",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ResourceSlotEntry",
-                            "kind": "LinkedField",
-                            "name": "entries",
-                            "plural": true,
-                            "selections": (v4/*: any*/),
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
+          (v2/*: any*/)
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "53841597db52bc76afd3fdf9abffa762",
+    "cacheID": "90a1d6d0d53d11eae40816ca40a74320",
     "id": null,
     "metadata": {},
     "name": "MyResourceQuery",
     "operationKind": "query",
-    "text": "query MyResourceQuery(\n  $projectId: UUID!\n) {\n  ...MyResourceV2StatisticsFragment_2CgS8h\n}\n\nfragment MyResourceV2StatisticsFragment_2CgS8h on Query {\n  myUserResourceAllocationV2 {\n    user {\n      used {\n        resourceType\n        quantity\n      }\n      assignable {\n        resourceType\n        quantity\n        unlimited\n      }\n    }\n  }\n  projectResourceAllocationV2(projectId: $projectId) {\n    project {\n      assignable {\n        resourceType\n        quantity\n        unlimited\n      }\n    }\n  }\n  scopedResourceGroups(scope: {project: [{value: $projectId}]}, limit: 100) {\n    edges {\n      node {\n        resourceInfo {\n          capacity {\n            entries {\n              resourceType\n              quantity\n            }\n          }\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query MyResourceQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n  $skip: Boolean!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) @skip(if: $skip) {\n    assignable {\n      slotName\n      quantity\n    }\n    breakdown {\n      user {\n        used {\n          slotName\n          quantity\n        }\n      }\n      resourceGroup {\n        capacity {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "988fab69ff21fd559ff9dc74ceed242d";
+(node as any).hash = "56afe7b70199b15aa6ee1e8a83c852e9";
 
 export default node;

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { useCurrentResourceGroup } from '../../hooks/useCurrentProject';
 import { useKeypairResourceUsage } from '../../hooks/useKeypairResourceUsage';
 import { sessionMonitorFetchKeyAtom } from '../../hooks/useSessionMonitor';
 import SessionMonitorThinBar from './SessionMonitorThinBar';
@@ -18,6 +19,7 @@ const SessionMonitorResourceUsage: React.FC = () => {
   const { t } = useTranslation();
   const { token } = useTheme();
   const fetchKey = useAtomValue(sessionMonitorFetchKeyAtom);
+  const currentResourceGroup = useCurrentResourceGroup();
   const rows = useKeypairResourceUsage(fetchKey);
   if (rows.length === 0) return null;
 
@@ -32,7 +34,10 @@ const SessionMonitorResourceUsage: React.FC = () => {
         borderTop: `1px solid ${token('--color-border')}`,
       }}
     >
-      <Text type="supporting">{t('sessionMonitor.MyResourceUsage')}</Text>
+      <Text type="supporting">
+        {t('sessionMonitor.MyResourceUsage')}
+        {currentResourceGroup ? ` (${currentResourceGroup.name})` : ''}
+      </Text>
       {rows.map((row) => (
         <BAIFlex key={row.key} direction="row" align="center" gap="sm">
           <Text type="supporting" weight="medium" textWrap="nowrap">

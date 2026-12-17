@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { SessionLauncherPreviewQuery } from '../../../__generated__/SessionLauncherPreviewQuery.graphql';
 import { App } from '../../../app-shim';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import {
@@ -23,6 +22,7 @@ import {
 } from '../../../hooks';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
+import { useSessionResourcePresets } from '../../../hooks/useSessionResourcePresets';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type {
   SessionLauncherFormValue,
@@ -53,7 +53,6 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
 
 // The batch timeout select's unit values (SessionLauncherPage).
 const BATCH_TIMEOUT_UNIT_LABEL_KEYS: Record<string, string> = {
@@ -123,18 +122,12 @@ const SessionLauncherPreview: React.FC<{
   const currentProject = useCurrentProjectValue();
   const mountableHosts = useMountableStorageHosts(currentProjectId);
   // `allocationPreset` holds the preset's id; this resolves it to a name.
-  const { resource_presets } = useLazyLoadQuery<SessionLauncherPreviewQuery>(
-    graphql`
-      query SessionLauncherPreviewQuery {
-        resource_presets {
-          id
-          name
-        }
-      }
-    `,
-    {},
-    { fetchPolicy: 'store-or-network' },
-  );
+  const resourceGroup = form.getFieldValue('resourceGroup');
+  const resourcePresets = useSessionResourcePresets({
+    projectId: currentProjectId,
+    resourceGroupName: resourceGroup,
+    skip: !resourceGroup,
+  });
   const allocationPreset = form.getFieldValue('allocationPreset');
   // Names how the resources were allocated, ahead of the numbers.
   const allocationMethodLabel = !allocationPreset
@@ -145,8 +138,8 @@ const SessionLauncherPreview: React.FC<{
         ? t('session.launcher.MiniumAllocation')
         : `${t('resourcePreset.ResourcePreset')}: ${
             _.find(
-              resource_presets,
-              (preset) => preset?.id === allocationPreset,
+              resourcePresets,
+              (preset) => preset.presetId === allocationPreset,
             )?.name ?? allocationPreset
           }`;
   const { autoMountedFolders } = useSuspendedAutoMountedVFolders({

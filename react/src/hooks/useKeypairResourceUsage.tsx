@@ -4,7 +4,10 @@
  */
 import { convertToBinaryUnit } from '../helper';
 import { useResourceSlotsDetails } from './backendai';
-import { useCurrentProjectValue } from './useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useCurrentResourceGroupValue,
+} from './useCurrentProject';
 import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
 import { convertToNumber } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -29,26 +32,24 @@ const toDisplay = (key: string, raw: string | number | null | undefined) => {
 };
 
 /**
- * The user's keypair resource use against its policy limit, one row per
- * slot the current resource group offers. Suspends; reads the current
+ * The user's resource use against its policy limit in the current resource
+ * group, one row per slot the group offers. Suspends; reads the current
  * project, so keep it off project-agnostic pages.
  */
 export const useKeypairResourceUsage = (fetchKey: string) => {
   'use memo';
   const currentProject = useCurrentProjectValue();
+  const currentResourceGroup = useCurrentResourceGroupValue();
   const { resourceSlotsInRG } = useResourceSlotsDetails();
-  const [{ checkPresetInfo, resourceLimitsWithoutResourceGroup }] =
+  const [{ limitInfo, resourceLimitsWithoutResourceGroup }] =
     useResourceLimitAndRemaining({
-      currentProjectName: currentProject.name ?? '',
-      currentProjectId: currentProject.id,
+      currentProjectId: currentProject.id ?? '',
+      currentResourceGroup: currentResourceGroup ?? undefined,
       ignorePerContainerConfig: true,
       fetchKey,
     });
 
-  const using = (checkPresetInfo?.keypair_using ?? {}) as Record<
-    string,
-    string | undefined
-  >;
+  const using = limitInfo?.user.used ?? {};
   const rows: KeypairResourceUsageRow[] = _.map(
     resourceSlotsInRG ?? {},
     (slot, key) => {
