@@ -2,21 +2,72 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  useSessionResourcePresetsQuery,
-  useSessionResourcePresetsQuery$data,
-} from '../__generated__/useSessionResourcePresetsQuery.graphql';
+import type { useSessionResourcePresetsGroupQuery } from '../__generated__/useSessionResourcePresetsGroupQuery.graphql';
+import type { useSessionResourcePresetsQuery } from '../__generated__/useSessionResourcePresetsQuery.graphql';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { FetchPolicy } from 'relay-runtime';
 
-export type PresetAvailabilityV2 = NonNullable<
-  useSessionResourcePresetsQuery$data['checkPresetAvailabilityV2']
->['presets'][number];
+/** A preset of `resourcePresetAvailabilities`, the way the launcher's rules read it. */
+export type PresetAvailabilityV2 = {
+  presetId: string;
+  name: string;
+  resourceSlots: ReadonlyArray<{ resourceType: string; quantity: string }>;
+  /** Bytes. */
+  sharedMemory: { expr: string } | null;
+  /** `null` for a global preset. */
+  resourceGroupName: string | null;
+  available: boolean;
+};
 
 /**
- * The `checkPresetAvailabilityV2` presets a session can launch with in
- * `resourceGroupName` (global ones included), as the API returns them.
- * Pass `skip` while the resource group is not known yet; it returns `[]` then.
+ * The `entityId` of the resource group named `resourceGroupName` among the
+ * groups of the project. The form keeps the group by name, the v2 inputs take
+ * the UUID. `undefined` while no name is given or no group matches.
+ */
+export const useResourceGroupIdByName = ({
+  projectId,
+  resourceGroupName,
+  fetchPolicy = 'store-or-network',
+}: {
+  projectId: string;
+  resourceGroupName?: string | null;
+  fetchPolicy?: FetchPolicy;
+}): string | undefined => {
+  'use memo';
+  const { scopedResourceGroups } =
+    useLazyLoadQuery<useSessionResourcePresetsGroupQuery>(
+      graphql`
+        query useSessionResourcePresetsGroupQuery(
+          $projectIds: [UUID!]!
+          $name: String!
+          $skip: Boolean!
+        ) {
+          scopedResourceGroups(
+            scope: { projectIds: $projectIds }
+            filter: { name: { equals: $name } }
+            limit: 1
+          ) @skip(if: $skip) {
+            items {
+              entityId
+            }
+          }
+        }
+      `,
+      {
+        projectIds: [projectId],
+        name: resourceGroupName ?? '',
+        skip: !resourceGroupName || !projectId,
+      },
+      { fetchPolicy },
+    );
+  return scopedResourceGroups?.items[0]?.entityId;
+};
+
+/**
+ * The `resourcePresetAvailabilities` presets a session can launch with in
+ * `resourceGroupName` (global ones included). Pass `skip` while the resource
+ * group is not known yet; it returns `[]` then.
  */
 export const useSessionResourcePresets = ({
   projectId,
@@ -32,33 +83,32 @@ export const useSessionResourcePresets = ({
   fetchPolicy?: FetchPolicy;
 }): ReadonlyArray<PresetAvailabilityV2> => {
   'use memo';
-  const { checkPresetAvailabilityV2 } =
+  const resourceGroupId = useResourceGroupIdByName({
+    projectId,
+    resourceGroupName: skip ? undefined : resourceGroupName,
+  });
+  const { resourcePresetAvailabilities } =
     useLazyLoadQuery<useSessionResourcePresetsQuery>(
       graphql`
         query useSessionResourcePresetsQuery(
           $projectId: UUID!
-          $resourceGroupName: String!
+          $resourceGroupId: UUID!
           $skip: Boolean!
         ) {
-          checkPresetAvailabilityV2(
-            input: {
-              projectId: $projectId
-              resourceGroupName: $resourceGroupName
-            }
+          resourcePresetAvailabilities(
+            input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
           ) @skip(if: $skip) {
             presets {
-              # Aliased so Relay keys each row by its query path: id is the
-              # preset id, shared by every resource group's answer.
+              # Aliased so Relay keys each row by its query path (ADR 0055):
+              # the id is the preset's, shared by every resource group's answer.
               presetId: id
               name
               resourceSlots {
-                resourceType
+                slotName
                 quantity
               }
-              sharedMemory {
-                expr
-              }
-              resourceGroupName
+              sharedMemory
+              resourceGroupId
               available
             }
           }
@@ -66,11 +116,29 @@ export const useSessionResourcePresets = ({
       `,
       {
         projectId,
-        resourceGroupName: resourceGroupName ?? '',
-        skip,
+        resourceGroupId: resourceGroupId ?? '',
+        skip: skip || !resourceGroupId,
       },
       { fetchKey, fetchPolicy },
     );
 
-  return checkPresetAvailabilityV2?.presets ?? [];
+  return _.map(
+    resourcePresetAvailabilities?.presets ?? [],
+    (preset): PresetAvailabilityV2 => ({
+      presetId: preset.presetId,
+      name: preset.name,
+      resourceSlots: _.map(preset.resourceSlots, (slot) => ({
+        resourceType: slot.slotName,
+        quantity: slot.quantity,
+      })),
+      sharedMemory:
+        preset.sharedMemory === null || preset.sharedMemory === undefined
+          ? null
+          : { expr: String(preset.sharedMemory) },
+      resourceGroupName: preset.resourceGroupId
+        ? (resourceGroupName ?? null)
+        : null,
+      available: preset.available,
+    }),
+  );
 };

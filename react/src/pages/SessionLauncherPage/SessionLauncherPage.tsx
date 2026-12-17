@@ -1084,9 +1084,6 @@ const SessionLauncherPageContent: React.FC<{
                 >
                   <ResourceAllocationFormItems
                     project={currentProjectContext}
-                    // An SSH/SFTP system session runs in the SFTP resource
-                    // group the selector hides from every other session type.
-                    includeSFTPResourceGroups={sessionType === 'system'}
                     enableAgentSelect={!loginConfig.hideAgents}
                     enableResourcePresets
                     showRemainingWarning

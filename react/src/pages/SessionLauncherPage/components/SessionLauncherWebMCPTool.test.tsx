@@ -355,11 +355,9 @@ describe('SessionLauncherWebMCPTool', () => {
     name: string,
     mountPermission = 'READ_WRITE',
   ) => ({
-    node: {
-      entityId,
-      mountPermission,
-      metadata: { name },
-    },
+    entityId,
+    mountPermission,
+    name,
   });
 
   const renderTool = (openLauncher = vi.fn()) => {
@@ -392,8 +390,8 @@ describe('SessionLauncherWebMCPTool', () => {
       variables = operation.request.variables;
       return {
         data: {
-          scopedVFoldersV2: {
-            edges: [
+          scopedVFolders: {
+            items: [
               folderNode('uuid-data', 'data'),
               folderNode('uuid-local', '.local'),
               folderNode('uuid-none', 'no-mount', 'NONE'),
@@ -414,30 +412,32 @@ describe('SessionLauncherWebMCPTool', () => {
       ],
     });
     expect(variables.scope).toEqual({
-      user: [{ value: 'user-1' }],
-      project: [{ value: 'project-1' }],
+      userIds: ['user-1'],
+      projectIds: ['project-1'],
     });
     expect(JSON.stringify(variables.filter)).toContain(
-      '"host":{"in":["local:volume1"]}',
+      '"storageVolumeId":{"in":["local:volume1"]}',
     );
     expect(variables.filter).toMatchObject({
       AND: expect.arrayContaining([
+        { state: { equals: 'READY' }, storageVolumeId: expect.anything() },
         {
-          autoMounts: {
-            none: {
-              OR: [
-                {
-                  scopeType: { equals: 'PROJECT' },
-                  scopeId: { in: ['project-1'] },
-                },
-                { scopeType: { equals: 'USER' }, scopeId: { in: ['user-1'] } },
-              ],
-            },
-          },
+          AND: [
+            { autoMounts: { none: { projectId: { in: ['project-1'] } } } },
+            { autoMounts: { none: { userId: { in: ['user-1'] } } } },
+          ],
+        },
+        {
+          OR: [
+            { name: { equals: 'data' } },
+            { name: { equals: '.local' } },
+            { name: { equals: 'no-mount' } },
+            { name: { equals: 'elsewhere' } },
+          ],
         },
       ]),
     });
-    expect(variables.orderBy).toEqual([{ field: 'NAME', direction: 'ASC' }]);
+    expect(variables.orderBy).toEqual([{ name: 'ASC' }]);
     const formValues = JSON.parse(
       new URLSearchParams(openLauncher.mock.calls[0][0]).get('formValues')!,
     );
@@ -451,8 +451,8 @@ describe('SessionLauncherWebMCPTool', () => {
 
     environment.mock.queueOperationResolver(() => ({
       data: {
-        scopedVFoldersV2: {
-          edges: Array.from({ length: 100 }, (_, index) =>
+        scopedVFolders: {
+          items: Array.from({ length: 100 }, (_, index) =>
             folderNode(`uuid-${index}`, `folder-${index}`),
           ),
         },

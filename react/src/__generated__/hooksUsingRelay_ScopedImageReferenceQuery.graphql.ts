@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<148a191e795d4a0f5bc01dd565ef2e2e>>
+ * @generated SignedSource<<981403131c2cd170e6d48404d8a96c01>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,30 +9,14 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ImageSearchScope = {
-  containerRegistry?: ReadonlyArray<UUIDScope> | null | undefined;
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  public?: boolean;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
-};
 export type hooksUsingRelay_ScopedImageReferenceQuery$variables = {
   id: string;
-  scope: ImageSearchScope;
+  skip: boolean;
 };
 export type hooksUsingRelay_ScopedImageReferenceQuery$data = {
-  readonly scopedImagesV2: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly identity: {
-          readonly architecture: string;
-          readonly canonicalName: string;
-        };
-      };
-    }>;
+  readonly image?: {
+    readonly architecture: string;
+    readonly name: string;
   } | null | undefined;
 };
 export type hooksUsingRelay_ScopedImageReferenceQuery = {
@@ -50,61 +34,28 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "scope"
+    "name": "skip"
   }
 ],
 v1 = [
   {
-    "fields": [
-      {
-        "fields": [
-          {
-            "kind": "Variable",
-            "name": "equals",
-            "variableName": "id"
-          }
-        ],
-        "kind": "ObjectValue",
-        "name": "id"
-      }
-    ],
-    "kind": "ObjectValue",
-    "name": "filter"
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  },
-  {
     "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
+    "name": "id",
+    "variableName": "id"
   }
 ],
 v2 = {
   "alias": null,
   "args": null,
-  "concreteType": "ImageV2IdentityInfo",
-  "kind": "LinkedField",
-  "name": "identity",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "canonicalName",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "architecture",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "architecture",
   "storageKey": null
 };
 return {
@@ -115,38 +66,24 @@ return {
     "name": "hooksUsingRelay_ScopedImageReferenceQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ImageV2Connection",
-        "kind": "LinkedField",
-        "name": "scopedImagesV2",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ImageV2Edge",
+            "args": (v1/*: any*/),
+            "concreteType": "Image",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "image",
+            "plural": false,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ImageV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v2/*: any*/),
+              (v3/*: any*/)
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ],
     "type": "Query",
@@ -159,59 +96,45 @@ return {
     "name": "hooksUsingRelay_ScopedImageReferenceQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ImageV2Connection",
-        "kind": "LinkedField",
-        "name": "scopedImagesV2",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ImageV2Edge",
+            "args": (v1/*: any*/),
+            "concreteType": "Image",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "image",
+            "plural": false,
             "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ImageV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "fab5172f99ca7cbdd0a8ce894b1dff41",
+    "cacheID": "5fda0e7cc19f43a4ed481f0015a1962d",
     "id": null,
     "metadata": {},
     "name": "hooksUsingRelay_ScopedImageReferenceQuery",
     "operationKind": "query",
-    "text": "query hooksUsingRelay_ScopedImageReferenceQuery(\n  $id: UUID!\n  $scope: ImageSearchScope!\n) {\n  scopedImagesV2(scope: $scope, filter: {id: {equals: $id}}, limit: 1) {\n    edges {\n      node {\n        identity {\n          canonicalName\n          architecture\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query hooksUsingRelay_ScopedImageReferenceQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  image(id: $id) @skip(if: $skip) {\n    name\n    architecture\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "64331ab01b07af6759f80b8c8fd0f0a4";
+(node as any).hash = "e49e031b1e780563eec253ec458f8cbb";
 
 export default node;

@@ -51,7 +51,6 @@ vi.mock('../../hooks', async (importOriginal) => {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       _config: {},
-      resourcePreset: { check: vi.fn().mockResolvedValue(null) },
     }),
   };
 });
@@ -70,6 +69,7 @@ vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => {
 
 vi.mock('../../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: () => ({ id: 'project-id', name: 'project-name' }),
+  useCurrentResourceGroup: () => ({ id: 'mock-rg-id', name: 'mock-rg' }),
   useResourceGroupsForCurrentProject: () => ({ nonSftpResourceGroups: [] }),
 }));
 
@@ -134,28 +134,13 @@ vi.mock('../ResourcePresetSelect', async (importOriginal) => {
   };
 });
 
-vi.mock('backend.ai-ui', async (importOriginal) => {
-  const React = await import('react');
-  const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
-  return {
-    ...originalModule,
-    BAIProjectResourceGroupSelect: () =>
-      React.createElement('div', {
-        'data-testid': 'mock-resource-group-select',
-      }),
-    useProjectResourceGroups: () => ({ resourceGroups: [{ name: 'mock-rg' }] }),
-  };
-});
-
 type FormInstance = ReturnType<typeof Form.useForm>[0];
 
 const makeImage = (supported_accelerators: string[]): Image => ({
   id: 'image-1',
   namespace: 'image',
-  digest: 'digest',
   architecture: 'x86_64',
-  humanized_name: 'Image',
-  installed: true,
+  name: 'registry/image:tag',
   labels: [],
   registry: 'registry',
   tag: 'tag',
@@ -163,9 +148,9 @@ const makeImage = (supported_accelerators: string[]): Image => ({
     { key: 'cpu', min: '1', max: null },
     { key: 'mem', min: '1g', max: null },
   ],
-  base_image_name: undefined,
-  tags: undefined,
-  version: undefined,
+  base_image_name: 'image',
+  tags: [],
+  version: 'tag',
   supported_accelerators,
 });
 // Runs on ROCm or TPU, never on CUDA: two supported types, so no auto switch.
@@ -174,6 +159,13 @@ const rocmOrTpuImage = makeImage(['rocm', 'tpu']);
 const cpuOnlyImage = makeImage([]);
 
 const PRESET_ID = 'preset-cuda';
+const UNLIMITED_ASSIGNABLE = [
+  { slotName: 'cpu', quantity: '64' },
+  { slotName: 'mem', quantity: '137438953472' },
+  { slotName: 'cuda.device', quantity: '8' },
+  { slotName: 'rocm.device', quantity: '8' },
+  { slotName: 'tpu.device', quantity: '8' },
+];
 
 type ExtraAcceleratorRules = React.ComponentProps<
   typeof ResourceAllocationFormItems
@@ -195,33 +187,39 @@ const renderRestored = ({
   initialTp?: string;
 }) => {
   const environment = createMockEnvironment();
-  // One resolver per query: the resource group, then the preset availability.
-  _.times(2, () =>
+  // One resolver per query: the group list, the group id, the presets and the limits.
+  _.times(8, () =>
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
-        ScalingGroup: () => ({
-          name: 'mock-rg',
-          is_active: true,
-          accelerator_quantum_size: null,
-          resource_allocation_limit_for_sessions: null,
-        }),
-        ResourcePreset: () => ({
-          id: PRESET_ID,
-          name: 'cuda-preset',
-          scaling_group_name: null,
-          resource_slots: '{"cpu":"1","mem":"1g","cuda.device":"1"}',
-        }),
-        PresetAvailabilityV2: () => ({
-          id: PRESET_ID,
-          name: 'cuda-preset',
-          resourceGroupName: null,
-          available: true,
-          sharedMemory: null,
-          resourceSlots: [
-            { resourceType: 'cpu', quantity: '1' },
-            { resourceType: 'mem', quantity: '1073741824' },
-            { resourceType: 'cuda.device', quantity: '1' },
+        ResourceGroupPage: () => ({
+          items: [
+            { id: 'node-mock-rg', entityId: 'mock-rg-id', name: 'mock-rg' },
           ],
+        }),
+        ResourcePresetAvailabilitiesPayload: () => ({
+          presets: [
+            {
+              presetId: PRESET_ID,
+              name: 'cuda-preset',
+              resourceGroupId: null,
+              available: true,
+              sharedMemory: null,
+              resourceSlots: [
+                { slotName: 'cpu', quantity: '1' },
+                { slotName: 'mem', quantity: '1073741824' },
+                { slotName: 'cuda.device', quantity: '1' },
+              ],
+            },
+          ],
+        }),
+        EffectiveResourceLimits: () => ({
+          assignable: UNLIMITED_ASSIGNABLE,
+          breakdown: {
+            user: { limits: [], used: [], assignable: UNLIMITED_ASSIGNABLE },
+            project: null,
+            domain: { limits: [], used: [], assignable: UNLIMITED_ASSIGNABLE },
+            resourceGroup: null,
+          },
         }),
       }),
     ),
@@ -285,7 +283,11 @@ const itemOf = (element: HTMLElement) =>
 // Wait for the data to land, then validate both items explicitly so the
 // assertions follow a completed validation, not a timer.
 const validate = async (form: FormInstance) => {
-  await screen.findByTestId('mock-resource-group-select');
+  await waitFor(() =>
+    expect(
+      document.querySelector('[data-uic-field-item="resourceGroup"]'),
+    ).not.toBeNull(),
+  );
   await waitFor(() => expect(form.getFieldValue('resourceGroup')).toBeTruthy());
   await act(async () => {
     await form.validateFields(ITEMS).catch(() => {});
@@ -372,7 +374,11 @@ describe('caller accelerator rules (extraAcceleratorRules)', () => {
       withTpField: true,
     });
     formRef = form;
-    await screen.findByTestId('mock-resource-group-select');
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-uic-field-item="resourceGroup"]'),
+      ).not.toBeNull(),
+    );
     await act(async () => {
       await form
         .validateFields([['resource', 'accelerator'], 'allocationPreset'])

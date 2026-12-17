@@ -101,13 +101,10 @@ describe('useBackendAIImageMetaData', () => {
     const { key, tags } = getImageMeta(
       getImageFullName({
         namespace: 'abc/def/training',
-        humanized_name: 'abc/def/training',
         tag: '01-py3-abc-v1',
         registry: '192.168.0.1:7080',
         architecture: 'x86_64',
-        digest: 'sha256:123456',
         id: 'sample id',
-        installed: true,
         resource_limits: [
           {
             key: 'cpu',

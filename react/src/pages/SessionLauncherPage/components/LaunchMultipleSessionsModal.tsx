@@ -19,7 +19,6 @@ import {
   convertToBinaryUnit,
   BAINumberInput,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -91,13 +90,11 @@ const LaunchMultipleSessionsModal: React.FC<
   const remainingSessionQuota = sessionLimitAndRemaining.remaining;
 
   const currentProject = useCurrentProjectValue();
-  const [{ checkPresetInfo }] = useResourceLimitAndRemaining({
-    currentProjectName: currentProject.name ?? '',
-    currentProjectId: currentProject.id,
+  // What the user, the project, the domain and the resource group still have to give.
+  const [{ remaining: remainingResources }] = useResourceLimitAndRemaining({
+    currentProjectId: currentProject.id ?? '',
     currentResourceGroup: resourceGroup,
   });
-  const remainingResources =
-    checkPresetInfo?.scaling_groups?.[resourceGroup ?? '']?.remaining;
 
   return (
     <BAIModal
@@ -176,7 +173,6 @@ const LaunchMultipleSessionsModal: React.FC<
                 warningOnly: true,
                 validator: async (_rule, value: number) => {
                   if (typeof value !== 'number') return Promise.resolve();
-                  if (!remainingResources) return Promise.resolve();
                   const totalContainers = value * safeClusterSize;
                   const requestedCpu =
                     Number(resource.cpu) * totalContainers || 0;
@@ -185,11 +181,11 @@ const LaunchMultipleSessionsModal: React.FC<
                     totalContainers;
                   const requestedAccelerator =
                     Number(resource.accelerator) * totalContainers || 0;
-                  const remainingCpu = Number(remainingResources.cpu);
-                  const remainingMem = Number(remainingResources.mem);
+                  const remainingCpu = remainingResources.cpu ?? NaN;
+                  const remainingMem = remainingResources.mem ?? NaN;
                   const acceleratorType = resource.acceleratorType;
                   const remainingAccelerator = acceleratorType
-                    ? Number(_.get(remainingResources, acceleratorType))
+                    ? (remainingResources.accelerators[acceleratorType] ?? NaN)
                     : NaN;
 
                   const cpuExceeds =

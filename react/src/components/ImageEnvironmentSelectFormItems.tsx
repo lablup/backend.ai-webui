@@ -2,10 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  ImageEnvironmentSelectFormItemsQuery,
-  ImageEnvironmentSelectFormItemsQuery$data,
-} from '../__generated__/ImageEnvironmentSelectFormItemsQuery.graphql';
+import type { ImageEnvironmentSelectFormItemsImageFragment$key } from '../__generated__/ImageEnvironmentSelectFormItemsImageFragment.graphql';
+import type { ImageEnvironmentSelectFormItemsNamespacesQuery } from '../__generated__/ImageEnvironmentSelectFormItemsNamespacesQuery.graphql';
+import type { ImageEnvironmentSelectFormItemsPublicQuery } from '../__generated__/ImageEnvironmentSelectFormItemsPublicQuery.graphql';
+import type { ImageEnvironmentSelectFormItemsScopedQuery } from '../__generated__/ImageEnvironmentSelectFormItemsScopedQuery.graphql';
 import { Form } from '../form-engine';
 import {
   compareImageVersions,
@@ -15,8 +15,10 @@ import {
   parseImageString,
   removeArchitectureFromImageFullName,
 } from '../helper';
-import { useBackendAIImageMetaData } from '../hooks';
+import { useBackendAIImageMetaData, useCurrentDomain } from '../hooks';
+import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { ImageMetaDivider, ImageTagTokens } from './ImageTags';
@@ -40,16 +42,203 @@ import {
   BAISelectOptionGroup as SelectOptGroup,
   BAIText,
   BAITextInput,
+  parseImageTag,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  readInlineData,
+  useRelayEnvironment,
+} from 'react-relay';
+import type { Environment } from 'relay-runtime';
 
-export type Image = NonNullable<
-  NonNullable<ImageEnvironmentSelectFormItemsQuery$data>['images']
->[0];
+/** An image of the launcher's environment select, in the shape the launcher's rules read. */
+export type Image = {
+  /** The image `entityId`. */
+  id: string;
+  /** The canonical name, `registry/namespace:tag`. */
+  name: string;
+  registry: string;
+  namespace: string;
+  tag: string;
+  architecture: string;
+  /** The image name without its registry and project, `python` of `cr.backend.ai/stable/python`. */
+  base_image_name: string;
+  /** The part of the tag before the first `-`. */
+  version: string;
+  /** The tokens after the version of the tag. */
+  tags: Array<{ key: string; value: string | null }>;
+  labels: Array<{ key: string; value: string }>;
+  resource_limits: Array<{
+    key: string;
+    min?: string | null;
+    max?: string | null;
+  }>;
+  supported_accelerators: Array<string>;
+};
+
+const IMAGE_PAGE_LIMIT = 100;
+const NAMESPACE_LIMIT = 100;
+
+const toLauncherImage = (
+  imageFrgmt: ImageEnvironmentSelectFormItemsImageFragment$key,
+): Image => {
+  const image = readInlineData(
+    graphql`
+      fragment ImageEnvironmentSelectFormItemsImageFragment on Image @inline {
+        entityId
+        name
+        registryHost
+        image
+        tag
+        architecture
+        accelerators
+        labels {
+          key
+          value
+        }
+        resourceLimits {
+          slotName
+          min
+          max
+        }
+      }
+    `,
+    imageFrgmt,
+  );
+  const { version, tags } = parseImageTag(image.tag);
+  return {
+    id: image.entityId,
+    name: image.name,
+    registry: image.registryHost,
+    namespace: image.image,
+    tag: image.tag ?? '',
+    architecture: image.architecture,
+    base_image_name: _.last(image.image.split('/')) ?? image.image,
+    version,
+    tags,
+    labels: _.map(image.labels, ({ key, value }) => ({ key, value })),
+    resource_limits: _.map(image.resourceLimits, (limit) => ({
+      key: limit.slotName,
+      min: limit.min,
+      max: limit.max,
+    })),
+    supported_accelerators: [...image.accelerators],
+  };
+};
+
+/**
+ * The images the user can pick for a session: the public ones and those of the
+ * registry namespaces of the domain and the project, every page.
+ */
+// TODO(needs-backend): the image filters have no "installed on an agent" condition, so
+// `showNonInstalledImages` has no effect and every image is listed.
+const fetchLauncherImages = async (
+  env: Environment,
+  domainId: string,
+  projectId: string | undefined,
+): Promise<Image[]> => {
+  const images: Image[] = [];
+  for (let offset = 0; ; offset += IMAGE_PAGE_LIMIT) {
+    const page = await fetchQuery<ImageEnvironmentSelectFormItemsPublicQuery>(
+      env,
+      graphql`
+        query ImageEnvironmentSelectFormItemsPublicQuery(
+          $offset: Int!
+          $limit: Int!
+        ) {
+          publicImages(
+            orderBy: [{ name: ASC }]
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              ...ImageEnvironmentSelectFormItemsImageFragment
+            }
+          }
+        }
+      `,
+      { offset, limit: IMAGE_PAGE_LIMIT },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    images.push(
+      ..._.map(page?.publicImages.items, (item) => toLauncherImage(item)),
+    );
+    if (offset + IMAGE_PAGE_LIMIT >= (page?.publicImages.totalCount ?? 0)) {
+      break;
+    }
+  }
+
+  const namespaces =
+    await fetchQuery<ImageEnvironmentSelectFormItemsNamespacesQuery>(
+      env,
+      graphql`
+        query ImageEnvironmentSelectFormItemsNamespacesQuery(
+          $domainIds: [UUID!]
+          $projectIds: [UUID!]
+          $limit: Int!
+        ) {
+          scopedContainerRegistryNamespaces(
+            scope: { domainIds: $domainIds, projectIds: $projectIds }
+            filter: { isGlobal: false }
+            limit: $limit
+          ) {
+            items {
+              entityId
+            }
+          }
+        }
+      `,
+      {
+        domainIds: [domainId],
+        projectIds: projectId ? [projectId] : null,
+        limit: NAMESPACE_LIMIT,
+      },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+  const namespaceIds = _.map(
+    namespaces?.scopedContainerRegistryNamespaces.items,
+    'entityId',
+  );
+  for (let offset = 0; !_.isEmpty(namespaceIds); offset += IMAGE_PAGE_LIMIT) {
+    const page = await fetchQuery<ImageEnvironmentSelectFormItemsScopedQuery>(
+      env,
+      graphql`
+        query ImageEnvironmentSelectFormItemsScopedQuery(
+          $namespaceIds: [UUID!]!
+          $offset: Int!
+          $limit: Int!
+        ) {
+          scopedImages(
+            scope: { containerRegistryNamespaceIds: $namespaceIds }
+            orderBy: [{ name: ASC }]
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              ...ImageEnvironmentSelectFormItemsImageFragment
+            }
+          }
+        }
+      `,
+      { namespaceIds, offset, limit: IMAGE_PAGE_LIMIT },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    images.push(
+      ..._.map(page?.scopedImages.items, (item) => toLauncherImage(item)),
+    );
+    if (offset + IMAGE_PAGE_LIMIT >= (page?.scopedImages.totalCount ?? 0)) {
+      break;
+    }
+  }
+  return _.uniqBy(images, 'id');
+};
 
 type ImageGroup = {
   groupName: string;
@@ -111,46 +300,15 @@ const ImageEnvironmentSelectFormItems: React.FC<
   // On until the user explicitly turns it off.
   const showDedicatedFirst = showDedicatedFirstSetting ?? true;
 
-  const imageEnvironmentSelectFormItemsVariables =
-    loginConfig.showNonInstalledImages ? {} : { installed: true };
-  // TODO(needs-backend): #10300 `ImageV2Filter` has no installed-on-an-agent filter and ImageV2 has
-  // no registry, tag, version or installed field, so the launcher stays on `images`.
-  const { images } = useLazyLoadQuery<ImageEnvironmentSelectFormItemsQuery>(
-    graphql`
-      query ImageEnvironmentSelectFormItemsQuery($installed: Boolean) {
-        images(is_installed: $installed) {
-          id
-          humanized_name
-          tag
-          registry
-          architecture
-          digest
-          installed
-          resource_limits {
-            key
-            min
-            max
-          }
-          labels {
-            key
-            value
-          }
-          namespace
-          base_image_name
-          tags {
-            key
-            value
-          }
-          version
-          supported_accelerators
-        }
-      }
-    `,
-    imageEnvironmentSelectFormItemsVariables,
-    {
-      fetchPolicy: 'store-and-network',
-    },
-  );
+  const relayEnv = useRelayEnvironment();
+  const { id: domainId } = useCurrentDomain();
+  const currentProject = useCurrentProjectValue();
+  const { data: images } = useSuspenseTanQuery({
+    queryKey: ['launcherImages', domainId, currentProject.id],
+    queryFn: () =>
+      fetchLauncherImages(relayEnv, domainId, currentProject.id ?? undefined),
+    staleTime: 0,
+  });
 
   const imageGroups: ImageGroup[] = _.sortBy(
     _.map(

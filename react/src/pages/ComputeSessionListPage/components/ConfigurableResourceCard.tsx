@@ -2,15 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ConfigurableResourceCardQuery } from '../../../__generated__/ConfigurableResourceCardQuery.graphql';
 import MyResource from '../../../components/MyResource';
 import MyResourceWithinResourceGroup from '../../../components/MyResourceWithinResourceGroup';
 import TotalResourceWithinResourceGroup, {
   useIsAvailableTotalResourceWithinResourceGroup,
 } from '../../../components/TotalResourceWithinResourceGroup';
-import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { useCurrentResourceGroupValue } from '../../../hooks/useCurrentProject';
 import './ConfigurableResourceCard.css';
 import {
   DropdownMenu,
@@ -27,7 +24,6 @@ import * as _ from 'lodash-es';
 import { Check, Settings } from 'lucide-react';
 import React, { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type ResourcePanelType =
   | 'MyResource'
@@ -47,41 +43,10 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
   const [selectedPanelType, setSelectedPanelType] = useBAISettingUserState(
     'resource_panel_type',
   );
-  const userRole = useCurrentUserRole();
 
   const isAvailableTotalResourcePanel =
     useIsAvailableTotalResourceWithinResourceGroup();
-  const currentResourceGroup = useCurrentResourceGroupValue();
   const currentPanelType: ResourcePanelType = selectedPanelType ?? 'MyResource';
-
-  const queryRefForTotalResource =
-    useLazyLoadQuery<ConfigurableResourceCardQuery>(
-      graphql`
-        query ConfigurableResourceCardQuery(
-          $resourceGroup: String
-          $isSuperAdmin: Boolean!
-        ) {
-          ...TotalResourceWithinResourceGroupFragment
-            @arguments(
-              resourceGroup: $resourceGroup
-              isSuperAdmin: $isSuperAdmin
-            )
-        }
-      `,
-      {
-        resourceGroup: currentResourceGroup || 'default',
-        isSuperAdmin: _.isEqual(userRole, 'superadmin'),
-      },
-      {
-        // The agent scan runs only while the total panel is the one shown.
-        fetchPolicy:
-          isAvailableTotalResourcePanel &&
-          currentPanelType === 'TotalResourceWithinResourceGroup'
-            ? 'network-only'
-            : 'store-only',
-        fetchKey: fetchKey,
-      },
-    );
 
   const panelOptions = filterOutEmpty([
     {
@@ -154,10 +119,7 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
       case 'TotalResourceWithinResourceGroup':
         return (
           isAvailableTotalResourcePanel && (
-            <TotalResourceWithinResourceGroup
-              {...commonProps}
-              queryRef={queryRefForTotalResource}
-            />
+            <TotalResourceWithinResourceGroup {...commonProps} />
           )
         );
       case 'MyResourceWithinResourceGroup':

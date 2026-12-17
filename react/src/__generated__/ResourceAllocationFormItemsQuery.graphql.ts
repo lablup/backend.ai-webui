@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d51b288a546556df57b14492ac734499>>
+ * @generated SignedSource<<01c8f0d3c1a8736f8000be3024b8f0d8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,16 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs } from "relay-runtime";
 export type ResourceAllocationFormItemsQuery$variables = {
-  projectID: string;
+  projectId: string;
 };
 export type ResourceAllocationFormItemsQuery$data = {
-  readonly accessible_scaling_groups: ReadonlyArray<{
-    readonly accelerator_quantum_size: number | null | undefined;
-    readonly is_active: boolean | null | undefined;
-    readonly name: string | null | undefined;
-    readonly " $fragmentSpreads": FragmentRefs<"useResourceLimitAndRemainingFragment">;
-  } | null | undefined> | null | undefined;
-  readonly resource_presets: ReadonlyArray<{
-    readonly id: string | null | undefined;
-    readonly name: string | null | undefined;
-    readonly scaling_group_name: string | null | undefined;
-  } | null | undefined> | null | undefined;
+  readonly scopedResourceGroups: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type ResourceAllocationFormItemsQuery = {
   response: ResourceAllocationFormItemsQuery$data;
@@ -36,21 +30,54 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "projectID"
+    "name": "projectId"
   }
 ],
 v1 = [
   {
-    "kind": "Variable",
-    "name": "project_id",
-    "variableName": "projectID"
+    "kind": "Literal",
+    "name": "filter",
+    "value": {
+      "isActive": true
+    }
+  },
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 100
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "name": "ASC"
+      }
+    ]
+  },
+  {
+    "fields": [
+      {
+        "items": [
+          {
+            "kind": "Variable",
+            "name": "projectIds.0",
+            "variableName": "projectId"
+          }
+        ],
+        "kind": "ListValue",
+        "name": "projectIds"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "scope"
   }
 ],
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "accelerator_quantum_size",
+  "name": "entityId",
   "storageKey": null
 },
 v3 = {
@@ -58,39 +85,6 @@ v3 = {
   "args": null,
   "kind": "ScalarField",
   "name": "name",
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "is_active",
-  "storageKey": null
-},
-v5 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ResourcePreset",
-  "kind": "LinkedField",
-  "name": "resource_presets",
-  "plural": true,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
-    (v3/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "scaling_group_name",
-      "storageKey": null
-    }
-  ],
   "storageKey": null
 };
 return {
@@ -103,23 +97,27 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ScalingGroup",
+        "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
-        "name": "accessible_scaling_groups",
-        "plural": true,
+        "name": "scopedResourceGroups",
+        "plural": false,
         "selections": [
-          (v2/*: any*/),
-          (v3/*: any*/),
-          (v4/*: any*/),
           {
+            "alias": null,
             "args": null,
-            "kind": "FragmentSpread",
-            "name": "useResourceLimitAndRemainingFragment"
+            "concreteType": "ResourceGroup",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/)
+            ],
+            "storageKey": null
           }
         ],
         "storageKey": null
-      },
-      (v5/*: any*/)
+      }
     ],
     "type": "Query",
     "abstractKey": null
@@ -133,38 +131,47 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ScalingGroup",
+        "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
-        "name": "accessible_scaling_groups",
-        "plural": true,
+        "name": "scopedResourceGroups",
+        "plural": false,
         "selections": [
-          (v2/*: any*/),
-          (v3/*: any*/),
-          (v4/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "resource_allocation_limit_for_sessions",
+            "concreteType": "ResourceGroup",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
         ],
         "storageKey": null
-      },
-      (v5/*: any*/)
+      }
     ]
   },
   "params": {
-    "cacheID": "3d9e15dc3855f4e31863da38f800decf",
+    "cacheID": "6fb88fd2240722ce49c5d91c3b9e2308",
     "id": null,
     "metadata": {},
     "name": "ResourceAllocationFormItemsQuery",
     "operationKind": "query",
-    "text": "query ResourceAllocationFormItemsQuery(\n  $projectID: UUID!\n) {\n  accessible_scaling_groups(project_id: $projectID) {\n    accelerator_quantum_size\n    name\n    is_active\n    ...useResourceLimitAndRemainingFragment\n  }\n  resource_presets {\n    id\n    name\n    scaling_group_name\n  }\n}\n\nfragment useResourceLimitAndRemainingFragment on ScalingGroup {\n  name\n  resource_allocation_limit_for_sessions\n}\n"
+    "text": "query ResourceAllocationFormItemsQuery(\n  $projectId: UUID!\n) {\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, orderBy: [{name: ASC}], limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d8461d367b6a656ca490e54cc5223c32";
+(node as any).hash = "dcc8bf839d0dc254ad3f125002cb85d6";
 
 export default node;

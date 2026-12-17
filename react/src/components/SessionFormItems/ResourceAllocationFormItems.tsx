@@ -60,7 +60,6 @@ import {
   BAIDynamicUnitInputNumberWithSlider,
   BAIFlex,
   BAIQuestionIconWithTooltip,
-  BAIProjectResourceGroupSelect,
   BAISegmentedControlItem,
   BAISelect,
   useUpdatableState,
@@ -73,6 +72,7 @@ import React, {
   useDeferredValue,
   useEffect,
   useEffectEvent,
+  useState,
   useTransition,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -115,7 +115,7 @@ export type MergedResourceAllocationFormValue = ResourceAllocationFormValue &
 interface ResourceAllocationFormItemsProps {
   /**
    * The project that scopes every project-dependent piece of this form
-   * fragment: the `accessible_scaling_groups(project_id:)` query, the
+   * fragment: the resource groups of the project, the
    * resource-group select, and the resource limit / remaining / preset
    * lookups. Required and non-null per ADR-0001 (form-fragment tier,
    * FR-3411): this fragment never reads the ambient current project and
@@ -130,7 +130,7 @@ interface ResourceAllocationFormItemsProps {
   /**
    * Opt-in: when the form field has no value, auto-select the project's
    * "default" resource group (or the first available one). Forwarded to
-   * `BAIProjectResourceGroupSelect`'s `autoSelectDefault` prop. Off by
+   * `ResourceGroupNameSelect`'s `autoSelectDefault` prop. Off by
    * default to preserve existing behavior for shared callers like
    * `SessionLauncherPage` / `ServiceLauncherPageContent` that pre-fill
    * the form themselves.
@@ -138,18 +138,12 @@ interface ResourceAllocationFormItemsProps {
   autoSelectFirstResourceGroup?: boolean;
   /**
    * Hide the resource group selector while still mounting the underlying
-   * `BAIProjectResourceGroupSelect` (so `autoSelectFirstResourceGroup` and
+   * `ResourceGroupNameSelect` (so `autoSelectFirstResourceGroup` and
    * any external `form.setFieldValue('resourceGroup', ...)` still flow
    * through). Used by the deployment-revision flow where the resource
    * group is sourced from the parent deployment rather than chosen here.
    */
   hideResourceGroupFormItem?: boolean;
-  /**
-   * List the SFTP-designated resource groups in the selector. They are
-   * reserved for SSH/SFTP system sessions, so only the launcher sets this,
-   * for `sessionType === 'system'` (FR-3996).
-   */
-  includeSFTPResourceGroups?: boolean;
   /**
    * Caller rules on the accelerator quantity. In preset-only mode the
    * accelerator item is hidden, so they report on the Resource Presets item
@@ -224,6 +218,67 @@ const ClusterModeSegmented: React.FC<{
   );
 };
 
+/**
+ * The resource group picker. The form keeps the group by name; the options are
+ * the names of the project's groups.
+ */
+const ResourceGroupNameSelect: React.FC<{
+  resourceGroupNames: string[];
+  autoSelectDefault: boolean;
+  /** Injected by `Form.Item`. */
+  value?: string;
+  /** Injected by `Form.Item`. */
+  onChange?: (value: string | undefined) => void;
+}> = ({ resourceGroupNames, autoSelectDefault, value, onChange }) => {
+  'use memo';
+  const [isPending, startTransition] = useTransition();
+  const [optimisticValue, setOptimisticValue] = useState(value);
+  const commit = (next: string | undefined) => {
+    startTransition(() => {
+      onChange?.(next);
+    });
+  };
+  const changeInTransition = (next: string | undefined) => {
+    setOptimisticValue(next);
+    commit(next);
+  };
+
+  // A name the project's groups lack is cleared. An empty list means the
+  // groups are not known yet, so a pre-filled value stays.
+  const invalidValue =
+    !!value &&
+    resourceGroupNames.length > 0 &&
+    !_.includes(resourceGroupNames, value);
+  const defaultName = _.includes(resourceGroupNames, 'default')
+    ? 'default'
+    : resourceGroupNames[0];
+
+  const syncValue = useEffectEvent(() => {
+    if (invalidValue) {
+      commit(undefined);
+    } else if (autoSelectDefault && !value && defaultName) {
+      commit(defaultName);
+    }
+  });
+  useEffect(() => {
+    syncValue();
+  }, [invalidValue, autoSelectDefault, defaultName, value]);
+
+  return (
+    <BAISelect
+      showSearch
+      loading={isPending}
+      disabled={isPending}
+      options={_.map(resourceGroupNames, (name) => ({
+        value: name,
+        label: name,
+      }))}
+      value={isPending ? optimisticValue : value}
+      onChange={changeInTransition}
+    />
+  );
+};
+
 const ResourceAllocationFormItems: React.FC<
   ResourceAllocationFormItemsProps
 > = ({
@@ -234,7 +289,6 @@ const ResourceAllocationFormItems: React.FC<
   hideClusterFormItems = false,
   autoSelectFirstResourceGroup = false,
   hideResourceGroupFormItem = false,
-  includeSFTPResourceGroups = false,
   extraAcceleratorRules,
   extraAcceleratorDependencies,
   keepRestoredAllocation = false,
@@ -256,42 +310,32 @@ const ResourceAllocationFormItems: React.FC<
       preserve: true,
     }) || form.getFieldValue('resourceGroup');
 
-  const { accessible_scaling_groups, resource_presets } =
+  const { scopedResourceGroups } =
     useLazyLoadQuery<ResourceAllocationFormItemsQuery>(
       graphql`
-        query ResourceAllocationFormItemsQuery($projectID: UUID!) {
-          accessible_scaling_groups(project_id: $projectID) {
-            accelerator_quantum_size
-            name
-            is_active
-            ...useResourceLimitAndRemainingFragment
-          }
-          resource_presets {
-            id
-            name
-            scaling_group_name
+        query ResourceAllocationFormItemsQuery($projectId: UUID!) {
+          scopedResourceGroups(
+            scope: { projectIds: [$projectId] }
+            filter: { isActive: true }
+            orderBy: [{ name: ASC }]
+            limit: 100
+          ) {
+            items {
+              entityId
+              name
+            }
           }
         }
       `,
       {
-        projectID: project.id,
+        projectId: project.id,
       },
       {
         fetchPolicy: 'store-and-network',
       },
     );
+  const resourceGroupNames = _.map(scopedResourceGroups.items, 'name');
 
-  const currentResourceGroupInfo = _.find(
-    accessible_scaling_groups,
-    (group) => group?.name === currentResourceGroupInForm,
-  );
-  // Names of the resource groups accessible to the PASSED project. Handed to
-  // `useResourceLimitAndRemaining` so its "is this resource group valid?"
-  // guard is keyed off the `project` prop instead of the ambient current
-  // project's derived resource-group atom (ADR-0001).
-  const accessibleResourceGroupNames = _.compact(
-    _.map(accessible_scaling_groups, (group) => group?.name),
-  );
   const currentImage = Form.useWatch(['environments', 'image'], {
     form,
     preserve: true,
@@ -310,12 +354,9 @@ const ResourceAllocationFormItems: React.FC<
   const deferredResourceGroup = useDeferredValue(currentResourceGroupInForm);
   const [{ currentImageMinM, remaining, resourceLimits }] =
     useResourceLimitAndRemaining({
-      currentProjectName: project.name,
       currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
-      currentResourceGroupFrgmtForLimit: currentResourceGroupInfo,
       currentImage: currentImage,
-      accessibleResourceGroupNames,
     });
   // Shares its request with `ResourcePresetSelect`, which reads the same query.
   const sessionPresets = useSessionResourcePresets({
@@ -456,12 +497,9 @@ const ResourceAllocationFormItems: React.FC<
           },
         ]}
       >
-        <BAIProjectResourceGroupSelect
-          projectName={project.name}
-          projectId={project.id}
+        <ResourceGroupNameSelect
+          resourceGroupNames={resourceGroupNames}
           autoSelectDefault={autoSelectFirstResourceGroup}
-          includeSFTPResourceGroups={includeSFTPResourceGroups}
-          showSearch
         />
       </Form.Item>
 
@@ -484,7 +522,7 @@ const ResourceAllocationFormItems: React.FC<
               // it no longer fits, never re-picks (#10628); the data effect re-runs this.
               validator: async (_rule, value: string) => {
                 const preset = _.find(
-                  resource_presets,
+                  sessionPresets,
                   (preset) => preset?.id === value,
                 );
                 if (!preset) {
@@ -511,12 +549,13 @@ const ResourceAllocationFormItems: React.FC<
                 }
                 // An id the deferred group's preset availability lacks
                 // gets only the scope check, not `not-allocatable`.
-                const checked = _.find(
-                  sessionPresets,
-                  (checked) => checked.id === value,
-                );
+                const checked = preset;
                 const reason = getPresetUnavailableReason(
-                  { ...preset, resource_slots: checked?.resource_slots },
+                  {
+                    ...preset,
+                    scaling_group_name: preset.resource_group_name,
+                    resource_slots: checked?.resource_slots,
+                  },
                   {
                     resourceGroup: getFieldValue('resourceGroup'),
                     slotsInRG: checked ? slotNamesInRG : undefined,
@@ -909,20 +948,11 @@ const ResourceAllocationFormItems: React.FC<
 
                     const isSingleCluster =
                       form.getFieldValue('cluster_size') < 2;
-                    const hasQuantumSize = _.isNumber(
-                      currentResourceGroupInfo?.accelerator_quantum_size,
-                    );
-
+                    // The resource group has no accelerator quantum size in v2.
                     let currentAcceleratorStep;
                     if (isSharesType && isSingleCluster) {
-                      // For single cluster with shares type, use quantum size if available
-                      // otherwise, use default step of 0.1
-                      if (hasQuantumSize) {
-                        currentAcceleratorStep =
-                          currentResourceGroupInfo.accelerator_quantum_size;
-                      } else {
-                        currentAcceleratorStep = 0.1;
-                      }
+                      // For single cluster with shares type, use a step of 0.1
+                      currentAcceleratorStep = 0.1;
                     } else {
                       // For non-shares accelerators, always use step of 1
                       currentAcceleratorStep = 1;
