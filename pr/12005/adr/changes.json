@@ -1,0 +1,87 @@
+{
+  "base": "v2",
+  "head": "v2-go-api",
+  "baseSha": "fd1f004a96ad333c84c5e509f50a7cf0a66e0bcb",
+  "headSha": "7a2649c77e6381ce033213f3d0c862d7283fcd32",
+  "adrs": [
+    {
+      "id": "0006",
+      "status": "modified",
+      "title": "Version-gated field pairs across manager versions",
+      "files": {
+        "en": {
+          "path": "adr/0006-version-gated-field-pairs-across-manager-versions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0006-version-gated-field-pairs-across-manager-versions.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0010",
+      "status": "modified",
+      "title": "Component-level manager version gates",
+      "files": {
+        "en": {
+          "path": "adr/0010-component-level-manager-version-gates.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0010-component-level-manager-version-gates.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0036",
+      "status": "modified",
+      "title": "Component unit test conventions",
+      "files": {
+        "en": {
+          "path": "adr/0036-component-unit-test-conventions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0036-component-unit-test-conventions.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0052",
+      "status": "modified",
+      "title": "Sign-in block on an unsupported manager version",
+      "files": {
+        "en": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0052-sign-in-block-on-an-unsupported-manager-version.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0055",
+      "status": "added",
+      "title": "Relay network and store for the v2 Go API",
+      "files": {
+        "en": {
+          "path": "adr/0055-relay-network-and-store-for-the-v2-go-api.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0055-relay-network-and-store-for-the-v2-go-api.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
