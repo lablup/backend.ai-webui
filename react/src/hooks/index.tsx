@@ -15,7 +15,7 @@ import type { SingleParserBuilder } from 'nuqs';
 import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v7';
 import { useEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 // eslint-disable-next-line no-restricted-imports
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 /**
  * Thin wrapper around `useNavigate` from react-router-dom.
@@ -170,6 +170,31 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
       handleSettled();
     },
     [nuqsSearchParams],
+  );
+};
+
+export const useRouterPushEffect = (onSettled: () => void) => {
+  'use memo';
+  const handleSettled = useEffectEvent(onSettled);
+  const nuqsSearchParams = useOptimisticSearchParams();
+  const { key } = useWebUILocation();
+  const navigationType = useNavigationType();
+  const handledKeyRef = useRef(key);
+
+  useEffect(
+    function runOnceQueryStateCaughtUp() {
+      if (key === handledKeyRef.current) return;
+      if (
+        navigationType === 'PUSH' &&
+        normalizeSearch(nuqsSearchParams) !==
+          normalizeSearch(window.location.search)
+      ) {
+        return;
+      }
+      handledKeyRef.current = key;
+      if (navigationType === 'PUSH') handleSettled();
+    },
+    [key, navigationType, nuqsSearchParams],
   );
 };
 
