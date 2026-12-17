@@ -138,7 +138,7 @@ describe('useScanContainerRegistryNamespace', () => {
             extensions: { code: 'image_read_not-found' },
           },
         ],
-      },
+      } as never,
     );
 
     await expect(promise).rejects.toMatchObject({
