@@ -381,9 +381,8 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
       method: 'GET',
     }).catch((e: unknown) => e);
     expect(rejection).toBeInstanceOf(Error);
-    expect((rejection as Error).message).toMatch(/^Request failed: /);
-    expect((rejection as Error).message).not.toBe(
-      'Request failed: network error.',
-    );
+    const { message, cause } = rejection as Error;
+    expect(cause).toBeInstanceOf(SyntaxError);
+    expect(message).toBe(`Request failed: ${(cause as SyntaxError).message}`);
   });
 });
