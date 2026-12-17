@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8b4c5bfa9926754400634da7840bba60>>
+ * @generated SignedSource<<743656a43f6d52f7f008441b3e67fb71>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,13 +14,13 @@ import { FragmentRefs } from "relay-runtime";
 export type UpdateUsersModalFragment$data = ReadonlyArray<{
   readonly email: string;
   readonly entityId: string;
-  readonly id: string;
-  readonly projects: {
+  readonly generalProjects: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly type: ProjectType;
     }>;
   };
+  readonly id: string;
   readonly " $fragmentType": "UpdateUsersModalFragment";
 }>;
 export type UpdateUsersModalFragment$key = ReadonlyArray<{
@@ -60,8 +60,17 @@ return {
       "storageKey": null
     },
     {
-      "alias": null,
+      "alias": "generalProjects",
       "args": [
+        {
+          "kind": "Literal",
+          "name": "filter",
+          "value": {
+            "type": {
+              "equals": "GENERAL"
+            }
+          }
+        },
         {
           "kind": "Literal",
           "name": "limit",
@@ -93,7 +102,7 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": "projects(limit:100)"
+      "storageKey": "projects(filter:{\"type\":{\"equals\":\"GENERAL\"}},limit:100)"
     }
   ],
   "type": "User",
@@ -101,6 +110,6 @@ return {
 };
 })();
 
-(node as any).hash = "74de0347c058fa91d578fb47f7e5c968";
+(node as any).hash = "a2d927cab4ec049a671a57f050a4e98b";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0a2eb40fc5923456eda20e57c3d8f0bd>>
+ * @generated SignedSource<<b06b4c05e38f66d352a99c156da028b0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,12 +24,7 @@ export type UserSettingModalFragment$data = {
   readonly emailVerified: boolean;
   readonly entityId: string;
   readonly fullName: string | null | undefined;
-  readonly id: string;
-  readonly isActive: boolean;
-  readonly password: {
-    readonly changeRequired: boolean;
-  } | null | undefined;
-  readonly projects: {
+  readonly generalProjects: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
@@ -37,6 +32,11 @@ export type UserSettingModalFragment$data = {
       readonly type: ProjectType;
     }>;
   };
+  readonly id: string;
+  readonly isActive: boolean;
+  readonly password: {
+    readonly changeRequired: boolean;
+  } | null | undefined;
   readonly resourcePolicyId: string;
   readonly role: UserRole;
   readonly totp: {
@@ -205,8 +205,17 @@ return {
       "storageKey": null
     },
     {
-      "alias": null,
+      "alias": "generalProjects",
       "args": [
+        {
+          "kind": "Literal",
+          "name": "filter",
+          "value": {
+            "type": {
+              "equals": "GENERAL"
+            }
+          }
+        },
         {
           "kind": "Literal",
           "name": "limit",
@@ -246,7 +255,7 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": "projects(limit:100)"
+      "storageKey": "projects(filter:{\"type\":{\"equals\":\"GENERAL\"}},limit:100)"
     }
   ],
   "type": "User",
@@ -254,6 +263,6 @@ return {
 };
 })();
 
-(node as any).hash = "01f692cf9beb7d109aa9b1de1c95e6b2";
+(node as any).hash = "ef6543b6e6a8143c2daeab94abba4196";
 
 export default node;

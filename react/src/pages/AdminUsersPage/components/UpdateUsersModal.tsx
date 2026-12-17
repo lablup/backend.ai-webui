@@ -59,7 +59,10 @@ const UpdateUsersModal = ({
         id
         entityId
         email
-        projects(limit: 100) {
+        generalProjects: projects(
+          filter: { type: { equals: GENERAL } }
+          limit: 100
+        ) {
           items {
             entityId
             type
@@ -130,6 +133,8 @@ const UpdateUsersModal = ({
     );
     const userIds = users.map((user) => user.entityId);
     let updatedCount = users.length;
+    let projectChanged = false;
+    const failedProjectIds: string[] = [];
     const failedMessages: string[] = [];
 
     if (!_.isEmpty(input)) {
@@ -154,7 +159,12 @@ const UpdateUsersModal = ({
       });
       const { successes, failed } = res.partialBulkUpdateUser;
       updatedCount = successes.length;
-      failedMessages.push(...failed.map((f) => f.message));
+      failedMessages.push(
+        ...failed.map(
+          (f) =>
+            `${users.find((user) => user.id === f.id || user.entityId === f.id)?.email ?? f.id}: ${f.message}`,
+        ),
+      );
     }
 
     // The selection replaces the project membership of every user: the
@@ -165,7 +175,7 @@ const UpdateUsersModal = ({
     if (!_.isEmpty(selectedProjectIds)) {
       const leaves = new Map<string, string[]>();
       for (const user of users) {
-        for (const project of user.projects.items) {
+        for (const project of user.generalProjects.items) {
           if (
             project.type === 'GENERAL' &&
             !selectedProjectIds.includes(project.entityId)
@@ -177,19 +187,39 @@ const UpdateUsersModal = ({
           }
         }
       }
-      await Promise.all([
-        ...[...leaves].map(([projectId, leavingUserIds]) =>
-          commitLeaveProject({
-            projectId,
-            input: { userIds: leavingUserIds },
+      const requests = [
+        ...[...leaves].map(([projectId, leavingUserIds]) => ({
+          projectId,
+          send: () =>
+            commitLeaveProject({
+              projectId,
+              input: { userIds: leavingUserIds },
+            }),
+        })),
+        ...selectedProjectIds.map((projectId) => ({
+          projectId,
+          send: () => commitJoinProject({ projectId, input: { userIds } }),
+        })),
+      ];
+      const results = await Promise.allSettled(
+        requests.map((request) => request.send()),
+      );
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          projectChanged = true;
+        } else {
+          failedProjectIds.push(requests[index].projectId);
+        }
+      });
+      if (failedProjectIds.length > 0) {
+        failedMessages.push(
+          t('credential.UpdateUsersProjectsFailed', {
+            projects: failedProjectIds.join(', '),
           }),
-        ),
-        ...selectedProjectIds.map((projectId) =>
-          commitJoinProject({ projectId, input: { userIds } }),
-        ),
-      ]);
+        );
+      }
     }
-    return { updatedCount, failedMessages };
+    return { updatedCount, failedMessages, projectChanged };
   };
 
   return (
@@ -208,11 +238,11 @@ const UpdateUsersModal = ({
           .then((values) => {
             setIsPending(true);
             updateUsers(values)
-              .then(({ updatedCount, failedMessages }) => {
+              .then(({ updatedCount, failedMessages, projectChanged }) => {
                 if (failedMessages.length > 0) {
                   message.error(failedMessages.join(', '));
                 }
-                if (updatedCount > 0) {
+                if (updatedCount > 0 || projectChanged) {
                   message.success(
                     t('credential.UpdatedUsers', {
                       count: updatedCount,

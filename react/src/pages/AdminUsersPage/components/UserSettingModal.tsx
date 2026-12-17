@@ -250,7 +250,10 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
         }
         # The membership is changed by joining and leaving single projects,
         # so the form must start from every project, not the default page.
-        projects(limit: 100) {
+        generalProjects: projects(
+          filter: { type: { equals: GENERAL } }
+          limit: 100
+        ) {
           items {
             id
             entityId
@@ -267,7 +270,10 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   // not part of the editable membership.
   const projectMembershipIds = _.compact(
     _.map(
-      _.filter(user?.projects.items, (project) => project.type === 'GENERAL'),
+      _.filter(
+        user?.generalProjects.items,
+        (project) => project.type === 'GENERAL',
+      ),
       'entityId',
     ),
   );
