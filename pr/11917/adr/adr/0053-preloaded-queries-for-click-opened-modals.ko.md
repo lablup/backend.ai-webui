@@ -53,7 +53,9 @@ sequenceDiagram
 - **Null root field**: 매니저는 거부되거나 실패한 field에 HTTP 200과 함께 그 field를 `null`로 주고 `errors[]`에 항목을 담으며, 이때 `usePreloadedQuery`는 throw하지 않고 `null`을 반환한다. modal은 `null`인 root field를 자신의 visible state로 처리한다([ADR 0049](0049-error-boundary-fallback-policy.ko.md)). record 하나를 편집하는 modal은 `null`인 record를 create mode로 render하지 않는다.
 - **Query export**: opener가 다른 파일에 있으면 modal의 파일이 query를 export하고(`export const FooQuery = graphql…`), opener가 같은 파일에 있으면 export하지 않는다. BUI modal은 query와 그 operation type을 package에서도 export한다.
 - **Opener contract**: opener는 `useQueryLoader<…>(Query)`를 호출하고, `queryRef != null`인 동안에만 modal을 render한다.
-- **State reset**: preload된 modal은 닫혀 있는 동안에도 mount된 채로 남고, opener는 click할 때마다 기본 variables를 load한다. modal이 새 load와 어긋나는 state(form 값, filter, sort order, page)를 유지하면, opener는 call site에서 그 modal을 `BAIUnmountAfterClose`로 감싼다.
+- **State reset**: opener의 close handler는 `open` state를 지우고 `useQueryLoader`가 반환하는 세 번째 값인 `disposeQuery()`를 호출한다. `queryRef`가 `null`이 되고, `queryRef != null` 조건이 modal을 unmount하며, 열 때마다 새 modal이 mount되므로, 이전에 열었을 때의 form 값, filter, sort order, page는 남지 않는다. opener는 modal을 `BAIUnmountAfterClose`로 감싸지 않는다. ui-common의 `Modal`에는 exit animation이 없으므로, 이 unmount가 중간에 끊는 animation은 없다.
+- **No `afterClose`**: 이렇게 unmount되는 modal은 `afterClose`를 호출하지 않는다. opener는 거기서 하던 일을 close handler에서 한다.
+- **Modal mounted by other state**: 편집 중인 record나 항상 mount되어 있는 confirm modal처럼 다른 state가 modal을 mount하는 경우에도, close handler는 `disposeQuery()`를 호출한다.
 
 ### 2. opener는 button의 action 안에서 `loadQuery`를 호출하고 modal을 연다
 
@@ -118,7 +120,7 @@ sequenceDiagram
 
 - **Row click or link**: table row click, title click 또는 link로 열리는 modal은 대상이 아니며 자신의 loading 상태를 유지한다.
 - **Drawer**: 이 ADR은 어떤 control로 열리든 drawer를 다루지 않는다. `DeploymentAddRevisionModal.tsx`의 `IconButton`에서 열리는 `ModelCardDrawer`처럼 button으로 열리는 drawer는 자신의 loading을 유지한다.
-- **Out-of-scope opener of a converted modal**: 전환된 modal은 `queryRef`를 요구하므로, 대상이 아닌 opener도 자신의 `useQueryLoader`를 가지고, 일반 handler 안에서 `'network-only'`로 `loadQuery`를 호출하며, modal 주위에 자신의 Suspense boundary를 둔다. 그 boundary는 ADR 0051에 따른 caller의 loading 상태이고, modal과 함께 mount되는 boundary를 금지하는 규칙은 여기에 적용되지 않는다. `PendingSessionsPanel.tsx`의 `PendingSessionTable`은 row click과 name link로 `SessionSchedulingHistoryModal`을 열고, 같은 modal을 여는 `SessionDetailContent`의 button은 대상이다.
+- **Out-of-scope opener of a converted modal**: 전환된 modal은 `queryRef`를 요구하므로, 대상이 아닌 opener도 자신의 `useQueryLoader`를 가지고, 일반 handler 안에서 `'network-only'`로 `loadQuery`를 호출하며, modal 주위에 자신의 Suspense boundary를 둔다. 이 opener는 `BAIUnmountAfterClose`를 유지하고 `afterClose`에서 query를 dispose해도 된다. 그 boundary는 ADR 0051에 따른 caller의 loading 상태이고, modal과 함께 mount되는 boundary를 금지하는 규칙은 여기에 적용되지 않는다. `PendingSessionsPanel.tsx`의 `PendingSessionTable`은 row click과 name link로 `SessionSchedulingHistoryModal`을 열고, 같은 modal을 여는 `SessionDetailContent`의 button은 대상이다.
 - **Search param or event**: search param이나 event로 열리는 modal. `FolderExplorerOpener`가 `folder` search param으로 여는 folder explorer가 그 예다.
 - **In-modal variables**: 사용자가 modal 안에서 고르는 값에 variables가 달린 query. `DeploymentAddRevisionModal.tsx`의 `VariantDefaultModelDefinitionLoader`가 그 예다.
 - **Shared owner**: render되는 곳마다 자신의 데이터를 load하는 공용 component나 hook이 가진 query. `ProjectSelect`(`useAccessibleProjects`를 거친다)와 `UserResourcePolicySelect` 같은 form select, `BAIEntityLabelTargetCell`, dashboard panel body, `useScopedAppConfig`가 여기에 든다.
