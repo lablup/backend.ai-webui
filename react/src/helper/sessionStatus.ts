@@ -4,22 +4,37 @@
  */
 
 /**
- * Session statuses the manager is still moving through — the session is being
- * scheduled, started, restarted or torn down, so its kernel set is in flux.
+ * Session states the manager is still moving through: the session is being
+ * scheduled, started, stopped or torn down, so its kernel set is in flux.
  */
 const TRANSITIONAL_SESSION_STATUSES: ReadonlyArray<string> = [
-  'RESERVED',
-  'PREEMPTED',
-  'RESCHEDULING',
-  'SCHEDULED',
-  'RESTARTING',
-  'TERMINATING',
   'PENDING',
+  'RESERVED',
   'PREPARING',
-  'PREPARED',
   'CREATING',
-  'PULLING',
+  'STOPPING',
+  'TERMINATING',
 ];
+
+/** True while a terminate request is written (`desiredState`) and the session has not ended. */
+export const isTerminationPending = (
+  state?: string | null,
+  desiredState?: string | null,
+): boolean =>
+  desiredState === 'TERMINATED' &&
+  state !== 'TERMINATED' &&
+  state !== 'CANCELLED';
+
+/** The state to show: a pending terminate request reads as TERMINATING. */
+export const getEffectiveSessionState = (
+  state?: string | null,
+  desiredState?: string | null,
+): string | null | undefined =>
+  isTerminationPending(state, desiredState) &&
+  state !== 'STOPPING' &&
+  state !== 'TERMINATING'
+    ? 'TERMINATING'
+    : state;
 
 export const isTransitionalSessionStatus = (status?: string | null): boolean =>
   TRANSITIONAL_SESSION_STATUSES.includes(status ?? '');

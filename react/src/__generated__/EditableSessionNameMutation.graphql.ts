@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<294bc391028514b6b4772ecdb4bbe2a1>>
+ * @generated SignedSource<<9e82c79e4df68cbe95086b9631d44e5e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,19 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type TerminateSessionModalRefetchQuery$variables = {
-  id: any;
-  scope_id?: any | null | undefined;
+export type EditableSessionNameMutation$variables = {
+  id: string;
+  name: string;
 };
-export type TerminateSessionModalRefetchQuery$data = {
-  readonly compute_session_node: {
+export type EditableSessionNameMutation$data = {
+  readonly updateSession: {
     readonly id: string;
-    readonly status: string | null | undefined;
-  } | null | undefined;
+    readonly name: string;
+  };
 };
-export type TerminateSessionModalRefetchQuery = {
-  response: TerminateSessionModalRefetchQuery$data;
-  variables: TerminateSessionModalRefetchQuery$variables;
+export type EditableSessionNameMutation = {
+  response: EditableSessionNameMutation$data;
+  variables: EditableSessionNameMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -34,7 +34,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "scope_id"
+    "name": "name"
   }
 ],
 v1 = [
@@ -47,14 +47,20 @@ v1 = [
         "variableName": "id"
       },
       {
-        "kind": "Variable",
-        "name": "scope_id",
-        "variableName": "scope_id"
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "name",
+            "variableName": "name"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "input"
       }
     ],
-    "concreteType": "ComputeSessionNode",
+    "concreteType": "Session",
     "kind": "LinkedField",
-    "name": "compute_session_node",
+    "name": "updateSession",
     "plural": false,
     "selections": [
       {
@@ -68,7 +74,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "status",
+        "name": "name",
         "storageKey": null
       }
     ],
@@ -80,29 +86,29 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "TerminateSessionModalRefetchQuery",
+    "name": "EditableSessionNameMutation",
     "selections": (v1/*: any*/),
-    "type": "Query",
+    "type": "Mutation",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "TerminateSessionModalRefetchQuery",
+    "name": "EditableSessionNameMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "51cad64543a039e8a62307685efe69dc",
+    "cacheID": "7c68c603b539505936b43ddc8e6e67b3",
     "id": null,
     "metadata": {},
-    "name": "TerminateSessionModalRefetchQuery",
-    "operationKind": "query",
-    "text": "query TerminateSessionModalRefetchQuery(\n  $id: GlobalIDField!\n  $scope_id: ScopeField\n) {\n  compute_session_node(id: $id, scope_id: $scope_id) {\n    id\n    status\n  }\n}\n"
+    "name": "EditableSessionNameMutation",
+    "operationKind": "mutation",
+    "text": "mutation EditableSessionNameMutation(\n  $id: UUID!\n  $name: String!\n) {\n  updateSession(id: $id, input: {name: $name}) {\n    id\n    name\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "da339597dbd928c66e93679a13f69b0b";
+(node as any).hash = "5a17d9aaf67dcc611f5e484ce60b14bc";
 
 export default node;

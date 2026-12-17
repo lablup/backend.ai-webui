@@ -5,28 +5,43 @@
 import {
   getSessionKernelBreakdown,
   getSessionKernelProgress,
+  getEffectiveSessionState,
+  isTerminationPending,
   isTransitionalSessionStatus,
 } from './sessionStatus';
 import { describe, expect, it } from 'vitest';
 
+describe('termination pending', () => {
+  it('reads a terminate request on a live session as pending', () => {
+    expect(isTerminationPending('RUNNING', 'TERMINATED')).toBe(true);
+    expect(getEffectiveSessionState('RUNNING', 'TERMINATED')).toBe(
+      'TERMINATING',
+    );
+  });
+
+  it('keeps an ended or unrequested session as it is', () => {
+    expect(isTerminationPending('TERMINATED', 'TERMINATED')).toBe(false);
+    expect(isTerminationPending('RUNNING', 'RUNNING')).toBe(false);
+    expect(getEffectiveSessionState('CANCELLED', 'TERMINATED')).toBe(
+      'CANCELLED',
+    );
+    expect(getEffectiveSessionState('STOPPING', 'TERMINATED')).toBe('STOPPING');
+  });
+});
+
 describe('isTransitionalSessionStatus', () => {
   it.each([
-    'RESERVED',
-    'PREEMPTED',
-    'RESCHEDULING',
-    'SCHEDULED',
-    'RESTARTING',
-    'TERMINATING',
     'PENDING',
+    'RESERVED',
     'PREPARING',
-    'PREPARED',
     'CREATING',
-    'PULLING',
+    'STOPPING',
+    'TERMINATING',
   ])('treats %s as transitional', (status) => {
     expect(isTransitionalSessionStatus(status)).toBe(true);
   });
 
-  it.each(['RUNNING', 'TERMINATED', 'CANCELLED', 'ERROR', 'DEPRIORITIZING'])(
+  it.each(['RUNNING', 'STOPPED', 'TERMINATED', 'CANCELLED'])(
     'treats %s as settled',
     (status) => {
       expect(isTransitionalSessionStatus(status)).toBe(false);

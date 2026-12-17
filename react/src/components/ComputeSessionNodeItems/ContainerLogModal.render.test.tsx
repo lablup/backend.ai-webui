@@ -25,21 +25,17 @@ vi.mock('react-relay', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-relay')>()),
   useFragment: () => ({
     id: 'session-node-id',
-    row_id: '11111111-2222-3333-4444-555555555555',
+    entityId: '11111111-2222-3333-4444-555555555555',
     name: 'my-session',
-    status: 'RUNNING',
-    access_key: 'AKIATEST',
-    kernel_nodes: {
-      edges: [
+    state: 'RUNNING',
+    kernels: {
+      items: [
         {
-          node: {
-            id: 'kernel-node-id',
-            row_id: '01a08403-eacd-704d-9b18-068bc0fc7642',
-            container_id: 'container-id',
-            cluster_idx: 0,
-            cluster_role: 'main',
-            cluster_hostname: 'main1',
-          },
+          fieldId: '01a08403-eacd-704d-9b18-068bc0fc7642',
+          containerId: 'container-id',
+          clusterIdx: 0,
+          clusterRole: 'main',
+          clusterHostname: 'main1',
         },
       ],
     },
@@ -47,8 +43,8 @@ vi.mock('react-relay', async (importOriginal) => ({
 }));
 
 const getLogs = vi.fn();
-vi.mock('../../hooks', () => ({
-  useSuspendedBackendaiClient: () => ({ get_logs: getLogs }),
+vi.mock('./fetchContainerLogs', () => ({
+  fetchContainerLogs: (...args: Array<unknown>) => getLogs(...args),
 }));
 
 vi.mock('backend.ai-ui', async (importOriginal) => ({
@@ -152,7 +148,7 @@ describe('ContainerLogModal', () => {
   });
 
   it('shows no alert once logs arrive', async () => {
-    getLogs.mockResolvedValue({ result: { logs: 'hello from the container' } });
+    getLogs.mockResolvedValue('hello from the container');
     renderModal();
 
     await waitFor(() => {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b62636bcb0ced2b956dfd8cdcdcf6018>>
+ * @generated SignedSource<<2494420ff728c5d2b5f484af5bf1e300>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,10 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SessionStatusBadgeTestQuery$variables = {
-  id: any;
+  id: string;
 };
 export type SessionStatusBadgeTestQuery$data = {
-  readonly compute_session_node: {
+  readonly session: {
     readonly " $fragmentSpreads": FragmentRefs<"SessionStatusBadgeFragment">;
   } | null | undefined;
 };
@@ -49,26 +49,20 @@ v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "status",
+  "name": "state",
   "storageKey": null
 },
 v4 = {
   "enumValues": null,
-  "nullable": true,
+  "nullable": false,
   "plural": false,
-  "type": "Int"
+  "type": "UUID"
 },
 v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "ID"
-},
-v6 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "String"
 };
 return {
   "fragment": {
@@ -80,9 +74,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
@@ -106,68 +100,70 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
           (v3/*: any*/),
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "status_info",
+            "name": "desiredState",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "queue_position",
+            "name": "clusterSize",
             "storageKey": null
           },
           {
             "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "cluster_size",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "KernelConnection",
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "limit",
+                "value": 100
+              }
+            ],
+            "concreteType": "KernelPage",
             "kind": "LinkedField",
-            "name": "kernel_nodes",
+            "name": "kernels",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "KernelEdge",
+                "concreteType": "Kernel",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "KernelNode",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v2/*: any*/),
-                      (v3/*: any*/)
-                    ],
+                    "kind": "ScalarField",
+                    "name": "fieldId",
                     "storageKey": null
-                  }
+                  },
+                  (v3/*: any*/),
+                  (v2/*: any*/)
                 ],
                 "storageKey": null
               }
             ],
-            "storageKey": null
+            "storageKey": "kernels(limit:100)"
           }
         ],
         "storageKey": null
@@ -175,50 +171,89 @@ return {
     ]
   },
   "params": {
-    "cacheID": "5624434ff490530fb32020ecda32c725",
+    "cacheID": "359969dd690f0d1b10beb2674c5f34c7",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "compute_session_node": {
+        "session": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ComputeSessionNode"
+          "type": "Session"
         },
-        "compute_session_node.cluster_size": (v4/*: any*/),
-        "compute_session_node.id": (v5/*: any*/),
-        "compute_session_node.kernel_nodes": {
+        "session.clusterSize": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": false,
-          "type": "KernelConnection"
+          "type": "Int"
         },
-        "compute_session_node.kernel_nodes.edges": {
+        "session.desiredState": {
+          "enumValues": [
+            "RUNNING",
+            "STOPPED",
+            "TERMINATED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionDesiredState"
+        },
+        "session.entityId": (v4/*: any*/),
+        "session.id": (v5/*: any*/),
+        "session.kernels": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "KernelPage"
+        },
+        "session.kernels.items": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "KernelEdge"
+          "type": "Kernel"
         },
-        "compute_session_node.kernel_nodes.edges.node": {
-          "enumValues": null,
-          "nullable": true,
+        "session.kernels.items.fieldId": (v4/*: any*/),
+        "session.kernels.items.id": (v5/*: any*/),
+        "session.kernels.items.state": {
+          "enumValues": [
+            "PENDING",
+            "PREPARING",
+            "PREPARED",
+            "CREATING",
+            "RUNNING",
+            "TERMINATING",
+            "TERMINATED",
+            "CANCELLED"
+          ],
+          "nullable": false,
           "plural": false,
-          "type": "KernelNode"
+          "type": "KernelState"
         },
-        "compute_session_node.kernel_nodes.edges.node.id": (v5/*: any*/),
-        "compute_session_node.kernel_nodes.edges.node.status": (v6/*: any*/),
-        "compute_session_node.queue_position": (v4/*: any*/),
-        "compute_session_node.status": (v6/*: any*/),
-        "compute_session_node.status_info": (v6/*: any*/)
+        "session.state": {
+          "enumValues": [
+            "PENDING",
+            "RESERVED",
+            "PREPARING",
+            "CREATING",
+            "RUNNING",
+            "STOPPING",
+            "STOPPED",
+            "TERMINATING",
+            "TERMINATED",
+            "CANCELLED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionState"
+        }
       }
     },
     "name": "SessionStatusBadgeTestQuery",
     "operationKind": "query",
-    "text": "query SessionStatusBadgeTestQuery(\n  $id: GlobalIDField!\n) {\n  compute_session_node(id: $id) {\n    ...SessionStatusBadgeFragment\n    id\n  }\n}\n\nfragment SessionStatusBadgeFragment on ComputeSessionNode {\n  id\n  status\n  status_info\n  queue_position\n  cluster_size\n  kernel_nodes {\n    edges {\n      node {\n        id\n        status\n      }\n    }\n  }\n}\n"
+    "text": "query SessionStatusBadgeTestQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...SessionStatusBadgeFragment\n    id\n  }\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b6291e0c9e25e989d89a6dd9d0e7bc1a";
+(node as any).hash = "b80435c349d974e24d514fc5efccafe5";
 
 export default node;

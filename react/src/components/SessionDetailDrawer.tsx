@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionDetailDrawerFragment$key } from '../__generated__/SessionDetailDrawerFragment.graphql';
-import { useSuspendedBackendaiClient } from '../hooks';
 import { ProjectContextOrNull } from '../types/projectContext';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import SessionDetailContent from './SessionDetailContent';
@@ -37,7 +36,6 @@ const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
   ...drawerProps
 }) => {
   const { t } = useTranslation();
-  useSuspendedBackendaiClient();
 
   const [isPendingReload, startReloadTransition] = useTransition();
 
@@ -54,9 +52,8 @@ const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
 
   const session = useFragment(
     graphql`
-      fragment SessionDetailDrawerFragment on ComputeSessionNode {
+      fragment SessionDetailDrawerFragment on Session {
         id
-        project_id
         ...SessionDetailContentFragment
       }
     `,

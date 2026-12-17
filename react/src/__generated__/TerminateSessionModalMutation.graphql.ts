@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<01d2ceb28316f8530d6ed6c389ddaf8a>>
+ * @generated SignedSource<<11d57e0482688cc51036154639406491>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,27 +9,31 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type PartialBulkTerminateSessionsInput = {
-  forced?: boolean;
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type PartialBulkTerminateSessionInput = {
+  force?: boolean | null | undefined;
   ids: ReadonlyArray<string>;
 };
-export type TerminateSessionModalForProjectAdminMutation$variables = {
-  input: PartialBulkTerminateSessionsInput;
+export type TerminateSessionModalMutation$variables = {
+  input: PartialBulkTerminateSessionInput;
 };
-export type TerminateSessionModalForProjectAdminMutation$data = {
-  readonly partialBulkTerminateSessionsV2: {
+export type TerminateSessionModalMutation$data = {
+  readonly partialBulkTerminateSession: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
     }>;
     readonly successes: ReadonlyArray<{
+      readonly desiredState: SessionDesiredState;
       readonly id: string;
+      readonly state: SessionState;
     }>;
   };
 };
-export type TerminateSessionModalForProjectAdminMutation = {
-  response: TerminateSessionModalForProjectAdminMutation$data;
-  variables: TerminateSessionModalForProjectAdminMutation$variables;
+export type TerminateSessionModalMutation = {
+  response: TerminateSessionModalMutation$data;
+  variables: TerminateSessionModalMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -57,20 +61,34 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "PartialBulkTerminateSessionsPayload",
+    "concreteType": "PartialBulkSessionPayload",
     "kind": "LinkedField",
-    "name": "partialBulkTerminateSessionsV2",
+    "name": "partialBulkTerminateSession",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "SessionTerminationInfo",
+        "concreteType": "Session",
         "kind": "LinkedField",
         "name": "successes",
         "plural": true,
         "selections": [
-          (v1/*: any*/)
+          (v1/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "state",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "desiredState",
+            "storageKey": null
+          }
         ],
         "storageKey": null
       },
@@ -102,7 +120,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "TerminateSessionModalForProjectAdminMutation",
+    "name": "TerminateSessionModalMutation",
     "selections": (v2/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -111,20 +129,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "TerminateSessionModalForProjectAdminMutation",
+    "name": "TerminateSessionModalMutation",
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "813ed9b29eaf96d4b79345999ddd9b4a",
+    "cacheID": "922a67829041f971bfd36ad7e6a669df",
     "id": null,
     "metadata": {},
-    "name": "TerminateSessionModalForProjectAdminMutation",
+    "name": "TerminateSessionModalMutation",
     "operationKind": "mutation",
-    "text": "mutation TerminateSessionModalForProjectAdminMutation(\n  $input: PartialBulkTerminateSessionsInput!\n) {\n  partialBulkTerminateSessionsV2(input: $input) {\n    successes {\n      id\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation TerminateSessionModalMutation(\n  $input: PartialBulkTerminateSessionInput!\n) {\n  partialBulkTerminateSession(input: $input) {\n    successes {\n      id\n      state\n      desiredState\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0c40238a78ac4d415a26d0857ec09d7f";
+(node as any).hash = "c3c5779db570f228971b3fb0eb293d5c";
 
 export default node;

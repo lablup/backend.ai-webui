@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e78291f46be71fea16e1b5ca0a5beb89>>
+ * @generated SignedSource<<17007fae612bb9c0ca5c7714385f1a88>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,10 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SessionReservationFragment$data = {
-  readonly created_at: string | null | undefined;
+  readonly createdAt: string;
   readonly id: string;
-  readonly starts_at: string | null | undefined;
-  readonly terminated_at: string | null | undefined;
+  readonly startedAt: string | null | undefined;
+  readonly terminatedAt: string | null | undefined;
   readonly " $fragmentType": "SessionReservationFragment";
 };
 export type SessionReservationFragment$key = {
@@ -39,28 +39,28 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "created_at",
+      "name": "createdAt",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "starts_at",
+      "name": "startedAt",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "terminated_at",
+      "name": "terminatedAt",
       "storageKey": null
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "c0801fe0feb37a1bce71461255d0998f";
+(node as any).hash = "8651134f3e8845da826791660f4874c7";
 
 export default node;

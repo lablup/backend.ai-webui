@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<57a3b62da559124a89d8c1ed94188134>>
+ * @generated SignedSource<<cffde4a07cbe0aaa037d9f95b76353e1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,11 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type EditSessionPriorityModalFragment$data = ReadonlyArray<{
+  readonly entityId: string;
   readonly id: string;
-  readonly name: string | null | undefined;
-  readonly priority: number | null | undefined;
+  readonly name: string;
+  readonly priority: number;
+  readonly tier: number;
   readonly " $fragmentType": "EditSessionPriorityModalFragment";
 } | null | undefined>;
 export type EditSessionPriorityModalFragment$key = ReadonlyArray<{
@@ -44,7 +46,21 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "name",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "tier",
       "storageKey": null
     },
     {
@@ -55,10 +71,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "8778816b19e2dd26b211d67b61ea620f";
+(node as any).hash = "42d419e8fa7617ca4f33e2e0f53ccc41";
 
 export default node;

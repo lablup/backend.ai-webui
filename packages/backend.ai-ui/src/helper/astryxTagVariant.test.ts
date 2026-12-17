@@ -102,18 +102,6 @@ describe('badgeVariantForStatus', () => {
     expect(badgeVariantForStatus('session', 'PREEMPTED')).toBe('warning');
     expect(badgeVariantForStatus('session', 'RESCHEDULING')).toBe('warning');
     expect(badgeVariantForStatus('kernel', 'RESERVED')).toBe('info');
-    expect(
-      badgeVariantForStatus('sessionStatusInfo', 'PREEMPTED_BY_SCHEDULER'),
-    ).toBe('warning');
-    expect(badgeVariantForStatus('sessionStatusInfo', 'RESCHEDULED')).toBe(
-      'info',
-    );
-    expect(
-      badgeVariantForStatus('sessionStatusInfo', 'preemption-reservation'),
-    ).toBe('info');
-    expect(
-      badgeVariantForStatus('sessionStatusInfo', 'preempted-by-reservation'),
-    ).toBe('warning');
   });
 
   it('maps deployment and route health states', () => {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e6e3d58b3cdf67ba6de59c01c4d58af7>>
+ * @generated SignedSource<<3d99113f03dd3d33dee1dd31921382fa>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type BAIVirtualFolderNodeNotificationItemV2Fragment$data = {
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly name: string;
-  };
+  readonly name: string;
   readonly " $fragmentType": "BAIVirtualFolderNodeNotificationItemV2Fragment";
 };
 export type BAIVirtualFolderNodeNotificationItemV2Fragment$key = {
@@ -46,19 +44,8 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     }
   ],
@@ -66,6 +53,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "4c0d28677ba601bb716303321454174d";
+(node as any).hash = "95ac96181bcf131045151994c067c2d3";
 
 export default node;

@@ -36,16 +36,17 @@ export const sessionToolColumns = ({
   showOwner: boolean;
 }): Array<PageToolColumn> => [
   { key: 'name', fields: ['name'], required: true },
-  { key: 'status', fields: ['status'] },
-  { key: 'status_info', fields: ['statusInfo'], defaultHidden: true },
+  { key: 'state', fields: ['status'] },
+  { key: 'tier', fields: ['tier'] },
+  { key: 'priority', fields: ['priority'] },
   { key: 'result', fields: ['result'], defaultHidden: true },
   { key: 'resourceGroup', fields: ['resourceGroup'], defaultHidden: true },
-  { key: 'type', fields: ['type'], defaultHidden: true },
-  { key: 'created_at', fields: ['createdAt'], defaultHidden: true },
-  { key: 'terminated_at', fields: ['terminatedAt'], defaultHidden: true },
-  { key: 'domain_name', fields: ['domainName'], defaultHidden: true },
-  { key: 'project_id', fields: ['projectId'], defaultHidden: true },
-  { key: 'agent', fields: ['agentIds'], absent: !showAgents },
+  { key: 'sessionType', fields: ['type'], defaultHidden: true },
+  { key: 'createdAt', fields: ['createdAt'], defaultHidden: true },
+  { key: 'terminatedAt', fields: ['terminatedAt'], defaultHidden: true },
+  { key: 'domain', fields: ['domainName'], defaultHidden: true },
+  { key: 'project', fields: ['projectName'], defaultHidden: true },
+  { key: 'agent', fields: ['agentNames'], absent: !showAgents },
   { key: 'owner', fields: ['ownerEmail'], absent: !showOwner },
 ];
 
@@ -78,21 +79,33 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
 
   const sessions = useFragment(
     graphql`
-      fragment WebMCPSessionListToolsFragment on ComputeSessionNode
-      @relay(plural: true) {
-        row_id
+      fragment WebMCPSessionListToolsFragment on Session @relay(plural: true) {
+        entityId
         name
-        status
-        status_info
+        state
+        tier
+        priority
         result
-        type
-        scaling_group
-        created_at
-        terminated_at
-        domain_name
-        project_id
-        agent_ids
-        owner {
+        sessionType
+        createdAt
+        terminatedAt
+        resourceGroup {
+          name
+        }
+        domain {
+          name
+        }
+        project {
+          name
+        }
+        kernels(limit: 100) {
+          items {
+            agent {
+              name
+            }
+          }
+        }
+        user {
           email
         }
       }
@@ -103,19 +116,22 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
   const rows: Array<PageToolRow> = _.map(
     filterOutNullAndUndefined(sessions),
     (session) => ({
-      id: session.row_id ?? '',
-      name: session.name ?? null,
-      status: session.status ?? null,
-      statusInfo: session.status_info ?? null,
-      result: session.result ?? null,
-      resourceGroup: session.scaling_group ?? null,
-      type: session.type ?? null,
-      createdAt: session.created_at ?? null,
-      terminatedAt: session.terminated_at ?? null,
-      domainName: session.domain_name ?? null,
-      projectId: session.project_id ?? null,
-      agentIds: session.agent_ids ?? null,
-      ownerEmail: session.owner?.email ?? null,
+      id: session.entityId,
+      name: session.name,
+      status: session.state,
+      tier: session.tier,
+      priority: session.priority,
+      result: session.result,
+      resourceGroup: session.resourceGroup?.name ?? null,
+      type: session.sessionType,
+      createdAt: session.createdAt,
+      terminatedAt: session.terminatedAt ?? null,
+      domainName: session.domain?.name ?? null,
+      projectName: session.project?.name ?? null,
+      agentNames: _.uniq(
+        _.compact(session.kernels.items.map((kernel) => kernel.agent?.name)),
+      ).join(', '),
+      ownerEmail: session.user?.email ?? null,
     }),
   );
   const list = visibleRowsResult({
@@ -136,7 +152,7 @@ const SessionListToolsRegistrar: React.FC<WebMCPSessionListToolsProps> = ({
     noun: 'session',
     plural: 'sessions',
     rowFields:
-      'Row fields: id (session UUID), name, status, statusInfo, result, resourceGroup, type, createdAt, terminatedAt, domainName, projectId, agentIds, ownerEmail.',
+      'Row fields: id (session UUID), name, status, tier, priority, result, resourceGroup, type, createdAt, terminatedAt, domainName, projectName, agentNames, ownerEmail.',
     currentMeaning: 'the session whose detail drawer is open',
     readRows: () => list,
     readViewState: () =>

@@ -51,9 +51,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
       fragment BAIVirtualFolderNodeNotificationItemV2Fragment on VFolder {
         id
         entityId
-        metadata {
-          name
-        }
+        name
       }
     `,
     vfolderFrgmt,
@@ -62,7 +60,7 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
   if (!node) return null;
 
   const localId = node.entityId;
-  const folderName = node.metadata?.name;
+  const folderName = node.name;
 
   return (
     <BAINotificationItem

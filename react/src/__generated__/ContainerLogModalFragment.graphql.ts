@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66a61c644fe59873f6f6aadc24084384>>
+ * @generated SignedSource<<b6c3454ccfc825043e39cf80810fa185>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,58 +9,48 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type ContainerLogModalFragment$data = {
-  readonly access_key: string | null | undefined;
+  readonly entityId: string;
   readonly id: string;
-  readonly kernel_nodes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly cluster_hostname: string | null | undefined;
-        readonly cluster_idx: number | null | undefined;
-        readonly cluster_role: string | null | undefined;
-        readonly container_id: string | null | undefined;
-        readonly id: string;
-        readonly row_id: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
-  readonly name: string | null | undefined;
-  readonly row_id: string;
-  readonly status: string | null | undefined;
+  readonly kernels: {
+    readonly items: ReadonlyArray<{
+      readonly clusterHostname: string;
+      readonly clusterIdx: number;
+      readonly clusterRole: string;
+      readonly containerId: string | null | undefined;
+      readonly fieldId: string;
+    }>;
+  };
+  readonly name: string;
+  readonly state: SessionState;
   readonly " $fragmentType": "ContainerLogModalFragment";
-} | null | undefined;
+};
 export type ContainerLogModalFragment$key = {
   readonly " $data"?: ContainerLogModalFragment$data;
   readonly " $fragmentSpreads": FragmentRefs<"ContainerLogModalFragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "row_id",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "ContainerLogModalFragment",
   "selections": [
-    (v0/*: any*/),
     {
-      "kind": "RequiredField",
-      "field": (v1/*: any*/),
-      "action": "NONE"
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "id",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
     },
     {
       "alias": null,
@@ -73,85 +63,77 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "access_key",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "KernelConnection",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        }
+      ],
+      "concreteType": "KernelPage",
       "kind": "LinkedField",
-      "name": "kernel_nodes",
+      "name": "kernels",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "KernelEdge",
+          "concreteType": "Kernel",
           "kind": "LinkedField",
-          "name": "edges",
+          "name": "items",
           "plural": true,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "KernelNode",
-              "kind": "LinkedField",
-              "name": "node",
-              "plural": false,
-              "selections": [
-                (v0/*: any*/),
-                (v1/*: any*/),
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "container_id",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "cluster_idx",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "cluster_role",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "cluster_hostname",
-                  "storageKey": null
-                }
-              ],
+              "kind": "ScalarField",
+              "name": "fieldId",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "containerId",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "clusterIdx",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "clusterRole",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "clusterHostname",
               "storageKey": null
             }
           ],
           "storageKey": null
         }
       ],
-      "storageKey": null
+      "storageKey": "kernels(limit:100)"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "d40a1bc5857025c2f0e25dbf1a3c8cea";
+(node as any).hash = "60895865d6dea35bb5c399f3af43afcf";
 
 export default node;

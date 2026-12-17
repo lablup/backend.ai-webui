@@ -19,26 +19,26 @@ const SessionReservation: React.FC<{
   const { t } = useTranslation();
   const session = useFragment(
     graphql`
-      fragment SessionReservationFragment on ComputeSessionNode {
+      fragment SessionReservationFragment on Session {
         id
-        created_at
-        starts_at
-        terminated_at
+        createdAt
+        startedAt
+        terminatedAt
       }
     `,
     sessionFrgmt,
   );
 
-  const formattedCreatedAt = dayjs(session.created_at).format('lll');
+  const formattedCreatedAt = dayjs(session.createdAt).format('lll');
   return (
     <>
       {mode !== 'simple-elapsed' && <Text>{formattedCreatedAt}</Text>}
       <BAIIntervalView
         key={session.id}
         callback={() => {
-          const begin = session?.starts_at || session?.created_at;
+          const begin = session?.startedAt || session?.createdAt;
           return begin && dayjs(begin).isBefore()
-            ? formatDurationAsDays(begin, session?.terminated_at)
+            ? formatDurationAsDays(begin, session?.terminatedAt)
             : '-';
         }}
         delay={1000}

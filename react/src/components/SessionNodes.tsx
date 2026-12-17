@@ -6,13 +6,15 @@ import {
   SessionNodesFragment$data,
   SessionNodesFragment$key,
 } from '../__generated__/SessionNodesFragment.graphql';
-import { useCurrentUserInfo, useCurrentUserRole } from '../hooks/backendai';
-import { useSuspendedAppTemplateConfig } from '../hooks/useAppTemplate';
+import { useCurrentUserRole } from '../hooks/backendai';
+import {
+  getUtilizationMetricName,
+  SessionUtilizationContext,
+  useSessionUtilization,
+  type SessionUtilizationScope,
+} from '../hooks/useSessionUtilization';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import AppLauncherModal from './ComputeSessionNodeItems/AppLauncherModal';
 import EditSessionPriorityModal from './ComputeSessionNodeItems/EditSessionPriorityModal';
-import SessionAccessKey from './ComputeSessionNodeItems/SessionAccessKey';
-import SessionReclamationStatusCell from './ComputeSessionNodeItems/SessionReclamationStatusCell';
 import SessionReservation from './ComputeSessionNodeItems/SessionReservation';
 import SessionSlotCell from './ComputeSessionNodeItems/SessionSlotCell';
 import SessionStatusBadge from './ComputeSessionNodeItems/SessionStatusBadge';
@@ -25,11 +27,10 @@ import {
   BAIColumnType,
   BAIFlex,
   BAIId,
-  BAIImageNodeSimpleTag,
+  BAIText,
   BAITable,
   BAITableProps,
   BAISessionAgentIds,
-  BAIAppIcon,
   BAINameActionCell,
   BAISessionTypeToken,
   BAISessionClusterMode,
@@ -38,7 +39,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { PowerOffIcon, SettingsIcon } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -46,17 +47,11 @@ export type SessionNodeInList = NonNullable<SessionNodesFragment$data[number]>;
 
 const availableSessionSorterKeys = [
   'name',
-  'scaling_group',
-  'type',
-  'cluster_mode',
-  'created_at',
-  'agent_ids',
-  'status',
-  'status_info',
-  'result',
-  'project_id',
-  'access_key',
-  'terminated_at',
+  'state',
+  'tier',
+  'priority',
+  'createdAt',
+  'terminatedAt',
 ] as const;
 
 export const availableSessionSorterValues = [
@@ -75,7 +70,14 @@ interface SessionNodesProps extends Omit<
   sessionsFrgmt: SessionNodesFragment$key;
   onClickSessionName?: (session: SessionNodeInList) => void;
   disableSorter?: boolean;
-  enablePriorityColumn?: boolean;
+  /**
+   * The scope that lists the sessions, to read their utilization in one
+   * request per metric. `null` reads every session (admin list); leave it out
+   * to skip the utilization.
+   */
+  utilizationScope?: SessionUtilizationScope;
+  /** Shows the tier and priority columns and the tier edit action. */
+  enableTierColumns?: boolean;
   onChangeOrder?: (
     order: (typeof availableSessionSorterValues)[number] | null,
   ) => void;
@@ -85,7 +87,8 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   sessionsFrgmt,
   onClickSessionName,
   disableSorter,
-  enablePriorityColumn,
+  enableTierColumns,
+  utilizationScope,
   onChangeOrder,
   ...tableProps
 }) => {
@@ -93,76 +96,66 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   const { t } = useTranslation();
   const userRole = useCurrentUserRole();
   const loginConfig = useEffectiveLoginConfig();
-  const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();
-  const [userInfo] = useCurrentUserInfo();
   const [terminateTarget, setTerminateTarget] =
     useState<SessionNodeInList | null>(null);
-  const [appLauncherTarget, setAppLauncherTarget] =
-    useState<SessionNodeInList | null>(null);
-  const [editPriorityTarget, setEditPriorityTarget] =
+  const [editTierTarget, setEditTierTarget] =
     useState<SessionNodeInList | null>(null);
 
   const sessions = useFragment(
     graphql`
-      fragment SessionNodesFragment on ComputeSessionNode @relay(plural: true) {
+      fragment SessionNodesFragment on Session @relay(plural: true) {
         id @required(action: NONE)
-        row_id @required(action: NONE)
+        entityId @required(action: NONE)
         name
-        status
-        type
-        service_ports
-        user_id
-        agent_ids
+        state
+        result
+        resourceAllocation {
+          used {
+            slotName
+            quantity
+          }
+          requested {
+            slotName
+            quantity
+          }
+        }
+        tier
         priority
+        createdAt
+        terminatedAt
         ...SessionStatusBadgeFragment
         ...SessionReservationFragment
         ...SessionSlotCellFragment
-        ...SessionReclamationStatusCellFragment
-        ...SessionUsageMonitorFragment
         ...SessionDetailDrawerFragment
         ...BAISessionAgentIdsFragment
         ...BAISessionTypeTokenFragment
         ...BAISessionClusterModeFragment
-        ...AppLauncherModalFragment
         ...TerminateSessionModalFragment
         ...EditSessionPriorityModalFragment
-        ...SessionAccessKeyFragment
-        kernel_nodes {
-          edges {
-            node {
-              image {
-                ...BAIImageNodeSimpleTagFragment
-              }
-            }
-          }
+        mainKernelGroup {
+          id
+          imageName
         }
-        created_at
-        terminated_at
-        status_info
-        result
-        domain_name
-        scaling_group
-        project_id
-        owner {
+        domain {
+          id
+          name
+        }
+        project {
+          id
+          name
+        }
+        resourceGroup {
+          id
+          name
+        }
+        user {
+          id
           email
         }
-        dependees {
-          edges {
-            node {
-              row_id
-              name
-            }
-          }
-          count
-        }
-        dependents {
-          edges {
-            node {
-              row_id
-              name
-            }
-          }
-          count
+        dependencies {
+          id
+          entityId
+          name
         }
       }
     `,
@@ -171,6 +164,24 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
 
   const filteredSessions = filterOutNullAndUndefined(sessions);
 
+  const runningSessions = filteredSessions.filter(
+    (session) => session.state === 'RUNNING',
+  );
+  const utilization = useSessionUtilization(
+    utilizationScope ?? null,
+    _.uniq(
+      runningSessions.flatMap((session) =>
+        [
+          ...session.resourceAllocation.used,
+          ...session.resourceAllocation.requested,
+        ]
+          .filter((slot) => _.toNumber(slot.quantity) > 0)
+          .map((slot) => getUtilizationMetricName(slot.slotName)),
+      ),
+    ),
+    utilizationScope !== undefined && runningSessions.length > 0,
+  );
+
   const columns = _.map(
     filterOutEmpty<BAIColumnType<SessionNodeInList>>([
       {
@@ -178,17 +189,9 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         title: t('session.SessionName'),
         dataIndex: 'name',
         render: (name: string, session) => {
-          const isActive =
-            session.type === 'system'
-              ? session.status === 'RUNNING'
-              : !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(
-                  session.status || '',
-                );
-          const isAppSupported =
-            ['batch', 'interactive', 'inference', 'system', 'running'].includes(
-              session.type || '',
-            ) && !_.isEmpty(JSON.parse(session.service_ports ?? '{}'));
-          const isOwner = userInfo?.uuid === session.user_id;
+          const isActive = !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(
+            session.state,
+          );
           return (
             <BAINameActionCell
               title={name}
@@ -199,22 +202,14 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
                   : undefined
               }
               actions={filterOutEmpty([
-                session.type !== 'system' &&
-                  !(hideAppsOnBatchSession && session.type === 'batch') && {
-                    key: 'appLauncher',
-                    title: t('session.SeeAppDialog'),
-                    icon: <BAIAppIcon />,
-                    disabled: !isAppSupported || !isActive || !isOwner,
-                    onClick: () => setAppLauncherTarget(session),
-                  },
-                enablePriorityColumn && {
-                  key: 'editPriority',
+                enableTierColumns && {
+                  key: 'editTier',
                   title: t('button.Settings'),
                   icon: <SettingsIcon />,
-                  // Priority only orders the pending queue, so it is only
-                  // editable while the session is PENDING.
-                  disabled: session.status !== 'PENDING',
-                  onClick: () => setEditPriorityTarget(session),
+                  // The tier orders the pending queue, so it can only change
+                  // while the session is PENDING.
+                  disabled: session.state !== 'PENDING',
+                  onClick: () => setEditTierTarget(session),
                 },
                 {
                   key: 'terminate',
@@ -239,52 +234,35 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         key: 'sessionId',
         title: t('session.SessionId'),
         defaultHidden: true,
-        render: (__, session) => <BAIId globalId={session.id} />,
+        render: (__, session) => <BAIId uuid={session.entityId} />,
       },
       {
-        key: 'status',
+        key: 'state',
         title: t('session.Status'),
-        dataIndex: 'status',
-        sorter: isEnableSorter('status'),
-        render: (__, session) => {
-          // TODO: Display idle checker if imminentExpirationTime as Icon(clock-alert).
-          return <SessionStatusBadge sessionFrgmt={session} />;
-        },
-      },
-      {
-        key: 'status_info',
-        dataIndex: 'status_info',
-        title: t('session.StatusInfo'),
-        defaultHidden: true,
-        sorter: isEnableSorter('status_info'),
-        render: (status_info: string | null) => status_info || '-',
+        dataIndex: 'state',
+        sorter: isEnableSorter('state'),
+        render: (__, session) => <SessionStatusBadge sessionFrgmt={session} />,
       },
       {
         key: 'result',
         dataIndex: 'result',
         title: t('session.Result'),
         defaultHidden: true,
-        sorter: isEnableSorter('result'),
         render: (result: string | null) => result || '-',
       },
-      enablePriorityColumn && {
+      enableTierColumns && {
+        key: 'tier',
+        title: t('session.Tier'),
+        dataIndex: 'tier',
+        sorter: isEnableSorter('tier'),
+        render: (tier: number) => String(tier),
+      },
+      enableTierColumns && {
         key: 'priority',
         title: t('session.Priority'),
         dataIndex: 'priority',
-        // Priority only orders the pending queue, so it is only meaningful
-        // while the session is PENDING. Editing goes through the name cell's
-        // action (Settings icon), not this column.
-        render: (priority: number | null, session) =>
-          session.status === 'PENDING' && !_.isNil(priority)
-            ? String(priority)
-            : '-',
-      },
-      {
-        key: 'reclamationStatus',
-        title: t('session.ReclamationStatus'),
-        render: (__, session) => (
-          <SessionReclamationStatusCell sessionFrgmt={session} />
-        ),
+        sorter: isEnableSorter('priority'),
+        render: (priority: number) => String(priority),
       },
       {
         key: 'accelerator',
@@ -325,12 +303,14 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         defaultHidden: true,
         exportKey: 'main_kernel_image',
         render: (__, session) => {
-          return session.kernel_nodes?.edges?.[0]?.node?.image ? (
-            <BAIImageNodeSimpleTag
-              imageFrgmt={session.kernel_nodes.edges[0].node.image}
-              copyable={false}
-              withoutTag
-            />
+          const imageName = session.mainKernelGroup?.imageName;
+          return imageName ? (
+            <BAIText
+              ellipsis={{ tooltip: imageName }}
+              style={{ maxWidth: 240 }}
+            >
+              {imageName}
+            </BAIText>
           ) : (
             '-'
           );
@@ -338,29 +318,22 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
       },
       {
         key: 'resourceGroup',
-        dataIndex: 'scaling_group',
         title: t('session.ResourceGroup'),
         defaultHidden: true,
         exportKey: 'resource_group_name',
-        sorter: isEnableSorter('scaling_group'),
-        render: (__, session) =>
-          session.scaling_group ? session.scaling_group : '-',
+        render: (__, session) => session.resourceGroup?.name || '-',
       },
       {
-        key: 'type',
-        dataIndex: 'type',
+        key: 'sessionType',
         title: t('session.SessionType'),
         defaultHidden: true,
         exportKey: 'session_type',
-        sorter: isEnableSorter('type'),
         render: (__, session) => <BAISessionTypeToken sessionFrgmt={session} />,
       },
       {
-        key: 'cluster_mode',
-        dataIndex: 'cluster_mode',
+        key: 'clusterMode',
         title: t('session.ClusterMode'),
         defaultHidden: true,
-        sorter: isEnableSorter('cluster_mode'),
         render: (__, session) => (
           <BAISessionClusterMode sessionFrgmt={session} />
         ),
@@ -370,31 +343,17 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         title: t('session.launcher.Dependencies'),
         defaultHidden: true,
         render: (__, session) => {
-          const dependeeNodes = session.dependees?.edges
-            ?.map((edge) => edge?.node)
-            .filter(Boolean);
-          const dependentNodes = session.dependents?.edges
-            ?.map((edge) => edge?.node)
-            .filter(Boolean);
-          if (
-            (!dependeeNodes || dependeeNodes.length === 0) &&
-            (!dependentNodes || dependentNodes.length === 0)
-          ) {
+          if (_.isEmpty(session.dependencies)) {
             return '-';
           }
           return (
             <BAIFlex gap="xs" wrap="wrap">
-              {dependeeNodes?.map((node) => (
-                <Tooltip key={node?.row_id} content={t('session.DependsOn')}>
-                  <Token label={`→ ${node?.name}`} />
-                </Tooltip>
-              ))}
-              {dependentNodes?.map((node) => (
+              {_.map(session.dependencies, (dependency) => (
                 <Tooltip
-                  key={node?.row_id}
-                  content={t('session.DependedByOthers')}
+                  key={dependency.entityId}
+                  content={t('session.DependsOn')}
                 >
-                  <Token label={`← ${node?.name}`} />
+                  <Token label={`→ ${dependency.name}`} />
                 </Tooltip>
               ))}
             </BAIFlex>
@@ -402,62 +361,47 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         },
       },
       {
-        key: 'created_at',
-        dataIndex: 'created_at',
+        key: 'createdAt',
+        dataIndex: 'createdAt',
         title: t('session.CreatedAt'),
         defaultHidden: true,
-        sorter: isEnableSorter('created_at'),
-        render: (created_at: string) => dayjs(created_at).format('LLL') || '-',
+        sorter: isEnableSorter('createdAt'),
+        render: (createdAt: string) => dayjs(createdAt).format('LLL') || '-',
       },
       {
-        key: 'terminated_at',
-        dataIndex: 'terminated_at',
+        key: 'terminatedAt',
+        dataIndex: 'terminatedAt',
         title: t('session.TerminatedAt'),
         defaultHidden: true,
-        sorter: isEnableSorter('terminated_at'),
-        render: (terminated_at: string | null) =>
-          terminated_at ? dayjs(terminated_at).format('LLL') : '-',
+        sorter: isEnableSorter('terminatedAt'),
+        render: (terminatedAt: string | null) =>
+          terminatedAt ? dayjs(terminatedAt).format('LLL') : '-',
       },
       {
-        key: 'access_key',
-        title: t('general.AccessKey'),
-        defaultHidden: true,
-        exportKey: 'access_key',
-        sorter: isEnableSorter('access_key'),
-        render: (__, session) => <SessionAccessKey sessionFrgmt={session} />,
-      },
-      {
-        key: 'domain_name',
-        dataIndex: 'domain_name',
+        key: 'domain',
         title: t('session.Domain'),
         defaultHidden: true,
-        sorter: isEnableSorter('domain_name'),
-        render: (domain_name: string | null) => domain_name || '-',
+        render: (__, session) => session.domain?.name || '-',
       },
-      // The method of directly fetching project name is currently not possible through GraphQL's query. Until backend work is completed, id will be displayed.
       {
-        key: 'project_id',
-        dataIndex: 'project_id',
+        key: 'project',
         title: t('data.Project'),
         defaultHidden: true,
-        sorter: isEnableSorter('project_id'),
-        render: (project_id: string) => project_id || '-',
+        render: (__, session) => session.project?.name || '-',
       },
       (userRole === 'superadmin' || !loginConfig.hideAgents) && {
         key: 'agent',
-        dataIndex: 'agent_ids',
         title: t('session.Agent'),
         defaultHidden: false,
         exportKey: 'kernel_agent',
-        sorter: isEnableSorter('agent_ids'),
         render: (__, session) => <BAISessionAgentIds sessionFrgmt={session} />,
       },
-      userRole === 'superadmin' && {
+      (userRole === 'superadmin' || userRole === 'admin') && {
         key: 'owner',
         title: t('session.launcher.OwnerEmail'),
         defaultHidden: false,
         exportKey: 'user_email',
-        render: (__, session) => session.owner?.email || '-',
+        render: (__, session) => session.user?.email || '-',
       },
     ]),
     (column) => {
@@ -466,7 +410,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   );
 
   return (
-    <>
+    <SessionUtilizationContext.Provider value={utilization}>
       <BAITable
         scroll={{ x: 'max-content' }}
         resizable
@@ -481,15 +425,6 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         }}
         {...tableProps}
       />
-      <Suspense fallback={null}>
-        <BAIUnmountAfterClose>
-          <AppLauncherModal
-            sessionFrgmt={appLauncherTarget}
-            open={!!appLauncherTarget}
-            onRequestClose={() => setAppLauncherTarget(null)}
-          />
-        </BAIUnmountAfterClose>
-      </Suspense>
       <TerminateSessionModal
         sessionFrgmts={terminateTarget ? [terminateTarget] : []}
         open={!!terminateTarget}
@@ -497,12 +432,12 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
       />
       <BAIUnmountAfterClose>
         <EditSessionPriorityModal
-          sessionFrgmts={editPriorityTarget ? [editPriorityTarget] : null}
-          open={!!editPriorityTarget}
-          onRequestClose={() => setEditPriorityTarget(null)}
+          sessionFrgmts={editTierTarget ? [editTierTarget] : null}
+          open={!!editTierTarget}
+          onRequestClose={() => setEditTierTarget(null)}
         />
       </BAIUnmountAfterClose>
-    </>
+    </SessionUtilizationContext.Provider>
   );
 };
 

@@ -1,6 +1,9 @@
 import {
   buildSessionMonitorDefaultCondition,
   getNearestIdleCheck,
+  isOwnerCondition,
+  isReadableSessionMonitorCondition,
+  parseSessionMonitorCondition,
   pickDueAlerts,
   rankSessions,
   readAlertedRecords,
@@ -25,70 +28,61 @@ const entry = (
   ...overrides,
 });
 
+const checker = (type: string, name = type) => ({ type, name });
+const at = (seconds: number) => new Date(NOW + seconds * 1000).toISOString();
+
 describe('getNearestIdleCheck', () => {
-  it('picks the check with the least remaining seconds', () => {
+  it('picks the check that expires first', () => {
     expect(
-      getNearestIdleCheck({
-        session_lifetime: {
-          remaining: 7200,
-          remaining_time_type: 'expire_after',
-          extra: null,
-        },
-        utilization: {
-          remaining: 540,
-          remaining_time_type: 'expire_after',
-          extra: null,
-        },
-      }),
-    ).toEqual({
-      key: 'utilization',
-      remaining: 540,
-      remainingTimeType: 'expire_after',
-    });
+      getNearestIdleCheck(
+        [
+          { expireAt: at(7200), idleChecker: checker('session_lifetime') },
+          { expireAt: at(540), idleChecker: checker('utilization', 'Util') },
+        ],
+        NOW,
+      ),
+    ).toEqual({ key: 'utilization', name: 'Util', remaining: 540 });
   });
 
-  it('does not treat a grace period as a deadline', () => {
+  it('ignores checks without a deadline or a checker', () => {
     expect(
-      getNearestIdleCheck({
-        utilization: {
-          remaining: 540,
-          remaining_time_type: 'grace_period',
-          extra: null,
-        },
-      }),
+      getNearestIdleCheck(
+        [
+          { expireAt: null, idleChecker: checker('utilization') },
+          { expireAt: at(60), idleChecker: null },
+        ],
+        NOW,
+      ),
     ).toBeNull();
+    expect(getNearestIdleCheck(undefined, NOW)).toBeNull();
   });
 
-  it('ignores checks without a remaining time', () => {
+  it('ignores a check that already expired', () => {
     expect(
-      getNearestIdleCheck({
-        session_lifetime: {
-          remaining: null,
-          remaining_time_type: 'expire_after',
-          extra: null,
-        },
-      }),
+      getNearestIdleCheck(
+        [{ expireAt: at(-5), idleChecker: checker('utilization') }],
+        NOW,
+      ),
     ).toBeNull();
-    expect(getNearestIdleCheck(undefined)).toBeNull();
   });
 });
 
 describe('toSessionMonitorEntry', () => {
   it('anchors the deadline to the fetch time', () => {
     const result = toSessionMonitorEntry(
-      { id: 's1', name: 'train', status: 'RUNNING', user_id: 'u1' },
       {
-        utilization: {
-          remaining: 60,
-          remaining_time_type: 'expire_after',
-          extra: null,
-        },
+        entityId: 's1',
+        name: 'train',
+        state: 'RUNNING',
+        user: { entityId: 'u1' },
       },
+      [{ expireAt: at(60), idleChecker: checker('utilization') }],
       NOW,
     );
     expect(result.deadline).toBe(NOW + 60_000);
     expect(result.nearest?.key).toBe('utilization');
     expect(result.userId).toBe('u1');
+    expect(result.id).toBe('s1');
   });
 });
 
@@ -136,30 +130,91 @@ describe('summarizeSessions', () => {
 describe('buildSessionMonitorDefaultCondition', () => {
   it('starts an admin from their own unfinished sessions', () => {
     expect(
-      buildSessionMonitorDefaultCondition({
-        userId: 'u1',
-        isDomainAdmin: true,
-      }),
-    ).toBe('user_id == "u1" & status != "TERMINATED" & status != "CANCELLED"');
+      JSON.parse(
+        buildSessionMonitorDefaultCondition({
+          userId: 'u1',
+          isDomainAdmin: true,
+        }),
+      ),
+    ).toEqual({
+      AND: [
+        { userId: { equals: 'u1' } },
+        { state: { notIn: ['TERMINATED', 'CANCELLED'] } },
+      ],
+    });
   });
 
   it('leaves the owner out where the user scope already holds it', () => {
     expect(
-      buildSessionMonitorDefaultCondition({
-        userId: 'u1',
-        isDomainAdmin: false,
-      }),
-    ).toBe('status != "TERMINATED" & status != "CANCELLED"');
+      JSON.parse(
+        buildSessionMonitorDefaultCondition({
+          userId: 'u1',
+          isDomainAdmin: false,
+        }),
+      ),
+    ).toEqual({ state: { notIn: ['TERMINATED', 'CANCELLED'] } });
+  });
+});
+
+describe('parseSessionMonitorCondition', () => {
+  it('reads a stored filter', () => {
+    expect(
+      parseSessionMonitorCondition('{"state":{"equals":"RUNNING"}}'),
+    ).toEqual({ state: { equals: 'RUNNING' } });
+  });
+
+  it('falls back to the default for a condition in the earlier query-string form', () => {
+    expect(parseSessionMonitorCondition('status == "RUNNING"')).toEqual({
+      state: { notIn: ['TERMINATED', 'CANCELLED'] },
+    });
+  });
+
+  it('reads an empty condition as no filter', () => {
+    expect(parseSessionMonitorCondition('')).toEqual({});
+  });
+});
+
+describe('isReadableSessionMonitorCondition', () => {
+  it('accepts a JSON filter and a cleared condition', () => {
+    expect(
+      isReadableSessionMonitorCondition('{"state":{"equals":"RUNNING"}}'),
+    ).toBe(true);
+    expect(isReadableSessionMonitorCondition('')).toBe(true);
+  });
+
+  it('rejects the earlier query-string form and a missing value', () => {
+    expect(isReadableSessionMonitorCondition('status == "RUNNING"')).toBe(
+      false,
+    );
+    expect(isReadableSessionMonitorCondition(null)).toBe(false);
+  });
+});
+
+describe('isOwnerCondition', () => {
+  it('finds the own-sessions filter inside a stored condition', () => {
+    const condition = buildSessionMonitorDefaultCondition({
+      userId: 'u1',
+      isDomainAdmin: true,
+    });
+    expect(isOwnerCondition(condition, 'u1')).toBe(true);
+    expect(isOwnerCondition(condition, 'u2')).toBe(false);
   });
 });
 
 describe('sumOccupiedSlots', () => {
-  it('adds slots across sessions and skips unreadable ones', () => {
+  it('adds slots across sessions and skips unreadable quantities', () => {
     expect(
       sumOccupiedSlots([
-        '{"cpu": "4", "mem": "1073741824", "cuda.shares": "0.5"}',
-        '{"cpu": 2, "cuda.shares": "1"}',
-        'not json',
+        [
+          { slotName: 'cpu', quantity: '4' },
+          { slotName: 'mem', quantity: '1073741824' },
+          { slotName: 'cuda.shares', quantity: '0.5' },
+        ],
+        [
+          { slotName: 'cpu', quantity: 2 },
+          { slotName: 'cuda.shares', quantity: '1' },
+          { slotName: 'bad', quantity: 'x' },
+        ],
         null,
       ]),
     ).toEqual({ cpu: 6, mem: 1073741824, 'cuda.shares': 1.5 });

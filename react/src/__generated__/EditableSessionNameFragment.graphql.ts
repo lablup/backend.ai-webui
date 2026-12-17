@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0e4dd8ea3fcfbc61dd6ae4a491f9db1e>>
+ * @generated SignedSource<<b6d2a782b618e8d0ca8f2ef8702ad0b9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,15 +9,16 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type EditableSessionNameFragment$data = {
+  readonly entityId: string;
   readonly id: string;
-  readonly name: string | null | undefined;
-  readonly priority: number | null | undefined;
-  readonly project_id: string;
-  readonly row_id: string | null | undefined;
-  readonly status: string | null | undefined;
-  readonly user_id: string | null | undefined;
+  readonly name: string;
+  readonly state: SessionState;
+  readonly user: {
+    readonly entityId: string;
+  } | null | undefined;
   readonly " $fragmentType": "EditableSessionNameFragment";
 };
 export type EditableSessionNameFragment$key = {
@@ -25,7 +26,15 @@ export type EditableSessionNameFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"EditableSessionNameFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -38,13 +47,7 @@ const node: ReaderFragment = {
       "name": "id",
       "storageKey": null
     },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "row_id",
-      "storageKey": null
-    },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -56,39 +59,27 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "priority",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "user_id",
+      "concreteType": "User",
+      "kind": "LinkedField",
+      "name": "user",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "status",
-      "storageKey": null
-    },
-    {
-      "kind": "RequiredField",
-      "field": {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "project_id",
-        "storageKey": null
-      },
-      "action": "THROW"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "6dfb2b44bf25b8bfda2fce5ab4cedad8";
+(node as any).hash = "3e6b7a82c29d2726cce66f7846cbe7c7";
 
 export default node;

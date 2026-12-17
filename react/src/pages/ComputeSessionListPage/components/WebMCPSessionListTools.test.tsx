@@ -57,11 +57,9 @@ const TestRenderer: React.FC<{
   const data = useLazyLoadQuery<WebMCPSessionListToolsTestQuery>(
     graphql`
       query WebMCPSessionListToolsTestQuery @relay_test_operation {
-        compute_session_nodes(first: 10) {
-          edges {
-            node {
-              ...WebMCPSessionListToolsFragment
-            }
+        mySessions(limit: 10) {
+          items {
+            ...WebMCPSessionListToolsFragment
           }
         }
       }
@@ -70,9 +68,7 @@ const TestRenderer: React.FC<{
   );
   return (
     <WebMCPSessionListTools
-      sessionsFrgmt={_.compact(
-        _.map(data.compute_session_nodes?.edges, 'node'),
-      )}
+      sessionsFrgmt={_.compact(data.mySessions.items)}
       columnOverrides={columnOverrides}
       page={2}
       pageSize={10}
@@ -80,7 +76,7 @@ const TestRenderer: React.FC<{
       viewParams={{
         type: 'batch',
         statusCategory: 'running',
-        filter: 'name ilike "%train%"',
+        filter: '{"name":{"contains":"train"}}',
         order: null,
       }}
     />
@@ -101,27 +97,27 @@ const renderTools = ({
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       Query: () => ({
-        compute_session_nodes: {
-          edges: [
+        mySessions: {
+          items: [
             {
-              node: {
-                id: 'g-a',
-                row_id: SESSION_A,
-                name: 'train',
-                status: 'RUNNING',
-                type: 'batch',
-                agent_ids: ['i-agent'],
-              },
+              id: 'g-a',
+              entityId: SESSION_A,
+              name: 'train',
+              state: 'RUNNING',
+              tier: 10,
+              priority: 5,
+              sessionType: 'BATCH',
+              kernels: { items: [{ agent: { name: 'i-agent' } }] },
             },
             {
-              node: {
-                id: 'g-b',
-                row_id: SESSION_B,
-                name: 'eval',
-                status: 'PENDING',
-                type: 'batch',
-                agent_ids: [],
-              },
+              id: 'g-b',
+              entityId: SESSION_B,
+              name: 'eval',
+              state: 'PENDING',
+              tier: 10,
+              priority: 5,
+              sessionType: 'BATCH',
+              kernels: { items: [] },
             },
           ],
         },
@@ -195,9 +191,18 @@ describe('WebMCPSessionListTools', () => {
           id: SESSION_A,
           name: 'train',
           status: 'RUNNING',
-          agentIds: ['i-agent'],
+          tier: 10,
+          priority: 5,
+          agentNames: 'i-agent',
         },
-        { id: SESSION_B, name: 'eval', status: 'PENDING', agentIds: [] },
+        {
+          id: SESSION_B,
+          name: 'eval',
+          status: 'PENDING',
+          tier: 10,
+          priority: 5,
+          agentNames: '',
+        },
       ],
       count: 2,
       page: 2,
@@ -232,7 +237,9 @@ describe('WebMCPSessionListTools', () => {
   });
 
   it('does not take an encoding difference for a lagging view', async () => {
-    renderTools({ search: '?filter=name+ilike+"%25train%25"' });
+    renderTools({
+      search: '?filter=%7B%22name%22%3A%7B%22contains%22%3A%22train%22%7D%7D',
+    });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(
@@ -242,7 +249,10 @@ describe('WebMCPSessionListTools', () => {
 
   it('follows the user column settings', async () => {
     renderTools({
-      columnOverrides: { type: { hidden: false }, status: { hidden: true } },
+      columnOverrides: {
+        sessionType: { hidden: false },
+        state: { hidden: true },
+      },
     });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
@@ -252,8 +262,10 @@ describe('WebMCPSessionListTools', () => {
     expect(result.rows[0]).toEqual({
       id: SESSION_A,
       name: 'train',
-      type: 'batch',
-      agentIds: ['i-agent'],
+      tier: 10,
+      priority: 5,
+      type: 'BATCH',
+      agentNames: 'i-agent',
     });
   });
 
@@ -264,11 +276,11 @@ describe('WebMCPSessionListTools', () => {
     await expect(
       toolNamed('bai_get_session_filter').execute({}),
     ).resolves.toEqual({
-      path: '/project/default/session?type=batch&statusCategory=running&filter=name+ilike+%22%25train%25%22&current=2&pageSize=10',
+      path: '/project/default/session?type=batch&statusCategory=running&filter=%7B%22name%22%3A%7B%22contains%22%3A%22train%22%7D%7D&current=2&pageSize=10',
       searchParams: {
         type: 'batch',
         statusCategory: 'running',
-        filter: 'name ilike "%train%"',
+        filter: '{"name":{"contains":"train"}}',
         current: '2',
         pageSize: '10',
       },
@@ -286,7 +298,9 @@ describe('WebMCPSessionListTools', () => {
         id: SESSION_B,
         name: 'eval',
         status: 'PENDING',
-        agentIds: [],
+        tier: 10,
+        priority: 5,
+        agentNames: '',
         path: `/project/default/session?type=batch&sessionDetail=${SESSION_B}`,
       },
     });
