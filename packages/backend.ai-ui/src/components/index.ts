@@ -21,6 +21,8 @@ export type {
   BAIDynamicListProps,
 } from './BAIDynamicList';
 export { default as BAICard } from './BAICard';
+export { default as BAICodeEditor } from './BAICodeEditor';
+export type { BAICodeEditorProps } from './BAICodeEditor';
 export type { BAICardProps, BAICardTabItem } from './BAICard';
 export { default as BAITabList } from './BAITabList';
 export type { BAITabListProps } from './BAITabList';

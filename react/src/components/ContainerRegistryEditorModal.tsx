@@ -9,7 +9,6 @@ import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import BAICodeEditor from './BAICodeEditor';
 import BAIFormItem from './BAIFormItem';
 import HiddenFormItem from './HiddenFormItem';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -21,6 +20,7 @@ import {
   BAISelect,
   BAICheckboxInput,
   BAITextInput,
+  BAICodeEditor,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useRef } from 'react';
