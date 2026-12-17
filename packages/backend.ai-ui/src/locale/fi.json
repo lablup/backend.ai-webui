@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Varattu / Pyydetty"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "Salli sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "Säiliön suurin UID",
+    "ContainerUidMin": "Säiliön pienin UID",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Asettaa oletuskäytäntö, kun tiettyä suorittimen tai muistia ei pyydetä.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Maxin vireillä oleva istuntomäärä",
     "MaxPendingSessionResourceSlots": "Max odottavat istunnon resurssipaikat",
     "MaxSessionCountPerModelSession": "Maksimi istuntojen määrä malliistuntoa kohti",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Suurin taso",
     "Name": "Nimi",
     "TotalResourceSlots": "Resurssipolitiikka"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Kansioiden enimmäiskoko",
     "MaxVFolderCount": "Kansioiden enimmäismäärä",
     "Name": "Nimi",
-    "Permissions": "Permissions"
+    "Permissions": "Oikeudet"
   },
   "comp:BAITable": {
     "CollapseAll": "Tiivistä kaikki",

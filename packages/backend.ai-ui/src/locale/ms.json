@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Diperuntukkan / Diminta"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "Benarkan sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "UID kontena maksimum",
+    "ContainerUidMin": "UID kontena minimum",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Menetapkan dasar lalai apabila tiada CPU atau memori tertentu diminta.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Kiraan sesi maksimum yang belum selesai",
     "MaxPendingSessionResourceSlots": "Slot sumber sesi maksimum yang belum selesai",
     "MaxSessionCountPerModelSession": "Kiraan Sesi Maks Setiap Sesi Model",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Tahap maksimum",
     "Name": "Nama",
     "TotalResourceSlots": "Dasar Sumber"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Saiz Folder Maks",
     "MaxVFolderCount": "Kiraan Folder Maks",
     "Name": "Nama",
-    "Permissions": "Permissions"
+    "Permissions": "Kebenaran"
   },
   "comp:BAITable": {
     "CollapseAll": "Runtuhkan semua",

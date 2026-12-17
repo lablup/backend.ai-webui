@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Διατεθέντα / Ζητούμενα"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "Να επιτρέπεται το sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "Μέγιστο UID κοντέινερ",
+    "ContainerUidMin": "Ελάχιστο UID κοντέινερ",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Ορίζει την προεπιλεγμένη πολιτική όταν δεν ζητείται συγκεκριμένη CPU ή μνήμη.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Μέγιστο μέτρο εκκρεμούσης",
     "MaxPendingSessionResourceSlots": "Max εκκρεμείς υποδοχές πόρων συνεδρίας",
     "MaxSessionCountPerModelSession": "Μέγιστος αριθμός περιόδων σύνδεσης ανά περίοδο λειτουργίας μοντέλου",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Μέγιστη βαθμίδα",
     "Name": "Ονομα",
     "TotalResourceSlots": "Πολιτική πόρων"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Μέγιστο μέγεθος φακέλου",
     "MaxVFolderCount": "Μέγιστος αριθμός φακέλων",
     "Name": "Ονομα",
-    "Permissions": "Permissions"
+    "Permissions": "Δικαιώματα"
   },
   "comp:BAITable": {
     "CollapseAll": "Σύμπτυξη όλων",

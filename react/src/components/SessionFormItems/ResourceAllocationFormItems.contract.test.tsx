@@ -76,11 +76,11 @@ vi.mock('../../hooks/useCurrentProject', () => ({
 }));
 
 vi.mock('../../hooks/hooksUsingRelay', () => ({
-  useCurrentKeyPairResourcePolicyLazyLoadQuery: () => [
+  useCurrentResourcePolicyLazyLoadQuery: () => [
     {
-      keypairResourcePolicy: {
-        max_containers_per_session: 4,
-        max_concurrent_sessions: 10,
+      resourcePolicy: {
+        maxContainersPerSession: 4,
+        maxConcurrentSessions: 10,
       },
     },
     vi.fn(),

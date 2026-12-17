@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "割り当て / 要求"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "sudoを許可",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "最大コンテナUID",
+    "ContainerUidMin": "最小コンテナUID",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "特定のCPUまたはメモリが要求されていない場合、デフォルトのポリシーを設定します。",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "最大保留中のセッションカウント",
     "MaxPendingSessionResourceSlots": "最大保留中のセッションリソーススロット",
     "MaxSessionCountPerModelSession": "モデルセッションごとの最大セッション数",
-    "MaxTier": "Max Tier",
+    "MaxTier": "最大ティア",
     "Name": "名前",
     "TotalResourceSlots": "リソースポリシー"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "最大フォルダサイズ",
     "MaxVFolderCount": "最大フォルダ数",
     "Name": "名前",
-    "Permissions": "Permissions"
+    "Permissions": "権限"
   },
   "comp:BAITable": {
     "CollapseAll": "すべて折りたたむ",

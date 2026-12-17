@@ -2,10 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient, useCurrentDomain } from '.';
+import { useCurrentDomain } from '.';
 import { hooksUsingRelay_ImageCanonicalNameQuery } from '../__generated__/hooksUsingRelay_ImageCanonicalNameQuery.graphql';
-import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_KeyPairQuery.graphql';
-import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
+import { hooksUsingRelay_ResourcePolicyQuery } from '../__generated__/hooksUsingRelay_ResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
 import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
 import { useCallback } from 'react';
@@ -15,62 +14,42 @@ interface FetchOptions {
   fetchKey?: string | number;
   fetchPolicy?: FetchPolicy;
 }
-export const useKeyPairLazyLoadQuery = (
-  accessKey: string,
+/**
+ * The resource policy limits of the current user and how many more sessions
+ * the user may start. The remaining count is the `maxConcurrentSessions` of the
+ * user's resource policy minus the sessions of the user that are not over.
+ * The server rejects a session above the limit, so a difference in what the
+ * server counts only changes this hint.
+ */
+export const useCurrentResourcePolicyLazyLoadQuery = (
   options: FetchOptions = {
     fetchPolicy: 'store-and-network',
   },
 ) => {
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
-  // TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used`, so this stays on legacy `keypair`.
-  const { keypair } = useLazyLoadQuery<hooksUsingRelay_KeyPairQuery>(
-    graphql`
-      query hooksUsingRelay_KeyPairQuery($accessKey: String!) {
-        keypair(access_key: $accessKey) {
-          id
-          resource_policy
-          concurrency_used
-        }
-      }
-    `,
-    {
-      accessKey: accessKey,
-    },
-    {
-      ...options,
-      fetchKey: fetchKey + options.fetchKey,
-    },
-  );
 
-  const refresh = useCallback(() => {
-    updateFetchKey();
-  }, [updateFetchKey]);
-
-  return [keypair, { refresh }] as const;
-};
-
-export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
-  options: FetchOptions = {
-    fetchPolicy: 'store-and-network',
-  },
-) => {
-  const [fetchKey, updateFetchKey] = useUpdatableState('first');
-  const baiClient = useSuspendedBackendaiClient();
-  const [keypair] = useKeyPairLazyLoadQuery(baiClient?._config.accessKey);
-
-  const { keypair_resource_policy } =
-    useLazyLoadQuery<hooksUsingRelay_KeyPairResourcePolicyQuery>(
+  const { myUser, mySessions } =
+    useLazyLoadQuery<hooksUsingRelay_ResourcePolicyQuery>(
       graphql`
-        query hooksUsingRelay_KeyPairResourcePolicyQuery($name: String!) {
-          keypair_resource_policy(name: $name) {
-            max_containers_per_session
-            max_concurrent_sessions
+        query hooksUsingRelay_ResourcePolicyQuery {
+          myUser {
+            entityId
+            resourcePolicy {
+              entityId
+              name
+              maxConcurrentSessions
+              maxContainersPerSession
+            }
+          }
+          mySessions(
+            filter: { state: { notIn: [STOPPED, TERMINATED, CANCELLED] } }
+            limit: 1
+          ) {
+            totalCount
           }
         }
       `,
-      {
-        name: keypair?.resource_policy || '',
-      },
+      {},
       {
         ...options,
         fetchKey: fetchKey + options.fetchKey,
@@ -81,19 +60,16 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
     updateFetchKey();
   }, [updateFetchKey]);
 
+  // A `null` limit is no limit.
+  const max =
+    myUser?.resourcePolicy?.maxConcurrentSessions ?? SIGNED_32BIT_MAX_INT;
+
   return [
     {
-      keypairResourcePolicy: (keypair_resource_policy || {}) as NonNullable<
-        typeof keypair_resource_policy
-      >,
-      keypair: (keypair || {}) as NonNullable<typeof keypair>,
+      resourcePolicy: myUser?.resourcePolicy ?? null,
       sessionLimitAndRemaining: {
-        max:
-          (keypair_resource_policy || {}).max_concurrent_sessions ||
-          SIGNED_32BIT_MAX_INT,
-        remaining:
-          ((keypair_resource_policy || {}).max_concurrent_sessions ||
-            SIGNED_32BIT_MAX_INT) - ((keypair || {}).concurrency_used || 0),
+        max,
+        remaining: max - (mySessions?.totalCount ?? 0),
       },
     },
     { refresh },

@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Хуваарилсан / Хүссэн"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "sudo зөвшөөрөх",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "Контейнерийн дээд UID",
+    "ContainerUidMin": "Контейнерийн доод UID",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Тодорхой CPU эсвэл санах ой байхгүй үед үндсэн бодлогыг тохируулна.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Макс хүлээгдэж буй хуралдааны тоо",
     "MaxPendingSessionResourceSlots": "Макс хүлээгдэж буй сешний нөөцийн слотууд",
     "MaxSessionCountPerModelSession": "Загвар бүрийн хамгийн их сеанс тоо",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Дээд түвшин",
     "Name": "Нэр",
     "TotalResourceSlots": "Нөөцийн бодлого"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Хавтасны хамгийн их хэмжээ",
     "MaxVFolderCount": "Хамгийн их хавтасны тоо",
     "Name": "Нэр",
-    "Permissions": "Permissions"
+    "Permissions": "Эрхүүд"
   },
   "comp:BAITable": {
     "CollapseAll": "Бүгдийг хураах",

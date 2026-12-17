@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "已分配 / 请求"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "允许 sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "最大容器 UID",
+    "ContainerUidMin": "最小容器 UID",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "当不请求特定的CPU或内存时，设置默认策略。",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "最大待定会话计数",
     "MaxPendingSessionResourceSlots": "最大待处理会话资源插槽",
     "MaxSessionCountPerModelSession": "每个模型会话的最大会话计数",
-    "MaxTier": "Max Tier",
+    "MaxTier": "最大层级",
     "Name": "名称",
     "TotalResourceSlots": "资源政策"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "文件夹最大尺寸",
     "MaxVFolderCount": "最大文件夹数",
     "Name": "名称",
-    "Permissions": "Permissions"
+    "Permissions": "权限"
   },
   "comp:BAITable": {
     "CollapseAll": "收起全部",

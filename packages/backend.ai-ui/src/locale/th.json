@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "ที่จัดสรร / ที่ร้องขอ"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "อนุญาต sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "UID คอนเทนเนอร์สูงสุด",
+    "ContainerUidMin": "UID คอนเทนเนอร์ต่ำสุด",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "ตั้งค่านโยบายเริ่มต้นเมื่อไม่มีการร้องขอ CPU หรือหน่วยความจำเฉพาะ",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "จำนวนเซสชันที่ค้างอยู่สูงสุด",
     "MaxPendingSessionResourceSlots": "ช่องทรัพยากรเซสชันที่รออยู่สูงสุด",
     "MaxSessionCountPerModelSession": "จำนวนเซสชันสูงสุดต่อเซสชันโมเดล",
-    "MaxTier": "Max Tier",
+    "MaxTier": "ระดับสูงสุด",
     "Name": "ชื่อ",
     "TotalResourceSlots": "นโยบายทรัพยากร"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "ขนาดโฟลเดอร์สูงสุด",
     "MaxVFolderCount": "จำนวนโฟลเดอร์สูงสุด",
     "Name": "ชื่อ",
-    "Permissions": "Permissions"
+    "Permissions": "สิทธิ์"
   },
   "comp:BAITable": {
     "CollapseAll": "ยุบทั้งหมด",

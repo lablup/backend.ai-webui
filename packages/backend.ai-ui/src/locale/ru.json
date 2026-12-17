@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Выделено / Запрошено"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "Разрешить sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "Максимальный UID контейнера",
+    "ContainerUidMin": "Минимальный UID контейнера",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Устанавливает политику по умолчанию, когда не запрашивается конкретный процессор или память.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Максимальный счет в ожидании сессии",
     "MaxPendingSessionResourceSlots": "Максимальный ожидающий сессионные слоты ресурсов",
     "MaxSessionCountPerModelSession": "Максимальное количество сеансов на модельный сеанс",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Максимальный уровень",
     "Name": "Имя",
     "TotalResourceSlots": "Политика ресурсов"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Максимальный размер папки",
     "MaxVFolderCount": "Максимальное количество папок",
     "Name": "Имя",
-    "Permissions": "Permissions"
+    "Permissions": "Разрешения"
   },
   "comp:BAITable": {
     "CollapseAll": "Свернуть все",

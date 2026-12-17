@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "할당 자원 / 요청 자원"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "sudo 허용",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "최대 컨테이너 UID",
+    "ContainerUidMin": "최소 컨테이너 UID",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "특정 CPU 또는 메모리가 요청되지 않은 경우 기본 정책을 설정합니다.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "최대 대기 세션",
     "MaxPendingSessionResourceSlots": "최대 대기 세션 리소스 슬롯",
     "MaxSessionCountPerModelSession": "모델 세션당 최대 세션 수",
-    "MaxTier": "Max Tier",
+    "MaxTier": "최대 티어",
     "Name": "이름",
     "TotalResourceSlots": "자원 정책"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "최대 폴더 크기",
     "MaxVFolderCount": "최대 폴더 수",
     "Name": "이름",
-    "Permissions": "Permissions"
+    "Permissions": "권한"
   },
   "comp:BAITable": {
     "CollapseAll": "모두 닫기",

@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Allocato / Richiesto"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "Consenti sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "UID massimo del container",
+    "ContainerUidMin": "UID minimo del container",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Imposta il criterio predefinito quando non è richiesta alcuna CPU o memoria specifica.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Conteggio delle sessioni massimo in sospeso",
     "MaxPendingSessionResourceSlots": "Slot di risorse sessioni massime in sospeso",
     "MaxSessionCountPerModelSession": "Conteggio massimo delle sessioni per sessione del modello",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Livello massimo",
     "Name": "Nome",
     "TotalResourceSlots": "Politica delle risorse"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Dimensione massima della cartella",
     "MaxVFolderCount": "Conteggio massimo cartelle",
     "Name": "Nome",
-    "Permissions": "Permissions"
+    "Permissions": "Autorizzazioni"
   },
   "comp:BAITable": {
     "CollapseAll": "Comprimi tutto",

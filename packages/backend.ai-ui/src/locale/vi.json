@@ -1281,11 +1281,11 @@
     "AllocatedVsRequested": "Đã cấp phát / Đã yêu cầu"
   },
   "comp:BAIResourcePolicyV2Table": {
-    "AllowSudo": "Allow Sudo",
+    "AllowSudo": "Cho phép sudo",
     "ClusterSize": "Cluster Size",
     "Concurrency": "Concurrent Sessions",
-    "ContainerUidMax": "Max Container UID",
-    "ContainerUidMin": "Min Container UID",
+    "ContainerUidMax": "UID container tối đa",
+    "ContainerUidMin": "UID container tối thiểu",
     "CreatedAt": "Created At",
     "DefaultForUnspecified": "Default For Unspecified",
     "DefaultForUnspecifiedTooltipDesc1": "Đặt chính sách mặc định khi không yêu cầu CPU hoặc bộ nhớ cụ thể.",
@@ -1297,7 +1297,7 @@
     "MaxPendingSessionCount": "Số lượng phiên đang chờ xử lý tối đa",
     "MaxPendingSessionResourceSlots": "Các khe cắm tài nguyên phiên đang chờ xử lý tối đa",
     "MaxSessionCountPerModelSession": "Số phiên tối đa trên mỗi phiên mô hình",
-    "MaxTier": "Max Tier",
+    "MaxTier": "Bậc tối đa",
     "Name": "Tên",
     "TotalResourceSlots": "Chính sách tài nguyên"
   },
@@ -1465,7 +1465,7 @@
     "MaxQuotaScopeSize": "Kích thước thư mục tối đa",
     "MaxVFolderCount": "Số lượng thư mục tối đa",
     "Name": "Tên",
-    "Permissions": "Permissions"
+    "Permissions": "Quyền"
   },
   "comp:BAITable": {
     "CollapseAll": "Thu gọn tất cả",
