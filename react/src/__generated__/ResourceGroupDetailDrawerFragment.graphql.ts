@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3cb2489f43119a0f5c3d08559fd3bb8e>>
+ * @generated SignedSource<<f37a16c646a7938a6f2617ce8fe48ec7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,27 +9,25 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type SchedulerType = "DRF" | "FAIR_SHARE" | "FIFO" | "LIFO" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupDetailDrawerFragment$data = {
+  readonly allowedSessionTypes: ReadonlyArray<SessionType>;
+  readonly createdAt: string;
+  readonly description: string | null | undefined;
+  readonly entityId: string;
   readonly entityLabels: {
     readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelTokensFragment">;
-  } | null | undefined;
-  readonly metadata: {
-    readonly createdAt: string;
-    readonly description: string | null | undefined;
   };
+  readonly isActive: boolean;
+  readonly isPublic: boolean;
   readonly name: string;
-  readonly network: {
-    readonly wsproxyAddr: string | null | undefined;
-  };
-  readonly scheduler: {
-    readonly type: SchedulerType;
-  };
-  readonly status: {
-    readonly isActive: boolean;
-    readonly isPublic: boolean;
-  };
+  readonly schedulingProfile: {
+    readonly name: string;
+    readonly pendingTimeoutSeconds: number;
+    readonly scheduler: string;
+  } | null | undefined;
+  readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupSettingModalFragment">;
   readonly " $fragmentType": "ResourceGroupDetailDrawerFragment";
 };
 export type ResourceGroupDetailDrawerFragment$key = {
@@ -37,7 +35,15 @@ export type ResourceGroupDetailDrawerFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupDetailDrawerFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -47,90 +53,66 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "name",
+      "name": "entityId",
+      "storageKey": null
+    },
+    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "description",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroupStatus",
+      "kind": "ScalarField",
+      "name": "isActive",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "isPublic",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "createdAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "allowedSessionTypes",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "SchedulingProfile",
       "kind": "LinkedField",
-      "name": "status",
+      "name": "schedulingProfile",
       "plural": false,
       "selections": [
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "isActive",
+          "name": "scheduler",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "isPublic",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourceGroupMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "description",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "createdAt",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourceGroupNetworkConfig",
-      "kind": "LinkedField",
-      "name": "network",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "wsproxyAddr",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourceGroupSchedulerConfig",
-      "kind": "LinkedField",
-      "name": "scheduler",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "type",
+          "name": "pendingTimeoutSeconds",
           "storageKey": null
         }
       ],
@@ -145,7 +127,7 @@ const node: ReaderFragment = {
           "value": 100
         }
       ],
-      "concreteType": "EntityLabelConnection",
+      "concreteType": "EntityLabelPage",
       "kind": "LinkedField",
       "name": "entityLabels",
       "plural": false,
@@ -157,12 +139,18 @@ const node: ReaderFragment = {
         }
       ],
       "storageKey": "entityLabels(limit:100)"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "ResourceGroupSettingModalFragment"
     }
   ],
   "type": "ResourceGroup",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "b1d34ce903b1cdf2307275173dceef38";
+(node as any).hash = "f0d901b7a5a1433277b0a93b04561b8f";
 
 export default node;

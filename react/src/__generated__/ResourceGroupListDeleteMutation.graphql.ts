@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d8bacdd54a7a3602d1b9b913a2843b51>>
+ * @generated SignedSource<<6e29d9c34d8844af1d1cccfc41e9f5cf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ export type ResourceGroupListDeleteMutation$variables = {
   id: string;
 };
 export type ResourceGroupListDeleteMutation$data = {
-  readonly purgeResourceGroupV2: {
+  readonly purgeResourceGroup: {
     readonly entityId: string;
   };
 };
@@ -32,37 +32,38 @@ var v0 = [
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      }
-    ],
-    "concreteType": "PurgeResourceGroupPayload",
-    "kind": "LinkedField",
-    "name": "purgeResourceGroupV2",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "entityId",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "ResourceGroupListDeleteMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ResourceGroup",
+        "kind": "LinkedField",
+        "name": "purgeResourceGroup",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -71,19 +72,39 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "ResourceGroupListDeleteMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ResourceGroup",
+        "kind": "LinkedField",
+        "name": "purgeResourceGroup",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "ecfca1f9d94242762809e448e86faa19",
+    "cacheID": "891e1aabb268d6f02cea22b1daf8491c",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupListDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation ResourceGroupListDeleteMutation(\n  $id: UUID!\n) {\n  purgeResourceGroupV2(id: $id) {\n    entityId\n  }\n}\n"
+    "text": "mutation ResourceGroupListDeleteMutation(\n  $id: UUID!\n) {\n  purgeResourceGroup(id: $id) {\n    entityId\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ce8aaa6e694ff818a21d515d2cf6c1f3";
+(node as any).hash = "de28cb2d1f271d29bfcf5538112af3df";
 
 export default node;

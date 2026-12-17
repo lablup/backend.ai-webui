@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a1b15378714e12950a4b3f283d94b043>>
+ * @generated SignedSource<<2883ec3b3353f9d813b250265a90379d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,27 +9,36 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModifyScalingGroupInput = {
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type UpdateResourceGroupInput = {
+  allowedSessionTypes?: ReadonlyArray<SessionType> | null | undefined;
   description?: string | null | undefined;
-  driver?: string | null | undefined;
-  driver_opts?: string | null | undefined;
-  is_active?: boolean | null | undefined;
-  is_public?: boolean | null | undefined;
-  scheduler?: string | null | undefined;
-  scheduler_opts?: string | null | undefined;
-  use_host_network?: boolean | null | undefined;
-  wsproxy_addr?: string | null | undefined;
-  wsproxy_api_token?: string | null | undefined;
+  isActive?: boolean | null | undefined;
+  isDefault?: boolean | null | undefined;
+  isPublic?: boolean | null | undefined;
+  schedulingProfileId?: string | null | undefined;
+  sessionProfileId?: string | null | undefined;
+  useHostNetwork?: boolean | null | undefined;
 };
 export type ResourceGroupSettingModalUpdateMutation$variables = {
-  input: ModifyScalingGroupInput;
-  name: string;
+  id: string;
+  input: UpdateResourceGroupInput;
 };
 export type ResourceGroupSettingModalUpdateMutation$data = {
-  readonly modify_scaling_group: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly updateResourceGroup: {
+    readonly allowedSessionTypes: ReadonlyArray<SessionType>;
+    readonly description: string | null | undefined;
+    readonly id: string;
+    readonly isActive: boolean;
+    readonly isPublic: boolean;
+    readonly schedulingProfile: {
+      readonly entityId: string;
+      readonly name: string;
+      readonly pendingTimeoutSeconds: number;
+      readonly scheduler: string;
+    } | null | undefined;
+    readonly schedulingProfileId: string;
+  };
 };
 export type ResourceGroupSettingModalUpdateMutation = {
   response: ResourceGroupSettingModalUpdateMutation$data;
@@ -37,88 +46,195 @@ export type ResourceGroupSettingModalUpdateMutation = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "input"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "name"
-},
-v2 = [
+var v0 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "name",
-        "variableName": "name"
-      },
-      {
-        "kind": "Variable",
-        "name": "props",
-        "variableName": "input"
-      }
-    ],
-    "concreteType": "ModifyScalingGroup",
-    "kind": "LinkedField",
-    "name": "modify_scaling_group",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "ok",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "msg",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "input"
   }
-];
+],
+v1 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
+  },
+  {
+    "kind": "Variable",
+    "name": "input",
+    "variableName": "input"
+  }
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "description",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isActive",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isPublic",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "allowedSessionTypes",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "schedulingProfileId",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "scheduler",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "pendingTimeoutSeconds",
+  "storageKey": null
+};
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "ResourceGroupSettingModalUpdateMutation",
-    "selections": (v2/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ResourceGroup",
+        "kind": "LinkedField",
+        "name": "updateResourceGroup",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v7/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "SchedulingProfile",
+            "kind": "LinkedField",
+            "name": "schedulingProfile",
+            "plural": false,
+            "selections": [
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
+              (v11/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "ResourceGroupSettingModalUpdateMutation",
-    "selections": (v2/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ResourceGroup",
+        "kind": "LinkedField",
+        "name": "updateResourceGroup",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v7/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "SchedulingProfile",
+            "kind": "LinkedField",
+            "name": "schedulingProfile",
+            "plural": false,
+            "selections": [
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
+              (v11/*: any*/),
+              (v2/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "2352dc03b1acef2df9cf7c5f686665a3",
+    "cacheID": "22c52dd832b0a8b334bee8fd0f3f4ca4",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation ResourceGroupSettingModalUpdateMutation(\n  $name: String!\n  $input: ModifyScalingGroupInput!\n) {\n  modify_scaling_group(name: $name, props: $input) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation ResourceGroupSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateResourceGroupInput!\n) {\n  updateResourceGroup(id: $id, input: $input) {\n    id\n    description\n    isActive\n    isPublic\n    allowedSessionTypes\n    schedulingProfileId\n    schedulingProfile {\n      entityId\n      name\n      scheduler\n      pendingTimeoutSeconds\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "510c22b428b17c9e16efd58a5f908c3d";
+(node as any).hash = "f4adc60cba47a56e609bfef932ad69ac";
 
 export default node;

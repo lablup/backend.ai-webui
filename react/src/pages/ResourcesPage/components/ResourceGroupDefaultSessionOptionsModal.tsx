@@ -3,22 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ResourceGroupDefaultSessionOptionsModalFragment$key } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalFragment.graphql';
-import { ResourceGroupDefaultSessionOptionsModalMutation } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalMutation.graphql';
-import {
-  ResourceGroupDefaultSessionOptionsModal_options$key,
-  SessionAgentSelectionPolicy,
-  SessionFailurePolicy,
-} from '../../../__generated__/ResourceGroupDefaultSessionOptionsModal_options.graphql';
+import { ResourceGroupDefaultSessionOptionsModalSchedulingMutation } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSchedulingMutation.graphql';
+import { ResourceGroupDefaultSessionOptionsModalSessionMutation } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSessionMutation.graphql';
+import { ResourceGroupDefaultSessionOptionsModalSharingQuery } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalSharingQuery.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
-import {
-  HandlerNameOption,
-  HandlerOptionsFormFields,
-  HandlerOptionsFormValue,
-  toHandlerOptionsFormValue,
-  toHandlerOptionsInput,
-} from './ResourceGroupHandlerOptionsFields';
 import ResourceGroupOptionsCollapsible from './ResourceGroupOptionsCollapsible';
 import {
   SessionExecutionSpecFormFields,
@@ -35,39 +25,37 @@ import {
   BAINumberInput,
   BAISelect,
   BAISwitch,
+  BAITextArea,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useMutation,
+} from 'react-relay';
 
 type FormValues = {
   priority: number;
   isPreemptible: boolean;
-  clusterMode: string;
-  defaultFailurePolicy: SessionFailurePolicy;
-  agentSelectionPolicy: SessionAgentSelectionPolicy;
-  handlerOptions?: HandlerOptionsFormValue;
+  agentSelectionPolicy: 'STRICT' | 'PREFERRED';
+  handlerOptions: string;
+  clusterMode?: 'SINGLE_NODE' | 'MULTI_NODE';
   sessionExecutionSpec?: SessionExecutionSpecFormValue;
 };
 
-export type ResourceGroupDefaultSessionOptionsSection =
-  'sessionExecutionSpec' | 'schedulerOptions' | 'handlerOptions';
+const SCHEDULING_KEYS = [
+  'priority',
+  'isPreemptible',
+  'agentSelectionPolicy',
+  'handlerOptions',
+] as const;
 
-// TODO(needs-backend): BA-8372 — the manager validates these names against its
-// live registry but exposes no query for the session set (deployment has
-// `schedulingHandlers`); read them from the server once it does.
-const SESSION_HANDLER_NAME_OPTIONS: ReadonlyArray<HandlerNameOption> = [
-  'check-precondition',
-  'deprioritize-sessions',
-  'preempt-sessions',
-  'release-reserved-sessions',
-  'reschedule-sessions',
-  'schedule-sessions',
-  'start-sessions',
-  'sweep-sessions',
-  'terminate-sessions',
-].map((value) => ({ value }));
+export type ResourceGroupDefaultSessionOptionsSection =
+  'sessionExecutionSpec' | 'schedulerOptions';
 
 interface ResourceGroupDefaultSessionOptionsModalProps extends Omit<
   BAIModalProps,
@@ -79,9 +67,47 @@ interface ResourceGroupDefaultSessionOptionsModalProps extends Omit<
   onRequestClose: (success: boolean) => void;
 }
 
-// The manager answers `SINGLE_NODE` or `single-node` depending on the path.
-const normalizeClusterMode = (value?: string | null) =>
-  _.replace(_.toLower(value ?? 'single-node'), '_', '-');
+// Counts the resource groups that share the session profile.
+const SessionProfileSharedAlert: React.FC<{ sessionProfileId: string }> = ({
+  sessionProfileId,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { adminResourceGroups } =
+    useLazyLoadQuery<ResourceGroupDefaultSessionOptionsModalSharingQuery>(
+      graphql`
+        query ResourceGroupDefaultSessionOptionsModalSharingQuery(
+          $sessionProfileId: UUID!
+        ) {
+          adminResourceGroups(
+            filter: { sessionProfileId: { equals: $sessionProfileId } }
+          ) {
+            totalCount
+          }
+        }
+      `,
+      { sessionProfileId },
+      { fetchPolicy: 'network-only' },
+    );
+  return adminResourceGroups.totalCount > 1 ? (
+    <BAIAlert
+      type="warning"
+      showIcon
+      title={t('resourceGroup.SessionProfileSharedWarning', {
+        count: adminResourceGroups.totalCount,
+      })}
+    />
+  ) : null;
+};
+
+const isJsonObject = (text: string) => {
+  try {
+    const parsed = JSON.parse(text);
+    return _.isPlainObject(parsed);
+  } catch {
+    return false;
+  }
+};
 
 const ResourceGroupDefaultSessionOptionsModal: React.FC<
   ResourceGroupDefaultSessionOptionsModalProps
@@ -97,132 +123,194 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
     section: ResourceGroupDefaultSessionOptionsSection,
   ) => !initialOpenSection || initialOpenSection === section;
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance<FormValues>>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const resourceGroup = useFragment(
     graphql`
       fragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {
-        id
         name
-        defaultSessionOptions {
-          ...ResourceGroupDefaultSessionOptionsModal_options
+        schedulingProfile {
+          entityId
+          defaultPriority
+          defaultIsPreemptible
+          defaultAgentSelectionPolicy
+          handlerOptions
+          resourceGroups {
+            totalCount
+          }
+        }
+        sessionProfile {
+          entityId
+          clusterMode
+          kernel {
+            imageId
+            sharedMemory
+            resources {
+              slotName
+              quantity
+            }
+            startupCommand
+            bootstrapScript
+            batchTimeoutSeconds
+          }
         }
       }
     `,
     resourceGroupFrgmt,
   );
-  const options =
-    useFragment<ResourceGroupDefaultSessionOptionsModal_options$key>(
+  const schedulingProfile = resourceGroup.schedulingProfile;
+  const sessionProfile = resourceGroup.sessionProfile;
+  const sharingCount = schedulingProfile?.resourceGroups.totalCount ?? 0;
+
+  const [commitScheduling] =
+    useMutation<ResourceGroupDefaultSessionOptionsModalSchedulingMutation>(
       graphql`
-        fragment ResourceGroupDefaultSessionOptionsModal_options on DefaultSessionOptionsInfo {
-          priority
-          isPreemptible
-          clusterMode
-          defaultFailurePolicy
-          agentSelectionPolicy
-          handlerOptions {
-            default {
-              timeoutSec
-              maxRetryCount
-            }
-            byHandler {
-              handlerName
-              timeoutSec
-              maxRetryCount
-            }
-          }
-          defaultKernelExecutionSpec {
-            imageId
-            resources {
-              resourceType
-              quantity
-            }
-            resourceOpts {
-              shmem
-            }
-            startupCommand
-            bootstrapScript
-            startsAt
-            batchTimeoutSec
+        mutation ResourceGroupDefaultSessionOptionsModalSchedulingMutation(
+          $id: UUID!
+          $input: UpdateSchedulingProfileInput!
+        ) {
+          updateSchedulingProfile(id: $id, input: $input) {
+            id
+            defaultPriority
+            defaultIsPreemptible
+            defaultAgentSelectionPolicy
+            handlerOptions
           }
         }
       `,
-      resourceGroup.defaultSessionOptions ?? null,
     );
-
-  const [commitReplace, isInFlightReplace] =
-    useMutation<ResourceGroupDefaultSessionOptionsModalMutation>(graphql`
-      mutation ResourceGroupDefaultSessionOptionsModalMutation(
-        $input: ReplaceResourceGroupDefaultSessionOptionsInput!
+  const [commitSession] =
+    useMutation<ResourceGroupDefaultSessionOptionsModalSessionMutation>(graphql`
+      mutation ResourceGroupDefaultSessionOptionsModalSessionMutation(
+        $id: UUID!
+        $input: UpdateSessionProfileInput!
       ) {
-        replaceResourceGroupDefaultSessionOptions(input: $input) {
-          defaultSessionOptions {
-            ...ResourceGroupDefaultSessionOptionsPanel_options
-            ...ResourceGroupDefaultSessionOptionsModal_options
+        updateSessionProfile(id: $id, input: $input) {
+          id
+          clusterMode
+          kernel {
+            imageId
+            sharedMemory
+            resources {
+              slotName
+              quantity
+            }
+            startupCommand
+            bootstrapScript
+            batchTimeoutSeconds
+            image {
+              ...BAIImageNodeSimpleTagV2Fragment
+            }
           }
         }
       }
     `);
 
   const initialValues: FormValues = {
-    priority: options?.priority ?? 10,
-    isPreemptible: options?.isPreemptible ?? false,
-    clusterMode: normalizeClusterMode(options?.clusterMode),
-    defaultFailurePolicy: options?.defaultFailurePolicy ?? 'STRICT',
-    agentSelectionPolicy: options?.agentSelectionPolicy ?? 'PREFERRED',
-    handlerOptions: toHandlerOptionsFormValue(options?.handlerOptions),
-    sessionExecutionSpec: toSessionExecutionSpecFormValue(
-      options?.defaultKernelExecutionSpec,
+    priority: schedulingProfile?.defaultPriority ?? 0,
+    isPreemptible: schedulingProfile?.defaultIsPreemptible ?? false,
+    agentSelectionPolicy:
+      schedulingProfile?.defaultAgentSelectionPolicy === 'STRICT'
+        ? 'STRICT'
+        : 'PREFERRED',
+    handlerOptions: JSON.stringify(
+      schedulingProfile?.handlerOptions ?? {},
+      null,
+      2,
     ),
+    clusterMode:
+      sessionProfile?.clusterMode === 'MULTI_NODE'
+        ? 'MULTI_NODE'
+        : 'SINGLE_NODE',
+    sessionExecutionSpec: toSessionExecutionSpecFormValue(
+      sessionProfile?.kernel,
+    ),
+  };
+
+  const rejectOnErrors = (
+    errors: ReadonlyArray<{ message: string }> | null,
+    reject: (reason: Error) => void,
+  ) => {
+    if (errors && errors.length > 0) {
+      reject(new Error(_.map(errors, 'message').join('\n')));
+      return true;
+    }
+    return false;
   };
 
   const handleOk = () =>
     formRef.current
       ?.validateFields()
-      .then((values) => {
-        commitReplace({
-          variables: {
-            input: {
-              resourceGroupName: resourceGroup.name,
-              options: {
-                priority: values.priority,
-                isPreemptible: values.isPreemptible,
-                clusterMode: values.clusterMode,
-                defaultFailurePolicy: values.defaultFailurePolicy,
-                agentSelectionPolicy: values.agentSelectionPolicy,
-                handlerOptions: toHandlerOptionsInput(values.handlerOptions),
-                defaultKernelExecutionSpec: toKernelExecutionSpecInput(
-                  values.sessionExecutionSpec,
-                ),
-              },
-            },
-          },
-          // The payload carries no node id, so link the new value onto the
-          // resource group record by hand.
-          updater: (store) => {
-            const payload = store.getRootField(
-              'replaceResourceGroupDefaultSessionOptions',
-            );
-            const newOptions = payload?.getLinkedRecord(
-              'defaultSessionOptions',
-            );
-            const record = store.get(resourceGroup.id);
-            if (record && newOptions) {
-              record.setLinkedRecord(newOptions, 'defaultSessionOptions');
-            }
-          },
-          onCompleted: (_data, errors) => {
-            if (errors && errors.length > 0) {
-              _.forEach(errors, (error) => message.error(error.message));
-              return;
-            }
-            message.success(t('resourceGroup.DefaultOptionsSaved'));
-            onRequestClose(true);
-          },
-          onError: (error) => {
-            message.error(error.message);
-          },
-        });
+      .then(async (values) => {
+        const merged = { ...initialValues, ...values };
+        const isSchedulingChanged = !_.isEqual(
+          _.pick(merged, SCHEDULING_KEYS),
+          _.pick(initialValues, SCHEDULING_KEYS),
+        );
+        // Compare the kernel as it would be sent, so a field that is not
+        // rendered (the batch box of a non-batch profile) is no change.
+        const isSessionChanged =
+          merged.clusterMode !== initialValues.clusterMode ||
+          !_.isEqual(
+            toKernelExecutionSpecInput(merged.sessionExecutionSpec),
+            toKernelExecutionSpecInput(initialValues.sessionExecutionSpec),
+          );
+        setIsSaving(true);
+        let isSchedulingSaved = false;
+        try {
+          // Two profiles, two mutations: scheduling first, so a failure there
+          // leaves the session profile untouched.
+          if (schedulingProfile && isSchedulingChanged) {
+            await new Promise<void>((resolve, reject) => {
+              commitScheduling({
+                variables: {
+                  id: schedulingProfile.entityId,
+                  input: {
+                    defaultPriority: values.priority,
+                    defaultIsPreemptible: values.isPreemptible,
+                    defaultAgentSelectionPolicy: values.agentSelectionPolicy,
+                    handlerOptions: JSON.parse(values.handlerOptions),
+                  },
+                },
+                onCompleted: (_res, errors) => {
+                  if (!rejectOnErrors(errors, reject)) resolve();
+                },
+                onError: reject,
+              });
+            });
+          }
+          isSchedulingSaved = !!schedulingProfile && isSchedulingChanged;
+          if (sessionProfile && isSessionChanged) {
+            await new Promise<void>((resolve, reject) => {
+              commitSession({
+                variables: {
+                  id: sessionProfile.entityId,
+                  input: {
+                    clusterMode: values.clusterMode,
+                    kernel: toKernelExecutionSpecInput(
+                      values.sessionExecutionSpec,
+                    ),
+                  },
+                },
+                onCompleted: (_res, errors) => {
+                  if (!rejectOnErrors(errors, reject)) resolve();
+                },
+                onError: reject,
+              });
+            });
+          }
+          message.success(t('resourceGroup.DefaultOptionsSaved'));
+          onRequestClose(true);
+        } catch (error) {
+          message.error(getErrorMessage(error));
+          if (isSchedulingSaved) {
+            message.warning(t('resourceGroup.SchedulingProfileAlreadySaved'));
+          }
+        } finally {
+          setIsSaving(false);
+        }
       })
       .catch(() => {});
 
@@ -232,7 +320,7 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
       okText={t('button.Save')}
       onOk={handleOk}
       onCancel={() => onRequestClose(false)}
-      okButtonProps={{ loading: isInFlightReplace }}
+      okButtonProps={{ loading: isSaving }}
       width={720}
       {...modalProps}
     >
@@ -242,104 +330,106 @@ const ResourceGroupDefaultSessionOptionsModal: React.FC<
           showIcon
           title={t('resourceGroup.DefaultOptionsReplaceNotice')}
         />
+        {sharingCount > 1 && initialOpenSection === 'schedulerOptions' ? (
+          <BAIAlert
+            type="warning"
+            showIcon
+            title={t('resourceGroup.ProfileSharedWarning', {
+              count: sharingCount,
+            })}
+          />
+        ) : null}
+        {sessionProfile && initialOpenSection === 'sessionExecutionSpec' ? (
+          <Suspense fallback={null}>
+            <SessionProfileSharedAlert
+              sessionProfileId={sessionProfile.entityId}
+            />
+          </Suspense>
+        ) : null}
         <Form ref={formRef} initialValues={initialValues} layout="vertical">
           <BAIFlex direction="column" align="stretch" gap="sm">
-            <SessionExecutionSpecFormFields
-              name="sessionExecutionSpec"
-              clusterModeName="clusterMode"
-              resourceGroupName={resourceGroup.name}
-              defaultIsOpen={isInitiallyOpen('sessionExecutionSpec')}
-            />
-            <ResourceGroupOptionsCollapsible
-              title={t('resourceGroup.SchedulerOptions')}
-              defaultIsOpen={isInitiallyOpen('schedulerOptions')}
-            >
-              <Grid columns={2} columnGap={3}>
+            {sessionProfile ? (
+              <SessionExecutionSpecFormFields
+                name="sessionExecutionSpec"
+                clusterModeName="clusterMode"
+                resourceGroupName={resourceGroup.name}
+                defaultIsOpen={isInitiallyOpen('sessionExecutionSpec')}
+              />
+            ) : null}
+            {schedulingProfile ? (
+              <ResourceGroupOptionsCollapsible
+                title={t('resourceGroup.SchedulerOptions')}
+                defaultIsOpen={isInitiallyOpen('schedulerOptions')}
+              >
+                <Grid columns={2} columnGap={3}>
+                  <BAIFormItem
+                    label={t('session.Priority')}
+                    name="priority"
+                    rules={[{ required: true }]}
+                  >
+                    <BAINumberInput
+                      width="100%"
+                      aria-label={t('session.Priority')}
+                      isIntegerOnly
+                      hasClear={false}
+                    />
+                  </BAIFormItem>
+                  <BAIFormItem
+                    label={t('resourceGroup.Preemptible')}
+                    name="isPreemptible"
+                    tooltip={t('resourceGroup.PreemptibleDesc')}
+                  >
+                    <BAISwitch aria-label={t('resourceGroup.Preemptible')} />
+                  </BAIFormItem>
+                  <BAIFormItem
+                    label={t('resourceGroup.AgentSelectionPolicy')}
+                    name="agentSelectionPolicy"
+                    tooltip={
+                      <span style={{ whiteSpace: 'pre-line' }}>
+                        {t('resourceGroup.AgentSelectionPolicyDesc')}
+                      </span>
+                    }
+                    rules={[{ required: true }]}
+                    style={{ marginBottom: 0 }}
+                  >
+                    <BAISelect
+                      showSearch={false}
+                      aria-label={t('resourceGroup.AgentSelectionPolicy')}
+                      options={[
+                        {
+                          label: t('resourceGroup.AgentSelectionStrict'),
+                          value: 'STRICT',
+                        },
+                        {
+                          label: t('resourceGroup.AgentSelectionPreferred'),
+                          value: 'PREFERRED',
+                        },
+                      ]}
+                    />
+                  </BAIFormItem>
+                </Grid>
                 <BAIFormItem
-                  label={t('session.Priority')}
-                  name="priority"
-                  rules={[{ required: true }]}
-                >
-                  <BAINumberInput
-                    width="100%"
-                    aria-label={t('session.Priority')}
-                    min={0}
-                    max={100}
-                    isIntegerOnly
-                    hasClear={false}
-                  />
-                </BAIFormItem>
-                <BAIFormItem
-                  label={t('resourceGroup.Preemptible')}
-                  name="isPreemptible"
-                  tooltip={t('resourceGroup.PreemptibleDesc')}
-                >
-                  <BAISwitch aria-label={t('resourceGroup.Preemptible')} />
-                </BAIFormItem>
-                <BAIFormItem
-                  label={t('resourceGroup.FailurePolicy')}
-                  name="defaultFailurePolicy"
-                  tooltip={
-                    // pre-line so the `\n` between the policy lines renders as a line break.
-                    <span style={{ whiteSpace: 'pre-line' }}>
-                      {t('resourceGroup.FailurePolicyDesc')}
-                    </span>
-                  }
-                  rules={[{ required: true }]}
+                  label={t('resourceGroup.HandlerOptions')}
+                  name="handlerOptions"
+                  rules={[
+                    {
+                      validator: (_rule, value: string) =>
+                        isJsonObject(value)
+                          ? Promise.resolve()
+                          : Promise.reject(
+                              new Error(t('general.InvalidJSONFormat')),
+                            ),
+                    },
+                  ]}
                   style={{ marginBottom: 0 }}
                 >
-                  <BAISelect
-                    showSearch={false}
-                    aria-label={t('resourceGroup.FailurePolicy')}
-                    options={[
-                      {
-                        label: t('resourceGroup.FailurePolicyStrict'),
-                        value: 'STRICT',
-                      },
-                      {
-                        label: t('resourceGroup.FailurePolicyBootAll'),
-                        value: 'BOOT_ALL',
-                      },
-                      {
-                        label: t('resourceGroup.FailurePolicyTolerant'),
-                        value: 'TOLERANT',
-                      },
-                    ]}
+                  <BAITextArea
+                    aria-label={t('resourceGroup.HandlerOptions')}
+                    rows={6}
                   />
                 </BAIFormItem>
-                <BAIFormItem
-                  label={t('resourceGroup.AgentSelectionPolicy')}
-                  name="agentSelectionPolicy"
-                  tooltip={
-                    <span style={{ whiteSpace: 'pre-line' }}>
-                      {t('resourceGroup.AgentSelectionPolicyDesc')}
-                    </span>
-                  }
-                  rules={[{ required: true }]}
-                  style={{ marginBottom: 0 }}
-                >
-                  <BAISelect
-                    showSearch={false}
-                    aria-label={t('resourceGroup.AgentSelectionPolicy')}
-                    options={[
-                      {
-                        label: t('resourceGroup.AgentSelectionStrict'),
-                        value: 'STRICT',
-                      },
-                      {
-                        label: t('resourceGroup.AgentSelectionPreferred'),
-                        value: 'PREFERRED',
-                      },
-                    ]}
-                  />
-                </BAIFormItem>
-              </Grid>
-            </ResourceGroupOptionsCollapsible>
-            <HandlerOptionsFormFields
-              name="handlerOptions"
-              handlerNameOptions={SESSION_HANDLER_NAME_OPTIONS}
-              defaultIsOpen={isInitiallyOpen('handlerOptions')}
-            />
+              </ResourceGroupOptionsCollapsible>
+            ) : null}
           </BAIFlex>
         </Form>
       </BAIFlex>

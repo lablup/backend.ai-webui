@@ -6,22 +6,14 @@ import {
   ResourceGroupDetailDrawerFragment$data,
   ResourceGroupDetailDrawerFragment$key,
 } from '../../../__generated__/ResourceGroupDetailDrawerFragment.graphql';
-import { ResourceGroupDetailDrawerQuery } from '../../../__generated__/ResourceGroupDetailDrawerQuery.graphql';
-import { ResourceGroupDetailDrawerSettingModalQuery } from '../../../__generated__/ResourceGroupDetailDrawerSettingModalQuery.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
-import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
-import ResourceGroupDefaultDeploymentOptionsPanel from './ResourceGroupDefaultDeploymentOptionsPanel';
 import ResourceGroupDefaultSessionOptionsPanel from './ResourceGroupDefaultSessionOptionsPanel';
-import type { ScalingGroupOpts } from './ResourceGroupList';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
-import { SFTPStorageProxyTokens } from './SFTPStorageProxyFields';
+import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
-import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
-import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAICard,
@@ -42,137 +34,23 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Check, Info, SquarePenIcon, X } from 'lucide-react';
-import React, {
-  Suspense,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { Check, SquarePenIcon, X } from 'lucide-react';
+import React, { Suspense, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type PreloadedQuery,
-  graphql,
-  useFragment,
-  useLazyLoadQuery,
-  usePreloadedQuery,
-  useQueryLoader,
-} from 'react-relay';
-
-type TabKey = 'defaultSessionOptions' | 'defaultDeploymentOptions';
-
-// TODO(needs-backend): lablup/backend.ai#16371 `adminResourceGroupV2` has no `scheduler_opts`,
-// which the edit form reads; started on the edit click (render-as-you-fetch).
-const SettingModalQuery = graphql`
-  query ResourceGroupDetailDrawerSettingModalQuery($name: String!) {
-    scaling_group(name: $name) {
-      ...ResourceGroupSettingModalFragment
-    }
-  }
-`;
-
-interface ResourceGroupDetailDrawerSettingModalProps {
-  queryRef:
-    | PreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>
-    | null
-    | undefined;
-  open?: boolean;
-  sftpProxyMap?: SFTPProxyMapState;
-  onRequestClose: (success: boolean) => void;
-  // Set by `BAIUnmountAfterClose`; the drawer releases the query in it.
-  afterClose?: () => void;
-}
-
-const ResourceGroupDetailDrawerSettingModalContent: React.FC<
-  Omit<ResourceGroupDetailDrawerSettingModalProps, 'queryRef'> & {
-    queryRef: PreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>;
-  }
-> = ({ queryRef, onRequestClose, ...modalProps }) => {
-  'use memo';
-  const { scaling_group } =
-    usePreloadedQuery<ResourceGroupDetailDrawerSettingModalQuery>(
-      SettingModalQuery,
-      queryRef,
-    );
-
-  // A null fragment puts the modal in create mode; close instead.
-  const closeWhenMissing = useEffectEvent(() => {
-    if (!scaling_group) {
-      onRequestClose(false);
-    }
-  });
-  useEffect(() => {
-    closeWhenMissing();
-  }, [scaling_group]);
-
-  return scaling_group ? (
-    <ResourceGroupSettingModal
-      resourceGroupFrgmt={scaling_group}
-      onRequestClose={onRequestClose}
-      {...modalProps}
-    />
-  ) : null;
-};
-
-// Mounted by `BAIUnmountAfterClose` only while open, so with a loaded query,
-// and kept through the close animation, during which the query is still live.
-const ResourceGroupDetailDrawerSettingModal: React.FC<
-  ResourceGroupDetailDrawerSettingModalProps
-> = ({ queryRef, ...modalProps }) => {
-  'use memo';
-  return queryRef ? (
-    <ResourceGroupDetailDrawerSettingModalContent
-      queryRef={queryRef}
-      {...modalProps}
-    />
-  ) : null;
-};
+import { graphql, useFragment } from 'react-relay';
 
 const ResourceGroupDetailDrawerContent: React.FC<{
   resourceGroup: ResourceGroupDetailDrawerFragment$data;
   fetchKey: string;
-  sftpProxyMap?: SFTPProxyMapState;
   onClickEdit: () => void;
-  // The edit modal's data is in flight; the button shows it.
-  isEditPending?: boolean;
   onEditLabels?: () => void;
   onLabelClick?: (label: BAIEntityLabel) => void;
-}> = ({
-  resourceGroup,
-  fetchKey,
-  sftpProxyMap,
-  onClickEdit,
-  isEditPending,
-  onEditLabels,
-  onLabelClick,
-}) => {
+}> = ({ resourceGroup, fetchKey, onClickEdit, onEditLabels, onLabelClick }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { md } = useBAIBreakpoint();
   const isLabelable = useIsLabelableEntityType('resource_group');
-  const [activeTab, setActiveTab] = useState<TabKey>('defaultSessionOptions');
-  const sessionOptionsTabRef = useRef<HTMLButtonElement>(null);
-  const deploymentOptionsTabRef = useRef<HTMLButtonElement>(null);
-
-  const resourceGroupName = resourceGroup.name;
-  // TODO(needs-backend): lablup/backend.ai#16371 `ResourceGroup` has no `scheduler_opts`.
-  const { scaling_group } = useLazyLoadQuery<ResourceGroupDetailDrawerQuery>(
-    graphql`
-      query ResourceGroupDetailDrawerQuery($name: String!) {
-        scaling_group(name: $name) {
-          scheduler_opts
-        }
-      }
-    `,
-    { name: resourceGroupName },
-    { fetchPolicy: 'store-and-network', fetchKey },
-  );
-  const schedulerOpts: Partial<ScalingGroupOpts> = JSON.parse(
-    scaling_group?.scheduler_opts || '{}',
-  );
 
   const renderBoolean = (value: boolean | null | undefined) =>
     value ? (
@@ -180,6 +58,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
     ) : (
       <X style={{ color: token('--color-text-secondary') }} size="1em" />
     );
+  const schedulingProfile = resourceGroup.schedulingProfile;
 
   return (
     <BAIFlex direction="column" gap="lg" align="stretch">
@@ -189,10 +68,8 @@ const ResourceGroupDetailDrawerContent: React.FC<{
             <BAIText strong copyable size="2xl">
               {resourceGroup.name}
             </BAIText>
-            {resourceGroup.metadata.description ? (
-              <BAIText type="secondary">
-                {resourceGroup.metadata.description}
-              </BAIText>
+            {resourceGroup.description ? (
+              <BAIText type="secondary">{resourceGroup.description}</BAIText>
             ) : null}
           </BAIFlex>
           <IconButton
@@ -201,7 +78,6 @@ const ResourceGroupDetailDrawerContent: React.FC<{
             icon={<SquarePenIcon aria-hidden />}
             label={t('resourceGroup.ModifyResourceGroup')}
             tooltip={t('resourceGroup.ModifyResourceGroup')}
-            isLoading={isEditPending}
             onClick={onClickEdit}
           />
         </BAIFlex>
@@ -211,56 +87,43 @@ const ResourceGroupDetailDrawerContent: React.FC<{
               <Token
                 color={tokenColorForStatus(
                   'resourceGroup',
-                  resourceGroup.status.isActive ? 'ACTIVE' : 'INACTIVE',
+                  resourceGroup.isActive ? 'ACTIVE' : 'INACTIVE',
                 )}
                 label={
-                  resourceGroup.status.isActive
+                  resourceGroup.isActive
                     ? t('general.Active')
                     : t('general.Inactive')
                 }
               />
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.Public')}>
-              {renderBoolean(resourceGroup.status.isPublic)}
+              {renderBoolean(resourceGroup.isPublic)}
+            </MetadataListItem>
+            <MetadataListItem label={t('resourceGroup.SchedulingProfile')}>
+              {schedulingProfile?.name ?? '-'}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.Scheduler')}>
-              {_.toUpper(resourceGroup.scheduler.type)}
+              {schedulingProfile ? _.toUpper(schedulingProfile.scheduler) : '-'}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.AllowedSessionTypes')}>
-              {_.isEmpty(schedulerOpts.allowed_session_types) ? (
+              {_.isEmpty(resourceGroup.allowedSessionTypes) ? (
                 '-'
               ) : (
                 <BAIFlex wrap="wrap" gap="xs">
-                  {_.map(schedulerOpts.allowed_session_types, (value) => (
+                  {_.map(resourceGroup.allowedSessionTypes, (value) => (
                     <Token key={value} label={getSessionTypeLabel(t, value)} />
                   ))}
                 </BAIFlex>
               )}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.PendingTimeout')}>
-              {schedulerOpts.pending_timeout
-                ? `${schedulerOpts.pending_timeout} ${t('resourceGroup.TimeoutSeconds')}`
+              {schedulingProfile?.pendingTimeoutSeconds
+                ? `${schedulingProfile.pendingTimeoutSeconds} ${t('resourceGroup.TimeoutSeconds')}`
                 : t('general.Disabled')}
             </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.RetriesToSkipDesc')}>
-              {schedulerOpts.config?.num_retries_to_skip
-                ? `${schedulerOpts.config.num_retries_to_skip} ${t('resourceGroup.RetriesToSkip')}`
-                : '-'}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.AppProxyAddress')}>
-              {resourceGroup.network.wsproxyAddr || '-'}
-            </MetadataListItem>
-            {sftpProxyMap ? (
-              <MetadataListItem label={t('storageProxy.SFTPStorageProxies')}>
-                <SFTPStorageProxyTokens
-                  sftpProxyMap={sftpProxyMap}
-                  groupName={resourceGroup.name}
-                />
-              </MetadataListItem>
-            ) : null}
             <MetadataListItem label={t('general.CreatedAt')}>
-              {resourceGroup.metadata.createdAt
-                ? dayjs(resourceGroup.metadata.createdAt).format('lll')
+              {resourceGroup.createdAt
+                ? dayjs(resourceGroup.createdAt).format('lll')
                 : '-'}
             </MetadataListItem>
             {isLabelable && (
@@ -276,54 +139,16 @@ const ResourceGroupDetailDrawerContent: React.FC<{
         </BAICard>
       </BAIFlex>
       <BAIFlex direction="column" gap="sm" align="stretch">
-        <TabList
-          hasDivider
-          value={activeTab}
-          onChange={(key) => setActiveTab(key as TabKey)}
-        >
-          <Tab
-            ref={sessionOptionsTabRef}
-            value="defaultSessionOptions"
-            label={t('resourceGroup.DefaultSessionOptions')}
-            endContent={
-              <Text color="placeholder">
-                <Info size="1em" aria-hidden />
-              </Text>
-            }
-          />
-          <Tab
-            ref={deploymentOptionsTabRef}
-            value="defaultDeploymentOptions"
-            label={t('resourceGroup.DefaultDeploymentOptions')}
-            endContent={
-              <Text color="placeholder">
-                <Info size="1em" aria-hidden />
-              </Text>
-            }
-          />
-        </TabList>
-        {/* Outside the TabList, so the tab button itself gets aria-describedby. */}
-        <Tooltip
-          anchorRef={sessionOptionsTabRef}
-          content={t('resourceGroup.DefaultSessionOptionsDesc')}
-        />
-        <Tooltip
-          anchorRef={deploymentOptionsTabRef}
-          content={t('resourceGroup.DefaultDeploymentOptionsDesc')}
-        />
+        <Heading level={4}>{t('resourceGroup.DefaultSessionOptions')}</Heading>
+        <BAIText type="secondary">
+          {t('resourceGroup.DefaultSessionOptionsDesc')}
+        </BAIText>
         <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
-            {activeTab === 'defaultSessionOptions' ? (
-              <ResourceGroupDefaultSessionOptionsPanel
-                resourceGroupName={resourceGroupName}
-                fetchKey={fetchKey}
-              />
-            ) : (
-              <ResourceGroupDefaultDeploymentOptionsPanel
-                resourceGroupName={resourceGroupName}
-                fetchKey={fetchKey}
-              />
-            )}
+            <ResourceGroupDefaultSessionOptionsPanel
+              resourceGroupId={resourceGroup.entityId}
+              fetchKey={fetchKey}
+            />
           </Suspense>
         </BAIErrorBoundary>
       </BAIFlex>
@@ -336,8 +161,6 @@ interface ResourceGroupDetailDrawerProps extends Omit<
   'onClose' | 'title' | 'extra' | 'children'
 > {
   resourceGroupFrgmt?: ResourceGroupDetailDrawerFragment$key | null;
-  /** The list's read of the SFTP proxy map (superadmin only); never fetched here. */
-  sftpProxyMap?: SFTPProxyMapState;
   onRequestClose?: () => void;
   /** Refetches the list query that owns `resourceGroupFrgmt`. */
   onRequestRefetch?: () => void;
@@ -348,7 +171,6 @@ interface ResourceGroupDetailDrawerProps extends Omit<
 
 const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
   resourceGroupFrgmt,
-  sftpProxyMap,
   onRequestClose,
   onRequestRefetch,
   onEditLabels,
@@ -360,43 +182,29 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
   const resourceGroup = useFragment(
     graphql`
       fragment ResourceGroupDetailDrawerFragment on ResourceGroup {
+        entityId
         name
-        status {
-          isActive
-          isPublic
-        }
-        metadata {
-          description
-          createdAt
-        }
-        network {
-          wsproxyAddr
-        }
-        scheduler {
-          type
+        description
+        isActive
+        isPublic
+        createdAt
+        allowedSessionTypes
+        schedulingProfile {
+          name
+          scheduler
+          pendingTimeoutSeconds
         }
         entityLabels(limit: 100) {
           ...BAIEntityLabelTokensFragment
         }
+        ...ResourceGroupSettingModalFragment
       }
     `,
     resourceGroupFrgmt,
   );
-  const resourceGroupName = resourceGroup?.name;
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  const [
-    settingModalQueryRef,
-    loadSettingModalQuery,
-    disposeSettingModalQuery,
-  ] =
-    useQueryLoader<ResourceGroupDetailDrawerSettingModalQuery>(
-      SettingModalQuery,
-    );
   const [isSettingModalOpen, setIsSettingModalOpen] = useState(false);
-  // The modal mounts inside this transition, so React holds the drawer as is
-  // (and `isPendingEdit` true) until the query answers; no Suspense needed.
-  const [isPendingEdit, startEditTransition] = useTransition();
 
   return (
     <BAIDrawer
@@ -421,31 +229,16 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
           <ResourceGroupDetailDrawerContent
             resourceGroup={resourceGroup}
             fetchKey={fetchKey}
-            sftpProxyMap={sftpProxyMap}
-            isEditPending={isPendingEdit}
             onEditLabels={onEditLabels}
             onLabelClick={onLabelClick}
-            onClickEdit={() => {
-              if (!resourceGroupName) return;
-              startEditTransition(() => {
-                // `modify_scaling_group` returns only `ok`/`msg`, and the
-                // form reads `initialValues` once at mount, so a cached
-                // first render would stick.
-                loadSettingModalQuery(
-                  { name: resourceGroupName },
-                  { fetchPolicy: 'network-only' },
-                );
-                setIsSettingModalOpen(true);
-              });
-            }}
+            onClickEdit={() => setIsSettingModalOpen(true)}
           />
         ) : null}
       </Suspense>
       <BAIUnmountAfterClose>
-        <ResourceGroupDetailDrawerSettingModal
-          open={isSettingModalOpen && !!settingModalQueryRef}
-          queryRef={settingModalQueryRef}
-          sftpProxyMap={sftpProxyMap}
+        <ResourceGroupSettingModal
+          open={isSettingModalOpen}
+          resourceGroupFrgmt={resourceGroup}
           onRequestClose={(success) => {
             setIsSettingModalOpen(false);
             if (success) {
@@ -453,8 +246,6 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
               onRequestRefetch?.();
             }
           }}
-          // The modal still reads the query while it fades out.
-          afterClose={disposeSettingModalQuery}
         />
       </BAIUnmountAfterClose>
     </BAIDrawer>

@@ -1,0 +1,138 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import '../../../../__test__/matchMedia.mock.js';
+import '../../../../__test__/resizeObserver.mock.js';
+import type { ResourceGroupDefaultSessionOptionsModalFieldsTestQuery } from '../../../__generated__/ResourceGroupDefaultSessionOptionsModalFieldsTestQuery.graphql';
+import { BAIApp } from '../../../app-shim';
+import ResourceGroupDefaultSessionOptionsModal from './ResourceGroupDefaultSessionOptionsModal';
+import '@testing-library/jest-dom';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import {
+  graphql,
+  RelayEnvironmentProvider,
+  useLazyLoadQuery,
+} from 'react-relay';
+import type { OperationDescriptor } from 'relay-runtime';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+
+vi.mock('react-i18next', async () => {
+  const React = await import('react');
+  return {
+    useTranslation: () => ({
+      t: (key: string) => key,
+      i18n: { language: 'en', changeLanguage: () => new Promise(() => {}) },
+      ready: true,
+    }),
+    Trans: (props: any) => React.createElement('span', null, props.i18nKey),
+    initReactI18next: { type: '3rdParty', init: () => {} },
+  };
+});
+
+vi.mock('../../../hooks', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../../../hooks')>();
+  return {
+    ...originalModule,
+    useCurrentDomain: () => ({ name: 'default', id: 'domain-uuid' }),
+  };
+});
+
+vi.mock('../../../hooks/backendai', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../../../hooks/backendai')>();
+  return {
+    ...originalModule,
+    useResourceSlotsDetails: () => ({ resourceSlotsInRG: {} }),
+  };
+});
+
+const Host = () => {
+  const data =
+    useLazyLoadQuery<ResourceGroupDefaultSessionOptionsModalFieldsTestQuery>(
+      graphql`
+        query ResourceGroupDefaultSessionOptionsModalFieldsTestQuery(
+          $id: UUID!
+        ) {
+          resourceGroup(id: $id) {
+            ...ResourceGroupDefaultSessionOptionsModalFragment
+          }
+        }
+      `,
+      { id: '00000000-0000-0000-0000-000000000001' },
+    );
+  return data.resourceGroup ? (
+    <ResourceGroupDefaultSessionOptionsModal
+      open
+      resourceGroupFrgmt={data.resourceGroup}
+      onRequestClose={vi.fn()}
+    />
+  ) : null;
+};
+
+// A non-batch session profile: the batch fields are never rendered.
+describe('ResourceGroupDefaultSessionOptionsModal with the real session fields', () => {
+  it('sends only the scheduling profile when a scheduler option is edited', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    const names: string[] = [];
+    const resolve = (operation: OperationDescriptor) => {
+      names.push(operation.request.node.params.name);
+      environment.mock.queueOperationResolver((next) => resolve(next));
+      return MockPayloadGenerator.generate(operation, {
+        ResourceGroup: () => ({ name: 'rg-a' }),
+        SchedulingProfile: () => ({
+          id: 'U2NoZWR1bGluZ1Byb2ZpbGU6YQ==',
+          entityId: '00000000-0000-0000-0000-0000000000a1',
+          defaultPriority: 1,
+          defaultIsPreemptible: false,
+          defaultAgentSelectionPolicy: 'PREFERRED',
+          handlerOptions: {},
+          resourceGroups: { totalCount: 1 },
+        }),
+        SessionProfile: () => ({
+          id: 'U2Vzc2lvblByb2ZpbGU6YQ==',
+          entityId: '00000000-0000-0000-0000-0000000000b1',
+          clusterMode: 'SINGLE_NODE',
+        }),
+        SessionProfileKernel: () => ({
+          imageId: null,
+          sharedMemory: null,
+          resources: [{ slotName: 'cpu', quantity: '1' }],
+          startupCommand: null,
+          bootstrapScript: null,
+          batchTimeoutSeconds: null,
+          image: null,
+        }),
+      });
+    };
+    environment.mock.queueOperationResolver(resolve);
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <BAIApp>
+          <Suspense fallback={null}>
+            <Host />
+          </Suspense>
+        </BAIApp>
+      </RelayEnvironmentProvider>,
+    );
+
+    const priority = await screen.findByRole('spinbutton', {
+      name: 'session.Priority',
+    });
+    await user.clear(priority);
+    await user.type(priority, '5');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() =>
+      expect(names.filter((name) => name.endsWith('Mutation'))).toEqual([
+        'ResourceGroupDefaultSessionOptionsModalSchedulingMutation',
+      ]),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(names.filter((name) => name.endsWith('Mutation'))).toHaveLength(1);
+  });
+});

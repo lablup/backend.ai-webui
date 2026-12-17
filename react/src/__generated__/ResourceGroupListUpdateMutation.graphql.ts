@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5a464c093aa0340daad7991afe2fedf7>>
+ * @generated SignedSource<<94ca50772c7a832756c574bb3c1d6e18>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,41 +9,25 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type PreemptionMode = "RESCHEDULE" | "TERMINATE" | "%future added value";
-export type PreemptionOrder = "FEWEST_SESSIONS" | "NEWEST" | "OLDEST" | "SMALLEST_RESOURCES" | "%future added value";
-export type PreemptionVictimScope = "DOMAIN" | "PROJECT" | "RESOURCE_GROUP" | "USER" | "%future added value";
-export type SchedulerType = "DRF" | "FAIR_SHARE" | "FIFO" | "LIFO" | "%future added value";
-export type UpdateResourceGroupV2Input = {
-  appProxyAddr?: string | null | undefined;
-  appproxyApiToken?: string | null | undefined;
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type UpdateResourceGroupInput = {
+  allowedSessionTypes?: ReadonlyArray<SessionType> | null | undefined;
   description?: string | null | undefined;
   isActive?: boolean | null | undefined;
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
-  preemption?: PreemptionConfigInput | null | undefined;
-  schedulerType?: SchedulerType | null | undefined;
+  schedulingProfileId?: string | null | undefined;
+  sessionProfileId?: string | null | undefined;
   useHostNetwork?: boolean | null | undefined;
-};
-export type PreemptionConfigInput = {
-  enabled?: boolean;
-  mode?: PreemptionMode;
-  order?: PreemptionOrder;
-  preemptiblePriority?: number;
-  preemptionMinRuntime?: number;
-  victimScope?: PreemptionVictimScope;
 };
 export type ResourceGroupListUpdateMutation$variables = {
   id: string;
-  input: UpdateResourceGroupV2Input;
+  input: UpdateResourceGroupInput;
 };
 export type ResourceGroupListUpdateMutation$data = {
   readonly updateResourceGroup: {
-    readonly resourceGroup: {
-      readonly id: string;
-      readonly status: {
-        readonly isActive: boolean;
-      };
-    };
+    readonly id: string;
+    readonly isActive: boolean;
   };
 };
 export type ResourceGroupListUpdateMutation = {
@@ -79,7 +63,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "UpdateResourceGroupPayload",
+    "concreteType": "ResourceGroup",
     "kind": "LinkedField",
     "name": "updateResourceGroup",
     "plural": false,
@@ -87,37 +71,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ResourceGroup",
-        "kind": "LinkedField",
-        "name": "resourceGroup",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroupStatus",
-            "kind": "LinkedField",
-            "name": "status",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "isActive",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "isActive",
         "storageKey": null
       }
     ],
@@ -142,16 +104,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f64fa5534c6de72ab1d45a7ed05dc397",
+    "cacheID": "0acebe48d3b6f24045a0bbbd81b00f4c",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupListUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation ResourceGroupListUpdateMutation(\n  $id: UUID!\n  $input: UpdateResourceGroupV2Input!\n) {\n  updateResourceGroup(id: $id, input: $input) {\n    resourceGroup {\n      id\n      status {\n        isActive\n      }\n    }\n  }\n}\n"
+    "text": "mutation ResourceGroupListUpdateMutation(\n  $id: UUID!\n  $input: UpdateResourceGroupInput!\n) {\n  updateResourceGroup(id: $id, input: $input) {\n    id\n    isActive\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a5b040e9ad598533c5be246dee30a9b8";
+(node as any).hash = "204d5f03d090fdf609f16409555e02fb";
 
 export default node;
