@@ -42,8 +42,7 @@ const UserSettingsModalPane = React.lazy(
 // browser chrome does not push the bottom edge off-screen.
 const DIALOG_HEIGHT_VALUE = 'calc(100dvh - var(--spacing-12) * 2)';
 const DIALOG_HEIGHT: CSSProperties = { height: DIALOG_HEIGHT_VALUE };
-// 1100 matches `MyKeypairManagementModal`, the widest dialog opened from here,
-// so a child never overhangs its parent.
+// 1100 keeps the widest dialog opened from here inside its parent.
 const DIALOG_WIDTH = 'min(1100px, 92vw)';
 const BODY_FILL: CSSProperties = { height: '100%', minHeight: 0 };
 // The dialog publishes its inline padding as `--container-padding-inline-*`, which

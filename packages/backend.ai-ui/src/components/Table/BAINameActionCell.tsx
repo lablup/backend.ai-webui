@@ -84,9 +84,8 @@ export const disabledReason = (
 
 /**
  * The antd `PopconfirmProps` subset every call site actually passes, restated
- * locally (to-astryx W2-D). Measured across the 11 live `popConfirm` objects
- * in `ResourceGroupList`, `AdminUserCredentialList` ×2, `AdminUserManagement`,
- * `QuotaScopeTable`, `DeploymentRevisionHistoryTab`, `LoginSession`,
+ * locally (to-astryx W2-D). Measured across the 9 live `popConfirm` objects
+ * in `ResourceGroupList`, `AdminUserManagement`, `QuotaScopeTable`, `DeploymentRevisionHistoryTab`, `LoginSession`,
  * `RBACManagementPage` ×2 and `ProjectPage` ×2: `title`, `description`,
  * `okText`, `cancelText`, `okButtonProps.danger`, `onConfirm`, `onCancel`.
  * Keeping antd's own type was the last thing holding this module in the antd
