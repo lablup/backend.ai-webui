@@ -460,7 +460,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
           // Folders the session mounts itself are never offered.
           optionFilter={{
             AND: _.compact([
-              { status: { equals: 'READY' } },
+              { state: { equals: 'READY' } },
               notAutoMountedVFolderFilter(scope),
               filter,
             ]),

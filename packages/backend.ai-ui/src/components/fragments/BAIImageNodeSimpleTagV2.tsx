@@ -1,7 +1,7 @@
 /**
- * One-line identity of a v2 `ImageV2` (ADR 0005), drawn by the shared
- * `ImageNodeSimpleTag` row. `BAIImageNodeSimpleTag` reads the v1 schema into
- * the same row; both take their tokens from `imageNodeTagFacts`.
+ * One-line identity of a v2 `Image`, drawn by the shared `ImageNodeSimpleTag`
+ * row. The tag tokens are parsed from `Image.tag` by `parseImageTag` and
+ * drawn from `imageNodeTagFacts`.
  */
 import { BAIImageNodeSimpleTagV2Fragment$key } from '../../__generated__/BAIImageNodeSimpleTagV2Fragment.graphql';
 import { preserveDotStartCase } from '../../helper';
@@ -14,7 +14,7 @@ import { graphql, useFragment } from 'react-relay';
 export type { BAIImageTagFact };
 
 type TagAlias = (tag: string) => string;
-/** A tag as the v1 `ImageNode` and v2 `ImageV2` schemas expose it. */
+/** A tag token as `parseImageTag` returns it. */
 type RawTag = { key?: string | null; value?: string | null } | null | undefined;
 type KeyedTag = { key: string; value?: string | null };
 
@@ -47,7 +47,33 @@ const toFact = (
   };
 };
 
-/** Display facts for an image node's own `tags`, read with its `labels`. */
+const TAG_TOKEN_PATTERN = /^([a-zA-Z_]+)(\d+(\.\d+)*[a-z0-9]*)?$/;
+
+/**
+ * Splits `Image.tag` the way the manager does: the first `-` piece is the
+ * version and each later piece is a token, a key (letters and `_`) followed by
+ * an optional value. A piece that is not a token is dropped.
+ *
+ * @example
+ * parseImageTag('3.9-py39-cuda12.2')
+ * // => { version: '3.9', tags: [{ key: 'py', value: '39' }, { key: 'cuda', value: '12.2' }] }
+ */
+export const parseImageTag = (
+  tag: string | null | undefined,
+): { version: string; tags: Array<{ key: string; value: string | null }> } => {
+  const [version = '', ...pieces] = (tag ?? '').split('-');
+  return {
+    version,
+    tags: _.compact(
+      _.map(pieces, (piece) => {
+        const matched = TAG_TOKEN_PATTERN.exec(piece);
+        return matched ? { key: matched[1], value: matched[2] ?? null } : null;
+      }),
+    ),
+  };
+};
+
+/** Display facts for an image's parsed tag tokens, read with its `labels`. */
 export const imageNodeTagFacts = (
   tags: ReadonlyArray<RawTag> | null | undefined,
   labels: ReadonlyArray<RawTag> | null | undefined,
@@ -65,7 +91,7 @@ export const imageNodeTagFacts = (
   });
 
 export interface BAIImageNodeSimpleTagV2Props {
-  /** v2 `ImageV2` fragment. */
+  /** v2 `Image` fragment. */
   imageFrgmt: BAIImageNodeSimpleTagV2Fragment$key | null;
   withoutTag?: boolean;
   copyable?: boolean;
@@ -80,20 +106,13 @@ const BAIImageNodeSimpleTagV2: React.FC<BAIImageNodeSimpleTagV2Props> = ({
   const [, { tagAlias, getBaseImage, getBaseVersion }] = useBAIImageMetaData();
   const image = useFragment(
     graphql`
-      fragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {
-        identity {
-          canonicalName
-          architecture
-        }
-        metadata {
-          tags {
-            key
-            value
-          }
-          labels {
-            key
-            value
-          }
+      fragment BAIImageNodeSimpleTagV2Fragment on Image {
+        name
+        tag
+        architecture
+        labels {
+          key
+          value
         }
       }
     `,
@@ -102,13 +121,10 @@ const BAIImageNodeSimpleTagV2: React.FC<BAIImageNodeSimpleTagV2Props> = ({
 
   if (!image) return null;
 
-  // `canonicalName` carries no architecture, and the copy control emits this
-  // string, so the suffix is appended when the nullable field is set.
-  const canonicalName = image.identity?.canonicalName ?? '';
-  const architecture = image.identity?.architecture;
-  const fullName = architecture
-    ? `${canonicalName}@${architecture}`
-    : canonicalName;
+  // `name` carries no architecture, and the copy control emits this string,
+  // so the suffix is appended.
+  const architecture = image.architecture;
+  const fullName = architecture ? `${image.name}@${architecture}` : image.name;
 
   return (
     <ImageNodeSimpleTag
@@ -117,8 +133,8 @@ const BAIImageNodeSimpleTagV2: React.FC<BAIImageNodeSimpleTagV2Props> = ({
       version={getBaseVersion(fullName)}
       architecture={architecture}
       facts={imageNodeTagFacts(
-        image.metadata?.tags,
-        image.metadata?.labels,
+        parseImageTag(image.tag).tags,
+        image.labels,
         tagAlias,
       )}
       withoutTag={withoutTag}

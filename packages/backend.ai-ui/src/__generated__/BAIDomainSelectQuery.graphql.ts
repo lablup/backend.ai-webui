@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<72537211978861222b33ae1c6d2ad987>>
+ * @generated SignedSource<<536c27f7f0c6d5428455f08037892333>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,15 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type BAIDomainSelectQuery$variables = {
-  is_active?: boolean | null | undefined;
+  limit: number;
 };
 export type BAIDomainSelectQuery$data = {
-  readonly domains: ReadonlyArray<{
-    readonly name: string | null | undefined;
-  } | null | undefined> | null | undefined;
+  readonly adminDomains: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type BAIDomainSelectQuery = {
   response: BAIDomainSelectQuery$data;
@@ -27,7 +30,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "is_active"
+    "name": "limit"
   }
 ],
 v1 = [
@@ -35,21 +38,57 @@ v1 = [
     "alias": null,
     "args": [
       {
+        "kind": "Literal",
+        "name": "filter",
+        "value": {
+          "state": {
+            "equals": "READY"
+          }
+        }
+      },
+      {
         "kind": "Variable",
-        "name": "is_active",
-        "variableName": "is_active"
+        "name": "limit",
+        "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
       }
     ],
-    "concreteType": "Domain",
+    "concreteType": "DomainPage",
     "kind": "LinkedField",
-    "name": "domains",
-    "plural": true,
+    "name": "adminDomains",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "name",
+        "concreteType": "Domain",
+        "kind": "LinkedField",
+        "name": "items",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -74,16 +113,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "57d026d6fa8a04c20ffa280feacb762f",
+    "cacheID": "be7fe1ce9734f8f018ea6276ae66234d",
     "id": null,
     "metadata": {},
     "name": "BAIDomainSelectQuery",
     "operationKind": "query",
-    "text": "query BAIDomainSelectQuery(\n  $is_active: Boolean\n) {\n  domains(is_active: $is_active) {\n    name\n  }\n}\n"
+    "text": "query BAIDomainSelectQuery(\n  $limit: Int!\n) {\n  adminDomains(filter: {state: {equals: READY}}, orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      id\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dc51af30271ef1276b6aba8998bb5c1b";
+(node as any).hash = "170c1323e001da5c0edb54677d46b8b8";
 
 export default node;

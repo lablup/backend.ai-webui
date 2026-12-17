@@ -8,7 +8,7 @@ export const docs = {
   keywords: ['domain', 'select', 'dropdown', 'picker', 'tenant', 'relay'],
   usage: {
     description:
-      'Picks a Backend.AI domain by name. It is self-fetching — no fragment reference or queryRef is passed in — but it runs a Relay `domains` query with `store-and-network`, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary. The whole domain list arrives in one request; there is no pagination and no server-side search, so the search box of the underlying select filters the loaded options. Both the option label and the option value are the domain name, which makes it the right control wherever the API expects a domain name rather than an id — use BAIDomainSelectV2 when a domain uuid is wanted. It is a thin wrapper over BAISelect: everything except the props below is passed straight through.',
+      'Picks a Backend.AI domain by name. It is self-fetching — no fragment reference or queryRef is passed in — but it runs a Relay `adminDomains` query (`state: { equals: READY }`, `orderBy: [{ name: ASC }]`, `limit: 100`) with `store-and-network`, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary. Only `READY` domains are listed, in one request; there is no pagination and no server-side search, so the search box of the underlying select filters the loaded options. Both the option label and the option value are the domain name, which makes it the right control wherever the API expects a domain name rather than an id — use BAIDomainSelectV2 when the domain `entityId` (UUID) is wanted. It is a thin wrapper over BAISelect: everything except the props below is passed straight through.',
     bestPractices: [
       {
         guidance: true,
@@ -16,9 +16,9 @@ export const docs = {
           'Place it inside a BAIFormItem whose `name` is the domain-name field, and let the form own the value instead of controlling it by hand.',
       },
       {
-        guidance: true,
+        guidance: false,
         description:
-          'Set `activeOnly={false}` only where inactive domains must be selectable, such as an admin view that edits an existing record pointing at one.',
+          'Expect inactive domains in the list: only `READY` domains are queried and there is no prop to widen that.',
       },
       {
         guidance: true,
@@ -33,13 +33,6 @@ export const docs = {
     ],
   },
   props: [
-    {
-      name: 'activeOnly',
-      type: 'boolean',
-      description:
-        'Becomes the `is_active` query argument. Left at the default, only active domains are listed.',
-      default: 'true',
-    },
     {
       name: 'value',
       type: 'string',

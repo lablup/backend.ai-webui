@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      "Picks virtual folders from `scopedVFoldersV2` (manager 26.9.0), a BAIComplexSelect over two Relay reads. The options are read only once the popup opens, then page 20 at a time over the scopes in `scope` (combined with OR), newest first, extended when the popup scrolls to its end, and the popup search runs on the server as a `name iContains` filter. Each option shows a two-line-tall identicon, the name, a second line with the creator's email, usage mode, host and creation date, and the caller's mount level as welded R/W/D tokens. The value is folder UUIDs (`VFolder.entityId`), so no global id is decoded anywhere. The selected ids are looked up together by `entityId` within `scope` and `filter` (`VFolderFilter.entityId`, manager 26.10.0); the lookup re-runs only when the selection changes, never on paging or search. Its answer labels each id and decides whether it is still reachable: `onResolve` reports the reachable ones (with their names) and the unreachable ones — not found, or rejected by `disableUnmountable` — and fires again whenever that outcome changes. The lookup suspends on first load; the closed select sends no options read.",
+      "Picks virtual folders from `scopedVFolders`, a BAIComplexSelect over two Relay reads. The options are read only once the popup opens, then page 20 at a time over the scopes in `scope` (combined with OR), `orderBy: [{ createdAt: DESC }]`, extended when the popup scrolls to its end, and the popup search runs on the server as a `name: { iContains }` filter. Each option shows a two-line-tall identicon, the name, a second line with the creator's email, usage mode, storage volume name and creation date, and the caller's mount level as welded R/W tokens (`READ_ONLY` shows R, `READ_WRITE` shows R and W, `NONE` shows none). The value is folder UUIDs (`VFolder.entityId`), so no global id is decoded anywhere. The selected ids are looked up together by `entityId` within `scope` and `filter` (`ScopedVFolderFilter.entityId`); the lookup re-runs only when the selection changes, never on paging or search. Its answer labels each id and decides whether it is still reachable: `onResolve` reports the reachable ones (with their names) and the unreachable ones — not found, or rejected by `disableUnmountable` — and fires again whenever that outcome changes. The lookup suspends on first load; the closed select sends no options read.",
     bestPractices: [
       {
         guidance: true,
@@ -41,7 +41,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Pass a Relay global id as the value — the value is the folder UUID, the same one `VFolderFilter.entityId` takes.',
+          'Pass a Relay global id as the value — the value is the folder UUID, the same one `ScopedVFolderFilter.entityId` takes.',
       },
     ],
   },
@@ -50,18 +50,18 @@ export const docs = {
       name: 'scope',
       type: 'VFolderScope',
       description:
-        'The scopes whose folders are read (`user`, `project`, `domain`, each a list of `{ value: uuid }`), combined with OR. Every scope is authorized by the manager before the read runs. A scope whose lists are all empty reads nothing, so a caller without a range yet passes an empty list and disables the select.',
+        'The scopes whose folders are read (`userIds`, `projectIds`, `domainIds`, each a list of UUIDs; `mountableVFolderScope` builds the own folders of the caller and of the current project), combined with OR. A scope whose lists are all empty reads nothing, so a caller without a range yet passes an empty list and disables the select.',
       required: true,
     },
     {
       name: 'filter',
-      type: 'VFolderFilter',
+      type: 'ScopedVFolderFilter',
       description:
         'ANDed onto the options and onto the lookup of selected ids. A selected folder outside it is reported unresolved.',
     },
     {
       name: 'optionFilter',
-      type: 'VFolderFilter',
+      type: 'ScopedVFolderFilter',
       description:
         'ANDed onto the options only; a selected folder it excludes stays selected and resolved.',
     },
@@ -69,7 +69,7 @@ export const docs = {
       name: 'disableUnmountable',
       type: 'boolean',
       description:
-        'Lists a folder whose mount level for the caller is NONE as disabled, with a glyph whose tooltip says the caller cannot mount it, and reports a matching selection unresolved.',
+        'Lists a folder whose mount level for the caller is NONE as disabled, with the reason that the caller cannot mount it, and reports a matching selection unresolved.',
       default: 'false',
     },
     {
@@ -108,9 +108,9 @@ export const docs = {
       code: `<BAIScopedVFolderSelect
   multiple
   label={t('session.launcher.Folders')}
-  scope={mountableVFolderScope(baiClient.user_uuid, currentProject.id)}
+  scope={mountableVFolderScope(userId, currentProject.projectId)}
   filter={mountableVFolderFilter(mountableHosts)}
-  optionFilter={{ status: { equals: 'READY' } }}
+  optionFilter={{ state: { equals: 'READY' } }}
   disableUnmountable
   value={folderIds}
   onChange={(ids) => setFolderIds(ids as string[])}
@@ -125,7 +125,7 @@ export const docs = {
   <BAIScopedVFolderSelect
     label={t('deployment.ModelFolder')}
     isLabelHidden
-    scope={mountableVFolderScope(baiClient.user_uuid, projectId)}
+    scope={mountableVFolderScope(userId, projectId)}
     filter={{
       AND: [notDeletedVFolderFilter, { usageMode: { equals: 'MODEL' } }],
     }}

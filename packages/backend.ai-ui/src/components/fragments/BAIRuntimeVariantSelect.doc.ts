@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      "Picks one runtime variant for a model deployment. It owns its Relay queries rather than taking a fragment reference — a paginated `runtimeVariants` query (twenty rows per page, ordered by name, extended as the popup is scrolled) plus a `runtimeVariant(id:)` point lookup that resolves the name of the current selection — so the caller spreads nothing and only has to mount it inside a Suspense boundary. It is single-value, and the emitted value is the variant's dash-stripped local UUID as a plain string. Beyond selection it reports resolved variant metadata upward through `onResolvedVariantsChange`, which is how a deployment form learns whether the chosen variant reads the vfolder config files without querying again. Everything not listed below passes through to BAIComplexSelect.",
+      'Picks one runtime variant for a model deployment. It owns its Relay queries rather than taking a fragment reference — a `publicRuntimeVariants` offset page query (twenty rows per page, `orderBy: [{ name: ASC }]`, extended as the popup is scrolled, with a debounced `name: { iContains }` search) plus a `runtimeVariant(id:)` point lookup that resolves the name of the current selection — so the caller spreads nothing and only has to mount it inside a Suspense boundary. It is single-value, and the emitted value is the runtime variant `entityId` (UUID) as a plain string. Beyond selection it reports resolved variant metadata upward through `onResolvedVariantsChange`, which is how a deployment form learns whether the chosen variant reads the vfolder config files without querying again. Everything not listed below passes through to BAIComplexSelect.',
     bestPractices: [
       {
         guidance: true,
@@ -55,19 +55,19 @@ export const docs = {
       name: 'value',
       type: 'string | null',
       description:
-        'Selected runtime variant as a dash-stripped local UUID. An uncontrolled `defaultValue` works too, since the wrapper resolves the pair through useControllableValue.',
+        'Selected runtime variant `entityId` (UUID). An uncontrolled `defaultValue` works too, since the wrapper resolves the pair through useControllableValue.',
     },
     {
       name: 'onChange',
       type: '(value: string | undefined, option?: BAILabeledValue) => void',
       description:
-        'Fired with the newly selected variant UUID; the optional second argument carries the picked `{ label, value }` pair.',
+        'Fired with the newly selected variant `entityId`; the optional second argument carries the picked `{ label, value }` pair.',
     },
     {
       name: 'onResolvedVariantsChange',
       type: '(variantMap: Record<string, { name: string; readsVfolderConfigFiles: boolean }>) => void',
       description:
-        'Reports the variants resolved so far, keyed by UUID, as the point lookup and each loaded page land. It is skipped entirely when neither resolved-metadata callback is given, and when the map would be empty.',
+        'Reports the variants resolved so far, keyed by variant `entityId`, as the point lookup and each loaded page land. It is skipped entirely when neither resolved-metadata callback is given, and when the map would be empty.',
     },
     {
       name: 'onResolvedNamesChange',
@@ -97,7 +97,7 @@ export const docs = {
       name: 'endReached',
       type: '() => void',
       description:
-        'Accepted and inert — the wrapper overrides it with its own `loadNext` so scrolling the popup pages the connection.',
+        'Accepted and inert — the wrapper overrides it with its own `loadNext` so scrolling the popup loads the next page.',
     },
     {
       name: 'ref',

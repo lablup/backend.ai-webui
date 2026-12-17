@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8f03232c778a5cd7a7628fe74171607c>>
+ * @generated SignedSource<<fa159004ccc13eddb27fdf6571a60229>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BAIProjectResourcePolicySelectQuery$variables = Record<PropertyKey, never>;
+export type BAIProjectResourcePolicySelectQuery$variables = {
+  limit: number;
+};
 export type BAIProjectResourcePolicySelectQuery$data = {
-  readonly project_resource_policies: ReadonlyArray<{
-    readonly id: string;
-    readonly name: string;
-  } | null | undefined> | null | undefined;
+  readonly adminResourcePolicies: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type BAIProjectResourcePolicySelectQuery = {
   response: BAIProjectResourcePolicySelectQuery$data;
@@ -24,25 +29,65 @@ export type BAIProjectResourcePolicySelectQuery = {
 const node: ConcreteRequest = (function(){
 var v0 = [
   {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
+  }
+],
+v1 = [
+  {
     "alias": null,
-    "args": null,
-    "concreteType": "ProjectResourcePolicy",
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "limit",
+        "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
+      }
+    ],
+    "concreteType": "ResourcePolicyPage",
     "kind": "LinkedField",
-    "name": "project_resource_policies",
-    "plural": true,
+    "name": "adminResourcePolicies",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "id",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "name",
+        "concreteType": "ResourcePolicy",
+        "kind": "LinkedField",
+        "name": "items",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -51,32 +96,32 @@ var v0 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIProjectResourcePolicySelectQuery",
-    "selections": (v0/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "BAIProjectResourcePolicySelectQuery",
-    "selections": (v0/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "39cc27464533ff3c069e6a09e9c9f6d7",
+    "cacheID": "eeeb005013b373cd44b4f6a289bcf489",
     "id": null,
     "metadata": {},
     "name": "BAIProjectResourcePolicySelectQuery",
     "operationKind": "query",
-    "text": "query BAIProjectResourcePolicySelectQuery {\n  project_resource_policies {\n    id\n    name\n  }\n}\n"
+    "text": "query BAIProjectResourcePolicySelectQuery(\n  $limit: Int!\n) {\n  adminResourcePolicies(orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "14c444e2cf01f37216116304c1d4efa1";
+(node as any).hash = "40ab4355269ec1ae12f0bc03eb181650";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f28d60d814e5a30fe003eb9319f68a0f>>
+ * @generated SignedSource<<16e496a16bffdf5d80b4c73d41536055>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,8 @@ export type BAIObjectStorageSelectValueQuery$variables = {
   skipSelected: boolean;
 };
 export type BAIObjectStorageSelectValueQuery$data = {
-  readonly objectStorage?: {
+  readonly artifactStorage?: {
+    readonly entityId: string;
     readonly id: string;
     readonly name: string;
   } | null | undefined;
@@ -52,9 +53,9 @@ v1 = [
             "variableName": "id"
           }
         ],
-        "concreteType": "ObjectStorage",
+        "concreteType": "ArtifactStorage",
         "kind": "LinkedField",
-        "name": "objectStorage",
+        "name": "artifactStorage",
         "plural": false,
         "selections": [
           {
@@ -62,6 +63,13 @@ v1 = [
             "args": null,
             "kind": "ScalarField",
             "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
             "storageKey": null
           },
           {
@@ -95,16 +103,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "55840e1a2dc1c4df9adfb2af80f5e170",
+    "cacheID": "18775521cc7427193318aaaa357801a7",
     "id": null,
     "metadata": {},
     "name": "BAIObjectStorageSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIObjectStorageSelectValueQuery(\n  $id: ID!\n  $skipSelected: Boolean!\n) {\n  objectStorage(id: $id) @skip(if: $skipSelected) {\n    id\n    name\n  }\n}\n"
+    "text": "query BAIObjectStorageSelectValueQuery(\n  $id: UUID!\n  $skipSelected: Boolean!\n) {\n  artifactStorage(id: $id) @skip(if: $skipSelected) {\n    id\n    entityId\n    name\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "039f4cd3cd00bc11ea54b0c8c2c82b33";
+(node as any).hash = "f8ccc7c68607c3165d60466506ed2e00";
 
 export default node;

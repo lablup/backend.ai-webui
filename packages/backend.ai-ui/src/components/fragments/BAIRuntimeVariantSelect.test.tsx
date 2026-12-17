@@ -43,16 +43,13 @@ describe('BAIRuntimeVariantSelect options', () => {
         operation,
         MockPayloadGenerator.generate(operation, {
           Query: () => ({
-            runtimeVariants: {
-              count: 1,
-              edges: [
+            publicRuntimeVariants: {
+              totalCount: 1,
+              items: [
                 {
-                  node: {
-                    id: 'UnVudGltZVZhcmlhbnQ6MQ==',
-                    entityId: '00000000-0000-0000-0000-000000000001',
-                    name: 'vllm',
-                    readsVfolderConfigFiles: false,
-                  },
+                  id: 'UnVudGltZVZhcmlhbnQ6MQ==',
+                  entityId: '00000000-0000-0000-0000-000000000001',
+                  name: 'vllm',
                 },
               ],
             },

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2b242027746c3529490390517bd4dc86>>
+ * @generated SignedSource<<359bb32f8698d21091a51baef8987c8f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,9 @@ export type useGetAvailableFolderNameQuery$variables = {
   name: string;
 };
 export type useGetAvailableFolderNameQuery$data = {
-  readonly myVfolders: {
-    readonly count: number;
-  } | null | undefined;
+  readonly myVFolders: {
+    readonly totalCount: number;
+  };
 };
 export type useGetAvailableFolderNameQuery = {
   response: useGetAvailableFolderNameQuery$data;
@@ -49,9 +49,15 @@ v1 = [
           },
           {
             "kind": "Literal",
-            "name": "status",
+            "name": "state",
             "value": {
-              "notEquals": "DELETE_COMPLETE"
+              "in": [
+                "CREATING",
+                "READY",
+                "FAILED",
+                "DELETED",
+                "PURGING"
+              ]
             }
           }
         ],
@@ -59,16 +65,16 @@ v1 = [
         "name": "filter"
       }
     ],
-    "concreteType": "VFolderConnection",
+    "concreteType": "VFolderPage",
     "kind": "LinkedField",
-    "name": "myVfolders",
+    "name": "myVFolders",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "count",
+        "name": "totalCount",
         "storageKey": null
       }
     ],
@@ -93,16 +99,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "34241e6cf2072260c2f4f5a6fb7513a5",
+    "cacheID": "437ea39bc2bbf7fe117170a3e9769831",
     "id": null,
     "metadata": {},
     "name": "useGetAvailableFolderNameQuery",
     "operationKind": "query",
-    "text": "query useGetAvailableFolderNameQuery(\n  $name: String!\n) {\n  myVfolders(filter: {name: {equals: $name}, status: {notEquals: DELETE_COMPLETE}}) {\n    count\n  }\n}\n"
+    "text": "query useGetAvailableFolderNameQuery(\n  $name: String!\n) {\n  myVFolders(filter: {name: {equals: $name}, state: {in: [CREATING, READY, FAILED, DELETED, PURGING]}}) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b9ae41e4d9135d59c63afcd071429829";
+(node as any).hash = "74892cd4c86f4064e114ba3e7e724c77";
 
 export default node;

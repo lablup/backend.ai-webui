@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2c241cdfc9b13c5ed9d0b2b87b6b0bb2>>
+ * @generated SignedSource<<e4a04e00534dc88d0456ae2e7cc4d122>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,39 +10,35 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type ImageV2Status = "ALIVE" | "DELETED" | "%future added value";
-export type ImageV2Type = "COMPUTE" | "SERVICE" | "SYSTEM" | "%future added value";
-export type ImageV2Filter = {
-  AND?: ReadonlyArray<ImageV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<ImageV2Filter> | null | undefined;
-  OR?: ReadonlyArray<ImageV2Filter> | null | undefined;
+export type ImageDesiredState = "PURGED" | "%future added value";
+export type ImageState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ImageType = "COMPUTE" | "SERVICE" | "SYSTEM" | "%future added value";
+export type ImageFilter = {
   accelerators?: StringFilter | null | undefined;
-  alias?: ImageAliasNestedFilter | null | undefined;
   architecture?: StringFilter | null | undefined;
   configDigest?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   creatorId?: UUIDFilter | null | undefined;
   customized?: boolean | null | undefined;
+  desiredState?: ImageDesiredStateEnumFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
   image?: StringFilter | null | undefined;
   isLocal?: boolean | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  lastUsed?: DateTimeFilter | null | undefined;
+  lastUsedAt?: DateTimeFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  namespaceId?: UUIDFilter | null | undefined;
   project?: StringFilter | null | undefined;
-  registry?: StringFilter | null | undefined;
-  registryId?: UUIDFilter | null | undefined;
-  sizeBytes?: IntFilter | null | undefined;
-  status?: ImageV2StatusFilter | null | undefined;
+  registryHost?: StringFilter | null | undefined;
+  state?: ImageStateEnumFilter | null | undefined;
   tag?: StringFilter | null | undefined;
-  type?: ImageV2TypeFilter | null | undefined;
+  type?: ImageTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
-export type ImageV2StatusFilter = {
-  equals?: ImageV2Status | null | undefined;
-  in?: ReadonlyArray<ImageV2Status> | null | undefined;
-  notEquals?: ImageV2Status | null | undefined;
-  notIn?: ReadonlyArray<ImageV2Status> | null | undefined;
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -66,25 +62,23 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+export type ImageTypeEnumFilter = {
+  equals?: ImageType | null | undefined;
+  in?: ReadonlyArray<ImageType> | null | undefined;
+  notEquals?: ImageType | null | undefined;
+  notIn?: ReadonlyArray<ImageType> | null | undefined;
 };
-export type IntFilter = {
-  equals?: number | null | undefined;
-  greaterThan?: number | null | undefined;
-  greaterThanOrEqual?: number | null | undefined;
-  lessThan?: number | null | undefined;
-  lessThanOrEqual?: number | null | undefined;
-  notEquals?: number | null | undefined;
+export type ImageDesiredStateEnumFilter = {
+  equals?: ImageDesiredState | null | undefined;
+  in?: ReadonlyArray<ImageDesiredState> | null | undefined;
+  notEquals?: ImageDesiredState | null | undefined;
+  notIn?: ReadonlyArray<ImageDesiredState> | null | undefined;
 };
-export type ImageV2TypeFilter = {
-  equals?: ImageV2Type | null | undefined;
-  in?: ReadonlyArray<ImageV2Type> | null | undefined;
-  notEquals?: ImageV2Type | null | undefined;
-  notIn?: ReadonlyArray<ImageV2Type> | null | undefined;
+export type ImageStateEnumFilter = {
+  equals?: ImageState | null | undefined;
+  in?: ReadonlyArray<ImageState> | null | undefined;
+  notEquals?: ImageState | null | undefined;
+  notIn?: ReadonlyArray<ImageState> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -92,56 +86,87 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type ImageAliasNestedFilter = {
-  alias?: StringFilter | null | undefined;
+export type ScopedImageFilter = {
+  AND?: ReadonlyArray<ScopedImageFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedImageFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedImageFilter> | null | undefined;
+  accelerators?: StringFilter | null | undefined;
+  aliases?: ImageAliasRelationFilter | null | undefined;
+  architecture?: StringFilter | null | undefined;
+  configDigest?: StringFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  customized?: boolean | null | undefined;
+  desiredState?: ImageDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  image?: StringFilter | null | undefined;
+  isLocal?: boolean | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  lastUsedAt?: DateTimeFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  namespaceId?: UUIDFilter | null | undefined;
+  project?: StringFilter | null | undefined;
+  registryHost?: StringFilter | null | undefined;
+  state?: ImageStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  type?: ImageTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type ImageAliasRelationFilter = {
+  every?: ImageAliasFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ImageAliasFilter | null | undefined;
+  some?: ImageAliasFilter | null | undefined;
+};
+export type ImageAliasFilter = {
+  alias?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+};
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
-export type ImageSearchScope = {
-  containerRegistry?: ReadonlyArray<UUIDScope> | null | undefined;
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  public?: boolean;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
-};
 export type BAIScopedImageSelectPaginatedQuery$variables = {
-  filter?: ImageV2Filter | null | undefined;
+  filter?: ImageFilter | null | undefined;
   limit: number;
-  offset: number;
-  scope: ImageSearchScope;
+  namespaceIds: ReadonlyArray<string>;
+  publicOffset: number;
+  scopedFilter?: ScopedImageFilter | null | undefined;
+  scopedOffset: number;
+  skipScoped: boolean;
 };
 export type BAIScopedImageSelectPaginatedQuery$data = {
-  readonly scopedImagesV2: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly identity: {
-          readonly architecture: string;
-          readonly canonicalName: string;
-        };
-        readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
-      };
+  readonly publicImages: {
+    readonly items: ReadonlyArray<{
+      readonly architecture: string;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
+  readonly scopedImages?: {
+    readonly items: ReadonlyArray<{
+      readonly architecture: string;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
+    }>;
+    readonly totalCount: number;
+  };
 };
 export type BAIScopedImageSelectPaginatedQuery = {
   response: BAIScopedImageSelectPaginatedQuery$data;
@@ -162,104 +187,186 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "namespaceIds"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "publicOffset"
 },
-v4 = [
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scopedFilter"
+},
+v5 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scopedOffset"
+},
+v6 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skipScoped"
+},
+v7 = {
+  "kind": "Variable",
+  "name": "limit",
+  "variableName": "limit"
+},
+v8 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "name": "ASC"
+    }
+  ]
+},
+v9 = [
   {
     "kind": "Variable",
     "name": "filter",
     "variableName": "filter"
   },
-  {
-    "kind": "Variable",
-    "name": "limit",
-    "variableName": "limit"
-  },
+  (v7/*: any*/),
   {
     "kind": "Variable",
     "name": "offset",
-    "variableName": "offset"
+    "variableName": "publicOffset"
   },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "ASC",
-        "field": "NAME"
-      }
-    ]
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
-  }
+  (v8/*: any*/)
 ],
-v5 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
-v6 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v7 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v8 = {
+v13 = {
   "alias": null,
   "args": null,
-  "concreteType": "ImageV2IdentityInfo",
-  "kind": "LinkedField",
-  "name": "identity",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "canonicalName",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "architecture",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "name",
   "storageKey": null
 },
-v9 = [
+v14 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "architecture",
+  "storageKey": null
+},
+v15 = [
+  (v10/*: any*/),
   {
     "alias": null,
     "args": null,
-    "kind": "ScalarField",
-    "name": "key",
+    "concreteType": "Image",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v11/*: any*/),
+      (v12/*: any*/),
+      (v13/*: any*/),
+      (v14/*: any*/),
+      {
+        "args": null,
+        "kind": "FragmentSpread",
+        "name": "BAIImageNodeSimpleTagV2Fragment"
+      }
+    ],
     "storageKey": null
+  }
+],
+v16 = [
+  {
+    "kind": "Variable",
+    "name": "filter",
+    "variableName": "scopedFilter"
   },
+  (v7/*: any*/),
+  {
+    "kind": "Variable",
+    "name": "offset",
+    "variableName": "scopedOffset"
+  },
+  (v8/*: any*/),
+  {
+    "fields": [
+      {
+        "kind": "Variable",
+        "name": "containerRegistryNamespaceIds",
+        "variableName": "namespaceIds"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "scope"
+  }
+],
+v17 = [
+  (v10/*: any*/),
   {
     "alias": null,
     "args": null,
-    "kind": "ScalarField",
-    "name": "value",
+    "concreteType": "Image",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v11/*: any*/),
+      (v12/*: any*/),
+      (v13/*: any*/),
+      (v14/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "tag",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ImageLabel",
+        "kind": "LinkedField",
+        "name": "labels",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "key",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "value",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
     "storageKey": null
   }
 ];
@@ -269,7 +376,10 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/),
+      (v5/*: any*/),
+      (v6/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -277,45 +387,30 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v4/*: any*/),
-        "concreteType": "ImageV2Connection",
+        "args": (v9/*: any*/),
+        "concreteType": "ImagePage",
         "kind": "LinkedField",
-        "name": "scopedImagesV2",
+        "name": "publicImages",
         "plural": false,
+        "selections": (v15/*: any*/),
+        "storageKey": null
+      },
+      {
+        "condition": "skipScoped",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ImageV2Edge",
+            "args": (v16/*: any*/),
+            "concreteType": "ImagePage",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ImageV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIImageNodeSimpleTagV2Fragment"
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "name": "scopedImages",
+            "plural": false,
+            "selections": (v15/*: any*/),
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ],
     "type": "Query",
@@ -324,95 +419,57 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v2/*: any*/),
+      (v3/*: any*/),
+      (v5/*: any*/),
       (v1/*: any*/),
       (v0/*: any*/),
-      (v3/*: any*/)
+      (v4/*: any*/),
+      (v2/*: any*/),
+      (v6/*: any*/)
     ],
     "kind": "Operation",
     "name": "BAIScopedImageSelectPaginatedQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v4/*: any*/),
-        "concreteType": "ImageV2Connection",
+        "args": (v9/*: any*/),
+        "concreteType": "ImagePage",
         "kind": "LinkedField",
-        "name": "scopedImagesV2",
+        "name": "publicImages",
         "plural": false,
+        "selections": (v17/*: any*/),
+        "storageKey": null
+      },
+      {
+        "condition": "skipScoped",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ImageV2Edge",
+            "args": (v16/*: any*/),
+            "concreteType": "ImagePage",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ImageV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ImageV2MetadataInfo",
-                    "kind": "LinkedField",
-                    "name": "metadata",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ImageV2TagEntry",
-                        "kind": "LinkedField",
-                        "name": "tags",
-                        "plural": true,
-                        "selections": (v9/*: any*/),
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ImageV2LabelEntry",
-                        "kind": "LinkedField",
-                        "name": "labels",
-                        "plural": true,
-                        "selections": (v9/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "name": "scopedImages",
+            "plural": false,
+            "selections": (v17/*: any*/),
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "f8ee299e7abdec064da93cb5d849f2cd",
+    "cacheID": "7f37c87c489fd1cfd33525f4ba32f0d5",
     "id": null,
     "metadata": {},
     "name": "BAIScopedImageSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIScopedImageSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: ImageV2Filter\n  $scope: ImageSearchScope!\n) {\n  scopedImagesV2(scope: $scope, offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: NAME, direction: ASC}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        identity {\n          canonicalName\n          architecture\n        }\n        ...BAIImageNodeSimpleTagV2Fragment\n      }\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n"
+    "text": "query BAIScopedImageSelectPaginatedQuery(\n  $publicOffset: Int!\n  $scopedOffset: Int!\n  $limit: Int!\n  $filter: ImageFilter\n  $scopedFilter: ScopedImageFilter\n  $namespaceIds: [UUID!]!\n  $skipScoped: Boolean!\n) {\n  publicImages(offset: $publicOffset, limit: $limit, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      architecture\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n  }\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, offset: $scopedOffset, limit: $limit, filter: $scopedFilter, orderBy: [{name: ASC}]) @skip(if: $skipScoped) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      architecture\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e5ee326b12a20aacacaf3cba0ddc10a4";
+(node as any).hash = "c05a820ec1e8b0a967c878e82cb88bce";
 
 export default node;

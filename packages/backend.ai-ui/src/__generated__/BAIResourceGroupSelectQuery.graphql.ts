@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<16bc75d6914b9354e70bb6ee1b50836a>>
+ * @generated SignedSource<<43cca8981781a97cd80e6419b0820158>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,38 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ResourceGroupFilter = {
-  AND?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  NOT?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  OR?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type AdminResourceGroupFilter = {
+  AND?: ReadonlyArray<AdminResourceGroupFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminResourceGroupFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminResourceGroupFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deployments?: DeploymentRelationFilter | null | undefined;
   description?: StringFilter | null | undefined;
+  domains?: DomainResourceGroupRelationFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   isActive?: boolean | null | undefined;
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  projects?: ProjectResourceGroupRelationFilter | null | undefined;
+  schedulingProfileId?: UUIDFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  sessions?: SessionRelationFilter | null | undefined;
+  users?: UserResourceGroupRelationFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -43,39 +64,176 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+export type DomainResourceGroupRelationFilter = {
+  every?: DomainResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DomainResourceGroupFilter | null | undefined;
+  some?: DomainResourceGroupFilter | null | undefined;
+};
+export type DomainResourceGroupFilter = {
+  domainId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+};
+export type ProjectResourceGroupRelationFilter = {
+  every?: ProjectResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ProjectResourceGroupFilter | null | undefined;
+  some?: ProjectResourceGroupFilter | null | undefined;
+};
+export type ProjectResourceGroupFilter = {
+  projectId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+};
+export type UserResourceGroupRelationFilter = {
+  every?: UserResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: UserResourceGroupFilter | null | undefined;
+  some?: UserResourceGroupFilter | null | undefined;
+};
+export type UserResourceGroupFilter = {
+  resourceGroupId?: UUIDFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type SessionRelationFilter = {
+  every?: SessionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: SessionFilter | null | undefined;
+  some?: SessionFilter | null | undefined;
+};
+export type SessionFilter = {
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
+export type DeploymentRelationFilter = {
+  every?: DeploymentFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentFilter | null | undefined;
+  some?: DeploymentFilter | null | undefined;
+};
+export type DeploymentFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  desiredReplicaCount?: IntFilter | null | undefined;
+  desiredState?: DeploymentDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  openToPublic?: boolean | null | undefined;
+  ownerId?: UUIDFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  state?: DeploymentStateEnumFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
+  tags?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  url?: StringFilter | null | undefined;
+};
+export type DeploymentDesiredStateEnumFilter = {
+  equals?: DeploymentDesiredState | null | undefined;
+  in?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+  notEquals?: DeploymentDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+};
+export type DeploymentStateEnumFilter = {
+  equals?: DeploymentState | null | undefined;
+  in?: ReadonlyArray<DeploymentState> | null | undefined;
+  notEquals?: DeploymentState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentState> | null | undefined;
 };
 export type BAIResourceGroupSelectQuery$variables = {
-  filter?: ResourceGroupFilter | null | undefined;
+  filter?: AdminResourceGroupFilter | null | undefined;
 };
 export type BAIResourceGroupSelectQuery$data = {
   readonly adminResourceGroups: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly name: string;
-      };
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIResourceGroupSelectQuery = {
   response: BAIResourceGroupSelectQuery$data;
@@ -92,75 +250,76 @@ var v0 = [
 ],
 v1 = [
   {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 100
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
+    "alias": null,
+    "args": [
       {
-        "direction": "ASC",
-        "field": "NAME"
+        "kind": "Variable",
+        "name": "filter",
+        "variableName": "filter"
+      },
+      {
+        "kind": "Literal",
+        "name": "limit",
+        "value": 100
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
       }
-    ]
-  }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-};
-return {
-  "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
-    "kind": "Fragment",
-    "metadata": null,
-    "name": "BAIResourceGroupSelectQuery",
+    ],
+    "concreteType": "ResourceGroupPage",
+    "kind": "LinkedField",
+    "name": "adminResourceGroups",
+    "plural": false,
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ResourceGroupConnection",
+        "args": null,
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "adminResourceGroups",
-        "plural": false,
+        "name": "items",
+        "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroupEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/)
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
         "storageKey": null
       }
     ],
+    "storageKey": null
+  }
+];
+return {
+  "fragment": {
+    "argumentDefinitions": (v0/*: any*/),
+    "kind": "Fragment",
+    "metadata": null,
+    "name": "BAIResourceGroupSelectQuery",
+    "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -169,61 +328,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "BAIResourceGroupSelectQuery",
-    "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ResourceGroupConnection",
-        "kind": "LinkedField",
-        "name": "adminResourceGroups",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroupEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroup",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "ccbeb1e0d742d5ecb1d403bebf4046be",
+    "cacheID": "9e30e772811cbd8bf896bb23103458ff",
     "id": null,
     "metadata": {},
     "name": "BAIResourceGroupSelectQuery",
     "operationKind": "query",
-    "text": "query BAIResourceGroupSelectQuery(\n  $filter: ResourceGroupFilter\n) {\n  adminResourceGroups(filter: $filter, orderBy: [{field: NAME, direction: ASC}], limit: 100) {\n    edges {\n      node {\n        name\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIResourceGroupSelectQuery(\n  $filter: AdminResourceGroupFilter\n) {\n  adminResourceGroups(filter: $filter, orderBy: [{name: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "401e1429387d38b178219ebb0a678556";
+(node as any).hash = "18e2c3d6860273d8839be92b81a3a3e0";
 
 export default node;

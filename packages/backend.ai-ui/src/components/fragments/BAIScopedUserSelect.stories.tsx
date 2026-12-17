@@ -22,12 +22,11 @@ const meta: Meta<typeof BAIScopedUserSelect> = {
     docs: {
       description: {
         component: `
-**BAIScopedUserSelect** — the user picker for admin and project-admin forms (ADR 0012). Built on \`BAIComplexSelect\`, paged through \`scopedUsersV2\`.
+**BAIScopedUserSelect** — the user picker for admin and project-admin forms (ADR 0012). Built on \`BAIComplexSelect\`, paged through \`scopedUsers\`.
 
-- \`scope\` (required): the \`UserScope\` input. Admin pages pass the current domain from \`useCurrentDomain()\`; a project-admin page passes \`{ project: [{ value: projectId }] }\`.
+- \`scope\` (required): the \`UserScope\` input. Admin pages pass the current domain from \`useCurrentDomain()\`; a project-admin page passes \`{ projectIds: [projectId] }\`.
 - \`valuePropName\`: \`'email'\` (default) or \`'id'\` — which field is the plain-key value. Only \`'id'\` runs the \`uuid in\` label-resolution query; with emails the key already is the label.
-- \`filter\` / \`excludeInactive\`: composed into a \`UserV2Filter\` through the schema's \`AND\` combinator, together with the debounced \`email: { iContains }\` search.
-- Needs a manager >= 26.9.0, where \`scopedUsersV2\` exists.
+- \`filter\` / \`excludeInactive\`: composed into a \`ScopedUserFilter\` through the schema's \`AND\` combinator, together with the debounced \`email: { iContains }\` search.
 
 See \`BAIComplexSelect.stories.tsx\` for the underlying popup-body component with static options.
         `,
@@ -54,43 +53,52 @@ type Story = StoryObj<typeof BAIScopedUserSelect>;
 
 const mockUsers = [
   {
-    id: 'VXNlclYyOjE=',
-    basicInfo: {
-      email: 'admin@example.com',
-      fullName: 'System Administrator',
-    },
+    id: 'VXNlcjox',
+    entityId: '00000000-0000-4000-8000-000000000001',
+    email: 'admin@example.com',
+    username: 'admin',
+    fullName: 'System Administrator',
   },
   {
-    id: 'VXNlclYyOjI=',
-    basicInfo: { email: 'alice@example.com', fullName: 'Alice Kim' },
+    id: 'VXNlcjoy',
+    entityId: '00000000-0000-4000-8000-000000000002',
+    email: 'alice@example.com',
+    username: 'alice',
+    fullName: 'Alice Kim',
   },
   {
-    id: 'VXNlclYyOjM=',
-    basicInfo: { email: 'bob@example.com', fullName: 'Bob Lee' },
+    id: 'VXNlcjoz',
+    entityId: '00000000-0000-4000-8000-000000000003',
+    email: 'bob@example.com',
+    username: 'bob',
+    fullName: 'Bob Lee',
   },
   {
-    id: 'VXNlclYyOjQ=',
-    basicInfo: { email: 'carol@example.com', fullName: 'Carol Park' },
+    id: 'VXNlcjo0',
+    entityId: '00000000-0000-4000-8000-000000000004',
+    email: 'carol@example.com',
+    username: 'carol',
+    fullName: 'Carol Park',
   },
 ];
 
-const connection = (users: typeof mockUsers) => ({
-  count: users.length,
-  edges: users.map((node) => ({ node })),
+const page = (users: typeof mockUsers) => ({
+  totalCount: users.length,
+  items: users,
 });
 
 const mockResolvers: MockResolvers = {
   Query: () => ({
-    scopedUsersV2: connection(mockUsers),
+    scopedUsers: page(mockUsers),
   }),
 };
 
 const emptyResolvers: MockResolvers = {
-  Query: () => ({ scopedUsersV2: connection([]) }),
+  Query: () => ({ scopedUsers: page([]) }),
 };
 
 const domainScope: UserScope = {
-  domain: [{ value: '5c3b5a9e-0000-4000-8000-0000000000d0' }],
+  domainIds: ['5c3b5a9e-0000-4000-8000-0000000000d0'],
 };
 
 const Sandbox: React.FC<
@@ -148,7 +156,7 @@ export const ProjectMembers: Story = {
     <Sandbox
       {...args}
       label="Owner"
-      scope={{ project: [{ value: '5c3b5a9e-0000-4000-8000-000000000001' }] }}
+      scope={{ projectIds: ['5c3b5a9e-0000-4000-8000-000000000001'] }}
       defaultOpen
     />
   ),

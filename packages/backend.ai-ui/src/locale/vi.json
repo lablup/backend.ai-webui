@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "Không thể kích hoạt {{count}} artifact",
     "SuccessfullyActivated": "Cổ vật được kích hoạt thành công."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Chọn chính sách tài nguyên Keypair"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Chọn dịch vụ mô hình"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Đã cập nhật mã thông báo thành công."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Hình ảnh của dự án",
+    "PublicImages": "Hình ảnh công khai",
     "SelectImage": "Chọn Ảnh"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "Tên",
     "StorageNodes": "Nút lưu trữ",
     "TotalResourceSlots": "Chính sách tài nguyên"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Chọn cặp khóa"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP máy khách",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Chọn máy chủ lưu trữ"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Chọn proxy lưu trữ"
   },
   "comp:BAITable": {
     "CollapseAll": "Thu gọn tất cả",

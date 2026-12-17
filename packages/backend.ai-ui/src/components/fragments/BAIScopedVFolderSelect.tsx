@@ -10,7 +10,7 @@ import type {
   VFolderFilter,
   VFolderScope,
 } from '../../hooks/useMountableVFolders';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -32,15 +32,16 @@ import React, {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type ScopedVFolderNode = NonNullable<
-  BAIScopedVFolderSelectQuery$data['scopedVFoldersV2']
->['edges'][number]['node'];
+  BAIScopedVFolderSelectQuery$data['scopedVFolders']
+>['items'][number];
 
 /** What the select knows about a folder, from an option row or the value lookup. */
 export interface ScopedVFolderSummary {
   entityId: string;
   name: string;
+  /** Name of the storage volume the folder is on. */
   host: string;
-  /** The caller's mount level: `NONE`, `READ_ONLY`, `READ_WRITE` or `RW_DELETE`. */
+  /** The caller's mount level: `NONE`, `READ_ONLY` or `READ_WRITE`. */
   permission: string;
 }
 
@@ -95,13 +96,13 @@ const PAGE_SIZE = 20;
 
 const toSummary = (node: {
   entityId: string;
-  host: string;
-  metadata: { name: string };
+  name: string;
+  storageVolume?: { name: string } | null;
   mountPermission?: string | null;
 }): ScopedVFolderSummary => ({
   entityId: node.entityId,
-  name: node.metadata.name,
-  host: node.host,
+  name: node.name,
+  host: node.storageVolume?.name ?? '',
   permission: node.mountPermission ?? 'NONE',
 });
 
@@ -113,11 +114,6 @@ const PERMISSION_LETTERS: Record<
   READ_WRITE: [
     { label: 'R', color: 'green' },
     { label: 'W', color: 'blue' },
-  ],
-  RW_DELETE: [
-    { label: 'R', color: 'green' },
-    { label: 'W', color: 'blue' },
-    { label: 'D', color: 'red' },
   ],
 };
 
@@ -140,21 +136,19 @@ const VFolderOptionMeta: React.FC<{ folder: ScopedVFolderNode }> = ({
   folder,
 }) => {
   'use memo';
-  const createdAt = dayjs(folder.metadata.createdAt);
+  const createdAt = dayjs(folder.createdAt);
   return (
     <span className="bai-scoped-vfolder-select__option-meta">
-      {folder.ownership.creatorEmail && (
-        <span>{folder.ownership.creatorEmail}</span>
-      )}
-      <span>{folder.metadata.usageMode.toLowerCase()}</span>
-      <span>{folder.host}</span>
+      {folder.creator?.email && <span>{folder.creator.email}</span>}
+      <span>{folder.usageMode.toLowerCase()}</span>
+      {folder.storageVolume?.name && <span>{folder.storageVolume.name}</span>}
       {createdAt.isValid() && <span>{createdAt.format('ll')}</span>}
     </span>
   );
 };
 
 /**
- * Picks vfolders from `scopedVFoldersV2`, paged and searched on the server.
+ * Picks vfolders from `scopedVFolders`, paged and searched on the server.
  * The value is folder UUIDs. The selected ids are looked up by `entityId`
  * within `scope` and `filter`, which labels them and tells `onResolve` whether
  * the scope still reaches them. The options are read only while the popup is
@@ -196,39 +190,38 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   const deferredSearchStr = useDebouncedDeferredValue(searchStr);
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  // The manager rejects a scope whose range lists are all empty (ADR 0012).
+  // The manager rejects a scope whose range lists are all empty.
   const hasScope = _.some(scope, (ranges) => !_.isEmpty(ranges));
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<BAIScopedVFolderSelectQuery, ScopedVFolderNode>(
+    useLazyOffsetPageQuery<BAIScopedVFolderSelectQuery, ScopedVFolderNode>(
       graphql`
         query BAIScopedVFolderSelectQuery(
           $scope: VFolderScope!
-          $filter: VFolderFilter
+          $filter: ScopedVFolderFilter
           $limit: Int!
           $offset: Int!
         ) {
-          scopedVFoldersV2(
+          scopedVFolders(
             scope: $scope
             filter: $filter
             limit: $limit
             offset: $offset
-            orderBy: [{ field: CREATED_AT, direction: DESC }]
+            orderBy: [{ createdAt: DESC }]
           ) {
-            count
-            edges {
-              node {
-                entityId
-                host
-                metadata {
-                  name
-                  usageMode
-                  createdAt
-                }
-                mountPermission
-                ownership {
-                  creatorEmail
-                }
+            totalCount
+            items {
+              id
+              entityId
+              name
+              usageMode
+              createdAt
+              mountPermission
+              storageVolume {
+                name
+              }
+              creator {
+                email
               }
             }
           }
@@ -252,9 +245,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
         fetchPolicy: deferredOpen && hasScope ? 'network-only' : 'store-only',
       },
       {
-        getTotal: (data) => data.scopedVFoldersV2?.count ?? undefined,
-        getItem: (data) =>
-          data.scopedVFoldersV2?.edges.map((edge) => edge.node),
+        getPage: (data) => data.scopedVFolders,
         getId: (node) => node?.entityId,
       },
     );
@@ -271,25 +262,24 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   // Keyed on the selection only, so paging and search never re-run it.
   const lookupKey = useDeferredValue(_.sortBy(selectedIds).join(','));
   const lookupIds = lookupKey ? lookupKey.split(',') : [];
-  const { scopedVFoldersV2: selectedFolders } =
+  const { scopedVFolders: selectedFolders } =
     useLazyLoadQuery<BAIScopedVFolderSelectValueQuery>(
       graphql`
         query BAIScopedVFolderSelectValueQuery(
           $scope: VFolderScope!
-          $filter: VFolderFilter
+          $filter: ScopedVFolderFilter
           $limit: Int!
           $skip: Boolean!
         ) {
-          scopedVFoldersV2(scope: $scope, filter: $filter, limit: $limit)
+          scopedVFolders(scope: $scope, filter: $filter, limit: $limit)
             @skip(if: $skip) {
-            edges {
-              node {
-                entityId
-                host
-                metadata {
-                  name
-                }
-                mountPermission
+            items {
+              id
+              entityId
+              name
+              mountPermission
+              storageVolume {
+                name
               }
             }
           }
@@ -308,7 +298,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
       },
     );
   const summaryById = _.keyBy(
-    _.map(selectedFolders?.edges, (edge) => toSummary(edge.node)),
+    _.map(selectedFolders?.items, toSummary),
     'entityId',
   );
   // The server refuses to mount a folder whose mount level is NONE.
@@ -331,13 +321,13 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
 
   const options = _.map(paginationData, (folder) => ({
     value: folder.entityId,
-    label: folder.metadata.name,
+    label: folder.name,
     disabled: isUnmountable(toSummary(folder))
       ? { reason: t('comp:BAIScopedVFolderSelect.NoMountPermission') }
       : false,
     icon: (
       <BAIVFolderIdenticon
-        vfolderId={folder.entityId}
+        seed={folder.entityId}
         className="bai-scoped-vfolder-select__option-icon"
       />
     ),
@@ -351,10 +341,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
   const labeled: Array<BAILabeledValue> = _.map(selectedIds, (id) => ({
     value: id,
     label:
-      nodeById[id]?.metadata.name ??
-      summaryById[id]?.name ??
-      fallbackLabels?.[id] ??
-      id,
+      nodeById[id]?.name ?? summaryById[id]?.name ?? fallbackLabels?.[id] ?? id,
   }));
   const labeledValue: BAIComplexSelectValue = multiple
     ? labeled
@@ -373,7 +360,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.scopedVFoldersV2?.count ?? undefined}
+      total={result.scopedVFolders?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

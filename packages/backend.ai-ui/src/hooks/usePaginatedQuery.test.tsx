@@ -25,14 +25,12 @@ const setup = (initialNames: string[]) => {
       requestedOffsets.push(offset);
       return {
         data: {
-          adminProjectsV2: {
-            count: names.length,
-            edges: names.slice(offset, offset + limit).map((name) => ({
-              node: {
-                id: `ProjectV2:${name}`,
-                entityId: name,
-                basicInfo: { name },
-              },
+          adminProjects: {
+            totalCount: names.length,
+            items: names.slice(offset, offset + limit).map((name) => ({
+              id: `Project:${name}`,
+              entityId: name,
+              name,
             })),
           },
         },
@@ -49,8 +47,8 @@ const setup = (initialNames: string[]) => {
         { filter: {} },
         { fetchPolicy: 'network-only', fetchKey },
         {
-          getTotal: (r) => r.adminProjectsV2?.count ?? undefined,
-          getItem: (r) => r.adminProjectsV2?.edges?.map((edge) => edge?.node),
+          getTotal: (r) => r.adminProjects?.totalCount,
+          getItem: (r) => r.adminProjects?.items,
           getId: (item) => item?.entityId,
         },
       ),
@@ -148,10 +146,11 @@ describe('useLazyOffsetPageQuery', () => {
         const { offset, limit } = operation.request.variables;
         return {
           data: {
-            adminProjectsV2: {
-              count: folders.length,
-              edges: folders.slice(offset, offset + limit).map((name) => ({
-                node: { id: `ProjectV2:${name}`, entityId: name },
+            adminProjects: {
+              totalCount: folders.length,
+              items: folders.slice(offset, offset + limit).map((name) => ({
+                id: `Project:${name}`,
+                entityId: name,
               })),
             },
           },
@@ -171,15 +170,7 @@ describe('useLazyOffsetPageQuery', () => {
           { filter: {} },
           { fetchPolicy: 'network-only' },
           {
-            getPage: (r) =>
-              r.adminProjectsV2
-                ? {
-                    items: (r.adminProjectsV2.edges ?? []).map(
-                      (edge) => edge?.node as { id: string; entityId: string },
-                    ),
-                    totalCount: r.adminProjectsV2.count ?? 0,
-                  }
-                : null,
+            getPage: (r) => r.adminProjects,
           },
         ),
       {
@@ -210,10 +201,11 @@ describe('useLazyOffsetPageQuery', () => {
     const environment = createMockEnvironment();
     environment.mock.queueOperationResolver(() => ({
       data: {
-        adminProjectsV2: {
-          count: 3,
-          edges: ['a', 'b', 'c'].map((name) => ({
-            node: { id: `ProjectV2:${name}`, entityId: name },
+        adminProjects: {
+          totalCount: 3,
+          items: ['a', 'b', 'c'].map((name) => ({
+            id: `Project:${name}`,
+            entityId: name,
           })),
         },
       },
@@ -230,12 +222,7 @@ describe('useLazyOffsetPageQuery', () => {
           { filter: {} },
           { fetchPolicy: 'network-only' },
           {
-            getPage: (r) => ({
-              items: (r.adminProjectsV2?.edges ?? []).map((edge) => ({
-                entityId: edge?.node?.entityId as string,
-              })),
-              totalCount: r.adminProjectsV2?.count ?? 0,
-            }),
+            getPage: (r) => r.adminProjects,
           },
         ),
       {

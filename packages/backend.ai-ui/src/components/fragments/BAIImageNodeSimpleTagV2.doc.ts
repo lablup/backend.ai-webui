@@ -16,12 +16,12 @@ export const docs = {
   ],
   usage: {
     description:
-      'One-line identity of a v2 `ImageV2` (ADR 0005) — meta icon, aliased base name, base version and architecture, divider-separated, followed by the image tag tokens and a copy control for the full reference. It reads `BAIImageNodeSimpleTagV2Fragment` on `ImageV2` (`identity.canonicalName`, `identity.architecture`, `metadata.tags`, `metadata.labels`), so the caller spreads that fragment on the `ImageV2` node in its query and passes the node to `imageFrgmt`; a null reference renders nothing. Every part is derived from the node: the base name and version come from the canonical name through `useBAIImageMetaData`, the architecture from `identity.architecture`, the tokens from `imageNodeTagFacts`, and the copy control emits `canonicalName@architecture`. It must sit under `BAIMetaDataProvider`. `BAIImageNodeSimpleTag` draws the same row from the v1 `ImageNode` schema; the two share the `imageNodeTagFacts` builder that decides double token versus single token and the row markup itself, an internal `ImageNodeSimpleTag` the barrel does not export. A surface with no image node draws its own row instead of feeding this component strings.',
+      'One-line identity of a v2 `Image` — meta icon, aliased base name, base version and architecture, divider-separated, followed by the image tag tokens and a copy control for the full reference. It reads `BAIImageNodeSimpleTagV2Fragment` on `Image` (`name`, `tag`, `architecture`, `labels { key value }`), so the caller spreads that fragment on the `Image` node in its query and passes the node to `imageFrgmt`; a null reference renders nothing. Every part is derived from the node: the base name and version come from `name@architecture` through `useBAIImageMetaData`, the architecture from `architecture`, the tag string is split in the UI by the exported `parseImageTag` (first `-` piece is the version, each later piece a key and optional value token) and the tokens come from `imageNodeTagFacts`, and the copy control emits `name@architecture`. It must sit under `BAIMetaDataProvider`. The `imageNodeTagFacts` builder decides double token versus single token, and the row markup is an internal `ImageNodeSimpleTag` the barrel does not export. A surface with no image node draws its own row instead of feeding this component strings.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Spread `...BAIImageNodeSimpleTagV2Fragment` on the `ImageV2` node in the parent query and pass that node straight through, rather than reshaping the image into a plain object.',
+          'Spread `...BAIImageNodeSimpleTagV2Fragment` on the `Image` node in the parent query and pass that node straight through, rather than reshaping the image into a plain object.',
       },
       {
         guidance: true,
@@ -36,7 +36,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Feed it a v1 `ImageNode` reference; the fragment is declared on `ImageV2`, and only that schema exposes the `identity` / `metadata` shape it selects.',
+          'Feed it a reference to another image type; the fragment is declared on the v2 `Image` type and selects `name`, `tag`, `architecture` and `labels`.',
       },
       {
         guidance: false,
@@ -64,7 +64,7 @@ export const docs = {
       name: 'copyable',
       type: 'boolean',
       description:
-        'Appends a copy control that copies the full canonical name. It is a ghost icon button coloured by the theme, not a tinted link.',
+        'Appends a copy control that copies `name@architecture`. It is a ghost icon button coloured by the theme, not a tinted link.',
       default: 'true',
     },
   ],

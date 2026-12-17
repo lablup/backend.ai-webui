@@ -32,14 +32,14 @@ const storyFolders: Array<MockMountFolder> = [
   mockMountFolder({
     id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeffff0016',
     name: 'restoring-data',
-    status: 'PROVISIONING',
+    status: 'CREATING',
     createdAt: '2026-08-07T09:00:00+00:00',
   }),
   mockMountFolder({
     id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeffff0015',
     name: 'trashed-checkpoint',
     usageMode: 'MODEL',
-    status: 'DELETE_PENDING',
+    status: 'DELETED',
     createdAt: '2026-08-06T09:00:00+00:00',
   }),
   mockMountFolder({
@@ -167,7 +167,7 @@ const Sandbox: React.FC<SandboxProps> = ({
 };
 
 /**
- * Stories for the vfolder picker over `scopedVFoldersV2`, answered from an
+ * Stories for the vfolder picker over `scopedVFolders`, answered from an
  * in-memory folder list (`MockVFolderFileProviders`).
  */
 const meta: Meta<typeof BAIScopedVFolderSelect> = {
@@ -179,9 +179,9 @@ const meta: Meta<typeof BAIScopedVFolderSelect> = {
     docs: {
       description: {
         component: `
-**BAIScopedVFolderSelect** — the virtual folder picker, built on \`BAIComplexSelect\` and paged through \`scopedVFoldersV2\` (manager 26.9.0; the selected-value lookup filters on \`VFolderFilter.entityId\`, which needs manager 26.10.0).
+**BAIScopedVFolderSelect** — the virtual folder picker, built on \`BAIComplexSelect\` and paged through \`scopedVFolders\`.
 
-- \`scope\` (required): the \`VFolderScope\` input (\`user\`, \`project\`, \`domain\` lists, ORed). A scope whose lists are all empty reads nothing.
+- \`scope\` (required): the \`VFolderScope\` input (\`userIds\`, \`projectIds\`, \`domainIds\` lists, ORed). A scope whose lists are all empty reads nothing.
 - \`filter\`: ANDed onto the options **and** the lookup of selected ids; a selected folder outside it is reported unresolved.
 - \`optionFilter\`: ANDed onto the options only; a selected folder it hides stays selected and resolved.
 - \`disableUnmountable\`: lists a folder whose mount level is \`NONE\` as disabled and reports a matching selection unresolved.
@@ -216,7 +216,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          "The user folders and the current project's folders, newest first. Each option shows the creator, usage mode, host and creation date, and the caller's mount level as R/W/D tokens. `other-team-data` belongs to another project, so the scope leaves it out.",
+          "The user folders and the current project's folders, newest first. Each option shows the creator, usage mode, host and creation date, and the caller's mount level as R/W tokens. `other-team-data` belongs to another project, so the scope leaves it out.",
       },
     },
   },
@@ -241,7 +241,7 @@ export const SessionMountFolders: Story = {
       filter={mountFilter}
       optionFilter={{
         AND: [
-          { status: { equals: 'READY' } },
+          { state: { equals: 'READY' } },
           notAutoMountedVFolderFilter(MOCK_MOUNT_SCOPE),
         ],
       }}
@@ -368,7 +368,7 @@ export const NoScope: Story = {
     },
   },
   render: (args) => (
-    <Sandbox {...args} label="Folder" scope={{ project: [] }} isDisabled />
+    <Sandbox {...args} label="Folder" scope={{ projectIds: [] }} isDisabled />
   ),
 };
 

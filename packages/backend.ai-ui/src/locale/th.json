@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "ไม่สามารถเปิดใช้งานอาร์ติแฟกต์ {{count}} รายการ",
     "SuccessfullyActivated": "สิ่งประดิษฐ์ที่เปิดใช้งานสำเร็จ"
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "เลือกนโยบายทรัพยากร Keypair"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "เลือกบริการโมเดล"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "อัปเดตโทเค็นสำเร็จแล้ว"
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "อิมเมจของโปรเจกต์",
+    "PublicImages": "อิมเมจสาธารณะ",
     "SelectImage": "เลือกรูปภาพ"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "ชื่อ",
     "StorageNodes": "โหนดจัดเก็บ",
     "TotalResourceSlots": "นโยบายทรัพยากร"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "เลือกคู่คีย์"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP ของไคลเอ็นต์",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "เลือกโฮสต์จัดเก็บข้อมูล"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "เลือกพร็อกซีที่เก็บข้อมูล"
   },
   "comp:BAITable": {
     "CollapseAll": "ยุบทั้งหมด",

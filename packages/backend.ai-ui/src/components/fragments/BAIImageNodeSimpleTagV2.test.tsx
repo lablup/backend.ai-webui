@@ -1,11 +1,43 @@
 import { preserveDotStartCase } from '../../helper';
-import { imageNodeTagFacts } from './BAIImageNodeSimpleTagV2';
+import { imageNodeTagFacts, parseImageTag } from './BAIImageNodeSimpleTagV2';
 
 const aliases: Record<string, string> = {
   'python-tensorflow': 'TensorFlow',
   py3: 'Python',
 };
 const tagAlias = (tag: string) => aliases[tag] ?? preserveDotStartCase(tag);
+
+describe('parseImageTag', () => {
+  it('takes the first piece as the version and splits the others into key and value', () => {
+    expect(parseImageTag('3.9-py39-cuda12.2')).toEqual({
+      version: '3.9',
+      tags: [
+        { key: 'py', value: '39' },
+        { key: 'cuda', value: '12.2' },
+      ],
+    });
+  });
+
+  it('keeps a piece without a value and a key with an underscore', () => {
+    expect(parseImageTag('latest-customized_a1b2-ubuntu22.04')).toEqual({
+      version: 'latest',
+      tags: [
+        { key: 'customized_a', value: '1b2' },
+        { key: 'ubuntu', value: '22.04' },
+      ],
+    });
+    expect(parseImageTag('1.0-tensorflow').tags).toEqual([
+      { key: 'tensorflow', value: null },
+    ]);
+  });
+
+  it('drops a piece that is not a token and tolerates an empty tag', () => {
+    expect(parseImageTag('1.0-9x-py3').tags).toEqual([
+      { key: 'py', value: '3' },
+    ]);
+    expect(parseImageTag(null)).toEqual({ version: '', tags: [] });
+  });
+});
 
 describe('imageNodeTagFacts', () => {
   // `py3` has its own alias but `py39` does not, so the token stays a two-part

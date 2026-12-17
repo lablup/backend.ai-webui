@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Picks a resource group by name at admin scope. Unlike the paginated Relay selects, it takes no fragment reference and no query reference: it runs one `adminResourceGroups` query itself (manager 26.2.0+, admin only, ordered by name, capped at 100 groups), and uses the name as both the option label and the option value — so the caller only has to mount it inside a Suspense boundary and bind `value` / `onChange`. The optional `filter` narrows the list (`isActive`, `isPublic`); without it every resource group is listed, inactive ones included. The same query is exposed as the `useResourceGroupNames(filter)` hook: a parent that needs the names during render — to pick a default before its own query runs — calls the hook with the same `filter` it passes to the select, and Relay serves both from one request. It renders BAISelect, and because the whole list is local, filtering happens client-side in the popup. Only the props below are set by this component; everything else, including `value`, `onChange`, `allowClear` and `disabled`, passes straight through to BAISelect.',
+      'Picks a resource group at admin scope. Unlike the paginated Relay selects, it takes no fragment reference and no query reference: it runs one `adminResourceGroups` query itself (admin only, `orderBy: [{ name: ASC }]`, capped at 100 groups), and uses the name as the option label and the resource group `entityId` (UUID) as the option value — so the caller only has to mount it inside a Suspense boundary and bind `value` / `onChange`. The optional `filter` narrows the list (`isActive`, `isPublic`); without it every resource group is listed, inactive ones included. The same query is exposed as the `useAdminResourceGroups(filter)` hook (items with `entityId` and `name`) and the `useResourceGroupNames(filter)` hook (their names): a parent that needs the list during render — to pick a default before its own query runs — calls the hook with the same `filter` it passes to the select, and Relay serves both from one request. It renders BAISelect, and because the whole list is local, filtering happens client-side in the popup. Only the props below are set by this component; everything else, including `value`, `onChange`, `allowClear` and `disabled`, passes straight through to BAISelect.',
     bestPractices: [
       {
         guidance: true,
@@ -36,7 +36,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'When the parent must know the list before render, call `useResourceGroupNames` with the exact `filter` object shape the select receives — a different shape is a different Relay request.',
+          'When the parent must know the list before render, call `useAdminResourceGroups` (or `useResourceGroupNames`) with the exact `filter` object shape the select receives — a different shape is a different Relay request.',
       },
       {
         guidance: true,
@@ -46,12 +46,12 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Expect an id in `onChange` — the value is the resource group name, which is also what the REST and GraphQL payloads take.',
+          'Expect the name in `onChange` — the value is the resource group `entityId` (UUID); the name is only the label.',
       },
       {
         guidance: false,
         description:
-          'Reach for it on non-admin surfaces where only the groups a project may use should be listed — BAIProjectResourceGroupSelect is the permission-scoped picker.',
+          'Reach for it on non-admin surfaces where only the groups a project may use should be listed — BAIScopedResourceGroupSelect is the scope-limited picker.',
       },
     ],
   },
@@ -79,7 +79,7 @@ export const docs = {
   examples: [
     {
       label: 'Optional resource group in a form',
-      code: `<BAIFormItem label={t('general.ResourceGroup')} name="scaling_group_name">
+      code: `<BAIFormItem label={t('general.ResourceGroup')} name="resourceGroupId">
   <Suspense fallback={<BAISelect loading disabled />}>
     <BAIResourceGroupSelect allowClear />
   </Suspense>
@@ -87,14 +87,14 @@ export const docs = {
     },
     {
       label: 'Active groups only, default resolved before render',
-      code: `const resourceGroupNames = useResourceGroupNames({ isActive: true });
-const currentResourceGroup = _.includes(resourceGroupNames, fromUrl)
+      code: `const resourceGroups = useAdminResourceGroups({ isActive: true });
+const currentResourceGroupId = _.some(resourceGroups, { entityId: fromUrl })
   ? fromUrl
-  : _.first(resourceGroupNames);
+  : _.first(resourceGroups)?.entityId;
 
 <BAIResourceGroupSelect
   filter={{ isActive: true }}
-  value={currentResourceGroup}
+  value={currentResourceGroupId}
   onChange={(value) => setFromUrl(value ?? null)}
 />`,
     },

@@ -31,7 +31,7 @@ import { BAIAdminSessionSelectValueQuery } from '../../__generated__/BAIAdminSes
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -47,10 +47,8 @@ import {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type AstryxAdminSessionNode = NonNullable<
-  NonNullable<
-    BAIAdminSessionSelectPaginatedQuery['response']['adminSessionsV2']
-  >['edges'][number]
->['node'];
+  BAIAdminSessionSelectPaginatedQuery['response']['adminSessions']
+>['items'][number];
 
 export interface BAIAdminSessionSelectRef {
   refetch: () => void;
@@ -60,7 +58,7 @@ export interface BAIAdminSessionSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIAdminSessionSelect` exposes. */
+  /** Session `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
   ref?: React.Ref<BAIAdminSessionSelectRef>;
@@ -105,24 +103,20 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
    * trigger reads its text from the VALUE, and a value chosen on page 1 is
    * not in `options` after `loadNext` has paged past it).
    */
-  const { adminSessionsV2: selectedSessionNodes } =
+  const { adminSessions: selectedSessions } =
     useLazyLoadQuery<BAIAdminSessionSelectValueQuery>(
       graphql`
         query BAIAdminSessionSelectValueQuery(
-          $filter: SessionV2Filter
-          $first: Int!
+          $filter: AdminSessionFilter
+          $limit: Int!
           $skipSelected: Boolean!
         ) {
-          adminSessionsV2(filter: $filter, first: $first)
+          adminSessions(filter: $filter, limit: $limit)
             @skip(if: $skipSelected) {
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
+            items {
+              id
+              entityId
+              name
             }
           }
         }
@@ -130,13 +124,13 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
       {
         filter: selectedIds.length
           ? {
-              id: { in: selectedIds },
-              status: {
+              entityId: { in: selectedIds },
+              state: {
                 notIn: ['TERMINATING', 'TERMINATED', 'CANCELLED'],
               },
             }
           : null,
-        first: Math.max(selectedIds.length, 1),
+        limit: Math.max(selectedIds.length, 1),
         skipSelected: selectedIds.length === 0,
       },
       {
@@ -146,7 +140,7 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIAdminSessionSelectPaginatedQuery,
       AstryxAdminSessionNode
     >(
@@ -154,18 +148,20 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
         query BAIAdminSessionSelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: SessionV2Filter
+          $filter: AdminSessionFilter
+          $orderBy: [SessionOrderBy!]
         ) {
-          adminSessionsV2(offset: $offset, limit: $limit, filter: $filter) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
+          adminSessions(
+            offset: $offset
+            limit: $limit
+            filter: $filter
+            orderBy: $orderBy
+          ) {
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
@@ -173,24 +169,21 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
       { limit: 10 },
       {
         filter: {
-          status: {
+          state: {
             notIn: ['TERMINATING', 'TERMINATED', 'CANCELLED'],
           },
           ...(debouncedDeferredValue
             ? { name: { contains: debouncedDeferredValue } }
             : {}),
         },
+        orderBy: [{ createdAt: 'DESC' }],
       },
       {
         // P26-6: the open state comes back out of the Astryx popup.
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.adminSessionsV2?.count ?? undefined,
-        getItem: (r) => r.adminSessionsV2?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.adminSessions },
     );
 
   useImperativeHandle(
@@ -216,7 +209,7 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
       return key
         ? {
             value: key,
-            label: item?.metadata?.name ?? key,
+            label: item?.name ?? key,
           }
         : null;
     }),
@@ -225,12 +218,12 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedIds, (key) => {
-      const edge = _.find(
-        selectedSessionNodes?.edges,
-        (e) => keyOfNode(e?.node) === key,
+      const session = _.find(
+        selectedSessions?.items,
+        (item) => keyOfNode(item) === key,
       );
       // Echoing the key as its own label is the antd fallback, made explicit.
-      return { label: edge?.node?.metadata?.name ?? key, value: key };
+      return { label: session?.name ?? key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -252,7 +245,7 @@ const BAIAdminSessionSelect: React.FC<BAIAdminSessionSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.adminSessionsV2?.count ?? undefined}
+      total={result.adminSessions?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

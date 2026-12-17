@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      "Picks a single object storage. It owns its Relay queries rather than taking a fragment reference — a paginated `objectStorages` connection query that supplies the option rows, plus an `objectStorage(id:)` point lookup that resolves the name of the current selection — so the caller spreads nothing and only has to mount it inside a Suspense boundary. Because that point lookup resolves one id at a time, the component is single-select only: `multiple` is omitted from its props. The outer value is the storage's raw GraphQL id as a plain string, and until the lookup lands the trigger prints that id rather than the name. Everything not listed below passes through to BAIComplexSelect.",
+      'Picks a single artifact (object) storage from `adminArtifactStorages` (superadmin, monitor). It owns its Relay queries rather than taking a fragment reference — an offset page query (10 rows at a time, `orderBy: [{ name: ASC }]`, with a debounced `name: { iContains }` filter from the popup search box) that supplies the option rows, plus an `artifactStorage(id:)` point lookup that resolves the name of the current selection — so the caller spreads nothing and only has to mount it inside a Suspense boundary. Because that point lookup resolves one id at a time, the component is single-select only: `multiple` is omitted from its props. The outer value is the artifact storage `entityId` (UUID) as a plain string, and until the lookup lands the trigger prints that UUID rather than the name. Everything not listed below passes through to BAIComplexSelect.',
     bestPractices: [
       {
         guidance: true,
@@ -36,12 +36,12 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Turn the popup search box on: the paginated query takes no filter argument, so typing only toggles the loading state and never narrows the list.',
+          'Assume the label of a selection is available before the point lookup lands: the trigger shows the `entityId` until it does.',
       },
       {
         guidance: false,
         description:
-          'Expect a full list on open — the connection is paged one row at a time, so the popup fills as it is scrolled.',
+          'Expect a full list on open — the page query loads 10 rows at a time, so the popup fills as it is scrolled.',
       },
       {
         guidance: false,
@@ -55,13 +55,13 @@ export const docs = {
       name: 'value',
       type: 'string | null',
       description:
-        'Selected object storage id. An uncontrolled `defaultValue` works too, since the wrapper resolves the pair through useControllableValue.',
+        'Selected artifact storage `entityId`. An uncontrolled `defaultValue` works too, since the wrapper resolves the pair through useControllableValue.',
     },
     {
       name: 'onChange',
       type: '(value: string | undefined) => void',
       description:
-        'Fired with the newly selected id. Never receives a label-in-value object.',
+        'Fired with the newly selected `entityId`. Never receives a label-in-value object.',
     },
     {
       name: 'fetchKey',
@@ -91,7 +91,7 @@ export const docs = {
       name: 'endReached',
       type: '() => void',
       description:
-        'Accepted and inert — the wrapper overrides it with its own `loadNext` so scrolling the popup pages the connection.',
+        'Accepted and inert — the wrapper overrides it with its own `loadNext` so scrolling the popup loads the next page.',
     },
   ],
   examples: [

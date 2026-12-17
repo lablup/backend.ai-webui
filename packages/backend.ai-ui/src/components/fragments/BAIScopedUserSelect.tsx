@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- BAIScopedUserSelect — user picker over `scopedUsersV2` (ADR 0012), built on
+ BAIScopedUserSelect — user picker over `scopedUsers`, built on
  `BAIComplexSelect`: offset pagination with scroll-driven `loadNext`,
  server-side search, and a plain-key (`string` / `string[]`) value with
  label-in-value kept inside the wrapper. The caller passes the `scope`.
@@ -16,7 +16,7 @@ import { combineFilters } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -37,10 +37,8 @@ export type BAIScopedUserSelectFilter = NonNullable<
 >;
 
 export type ScopedUserNode = NonNullable<
-  NonNullable<
-    BAIScopedUserSelectPaginatedQuery['response']['scopedUsersV2']
-  >['edges'][number]
->['node'];
+  BAIScopedUserSelectPaginatedQuery['response']['scopedUsers']
+>['items'][number];
 
 export interface BAIScopedUserSelectRef {
   refetch: () => void;
@@ -48,7 +46,7 @@ export interface BAIScopedUserSelectRef {
 
 /** What `onChange` hands back beside the key: a listed user's id, or the custom mark. */
 export type BAIScopedUserSelectOption = BAILabeledValue & {
-  /** Local user id of a listed user. */
+  /** `entityId` (UUID) of a listed user. */
   userId?: string;
   /** Set when the value was typed and offered through `allowCustomSelect`. */
   isCustom?: boolean;
@@ -58,7 +56,7 @@ export interface BAIScopedUserSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s) — the email, or the local user id under `valuePropName="id"`. */
+  /** Plain key(s): the email, or the user `entityId` (UUID) under `valuePropName="id"`. */
   value?: string | Array<string> | null;
   /**
    * The second argument carries the labelInValue pair(s), so a caller can
@@ -68,7 +66,7 @@ export interface BAIScopedUserSelectProps extends Omit<
     value: string | Array<string> | undefined,
     option?: BAIScopedUserSelectOption | Array<BAIScopedUserSelectOption>,
   ) => void;
-  /** The users this scope reaches are listed, usually the current domain (ADR 0012). */
+  /** The users this scope reaches are listed: `useCurrentScope().domain` or `.project`. */
   scope: UserScope;
   /**
    * Offer the typed search text as an option when it is an e-mail address no
@@ -136,7 +134,7 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
   );
 
   const baseFilter = combineFilters<BAIScopedUserSelectFilter>([
-    excludeInactive ? { status: { equals: 'ACTIVE' } } : null,
+    excludeInactive ? { isActive: true } : null,
     filterFromProps,
   ]);
 
@@ -153,21 +151,17 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
     graphql`
       query BAIScopedUserSelectValueQuery(
         $scope: UserScope!
-        $selectedFilter: UserV2Filter
+        $selectedFilter: ScopedUserFilter
         $limit: Int!
         $skipSelected: Boolean!
       ) {
-        scopedUsersV2(scope: $scope, filter: $selectedFilter, limit: $limit)
+        scopedUsers(scope: $scope, filter: $selectedFilter, limit: $limit)
           @skip(if: $skipSelected) {
-          edges {
-            node {
-              id
-              entityId
-              basicInfo {
-                email
-                fullName
-              }
-            }
+          items {
+            id
+            entityId
+            email
+            fullName
           }
         }
       }
@@ -176,7 +170,7 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
       scope,
       selectedFilter: shouldResolveSelected
         ? combineFilters<BAIScopedUserSelectFilter>([
-            { uuid: { in: selectedKeys } },
+            { entityId: { in: selectedKeys } },
             baseFilter,
           ])
         : null,
@@ -190,32 +184,28 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
   );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<BAIScopedUserSelectPaginatedQuery, ScopedUserNode>(
+    useLazyOffsetPageQuery<BAIScopedUserSelectPaginatedQuery, ScopedUserNode>(
       graphql`
         query BAIScopedUserSelectPaginatedQuery(
           $scope: UserScope!
           $offset: Int!
           $limit: Int!
-          $filter: UserV2Filter
-          $orderBy: [UserV2OrderBy!]
+          $filter: ScopedUserFilter
+          $orderBy: [UserOrderBy!]
         ) {
-          scopedUsersV2(
+          scopedUsers(
             scope: $scope
             offset: $offset
             limit: $limit
             filter: $filter
             orderBy: $orderBy
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
-                  email
-                  fullName
-                }
-              }
+            totalCount
+            items {
+              id
+              entityId
+              email
+              fullName
             }
           }
         }
@@ -229,27 +219,21 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
             ? { email: { iContains: debouncedDeferredValue } }
             : null,
         ]),
-        orderBy: [{ field: 'EMAIL', direction: 'ASC' }],
+        orderBy: [{ email: 'ASC' }],
       },
       {
         // The open state comes back out of the Astryx popup.
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.scopedUsersV2?.count ?? undefined,
-        getItem: (r) => _.compact(_.map(r.scopedUsersV2?.edges, 'node')),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.scopedUsers },
     );
 
   const keyOfUser = (
     user: ScopedUserNode | null | undefined,
   ): string | undefined => {
     if (!user) return undefined;
-    return valuePropName === 'id'
-      ? user.entityId
-      : (user.basicInfo?.email ?? undefined);
+    return valuePropName === 'id' ? user.entityId : (user.email ?? undefined);
   };
 
   const options = _.compact(
@@ -258,8 +242,8 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
       return key
         ? {
             value: key,
-            label: item?.basicInfo?.email ?? key,
-            description: item?.basicInfo?.fullName ?? undefined,
+            label: item?.email ?? key,
+            description: item?.fullName ?? undefined,
           }
         : null;
     }),
@@ -283,9 +267,9 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
   const labeledValue: BAIComplexSelectValue = (() => {
     const emailByKey = new Map(
       _.compact(
-        _.map(selected.scopedUsersV2?.edges, (edge) => {
-          const key = keyOfUser(edge?.node);
-          return key ? ([key, edge?.node?.basicInfo?.email] as const) : null;
+        _.map(selected.scopedUsers?.items, (user) => {
+          const key = keyOfUser(user);
+          return key ? ([key, user.email] as const) : null;
         }),
       ),
     );
@@ -313,7 +297,7 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.scopedUsersV2?.count ?? undefined}
+      total={result.scopedUsers?.totalCount}
       options={customOption ? [...options, customOption] : options}
       value={labeledValue}
       onChange={(next) => {

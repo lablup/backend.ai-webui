@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Admin-scoped picker for a container registry, built on BAIComplexSelect. It owns its data: a `container_registry_nodes` page query (10 rows at a time, ordered by registry_name, extended by `loadNext` when the popup scrolls to the bottom) plus a second query that resolves the labels of the currently selected keys — that second query is what keeps the trigger readable once paging has scrolled the chosen row out of `options`. Options are labelled `"<registry_name> - <project>"`, or the registry name alone when the node carries no project, and typing in the popup search box refetches server-side with a debounced `registry_name ilike` filter. The emitted value is a plain key (`string`, or `string[]` in `multiple` mode): the Relay global `id` by default, or `row_id` when `valuePropName="row_id"`. Both queries run through `useLazyLoadQuery`, so it must sit inside a Suspense boundary; `label` is required by BAIComplexSelect, and every prop not listed below is forwarded to it — except `options`, `value`, `onChange`, `searchValue`, `onSearch` and `total`, which this wrapper owns and omits from its props type.',
+      'Admin-scoped picker for a container registry namespace, built on BAIComplexSelect. It owns its data: an `adminContainerRegistryNamespaces` offset page query (10 rows at a time, `orderBy: [{ namespace: ASC }]`, extended by `loadNext` when the popup scrolls to the bottom) plus a second query that resolves the labels of the currently selected keys — that second query is what keeps the trigger readable once paging has scrolled the chosen row out of `options`. Options are labelled `"<registryName> - <namespace>"`, or the namespace alone when the node carries no registry, and typing in the popup search box refetches server-side with a debounced `namespace: { iContains }` filter. The emitted value is the namespace `entityId` (UUID), as `string`, or `string[]` in `multiple` mode. Both queries run through `useLazyLoadQuery`, so it must sit inside a Suspense boundary; `label` is required by BAIComplexSelect, and every prop not listed below is forwarded to it — except `options`, `value`, `onChange`, `searchValue`, `onSearch` and `total`, which this wrapper owns and omits from its props type.',
     bestPractices: [
       {
         guidance: true,
@@ -31,17 +31,12 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Set `valuePropName="row_id"` when the chosen value feeds an API that expects the registry row id — in the default `id` mode the value stays the Relay global id verbatim, and only the filter the component builds is normalized to a local id.',
-      },
-      {
-        guidance: true,
-        description:
-          'Narrow the selectable registries with `filter`; the expression is merged with the search term rather than replacing it, so search keeps working inside the narrowed set.',
+          'Narrow the selectable namespaces with `filter` (an `AdminContainerRegistryNamespaceFilter` object); the expression is merged with the search term rather than replacing it, so search keeps working inside the narrowed set.',
       },
       {
         guidance: false,
         description:
-          'Expect a second `option` argument on `onChange` — this wrapper emits the plain key only, unlike BAIAdminProjectSelect.',
+          'Expect a second `option` argument on `onChange` — this wrapper emits the plain key only, like the other Admin selects.',
       },
       {
         guidance: false,
@@ -55,26 +50,19 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Controlled selection as a plain key — a single key, or an array in `multiple` mode. It is read through a deferred value, so a fresh pick does not immediately re-run the label-resolution query.',
+        'Controlled selection as a namespace `entityId` — a single UUID, or an array in `multiple` mode. It is read through a deferred value, so a fresh pick does not immediately re-run the label-resolution query.',
     },
     {
       name: 'onChange',
       type: '(value: string | Array<string> | undefined) => void',
       description:
-        'Fired with the new plain key, or the array of keys in `multiple` mode. It passes no second option argument.',
+        'Fired with the new `entityId`, or the array of `entityId`s in `multiple` mode. It passes no second option argument.',
     },
     {
       name: 'filter',
-      type: 'string',
+      type: 'AdminContainerRegistryNamespaceFilter',
       description:
-        'Extra GraphQL filter expression applied to both the page query and the selected-label query, merged with the search term using `&`.',
-    },
-    {
-      name: 'valuePropName',
-      type: "'id' | 'row_id'",
-      description:
-        'Which node field becomes the option value and the emitted key. `id` is the Relay global id; `row_id` is the registry row id.',
-      default: "'id'",
+        'Extra filter object applied to both the page query and the selected-label query, combined with the search term and the selected `entityId` set.',
     },
     {
       name: 'multiple',
@@ -122,12 +110,11 @@ export const docs = {
   ],
   examples: [
     {
-      label: 'Scope picker that stores the registry row id',
+      label: 'Scope picker that stores the namespace entityId',
       code: `<Suspense fallback={<BAISkeleton variant="input" />}>
   <BAIAdminContainerRegistrySelect
     label={t('rbac.ScopeId')}
     isLabelHidden
-    valuePropName="row_id"
     value={scopeId}
     onChange={(value) => setScopeId(value as string | undefined)}
   />

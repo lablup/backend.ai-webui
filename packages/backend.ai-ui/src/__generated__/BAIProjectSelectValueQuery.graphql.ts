@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<29bf89562f57cac6d69466722af5289b>>
+ * @generated SignedSource<<3e2b28b88d0032f1615b71e14dbd520e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,20 +9,213 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type DomainDesiredState = "PURGED" | "%future added value";
+export type DomainState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ProjectDesiredState = "PURGED" | "%future added value";
+export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type UserDesiredState = "PURGED" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ScopedProjectFilter = {
+  AND?: ReadonlyArray<ScopedProjectFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedProjectFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedProjectFilter> | null | undefined;
+  containerRegistries?: ProjectContainerRegistryRelationFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  description?: StringFilter | null | undefined;
+  desiredState?: ProjectDesiredStateEnumFilter | null | undefined;
+  domain?: DomainRelationFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  integrationName?: StringFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  resourcePolicyId?: UUIDFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  state?: ProjectStateEnumFilter | null | undefined;
+  storagePolicyId?: UUIDFilter | null | undefined;
+  storageProfileId?: UUIDFilter | null | undefined;
+  type?: ProjectTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  users?: UserRelationFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type ProjectTypeEnumFilter = {
+  equals?: ProjectType | null | undefined;
+  in?: ReadonlyArray<ProjectType> | null | undefined;
+  notEquals?: ProjectType | null | undefined;
+  notIn?: ReadonlyArray<ProjectType> | null | undefined;
+};
+export type ProjectStateEnumFilter = {
+  equals?: ProjectState | null | undefined;
+  in?: ReadonlyArray<ProjectState> | null | undefined;
+  notEquals?: ProjectState | null | undefined;
+  notIn?: ReadonlyArray<ProjectState> | null | undefined;
+};
+export type ProjectDesiredStateEnumFilter = {
+  equals?: ProjectDesiredState | null | undefined;
+  in?: ReadonlyArray<ProjectDesiredState> | null | undefined;
+  notEquals?: ProjectDesiredState | null | undefined;
+  notIn?: ReadonlyArray<ProjectDesiredState> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type DomainRelationFilter = {
+  every?: DomainFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DomainFilter | null | undefined;
+  some?: DomainFilter | null | undefined;
+};
+export type DomainFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
+  desiredState?: DomainDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  state?: DomainStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type DomainDesiredStateEnumFilter = {
+  equals?: DomainDesiredState | null | undefined;
+  in?: ReadonlyArray<DomainDesiredState> | null | undefined;
+  notEquals?: DomainDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DomainDesiredState> | null | undefined;
+};
+export type DomainStateEnumFilter = {
+  equals?: DomainState | null | undefined;
+  in?: ReadonlyArray<DomainState> | null | undefined;
+  notEquals?: DomainState | null | undefined;
+  notIn?: ReadonlyArray<DomainState> | null | undefined;
+};
+export type UserRelationFilter = {
+  every?: UserFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: UserFilter | null | undefined;
+  some?: UserFilter | null | undefined;
+};
+export type UserFilter = {
+  containerMainGid?: IntFilter | null | undefined;
+  containerUid?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
+  desiredState?: UserDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  email?: StringFilter | null | undefined;
+  emailVerified?: boolean | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  fullName?: StringFilter | null | undefined;
+  integrationName?: StringFilter | null | undefined;
+  isActive?: boolean | null | undefined;
+  needPasswordChange?: boolean | null | undefined;
+  resourcePolicyId?: UUIDFilter | null | undefined;
+  role?: UserRoleEnumFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  state?: UserStateEnumFilter | null | undefined;
+  storagePolicyId?: UUIDFilter | null | undefined;
+  storageProfileId?: UUIDFilter | null | undefined;
+  totpActivated?: boolean | null | undefined;
+  totpActivatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  username?: StringFilter | null | undefined;
+};
+export type UserRoleEnumFilter = {
+  equals?: UserRole | null | undefined;
+  in?: ReadonlyArray<UserRole> | null | undefined;
+  notEquals?: UserRole | null | undefined;
+  notIn?: ReadonlyArray<UserRole> | null | undefined;
+};
+export type UserStateEnumFilter = {
+  equals?: UserState | null | undefined;
+  in?: ReadonlyArray<UserState> | null | undefined;
+  notEquals?: UserState | null | undefined;
+  notIn?: ReadonlyArray<UserState> | null | undefined;
+};
+export type UserDesiredStateEnumFilter = {
+  equals?: UserDesiredState | null | undefined;
+  in?: ReadonlyArray<UserDesiredState> | null | undefined;
+  notEquals?: UserDesiredState | null | undefined;
+  notIn?: ReadonlyArray<UserDesiredState> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type ProjectContainerRegistryRelationFilter = {
+  every?: ProjectContainerRegistryFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ProjectContainerRegistryFilter | null | undefined;
+  some?: ProjectContainerRegistryFilter | null | undefined;
+};
+export type ProjectContainerRegistryFilter = {
+  isDefault?: boolean | null | undefined;
+  namespaceId?: UUIDFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
 export type BAIProjectSelectValueQuery$variables = {
-  first: number;
-  selectedFilter?: string | null | undefined;
+  limit: number;
+  selectedFilter?: ScopedProjectFilter | null | undefined;
   skipSelected: boolean;
 };
 export type BAIProjectSelectValueQuery$data = {
-  readonly group_nodes?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly name: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
+  readonly myProjects?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type BAIProjectSelectValueQuery = {
   response: BAIProjectSelectValueQuery$data;
@@ -33,7 +226,7 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "first"
+  "name": "limit"
 },
 v1 = {
   "defaultValue": null,
@@ -61,51 +254,42 @@ v3 = [
           },
           {
             "kind": "Variable",
-            "name": "first",
-            "variableName": "first"
-          },
-          {
-            "kind": "Literal",
-            "name": "permission",
-            "value": "read_attribute"
+            "name": "limit",
+            "variableName": "limit"
           }
         ],
-        "concreteType": "GroupConnection",
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "group_nodes",
+        "name": "myProjects",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "GroupEdge",
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "GroupNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
                 "storageKey": null
               }
             ],
@@ -143,16 +327,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "dcec970b2dd0767ababe296e3c6049b7",
+    "cacheID": "f6c0f14ebc4e345969bff7ae52ace2b8",
     "id": null,
     "metadata": {},
     "name": "BAIProjectSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIProjectSelectValueQuery(\n  $selectedFilter: String\n  $first: Int!\n  $skipSelected: Boolean!\n) {\n  group_nodes(filter: $selectedFilter, first: $first, permission: \"read_attribute\") @skip(if: $skipSelected) {\n    edges {\n      node {\n        id\n        name\n      }\n    }\n  }\n}\n"
+    "text": "query BAIProjectSelectValueQuery(\n  $selectedFilter: ScopedProjectFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  myProjects(filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "832f0f64a94e3ee5ae9655e9dccda083";
+(node as any).hash = "44c1bba9b6e8c19df644ba94e6922c2c";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c0aa4093c97539496360035e9cd8ce05>>
+ * @generated SignedSource<<f4f9733c21822cd9c1ca1ba669df4b6c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,161 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ContainerRegistryNamespaceDesiredState = "PURGED" | "%future added value";
+export type ContainerRegistryNamespaceState = "PURGING" | "READY" | "%future added value";
+export type ImageDesiredState = "PURGED" | "%future added value";
+export type ImageState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ImageType = "COMPUTE" | "SERVICE" | "SYSTEM" | "%future added value";
+export type AdminContainerRegistryNamespaceFilter = {
+  AND?: ReadonlyArray<AdminContainerRegistryNamespaceFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminContainerRegistryNamespaceFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminContainerRegistryNamespaceFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: ContainerRegistryNamespaceDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  hasWebhookSecret?: boolean | null | undefined;
+  images?: ImageRelationFilter | null | undefined;
+  isGlobal?: boolean | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  namespace?: StringFilter | null | undefined;
+  projects?: ProjectContainerRegistryRelationFilter | null | undefined;
+  registryId?: UUIDFilter | null | undefined;
+  state?: ContainerRegistryNamespaceStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type ContainerRegistryNamespaceDesiredStateEnumFilter = {
+  equals?: ContainerRegistryNamespaceDesiredState | null | undefined;
+  in?: ReadonlyArray<ContainerRegistryNamespaceDesiredState> | null | undefined;
+  notEquals?: ContainerRegistryNamespaceDesiredState | null | undefined;
+  notIn?: ReadonlyArray<ContainerRegistryNamespaceDesiredState> | null | undefined;
+};
+export type ContainerRegistryNamespaceStateEnumFilter = {
+  equals?: ContainerRegistryNamespaceState | null | undefined;
+  in?: ReadonlyArray<ContainerRegistryNamespaceState> | null | undefined;
+  notEquals?: ContainerRegistryNamespaceState | null | undefined;
+  notIn?: ReadonlyArray<ContainerRegistryNamespaceState> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type ImageRelationFilter = {
+  every?: ImageFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ImageFilter | null | undefined;
+  some?: ImageFilter | null | undefined;
+};
+export type ImageFilter = {
+  accelerators?: StringFilter | null | undefined;
+  architecture?: StringFilter | null | undefined;
+  configDigest?: StringFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  customized?: boolean | null | undefined;
+  desiredState?: ImageDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  image?: StringFilter | null | undefined;
+  isLocal?: boolean | null | undefined;
+  lastUsedAt?: DateTimeFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  namespaceId?: UUIDFilter | null | undefined;
+  project?: StringFilter | null | undefined;
+  registryHost?: StringFilter | null | undefined;
+  state?: ImageStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  type?: ImageTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type ImageTypeEnumFilter = {
+  equals?: ImageType | null | undefined;
+  in?: ReadonlyArray<ImageType> | null | undefined;
+  notEquals?: ImageType | null | undefined;
+  notIn?: ReadonlyArray<ImageType> | null | undefined;
+};
+export type ImageDesiredStateEnumFilter = {
+  equals?: ImageDesiredState | null | undefined;
+  in?: ReadonlyArray<ImageDesiredState> | null | undefined;
+  notEquals?: ImageDesiredState | null | undefined;
+  notIn?: ReadonlyArray<ImageDesiredState> | null | undefined;
+};
+export type ImageStateEnumFilter = {
+  equals?: ImageState | null | undefined;
+  in?: ReadonlyArray<ImageState> | null | undefined;
+  notEquals?: ImageState | null | undefined;
+  notIn?: ReadonlyArray<ImageState> | null | undefined;
+};
+export type ProjectContainerRegistryRelationFilter = {
+  every?: ProjectContainerRegistryFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ProjectContainerRegistryFilter | null | undefined;
+  some?: ProjectContainerRegistryFilter | null | undefined;
+};
+export type ProjectContainerRegistryFilter = {
+  isDefault?: boolean | null | undefined;
+  namespaceId?: UUIDFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
 export type BAIAdminContainerRegistrySelectValueQuery$variables = {
-  first: number;
-  selectedFilter?: string | null | undefined;
+  limit: number;
+  selectedFilter?: AdminContainerRegistryNamespaceFilter | null | undefined;
   skipSelected: boolean;
 };
 export type BAIAdminContainerRegistrySelectValueQuery$data = {
-  readonly container_registry_nodes?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly project: string | null | undefined;
-        readonly registry_name: string;
-        readonly row_id: string | null | undefined;
+  readonly adminContainerRegistryNamespaces?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly namespace: string;
+      readonly registry: {
+        readonly registryName: string;
       } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
+    }>;
+  };
 };
 export type BAIAdminContainerRegistrySelectValueQuery = {
   response: BAIAdminContainerRegistrySelectValueQuery$data;
@@ -35,7 +174,7 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "first"
+  "name": "limit"
 },
 v1 = {
   "defaultValue": null,
@@ -49,85 +188,44 @@ v2 = {
 },
 v3 = [
   {
-    "condition": "skipSelected",
-    "kind": "Condition",
-    "passingValue": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": [
-          {
-            "kind": "Variable",
-            "name": "filter",
-            "variableName": "selectedFilter"
-          },
-          {
-            "kind": "Variable",
-            "name": "first",
-            "variableName": "first"
-          }
-        ],
-        "concreteType": "ContainerRegistryConnection",
-        "kind": "LinkedField",
-        "name": "container_registry_nodes",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ContainerRegistryEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ContainerRegistryNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "row_id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "registry_name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "project",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ]
+    "kind": "Variable",
+    "name": "filter",
+    "variableName": "selectedFilter"
+  },
+  {
+    "kind": "Variable",
+    "name": "limit",
+    "variableName": "limit"
   }
-];
+],
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "namespace",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "registryName",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -138,7 +236,52 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIAdminContainerRegistrySelectValueQuery",
-    "selections": (v3/*: any*/),
+    "selections": [
+      {
+        "condition": "skipSelected",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v3/*: any*/),
+            "concreteType": "ContainerRegistryNamespacePage",
+            "kind": "LinkedField",
+            "name": "adminContainerRegistryNamespaces",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ContainerRegistryNamespace",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v4/*: any*/),
+                  (v5/*: any*/),
+                  (v6/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ContainerRegistry",
+                    "kind": "LinkedField",
+                    "name": "registry",
+                    "plural": false,
+                    "selections": [
+                      (v7/*: any*/)
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ]
+      }
+    ],
     "type": "Query",
     "abstractKey": null
   },
@@ -151,19 +294,65 @@ return {
     ],
     "kind": "Operation",
     "name": "BAIAdminContainerRegistrySelectValueQuery",
-    "selections": (v3/*: any*/)
+    "selections": [
+      {
+        "condition": "skipSelected",
+        "kind": "Condition",
+        "passingValue": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v3/*: any*/),
+            "concreteType": "ContainerRegistryNamespacePage",
+            "kind": "LinkedField",
+            "name": "adminContainerRegistryNamespaces",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ContainerRegistryNamespace",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v4/*: any*/),
+                  (v5/*: any*/),
+                  (v6/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ContainerRegistry",
+                    "kind": "LinkedField",
+                    "name": "registry",
+                    "plural": false,
+                    "selections": [
+                      (v7/*: any*/),
+                      (v4/*: any*/)
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ]
+      }
+    ]
   },
   "params": {
-    "cacheID": "6ea5ee3f947114d6ed6bc4247afe8a1a",
+    "cacheID": "40ae78bb0e96e694d8f91e1fc2ddad9a",
     "id": null,
     "metadata": {},
     "name": "BAIAdminContainerRegistrySelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIAdminContainerRegistrySelectValueQuery(\n  $selectedFilter: String\n  $first: Int!\n  $skipSelected: Boolean!\n) {\n  container_registry_nodes(filter: $selectedFilter, first: $first) @skip(if: $skipSelected) {\n    edges {\n      node {\n        id\n        row_id\n        registry_name\n        project\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAdminContainerRegistrySelectValueQuery(\n  $selectedFilter: AdminContainerRegistryNamespaceFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  adminContainerRegistryNamespaces(filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      namespace\n      registry {\n        registryName\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dc02ff7c779b6825f7910789b84cbcc8";
+(node as any).hash = "1a1bca07cd29e151ab66892d7130f789";
 
 export default node;
