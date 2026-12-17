@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eed05efb798345b010778370968544b2>>
+ * @generated SignedSource<<e1f1a9793fb75e50cd09a88ae1ffb2bd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -32,37 +32,38 @@ var v0 = [
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      }
-    ],
-    "concreteType": "PurgeRuntimeVariantPresetPayload",
-    "kind": "LinkedField",
-    "name": "purgeRuntimeVariantPreset",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "entityId",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "AdminRuntimeVariantPresetDeleteMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "RuntimeVariantPreset",
+        "kind": "LinkedField",
+        "name": "purgeRuntimeVariantPreset",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -71,15 +72,35 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AdminRuntimeVariantPresetDeleteMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "RuntimeVariantPreset",
+        "kind": "LinkedField",
+        "name": "purgeRuntimeVariantPreset",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "836ecbc585bf8553944a72adf96c27a3",
+    "cacheID": "bcf581aef5982f955c92d27369e1f681",
     "id": null,
     "metadata": {},
     "name": "AdminRuntimeVariantPresetDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminRuntimeVariantPresetDeleteMutation(\n  $id: UUID!\n) {\n  purgeRuntimeVariantPreset(id: $id) {\n    entityId\n  }\n}\n"
+    "text": "mutation AdminRuntimeVariantPresetDeleteMutation(\n  $id: UUID!\n) {\n  purgeRuntimeVariantPreset(id: $id) {\n    entityId\n    id\n  }\n}\n"
   }
 };
 })();

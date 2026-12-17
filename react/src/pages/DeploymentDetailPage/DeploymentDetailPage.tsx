@@ -4,6 +4,9 @@
  */
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
+import DeploymentAddRevisionModal, {
+  type DeploymentAddRevisionModalCreatedRevision,
+} from '../../components/DeploymentAddRevisionModal';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import { isDeploymentTerminationRequested } from '../../components/DeploymentStatusCategoryControl';
 import { useWebUINavigate } from '../../hooks';
@@ -24,9 +27,6 @@ import { toProjectContext } from '../../types/projectContext';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
 import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
-import DeploymentAddRevisionModal, {
-  type DeploymentAddRevisionModalCreatedRevision,
-} from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';

@@ -17,48 +17,41 @@ const IMAGE_UUID = '11111111-2222-3333-4444-555555555555';
 
 const revision: RevisionPresetSource = {
   revisionNumber: 3,
-  imageV2: { entityId: IMAGE_UUID },
-  clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
-  resourceConfig: {
-    resourceOpts: { entries: [{ name: 'shmem', value: '1g' }] },
-  },
+  imageId: IMAGE_UUID,
+  clusterMode: 'SINGLE_NODE',
+  clusterSize: 1,
+  resourceOpts: { shmem: '1g' },
   resourceSlots: [
     { slotName: 'cpu', quantity: '4.000000' },
     { slotName: 'mem', quantity: String(16 * 1073741824) },
     { slotName: 'cuda.shares', quantity: '0.500000' },
   ],
-  modelRuntimeConfig: {
-    runtimeVariantId: 'variant-uuid',
-    environ: { entries: [{ name: 'HF_TOKEN', value: 'secret' }] },
-  },
+  runtimeVariantId: 'variant-uuid',
+  environ: { HF_TOKEN: 'secret' },
   modelDefinition: {
     models: [
       {
         name: 'llama',
-        modelPath: '/models',
+        model_path: '/models',
         service: {
           port: 8000,
-          command: 'vllm serve /models',
+          start_command: 'vllm serve /models',
           shell: '/bin/bash',
-          preStartActions: [{ action: 'run', args: { a: 1 } }],
-          healthCheck: {
+          pre_start_actions: [{ action: 'run', args: { a: 1 } }],
+          health_check: {
             enable: true,
             path: '/health',
             interval: 10,
-            maxRetries: 5,
-            maxWaitTime: 15,
-            expectedStatusCode: 200,
-            initialDelay: 60,
+            max_retries: 5,
+            max_wait_time: 15,
+            expected_status_code: 200,
+            initial_delay: 60,
           },
         },
       },
     ],
   },
-  deployment: {
-    metadata: { name: 'my llm' },
-    networkAccess: { openToPublic: true },
-    replicaState: { replicaCount: 2 },
-  },
+  deployment: { name: 'my llm', openToPublic: true, replicaCount: 2 },
 };
 
 describe('resourceSlotsToFormValue', () => {
@@ -96,7 +89,9 @@ describe('modelDefinitionToFormValue', () => {
 
   it('keeps the switch off for a service-only model', () => {
     expect(
-      modelDefinitionToFormValue([{ service: { port: 8080 } }]).enabled,
+      modelDefinitionToFormValue([
+        { service: { port: 8080, preStartActions: [] } },
+      ]).enabled,
     ).toBe(false);
   });
 });
@@ -144,7 +139,7 @@ describe('revisionToPresetFormValues', () => {
   it('does not seed a replica count below the field minimum', () => {
     expect(
       revisionToPresetFormValues({
-        deployment: { replicaState: { replicaCount: 0 } },
+        deployment: { replicaCount: 0 },
       }).replicaCount,
     ).toBe(undefined);
   });

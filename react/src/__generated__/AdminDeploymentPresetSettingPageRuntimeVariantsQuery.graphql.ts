@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eb1850665efe20e2d9729229adf10fbc>>
+ * @generated SignedSource<<08c4ce851b835b4325261b3d359e506c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,15 +11,13 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type AdminDeploymentPresetSettingPageRuntimeVariantsQuery$variables = Record<PropertyKey, never>;
 export type AdminDeploymentPresetSettingPageRuntimeVariantsQuery$data = {
-  readonly runtimeVariants: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly name: string;
-        readonly readsVfolderConfigFiles: boolean;
-      };
+  readonly adminRuntimeVariants: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly name: string;
+      readonly readsVfolderConfigFiles: boolean;
     }>;
-  } | null | undefined;
+  };
 };
 export type AdminDeploymentPresetSettingPageRuntimeVariantsQuery = {
   response: AdminDeploymentPresetSettingPageRuntimeVariantsQuery$data;
@@ -65,38 +63,27 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "RuntimeVariantConnection",
+        "concreteType": "RuntimeVariantPage",
         "kind": "LinkedField",
-        "name": "runtimeVariants",
+        "name": "adminRuntimeVariants",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "RuntimeVariantEdge",
+            "concreteType": "RuntimeVariant",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "RuntimeVariant",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  (v2/*: any*/),
-                  (v3/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v1/*: any*/),
+              (v2/*: any*/),
+              (v3/*: any*/)
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "runtimeVariants(limit:100)"
+        "storageKey": "adminRuntimeVariants(limit:100)"
       }
     ],
     "type": "Query",
@@ -111,59 +98,48 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "RuntimeVariantConnection",
+        "concreteType": "RuntimeVariantPage",
         "kind": "LinkedField",
-        "name": "runtimeVariants",
+        "name": "adminRuntimeVariants",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "RuntimeVariantEdge",
+            "concreteType": "RuntimeVariant",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v1/*: any*/),
+              (v2/*: any*/),
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RuntimeVariant",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  (v2/*: any*/),
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "runtimeVariants(limit:100)"
+        "storageKey": "adminRuntimeVariants(limit:100)"
       }
     ]
   },
   "params": {
-    "cacheID": "f69dad7c6c2cedde497b921f94ae1afb",
+    "cacheID": "76eed02e0fcb38fd49d3074dc6b6a110",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageRuntimeVariantsQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageRuntimeVariantsQuery {\n  runtimeVariants(limit: 100) {\n    edges {\n      node {\n        entityId\n        name\n        readsVfolderConfigFiles\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageRuntimeVariantsQuery {\n  adminRuntimeVariants(limit: 100) {\n    items {\n      entityId\n      name\n      readsVfolderConfigFiles\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "27650784a0c763b897ff79d9d855861a";
+(node as any).hash = "4abfeb6e8bf4c06fc7b1d36e6826e16e";
 
 export default node;

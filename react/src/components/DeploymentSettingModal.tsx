@@ -86,10 +86,8 @@ export type DeploymentSettingModalProps = BAIModalProps & {
   onRequestClose: (success: boolean) => void;
   /**
    * The second step of a create: the revision modal in its first-revision
-   * mode, which collects `initialRevision` for `createDeployment`.
-   * TODO(needs-revision-story): `DeploymentAddRevisionModal` provides this
-   * step once the revision screens move to v2; without it a create cannot be
-   * submitted.
+   * mode, which collects `initialRevision` for `createDeployment`. Without
+   * it a create cannot be submitted.
    */
   FirstRevisionModal?: React.ComponentType<DeploymentFirstRevisionModalProps>;
 } & DeploymentSettingModalProjectProps;
@@ -465,16 +463,18 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         </Suspense>
       </BAIModal>
       {FirstRevisionModal && pendingValues && project && (
-        <FirstRevisionModal
-          open={!!baiModalProps.open}
-          project={project}
-          resourceGroupId={pendingValues.resourceGroup}
-          confirmLoading={isCreating}
-          onSubmit={(initialRevision) =>
-            handleCreate(pendingValues, initialRevision)
-          }
-          onCancel={() => setPendingValues(null)}
-        />
+        <Suspense fallback={null}>
+          <FirstRevisionModal
+            open={!!baiModalProps.open}
+            project={project}
+            resourceGroupId={pendingValues.resourceGroup}
+            confirmLoading={isCreating}
+            onSubmit={(initialRevision) =>
+              handleCreate(pendingValues, initialRevision)
+            }
+            onCancel={() => setPendingValues(null)}
+          />
+        </Suspense>
       )}
     </>
   );

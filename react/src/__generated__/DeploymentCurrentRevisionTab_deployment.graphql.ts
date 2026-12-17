@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2a074bf455756d394584b499d4c6a83d>>
+ * @generated SignedSource<<8844d3e22a2c3914150d2363ceec4299>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,13 +16,13 @@ export type DeploymentCurrentRevisionTab_deployment$data = {
     readonly revisionNumber: number;
     readonly " $fragmentSpreads": FragmentRefs<"DeploymentRevisionDetail_revision">;
   } | null | undefined;
-  readonly deployingRevision: {
+  readonly id: string;
+  readonly targetRevision: {
     readonly fieldId: string;
     readonly id: string;
     readonly revisionNumber: number;
     readonly " $fragmentSpreads": FragmentRefs<"DeploymentRevisionDetail_revision">;
   } | null | undefined;
-  readonly id: string;
   readonly " $fragmentType": "DeploymentCurrentRevisionTab_deployment";
 };
 export type DeploymentCurrentRevisionTab_deployment$key = {
@@ -60,7 +60,7 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelRevision",
+      "concreteType": "DeploymentRevision",
       "kind": "LinkedField",
       "name": "currentRevision",
       "plural": false,
@@ -74,9 +74,9 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelRevision",
+      "concreteType": "DeploymentRevision",
       "kind": "LinkedField",
-      "name": "deployingRevision",
+      "name": "targetRevision",
       "plural": false,
       "selections": [
         (v0/*: any*/),
@@ -93,11 +93,11 @@ return {
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "37a6ee89b0e7af9134182752c0ba9fc3";
+(node as any).hash = "fadf633ed33533bf1b85bcc494c2bd37";
 
 export default node;

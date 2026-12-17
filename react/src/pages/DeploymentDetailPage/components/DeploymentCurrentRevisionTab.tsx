@@ -39,14 +39,14 @@ const DeploymentCurrentRevisionTab: React.FC<
 
   const deployment = useFragment(
     graphql`
-      fragment DeploymentCurrentRevisionTab_deployment on ModelDeployment {
+      fragment DeploymentCurrentRevisionTab_deployment on Deployment {
         id
         currentRevision {
           id
           revisionNumber
           ...DeploymentRevisionDetail_revision
         }
-        deployingRevision {
+        targetRevision {
           id
           fieldId
           revisionNumber
@@ -72,9 +72,9 @@ const DeploymentCurrentRevisionTab: React.FC<
   };
 
   const currentRevision = deployment?.currentRevision;
-  const deployingRevision = deployment?.deployingRevision;
+  const targetRevision = deployment?.targetRevision;
   const isDeployingDifferentRevision =
-    !!deployingRevision && deployingRevision.id !== currentRevision?.id;
+    !!targetRevision && targetRevision.id !== currentRevision?.id;
 
   return (
     <>
@@ -86,9 +86,9 @@ const DeploymentCurrentRevisionTab: React.FC<
           style={{ marginBottom: token('--spacing-5') }}
           title={t('deployment.ApplyingRevision', {
             revisionNumber:
-              deployingRevision.revisionNumber != null
-                ? `#${deployingRevision.revisionNumber}`
-                : deployingRevision.fieldId,
+              targetRevision.revisionNumber != null
+                ? `#${targetRevision.revisionNumber}`
+                : targetRevision.fieldId,
           })}
           endContent={
             <Button
@@ -96,7 +96,7 @@ const DeploymentCurrentRevisionTab: React.FC<
               label={t('deployment.ViewRevision')}
               onClick={() =>
                 handleShowRevisionDrawer(
-                  deployingRevision,
+                  targetRevision,
                   'deploying',
                   t('deployment.ApplyingRevisionDetail'),
                 )

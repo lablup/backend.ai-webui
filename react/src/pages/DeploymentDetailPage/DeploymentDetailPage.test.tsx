@@ -152,7 +152,7 @@ vi.mock('./components/DeploymentAccessTokensCard', async () => {
       React.createElement('div', { 'data-testid': 'mock-access-tokens-card' }),
   };
 });
-vi.mock('./components/DeploymentAddRevisionModal', async () => {
+vi.mock('../../components/DeploymentAddRevisionModal', async () => {
   const React = await import('react');
   return {
     default: () =>

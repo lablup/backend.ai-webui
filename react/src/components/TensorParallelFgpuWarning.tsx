@@ -2,15 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { TensorParallelFgpuWarningPresetQuery } from '../../../__generated__/TensorParallelFgpuWarningPresetQuery.graphql';
-import type { RuntimeVariantPresetDef } from '../../../hooks/useRuntimeParameterSchema';
-import { useRuntimeParameterSchema } from '../../../hooks/useRuntimeParameterSchema';
+import type { TensorParallelFgpuWarningPresetQuery } from '../__generated__/TensorParallelFgpuWarningPresetQuery.graphql';
 import {
   effectiveTensorParallelValue,
   findTensorParallelParam,
   fgpuQuantityFromResourceSlots,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
+import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
+import { useRuntimeParameterSchema } from '../hooks/useRuntimeParameterSchema';
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
 import React, { Suspense } from 'react';
@@ -101,7 +101,7 @@ const PresetTensorParallelFgpuWarningLoader: React.FC<{ presetId: string }> = ({
             quantity
           }
           presetValues {
-            presetId
+            runtimeVariantPresetId
             value
           }
         }
@@ -115,8 +115,8 @@ const PresetTensorParallelFgpuWarningLoader: React.FC<{ presetId: string }> = ({
   const reads = preset?.runtimeVariant?.readsVfolderConfigFiles;
   const groups = useRuntimeParameterSchema(reads ? undefined : variantName);
   const tpParam = findTensorParallelParam(groups);
-  const tpEntry = (preset?.presetValues ?? []).find(
-    (v) => tpParam != null && v.presetId === tpParam.entityId,
+  const tpEntry = preset?.presetValues.find(
+    (v) => tpParam != null && v.runtimeVariantPresetId === tpParam.entityId,
   );
   const tpValue = tpParam
     ? effectiveTensorParallelValue(

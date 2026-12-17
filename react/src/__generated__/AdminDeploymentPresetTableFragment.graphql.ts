@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0068e23f98e620836a5c5e14bca487c0>>
+ * @generated SignedSource<<614b3f19af165477199c1a899b33abb9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,33 +9,26 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type DeploymentStrategyType = "BLUE_GREEN" | "ROLLING" | "%future added value";
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AdminDeploymentPresetTableFragment$data = ReadonlyArray<{
-  readonly cluster: {
-    readonly clusterMode: string;
-    readonly clusterSize: number;
-  };
+  readonly clusterMode: ClusterMode;
+  readonly clusterSize: number;
   readonly createdAt: string;
   readonly deploymentDefaults: {
-    readonly deploymentStrategy: DeploymentStrategyType | null | undefined;
     readonly openToPublic: boolean | null | undefined;
-    readonly replicaCount: number | null | undefined;
+    readonly replicaCount: number;
     readonly revisionHistoryLimit: number | null | undefined;
+    readonly strategy: string;
   };
   readonly description: string | null | undefined;
   readonly entityId: string;
-  readonly execution: {
-    readonly imageId: string | null | undefined;
-    readonly startupCommand: string | null | undefined;
-  };
   readonly image: {
+    readonly architecture: string;
     readonly id: string;
-    readonly identity: {
-      readonly architecture: string;
-      readonly canonicalName: string;
-    };
+    readonly name: string;
   } | null | undefined;
+  readonly imageId: string;
   readonly name: string;
   readonly rank: number;
   readonly runtimeVariant: {
@@ -43,7 +36,8 @@ export type AdminDeploymentPresetTableFragment$data = ReadonlyArray<{
     readonly name: string;
   } | null | undefined;
   readonly runtimeVariantId: string;
-  readonly updatedAt: string | null | undefined;
+  readonly startupCommand: string | null | undefined;
+  readonly updatedAt: string;
   readonly " $fragmentType": "AdminDeploymentPresetTableFragment";
 } | null | undefined>;
 export type AdminDeploymentPresetTableFragment$key = ReadonlyArray<{
@@ -123,85 +117,46 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "PresetClusterSpec",
-      "kind": "LinkedField",
-      "name": "cluster",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "clusterMode",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "clusterSize",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "clusterMode",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "PresetExecutionSpec",
-      "kind": "LinkedField",
-      "name": "execution",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "imageId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "startupCommand",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "clusterSize",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ImageV2",
+      "kind": "ScalarField",
+      "name": "startupCommand",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "imageId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Image",
       "kind": "LinkedField",
       "name": "image",
       "plural": false,
       "selections": [
         (v1/*: any*/),
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "ImageV2IdentityInfo",
-          "kind": "LinkedField",
-          "name": "identity",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "canonicalName",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "architecture",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "architecture",
           "storageKey": null
         }
       ],
@@ -226,7 +181,7 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "deploymentStrategy",
+          "name": "strategy",
           "storageKey": null
         },
         {
@@ -266,6 +221,6 @@ return {
 };
 })();
 
-(node as any).hash = "5209617c87ce852551a44cf9c319b237";
+(node as any).hash = "c9ba435ef293181ec92c53ca759e18d2";
 
 export default node;

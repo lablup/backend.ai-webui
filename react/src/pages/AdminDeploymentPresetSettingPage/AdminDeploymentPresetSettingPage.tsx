@@ -12,6 +12,11 @@ import type { AdminDeploymentPresetSettingPageUpdateMutation } from '../../__gen
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
 import {
+  buildModelDefinitionJson,
+  entriesToJson,
+  toSlotQuantity,
+} from '../../helper/deploymentRevisionJson';
+import {
   preStartActionsToInput,
   resolveCommandShell,
 } from '../../helper/modelServiceCommand';
@@ -27,9 +32,7 @@ import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAlert,
   BAIFlex,
-  convertToUUID,
   isValidUUID,
-  toGlobalId,
   useBAILogger,
   useMutationWithPromise,
 } from 'backend.ai-ui';
@@ -70,8 +73,8 @@ const buildModelDefinitionInput = (
   // Neither the model definition switch nor any service fields are set → null.
   if (!value.enabled && !hasServiceData) return null;
 
-  return {
-    models: value.models.flatMap((m) => {
+  return buildModelDefinitionJson(
+    value.models.flatMap((m) => {
       const service = m.service;
       // Skip models with no service data at all.
       if (!service) {
@@ -80,20 +83,41 @@ const buildModelDefinitionInput = (
       // When the model definition switch is off, only send service fields
       // (no name/modelPath/metadata — those belong to the gated section).
       const modelEnabled = !!value.enabled;
-      // BA-7210: an omitted name/modelPath/port is sent as `null` so the server
+      // BA-7210: an omitted name/modelPath/port is left out so the server
       // inherits it from the runtime variant baseline / model mount destination.
+      const healthCheck = (() => {
+        const hc = service.healthCheck;
+        // Disabled: no health check at all. The preset's strict validation
+        // checks every inner field whenever the object is present.
+        if (!service.enableHealthCheck) return null;
+        // Enabled: a blank field is left out so the server default applies.
+        const fields = _.omitBy(
+          {
+            path: hc?.path,
+            interval: hc?.interval,
+            maxRetries: hc?.maxRetries,
+            maxWaitTime: hc?.maxWaitTime,
+            expectedStatusCode: hc?.expectedStatusCode,
+            initialDelay: hc?.initialDelay,
+          },
+          (v) => v === null || v === undefined || v === '',
+        );
+        return { enable: true, ...fields };
+      })();
+      const metadata = m.metadata;
       return [
         {
           name: modelEnabled ? m.name || null : null,
           modelPath: modelEnabled ? m.modelPath || null : null,
           service: {
             port: hasCommandData ? (service.port ?? null) : null,
-            // Start Command (FR-3205): the raw command string in `command` plus
-            // a `shell` derived from the Execution/Shell controls. When the
-            // variant does not read config files, omit command/shell entirely.
+            // Start Command (FR-3205): the raw command string plus a `shell`
+            // derived from the Execution/Shell controls. Exec mode sends a
+            // `null` shell. When the variant does not read config files, omit
+            // command/shell entirely.
             ...(hasCommandData
               ? {
-                  command: service.startCommand || null,
+                  startCommand: service.startCommand || null,
                   shell: service.startCommand
                     ? resolveCommandShell({
                         execution: service.execution ?? 'shell',
@@ -103,55 +127,29 @@ const buildModelDefinitionInput = (
                 }
               : {}),
             preStartActions: preStartActionsToInput(service.preStartActions),
-            healthCheck: (() => {
-              const hc = service.healthCheck;
-              const checked = !!service.enableHealthCheck;
-              // Disabled → send health_check: null. The preset's strict
-              // validation checks every inner field whenever the object is
-              // present, and GraphQL injects null for omitted fields (which
-              // pydantic rejects), so `{ enable: false }` alone still fails —
-              // null is the only way to disable.
-              if (!checked) return null;
-              // Enabled → the input's fields are non-null with server defaults,
-              // so a blank field must be omitted, never sent as null.
-              const fields = _.omitBy(
-                {
-                  path: hc?.path,
-                  interval: hc?.interval,
-                  maxRetries: hc?.maxRetries,
-                  maxWaitTime: hc?.maxWaitTime,
-                  expectedStatusCode: hc?.expectedStatusCode,
-                  initialDelay: hc?.initialDelay,
-                },
-                (v) => v === null || v === undefined || v === '',
-              );
-              return { enable: true, ...fields };
-            })(),
+            healthCheck,
           },
           metadata:
-            modelEnabled && m.metadata
+            modelEnabled && metadata
               ? {
-                  author: m.metadata.author || null,
-                  title: m.metadata.title || null,
-                  version: m.metadata.version || null,
-                  created: null,
-                  lastModified: null,
-                  description: m.metadata.description || null,
-                  task: m.metadata.task || null,
-                  category: m.metadata.category || null,
-                  architecture: m.metadata.architecture || null,
-                  framework: m.metadata.framework?.length
-                    ? m.metadata.framework
+                  author: metadata.author || null,
+                  title: metadata.title || null,
+                  version: metadata.version || null,
+                  description: metadata.description || null,
+                  task: metadata.task || null,
+                  category: metadata.category || null,
+                  architecture: metadata.architecture || null,
+                  framework: metadata.framework?.length
+                    ? metadata.framework
                     : null,
-                  label: m.metadata.label?.length ? m.metadata.label : null,
-                  license: m.metadata.license || null,
-                  minResource: null,
+                  label: metadata.label?.length ? metadata.label : null,
+                  license: metadata.license || null,
                 }
               : null,
         },
       ];
     }),
-  };
+  );
 };
 
 const AdminDeploymentPresetSettingPage: React.FC = () => {
@@ -201,52 +199,45 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     parseAsString,
   );
   const sourceRevisionId = presetId ? null : sourceRevisionIdParam;
-  // `toGlobalId` (btoa) throws on non-Latin1 input; a malformed id is "not found".
+  // A malformed id is "not found".
   const normalizedSourceRevisionId = sourceRevisionId?.toLowerCase();
   const sourceRevisionUUID =
     normalizedSourceRevisionId && isValidUUID(normalizedSourceRevisionId)
       ? normalizedSourceRevisionId
       : null;
-  const { revision: sourceRevision } =
+  const { deploymentRevision: sourceRevision } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageSourceRevisionQuery>(
       graphql`
         query AdminDeploymentPresetSettingPageSourceRevisionQuery(
-          $id: ID!
+          $id: UUID!
           $skip: Boolean!
         ) {
-          revision(id: $id) @skip(if: $skip) {
+          deploymentRevision(id: $id) @skip(if: $skip) {
             id
             revisionNumber
             deployment {
-              metadata {
-                name
-              }
+              name
             }
             ...AdminDeploymentPresetSettingPageContent_sourceRevision
           }
         }
       `,
       {
-        // The URL carries the revision UUID; `revision(id:)` takes a global ID.
-        id: sourceRevisionUUID
-          ? toGlobalId('ModelRevision', sourceRevisionUUID)
-          : '',
+        id: sourceRevisionUUID ?? '',
         skip: !sourceRevisionUUID,
       },
       { fetchPolicy: sourceRevisionUUID ? 'store-and-network' : 'store-only' },
     );
 
-  const { runtimeVariants } =
+  const { adminRuntimeVariants } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageRuntimeVariantsQuery>(
       graphql`
         query AdminDeploymentPresetSettingPageRuntimeVariantsQuery {
-          runtimeVariants(limit: 100) {
-            edges {
-              node {
-                entityId
-                name
-                readsVfolderConfigFiles
-              }
+          adminRuntimeVariants(limit: 100) {
+            items {
+              entityId
+              name
+              readsVfolderConfigFiles
             }
           }
         }
@@ -264,13 +255,8 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   // it's always resolvable regardless of list position — mirrors
   // BAIRuntimeVariantSelect.tsx's own selected-value point lookup.
   const watchedRuntimeVariantId = Form.useWatch('runtimeVariantId', form);
-  const selectedUuid = watchedRuntimeVariantId
-    ? convertToUUID(watchedRuntimeVariantId)
-    : '';
-  const paginatedRuntimeVariantList =
-    runtimeVariants?.edges
-      ?.map((e) => e?.node)
-      ?.filter((n): n is NonNullable<typeof n> => Boolean(n)) ?? [];
+  const selectedUuid = watchedRuntimeVariantId ?? '';
+  const paginatedRuntimeVariantList = adminRuntimeVariants?.items ?? [];
   // The point-lookup below only exists to resolve a selected variant that
   // fell outside the capped list. Skip it whenever the selection IS already
   // in the list (every dropdown pick is) — otherwise each runtime change
@@ -304,26 +290,19 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       },
     );
 
-  const { resourceSlotTypes } =
+  const { publicResourceSlotTypes } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageResourceSlotTypesQuery>(
       graphql`
         query AdminDeploymentPresetSettingPageResourceSlotTypesQuery {
-          resourceSlotTypes(
-            limit: 100
-            orderBy: [{ field: RANK, direction: ASC }]
-          ) {
-            edges {
-              node {
-                id
-                slotName
-                slotType
-                displayName
-                displayUnit
-                numberFormat {
-                  binary
-                  roundLength
-                }
-              }
+          publicResourceSlotTypes(limit: 100, orderBy: [{ rank: ASC }]) {
+            items {
+              id
+              slotName
+              slotType
+              displayName
+              displayUnit
+              numberFormatBinary
+              numberFormatRoundLength
             }
           }
         }
@@ -344,10 +323,19 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       ? [...paginatedRuntimeVariantList, selectedRuntimeVariantLookup]
       : paginatedRuntimeVariantList;
 
-  const resourceSlotTypeList =
-    resourceSlotTypes?.edges
-      ?.map((e) => e?.node)
-      ?.filter((n): n is NonNullable<typeof n> => Boolean(n)) ?? [];
+  const resourceSlotTypeList = (publicResourceSlotTypes?.items ?? []).map(
+    (item) => ({
+      id: item.id,
+      slotName: item.slotName,
+      slotType: item.slotType,
+      displayName: item.displayName,
+      displayUnit: item.displayUnit,
+      numberFormat: {
+        binary: item.numberFormatBinary,
+        roundLength: item.numberFormatRoundLength,
+      },
+    }),
+  );
 
   const commitCreate =
     useMutationWithPromise<AdminDeploymentPresetSettingPageCreateMutation>(
@@ -356,15 +344,13 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
           $input: CreateDeploymentRevisionPresetInput!
         ) {
           adminCreateDeploymentRevisionPreset(input: $input) {
-            preset {
-              id
-              name
-              # Refresh the full preset node in the Relay store so a later
-              # edit-page open (store-and-network) hydrates from fresh data —
-              # in particular runtimeVariant preset values, which the form
-              # section seeds once on mount and would otherwise show stale.
-              ...AdminDeploymentPresetSettingPageContent_preset
-            }
+            id
+            name
+            # Refresh the full preset node in the Relay store so a later
+            # edit-page open (store-and-network) hydrates from fresh data —
+            # in particular runtimeVariant preset values, which the form
+            # section seeds once on mount and would otherwise show stale.
+            ...AdminDeploymentPresetSettingPageContent_preset
           }
         }
       `,
@@ -374,30 +360,27 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     useMutationWithPromise<AdminDeploymentPresetSettingPageUpdateMutation>(
       graphql`
         mutation AdminDeploymentPresetSettingPageUpdateMutation(
+          $id: UUID!
           $input: UpdateDeploymentRevisionPresetInput!
         ) {
-          updateDeploymentRevisionPreset(input: $input) {
-            preset {
+          updateDeploymentRevisionPreset(id: $id, input: $input) {
+            id
+            name
+            updatedAt
+            runtimeVariant {
               id
               name
-              updatedAt
-              runtimeVariant {
-                id
-                name
-              }
-              image {
-                id
-                identity {
-                  canonicalName
-                  architecture
-                }
-              }
-              # Refresh the full preset node in the Relay store so re-opening the
-              # edit page (store-and-network) hydrates from fresh data — in
-              # particular runtimeVariant preset values, which the form section
-              # seeds once on mount and would otherwise show the pre-edit value.
-              ...AdminDeploymentPresetSettingPageContent_preset
             }
+            image {
+              id
+              name
+              architecture
+            }
+            # Refresh the full preset node in the Relay store so re-opening the
+            # edit page (store-and-network) hydrates from fresh data — in
+            # particular runtimeVariant preset values, which the form section
+            # seeds once on mount and would otherwise show the pre-edit value.
+            ...AdminDeploymentPresetSettingPageContent_preset
           }
         }
       `,
@@ -430,11 +413,25 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
+      const resourceSlotInputs = [
+        ...(values.cpu ? [{ slotName: 'cpu', quantity: values.cpu }] : []),
+        ...(values.mem ? [{ slotName: 'mem', quantity: values.mem }] : []),
+        ...(values.resourceSlots ?? []).map((slot) => ({
+          slotName: slot.resourceType,
+          quantity: slot.quantity,
+        })),
+      ].map((slot) => ({
+        slotName: slot.slotName,
+        quantity: toSlotQuantity(slot.quantity),
+      }));
+      const presetValueInputs = presetValues.map((entry) => ({
+        runtimeVariantPresetId: entry.presetId,
+        value: entry.value,
+      }));
       if (mode === 'edit' && presetId) {
         await commitUpdate({
+          id: presetId,
           input: {
-            id: presetId,
-            runtimeVariantId: values.runtimeVariantId ?? null,
             name: values.name,
             description: values.description ?? null,
             imageId: values.imageId ?? null,
@@ -442,38 +439,32 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             clusterSize: values.clusterSize ?? null,
             startupCommand: values.startupCommand ?? null,
             bootstrapScript: values.bootstrapScript ?? null,
-            // Send an explicit (possibly empty) array so that clearing all
-            // env vars actually replaces them server-side. `environ` defaults
-            // to null in UpdateDeploymentRevisionPresetInput, which means
-            // "leave unchanged" — collapsing an empty list to null would
-            // silently drop the user's deletion. (FR-3127)
-            environ: (values.environ ?? []).map((e) => ({
-              key: e.variable,
-              value: e.value,
-            })),
-            resourceSlots: [
-              ...(values.cpu
-                ? [{ resourceType: 'cpu', quantity: values.cpu }]
-                : []),
-              ...(values.mem
-                ? [{ resourceType: 'mem', quantity: values.mem }]
-                : []),
-              ...(values.resourceSlots ?? []),
-            ],
-            // Same "Omit to leave unchanged" semantics as `environ`: send an
-            // explicit (possibly empty) array so clearing all resource opts is
-            // honored instead of being treated as no change. (FR-3127)
-            resourceOpts: values.resourceOpts ?? [],
+            // Send an explicit (possibly empty) object so that clearing all
+            // env vars actually replaces them server-side. A null `environ`
+            // means "leave unchanged" in UpdateDeploymentRevisionPresetInput,
+            // so collapsing an empty list to null would silently drop the
+            // user's deletion. (FR-3127)
+            environ: entriesToJson(
+              (values.environ ?? []).map((e) => ({
+                name: e.variable,
+                value: e.value,
+              })),
+            ),
+            resourceSlots: resourceSlotInputs,
+            // Same "null leaves unchanged" semantics as `environ`: send an
+            // explicit (possibly empty) object so clearing all resource opts
+            // is honored. (FR-3127)
+            resourceOpts: entriesToJson(values.resourceOpts ?? []),
             modelDefinition: buildModelDefinitionInput(
               values.modelDefinition,
               !!reads,
             ),
-            openToPublic: values.openToPublic ?? null,
-            replicaCount: values.replicaCount ?? null,
-            revisionHistoryLimit: values.revisionHistoryLimit ?? null,
-            presetValues: presetValues.length ? presetValues : null,
-            // TODO: Add BLUE_GREEN support when the backend implements it.
-            deploymentStrategy: { type: 'ROLLING' as const },
+            presetValues: presetValueInputs.length ? presetValueInputs : null,
+            deploymentDefaults: {
+              openToPublic: values.openToPublic ?? null,
+              replicaCount: values.replicaCount ?? null,
+              revisionHistoryLimit: values.revisionHistoryLimit ?? null,
+            },
           },
         });
         message.success(t('adminDeploymentPreset.PresetUpdated'));
@@ -490,33 +481,27 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             startupCommand: values.startupCommand ?? null,
             bootstrapScript: values.bootstrapScript ?? null,
             environ: values.environ?.length
-              ? values.environ.map((e) => ({
-                  key: e.variable,
-                  value: e.value,
-                }))
+              ? entriesToJson(
+                  values.environ.map((e) => ({
+                    name: e.variable,
+                    value: e.value,
+                  })),
+                )
               : null,
-            resourceSlots: [
-              ...(values.cpu
-                ? [{ resourceType: 'cpu', quantity: values.cpu }]
-                : []),
-              ...(values.mem
-                ? [{ resourceType: 'mem', quantity: values.mem }]
-                : []),
-              ...(values.resourceSlots ?? []),
-            ],
+            resourceSlots: resourceSlotInputs,
             resourceOpts: values.resourceOpts?.length
-              ? values.resourceOpts
+              ? entriesToJson(values.resourceOpts)
               : null,
             modelDefinition: buildModelDefinitionInput(
               values.modelDefinition,
               !!reads,
             ),
-            openToPublic: values.openToPublic ?? null,
-            replicaCount: values.replicaCount!,
-            revisionHistoryLimit: values.revisionHistoryLimit ?? null,
-            presetValues: presetValues.length ? presetValues : null,
-            // TODO: Add BLUE_GREEN support when the backend implements it.
-            deploymentStrategy: { type: 'ROLLING' as const },
+            presetValues: presetValueInputs.length ? presetValueInputs : null,
+            deploymentDefaults: {
+              openToPublic: values.openToPublic ?? null,
+              replicaCount: values.replicaCount!,
+              revisionHistoryLimit: values.revisionHistoryLimit ?? null,
+            },
           },
         });
         message.success(t('adminDeploymentPreset.PresetCreated'));
@@ -560,7 +545,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             type="info"
             showIcon
             title={t('adminDeploymentPreset.PrefilledFromRevision', {
-              deploymentName: sourceRevision.deployment?.metadata?.name ?? '-',
+              deploymentName: sourceRevision.deployment?.name ?? '-',
               revisionNumber: sourceRevision.revisionNumber,
             })}
           />

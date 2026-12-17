@@ -3,6 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentPresetDetailModalFragment$key } from '../__generated__/DeploymentPresetDetailModalFragment.graphql';
+import {
+  jsonToEntries,
+  parseModelDefinition,
+} from '../helper/deploymentRevisionJson';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import type { ResourceAllocationFormValue } from './SessionFormItems/ResourceAllocationFormItems';
 import { Heading } from '@lablup/ui-common/Heading';
@@ -56,31 +60,13 @@ const DeploymentPresetDetailModal: React.FC<
           id
           name
         }
-        cluster {
-          clusterMode
-          clusterSize
-        }
-        execution {
-          imageId
-          startupCommand
-          bootstrapScript
-          environ {
-            key
-            value
-          }
-        }
+        clusterMode
+        clusterSize
         image {
           id
-          identity {
-            canonicalName
-          }
+          name
         }
-        resource {
-          resourceOpts {
-            name
-            value
-          }
-        }
+        resourceOpts
         resourceSlots {
           slotName
           quantity
@@ -89,28 +75,9 @@ const DeploymentPresetDetailModal: React.FC<
           openToPublic
           replicaCount
           revisionHistoryLimit
-          deploymentStrategy
+          strategy
         }
-        presetValues {
-          presetId
-          value
-        }
-        modelDefinition {
-          models {
-            name
-            service {
-              healthCheck {
-                enable
-                interval
-                path
-                maxRetries
-                maxWaitTime
-                expectedStatusCode
-                initialDelay
-              }
-            }
-          }
-        }
+        modelDefinition
       }
     `,
     presetFrgmt ?? null,
@@ -119,17 +86,16 @@ const DeploymentPresetDetailModal: React.FC<
   // The Image row falls back to "-" when `image` does not resolve. This replaces the previous secondary
   // useImageCanonicalName(imageId) lookup now that the preset exposes the
   // resolved image directly (BA-5952).
-  const imageCanonicalName = preset?.image?.identity?.canonicalName;
+  const imageCanonicalName = preset?.image?.name;
 
-  const shmem = preset?.resource?.resourceOpts?.find(
-    (opt) => opt.name === 'shmem',
-  )?.value;
+  const resourceOpts = jsonToEntries(preset?.resourceOpts);
+  const shmem = resourceOpts.find((opt) => opt.name === 'shmem')?.value;
 
-  const healthCheck = preset?.modelDefinition?.models?.find(
-    (m) => m.service?.healthCheck,
-  )?.service?.healthCheck;
+  const models = parseModelDefinition(preset?.modelDefinition);
+  const healthCheck = models.find((m) => m.service?.healthCheck)?.service
+    ?.healthCheck;
   const isHealthCheckEnabled = healthCheck?.enable ?? false;
-  const hasServiceConfig = (preset?.modelDefinition?.models?.length ?? 0) > 0;
+  const hasServiceConfig = models.length > 0;
 
   return (
     <BAIModal
@@ -186,10 +152,10 @@ const DeploymentPresetDetailModal: React.FC<
           >
             <BAIMetadataList columns={2}>
               <MetadataListItem label={t('adminDeploymentPreset.ClusterMode')}>
-                {preset.cluster?.clusterMode || '-'}
+                {preset.clusterMode || '-'}
               </MetadataListItem>
               <MetadataListItem label={t('adminDeploymentPreset.ClusterSize')}>
-                {preset.cluster?.clusterSize ?? '-'}
+                {preset.clusterSize}
               </MetadataListItem>
             </BAIMetadataList>
           </BAICard>
@@ -213,10 +179,9 @@ const DeploymentPresetDetailModal: React.FC<
                   } as ResourceAllocationFormValue['resource']
                 }
               />
-              {(preset.resource?.resourceOpts?.filter((o) => o.name !== 'shmem')
-                .length ?? 0) > 0 && (
+              {resourceOpts.filter((o) => o.name !== 'shmem').length > 0 && (
                 <BAIMetadataList columns={2}>
-                  {(preset.resource?.resourceOpts ?? [])
+                  {resourceOpts
                     .filter((opt) => opt.name !== 'shmem')
                     .map((opt) => (
                       <MetadataListItem key={opt.name} label={opt.name}>
@@ -234,18 +199,18 @@ const DeploymentPresetDetailModal: React.FC<
           >
             <BAIMetadataList columns={2}>
               <MetadataListItem label={t('adminDeploymentPreset.Replicas')}>
-                {preset.deploymentDefaults?.replicaCount ?? '-'}
+                {preset.deploymentDefaults.replicaCount}
               </MetadataListItem>
               <MetadataListItem
                 label={t('adminDeploymentPreset.RevisionHistoryLimit')}
               >
-                {preset.deploymentDefaults?.revisionHistoryLimit ?? '-'}
+                {preset.deploymentDefaults.revisionHistoryLimit ?? '-'}
               </MetadataListItem>
               <MetadataListItem label={t('adminDeploymentPreset.Strategy')}>
-                {preset.deploymentDefaults?.deploymentStrategy ?? '-'}
+                {preset.deploymentDefaults.strategy}
               </MetadataListItem>
               <MetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
-                {preset.deploymentDefaults?.openToPublic != null
+                {preset.deploymentDefaults.openToPublic != null
                   ? preset.deploymentDefaults.openToPublic
                     ? t('button.Yes')
                     : t('button.No')

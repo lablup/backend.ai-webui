@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b013376c964c8951c06981fe6faa24d2>>
+ * @generated SignedSource<<ec514ca71751820e2aacf14d58afb375>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,27 +15,23 @@ import { FragmentRefs } from "relay-runtime";
 export type BAIRuntimeVariantPresetTableFragment$data = ReadonlyArray<{
   readonly category: string | null | undefined;
   readonly createdAt: string;
+  readonly defaultValue: string | null | undefined;
   readonly description: string | null | undefined;
   readonly displayName: string | null | undefined;
   readonly entityId: string;
   readonly id: string;
+  readonly key: string;
   readonly name: string;
+  readonly presetTarget: PresetTarget;
   readonly rank: number;
   readonly required: boolean;
   readonly runtimeVariant: {
     readonly name: string;
   } | null | undefined;
   readonly runtimeVariantId: string;
-  readonly targetSpec: {
-    readonly defaultValue: string | null | undefined;
-    readonly key: string;
-    readonly presetTarget: PresetTarget;
-    readonly valueType: PresetValueType;
-  };
-  readonly uiOption: {
-    readonly uiType: string;
-  } | null | undefined;
-  readonly updatedAt: string | null | undefined;
+  readonly uiOption: unknown | null | undefined;
+  readonly updatedAt: string;
+  readonly valueType: PresetValueType;
   readonly " $fragmentType": "BAIRuntimeVariantPresetTableFragment";
 } | null | undefined>;
 export type BAIRuntimeVariantPresetTableFragment$key = ReadonlyArray<{
@@ -132,40 +128,29 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "PresetTargetSpec",
-      "kind": "LinkedField",
-      "name": "targetSpec",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "presetTarget",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "valueType",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "defaultValue",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "key",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "presetTarget",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "valueType",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "defaultValue",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "key",
       "storageKey": null
     },
     {
@@ -178,19 +163,8 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UIOption",
-      "kind": "LinkedField",
+      "kind": "ScalarField",
       "name": "uiOption",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "uiType",
-          "storageKey": null
-        }
-      ],
       "storageKey": null
     },
     {
@@ -213,6 +187,6 @@ return {
 };
 })();
 
-(node as any).hash = "bb50bb628867a5432cf4d7a15f780e3b";
+(node as any).hash = "0717692a6908205d85aa954d2fe10aab";
 
 export default node;

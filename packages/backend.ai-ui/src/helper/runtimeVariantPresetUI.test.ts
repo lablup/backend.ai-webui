@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
+  buildRuntimeVariantPresetUIOptionJson,
   isValueTypeCompatibleWithUIType,
+  parseRuntimeVariantPresetUIOption,
   READ_UI_TYPE_TO_FORM_UI_TYPE,
   type RuntimeVariantPresetUIType,
   type RuntimeVariantPresetValueType,
@@ -117,5 +119,50 @@ describe('READ_UI_TYPE_TO_FORM_UI_TYPE', () => {
       'slider',
       'text_input',
     ]);
+  });
+});
+
+describe('parseRuntimeVariantPresetUIOption / buildRuntimeVariantPresetUIOptionJson', () => {
+  it('reads the snake_case uiOption JSON', () => {
+    expect(
+      parseRuntimeVariantPresetUIOption({
+        ui_type: 'slider',
+        slider: { min: 1, max: 8, step: 1 },
+        choices: { items: [{ value: 'a', label: 'A' }] },
+        text: { placeholder: 'p' },
+      }),
+    ).toEqual({
+      uiType: 'slider',
+      slider: { min: 1, max: 8, step: 1 },
+      number: null,
+      choices: { items: [{ value: 'a', label: 'A' }] },
+      text: { placeholder: 'p' },
+    });
+  });
+
+  it('gives no control for a value that is not an object', () => {
+    expect(parseRuntimeVariantPresetUIOption(null)).toEqual({
+      uiType: null,
+      slider: null,
+      number: null,
+      choices: null,
+      text: null,
+    });
+  });
+
+  it('drops a slider with a missing bound', () => {
+    expect(
+      parseRuntimeVariantPresetUIOption({ slider: { min: 1, max: 2 } }).slider,
+    ).toBeNull();
+  });
+
+  it('writes only the keys that are set', () => {
+    expect(
+      buildRuntimeVariantPresetUIOptionJson({
+        uiType: 'number_input',
+        number: { min: 1, max: null },
+      }),
+    ).toEqual({ ui_type: 'number_input', number: { min: 1, max: null } });
+    expect(buildRuntimeVariantPresetUIOptionJson({})).toEqual({});
   });
 });

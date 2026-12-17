@@ -8,51 +8,40 @@ import {
   type RevisionDiffInput,
 } from './revisionDiff';
 
+const presets = [
+  { entityId: 'p1', name: 'dtype', displayName: 'DType', key: '--dtype' },
+  { entityId: 'p2', name: 'api', displayName: 'API Key', key: 'API_KEY' },
+];
+
 const base: RevisionDiffInput = {
-  clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
+  clusterMode: 'SINGLE_NODE',
+  clusterSize: 1,
   resourceSlots: [
     { slotName: 'cpu', quantity: '4' },
     { slotName: 'mem', quantity: '8589934592' },
   ],
-  resourceConfig: {
-    resourceOpts: { entries: [{ name: 'shmem', value: '64m' }] },
-  },
-  modelRuntimeConfig: {
-    runtimeVariant: { name: 'vllm' },
-    inferenceRuntimeConfig: { tensor: { parallel: 1 } },
-    environ: {
-      entries: [
-        { name: 'HF_TOKEN', value: 'secret-a' },
-        { name: 'LOG_LEVEL', value: 'info' },
-      ],
-    },
-    runtimeVariantPresetValues: [
-      { presetId: 'p1', value: 'bf16', preset: { displayName: 'DType' } },
-    ],
-  },
+  resourceOpts: { shmem: '64m' },
+  runtimeVariant: { name: 'vllm', presets: { items: presets } },
+  environ: { HF_TOKEN: 'secret-a', LOG_LEVEL: 'info' },
+  presetValues: [
+    { runtimeVariantPresetId: 'p1', key: '--dtype', value: 'bf16' },
+  ],
   modelMountConfig: {
     vfolderId: 'f1',
     mountDestination: '/models',
     definitionPath: 'model-definition.yaml',
     vfolder: { name: 'llama' },
   },
-  extraMounts: [
-    {
-      vfolderId: 'x1',
-      mountDestination: '/data',
-      mountPerm: 'RO',
-      vfolder: { name: 'data' },
-    },
+  mounts: [
+    { vfolderId: 'x1', mountDestination: '/data', mountPermission: 'RO' },
   ],
-  imageV2: {
-    identity: { canonicalName: 'cr/vllm:0.9', architecture: 'x86_64' },
-  },
+  image: { name: 'cr/vllm:0.9', architecture: 'x86_64' },
   modelDefinition: {
     models: [
       {
         name: 'llama',
-        modelPath: '/models',
-        service: { command: 'vllm serve', port: 8000 },
+        model_path: '/models',
+        service: { start_command: 'vllm serve', port: 8000 },
       },
     ],
   },
@@ -71,9 +60,7 @@ describe('diffRevisions', () => {
   it('reports a changed scalar with both values', () => {
     const rows = diffRevisions(base, {
       ...base,
-      imageV2: {
-        identity: { canonicalName: 'cr/vllm:0.10', architecture: 'x86_64' },
-      },
+      image: { name: 'cr/vllm:0.10', architecture: 'x86_64' },
     });
     expect(rowOf(rows, 'image:image')).toMatchObject({
       status: 'changed',
@@ -85,15 +72,7 @@ describe('diffRevisions', () => {
   it('compares environment variables per key and marks them secret', () => {
     const rows = diffRevisions(base, {
       ...base,
-      modelRuntimeConfig: {
-        ...base.modelRuntimeConfig,
-        environ: {
-          entries: [
-            { name: 'HF_TOKEN', value: 'secret-b' },
-            { name: 'NEW_VAR', value: '1' },
-          ],
-        },
-      },
+      environ: { HF_TOKEN: 'secret-b', NEW_VAR: '1' },
     });
     expect(rowOf(rows, 'environ:environ:HF_TOKEN')).toMatchObject({
       status: 'changed',
@@ -111,45 +90,33 @@ describe('diffRevisions', () => {
     });
   });
 
-  it('diffs the inference runtime config by JSON key path', () => {
+  it('compares resource options per key', () => {
     const rows = diffRevisions(base, {
       ...base,
-      modelRuntimeConfig: {
-        ...base.modelRuntimeConfig,
-        inferenceRuntimeConfig: {
-          tensor: { parallel: 2 },
-          quantization: 'awq',
-        },
-      },
+      resourceOpts: { shmem: '128m' },
     });
-    expect(
-      rowOf(rows, 'runtime:inferenceRuntimeConfig:tensor.parallel'),
-    ).toMatchObject({ status: 'changed', left: '1', right: '2' });
-    expect(
-      rowOf(rows, 'runtime:inferenceRuntimeConfig:quantization'),
-    ).toMatchObject({ status: 'added', right: 'awq' });
+    expect(rowOf(rows, 'resources:resourceOpt:shmem')).toMatchObject({
+      status: 'changed',
+      left: '64m',
+      right: '128m',
+    });
   });
 
   it('keys extra mounts by folder and reports additions and removals', () => {
     const rows = diffRevisions(base, {
       ...base,
-      extraMounts: [
-        {
-          vfolderId: 'x2',
-          mountDestination: '/ckpt',
-          mountPerm: 'RW',
-          vfolder: { name: 'ckpt' },
-        },
+      mounts: [
+        { vfolderId: 'x2', mountDestination: '/ckpt', mountPermission: 'RW' },
       ],
     });
     expect(rowOf(rows, 'mounts:extraMount:x1')).toMatchObject({
       status: 'removed',
-      name: 'data',
+      name: 'x1',
       left: '/data (RO)',
     });
     expect(rowOf(rows, 'mounts:extraMount:x2')).toMatchObject({
       status: 'added',
-      name: 'ckpt',
+      name: 'x2',
       right: '/ckpt (RW)',
     });
   });
@@ -157,12 +124,9 @@ describe('diffRevisions', () => {
   it('labels preset values with the preset display name', () => {
     const rows = diffRevisions(base, {
       ...base,
-      modelRuntimeConfig: {
-        ...base.modelRuntimeConfig,
-        runtimeVariantPresetValues: [
-          { presetId: 'p1', value: 'fp16', preset: { displayName: 'DType' } },
-        ],
-      },
+      presetValues: [
+        { runtimeVariantPresetId: 'p1', key: '--dtype', value: 'fp16' },
+      ],
     });
     expect(rowOf(rows, 'runtime:presetValue:p1')).toMatchObject({
       status: 'changed',
@@ -170,19 +134,23 @@ describe('diffRevisions', () => {
     });
   });
 
+  it('labels a preset value with its key when the preset is not listed', () => {
+    const rows = diffRevisions(base, {
+      ...base,
+      presetValues: [
+        { runtimeVariantPresetId: 'gone', key: '--gone', value: '1' },
+      ],
+    });
+    expect(rowOf(rows, 'runtime:presetValue:gone')).toMatchObject({
+      status: 'added',
+      name: '--gone',
+    });
+  });
+
   it('tells an empty environment variable apart from a missing one', () => {
     const rows = diffRevisions(base, {
       ...base,
-      modelRuntimeConfig: {
-        ...base.modelRuntimeConfig,
-        environ: {
-          entries: [
-            { name: 'HF_TOKEN', value: 'secret-a' },
-            { name: 'LOG_LEVEL', value: 'info' },
-            { name: 'EMPTY', value: '' },
-          ],
-        },
-      },
+      environ: { HF_TOKEN: 'secret-a', LOG_LEVEL: 'info', EMPTY: '' },
     });
     expect(rowOf(rows, 'environ:environ:EMPTY')).toMatchObject({
       status: 'added',
@@ -193,24 +161,21 @@ describe('diffRevisions', () => {
 
   it('compares the resource group and every model service setting', () => {
     const rows = diffRevisions(
+      { ...base, resourceGroup: { name: 'gpu-a' } },
       {
         ...base,
-        resourceConfig: { ...base.resourceConfig, resourceGroupName: 'gpu-a' },
-      },
-      {
-        ...base,
-        resourceConfig: { ...base.resourceConfig, resourceGroupName: 'gpu-b' },
+        resourceGroup: { name: 'gpu-b' },
         modelDefinition: {
           models: [
             {
               name: 'llama',
-              modelPath: '/models',
+              model_path: '/models',
               service: {
-                startCommand: ['vllm', 'serve', '--port', '8000'],
+                start_command: ['vllm', 'serve', '--port', '8000'],
                 shell: '/bin/bash',
                 port: 8000,
-                healthCheck: { enable: true, path: '/health' },
-                preStartActions: [{ action: 'run', args: { cmd: 'ls' } }],
+                health_check: { enable: true, path: '/health' },
+                pre_start_actions: [{ action: 'run', args: { cmd: 'ls' } }],
               },
             },
           ],
@@ -240,20 +205,32 @@ describe('diffRevisions', () => {
   });
 
   it('pairs a renamed model by position, so only real edits show', () => {
-    // Revisions #1 and #3 of a real deployment: the add-revision modal renamed
-    // the model, and the new revision changed only the health check delay.
+    // The add-revision modal renamed the model, and the new revision changed
+    // only the health check delay.
     const service = {
-      command: 'python3 /models/mock_openai_server.py',
+      start_command: 'python3 /models/mock_openai_server.py',
       shell: '/bin/bash',
       port: 8000,
-      healthCheck: { enable: true, path: '/health', initialDelay: 5 },
-      preStartActions: [],
+      pre_start_actions: [],
     };
     const rows = diffRevisions(
       {
         ...base,
         modelDefinition: {
-          models: [{ name: 'mock-chat', modelPath: '/models', service }],
+          models: [
+            {
+              name: 'mock-chat',
+              model_path: '/models',
+              service: {
+                ...service,
+                health_check: {
+                  enable: true,
+                  path: '/health',
+                  initial_delay: 5,
+                },
+              },
+            },
+          ],
         },
       },
       {
@@ -262,10 +239,14 @@ describe('diffRevisions', () => {
           models: [
             {
               name: 'model',
-              modelPath: '/models',
+              model_path: '/models',
               service: {
                 ...service,
-                healthCheck: { ...service.healthCheck, initialDelay: 4 },
+                health_check: {
+                  enable: true,
+                  path: '/health',
+                  initial_delay: 4,
+                },
               },
             },
           ],
@@ -289,21 +270,14 @@ describe('diffRevisions', () => {
   it('masks runtime settings named like a credential, and only those', () => {
     const rows = diffRevisions(base, {
       ...base,
-      modelRuntimeConfig: {
-        ...base.modelRuntimeConfig,
-        inferenceRuntimeConfig: { hf_token: 'hf_x', max_model_len: 4096 },
-        runtimeVariantPresetValues: [
-          { presetId: 'p2', value: 'sk-1', preset: { displayName: 'API Key' } },
-        ],
-      },
+      presetValues: [
+        { runtimeVariantPresetId: 'p2', key: 'API_KEY', value: 'sk-1' },
+        { runtimeVariantPresetId: 'p1', key: '--dtype', value: 'fp16' },
+      ],
     });
-    expect(
-      rowOf(rows, 'runtime:inferenceRuntimeConfig:hf_token')?.isSecret,
-    ).toBe(true);
-    expect(
-      rowOf(rows, 'runtime:inferenceRuntimeConfig:max_model_len')?.isSecret,
-    ).toBeUndefined();
     expect(rowOf(rows, 'runtime:presetValue:p2')?.isSecret).toBe(true);
+    expect(rowOf(rows, 'runtime:presetValue:p1')).toBeDefined();
+    expect(rowOf(rows, 'runtime:presetValue:p1')?.isSecret).toBeUndefined();
   });
 
   it('treats a missing revision side as all added', () => {

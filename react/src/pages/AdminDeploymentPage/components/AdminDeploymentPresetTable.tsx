@@ -89,24 +89,18 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
           id
           name
         }
-        cluster {
-          clusterMode
-          clusterSize
-        }
-        execution {
-          imageId
-          startupCommand
-        }
+        clusterMode
+        clusterSize
+        startupCommand
+        imageId
         image {
           id
-          identity {
-            canonicalName
-            architecture
-          }
+          name
+          architecture
         }
         deploymentDefaults {
           replicaCount
-          deploymentStrategy
+          strategy
           openToPublic
           revisionHistoryLimit
         }
@@ -184,12 +178,12 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
           // to the raw imageId. Label is
           // "<canonicalName>@<architecture>" so admins can tell aarch64 and
           // x86_64 images apart.
-          const identity = record.image?.identity;
-          const label = identity
-            ? identity.architecture
-              ? `${identity.canonicalName}@${identity.architecture}`
-              : identity.canonicalName
-            : record.execution?.imageId;
+          const image = record.image;
+          const label = image
+            ? image.architecture
+              ? `${image.name}@${image.architecture}`
+              : image.name
+            : record.imageId;
           if (!label) return '-';
           return (
             <BAIText copyable ellipsis={{ tooltip: true }}>
@@ -204,7 +198,7 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         defaultHidden: true,
         onCell: () => ({ style: { maxWidth: 500 } }),
         render: (__, record) => {
-          const startupCommand = record.execution?.startupCommand;
+          const startupCommand = record.startupCommand;
           return startupCommand ? (
             <BAIText code copyable ellipsis={{ tooltip: true }}>
               {startupCommand}
@@ -220,8 +214,8 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         defaultHidden: true,
         render: (__, record) => (
           <BAISessionClusterMode
-            clusterMode={record.cluster?.clusterMode}
-            clusterSize={record.cluster?.clusterSize}
+            clusterMode={record.clusterMode}
+            clusterSize={record.clusterSize}
           />
         ),
       },
@@ -234,8 +228,7 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         key: 'strategy',
         title: t('adminDeploymentPreset.Strategy'),
         defaultHidden: true,
-        render: (__, record) =>
-          record.deploymentDefaults?.deploymentStrategy ?? '-',
+        render: (__, record) => record.deploymentDefaults?.strategy ?? '-',
       },
       {
         key: 'openToPublic',
@@ -271,7 +264,6 @@ const AdminDeploymentPresetTable: React.FC<AdminDeploymentPresetTableProps> = ({
         render: (updatedAt: string | null | undefined) =>
           updatedAt ? dayjs(updatedAt).format('YYYY-MM-DD HH:mm') : '-',
       },
-      // DeploymentRevisionPreset carries no entityLabels field, so each row loads its own.
       isLabelable && {
         key: 'labels',
         title: t('entityLabel.Labels'),

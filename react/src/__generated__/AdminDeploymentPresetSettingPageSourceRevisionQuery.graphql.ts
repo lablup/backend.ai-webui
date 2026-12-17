@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<746012f41e904f46f72f2d3ef4b278c9>>
+ * @generated SignedSource<<f00bca8c99d0b0c14eff922ed6a7a1e9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,9 @@ export type AdminDeploymentPresetSettingPageSourceRevisionQuery$variables = {
   skip: boolean;
 };
 export type AdminDeploymentPresetSettingPageSourceRevisionQuery$data = {
-  readonly revision?: {
+  readonly deploymentRevision?: {
     readonly deployment: {
-      readonly metadata: {
-        readonly name: string;
-      };
+      readonly name: string;
     } | null | undefined;
     readonly id: string;
     readonly revisionNumber: number;
@@ -71,30 +69,7 @@ v4 = {
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
-},
-v5 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ModelDeploymentMetadata",
-  "kind": "LinkedField",
-  "name": "metadata",
-  "plural": false,
-  "selections": [
-    (v4/*: any*/)
-  ],
-  "storageKey": null
-},
-v6 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "value",
-  "storageKey": null
-},
-v7 = [
-  (v4/*: any*/),
-  (v6/*: any*/)
-];
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -110,9 +85,9 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "ModelRevision",
+            "concreteType": "DeploymentRevision",
             "kind": "LinkedField",
-            "name": "revision",
+            "name": "deploymentRevision",
             "plural": false,
             "selections": [
               (v2/*: any*/),
@@ -120,12 +95,12 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelDeployment",
+                "concreteType": "Deployment",
                 "kind": "LinkedField",
                 "name": "deployment",
                 "plural": false,
                 "selections": [
-                  (v5/*: any*/)
+                  (v4/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -157,9 +132,9 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "ModelRevision",
+            "concreteType": "DeploymentRevision",
             "kind": "LinkedField",
-            "name": "revision",
+            "name": "deploymentRevision",
             "plural": false,
             "selections": [
               (v2/*: any*/),
@@ -167,72 +142,25 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelDeployment",
+                "concreteType": "Deployment",
                 "kind": "LinkedField",
                 "name": "deployment",
                 "plural": false,
                 "selections": [
-                  (v5/*: any*/),
+                  (v4/*: any*/),
                   (v2/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ModelDeploymentNetworkAccess",
-                    "kind": "LinkedField",
-                    "name": "networkAccess",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "openToPublic",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ReplicaState",
-                    "kind": "LinkedField",
-                    "name": "replicaState",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "replicaCount",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ClusterConfig",
-                "kind": "LinkedField",
-                "name": "clusterConfig",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
                     "kind": "ScalarField",
-                    "name": "mode",
+                    "name": "openToPublic",
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "size",
+                    "name": "replicaCount",
                     "storageKey": null
                   }
                 ],
@@ -241,39 +169,35 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ResourceConfig",
-                "kind": "LinkedField",
-                "name": "resourceConfig",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ResourceOpts",
-                    "kind": "LinkedField",
-                    "name": "resourceOpts",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ResourceOptsEntry",
-                        "kind": "LinkedField",
-                        "name": "entries",
-                        "plural": true,
-                        "selections": (v7/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "imageId",
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "AllocatedResourceSlot",
+                "kind": "ScalarField",
+                "name": "clusterMode",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clusterSize",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "resourceOpts",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceSlotQuantity",
                 "kind": "LinkedField",
                 "name": "resourceSlots",
                 "plural": true,
@@ -298,56 +222,37 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelRuntimeConfig",
+                "kind": "ScalarField",
+                "name": "runtimeVariantId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "environ",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "DeploymentRevisionPresetValue",
                 "kind": "LinkedField",
-                "name": "modelRuntimeConfig",
-                "plural": false,
+                "name": "presetValues",
+                "plural": true,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "runtimeVariantId",
+                    "name": "runtimeVariantPresetId",
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "EnvironmentVariables",
-                    "kind": "LinkedField",
-                    "name": "environ",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "EnvironmentVariableEntry",
-                        "kind": "LinkedField",
-                        "name": "entries",
-                        "plural": true,
-                        "selections": (v7/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RuntimeVariantPresetValue",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariantPresetValues",
-                    "plural": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "presetId",
-                        "storageKey": null
-                      },
-                      (v6/*: any*/)
-                    ],
+                    "kind": "ScalarField",
+                    "name": "value",
                     "storageKey": null
                   }
                 ],
@@ -356,255 +261,8 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelDefinition",
-                "kind": "LinkedField",
+                "kind": "ScalarField",
                 "name": "modelDefinition",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ModelConfig",
-                    "kind": "LinkedField",
-                    "name": "models",
-                    "plural": true,
-                    "selections": [
-                      (v4/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "modelPath",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ModelServiceConfig",
-                        "kind": "LinkedField",
-                        "name": "service",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "PreStartAction",
-                            "kind": "LinkedField",
-                            "name": "preStartActions",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "action",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "args",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "command",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "startCommand",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "shell",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "port",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ModelHealthCheck",
-                            "kind": "LinkedField",
-                            "name": "healthCheck",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "enable",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "interval",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "path",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "maxRetries",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "maxWaitTime",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "expectedStatusCode",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "initialDelay",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ModelMetadata",
-                        "kind": "LinkedField",
-                        "name": "metadata",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "author",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "title",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "version",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "description",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "task",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "category",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "architecture",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "framework",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "label",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "license",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ImageV2",
-                "kind": "LinkedField",
-                "name": "imageV2",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  (v2/*: any*/)
-                ],
                 "storageKey": null
               }
             ],
@@ -615,16 +273,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "623cb0ea5b90a857da02a319c5310380",
+    "cacheID": "20f244a286bff8a3e61e74422d5c8321",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSourceRevisionQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: ID!\n  $skip: Boolean!\n) {\n  revision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      metadata {\n        name\n      }\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on ModelRevision {\n  revisionNumber\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        preStartActions {\n          action\n          args\n        }\n        command\n        startCommand\n        shell\n        port\n        healthCheck {\n          enable\n          interval\n          path\n          maxRetries\n          maxWaitTime\n          expectedStatusCode\n          initialDelay\n        }\n      }\n      metadata {\n        author\n        title\n        version\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n      }\n    }\n  }\n  imageV2 {\n    entityId\n    id\n  }\n  deployment {\n    metadata {\n      name\n    }\n    networkAccess {\n      openToPublic\n    }\n    replicaState {\n      replicaCount\n    }\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  runtimeVariantId\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n  deployment {\n    name\n    openToPublic\n    replicaCount\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a90a1d820a0030a5a1f3cdf62bc46ac5";
+(node as any).hash = "70d2aa0f89e42630a4421c7a3d24dde5";
 
 export default node;
