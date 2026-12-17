@@ -10,6 +10,7 @@ import { useWebUINavigate } from '../../../hooks';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import type { SessionLauncherFormValue } from '../../../pages/SessionLauncherPage/SessionLauncherPage';
+import { DeploymentFirstRevisionModal } from '../../DeploymentAddRevisionModal';
 import DeploymentSettingModal from '../../DeploymentSettingModal';
 import FolderCreateModal from '../../FolderCreateModal';
 import SessionTemplateModal from '../../SessionTemplateModal';
@@ -200,6 +201,7 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
           <DeploymentSettingModal
             open={isOpen}
             project={project}
+            FirstRevisionModal={DeploymentFirstRevisionModal}
             onRequestClose={() => setIsOpen(false)}
           />
         </BAIUnmountAfterClose>

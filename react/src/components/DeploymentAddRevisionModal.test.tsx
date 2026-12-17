@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import '../../../../__test__/matchMedia.mock.js';
-import type { DeploymentAddRevisionModalTestQuery } from '../../../__generated__/DeploymentAddRevisionModalTestQuery.graphql';
+import '../../__test__/matchMedia.mock.js';
+import type { DeploymentAddRevisionModalTestQuery } from '../__generated__/DeploymentAddRevisionModalTestQuery.graphql';
 import DeploymentAddRevisionModal, {
   definitionPathToSubmit,
   prefillDefinitionPath,
@@ -50,9 +50,8 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-vi.mock('../../../hooks', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<typeof import('../../../hooks')>();
+vi.mock('../hooks', async (importOriginal) => {
+  const originalModule = await importOriginal<typeof import('../hooks')>();
   return {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
@@ -65,9 +64,9 @@ vi.mock('../../../hooks', async (importOriginal) => {
 // Decoy ambient project: the modal must never read it. If it did, the
 // assertions on the folder picker / resource form / folder-creation project
 // below would surface `ambient-project-id`.
-vi.mock('../../../hooks/useCurrentProject', async (importOriginal) => {
+vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   const originalModule =
-    await importOriginal<typeof import('../../../hooks/useCurrentProject')>();
+    await importOriginal<typeof import('../hooks/useCurrentProject')>();
   return {
     ...originalModule,
     useCurrentProjectValue: () => ({
@@ -79,9 +78,9 @@ vi.mock('../../../hooks/useCurrentProject', async (importOriginal) => {
 
 // Mode is user-persisted; tests pin it per scenario.
 let mockMode: 'preset' | 'custom' = 'preset';
-vi.mock('../../../hooks/useBAISetting', async (importOriginal) => {
+vi.mock('../hooks/useBAISetting', async (importOriginal) => {
   const originalModule =
-    await importOriginal<typeof import('../../../hooks/useBAISetting')>();
+    await importOriginal<typeof import('../hooks/useBAISetting')>();
   return {
     ...originalModule,
     useBAISettingUserState: (key: string) => {
@@ -93,7 +92,7 @@ vi.mock('../../../hooks/useBAISetting', async (importOriginal) => {
   };
 });
 
-vi.mock('../../../components/FolderExplorerOpener', () => ({
+vi.mock('./FolderExplorerOpener', () => ({
   useFolderExplorerOpener: () => ({
     open: vi.fn(),
     generateFolderPath: (id: string) => `/folder/${id}`,
@@ -103,35 +102,32 @@ vi.mock('../../../components/FolderExplorerOpener', () => ({
 // The resource form's own project contract is covered by
 // ResourceAllocationFormItems.contract.test.tsx; here a probe surfaces the
 // project the modal hands down.
-vi.mock(
-  '../../../components/SessionFormItems/ResourceAllocationFormItems',
-  async () => {
-    const React = await import('react');
-    return {
-      default: (props: any) =>
-        React.createElement(
-          'div',
-          {
-            'data-testid': 'mock-resource-allocation-form',
-            'data-project-id': props.project?.id ?? '',
-            'data-project-name': props.project?.name ?? '',
-          },
-          'resource-allocation-form',
-        ),
-      RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: {},
-      AUTOMATIC_DEFAULT_SHMEM: '64m',
-    };
-  },
-);
+vi.mock('./SessionFormItems/ResourceAllocationFormItems', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement(
+        'div',
+        {
+          'data-testid': 'mock-resource-allocation-form',
+          'data-project-id': props.project?.id ?? '',
+          'data-project-name': props.project?.name ?? '',
+        },
+        'resource-allocation-form',
+      ),
+    RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: {},
+    AUTOMATIC_DEFAULT_SHMEM: '64m',
+  };
+});
 
 let mockRouteScope: 'project' | 'projectAdmin' | 'admin' = 'project';
-vi.mock('../../../hooks/useRouteScope', async (importOriginal) => ({
+vi.mock('../hooks/useRouteScope', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouteScope: () => mockRouteScope,
 }));
 
 // In-modal folder creation must target the deployment's project as well.
-vi.mock('../../../components/FolderCreateModal', async () => {
+vi.mock('./FolderCreateModal', async () => {
   const React = await import('react');
   return {
     default: (props: any) =>
@@ -145,18 +141,18 @@ vi.mock('../../../components/FolderCreateModal', async () => {
 });
 
 // Heavy, contract-irrelevant children.
-vi.mock('../../../components/ImageEnvironmentSelectFormItems', () => ({
+vi.mock('./ImageEnvironmentSelectFormItems', () => ({
   default: () => null,
 }));
-vi.mock('../../../components/RuntimeParameterFormSection', () => ({
+vi.mock('./RuntimeParameterFormSection', () => ({
   default: () => null,
   RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
 }));
-vi.mock('../../../components/EnvVarFormList', () => ({ default: () => null }));
-vi.mock('../../../hooks/useMountableStorageHosts', () => ({
+vi.mock('./EnvVarFormList', () => ({ default: () => null }));
+vi.mock('../hooks/useMountableStorageHosts', () => ({
   useMountableStorageHosts: () => [],
 }));
-vi.mock('../../../components/DeploymentPresetDetailModal', () => ({
+vi.mock('./DeploymentPresetDetailModal', () => ({
   default: () => null,
 }));
 
@@ -179,7 +175,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
         'button',
         {
           'data-testid': 'mock-vfolder-select',
-          'data-scope-project-id': props.scope?.project?.[0]?.value ?? '',
+          'data-scope-project-id': props.scope?.projectIds?.[0] ?? '',
           disabled: props.isDisabled ?? props.disabled,
           type: 'button',
         },
@@ -212,23 +208,23 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   };
 });
 
-type DeploymentMetadataMock = {
-  resourceGroupName: string;
+type DeploymentMock = {
+  resourceGroup: { name: string };
   projectId: string;
-  projectV2: { basicInfo: { name: string } } | null;
+  project: { name: string; type: string } | null;
 };
 
 const TestRenderer: React.FC = () => {
   const data = useLazyLoadQuery<DeploymentAddRevisionModalTestQuery>(
     graphql`
-      query DeploymentAddRevisionModalTestQuery($id: ID!)
+      query DeploymentAddRevisionModalTestQuery($id: UUID!)
       @relay_test_operation {
         deployment(id: $id) {
           ...DeploymentAddRevisionModal_deployment
         }
       }
     `,
-    { id: 'test-deployment-id' },
+    { id: '00000000-0000-0000-0000-000000000001' },
   );
   if (!data.deployment) return null;
   return (
@@ -240,15 +236,15 @@ const TestRenderer: React.FC = () => {
   );
 };
 
-const renderModal = (metadata: DeploymentMetadataMock) => {
+const renderModal = (deployment: DeploymentMock) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const queryClient = new QueryClient();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      ModelDeploymentMetadata: () => metadata,
       // Keep the "Load current revision" path quiet: no current revision.
-      ModelDeployment: () => ({ currentRevision: null }),
-      DeploymentRevisionPresetConnection: () => ({ count: 1 }),
+      JSON: () => ({}),
+      Deployment: () => ({ ...deployment, currentRevision: null }),
+      DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
     }),
   );
   render(
@@ -265,10 +261,10 @@ const renderModal = (metadata: DeploymentMetadataMock) => {
   return { environment };
 };
 
-const DEPLOYMENT_METADATA: DeploymentMetadataMock = {
-  resourceGroupName: 'deployment-rg',
+const DEPLOYMENT_METADATA: DeploymentMock = {
+  resourceGroup: { name: 'deployment-rg' },
   projectId: 'deployment-project-id',
-  projectV2: { basicInfo: { name: 'deployment-project-name' } },
+  project: { name: 'deployment-project-name', type: 'GENERAL' },
 };
 
 describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', () => {
@@ -338,10 +334,10 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
   it('visibly disables submission instead of falling back to ambient when the project cannot be resolved', async () => {
     mockMode = 'custom';
     renderModal({
-      resourceGroupName: 'deployment-rg',
+      resourceGroup: { name: 'deployment-rg' },
       projectId: 'deployment-project-id',
-      // No projectV2 → the project name is unresolvable.
-      projectV2: null,
+      // No project → the project name is unresolvable.
+      project: null,
     });
 
     // Defensive warning is shown...
@@ -376,16 +372,16 @@ describe('toImageFullName', () => {
   it('appends the architecture so the environment select can exact-match', () => {
     expect(
       toImageFullName({
-        canonicalName: 'cr.backend.ai/stable/python:3.9-ubuntu20.04',
+        name: 'cr.backend.ai/stable/python:3.9-ubuntu20.04',
         architecture: 'x86_64',
       }),
     ).toBe('cr.backend.ai/stable/python:3.9-ubuntu20.04@x86_64');
   });
 
   it('falls back to the canonical name when no architecture is known', () => {
-    expect(
-      toImageFullName({ canonicalName: 'cr.backend.ai/stable/python:3.9' }),
-    ).toBe('cr.backend.ai/stable/python:3.9');
+    expect(toImageFullName({ name: 'cr.backend.ai/stable/python:3.9' })).toBe(
+      'cr.backend.ai/stable/python:3.9',
+    );
   });
 
   it('resolves to undefined when the preset carries no image', () => {
@@ -468,5 +464,52 @@ describe('DeploymentAddRevisionModal preset select (FR-3346)', () => {
       'data-mount-id',
       folderModeMountId,
     );
+  });
+});
+
+describe('DeploymentAddRevisionModal first-revision mode', () => {
+  const renderFirstRevision = (onSubmit = vi.fn()) => {
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        DeploymentRevisionPresetPage: () => ({ totalCount: 1 }),
+        JSON: () => ({}),
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RelayEnvironmentProvider environment={environment}>
+          <Suspense fallback={null}>
+            <DeploymentAddRevisionModal
+              open
+              firstRevision={{
+                project: { id: 'first-project-id', name: 'first-project' },
+                resourceGroupName: 'first-rg',
+                confirmLoading: false,
+                onSubmit,
+              }}
+              onRequestClose={vi.fn()}
+            />
+          </Suspense>
+        </RelayEnvironmentProvider>
+      </QueryClientProvider>,
+    );
+  };
+
+  afterEach(() => {
+    mockMode = 'preset';
+  });
+
+  it('scopes the model-folder picker to the given project and has no apply option', async () => {
+    renderFirstRevision();
+
+    const folderSelect = await screen.findByTestId('mock-vfolder-select');
+    expect(folderSelect).toHaveAttribute(
+      'data-scope-project-id',
+      'first-project-id',
+    );
+    expect(folderSelect).toBeEnabled();
+    // The first revision is always applied, so there is nothing to choose.
+    expect(screen.queryByText('deployment.AutoApply')).not.toBeInTheDocument();
   });
 });

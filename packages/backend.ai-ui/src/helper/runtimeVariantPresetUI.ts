@@ -70,3 +70,71 @@ export function isValueTypeCompatibleWithUIType(
   const allowed = uiType ? UI_TYPE_TO_ALLOWED_VALUE_TYPES[uiType] : undefined;
   return !allowed || allowed.includes(valueType);
 }
+
+/** `RuntimeVariantPreset.uiOption`, read from its JSON (snake_case keys). */
+export interface RuntimeVariantPresetUIOption {
+  /** Open string: a newer manager can serve a control this build predates. */
+  uiType: string | null;
+  slider: { min: number; max: number; step: number } | null;
+  number: { min: number | null; max: number | null } | null;
+  choices: { items: ReadonlyArray<{ value: string; label: string }> } | null;
+  text: { placeholder: string | null } | null;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const asNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+/** Reads the `uiOption` JSON of a runtime variant preset. A value that is not an object gives no control. */
+export function parseRuntimeVariantPresetUIOption(
+  json: unknown,
+): RuntimeVariantPresetUIOption {
+  const source = isRecord(json) ? json : {};
+  const slider = isRecord(source.slider) ? source.slider : null;
+  const number = isRecord(source.number) ? source.number : null;
+  const choices = isRecord(source.choices) ? source.choices : null;
+  const text = isRecord(source.text) ? source.text : null;
+  const sliderMin = asNumber(slider?.min);
+  const sliderMax = asNumber(slider?.max);
+  const sliderStep = asNumber(slider?.step);
+  return {
+    uiType: typeof source.ui_type === 'string' ? source.ui_type : null,
+    slider:
+      sliderMin !== null && sliderMax !== null && sliderStep !== null
+        ? { min: sliderMin, max: sliderMax, step: sliderStep }
+        : null,
+    number: number
+      ? { min: asNumber(number.min), max: asNumber(number.max) }
+      : null,
+    choices:
+      choices && Array.isArray(choices.items)
+        ? {
+            items: choices.items.filter(isRecord).map((item) => ({
+              value: String(item.value ?? ''),
+              label: String(item.label ?? item.value ?? ''),
+            })),
+          }
+        : null,
+    text: text
+      ? {
+          placeholder:
+            typeof text.placeholder === 'string' ? text.placeholder : null,
+        }
+      : null,
+  };
+}
+
+/** Writes form control settings as the `uiOption` JSON the API takes. */
+export function buildRuntimeVariantPresetUIOptionJson(
+  option: Partial<RuntimeVariantPresetUIOption>,
+): Record<string, unknown> {
+  return {
+    ...(option.uiType ? { ui_type: option.uiType } : {}),
+    ...(option.slider ? { slider: option.slider } : {}),
+    ...(option.number ? { number: option.number } : {}),
+    ...(option.choices ? { choices: option.choices } : {}),
+    ...(option.text ? { text: option.text } : {}),
+  };
+}

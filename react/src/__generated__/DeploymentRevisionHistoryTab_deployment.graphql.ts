@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0dccd920ba06ed53f133b22757986e36>>
+ * @generated SignedSource<<d199646725bbead6a6c4935b205b919e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,15 +9,15 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type DeploymentStatus = "DEPLOYING" | "PENDING" | "READY" | "SCALING" | "STOPPED" | "STOPPING" | "%future added value";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentRevisionHistoryTab_deployment$data = {
+  readonly desiredState: DeploymentDesiredState;
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly projectId: string;
-    readonly status: DeploymentStatus;
-  };
+  readonly projectId: string;
+  readonly state: DeploymentState;
   readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_deployment">;
   readonly " $fragmentType": "DeploymentRevisionHistoryTab_deployment";
 };
@@ -49,26 +49,22 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "status",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "projectId",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "projectId",
       "storageKey": null
     },
     {
@@ -77,10 +73,10 @@ const node: ReaderFragment = {
       "name": "DeploymentAddRevisionModal_deployment"
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "41769e4a3d1476fc0622b3319e139c32";
+(node as any).hash = "0406d262f83ab3ae0b9b96c1212c41bc";
 
 export default node;

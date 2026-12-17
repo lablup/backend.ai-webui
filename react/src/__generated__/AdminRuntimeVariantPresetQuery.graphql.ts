@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<46423698ed6fc60b846d83068fe4a8df>>
+ * @generated SignedSource<<e375d7c409f7e59b483a19a23885b993>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,15 +10,31 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type RuntimeVariantPresetOrderField = "ADDED_VERSION" | "CREATED_AT" | "DEPRECATED_VERSION" | "NAME" | "RANK" | "%future added value";
-export type RuntimeVariantPresetFilter = {
-  AND?: ReadonlyArray<RuntimeVariantPresetFilter> | null | undefined;
-  NOT?: ReadonlyArray<RuntimeVariantPresetFilter> | null | undefined;
-  OR?: ReadonlyArray<RuntimeVariantPresetFilter> | null | undefined;
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type PresetTarget = "ARGS" | "ENV" | "%future added value";
+export type PresetValueType = "BOOL" | "FLAG" | "FLOAT" | "INT" | "STR" | "%future added value";
+export type AdminRuntimeVariantPresetFilter = {
+  AND?: ReadonlyArray<AdminRuntimeVariantPresetFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminRuntimeVariantPresetFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminRuntimeVariantPresetFilter> | null | undefined;
+  category?: StringFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  presetTarget?: PresetTargetEnumFilter | null | undefined;
+  required?: boolean | null | undefined;
   runtimeVariantId?: UUIDFilter | null | undefined;
   runtimeVersion?: string | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  valueType?: PresetValueTypeEnumFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -42,33 +58,62 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
+export type PresetTargetEnumFilter = {
+  equals?: PresetTarget | null | undefined;
+  in?: ReadonlyArray<PresetTarget> | null | undefined;
+  notEquals?: PresetTarget | null | undefined;
+  notIn?: ReadonlyArray<PresetTarget> | null | undefined;
+};
+export type PresetValueTypeEnumFilter = {
+  equals?: PresetValueType | null | undefined;
+  in?: ReadonlyArray<PresetValueType> | null | undefined;
+  notEquals?: PresetValueType | null | undefined;
+  notIn?: ReadonlyArray<PresetValueType> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
   equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
 };
 export type RuntimeVariantPresetOrderBy = {
-  direction?: string;
-  field: RuntimeVariantPresetOrderField;
+  addedVersion?: OrderDirection | null | undefined;
+  createdAt?: OrderDirection | null | undefined;
+  deprecatedVersion?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  rank?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type AdminRuntimeVariantPresetQuery$variables = {
-  filter?: RuntimeVariantPresetFilter | null | undefined;
+  filter?: AdminRuntimeVariantPresetFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
   orderBy?: ReadonlyArray<RuntimeVariantPresetOrderBy> | null | undefined;
 };
 export type AdminRuntimeVariantPresetQuery$data = {
-  readonly runtimeVariantPresets: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly category: string | null | undefined;
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"BAIRuntimeVariantPresetSettingModalFragment" | "BAIRuntimeVariantPresetTableFragment">;
-      };
+  readonly adminRuntimeVariantPresets: {
+    readonly items: ReadonlyArray<{
+      readonly category: string | null | undefined;
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIRuntimeVariantPresetSettingModalFragment" | "BAIRuntimeVariantPresetTableFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type AdminRuntimeVariantPresetQuery = {
   response: AdminRuntimeVariantPresetQuery$data;
@@ -122,7 +167,7 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v6 = {
@@ -145,20 +190,6 @@ v8 = {
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
-},
-v9 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "min",
-  "storageKey": null
-},
-v10 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "max",
-  "storageKey": null
 };
 return {
   "fragment": {
@@ -175,42 +206,31 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RuntimeVariantPresetConnection",
+        "concreteType": "RuntimeVariantPresetPage",
         "kind": "LinkedField",
-        "name": "runtimeVariantPresets",
+        "name": "adminRuntimeVariantPresets",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RuntimeVariantPresetEdge",
+            "concreteType": "RuntimeVariantPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "RuntimeVariantPreset",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIRuntimeVariantPresetTableFragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIRuntimeVariantPresetSettingModalFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIRuntimeVariantPresetTableFragment"
+              },
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "BAIRuntimeVariantPresetSettingModalFragment"
               }
             ],
             "storageKey": null
@@ -236,245 +256,125 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RuntimeVariantPresetConnection",
+        "concreteType": "RuntimeVariantPresetPage",
         "kind": "LinkedField",
-        "name": "runtimeVariantPresets",
+        "name": "adminRuntimeVariantPresets",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RuntimeVariantPresetEdge",
+            "concreteType": "RuntimeVariantPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RuntimeVariantPreset",
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "runtimeVariantId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RuntimeVariant",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "runtimeVariant",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "runtimeVariantId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RuntimeVariant",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
-                    "selections": [
-                      (v8/*: any*/),
-                      (v6/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
                   (v8/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "description",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "displayName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "rank",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "PresetTargetSpec",
-                    "kind": "LinkedField",
-                    "name": "targetSpec",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "presetTarget",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "valueType",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "defaultValue",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "key",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "required",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UIOption",
-                    "kind": "LinkedField",
-                    "name": "uiOption",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "uiType",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "SliderOption",
-                        "kind": "LinkedField",
-                        "name": "slider",
-                        "plural": false,
-                        "selections": [
-                          (v9/*: any*/),
-                          (v10/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "step",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "NumberOption",
-                        "kind": "LinkedField",
-                        "name": "number",
-                        "plural": false,
-                        "selections": [
-                          (v9/*: any*/),
-                          (v10/*: any*/)
-                        ],
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ChoiceOption",
-                        "kind": "LinkedField",
-                        "name": "choices",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ChoiceItem",
-                            "kind": "LinkedField",
-                            "name": "items",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "value",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "label",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "TextOption",
-                        "kind": "LinkedField",
-                        "name": "text",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "placeholder",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  }
+                  (v6/*: any*/)
                 ],
+                "storageKey": null
+              },
+              (v8/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "displayName",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "rank",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "presetTarget",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "valueType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "defaultValue",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "key",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "required",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "uiOption",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
                 "storageKey": null
               }
             ],
@@ -486,16 +386,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b6e26ec57e27e73bbdfa112bbd5f9462",
+    "cacheID": "27c2ed1c67cb24704a4afc4669b820ba",
     "id": null,
     "metadata": {},
     "name": "AdminRuntimeVariantPresetQuery",
     "operationKind": "query",
-    "text": "query AdminRuntimeVariantPresetQuery(\n  $filter: RuntimeVariantPresetFilter\n  $orderBy: [RuntimeVariantPresetOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  runtimeVariantPresets(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        category\n        ...BAIRuntimeVariantPresetTableFragment\n        ...BAIRuntimeVariantPresetSettingModalFragment\n      }\n    }\n  }\n}\n\nfragment BAIRuntimeVariantPresetSettingModalFragment on RuntimeVariantPreset {\n  id\n  entityId\n  runtimeVariantId\n  name\n  description\n  rank\n  targetSpec {\n    presetTarget\n    valueType\n    defaultValue\n    key\n  }\n  required\n  category\n  displayName\n  uiOption {\n    uiType\n    slider {\n      min\n      max\n      step\n    }\n    number {\n      min\n      max\n    }\n    choices {\n      items {\n        value\n        label\n      }\n    }\n    text {\n      placeholder\n    }\n  }\n}\n\nfragment BAIRuntimeVariantPresetTableFragment on RuntimeVariantPreset {\n  id\n  entityId\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  name\n  description\n  category\n  displayName\n  rank\n  targetSpec {\n    presetTarget\n    valueType\n    defaultValue\n    key\n  }\n  required\n  uiOption {\n    uiType\n  }\n  createdAt\n  updatedAt\n}\n"
+    "text": "query AdminRuntimeVariantPresetQuery(\n  $filter: AdminRuntimeVariantPresetFilter\n  $orderBy: [RuntimeVariantPresetOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminRuntimeVariantPresets(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      category\n      ...BAIRuntimeVariantPresetTableFragment\n      ...BAIRuntimeVariantPresetSettingModalFragment\n    }\n  }\n}\n\nfragment BAIRuntimeVariantPresetSettingModalFragment on RuntimeVariantPreset {\n  id\n  entityId\n  runtimeVariantId\n  name\n  description\n  rank\n  presetTarget\n  valueType\n  defaultValue\n  key\n  required\n  category\n  displayName\n  uiOption\n}\n\nfragment BAIRuntimeVariantPresetTableFragment on RuntimeVariantPreset {\n  id\n  entityId\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  name\n  description\n  category\n  displayName\n  rank\n  presetTarget\n  valueType\n  defaultValue\n  key\n  required\n  uiOption\n  createdAt\n  updatedAt\n}\n"
   }
 };
 })();
 
-(node as any).hash = "baee1063592b67fdb628170d374c29cc";
+(node as any).hash = "ea68a4048537a4f3d81c5bd3557a9b29";
 
 export default node;

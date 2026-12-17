@@ -44,7 +44,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
 
   const deployment = useFragment(
     graphql`
-      fragment DeploymentRevisionCard_deployment on ModelDeployment {
+      fragment DeploymentRevisionCard_deployment on Deployment {
         id
         entityId
         ...DeploymentCurrentRevisionTab_deployment
@@ -124,7 +124,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
           <Suspense fallback={<BAISkeleton rows={4} />}>
             <DeploymentRevisionHistoryTab
               deploymentFrgmt={deployment}
-              deploymentId={deployment.id}
+              deploymentId={deployment.entityId}
               fetchKey={revisionFetchKey}
             />
           </Suspense>

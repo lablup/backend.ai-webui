@@ -35,15 +35,18 @@ const TestRenderer = ({ status }: { status?: RevisionStatus }) => {
   const data = useLazyLoadQuery<DeploymentRevisionDetailTestQuery>(
     graphql`
       query DeploymentRevisionDetailTestQuery @relay_test_operation {
-        revision(id: "test-revision") {
+        deploymentRevision(id: "00000000-0000-0000-0000-000000000001") {
           ...DeploymentRevisionDetail_revision
         }
       }
     `,
     {},
   );
-  return data.revision ? (
-    <DeploymentRevisionDetail revisionFrgmt={data.revision} status={status} />
+  return data.deploymentRevision ? (
+    <DeploymentRevisionDetail
+      revisionFrgmt={data.deploymentRevision}
+      status={status}
+    />
   ) : null;
 };
 
@@ -51,7 +54,7 @@ const renderDetail = (status?: RevisionStatus) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      ModelRevision: () => ({
+      DeploymentRevision: () => ({
         modelMountConfig: { definitionPath: 'custom-definition.yaml' },
       }),
     }),

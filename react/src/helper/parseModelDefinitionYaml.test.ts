@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  modelDefinitionFromGraphQL,
+  modelDefinitionFromJson,
   parseModelDefinitionYamlPartial,
 } from './parseModelDefinitionYaml';
 
@@ -61,21 +61,21 @@ models:
   });
 });
 
-describe('modelDefinitionFromGraphQL', () => {
-  it('should map a full GraphQL default model definition', () => {
-    const result = modelDefinitionFromGraphQL({
+describe('modelDefinitionFromJson', () => {
+  it('should map a full default model definition', () => {
+    const result = modelDefinitionFromJson({
       models: [
         {
           name: 'model',
-          modelPath: '/models',
+          model_path: '/models',
           service: {
-            command: 'vllm serve /models/my-model',
+            start_command: 'vllm serve /models/my-model',
             shell: '/bin/bash',
             port: 8080,
-            healthCheck: {
+            health_check: {
               path: '/v1/health',
-              initialDelay: 30,
-              maxRetries: 5,
+              initial_delay: 30,
+              max_retries: 5,
             },
           },
         },
@@ -93,17 +93,12 @@ describe('modelDefinitionFromGraphQL', () => {
 
   it('should surface the raw command with NO re-quoting (shell operators, quotes)', () => {
     const rawCommand = `sh -c 'python app.py && echo "done"; sleep 1'`;
-    const result = modelDefinitionFromGraphQL({
+    const result = modelDefinitionFromJson({
       models: [
         {
           name: 'model',
-          modelPath: '/models',
-          service: {
-            command: rawCommand,
-            shell: null,
-            port: 8000,
-            healthCheck: null,
-          },
+          model_path: '/models',
+          service: { start_command: rawCommand, port: 8000 },
         },
       ],
     });
@@ -114,15 +109,22 @@ describe('modelDefinitionFromGraphQL', () => {
 
   it('should preserve && and ; and pipe operators unchanged', () => {
     const rawCommand = 'a && b; c | d';
-    const result = modelDefinitionFromGraphQL({
-      models: [{ service: { command: rawCommand } }],
+    const result = modelDefinitionFromJson({
+      models: [{ service: { start_command: rawCommand } }],
     });
     expect(result!.startCommand).toBe(rawCommand);
   });
 
-  it('should omit fields the GraphQL default does not define (no static defaults)', () => {
-    const result = modelDefinitionFromGraphQL({
-      models: [{ name: 'model', modelPath: null, service: {} }],
+  it('should join a token list with shell quoting', () => {
+    const result = modelDefinitionFromJson({
+      models: [{ service: { start_command: ['vllm', 'serve', '/models'] } }],
+    });
+    expect(result!.startCommand).toBe('vllm serve /models');
+  });
+
+  it('should omit fields the default does not define (no static defaults)', () => {
+    const result = modelDefinitionFromJson({
+      models: [{ name: 'model', service: {} }],
     });
     // Service exists but defines no usable fields → empty partial, NOT the
     // legacy static defaults (8000 / /health / /models / 60 / 10). Omitted
@@ -131,8 +133,8 @@ describe('modelDefinitionFromGraphQL', () => {
   });
 
   it('should treat an empty command as undefined, keeping the other fields', () => {
-    const result = modelDefinitionFromGraphQL({
-      models: [{ service: { command: '', port: 8080 } }],
+    const result = modelDefinitionFromJson({
+      models: [{ service: { start_command: '', port: 8080 } }],
     });
     // An empty string is not a usable hint, so it must not survive as a
     // placeholder — but it must not suppress the fields that are defined.
@@ -140,11 +142,9 @@ describe('modelDefinitionFromGraphQL', () => {
   });
 
   it('should return null when there is no first model service', () => {
-    expect(modelDefinitionFromGraphQL(null)).toBeNull();
-    expect(modelDefinitionFromGraphQL(undefined)).toBeNull();
-    expect(modelDefinitionFromGraphQL({ models: [] })).toBeNull();
-    expect(
-      modelDefinitionFromGraphQL({ models: [{ service: null }] }),
-    ).toBeNull();
+    expect(modelDefinitionFromJson(null)).toBeNull();
+    expect(modelDefinitionFromJson(undefined)).toBeNull();
+    expect(modelDefinitionFromJson({ models: [] })).toBeNull();
+    expect(modelDefinitionFromJson({ models: [{}] })).toBeNull();
   });
 });

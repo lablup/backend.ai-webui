@@ -38,48 +38,35 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 const revisionFragment = graphql`
-  fragment DeploymentRevisionCompareDrawer_revision on ModelRevision {
+  fragment DeploymentRevisionCompareDrawer_revision on DeploymentRevision {
     fieldId
     revisionNumber
-    clusterConfig {
-      mode
-      size
-    }
+    clusterMode
+    clusterSize
     resourceSlots {
       slotName
       quantity
     }
-    resourceConfig {
-      resourceGroupName
-      resourceOpts {
-        entries {
+    resourceOpts
+    resourceGroup {
+      name
+    }
+    runtimeVariant {
+      name
+      presets(limit: 100) {
+        items {
+          entityId
           name
-          value
+          displayName
+          key
         }
       }
     }
-    modelRuntimeConfig {
-      runtimeVariant {
-        name
-      }
-      inferenceRuntimeConfig
-      environ {
-        entries {
-          name
-          value
-        }
-      }
-      runtimeVariantPresetValues {
-        presetId
-        value
-        preset {
-          name
-          displayName
-          targetSpec {
-            key
-          }
-        }
-      }
+    environ
+    presetValues {
+      runtimeVariantPresetId
+      key
+      value
     }
     modelMountConfig {
       vfolderId
@@ -90,45 +77,16 @@ const revisionFragment = graphql`
         name
       }
     }
-    extraMounts {
+    mounts {
       vfolderId
       mountDestination
-      mountPerm
-      vfolder {
-        name
-      }
+      mountPermission
     }
-    imageV2 {
-      identity {
-        canonicalName
-        architecture
-      }
+    image {
+      name
+      architecture
     }
-    modelDefinition {
-      models {
-        name
-        modelPath
-        service {
-          command
-          startCommand
-          shell
-          port
-          healthCheck {
-            enable
-            path
-            interval
-            maxRetries
-            maxWaitTime
-            expectedStatusCode
-            initialDelay
-          }
-          preStartActions {
-            action
-            args
-          }
-        }
-      }
-    }
+    modelDefinition
   }
 `;
 
@@ -254,8 +212,6 @@ const DeploymentRevisionCompareDrawer: React.FC<
           : `${t('adminDeploymentPreset.SectionHealthCheck')} ${row.path ?? ''}`;
       case 'preStartActions':
         return t('modelService.PreStartActions');
-      case 'inferenceRuntimeConfig':
-        return row.name || t('modelService.RuntimeConfiguration');
       default:
         return row.name ?? row.field;
     }

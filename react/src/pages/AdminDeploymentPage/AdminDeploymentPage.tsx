@@ -23,7 +23,7 @@ import type {
 } from '../../__generated__/AdminPrometheusPresetQuery.graphql';
 import type {
   AdminRuntimeVariantPresetQuery as AdminRuntimeVariantPresetQueryType,
-  RuntimeVariantPresetFilter,
+  AdminRuntimeVariantPresetFilter,
   RuntimeVariantPresetOrderBy,
 } from '../../__generated__/AdminRuntimeVariantPresetQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
@@ -265,7 +265,7 @@ const AdminDeploymentPage: React.FC = () => {
     const nextOffset = variables.offset ?? 0;
     setQueryParams({
       filter: variables.filter ?? null,
-      order: convertFirstOrderByToString(variables.orderBy),
+      order: convertFirstV2OrderByToString(variables.orderBy),
     });
     setTablePaginationOption({
       pageSize: nextLimit,
@@ -290,7 +290,7 @@ const AdminDeploymentPage: React.FC = () => {
     const nextOffset = variables.offset ?? 0;
     setQueryParams({
       filter: variables.filter ?? null,
-      order: convertFirstOrderByToString(variables.orderBy),
+      order: convertFirstV2OrderByToString(variables.orderBy),
     });
     setTablePaginationOption({
       pageSize: nextLimit,
@@ -395,7 +395,7 @@ const AdminDeploymentPage: React.FC = () => {
               filter:
                 (params.filter as AdminDeploymentPresetQueryType['variables']['filter']) ??
                 undefined,
-              orderBy: convertToOrderBy<DeploymentRevisionPresetOrderBy>(
+              orderBy: convertToV2OrderBy<DeploymentRevisionPresetOrderBy>(
                 params.order ?? DEFAULT_ORDER_BY_TAB['deployment-presets'],
               ),
               limit,
@@ -410,9 +410,9 @@ const AdminDeploymentPage: React.FC = () => {
           loadPresetQuery(
             {
               filter:
-                (params.filter as RuntimeVariantPresetFilter | null) ??
+                (params.filter as AdminRuntimeVariantPresetFilter | null) ??
                 undefined,
-              orderBy: convertToOrderBy<RuntimeVariantPresetOrderBy>(
+              orderBy: convertToV2OrderBy<RuntimeVariantPresetOrderBy>(
                 params.order ?? DEFAULT_ORDER_BY_TAB['runtime-variant-presets'],
               ),
               limit,

@@ -5,11 +5,14 @@
 import type { AdminRuntimeVariantPresetDeleteMutation } from '../../../__generated__/AdminRuntimeVariantPresetDeleteMutation.graphql';
 import type {
   AdminRuntimeVariantPresetQuery as AdminRuntimeVariantPresetQueryType,
-  RuntimeVariantPresetFilter,
+  AdminRuntimeVariantPresetFilter,
   RuntimeVariantPresetOrderBy,
 } from '../../../__generated__/AdminRuntimeVariantPresetQuery.graphql';
 import { App } from '../../../app-shim';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../../helper';
 import {
   BAIButton,
   BAIDeleteConfirmModal,
@@ -23,7 +26,6 @@ import {
   type RuntimeVariantPresetNodeInList,
   type BAITableSettings,
   BAIUnmountAfterClose,
-  filterOutNullAndUndefined,
   isValidUUID,
   useBAILogger,
 } from 'backend.ai-ui';
@@ -41,25 +43,23 @@ import {
 
 export const AdminRuntimeVariantPresetQuery = graphql`
   query AdminRuntimeVariantPresetQuery(
-    $filter: RuntimeVariantPresetFilter
+    $filter: AdminRuntimeVariantPresetFilter
     $orderBy: [RuntimeVariantPresetOrderBy!]
     $limit: Int
     $offset: Int
   ) {
-    runtimeVariantPresets(
+    adminRuntimeVariantPresets(
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          id
-          category
-          ...BAIRuntimeVariantPresetTableFragment
-          ...BAIRuntimeVariantPresetSettingModalFragment
-        }
+      totalCount
+      items {
+        id
+        category
+        ...BAIRuntimeVariantPresetTableFragment
+        ...BAIRuntimeVariantPresetSettingModalFragment
       }
     }
   }
@@ -69,8 +69,8 @@ export const AdminRuntimeVariantPresetQuery = graphql`
 // `BAIRuntimeVariantPresetSettingModalFragment$key`, so it can be passed
 // straight to the edit modal.
 type RuntimeVariantPresetHostNode = NonNullable<
-  AdminRuntimeVariantPresetQueryType['response']['runtimeVariantPresets']
->['edges'][number]['node'];
+  AdminRuntimeVariantPresetQueryType['response']['adminRuntimeVariantPresets']
+>['items'][number];
 
 export interface AdminRuntimeVariantPresetProps {
   /** Preloaded query reference produced by the opener via `useQueryLoader`. */
@@ -113,7 +113,7 @@ const AdminRuntimeVariantPreset = ({
   const [isCreating, setIsCreating] = useState(false);
 
   const filter = queryRef.variables.filter ?? undefined;
-  const order = convertFirstOrderByToString(queryRef.variables.orderBy);
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -121,15 +121,13 @@ const AdminRuntimeVariantPreset = ({
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
 
-  const { runtimeVariantPresets } =
+  const { adminRuntimeVariantPresets } =
     usePreloadedQuery<AdminRuntimeVariantPresetQueryType>(
       AdminRuntimeVariantPresetQuery,
       deferredQueryRef,
     );
 
-  const presetHostNodes = filterOutNullAndUndefined(
-    _.map(runtimeVariantPresets?.edges, 'node'),
-  );
+  const presetHostNodes = adminRuntimeVariantPresets?.items ?? [];
   // Sourced from the currently loaded page only (no dedicated distinct-values
   // query exists on the backend) — still useful since categories tend to
   // repeat across presets of the same runtime variant, which is usually what
@@ -156,7 +154,7 @@ const AdminRuntimeVariantPreset = ({
     <BAIFlex direction="column" align="stretch" gap={'sm'}>
       <BAIFlex justify="between" wrap="wrap" gap={'sm'}>
         <BAIFlex gap={'sm'} align="start" wrap="wrap" style={{ flexShrink: 1 }}>
-          <BAIGraphQLPropertyFilter<RuntimeVariantPresetFilter>
+          <BAIGraphQLPropertyFilter<AdminRuntimeVariantPresetFilter>
             filterProperties={[
               {
                 key: 'name',
@@ -215,7 +213,7 @@ const AdminRuntimeVariantPreset = ({
         pagination={{
           pageSize,
           current,
-          total: runtimeVariantPresets?.count ?? 0,
+          total: adminRuntimeVariantPresets?.totalCount ?? 0,
           onChange: (nextCurrent, nextPageSize) =>
             onReload(
               {
@@ -230,7 +228,7 @@ const AdminRuntimeVariantPreset = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy: convertToOrderBy<RuntimeVariantPresetOrderBy>(
+              orderBy: convertToV2OrderBy<RuntimeVariantPresetOrderBy>(
                 nextOrder ?? undefined,
               ),
               offset: 0,

@@ -8,6 +8,11 @@ import type {
   ModelDefinitionFormValue,
 } from '../../../components/AdminDeploymentPresetFormTypes';
 import {
+  jsonToEntries,
+  parseModelDefinition,
+  type ModelDefinitionModel,
+} from '../../../helper/deploymentRevisionJson';
+import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
@@ -20,76 +25,26 @@ interface ResourceSlotSource {
   readonly quantity: string;
 }
 
-/** Shape shared by a preset's and a revision's `modelDefinition.models[]`. */
-export interface ModelConfigSource {
-  readonly name?: Maybe<string>;
-  readonly modelPath?: Maybe<string>;
-  readonly service?: Maybe<{
-    readonly port?: Maybe<number>;
-    readonly command?: Maybe<string>;
-    readonly shell?: Maybe<string>;
-    readonly startCommand?: Maybe<ReadonlyArray<string>>;
-    readonly preStartActions?: Maybe<
-      ReadonlyArray<{ readonly action: string; readonly args: unknown }>
-    >;
-    readonly healthCheck?: Maybe<{
-      readonly enable: boolean;
-      readonly path: string;
-      readonly interval: number;
-      readonly maxRetries: number;
-      readonly maxWaitTime: number;
-      readonly expectedStatusCode: number;
-      readonly initialDelay: number;
-    }>;
-  }>;
-  readonly metadata?: Maybe<{
-    readonly author?: Maybe<string>;
-    readonly title?: Maybe<string>;
-    readonly version?: Maybe<string | number>;
-    readonly description?: Maybe<string>;
-    readonly task?: Maybe<string>;
-    readonly category?: Maybe<string>;
-    readonly architecture?: Maybe<string>;
-    readonly framework?: Maybe<ReadonlyArray<string>>;
-    readonly label?: Maybe<ReadonlyArray<string>>;
-    readonly license?: Maybe<string>;
-  }>;
-}
+/** A preset's or a revision's model, as `parseModelDefinition` reads it. */
+export type ModelConfigSource = ModelDefinitionModel;
 
 export interface RevisionPresetSource {
   readonly revisionNumber?: Maybe<number>;
-  readonly imageV2?: Maybe<{ readonly entityId?: Maybe<string> }>;
-  readonly clusterConfig?: Maybe<{
-    readonly mode: string;
-    readonly size: number;
-  }>;
-  readonly resourceConfig?: Maybe<{
-    readonly resourceOpts?: Maybe<{
-      readonly entries: ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-    }>;
-  }>;
+  readonly imageId?: Maybe<string>;
+  readonly clusterMode?: Maybe<string>;
+  readonly clusterSize?: Maybe<number>;
+  /** JSON object of option names and values. */
+  readonly resourceOpts?: unknown;
   readonly resourceSlots?: Maybe<ReadonlyArray<ResourceSlotSource>>;
-  readonly modelRuntimeConfig?: Maybe<{
-    readonly runtimeVariantId: string;
-    readonly environ?: Maybe<{
-      readonly entries: ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-    }>;
-  }>;
-  readonly modelDefinition?: Maybe<{
-    readonly models: ReadonlyArray<ModelConfigSource>;
-  }>;
+  readonly runtimeVariantId?: Maybe<string>;
+  /** JSON object of variable names and values. */
+  readonly environ?: unknown;
+  /** JSON, `models` with snake_case keys. */
+  readonly modelDefinition?: unknown;
   readonly deployment?: Maybe<{
-    readonly metadata?: Maybe<{ readonly name: string }>;
-    readonly networkAccess?: Maybe<{ readonly openToPublic: boolean }>;
-    readonly replicaState?: Maybe<{
-      readonly replicaCount?: Maybe<number>;
-    }>;
+    readonly name?: Maybe<string>;
+    readonly openToPublic?: Maybe<boolean>;
+    readonly replicaCount?: Maybe<number>;
   }>;
 }
 
@@ -144,7 +99,7 @@ export const modelDefinitionToFormValue = (
     // null name/modelPath yet still carry metadata, so that counts as on.
     enabled: models.some((m) => !!m.name || !!m.modelPath || !!m.metadata),
     models: models.map((m) => {
-      // `command` (26.7.0+) or the deprecated `startCommand` token list.
+      // `start_command` as a string, or as a token list.
       const commandModeState = deriveCommandModeState({
         command: m.service?.command,
         shell: m.service?.shell,
@@ -173,11 +128,10 @@ export const modelDefinitionToFormValue = (
                     initialDelay: m.service.healthCheck.initialDelay,
                   }
                 : undefined,
-              preStartActions:
-                m.service.preStartActions?.map((a) => ({
-                  action: a.action,
-                  args: JSON.stringify(a.args),
-                })) ?? [],
+              preStartActions: m.service.preStartActions.map((a) => ({
+                action: a.action,
+                args: JSON.stringify(a.args),
+              })),
             }
           : undefined,
         metadata: m.metadata
@@ -212,41 +166,35 @@ export const modelDefinitionToFormValue = (
 export const revisionToPresetFormValues = (
   revision: RevisionPresetSource,
 ): Partial<AdminDeploymentPresetFormValue> => {
-  const deploymentName = revision.deployment?.metadata?.name;
+  const deploymentName = revision.deployment?.name;
   const suffix =
     revision.revisionNumber != null ? `-rev${revision.revisionNumber}` : '';
-  const clusterMode = revision.clusterConfig?.mode;
-  const replicaState = revision.deployment?.replicaState;
-  const replicaCount = replicaState?.replicaCount;
+  const clusterMode = revision.clusterMode;
+  const replicaCount = revision.deployment?.replicaCount;
   return {
     // Preset names reject whitespace.
     name: deploymentName
       ? `${deploymentName.trim().replace(/\s+/g, '-')}${suffix}`
       : undefined,
-    runtimeVariantId: revision.modelRuntimeConfig?.runtimeVariantId,
-    imageId: revision.imageV2?.entityId ?? undefined,
+    runtimeVariantId: revision.runtimeVariantId ?? undefined,
+    imageId: revision.imageId ?? undefined,
     clusterMode:
       clusterMode === 'SINGLE_NODE' || clusterMode === 'MULTI_NODE'
         ? clusterMode
         : undefined,
-    clusterSize: revision.clusterConfig?.size ?? undefined,
+    clusterSize: revision.clusterSize ?? undefined,
     ...resourceSlotsToFormValue(revision.resourceSlots),
-    environ:
-      revision.modelRuntimeConfig?.environ?.entries.map((e) => ({
-        variable: e.name,
-        value: e.value,
-      })) ?? [],
-    resourceOpts:
-      revision.resourceConfig?.resourceOpts?.entries.map((o) => ({
-        name: o.name,
-        value: o.value,
-      })) ?? [],
-    openToPublic: revision.deployment?.networkAccess?.openToPublic ?? undefined,
+    environ: jsonToEntries(revision.environ).map((e) => ({
+      variable: e.name,
+      value: e.value,
+    })),
+    resourceOpts: jsonToEntries(revision.resourceOpts),
+    openToPublic: revision.deployment?.openToPublic ?? undefined,
     // A deployment can be scaled to 0; the preset's Replicas field starts at 1.
     replicaCount:
       replicaCount != null && replicaCount >= 1 ? replicaCount : undefined,
     modelDefinition: modelDefinitionToFormValue(
-      revision.modelDefinition?.models,
+      parseModelDefinition(revision.modelDefinition),
     ),
   };
 };

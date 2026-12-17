@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d6de5df7ddcee536ab502d752274b08c>>
+ * @generated SignedSource<<ce9f81ccd30a04f2972c45a8c47264b0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,39 +9,26 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 export type DeploymentAddRevisionModalSelectedPresetQuery$variables = {
   id: string;
 };
 export type DeploymentAddRevisionModalSelectedPresetQuery$data = {
   readonly deploymentRevisionPreset: {
-    readonly cluster: {
-      readonly clusterMode: string;
-      readonly clusterSize: number;
-    };
-    readonly execution: {
-      readonly environ: ReadonlyArray<{
-        readonly key: string;
-        readonly value: string;
-      }>;
-    };
+    readonly clusterMode: ClusterMode;
+    readonly clusterSize: number;
+    readonly environ: unknown;
     readonly id: string;
     readonly image: {
+      readonly architecture: string;
       readonly id: string;
-      readonly identity: {
-        readonly architecture: string;
-        readonly canonicalName: string;
-      };
+      readonly name: string;
     } | null | undefined;
-    readonly resource: {
-      readonly resourceOpts: ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-    };
+    readonly resourceOpts: unknown;
     readonly resourceSlots: ReadonlyArray<{
-      readonly quantity: any;
+      readonly quantity: string;
       readonly slotName: string;
-    }> | null | undefined;
+    }>;
     readonly runtimeVariantId: string;
   } | null | undefined;
 };
@@ -65,14 +52,7 @@ v1 = {
   "name": "id",
   "storageKey": null
 },
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "value",
-  "storageKey": null
-},
-v3 = [
+v2 = [
   {
     "alias": null,
     "args": [
@@ -98,62 +78,35 @@ v3 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "PresetClusterSpec",
-        "kind": "LinkedField",
-        "name": "cluster",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "clusterMode",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "clusterSize",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "clusterMode",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "PresetExecutionSpec",
-        "kind": "LinkedField",
-        "name": "execution",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "DeploymentRevisionPresetEnvironEntry",
-            "kind": "LinkedField",
-            "name": "environ",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "key",
-                "storageKey": null
-              },
-              (v2/*: any*/)
-            ],
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "clusterSize",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "ImageV2",
+        "kind": "ScalarField",
+        "name": "environ",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "resourceOpts",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "Image",
         "kind": "LinkedField",
         "name": "image",
         "plural": false,
@@ -162,56 +115,15 @@ v3 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ImageV2IdentityInfo",
-            "kind": "LinkedField",
-            "name": "identity",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "canonicalName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "architecture",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "PresetResourceAllocation",
-        "kind": "LinkedField",
-        "name": "resource",
-        "plural": false,
-        "selections": [
+          },
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceOptsEntry",
-            "kind": "LinkedField",
-            "name": "resourceOpts",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              },
-              (v2/*: any*/)
-            ],
+            "kind": "ScalarField",
+            "name": "architecture",
             "storageKey": null
           }
         ],
@@ -220,7 +132,7 @@ v3 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "AllocatedResourceSlot",
+        "concreteType": "ResourceSlotQuantity",
         "kind": "LinkedField",
         "name": "resourceSlots",
         "plural": true,
@@ -252,7 +164,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "DeploymentAddRevisionModalSelectedPresetQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v2/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -261,19 +173,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "DeploymentAddRevisionModalSelectedPresetQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "f2bc43fd1e21023c9fd1674f225e5665",
+    "cacheID": "66bcd1fa64e2d4a2dc3a9e25616ac527",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalSelectedPresetQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalSelectedPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    runtimeVariantId\n    cluster {\n      clusterMode\n      clusterSize\n    }\n    execution {\n      environ {\n        key\n        value\n      }\n    }\n    image {\n      id\n      identity {\n        canonicalName\n        architecture\n      }\n    }\n    resource {\n      resourceOpts {\n        name\n        value\n      }\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalSelectedPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    runtimeVariantId\n    clusterMode\n    clusterSize\n    environ\n    resourceOpts\n    image {\n      id\n      name\n      architecture\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "01623edf123c17c31b679640e516f9eb";
+(node as any).hash = "12d9ef0252da7adfe39840b4da057581";
 
 export default node;

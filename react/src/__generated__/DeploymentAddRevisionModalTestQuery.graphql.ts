@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e12b0af389258cbbd7f6017da3af4c05>>
+ * @generated SignedSource<<b5659946703c1f2bb00ae29c267ccfd0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -81,63 +81,40 @@ v7 = {
   "storageKey": null
 },
 v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "value",
-  "storageKey": null
-},
-v9 = [
-  (v4/*: any*/),
-  (v8/*: any*/)
-],
-v10 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "String"
 },
-v11 = {
+v9 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "UUID"
 },
-v12 = {
+v10 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "ID"
 },
-v13 = {
+v11 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "Int"
+  "type": "JSON"
 },
-v14 = {
+v12 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "String"
 },
-v15 = {
+v13 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
-  "type": "VirtualFolderNode"
-},
-v16 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "Boolean"
-},
-v17 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "Float"
+  "type": "UUID"
 };
 return {
   "fragment": {
@@ -149,7 +126,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -175,7 +152,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -185,84 +162,24 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelDeploymentMetadata",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "resourceGroupName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "projectId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ProjectV2",
-                "kind": "LinkedField",
-                "name": "projectV2",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ProjectBasicInfo",
-                    "kind": "LinkedField",
-                    "name": "basicInfo",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "type",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  (v2/*: any*/)
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "projectId",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2",
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "creator",
+            "name": "project",
             "plural": false,
             "selections": [
-              (v3/*: any*/),
+              (v4/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "UserV2BasicInfo",
-                "kind": "LinkedField",
-                "name": "basicInfo",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "email",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "type",
                 "storageKey": null
               },
               (v2/*: any*/)
@@ -272,7 +189,40 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelRevision",
+            "concreteType": "User",
+            "kind": "LinkedField",
+            "name": "creator",
+            "plural": false,
+            "selections": [
+              (v3/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "email",
+                "storageKey": null
+              },
+              (v2/*: any*/)
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ResourceGroup",
+            "kind": "LinkedField",
+            "name": "resourceGroup",
+            "plural": false,
+            "selections": [
+              (v4/*: any*/),
+              (v2/*: any*/)
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "DeploymentRevision",
             "kind": "LinkedField",
             "name": "currentRevision",
             "plural": false,
@@ -289,13 +239,14 @@ return {
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "VirtualFolderNode",
+                    "concreteType": "VFolder",
                     "kind": "LinkedField",
                     "name": "vfolder",
                     "plural": false,
                     "selections": [
-                      (v2/*: any*/),
-                      (v4/*: any*/)
+                      (v3/*: any*/),
+                      (v4/*: any*/),
+                      (v2/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -321,64 +272,28 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ClusterConfig",
-                "kind": "LinkedField",
-                "name": "clusterConfig",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "mode",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "size",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "clusterMode",
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ResourceConfig",
-                "kind": "LinkedField",
-                "name": "resourceConfig",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ResourceOpts",
-                    "kind": "LinkedField",
-                    "name": "resourceOpts",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ResourceOptsEntry",
-                        "kind": "LinkedField",
-                        "name": "entries",
-                        "plural": true,
-                        "selections": (v9/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "clusterSize",
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "AllocatedResourceSlot",
+                "kind": "ScalarField",
+                "name": "resourceOpts",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceSlotQuantity",
                 "kind": "LinkedField",
                 "name": "resourceSlots",
                 "plural": true,
@@ -403,26 +318,20 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ExtraVFolderMountInfo",
+                "concreteType": "DeploymentRevisionMount",
                 "kind": "LinkedField",
-                "name": "extraMounts",
+                "name": "mounts",
                 "plural": true,
                 "selections": [
                   (v5/*: any*/),
+                  (v6/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "VirtualFolderNode",
-                    "kind": "LinkedField",
-                    "name": "vfolder",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      (v2/*: any*/)
-                    ],
+                    "kind": "ScalarField",
+                    "name": "mountPermission",
                     "storageKey": null
                   },
-                  (v6/*: any*/),
                   (v7/*: any*/)
                 ],
                 "storageKey": null
@@ -430,76 +339,57 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelRuntimeConfig",
+                "kind": "ScalarField",
+                "name": "runtimeVariantId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RuntimeVariant",
                 "kind": "LinkedField",
-                "name": "modelRuntimeConfig",
+                "name": "runtimeVariant",
                 "plural": false,
+                "selections": [
+                  (v4/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "readsVfolderConfigFiles",
+                    "storageKey": null
+                  },
+                  (v2/*: any*/)
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "environ",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "DeploymentRevisionPresetValue",
+                "kind": "LinkedField",
+                "name": "presetValues",
+                "plural": true,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "runtimeVariantId",
+                    "name": "runtimeVariantPresetId",
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "RuntimeVariant",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "readsVfolderConfigFiles",
-                        "storageKey": null
-                      },
-                      (v2/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "EnvironmentVariables",
-                    "kind": "LinkedField",
-                    "name": "environ",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "EnvironmentVariableEntry",
-                        "kind": "LinkedField",
-                        "name": "entries",
-                        "plural": true,
-                        "selections": (v9/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RuntimeVariantPresetValue",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariantPresetValues",
-                    "plural": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "presetId",
-                        "storageKey": null
-                      },
-                      (v8/*: any*/)
-                    ],
+                    "kind": "ScalarField",
+                    "name": "value",
                     "storageKey": null
                   }
                 ],
@@ -508,189 +398,25 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ModelDefinition",
-                "kind": "LinkedField",
+                "kind": "ScalarField",
                 "name": "modelDefinition",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ModelConfig",
-                    "kind": "LinkedField",
-                    "name": "models",
-                    "plural": true,
-                    "selections": [
-                      (v4/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "modelPath",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ModelServiceConfig",
-                        "kind": "LinkedField",
-                        "name": "service",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "command",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "shell",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "startCommand",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "port",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "PreStartAction",
-                            "kind": "LinkedField",
-                            "name": "preStartActions",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "action",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "args",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ModelHealthCheck",
-                            "kind": "LinkedField",
-                            "name": "healthCheck",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "enable",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "path",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "maxRetries",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "initialDelay",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "interval",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "maxWaitTime",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "expectedStatusCode",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ImageV2",
+                "concreteType": "Image",
                 "kind": "LinkedField",
-                "name": "imageV2",
+                "name": "image",
                 "plural": false,
                 "selections": [
                   (v2/*: any*/),
+                  (v4/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ImageV2IdentityInfo",
-                    "kind": "LinkedField",
-                    "name": "identity",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "canonicalName",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "architecture",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "architecture",
                     "storageKey": null
                   }
                 ],
@@ -706,7 +432,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7fa53b6b1030cb5b51a6cef72e5cb801",
+    "cacheID": "dac45be231d9e19bfa6275f496a8b8d2",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -714,36 +440,24 @@ return {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ModelDeployment"
+          "type": "Deployment"
         },
         "deployment.creator": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "UserV2"
+          "type": "User"
         },
-        "deployment.creator.basicInfo": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UserV2BasicInfo"
-        },
-        "deployment.creator.basicInfo.email": (v10/*: any*/),
-        "deployment.creator.entityId": (v11/*: any*/),
-        "deployment.creator.id": (v12/*: any*/),
+        "deployment.creator.email": (v8/*: any*/),
+        "deployment.creator.entityId": (v9/*: any*/),
+        "deployment.creator.id": (v10/*: any*/),
         "deployment.currentRevision": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ModelRevision"
+          "type": "DeploymentRevision"
         },
-        "deployment.currentRevision.clusterConfig": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ClusterConfig"
-        },
-        "deployment.currentRevision.clusterConfig.mode": {
+        "deployment.currentRevision.clusterMode": {
           "enumValues": [
             "SINGLE_NODE",
             "MULTI_NODE"
@@ -752,166 +466,81 @@ return {
           "plural": false,
           "type": "ClusterMode"
         },
-        "deployment.currentRevision.clusterConfig.size": (v13/*: any*/),
-        "deployment.currentRevision.extraMounts": {
+        "deployment.currentRevision.clusterSize": {
           "enumValues": null,
           "nullable": false,
-          "plural": true,
-          "type": "ExtraVFolderMountInfo"
+          "plural": false,
+          "type": "Int"
         },
-        "deployment.currentRevision.extraMounts.mountDestination": (v14/*: any*/),
-        "deployment.currentRevision.extraMounts.subpath": (v14/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolder": (v15/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolder.id": (v12/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolder.name": (v14/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolderId": (v12/*: any*/),
-        "deployment.currentRevision.id": (v12/*: any*/),
-        "deployment.currentRevision.imageV2": {
+        "deployment.currentRevision.environ": (v11/*: any*/),
+        "deployment.currentRevision.id": (v10/*: any*/),
+        "deployment.currentRevision.image": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ImageV2"
+          "type": "Image"
         },
-        "deployment.currentRevision.imageV2.id": (v12/*: any*/),
-        "deployment.currentRevision.imageV2.identity": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ImageV2IdentityInfo"
-        },
-        "deployment.currentRevision.imageV2.identity.architecture": (v10/*: any*/),
-        "deployment.currentRevision.imageV2.identity.canonicalName": (v10/*: any*/),
+        "deployment.currentRevision.image.architecture": (v8/*: any*/),
+        "deployment.currentRevision.image.id": (v10/*: any*/),
+        "deployment.currentRevision.image.name": (v8/*: any*/),
         "deployment.currentRevision.modelDefinition": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ModelDefinition"
-        },
-        "deployment.currentRevision.modelDefinition.models": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "ModelConfig"
-        },
-        "deployment.currentRevision.modelDefinition.models.modelPath": (v10/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.name": (v10/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "ModelServiceConfig"
-        },
-        "deployment.currentRevision.modelDefinition.models.service.command": (v14/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "ModelHealthCheck"
-        },
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.enable": (v16/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.expectedStatusCode": (v13/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.initialDelay": (v17/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.interval": (v17/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.maxRetries": (v13/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.maxWaitTime": (v17/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.path": (v10/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.port": (v13/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.preStartActions": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "PreStartAction"
-        },
-        "deployment.currentRevision.modelDefinition.models.service.preStartActions.action": (v10/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.preStartActions.args": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
           "type": "JSON"
-        },
-        "deployment.currentRevision.modelDefinition.models.service.shell": (v14/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.startCommand": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": true,
-          "type": "String"
         },
         "deployment.currentRevision.modelMountConfig": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": false,
           "type": "ModelMountConfig"
         },
-        "deployment.currentRevision.modelMountConfig.definitionPath": (v10/*: any*/),
-        "deployment.currentRevision.modelMountConfig.mountDestination": (v10/*: any*/),
-        "deployment.currentRevision.modelMountConfig.subpath": (v14/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder": (v15/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.id": (v12/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.name": (v14/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolderId": (v12/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ModelRuntimeConfig"
-        },
-        "deployment.currentRevision.modelRuntimeConfig.environ": {
+        "deployment.currentRevision.modelMountConfig.definitionPath": (v12/*: any*/),
+        "deployment.currentRevision.modelMountConfig.mountDestination": (v8/*: any*/),
+        "deployment.currentRevision.modelMountConfig.subpath": (v12/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolder": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "EnvironmentVariables"
+          "type": "VFolder"
         },
-        "deployment.currentRevision.modelRuntimeConfig.environ.entries": {
+        "deployment.currentRevision.modelMountConfig.vfolder.entityId": (v9/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolder.id": (v10/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolder.name": (v8/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolderId": (v13/*: any*/),
+        "deployment.currentRevision.mounts": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "EnvironmentVariableEntry"
+          "type": "DeploymentRevisionMount"
         },
-        "deployment.currentRevision.modelRuntimeConfig.environ.entries.name": (v10/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.environ.entries.value": (v10/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant": {
-          "enumValues": null,
-          "nullable": true,
+        "deployment.currentRevision.mounts.mountDestination": (v12/*: any*/),
+        "deployment.currentRevision.mounts.mountPermission": {
+          "enumValues": [
+            "NONE",
+            "READ_ONLY",
+            "READ_WRITE"
+          ],
+          "nullable": false,
           "plural": false,
-          "type": "RuntimeVariant"
+          "type": "VFolderMountPermission"
         },
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.id": (v12/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.name": (v10/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.readsVfolderConfigFiles": (v16/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantId": (v11/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues": {
+        "deployment.currentRevision.mounts.subpath": (v12/*: any*/),
+        "deployment.currentRevision.mounts.vfolderId": (v13/*: any*/),
+        "deployment.currentRevision.presetValues": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "RuntimeVariantPresetValue"
+          "type": "DeploymentRevisionPresetValue"
         },
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.presetId": (v11/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.value": (v10/*: any*/),
-        "deployment.currentRevision.resourceConfig": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ResourceConfig"
-        },
-        "deployment.currentRevision.resourceConfig.resourceOpts": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "ResourceOpts"
-        },
-        "deployment.currentRevision.resourceConfig.resourceOpts.entries": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "ResourceOptsEntry"
-        },
-        "deployment.currentRevision.resourceConfig.resourceOpts.entries.name": (v10/*: any*/),
-        "deployment.currentRevision.resourceConfig.resourceOpts.entries.value": (v10/*: any*/),
+        "deployment.currentRevision.presetValues.runtimeVariantPresetId": (v13/*: any*/),
+        "deployment.currentRevision.presetValues.value": (v8/*: any*/),
+        "deployment.currentRevision.resourceOpts": (v11/*: any*/),
         "deployment.currentRevision.resourceSlots": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": true,
-          "type": "AllocatedResourceSlot"
+          "type": "ResourceSlotQuantity"
         },
         "deployment.currentRevision.resourceSlots.quantity": {
           "enumValues": null,
@@ -919,36 +548,34 @@ return {
           "plural": false,
           "type": "Decimal"
         },
-        "deployment.currentRevision.resourceSlots.slotName": (v10/*: any*/),
-        "deployment.currentRevision.revisionPresetId": {
+        "deployment.currentRevision.resourceSlots.slotName": (v8/*: any*/),
+        "deployment.currentRevision.revisionPresetId": (v13/*: any*/),
+        "deployment.currentRevision.runtimeVariant": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "UUID"
+          "type": "RuntimeVariant"
         },
-        "deployment.entityId": (v11/*: any*/),
-        "deployment.id": (v12/*: any*/),
-        "deployment.metadata": {
+        "deployment.currentRevision.runtimeVariant.id": (v10/*: any*/),
+        "deployment.currentRevision.runtimeVariant.name": (v8/*: any*/),
+        "deployment.currentRevision.runtimeVariant.readsVfolderConfigFiles": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
-          "type": "ModelDeploymentMetadata"
+          "type": "Boolean"
         },
-        "deployment.metadata.projectId": (v12/*: any*/),
-        "deployment.metadata.projectV2": {
+        "deployment.currentRevision.runtimeVariantId": (v9/*: any*/),
+        "deployment.entityId": (v9/*: any*/),
+        "deployment.id": (v10/*: any*/),
+        "deployment.project": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ProjectV2"
+          "type": "Project"
         },
-        "deployment.metadata.projectV2.basicInfo": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ProjectBasicInfo"
-        },
-        "deployment.metadata.projectV2.basicInfo.name": (v10/*: any*/),
-        "deployment.metadata.projectV2.basicInfo.type": {
+        "deployment.project.id": (v10/*: any*/),
+        "deployment.project.name": (v8/*: any*/),
+        "deployment.project.type": {
           "enumValues": [
             "GENERAL",
             "MODEL_STORE",
@@ -956,19 +583,26 @@ return {
           ],
           "nullable": false,
           "plural": false,
-          "type": "ProjectTypeV2"
+          "type": "ProjectType"
         },
-        "deployment.metadata.projectV2.id": (v12/*: any*/),
-        "deployment.metadata.resourceGroupName": (v10/*: any*/)
+        "deployment.projectId": (v9/*: any*/),
+        "deployment.resourceGroup": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "ResourceGroup"
+        },
+        "deployment.resourceGroup.id": (v10/*: any*/),
+        "deployment.resourceGroup.name": (v8/*: any*/)
       }
     },
     "name": "DeploymentAddRevisionModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: ID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    resourceGroupName\n    projectId\n    projectV2 {\n      basicInfo {\n        name\n        type\n      }\n      id\n    }\n  }\n  creator {\n    entityId\n    basicInfo {\n      email\n    }\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "712963e8e77c3b16000f97fb1b37a55c";
+(node as any).hash = "d2957c58f60c2149e43adcf372294257";
 
 export default node;

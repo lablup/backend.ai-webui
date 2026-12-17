@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9c82c2c3f252cdd6f6ab5267f69a5327>>
+ * @generated SignedSource<<16da61dfe2f3d10cc8ab211e845f15a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,13 +15,13 @@ export type TensorParallelFgpuWarningPresetQuery$variables = {
 export type TensorParallelFgpuWarningPresetQuery$data = {
   readonly deploymentRevisionPreset: {
     readonly presetValues: ReadonlyArray<{
-      readonly presetId: string;
+      readonly runtimeVariantPresetId: string;
       readonly value: string;
     }>;
     readonly resourceSlots: ReadonlyArray<{
-      readonly quantity: any;
+      readonly quantity: string;
       readonly slotName: string;
-    }> | null | undefined;
+    }>;
     readonly runtimeVariant: {
       readonly name: string;
       readonly readsVfolderConfigFiles: boolean;
@@ -65,7 +65,7 @@ v3 = {
 v4 = {
   "alias": null,
   "args": null,
-  "concreteType": "AllocatedResourceSlot",
+  "concreteType": "ResourceSlotQuantity",
   "kind": "LinkedField",
   "name": "resourceSlots",
   "plural": true,
@@ -90,7 +90,7 @@ v4 = {
 v5 = {
   "alias": null,
   "args": null,
-  "concreteType": "RuntimeVariantPresetValueEntry",
+  "concreteType": "RuntimeVariantPresetValue",
   "kind": "LinkedField",
   "name": "presetValues",
   "plural": true,
@@ -99,7 +99,7 @@ v5 = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "presetId",
+      "name": "runtimeVariantPresetId",
       "storageKey": null
     },
     {
@@ -193,16 +193,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c753ffd96d5cea2f18c28cf714bcd9f5",
+    "cacheID": "f6683e83d601e632d8d1d7d5f87bb1ee",
     "id": null,
     "metadata": {},
     "name": "TensorParallelFgpuWarningPresetQuery",
     "operationKind": "query",
-    "text": "query TensorParallelFgpuWarningPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n    presetValues {\n      presetId\n      value\n    }\n    id\n  }\n}\n"
+    "text": "query TensorParallelFgpuWarningPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n    presetValues {\n      runtimeVariantPresetId\n      value\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9f1a19f6c6b40c7928129edcba6f5bd3";
+(node as any).hash = "22707358e7982c398ae6f5b2c44c5561";
 
 export default node;

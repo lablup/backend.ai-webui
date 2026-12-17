@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0736548fd22142ed5da5ec73d07cd611>>
+ * @generated SignedSource<<89fc876a4b85cc8d965e7ed4e6be6dd8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,33 +9,29 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentAddRevisionModal_deployment$data = {
   readonly creator: {
-    readonly basicInfo: {
-      readonly email: string;
-    };
+    readonly email: string;
     readonly entityId: string;
   } | null | undefined;
   readonly currentRevision: {
     readonly modelMountConfig: {
-      readonly vfolderId: string;
-    } | null | undefined;
+      readonly vfolderId: string | null | undefined;
+    };
     readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_revisionSource">;
   } | null | undefined;
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly projectId: string;
-    readonly projectV2: {
-      readonly basicInfo: {
-        readonly name: string;
-        readonly type: ProjectTypeV2;
-      };
-    } | null | undefined;
-    readonly resourceGroupName: string;
-  };
+  readonly project: {
+    readonly name: string;
+    readonly type: ProjectType;
+  } | null | undefined;
+  readonly projectId: string;
+  readonly resourceGroup: {
+    readonly name: string;
+  } | null | undefined;
   readonly " $fragmentType": "DeploymentAddRevisionModal_deployment";
 };
 export type DeploymentAddRevisionModal_deployment$key = {
@@ -49,6 +45,13 @@ var v0 = {
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
   "storageKey": null
 };
 return {
@@ -68,59 +71,24 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentMetadata",
+      "kind": "ScalarField",
+      "name": "projectId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Project",
       "kind": "LinkedField",
-      "name": "metadata",
+      "name": "project",
       "plural": false,
       "selections": [
+        (v1/*: any*/),
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "resourceGroupName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "projectId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ProjectV2",
-          "kind": "LinkedField",
-          "name": "projectV2",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "type",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
+          "name": "type",
           "storageKey": null
         }
       ],
@@ -129,7 +97,7 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2",
+      "concreteType": "User",
       "kind": "LinkedField",
       "name": "creator",
       "plural": false,
@@ -138,19 +106,8 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "email",
           "storageKey": null
         }
       ],
@@ -159,7 +116,19 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelRevision",
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": [
+        (v1/*: any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "DeploymentRevision",
       "kind": "LinkedField",
       "name": "currentRevision",
       "plural": false,
@@ -191,11 +160,11 @@ return {
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "eff2aff130416b378ae0db3cf6deb13e";
+(node as any).hash = "e339f873b95fe5116362395b37c93cfe";
 
 export default node;

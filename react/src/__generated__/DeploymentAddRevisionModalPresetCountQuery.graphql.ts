@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8fe16e8e706d2f1fe7e7e80a1e9ab469>>
+ * @generated SignedSource<<8bb912bf69cfead488d554b9f40e43ab>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,9 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentAddRevisionModalPresetCountQuery$variables = Record<PropertyKey, never>;
 export type DeploymentAddRevisionModalPresetCountQuery$data = {
-  readonly deploymentRevisionPresets: {
-    readonly count: number;
-  } | null | undefined;
+  readonly publicDeploymentRevisionPresets: {
+    readonly totalCount: number;
+  };
 };
 export type DeploymentAddRevisionModalPresetCountQuery = {
   response: DeploymentAddRevisionModalPresetCountQuery$data;
@@ -27,34 +27,24 @@ var v0 = [
     "args": [
       {
         "kind": "Literal",
-        "name": "first",
+        "name": "limit",
         "value": 1
-      },
-      {
-        "kind": "Literal",
-        "name": "orderBy",
-        "value": [
-          {
-            "direction": "ASC",
-            "field": "RANK"
-          }
-        ]
       }
     ],
-    "concreteType": "DeploymentRevisionPresetConnection",
+    "concreteType": "DeploymentRevisionPresetPage",
     "kind": "LinkedField",
-    "name": "deploymentRevisionPresets",
+    "name": "publicDeploymentRevisionPresets",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "count",
+        "name": "totalCount",
         "storageKey": null
       }
     ],
-    "storageKey": "deploymentRevisionPresets(first:1,orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+    "storageKey": "publicDeploymentRevisionPresets(limit:1)"
   }
 ];
 return {
@@ -75,16 +65,16 @@ return {
     "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "edaa5efa78debd74168a24185822d633",
+    "cacheID": "293c66d0c5c6fc791d0439915e22a0bf",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalPresetCountQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalPresetCountQuery {\n  deploymentRevisionPresets(orderBy: [{field: RANK, direction: \"ASC\"}], first: 1) {\n    count\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalPresetCountQuery {\n  publicDeploymentRevisionPresets(limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4461df1967b1117642d3190b36d5cb33";
+(node as any).hash = "cf15b74c5522a8ef67b29ee16be321d8";
 
 export default node;
