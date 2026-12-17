@@ -11,6 +11,10 @@ import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
 } from '../../../helper/modelServiceCommand';
+import {
+  mergeExtraArgsEnv,
+  type RuntimeArg,
+} from '../../../helper/runtimeParameterArgs';
 import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
@@ -251,6 +255,46 @@ export const revisionToPresetFormValues = (
       revision.modelDefinition?.models,
     ),
   };
+};
+
+type EnvironFormValue = NonNullable<AdminDeploymentPresetFormValue['environ']>;
+
+/**
+ * Take the runtime's extra-args variable out of the form's env list, so it is
+ * shown as custom argument rows instead of an environment variable.
+ */
+export const splitExtraArgsFromEnviron = (
+  environ: EnvironFormValue | undefined,
+  envName: string | undefined,
+): { extraArgs: string | undefined; environ: EnvironFormValue | undefined } => {
+  if (!envName || !environ) return { extraArgs: undefined, environ };
+  return {
+    extraArgs: environ.find((e) => e?.variable === envName)?.value,
+    environ: environ.filter((e) => e?.variable !== envName),
+  };
+};
+
+/**
+ * The env list to submit: custom arguments go into the runtime's extra-args
+ * variable, after anything written into that variable by hand.
+ */
+export const environWithCustomArgs = (
+  environ: EnvironFormValue | undefined,
+  envName: string | undefined,
+  args: ReadonlyArray<RuntimeArg>,
+): EnvironFormValue => {
+  const list = environ ?? [];
+  if (!envName) return list;
+  const existing = list.find((e) => e?.variable === envName);
+  const value = mergeExtraArgsEnv(
+    existing ? { [envName]: existing.value } : {},
+    envName,
+    args,
+  )[envName];
+  if (value === undefined) return list;
+  return existing
+    ? list.map((e) => (e === existing ? { ...e, value } : e))
+    : [...list, { variable: envName, value }];
 };
 
 /**

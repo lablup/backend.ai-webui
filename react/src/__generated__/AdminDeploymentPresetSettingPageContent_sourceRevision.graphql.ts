@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<94a24fad8e06da2b57d1c08f878accfb>>
+ * @generated SignedSource<<9c2eb62aedf779088980b2ba6d760a38>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -74,6 +74,10 @@ export type AdminDeploymentPresetSettingPageContent_sourceRevision$data = {
         readonly name: string;
         readonly value: string;
       }>;
+    } | null | undefined;
+    readonly runtimeVariant: {
+      readonly name: string;
+      readonly readsVfolderConfigFiles: boolean;
     } | null | undefined;
     readonly runtimeVariantId: string;
     readonly runtimeVariantPresetValues: ReadonlyArray<{
@@ -228,6 +232,25 @@ return {
           "args": null,
           "kind": "ScalarField",
           "name": "runtimeVariantId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "RuntimeVariant",
+          "kind": "LinkedField",
+          "name": "runtimeVariant",
+          "plural": false,
+          "selections": [
+            (v0/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "readsVfolderConfigFiles",
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         },
         {
@@ -598,6 +621,6 @@ return {
 };
 })();
 
-(node as any).hash = "fe39bf8ed48c32c233056845052fcbc5";
+(node as any).hash = "02d5d76c3a4de0eb63849df694d34997";
 
 export default node;
