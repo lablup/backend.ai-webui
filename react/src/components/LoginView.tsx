@@ -1004,7 +1004,7 @@ const LoginView: React.FC<{
       // An act-as tab shares the super admin's cookie; never log it out.
       if (bootstrap && showError && userId && !getActAsTarget()) {
         // Exact match on email, as the manager looks a login account up.
-        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
+        if (bootstrap.myUser?.email !== userId) {
           await client.logout().catch(() => {});
           if (isCancelled()) return;
           client = createBackendAIClient(

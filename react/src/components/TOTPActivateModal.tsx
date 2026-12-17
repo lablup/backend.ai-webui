@@ -51,14 +51,10 @@ const TOTPActivateModal: React.FC<TOTPActivateModalProps> = ({
 
   const user = useFragment(
     graphql`
-      fragment TOTPActivateModalFragment on UserV2 {
-        basicInfo {
-          email
-        }
-        security {
-          totpActivated
-            @skipOnClient(if: $isNotSupportTotp)
-            @skip(if: $isNotSupportTotp)
+      fragment TOTPActivateModalFragment on User {
+        email
+        totp {
+          activated
         }
       }
     `,
@@ -73,8 +69,8 @@ const TOTPActivateModal: React.FC<TOTPActivateModalProps> = ({
   }>({
     queryKey: ['initialize_totp', baiClient?.email, baiModalProps.open],
     queryFn: () => {
-      return user?.basicInfo?.email === baiClient?.email &&
-        !user?.security?.totpActivated &&
+      return user?.email === baiClient?.email &&
+        !user?.totp?.activated &&
         baiModalProps.open
         ? baiClient.initialize_totp()
         : null;

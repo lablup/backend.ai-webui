@@ -16,7 +16,6 @@ import {
 } from '../hooks/useWebUIConfig';
 import { getActAsTarget } from './actAs';
 import {
-  bootstrapAccessKey,
   LoginBootstrapIncompleteError,
   probeLoginSession,
   type LoginBootstrap,
@@ -46,91 +45,63 @@ const myUserQuery = graphql`
   query loginSessionAuthMyUserQuery(
     $recentProjectName: String!
     $hasRecentProject: Boolean!
-    $needsAccessKey: Boolean!
   ) {
-    myUserV2 {
+    myUser {
       id
       entityId
-      basicInfo {
-        email
-        fullName
-      }
-      organization {
-        domainName
-        role
-      }
+      email
+      fullName
+      role
       domain {
         entityId
-        basicInfo {
-          name
-        }
+        name
       }
       recentProject: projects(
         filter: {
-          isActive: true
+          state: { equals: READY }
           type: { notEquals: MODEL_STORE }
           name: { equals: $recentProjectName }
         }
         limit: 1
       ) @include(if: $hasRecentProject) {
-        edges {
-          node {
-            id
-            entityId
-            basicInfo {
-              name
-            }
-          }
+        items {
+          id
+          entityId
+          name
         }
       }
       defaultProject: projects(
-        filter: { isActive: true, type: { equals: GENERAL } }
-        orderBy: [{ field: NAME, direction: ASC }]
+        filter: { state: { equals: READY }, type: { equals: GENERAL } }
+        orderBy: [{ name: ASC }]
         limit: 1
       ) {
-        edges {
-          node {
-            id
-            entityId
-            basicInfo {
-              name
-            }
-          }
-        }
-      }
-      # No GENERAL project: this is the user's personal project (manager 26.9.0+).
-      fallbackProject: projects(
-        filter: { isActive: true, type: { notEquals: MODEL_STORE } }
-        orderBy: [{ field: NAME, direction: ASC }]
-        limit: 1
-      ) {
-        edges {
-          node {
-            id
-            entityId
-            basicInfo {
-              name
-            }
-          }
-        }
-      }
-    }
-    # Under act-as the manager authorizes with the target's default keypair.
-    myKeypairs(filter: { isDefault: true }, limit: 1)
-      @include(if: $needsAccessKey) {
-      edges {
-        node {
+        items {
           id
-          accessKey
+          entityId
+          name
+        }
+      }
+      # No GENERAL project: this is the user's personal project.
+      fallbackProject: projects(
+        filter: { state: { equals: READY }, type: { notEquals: MODEL_STORE } }
+        orderBy: [{ name: ASC }]
+        limit: 1
+      ) {
+        items {
+          id
+          entityId
+          name
         }
       }
     }
     # Seeds myAppConfigState (ADR 0033); a failed read keeps the base config.
     myAppConfigs(
-      configNames: ["publicConfigByDomain", "domainConfig", "userConfig"]
+      input: { names: ["publicConfigByDomain", "domainConfig", "userConfig"] }
     ) @catch(to: NULL) {
-      configName
-      config
+      items {
+        name
+        settings
+      }
     }
   }
 `;
@@ -290,8 +261,8 @@ export { UnsupportedManagerVersionError };
 /**
  * Perform GQL connection after successful authentication.
  * Sets up globalThis.backendaiclient with user info, projects, and config.
- * Pass the `bootstrap` a `probeLoginSession` call already fetched to reuse
- * its keypair under act-as.
+ * `_bootstrap` is the answer of a `probeLoginSession` call; v2 has no keypair
+ * to reuse from it, so it is not read.
  * A cancelled attempt (`isCancelled`) leaves the globals and the login
  * cookie untouched, since a newer attempt may already own them.
  * `onManagerSupported` runs once the manager version passed the check, before
@@ -301,7 +272,7 @@ export async function connectViaGQL(
   client: any,
   cfg: LoginConfigState,
   endpoints: string[],
-  bootstrap?: LoginBootstrap | null,
+  _bootstrap?: LoginBootstrap | null,
   isCancelled?: () => boolean,
   onManagerSupported?: () => void,
 ): Promise<string[]> {
@@ -321,7 +292,6 @@ export async function connectViaGQL(
 
   const recentProjectName =
     (globalThis as any).backendaiutils._peekRecentProjectGroup() ?? '';
-  const bootstrappedAccessKey = bootstrapAccessKey(bootstrap);
   let response: loginSessionAuthMyUserQuery['response'] | undefined;
   try {
     // The manager tells its version only to an authenticated caller; the
@@ -345,7 +315,6 @@ export async function connectViaGQL(
       {
         recentProjectName,
         hasRecentProject: !!recentProjectName,
-        needsAccessKey: isActingAs && !bootstrappedAccessKey,
       },
       { fetchPolicy: 'network-only' },
     ).toPromise();
@@ -377,40 +346,32 @@ export async function connectViaGQL(
   if (isCancelled?.()) throw cancel();
   // The session is live; the manager failed to resolve the user (an errors[]
   // entry Relay hands back as null data). Not a reason to log out.
-  if (!response?.myUserV2) {
+  if (!response?.myUser) {
     throw new LoginBootstrapIncompleteError(response);
   }
-  const me = response.myUserV2;
+  const me = response.myUser;
   const projects = _.uniqBy(
     _.map(
       [
-        ...(me.recentProject?.edges ?? []),
-        ...(me.defaultProject?.edges.length
-          ? me.defaultProject.edges
-          : (me.fallbackProject?.edges ?? [])),
+        ...(me.recentProject?.items ?? []),
+        ...(me.defaultProject?.items.length
+          ? me.defaultProject.items
+          : (me.fallbackProject?.items ?? [])),
       ],
-      ({ node }) => ({ id: node.entityId, name: node.basicInfo.name }),
+      (project) => ({ id: project.entityId, name: project.name }),
     ),
     'name',
   );
 
-  // `check_login` reads the access key from the webserver session, which stays
-  // the super admin's; under act-as the manager answers with the target's.
-  if (isActingAs) {
-    const accessKey =
-      bootstrappedAccessKey ?? response.myKeypairs?.edges[0]?.node.accessKey;
-    if (accessKey) {
-      client._config._accessKey = accessKey;
-    }
-  }
+  // TODO(needs-backend): v2 has no keypair, so the access key of the target
+  // user under act-as is not read; `check_login` supplies the session's own.
 
-  const role = (me.organization.role ?? '').toLowerCase();
-  const domainName =
-    me.organization.domainName ?? me.domain?.basicInfo.name ?? '';
+  const role = (me.role ?? '').toLowerCase();
+  const domainName = me.domain?.name ?? '';
 
-  (globalThis as any).backendaiclient.email = me.basicInfo.email;
+  (globalThis as any).backendaiclient.email = me.email;
   (globalThis as any).backendaiclient.user_uuid = me.entityId;
-  (globalThis as any).backendaiclient.full_name = me.basicInfo.fullName;
+  (globalThis as any).backendaiclient.full_name = me.fullName;
   (globalThis as any).backendaiclient.is_admin = [
     'superadmin',
     'admin',

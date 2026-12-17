@@ -50,7 +50,7 @@ export const loginResultFilterOptions = loginAttemptResults.map((result) => ({
   value: result,
 }));
 
-const availableLoginHistorySorterKeys = ['createdAt', 'result'] as const;
+const availableLoginHistorySorterKeys = ['createdAt'] as const;
 
 export const availableLoginHistorySorterValues = [
   ...availableLoginHistorySorterKeys,
@@ -76,7 +76,7 @@ export interface BAILoginHistoryTableProps extends Omit<
 }
 
 /**
- * BAILoginHistoryTable - Presentational table over a `LoginHistoryV2` plural
+ * BAILoginHistoryTable - Presentational table over a `LoginHistory` plural
  * fragment. Renders every login-history column; filter, pagination, and query
  * orchestration live in the consuming surface via the `customizeColumns` prop.
  * Login history is read-only, so unlike `BAILoginSessionTable` it exposes no
@@ -95,11 +95,13 @@ const BAILoginHistoryTable = ({
 
   const loginHistory = useFragment<BAILoginHistoryTableFragment$key>(
     graphql`
-      fragment BAILoginHistoryTableFragment on LoginHistoryV2
+      fragment BAILoginHistoryTableFragment on LoginHistory
       @relay(plural: true) {
         id
         result
-        domainName
+        domain {
+          name
+        }
         clientIp
         failReason
         createdAt
@@ -115,7 +117,6 @@ const BAILoginHistoryTable = ({
         title: t('comp:BAILoginHistoryTable.Result'),
         dataIndex: 'result',
         fixed: 'left',
-        sorter: isEnableSorter('result'),
         // A recorded outcome, so a Token (ADR 0007); the raw enum is the label.
         render: (__, record) => (
           <Token
@@ -127,9 +128,7 @@ const BAILoginHistoryTable = ({
       {
         key: 'domainName',
         title: t('comp:BAILoginHistoryTable.Domain'),
-        dataIndex: 'domainName',
-        sorter: isEnableSorter('domainName'),
-        render: (__, record) => record.domainName || '-',
+        render: (__, record) => record.domain?.name || '-',
       },
       {
         key: 'clientIp',

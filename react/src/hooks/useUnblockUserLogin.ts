@@ -8,15 +8,8 @@ import { useBAILogger } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 
-interface UnblockTarget {
-  email: string;
-  username?: string | null;
-}
-
 /**
- * Clears the failed-login block (manager >= 26.4.2, `adminUnblockUser`).
- * The webserver keys the block by the login-form text, which may be the email
- * or the username, so both are cleared.
+ * Clears the failed-login block of a user (`unblockUserLogin`).
  */
 export const useUnblockUserLogin = () => {
   'use memo';
@@ -25,41 +18,23 @@ export const useUnblockUserLogin = () => {
   const { logger } = useBAILogger();
 
   const [commitUnblock] = useMutation<useUnblockUserLoginMutation>(graphql`
-    mutation useUnblockUserLoginMutation(
-      $email: String!
-      $username: String!
-      $includeUsername: Boolean!
-    ) {
-      byEmail: adminUnblockUser(username: $email) {
-        success
-      }
-      byUsername: adminUnblockUser(username: $username)
-        @include(if: $includeUsername) {
-        success
+    mutation useUnblockUserLoginMutation($id: UUID!) {
+      unblockUserLogin(id: $id) {
+        id
       }
     }
   `);
 
-  return ({ email, username }: UnblockTarget) => {
-    const includeUsername = !!username && username !== email;
-    return new Promise<void>((resolve) => {
+  return (userId: string) =>
+    new Promise<void>((resolve) => {
       commitUnblock({
-        variables: {
-          email,
-          username: includeUsername ? username : email,
-          includeUsername,
-        },
-        onCompleted: (res, errors) => {
+        variables: { id: userId },
+        onCompleted: (_res, errors) => {
           if (errors?.[0]) {
             message.error(errors[0].message || t('error.UnknownError'));
             logger.error(errors);
-          } else if (
-            res.byEmail?.success &&
-            (!includeUsername || res.byUsername?.success)
-          ) {
-            message.success(t('credential.LoginUnblocked'));
           } else {
-            message.warning(t('credential.LoginNotUnblocked'));
+            message.success(t('credential.LoginUnblocked'));
           }
           resolve();
         },
@@ -70,5 +45,4 @@ export const useUnblockUserLogin = () => {
         },
       });
     });
-  };
 };

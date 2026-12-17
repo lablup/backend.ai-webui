@@ -41,8 +41,6 @@ interface Props {
 
 type UserProfileFormValues = {
   full_name: string;
-  password?: string;
-  passwordConfirm?: string;
   totp_activated: boolean;
   allowed_client_ip?: string[];
 };
@@ -69,15 +67,13 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
 
   const user = useFragment(
     graphql`
-      fragment UserProfileSettingModalBodyFragment on UserV2 {
+      fragment UserProfileSettingModalBodyFragment on User {
         id
-        basicInfo {
-          email
-          fullName
-        }
-        security {
-          totpActivated @skipOnClient(if: $isNotSupportTotp)
-          allowedClientIp
+        email
+        fullName
+        allowedClientIps
+        totp {
+          activated
         }
         ...TOTPActivateModalFragment
       }
@@ -88,44 +84,14 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
   const [commitUpdateUser, isInFlightUpdateUser] =
     useMutation<UserProfileSettingModalBodyUpdateUserMutation>(graphql`
       mutation UserProfileSettingModalBodyUpdateUserMutation(
-        $input: UpdateUserV2Input!
+        $input: UpdateMyUserInput!
       ) {
-        updateUserV2(input: $input) {
-          user {
-            id
-            basicInfo {
-              email
-              fullName
-              username
-              description
-              integrationName
-            }
-            organization {
-              domainName
-              role
-              resourcePolicy
-              mainAccessKey
-            }
-            security {
-              totpActivated
-              totpActivatedAt
-              sudoSessionEnabled
-              allowedClientIp
-            }
-            status {
-              status
-              statusInfo
-              needPasswordChange
-            }
-            container {
-              containerUid
-              containerMainGid
-              containerGids
-            }
-            timestamps {
-              createdAt
-              modifiedAt
-            }
+        updateMyUser(input: $input) {
+          id
+          fullName
+          allowedClientIps
+          totp {
+            activated
           }
         }
       }
@@ -150,10 +116,10 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           variables: {
             input: {
               fullName: values.full_name,
-              password: values.password || undefined,
-              allowedClientIp: values.allowed_client_ip?.length
-                ? values.allowed_client_ip
-                : null,
+              allowedClientIps: values.allowed_client_ip ?? [],
+              // An empty list leaves out the current client IP, which the
+              // server rejects unless it is forced.
+              force: !values.allowed_client_ip?.length,
             },
           },
           onCompleted: (_res, errors) => {
@@ -206,12 +172,10 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
         ref={formRef}
         layout="vertical"
         initialValues={{
-          full_name: user?.basicInfo?.fullName ?? '',
-          totp_activated: user?.security?.totpActivated || false,
-          allowed_client_ip: user?.security?.allowedClientIp
-            ? [...user.security.allowedClientIp].filter(
-                (ip): ip is string => ip != null,
-              )
+          full_name: user?.fullName ?? '',
+          totp_activated: user?.totp?.activated || false,
+          allowed_client_ip: user?.allowedClientIps
+            ? [...user.allowedClientIps]
             : [],
         }}
         preserve={false}
@@ -241,49 +205,9 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
                 to the modal/theme layer. */}
           <BAITextInput aria-label={t('webui.menu.FullName')} />
         </Form.Item>
-        <Form.Item
-          name="password"
-          label={t('general.NewPassword')}
-          rules={[
-            {
-              pattern: /^(?=.*\d)(?=.*[a-zA-Z])(?=.*[_\W]).{8,}$/,
-              message: t('webui.menu.InvalidPasswordMessage'),
-            },
-          ]}
-        >
-          <BAITextInput aria-label={t('general.NewPassword')} type="password" />
-        </Form.Item>
-        <Form.Item
-          name="passwordConfirm"
-          label={t('webui.menu.NewPasswordAgain')}
-          dependencies={['password']}
-          rules={[
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                const password = getFieldValue('password');
-                if (!password && !value) {
-                  return Promise.resolve();
-                }
-                if (password && !value) {
-                  return Promise.reject(
-                    new Error(t('webui.menu.NewPasswordMismatch')),
-                  );
-                }
-                if (password !== value) {
-                  return Promise.reject(
-                    new Error(t('webui.menu.NewPasswordMismatch')),
-                  );
-                }
-                return Promise.resolve();
-              },
-            }),
-          ]}
-        >
-          <BAITextInput
-            aria-label={t('webui.menu.NewPasswordAgain')}
-            type="password"
-          />
-        </Form.Item>
+        {/* TODO(needs-backend): `UpdateMyUserInput` has no password, so the
+            new password fields are gone until the API can change the caller's
+            own password. */}
         <Form.Item
           name="allowed_client_ip"
           label={t('credential.AllowedClientIP')}
@@ -347,14 +271,17 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             label={t('webui.menu.TotpActivated')}
             valuePropName="checked"
           >
+            {/* TODO(needs-backend): v2 has no API to set up or remove the
+                TOTP of the caller, so the switch only shows the state. */}
             <BAISwitch
+              disabled
               aria-label={t('webui.menu.TotpActivated')}
               isLoading={mutationToRemoveTotp.isPending}
               onChange={(checked: boolean) => {
                 if (checked) {
                   toggleTOTPActivateModal();
                 } else {
-                  if (user?.security?.totpActivated) {
+                  if (user?.totp?.activated) {
                     formRef.current?.setFieldValue('totp_activated', true);
                     modal.confirm({
                       title: t('totp.TurnOffTotp'),

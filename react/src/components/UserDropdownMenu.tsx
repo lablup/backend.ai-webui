@@ -119,37 +119,32 @@ const UserDropdownMenu: React.FC<{
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [, startRefetchTransition] = useTransition();
 
-  const { myUserV2: user, myClientIp } =
-    useLazyLoadQuery<UserDropdownMenuQuery>(
-      graphql`
-        query UserDropdownMenuQuery($isNotSupportTotp: Boolean!) {
-          myUserV2 {
-            basicInfo {
-              fullName
-            }
-            ...UserProfileSettingModalBodyFragment
-          }
-          myClientIp {
-            clientIp
-          }
+  const { myUser: user, myClientIp } = useLazyLoadQuery<UserDropdownMenuQuery>(
+    graphql`
+      query UserDropdownMenuQuery {
+        myUser {
+          fullName
+          ...UserProfileSettingModalBodyFragment
         }
-      `,
-      {
-        isNotSupportTotp: !isTOTPSupported,
-      },
-      {
-        fetchPolicy: 'store-and-network',
-        fetchKey,
-      },
-    );
+        myClientIp {
+          clientIp
+        }
+      }
+    `,
+    {},
+    {
+      fetchPolicy: 'store-and-network',
+      fetchKey,
+    },
+  );
 
   const currentClientIp = myClientIp?.clientIp;
 
   const shown = (value: string) =>
     loginConfig.maskUserInfo ? maskUserIdentity(value) : value;
   const displayName = shown(
-    _.trim(user?.basicInfo?.fullName ?? '').length > 0
-      ? (user?.basicInfo?.fullName ?? '')
+    _.trim(user?.fullName ?? '').length > 0
+      ? (user?.fullName ?? '')
       : userInfo.email,
   );
 

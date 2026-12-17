@@ -31,7 +31,7 @@ const UserSettingsModalPane: React.FC<{
     if (category === 'login-sessions' && !loginSessionQueryRef) {
       loadLoginSessionQuery(
         {
-          orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
+          orderBy: [{ createdAt: 'DESC' }],
           limit: 10,
           offset: 0,
         },
@@ -41,7 +41,7 @@ const UserSettingsModalPane: React.FC<{
     if (category === 'login-history' && !loginHistoryQueryRef) {
       loadLoginHistoryQuery(
         {
-          orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
+          orderBy: [{ createdAt: 'DESC' }],
           limit: 10,
           offset: 0,
         },

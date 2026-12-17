@@ -9,14 +9,14 @@ export const docs = {
     'login session',
     'session',
     'active sessions',
-    'access key',
+    'login client type',
     'table',
     'data table',
     'security',
   ],
   usage: {
     description:
-      'The presentational table over a plural `LoginSessionV2` Relay fragment, listing the live sign-in sessions on record. A session that ended is removed from this list and appears in the login history instead. It renders four columns — the session owner (the user email, falling back to a dash), the access key as monospace copyable text, the creation time and the last access time, both formatted as `lll` (date, hours and minutes) — and the created-at and last-accessed-at columns are server-sortable. The last access time is what tells a user which session to end. Filtering, pagination, query orchestration and the revoke action belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
+      'The presentational table over a plural `LoginSession` Relay fragment, listing the live sign-in sessions on record. A session that ended is removed from this list and appears in the login history instead. It renders four columns — the session owner (the user email, falling back to a dash), the login client type name, the creation time and the last access time, both formatted as `lll` (date, hours and minutes) — and the created-at column is server-sortable. The last access time is what tells a user which session to end. Filtering, pagination, query orchestration and the revoke action belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
     bestPractices: [
       {
         guidance: true,
@@ -26,7 +26,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Show the access key in the revoke confirmation description, so the admin can tell two sessions of the same user apart before confirming.',
+          'Show the login client type or the creation time in the revoke confirmation description, so the user can tell two sessions apart before confirming.',
       },
       {
         guidance: true,
@@ -50,7 +50,7 @@ export const docs = {
       name: 'loginSessionsFrgmt',
       type: 'BAILoginSessionTableFragment$key',
       description:
-        'Plural fragment reference for the `LoginSessionV2` rows to render. Null and undefined entries are dropped before the table sees them.',
+        'Plural fragment reference for the `LoginSession` rows to render. Null and undefined entries are dropped before the table sees them.',
       required: true,
     },
     {
@@ -67,9 +67,9 @@ export const docs = {
     },
     {
       name: 'onChangeOrder',
-      type: "(order: 'createdAt' | '-createdAt' | 'lastAccessedAt' | '-lastAccessedAt' | null) => void",
+      type: "(order: 'createdAt' | '-createdAt' | null) => void",
       description:
-        'Fired when the user sorts by creation or last access time, with a "-" prefix for descending, or null when sorting is cleared. Convert it to the query `orderBy`; the table does not sort its own rows.',
+        'Fired when the user sorts by creation time, with a "-" prefix for descending, or null when sorting is cleared. Convert it to the query `orderBy`; the table does not sort its own rows.',
     },
   ],
   examples: [
@@ -77,7 +77,7 @@ export const docs = {
       label: 'Session list with a revoke row action',
       code: `<BAILoginSessionTable
   loginSessionsFrgmt={filterOutNullAndUndefined(
-    _.map(data.myLoginSessionsV2?.edges, 'node'),
+    data.myLoginSessions?.items,
   )}
   resizable
   loading={isRefetching}
@@ -85,7 +85,7 @@ export const docs = {
   onChangeOrder={(nextOrder) =>
     onReload({
       ...queryRef.variables,
-      orderBy: convertToOrderBy<LoginSessionOrderBy>(nextOrder),
+      orderBy: convertToV2OrderBy<LoginSessionOrderBy>(nextOrder),
       offset: 0,
     })
   }
@@ -96,7 +96,7 @@ export const docs = {
             ...column,
             render: (__: unknown, record: LoginSessionNodeInList) => (
               <BAINameActionCell
-                title={record.user?.basicInfo.email || '-'}
+                title={record.user?.email || '-'}
                 showActions="always"
                 actions={[
                   {
@@ -106,7 +106,7 @@ export const docs = {
                     type: 'danger' as const,
                     popConfirm: {
                       title: t('loginSession.RevokeSessionConfirm'),
-                      description: record.accessKey,
+                      description: dayjs(record.createdAt).format('lll'),
                       okText: t('button.Revoke'),
                       okButtonProps: { danger: true },
                       cancelText: t('button.Cancel'),

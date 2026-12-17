@@ -6,7 +6,7 @@ import type {
   LoginHistoryOrderBy,
   LoginHistoryQuery as LoginHistoryQueryType,
 } from '../__generated__/LoginHistoryQuery.graphql';
-import { convertToOrderBy } from '../helper';
+import { convertFirstV2OrderByToString, convertToV2OrderBy } from '../helper';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
   BAIFlex,
@@ -28,22 +28,20 @@ import {
 
 export const LoginHistoryQuery = graphql`
   query LoginHistoryQuery(
-    $filter: LoginHistoryFilter
+    $filter: ScopedLoginHistoryFilter
     $orderBy: [LoginHistoryOrderBy!]
     $limit: Int
     $offset: Int
   ) {
-    myLoginHistoryV2(
+    myLoginHistories(
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          ...BAILoginHistoryTableFragment
-        }
+      totalCount
+      items {
+        ...BAILoginHistoryTableFragment
       }
     }
   }
@@ -67,7 +65,7 @@ export interface LoginHistoryProps extends Omit<
 }
 
 /**
- * LoginHistory - Reads a preloaded `myLoginHistoryV2` query and renders it as a
+ * LoginHistory - Reads a preloaded `myLoginHistories` query and renders it as a
  * `BAILoginHistoryTable` with a filter bar and a refresh button. The consumer owns
  * `useQueryLoader` / `loadQuery`; this view reads the `queryRef` via
  * `usePreloadedQuery` and re-runs filter / sort / refresh / paging through
@@ -86,10 +84,7 @@ const LoginHistory = ({
   const { t } = useTranslation();
 
   const filter = queryRef.variables.filter ?? undefined;
-  const orderBy = queryRef.variables.orderBy?.[0];
-  const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
-    : null;
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -147,7 +142,7 @@ const LoginHistory = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy: convertToOrderBy<LoginHistoryOrderBy>(nextOrder),
+              orderBy: convertToV2OrderBy<LoginHistoryOrderBy>(nextOrder),
               offset: 0,
             },
             { fetchPolicy: 'network-only' },
@@ -156,7 +151,7 @@ const LoginHistory = ({
         pagination={{
           pageSize,
           current,
-          total: data.myLoginHistoryV2?.count ?? 0,
+          total: data.myLoginHistories?.totalCount ?? 0,
           onChange: (nextCurrent, nextPageSize) => {
             onReload(
               {
@@ -169,7 +164,7 @@ const LoginHistory = ({
           },
         }}
         loginHistoryFrgmt={filterOutNullAndUndefined(
-          _.map(data.myLoginHistoryV2?.edges, 'node'),
+          data.myLoginHistories?.items,
         )}
         {...tableProps}
       />

@@ -17,7 +17,7 @@ export const docs = {
   ],
   usage: {
     description:
-      "The presentational table over a plural `LoginHistoryV2` Relay fragment, listing sign-in attempts and the session lifecycle events that follow them. It renders five columns — the attempt result as an Astryx Token (a recorded outcome, not a live state), the domain, the client IP, the login time formatted as `ll LTS`, and the failure reason — and result, domain and login time are server-sortable. The client IP value is shown exactly as the manager returns it, since the server applies the client IP masking policy, so the cell may hold a masked address or `-` when the policy records none. The result is shown as the raw server enum (`FAILED_INVALID_CREDENTIALS`, `REVOKED_BY_ADMIN`, …) because those values are not translated; only the token colour is mapped, through `tokenColorForStatus('loginHistory')`, so a success reads green, every failure red, an admin revoke or eviction orange, and the ordinary logout or expiry the default outline. Login history is read-only, so unlike BAILoginSessionTable it carries no row actions. Filtering, pagination and query orchestration belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.",
+      "The presentational table over a plural `LoginHistory` Relay fragment, listing sign-in attempts and the session lifecycle events that follow them. It renders five columns — the attempt result as an Astryx Token (a recorded outcome, not a live state), the domain, the client IP, the login time formatted as `ll LTS`, and the failure reason — and only the login time is server-sortable. The client IP value is shown exactly as the manager returns it, since the server applies the client IP masking policy, so the cell may hold a masked address or `-` when the policy records none. The result is shown as the raw server enum (`FAILED_INVALID_CREDENTIALS`, `REVOKED_BY_ADMIN`, …) because those values are not translated; only the token colour is mapped, through `tokenColorForStatus('loginHistory')`, so a success reads green, every failure red, an admin revoke or eviction orange, and the ordinary logout or expiry the default outline. Login history is read-only, so unlike BAILoginSessionTable it carries no row actions. Filtering, pagination and query orchestration belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.",
     bestPractices: [
       {
         guidance: true,
@@ -51,7 +51,7 @@ export const docs = {
       name: 'loginHistoryFrgmt',
       type: 'BAILoginHistoryTableFragment$key',
       description:
-        'Plural fragment reference for the `LoginHistoryV2` rows to render. Null and undefined entries are dropped before the table sees them.',
+        'Plural fragment reference for the `LoginHistory` rows to render. Null and undefined entries are dropped before the table sees them.',
       required: true,
     },
     {
@@ -68,7 +68,7 @@ export const docs = {
     },
     {
       name: 'onChangeOrder',
-      type: "(order: 'createdAt' | '-createdAt' | 'result' | 'domainName' | … | null) => void",
+      type: "(order: 'createdAt' | '-createdAt' | null) => void",
       description:
         'Fired when the user sorts, with a key optionally prefixed by "-" for descending, or null when sorting is cleared. Convert it to the query `orderBy`; the table does not sort its own rows.',
     },
@@ -78,7 +78,7 @@ export const docs = {
       label: 'Paginated login history',
       code: `<BAILoginHistoryTable
   loginHistoryFrgmt={filterOutNullAndUndefined(
-    _.map(data.myLoginHistoryV2?.edges, 'node'),
+    data.myLoginHistories?.items,
   )}
   resizable
   loading={isRefetching}
@@ -86,14 +86,14 @@ export const docs = {
   onChangeOrder={(nextOrder) =>
     onReload({
       ...queryRef.variables,
-      orderBy: convertToOrderBy<LoginHistoryOrderBy>(nextOrder),
+      orderBy: convertToV2OrderBy<LoginHistoryOrderBy>(nextOrder),
       offset: 0,
     })
   }
   pagination={{
     pageSize,
     current,
-    total: data.myLoginHistoryV2?.count ?? 0,
+    total: data.myLoginHistories?.totalCount ?? 0,
     onChange: (nextCurrent, nextPageSize) =>
       onReload({
         ...queryRef.variables,
