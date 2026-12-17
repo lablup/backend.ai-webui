@@ -432,7 +432,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             email
           }
         }
-        entityLabels(limit: 100) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }

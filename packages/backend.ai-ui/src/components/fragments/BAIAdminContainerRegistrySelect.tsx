@@ -100,6 +100,7 @@ const BAIAdminContainerRegistrySelect: React.FC<
           $skipSelected: Boolean!
         ) {
           adminContainerRegistryNamespaces(
+            orderBy: [{ namespace: ASC }]
             filter: $selectedFilter
             limit: $limit
           ) @skip(if: $skipSelected) {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ddda2f4e34aec5af21ebe28714b83fe9>>
+ * @generated SignedSource<<cc69fb97f6cab01a71141a1714db78e5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -82,6 +82,15 @@ const node: ReaderFragment = {
           "kind": "Literal",
           "name": "limit",
           "value": 1
+        },
+        {
+          "kind": "Literal",
+          "name": "orderBy",
+          "value": [
+            {
+              "namespace": "ASC"
+            }
+          ]
         }
       ],
       "concreteType": "ContainerRegistryNamespacePage",
@@ -97,13 +106,13 @@ const node: ReaderFragment = {
           "storageKey": null
         }
       ],
-      "storageKey": "namespaces(limit:1)"
+      "storageKey": "namespaces(limit:1,orderBy:[{\"namespace\":\"ASC\"}])"
     }
   ],
   "type": "ContainerRegistry",
   "abstractKey": null
 };
 
-(node as any).hash = "40f2cb95025e4151b8bd5ba5a35b7886";
+(node as any).hash = "aa5fb16fd7dc99aa5208beab6962eb27";
 
 export default node;

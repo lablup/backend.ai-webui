@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<969bcbc27a1946ab117ae6ec7d36e3a8>>
+ * @generated SignedSource<<525dc66f2ba9406f893cc3926a4fec9f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,15 +9,15 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { Result } from "relay-runtime";
 export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 export type useAccessibleProjectsQuery$variables = {
   domainId: string;
-  domainName: string;
   isDomainAdmin: boolean;
   isSuperAdmin: boolean;
 };
 export type useAccessibleProjectsQuery$data = {
-  readonly adminProjects?: {
+  readonly adminProjects?: Result<{
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
@@ -27,8 +27,8 @@ export type useAccessibleProjectsQuery$data = {
       } | null | undefined;
       readonly type: ProjectType;
     }>;
-  };
-  readonly myProjects: {
+  }, unknown>;
+  readonly myProjects: Result<{
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
@@ -38,8 +38,8 @@ export type useAccessibleProjectsQuery$data = {
       } | null | undefined;
       readonly type: ProjectType;
     }>;
-  };
-  readonly scopedProjects?: {
+  }, unknown>;
+  readonly scopedProjects?: Result<{
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
@@ -49,7 +49,7 @@ export type useAccessibleProjectsQuery$data = {
       } | null | undefined;
       readonly type: ProjectType;
     }>;
-  };
+  }, unknown>;
 };
 export type useAccessibleProjectsQuery = {
   response: useAccessibleProjectsQuery$data;
@@ -65,54 +65,47 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "domainName"
+  "name": "isDomainAdmin"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "isDomainAdmin"
-},
-v3 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
   "name": "isSuperAdmin"
 },
-v4 = {
+v3 = {
   "fields": [
     {
-      "fields": [
-        {
-          "fields": [
-            {
-              "kind": "Variable",
-              "name": "equals",
-              "variableName": "domainName"
-            }
-          ],
-          "kind": "ObjectValue",
-          "name": "name"
-        }
-      ],
-      "kind": "ObjectValue",
-      "name": "some"
+      "kind": "Variable",
+      "name": "equals",
+      "variableName": "domainId"
     }
   ],
   "kind": "ObjectValue",
-  "name": "domain"
+  "name": "domainId"
+},
+v4 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
 },
 v5 = {
   "kind": "Literal",
-  "name": "limit",
-  "value": 1000
+  "name": "orderBy",
+  "value": [
+    {
+      "name": "ASC"
+    }
+  ]
 },
 v6 = [
   {
     "fields": [
-      (v4/*: any*/)
+      (v3/*: any*/)
     ],
     "kind": "ObjectValue",
     "name": "filter"
   },
+  (v4/*: any*/),
   (v5/*: any*/)
 ],
 v7 = {
@@ -181,7 +174,7 @@ v12 = {
 v13 = [
   {
     "fields": [
-      (v4/*: any*/),
+      (v3/*: any*/),
       {
         "kind": "Literal",
         "name": "type",
@@ -191,6 +184,7 @@ v13 = [
     "kind": "ObjectValue",
     "name": "filter"
   },
+  (v4/*: any*/),
   (v5/*: any*/)
 ],
 v14 = [
@@ -201,6 +195,7 @@ v14 = [
       "type": (v12/*: any*/)
     }
   },
+  (v4/*: any*/),
   (v5/*: any*/),
   {
     "fields": [
@@ -255,22 +250,25 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/),
-      (v3/*: any*/)
+      (v2/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "useAccessibleProjectsQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v6/*: any*/),
-        "concreteType": "ProjectPage",
-        "kind": "LinkedField",
-        "name": "myProjects",
-        "plural": false,
-        "selections": (v11/*: any*/),
-        "storageKey": null
+        "kind": "CatchField",
+        "field": {
+          "alias": null,
+          "args": (v6/*: any*/),
+          "concreteType": "ProjectPage",
+          "kind": "LinkedField",
+          "name": "myProjects",
+          "plural": false,
+          "selections": (v11/*: any*/),
+          "storageKey": null
+        },
+        "to": "RESULT"
       },
       {
         "condition": "isSuperAdmin",
@@ -278,14 +276,18 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
-            "args": (v13/*: any*/),
-            "concreteType": "ProjectPage",
-            "kind": "LinkedField",
-            "name": "adminProjects",
-            "plural": false,
-            "selections": (v11/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v13/*: any*/),
+              "concreteType": "ProjectPage",
+              "kind": "LinkedField",
+              "name": "adminProjects",
+              "plural": false,
+              "selections": (v11/*: any*/),
+              "storageKey": null
+            },
+            "to": "RESULT"
           }
         ]
       },
@@ -295,14 +297,18 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
-            "args": (v14/*: any*/),
-            "concreteType": "ProjectPage",
-            "kind": "LinkedField",
-            "name": "scopedProjects",
-            "plural": false,
-            "selections": (v11/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v14/*: any*/),
+              "concreteType": "ProjectPage",
+              "kind": "LinkedField",
+              "name": "scopedProjects",
+              "plural": false,
+              "selections": (v11/*: any*/),
+              "storageKey": null
+            },
+            "to": "RESULT"
           }
         ]
       }
@@ -313,9 +319,8 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v1/*: any*/),
-      (v3/*: any*/),
       (v2/*: any*/),
+      (v1/*: any*/),
       (v0/*: any*/)
     ],
     "kind": "Operation",
@@ -368,16 +373,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "260542412f3396b5deb2d12e62675de1",
+    "cacheID": "a1a88ffdbee28a68a8bc70499c1acde9",
     "id": null,
     "metadata": {},
     "name": "useAccessibleProjectsQuery",
     "operationKind": "query",
-    "text": "query useAccessibleProjectsQuery(\n  $domainName: String!\n  $isSuperAdmin: Boolean!\n  $isDomainAdmin: Boolean!\n  $domainId: UUID!\n) {\n  myProjects(filter: {domain: {some: {name: {equals: $domainName}}}}, limit: 1000) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n  adminProjects(filter: {domain: {some: {name: {equals: $domainName}}}, type: {in: [GENERAL, MODEL_STORE]}}, limit: 1000) @include(if: $isSuperAdmin) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n  scopedProjects(scope: {domainIds: [$domainId]}, filter: {type: {in: [GENERAL, MODEL_STORE]}}, limit: 1000) @include(if: $isDomainAdmin) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query useAccessibleProjectsQuery(\n  $isSuperAdmin: Boolean!\n  $isDomainAdmin: Boolean!\n  $domainId: UUID!\n) {\n  myProjects(filter: {domainId: {equals: $domainId}}, orderBy: [{name: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n  adminProjects(filter: {domainId: {equals: $domainId}, type: {in: [GENERAL, MODEL_STORE]}}, orderBy: [{name: ASC}], limit: 100) @include(if: $isSuperAdmin) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n  scopedProjects(scope: {domainIds: [$domainId]}, filter: {type: {in: [GENERAL, MODEL_STORE]}}, orderBy: [{name: ASC}], limit: 100) @include(if: $isDomainAdmin) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ff8b8aae17539294c124ea77e7516423";
+(node as any).hash = "dcd9e30365bcfe9712dd6f2b6dbe87bd";
 
 export default node;

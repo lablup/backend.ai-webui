@@ -75,7 +75,7 @@ export const AdminUserManagementQuery = graphql`
   query AdminUserManagementQuery(
     $scope: UserScope!
     $filter: ScopedUserFilter
-    $orderBy: [UserOrderBy!]
+    $orderBy: [UserOrderBy!] = [{ createdAt: DESC }]
     $limit: Int!
     $offset: Int!
   ) {

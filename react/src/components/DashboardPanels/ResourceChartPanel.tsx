@@ -34,6 +34,7 @@ import { toDonutRows } from './memberCards/memberCardData';
 import { readPrimary } from './panelPermission';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import { AUDIT_ENTITY_TYPES } from './superadminCards/superadminCardData';
+import { withTopLevelCreatedAt } from './timeRange';
 import {
   isTimeChartType,
   type PanelChart,
@@ -526,9 +527,9 @@ const useClusterRankedTypes = (
 ): Array<string> => {
   'use memo';
   const variables = useDeferredValue({
-    filter: (filter && typeof filter === 'object'
-      ? filter
-      : {}) as ResourceChartPanelAuditLogTypesClusterQuery['variables']['filter'],
+    filter: withTopLevelCreatedAt(
+      filter && typeof filter === 'object' ? filter : {},
+    ) as ResourceChartPanelAuditLogTypesClusterQuery['variables']['filter'],
     limit: MAX_ENTITY_TYPE_CANDIDATES,
     on: isEnabled,
   });

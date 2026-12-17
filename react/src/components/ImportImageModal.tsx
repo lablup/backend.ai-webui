@@ -85,7 +85,11 @@ const registriesQuery = graphql`
     $offset: Int!
     $domainId: UUID!
   ) {
-    adminContainerRegistryNamespaces(limit: $limit, offset: $offset) {
+    adminContainerRegistryNamespaces(
+      orderBy: [{ namespace: ASC }]
+      limit: $limit
+      offset: $offset
+    ) {
       totalCount
       items {
         id

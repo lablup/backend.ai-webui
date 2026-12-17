@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8eb18ea10b10e81500995b930470f828>>
+ * @generated SignedSource<<68b3ab5e9c24176b70ca6b8cfd324a9b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -43,6 +43,15 @@ v1 = [
     "kind": "Literal",
     "name": "limit",
     "value": 100
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "key": "ASC"
+      }
+    ]
   },
   {
     "kind": "Variable",
@@ -141,16 +150,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "26581614fa36c9fc140bae1ea6651436",
+    "cacheID": "788c6873efc5f1d38437543db9619e2e",
     "id": null,
     "metadata": {},
     "name": "BAIEntityLabelTargetCellQuery",
     "operationKind": "query",
-    "text": "query BAIEntityLabelTargetCellQuery(\n  $scope: EntityLabelScope!\n) {\n  scopedEntityLabels(scope: $scope, limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
+    "text": "query BAIEntityLabelTargetCellQuery(\n  $scope: EntityLabelScope!\n) {\n  scopedEntityLabels(orderBy: [{key: ASC}], scope: $scope, limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b3c1793049d36dc28fa6767d78a9d096";
+(node as any).hash = "e3d008641313d0048c561ed52bcea03e";
 
 export default node;

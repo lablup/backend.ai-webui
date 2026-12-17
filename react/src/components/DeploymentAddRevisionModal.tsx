@@ -1506,6 +1506,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   $projectIds: [UUID!]!
                 ) {
                   scopedContainerRegistryNamespaces(
+                    orderBy: [{ namespace: ASC }]
                     scope: { projectIds: $projectIds }
                     filter: { isGlobal: false }
                     limit: 100

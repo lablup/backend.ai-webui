@@ -38,6 +38,7 @@ const UNSAFELazyUserEmailView: React.FC<UNSAFELazyUserEmailViewProps> = ({
     graphql`
       query UNSAFELazyUserEmailViewQuery($scope: UserScope!, $uuid: UUID!) {
         scopedUsers(
+          orderBy: [{ email: ASC }]
           scope: $scope
           filter: { entityId: { equals: $uuid } }
           limit: 1

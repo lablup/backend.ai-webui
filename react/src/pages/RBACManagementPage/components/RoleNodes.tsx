@@ -36,8 +36,11 @@ import { graphql, useFragment } from 'react-relay';
 
 export type RoleNodeInList = NonNullable<RoleNodesFragment$data[number]>;
 
-/** The `RoleOrderBy` fields the columns sort by. */
-export const roleOrderFields = ['name', 'createdAt', 'updatedAt'] as const;
+/**
+ * The `RoleOrderBy` fields the columns sort by. No index serves the order by
+ * name, so the name column does not sort.
+ */
+export const roleOrderFields = ['createdAt', 'updatedAt'] as const;
 
 interface RoleNodesProps extends Omit<
   BAITableProps<RoleNodeInList>,
@@ -105,7 +108,6 @@ const RoleNodes: React.FC<RoleNodesProps> = ({
       key: 'name',
       title: t('rbac.RoleName'),
       dataIndex: 'name',
-      sorter: true,
       fixed: 'left' as const,
     },
     {

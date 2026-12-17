@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<04c55cfce3b2b678c0a485820ec5618a>>
+ * @generated SignedSource<<573431d39304feb4f75d18f196bdba3e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -467,6 +467,15 @@ return {
                         "kind": "Literal",
                         "name": "limit",
                         "value": 100
+                      },
+                      {
+                        "kind": "Literal",
+                        "name": "orderBy",
+                        "value": [
+                          {
+                            "key": "ASC"
+                          }
+                        ]
                       }
                     ],
                     "concreteType": "EntityLabelPage",
@@ -508,7 +517,7 @@ return {
                         "storageKey": null
                       }
                     ],
-                    "storageKey": "entityLabels(limit:100)"
+                    "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
                   },
                   {
                     "alias": null,
@@ -543,12 +552,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f1c8379d8a37028701fcbaa2ff916897",
+    "cacheID": "8981d468dd06fc48d1e10122994dd35f",
     "id": null,
     "metadata": {},
     "name": "AgentSessionsQuery",
     "operationKind": "query",
-    "text": "query AgentSessionsQuery(\n  $id: UUID!\n  $filter: SessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  agent(id: $id) {\n    id\n    sessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        id\n        ...BAISessionNodesV2Fragment\n      }\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
+    "text": "query AgentSessionsQuery(\n  $id: UUID!\n  $filter: SessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  agent(id: $id) {\n    id\n    sessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        id\n        ...BAISessionNodesV2Fragment\n      }\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
   }
 };
 })();

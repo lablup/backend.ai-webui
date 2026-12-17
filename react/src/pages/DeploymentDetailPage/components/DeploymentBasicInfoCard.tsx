@@ -228,7 +228,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
         resourceGroup {
           name
         }
-        entityLabels(limit: 100) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }

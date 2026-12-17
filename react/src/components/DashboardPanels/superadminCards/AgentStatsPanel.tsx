@@ -6,10 +6,10 @@ import type { AgentStatsPanelQuery } from '../../../__generated__/AgentStatsPane
 import { AgentStatsView } from '../../AgentStats';
 import { countText } from '../countAliases';
 import {
-  AGENT_LIMIT,
   agentSlotTotals,
+  readAgentPages,
 } from '../memberCards/MemberAgentStatsPanel';
-import { PanelPermissionBoundary, readPrimary } from '../panelPermission';
+import { PanelPermissionBoundary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
 import React, { Suspense } from 'react';
@@ -20,10 +20,76 @@ const AgentStatsContent: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   'use memo';
   const data = useLazyLoadQuery<AgentStatsPanelQuery>(
     graphql`
-      query AgentStatsPanelQuery($limit: Int!) {
-        alive: adminAgents(
+      query AgentStatsPanelQuery {
+        page0: adminAgents(
           filter: { status: { equals: ALIVE } }
-          limit: $limit
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 0
+        ) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page1: adminAgents(
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 100
+        ) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page2: adminAgents(
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 200
+        ) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page3: adminAgents(
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 300
+        ) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page4: adminAgents(
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 400
         ) @catch(to: RESULT) {
           totalCount
           items {
@@ -37,10 +103,16 @@ const AgentStatsContent: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
         }
       }
     `,
-    { limit: AGENT_LIMIT },
+    {},
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const alive = readPrimary(data.alive);
+  const alive = readAgentPages([
+    data.page0,
+    data.page1,
+    data.page2,
+    data.page3,
+    data.page4,
+  ]);
   return (
     <AgentStatsView
       totalResource={alive ? agentSlotTotals(alive.items) : null}

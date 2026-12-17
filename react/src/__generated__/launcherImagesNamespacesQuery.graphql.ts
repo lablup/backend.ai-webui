@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a2c9ccaf3ba1fc663ca3d3fd067150ef>>
+ * @generated SignedSource<<0d39852d1a648fe5b27ced7c5090f4aa>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -66,6 +66,15 @@ v4 = [
     "kind": "Variable",
     "name": "offset",
     "variableName": "offset"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   },
   {
     "fields": [
@@ -183,16 +192,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d00cdabfe686c87e6696497e248acd70",
+    "cacheID": "7b5c4af07186f4e49bece5f255b9cde8",
     "id": null,
     "metadata": {},
     "name": "launcherImagesNamespacesQuery",
     "operationKind": "query",
-    "text": "query launcherImagesNamespacesQuery(\n  $domainIds: [UUID!]\n  $projectIds: [UUID!]\n  $offset: Int!\n  $limit: Int!\n) {\n  scopedContainerRegistryNamespaces(scope: {domainIds: $domainIds, projectIds: $projectIds}, filter: {isGlobal: false}, offset: $offset, limit: $limit) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query launcherImagesNamespacesQuery(\n  $domainIds: [UUID!]\n  $projectIds: [UUID!]\n  $offset: Int!\n  $limit: Int!\n) {\n  scopedContainerRegistryNamespaces(orderBy: [{namespace: ASC}], scope: {domainIds: $domainIds, projectIds: $projectIds}, filter: {isGlobal: false}, offset: $offset, limit: $limit) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a0482a1c1f089896d83654e1574d894e";
+(node as any).hash = "644c81a916a19866c1c29300fc499218";
 
 export default node;

@@ -49,7 +49,7 @@ const SchedulerSettingModalContent = ({
     useLazyLoadQuery<SchedulerSettingModalQuery>(
       graphql`
         query SchedulerSettingModalQuery($limit: Int!) {
-          adminSchedulingProfiles(limit: $limit) {
+          adminSchedulingProfiles(orderBy: [{ name: ASC }], limit: $limit) {
             items {
               id
               entityId

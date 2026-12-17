@@ -64,6 +64,7 @@ const ScopedAuditLogUserEmailsQuery = graphql`
       }
     }
     scopedUsers(
+      orderBy: [{ email: ASC }]
       scope: $projectScope
       filter: { entityId: { in: $ids } }
       limit: 100

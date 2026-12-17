@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1270023b10cd5eb16eaab6dfbc7b2f5a>>
+ * @generated SignedSource<<5a91d0f6e4e1efc2f4682354451f46b7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -186,6 +186,15 @@ return {
                 "kind": "Literal",
                 "name": "limit",
                 "value": 100
+              },
+              {
+                "kind": "Literal",
+                "name": "orderBy",
+                "value": [
+                  {
+                    "key": "ASC"
+                  }
+                ]
               }
             ],
             "concreteType": "EntityLabelPage",
@@ -227,7 +236,7 @@ return {
                 "storageKey": null
               }
             ],
-            "storageKey": "entityLabels(limit:100)"
+            "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
           },
           {
             "alias": null,
@@ -282,12 +291,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4e9ed5664e060229e10940e66de1a984",
+    "cacheID": "2ee9f05694d072c19daef147d5bdaf88",
     "id": null,
     "metadata": {},
     "name": "VFolderNodeDescriptionV2TestQuery",
     "operationKind": "query",
-    "text": "query VFolderNodeDescriptionV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderNodeDescriptionV2Fragment\n    id\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment VFolderNodeDescriptionV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  usageMode\n  cloneable\n  createdAt\n  creatorId\n  projectId\n  unmanagedPath\n  permissions\n  mountPermission\n  storageVolume {\n    name\n    id\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  ...useVirtualFolderNodePathV2Fragment\n}\n\nfragment useVirtualFolderNodePathV2Fragment on VFolder {\n  id\n  entityId\n  quotaScopeId\n}\n"
+    "text": "query VFolderNodeDescriptionV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderNodeDescriptionV2Fragment\n    id\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment VFolderNodeDescriptionV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  usageMode\n  cloneable\n  createdAt\n  creatorId\n  projectId\n  unmanagedPath\n  permissions\n  mountPermission\n  storageVolume {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  ...useVirtualFolderNodePathV2Fragment\n}\n\nfragment useVirtualFolderNodePathV2Fragment on VFolder {\n  id\n  entityId\n  quotaScopeId\n}\n"
   }
 };
 })();

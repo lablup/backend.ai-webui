@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ecca72fdbbc3e8a3dbc43b3583d7d945>>
+ * @generated SignedSource<<1da1bceff573f6c2bdecc857884e5542>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -383,13 +383,11 @@ v28 = {
   ],
   "storageKey": null
 },
-v29 = [
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 100
-  }
-],
+v29 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
+},
 v30 = {
   "alias": null,
   "args": null,
@@ -530,7 +528,18 @@ v34 = [
       },
       {
         "alias": null,
-        "args": (v29/*: any*/),
+        "args": [
+          (v29/*: any*/),
+          {
+            "kind": "Literal",
+            "name": "orderBy",
+            "value": [
+              {
+                "key": "ASC"
+              }
+            ]
+          }
+        ],
         "concreteType": "EntityLabelPage",
         "kind": "LinkedField",
         "name": "entityLabels",
@@ -564,7 +573,7 @@ v34 = [
             "storageKey": null
           }
         ],
-        "storageKey": "entityLabels(limit:100)"
+        "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
       },
       {
         "alias": null,
@@ -672,7 +681,9 @@ v34 = [
               },
               {
                 "alias": null,
-                "args": (v29/*: any*/),
+                "args": [
+                  (v29/*: any*/)
+                ],
                 "concreteType": "KernelPage",
                 "kind": "LinkedField",
                 "name": "kernels",
@@ -879,12 +890,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bd07468f7d5c36c6105bb9e45793d06d",
+    "cacheID": "183bdb9b718ba31b0849514927e6fa49",
     "id": null,
     "metadata": {},
     "name": "VFolderNodeListPageQuery",
     "operationKind": "query",
-    "text": "query VFolderNodeListPageQuery(\n  $isMine: Boolean!\n  $scope: VFolderScope!\n  $limit: Int!\n  $offset: Int!\n  $filter: ScopedVFolderFilter\n  $orderBy: [VFolderOrderBy!]\n  $filterForActiveCount: ScopedVFolderFilter\n  $filterForDeletedCount: ScopedVFolderFilter\n) {\n  scoped: scopedVFolders(scope: $scope, limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) @skip(if: $isMine) {\n    ...VFolderNodeListPageRowsFragment\n  }\n  active: scopedVFolders(scope: $scope, filter: $filterForActiveCount) @skip(if: $isMine) {\n    totalCount\n  }\n  deleted: scopedVFolders(scope: $scope, filter: $filterForDeletedCount) @skip(if: $isMine) {\n    totalCount\n  }\n  mine: myVFolders(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) @include(if: $isMine) {\n    ...VFolderNodeListPageRowsFragment\n  }\n  myActive: myVFolders(filter: $filterForActiveCount) @include(if: $isMine) {\n    totalCount\n  }\n  myDeleted: myVFolders(filter: $filterForDeletedCount) @include(if: $isMine) {\n    totalCount\n  }\n}\n\nfragment BAIComputeSessionNodeNotificationItemFragment on Session {\n  id\n  entityId\n  name\n  state\n  desiredState\n  result\n  ...SessionActionButtonsFragment\n  ...SessionStatusBadgeFragment\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAINodeNotificationItemFragment on Node {\n  __isNode: __typename\n  ... on Session {\n    __typename\n    state\n    name\n    entityId\n    ...BAIComputeSessionNodeNotificationItemFragment\n  }\n  ... on VFolder {\n    __typename\n    ...BAIVirtualFolderNodeNotificationItemV2Fragment\n  }\n  id\n}\n\nfragment BAIVirtualFolderNodeNotificationItemV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment DeleteForeverVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment DeleteVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  permissions\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n\nfragment RestoreVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment SharedFolderPermissionInfoModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  quotaScopeId\n  project {\n    creator {\n      email\n      id\n    }\n    id\n  }\n  creator {\n    email\n    id\n  }\n  ...VFolderPermissionCellV2Fragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment VFolderNodeListPageRowsFragment on VFolderPage {\n  items {\n    id\n    entityId\n    name\n    vfolderState: state\n    vfolderDesiredState: desiredState\n    ...VFolderNodesV2Fragment\n    ...WebMCPVFolderListToolsFragment\n    ...DeleteVFolderModalV2Fragment\n    ...DeleteForeverVFolderModalV2Fragment\n    ...RestoreVFolderModalV2Fragment\n  }\n  totalCount\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n\nfragment VFolderNodesV2Fragment on VFolder {\n  id\n  entityId\n  name\n  vfolderState: state\n  vfolderDesiredState: desiredState\n  usageMode\n  cloneable\n  quotaScopeId\n  projectId\n  permissions\n  createdAt\n  updatedAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n  ...VFolderNodeIdenticonV2Fragment\n  ...SharedFolderPermissionInfoModalV2Fragment\n  ...InviteFolderSettingModalFragment\n  ...BAINodeNotificationItemFragment\n  ...DeleteForeverVFolderModalV2Fragment\n}\n\nfragment VFolderPermissionCellV2Fragment on VFolder {\n  mountPermission\n}\n\nfragment WebMCPVFolderListToolsFragment on VFolder {\n  entityId\n  name\n  vfolderState: state\n  usageMode\n  cloneable\n  createdAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creator {\n      email\n      id\n    }\n    id\n  }\n}\n"
+    "text": "query VFolderNodeListPageQuery(\n  $isMine: Boolean!\n  $scope: VFolderScope!\n  $limit: Int!\n  $offset: Int!\n  $filter: ScopedVFolderFilter\n  $orderBy: [VFolderOrderBy!]\n  $filterForActiveCount: ScopedVFolderFilter\n  $filterForDeletedCount: ScopedVFolderFilter\n) {\n  scoped: scopedVFolders(scope: $scope, limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) @skip(if: $isMine) {\n    ...VFolderNodeListPageRowsFragment\n  }\n  active: scopedVFolders(scope: $scope, filter: $filterForActiveCount) @skip(if: $isMine) {\n    totalCount\n  }\n  deleted: scopedVFolders(scope: $scope, filter: $filterForDeletedCount) @skip(if: $isMine) {\n    totalCount\n  }\n  mine: myVFolders(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) @include(if: $isMine) {\n    ...VFolderNodeListPageRowsFragment\n  }\n  myActive: myVFolders(filter: $filterForActiveCount) @include(if: $isMine) {\n    totalCount\n  }\n  myDeleted: myVFolders(filter: $filterForDeletedCount) @include(if: $isMine) {\n    totalCount\n  }\n}\n\nfragment BAIComputeSessionNodeNotificationItemFragment on Session {\n  id\n  entityId\n  name\n  state\n  desiredState\n  result\n  ...SessionActionButtonsFragment\n  ...SessionStatusBadgeFragment\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAINodeNotificationItemFragment on Node {\n  __isNode: __typename\n  ... on Session {\n    __typename\n    state\n    name\n    entityId\n    ...BAIComputeSessionNodeNotificationItemFragment\n  }\n  ... on VFolder {\n    __typename\n    ...BAIVirtualFolderNodeNotificationItemV2Fragment\n  }\n  id\n}\n\nfragment BAIVirtualFolderNodeNotificationItemV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment DeleteForeverVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment DeleteVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  permissions\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n\nfragment RestoreVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment SharedFolderPermissionInfoModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  quotaScopeId\n  project {\n    creator {\n      email\n      id\n    }\n    id\n  }\n  creator {\n    email\n    id\n  }\n  ...VFolderPermissionCellV2Fragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment VFolderNodeListPageRowsFragment on VFolderPage {\n  items {\n    id\n    entityId\n    name\n    vfolderState: state\n    vfolderDesiredState: desiredState\n    ...VFolderNodesV2Fragment\n    ...WebMCPVFolderListToolsFragment\n    ...DeleteVFolderModalV2Fragment\n    ...DeleteForeverVFolderModalV2Fragment\n    ...RestoreVFolderModalV2Fragment\n  }\n  totalCount\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n\nfragment VFolderNodesV2Fragment on VFolder {\n  id\n  entityId\n  name\n  vfolderState: state\n  vfolderDesiredState: desiredState\n  usageMode\n  cloneable\n  quotaScopeId\n  projectId\n  permissions\n  createdAt\n  updatedAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n  ...VFolderNodeIdenticonV2Fragment\n  ...SharedFolderPermissionInfoModalV2Fragment\n  ...InviteFolderSettingModalFragment\n  ...BAINodeNotificationItemFragment\n  ...DeleteForeverVFolderModalV2Fragment\n}\n\nfragment VFolderPermissionCellV2Fragment on VFolder {\n  mountPermission\n}\n\nfragment WebMCPVFolderListToolsFragment on VFolder {\n  entityId\n  name\n  vfolderState: state\n  usageMode\n  cloneable\n  createdAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creator {\n      email\n      id\n    }\n    id\n  }\n}\n"
   }
 };
 })();

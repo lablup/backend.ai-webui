@@ -291,3 +291,34 @@ export const withinWindow = <TField extends string>(
     >,
   ],
 });
+
+type CreatedAtBounds = { after?: string; before?: string };
+
+/**
+ * The audit log aggregate needs a `createdAt` condition at the top of its
+ * filter; a bound inside `AND` does not count. Moves the `createdAt` bounds of
+ * `AND` (as `withinWindow` writes them) up to the filter itself.
+ */
+export const withTopLevelCreatedAt = <TFilter extends object>(
+  filter: TFilter,
+): TFilter => {
+  const { AND, ...rest } = filter as {
+    AND?: ReadonlyArray<{ createdAt?: CreatedAtBounds }>;
+  };
+  if (!Array.isArray(AND)) return filter;
+  const bounds: CreatedAtBounds = {};
+  const others: Array<object> = [];
+  for (const item of AND) {
+    const keys = Object.keys(item);
+    if (keys.length === 1 && item.createdAt) {
+      Object.assign(bounds, item.createdAt);
+    } else {
+      others.push(item);
+    }
+  }
+  return {
+    ...rest,
+    ...(Object.keys(bounds).length > 0 ? { createdAt: bounds } : {}),
+    ...(others.length > 0 ? { AND: others } : {}),
+  } as TFilter;
+};

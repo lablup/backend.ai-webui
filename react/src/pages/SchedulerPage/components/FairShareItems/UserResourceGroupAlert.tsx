@@ -26,7 +26,7 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
 
   const { t } = useTranslation();
 
-  const { project, resourceGroup, allowed } =
+  const { project, resourceGroup, viaProject, viaDomain } =
     useLazyLoadQuery<UserResourceGroupAlertQuery>(
       graphql`
         query UserResourceGroupAlertQuery(
@@ -40,13 +40,19 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
           resourceGroup(id: $resourceGroupId) {
             name
           }
-          allowed: adminResourceGroups(
+          viaProject: adminProjectResourceGroups(
             filter: {
-              entityId: { equals: $resourceGroupId }
-              OR: [
-                { domains: { some: { domainId: { equals: $domainId } } } }
-                { projects: { some: { projectId: { equals: $projectId } } } }
-              ]
+              resourceGroupId: { equals: $resourceGroupId }
+              projectId: { equals: $projectId }
+            }
+            limit: 1
+          ) {
+            totalCount
+          }
+          viaDomain: adminDomainResourceGroups(
+            filter: {
+              resourceGroupId: { equals: $resourceGroupId }
+              domainId: { equals: $domainId }
             }
             limit: 1
           ) {
@@ -64,7 +70,7 @@ const UserResourceGroupAlert: React.FC<UserResourceGroupAlertProps> = ({
       },
     );
 
-  if (!resourceGroupId || allowed.totalCount > 0) {
+  if (!resourceGroupId || viaProject.totalCount + viaDomain.totalCount > 0) {
     return null;
   }
 
