@@ -16,7 +16,6 @@ import {
   validateTextAgainstSchema,
   type SchemaIssue,
 } from '../helper/schemaValidator';
-import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
 import type { RcFile } from './FileUploadManager';
@@ -37,6 +36,8 @@ import {
   useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
+  useTanQuery,
+  useTanMutation,
   BAICodeEditor,
   detectCodeLanguage,
 } from 'backend.ai-ui';

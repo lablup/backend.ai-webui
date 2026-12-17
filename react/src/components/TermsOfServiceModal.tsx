@@ -2,11 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import SanitizedHtml from './SanitizedHtml';
 import './documentProse.css';
-import { BAISkeleton, BAIModal, BAIModalProps } from 'backend.ai-ui';
+import {
+  BAISkeleton,
+  BAIModal,
+  BAIModalProps,
+  useSuspenseTanQuery,
+} from 'backend.ai-ui';
 import { Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 

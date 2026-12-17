@@ -8,7 +8,7 @@ import type {
   ProjectResourcePolicyV2Query as ProjectResourcePolicyV2QueryType,
 } from '../../../__generated__/ProjectResourcePolicyV2Query.graphql';
 import { App } from '../../../app-shim';
-import { convertToDecimalUnit, convertToOrderBy } from '../../../helper';
+import { convertToOrderBy } from '../../../helper';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
 import { CSV_EXPORT_MAX_ROWS } from '../../../helper/pagedExport';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
@@ -27,6 +27,7 @@ import {
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useFetchKey,
+  convertToDecimalUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';

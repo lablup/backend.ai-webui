@@ -8,10 +8,9 @@ import {
   // useBackendaiImageMetaData,
   useSuspendedBackendaiClient,
 } from '../../hooks';
-import { useTanMutation } from '../../hooks/reactQueryAlias';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex, BAITextInput } from 'backend.ai-ui';
+import { BAIFlex, BAITextInput, useTanMutation } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { SquarePen } from 'lucide-react';
 import React, { useRef, useState } from 'react';
