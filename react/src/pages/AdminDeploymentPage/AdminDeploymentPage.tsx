@@ -7,8 +7,8 @@ import type {
   DeploymentRevisionPresetOrderBy,
 } from '../../__generated__/AdminDeploymentPresetQuery.graphql';
 import type {
+  AdminDeploymentFilter,
   AdminDeploymentQuery as AdminDeploymentQueryType,
-  DeploymentFilter,
   DeploymentOrderBy,
 } from '../../__generated__/AdminDeploymentQuery.graphql';
 import type {
@@ -29,8 +29,16 @@ import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import {
   deploymentStatusCategoryFilter,
   deploymentStatusCategoryOf,
+  omitDeploymentStatusCategoryScope,
+  sanitizeDeploymentFilter,
+  ADMIN_DEPLOYMENT_FILTER_KEYS,
 } from '../../components/DeploymentStatusCategoryControl';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
+import {
+  convertFirstOrderByToString,
+  convertFirstV2OrderByToString,
+  convertToOrderBy,
+  convertToV2OrderBy,
+} from '../../helper';
 import { useCurrentDomainValue } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -164,7 +172,7 @@ const AdminDeploymentPage: React.FC = () => {
     const nextOffset = variables.offset ?? 0;
     setQueryParams({
       filter: variables.filter ?? null,
-      order: convertFirstOrderByToString(variables.orderBy),
+      order: convertFirstV2OrderByToString(variables.orderBy),
     });
     setTablePaginationOption({
       pageSize: nextLimit,
@@ -307,20 +315,25 @@ const AdminDeploymentPage: React.FC = () => {
     switch (tab) {
       case 'deployments':
         if (!deploymentQueryRef) {
-          const urlFilter = params.filter as DeploymentFilter | null;
+          const urlFilter = params.filter as AdminDeploymentFilter | null;
           loadDeploymentQuery(
             {
-              // The tab owns `status` and `desiredReplicas`: a link from
-              // elsewhere, or one saved before the Paused tab, is rescoped.
+              // The tab owns `desiredState` and `replicaCount`: a link from
+              // elsewhere, or one saved before v2, is rescoped.
               filter: {
-                ..._.omit(urlFilter, ['status', 'desiredReplicas']),
+                ...omitDeploymentStatusCategoryScope(
+                  sanitizeDeploymentFilter(
+                    urlFilter,
+                    ADMIN_DEPLOYMENT_FILTER_KEYS,
+                  ),
+                ),
                 ...deploymentStatusCategoryFilter(
                   deploymentStatusCategoryOf(urlFilter),
                 ),
               },
               // `loadTab` runs before the tab mounts, so a URL-supplied
               // sorter the table does not know is dropped here.
-              orderBy: convertToOrderBy<DeploymentOrderBy>(
+              orderBy: convertToV2OrderBy<DeploymentOrderBy>(
                 sanitizeDeploymentOrder(params.order),
               ),
               limit,

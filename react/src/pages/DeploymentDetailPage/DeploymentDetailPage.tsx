@@ -5,7 +5,7 @@
 import { DeploymentDetailPageQuery } from '../../__generated__/DeploymentDetailPageQuery.graphql';
 import { ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
-import type { DeploymentCreatedLocationState } from '../../components/DeploymentSettingModal';
+import { isDeploymentTerminationRequested } from '../../components/DeploymentStatusCategoryControl';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -34,21 +34,17 @@ import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
-import { Code } from '@lablup/ui-common/Code';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
-import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
   BAIDeploymentStatus,
   BAIDeploymentStatusBadge,
   BAIFlex,
-  BAIModal,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
   isDeploymentInStoppedCategory,
-  toGlobalId,
   useFetchKey,
   useToggle,
 } from 'backend.ai-ui';
@@ -61,14 +57,14 @@ import React, {
   useState,
   useTransition,
 } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation, useParams } from 'react-router-dom';
 
 // Poll interval (ms) for refreshing the page query while a revision rollout is
-// in progress, so the deployment state moves off the "applying" banner once the
-// rollout settles.
-const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
+// in progress, so the deployment state moves off the "applying" banner once it
+// settles. A termination is polled by the basic info card.
+const DEPLOYMENT_STATE_POLL_INTERVAL = 5000;
 
 // Smooth-scroll a page section into view. Shared by the deep-link handler and
 // the revision/access-token "created" callbacks.
@@ -176,7 +172,6 @@ const DeploymentDetailPage: React.FC = () => {
     deploymentId: string;
   }>();
   const deploymentId = deploymentIdParam ?? '';
-  const deploymentGlobalId = toGlobalId('ModelDeployment', deploymentId);
 
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
@@ -199,23 +194,7 @@ const DeploymentDetailPage: React.FC = () => {
 
   // Deep links scroll a section into view via the URL hash (e.g. the Chat token
   // selector's shortcut lands on `#access-tokens`).
-  const location = useLocation();
-  const { hash } = location;
-  // Set by DeploymentSettingModal on create, for that deployment only; the flag
-  // is dropped from history so a reload does not show the prompt again.
-  const createdState = location.state as DeploymentCreatedLocationState | null;
-  const [firstRevisionPromptFor, setFirstRevisionPromptFor] = useState<
-    string | null
-  >(() => (createdState?.offerFirstRevision ? deploymentId : null));
-  useEffect(() => {
-    if (createdState?.offerFirstRevision) {
-      const { offerFirstRevision: _, ...restState } = createdState;
-      webuiNavigate(location, {
-        replace: true,
-        state: Object.keys(restState).length > 0 ? restState : null,
-      });
-    }
-  }, [createdState, location, webuiNavigate]);
+  const { hash } = useLocation();
   const findHashSection = useEffectEvent(() => {
     // To make another section deep-linkable, add a `#hash → section ref` entry.
     const sectionRefByHash: Record<string, { current: HTMLDivElement | null }> =
@@ -257,7 +236,7 @@ const DeploymentDetailPage: React.FC = () => {
   const { deployment: deploymentResult } =
     useLazyLoadQuery<DeploymentDetailPageQuery>(
       graphql`
-        query DeploymentDetailPageQuery($deploymentId: ID!) {
+        query DeploymentDetailPageQuery($deploymentId: UUID!) {
           # @catch turns a partial-success response (e.g. RBAC denial that
           # comes back as { deployment: null, errors: [...] }) into a
           # Result<T, unknown> we can inspect inline: permission errors
@@ -265,39 +244,27 @@ const DeploymentDetailPage: React.FC = () => {
           # bubble up to the surrounding BAIErrorBoundary by re-throwing.
           deployment(id: $deploymentId) @catch {
             id
-            metadata {
+            name
+            state
+            desiredState
+            projectId
+            url
+            openToPublic
+            replicaCount
+            desiredReplicaCount
+            currentRevisionId
+            targetRevisionId
+            project {
               name
-              status
-              projectId
-              projectV2 {
-                basicInfo {
-                  name
-                }
-              }
             }
-            networkAccess {
-              openToPublic
-              endpointUrl
-            }
-            replicaState {
-              desiredReplicaCount
-            }
-            runningReplicas: replicas(filter: { status: { equals: RUNNING } }) {
-              count
+            runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
+              totalCount
             }
             accessTokens {
-              count
-            }
-            currentRevision {
-              id
-            }
-            deployingRevision {
-              id
+              totalCount
             }
             creator {
-              basicInfo {
-                email
-              }
+              email
             }
             ...DeploymentAddRevisionModal_deployment
             ...DeploymentBasicInfoCard_deployment
@@ -309,7 +276,7 @@ const DeploymentDetailPage: React.FC = () => {
         }
       `,
       {
-        deploymentId: deploymentGlobalId,
+        deploymentId,
       },
       {
         fetchKey,
@@ -351,60 +318,58 @@ const DeploymentDetailPage: React.FC = () => {
   // outer BAIErrorBoundary anyway.
   const deployment = deploymentResult.value!;
 
-  const deploymentName = deployment.metadata.name;
-  const deploymentStatus = deployment.metadata.status as BAIDeploymentStatus;
+  const deploymentName = deployment.name;
+  const deploymentStatus = deployment.state as BAIDeploymentStatus;
   const isDeploymentReady = deploymentStatus === 'READY';
   // The deployment belongs to a different project than the currently
   // selected one — surface a project-mismatch alert (with a switch shortcut)
   // and suppress the "add revision" call-to-action below, which the user
   // cannot act on without switching projects anyway.
-  const deploymentProjectId = deployment.metadata.projectId ?? null;
-  const deploymentProjectName =
-    deployment.metadata.projectV2?.basicInfo.name ?? null;
+  const deploymentProjectId = deployment.projectId;
+  const deploymentProjectName = deployment.project?.name ?? null;
   const isProjectMismatch =
     pageProject !== null &&
     !!deploymentProjectId &&
     deploymentProjectId !== pageProject.id;
-  // Hide the "no revision" warning while a first revision is being applied —
-  // the rollout is in flight, the user already knows about it from the
+  // Hide the "no revision" warning while a revision is being applied — the
+  // rollout is in flight, the user already knows about it from the
   // "Applying revision …" Alert in the Configuration section, and the
   // warning would otherwise contradict that state.
   const hasNoRevision =
-    !deployment.currentRevision && !deployment.deployingRevision;
-  // A different revision is rolling out. Drive the page query's auto-refresh
-  // (through the always-mounted BasicInfoCard refresh button) while this is
-  // true so the rollout state keeps refreshing no matter which revision
-  // sub-tab is active. Previously this poll lived in the Current revision tab,
-  // which stopped polling once the user switched tabs and unmounted it.
+    !deployment.currentRevisionId && !deployment.targetRevisionId;
+  // A different revision is rolling out, or the deployment is terminating.
+  // Drive the page query's auto-refresh (through the always-mounted
+  // BasicInfoCard refresh button) while this is true so the state keeps
+  // refreshing no matter which revision sub-tab is active. Previously this
+  // poll lived in the Current revision tab, which stopped polling once the
+  // user switched tabs and unmounted it.
   const isDeployingDifferentRevision =
-    !!deployment.deployingRevision &&
-    deployment.deployingRevision.id !== deployment.currentRevision?.id;
-  const hasEndpointUrl = !!deployment.networkAccess.endpointUrl;
-  const hasAccessTokens = (deployment.accessTokens?.count ?? 0) > 0;
+    !!deployment.targetRevisionId &&
+    deployment.targetRevisionId !== deployment.currentRevisionId;
+  const hasEndpointUrl = !!deployment.url;
+  const hasAccessTokens = deployment.accessTokens.totalCount > 0;
   const isDeploymentDestroying =
-    isDeploymentInStoppedCategory(deploymentStatus);
-  // Shared by the "no revision" banner and the post-create prompt.
+    isDeploymentInStoppedCategory(deploymentStatus) ||
+    isDeploymentTerminationRequested(deployment);
+  // The "no revision" banner's call-to-action.
   const canOfferFirstRevision =
     hasNoRevision && !isProjectMismatch && !isDeploymentDestroying;
-  if (firstRevisionPromptFor && !canOfferFirstRevision) {
-    setFirstRevisionPromptFor(null);
-  }
   const hasNoDesiredReplicas =
-    (deployment.replicaState?.desiredReplicaCount ?? 0) === 0;
+    (deployment.desiredReplicaCount ?? deployment.replicaCount) === 0;
   const hasNoRunningReplicas =
-    !hasNoDesiredReplicas && (deployment.runningReplicas?.count ?? 0) === 0;
+    !hasNoDesiredReplicas && deployment.runningReplicas.totalCount === 0;
   const hasNoActiveReplicas = hasNoDesiredReplicas || hasNoRunningReplicas;
   // The private-deployment alert prompts the user to create a token so the
   // endpoint is actually reachable. Suppress it when the endpoint has not
   // been issued yet (creating a token would be premature) or when the user
   // has already created at least one token.
   const isPrivateDeployment =
-    deployment.networkAccess.openToPublic === false &&
+    !deployment.openToPublic &&
     !isDeploymentDestroying &&
     hasEndpointUrl &&
     !hasAccessTokens;
 
-  const creatorEmail = deployment.creator?.basicInfo?.email ?? null;
+  const creatorEmail = deployment.creator?.email ?? null;
   const isOwnedByCurrentUser =
     !creatorEmail || creatorEmail === currentUser.email;
 
@@ -484,10 +449,11 @@ const DeploymentDetailPage: React.FC = () => {
           status: deploymentStatus ?? null,
           projectId: deploymentProjectId,
           projectName: deploymentProjectName,
-          endpointUrl: deployment.networkAccess.endpointUrl ?? null,
-          openToPublic: deployment.networkAccess.openToPublic ?? null,
-          runningReplicas: deployment.runningReplicas?.count ?? 0,
-          desiredReplicas: deployment.replicaState?.desiredReplicaCount ?? 0,
+          endpointUrl: deployment.url ?? null,
+          openToPublic: deployment.openToPublic,
+          runningReplicas: deployment.runningReplicas.totalCount,
+          desiredReplicas:
+            deployment.desiredReplicaCount ?? deployment.replicaCount,
         }}
       />
       {isProjectMismatch && deploymentProjectId && (
@@ -589,7 +555,7 @@ const DeploymentDetailPage: React.FC = () => {
         isPendingRefetch={isPendingRefetch}
         onRefetch={handleRefetch}
         autoUpdateDelay={
-          isDeployingDifferentRevision ? REVISION_ROLLOUT_POLL_INTERVAL : null
+          isDeployingDifferentRevision ? DEPLOYMENT_STATE_POLL_INTERVAL : null
         }
       />
       <DeploymentRevisionCard
@@ -601,7 +567,6 @@ const DeploymentDetailPage: React.FC = () => {
       />
       <DeploymentReplicasCard
         deploymentFrgmt={deployment}
-        deploymentId={deploymentGlobalId}
         replicaFetchKey={replicaFetchKey}
         project={pageProject}
       />
@@ -609,7 +574,7 @@ const DeploymentDetailPage: React.FC = () => {
       <DeploymentAccessTokensCard
         cardRef={accessTokensSectionRef}
         deploymentFrgmt={deployment}
-        deploymentId={deploymentGlobalId}
+        deploymentId={deploymentId}
         isOwnedByCurrentUser={isOwnedByCurrentUser}
         isDeploymentDestroying={isDeploymentDestroying}
         isCreateModalOpen={createAccessTokenOpen}
@@ -628,35 +593,6 @@ const DeploymentDetailPage: React.FC = () => {
           scrollSectionIntoView(accessTokensSectionRef.current);
         }}
       />
-      <BAIUnmountAfterClose>
-        <BAIModal
-          width={520}
-          open={
-            firstRevisionPromptFor === deploymentId && canOfferFirstRevision
-          }
-          title={t('deployment.FirstRevisionPromptTitle')}
-          okText={t('deployment.AddRevision')}
-          cancelText={t('button.Later')}
-          onOk={() => {
-            setFirstRevisionPromptFor(null);
-            openAddRevision();
-          }}
-          onCancel={() => setFirstRevisionPromptFor(null)}
-        >
-          <BAIFlex direction="column" align="stretch" gap="xs">
-            <Text>
-              <Trans
-                i18nKey="deployment.FirstRevisionPromptCreated"
-                values={{ name: deploymentName ?? '' }}
-                components={{ code: <Code>{''}</Code> }}
-              />
-            </Text>
-            <Text color="secondary">
-              {t('deployment.FirstRevisionPromptWhatIsRevision')}
-            </Text>
-          </BAIFlex>
-        </BAIModal>
-      </BAIUnmountAfterClose>
       {/* No page-level Suspense boundary needed: the modal renders its chrome
           from a non-suspending `useFragment` and each lazy `*Select` (model
           folder / preset / runtime variant) catches its own suspense at the

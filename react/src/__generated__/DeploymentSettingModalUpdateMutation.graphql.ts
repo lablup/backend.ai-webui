@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c6e21fc8276990cdef6d03a3902f1fe5>>
+ * @generated SignedSource<<01173f9d04cb6a15179cf1b17e9c1d18>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,55 +9,32 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type DeploymentStrategyType = "BLUE_GREEN" | "ROLLING" | "%future added value";
+export type AgentSelectionPolicy = "PREFERRED" | "STRICT" | "%future added value";
 export type UpdateDeploymentInput = {
-  defaultDeploymentStrategy?: DeploymentStrategyInput | null | undefined;
-  id: string;
+  agentSelectionPolicy?: AgentSelectionPolicy | null | undefined;
+  deployingTimeoutSeconds?: number | null | undefined;
   name?: string | null | undefined;
   openToPublic?: boolean | null | undefined;
-  preferredDomainName?: string | null | undefined;
   replicaCount?: number | null | undefined;
+  revisionHistoryLimit?: number | null | undefined;
+  strategy?: string | null | undefined;
+  strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
 };
-export type DeploymentStrategyInput = {
-  blueGreen?: BlueGreenConfigInput | null | undefined;
-  rollingUpdate?: RollingUpdateConfigInput | null | undefined;
-  type: DeploymentStrategyType;
-};
-export type RollingUpdateConfigInput = {
-  maxSurge?: IntOrPercentInput | null | undefined;
-  maxUnavailable?: IntOrPercentInput | null | undefined;
-};
-export type IntOrPercentInput = {
-  count?: number | null | undefined;
-  percent?: number | null | undefined;
-};
-export type BlueGreenConfigInput = {
-  autoPromote?: boolean;
-  promoteDelaySeconds?: number;
-};
 export type DeploymentSettingModalUpdateMutation$variables = {
+  id: string;
   input: UpdateDeploymentInput;
 };
 export type DeploymentSettingModalUpdateMutation$data = {
-  readonly updateModelDeployment: {
-    readonly deployment: {
-      readonly id: string;
-      readonly metadata: {
-        readonly name: string;
-        readonly resourceGroupName: string;
-        readonly tags: ReadonlyArray<string>;
-        readonly updatedAt: string;
-      };
-      readonly networkAccess: {
-        readonly openToPublic: boolean;
-      };
-      readonly replicaState: {
-        readonly desiredReplicaCount: number;
-        readonly replicaCount: number;
-      };
-    };
-  } | null | undefined;
+  readonly updateDeployment: {
+    readonly desiredReplicaCount: number | null | undefined;
+    readonly id: string;
+    readonly name: string;
+    readonly openToPublic: boolean;
+    readonly replicaCount: number;
+    readonly tags: ReadonlyArray<string>;
+    readonly updatedAt: string;
+  };
 };
 export type DeploymentSettingModalUpdateMutation = {
   response: DeploymentSettingModalUpdateMutation$data;
@@ -66,6 +43,11 @@ export type DeploymentSettingModalUpdateMutation = {
 
 const node: ConcreteRequest = (function(){
 var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "id"
+  },
   {
     "defaultValue": null,
     "kind": "LocalArgument",
@@ -78,113 +60,67 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      },
+      {
+        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "UpdateDeploymentPayload",
+    "concreteType": "Deployment",
     "kind": "LinkedField",
-    "name": "updateModelDeployment",
+    "name": "updateDeployment",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelDeployment",
-        "kind": "LinkedField",
-        "name": "deployment",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ModelDeploymentMetadata",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "tags",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "resourceGroupName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "updatedAt",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ModelDeploymentNetworkAccess",
-            "kind": "LinkedField",
-            "name": "networkAccess",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "openToPublic",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ReplicaState",
-            "kind": "LinkedField",
-            "name": "replicaState",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "replicaCount",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "desiredReplicaCount",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "tags",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "openToPublic",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "replicaCount",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "desiredReplicaCount",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "updatedAt",
         "storageKey": null
       }
     ],
@@ -209,16 +145,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "65fd33fdc0078fbd90b0cadc155d9a1f",
+    "cacheID": "ffb0b4169da56ffa5de13f4f5aaa6dfb",
     "id": null,
     "metadata": {},
     "name": "DeploymentSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentSettingModalUpdateMutation(\n  $input: UpdateDeploymentInput!\n) {\n  updateModelDeployment(input: $input) {\n    deployment {\n      id\n      metadata {\n        name\n        tags\n        resourceGroupName\n        updatedAt\n      }\n      networkAccess {\n        openToPublic\n      }\n      replicaState {\n        replicaCount\n        desiredReplicaCount\n      }\n    }\n  }\n}\n"
+    "text": "mutation DeploymentSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateDeploymentInput!\n) {\n  updateDeployment(id: $id, input: $input) {\n    id\n    name\n    tags\n    openToPublic\n    replicaCount\n    desiredReplicaCount\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "51fa11278db2cd8e05cd5db1076b85ac";
+(node as any).hash = "b5be641e1bdc88141efcb6aebd467880";
 
 export default node;

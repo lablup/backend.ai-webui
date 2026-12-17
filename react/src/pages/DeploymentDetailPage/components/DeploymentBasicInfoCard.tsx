@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { DeploymentBasicInfoCardDeleteMutation } from '../../../__generated__/DeploymentBasicInfoCardDeleteMutation.graphql';
+import { DeploymentBasicInfoCardTerminateMutation } from '../../../__generated__/DeploymentBasicInfoCardTerminateMutation.graphql';
 import type {
   DeploymentBasicInfoCard_deployment$data,
   DeploymentBasicInfoCard_deployment$key,
@@ -10,7 +10,9 @@ import type {
 import { DeploymentSchedulingHistoryModalQuery } from '../../../__generated__/DeploymentSchedulingHistoryModalQuery.graphql';
 import { App } from '../../../app-shim';
 import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
+import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
 import { useWebUINavigate } from '../../../hooks';
+import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import DeploymentSchedulingHistoryModal, {
   DeploymentSchedulingHistoryQuery,
@@ -80,9 +82,7 @@ const DeploymentOverviewContent: React.FC<{
   const buildProjectPath = useProjectPath();
   const isLabelable = useIsLabelableEntityType('deployment');
 
-  const projectName =
-    deployment?.metadata.projectV2?.basicInfo?.name ??
-    deployment?.metadata.projectId;
+  const projectName = deployment?.project?.name ?? deployment?.projectId;
 
   // PILOT-DECISION: antd Descriptions `bordered` and its responsive column
   // map ({xs:1..xxl:2}) have no MetadataList equivalent — Astryx's flat list
@@ -91,10 +91,10 @@ const DeploymentOverviewContent: React.FC<{
   return (
     <BAIMetadataList columns={2}>
       <MetadataListItem label={t('deployment.Lifecycle')}>
-        {deployment?.metadata.status ? (
+        {deployment?.state ? (
           <BAIFlex align="center" gap="xs">
             <BAIDeploymentStatusBadge
-              status={deployment.metadata.status as BAIDeploymentStatus}
+              status={deployment.state as BAIDeploymentStatus}
             />
             {onClickSchedulingHistory && (
               // Same control as the session drawer's Status row: an accent
@@ -117,26 +117,28 @@ const DeploymentOverviewContent: React.FC<{
         )}
       </MetadataListItem>
       <MetadataListItem label={t('deployment.EndpointUrl')}>
-        {deployment?.networkAccess.endpointUrl ? (
-          <BAIText copyable>{deployment.networkAccess.endpointUrl}</BAIText>
+        {deployment?.url ? (
+          <BAIText copyable>{deployment.url}</BAIText>
         ) : (
           renderFallback()
         )}
       </MetadataListItem>
       <MetadataListItem label={t('deployment.Visibility')}>
         <BAIBooleanToken
-          value={deployment?.networkAccess.openToPublic}
+          value={deployment?.openToPublic}
           trueLabel={t('deployment.Public')}
           falseLabel={t('deployment.Private')}
           fallback={renderFallback()}
         />
       </MetadataListItem>
       <MetadataListItem label={t('deployment.DesiredReplicas')}>
-        {deployment?.replicaState?.desiredReplicaCount ?? renderFallback()}
+        {deployment?.desiredReplicaCount ??
+          deployment?.replicaCount ??
+          renderFallback()}
       </MetadataListItem>
       <MetadataListItem label={t('deployment.Tags')}>
         <BAIDeploymentTagTokens
-          metadataFrgmt={deployment?.metadata ?? null}
+          deploymentFrgmt={deployment}
           fallback={renderFallback()}
         />
       </MetadataListItem>
@@ -146,7 +148,8 @@ const DeploymentOverviewContent: React.FC<{
             entityLabelsFrgmt={deployment?.entityLabels}
             onEdit={onEditLabels}
             editDisabledReason={
-              isDeploymentInStoppedCategory(deployment?.metadata.status)
+              isDeploymentInStoppedCategory(deployment?.state) ||
+              isDeploymentTerminationRequested(deployment)
                 ? t('deployment.DeploymentStopped')
                 : undefined
             }
@@ -174,13 +177,13 @@ const DeploymentOverviewContent: React.FC<{
         )}
       </MetadataListItem>
       <MetadataListItem label={t('modelStore.ResourceGroup')}>
-        {deployment?.metadata.resourceGroupName || renderFallback()}
+        {deployment?.resourceGroup?.name || renderFallback()}
       </MetadataListItem>
       <MetadataListItem label={t('deployment.Project')}>
         {projectName || renderFallback()}
       </MetadataListItem>
       <MetadataListItem label={t('deployment.Domain')}>
-        {deployment?.metadata.domainName || renderFallback()}
+        {deployment?.domain?.name || renderFallback()}
       </MetadataListItem>
     </BAIMetadataList>
   );
@@ -201,39 +204,36 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const webuiNavigate = useWebUINavigate();
-  const buildProjectPath = useProjectPath();
 
   const deployment = useFragment(
     graphql`
-      fragment DeploymentBasicInfoCard_deployment on ModelDeployment {
+      fragment DeploymentBasicInfoCard_deployment on Deployment {
         id
         entityId
-        ...DeploymentSettingModal_deployment
-        metadata {
+        name
+        state
+        desiredState
+        targetRevisionId
+        projectId
+        url
+        openToPublic
+        replicaCount
+        desiredReplicaCount
+        project {
           name
-          projectId
-          domainName
-          status
-          resourceGroupName
-          projectV2 {
-            basicInfo {
-              name
-            }
-          }
-          ...BAIDeploymentTagTokens_metadata
         }
-        networkAccess {
-          openToPublic
-          endpointUrl
+        domain {
+          name
         }
-        replicaState {
-          desiredReplicaCount
+        resourceGroup {
+          name
         }
         entityLabels(limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }
+        ...DeploymentSettingModal_deployment
+        ...BAIDeploymentTagTokens_deployment
       }
     `,
     deploymentFrgmt,
@@ -248,46 +248,43 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
       DeploymentSchedulingHistoryQuery,
     );
 
-  const [commitDeleteMutation, isInFlightDeleteMutation] =
-    useMutation<DeploymentBasicInfoCardDeleteMutation>(graphql`
-      mutation DeploymentBasicInfoCardDeleteMutation(
-        $input: DeleteDeploymentInput!
-      ) {
-        deleteModelDeployment(input: $input) {
+  const [commitTerminateMutation, isInFlightTerminateMutation] =
+    useMutation<DeploymentBasicInfoCardTerminateMutation>(graphql`
+      mutation DeploymentBasicInfoCardTerminateMutation($id: UUID!) {
+        terminateDeployment(id: $id) {
           id
+          state
+          desiredState
         }
       }
     `);
 
-  const deploymentName = deployment?.metadata.name ?? '';
+  const deploymentName = deployment?.name ?? '';
   // Derive the stopped-category guard locally from this component's own
   // fragment status (rather than threading a boolean prop down from the page).
-  const deploymentStatus = deployment?.metadata.status;
-  // Scope-aware deployment-list path for back navigation. The current route
-  // scope (admin / projectAdmin / project, from the route handle) plus the
-  // active project name produce the correct list URL via `useProjectPath`.
-  const listPath = buildProjectPath('deployments');
-
-  const handleDelete = () => {
+  const deploymentStatus = deployment?.state;
+  // A requested termination is read through `nodes(id)` until it settles.
+  useDeploymentStatusPolling(deployment ? [deployment] : [], onRefetch);
+  const isStopping =
+    isDeploymentInStoppedCategory(deploymentStatus) ||
+    isDeploymentTerminationRequested(deployment);
+  const handleTerminate = () => {
     if (!deployment?.entityId) return;
-    commitDeleteMutation({
-      variables: {
-        input: {
-          id: deployment.entityId,
-        },
-      },
+    commitTerminateMutation({
+      variables: { id: deployment.entityId },
       onCompleted: (_response, errors) => {
         if (errors && errors.length > 0) {
-          logger.error('Failed to delete deployment', errors);
+          logger.error('Failed to terminate deployment', errors);
           message.error(t('deployment.FailedToDeleteDeployment'));
           return;
         }
-        message.success(t('deployment.DeploymentDeleted'));
+        message.success(t('deployment.DeploymentTerminating'));
         setIsDeleteModalOpen(false);
-        webuiNavigate(listPath);
+        // The page polls the state from TERMINATING to TERMINATED.
+        onRefetch();
       },
       onError: (error) => {
-        logger.error('Failed to delete deployment', error);
+        logger.error('Failed to terminate deployment', error);
         message.error(t('deployment.FailedToDeleteDeployment'));
       },
     });
@@ -308,7 +305,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
             <ButtonGroup label={t('general.Control')}>
               <BAIButton
                 icon={<SquarePenIcon />}
-                disabled={isDeploymentInStoppedCategory(deploymentStatus)}
+                disabled={isStopping}
                 action={async () => {
                   setSettingModalOpen(true);
                 }}
@@ -332,9 +329,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
                     label: t('deployment.DeleteDeployment'),
                     icon: <Trash2 size="1em" />,
                     variant: 'destructive',
-                    isDisabled:
-                      isDeploymentInStoppedCategory(deploymentStatus) ||
-                      isInFlightDeleteMutation,
+                    isDisabled: isStopping || isInFlightTerminateMutation,
                     onClick: () => setIsDeleteModalOpen(true),
                   },
                 ]}
@@ -352,10 +347,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
                   // Render-as-you-fetch: start the request in the open event.
                   loadDeploymentHistoryQuery(
                     {
-                      scope: {
-                        deploymentId: deployment.entityId,
-                      },
-                      orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
+                      deploymentId: deployment.entityId,
                       limit: 10,
                       offset: 0,
                     },
@@ -387,7 +379,7 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
           targets={[
             {
               entityId: deployment.entityId,
-              name: deployment.metadata.name,
+              name: deployment.name,
             },
           ]}
           entityLabelsFrgmt={deployment.entityLabels}
@@ -407,8 +399,8 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
         confirmText={deploymentName}
         requireConfirmInput
         inputProps={{ placeholder: deploymentName }}
-        okButtonProps={{ loading: isInFlightDeleteMutation }}
-        onOk={handleDelete}
+        okButtonProps={{ loading: isInFlightTerminateMutation }}
+        onOk={handleTerminate}
         onCancel={() => setIsDeleteModalOpen(false)}
       />
       {deploymentHistoryQueryRef != null && (
