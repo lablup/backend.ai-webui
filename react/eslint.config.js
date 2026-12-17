@@ -1,15 +1,14 @@
 import {
   base,
-  bailinkEllipsisRestriction,
   iconGlyphRestrictions,
-  nullFallbackErrorBoundaryRestrictions,
   react,
+  reactRestrictedSyntax,
   suspenseRootRestriction,
 } from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
-import jsoncParser from 'jsonc-eslint-parser';
+import * as jsoncParser from 'jsonc-eslint-parser';
 
 const crossPackageRelativeImportBan = {
   regex: '\\.\\./packages/',
@@ -160,6 +159,7 @@ const devToolImportBan = [
     'Dev-only tool packages are loaded only by vite.config.ts; app code may import their types with `import type` (ADR 0030).',
 }));
 const restrictedSyntax = [
+  ...reactRestrictedSyntax,
   {
     selector: "JSXOpeningElement[name.name='style']",
     message:
@@ -168,8 +168,6 @@ const restrictedSyntax = [
   ...astryxDynamicImportBan,
   ...posthogDynamicImportBan,
   ...devToolImportBan,
-  bailinkEllipsisRestriction,
-  ...nullFallbackErrorBoundaryRestrictions,
 ];
 
 export default [
@@ -402,7 +400,7 @@ export default [
       'json-schema-validator': jsonSchemaValidator,
     },
     rules: {
-      ...jsonSchemaValidator.configs.recommended.rules,
+      'json-schema-validator/no-invalid': 'warn',
     },
   },
 

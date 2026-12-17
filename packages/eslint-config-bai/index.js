@@ -4,5 +4,6 @@ export {
   nullFallbackErrorBoundaryRestrictions,
   iconGlyphRestrictions,
   react,
+  reactRestrictedSyntax,
   suspenseRootRestriction,
 } from "./react.js";

@@ -802,7 +802,7 @@ export async function createDeploymentWithRevisionViaApi(
   // seconds to a minute later, even with zero replicas. Transient errors retry.
   const deadline = Date.now() + 120_000;
   let activated = false;
-  let lastError = '';
+  let lastError: string;
   for (;;) {
     try {
       const { deployment } = await read();

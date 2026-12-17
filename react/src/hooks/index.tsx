@@ -546,7 +546,7 @@ export const useBackendAIImageMetaData = () => {
       },
       getLang: (shortImageName: string) => {
         const names = shortImageName.split('/');
-        let lang = '';
+        let lang: string;
         if (!_.isUndefined(names[1])) {
           lang = names.slice(1).join('');
         } else {
