@@ -286,11 +286,10 @@
 
 ### 7. Endpoint Detail (`/serving/:serviceId`)
 
-**Test files:** [`e2e/project/deployments/endpoint-route-table.spec.ts`](project/deployments/endpoint-route-table.spec.ts)
+**Test files:** none (the route table spec was removed with the Routes Info card of the v2 deployment detail page)
 
 **Cards:** ServiceInfo, AutoScalingRules, GeneratedTokens, Routes
 **Modals:** `AutoScalingRuleEditorModal`, `EndpointTokenGenerationModal`, `BAIJSONViewerModal`, `SessionDetailDrawer`, `InferenceSessionErrorModal`
-**Mocks:** [`e2e/mocks/serving/endpoint-detail-mock.ts`](mocks/serving/endpoint-detail-mock.ts), [`e2e/mocks/serving/endpoint-list-mock.ts`](mocks/serving/endpoint-list-mock.ts)
 
 | Feature                                                 | Status | Test                                                                                                           |
 | ------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |

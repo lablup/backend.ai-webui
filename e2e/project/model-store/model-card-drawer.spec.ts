@@ -1,5 +1,4 @@
 // FR-2503: E2E tests for Model Card Drawer and Deploy UX
-import { endpointListMockResponse } from '../../mocks/serving/endpoint-list-mock';
 import {
   MOCK_DEPLOYMENT_ID,
   availablePresetSelectMocks,
@@ -33,11 +32,7 @@ async function setupModelStorePage(
   await loginAsAdmin(page, request);
 
   // Set up GraphQL mocks BEFORE any navigation that triggers GQL queries.
-  // Mock ServingPageQuery as well to prevent real API calls on the serving page.
-  await setupGraphQLMocks(page, {
-    ServingPageQuery: endpointListMockResponse,
-    ...mocks,
-  });
+  await setupGraphQLMocks(page, mocks);
 
   // Navigate to serving first so backendaiclient is initialized
   await navigateTo(page, 'serving');
