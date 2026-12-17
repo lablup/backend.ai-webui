@@ -2795,7 +2795,6 @@
     "DeactivateRole": "Poista rooli käytöstä",
     "DeleteRole": "Poista rooli",
     "Deleted": "Poistettu",
-    "DuplicateRoleName": "Rooli tällä nimellä on jo olemassa.",
     "DuplicateScope": "Päällekkäinen laajuusmerkintä.",
     "EditRole": "Muokkaa roolia",
     "ErrorMessage": "Virheilmoitus",

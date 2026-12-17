@@ -2797,7 +2797,6 @@
     "DeactivateRole": "ロールを無効化",
     "DeleteRole": "ロールを削除",
     "Deleted": "削除済み",
-    "DuplicateRoleName": "この名前のロールはすでに存在します。",
     "DuplicateScope": "重複するスコープのエントリです。",
     "EditRole": "ロールを編集",
     "ErrorMessage": "エラーメッセージ",

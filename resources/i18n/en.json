@@ -2782,7 +2782,6 @@
     "DeactivateRole": "Deactivate Role",
     "DeleteRole": "Delete Role",
     "Deleted": "Deleted",
-    "DuplicateRoleName": "A role with this name already exists.",
     "DuplicateScope": "Duplicate scope entry.",
     "EditRole": "Edit Role",
     "ErrorMessage": "Error Message",

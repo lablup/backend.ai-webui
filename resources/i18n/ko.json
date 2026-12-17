@@ -2797,7 +2797,6 @@
     "DeactivateRole": "역할 비활성화",
     "DeleteRole": "역할 삭제",
     "Deleted": "삭제됨",
-    "DuplicateRoleName": "동일한 이름의 역할이 이미 존재합니다.",
     "DuplicateScope": "이미 추가된 적용 범위입니다.",
     "EditRole": "역할 수정",
     "ErrorMessage": "에러 메시지",

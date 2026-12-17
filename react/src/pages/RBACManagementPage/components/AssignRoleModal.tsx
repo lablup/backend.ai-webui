@@ -3,10 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AssignRoleModalBulkAssignMutation } from '../../../__generated__/AssignRoleModalBulkAssignMutation.graphql';
+import { AssignRoleModalJoinProjectMutation } from '../../../__generated__/AssignRoleModalJoinProjectMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { reasonMessage } from '../../../helper/mutationError';
-import { isAlreadyAssignedFailure } from '../helper/roleAssignment';
+import {
+  assignUsersToRole,
+  isAlreadyAssignedFailure,
+} from '../helper/roleAssignment';
 import {
   BAIAdminUserV2Select,
   BAIBulkErrorModal,
@@ -26,6 +30,8 @@ import { graphql } from 'react-relay';
 
 interface AssignRoleModalProps extends BAIModalProps {
   roleId: string;
+  /** The project of a project role; users outside it join it with the role. */
+  projectId?: string;
   onRequestClose: (success: boolean) => void;
 }
 
@@ -50,6 +56,7 @@ const ROLE_USER_BULK_MAX_ITEMS = 100;
  */
 const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   roleId,
+  projectId,
   onRequestClose,
   ...baiModalProps
 }) => {
@@ -95,6 +102,18 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       }
     `);
 
+  const joinProject =
+    useMutationWithPromise<AssignRoleModalJoinProjectMutation>(graphql`
+      mutation AssignRoleModalJoinProjectMutation(
+        $id: UUID!
+        $input: JoinProjectUsersInput!
+      ) {
+        joinProjectUsers(id: $id, input: $input) {
+          changedUserIds
+        }
+      }
+    `);
+
   const userLabelOf = (userId: string) =>
     userLabelsRef.current.get(userId) ?? userId;
 
@@ -126,40 +145,87 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
   const handleAssign = async () => {
     setIsAssigning(true);
     try {
-      // One request per chunk of pairs; a rejected chunk fails every pair in it.
-      const results = await Promise.all(
-        _.chunk(selectedUserIds, ROLE_USER_BULK_MAX_ITEMS).map((chunk) =>
-          bulkAssignRole({
-            input: { items: chunk.map((userId) => ({ roleId, userId })) },
-          }).then(
-            ({ partialBulkLinkRoleUser: { successes, failed } }) => ({
-              assigned: successes.length,
-              failed: failed.map((failure) => ({
-                ...failure,
-                userLabel: userLabelOf(failure.userId),
-              })),
-            }),
-            (error) => {
-              // A rejected request counts every requested user as failed.
-              logger.error('Failed to bulk assign role', error);
-              return {
-                assigned: 0,
-                failed: chunk.map((userId) => ({
-                  roleId,
-                  userId,
-                  userLabel: userLabelOf(userId),
-                  message: reasonMessage(error),
-                })),
-              };
-            },
+      const toFailure = (
+        userId: string,
+        message: string,
+      ): FailedAssignment => ({
+        roleId,
+        userId,
+        userLabel: userLabelOf(userId),
+        message,
+      });
+      // One request per chunk; a rejected chunk fails every user in it.
+      const link = async (userIds: ReadonlyArray<string>) => {
+        const results = await Promise.all(
+          _.chunk(userIds, ROLE_USER_BULK_MAX_ITEMS).map((chunk) =>
+            bulkAssignRole({
+              input: { items: chunk.map((userId) => ({ roleId, userId })) },
+            }).then(
+              ({ partialBulkLinkRoleUser: { successes, failed } }) => ({
+                assigned: successes.length,
+                failed: failed.map((failure) =>
+                  toFailure(failure.userId, failure.message),
+                ),
+              }),
+              (error) => {
+                logger.error('Failed to bulk assign role', error);
+                return {
+                  assigned: 0,
+                  failed: chunk.map((userId) =>
+                    toFailure(userId, reasonMessage(error)),
+                  ),
+                };
+              },
+            ),
           ),
-        ),
-      );
+        );
+        return {
+          assigned: _.sumBy(results, 'assigned'),
+          failed: results.flatMap((result) => result.failed),
+        };
+      };
+      // A user the project does not hold joins it with the role. A user the
+      // join leaves out (another domain) keeps the refusal of the link.
+      const join = async (refused: ReadonlyArray<FailedAssignment>) => {
+        const results = await Promise.all(
+          _.chunk(refused, ROLE_USER_BULK_MAX_ITEMS).map((chunk) =>
+            joinProject({
+              id: projectId as string,
+              input: { userIds: chunk.map((item) => item.userId), roleId },
+            }).then(
+              ({ joinProjectUsers: { changedUserIds } }) => ({
+                assigned: changedUserIds.length,
+                failed: chunk.filter(
+                  (item) => !changedUserIds.includes(item.userId),
+                ),
+              }),
+              (error) => {
+                logger.error('Failed to join project users', error);
+                return {
+                  assigned: 0,
+                  failed: chunk.map((item) =>
+                    toFailure(item.userId, reasonMessage(error)),
+                  ),
+                };
+              },
+            ),
+          ),
+        );
+        return {
+          assigned: _.sumBy(results, 'assigned'),
+          failed: results.flatMap((result) => result.failed),
+        };
+      };
+      const result = await assignUsersToRole({
+        userIds: selectedUserIds,
+        link,
+        join: projectId ? join : undefined,
+      });
       const [skipped, failed] = _.partition(
-        results.flatMap((result) => result.failed),
+        result.failed,
         isAlreadyAssignedFailure,
       );
-      const hasAssigned = _.sumBy(results, 'assigned') > 0;
+      const hasAssigned = result.assigned > 0;
       if (!_.isEmpty(skipped)) {
         notifySkipped(skipped.map((failure) => failure.userId));
       }

@@ -2797,7 +2797,6 @@
     "DeactivateRole": "Desativar perfil",
     "DeleteRole": "Eliminar função",
     "Deleted": "Eliminado",
-    "DuplicateRoleName": "Já existe uma função com este nome.",
     "DuplicateScope": "Entrada de âmbito duplicada.",
     "EditRole": "Editar função",
     "ErrorMessage": "Mensagem de erro",

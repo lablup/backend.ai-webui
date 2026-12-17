@@ -2787,7 +2787,6 @@
     "DeactivateRole": "ปิดใช้งานบทบาท",
     "DeleteRole": "ลบบทบาท",
     "Deleted": "ลบแล้ว",
-    "DuplicateRoleName": "มีบทบาทที่มีชื่อนี้อยู่แล้ว",
     "DuplicateScope": "รายการขอบเขตซ้ำกัน",
     "EditRole": "แก้ไขบทบาท",
     "ErrorMessage": "ข้อความแสดงข้อผิดพลาด",

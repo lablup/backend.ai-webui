@@ -2795,7 +2795,6 @@
     "DeactivateRole": "Rolü Devre Dışı Bırak",
     "DeleteRole": "Rolü Sil",
     "Deleted": "Silindi",
-    "DuplicateRoleName": "Bu isimde bir rol zaten mevcut.",
     "DuplicateScope": "Yinelenen kapsam girişi.",
     "EditRole": "Rolü Düzenle",
     "ErrorMessage": "Hata mesajı",

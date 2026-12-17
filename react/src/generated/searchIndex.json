@@ -2482,7 +2482,6 @@
         "rbac.Deactivate",
         "rbac.DeactivateRole",
         "rbac.Deleted",
-        "rbac.DuplicateRoleName",
         "rbac.EditRole",
         "rbac.ErrorMessage",
         "rbac.FilterByPermissionType",

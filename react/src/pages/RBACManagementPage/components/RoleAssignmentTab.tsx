@@ -5,9 +5,9 @@
 import { RoleAssignmentTabBulkRevokeMutation } from '../../../__generated__/RoleAssignmentTabBulkRevokeMutation.graphql';
 import { RoleAssignmentTabFragment$key } from '../../../__generated__/RoleAssignmentTabFragment.graphql';
 import {
-  AdminRoleUserFilter,
+  AdminUserFilter,
   RoleAssignmentTabQuery,
-  RoleUserOrderBy,
+  UserOrderBy,
 } from '../../../__generated__/RoleAssignmentTabQuery.graphql';
 import { App } from '../../../app-shim';
 import { reasonMessage } from '../../../helper/mutationError';
@@ -17,7 +17,6 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAIAdminUserV2Select,
   BAIBulkErrorModal,
   BAIButton,
   BAIDeleteConfirmModal,
@@ -25,7 +24,6 @@ import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAINameActionCell,
-  BAISelect,
   BAISelectionLabel,
   BAITable,
   BAIUnmountAfterClose,
@@ -39,7 +37,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { PlusIcon, Trash2 } from 'lucide-react';
-import React, { Suspense, useDeferredValue, useState } from 'react';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -89,10 +87,9 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     setFilter,
     fetchKey,
     updateFetchKey,
-  } = useBAIOffsetPageState<AdminRoleUserFilter, RoleUserOrderBy>({
+  } = useBAIOffsetPageState<AdminUserFilter, UserOrderBy>({
     pageSize: 10,
-    order: '-grantedAt',
-    orderFields: ['grantedAt'],
+    orderFields: ['email', 'username'],
   });
 
   const data = useFragment(
@@ -138,24 +135,26 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
   const queryVariables = {
     ...variables,
     filter:
-      combineFilters<AdminRoleUserFilter>([
-        { roleId: { equals: roleId } },
+      combineFilters<AdminUserFilter>([
+        { roles: { some: { roleId: { equals: roleId } } } },
         variables.filter,
       ]) ?? undefined,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
-  // RBAC management is superadmin-only, so this reads adminRoleUsers on
-  // purpose instead of a scoped search (ADR 0011's system-management exception).
-  const { adminRoleUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
+  // RBAC management is superadmin-only, so this reads adminUsers on purpose
+  // instead of a scoped search (ADR 0011's system-management exception). The
+  // users that hold the role are the rows, and each row reads its own grant.
+  const { adminUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
     graphql`
       query RoleAssignmentTabQuery(
-        $filter: AdminRoleUserFilter
-        $orderBy: [RoleUserOrderBy!]
+        $filter: AdminUserFilter
+        $orderBy: [UserOrderBy!]
         $limit: Int!
         $offset: Int!
+        $roleId: UUID!
       ) {
-        adminRoleUsers(
+        adminUsers(
           filter: $filter
           orderBy: $orderBy
           limit: $limit
@@ -163,32 +162,33 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         ) {
           items {
             id
-            userId
-            grantedAt
-            user {
-              id
-              email
-              fullName
+            entityId
+            email
+            fullName
+            roles(filter: { roleId: { equals: $roleId } }, limit: 1) {
+              items {
+                grantedAt
+              }
             }
           }
           totalCount
         }
       }
     `,
-    deferredQueryVariables,
+    { ...deferredQueryVariables, roleId },
     queryOptions,
   );
   const isPendingRefetch =
     !_.isEqual(deferredQueryVariables, queryVariables) ||
     queryOptions.fetchKey !== fetchKey;
 
-  const assignments = adminRoleUsers.items.map((item) => ({
-    userId: item.userId,
-    email: item.user?.email,
-    fullName: item.user?.fullName,
-    grantedAt: item.grantedAt,
+  const assignments = adminUsers.items.map((user) => ({
+    userId: user.entityId,
+    email: user.email,
+    fullName: user.fullName,
+    grantedAt: user.roles.items[0]?.grantedAt,
   }));
-  const totalCount = adminRoleUsers.totalCount;
+  const totalCount = adminUsers.totalCount;
 
   const handleBulkRevoke = (userIds: string[]) => {
     const targets = userIds.map((userId) => {
@@ -225,34 +225,17 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         />
       )}
       <BAIFlex justify="between" align="start" gap="sm" wrap="wrap">
-        {/* TODO(needs-backend): AdminRoleUserFilter has no condition on the
-            user's email or name, so the filter picks the user by UUID. */}
-        <BAIGraphQLPropertyFilter<AdminRoleUserFilter>
+        <BAIGraphQLPropertyFilter<AdminUserFilter>
           filterProperties={[
             {
-              key: 'userId',
+              key: 'email',
               propertyLabel: t('credential.UserID'),
-              type: 'uuid',
-              fixedOperator: 'equals',
-              renderInput: ({ onAddCondition, value, isDisabled }) => (
-                <Suspense fallback={<BAISelect disabled loading />}>
-                  <BAIAdminUserV2Select
-                    valuePropName="id"
-                    value={value}
-                    isDisabled={isDisabled}
-                    label={t('credential.UserID')}
-                    isLabelHidden
-                    onChange={(userId, option) =>
-                      onAddCondition(
-                        userId as string | undefined,
-                        Array.isArray(option)
-                          ? option[0]?.label
-                          : option?.label,
-                      )
-                    }
-                  />
-                </Suspense>
-              ),
+              type: 'string',
+            },
+            {
+              key: 'fullName',
+              propertyLabel: t('credential.FullName'),
+              type: 'string',
             },
           ]}
           value={variables.filter}
@@ -327,6 +310,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
             dataIndex: 'email',
             title: t('credential.UserID'),
             fixed: 'left',
+            sorter: true,
             render: (_, record) => (
               <BAINameActionCell
                 title={record.email || '-'}
@@ -350,8 +334,8 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
           {
             key: 'username',
             dataIndex: 'username',
-            // TODO(needs-backend): RoleUserOrderBy sorts by grantedAt only, so the email and name columns do not sort.
             title: t('credential.FullName'),
+            sorter: true,
             render: (_, record) => record.fullName || '-',
           },
           {
@@ -362,7 +346,6 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
               record.grantedAt
                 ? dayjs(record.grantedAt).format('YYYY-MM-DD HH:mm')
                 : '-',
-            sorter: true,
           },
         ]}
       />
@@ -370,6 +353,11 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         <AssignRoleModal
           open={isAssignModalOpen}
           roleId={roleId}
+          projectId={
+            data.scopeType?.toLowerCase() === 'project'
+              ? data.scopeId
+              : undefined
+          }
           onRequestClose={(success) => {
             setIsAssignModalOpen(false);
             if (success) {

@@ -2797,7 +2797,6 @@
     "DeactivateRole": "Rolle deaktivieren",
     "DeleteRole": "Rolle löschen",
     "Deleted": "Gelöscht",
-    "DuplicateRoleName": "Eine Rolle mit diesem Namen existiert bereits.",
     "DuplicateScope": "Doppelter Geltungsbereich-Eintrag.",
     "EditRole": "Rolle bearbeiten",
     "ErrorMessage": "Fehlermeldung",

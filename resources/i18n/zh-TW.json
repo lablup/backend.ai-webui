@@ -2799,7 +2799,6 @@
     "DeactivateRole": "停用角色",
     "DeleteRole": "刪除角色",
     "Deleted": "已刪除",
-    "DuplicateRoleName": "已存在同名角色。",
     "DuplicateScope": "範圍項目重複。",
     "EditRole": "編輯角色",
     "ErrorMessage": "錯誤信息",
