@@ -119,7 +119,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
         }
         text={CPUOccupiedSlot}
         tooltip={`${
-          cpuCoreSum === undefined ? '-' : `${cpuCoreSum.toFixed(1)}%`
+          cpuCoreSum === undefined
+            ? '-'
+            : `${Math.min(cpuCoreSum, CPUOccupiedSlot * 100).toFixed(1)}%`
         } / ${CPUOccupiedSlot * 100}%`}
       />
     ) : (
