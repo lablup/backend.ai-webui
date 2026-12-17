@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<31bc2fbf033459fbf526b7bb5a05a311>>
+ * @generated SignedSource<<4710516767f1473d4fae1dee6cd2b951>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,26 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type RevokeRoleInput = {
+export type PartialBulkUnlinkRoleUserInput = {
+  items: ReadonlyArray<RoleUserPairInput>;
+};
+export type RoleUserPairInput = {
   roleId: string;
   userId: string;
 };
 export type ProjectAdminSettingModalRevokeMutation$variables = {
-  input: RevokeRoleInput;
+  input: PartialBulkUnlinkRoleUserInput;
 };
 export type ProjectAdminSettingModalRevokeMutation$data = {
-  readonly revokeRole: {
-    readonly id: string;
+  readonly partialBulkUnlinkRoleUser: {
+    readonly failed: ReadonlyArray<{
+      readonly message: string;
+      readonly roleId: string;
+      readonly userId: string;
+    }>;
+    readonly successes: ReadonlyArray<{
+      readonly purgedId: string;
+    }>;
   };
 };
 export type ProjectAdminSettingModalRevokeMutation = {
@@ -44,16 +54,59 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "RoleAssignment",
+    "concreteType": "PartialBulkUnlinkRoleUserPayload",
     "kind": "LinkedField",
-    "name": "revokeRole",
+    "name": "partialBulkUnlinkRoleUser",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "id",
+        "concreteType": "UnlinkedRoleUser",
+        "kind": "LinkedField",
+        "name": "successes",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "purgedId",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "RoleUserFailure",
+        "kind": "LinkedField",
+        "name": "failed",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "roleId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "userId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "message",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -78,16 +131,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "cb283c47ea1d27079569926088ae539b",
+    "cacheID": "5b18e87af783894689b974b5cb6e8b3c",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSettingModalRevokeMutation",
     "operationKind": "mutation",
-    "text": "mutation ProjectAdminSettingModalRevokeMutation(\n  $input: RevokeRoleInput!\n) {\n  revokeRole(input: $input) {\n    id\n  }\n}\n"
+    "text": "mutation ProjectAdminSettingModalRevokeMutation(\n  $input: PartialBulkUnlinkRoleUserInput!\n) {\n  partialBulkUnlinkRoleUser(input: $input) {\n    successes {\n      purgedId\n    }\n    failed {\n      roleId\n      userId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "652c9dd7b345204f4ef9a9ed244eeb55";
+(node as any).hash = "804ce442b00c2db8ed1d1f652b4d7a30";
 
 export default node;

@@ -1234,6 +1234,7 @@
     "ContainerRegistryForImageCommit": "Αποθετήριο κοντέινερ για καταχώρηση εικόνας",
     "CreateProject": "Δημιουργία έργου",
     "Description": "Περιγραφή",
+    "Domain": "Τομέας",
     "FailedToCreateProject": "Αποτυχία δημιουργίας έργου",
     "FailedToUpdateProject": "Η ενημέρωση του έργου απέτυχε",
     "IsActive": "Είναι ενεργό;",
@@ -1246,6 +1247,7 @@
     "ProjectResourcePolicy": "Πολιτική Πόρων",
     "ProjectUpdated": "Το έργο ενημερώθηκε.",
     "Registry": "Μητρώο",
+    "StoragePolicy": "Πολιτική αποθήκευσης",
     "UpdateProject": "Ενημέρωση έργου"
   },
   "comp:BAIProjectTable": {
@@ -1261,11 +1263,13 @@
     "Name": "Όνομα",
     "Project": "Έργο",
     "ProjectID": "ID Έργου",
+    "Purging": "Διαγραφή σε εξέλιξη",
     "Registry": "Μητρώο",
     "ResourcePolicy": "Πολιτική πόρων",
     "ScalingGroups": "Ομάδες πόρων",
     "Status": "Κατάσταση",
     "StorageNodes": "Κόμβοι Αποθήκευσης",
+    "StoragePolicy": "Πολιτική αποθήκευσης",
     "TotalResourceSlots": "Συνολικές θέσεις πόρων",
     "Type": "Τύπος"
   },

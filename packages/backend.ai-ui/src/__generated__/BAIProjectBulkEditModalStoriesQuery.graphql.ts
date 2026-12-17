@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8e86e554628f7a4ca280fc4c8f233541>>
+ * @generated SignedSource<<1448daa71d921327b4fbab00735a27cb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,12 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIProjectBulkEditModalStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAIProjectBulkEditModalStoriesQuery$data = {
-  readonly group_nodes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIProjectBulkEditModalFragment">;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
+  readonly adminProjects: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIProjectBulkEditModalFragment">;
+    }>;
+  };
 };
 export type BAIProjectBulkEditModalStoriesQuery = {
   response: BAIProjectBulkEditModalStoriesQuery$data;
@@ -29,15 +28,17 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 3
-  },
-  {
-    "kind": "Literal",
-    "name": "offset",
-    "value": 0
   }
-];
+],
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": [],
@@ -48,40 +49,30 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "GroupConnection",
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "group_nodes",
+        "name": "adminProjects",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "GroupEdge",
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v1/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "GroupNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIProjectBulkEditModalFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIProjectBulkEditModalFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "group_nodes(first:3,offset:0)"
+        "storageKey": "adminProjects(limit:3)"
       }
     ],
     "type": "Query",
@@ -96,70 +87,53 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "GroupConnection",
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "group_nodes",
+        "name": "adminProjects",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "GroupEdge",
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v1/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "GroupNode",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "row_id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "group_nodes(first:3,offset:0)"
+        "storageKey": "adminProjects(limit:3)"
       }
     ]
   },
   "params": {
-    "cacheID": "e95e83787e4e85b2c9d30b1fe5e4d330",
+    "cacheID": "fab57dea77842bdeb4b990950107d2c1",
     "id": null,
     "metadata": {},
     "name": "BAIProjectBulkEditModalStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIProjectBulkEditModalStoriesQuery {\n  group_nodes(offset: 0, first: 3) {\n    edges {\n      node {\n        ...BAIProjectBulkEditModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on GroupNode {\n  name\n  row_id\n}\n"
+    "text": "query BAIProjectBulkEditModalStoriesQuery {\n  adminProjects(limit: 3) {\n    items {\n      id\n      ...BAIProjectBulkEditModalFragment\n    }\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on Project {\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "99a682fa622f83ed529364e1a889fbda";
+(node as any).hash = "fd45ef45e56009b1d529a6dd2b8d7e4b";
 
 export default node;

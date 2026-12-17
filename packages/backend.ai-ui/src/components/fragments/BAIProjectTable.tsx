@@ -2,13 +2,12 @@ import {
   BAIProjectTableFragment$data,
   BAIProjectTableFragment$key,
 } from '../../__generated__/BAIProjectTableFragment.graphql';
-import { tokenColorForTagColor, toLocalId } from '../../helper';
+import { tokenColorForTagColor } from '../../helper';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIBadge from '../BAIBadge';
 import BAIResourceNumberWithIcon from '../BAIResourceNumberWithIcon';
 import BAIText from '../BAIText';
 import { BAIColumnsType, BAITable, BAITableProps } from '../Table';
-import AllowedVfolderHostsWithPermission from './BAIAllowedVfolderHostsWithPermission';
 import { Token } from '@lablup/ui-common/Token';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -16,11 +15,8 @@ import { graphql, useFragment } from 'react-relay';
 
 export const availableProjectSorterKeys = [
   'name',
-  'id',
-  'created_at',
-  'modified_at',
-  'is_active',
-  'resource_policy',
+  'createdAt',
+  'updatedAt',
 ] as const;
 
 export const availableProjectSorterValues = [
@@ -68,22 +64,46 @@ const BAIProjectTable = ({
 
   const projects = useFragment<BAIProjectTableFragment$key>(
     graphql`
-      fragment BAIProjectTableFragment on GroupNode @relay(plural: true) {
+      fragment BAIProjectTableFragment on Project @relay(plural: true) {
         id
-        row_id
+        entityId
         name
-        domain_name
         description
-        is_active
-        created_at
-        modified_at
-        total_resource_slots
-        integration_id
-        resource_policy
+        integrationName
         type
-        container_registry
-        scaling_groups
-        ...BAIAllowedVfolderHostsWithPermissionFromGroupFragment
+        state
+        createdAt
+        updatedAt
+        domain {
+          name
+        }
+        resourcePolicy {
+          name
+          totalResourceSlots {
+            slotName
+            quantity
+          }
+        }
+        storagePolicy {
+          name
+        }
+        resourceGroups(limit: 100) {
+          items {
+            entityId
+            name
+          }
+        }
+        containerRegistries(limit: 100) {
+          items {
+            id
+            namespace {
+              namespace
+              registry {
+                registryName
+              }
+            }
+          }
+        }
       }
     `,
     projectFragment,
@@ -100,8 +120,7 @@ const BAIProjectTable = ({
     {
       key: 'domain',
       title: t('comp:BAIProjectTable.Domain'),
-      dataIndex: 'domain_name',
-      sorter: isEnableSorter('domain_name'),
+      render: (_value, row) => row.domain?.name || '-',
     },
     {
       key: 'description',
@@ -110,38 +129,45 @@ const BAIProjectTable = ({
       render: (value) => value || '-',
     },
     {
-      key: 'created_at',
+      key: 'createdAt',
       title: t('comp:BAIProjectTable.CreatedAt'),
-      dataIndex: 'created_at',
+      dataIndex: 'createdAt',
       render: (value) => dayjs(value).format('lll'),
-      sorter: isEnableSorter('created_at'),
+      sorter: isEnableSorter('createdAt'),
     },
     {
-      key: 'modified_at',
+      key: 'updatedAt',
       title: t('comp:BAIProjectTable.ModifiedAt'),
-      dataIndex: 'modified_at',
+      dataIndex: 'updatedAt',
       render: (value) => (value ? dayjs(value).format('lll') : '-'),
-      sorter: isEnableSorter('modified_at'),
+      sorter: isEnableSorter('updatedAt'),
       defaultHidden: true,
     },
     {
-      key: 'is_active',
+      key: 'state',
       title: t('comp:BAIProjectTable.Status'),
-      dataIndex: 'is_active',
-      render: (value) =>
-        _.isNil(value) ? (
-          '-'
-        ) : (
+      dataIndex: 'state',
+      render: (value) => {
+        if (_.isNil(value)) return '-';
+        return (
           <BAIBadge
-            color={value ? 'success' : 'default'}
+            color={
+              value === 'READY'
+                ? 'success'
+                : value === 'PURGING'
+                  ? 'warning'
+                  : 'default'
+            }
             text={
-              value
+              value === 'READY'
                 ? t('comp:BAIProjectTable.Active')
-                : t('comp:BAIProjectTable.Inactive')
+                : value === 'PURGING'
+                  ? t('comp:BAIProjectTable.Purging')
+                  : t('comp:BAIProjectTable.Inactive')
             }
           />
-        ),
-      sorter: isEnableSorter('is_active'),
+        );
+      },
       defaultHidden: true,
     },
     {
@@ -158,17 +184,19 @@ const BAIProjectTable = ({
     {
       key: 'total_resource_slots',
       title: t('comp:BAIProjectTable.TotalResourceSlots'),
-      dataIndex: 'total_resource_slots',
-      render: (value) => {
-        const parsedValue = JSON.parse(value);
-        if (_.isEmpty(parsedValue)) {
+      render: (_value, row) => {
+        const limits = _.filter(
+          row.resourcePolicy?.totalResourceSlots,
+          (limit) => !_.isNil(limit.quantity),
+        );
+        if (_.isEmpty(limits)) {
           return '-';
         }
-        return _.map(parsedValue, (v, type) => (
+        return _.map(limits, (limit) => (
           <BAIResourceNumberWithIcon
-            key={type}
-            type={type}
-            value={_.toString(v)}
+            key={limit.slotName}
+            type={limit.slotName}
+            value={_.toString(limit.quantity)}
           />
         ));
       },
@@ -176,51 +204,62 @@ const BAIProjectTable = ({
     {
       key: 'resource_policy',
       title: t('comp:BAIProjectTable.ResourcePolicy'),
-      dataIndex: 'resource_policy',
       exportKey: 'resource_policy_name',
-      sorter: isEnableSorter('resource_policy'),
+      render: (_value, row) => row.resourcePolicy?.name || '-',
     },
     {
-      key: 'allowed_vfolder_hosts',
-      title: t('comp:BAIProjectTable.StorageNodes'),
-      exportKey: 'allowed_vfolder_hosts',
-      render: (_value, row) => (
-        <AllowedVfolderHostsWithPermission
-          allowedHostPermissionFrgmtFromGroup={row}
-        />
-      ),
+      key: 'storage_policy',
+      title: t('comp:BAIProjectTable.StoragePolicy'),
+      render: (_value, row) => row.storagePolicy?.name || '-',
     },
     {
       key: 'scaling_groups',
       title: t('comp:BAIProjectTable.ScalingGroups'),
-      dataIndex: 'scaling_groups',
       exportKey: 'scaling_group_name',
-      render: (value) => _.join(value, ', ') || '-',
+      render: (_value, row) =>
+        _.join(_.map(row.resourceGroups?.items, 'name'), ', ') || '-',
     },
     {
       key: 'registry',
       title: t('comp:BAIProjectTable.ContainerRegistry'),
-      dataIndex: 'container_registry',
       exportKey: 'container_registry',
-      render: (value) => _.get(JSON.parse(value), 'registry') || '-',
+      render: (_value, row) =>
+        _.join(
+          _.uniq(
+            _.compact(
+              _.map(
+                row.containerRegistries?.items,
+                (item) => item.namespace?.registry?.registryName,
+              ),
+            ),
+          ),
+          ', ',
+        ) || '-',
     },
     {
       key: 'project',
       title: t('comp:BAIProjectTable.ContainerRegistryProject'),
-      dataIndex: 'container_registry',
-      render: (value) => _.get(JSON.parse(value), 'project') || '-',
+      render: (_value, row) =>
+        _.join(
+          _.compact(
+            _.map(
+              row.containerRegistries?.items,
+              (item) => item.namespace?.namespace,
+            ),
+          ),
+          ', ',
+        ) || '-',
     },
     {
-      key: 'id',
+      key: 'entityId',
       title: t('comp:BAIProjectTable.ProjectID'),
-      dataIndex: 'id',
-      render: (value) => <BAIText copyable>{toLocalId(value) || '-'}</BAIText>,
-      sorter: isEnableSorter('id'),
+      dataIndex: 'entityId',
+      render: (value) => <BAIText copyable>{value || '-'}</BAIText>,
     },
     {
-      key: 'integration_id',
+      key: 'integrationName',
       title: t('comp:BAIProjectTable.IntegrationID'),
-      dataIndex: 'integration_id',
+      dataIndex: 'integrationName',
       render: (value) => value || '-',
     },
   ];

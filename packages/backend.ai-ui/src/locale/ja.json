@@ -1234,6 +1234,7 @@
     "ContainerRegistryForImageCommit": "イメージのコミット用コンテナレジストリ",
     "CreateProject": "プロジェクトを作成",
     "Description": "説明",
+    "Domain": "ドメイン",
     "FailedToCreateProject": "プロジェクトの作成に失敗しました",
     "FailedToUpdateProject": "プロジェクトの更新に失敗しました",
     "IsActive": "有効ですか？",
@@ -1246,6 +1247,7 @@
     "ProjectResourcePolicy": "リソースポリシー",
     "ProjectUpdated": "プロジェクトが更新されました。",
     "Registry": "レジストリ",
+    "StoragePolicy": "ストレージポリシー",
     "UpdateProject": "プロジェクトの更新"
   },
   "comp:BAIProjectTable": {
@@ -1261,11 +1263,13 @@
     "Name": "名前",
     "Project": "プロジェクト",
     "ProjectID": "プロジェクトID",
+    "Purging": "完全削除中",
     "Registry": "レジストリ",
     "ResourcePolicy": "リソースポリシー",
     "ScalingGroups": "リソースグループ",
     "Status": "ステータス",
     "StorageNodes": "ストレージノード",
+    "StoragePolicy": "ストレージポリシー",
     "TotalResourceSlots": "合計リソーススロット数",
     "Type": "種類"
   },

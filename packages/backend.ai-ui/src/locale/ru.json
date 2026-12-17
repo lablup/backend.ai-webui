@@ -1234,6 +1234,7 @@
     "ContainerRegistryForImageCommit": "Реестр контейнеров для сохранения образа",
     "CreateProject": "Создать проект",
     "Description": "Описание",
+    "Domain": "Домен",
     "FailedToCreateProject": "Не удалось создать проект",
     "FailedToUpdateProject": "Не удалось обновить проект",
     "IsActive": "Активно?",
@@ -1246,6 +1247,7 @@
     "ProjectResourcePolicy": "Политика ресурсов",
     "ProjectUpdated": "Проект обновлён.",
     "Registry": "Реестр",
+    "StoragePolicy": "Политика хранилища",
     "UpdateProject": "Обновить проект"
   },
   "comp:BAIProjectTable": {
@@ -1261,11 +1263,13 @@
     "Name": "Имя",
     "Project": "Проект",
     "ProjectID": "ID проекта",
+    "Purging": "Удаляется навсегда",
     "Registry": "Реестр",
     "ResourcePolicy": "Политика ресурсов",
     "ScalingGroups": "Группы ресурсов",
     "Status": "Статус",
     "StorageNodes": "Узлы хранения",
+    "StoragePolicy": "Политика хранилища",
     "TotalResourceSlots": "Всего ресурсных слотов",
     "Type": "Тип"
   },

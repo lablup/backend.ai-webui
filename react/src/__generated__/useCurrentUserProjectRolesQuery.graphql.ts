@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d63e217ccf6ef06f58a6325f310d1d82>>
+ * @generated SignedSource<<14bcd31212e72173dbd62db551226cc1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,13 +11,13 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type PermissionTarget = {
+export type HeldPermissionQueryInput = {
   entityType: string;
   scopeId: string;
   scopeType: string;
 };
 export type useCurrentUserProjectRolesQuery$variables = {
-  targets: ReadonlyArray<PermissionTarget>;
+  targets: ReadonlyArray<HeldPermissionQueryInput>;
 };
 export type useCurrentUserProjectRolesQuery$data = {
   readonly projectAdminPermissions: Result<{
@@ -25,7 +25,7 @@ export type useCurrentUserProjectRolesQuery$data = {
       readonly permissions: ReadonlyArray<PermissionBit>;
       readonly scopeId: string;
     }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type useCurrentUserProjectRolesQuery = {
   response: useCurrentUserProjectRolesQuery$data;
@@ -47,7 +47,7 @@ v1 = {
       "fields": [
         {
           "kind": "Variable",
-          "name": "targets",
+          "name": "items",
           "variableName": "targets"
         }
       ],
@@ -55,15 +55,15 @@ v1 = {
       "name": "input"
     }
   ],
-  "concreteType": "MyAtomicBulkScopePermissionsPayload",
+  "concreteType": "MyHeldPermissionsPayload",
   "kind": "LinkedField",
-  "name": "myAtomicBulkScopePermissions",
+  "name": "myHeldPermissions",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "ScopeEntityPermission",
+      "concreteType": "HeldPermission",
       "kind": "LinkedField",
       "name": "items",
       "plural": true,
@@ -114,16 +114,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b9fc0da4b7cedf1483612e12c5374484",
+    "cacheID": "a068cabe8246d961a2e23e7d391ab2e2",
     "id": null,
     "metadata": {},
     "name": "useCurrentUserProjectRolesQuery",
     "operationKind": "query",
-    "text": "query useCurrentUserProjectRolesQuery(\n  $targets: [PermissionTarget!]!\n) {\n  projectAdminPermissions: myAtomicBulkScopePermissions(input: {targets: $targets}) {\n    items {\n      scopeId\n      permissions\n    }\n  }\n}\n"
+    "text": "query useCurrentUserProjectRolesQuery(\n  $targets: [HeldPermissionQueryInput!]!\n) {\n  projectAdminPermissions: myHeldPermissions(input: {items: $targets}) {\n    items {\n      scopeId\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ef8755038c81acbab86bac59692baa88";
+(node as any).hash = "d9503096dc2ac069e2a23a758e181e65";
 
 export default node;

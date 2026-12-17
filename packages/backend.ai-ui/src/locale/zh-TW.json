@@ -1234,6 +1234,7 @@
     "ContainerRegistryForImageCommit": "映像提交的容器註冊表",
     "CreateProject": "建立專案",
     "Description": "描述",
+    "Domain": "網域",
     "FailedToCreateProject": "建立專案失敗",
     "FailedToUpdateProject": "無法更新專案",
     "IsActive": "是否啟用？",
@@ -1246,6 +1247,7 @@
     "ProjectResourcePolicy": "資源策略",
     "ProjectUpdated": "專案已更新。",
     "Registry": "映像註冊表",
+    "StoragePolicy": "儲存政策",
     "UpdateProject": "更新專案"
   },
   "comp:BAIProjectTable": {
@@ -1261,11 +1263,13 @@
     "Name": "名稱",
     "Project": "專案",
     "ProjectID": "專案ID",
+    "Purging": "清除中",
     "Registry": "映像註冊表",
     "ResourcePolicy": "資源策略",
     "ScalingGroups": "資源群組",
     "Status": "狀態",
     "StorageNodes": "儲存節點",
+    "StoragePolicy": "儲存政策",
     "TotalResourceSlots": "資源總槽位",
     "Type": "類型"
   },

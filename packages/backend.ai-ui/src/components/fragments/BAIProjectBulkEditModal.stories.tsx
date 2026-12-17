@@ -12,10 +12,10 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  *
  * Key features:
  * - GraphQL fragment-based project data
- * - Relay mutation for updating project resource policies
+ * - Relay mutation for updating project resource policies (`partialBulkUpdateProject`)
  * - Shows list of selected projects
  * - Form with resource policy selection
- * - Parallel mutation execution with Promise.all
+ * - One partial bulk mutation for all selected projects
  * - Suspense boundary for loading state
  *
  * @see BAIProjectBulkEditModal.tsx for implementation details
@@ -41,7 +41,7 @@ const meta: Meta<typeof BAIProjectBulkEditModal> = {
 ## Features
 - **Project List**: Shows all selected projects in an info alert
 - **Resource Policy Selection**: Form field for changing project resource policy
-- **Parallel Mutations**: Executes mutations for all projects simultaneously using Promise.all
+- **Parallel Mutations**: Updates all selected projects with one \`partialBulkUpdateProject\` call
 - **Loading State**: Shows loading spinner in select field while data loads (Suspense)
 - **Confirm Loading**: Save button shows loading state during mutation execution
 - **Auto Cleanup**: Wrap in \`BAIUnmountAfterClose\` to unmount the component when closed
@@ -94,22 +94,22 @@ type Story = StoryObj<typeof BAIProjectBulkEditModal>;
 const QueryResolver = () => {
   const [open, setOpen] = useState(false);
 
-  const { group_nodes } = useLazyLoadQuery<BAIProjectBulkEditModalStoriesQuery>(
-    graphql`
-      query BAIProjectBulkEditModalStoriesQuery {
-        group_nodes(offset: 0, first: 3) {
-          edges {
-            node {
+  const { adminProjects } =
+    useLazyLoadQuery<BAIProjectBulkEditModalStoriesQuery>(
+      graphql`
+        query BAIProjectBulkEditModalStoriesQuery {
+          adminProjects(limit: 3) {
+            items {
+              id
               ...BAIProjectBulkEditModalFragment
             }
           }
         }
-      }
-    `,
-    {},
-  );
+      `,
+      {},
+    );
 
-  const projectNodes = group_nodes?.edges?.map((edge: any) => edge.node);
+  const projectNodes = adminProjects?.items;
 
   return (
     projectNodes &&
@@ -143,14 +143,24 @@ export const Default: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          project_resource_policies: [
-            { id: 'policy-1', name: 'default' },
-            { id: 'policy-2', name: 'premium' },
-            { id: 'policy-3', name: 'unlimited' },
-          ],
+          adminProjects: {
+            items: [1, 2, 3].map((index) => ({
+              id: btoa(`Project:project-${index}`),
+              entityId: `00000000-0000-4000-8000-00000000000${index}`,
+              name: `project-${index}`,
+            })),
+          },
+          adminResourcePolicies: {
+            items: [
+              { id: 'policy-1', entityId: 'policy-uuid-1', name: 'default' },
+              { id: 'policy-2', entityId: 'policy-uuid-2', name: 'premium' },
+              { id: 'policy-3', entityId: 'policy-uuid-3', name: 'unlimited' },
+            ],
+          },
         }),
-        ModifyGroup: () => ({
-          ok: true,
+        PartialBulkProjectPayload: () => ({
+          successes: [],
+          failed: [],
         }),
       }}
     >

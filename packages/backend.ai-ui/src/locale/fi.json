@@ -1234,6 +1234,7 @@
     "ContainerRegistryForImageCommit": "Säiliörekisteri kuvan tallennusta varten",
     "CreateProject": "Luo projekti",
     "Description": "Kuvaus",
+    "Domain": "Toimialue",
     "FailedToCreateProject": "Projektin luominen epäonnistui",
     "FailedToUpdateProject": "Projektin päivittäminen epäonnistui.",
     "IsActive": "Aktiivinen?",
@@ -1246,6 +1247,7 @@
     "ProjectResourcePolicy": "Resurssipolitiikka",
     "ProjectUpdated": "Projekti on päivitetty.",
     "Registry": "Rekisteri",
+    "StoragePolicy": "Tallennuskäytäntö",
     "UpdateProject": "Päivitä projekti"
   },
   "comp:BAIProjectTable": {
@@ -1261,11 +1263,13 @@
     "Name": "Nimi",
     "Project": "Projekti",
     "ProjectID": "Projektin tunnus",
+    "Purging": "Poistetaan pysyvästi",
     "Registry": "Rekisteri",
     "ResourcePolicy": "Resurssipolitiikka",
     "ScalingGroups": "Resurssiryhmät",
     "Status": "Tila",
     "StorageNodes": "Tallennussolmut",
+    "StoragePolicy": "Tallennuskäytäntö",
     "TotalResourceSlots": "Resurssipaikat yhteensä",
     "Type": "Tyyppi"
   },

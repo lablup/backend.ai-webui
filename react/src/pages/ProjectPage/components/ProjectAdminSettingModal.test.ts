@@ -20,31 +20,26 @@ const role = (id: string, name: string, userIds: Array<string> = []) =>
     entityId: `uuid-${id}`,
     name,
     users: {
-      count: userIds.length,
-      edges: userIds.map((userId) => ({
-        node: {
-          id: `assignment-${id}-${userId}`,
-          userId,
-          user: { id: userId, basicInfo: { email: `${userId}@example.com` } },
-        },
+      totalCount: userIds.length,
+      items: userIds.map((userId) => ({
+        id: `assignment-${id}-${userId}`,
+        userId,
+        user: { id: userId, email: `${userId}@example.com` },
       })),
     },
   }) as unknown as Role;
 
 const responseOf = (roles: Array<Role>) =>
   ({
-    adminRoles: { count: roles.length, edges: roles.map((node) => ({ node })) },
+    adminRoles: { totalCount: roles.length, items: roles },
   }) as unknown as Parameters<typeof selectProjectAdminRoles>[0];
 
 describe('buildProjectAdminRoleFilter', () => {
   it('asks for the scope_admin permission on the project scope', () => {
     expect(buildProjectAdminRoleFilter(PROJECT_ID)).toEqual({
-      status: { equals: 'ACTIVE' },
-      mappedScope: {
-        // The manager answers the scope type in lowercase.
-        scopeType: { iEquals: 'project' },
-        scopeId: { equals: PROJECT_ID },
-      },
+      // The manager answers the scope type in lowercase.
+      scopeType: { iEquals: 'project' },
+      scopeId: { equals: PROJECT_ID },
       permissions: { some: { entityType: { iEquals: 'scope_admin' } } },
     });
   });
@@ -113,9 +108,9 @@ describe('classifyProjectAdminGrants', () => {
     result: {
       status: 'fulfilled',
       value: {
-        partialBulkAssignRoles: {
-          assigned: assigned.map((userId) => ({ id: `a-${userId}`, userId })),
-          failed,
+        partialBulkLinkRoleUser: {
+          successes: assigned.map((userId) => ({ id: `a-${userId}`, userId })),
+          failed: failed.map((failure) => ({ roleId: 'role', ...failure })),
         },
       },
     },

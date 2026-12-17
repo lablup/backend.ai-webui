@@ -1,7 +1,8 @@
 import { BAIProjectBulkEditModalFragment$key } from '../../__generated__/BAIProjectBulkEditModalFragment.graphql';
 import { BAIProjectBulkEditModalProjectMutation } from '../../__generated__/BAIProjectBulkEditModalProjectMutation.graphql';
+import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
-import { useMutationWithPromise } from '../../hooks';
+import { useErrorMessageResolver, useMutationWithPromise } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIFlex from '../BAIFlex';
 import BAIListAlert from '../BAIListAlert';
@@ -21,26 +22,33 @@ const BAIProjectBulkEditModal = ({
   ...tableProps
 }: BAIProjectBulkEditModalProps) => {
   const { t } = useBAIi18n();
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [form] = Form.useForm();
   const [isSaving, setIsSaving] = useState(false);
-  const mutateProjectWithPromise =
+  const mutateProjectsWithPromise =
     useMutationWithPromise<BAIProjectBulkEditModalProjectMutation>(graphql`
       mutation BAIProjectBulkEditModalProjectMutation(
-        $gid: UUID!
-        $props: ModifyGroupInput!
+        $input: PartialBulkUpdateProjectInput!
       ) {
-        modify_group(gid: $gid, props: $props) {
-          ok
+        partialBulkUpdateProject(input: $input) {
+          successes {
+            id
+            resourcePolicyId
+          }
+          failed {
+            id
+            message
+          }
         }
       }
     `);
 
   const selectedProjects = useFragment<BAIProjectBulkEditModalFragment$key>(
     graphql`
-      fragment BAIProjectBulkEditModalFragment on GroupNode
-      @relay(plural: true) {
+      fragment BAIProjectBulkEditModalFragment on Project @relay(plural: true) {
+        entityId
         name
-        row_id
       }
     `,
     selectedProjectFragments,
@@ -56,20 +64,28 @@ const BAIProjectBulkEditModal = ({
         setIsSaving(true);
         form
           .validateFields()
-          .then((values) => {
-            const promises = _.map(
-              _.compact(_.map(selectedProjects, (project) => project.row_id)),
-              (id) => {
-                return mutateProjectWithPromise({
-                  gid: id,
-                  props: {
-                    resource_policy: values.resource_policy,
-                  },
-                });
+          .then((values) =>
+            mutateProjectsWithPromise({
+              input: {
+                items: _.map(selectedProjects, (project) => ({
+                  id: project.entityId,
+                  input: { resourcePolicyId: values.resourcePolicyId },
+                })),
               },
-            );
-
-            return Promise.all(promises).then(() => tableProps.onOk?.(e));
+            }),
+          )
+          .then((response) => {
+            const { failed } = response.partialBulkUpdateProject;
+            if (!_.isEmpty(failed)) {
+              message.error(_.uniq(_.map(failed, 'message')).join('\n'));
+              return;
+            }
+            return tableProps.onOk?.(e);
+          })
+          .catch((error) => {
+            // A validation error of the form has no message to show.
+            if (error?.errorFields) return;
+            message.error(getErrorMessage(error));
           })
           .finally(() => setIsSaving(false));
       }}
@@ -83,7 +99,7 @@ const BAIProjectBulkEditModal = ({
             'comp:BAIProjectBulkEditModal.FollowingProjectsWillBeUpdated',
           )}
           items={_.map(selectedProjects, (project) => ({
-            key: project.row_id,
+            key: project.entityId,
             content: project.name,
           }))}
         />
@@ -99,7 +115,8 @@ const BAIProjectBulkEditModal = ({
           >
             <Form.Item
               label={t('comp:BAIProjectBulkEditModal.ProjectResourcePolicy')}
-              name="resource_policy"
+              name="resourcePolicyId"
+              rules={[{ required: true }]}
             >
               <BAIProjectResourcePolicySelect />
             </Form.Item>
