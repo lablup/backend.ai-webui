@@ -2,16 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { DomainStoragePermissionTableModifyDomainMutation } from '../../../__generated__/DomainStoragePermissionTableModifyDomainMutation.graphql';
+import { DomainStoragePermissionTableReplaceMutation } from '../../../__generated__/DomainStoragePermissionTableReplaceMutation.graphql';
 import { DomainStoragePermissionTable_domainFrgmt$key } from '../../../__generated__/DomainStoragePermissionTable_domainFrgmt.graphql';
-import { DomainStoragePermissionTable_permissionFrgmt$key } from '../../../__generated__/DomainStoragePermissionTable_permissionFrgmt.graphql';
 import { DomainStoragePermissionTable_storageVolumeFrgmt$key } from '../../../__generated__/DomainStoragePermissionTable_storageVolumeFrgmt.graphql';
+import StorageGroupAssignmentModal from './StorageGroupAssignmentModal';
 import {
-  PERMISSION_DISPLAY_MAP,
-  buildAllowedHostsPayload,
-  parseAllowedHosts,
-} from '../../../helper/storageHostPermission';
-import StoragePermissionEditModal from './StoragePermissionEditModal';
+  STORAGE_PERMISSION_KEYS,
+  STORAGE_PERMISSION_LABEL_KEYS,
+} from './storagePermissionKeys';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -27,40 +25,30 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
 interface DomainRow {
+  entityId: string;
   name: string;
-  allowed_vfolder_hosts: string | null | undefined;
+  policyId: string | null;
+  profileId: string | null;
+  policyName: string | null;
+  profileName: string | null;
+  permissions: ReadonlyArray<string>;
 }
 
 export interface DomainStoragePermissionTableProps extends BAITableProps<DomainRow> {
-  /** Fragment for the storage host — its `id` is read internally. */
+  /** Fragment for the storage volume, read for its storage group. */
   storageVolumeFrgmt: DomainStoragePermissionTable_storageVolumeFrgmt$key;
   /**
-   * Fragment for the selected domain (name + `allowed_vfolder_hosts`), read
-   * internally. The parent owns the query (single source of truth, so the
-   * sibling project table's union recomputes when this domain is edited).
-   * Null/undefined renders the empty (select-a-domain) state.
+   * Fragment for the selected domain. The parent owns the query. Null or
+   * undefined renders the empty state.
    */
   domainFrgmt: DomainStoragePermissionTable_domainFrgmt$key | null | undefined;
-  /**
-   * Fragment for the global vfolder-host permission catalog
-   * (`PredefinedAtomicPermission`). The canonical permission key list is
-   * derived from it internally; null/undefined yields an empty key list.
-   */
-  permissionFrgmt:
-    DomainStoragePermissionTable_permissionFrgmt$key | null | undefined;
   /** Called after a successful save so the parent can refetch the domain. */
   onSaved?: () => void;
 }
 
 const DomainStoragePermissionTable: React.FC<
   DomainStoragePermissionTableProps
-> = ({
-  storageVolumeFrgmt,
-  domainFrgmt,
-  permissionFrgmt,
-  onSaved,
-  ...tableProps
-}) => {
+> = ({ storageVolumeFrgmt, domainFrgmt, onSaved, ...tableProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -69,81 +57,96 @@ const DomainStoragePermissionTable: React.FC<
   const storageVolume = useFragment(
     graphql`
       fragment DomainStoragePermissionTable_storageVolumeFrgmt on StorageVolume {
-        id
+        storageGroupId
       }
     `,
     storageVolumeFrgmt,
   );
-  const storageHostId = storageVolume?.id ?? '';
+  const storageGroupId = storageVolume?.storageGroupId;
 
   const domain = useFragment(
     graphql`
       fragment DomainStoragePermissionTable_domainFrgmt on Domain {
+        entityId
         name
-        allowed_vfolder_hosts
+        storageGroupAssignments {
+          storageGroupId
+          storagePolicyId
+          storageProfileId
+          storagePolicy {
+            name
+            permissions
+          }
+          storageProfile {
+            name
+          }
+        }
       }
     `,
     domainFrgmt ?? null,
   );
 
-  // Global permission catalog (the universe of vfolder host permission keys);
-  // not tied to this domain or host, so it arrives via a root-query fragment.
-  const permission = useFragment(
-    graphql`
-      fragment DomainStoragePermissionTable_permissionFrgmt on PredefinedAtomicPermission {
-        vfolder_host_permission_list
-      }
-    `,
-    permissionFrgmt,
-  );
-  const permissionKeys = _.compact(
-    permission?.vfolder_host_permission_list ?? [],
-  );
-
-  // TODO(needs-backend): #10300 `UpdateDomainInput` has no allowed vfolder hosts
-  // until storage hosts are normalized; move to `updateDomainV2` then.
-  const [commitModifyDomain] =
-    useMutation<DomainStoragePermissionTableModifyDomainMutation>(graphql`
-      mutation DomainStoragePermissionTableModifyDomainMutation(
-        $name: String!
-        $props: ModifyDomainInput!
+  const [commitReplace] =
+    useMutation<DomainStoragePermissionTableReplaceMutation>(graphql`
+      mutation DomainStoragePermissionTableReplaceMutation(
+        $domainId: UUID!
+        $input: ReplaceStorageGroupAssignmentsInput!
       ) {
-        modify_domain(name: $name, props: $props) {
-          ok
-          msg
+        replaceDomainStorageGroupAssignments(
+          domainId: $domainId
+          input: $input
+        ) {
+          storageGroupId
         }
       }
     `);
 
-  const domainName = domain?.name ?? undefined;
-  const allowedVfolderHostsRaw = domain?.allowed_vfolder_hosts;
-  const parsed = parseAllowedHosts(allowedVfolderHostsRaw);
-  const enabledSet = new Set(parsed[storageHostId] ?? []);
-
-  const rows: DomainRow[] = domainName
-    ? [{ name: domainName, allowed_vfolder_hosts: allowedVfolderHostsRaw }]
+  const assignment = domain?.storageGroupAssignments.find(
+    (item) => item.storageGroupId === storageGroupId,
+  );
+  const rows: DomainRow[] = domain
+    ? [
+        {
+          entityId: domain.entityId,
+          name: domain.name,
+          policyId: assignment?.storagePolicyId ?? null,
+          profileId: assignment?.storageProfileId ?? null,
+          policyName: assignment?.storagePolicy?.name ?? null,
+          profileName: assignment?.storageProfile?.name ?? null,
+          permissions: assignment?.storagePolicy?.permissions ?? [],
+        },
+      ]
     : [];
 
   const handleSave = async (
-    enabledKeys: string[],
+    policyId: string | null,
+    profileId: string | null,
   ): Promise<{ ok: boolean; msg?: string | null }> => {
-    if (!domainName) {
+    if (!domain || !storageGroupId) {
       return { ok: false, msg: t('storageHost.permission.SaveFailed') };
     }
-    const payload = buildAllowedHostsPayload(
-      allowedVfolderHostsRaw,
-      storageHostId,
-      enabledKeys,
-    );
+    // The mutation replaces every assignment of the domain, so the other
+    // storage groups are sent back as they are.
+    const items = [
+      ...domain.storageGroupAssignments
+        .filter((item) => item.storageGroupId !== storageGroupId)
+        .map((item) => ({
+          storageGroupId: item.storageGroupId,
+          storagePolicyId: item.storagePolicyId,
+          storageProfileId: item.storageProfileId,
+        })),
+      {
+        storageGroupId,
+        storagePolicyId: policyId,
+        storageProfileId: profileId,
+      },
+    ];
     return new Promise((resolve) => {
-      commitModifyDomain({
-        variables: {
-          name: domainName,
-          props: { allowed_vfolder_hosts: payload },
-        },
-        onCompleted: (res, errors) => {
-          if (errors?.length || !res?.modify_domain?.ok) {
-            resolve({ ok: false, msg: res?.modify_domain?.msg });
+      commitReplace({
+        variables: { domainId: domain.entityId, input: { items } },
+        onCompleted: (_res, errors) => {
+          if (errors?.length) {
+            resolve({ ok: false, msg: errors[0]?.message });
           } else {
             onSaved?.();
             resolve({ ok: true });
@@ -161,7 +164,7 @@ const DomainStoragePermissionTable: React.FC<
         size="small"
         {...tableProps}
         locale={{ emptyText: t('storageHost.permission.NoDomainSelected') }}
-        rowKey="name"
+        rowKey="entityId"
         resizable={false}
         pagination={false}
         dataSource={rows}
@@ -174,9 +177,6 @@ const DomainStoragePermissionTable: React.FC<
             render: (name: string) => (
               <BAINameActionCell
                 title={
-                  // antd `ellipsis={{ tooltip: name }}` -> `maxLines={1}`;
-                  // Astryx shows the full text in a tooltip on truncation by
-                  // default (MAPPING §3.4 `ellipsis` row).
                   <Text maxLines={1} style={{ maxWidth: 160 }}>
                     {name}
                   </Text>
@@ -185,7 +185,7 @@ const DomainStoragePermissionTable: React.FC<
                 actions={[
                   {
                     key: 'edit',
-                    title: t('storageHost.permission.EditPermissionsAction'),
+                    title: t('storageHost.permission.EditAssignmentAction'),
                     icon: <SquarePenIcon />,
                     onClick: () => setIsEditing(true),
                   },
@@ -193,37 +193,44 @@ const DomainStoragePermissionTable: React.FC<
               />
             ),
           },
-          ...permissionKeys.map((permKey) => {
-            const display = PERMISSION_DISPLAY_MAP[permKey];
-            return {
-              title: display ? t(display.labelKey) : permKey,
-              key: permKey,
-              align: 'center' as const,
-              render: () =>
-                enabledSet.has(permKey) ? (
-                  <CircleCheck
-                    style={{ color: token('--preset-purple-5') }}
-                    size="1em"
-                  />
-                ) : (
-                  <CircleX
-                    style={{ color: token('--color-text-disabled') }}
-                    size="1em"
-                  />
-                ),
-            };
-          }),
+          {
+            title: t('storageHost.StoragePolicy'),
+            key: 'policy',
+            render: (_value: unknown, row: DomainRow) => row.policyName ?? '-',
+          },
+          ...STORAGE_PERMISSION_KEYS.map((permKey) => ({
+            title: t(STORAGE_PERMISSION_LABEL_KEYS[permKey]),
+            key: permKey,
+            align: 'center' as const,
+            render: (_value: unknown, row: DomainRow) =>
+              row.permissions.includes(permKey) ? (
+                <CircleCheck
+                  style={{ color: token('--preset-purple-5') }}
+                  size="1em"
+                />
+              ) : (
+                <CircleX
+                  style={{ color: token('--color-text-disabled') }}
+                  size="1em"
+                />
+              ),
+          })),
+          {
+            title: t('storageHost.StorageProfile'),
+            key: 'profile',
+            render: (_value: unknown, row: DomainRow) => row.profileName ?? '-',
+          },
         ]}
       />
       <BAIUnmountAfterClose>
-        <StoragePermissionEditModal
+        <StorageGroupAssignmentModal
           open={isEditing}
-          permissionKeys={permissionKeys}
-          targets={
-            domainName
-              ? [{ id: domainName, name: domainName, enabled: enabledSet }]
-              : []
-          }
+          targets={rows.map((row) => ({
+            id: row.entityId,
+            name: row.name,
+            policyId: row.policyId,
+            profileId: row.profileId,
+          }))}
           onRequestClose={() => setIsEditing(false)}
           onSave={handleSave}
         />

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eb7dd57320f3dec104882be87e82d819>>
+ * @generated SignedSource<<3cacea3c4407e1c0c786c4b3c853e523>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ProjectStoragePermissionTable_storageVolumeFrgmt$data = {
-  readonly id: string | null | undefined;
+  readonly storageGroupId: string | null | undefined;
   readonly " $fragmentType": "ProjectStoragePermissionTable_storageVolumeFrgmt";
 };
 export type ProjectStoragePermissionTable_storageVolumeFrgmt$key = {
@@ -29,7 +29,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "storageGroupId",
       "storageKey": null
     }
   ],
@@ -37,6 +37,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "3eaf901741fa9b84d3422ac55b6682d4";
+(node as any).hash = "8dd9224e7786a4c7d3fb7f068ad1be61";
 
 export default node;

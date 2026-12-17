@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<da418e2a5550a061acb71f88fca8eaba>>
+ * @generated SignedSource<<2b88b4d9fdb53737fbac4b6409d2cf8b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,20 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type StorageVolumeState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type StorageHostResourcePanelFragment$data = {
-  readonly backend: string | null | undefined;
-  readonly capabilities: ReadonlyArray<string | null | undefined> | null | undefined;
-  readonly id: string | null | undefined;
-  readonly path: string | null | undefined;
-  readonly usage: string | null | undefined;
+  readonly state: StorageVolumeState;
+  readonly storageBackend: {
+    readonly name: string;
+    readonly storageBackendType: {
+      readonly capabilities: ReadonlyArray<string>;
+      readonly name: string;
+    } | null | undefined;
+  } | null | undefined;
+  readonly storageGroup: {
+    readonly name: string;
+  } | null | undefined;
   readonly " $fragmentType": "StorageHostResourcePanelFragment";
 };
 export type StorageHostResourcePanelFragment$key = {
@@ -23,7 +30,15 @@ export type StorageHostResourcePanelFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"StorageHostResourcePanelFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -33,42 +48,58 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "backend",
+      "concreteType": "StorageBackend",
+      "kind": "LinkedField",
+      "name": "storageBackend",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "StorageBackendType",
+          "kind": "LinkedField",
+          "name": "storageBackendType",
+          "plural": false,
+          "selections": [
+            (v0/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "capabilities",
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "capabilities",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "path",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "usage",
+      "concreteType": "StorageGroup",
+      "kind": "LinkedField",
+      "name": "storageGroup",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
     }
   ],
   "type": "StorageVolume",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "30a1b4101eeb2fae45385780dbc0ddcc";
+(node as any).hash = "c9f1e4382fb7a5dd3b328db9a51811b8";
 
 export default node;
