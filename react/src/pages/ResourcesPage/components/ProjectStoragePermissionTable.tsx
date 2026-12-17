@@ -2,26 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ProjectStoragePermissionTableModifyGroupMutation } from '../../../__generated__/ProjectStoragePermissionTableModifyGroupMutation.graphql';
+import { ProjectStoragePermissionTableLatestQuery } from '../../../__generated__/ProjectStoragePermissionTableLatestQuery.graphql';
 import {
   ProjectStoragePermissionTableQuery as ProjectStoragePermissionTableQueryType,
-  type ProjectV2Filter,
-  type ProjectV2OrderBy,
+  type AdminProjectFilter,
+  type ProjectOrderBy,
 } from '../../../__generated__/ProjectStoragePermissionTableQuery.graphql';
-import { ProjectStoragePermissionTable_domainFrgmt$key } from '../../../__generated__/ProjectStoragePermissionTable_domainFrgmt.graphql';
-import { ProjectStoragePermissionTable_permissionFrgmt$key } from '../../../__generated__/ProjectStoragePermissionTable_permissionFrgmt.graphql';
+import { ProjectStoragePermissionTableReplaceMutation } from '../../../__generated__/ProjectStoragePermissionTableReplaceMutation.graphql';
 import { ProjectStoragePermissionTable_storageVolumeFrgmt$key } from '../../../__generated__/ProjectStoragePermissionTable_storageVolumeFrgmt.graphql';
-import { convertToOrderBy } from '../../../helper';
-import {
-  PERMISSION_DISPLAY_MAP,
-  buildAllowedHostsPayloadFromV2,
-  parseAllowedHosts,
-  v2PermissionToKey,
-} from '../../../helper/storageHostPermission';
+import { convertToV2OrderBy } from '../../../helper';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
-import StoragePermissionEditModal, {
-  type PermissionEditTarget,
-} from './StoragePermissionEditModal';
+import StorageGroupAssignmentModal from './StorageGroupAssignmentModal';
+import {
+  STORAGE_PERMISSION_KEYS,
+  STORAGE_PERMISSION_LABEL_KEYS,
+} from './storagePermissionKeys';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -34,6 +29,7 @@ import {
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
+  combineFilters,
   useFetchKey,
   type BAITableProps,
 } from 'backend.ai-ui';
@@ -42,51 +38,29 @@ import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  fetchQuery,
   graphql,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  useRelayEnvironment,
 } from 'react-relay';
 
 type ProjectRow = NonNullable<
-  NonNullable<
-    NonNullable<
-      ProjectStoragePermissionTableQueryType['response']['domainProjectsV2']
-    >['edges'][number]
-  >['node']
->;
+  ProjectStoragePermissionTableQueryType['response']['adminProjects']
+>['items'][number];
 
 export interface ProjectStoragePermissionTableProps extends BAITableProps<ProjectRow> {
-  /** Fragment for the storage host — its `id` is read internally. */
+  /** Fragment for the storage volume, read for its storage group. */
   storageVolumeFrgmt: ProjectStoragePermissionTable_storageVolumeFrgmt$key;
-  /**
-   * Fragment for the selected domain. Read internally for the domain `name`
-   * (which scopes the project list query via `domainProjectsV2`) and
-   * `allowed_vfolder_hosts` (to compute each project row's effective permission
-   * = union(project, domain) and the inherited host-allowed status).
-   * Null/undefined when no domain is selected → the project query is skipped
-   * and the select-a-domain empty state is shown.
-   */
-  domainFrgmt: ProjectStoragePermissionTable_domainFrgmt$key | null | undefined;
-  /**
-   * Fragment for the global vfolder-host permission catalog
-   * (`PredefinedAtomicPermission`). The canonical permission key list is
-   * derived from it internally; null/undefined yields an empty key list.
-   */
-  permissionFrgmt:
-    ProjectStoragePermissionTable_permissionFrgmt$key | null | undefined;
+  /** `entityId` of the domain whose projects are listed. */
+  domainId: string;
   loading?: boolean;
 }
 
 const ProjectStoragePermissionTable: React.FC<
   ProjectStoragePermissionTableProps
-> = ({
-  storageVolumeFrgmt,
-  domainFrgmt,
-  permissionFrgmt,
-  loading,
-  ...tableProps
-}) => {
+> = ({ storageVolumeFrgmt, domainId, loading, ...tableProps }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
@@ -94,47 +68,14 @@ const ProjectStoragePermissionTable: React.FC<
   const storageVolume = useFragment(
     graphql`
       fragment ProjectStoragePermissionTable_storageVolumeFrgmt on StorageVolume {
-        id
+        storageGroupId
       }
     `,
     storageVolumeFrgmt,
   );
-  const storageHostId = storageVolume?.id ?? '';
+  const storageGroupId = storageVolume?.storageGroupId;
 
-  // The selected domain's permissions drive each project row's effective
-  // (union) state and its inherited host-allowed status.
-  const domain = useFragment(
-    graphql`
-      fragment ProjectStoragePermissionTable_domainFrgmt on Domain {
-        name
-        allowed_vfolder_hosts
-      }
-    `,
-    domainFrgmt ?? null,
-  );
-  const domainParsed = parseAllowedHosts(domain?.allowed_vfolder_hosts);
-  const domainPermissions = new Set(domainParsed[storageHostId] ?? []);
-
-  // Domain name comes from the same fragment (single source of truth): it
-  // scopes the project list query and drives the empty-state copy. Null when no
-  // domain is selected.
-  const selectedDomainName = domain?.name ?? undefined;
-
-  // Global permission catalog (the universe of vfolder host permission keys);
-  // not tied to this domain or host, so it arrives via a root-query fragment.
-  const permission = useFragment(
-    graphql`
-      fragment ProjectStoragePermissionTable_permissionFrgmt on PredefinedAtomicPermission {
-        vfolder_host_permission_list
-      }
-    `,
-    permissionFrgmt,
-  );
-  const permissionKeys = _.compact(
-    permission?.vfolder_host_permission_list ?? [],
-  );
-
-  // Empty when the modal is closed. One row → single-edit; many → bulk-edit.
+  // Empty when the modal is closed. One row is a single edit, many a bulk edit.
   const [editingRows, setEditingRows] = useState<ProjectRow[]>([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
@@ -143,57 +84,55 @@ const ProjectStoragePermissionTable: React.FC<
     tablePaginationOption,
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
-  const [filter, setFilter] = useState<ProjectV2Filter | undefined>(undefined);
+  const [filter, setFilter] = useState<AdminProjectFilter | undefined>(
+    undefined,
+  );
   const [order, setOrder] = useState<string | undefined>(undefined);
 
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
 
   const queryVariables = {
-    domainName: selectedDomainName ?? '',
-    skip: !selectedDomainName,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
-    filter: filter ?? null,
-    orderBy: convertToOrderBy<ProjectV2OrderBy>(order) ?? null,
+    filter: combineFilters<AdminProjectFilter>([
+      { domainId: { equals: domainId } },
+      filter,
+    ]),
+    orderBy: convertToV2OrderBy<ProjectOrderBy>(order) ?? null,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
-  // Server-side paginated/filtered/ordered list of the selected domain's
-  // projects. `domainProjectsV2` returns the same `ProjectV2` node shape as
-  // `adminProjectsV2`, so the row type, V2 permission parsing, and
-  // `modify_group` save path are unchanged.
-  const { domainProjectsV2 } =
+  const { adminProjects } =
     useLazyLoadQuery<ProjectStoragePermissionTableQueryType>(
       graphql`
         query ProjectStoragePermissionTableQuery(
-          $domainName: String!
-          $skip: Boolean!
           $limit: Int
           $offset: Int
-          $filter: ProjectV2Filter
-          $orderBy: [ProjectV2OrderBy!]
+          $filter: AdminProjectFilter
+          $orderBy: [ProjectOrderBy!]
         ) {
-          domainProjectsV2(
-            scope: { domainName: $domainName }
+          adminProjects(
             limit: $limit
             offset: $offset
             filter: $filter
             orderBy: $orderBy
-          ) @skip(if: $skip) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
+          ) {
+            totalCount
+            items {
+              id
+              entityId
+              name
+              storageGroupAssignments {
+                storageGroupId
+                storagePolicyId
+                storageProfileId
+                storagePolicy {
                   name
+                  permissions
                 }
-                storage {
-                  allowedVfolderHosts {
-                    host
-                    permissions
-                  }
+                storageProfile {
+                  name
                 }
               }
             }
@@ -202,73 +141,142 @@ const ProjectStoragePermissionTable: React.FC<
       `,
       deferredQueryVariables,
       {
-        fetchPolicy: deferredQueryVariables.skip
-          ? 'store-only'
-          : 'network-only',
+        fetchPolicy: 'network-only',
         fetchKey: deferredFetchKey,
       },
     );
 
-  const rows: ProjectRow[] = _.compact(
-    (domainProjectsV2?.edges ?? []).map((edge) => edge?.node ?? null),
-  );
+  const rows = _.compact(adminProjects?.items);
 
-  const [commitModifyGroup] =
-    useMutation<ProjectStoragePermissionTableModifyGroupMutation>(graphql`
-      mutation ProjectStoragePermissionTableModifyGroupMutation(
-        $gid: UUID!
-        $props: ModifyGroupInput!
+  const environment = useRelayEnvironment();
+  const [commitReplace] =
+    useMutation<ProjectStoragePermissionTableReplaceMutation>(graphql`
+      mutation ProjectStoragePermissionTableReplaceMutation(
+        $projectId: UUID!
+        $input: ReplaceStorageGroupAssignmentsInput!
       ) {
-        modify_group(gid: $gid, props: $props) {
-          ok
-          msg
+        replaceProjectStorageGroupAssignments(
+          projectId: $projectId
+          input: $input
+        ) {
+          storageGroupId
         }
       }
     `);
 
-  const enabledKeysOf = (row: ProjectRow): Set<string> => {
-    const entry = row.storage?.allowedVfolderHosts?.find(
-      (e) => e.host === storageHostId,
+  const assignmentOf = (row: ProjectRow) =>
+    row.storageGroupAssignments.find(
+      (item) => item.storageGroupId === storageGroupId,
     );
-    return new Set(entry?.permissions.map(v2PermissionToKey) ?? []);
+
+  type LatestAssignment = {
+    storageGroupId: string;
+    storagePolicyId: string | null | undefined;
+    storageProfileId: string | null | undefined;
+  };
+
+  // Reads the assignments of all rows again with one request for each 100 ids.
+  const readLatestAssignments = async (
+    ids: string[],
+  ): Promise<Map<string, ReadonlyArray<LatestAssignment>>> => {
+    const latest = new Map<string, ReadonlyArray<LatestAssignment>>();
+    for (const idChunk of _.chunk(ids, 100)) {
+      const result = await fetchQuery<ProjectStoragePermissionTableLatestQuery>(
+        environment,
+        graphql`
+          query ProjectStoragePermissionTableLatestQuery(
+            $filter: AdminProjectFilter
+          ) {
+            adminProjects(filter: $filter, limit: 100) {
+              items {
+                entityId
+                storageGroupAssignments {
+                  storageGroupId
+                  storagePolicyId
+                  storageProfileId
+                }
+              }
+            }
+          }
+        `,
+        { filter: { entityId: { in: idChunk } } },
+        { fetchPolicy: 'network-only' },
+      ).toPromise();
+      for (const item of result?.adminProjects?.items ?? []) {
+        latest.set(item.entityId, item.storageGroupAssignments);
+      }
+    }
+    return latest;
   };
 
   const commitRow = (
     row: ProjectRow,
-    newKeys: string[],
+    latestAssignments: ReadonlyArray<LatestAssignment> | undefined,
+    policyId: string | null,
+    profileId: string | null,
   ): Promise<{ ok: boolean; msg?: string | null }> => {
-    const payload = buildAllowedHostsPayloadFromV2(
-      row.storage?.allowedVfolderHosts ?? [],
-      storageHostId,
-      newKeys,
-    );
+    // Without the latest assignments the replace would drop the other
+    // storage groups of the project.
+    if (!storageGroupId || !latestAssignments) {
+      return Promise.resolve({
+        ok: false,
+        msg: t('storageHost.permission.SaveFailed'),
+      });
+    }
+    // The mutation replaces every assignment of the project, so the other
+    // storage groups are sent back as they are.
+    const items = [
+      ...latestAssignments
+        .filter((item) => item.storageGroupId !== storageGroupId)
+        .map((item) => ({
+          storageGroupId: item.storageGroupId,
+          storagePolicyId: item.storagePolicyId,
+          storageProfileId: item.storageProfileId,
+        })),
+      // Both empty removes the assignment of this storage group.
+      ...(policyId || profileId
+        ? [
+            {
+              storageGroupId,
+              storagePolicyId: policyId,
+              storageProfileId: profileId,
+            },
+          ]
+        : []),
+    ];
     return new Promise((resolve) => {
-      commitModifyGroup({
-        variables: {
-          gid: row.entityId,
-          props: { allowed_vfolder_hosts: payload },
-        },
-        onCompleted: (res, errors) =>
-          resolve({
-            ok: !errors?.length && !!res?.modify_group?.ok,
-            msg: res?.modify_group?.msg,
-          }),
+      commitReplace({
+        variables: { projectId: row.entityId, input: { items } },
+        onCompleted: (_res, errors) =>
+          resolve({ ok: !errors?.length, msg: errors?.[0]?.message }),
         onError: (err) => resolve({ ok: false, msg: err?.message }),
       });
     });
   };
 
   const handleSave = async (
-    enabledKeys: string[],
+    policyId: string | null,
+    profileId: string | null,
   ): Promise<{ ok: boolean; msg?: string | null }> => {
     if (editingRows.length === 0) {
       return { ok: false, msg: t('storageHost.permission.SaveFailed') };
     }
 
-    // Apply the chosen permission set to every editing row (single or bulk
+    let latest: Map<string, ReadonlyArray<LatestAssignment>>;
+    try {
+      latest = await readLatestAssignments(
+        editingRows.map((row) => row.entityId),
+      );
+    } catch (err) {
+      return { ok: false, msg: (err as Error)?.message };
+    }
+
+    // Apply the chosen policy and profile to every editing row (single or bulk
     // overwrite).
     const settled = await Promise.all(
-      editingRows.map((row) => commitRow(row, enabledKeys)),
+      editingRows.map((row) =>
+        commitRow(row, latest.get(row.entityId), policyId, profileId),
+      ),
     );
 
     const okCount = settled.filter((s) => s.ok).length;
@@ -295,30 +303,16 @@ const ProjectStoragePermissionTable: React.FC<
     };
   };
 
-  const editingTargets: PermissionEditTarget[] = editingRows.map((row) => ({
-    id: row.entityId,
-    name: row.basicInfo?.name ?? '',
-    enabled: enabledKeysOf(row),
-  }));
-  // Single-target title is built inside the modal (the project name is
-  // ellipsized there); only the bulk-edit label is supplied from here.
-  const editingTitle =
-    editingRows.length > 1
-      ? t('storageHost.permission.EditPermissionsMulti', {
-          count: editingRows.length,
-        })
-      : undefined;
-
   return (
     <BAIFlex direction="column" align="stretch" gap="xs">
       <BAIFlex align="center" gap="xs">
         <BAIFlex gap="xs" justify="between" align="start" style={{ flex: 1 }}>
-          <BAIGraphQLPropertyFilter<ProjectV2Filter>
+          <BAIGraphQLPropertyFilter<AdminProjectFilter>
             style={{ flex: 1 }}
             filterProperties={[
               {
                 key: 'name',
-                propertyLabel: t('storageHost.permission.Name'),
+                propertyLabel: t('resourcePolicy.Name'),
                 type: 'string',
               },
             ]}
@@ -336,7 +330,7 @@ const ProjectStoragePermissionTable: React.FC<
                 onClearSelection={() => setSelectedRowKeys([])}
               />
               <Tooltip
-                content={t('storageHost.permission.EditPermissionsAction')}
+                content={t('storageHost.permission.EditAssignmentAction')}
               >
                 <BAIButton
                   icon={
@@ -362,13 +356,7 @@ const ProjectStoragePermissionTable: React.FC<
         scroll={{ x: 'max-content' }}
         size="small"
         {...tableProps}
-        locale={{
-          // No domain picked yet vs. a domain picked that simply has no
-          // projects under it — distinct empty states.
-          emptyText: selectedDomainName
-            ? t('storageHost.permission.NoProjectsInDomain')
-            : t('storageHost.permission.SelectDomainFirst'),
-        }}
+        locale={{ emptyText: t('storageHost.permission.NoProjectsInDomain') }}
         rowKey="id"
         resizable={false}
         order={order}
@@ -380,7 +368,7 @@ const ProjectStoragePermissionTable: React.FC<
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
-          total: domainProjectsV2?.count ?? 0,
+          total: adminProjects?.totalCount ?? 0,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
@@ -397,32 +385,26 @@ const ProjectStoragePermissionTable: React.FC<
         }}
         columns={[
           {
-            title: t('storageHost.permission.Name'),
-            // `dataIndex` (not just `key`) is required so antd's sorter result
-            // carries `field: 'name'` → order string 'name'/'-name'. Without it
-            // `sorter.field` is undefined and the orderBy field becomes the
-            // invalid enum value "UNDEFINED". The custom `render` still drives
-            // display (the row has no top-level `name`; it lives at
-            // `basicInfo.name`).
+            title: t('resourcePolicy.Name'),
             dataIndex: 'name',
             key: 'name',
             fixed: 'left',
             sorter: true,
-            render: (_value: ProjectRow, row: ProjectRow) => (
+            render: (_value: string, row: ProjectRow) => (
               <BAINameActionCell
                 title={
                   <BAIText
-                    ellipsis={{ tooltip: row.basicInfo?.name }}
+                    ellipsis={{ tooltip: row.name }}
                     style={{ maxWidth: 160 }}
                   >
-                    {row.basicInfo?.name}
+                    {row.name}
                   </BAIText>
                 }
                 showActions="always"
                 actions={[
                   {
                     key: 'edit',
-                    title: t('storageHost.permission.EditPermissionsAction'),
+                    title: t('storageHost.permission.EditAssignmentAction'),
                     icon: <SquarePenIcon />,
                     onClick: () => setEditingRows([row]),
                   },
@@ -430,49 +412,54 @@ const ProjectStoragePermissionTable: React.FC<
               />
             ),
           },
-          ...permissionKeys.map((permKey) => {
-            const display = PERMISSION_DISPLAY_MAP[permKey];
-            return {
-              title: display ? t(display.labelKey) : permKey,
-              key: permKey,
-              align: 'center' as const,
-              render: (_value: ProjectRow, row: ProjectRow) => {
-                // Effective permission = union(project, domain): granted on the
-                // project → green; inherited from the domain only → purple;
-                // granted on neither → gray.
-                if (enabledKeysOf(row).has(permKey)) {
-                  return (
-                    <CircleCheck
-                      style={{ color: token('--color-success') }}
-                      size="1em"
-                    />
-                  );
-                }
-                if (domainPermissions.has(permKey)) {
-                  return (
-                    <CircleCheck
-                      style={{ color: token('--preset-purple-5') }}
-                      size="1em"
-                    />
-                  );
-                }
-                return (
-                  <CircleX
-                    style={{ color: token('--color-text-disabled') }}
-                    size="1em"
-                  />
-                );
-              },
-            };
-          }),
+          {
+            title: t('storageHost.StoragePolicy'),
+            key: 'policy',
+            render: (_value: unknown, row: ProjectRow) =>
+              assignmentOf(row)?.storagePolicy?.name ?? '-',
+          },
+          ...STORAGE_PERMISSION_KEYS.map((permKey) => ({
+            title: t(STORAGE_PERMISSION_LABEL_KEYS[permKey]),
+            key: permKey,
+            align: 'center' as const,
+            render: (_value: unknown, row: ProjectRow) =>
+              (
+                assignmentOf(row)?.storagePolicy?.permissions as
+                  ReadonlyArray<string> | undefined
+              )?.includes(permKey) ? (
+                <CircleCheck
+                  style={{ color: token('--color-success') }}
+                  size="1em"
+                />
+              ) : (
+                <CircleX
+                  style={{ color: token('--color-text-disabled') }}
+                  size="1em"
+                />
+              ),
+          })),
+          {
+            title: t('storageHost.StorageProfile'),
+            key: 'profile',
+            render: (_value: unknown, row: ProjectRow) =>
+              assignmentOf(row)?.storageProfile?.name ?? '-',
+          },
         ]}
       />
       <BAIUnmountAfterClose>
-        <StoragePermissionEditModal
+        <StorageGroupAssignmentModal
           open={editingRows.length > 0}
-          title={editingTitle}
-          permissionKeys={permissionKeys}
-          targets={editingTargets}
+          title={
+            editingRows.length > 1
+              ? `${t('storageHost.permission.EditAssignmentAction')} (${editingRows.length})`
+              : undefined
+          }
+          targets={editingRows.map((row) => ({
+            id: row.entityId,
+            name: row.name,
+            policyId: assignmentOf(row)?.storagePolicyId,
+            profileId: assignmentOf(row)?.storageProfileId,
+          }))}
           onRequestClose={() => setEditingRows([])}
           onSave={handleSave}
         />

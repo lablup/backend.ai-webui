@@ -2,8 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { QuotaScopeTableQuery as QuotaScopeTableQueryType } from '../../../__generated__/QuotaScopeTableQuery.graphql';
-import { QuotaScopeTableUnsetMutation } from '../../../__generated__/QuotaScopeTableUnsetMutation.graphql';
+import { QuotaScopeTableQuery } from '../../../__generated__/QuotaScopeTableQuery.graphql';
 import { App } from '../../../app-shim';
 import { bytesToGB } from '../../../helper/index';
 import QuotaSettingModal from './QuotaSettingModal';
@@ -14,22 +13,20 @@ import {
   BAIText,
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
-import { X, SquarePenIcon } from 'lucide-react';
+import { SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+export type QuotaScopeType = 'user' | 'project';
 
 interface Props {
-  /**
-   * Fully-qualified quota scope id (e.g. `user:<uuid>` or `project:<uuid>`).
-   * When undefined, the table renders an empty placeholder and does not issue
-   * the query (gated via `@skip` + `fetchPolicy: 'store-only'`).
-   */
+  scopeType: QuotaScopeType;
+  /** `entityId` of the picked user or project. Nothing is requested while it is undefined. */
   scopeId?: string;
-  hostName: string;
 }
 
-const QuotaScopeTable: React.FC<Props> = ({ scopeId, hostName }) => {
+const QuotaScopeTable: React.FC<Props> = ({ scopeType, scopeId }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -38,31 +35,44 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeId, hostName }) => {
   // until the new data arrives, instead of falling through to the Suspense
   // fallback for one render.
   const queryVariables = {
-    quota_scope_id: scopeId ?? '',
-    storage_host_name: hostName,
-    skip: !scopeId,
+    userId: scopeId ?? '',
+    projectId: scopeId ?? '',
+    skipUser: !scopeId || scopeType !== 'user',
+    skipProject: !scopeId || scopeType !== 'project',
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
+  const skipAll =
+    deferredQueryVariables.skipUser && deferredQueryVariables.skipProject;
 
-  const { quota_scope } = useLazyLoadQuery<QuotaScopeTableQueryType>(
+  const { user, project } = useLazyLoadQuery<QuotaScopeTableQuery>(
     graphql`
       query QuotaScopeTableQuery(
-        $quota_scope_id: String!
-        $storage_host_name: String!
-        $skip: Boolean!
+        $userId: UUID!
+        $projectId: UUID!
+        $skipUser: Boolean!
+        $skipProject: Boolean!
       ) {
-        quota_scope(
-          storage_host_name: $storage_host_name
-          quota_scope_id: $quota_scope_id
-        ) @skip(if: $skip) {
+        user(id: $userId) @skip(if: $skipUser) {
           id
-          quota_scope_id
-          storage_host_name
-          details {
-            hard_limit_bytes
-            usage_bytes
+          entityId
+          email
+          storagePolicy {
+            entityId
+            name
+            maxQuotaScopeSize
+            maxVfolderCount
           }
-          ...QuotaSettingModalFragment
+        }
+        project(id: $projectId) @skip(if: $skipProject) {
+          id
+          entityId
+          name
+          storagePolicy {
+            entityId
+            name
+            maxQuotaScopeSize
+            maxVfolderCount
+          }
         }
       }
     `,
@@ -70,46 +80,21 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeId, hostName }) => {
     {
       // `@skip` alone still issues the request; pair with `store-only` to
       // suppress the network call entirely when no scope is picked.
-      fetchPolicy: deferredQueryVariables.skip
-        ? 'store-only'
-        : 'store-and-network',
+      fetchPolicy: skipAll ? 'store-only' : 'store-and-network',
     },
   );
 
   const [isQuotaSettingModalOpen, setIsQuotaSettingModalOpen] = useState(false);
 
-  const [commitUnsetQuotaScope] = useMutation<QuotaScopeTableUnsetMutation>(
-    graphql`
-      mutation QuotaScopeTableUnsetMutation(
-        $quota_scope_id: String!
-        $storage_host_name: String!
-      ) {
-        unset_quota_scope(
-          quota_scope_id: $quota_scope_id
-          storage_host_name: $storage_host_name
-        ) {
-          quota_scope {
-            id
-            quota_scope_id
-            storage_host_name
-            details {
-              hard_limit_bytes
-            }
-          }
-        }
+  const scope = scopeType === 'project' ? project : user;
+  const row = scope
+    ? {
+        id: scope.id,
+        entityId: scope.entityId,
+        name: project && scopeType === 'project' ? project.name : user?.email,
+        storagePolicy: scope.storagePolicy,
       }
-    `,
-  );
-
-  const selectProjectOrUserFirst = (
-    // antd `Empty` → `EmptyState` (MAPPING §4): `description` becomes the
-    // required string `title`; the simple placeholder illustration has no
-    // Astryx counterpart and is dropped.
-    <EmptyState
-      style={{ width: '100%' }}
-      title={t('storageHost.quotaSettings.SelectFirst')}
-    />
-  );
+    : null;
 
   return (
     <>
@@ -119,14 +104,13 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeId, hostName }) => {
         loading={queryVariables !== deferredQueryVariables}
         columns={[
           {
-            title: t('storageHost.quotaSettings.QuotaScopeId'),
-            dataIndex: 'quota_scope_id',
-            key: 'quota_scope_id',
-            render: (value: string, record) => (
+            title: t('storageHost.quotaSettings.QuotaScope'),
+            key: 'name',
+            render: (_value: unknown, record) => (
               <BAINameActionCell
                 title={
                   <BAIText ellipsis={{ tooltip: true }} style={{ minWidth: 0 }}>
-                    <code>{value}</code>
+                    {record.name}
                   </BAIText>
                 }
                 showActions="always"
@@ -136,72 +120,59 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeId, hostName }) => {
                     title: t('button.Edit'),
                     icon: <SquarePenIcon />,
                     onClick: () => setIsQuotaSettingModalOpen(true),
-                    disabled: queryVariables !== deferredQueryVariables, // Disable edit button while loading new data
-                  },
-                  {
-                    key: 'unset',
-                    title: t('button.Unset'),
-                    icon: <X size="1em" />,
-                    type: 'danger',
-                    disabled: queryVariables !== deferredQueryVariables, // Disable unset button while loading new data
-                    popConfirm: {
-                      title: t('storageHost.quotaSettings.UnsetCustomSettings'),
-                      description: t(
-                        'storageHost.quotaSettings.ConfirmUnsetCustomQuota',
-                      ),
-                      placement: 'bottom',
-                      // Returning a Promise makes Popconfirm show a loading
-                      // spinner on its OK button until the mutation settles.
-                      onConfirm: () =>
-                        new Promise<void>((resolve) => {
-                          commitUnsetQuotaScope({
-                            variables: {
-                              quota_scope_id: record.quota_scope_id,
-                              storage_host_name: record.storage_host_name,
-                            },
-                            onCompleted() {
-                              message.success(
-                                t(
-                                  'storageHost.quotaSettings.QuotaScopeSuccessfullyUpdated',
-                                ),
-                              );
-                              resolve();
-                            },
-                            onError(error) {
-                              message.error(error?.message);
-                              resolve();
-                            },
-                          });
-                        }),
-                    },
+                    // Disable edit button while loading new data
+                    disabled: queryVariables !== deferredQueryVariables,
                   },
                 ]}
               />
             ),
           },
           {
-            title: t('storageHost.HardLimit') + ' (GB)',
-            dataIndex: ['details', 'hard_limit_bytes'],
-            key: 'hard_limit_bytes',
-            render: (value) => <>{bytesToGB(value)}</>,
+            title: t('storageHost.StoragePolicy'),
+            key: 'storagePolicy',
+            render: (_value: unknown, record) =>
+              record.storagePolicy?.name ?? '-',
           },
           {
-            title: t('storageHost.Usage') + ' (GB)',
-            dataIndex: ['details', 'usage_bytes'],
-            key: 'usage_bytes',
-            render: (value) => <>{bytesToGB(value)}</>,
+            title: t('storageHost.MaxQuotaScopeSize') + ' (GB)',
+            key: 'maxQuotaScopeSize',
+            render: (_value: unknown, record) =>
+              bytesToGB(record.storagePolicy?.maxQuotaScopeSize ?? 0) || '-',
           },
+          {
+            title: t('storageHost.MaxFolderCount'),
+            key: 'maxVfolderCount',
+            render: (_value: unknown, record) =>
+              record.storagePolicy?.maxVfolderCount ?? '-',
+          },
+          // TODO(needs-backend): usage per quota scope, until the storage proxy
+          // usage API exists the table shows the policy limits only.
         ]}
-        dataSource={quota_scope ? [quota_scope] : []}
+        dataSource={row ? [row] : []}
         locale={{
-          emptyText: selectProjectOrUserFirst,
+          emptyText: (
+            // antd `Empty` -> `EmptyState` (MAPPING §4): `description` becomes
+            // the required string `title`.
+            <EmptyState
+              style={{ width: '100%' }}
+              title={t('storageHost.quotaSettings.SelectFirst')}
+            />
+          ),
         }}
       />
       <BAIUnmountAfterClose>
         <QuotaSettingModal
           open={isQuotaSettingModalOpen}
-          quotaScopeFrgmt={quota_scope ?? null}
+          scopeType={scopeType}
+          scopeEntityId={row?.entityId}
+          scopeName={row?.name ?? undefined}
+          currentPolicyId={row?.storagePolicy?.entityId}
           onRequestClose={() => setIsQuotaSettingModalOpen(false)}
+          onUpdated={() =>
+            message.success(
+              t('storageHost.quotaSettings.QuotaScopeSuccessfullyUpdated'),
+            )
+          }
         />
       </BAIUnmountAfterClose>
     </>

@@ -2,146 +2,160 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { QuotaSettingModalFragment$key } from '../../../__generated__/QuotaSettingModalFragment.graphql';
-import { QuotaSettingModalSetMutation } from '../../../__generated__/QuotaSettingModalSetMutation.graphql';
+import { QuotaSettingModalPoliciesQuery } from '../../../__generated__/QuotaSettingModalPoliciesQuery.graphql';
+import { QuotaSettingModalProjectMutation } from '../../../__generated__/QuotaSettingModalProjectMutation.graphql';
+import { QuotaSettingModalUserMutation } from '../../../__generated__/QuotaSettingModalUserMutation.graphql';
 import { message } from '../../../app-shim';
-import { Form, type FormInstance } from '../../../form-engine';
-import { GBToBytes, bytesToGB } from '../../../helper';
+import { bytesToGB } from '../../../helper';
 import {
+  BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAINumberInput,
+  BAISelect,
+  BAISkeleton,
+  BAIText,
   useBAILogger,
 } from 'backend.ai-ui';
-import React, { useRef } from 'react';
+import * as _ from 'lodash-es';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
-interface Props extends BAIModalProps {
-  quotaScopeFrgmt?: QuotaSettingModalFragment$key | null;
+interface Props extends Omit<BAIModalProps, 'onOk' | 'onCancel'> {
+  scopeType: 'user' | 'project';
+  /** `entityId` of the user or project whose storage policy changes. */
+  scopeEntityId?: string;
+  scopeName?: string;
+  currentPolicyId?: string;
   onRequestClose: () => void;
+  onUpdated?: () => void;
 }
 
+const PolicySelect: React.FC<{
+  value?: string;
+  onChange: (value: string) => void;
+}> = ({ value, onChange }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { adminStoragePolicies } =
+    useLazyLoadQuery<QuotaSettingModalPoliciesQuery>(
+      graphql`
+        query QuotaSettingModalPoliciesQuery {
+          adminStoragePolicies(limit: 100, orderBy: [{ name: ASC }]) {
+            items {
+              entityId
+              name
+              maxQuotaScopeSize
+            }
+          }
+        }
+      `,
+      {},
+      { fetchPolicy: 'store-and-network' },
+    );
+
+  return (
+    <BAISelect
+      label={t('storageHost.StoragePolicy')}
+      isLabelHidden
+      showSearch
+      value={value}
+      onChange={onChange}
+      options={_.map(adminStoragePolicies?.items, (policy) => ({
+        value: policy.entityId,
+        label: policy.name,
+        description: `${t('storageHost.MaxQuotaScopeSize')}: ${
+          policy.maxQuotaScopeSize == null
+            ? '-'
+            : `${bytesToGB(policy.maxQuotaScopeSize)} GB`
+        }`,
+      }))}
+    />
+  );
+};
+
 const QuotaSettingModal: React.FC<Props> = ({
-  quotaScopeFrgmt = null,
+  scopeType,
+  scopeEntityId,
+  scopeName,
+  currentPolicyId,
   onRequestClose,
+  onUpdated,
   ...baiModalProps
 }) => {
+  'use memo';
   const { logger } = useBAILogger();
   const { t } = useTranslation();
-
-  const formRef = useRef<FormInstance>(null);
-
-  const quotaScope = useFragment(
-    graphql`
-      fragment QuotaSettingModalFragment on QuotaScope {
-        id
-        quota_scope_id
-        storage_host_name
-        details {
-          hard_limit_bytes
-        }
-      }
-    `,
-    quotaScopeFrgmt,
+  const [pickedPolicyId, setPickedPolicyId] = useState<string | undefined>(
+    currentPolicyId,
   );
 
-  const [commitSetQuotaScope, isInFlightCommitSetQuotaScope] =
-    useMutation<QuotaSettingModalSetMutation>(graphql`
-      mutation QuotaSettingModalSetMutation(
-        $quota_scope_id: String!
-        $storage_host_name: String!
-        $props: QuotaScopeInput!
-      ) {
-        set_quota_scope(
-          quota_scope_id: $quota_scope_id
-          storage_host_name: $storage_host_name
-          props: $props
-        ) {
-          quota_scope {
-            id
-            quota_scope_id
-            storage_host_name
-            details {
-              hard_limit_bytes
-            }
+  const [commitUser, isInFlightUser] =
+    useMutation<QuotaSettingModalUserMutation>(graphql`
+      mutation QuotaSettingModalUserMutation($id: UUID!, $policyId: UUID!) {
+        updateUser(id: $id, input: { storagePolicyId: $policyId }) {
+          id
+          storagePolicy {
+            entityId
+            name
+            maxQuotaScopeSize
+            maxVfolderCount
+          }
+        }
+      }
+    `);
+  const [commitProject, isInFlightProject] =
+    useMutation<QuotaSettingModalProjectMutation>(graphql`
+      mutation QuotaSettingModalProjectMutation($id: UUID!, $policyId: UUID!) {
+        updateProject(id: $id, input: { storagePolicyId: $policyId }) {
+          id
+          storagePolicy {
+            entityId
+            name
+            maxQuotaScopeSize
+            maxVfolderCount
           }
         }
       }
     `);
 
   const _onOk = () => {
-    formRef.current
-      ?.validateFields()
-      .then((values) => {
-        commitSetQuotaScope({
-          variables: {
-            quota_scope_id: quotaScope?.quota_scope_id || '',
-            storage_host_name: quotaScope?.storage_host_name || '',
-            props: {
-              hard_limit_bytes: GBToBytes(values?.hard_limit_bytes),
-            },
-          },
-          onCompleted(response) {
-            if (response?.set_quota_scope?.quota_scope?.id) {
-              message.success(
-                t('storageHost.quotaSettings.QuotaScopeSuccessfullyUpdated'),
-              );
-            } else {
-              message.error(t('dialog.ErrorOccurred'));
-            }
-            onRequestClose();
-          },
-          onError(error) {
-            logger.error(error);
-            message.error(error?.message);
-          },
-        });
-      })
-      .catch((error) => {
+    if (!scopeEntityId || !pickedPolicyId) return;
+    const handlers = {
+      onCompleted: () => {
+        onUpdated?.();
+        onRequestClose();
+      },
+      onError: (error: Error) => {
         logger.error(error);
-      });
+        message.error(error?.message);
+      },
+    };
+    const variables = { id: scopeEntityId, policyId: pickedPolicyId };
+    if (scopeType === 'project') {
+      commitProject({ variables, ...handlers });
+    } else {
+      commitUser({ variables, ...handlers });
+    }
   };
 
   return (
     <BAIModal
       {...baiModalProps}
       onOk={_onOk}
-      confirmLoading={isInFlightCommitSetQuotaScope}
+      okButtonProps={{
+        disabled: !pickedPolicyId || pickedPolicyId === currentPolicyId,
+      }}
+      confirmLoading={isInFlightUser || isInFlightProject}
       onCancel={onRequestClose}
       title={t('storageHost.quotaSettings.QuotaSettings')}
     >
-      <Form
-        ref={formRef}
-        preserve={false}
-        labelCol={{ span: 6 }}
-        wrapperCol={{ span: 20 }}
-        validateTrigger={['onChange', 'onBlur']}
-        style={{ marginBottom: 40, marginTop: 20 }}
-        requiredMark={false}
-      >
-        <Form.Item
-          name="hard_limit_bytes"
-          label={t('storageHost.HardLimit')}
-          initialValue={bytesToGB(quotaScope?.details?.hard_limit_bytes)}
-          required
-          rules={[
-            {
-              pattern: /^\d+(\.\d+)?$/,
-              message:
-                t('storageHost.quotaSettings.AllowNumberAndDot') ||
-                'Allows numbers and .(dot) only',
-            },
-          ]}
-        >
-          <BAINumberInput
-            aria-label={t('storageHost.HardLimit')}
-            units="GB"
-            step={0.25}
-            width="70%"
-          />
-        </Form.Item>
-      </Form>
+      <BAIFlex direction="column" align="stretch" gap="sm">
+        <BAIText>{scopeName}</BAIText>
+        <Suspense fallback={<BAISkeleton />}>
+          <PolicySelect value={pickedPolicyId} onChange={setPickedPolicyId} />
+        </Suspense>
+      </BAIFlex>
     </BAIModal>
   );
 };

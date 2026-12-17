@@ -4,9 +4,9 @@
  */
 import { App } from '../../../app-shim';
 import {
-  PERMISSION_DISPLAY_MAP,
+  STORAGE_PERMISSION_LABEL_KEYS,
   hasMountWithoutFileOps,
-} from '../../../helper/storageHostPermission';
+} from './storagePermissionKeys';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -28,10 +28,9 @@ import { useTranslation } from 'react-i18next';
 // close button, so the inner flex has a definite width and the name ellipsizes
 // without any scoped CSS.
 /**
- * One entity whose permissions are being edited. `id` is the opaque key the
- * caller uses to fan out the save (domain name / project gid / KRP name);
- * `name` is the display label; `enabled` is its currently-saved kebab keys for
- * the storage host in scope.
+ * One storage policy whose permissions are being edited. `id` is the opaque
+ * key the caller uses to fan out the save; `name` is the display label;
+ * `enabled` is its saved `StorageVolumePermission` values.
  */
 export interface PermissionEditTarget {
   id: string;
@@ -40,7 +39,7 @@ export interface PermissionEditTarget {
 }
 
 interface Props extends Omit<BAIModalProps, 'onOk' | 'okText' | 'cancelText'> {
-  /** Canonical permission key list (driven by `vfolder_host_permissions`). */
+  /** `StorageVolumePermission` values shown as checkboxes. */
   permissionKeys: string[];
   /**
    * Entities to edit.
@@ -196,12 +195,12 @@ const StoragePermissionEditModal: React.FC<Props> = ({
           onChange={(values) => setEditedKeys(values)}
         >
           {permissionKeys.map((permKey) => {
-            const display = PERMISSION_DISPLAY_MAP[permKey];
+            const labelKey = STORAGE_PERMISSION_LABEL_KEYS[permKey];
             return (
               <BAICheckboxListItem
                 key={permKey}
                 value={permKey}
-                label={display ? t(display.labelKey) : permKey}
+                label={labelKey ? t(labelKey) : permKey}
               />
             );
           })}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<28a6d924cfe06d808389bacc8e887de7>>
+ * @generated SignedSource<<e6f9a1eb8d16fd66ea66524796172b65>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,11 +11,11 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ProjectFolderPermissionPanelQuery$variables = {
-  domainName?: string | null | undefined;
+  domainId: string;
 };
 export type ProjectFolderPermissionPanelQuery$data = {
   readonly domain: {
-    readonly " $fragmentSpreads": FragmentRefs<"DomainStoragePermissionTable_domainFrgmt" | "ProjectStoragePermissionTable_domainFrgmt">;
+    readonly " $fragmentSpreads": FragmentRefs<"DomainStoragePermissionTable_domainFrgmt">;
   } | null | undefined;
 };
 export type ProjectFolderPermissionPanelQuery = {
@@ -28,16 +28,30 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "domainName"
+    "name": "domainId"
   }
 ],
 v1 = [
   {
     "kind": "Variable",
-    "name": "name",
-    "variableName": "domainName"
+    "name": "id",
+    "variableName": "domainId"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -57,11 +71,6 @@ return {
             "args": null,
             "kind": "FragmentSpread",
             "name": "DomainStoragePermissionTable_domainFrgmt"
-          },
-          {
-            "args": null,
-            "kind": "FragmentSpread",
-            "name": "ProjectStoragePermissionTable_domainFrgmt"
           }
         ],
         "storageKey": null
@@ -88,32 +97,92 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "name",
+            "name": "entityId",
             "storageKey": null
           },
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "allowed_vfolder_hosts",
+            "concreteType": "DomainStorageGroupAssignment",
+            "kind": "LinkedField",
+            "name": "storageGroupAssignments",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "storageGroupId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "storagePolicyId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "storageProfileId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "StoragePolicy",
+                "kind": "LinkedField",
+                "name": "storagePolicy",
+                "plural": false,
+                "selections": [
+                  (v2/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "permissions",
+                    "storageKey": null
+                  },
+                  (v3/*: any*/)
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "StorageProfile",
+                "kind": "LinkedField",
+                "name": "storageProfile",
+                "plural": false,
+                "selections": [
+                  (v2/*: any*/),
+                  (v3/*: any*/)
+                ],
+                "storageKey": null
+              }
+            ],
             "storageKey": null
-          }
+          },
+          (v3/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "1774faebe1b1e9474b78db05ccdf993b",
+    "cacheID": "f1b788799fdf3c873e10968aaaf68f38",
     "id": null,
     "metadata": {},
     "name": "ProjectFolderPermissionPanelQuery",
     "operationKind": "query",
-    "text": "query ProjectFolderPermissionPanelQuery(\n  $domainName: String\n) {\n  domain(name: $domainName) {\n    ...DomainStoragePermissionTable_domainFrgmt\n    ...ProjectStoragePermissionTable_domainFrgmt\n  }\n}\n\nfragment DomainStoragePermissionTable_domainFrgmt on Domain {\n  name\n  allowed_vfolder_hosts\n}\n\nfragment ProjectStoragePermissionTable_domainFrgmt on Domain {\n  name\n  allowed_vfolder_hosts\n}\n"
+    "text": "query ProjectFolderPermissionPanelQuery(\n  $domainId: UUID!\n) {\n  domain(id: $domainId) {\n    ...DomainStoragePermissionTable_domainFrgmt\n    id\n  }\n}\n\nfragment DomainStoragePermissionTable_domainFrgmt on Domain {\n  entityId\n  name\n  storageGroupAssignments {\n    storageGroupId\n    storagePolicyId\n    storageProfileId\n    storagePolicy {\n      name\n      permissions\n      id\n    }\n    storageProfile {\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "67a68b8a95195d7ae51faa2bc3a0e031";
+(node as any).hash = "35344aac4c6433795f230f07bd223a21";
 
 export default node;

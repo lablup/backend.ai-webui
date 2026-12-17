@@ -3,57 +3,37 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { useStorageProxyDiagnosticsQuery } from '../__generated__/useStorageProxyDiagnosticsQuery.graphql';
-import {
-  DEFAULT_STORAGE_WARNING_THRESHOLD,
-  checkStorageVolumeHealth,
-} from '../diagnostics/rules/storageProxyRules';
-import type { StorageVolumeInfo } from '../diagnostics/rules/storageProxyRules';
 import type { DiagnosticResult } from '../types/diagnostics';
-import { useLoginConfig } from './useWebUIConfig';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
- * Parse and validate the storageWarningThreshold config value.
- * Returns a number between 0-100, or the default (90) if invalid.
- * Only accepts numeric types or non-empty numeric strings.
- */
-function parseStorageWarningThreshold(raw: unknown): number {
-  if (
-    typeof raw !== 'number' &&
-    (typeof raw !== 'string' || raw.trim() === '')
-  ) {
-    return DEFAULT_STORAGE_WARNING_THRESHOLD;
-  }
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0 || value > 100) {
-    return DEFAULT_STORAGE_WARNING_THRESHOLD;
-  }
-  return value;
-}
-
-/**
- * Hook that checks storage volume health.
+ * Hook that checks the state and the storage backend of the storage volumes.
  * Suspends while loading storage volume data via GraphQL.
+ *
+ * TODO(needs-backend): the usage check returns when `StorageVolume` carries
+ * the usage values.
  */
 export function useStorageProxyDiagnostics(
   fetchKey?: string,
 ): DiagnosticResult[] {
   'use memo';
 
-  const loginConfig = useLoginConfig();
-  const storageWarningThreshold = parseStorageWarningThreshold(
-    loginConfig?.storageWarningThreshold,
-  );
-
-  const { storage_volume_list: storageVolumeList } =
+  const { adminStorageVolumes } =
     useLazyLoadQuery<useStorageProxyDiagnosticsQuery>(
       graphql`
         query useStorageProxyDiagnosticsQuery {
-          storage_volume_list(limit: 100, offset: 0) {
+          adminStorageVolumes(
+            filter: { state: { in: [READY, DELETED] } }
+            limit: 100
+          ) {
             items {
-              id
-              backend
-              usage
+              entityId
+              name
+              state
+              storageBackendId
+              storageBackend {
+                name
+              }
             }
           }
         }
@@ -63,7 +43,7 @@ export function useStorageProxyDiagnostics(
     );
 
   const results: DiagnosticResult[] = [];
-  const items = storageVolumeList?.items ?? [];
+  const items = adminStorageVolumes?.items ?? [];
 
   if (items.length === 0) {
     results.push({
@@ -79,38 +59,27 @@ export function useStorageProxyDiagnostics(
   let healthIssueCount = 0;
 
   for (const item of items) {
-    if (!item) continue;
-
-    let usageInfo: { used_bytes: number; capacity_bytes: number } | undefined;
-    if (item.usage) {
-      try {
-        const parsed = JSON.parse(item.usage as string);
-        if (
-          typeof parsed?.used_bytes === 'number' &&
-          typeof parsed?.capacity_bytes === 'number'
-        ) {
-          usageInfo = {
-            used_bytes: parsed.used_bytes,
-            capacity_bytes: parsed.capacity_bytes,
-          };
-        }
-      } catch {
-        // Invalid usage JSON, skip
-      }
-    }
-
-    const volumeInfo: StorageVolumeInfo = {
-      id: item.id as string,
-      backend: item.backend ?? 'unknown',
-      usage: usageInfo,
-    };
-
-    const healthCheck = checkStorageVolumeHealth(
-      volumeInfo,
-      storageWarningThreshold,
-    );
-    if (healthCheck) {
-      results.push(healthCheck);
+    if (item.state === 'DELETED') {
+      results.push({
+        id: `storage-volume-deleted-${item.entityId}`,
+        severity: 'warning',
+        category: 'storage',
+        titleKey: 'diagnostics.StorageVolumeDeleted',
+        descriptionKey: 'diagnostics.StorageVolumeDeletedDesc',
+        remediationKey: 'diagnostics.StorageVolumeDeletedFix',
+        interpolationValues: { volumeName: item.name },
+      });
+      healthIssueCount++;
+    } else if (!item.storageBackendId) {
+      results.push({
+        id: `storage-volume-no-backend-${item.entityId}`,
+        severity: 'warning',
+        category: 'storage',
+        titleKey: 'diagnostics.StorageVolumeNoBackend',
+        descriptionKey: 'diagnostics.StorageVolumeNoBackendDesc',
+        remediationKey: 'diagnostics.StorageVolumeNoBackendFix',
+        interpolationValues: { volumeName: item.name },
+      });
       healthIssueCount++;
     }
   }
@@ -120,8 +89,8 @@ export function useStorageProxyDiagnostics(
       id: 'storage-health-passed',
       severity: 'passed',
       category: 'storage',
-      titleKey: 'diagnostics.StorageHealthPassed',
-      descriptionKey: 'diagnostics.StorageHealthPassedDesc',
+      titleKey: 'diagnostics.StorageStatePassed',
+      descriptionKey: 'diagnostics.StorageStatePassedDesc',
       interpolationValues: { count: String(items.length) },
     });
   }
