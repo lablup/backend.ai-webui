@@ -31,17 +31,17 @@ export async function overrideWebUISettings(
       } catch {
         return response;
       }
-      const rows = json?.data?.myAppConfigs;
+      const rows = json?.data?.myAppConfigs?.items;
       if (!Array.isArray(rows)) return response;
-      let row = rows.find((r: any) => r?.configName === "domainConfig");
+      let row = rows.find((r: any) => r?.name === "domainConfig");
       if (!row) {
-        row = { configName: "domainConfig", config: {} };
+        row = { name: "domainConfig", settings: {} };
         rows.push(row);
       }
-      row.config = {
-        ...row.config,
+      row.settings = {
+        ...row.settings,
         settings: {
-          ...row.config?.settings,
+          ...row.settings?.settings,
           ...w.__e2eAgentWebUISettings,
         },
       };
@@ -78,16 +78,16 @@ export async function overrideUserSettings(
       } catch {
         return response;
       }
-      const rows = json?.data?.myAppConfigs;
+      const rows = json?.data?.myAppConfigs?.items;
       if (!Array.isArray(rows)) return response;
-      let row = rows.find((r: any) => r?.configName === "userConfig");
+      let row = rows.find((r: any) => r?.name === "userConfig");
       if (!row) {
-        row = { configName: "userConfig", config: {} };
+        row = { name: "userConfig", settings: {} };
         rows.push(row);
       }
-      row.config = {
-        ...row.config,
-        settings: { ...row.config?.settings, ...override },
+      row.settings = {
+        ...row.settings,
+        settings: { ...row.settings?.settings, ...override },
       };
       return new Response(JSON.stringify(json), {
         status: response.status,
@@ -98,21 +98,27 @@ export async function overrideUserSettings(
   }, settings);
 }
 
-const USER_CONFIG_QUERY = `query {
-  myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config }
-}`;
-
 /** The stored value of one account setting (ADR 0035), null when unset. */
 export function readUserSetting(browser: Browser, name: string) {
-  return browser.evaluate(
-    async ({ name, query }: { name: string; query: string }) => {
-      const data = await (globalThis as any).backendaiclient.query(query, {});
-      const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
-      const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
-      return (config?.settings?.[name] ?? null) as JsonValue;
-    },
-    { name, query: USER_CONFIG_QUERY },
-  );
+  return browser.evaluate(async (name: string) => {
+    const client = (globalThis as any).backendaiclient;
+    const me = await client.query(`query { myUser { entityId } }`, {});
+    const userId = me.myUser.entityId;
+    const read = await client.query(
+      `query ($scope: AppConfigFragmentScope!) {
+        scopedAppConfigFragments(scope: $scope, limit: 100) {
+          items { entityId name settings }
+        }
+      }`,
+      { scope: { userId } },
+    );
+    const fragment = read.scopedAppConfigFragments.items.find(
+      (item: any) => item.name === "userConfig",
+    );
+    const raw = fragment?.settings;
+    const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
+    return (config?.settings?.[name] ?? null) as JsonValue;
+  }, name);
 }
 
 /**
@@ -130,15 +136,25 @@ export function writeUserSettings(
     async ({
       values,
       onlyIf,
-      query,
     }: {
       values: Record<string, JsonValue>;
       onlyIf: Record<string, JsonValue>;
-      query: string;
     }) => {
       const client = (globalThis as any).backendaiclient;
-      const data = await client.query(query, {});
-      const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
+      const me = await client.query(`query { myUser { entityId } }`, {});
+      const userId = me.myUser.entityId;
+      const read = await client.query(
+        `query ($scope: AppConfigFragmentScope!) {
+        scopedAppConfigFragments(scope: $scope, limit: 100) {
+          items { entityId name settings }
+        }
+      }`,
+        { scope: { userId } },
+      );
+      const fragment = read.scopedAppConfigFragments.items.find(
+        (item: any) => item.name === "userConfig",
+      );
+      const raw = fragment?.settings;
       const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
       const settings = { ...(config?.settings ?? {}) };
       const written: string[] = [];
@@ -155,20 +171,32 @@ export function writeUserSettings(
         written.push(name);
       }
       if (written.length === 0) return written;
-      await client.query(
-        `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
-          myAtomicBulkUpsertAppConfigFragments(input: $input) { items { id } }
+      if (fragment) {
+        await client.query(
+          `mutation ($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+          updateAppConfigFragment(id: $id, input: $input) { entityId }
         }`,
-        {
-          input: {
-            items: [
-              { configName: "userConfig", config: { ...config, settings } },
-            ],
+          {
+            id: fragment.entityId,
+            input: { settings: { ...config, settings } },
           },
-        },
-      );
+        );
+      } else {
+        await client.query(
+          `mutation ($input: CreateAppConfigFragmentInput!) {
+          createAppConfigFragment(input: $input) { entityId }
+        }`,
+          {
+            input: {
+              scope: { userId },
+              name: "userConfig",
+              settings: { ...config, settings },
+            },
+          },
+        );
+      }
       return written;
     },
-    { values, onlyIf, query: USER_CONFIG_QUERY },
+    { values, onlyIf },
   );
 }

@@ -15,11 +15,21 @@ type TourFlags = Record<string, boolean | null>;
 // a localStorage seed never reaches them once the account has a settings document.
 export const readTourFlags = (browser: Browser): Promise<TourFlags> =>
   browser.evaluate(async (names: string[]) => {
-    const data = await (globalThis as any).backendaiclient.query(
-      `query { myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config } }`,
-      {},
+    const client = (globalThis as any).backendaiclient;
+    const me = await client.query(`query { myUser { entityId } }`, {});
+    const userId = me.myUser.entityId;
+    const read = await client.query(
+      `query ($scope: AppConfigFragmentScope!) {
+        scopedAppConfigFragments(scope: $scope, limit: 100) {
+          items { entityId name settings }
+        }
+      }`,
+      { scope: { userId } },
     );
-    const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
+    const fragment = read.scopedAppConfigFragments.items.find(
+      (item: any) => item.name === "userConfig",
+    );
+    const raw = fragment?.settings;
     const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
     return Object.fromEntries(
       names.map((name) => [name, config?.settings?.[name] ?? null]),
@@ -39,29 +49,50 @@ export async function setAdminViewSwitchTours(
   await ensureClient(app, browser);
   await browser.evaluate(async (next: TourFlags) => {
     const client = (globalThis as any).backendaiclient;
-    const data = await client.query(
-      `query { myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config } }`,
-      {},
+    const me = await client.query(`query { myUser { entityId } }`, {});
+    const userId = me.myUser.entityId;
+    const read = await client.query(
+      `query ($scope: AppConfigFragmentScope!) {
+        scopedAppConfigFragments(scope: $scope, limit: 100) {
+          items { entityId name settings }
+        }
+      }`,
+      { scope: { userId } },
     );
-    const raw = data?.myAppConfigFragmentsByNames?.[0]?.config;
+    const fragment = read.scopedAppConfigFragments.items.find(
+      (item: any) => item.name === "userConfig",
+    );
+    const raw = fragment?.settings;
     const config = typeof raw === "string" ? JSON.parse(raw) : (raw ?? {});
     const settings = { ...(config?.settings ?? {}) };
     for (const [name, value] of Object.entries(next)) {
       if (value === null) delete settings[name];
       else settings[name] = value;
     }
-    await client.query(
-      `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
-        myAtomicBulkUpsertAppConfigFragments(input: $input) { items { id } }
-      }`,
-      {
-        input: {
-          items: [
-            { configName: "userConfig", config: { ...config, settings } },
-          ],
+    if (fragment) {
+      await client.query(
+        `mutation ($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+          updateAppConfigFragment(id: $id, input: $input) { entityId }
+        }`,
+        {
+          id: fragment.entityId,
+          input: { settings: { ...config, settings } },
         },
-      },
-    );
+      );
+    } else {
+      await client.query(
+        `mutation ($input: CreateAppConfigFragmentInput!) {
+          createAppConfigFragment(input: $input) { entityId }
+        }`,
+        {
+          input: {
+            scope: { userId },
+            name: "userConfig",
+            settings: { ...config, settings },
+          },
+        },
+      );
+    }
     return null;
   }, flags);
 }

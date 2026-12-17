@@ -1,7 +1,11 @@
 // spec: e2e/.agent-output/test-plan-start-dashboard.md
 // scenarios: 10 (Agent Stats Widget), 11 (Recently Created Sessions Widget), and the
 // admin dashboard entry. Split from e2e/project/dashboard/dashboard.spec.ts.
-import { WIDGET_TIMEOUT, waitForGraphQL } from '../../utils/dashboard-util';
+import {
+  APP_CONFIG_WRITE_OPERATIONS,
+  WIDGET_TIMEOUT,
+  waitForGraphQL,
+} from '../../utils/dashboard-util';
 import {
   loginAsAdmin,
   navigateTo,
@@ -166,7 +170,7 @@ test.describe(
           // The board write is debounced; wait for the one that adds the card.
           const saved = waitForGraphQL(
             page,
-            'useAppConfigMyUpsertMutation',
+            APP_CONFIG_WRITE_OPERATIONS,
             (variables) =>
               /\\?"key\\?":\\?"sessionLaunches\\?"/.test(
                 JSON.stringify(variables),
@@ -267,7 +271,7 @@ test.describe(
             wasShown !== shown
               ? waitForGraphQL(
                   page,
-                  'useAppConfigMyUpsertMutation',
+                  APP_CONFIG_WRITE_OPERATIONS,
                   (variables) => writeShowsCard(variables) === shown,
                   10_000,
                 ).catch((error: Error) => {
@@ -457,7 +461,7 @@ test.describe(
             wasShown !== shown
               ? waitForGraphQL(
                   page,
-                  'useAppConfigMyUpsertMutation',
+                  APP_CONFIG_WRITE_OPERATIONS,
                   (variables) => writeShowsCard(variables) === shown,
                   10_000,
                 ).catch((error: Error) => {

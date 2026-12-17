@@ -257,8 +257,8 @@ test.describe(
       // so none can land after the restore.
       await page
         .route('**/admin/gql', (route) =>
-          (route.request().postData() ?? '').includes(
-            'useAppConfigMyUpsertMutation',
+          /useAppConfig(Update|Create)Mutation/.test(
+            route.request().postData() ?? '',
           )
             ? route.abort()
             : route.fallback(),

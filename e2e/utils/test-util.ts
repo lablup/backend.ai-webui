@@ -1792,19 +1792,19 @@ async function routeAppConfigSettings(
         await route.fulfill({ response });
         return;
       }
-      const rows = json?.data?.myAppConfigs;
+      const rows = json?.data?.myAppConfigs?.items;
       if (!Array.isArray(rows)) {
         await route.fulfill({ response, json });
         return;
       }
-      let row = rows.find((r: any) => r?.configName === 'domainConfig');
+      let row = rows.find((r: any) => r?.name === 'domainConfig');
       if (!row) {
-        row = { configName: 'domainConfig', config: {} };
+        row = { name: 'domainConfig', settings: {} };
         rows.push(row);
       }
-      row.config = {
-        ...row.config,
-        settings: overrideSettings(row.config?.settings, settings, 'domain'),
+      row.settings = {
+        ...row.settings,
+        settings: overrideSettings(row.settings?.settings, settings, 'domain'),
       };
       await route.fulfill({ response, json });
     };
