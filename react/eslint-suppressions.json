@@ -1,20 +1,5 @@
 {
-  "src/components/DashboardPanels/memberCards/DeploymentHealthTable.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
   "src/components/FolderExplorerModalV2.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/RecentlyCreatedSession.test.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/RecentlyCreatedSession.tsx": {
     "id-denylist": {
       "count": 1
     }

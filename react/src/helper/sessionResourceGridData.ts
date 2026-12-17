@@ -7,6 +7,7 @@
  Colors are passed in as resolved fill strings so this module stays
  theme-agnostic and unit-testable.
  */
+import { toCpuUtilizationPercent } from '../hooks/useSessionUtilization';
 import { SessionLiveStats } from './mergeKernelLiveStats';
 import { utilizationBinIndex } from './utilizationThresholds';
 import * as _ from 'lodash-es';
@@ -70,6 +71,50 @@ export const isNotYetAllocatedSession = (status: string): boolean =>
   NOT_YET_ALLOCATED_SESSION_STATUSES.includes(status);
 
 export type SlotMap = Record<string, string>;
+
+/**
+ * The `container_metric_name` values to read for the slots of the listed sessions:
+ * the utilization of each slot, and the memory of each accelerator.
+ */
+export const utilizationMetricNamesOf = (
+  slotMaps: ReadonlyArray<SlotMap>,
+): Array<string> =>
+  _.uniq(
+    slotMaps.flatMap((slots) =>
+      Object.keys(slots).flatMap((slot) =>
+        slot === 'cpu' || slot === 'mem'
+          ? [utilKeyForSlot(slot)]
+          : [utilKeyForSlot(slot), memKeyForSlot(slot)],
+      ),
+    ),
+  );
+
+/**
+ * The live stat of a session from its utilization percents (by `container_metric_name`):
+ * `cpu_util` arrives as the sum of the kernels in cores, so it is divided by the CPU slots.
+ */
+export const liveStatOfUtilization = (
+  slots: SlotMap,
+  percents: Record<string, number> | undefined,
+): SessionLiveStats =>
+  Object.fromEntries(
+    Object.entries(percents ?? {}).map(([metric, percent]) => [
+      metric,
+      {
+        current: '',
+        capacity: '',
+        unit_hint: '',
+        pct: String(
+          metric === 'cpu_util'
+            ? toCpuUtilizationPercent(
+                percent,
+                parseFloat(slots.cpu ?? '0') || 0,
+              )
+            : percent,
+        ),
+      },
+    ]),
+  );
 
 /** The slot map of a v2 session: what is used, else what is requested. */
 export const slotMapOfAllocation = (allocation: {

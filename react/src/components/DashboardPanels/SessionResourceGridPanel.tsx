@@ -72,7 +72,7 @@ export const SessionResourceGridContent: React.FC<{
     <SessionResourceGrid
       scope={searchScopeOf({ ownerId, projectId, domainId })}
       filter={{
-        ...filterObjectOf(descriptor.filter),
+        ...filterObjectOf(descriptor.filter ?? undefined),
         // The viewer's own sessions of the page's project.
         ...(ownerId && projectId ? { projectId: { equals: projectId } } : {}),
         ...(descriptor.resourceGroups?.length

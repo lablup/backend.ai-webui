@@ -25,6 +25,8 @@ import {
   availableLiveStatMetrics,
   availableResourceOptions,
   isNotYetAllocatedSession,
+  LIVE_SESSION_STATUSES,
+  liveStatOfUtilization,
   MAX_UNITS_PER_SESSION,
   memKeyForSlot,
   parseResourceValue,
@@ -39,6 +41,7 @@ import {
   slotMapOfAllocation,
   SlotMap,
   utilizationFill,
+  utilizationMetricNamesOf,
   UtilizationFills,
 } from '../helper/sessionResourceGridData';
 import { getSessionTypeLabel } from '../helper/sessionTypeLabel';
@@ -48,6 +51,10 @@ import {
 } from '../helper/utilizationThresholds';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import {
+  useSessionUtilization,
+  type SessionUtilizationScope,
+} from '../hooks/useSessionUtilization';
 import './SessionResourceGrid.css';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -136,6 +143,18 @@ const elapsedRange = (
   const end = session.terminatedAt ? dayjs(session.terminatedAt) : dayjs();
   return { begin, duration: dayjs.duration(end.diff(begin)) };
 };
+
+/** The metric scope of the grid's sessions; the agent drawer (admin) reads the cluster. */
+const utilizationScopeOf = (
+  scope: SessionScope | undefined,
+): SessionUtilizationScope =>
+  scope?.userIds?.[0]
+    ? { userId: scope.userIds[0] }
+    : scope?.projectIds?.[0]
+      ? { projectId: scope.projectIds[0] }
+      : scope?.domainIds?.[0]
+        ? { domainId: scope.domainIds[0] }
+        : null;
 
 interface SessionResourceGridProps {
   /** The sessions the grid reads: the viewer's, a project's or a domain's. Omit with `agentId`. */
@@ -350,14 +369,14 @@ const SessionResourceGrid = ({
   );
   const failed =
     (!!listResult && !listResult.ok) || (!!agentResult && !agentResult.ok);
-  const sessions: GridSession[] = sessionNodes.map((item) => {
+  const baseSessions: GridSession[] = sessionNodes.map((item) => {
     const { slots } = slotMapOfAllocation(item.resourceAllocation);
     const kernels: GridKernel[] = item.kernels.items.map((kernel) => ({
       id: kernel.fieldId,
       role: kernel.clusterRole,
       hostname: kernel.clusterHostname,
       status: kernel.state,
-      // TODO: fill from the container utilization preset (pct) once the list hook lands.
+      // The utilization reads per session, not per kernel.
       liveStat: {},
     }));
     return {
@@ -378,6 +397,18 @@ const SessionResourceGrid = ({
       kernels,
     };
   });
+  const liveSessions = baseSessions.filter((session) =>
+    LIVE_SESSION_STATUSES.includes(session.status),
+  );
+  const utilization = useSessionUtilization(
+    utilizationScopeOf(scope),
+    utilizationMetricNamesOf(liveSessions.map((session) => session.slots)),
+    liveSessions.length > 0,
+  );
+  const sessions: GridSession[] = baseSessions.map((session) => ({
+    ...session,
+    liveStat: liveStatOfUtilization(session.slots, utilization[session.id]),
+  }));
 
   if (failed) {
     return (

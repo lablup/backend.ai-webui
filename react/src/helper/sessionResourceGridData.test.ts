@@ -10,7 +10,9 @@ import {
   isNotYetAllocatedSession,
   kernelMetricPct,
   sessionGridTabFilter,
+  liveStatOfUtilization,
   slotMapOfAllocation,
+  utilizationMetricNamesOf,
   memKeyForSlot,
   parseResourceValue,
   sessionHasResource,
@@ -553,5 +555,25 @@ describe('v2 allocations', () => {
     expect(sessionGridTabFilter('running', 'all')).toEqual({
       state: { notIn: ['TERMINATED', 'CANCELLED'] },
     });
+  });
+});
+
+describe('utilization of the list hook', () => {
+  it('divides the cpu core sum by the cpu slots and caps it', () => {
+    const stat = liveStatOfUtilization(
+      { cpu: '4', mem: '1' },
+      { cpu_util: 200, mem: 30 },
+    );
+    expect(stat.cpu_util?.pct).toBe('50');
+    expect(stat.mem?.pct).toBe('30');
+    expect(
+      liveStatOfUtilization({ cpu: '1' }, { cpu_util: 250 }).cpu_util?.pct,
+    ).toBe('100');
+  });
+
+  it('lists the metrics of the slots', () => {
+    expect(
+      utilizationMetricNamesOf([{ cpu: '1', 'cuda.device': '1' }]),
+    ).toEqual(['cpu_util', 'cuda_util', 'cuda_mem']);
   });
 });
