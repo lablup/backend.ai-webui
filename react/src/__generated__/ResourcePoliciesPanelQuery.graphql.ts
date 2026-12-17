@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<04452f8217416bd992ecc9f919b08a3f>>
+ * @generated SignedSource<<2ef9c65856773018e0c0d077aec50e4b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,15 +12,16 @@ import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type ResourcePoliciesPanelQuery$variables = Record<PropertyKey, never>;
 export type ResourcePoliciesPanelQuery$data = {
-  readonly keypair: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
-  readonly project: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
-  readonly user: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+  readonly resource: Result<{
+    readonly total: {
+      readonly count: number;
+    };
+  }, unknown>;
+  readonly storage: Result<{
+    readonly total: {
+      readonly count: number;
+    };
+  }, unknown>;
 };
 export type ResourcePoliciesPanelQuery = {
   response: ResourcePoliciesPanelQuery$data;
@@ -30,13 +31,6 @@ export type ResourcePoliciesPanelQuery = {
 const node: ConcreteRequest = (function(){
 var v0 = [
   {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  }
-],
-v1 = [
-  {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
@@ -44,35 +38,47 @@ v1 = [
     "storageKey": null
   }
 ],
+v1 = {
+  "alias": "resource",
+  "args": null,
+  "concreteType": "ResourcePolicyAggregate",
+  "kind": "LinkedField",
+  "name": "adminResourcePolicyAggregate",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourcePolicyAggregateValues",
+      "kind": "LinkedField",
+      "name": "total",
+      "plural": false,
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
 v2 = {
-  "alias": "keypair",
-  "args": (v0/*: any*/),
-  "concreteType": "KeypairResourcePolicyV2Connection",
+  "alias": "storage",
+  "args": null,
+  "concreteType": "StoragePolicyAggregate",
   "kind": "LinkedField",
-  "name": "adminKeypairResourcePoliciesV2",
+  "name": "adminStoragePolicyAggregate",
   "plural": false,
-  "selections": (v1/*: any*/),
-  "storageKey": "adminKeypairResourcePoliciesV2(limit:1)"
-},
-v3 = {
-  "alias": "user",
-  "args": (v0/*: any*/),
-  "concreteType": "UserResourcePolicyV2Connection",
-  "kind": "LinkedField",
-  "name": "adminUserResourcePoliciesV2",
-  "plural": false,
-  "selections": (v1/*: any*/),
-  "storageKey": "adminUserResourcePoliciesV2(limit:1)"
-},
-v4 = {
-  "alias": "project",
-  "args": (v0/*: any*/),
-  "concreteType": "ProjectResourcePolicyV2Connection",
-  "kind": "LinkedField",
-  "name": "adminProjectResourcePoliciesV2",
-  "plural": false,
-  "selections": (v1/*: any*/),
-  "storageKey": "adminProjectResourcePoliciesV2(limit:1)"
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "StoragePolicyAggregateValues",
+      "kind": "LinkedField",
+      "name": "total",
+      "plural": false,
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -83,17 +89,12 @@ return {
     "selections": [
       {
         "kind": "CatchField",
+        "field": (v1/*: any*/),
+        "to": "RESULT"
+      },
+      {
+        "kind": "CatchField",
         "field": (v2/*: any*/),
-        "to": "RESULT"
-      },
-      {
-        "kind": "CatchField",
-        "field": (v3/*: any*/),
-        "to": "RESULT"
-      },
-      {
-        "kind": "CatchField",
-        "field": (v4/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -106,22 +107,21 @@ return {
     "kind": "Operation",
     "name": "ResourcePoliciesPanelQuery",
     "selections": [
-      (v2/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/)
+      (v1/*: any*/),
+      (v2/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "9c5b5f745c02e90a2cfe9e57b8bd34eb",
+    "cacheID": "aa5ecb029378fc66da0a50880c0c1c37",
     "id": null,
     "metadata": {},
     "name": "ResourcePoliciesPanelQuery",
     "operationKind": "query",
-    "text": "query ResourcePoliciesPanelQuery {\n  keypair: adminKeypairResourcePoliciesV2(limit: 1) {\n    count\n  }\n  user: adminUserResourcePoliciesV2(limit: 1) {\n    count\n  }\n  project: adminProjectResourcePoliciesV2(limit: 1) {\n    count\n  }\n}\n"
+    "text": "query ResourcePoliciesPanelQuery {\n  resource: adminResourcePolicyAggregate {\n    total {\n      count\n    }\n  }\n  storage: adminStoragePolicyAggregate {\n    total {\n      count\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e0824f6a0947e14ef5faa7c41c287780";
+(node as any).hash = "78e6cc3cf2a8349c8760482cfe72c044";
 
 export default node;

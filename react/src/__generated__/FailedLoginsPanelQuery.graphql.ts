@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4d7952796678198ee95c26ec4f2c582d>>
+ * @generated SignedSource<<38edc99c3ebdf42a34522e34b8e28828>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,40 +9,25 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs, Result } from "relay-runtime";
+import { Result } from "relay-runtime";
 export type LoginAttemptResult = "EVICTED" | "EXPIRED" | "FAILED_BLOCKED" | "FAILED_INVALID_CREDENTIALS" | "FAILED_PASSWORD_EXPIRED" | "FAILED_REJECTED_BY_HOOK" | "FAILED_SESSION_ALREADY_EXISTS" | "FAILED_USER_INACTIVE" | "LOGOUT" | "REVOKED_BY_ADMIN" | "REVOKED_BY_USER" | "SUCCESS" | "%future added value";
-export type LoginHistoryFilter = {
-  AND?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
-  NOT?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
-  OR?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
+export type AdminLoginHistoryFilter = {
+  AND?: ReadonlyArray<AdminLoginHistoryFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminLoginHistoryFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminLoginHistoryFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
-  result?: LoginHistoryResultFilter | null | undefined;
+  result?: LoginAttemptResultEnumFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
 };
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
+export type UUIDFilter = {
   equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
   in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
 };
-export type LoginHistoryResultFilter = {
+export type LoginAttemptResultEnumFilter = {
   equals?: LoginAttemptResult | null | undefined;
   in?: ReadonlyArray<LoginAttemptResult> | null | undefined;
   notEquals?: LoginAttemptResult | null | undefined;
@@ -54,32 +39,23 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
 export type FailedLoginsPanelQuery$variables = {
-  failed: LoginHistoryFilter;
+  failed: AdminLoginHistoryFilter;
   limit: number;
   offset: number;
 };
 export type FailedLoginsPanelQuery$data = {
   readonly failedLogins: Result<{
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly user: {
-          readonly basicInfo: {
-            readonly email: string;
-          };
-        } | null | undefined;
-        readonly " $fragmentSpreads": FragmentRefs<"BAILoginHistoryTableFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly createdAt: string;
+      readonly id: string;
+      readonly result: LoginAttemptResult;
+      readonly user: {
+        readonly email: string;
+      } | null | undefined;
     }>;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type FailedLoginsPanelQuery = {
   response: FailedLoginsPanelQuery$data;
@@ -125,8 +101,7 @@ v1 = [
     "name": "orderBy",
     "value": [
       {
-        "direction": "DESC",
-        "field": "CREATED_AT"
+        "createdAt": "DESC"
       }
     ]
   }
@@ -135,7 +110,7 @@ v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v3 = {
@@ -148,19 +123,22 @@ v3 = {
 v4 = {
   "alias": null,
   "args": null,
-  "concreteType": "UserV2BasicInfo",
-  "kind": "LinkedField",
-  "name": "basicInfo",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "email",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "result",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "createdAt",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "email",
   "storageKey": null
 };
 return {
@@ -175,46 +153,32 @@ return {
         "field": {
           "alias": "failedLogins",
           "args": (v1/*: any*/),
-          "concreteType": "LoginHistoryV2Connection",
+          "concreteType": "LoginHistoryPage",
           "kind": "LinkedField",
-          "name": "adminLoginHistoryV2",
+          "name": "adminLoginHistories",
           "plural": false,
           "selections": [
             (v2/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "LoginHistoryV2Edge",
+              "concreteType": "LoginHistory",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
+                (v3/*: any*/),
+                (v4/*: any*/),
+                (v5/*: any*/),
                 {
                   "alias": null,
                   "args": null,
-                  "concreteType": "LoginHistoryV2",
+                  "concreteType": "User",
                   "kind": "LinkedField",
-                  "name": "node",
+                  "name": "user",
                   "plural": false,
                   "selections": [
-                    (v3/*: any*/),
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "UserV2",
-                      "kind": "LinkedField",
-                      "name": "user",
-                      "plural": false,
-                      "selections": [
-                        (v4/*: any*/)
-                      ],
-                      "storageKey": null
-                    },
-                    {
-                      "args": null,
-                      "kind": "FragmentSpread",
-                      "name": "BAILoginHistoryTableFragment"
-                    }
+                    (v6/*: any*/)
                   ],
                   "storageKey": null
                 }
@@ -239,77 +203,33 @@ return {
       {
         "alias": "failedLogins",
         "args": (v1/*: any*/),
-        "concreteType": "LoginHistoryV2Connection",
+        "concreteType": "LoginHistoryPage",
         "kind": "LinkedField",
-        "name": "adminLoginHistoryV2",
+        "name": "adminLoginHistories",
         "plural": false,
         "selections": [
           (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "LoginHistoryV2Edge",
+            "concreteType": "LoginHistory",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v3/*: any*/),
+              (v4/*: any*/),
+              (v5/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "LoginHistoryV2",
+                "concreteType": "User",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "user",
                 "plural": false,
                 "selections": [
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2",
-                    "kind": "LinkedField",
-                    "name": "user",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      (v3/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "result",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "domainName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "clientIp",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "failReason",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  }
+                  (v6/*: any*/),
+                  (v3/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -322,16 +242,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9a246e5cce8fb4a7575b46e8a4b63211",
+    "cacheID": "ca53cb1c3a3cf58c703acd337a4acf35",
     "id": null,
     "metadata": {},
     "name": "FailedLoginsPanelQuery",
     "operationKind": "query",
-    "text": "query FailedLoginsPanelQuery(\n  $failed: LoginHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failedLogins: adminLoginHistoryV2(filter: $failed, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        user {\n          basicInfo {\n            email\n          }\n          id\n        }\n        ...BAILoginHistoryTableFragment\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp\n  failReason\n  createdAt\n}\n"
+    "text": "query FailedLoginsPanelQuery(\n  $failed: AdminLoginHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failedLogins: adminLoginHistories(filter: $failed, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      result\n      createdAt\n      user {\n        email\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "24fb06b7cd921682481db26f000d3361";
+(node as any).hash = "e6eb7cbb109e6cbd53e1ed00d9955623";
 
 export default node;

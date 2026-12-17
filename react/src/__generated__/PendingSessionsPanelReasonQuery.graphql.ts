@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fe8bec860a2c68e549ff97362f909aaf>>
+ * @generated SignedSource<<a0bc3db1a1e312fc1568561487b3863a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,21 +10,16 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type SessionScope = {
-  sessionId: string;
-};
 export type PendingSessionsPanelReasonQuery$variables = {
-  scope: SessionScope;
+  id: string;
 };
 export type PendingSessionsPanelReasonQuery$data = {
-  readonly sessionScopedSchedulingHistories: Result<{
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly errorCode: string | null | undefined;
-        readonly message: string | null | undefined;
-      };
+  readonly scopedTransitionHistories: Result<{
+    readonly items: ReadonlyArray<{
+      readonly errorCode: string | null | undefined;
+      readonly message: string | null | undefined;
     }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type PendingSessionsPanelReasonQuery = {
   response: PendingSessionsPanelReasonQuery$data;
@@ -36,52 +31,74 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "scope"
+    "name": "id"
   }
 ],
-v1 = [
-  {
-    "kind": "Literal",
-    "name": "filter",
-    "value": {
-      "result": {
-        "notEquals": "SUCCESS"
+v1 = {
+  "alias": null,
+  "args": [
+    {
+      "kind": "Literal",
+      "name": "filter",
+      "value": {
+        "result": {
+          "equals": "FAILURE"
+        }
       }
+    },
+    {
+      "kind": "Literal",
+      "name": "limit",
+      "value": 1
+    },
+    {
+      "fields": [
+        {
+          "kind": "Variable",
+          "name": "id",
+          "variableName": "id"
+        },
+        {
+          "kind": "Literal",
+          "name": "type",
+          "value": "session"
+        }
+      ],
+      "kind": "ObjectValue",
+      "name": "target"
     }
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "DESC",
-        "field": "UPDATED_AT"
-      }
-    ]
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
-  }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "message",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "errorCode",
+  ],
+  "concreteType": "TransitionHistoryPage",
+  "kind": "LinkedField",
+  "name": "scopedTransitionHistories",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "TransitionHistory",
+      "kind": "LinkedField",
+      "name": "items",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "message",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "errorCode",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 };
 return {
@@ -93,41 +110,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": {
-          "alias": null,
-          "args": (v1/*: any*/),
-          "concreteType": "SessionSchedulingHistoryConnection",
-          "kind": "LinkedField",
-          "name": "sessionScopedSchedulingHistories",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "SessionSchedulingHistoryEdge",
-              "kind": "LinkedField",
-              "name": "edges",
-              "plural": true,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "SessionSchedulingHistory",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v2/*: any*/),
-                    (v3/*: any*/)
-                  ],
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
+        "field": (v1/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -140,61 +123,20 @@ return {
     "kind": "Operation",
     "name": "PendingSessionsPanelReasonQuery",
     "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "SessionSchedulingHistoryConnection",
-        "kind": "LinkedField",
-        "name": "sessionScopedSchedulingHistories",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "SessionSchedulingHistoryEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "SessionSchedulingHistory",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
+      (v1/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "75212c84a34ecb4e5ba1d3485d1384f7",
+    "cacheID": "4635dfc1f3a21cca1f1ef2589627b0e3",
     "id": null,
     "metadata": {},
     "name": "PendingSessionsPanelReasonQuery",
     "operationKind": "query",
-    "text": "query PendingSessionsPanelReasonQuery(\n  $scope: SessionScope!\n) {\n  sessionScopedSchedulingHistories(scope: $scope, filter: {result: {notEquals: SUCCESS}}, orderBy: [{field: UPDATED_AT, direction: DESC}], limit: 1) {\n    edges {\n      node {\n        message\n        errorCode\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query PendingSessionsPanelReasonQuery(\n  $id: UUID!\n) {\n  scopedTransitionHistories(target: {type: \"session\", id: $id}, filter: {result: {equals: FAILURE}}, limit: 1) {\n    items {\n      message\n      errorCode\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8f2b816e358c9a5ca355a96bf75b2d5a";
+(node as any).hash = "c2c98c7aae0b2db7b9dd3ab877e7a0ed";
 
 export default node;

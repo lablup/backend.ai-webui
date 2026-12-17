@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aa8292501c14118dc76c8c7c264e1dbf>>
+ * @generated SignedSource<<b936d08dfd5327d89c23184b05eee7be>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,26 +10,24 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AdminAuditLogFilter = {
+  AND?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -59,7 +57,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -71,55 +81,49 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type ResourceChartPanelAuditLogClusterQuery$variables = {
-  c0?: AuditLogFilter | null | undefined;
+  c0?: AdminAuditLogFilter | null | undefined;
   c0On: boolean;
-  c1?: AuditLogFilter | null | undefined;
+  c1?: AdminAuditLogFilter | null | undefined;
   c1On: boolean;
-  c2?: AuditLogFilter | null | undefined;
+  c2?: AdminAuditLogFilter | null | undefined;
   c2On: boolean;
-  c3?: AuditLogFilter | null | undefined;
+  c3?: AdminAuditLogFilter | null | undefined;
   c3On: boolean;
-  c4?: AuditLogFilter | null | undefined;
+  c4?: AdminAuditLogFilter | null | undefined;
   c4On: boolean;
-  c5?: AuditLogFilter | null | undefined;
+  c5?: AdminAuditLogFilter | null | undefined;
   c5On: boolean;
-  c6?: AuditLogFilter | null | undefined;
+  c6?: AdminAuditLogFilter | null | undefined;
   c6On: boolean;
-  c7?: AuditLogFilter | null | undefined;
+  c7?: AdminAuditLogFilter | null | undefined;
   c7On: boolean;
 };
 export type ResourceChartPanelAuditLogClusterQuery$data = {
   readonly c0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c2?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c3?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c4?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c5?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c6?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c7?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type ResourceChartPanelAuditLogClusterQuery = {
   response: ResourceChartPanelAuditLogClusterQuery$data;
@@ -214,21 +218,16 @@ v1 = {
   "name": "limit",
   "value": 1
 },
-v2 = {
-  "kind": "Literal",
-  "name": "offset",
-  "value": 0
-},
-v3 = [
+v2 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v4 = {
+v3 = {
   "alias": "c0",
   "args": [
     {
@@ -236,17 +235,16 @@ v4 = {
       "name": "filter",
       "variableName": "c0"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v5 = {
+v4 = {
   "alias": "c1",
   "args": [
     {
@@ -254,17 +252,16 @@ v5 = {
       "name": "filter",
       "variableName": "c1"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v6 = {
+v5 = {
   "alias": "c2",
   "args": [
     {
@@ -272,17 +269,16 @@ v6 = {
       "name": "filter",
       "variableName": "c2"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v7 = {
+v6 = {
   "alias": "c3",
   "args": [
     {
@@ -290,17 +286,16 @@ v7 = {
       "name": "filter",
       "variableName": "c3"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": "c4",
   "args": [
     {
@@ -308,17 +303,16 @@ v8 = {
       "name": "filter",
       "variableName": "c4"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v9 = {
+v8 = {
   "alias": "c5",
   "args": [
     {
@@ -326,17 +320,16 @@ v9 = {
       "name": "filter",
       "variableName": "c5"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v10 = {
+v9 = {
   "alias": "c6",
   "args": [
     {
@@ -344,17 +337,16 @@ v10 = {
       "name": "filter",
       "variableName": "c6"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 },
-v11 = {
+v10 = {
   "alias": "c7",
   "args": [
     {
@@ -362,14 +354,13 @@ v11 = {
       "name": "filter",
       "variableName": "c7"
     },
-    (v1/*: any*/),
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v2/*: any*/),
   "storageKey": null
 };
 return {
@@ -386,7 +377,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v4/*: any*/),
+            "field": (v3/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -398,7 +389,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v5/*: any*/),
+            "field": (v4/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -410,7 +401,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v6/*: any*/),
+            "field": (v5/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -422,7 +413,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v7/*: any*/),
+            "field": (v6/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -434,7 +425,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v8/*: any*/),
+            "field": (v7/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -446,7 +437,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v9/*: any*/),
+            "field": (v8/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -458,7 +449,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v10/*: any*/),
+            "field": (v9/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -470,7 +461,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v11/*: any*/),
+            "field": (v10/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -490,7 +481,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v4/*: any*/)
+          (v3/*: any*/)
         ]
       },
       {
@@ -498,7 +489,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v5/*: any*/)
+          (v4/*: any*/)
         ]
       },
       {
@@ -506,7 +497,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v6/*: any*/)
+          (v5/*: any*/)
         ]
       },
       {
@@ -514,7 +505,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v7/*: any*/)
+          (v6/*: any*/)
         ]
       },
       {
@@ -522,7 +513,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v8/*: any*/)
+          (v7/*: any*/)
         ]
       },
       {
@@ -530,7 +521,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v9/*: any*/)
+          (v8/*: any*/)
         ]
       },
       {
@@ -538,7 +529,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v10/*: any*/)
+          (v9/*: any*/)
         ]
       },
       {
@@ -546,22 +537,22 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v11/*: any*/)
+          (v10/*: any*/)
         ]
       }
     ]
   },
   "params": {
-    "cacheID": "db546fa76601095aa64b306cba45b173",
+    "cacheID": "b15d135861f940819384d9685fc95344",
     "id": null,
     "metadata": {},
     "name": "ResourceChartPanelAuditLogClusterQuery",
     "operationKind": "query",
-    "text": "query ResourceChartPanelAuditLogClusterQuery(\n  $c0: AuditLogFilter\n  $c0On: Boolean!\n  $c1: AuditLogFilter\n  $c1On: Boolean!\n  $c2: AuditLogFilter\n  $c2On: Boolean!\n  $c3: AuditLogFilter\n  $c3On: Boolean!\n  $c4: AuditLogFilter\n  $c4On: Boolean!\n  $c5: AuditLogFilter\n  $c5On: Boolean!\n  $c6: AuditLogFilter\n  $c6On: Boolean!\n  $c7: AuditLogFilter\n  $c7On: Boolean!\n) {\n  c0: adminAuditLogsV2(limit: 1, offset: 0, filter: $c0) @include(if: $c0On) {\n    count\n  }\n  c1: adminAuditLogsV2(limit: 1, offset: 0, filter: $c1) @include(if: $c1On) {\n    count\n  }\n  c2: adminAuditLogsV2(limit: 1, offset: 0, filter: $c2) @include(if: $c2On) {\n    count\n  }\n  c3: adminAuditLogsV2(limit: 1, offset: 0, filter: $c3) @include(if: $c3On) {\n    count\n  }\n  c4: adminAuditLogsV2(limit: 1, offset: 0, filter: $c4) @include(if: $c4On) {\n    count\n  }\n  c5: adminAuditLogsV2(limit: 1, offset: 0, filter: $c5) @include(if: $c5On) {\n    count\n  }\n  c6: adminAuditLogsV2(limit: 1, offset: 0, filter: $c6) @include(if: $c6On) {\n    count\n  }\n  c7: adminAuditLogsV2(limit: 1, offset: 0, filter: $c7) @include(if: $c7On) {\n    count\n  }\n}\n"
+    "text": "query ResourceChartPanelAuditLogClusterQuery(\n  $c0: AdminAuditLogFilter\n  $c0On: Boolean!\n  $c1: AdminAuditLogFilter\n  $c1On: Boolean!\n  $c2: AdminAuditLogFilter\n  $c2On: Boolean!\n  $c3: AdminAuditLogFilter\n  $c3On: Boolean!\n  $c4: AdminAuditLogFilter\n  $c4On: Boolean!\n  $c5: AdminAuditLogFilter\n  $c5On: Boolean!\n  $c6: AdminAuditLogFilter\n  $c6On: Boolean!\n  $c7: AdminAuditLogFilter\n  $c7On: Boolean!\n) {\n  c0: adminAuditLogs(filter: $c0, limit: 1) @include(if: $c0On) {\n    totalCount\n  }\n  c1: adminAuditLogs(filter: $c1, limit: 1) @include(if: $c1On) {\n    totalCount\n  }\n  c2: adminAuditLogs(filter: $c2, limit: 1) @include(if: $c2On) {\n    totalCount\n  }\n  c3: adminAuditLogs(filter: $c3, limit: 1) @include(if: $c3On) {\n    totalCount\n  }\n  c4: adminAuditLogs(filter: $c4, limit: 1) @include(if: $c4On) {\n    totalCount\n  }\n  c5: adminAuditLogs(filter: $c5, limit: 1) @include(if: $c5On) {\n    totalCount\n  }\n  c6: adminAuditLogs(filter: $c6, limit: 1) @include(if: $c6On) {\n    totalCount\n  }\n  c7: adminAuditLogs(filter: $c7, limit: 1) @include(if: $c7On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fe8836902e72cfc5be5e4f3c427ba221";
+(node as any).hash = "6aefea419218f87f36eee52d43c139d3";
 
 export default node;

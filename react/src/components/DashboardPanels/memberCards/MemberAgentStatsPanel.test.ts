@@ -2,34 +2,28 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { agentSlotTotals, sftpExclusionFilter } from './MemberAgentStatsPanel';
+import { agentSlotTotals } from './MemberAgentStatsPanel';
 import { describe, expect, it } from 'vitest';
-
-describe('sftpExclusionFilter', () => {
-  it('leaves the SFTP-only groups out, as the Agent Summary page does', () => {
-    expect(sftpExclusionFilter(['sftp-a', 'sftp-b'])).toBe(
-      '!(scaling_group in ["sftp-a", "sftp-b"])',
-    );
-  });
-
-  it('adds no filter when there are no SFTP groups', () => {
-    expect(sftpExclusionFilter([])).toBeNull();
-  });
-});
 
 describe('agentSlotTotals', () => {
   it('sums capacity and usage per slot and derives what is free', () => {
     expect(
       agentSlotTotals([
         {
-          available_slots: '{"cpu": "8", "mem": "1000", "cuda.shares": "2"}',
-          occupied_slots: '{"cpu": "2", "mem": "400"}',
+          resources: [
+            { slotName: 'cpu', capacity: '8', used: '2' },
+            { slotName: 'mem', capacity: '1000', used: '400' },
+            { slotName: 'cuda.shares', capacity: '2', used: '0' },
+          ],
         },
         {
-          available_slots: '{"cpu": "4", "mem": "500"}',
-          occupied_slots: '{"cpu": "4", "mem": "500", "cuda.shares": "1"}',
+          resources: [
+            { slotName: 'cpu', capacity: '4', used: '4' },
+            { slotName: 'mem', capacity: '500', used: '500' },
+            { slotName: 'cuda.shares', capacity: '0', used: '1' },
+          ],
         },
-        { available_slots: null, occupied_slots: null },
+        { resources: [] },
       ]),
     ).toEqual({
       capacity: { cpu: 12, mem: 1500, 'cuda.shares': 2 },

@@ -16,12 +16,15 @@ export const PERMISSION_DENIED_CODES: ReadonlyArray<string> = [
   'user_auth_forbidden',
 ];
 
+/** A v2 code is `{domain}_{operation}_{detail}`; `forbidden` as the detail is a denial. */
+const isDeniedCode = (code: unknown): code is string =>
+  typeof code === 'string' &&
+  (PERMISSION_DENIED_CODES.includes(code) || code.endsWith('_forbidden'));
+
 const deniedCodeOf = (error: unknown): string | null => {
   const code = (error as { extensions?: { code?: unknown } } | null)?.extensions
     ?.code;
-  return typeof code === 'string' && PERMISSION_DENIED_CODES.includes(code)
-    ? code
-    : null;
+  return isDeniedCode(code) ? code : null;
 };
 
 /** The permission code among a field's errors (`@catch(to: RESULT)`), or null. */
@@ -63,11 +66,7 @@ export const thrownPermissionDeniedCode = (error: unknown): string | null => {
     name?: unknown;
   };
   if (statusCode === 401 || name === 'AuthorizationError') return null;
-  if (
-    typeof error_code === 'string' &&
-    PERMISSION_DENIED_CODES.includes(error_code)
-  )
-    return error_code;
+  if (isDeniedCode(error_code)) return error_code;
   return statusCode === 403 ? 'forbidden' : null;
 };
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d089238e2330a1fa1d887faebc9fcf2b>>
+ * @generated SignedSource<<931fd7892fb0a257db689e4956d0e1b9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,39 +10,32 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs, Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogOrderField = "ACTION_KIND" | "ACTION_NAME" | "CREATED_AT" | "ENTITY_TYPE" | "OPERATION" | "STATUS" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type AuditLogScope = {
-  entity?: ReadonlyArray<EntityTypeScope> | null | undefined;
-  triggeredUser?: ReadonlyArray<UUIDScope> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AuditLogTargetInput = {
+  entity?: AuditLogEntityTargetInput | null | undefined;
+  triggeredByUserId?: string | null | undefined;
 };
-export type EntityTypeScope = {
-  entityId: string;
-  entityType: string;
+export type AuditLogEntityTargetInput = {
+  id: string;
+  type: string;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type ScopedAuditLogFilter = {
+  AND?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -72,7 +65,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -84,33 +89,20 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
-export type AuditLogOrderBy = {
-  direction?: OrderDirection;
-  field: AuditLogOrderField;
-};
 export type resourceRegistryAuditLogQuery$variables = {
-  filter?: AuditLogFilter | null | undefined;
+  filter?: ScopedAuditLogFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
-  orderBy?: ReadonlyArray<AuditLogOrderBy> | null | undefined;
-  scope: AuditLogScope;
+  target: AuditLogTargetInput;
 };
 export type resourceRegistryAuditLogQuery$data = {
-  readonly scopedAuditLogsV2: Result<{
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"BAIAuditLogNodesFragment">;
-      };
+  readonly scopedAuditLogs: Result<{
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIAuditLogNodesFragment">;
     }>;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type resourceRegistryAuditLogQuery = {
   response: resourceRegistryAuditLogQuery$data;
@@ -136,14 +128,9 @@ v2 = {
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "orderBy"
+  "name": "target"
 },
-v4 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "scope"
-},
-v5 = [
+v4 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -161,23 +148,18 @@ v5 = [
   },
   {
     "kind": "Variable",
-    "name": "orderBy",
-    "variableName": "orderBy"
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
+    "name": "target",
+    "variableName": "target"
   }
 ],
-v6 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
-v7 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -190,8 +172,7 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/)
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -201,37 +182,26 @@ return {
         "kind": "CatchField",
         "field": {
           "alias": null,
-          "args": (v5/*: any*/),
-          "concreteType": "AuditLogV2Connection",
+          "args": (v4/*: any*/),
+          "concreteType": "AuditLogPage",
           "kind": "LinkedField",
-          "name": "scopedAuditLogsV2",
+          "name": "scopedAuditLogs",
           "plural": false,
           "selections": [
-            (v6/*: any*/),
+            (v5/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "AuditLogV2Edge",
+              "concreteType": "AuditLog",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
+                (v6/*: any*/),
                 {
-                  "alias": null,
                   "args": null,
-                  "concreteType": "AuditLogV2",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v7/*: any*/),
-                    {
-                      "args": null,
-                      "kind": "FragmentSpread",
-                      "name": "BAIAuditLogNodesFragment"
-                    }
-                  ],
-                  "storageKey": null
+                  "kind": "FragmentSpread",
+                  "name": "BAIAuditLogNodesFragment"
                 }
               ],
               "storageKey": null
@@ -248,9 +218,8 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v4/*: any*/),
-      (v0/*: any*/),
       (v3/*: any*/),
+      (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/)
     ],
@@ -259,152 +228,104 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
-        "concreteType": "AuditLogV2Connection",
+        "args": (v4/*: any*/),
+        "concreteType": "AuditLogPage",
         "kind": "LinkedField",
-        "name": "scopedAuditLogsV2",
+        "name": "scopedAuditLogs",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "AuditLogV2Edge",
+            "concreteType": "AuditLog",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "AuditLogV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v7/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "actionName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "operation",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "description",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "duration",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "requestId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "actionId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityType",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "targetEntityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "triggeredBy",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "clientIp",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2",
-                    "kind": "LinkedField",
-                    "name": "user",
-                    "plural": false,
-                    "selections": [
-                      (v7/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "entityId",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UserV2BasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "email",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "actionName",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "operation",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "status",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "durationMs",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "requestId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "actionId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "triggeredBy",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clientIp",
                 "storageKey": null
               }
             ],
@@ -416,16 +337,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3973d1359cc75a9d02e5838af53b5fea",
+    "cacheID": "7dabbbf1260e4de1dc9c8c3c3d667d7c",
     "id": null,
     "metadata": {},
     "name": "resourceRegistryAuditLogQuery",
     "operationKind": "query",
-    "text": "query resourceRegistryAuditLogQuery(\n  $scope: AuditLogScope!\n  $filter: AuditLogFilter\n  $orderBy: [AuditLogOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedAuditLogsV2(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        ...BAIAuditLogNodesFragment\n      }\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLogV2 {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  duration\n  requestId\n  actionId\n  entityType\n  targetEntityId\n  triggeredBy\n  clientIp\n  user {\n    id\n    entityId\n    basicInfo {\n      email\n    }\n  }\n}\n"
+    "text": "query resourceRegistryAuditLogQuery(\n  $target: AuditLogTargetInput!\n  $filter: ScopedAuditLogFilter\n  $limit: Int\n  $offset: Int\n) {\n  scopedAuditLogs(target: $target, filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      ...BAIAuditLogNodesFragment\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLog {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  durationMs\n  requestId\n  actionId\n  entityType\n  entityId\n  triggeredBy\n  clientIp\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5eb65402882fc72b2ca928274e195f43";
+(node as any).hash = "6f0132c306279be50de413b49b180df1";
 
 export default node;

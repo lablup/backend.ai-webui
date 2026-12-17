@@ -2,10 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type {
-  SchedulingFailuresPanelQuery,
-  SessionSchedulingHistoryFilter,
-} from '../../../__generated__/SchedulingFailuresPanelQuery.graphql';
+import type { SchedulingFailuresPanelQuery } from '../../../__generated__/SchedulingFailuresPanelQuery.graphql';
+import type { SchedulingFailuresPanelSessionsQuery } from '../../../__generated__/SchedulingFailuresPanelSessionsQuery.graphql';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import ScopedCard from '../cards/ScopedCard';
 import DonutChart from '../charts/DonutChart';
@@ -17,8 +15,8 @@ import type { PanelComponentProps } from '../types';
 import { useOpenSessionDetail } from '../useOpenSessionDetail';
 import { useResetPageOn } from '../useResetPageOn';
 import {
-  SCHEDULING_FAILURE_RESULTS,
-  type SchedulingFailureResult,
+  SCHEDULING_FAILURE_STATES,
+  type SchedulingFailureState,
 } from './superadminCardData';
 import {
   BAIFlex,
@@ -29,40 +27,95 @@ import {
   BAIText,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
+  type GraphQLFilter,
 } from 'backend.ai-ui';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-const ALIAS: Record<
-  SchedulingFailureResult,
-  'failure' | 'giveUp' | 'expired' | 'needRetry'
-> = {
-  FAILURE: 'failure',
-  GIVE_UP: 'giveUp',
-  EXPIRED: 'expired',
-  NEED_RETRY: 'needRetry',
+type FailureGroup = SchedulingFailureState | 'other';
+
+const FAILURE_GROUPS: ReadonlyArray<FailureGroup> = [
+  ...SCHEDULING_FAILURE_STATES,
+  'other',
+];
+
+/** The failed attempts of `window` that were moving a session to the group's state. */
+const groupFilter = (
+  window: DateTimeWindow,
+  groups: ReadonlyArray<FailureGroup>,
+): GraphQLFilter => {
+  const states = groups.filter(
+    (group): group is SchedulingFailureState => group !== 'other',
+  );
+  return {
+    ...withinWindow('createdAt', window),
+    targetType: { equals: 'session' },
+    category: { equals: 'STATE' },
+    result: { equals: 'FAILURE' },
+    ...(groups.includes('other')
+      ? { toState: { notIn: [...SCHEDULING_FAILURE_STATES] } }
+      : { toState: { in: states } }),
+  };
 };
 
-const resultFilter = (
-  window: DateTimeWindow,
-  results: ReadonlyArray<SchedulingFailureResult>,
-): SessionSchedulingHistoryFilter => ({
-  ...withinWindow('createdAt', window),
-  result: { in: [...results] },
-});
+/** The session name and project of the listed attempts. */
+const SessionLookup: React.FC<{
+  sessionIds: ReadonlyArray<string>;
+  fetchKey: string;
+  children: (
+    sessionById: Map<
+      string,
+      { entityId: string; name: string; projectName: string | null }
+    >,
+  ) => React.ReactNode;
+}> = ({ sessionIds, fetchKey, children }) => {
+  'use memo';
+  const data = useLazyLoadQuery<SchedulingFailuresPanelSessionsQuery>(
+    graphql`
+      query SchedulingFailuresPanelSessionsQuery(
+        $filter: AdminSessionFilter!
+        $limit: Int!
+      ) {
+        adminSessions(filter: $filter, limit: $limit) @catch(to: RESULT) {
+          items {
+            entityId
+            name
+            project {
+              name
+            }
+          }
+        }
+      }
+    `,
+    { filter: { entityId: { in: [...sessionIds] } }, limit: sessionIds.length },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  return children(
+    new Map(
+      (readPrimary(data.adminSessions)?.items ?? []).map((session) => [
+        session.entityId,
+        {
+          entityId: session.entityId,
+          name: session.name,
+          projectName: session.project?.name ?? null,
+        },
+      ]),
+    ),
+  );
+};
 
 const SchedulingFailures: React.FC<{
   /** The range setting; a new one starts the list on page 1. */
   range: string;
   timeRange: DateTimeWindow;
   fetchKey: string;
-  /** Lists only these results, without the donut: the modal a donut row opens. */
-  listedResults?: ReadonlyArray<SchedulingFailureResult>;
-}> = ({ range, timeRange, fetchKey, listedResults }) => {
+  /** Lists only these groups, without the donut: the modal a donut row opens. */
+  listedGroups?: ReadonlyArray<FailureGroup>;
+}> = ({ range, timeRange, fetchKey, listedGroups }) => {
   'use memo';
   const { t } = useTranslation();
-  const [listed, setListed] = useState<SchedulingFailureResult | null>(null);
+  const [listed, setListed] = useState<FailureGroup | null>(null);
   const [isListOpen, setIsListOpen] = useState(false);
   const openSessionDetail = useOpenSessionDetail();
   const {
@@ -71,18 +124,15 @@ const SchedulingFailures: React.FC<{
     setTablePaginationOption,
   } = useBAIPaginationOptionState({
     current: 1,
-    pageSize: listedResults ? 10 : 5,
+    pageSize: listedGroups ? 10 : 5,
   });
   useResetPageOn(range, setTablePaginationOption);
   const variables: SchedulingFailuresPanelQuery['variables'] = {
-    filter: resultFilter(
-      timeRange,
-      listedResults ?? SCHEDULING_FAILURE_RESULTS,
-    ),
-    failure: resultFilter(timeRange, ['FAILURE']),
-    giveUp: resultFilter(timeRange, ['GIVE_UP']),
-    expired: resultFilter(timeRange, ['EXPIRED']),
-    needRetry: resultFilter(timeRange, ['NEED_RETRY']),
+    filter: groupFilter(timeRange, listedGroups ?? FAILURE_GROUPS),
+    pending: groupFilter(timeRange, ['pending']),
+    preparing: groupFilter(timeRange, ['preparing']),
+    creating: groupFilter(timeRange, ['creating']),
+    other: groupFilter(timeRange, ['other']),
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
   };
@@ -90,58 +140,43 @@ const SchedulingFailures: React.FC<{
   const data = useLazyLoadQuery<SchedulingFailuresPanelQuery>(
     graphql`
       query SchedulingFailuresPanelQuery(
-        $filter: SessionSchedulingHistoryFilter!
-        $failure: SessionSchedulingHistoryFilter!
-        $giveUp: SessionSchedulingHistoryFilter!
-        $expired: SessionSchedulingHistoryFilter!
-        $needRetry: SessionSchedulingHistoryFilter!
+        $filter: AdminTransitionHistoryFilter!
+        $pending: AdminTransitionHistoryFilter!
+        $preparing: AdminTransitionHistoryFilter!
+        $creating: AdminTransitionHistoryFilter!
+        $other: AdminTransitionHistoryFilter!
         $limit: Int!
         $offset: Int!
       ) {
-        failure: adminSessionSchedulingHistories(filter: $failure, limit: 1)
+        pending: adminTransitionHistories(filter: $pending, limit: 1)
           @catch(to: RESULT) {
-          count
+          totalCount
         }
-        giveUp: adminSessionSchedulingHistories(filter: $giveUp, limit: 1)
+        preparing: adminTransitionHistories(filter: $preparing, limit: 1)
           @catch(to: RESULT) {
-          count
+          totalCount
         }
-        expired: adminSessionSchedulingHistories(filter: $expired, limit: 1)
+        creating: adminTransitionHistories(filter: $creating, limit: 1)
           @catch(to: RESULT) {
-          count
+          totalCount
         }
-        needRetry: adminSessionSchedulingHistories(
-          filter: $needRetry
-          limit: 1
-        ) @catch(to: RESULT) {
-          count
+        other: adminTransitionHistories(filter: $other, limit: 1)
+          @catch(to: RESULT) {
+          totalCount
         }
-        histories: adminSessionSchedulingHistories(
+        histories: adminTransitionHistories(
           filter: $filter
-          orderBy: [{ field: CREATED_AT, direction: DESC }]
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              id
-              phase
-              errorCode
-              message
-              ...BAISchedulingHistoryNodesFragment
-              session {
-                entityId
-                metadata {
-                  name
-                }
-                project {
-                  basicInfo {
-                    name
-                  }
-                }
-              }
-            }
+          totalCount
+          items {
+            id
+            targetId
+            phase
+            errorCode
+            message
+            ...BAISchedulingHistoryNodesFragment
           }
         }
       }
@@ -150,16 +185,75 @@ const SchedulingFailures: React.FC<{
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   const histories = readPrimary(data.histories);
-  const counts = readCounts(data, [
-    'failure',
-    'giveUp',
-    'expired',
-    'needRetry',
-  ]);
-  const rows = filterOutNullAndUndefined(
-    histories?.edges.map((edge) => edge?.node),
-  );
+  const counts = readCounts(data, FAILURE_GROUPS);
+  const rows = histories?.items ?? [];
   const rowById = new Map(rows.map((row) => [row.id, row]));
+  const sessionIds = [...new Set(rows.map((row) => row.targetId))];
+
+  const table = (
+    sessionById: Parameters<
+      React.ComponentProps<typeof SessionLookup>['children']
+    >[0],
+  ) => (
+    <BAISchedulingHistoryNodes
+      schedulingHistoryFrgmt={rows}
+      size="small"
+      loading={deferredVariables !== variables}
+      customizeColumns={(columns) => {
+        const pick = (key: string) => columns.find((c) => c.key === key);
+        const message = pick('message');
+        return filterOutNullAndUndefined([
+          pick('createdAt'),
+          {
+            key: 'session',
+            title: t('session.SessionName'),
+            render: (_value: unknown, history: { id: string }) => {
+              const session = sessionById.get(
+                rowById.get(history.id)?.targetId ?? '',
+              );
+              if (!session) return '-';
+              return openSessionDetail ? (
+                <BAILink
+                  type="hover"
+                  onClick={() => openSessionDetail(session.entityId)}
+                >
+                  {session.name}
+                </BAILink>
+              ) : (
+                session.name
+              );
+            },
+          },
+          {
+            key: 'project',
+            title: t('general.Project'),
+            render: (_value: unknown, history: { id: string }) =>
+              sessionById.get(rowById.get(history.id)?.targetId ?? '')
+                ?.projectName ?? '-',
+          },
+          pick('result'),
+          message && {
+            ...message,
+            title: t('dashboard.card.Reason'),
+            // Takes the width left over, so the message ellipsizes only when the card is narrow.
+            onCell: () => ({ style: { maxWidth: 0, width: '100%' } }),
+            render: (_value: unknown, history: { id: string }) => {
+              const row = rowById.get(history.id);
+              const reason = row?.errorCode ?? row?.message ?? row?.phase;
+              return <BAIText ellipsis={{ tooltip: reason }}>{reason}</BAIText>;
+            },
+          },
+        ]);
+      }}
+      pagination={{
+        pageSize: tablePaginationOption.pageSize,
+        current: tablePaginationOption.current,
+        total: histories?.totalCount ?? 0,
+        onChange: (current, pageSize) =>
+          setTablePaginationOption({ current, pageSize }),
+      }}
+    />
+  );
 
   return (
     <BAIFlex
@@ -168,7 +262,7 @@ const SchedulingFailures: React.FC<{
       gap="md"
       style={{ flex: 1, minHeight: 0 }}
     >
-      {listedResults ? null : (
+      {listedGroups ? null : (
         <>
           <DonutChart
             label={t('dashboard.card.SchedulingFailures')}
@@ -179,19 +273,18 @@ const SchedulingFailures: React.FC<{
               percent: t('dashboard.card.Share'),
             }}
             rows={toDonutRows(
-              SCHEDULING_FAILURE_RESULTS.map((result) => ({
-                key: result,
-                label: result,
-                count: counts[ALIAS[result]],
+              FAILURE_GROUPS.map((group) => ({
+                key: group,
+                label:
+                  group === 'other' ? t('dashboard.card.OtherTypes') : group,
+                count: counts[group],
               })),
             )}
             onRowClick={(key) => {
-              const result = SCHEDULING_FAILURE_RESULTS.find(
-                (item) => item === key,
-              );
+              const group = FAILURE_GROUPS.find((item) => item === key);
               // A denied count would list nothing but the same denial.
-              if (!result || counts[ALIAS[result]] === null) return;
-              setListed(result);
+              if (!group || counts[group] === null) return;
+              setListed(group);
               setIsListOpen(true);
             }}
           />
@@ -212,7 +305,7 @@ const SchedulingFailures: React.FC<{
                     range={range}
                     timeRange={timeRange}
                     fetchKey={fetchKey}
-                    listedResults={[listed]}
+                    listedGroups={[listed]}
                   />
                 </Suspense>
               ) : null}
@@ -220,65 +313,15 @@ const SchedulingFailures: React.FC<{
           </BAIUnmountAfterClose>
         </>
       )}
-      <BAISchedulingHistoryNodes
-        schedulingHistoryFrgmt={rows}
-        disableSorter
-        size="small"
-        loading={deferredVariables !== variables}
-        customizeColumns={(columns) => {
-          const pick = (key: string) => columns.find((c) => c.key === key);
-          const message = pick('message');
-          return filterOutNullAndUndefined([
-            pick('createdAt'),
-            {
-              key: 'session',
-              title: t('session.SessionName'),
-              render: (_value: unknown, history: { id: string }) => {
-                const session = rowById.get(history.id)?.session;
-                if (!session) return '-';
-                return openSessionDetail ? (
-                  <BAILink
-                    type="hover"
-                    onClick={() => openSessionDetail(session.entityId)}
-                  >
-                    {session.metadata.name}
-                  </BAILink>
-                ) : (
-                  session.metadata.name
-                );
-              },
-            },
-            {
-              key: 'project',
-              title: t('general.Project'),
-              render: (_value: unknown, history: { id: string }) =>
-                rowById.get(history.id)?.session?.project?.basicInfo.name ??
-                '-',
-            },
-            pick('result'),
-            message && {
-              ...message,
-              title: t('dashboard.card.Reason'),
-              // Takes the width left over, so the message ellipsizes only when the card is narrow.
-              onCell: () => ({ style: { maxWidth: 0, width: '100%' } }),
-              render: (_value: unknown, history: { id: string }) => {
-                const row = rowById.get(history.id);
-                const reason = row?.errorCode ?? row?.message ?? row?.phase;
-                return (
-                  <BAIText ellipsis={{ tooltip: reason }}>{reason}</BAIText>
-                );
-              },
-            },
-          ]);
-        }}
-        pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          current: tablePaginationOption.current,
-          total: histories?.count ?? 0,
-          onChange: (current, pageSize) =>
-            setTablePaginationOption({ current, pageSize }),
-        }}
-      />
+      {sessionIds.length > 0 ? (
+        <Suspense fallback={<BAISkeleton />}>
+          <SessionLookup sessionIds={sessionIds} fetchKey={fetchKey}>
+            {table}
+          </SessionLookup>
+        </Suspense>
+      ) : (
+        table(new Map())
+      )}
     </BAIFlex>
   );
 };

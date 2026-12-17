@@ -52,20 +52,31 @@ export const countAliasVariables = <TPrefix extends string, TFilter>(
     }),
   ) as BucketAliasVariables<TPrefix, TFilter>;
 
-type CountValue = { readonly count?: number | null } | null | undefined;
+type CountValue =
+  | {
+      /** A search page's `totalCount`. */
+      readonly totalCount?: number | null;
+      /** An aggregate's `total { count }`. */
+      readonly total?: { readonly count: number } | null;
+    }
+  | null
+  | undefined;
 /** A count alias read with `@catch(to: RESULT)`, or with `@catch(to: NULL)` (a bare value). */
 export type CountAlias = CountValue | Result<CountValue, unknown>;
 
 const isResult = (alias: CountAlias): alias is Result<CountValue, unknown> =>
   !!alias && 'ok' in alias;
 
+const countOf = (value: CountValue): number =>
+  value?.totalCount ?? value?.total?.count ?? 0;
+
 /** An alias's count: 0 when it failed or did not run, `denied` when the viewer may not read it. */
 export const readCount = (
   alias: CountAlias,
 ): { count: number; denied: boolean } => {
-  if (!isResult(alias)) return { count: alias?.count ?? 0, denied: false };
+  if (!isResult(alias)) return { count: countOf(alias), denied: false };
   const { value, denied } = readSecondary(alias);
-  return { count: value?.count ?? 0, denied };
+  return { count: countOf(value), denied };
 };
 
 /**

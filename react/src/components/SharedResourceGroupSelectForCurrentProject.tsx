@@ -2,21 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { SharedResourceGroupSelectForCurrentProjectQuery } from '../__generated__/SharedResourceGroupSelectForCurrentProjectQuery.graphql';
 import {
   useCurrentProjectValue,
-  useCurrentResourceGroupState,
+  useCurrentResourceGroup,
+  useSetCurrentResourceGroup,
   useResourceGroupsForCurrentProject,
 } from '../hooks/useCurrentProject';
-import { cardResourceGroup } from './DashboardPanels/dashboardScope';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { BAIFlex, BAIScopedResourceGroupSelect } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useEffect, useState, useTransition } from 'react';
+import React, { useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
-
-const PAGE_SIZE = 100;
 
 interface SharedResourceGroupSelectForCurrentProjectProps {
   /** The card's own query is still loading for the picked group. */
@@ -31,67 +27,15 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
   'use memo';
   const { t } = useTranslation();
   const currentProject = useCurrentProjectValue();
-  const [currentResourceGroup, setCurrentResourceGroup] =
-    useCurrentResourceGroupState();
-  const { sftpResourceGroups } = useResourceGroupsForCurrentProject();
+  const currentResourceGroup = useCurrentResourceGroup();
+  const setCurrentResourceGroup = useSetCurrentResourceGroup();
+  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
   const [isPending, startTransition] = useTransition();
-  const [optimisticValue, setOptimisticValue] = useState(currentResourceGroup);
-
-  const scope = {
-    project: _.compact([currentProject.id]).map((value) => ({ value })),
-  };
-  const filter = _.isEmpty(sftpResourceGroups)
-    ? undefined
-    : { name: { notIn: _.compact(sftpResourceGroups) } };
-  const data =
-    useLazyLoadQuery<SharedResourceGroupSelectForCurrentProjectQuery>(
-      graphql`
-        query SharedResourceGroupSelectForCurrentProjectQuery(
-          $scope: ResourceGroupScope!
-          $filter: ResourceGroupFilter
-          $limit: Int!
-          $hasScope: Boolean!
-        ) {
-          scopedResourceGroups(
-            scope: $scope
-            filter: $filter
-            orderBy: [{ field: NAME, direction: ASC }]
-            limit: $limit
-          ) @include(if: $hasScope) @catch(to: RESULT) {
-            count
-            edges {
-              node {
-                name
-              }
-            }
-          }
-        }
-      `,
-      {
-        scope,
-        filter: filter ?? null,
-        limit: PAGE_SIZE,
-        hasScope: !!currentProject.id,
-      },
-      { fetchPolicy: 'store-or-network' },
-    );
-  const connection = data.scopedResourceGroups?.ok
-    ? data.scopedResourceGroups.value
-    : null;
-  const names = _.compact(_.map(connection?.edges, (edge) => edge?.node?.name));
-  // The dashboard's rule: a group the project may not use falls back to the first one it may.
-  const allowedResourceGroup = cardResourceGroup(
-    currentResourceGroup ? [currentResourceGroup] : undefined,
-    {
-      names,
-      isComplete: !!connection && (connection.count ?? 0) <= names.length,
-    },
+  const [optimisticValue, setOptimisticValue] = useState(
+    currentResourceGroup?.id,
   );
-  useEffect(() => {
-    if (allowedResourceGroup && allowedResourceGroup !== currentResourceGroup) {
-      setCurrentResourceGroup(allowedResourceGroup);
-    }
-  }, [allowedResourceGroup, currentResourceGroup, setCurrentResourceGroup]);
+
+  const scope = { projectIds: _.compact([currentProject.id]) };
 
   return (
     // Wrapped like the dashboard's header controls, so the picker keeps to its content width.
@@ -108,15 +52,16 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
           label={t('general.ResourceGroup')}
           isLabelHidden
           scope={scope}
-          filter={filter}
           isLoading={isPending || isLoading}
-          value={isPending ? optimisticValue : allowedResourceGroup}
+          value={isPending ? optimisticValue : currentResourceGroup?.id}
           onChange={(value) => {
             if (typeof value !== 'string') return;
+            const name = _.find(nonSftpResourceGroups, { id: value })?.name;
+            if (!name) return;
             setOptimisticValue(value);
             startTransition(() => {
-              setCurrentResourceGroup(value);
-              onChangeInTransition?.(value);
+              setCurrentResourceGroup(name);
+              onChangeInTransition?.(name);
             });
           }}
         />

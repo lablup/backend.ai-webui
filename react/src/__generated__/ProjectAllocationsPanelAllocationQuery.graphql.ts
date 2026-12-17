@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0f31caf74d2ecefa34528efac850d763>>
+ * @generated SignedSource<<5c110111909d7153f5c38f2dc2a22d8f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,21 +12,23 @@ import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type ProjectAllocationsPanelAllocationQuery$variables = {
   projectId: string;
+  resourceGroupId: string;
 };
 export type ProjectAllocationsPanelAllocationQuery$data = {
-  readonly projectResourceAllocationV2: Result<{
-    readonly project: {
-      readonly limits: ReadonlyArray<{
-        readonly quantity: any | null | undefined;
-        readonly resourceType: string;
-        readonly unlimited: boolean;
-      }>;
-      readonly used: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
-      }>;
+  readonly effectiveResourceLimits: Result<{
+    readonly breakdown: {
+      readonly project: {
+        readonly limits: ReadonlyArray<{
+          readonly quantity: string | null | undefined;
+          readonly slotName: string;
+        }>;
+        readonly used: ReadonlyArray<{
+          readonly quantity: string;
+          readonly slotName: string;
+        }>;
+      } | null | undefined;
     };
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type ProjectAllocationsPanelAllocationQuery = {
   response: ProjectAllocationsPanelAllocationQuery$data;
@@ -39,74 +41,90 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "projectId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "resourceGroupId"
   }
 ],
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "resourceType",
-  "storageKey": null
-},
+v1 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+],
 v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "quantity",
-  "storageKey": null
-},
-v3 = {
   "alias": null,
   "args": [
     {
-      "kind": "Variable",
-      "name": "projectId",
-      "variableName": "projectId"
+      "fields": [
+        {
+          "kind": "Variable",
+          "name": "projectId",
+          "variableName": "projectId"
+        },
+        {
+          "kind": "Variable",
+          "name": "resourceGroupId",
+          "variableName": "resourceGroupId"
+        }
+      ],
+      "kind": "ObjectValue",
+      "name": "input"
     }
   ],
-  "concreteType": "ProjectResourceAllocationV2",
+  "concreteType": "EffectiveResourceLimits",
   "kind": "LinkedField",
-  "name": "projectResourceAllocationV2",
+  "name": "effectiveResourceLimits",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "ScopeResourceUsageV2",
+      "concreteType": "EffectiveResourceLimitsBreakdown",
       "kind": "LinkedField",
-      "name": "project",
+      "name": "breakdown",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "ResourceLimitEntry",
+          "concreteType": "ScopeResourceUsage",
           "kind": "LinkedField",
-          "name": "limits",
-          "plural": true,
+          "name": "project",
+          "plural": false,
           "selections": [
-            (v1/*: any*/),
-            (v2/*: any*/),
             {
               "alias": null,
               "args": null,
-              "kind": "ScalarField",
-              "name": "unlimited",
+              "concreteType": "ResourceLimit",
+              "kind": "LinkedField",
+              "name": "limits",
+              "plural": true,
+              "selections": (v1/*: any*/),
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ResourceSlotQuantity",
+              "kind": "LinkedField",
+              "name": "used",
+              "plural": true,
+              "selections": (v1/*: any*/),
               "storageKey": null
             }
-          ],
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ResourceSlotEntry",
-          "kind": "LinkedField",
-          "name": "used",
-          "plural": true,
-          "selections": [
-            (v1/*: any*/),
-            (v2/*: any*/)
           ],
           "storageKey": null
         }
@@ -125,7 +143,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v3/*: any*/),
+        "field": (v2/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -138,20 +156,20 @@ return {
     "kind": "Operation",
     "name": "ProjectAllocationsPanelAllocationQuery",
     "selections": [
-      (v3/*: any*/)
+      (v2/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "47ff2bc3bba480727e2cb0792a4162be",
+    "cacheID": "acda7040601aa0a5c8342f7d5f35f57e",
     "id": null,
     "metadata": {},
     "name": "ProjectAllocationsPanelAllocationQuery",
     "operationKind": "query",
-    "text": "query ProjectAllocationsPanelAllocationQuery(\n  $projectId: UUID!\n) {\n  projectResourceAllocationV2(projectId: $projectId) {\n    project {\n      limits {\n        resourceType\n        quantity\n        unlimited\n      }\n      used {\n        resourceType\n        quantity\n      }\n    }\n  }\n}\n"
+    "text": "query ProjectAllocationsPanelAllocationQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n) {\n  effectiveResourceLimits(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) {\n    breakdown {\n      project {\n        limits {\n          slotName\n          quantity\n        }\n        used {\n          slotName\n          quantity\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "adcc4780cc352d0f74e546f514517a98";
+(node as any).hash = "52e60c78006ce6c3dd5977781252957f";
 
 export default node;

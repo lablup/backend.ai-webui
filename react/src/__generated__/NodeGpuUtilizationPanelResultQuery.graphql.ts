@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<952f3a85ca2b804796e134ab162ffd29>>
+ * @generated SignedSource<<fe202ec4af38529eb09b9297160fbff6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,27 +10,37 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type QueryTimeRangeInput = {
+export type MetricPresetScope = {
+  agentId?: string | null | undefined;
+  deploymentId?: string | null | undefined;
+  domainId?: string | null | undefined;
+  projectId?: string | null | undefined;
+  resourceGroupId?: string | null | undefined;
+  sessionId?: string | null | undefined;
+  userId?: string | null | undefined;
+};
+export type ExecuteMetricPresetInput = {
+  filterLabels?: ReadonlyArray<MetricPresetLabelInput> | null | undefined;
+  groupLabels?: ReadonlyArray<string> | null | undefined;
+  timeRange?: MetricPresetTimeRangeInput | null | undefined;
+  timeWindow?: string | null | undefined;
+};
+export type MetricPresetTimeRangeInput = {
   end: string;
   start: string;
   step: string;
 };
-export type ExecuteQueryDefinitionOptionsInput = {
-  filterLabels?: ReadonlyArray<MetricLabelEntryInput> | null | undefined;
-  groupLabels?: ReadonlyArray<string> | null | undefined;
-};
-export type MetricLabelEntryInput = {
+export type MetricPresetLabelInput = {
   key: string;
   value: string;
 };
 export type NodeGpuUtilizationPanelResultQuery$variables = {
   id: string;
-  options?: ExecuteQueryDefinitionOptionsInput | null | undefined;
-  timeRange: QueryTimeRangeInput;
-  timeWindow?: string | null | undefined;
+  input?: ExecuteMetricPresetInput | null | undefined;
+  scope: MetricPresetScope;
 };
 export type NodeGpuUtilizationPanelResultQuery$data = {
-  readonly prometheusQueryPresetResult: Result<{
+  readonly scopedMetricPresetResult: Result<{
     readonly result: ReadonlyArray<{
       readonly metric: ReadonlyArray<{
         readonly key: string;
@@ -42,7 +52,7 @@ export type NodeGpuUtilizationPanelResultQuery$data = {
       }>;
     }>;
     readonly status: string;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type NodeGpuUtilizationPanelResultQuery = {
   response: NodeGpuUtilizationPanelResultQuery$data;
@@ -58,26 +68,21 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "options"
+  "name": "input"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "timeRange"
+  "name": "scope"
 },
 v3 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "timeWindow"
-},
-v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v5 = {
+v4 = {
   "alias": null,
   "args": [
     {
@@ -87,23 +92,18 @@ v5 = {
     },
     {
       "kind": "Variable",
-      "name": "options",
-      "variableName": "options"
+      "name": "input",
+      "variableName": "input"
     },
     {
       "kind": "Variable",
-      "name": "timeRange",
-      "variableName": "timeRange"
-    },
-    {
-      "kind": "Variable",
-      "name": "timeWindow",
-      "variableName": "timeWindow"
+      "name": "scope",
+      "variableName": "scope"
     }
   ],
-  "concreteType": "QueryDefinitionExecuteResult",
+  "concreteType": "MetricPresetResult",
   "kind": "LinkedField",
-  "name": "prometheusQueryPresetResult",
+  "name": "scopedMetricPresetResult",
   "plural": false,
   "selections": [
     {
@@ -116,7 +116,7 @@ v5 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "QueryDefinitionMetricResult",
+      "concreteType": "MetricPresetSeries",
       "kind": "LinkedField",
       "name": "result",
       "plural": true,
@@ -124,7 +124,7 @@ v5 = {
         {
           "alias": null,
           "args": null,
-          "concreteType": "MetricLabelEntry",
+          "concreteType": "MetricPresetLabel",
           "kind": "LinkedField",
           "name": "metric",
           "plural": true,
@@ -136,14 +136,14 @@ v5 = {
               "name": "key",
               "storageKey": null
             },
-            (v4/*: any*/)
+            (v3/*: any*/)
           ],
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
-          "concreteType": "QueryDefinitionMetricResultValue",
+          "concreteType": "MetricPresetValue",
           "kind": "LinkedField",
           "name": "values",
           "plural": true,
@@ -155,7 +155,7 @@ v5 = {
               "name": "timestamp",
               "storageKey": null
             },
-            (v4/*: any*/)
+            (v3/*: any*/)
           ],
           "storageKey": null
         }
@@ -170,8 +170,7 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/),
-      (v3/*: any*/)
+      (v2/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -179,7 +178,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v5/*: any*/),
+        "field": (v4/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -191,26 +190,25 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v2/*: any*/),
-      (v1/*: any*/),
-      (v3/*: any*/)
+      (v1/*: any*/)
     ],
     "kind": "Operation",
     "name": "NodeGpuUtilizationPanelResultQuery",
     "selections": [
-      (v5/*: any*/)
+      (v4/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "d277cf12bb59af9b49b24bdb05e0c1e3",
+    "cacheID": "13f6de67aab278b1dc5d3d9344d64244",
     "id": null,
     "metadata": {},
     "name": "NodeGpuUtilizationPanelResultQuery",
     "operationKind": "query",
-    "text": "query NodeGpuUtilizationPanelResultQuery(\n  $id: ID!\n  $timeRange: QueryTimeRangeInput!\n  $options: ExecuteQueryDefinitionOptionsInput\n  $timeWindow: String\n) {\n  prometheusQueryPresetResult(id: $id, timeRange: $timeRange, options: $options, timeWindow: $timeWindow) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query NodeGpuUtilizationPanelResultQuery(\n  $id: UUID!\n  $scope: MetricPresetScope!\n  $input: ExecuteMetricPresetInput\n) {\n  scopedMetricPresetResult(id: $id, scope: $scope, input: $input) {\n    status\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3deeeee730f778f5c88ecd2dab1753ed";
+(node as any).hash = "9e2b2ffbf58ae7c75f50b88be867fec7";
 
 export default node;

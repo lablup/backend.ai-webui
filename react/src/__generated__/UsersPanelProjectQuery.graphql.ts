@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ab5198714af858ef90f0f71e33b466e8>>
+ * @generated SignedSource<<bc50374c49bd1e4f9fab74f130b751ca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,22 +15,20 @@ export type UsersPanelProjectQuery$variables = {
 };
 export type UsersPanelProjectQuery$data = {
   readonly active: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly adminRoles: Result<{
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly name: string;
-        readonly usersV2: {
-          readonly count: number;
-        } | null | undefined;
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly name: string;
+      readonly users: {
+        readonly totalCount: number;
       };
     }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
   readonly inactive: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type UsersPanelProjectQuery = {
   response: UsersPanelProjectQuery$data;
@@ -46,77 +44,77 @@ var v0 = [
   }
 ],
 v1 = {
-  "equals": "ACTIVE"
-},
-v2 = {
   "kind": "Literal",
   "name": "limit",
   "value": 1
 },
-v3 = {
-  "kind": "Variable",
-  "name": "projectId",
-  "variableName": "projectId"
-},
-v4 = {
+v2 = {
   "fields": [
-    (v3/*: any*/)
+    {
+      "items": [
+        {
+          "kind": "Variable",
+          "name": "projectIds.0",
+          "variableName": "projectId"
+        }
+      ],
+      "kind": "ListValue",
+      "name": "projectIds"
+    }
   ],
   "kind": "ObjectValue",
   "name": "scope"
 },
-v5 = [
+v3 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v6 = {
+v4 = {
   "alias": "active",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": (v1/*: any*/)
+        "isActive": true
       }
     },
-    (v2/*: any*/),
-    (v4/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "UserV2Connection",
+  "concreteType": "UserPage",
   "kind": "LinkedField",
-  "name": "projectUsersV2",
+  "name": "scopedUsers",
   "plural": false,
-  "selections": (v5/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 },
-v7 = {
+v5 = {
   "alias": "inactive",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "equals": "INACTIVE"
-        }
+        "isActive": false
       }
     },
-    (v2/*: any*/),
-    (v4/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "UserV2Connection",
+  "concreteType": "UserPage",
   "kind": "LinkedField",
-  "name": "projectUsersV2",
+  "name": "scopedUsers",
   "plural": false,
-  "selections": (v5/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 },
-v8 = [
+v6 = [
   {
     "kind": "Literal",
     "name": "filter",
@@ -128,7 +126,9 @@ v8 = [
           }
         }
       },
-      "status": (v1/*: any*/)
+      "state": {
+        "equals": "READY"
+      }
     }
   },
   {
@@ -136,33 +136,33 @@ v8 = [
     "name": "limit",
     "value": 5
   },
-  (v3/*: any*/)
+  (v2/*: any*/)
 ],
-v9 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v10 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v11 = {
+v9 = {
   "alias": null,
   "args": [
-    (v2/*: any*/)
+    (v1/*: any*/)
   ],
-  "concreteType": "UserV2Connection",
+  "concreteType": "RoleUserPage",
   "kind": "LinkedField",
-  "name": "usersV2",
+  "name": "users",
   "plural": false,
-  "selections": (v5/*: any*/),
-  "storageKey": "usersV2(limit:1)"
+  "selections": (v3/*: any*/),
+  "storageKey": "users(limit:1)"
 };
 return {
   "fragment": {
@@ -173,46 +173,35 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v6/*: any*/),
+        "field": (v4/*: any*/),
         "to": "RESULT"
       },
       {
         "kind": "CatchField",
-        "field": (v7/*: any*/),
+        "field": (v5/*: any*/),
         "to": "RESULT"
       },
       {
         "kind": "CatchField",
         "field": {
           "alias": "adminRoles",
-          "args": (v8/*: any*/),
-          "concreteType": "RoleConnection",
+          "args": (v6/*: any*/),
+          "concreteType": "RolePage",
           "kind": "LinkedField",
-          "name": "projectRoles",
+          "name": "scopedRoles",
           "plural": false,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "RoleEdge",
+              "concreteType": "Role",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "Role",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v9/*: any*/),
-                    (v10/*: any*/),
-                    (v11/*: any*/)
-                  ],
-                  "storageKey": null
-                }
+                (v7/*: any*/),
+                (v8/*: any*/),
+                (v9/*: any*/)
               ],
               "storageKey": null
             }
@@ -231,43 +220,32 @@ return {
     "kind": "Operation",
     "name": "UsersPanelProjectQuery",
     "selections": [
-      (v6/*: any*/),
-      (v7/*: any*/),
+      (v4/*: any*/),
+      (v5/*: any*/),
       {
         "alias": "adminRoles",
-        "args": (v8/*: any*/),
-        "concreteType": "RoleConnection",
+        "args": (v6/*: any*/),
+        "concreteType": "RolePage",
         "kind": "LinkedField",
-        "name": "projectRoles",
+        "name": "scopedRoles",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "RoleEdge",
+            "concreteType": "Role",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Role",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  (v11/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
@@ -279,16 +257,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a6ab23f2e2938633af15671e37cb73ac",
+    "cacheID": "e449c71f70c1cbe34ad720d646b07994",
     "id": null,
     "metadata": {},
     "name": "UsersPanelProjectQuery",
     "operationKind": "query",
-    "text": "query UsersPanelProjectQuery(\n  $projectId: UUID!\n) {\n  active: projectUsersV2(scope: {projectId: $projectId}, filter: {status: {equals: ACTIVE}}, limit: 1) {\n    count\n  }\n  inactive: projectUsersV2(scope: {projectId: $projectId}, filter: {status: {equals: INACTIVE}}, limit: 1) {\n    count\n  }\n  adminRoles: projectRoles(projectId: $projectId, filter: {status: {equals: ACTIVE}, permissions: {some: {entityType: {iEquals: \"scope_admin\"}}}}, limit: 5) {\n    edges {\n      node {\n        entityId\n        name\n        usersV2(limit: 1) {\n          count\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query UsersPanelProjectQuery(\n  $projectId: UUID!\n) {\n  active: scopedUsers(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 1) {\n    totalCount\n  }\n  inactive: scopedUsers(scope: {projectIds: [$projectId]}, filter: {isActive: false}, limit: 1) {\n    totalCount\n  }\n  adminRoles: scopedRoles(scope: {projectIds: [$projectId]}, filter: {state: {equals: READY}, permissions: {some: {entityType: {iEquals: \"scope_admin\"}}}}, limit: 5) {\n    items {\n      entityId\n      name\n      users(limit: 1) {\n        totalCount\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "52f195a4caba35254ae5ec287367bfeb";
+(node as any).hash = "3f9720c172430576d4f7ddcaca8de345";
 
 export default node;

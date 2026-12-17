@@ -37,7 +37,7 @@ export interface PanelSourceSpec {
   key: ResourceKey;
   label: string;
   panelTypes: ReadonlyArray<PanelType>;
-  /** `minilang` for the session panel's query string, `graphql` for a `GraphQLFilter`. */
+  /** The filter properties the panel condition picker offers. */
   filter:
     | { kind: 'minilang'; properties: ReadonlyArray<FilterProperty> }
     | { kind: 'graphql'; properties: ReadonlyArray<BAIGraphQLFilterProperty> };

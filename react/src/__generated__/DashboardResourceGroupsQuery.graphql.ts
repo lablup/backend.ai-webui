@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b494c1df6bed75efdcef12d6fb7492ad>>
+ * @generated SignedSource<<332c2ac8eb4f0232229e26c4d8105f10>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,92 +11,29 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type ResourceGroupScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
-};
-export type ResourceGroupFilter = {
-  AND?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  NOT?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  OR?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  description?: StringFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  isDefault?: boolean | null | undefined;
-  isPublic?: boolean | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
-  equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
-};
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
 };
 export type DashboardResourceGroupsQuery$variables = {
-  filter?: ResourceGroupFilter | null | undefined;
   hasScope: boolean;
   limit: number;
   scope: ResourceGroupScope;
 };
 export type DashboardResourceGroupsQuery$data = {
   readonly scopedResourceGroups?: Result<{
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly name: string;
-        readonly resourceInfo: {
-          readonly capacity: {
-            readonly entries: ReadonlyArray<{
-              readonly quantity: any;
-              readonly resourceType: string;
-            }>;
-          };
-        } | null | undefined;
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly name: string;
+      readonly resourceInfo: {
+        readonly capacity: ReadonlyArray<{
+          readonly quantity: string;
+          readonly slotName: string;
+        }>;
       };
     }>;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type DashboardResourceGroupsQuery = {
   response: DashboardResourceGroupsQuery$data;
@@ -107,29 +44,19 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "filter"
+  "name": "hasScope"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "hasScope"
+  "name": "limit"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
-},
-v3 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
   "name": "scope"
 },
-v4 = [
-  {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
+v3 = [
   {
     "kind": "Variable",
     "name": "limit",
@@ -140,8 +67,7 @@ v4 = [
     "name": "orderBy",
     "value": [
       {
-        "direction": "ASC",
-        "field": "NAME"
+        "name": "ASC"
       }
     ]
   },
@@ -151,11 +77,18 @@ v4 = [
     "variableName": "scope"
   }
 ],
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "entityId",
   "storageKey": null
 },
 v6 = {
@@ -176,34 +109,23 @@ v7 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceSlot",
+      "concreteType": "ResourceSlotQuantity",
       "kind": "LinkedField",
       "name": "capacity",
-      "plural": false,
+      "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "ResourceSlotEntry",
-          "kind": "LinkedField",
-          "name": "entries",
-          "plural": true,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "resourceType",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "quantity",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "slotName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "quantity",
           "storageKey": null
         }
       ],
@@ -217,8 +139,7 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/),
-      (v3/*: any*/)
+      (v2/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -233,34 +154,24 @@ return {
             "kind": "CatchField",
             "field": {
               "alias": null,
-              "args": (v4/*: any*/),
-              "concreteType": "ResourceGroupConnection",
+              "args": (v3/*: any*/),
+              "concreteType": "ResourceGroupPage",
               "kind": "LinkedField",
               "name": "scopedResourceGroups",
               "plural": false,
               "selections": [
-                (v5/*: any*/),
+                (v4/*: any*/),
                 {
                   "alias": null,
                   "args": null,
-                  "concreteType": "ResourceGroupEdge",
+                  "concreteType": "ResourceGroup",
                   "kind": "LinkedField",
-                  "name": "edges",
+                  "name": "items",
                   "plural": true,
                   "selections": [
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "ResourceGroup",
-                      "kind": "LinkedField",
-                      "name": "node",
-                      "plural": false,
-                      "selections": [
-                        (v6/*: any*/),
-                        (v7/*: any*/)
-                      ],
-                      "storageKey": null
-                    }
+                    (v5/*: any*/),
+                    (v6/*: any*/),
+                    (v7/*: any*/)
                   ],
                   "storageKey": null
                 }
@@ -278,10 +189,9 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v3/*: any*/),
-      (v0/*: any*/),
       (v2/*: any*/),
-      (v1/*: any*/)
+      (v1/*: any*/),
+      (v0/*: any*/)
     ],
     "kind": "Operation",
     "name": "DashboardResourceGroupsQuery",
@@ -293,39 +203,29 @@ return {
         "selections": [
           {
             "alias": null,
-            "args": (v4/*: any*/),
-            "concreteType": "ResourceGroupConnection",
+            "args": (v3/*: any*/),
+            "concreteType": "ResourceGroupPage",
             "kind": "LinkedField",
             "name": "scopedResourceGroups",
             "plural": false,
             "selections": [
-              (v5/*: any*/),
+              (v4/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ResourceGroupEdge",
+                "concreteType": "ResourceGroup",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v5/*: any*/),
+                  (v6/*: any*/),
+                  (v7/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ResourceGroup",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v7/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "id",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "id",
                     "storageKey": null
                   }
                 ],
@@ -339,16 +239,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7c3e2519c96a076fdf5087f83185933b",
+    "cacheID": "5edbd8e792b041865b06a4e831f70c8b",
     "id": null,
     "metadata": {},
     "name": "DashboardResourceGroupsQuery",
     "operationKind": "query",
-    "text": "query DashboardResourceGroupsQuery(\n  $scope: ResourceGroupScope!\n  $filter: ResourceGroupFilter\n  $limit: Int!\n  $hasScope: Boolean!\n) {\n  scopedResourceGroups(scope: $scope, filter: $filter, orderBy: [{field: NAME, direction: ASC}], limit: $limit) @include(if: $hasScope) {\n    count\n    edges {\n      node {\n        name\n        resourceInfo {\n          capacity {\n            entries {\n              resourceType\n              quantity\n            }\n          }\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query DashboardResourceGroupsQuery(\n  $scope: ResourceGroupScope!\n  $limit: Int!\n  $hasScope: Boolean!\n) {\n  scopedResourceGroups(scope: $scope, orderBy: [{name: ASC}], limit: $limit) @include(if: $hasScope) {\n    totalCount\n    items {\n      entityId\n      name\n      resourceInfo {\n        capacity {\n          slotName\n          quantity\n        }\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "73b605591e42043fa7cc52f8e5be1c65";
+(node as any).hash = "569883e0104f2a9a90109294a8e62c20";
 
 export default node;

@@ -31,7 +31,7 @@ const BASE_COLUMNS = [
 ].map((key) => ({ key, title: key }) as BAIColumnType<SessionV2InList>);
 const SESSION = {
   entityId: 's-1',
-  metadata: { name: 'train-llm' },
+  name: 'train-llm',
 } as unknown as SessionV2InList;
 
 const columnsWith = (onOpenHistory = vi.fn()) =>

@@ -2,11 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AuditLogScope } from '../../__generated__/AuditLogPanelScopedListQuery.graphql';
 import { resolveCardScope } from './cardScope';
 import { CLUSTER_AUDIT_SCOPE } from './cards/AuditLogPanel';
 import { projectAuditScope } from './projectAdminCards/projectCardData';
-import type { ResourceKey } from './types';
+import type { AuditLogScope, ResourceKey } from './types';
 import {
   useDashboardFilterContext,
   useDashboardQueryScope,
@@ -27,7 +26,9 @@ export const useAuditLogQueryScope = (
   if (source !== 'auditLog' || !filters) return null;
   // The viewer's own actions need no project, so an unresolved URL project does not empty them.
   if (filters.scope.kind === 'mine') {
-    return ownerId ? { triggeredUser: [{ value: ownerId }] } : null;
+    return ownerId
+      ? { kind: 'target', target: { triggeredByUserId: ownerId } }
+      : null;
   }
   const cardScope = resolveCardScope(filters.scope);
   if (!cardScope) return null;

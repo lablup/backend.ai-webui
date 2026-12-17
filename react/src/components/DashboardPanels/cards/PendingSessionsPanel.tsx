@@ -11,7 +11,7 @@ import { useResetPageOn } from '../useResetPageOn';
 import ScopedCard from './ScopedCard';
 import SessionList, {
   inResourceGroups,
-  type SessionV2Filter,
+  type ScopedSessionFilter,
 } from './SessionList';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -33,11 +33,11 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 // Rows that fit, with the header and the pager, in the card's default three board rows (96px each).
 const PAGE_SIZE = 4;
-const PENDING_FILTER: SessionV2Filter = { status: { in: ['PENDING'] } };
+const PENDING_FILTER: ScopedSessionFilter = { state: { equals: 'PENDING' } };
 // Longest waiting first.
-const ORDER_BY = [{ field: 'CREATED_AT' as const, direction: 'ASC' as const }];
+const ORDER_BY = [{ createdAt: 'ASC' as const }];
 
-/** The latest scheduling attempt that did not succeed, from the session's scheduling history. */
+/** The latest failed transition of the session, from its transition history. */
 const PendingReason: React.FC<{ sessionId: string; fetchKey: string }> = ({
   sessionId,
   fetchKey,
@@ -45,29 +45,26 @@ const PendingReason: React.FC<{ sessionId: string; fetchKey: string }> = ({
   'use memo';
   const data = useLazyLoadQuery<PendingSessionsPanelReasonQuery>(
     graphql`
-      query PendingSessionsPanelReasonQuery($scope: SessionScope!) {
-        sessionScopedSchedulingHistories(
-          scope: $scope
-          filter: { result: { notEquals: SUCCESS } }
-          orderBy: [{ field: UPDATED_AT, direction: DESC }]
+      query PendingSessionsPanelReasonQuery($id: UUID!) {
+        scopedTransitionHistories(
+          target: { type: "session", id: $id }
+          filter: { result: { equals: FAILURE } }
           limit: 1
         ) @catch(to: RESULT) {
-          edges {
-            node {
-              message
-              errorCode
-            }
+          items {
+            message
+            errorCode
           }
         }
       }
     `,
-    { scope: { sessionId } },
+    { id: sessionId },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const histories = data.sessionScopedSchedulingHistories;
+  const histories = data.scopedTransitionHistories;
   // A failed lookup reads as unknown instead of failing the card.
   if (!histories.ok) return <PendingReasonCell reason={undefined} />;
-  const latest = histories.value?.edges[0]?.node;
+  const latest = histories.value?.items[0];
   return (
     <PendingReasonCell
       reason={latest ? (latest.message ?? latest.errorCode ?? null) : null}
@@ -149,7 +146,7 @@ export const customizePendingColumns = (
                 onOpenHistory(session);
               }}
             >
-              {session.metadata?.name ?? '-'}
+              {session.name}
             </BAILink>
           ),
         }

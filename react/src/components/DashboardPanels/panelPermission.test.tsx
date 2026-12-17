@@ -39,11 +39,15 @@ const denied = (code: string) => ({
 });
 
 describe('isPermissionDenied', () => {
-  it('matches the RBAC and admin-only codes only', () => {
+  it('matches the RBAC, admin-only and v2 forbidden codes only', () => {
     expect(isPermissionDenied([denied('permission_access_forbidden')])).toBe(
       true,
     );
     expect(isPermissionDenied([denied('user_auth_forbidden')])).toBe(true);
+    expect(isPermissionDenied([denied('session_search_forbidden')])).toBe(true);
+    expect(isPermissionDenied([denied('session_search_unauthorized')])).toBe(
+      false,
+    );
     expect(isPermissionDenied([denied('internal_server_error')])).toBe(false);
     expect(isPermissionDenied([{ message: 'boom' }])).toBe(false);
     expect(isPermissionDenied(null)).toBe(false);

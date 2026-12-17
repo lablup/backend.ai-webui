@@ -31,10 +31,10 @@ export const toDonutRows = (
 };
 
 type QuantityEntry = {
-  readonly resourceType: string;
+  readonly slotName: string;
   readonly quantity?: unknown;
 };
-type LimitEntry = QuantityEntry & { readonly unlimited: boolean };
+type LimitEntry = QuantityEntry & { readonly unlimited?: boolean };
 
 /** One slot of the viewer's allocation in one resource group. */
 export interface UsageRow {
@@ -74,10 +74,10 @@ export const toUsageRows = (
   } = {},
 ): Array<UsageRow> => {
   const usedBySlot = new Map(
-    used.map((entry) => [entry.resourceType, toNumber(entry.quantity)]),
+    used.map((entry) => [entry.slotName, toNumber(entry.quantity)]),
   );
   const assignableBySlot = assignables.map(
-    (list) => new Map(list.map((entry) => [entry.resourceType, entry])),
+    (list) => new Map(list.map((entry) => [entry.slotName, entry])),
   );
   const listed = _.uniq([
     ...assignableBySlot.flatMap((bySlot) => [...bySlot.keys()]),
@@ -117,7 +117,7 @@ export const offeredSlotsOf = (
         'mem',
         ...capacity
           .filter((entry) => toNumber(entry.quantity) > 0)
-          .map((entry) => entry.resourceType),
+          .map((entry) => entry.slotName),
       ])
     : null;
 
@@ -133,7 +133,7 @@ export const shownSlotsOf = (
     ...(offered ?? ['cpu', 'mem']),
     ...used
       .filter((entry) => toNumber(entry.quantity) > 0)
-      .map((entry) => entry.resourceType),
+      .map((entry) => entry.slotName),
   ]);
 
 /** A resource group's free amounts as limits, for {@link toUsageRows}. */
@@ -141,13 +141,13 @@ export const freeAsLimits = (
   free: ReadonlyArray<QuantityEntry> | null | undefined,
 ): Array<LimitEntry> =>
   (free ?? []).map((entry) => ({
-    resourceType: entry.resourceType,
+    slotName: entry.slotName,
     quantity: entry.quantity,
     unlimited: false,
   }));
 
 /**
- * Used-vs-limit rows from a `ScopeResourceUsageV2` (`projectResourceAllocationV2`)
+ * Used-vs-limit rows from a `ScopeResourceUsage` (`limits`, `used`)
  * or a resource group's used against its capacity, slots ordered as in {@link toUsageRows}.
  */
 export const toLimitUsageRows = (
@@ -162,11 +162,9 @@ export const toLimitUsageRows = (
 ): Array<UsageRow> => {
   if (!usage) return [];
   const used = new Map(
-    usage.used.map((entry) => [entry.resourceType, toNumber(entry.quantity)]),
+    usage.used.map((entry) => [entry.slotName, toNumber(entry.quantity)]),
   );
-  const limits = new Map(
-    usage.limits.map((entry) => [entry.resourceType, entry]),
-  );
+  const limits = new Map(usage.limits.map((entry) => [entry.slotName, entry]));
   const ordered = _.sortBy(_.uniq([...limits.keys(), ...used.keys()]), [
     (slot) => {
       const index = slotOrder.indexOf(slot);
@@ -216,7 +214,7 @@ export const toPresetRows = (
     slots: preset.resourceSlots
       .filter((slot) => toNumber(slot.quantity) > 0)
       .map((slot) => ({
-        resourceType: slot.resourceType,
+        resourceType: slot.slotName,
         quantity: String(slot.quantity),
       })),
   }));
@@ -229,8 +227,6 @@ export const AUDIT_LOG_STATUSES = [
   ['SUCCESS', 'auditLog.ResultSuccess'],
   ['ERROR', 'auditLog.ResultFailed'],
   ['DENIED', 'auditLog.ResultDenied'],
-  ['RUNNING', 'auditLog.ResultRunning'],
-  ['UNKNOWN', 'auditLog.ResultUnknown'],
 ] as const;
 
 /** The activity card's saved filter while "failures only" is on. */

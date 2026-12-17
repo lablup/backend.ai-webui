@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<960b9259ea0d8d6c4e46e22ba69ff224>>
+ * @generated SignedSource<<83270d0167482cbd7c78d169efd834fa>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,37 +10,32 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogScope = {
-  entity?: ReadonlyArray<EntityTypeScope> | null | undefined;
-  triggeredUser?: ReadonlyArray<UUIDScope> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AuditLogTargetInput = {
+  entity?: AuditLogEntityTargetInput | null | undefined;
+  triggeredByUserId?: string | null | undefined;
 };
-export type EntityTypeScope = {
-  entityId: string;
-  entityType: string;
+export type AuditLogEntityTargetInput = {
+  id: string;
+  type: string;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type ScopedAuditLogFilter = {
+  AND?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -70,7 +65,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -82,105 +89,99 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type AuditLogPanelScopedHistoryQuery$variables = {
-  f0?: AuditLogFilter | null | undefined;
+  f0?: ScopedAuditLogFilter | null | undefined;
   f0On: boolean;
-  f1?: AuditLogFilter | null | undefined;
+  f1?: ScopedAuditLogFilter | null | undefined;
   f1On: boolean;
-  f2?: AuditLogFilter | null | undefined;
+  f2?: ScopedAuditLogFilter | null | undefined;
   f2On: boolean;
-  f3?: AuditLogFilter | null | undefined;
+  f3?: ScopedAuditLogFilter | null | undefined;
   f3On: boolean;
-  f4?: AuditLogFilter | null | undefined;
+  f4?: ScopedAuditLogFilter | null | undefined;
   f4On: boolean;
-  f5?: AuditLogFilter | null | undefined;
+  f5?: ScopedAuditLogFilter | null | undefined;
   f5On: boolean;
-  f6?: AuditLogFilter | null | undefined;
+  f6?: ScopedAuditLogFilter | null | undefined;
   f6On: boolean;
-  f7?: AuditLogFilter | null | undefined;
+  f7?: ScopedAuditLogFilter | null | undefined;
   f7On: boolean;
-  previousFailure?: AuditLogFilter | null | undefined;
+  previousFailure?: ScopedAuditLogFilter | null | undefined;
   previousOn: boolean;
-  previousSuccess?: AuditLogFilter | null | undefined;
-  s0?: AuditLogFilter | null | undefined;
+  previousSuccess?: ScopedAuditLogFilter | null | undefined;
+  s0?: ScopedAuditLogFilter | null | undefined;
   s0On: boolean;
-  s1?: AuditLogFilter | null | undefined;
+  s1?: ScopedAuditLogFilter | null | undefined;
   s1On: boolean;
-  s2?: AuditLogFilter | null | undefined;
+  s2?: ScopedAuditLogFilter | null | undefined;
   s2On: boolean;
-  s3?: AuditLogFilter | null | undefined;
+  s3?: ScopedAuditLogFilter | null | undefined;
   s3On: boolean;
-  s4?: AuditLogFilter | null | undefined;
+  s4?: ScopedAuditLogFilter | null | undefined;
   s4On: boolean;
-  s5?: AuditLogFilter | null | undefined;
+  s5?: ScopedAuditLogFilter | null | undefined;
   s5On: boolean;
-  s6?: AuditLogFilter | null | undefined;
+  s6?: ScopedAuditLogFilter | null | undefined;
   s6On: boolean;
-  s7?: AuditLogFilter | null | undefined;
+  s7?: ScopedAuditLogFilter | null | undefined;
   s7On: boolean;
-  scope: AuditLogScope;
+  target: AuditLogTargetInput;
 };
 export type AuditLogPanelScopedHistoryQuery$data = {
   readonly f0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f2?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f3?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f4?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f5?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f6?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly f7?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly previousFailure?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly previousSuccess?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s2?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s3?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s4?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s5?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s6?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly s7?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type AuditLogPanelScopedHistoryQuery = {
   response: AuditLogPanelScopedHistoryQuery$data;
@@ -366,7 +367,7 @@ v34 = {
 v35 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "target"
 },
 v36 = {
   "kind": "Literal",
@@ -375,15 +376,15 @@ v36 = {
 },
 v37 = {
   "kind": "Variable",
-  "name": "scope",
-  "variableName": "scope"
+  "name": "target",
+  "variableName": "target"
 },
 v38 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
@@ -398,9 +399,9 @@ v39 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -416,9 +417,9 @@ v40 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -434,9 +435,9 @@ v41 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -452,9 +453,9 @@ v42 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -470,9 +471,9 @@ v43 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -488,9 +489,9 @@ v44 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -506,9 +507,9 @@ v45 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -524,9 +525,9 @@ v46 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -542,9 +543,9 @@ v47 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -560,9 +561,9 @@ v48 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -578,9 +579,9 @@ v49 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -596,9 +597,9 @@ v50 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -614,9 +615,9 @@ v51 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -632,9 +633,9 @@ v52 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -650,9 +651,9 @@ v53 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -668,9 +669,9 @@ v54 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -686,9 +687,9 @@ v55 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -704,9 +705,9 @@ v56 = {
     (v36/*: any*/),
     (v37/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v38/*: any*/),
   "storageKey": null
@@ -1151,16 +1152,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4de8ace8e23b6eb28a6cdf87c1cade00",
+    "cacheID": "feabf0b87597d8d0da6fb77eebd99d6d",
     "id": null,
     "metadata": {},
     "name": "AuditLogPanelScopedHistoryQuery",
     "operationKind": "query",
-    "text": "query AuditLogPanelScopedHistoryQuery(\n  $scope: AuditLogScope!\n  $previousSuccess: AuditLogFilter\n  $previousFailure: AuditLogFilter\n  $previousOn: Boolean!\n  $s0: AuditLogFilter\n  $s0On: Boolean!\n  $s1: AuditLogFilter\n  $s1On: Boolean!\n  $s2: AuditLogFilter\n  $s2On: Boolean!\n  $s3: AuditLogFilter\n  $s3On: Boolean!\n  $s4: AuditLogFilter\n  $s4On: Boolean!\n  $s5: AuditLogFilter\n  $s5On: Boolean!\n  $s6: AuditLogFilter\n  $s6On: Boolean!\n  $s7: AuditLogFilter\n  $s7On: Boolean!\n  $f0: AuditLogFilter\n  $f0On: Boolean!\n  $f1: AuditLogFilter\n  $f1On: Boolean!\n  $f2: AuditLogFilter\n  $f2On: Boolean!\n  $f3: AuditLogFilter\n  $f3On: Boolean!\n  $f4: AuditLogFilter\n  $f4On: Boolean!\n  $f5: AuditLogFilter\n  $f5On: Boolean!\n  $f6: AuditLogFilter\n  $f6On: Boolean!\n  $f7: AuditLogFilter\n  $f7On: Boolean!\n) {\n  previousSuccess: scopedAuditLogsV2(scope: $scope, filter: $previousSuccess, limit: 1) @include(if: $previousOn) {\n    count\n  }\n  previousFailure: scopedAuditLogsV2(scope: $scope, filter: $previousFailure, limit: 1) @include(if: $previousOn) {\n    count\n  }\n  s0: scopedAuditLogsV2(scope: $scope, filter: $s0, limit: 1) @include(if: $s0On) {\n    count\n  }\n  s1: scopedAuditLogsV2(scope: $scope, filter: $s1, limit: 1) @include(if: $s1On) {\n    count\n  }\n  s2: scopedAuditLogsV2(scope: $scope, filter: $s2, limit: 1) @include(if: $s2On) {\n    count\n  }\n  s3: scopedAuditLogsV2(scope: $scope, filter: $s3, limit: 1) @include(if: $s3On) {\n    count\n  }\n  s4: scopedAuditLogsV2(scope: $scope, filter: $s4, limit: 1) @include(if: $s4On) {\n    count\n  }\n  s5: scopedAuditLogsV2(scope: $scope, filter: $s5, limit: 1) @include(if: $s5On) {\n    count\n  }\n  s6: scopedAuditLogsV2(scope: $scope, filter: $s6, limit: 1) @include(if: $s6On) {\n    count\n  }\n  s7: scopedAuditLogsV2(scope: $scope, filter: $s7, limit: 1) @include(if: $s7On) {\n    count\n  }\n  f0: scopedAuditLogsV2(scope: $scope, filter: $f0, limit: 1) @include(if: $f0On) {\n    count\n  }\n  f1: scopedAuditLogsV2(scope: $scope, filter: $f1, limit: 1) @include(if: $f1On) {\n    count\n  }\n  f2: scopedAuditLogsV2(scope: $scope, filter: $f2, limit: 1) @include(if: $f2On) {\n    count\n  }\n  f3: scopedAuditLogsV2(scope: $scope, filter: $f3, limit: 1) @include(if: $f3On) {\n    count\n  }\n  f4: scopedAuditLogsV2(scope: $scope, filter: $f4, limit: 1) @include(if: $f4On) {\n    count\n  }\n  f5: scopedAuditLogsV2(scope: $scope, filter: $f5, limit: 1) @include(if: $f5On) {\n    count\n  }\n  f6: scopedAuditLogsV2(scope: $scope, filter: $f6, limit: 1) @include(if: $f6On) {\n    count\n  }\n  f7: scopedAuditLogsV2(scope: $scope, filter: $f7, limit: 1) @include(if: $f7On) {\n    count\n  }\n}\n"
+    "text": "query AuditLogPanelScopedHistoryQuery(\n  $target: AuditLogTargetInput!\n  $previousSuccess: ScopedAuditLogFilter\n  $previousFailure: ScopedAuditLogFilter\n  $previousOn: Boolean!\n  $s0: ScopedAuditLogFilter\n  $s0On: Boolean!\n  $s1: ScopedAuditLogFilter\n  $s1On: Boolean!\n  $s2: ScopedAuditLogFilter\n  $s2On: Boolean!\n  $s3: ScopedAuditLogFilter\n  $s3On: Boolean!\n  $s4: ScopedAuditLogFilter\n  $s4On: Boolean!\n  $s5: ScopedAuditLogFilter\n  $s5On: Boolean!\n  $s6: ScopedAuditLogFilter\n  $s6On: Boolean!\n  $s7: ScopedAuditLogFilter\n  $s7On: Boolean!\n  $f0: ScopedAuditLogFilter\n  $f0On: Boolean!\n  $f1: ScopedAuditLogFilter\n  $f1On: Boolean!\n  $f2: ScopedAuditLogFilter\n  $f2On: Boolean!\n  $f3: ScopedAuditLogFilter\n  $f3On: Boolean!\n  $f4: ScopedAuditLogFilter\n  $f4On: Boolean!\n  $f5: ScopedAuditLogFilter\n  $f5On: Boolean!\n  $f6: ScopedAuditLogFilter\n  $f6On: Boolean!\n  $f7: ScopedAuditLogFilter\n  $f7On: Boolean!\n) {\n  previousSuccess: scopedAuditLogs(target: $target, filter: $previousSuccess, limit: 1) @include(if: $previousOn) {\n    totalCount\n  }\n  previousFailure: scopedAuditLogs(target: $target, filter: $previousFailure, limit: 1) @include(if: $previousOn) {\n    totalCount\n  }\n  s0: scopedAuditLogs(target: $target, filter: $s0, limit: 1) @include(if: $s0On) {\n    totalCount\n  }\n  s1: scopedAuditLogs(target: $target, filter: $s1, limit: 1) @include(if: $s1On) {\n    totalCount\n  }\n  s2: scopedAuditLogs(target: $target, filter: $s2, limit: 1) @include(if: $s2On) {\n    totalCount\n  }\n  s3: scopedAuditLogs(target: $target, filter: $s3, limit: 1) @include(if: $s3On) {\n    totalCount\n  }\n  s4: scopedAuditLogs(target: $target, filter: $s4, limit: 1) @include(if: $s4On) {\n    totalCount\n  }\n  s5: scopedAuditLogs(target: $target, filter: $s5, limit: 1) @include(if: $s5On) {\n    totalCount\n  }\n  s6: scopedAuditLogs(target: $target, filter: $s6, limit: 1) @include(if: $s6On) {\n    totalCount\n  }\n  s7: scopedAuditLogs(target: $target, filter: $s7, limit: 1) @include(if: $s7On) {\n    totalCount\n  }\n  f0: scopedAuditLogs(target: $target, filter: $f0, limit: 1) @include(if: $f0On) {\n    totalCount\n  }\n  f1: scopedAuditLogs(target: $target, filter: $f1, limit: 1) @include(if: $f1On) {\n    totalCount\n  }\n  f2: scopedAuditLogs(target: $target, filter: $f2, limit: 1) @include(if: $f2On) {\n    totalCount\n  }\n  f3: scopedAuditLogs(target: $target, filter: $f3, limit: 1) @include(if: $f3On) {\n    totalCount\n  }\n  f4: scopedAuditLogs(target: $target, filter: $f4, limit: 1) @include(if: $f4On) {\n    totalCount\n  }\n  f5: scopedAuditLogs(target: $target, filter: $f5, limit: 1) @include(if: $f5On) {\n    totalCount\n  }\n  f6: scopedAuditLogs(target: $target, filter: $f6, limit: 1) @include(if: $f6On) {\n    totalCount\n  }\n  f7: scopedAuditLogs(target: $target, filter: $f7, limit: 1) @include(if: $f7On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c1f977e83b562e0ef87e09e2fbec906a";
+(node as any).hash = "ad46c01ec0b8e2d0220ed9d1c6067d8a";
 
 export default node;

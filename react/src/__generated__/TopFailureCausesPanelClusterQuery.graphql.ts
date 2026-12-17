@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e4b0ccb95f622df909d23e221a1e159e>>
+ * @generated SignedSource<<1e60406c13246071e59988ef371b4482>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,26 +10,24 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AdminAuditLogFilter = {
+  AND?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -59,7 +57,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -71,26 +81,18 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type TopFailureCausesPanelClusterQuery$variables = {
-  filter: AuditLogFilter;
+  filter: AdminAuditLogFilter;
   limit: number;
 };
 export type TopFailureCausesPanelClusterQuery$data = {
   readonly failures: Result<{
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly actionName: string;
-        readonly description: string;
-      };
+    readonly items: ReadonlyArray<{
+      readonly actionName: string;
+      readonly description: string;
     }>;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type TopFailureCausesPanelClusterQuery = {
   response: TopFailureCausesPanelClusterQuery$data;
@@ -110,47 +112,58 @@ var v0 = [
     "name": "limit"
   }
 ],
-v1 = [
-  {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
-  {
-    "kind": "Variable",
-    "name": "limit",
-    "variableName": "limit"
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "DESC",
-        "field": "CREATED_AT"
-      }
-    ]
-  }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "actionName",
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "description",
+v1 = {
+  "alias": "failures",
+  "args": [
+    {
+      "kind": "Variable",
+      "name": "filter",
+      "variableName": "filter"
+    },
+    {
+      "kind": "Variable",
+      "name": "limit",
+      "variableName": "limit"
+    }
+  ],
+  "concreteType": "AuditLogPage",
+  "kind": "LinkedField",
+  "name": "adminAuditLogs",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "totalCount",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "AuditLog",
+      "kind": "LinkedField",
+      "name": "items",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "actionName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "description",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 };
 return {
@@ -162,42 +175,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": {
-          "alias": "failures",
-          "args": (v1/*: any*/),
-          "concreteType": "AuditLogV2Connection",
-          "kind": "LinkedField",
-          "name": "adminAuditLogsV2",
-          "plural": false,
-          "selections": [
-            (v2/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "AuditLogV2Edge",
-              "kind": "LinkedField",
-              "name": "edges",
-              "plural": true,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "AuditLogV2",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v3/*: any*/),
-                    (v4/*: any*/)
-                  ],
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
+        "field": (v1/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -210,62 +188,20 @@ return {
     "kind": "Operation",
     "name": "TopFailureCausesPanelClusterQuery",
     "selections": [
-      {
-        "alias": "failures",
-        "args": (v1/*: any*/),
-        "concreteType": "AuditLogV2Connection",
-        "kind": "LinkedField",
-        "name": "adminAuditLogsV2",
-        "plural": false,
-        "selections": [
-          (v2/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "AuditLogV2Edge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "AuditLogV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v3/*: any*/),
-                  (v4/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
+      (v1/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "415c9f49173089c28423c0cab3a9cde0",
+    "cacheID": "85417d1fab03ddc72dd2d0587ad88452",
     "id": null,
     "metadata": {},
     "name": "TopFailureCausesPanelClusterQuery",
     "operationKind": "query",
-    "text": "query TopFailureCausesPanelClusterQuery(\n  $filter: AuditLogFilter!\n  $limit: Int!\n) {\n  failures: adminAuditLogsV2(filter: $filter, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit) {\n    count\n    edges {\n      node {\n        actionName\n        description\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query TopFailureCausesPanelClusterQuery(\n  $filter: AdminAuditLogFilter!\n  $limit: Int!\n) {\n  failures: adminAuditLogs(filter: $filter, limit: $limit) {\n    totalCount\n    items {\n      actionName\n      description\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "161e3491e27aecef1c7a7b8fdc7b4676";
+(node as any).hash = "3aea2c1a895e2a67bcbb50020c51624a";
 
 export default node;

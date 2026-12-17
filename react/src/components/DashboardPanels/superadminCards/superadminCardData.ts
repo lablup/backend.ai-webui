@@ -2,19 +2,18 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AuditLogFilter } from '../../../__generated__/FailuresByEntityTypePanelQuery.graphql';
 import { AUDIT_FAILURE_STATUSES } from '../memberCards/memberCardData';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
+import type { AuditLogFilter } from '../types';
+import type { GraphQLFilter } from 'backend.ai-ui';
 
-/** Scheduling results that mean an attempt did not place the session, in donut order. */
-export const SCHEDULING_FAILURE_RESULTS = [
-  'FAILURE',
-  'GIVE_UP',
-  'EXPIRED',
-  'NEED_RETRY',
+/** The state a failed scheduling attempt was moving the session to, in donut order; `other` is every other state. */
+export const SCHEDULING_FAILURE_STATES = [
+  'pending',
+  'preparing',
+  'creating',
 ] as const;
-export type SchedulingFailureResult =
-  (typeof SCHEDULING_FAILURE_RESULTS)[number];
+export type SchedulingFailureState = (typeof SCHEDULING_FAILURE_STATES)[number];
 
 /** Sign-in attempts that were refused; logouts, revocations and expiries are not failures. */
 export const LOGIN_FAILURE_RESULTS = [
@@ -75,7 +74,7 @@ export const entityTypeFailureFilters = (
   (typeof ENTITY_TYPE_ALIASES)[AuditEntityType] | 'other',
   AuditLogFilter
 > => {
-  const failures = (entityType: AuditLogFilter['entityType']) => ({
+  const failures = (entityType: GraphQLFilter) => ({
     ...failuresWithin(window),
     entityType,
   });
@@ -92,52 +91,47 @@ export const entityTypeFailureFilters = (
   };
 };
 
-/** Legacy session statuses by launch outcome; every status is in exactly one. */
+/** Session states by launch outcome; every state is in exactly one. */
 export const LAUNCH_OUTCOME_STATUSES = {
   started: [
-    'SCHEDULED',
     'PREPARING',
-    'PULLING',
-    'PREPARED',
     'CREATING',
     'RUNNING',
-    'RESTARTING',
-    'RUNNING_DEGRADED',
-    'DEPRIORITIZING',
+    'STOPPING',
+    'STOPPED',
     'TERMINATING',
     'TERMINATED',
   ],
   cancelled: ['CANCELLED'],
-  // The manager does not say whether an error came before or after start.
-  error: ['ERROR'],
-  pending: ['PENDING', 'PREEMPTED', 'RESCHEDULING', 'RESERVED'],
+  pending: ['PENDING', 'RESERVED'],
 } as const;
 export type LaunchOutcome = keyof typeof LAUNCH_OUTCOME_STATUSES;
 export const LAUNCH_OUTCOMES: ReadonlyArray<LaunchOutcome> = [
   'started',
   'cancelled',
-  'error',
   'pending',
 ];
 
-/** Minilang for the sessions created within `window` whose status is one of `outcome`'s. */
+/** The sessions created within `window` whose state is one of `outcome`'s. */
 export const launchOutcomeFilter = (
   window: DateTimeWindow,
   outcome: LaunchOutcome,
-): string =>
-  `created_at >= ${JSON.stringify(window.after)} & created_at < ${JSON.stringify(window.before)} & status in [${LAUNCH_OUTCOME_STATUSES[outcome].map((status) => JSON.stringify(status)).join(',')}]`;
+): GraphQLFilter => ({
+  ...withinWindow('createdAt', window),
+  state: { in: [...LAUNCH_OUTCOME_STATUSES[outcome]] },
+});
 
-/** Mean and median of the time from creation to scheduling, over the sessions that have both. */
+/** Mean and median of the time from creation to the reservation, over the sessions that have both. */
 export const queueWaitStats = (
   sessions: ReadonlyArray<{
-    readonly created_at?: string | null;
-    readonly scheduled_at?: string | null;
+    readonly createdAt?: string | null;
+    readonly reservedAt?: string | null;
   }>,
 ): { sampled: number; meanMs: number; medianMs: number } | null => {
   const waits = sessions
-    .flatMap(({ created_at, scheduled_at }) =>
-      created_at && scheduled_at
-        ? [new Date(scheduled_at).getTime() - new Date(created_at).getTime()]
+    .flatMap(({ createdAt, reservedAt }) =>
+      createdAt && reservedAt
+        ? [new Date(reservedAt).getTime() - new Date(createdAt).getTime()]
         : [],
     )
     .filter((wait) => Number.isFinite(wait) && wait >= 0)

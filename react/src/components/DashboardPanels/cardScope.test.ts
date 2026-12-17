@@ -5,7 +5,7 @@
 import {
   cardScopeKind,
   domainOf,
-  legacyScopeId,
+  searchScopeIds,
   resolveCardScope,
 } from './cardScope';
 import type { DashboardScope } from './types';
@@ -55,13 +55,16 @@ describe('resolveCardScope', () => {
   });
 });
 
-describe('legacyScopeId', () => {
-  it('names the project or the domain as the graphene fields expect', () => {
-    expect(legacyScopeId({ kind: 'project', projectId: 'p1' })).toBe(
-      'project:p1',
-    );
+describe('searchScopeIds', () => {
+  it('scopes a project or mine card to the project and a domain card to the domain', () => {
+    expect(searchScopeIds({ kind: 'project', projectId: 'p1' })).toEqual({
+      projectIds: ['p1'],
+    });
+    expect(searchScopeIds({ kind: 'mine', projectId: 'p1' })).toEqual({
+      projectIds: ['p1'],
+    });
     expect(
-      legacyScopeId({ kind: 'domain', domainId: 'd', domainName: 'default' }),
-    ).toBe('domain:default');
+      searchScopeIds({ kind: 'domain', domainId: 'd', domainName: 'default' }),
+    ).toEqual({ domainIds: ['d'] });
   });
 });

@@ -7,7 +7,6 @@ import { Badge } from '@lablup/ui-common/Badge';
 import {
   BAIModelDeploymentNodes,
   BAINameActionCell,
-  toLocalId,
   type DeploymentOrderValue,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
@@ -19,8 +18,8 @@ export type DeploymentHealthNode = React.ComponentProps<
   typeof BAIModelDeploymentNodes
 >['deploymentsFrgmt'][number] & {
   readonly id: string;
-  readonly replicaState?: { readonly desiredReplicaCount: number } | null;
-  readonly healthyReplicas?: { readonly count: number } | null;
+  readonly desiredReplicaCount?: number | null;
+  readonly healthyReplicas?: { readonly totalCount: number } | null;
 };
 
 export interface DeploymentHealthTableProps {
@@ -49,7 +48,7 @@ export const DETAIL_COLUMN_KEYS = [
   'projectId',
   'openToPublic',
   'endpointUrl',
-  'preferredDomainName',
+  'domainName',
   'strategyType',
   'owner',
   'labels',
@@ -78,8 +77,8 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
     nodes.map((node) => [
       node.id,
       {
-        healthy: node.healthyReplicas?.count ?? 0,
-        desired: node.replicaState?.desiredReplicaCount ?? 0,
+        healthy: node.healthyReplicas?.totalCount ?? 0,
+        desired: node.desiredReplicaCount ?? 0,
       },
     ]),
   );
@@ -97,14 +96,11 @@ const DeploymentHealthTable: React.FC<DeploymentHealthTableProps> = ({
             ? {
                 render: (
                   _value: unknown,
-                  record: {
-                    id: string;
-                    metadata?: { name?: string | null } | null;
-                  },
+                  record: { entityId: string; name: string },
                 ) => (
                   <BAINameActionCell
-                    title={record.metadata?.name ?? '-'}
-                    to={`${buildProjectPath('deployments')}/${toLocalId(record.id)}`}
+                    title={record.name}
+                    to={`${buildProjectPath('deployments')}/${record.entityId}`}
                   />
                 ),
               }

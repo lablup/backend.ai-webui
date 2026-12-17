@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<288949c29289b5a41ba2b567dade1d6b>>
+ * @generated SignedSource<<14c30648ec4f95fea11df4c7ec5d20cc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,26 +10,24 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AdminAuditLogFilter = {
+  AND?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -59,7 +57,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -71,35 +81,20 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type ResourceChartPanelAuditLogTypesClusterQuery$variables = {
-  filter?: AuditLogFilter | null | undefined;
+  filter: AdminAuditLogFilter;
   limit: number;
   on: boolean;
 };
 export type ResourceChartPanelAuditLogTypesClusterQuery$data = {
-  readonly entityTypes?: ReadonlyArray<{
-    readonly name: string;
-  }> | null | undefined;
-  readonly newest?: Result<{
-    readonly edges: ReadonlyArray<{
-      readonly node: {
+  readonly adminAuditLogAggregate?: Result<{
+    readonly groups: ReadonlyArray<{
+      readonly count: number;
+      readonly key: {
         readonly entityType: string | null | undefined;
       };
     }>;
-  } | null | undefined, unknown>;
-  readonly oldest?: Result<{
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityType: string | null | undefined;
-      };
-    }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type ResourceChartPanelAuditLogTypesClusterQuery = {
   response: ResourceChartPanelAuditLogTypesClusterQuery$data;
@@ -125,115 +120,81 @@ var v0 = [
   }
 ],
 v1 = {
-  "kind": "Variable",
-  "name": "filter",
-  "variableName": "filter"
-},
-v2 = {
-  "kind": "Variable",
-  "name": "limit",
-  "variableName": "limit"
-},
-v3 = [
-  (v1/*: any*/),
-  (v2/*: any*/),
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "DESC",
-        "field": "CREATED_AT"
-      }
-    ]
-  }
-],
-v4 = {
   "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityType",
-  "storageKey": null
-},
-v5 = [
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "AuditLogV2Edge",
-    "kind": "LinkedField",
-    "name": "edges",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "AuditLogV2",
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          (v4/*: any*/)
-        ],
-        "storageKey": null
+  "args": [
+    {
+      "kind": "Variable",
+      "name": "filter",
+      "variableName": "filter"
+    },
+    {
+      "kind": "Literal",
+      "name": "groupBy",
+      "value": {
+        "entityType": {
+          "includeNull": false
+        }
       }
-    ],
-    "storageKey": null
-  }
-],
-v6 = [
-  (v1/*: any*/),
-  (v2/*: any*/),
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "ASC",
-        "field": "CREATED_AT"
-      }
-    ]
-  }
-],
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
+    },
+    {
+      "kind": "Variable",
+      "name": "limit",
+      "variableName": "limit"
+    },
+    {
+      "kind": "Literal",
+      "name": "orderBy",
+      "value": [
+        {
+          "count": "DESC"
+        }
+      ]
+    }
+  ],
+  "concreteType": "AuditLogAggregate",
+  "kind": "LinkedField",
+  "name": "adminAuditLogAggregate",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "AuditLogAggregateGroup",
+      "kind": "LinkedField",
+      "name": "groups",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "AuditLogGroupKey",
+          "kind": "LinkedField",
+          "name": "key",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "entityType",
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "count",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
+  ],
   "storageKey": null
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v9 = [
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "AuditLogV2Edge",
-    "kind": "LinkedField",
-    "name": "edges",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "AuditLogV2",
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          (v4/*: any*/),
-          (v8/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
-  }
-];
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -248,47 +209,8 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": {
-              "alias": "newest",
-              "args": (v3/*: any*/),
-              "concreteType": "AuditLogV2Connection",
-              "kind": "LinkedField",
-              "name": "adminAuditLogsV2",
-              "plural": false,
-              "selections": (v5/*: any*/),
-              "storageKey": null
-            },
+            "field": (v1/*: any*/),
             "to": "RESULT"
-          },
-          {
-            "kind": "CatchField",
-            "field": {
-              "alias": "oldest",
-              "args": (v6/*: any*/),
-              "concreteType": "AuditLogV2Connection",
-              "kind": "LinkedField",
-              "name": "adminAuditLogsV2",
-              "plural": false,
-              "selections": (v5/*: any*/),
-              "storageKey": null
-            },
-            "to": "RESULT"
-          },
-          {
-            "kind": "CatchField",
-            "field": {
-              "alias": null,
-              "args": null,
-              "concreteType": "EntityType",
-              "kind": "LinkedField",
-              "name": "entityTypes",
-              "plural": true,
-              "selections": [
-                (v7/*: any*/)
-              ],
-              "storageKey": null
-            },
-            "to": "NULL"
           }
         ]
       }
@@ -307,54 +229,22 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          {
-            "alias": "newest",
-            "args": (v3/*: any*/),
-            "concreteType": "AuditLogV2Connection",
-            "kind": "LinkedField",
-            "name": "adminAuditLogsV2",
-            "plural": false,
-            "selections": (v9/*: any*/),
-            "storageKey": null
-          },
-          {
-            "alias": "oldest",
-            "args": (v6/*: any*/),
-            "concreteType": "AuditLogV2Connection",
-            "kind": "LinkedField",
-            "name": "adminAuditLogsV2",
-            "plural": false,
-            "selections": (v9/*: any*/),
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "EntityType",
-            "kind": "LinkedField",
-            "name": "entityTypes",
-            "plural": true,
-            "selections": [
-              (v7/*: any*/),
-              (v8/*: any*/)
-            ],
-            "storageKey": null
-          }
+          (v1/*: any*/)
         ]
       }
     ]
   },
   "params": {
-    "cacheID": "d39733268da1494209391a65a8eae9f1",
+    "cacheID": "372ab9ab789833961df3aef1ef27fd17",
     "id": null,
     "metadata": {},
     "name": "ResourceChartPanelAuditLogTypesClusterQuery",
     "operationKind": "query",
-    "text": "query ResourceChartPanelAuditLogTypesClusterQuery(\n  $filter: AuditLogFilter\n  $limit: Int!\n  $on: Boolean!\n) {\n  newest: adminAuditLogsV2(filter: $filter, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit) @include(if: $on) {\n    edges {\n      node {\n        entityType\n        id\n      }\n    }\n  }\n  oldest: adminAuditLogsV2(filter: $filter, orderBy: [{field: CREATED_AT, direction: ASC}], limit: $limit) @include(if: $on) {\n    edges {\n      node {\n        entityType\n        id\n      }\n    }\n  }\n  entityTypes @include(if: $on) {\n    name\n    id\n  }\n}\n"
+    "text": "query ResourceChartPanelAuditLogTypesClusterQuery(\n  $filter: AdminAuditLogFilter!\n  $limit: Int!\n  $on: Boolean!\n) {\n  adminAuditLogAggregate(filter: $filter, groupBy: {entityType: {includeNull: false}}, orderBy: [{count: DESC}], limit: $limit) @include(if: $on) {\n    groups {\n      key {\n        entityType\n      }\n      count\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f7712ecacc8fe1bc18b0c22be3685264";
+(node as any).hash = "f79fc0386f2ab18bcccfc70aaff284fc";
 
 export default node;

@@ -146,16 +146,16 @@ describe('successFailureVariables and readSuccessFailure', () => {
     const plan = planBuckets('now-1h', NOW);
     const last = plan.buckets.length - 1;
     const history = Object.fromEntries(
-      plan.buckets.map((_bucket, index) => [`s${index}`, { count: 10 }]),
+      plan.buckets.map((_bucket, index) => [`s${index}`, { totalCount: 10 }]),
     );
     const counts = readSuccessFailure(
       plan,
-      { ...history, f2: { count: 4 }, s3: null },
+      { ...history, f2: { totalCount: 4 }, s3: null },
       {
-        liveS0: { count: 1 },
-        liveS1: { count: 2 },
-        liveF1: { count: 3 },
-        previousSuccess: { count: 50 },
+        liveS0: { totalCount: 1 },
+        liveS1: { totalCount: 2 },
+        liveF1: { totalCount: 3 },
+        previousSuccess: { totalCount: 50 },
       },
     );
     const settled = plan.states.filter((state) => state === 'settled').length;
@@ -192,7 +192,7 @@ describe('successFailureVariables and readSuccessFailure', () => {
     };
     const counts = readSuccessFailure(plan, null, {
       liveS0: denied,
-      liveF0: { ok: true as const, value: { count: 2 } },
+      liveF0: { ok: true as const, value: { totalCount: 2 } },
       previousFailure: denied,
     });
     expect(counts.successDenied).toBe(true);
@@ -208,7 +208,10 @@ describe('readCounts', () => {
     ok: false as const,
     errors: [{ extensions: { code: 'permission_access_forbidden' } }],
   };
-  const ok = (count: number) => ({ ok: true as const, value: { count } });
+  const ok = (count: number) => ({
+    ok: true as const,
+    value: { totalCount: count },
+  });
 
   it('reads a denied alias as null, drawn "-", and its sums as "-"', () => {
     const counts = readCounts({ running: ok(3), batch: denied }, [

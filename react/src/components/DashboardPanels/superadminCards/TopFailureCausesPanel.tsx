@@ -2,16 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type {
-  AuditLogScope,
-  TopFailureCausesPanelQuery,
-} from '../../../__generated__/TopFailureCausesPanelQuery.graphql';
+import type { TopFailureCausesPanelQuery } from '../../../__generated__/TopFailureCausesPanelQuery.graphql';
 import { DomainAuditScope, isClusterAuditScope } from '../cards/AuditLogPanel';
 import ScopedCard from '../cards/ScopedCard';
 import { readPrimary } from '../panelPermission';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import type { DateTimeWindow } from '../timeRange';
-import type { PanelComponentProps } from '../types';
+import {
+  auditTargetVariables,
+  type AuditLogScope,
+  type PanelComponentProps,
+} from '../types';
 import { FailedEntries } from './FailuresByEntityTypePanel';
 import {
   FAILURE_CAUSE_SAMPLE_SIZE,
@@ -28,7 +29,6 @@ import {
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
-  filterOutNullAndUndefined,
   useAuditLogActionLabel,
 } from 'backend.ai-ui';
 import React, { Suspense, useDeferredValue, useState } from 'react';
@@ -48,7 +48,11 @@ const FailureCauses: React.FC<{
   const { t } = useTranslation();
   const actionLabel = useAuditLogActionLabel();
   const filter = failuresWithin(timeRange);
-  const variables = { scope, filter, limit: FAILURE_CAUSE_SAMPLE_SIZE };
+  const variables = {
+    ...auditTargetVariables(scope),
+    filter,
+    limit: FAILURE_CAUSE_SAMPLE_SIZE,
+  };
   const deferredVariables = useDeferredValue(variables);
   const [listed, setListed] = useState<FailureCause | null>(null);
   const [isListOpen, setIsListOpen] = useState(false);
@@ -56,42 +60,34 @@ const FailureCauses: React.FC<{
     isClusterAuditScope(scope)
       ? graphql`
           query TopFailureCausesPanelClusterQuery(
-            $filter: AuditLogFilter!
+            $filter: AdminAuditLogFilter!
             $limit: Int!
           ) {
-            failures: adminAuditLogsV2(
-              filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
-              limit: $limit
-            ) @catch(to: RESULT) {
-              count
-              edges {
-                node {
-                  actionName
-                  description
-                }
+            failures: adminAuditLogs(filter: $filter, limit: $limit)
+              @catch(to: RESULT) {
+              totalCount
+              items {
+                actionName
+                description
               }
             }
           }
         `
       : graphql`
           query TopFailureCausesPanelQuery(
-            $scope: AuditLogScope!
-            $filter: AuditLogFilter!
+            $target: AuditLogTargetInput!
+            $filter: ScopedAuditLogFilter!
             $limit: Int!
           ) {
-            failures: scopedAuditLogsV2(
-              scope: $scope
+            failures: scopedAuditLogs(
+              target: $target
               filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
               limit: $limit
             ) @catch(to: RESULT) {
-              count
-              edges {
-                node {
-                  actionName
-                  description
-                }
+              totalCount
+              items {
+                actionName
+                description
               }
             }
           }
@@ -102,11 +98,9 @@ const FailureCauses: React.FC<{
   const failures = readPrimary(data.failures);
   // A failed read must not look like a range with no failures.
   if (!failures) throw new Error('Could not read the failed audit log entries');
-  const entries = filterOutNullAndUndefined(
-    failures?.edges.map((edge) => edge?.node),
-  );
+  const entries = failures.items;
   const causes = groupFailureCauses(entries).slice(0, MAX_CAUSES);
-  const total = failures?.count ?? 0;
+  const total = failures.totalCount;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="xs" style={{ flex: 1 }}>

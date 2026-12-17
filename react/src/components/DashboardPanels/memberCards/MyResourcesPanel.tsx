@@ -3,8 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { MyResourcesPanelQuery } from '../../../__generated__/MyResourcesPanelQuery.graphql';
-import { useCurrentDomain } from '../../../hooks';
-import { readPrimary, readSecondary } from '../panelPermission';
+import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import MemberCard, { NoProjectText, mineProjectId } from './MemberCard';
 import ResourceUsageStatistics from './ResourceUsageStatistics';
@@ -20,73 +19,43 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  */
 export const MyResourcesInResourceGroup: React.FC<{
   projectId: string;
-  resourceGroupName: string;
+  resourceGroupId: string;
   fetchKey: string;
-}> = ({ projectId, resourceGroupName, fetchKey }) => {
+}> = ({ projectId, resourceGroupId, fetchKey }) => {
   'use memo';
-  const currentDomain = useCurrentDomain();
-  const variables = {
-    projectId,
-    // One named group is read, so the OR'd scopes only widen where it is found: the session
-    // page's header picker can hold a group reached through the domain or the keypair.
-    scope: {
-      domain: [{ value: currentDomain.id }],
-      project: [{ value: projectId }],
-    },
-    resourceGroupFilter: { name: { equals: resourceGroupName } },
-  };
+  const variables = { projectId, resourceGroupId };
   const deferredVariables = useDeferredValue(variables);
-  // Fields a plain project member can read; `effectiveResourceAllocationV2`
-  // needs session READ on the project, which members lack (ADR 0027).
   const data = useLazyLoadQuery<MyResourcesPanelQuery>(
     graphql`
-      query MyResourcesPanelQuery(
-        $projectId: UUID!
-        $scope: ResourceGroupScope!
-        $resourceGroupFilter: ResourceGroupFilter!
-      ) {
-        myUserResourceAllocationV2 @catch(to: RESULT) {
-          user {
-            used {
-              resourceType
-              quantity
-            }
-            assignable {
-              resourceType
-              quantity
-              unlimited
-            }
-          }
-        }
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            assignable {
-              resourceType
-              quantity
-              unlimited
-            }
-          }
-        }
-        scopedResourceGroups(
-          scope: $scope
-          filter: $resourceGroupFilter
-          limit: 1
+      query MyResourcesPanelQuery($projectId: UUID!, $resourceGroupId: UUID!) {
+        effectiveResourceLimits(
+          input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
         ) @catch(to: RESULT) {
-          edges {
-            node {
-              resourceInfo {
-                capacity {
-                  entries {
-                    resourceType
-                    quantity
-                  }
-                }
-                free {
-                  entries {
-                    resourceType
-                    quantity
-                  }
-                }
+          breakdown {
+            user {
+              used {
+                slotName
+                quantity
+              }
+              assignable {
+                slotName
+                quantity
+              }
+            }
+            project {
+              assignable {
+                slotName
+                quantity
+              }
+            }
+            resourceGroup {
+              capacity {
+                slotName
+                quantity
+              }
+              free {
+                slotName
+                quantity
               }
             }
           }
@@ -96,11 +65,9 @@ export const MyResourcesInResourceGroup: React.FC<{
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const user = readPrimary(data.myUserResourceAllocationV2)?.user;
-  const project = readSecondary(data.projectResourceAllocationV2).value
-    ?.project;
-  const resourceInfo = readSecondary(data.scopedResourceGroups).value
-    ?.edges?.[0]?.node?.resourceInfo;
+  const breakdown = readPrimary(data.effectiveResourceLimits)?.breakdown;
+  const user = breakdown?.user;
+  const resourceGroup = breakdown?.resourceGroup;
   return (
     <ResourceUsageStatistics
       rows={
@@ -109,13 +76,13 @@ export const MyResourcesInResourceGroup: React.FC<{
               user.used,
               [
                 user.assignable,
-                project?.assignable ?? [],
-                freeAsLimits(resourceInfo?.free.entries),
+                breakdown.project?.assignable ?? [],
+                freeAsLimits(resourceGroup?.free),
               ],
               {
                 // A null, denied or empty read keeps CPU/RAM; `user.used` spans every group.
                 slots:
-                  offeredSlotsOf(resourceInfo?.capacity.entries) ??
+                  offeredSlotsOf(resourceGroup?.capacity) ??
                   new Set(['cpu', 'mem']),
               },
             )
@@ -134,7 +101,7 @@ const MyResourcesPanel: React.FC<PanelComponentProps> = ({
   'use memo';
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
-  const resourceGroupName = vars.resourceGroup;
+  const resourceGroupId = vars.resourceGroup;
   return (
     <MemberCard
       title={t('webui.menu.MyResourcesInResourceGroup')}
@@ -142,17 +109,17 @@ const MyResourcesPanel: React.FC<PanelComponentProps> = ({
         <Trans i18nKey="webui.menu.MyResourcesInResourceGroupDescription" />
       }
       fetchKey={fetchKey}
-      resetKeys={[projectId, resourceGroupName]}
+      resetKeys={[projectId, resourceGroupId]}
     >
       {(key) =>
         !projectId ? (
           <NoProjectText />
-        ) : !resourceGroupName ? (
+        ) : !resourceGroupId ? (
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
           <MyResourcesInResourceGroup
             projectId={projectId}
-            resourceGroupName={resourceGroupName}
+            resourceGroupId={resourceGroupId}
             fetchKey={key}
           />
         )

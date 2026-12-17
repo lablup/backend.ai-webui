@@ -2,11 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { UserSessionsMetricsQuery } from '../../../__generated__/UserSessionsMetricsQuery.graphql';
+import type { UserSessionsMetricsQuery } from '../../../__generated__/UserSessionsMetricsQuery.graphql';
 import AutoUpdateFetchKeyButton, {
   LONG_AUTO_UPDATE_DELAY_OPTIONS,
 } from '../../../components/AutoUpdateFetchKeyButton';
 import { newLineToBrElement } from '../../../helper';
+import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import SessionMetricGraph from './SessionMetricGraph';
@@ -48,24 +49,41 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
   const userInfo = useCurrentUserInfo();
   const dayDiff = dayjs(endDate).diff(dayjs(startDate), 'day');
 
-  const { container_utilization_metric_metadata } =
-    useLazyLoadQuery<UserSessionsMetricsQuery>(
-      graphql`
-        query UserSessionsMetricsQuery {
-          container_utilization_metric_metadata {
-            metric_names
+  const { publicMetricPresets } = useLazyLoadQuery<UserSessionsMetricsQuery>(
+    graphql`
+      query UserSessionsMetricsQuery($limit: Int!) {
+        publicMetricPresets(orderBy: [{ rank: ASC }], limit: $limit) {
+          items {
+            entityId
+            metricName
+            targetType
           }
         }
-      `,
-      {},
-      {
-        fetchKey: usageFetchKey,
-        fetchPolicy: 'store-and-network',
-      },
-    );
+      }
+    `,
+    { limit: CATALOG_FETCH_LIMIT },
+    {
+      fetchKey: usageFetchKey,
+      fetchPolicy: 'store-and-network',
+    },
+  );
+
+  // The board keys its items by metric name; each name charts its first preset.
+  const presetIdByMetric = useMemo(
+    () =>
+      Object.fromEntries(
+        _.reverse(
+          publicMetricPresets.items.filter(
+            (preset) => preset.targetType === 'SESSION',
+          ),
+        ).map((preset) => [preset.metricName, preset.entityId]),
+      ),
+    [publicMetricPresets.items],
+  );
+  const metricNames = _.keys(presetIdByMetric);
 
   const sortedMetricMetadata = useMemo(() => {
-    const metrics = container_utilization_metric_metadata?.metric_names || [];
+    const metrics = metricNames;
 
     const { cpuUtil, memory, acceleratorGroups, rest } = _.reduce(
       metrics,
@@ -107,7 +125,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
     );
 
     return [...cpuUtil, ...memory, ...sortedAccelMetrics, ...sortedRest];
-  }, [container_utilization_metric_metadata?.metric_names]);
+  }, [metricNames]);
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
@@ -143,6 +161,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
               queryProps={{
                 startDate: dayjs(startDate).unix().toString(),
                 endDate: dayjs(endDate).unix().toString(),
+                presetId: presetIdByMetric[metric],
                 metricName: metric,
                 userId: userInfo[0]?.uuid ?? '',
                 dayDiff: dayDiff,
@@ -298,6 +317,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = () => {
                             queryProps={{
                               startDate: dayjs(startDate).unix().toString(),
                               endDate: dayjs(endDate).unix().toString(),
+                              presetId: presetIdByMetric[item.id] ?? '',
                               metricName: item.id,
                               userId: userInfo[0]?.uuid ?? '',
                               dayDiff: dayDiff,

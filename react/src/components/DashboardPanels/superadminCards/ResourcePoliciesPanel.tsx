@@ -20,21 +20,22 @@ const PolicyCounts: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   const data = useLazyLoadQuery<ResourcePoliciesPanelQuery>(
     graphql`
       query ResourcePoliciesPanelQuery {
-        keypair: adminKeypairResourcePoliciesV2(limit: 1) @catch(to: RESULT) {
-          count
+        resource: adminResourcePolicyAggregate @catch(to: RESULT) {
+          total {
+            count
+          }
         }
-        user: adminUserResourcePoliciesV2(limit: 1) @catch(to: RESULT) {
-          count
-        }
-        project: adminProjectResourcePoliciesV2(limit: 1) @catch(to: RESULT) {
-          count
+        storage: adminStoragePolicyAggregate @catch(to: RESULT) {
+          total {
+            count
+          }
         }
       }
     `,
     {},
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const counts = readCounts(data, ['keypair', 'user', 'project']);
+  const counts = readCounts(data, ['resource', 'storage']);
   const link = (tab: string, count: number | null) =>
     count === null ? (
       countText(count)
@@ -49,26 +50,21 @@ const PolicyCounts: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
     <StatRow
       items={[
         {
-          key: 'keypair',
-          label: t('resourcePolicy.KeypairResourcePolicy'),
-          value: link('keypair', counts.keypair),
+          key: 'resource',
+          label: t('resourcePolicy.ResourcePolicy'),
+          value: link('resource', counts.resource),
         },
         {
-          key: 'user',
-          label: t('resourcePolicy.UserResourcePolicy'),
-          value: link('user', counts.user),
-        },
-        {
-          key: 'project',
-          label: t('resourcePolicy.ProjectResourcePolicy'),
-          value: link('project', counts.project),
+          key: 'storage',
+          label: t('resourcePolicy.StoragePolicy'),
+          value: link('storage', counts.storage),
         },
       ]}
     />
   );
 };
 
-/** How many keypair, user and project resource policies the cluster has; each count opens its tab. */
+/** How many resource policies and storage policies the cluster has; each count opens its tab. */
 const ResourcePoliciesPanel: React.FC<PanelComponentProps> = ({
   scope,
   fetchKey,

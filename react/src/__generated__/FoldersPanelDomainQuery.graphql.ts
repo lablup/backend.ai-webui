@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0686511d600baf7c09fc9dc536c88387>>
+ * @generated SignedSource<<65c7457034c921995d26ed415378c5ef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,11 @@ export type FoldersPanelDomainQuery$variables = {
 };
 export type FoldersPanelDomainQuery$data = {
   readonly ready: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly trash: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type FoldersPanelDomainQuery = {
   response: FoldersPanelDomainQuery$data;
@@ -44,19 +44,13 @@ v2 = {
     {
       "items": [
         {
-          "fields": [
-            {
-              "kind": "Variable",
-              "name": "value",
-              "variableName": "domainId"
-            }
-          ],
-          "kind": "ObjectValue",
-          "name": "domain.0"
+          "kind": "Variable",
+          "name": "domainIds.0",
+          "variableName": "domainId"
         }
       ],
       "kind": "ListValue",
-      "name": "domain"
+      "name": "domainIds"
     }
   ],
   "kind": "ObjectValue",
@@ -67,7 +61,7 @@ v3 = [
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
@@ -78,22 +72,17 @@ v4 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "notIn": [
-            "DELETE_PENDING",
-            "DELETE_ONGOING",
-            "DELETE_COMPLETE",
-            "DELETE_ERROR"
-          ]
+        "state": {
+          "equals": "READY"
         }
       }
     },
     (v1/*: any*/),
     (v2/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
   "selections": (v3/*: any*/),
   "storageKey": null
@@ -105,17 +94,17 @@ v5 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "equals": "DELETE_PENDING"
+        "state": {
+          "equals": "DELETED"
         }
       }
     },
     (v1/*: any*/),
     (v2/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
   "selections": (v3/*: any*/),
   "storageKey": null
@@ -152,16 +141,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "847e766d41088dfe11417cb9ca33cd52",
+    "cacheID": "2abae49d543f61152d78b680237ff031",
     "id": null,
     "metadata": {},
     "name": "FoldersPanelDomainQuery",
     "operationKind": "query",
-    "text": "query FoldersPanelDomainQuery(\n  $domainId: UUID!\n) {\n  ready: scopedVFoldersV2(scope: {domain: [{value: $domainId}]}, filter: {status: {notIn: [DELETE_PENDING, DELETE_ONGOING, DELETE_COMPLETE, DELETE_ERROR]}}, limit: 1) {\n    count\n  }\n  trash: scopedVFoldersV2(scope: {domain: [{value: $domainId}]}, filter: {status: {equals: DELETE_PENDING}}, limit: 1) {\n    count\n  }\n}\n"
+    "text": "query FoldersPanelDomainQuery(\n  $domainId: UUID!\n) {\n  ready: scopedVFolders(scope: {domainIds: [$domainId]}, filter: {state: {equals: READY}}, limit: 1) {\n    totalCount\n  }\n  trash: scopedVFolders(scope: {domainIds: [$domainId]}, filter: {state: {equals: DELETED}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "57d098faf2c91e69bc2db428c1702505";
+(node as any).hash = "7c44a8e8630a064d451467f5e74ec0ed";
 
 export default node;

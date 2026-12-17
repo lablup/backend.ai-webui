@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d9e2d2523f4f3247e5af2d391b4098b1>>
+ * @generated SignedSource<<1a90950077ef791bfacdc2c60651d42c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,14 +15,14 @@ export type UsersPanelDomainQuery$variables = {
 };
 export type UsersPanelDomainQuery$data = {
   readonly active: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly admins: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly inactive: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type UsersPanelDomainQuery = {
   response: UsersPanelDomainQuery$data;
@@ -38,108 +38,97 @@ var v0 = [
   }
 ],
 v1 = {
-  "equals": "ACTIVE"
-},
-v2 = {
   "kind": "Literal",
   "name": "limit",
   "value": 1
 },
-v3 = {
+v2 = {
   "fields": [
     {
       "items": [
         {
-          "fields": [
-            {
-              "kind": "Variable",
-              "name": "value",
-              "variableName": "domainId"
-            }
-          ],
-          "kind": "ObjectValue",
-          "name": "domain.0"
+          "kind": "Variable",
+          "name": "domainIds.0",
+          "variableName": "domainId"
         }
       ],
       "kind": "ListValue",
-      "name": "domain"
+      "name": "domainIds"
     }
   ],
   "kind": "ObjectValue",
   "name": "scope"
 },
-v4 = [
+v3 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v5 = {
+v4 = {
   "alias": "active",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": (v1/*: any*/)
+        "isActive": true
       }
     },
-    (v2/*: any*/),
-    (v3/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "UserV2Connection",
+  "concreteType": "UserPage",
   "kind": "LinkedField",
-  "name": "scopedUsersV2",
+  "name": "scopedUsers",
   "plural": false,
-  "selections": (v4/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 },
-v6 = {
+v5 = {
   "alias": "inactive",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "equals": "INACTIVE"
-        }
+        "isActive": false
       }
     },
-    (v2/*: any*/),
-    (v3/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "UserV2Connection",
+  "concreteType": "UserPage",
   "kind": "LinkedField",
-  "name": "scopedUsersV2",
+  "name": "scopedUsers",
   "plural": false,
-  "selections": (v4/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 },
-v7 = {
+v6 = {
   "alias": "admins",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
+        "isActive": true,
         "role": {
           "equals": "ADMIN"
-        },
-        "status": (v1/*: any*/)
+        }
       }
     },
-    (v2/*: any*/),
-    (v3/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "UserV2Connection",
+  "concreteType": "UserPage",
   "kind": "LinkedField",
-  "name": "scopedUsersV2",
+  "name": "scopedUsers",
   "plural": false,
-  "selections": (v4/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 };
 return {
@@ -151,17 +140,17 @@ return {
     "selections": [
       {
         "kind": "CatchField",
+        "field": (v4/*: any*/),
+        "to": "RESULT"
+      },
+      {
+        "kind": "CatchField",
         "field": (v5/*: any*/),
         "to": "RESULT"
       },
       {
         "kind": "CatchField",
         "field": (v6/*: any*/),
-        "to": "RESULT"
-      },
-      {
-        "kind": "CatchField",
-        "field": (v7/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -174,22 +163,22 @@ return {
     "kind": "Operation",
     "name": "UsersPanelDomainQuery",
     "selections": [
+      (v4/*: any*/),
       (v5/*: any*/),
-      (v6/*: any*/),
-      (v7/*: any*/)
+      (v6/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "7f66dc9c494a1b1e7616240f963b1432",
+    "cacheID": "3e230403c2d8750960229f9f4851b563",
     "id": null,
     "metadata": {},
     "name": "UsersPanelDomainQuery",
     "operationKind": "query",
-    "text": "query UsersPanelDomainQuery(\n  $domainId: UUID!\n) {\n  active: scopedUsersV2(scope: {domain: [{value: $domainId}]}, filter: {status: {equals: ACTIVE}}, limit: 1) {\n    count\n  }\n  inactive: scopedUsersV2(scope: {domain: [{value: $domainId}]}, filter: {status: {equals: INACTIVE}}, limit: 1) {\n    count\n  }\n  admins: scopedUsersV2(scope: {domain: [{value: $domainId}]}, filter: {status: {equals: ACTIVE}, role: {equals: ADMIN}}, limit: 1) {\n    count\n  }\n}\n"
+    "text": "query UsersPanelDomainQuery(\n  $domainId: UUID!\n) {\n  active: scopedUsers(scope: {domainIds: [$domainId]}, filter: {isActive: true}, limit: 1) {\n    totalCount\n  }\n  inactive: scopedUsers(scope: {domainIds: [$domainId]}, filter: {isActive: false}, limit: 1) {\n    totalCount\n  }\n  admins: scopedUsers(scope: {domainIds: [$domainId]}, filter: {isActive: true, role: {equals: ADMIN}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8ed37c7283ef2f558a863468cd5b174f";
+(node as any).hash = "6afb27f994fdd9d0001d50b66aa486d1";
 
 export default node;

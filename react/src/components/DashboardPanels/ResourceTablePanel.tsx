@@ -105,9 +105,8 @@ export const ResourceTableBody: React.FC<
       ) : resourceRegistry[viewDescriptor.resourceType]?.kind ===
         'auditLogNodes' ? (
         <AuditLogNodesPanelContent
-          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
+          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}`}
           descriptor={viewDescriptor}
-          onChangeOrder={onChangeOrder}
           fetchKey={fetchKey}
         />
       ) : resourceRegistry[viewDescriptor.resourceType]?.kind ===
@@ -166,11 +165,8 @@ export const ResourceTableContent: React.FC<{
   const order = descriptor.order ?? config.defaultOrder;
   const variables = config.buildVariables({
     filter:
-      chartTableFilter(
-        descriptor.resourceType,
-        descriptor.filter,
-        descriptor.tableWindow ?? null,
-      ) ?? undefined,
+      chartTableFilter(descriptor.filter, descriptor.tableWindow ?? null) ??
+      undefined,
     order,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,

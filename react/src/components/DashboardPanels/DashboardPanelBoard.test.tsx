@@ -99,12 +99,12 @@ vi.mock('./DashboardResourceGroups', async (importOriginal) => {
       <div data-testid="resource-groups-lookup" data-fetch-key={fetchKey}>
         <actual.DashboardResourceGroupsContext
           value={{
-            names: ['g1'],
+            ids: ['g1'],
             isComplete: true,
             defaultResourceGroup: 'g1',
+            defaultResourceGroupName: 'g1',
             offeredSlots: null,
-            scope: { project: [{ value: 'p-url' }] },
-            filter: undefined,
+            scope: { projectIds: ['p-url'] },
           }}
         >
           {children}

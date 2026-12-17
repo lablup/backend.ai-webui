@@ -51,7 +51,6 @@ import {
   BAIGraphQLPropertyFilter,
   type BAIGraphQLPropertyFilterProps,
   BAIModal,
-  BAIPropertyFilter,
   BAISkeleton,
   type GraphQLFilter,
 } from 'backend.ai-ui';
@@ -125,7 +124,7 @@ const AuditLogConditionFilter: React.FC<ConditionFilterProps> = ({
     graphql`
       query DashboardPanelModalEntityTypesQuery {
         entityTypes @catch(to: NULL) {
-          name
+          items
         }
       }
     `,
@@ -139,7 +138,7 @@ const AuditLogConditionFilter: React.FC<ConditionFilterProps> = ({
       filterProperties={[
         ...(resourceRegistry[source].getFilterProperties?.(t, {
           // Without the manager's list the fixed one still offers the common types.
-          entityTypes: data.entityTypes?.map((type) => type.name) ?? [],
+          entityTypes: data.entityTypes?.items ?? [],
         }) ?? []),
       ]}
     />
@@ -312,7 +311,6 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
           range,
           tableWindow,
         }}
-        onChangeOrder={(next) => setOrder(next ?? null)}
       />
     ) : config.kind === 'sessionNodes' ? (
       <SessionNodesPanelContent
@@ -401,7 +399,7 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
             form.setFieldsValue({ range: DEFAULT_RANGE });
           }
           // Switching only the kind keeps the condition and sort: the session
-          // table and grid read the same minilang filter and order strings.
+          // table and grid read the same filter and order.
         }}
       >
         <BAIFlex direction="row" align="start" gap="md" wrap="wrap">
@@ -530,15 +528,7 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
           </BAIFlex>
         ) : null}
         <Form.Item name="filter" label={t('dashboard.panelModal.Condition')}>
-          {config.kind === 'sessionNodes' ? (
-            // The sessions page's condition language (queryfilter minilang),
-            // over every field the manager accepts — not its 3-property picker.
-            <BAIPropertyFilter
-              filterProperties={config.getStringFilterProperties?.(t) ?? []}
-            />
-          ) : (
-            <ConditionFilter source={resourceType} />
-          )}
+          <ConditionFilter source={resourceType} />
         </Form.Item>
       </Form>
       <BAIFlex direction="column" align="stretch" gap="xs">

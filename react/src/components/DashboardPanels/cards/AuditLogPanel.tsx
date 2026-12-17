@@ -8,10 +8,8 @@ import type {
   AuditLogPanelScopedListQuery$data,
 } from '../../../__generated__/AuditLogPanelScopedListQuery.graphql';
 import type {
-  AuditLogFilter,
   AuditLogPanelScopedQuery,
   AuditLogPanelScopedQuery$data,
-  AuditLogScope,
 } from '../../../__generated__/AuditLogPanelScopedQuery.graphql';
 import { rbacTypeLabel } from '../../../helper/rbacElementTypes';
 import { useSuspendedBackendaiClient } from '../../../hooks';
@@ -31,7 +29,12 @@ import {
 import { readPrimary } from '../panelPermission';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
 import { withinWindow, type DateTimeWindow } from '../timeRange';
-import type { PanelComponentProps } from '../types';
+import {
+  auditTargetVariables,
+  type AuditLogFilter,
+  type AuditLogScope,
+  type PanelComponentProps,
+} from '../types';
 import ScopedCard from './ScopedCard';
 import {
   BAIAuditLogNodes,
@@ -39,7 +42,6 @@ import {
   BAISkeleton,
   BAISwitch,
   BAIText,
-  filterOutNullAndUndefined,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useState } from 'react';
@@ -63,10 +65,10 @@ export const auditOutcomeFilter = (
       : { in: [...AUDIT_FAILURE_STATUSES] },
 });
 
-type LiveVariables = Omit<AuditLogPanelScopedQuery['variables'], 'scope'>;
+type LiveVariables = Omit<AuditLogPanelScopedQuery['variables'], 'target'>;
 type HistoryVariables = Omit<
   AuditLogPanelScopedHistoryQuery['variables'],
-  'scope'
+  'target'
 >;
 type LiveData = AuditLogPanelScopedQuery$data;
 type CountData = Parameters<typeof readSuccessFailure>[2];
@@ -85,17 +87,17 @@ export const auditLogScope = (
   userId: string,
 ): AuditLogScope =>
   scope.kind === 'mine'
-    ? { triggeredUser: [{ value: userId }] }
+    ? { kind: 'target', target: { triggeredByUserId: userId } }
     : projectAuditScope(scope.projectId);
 
 /**
  * The superadmin page's audit log scope: every record of the cluster, read
- * through `adminAuditLogsV2`. An empty scope never reaches `scopedAuditLogsV2`.
+ * through `adminAuditLogs`. The cluster scope never reaches `scopedAuditLogs`.
  */
-export const CLUSTER_AUDIT_SCOPE: AuditLogScope = {};
+export const CLUSTER_AUDIT_SCOPE: AuditLogScope = { kind: 'cluster' };
 
 export const isClusterAuditScope = (scope: AuditLogScope | null | undefined) =>
-  !!scope && _.isEmpty(scope.entity) && _.isEmpty(scope.triggeredUser);
+  scope?.kind === 'cluster';
 
 /** The superadmin page's audit log scope; null `domain` (any other page) reads nothing. */
 export const useDomainAuditScope = (
@@ -123,272 +125,270 @@ const ScopedAuditLogHistory: React.FC<
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterHistoryQuery(
-            $previousSuccess: AuditLogFilter
-            $previousFailure: AuditLogFilter
+            $previousSuccess: AdminAuditLogFilter
+            $previousFailure: AdminAuditLogFilter
             $previousOn: Boolean!
-            $s0: AuditLogFilter
+            $s0: AdminAuditLogFilter
             $s0On: Boolean!
-            $s1: AuditLogFilter
+            $s1: AdminAuditLogFilter
             $s1On: Boolean!
-            $s2: AuditLogFilter
+            $s2: AdminAuditLogFilter
             $s2On: Boolean!
-            $s3: AuditLogFilter
+            $s3: AdminAuditLogFilter
             $s3On: Boolean!
-            $s4: AuditLogFilter
+            $s4: AdminAuditLogFilter
             $s4On: Boolean!
-            $s5: AuditLogFilter
+            $s5: AdminAuditLogFilter
             $s5On: Boolean!
-            $s6: AuditLogFilter
+            $s6: AdminAuditLogFilter
             $s6On: Boolean!
-            $s7: AuditLogFilter
+            $s7: AdminAuditLogFilter
             $s7On: Boolean!
-            $f0: AuditLogFilter
+            $f0: AdminAuditLogFilter
             $f0On: Boolean!
-            $f1: AuditLogFilter
+            $f1: AdminAuditLogFilter
             $f1On: Boolean!
-            $f2: AuditLogFilter
+            $f2: AdminAuditLogFilter
             $f2On: Boolean!
-            $f3: AuditLogFilter
+            $f3: AdminAuditLogFilter
             $f3On: Boolean!
-            $f4: AuditLogFilter
+            $f4: AdminAuditLogFilter
             $f4On: Boolean!
-            $f5: AuditLogFilter
+            $f5: AdminAuditLogFilter
             $f5On: Boolean!
-            $f6: AuditLogFilter
+            $f6: AdminAuditLogFilter
             $f6On: Boolean!
-            $f7: AuditLogFilter
+            $f7: AdminAuditLogFilter
             $f7On: Boolean!
           ) {
-            previousSuccess: adminAuditLogsV2(
-              filter: $previousSuccess
-              limit: 1
-            ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+            previousSuccess: adminAuditLogs(filter: $previousSuccess, limit: 1)
+              @include(if: $previousOn)
+              @catch(to: RESULT) {
+              totalCount
             }
-            previousFailure: adminAuditLogsV2(
-              filter: $previousFailure
-              limit: 1
-            ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+            previousFailure: adminAuditLogs(filter: $previousFailure, limit: 1)
+              @include(if: $previousOn)
+              @catch(to: RESULT) {
+              totalCount
             }
-            s0: adminAuditLogsV2(filter: $s0, limit: 1)
+            s0: adminAuditLogs(filter: $s0, limit: 1)
               @include(if: $s0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s1: adminAuditLogsV2(filter: $s1, limit: 1)
+            s1: adminAuditLogs(filter: $s1, limit: 1)
               @include(if: $s1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s2: adminAuditLogsV2(filter: $s2, limit: 1)
+            s2: adminAuditLogs(filter: $s2, limit: 1)
               @include(if: $s2On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s3: adminAuditLogsV2(filter: $s3, limit: 1)
+            s3: adminAuditLogs(filter: $s3, limit: 1)
               @include(if: $s3On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s4: adminAuditLogsV2(filter: $s4, limit: 1)
+            s4: adminAuditLogs(filter: $s4, limit: 1)
               @include(if: $s4On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s5: adminAuditLogsV2(filter: $s5, limit: 1)
+            s5: adminAuditLogs(filter: $s5, limit: 1)
               @include(if: $s5On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s6: adminAuditLogsV2(filter: $s6, limit: 1)
+            s6: adminAuditLogs(filter: $s6, limit: 1)
               @include(if: $s6On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s7: adminAuditLogsV2(filter: $s7, limit: 1)
+            s7: adminAuditLogs(filter: $s7, limit: 1)
               @include(if: $s7On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f0: adminAuditLogsV2(filter: $f0, limit: 1)
+            f0: adminAuditLogs(filter: $f0, limit: 1)
               @include(if: $f0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f1: adminAuditLogsV2(filter: $f1, limit: 1)
+            f1: adminAuditLogs(filter: $f1, limit: 1)
               @include(if: $f1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f2: adminAuditLogsV2(filter: $f2, limit: 1)
+            f2: adminAuditLogs(filter: $f2, limit: 1)
               @include(if: $f2On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f3: adminAuditLogsV2(filter: $f3, limit: 1)
+            f3: adminAuditLogs(filter: $f3, limit: 1)
               @include(if: $f3On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f4: adminAuditLogsV2(filter: $f4, limit: 1)
+            f4: adminAuditLogs(filter: $f4, limit: 1)
               @include(if: $f4On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f5: adminAuditLogsV2(filter: $f5, limit: 1)
+            f5: adminAuditLogs(filter: $f5, limit: 1)
               @include(if: $f5On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f6: adminAuditLogsV2(filter: $f6, limit: 1)
+            f6: adminAuditLogs(filter: $f6, limit: 1)
               @include(if: $f6On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f7: adminAuditLogsV2(filter: $f7, limit: 1)
+            f7: adminAuditLogs(filter: $f7, limit: 1)
               @include(if: $f7On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
           }
         `
       : graphql`
           query AuditLogPanelScopedHistoryQuery(
-            $scope: AuditLogScope!
-            $previousSuccess: AuditLogFilter
-            $previousFailure: AuditLogFilter
+            $target: AuditLogTargetInput!
+            $previousSuccess: ScopedAuditLogFilter
+            $previousFailure: ScopedAuditLogFilter
             $previousOn: Boolean!
-            $s0: AuditLogFilter
+            $s0: ScopedAuditLogFilter
             $s0On: Boolean!
-            $s1: AuditLogFilter
+            $s1: ScopedAuditLogFilter
             $s1On: Boolean!
-            $s2: AuditLogFilter
+            $s2: ScopedAuditLogFilter
             $s2On: Boolean!
-            $s3: AuditLogFilter
+            $s3: ScopedAuditLogFilter
             $s3On: Boolean!
-            $s4: AuditLogFilter
+            $s4: ScopedAuditLogFilter
             $s4On: Boolean!
-            $s5: AuditLogFilter
+            $s5: ScopedAuditLogFilter
             $s5On: Boolean!
-            $s6: AuditLogFilter
+            $s6: ScopedAuditLogFilter
             $s6On: Boolean!
-            $s7: AuditLogFilter
+            $s7: ScopedAuditLogFilter
             $s7On: Boolean!
-            $f0: AuditLogFilter
+            $f0: ScopedAuditLogFilter
             $f0On: Boolean!
-            $f1: AuditLogFilter
+            $f1: ScopedAuditLogFilter
             $f1On: Boolean!
-            $f2: AuditLogFilter
+            $f2: ScopedAuditLogFilter
             $f2On: Boolean!
-            $f3: AuditLogFilter
+            $f3: ScopedAuditLogFilter
             $f3On: Boolean!
-            $f4: AuditLogFilter
+            $f4: ScopedAuditLogFilter
             $f4On: Boolean!
-            $f5: AuditLogFilter
+            $f5: ScopedAuditLogFilter
             $f5On: Boolean!
-            $f6: AuditLogFilter
+            $f6: ScopedAuditLogFilter
             $f6On: Boolean!
-            $f7: AuditLogFilter
+            $f7: ScopedAuditLogFilter
             $f7On: Boolean!
           ) {
-            previousSuccess: scopedAuditLogsV2(
-              scope: $scope
+            previousSuccess: scopedAuditLogs(
+              target: $target
               filter: $previousSuccess
               limit: 1
             ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+              totalCount
             }
-            previousFailure: scopedAuditLogsV2(
-              scope: $scope
+            previousFailure: scopedAuditLogs(
+              target: $target
               filter: $previousFailure
               limit: 1
             ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s0: scopedAuditLogsV2(scope: $scope, filter: $s0, limit: 1)
+            s0: scopedAuditLogs(target: $target, filter: $s0, limit: 1)
               @include(if: $s0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s1: scopedAuditLogsV2(scope: $scope, filter: $s1, limit: 1)
+            s1: scopedAuditLogs(target: $target, filter: $s1, limit: 1)
               @include(if: $s1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s2: scopedAuditLogsV2(scope: $scope, filter: $s2, limit: 1)
+            s2: scopedAuditLogs(target: $target, filter: $s2, limit: 1)
               @include(if: $s2On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s3: scopedAuditLogsV2(scope: $scope, filter: $s3, limit: 1)
+            s3: scopedAuditLogs(target: $target, filter: $s3, limit: 1)
               @include(if: $s3On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s4: scopedAuditLogsV2(scope: $scope, filter: $s4, limit: 1)
+            s4: scopedAuditLogs(target: $target, filter: $s4, limit: 1)
               @include(if: $s4On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s5: scopedAuditLogsV2(scope: $scope, filter: $s5, limit: 1)
+            s5: scopedAuditLogs(target: $target, filter: $s5, limit: 1)
               @include(if: $s5On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s6: scopedAuditLogsV2(scope: $scope, filter: $s6, limit: 1)
+            s6: scopedAuditLogs(target: $target, filter: $s6, limit: 1)
               @include(if: $s6On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            s7: scopedAuditLogsV2(scope: $scope, filter: $s7, limit: 1)
+            s7: scopedAuditLogs(target: $target, filter: $s7, limit: 1)
               @include(if: $s7On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f0: scopedAuditLogsV2(scope: $scope, filter: $f0, limit: 1)
+            f0: scopedAuditLogs(target: $target, filter: $f0, limit: 1)
               @include(if: $f0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f1: scopedAuditLogsV2(scope: $scope, filter: $f1, limit: 1)
+            f1: scopedAuditLogs(target: $target, filter: $f1, limit: 1)
               @include(if: $f1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f2: scopedAuditLogsV2(scope: $scope, filter: $f2, limit: 1)
+            f2: scopedAuditLogs(target: $target, filter: $f2, limit: 1)
               @include(if: $f2On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f3: scopedAuditLogsV2(scope: $scope, filter: $f3, limit: 1)
+            f3: scopedAuditLogs(target: $target, filter: $f3, limit: 1)
               @include(if: $f3On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f4: scopedAuditLogsV2(scope: $scope, filter: $f4, limit: 1)
+            f4: scopedAuditLogs(target: $target, filter: $f4, limit: 1)
               @include(if: $f4On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f5: scopedAuditLogsV2(scope: $scope, filter: $f5, limit: 1)
+            f5: scopedAuditLogs(target: $target, filter: $f5, limit: 1)
               @include(if: $f5On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f6: scopedAuditLogsV2(scope: $scope, filter: $f6, limit: 1)
+            f6: scopedAuditLogs(target: $target, filter: $f6, limit: 1)
               @include(if: $f6On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            f7: scopedAuditLogsV2(scope: $scope, filter: $f7, limit: 1)
+            f7: scopedAuditLogs(target: $target, filter: $f7, limit: 1)
               @include(if: $f7On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
           }
         `,
-    { scope, ...variables },
+    { ...auditTargetVariables(scope), ...variables },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   return children(data);
@@ -402,106 +402,104 @@ const ScopedAuditLog: React.FC<
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterQuery(
-            $previousSuccess: AuditLogFilter
-            $previousFailure: AuditLogFilter
+            $previousSuccess: AdminAuditLogFilter
+            $previousFailure: AdminAuditLogFilter
             $previousOn: Boolean!
-            $liveS0: AuditLogFilter
-            $liveF0: AuditLogFilter
+            $liveS0: AdminAuditLogFilter
+            $liveF0: AdminAuditLogFilter
             $live0On: Boolean!
-            $liveS1: AuditLogFilter
-            $liveF1: AuditLogFilter
+            $liveS1: AdminAuditLogFilter
+            $liveF1: AdminAuditLogFilter
             $live1On: Boolean!
           ) {
-            previousSuccess: adminAuditLogsV2(
-              filter: $previousSuccess
-              limit: 1
-            ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+            previousSuccess: adminAuditLogs(filter: $previousSuccess, limit: 1)
+              @include(if: $previousOn)
+              @catch(to: RESULT) {
+              totalCount
             }
-            previousFailure: adminAuditLogsV2(
-              filter: $previousFailure
-              limit: 1
-            ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+            previousFailure: adminAuditLogs(filter: $previousFailure, limit: 1)
+              @include(if: $previousOn)
+              @catch(to: RESULT) {
+              totalCount
             }
-            liveS0: adminAuditLogsV2(filter: $liveS0, limit: 1)
+            liveS0: adminAuditLogs(filter: $liveS0, limit: 1)
               @include(if: $live0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveF0: adminAuditLogsV2(filter: $liveF0, limit: 1)
+            liveF0: adminAuditLogs(filter: $liveF0, limit: 1)
               @include(if: $live0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveS1: adminAuditLogsV2(filter: $liveS1, limit: 1)
+            liveS1: adminAuditLogs(filter: $liveS1, limit: 1)
               @include(if: $live1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveF1: adminAuditLogsV2(filter: $liveF1, limit: 1)
+            liveF1: adminAuditLogs(filter: $liveF1, limit: 1)
               @include(if: $live1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
           }
         `
       : graphql`
           query AuditLogPanelScopedQuery(
-            $scope: AuditLogScope!
-            $previousSuccess: AuditLogFilter
-            $previousFailure: AuditLogFilter
+            $target: AuditLogTargetInput!
+            $previousSuccess: ScopedAuditLogFilter
+            $previousFailure: ScopedAuditLogFilter
             $previousOn: Boolean!
-            $liveS0: AuditLogFilter
-            $liveF0: AuditLogFilter
+            $liveS0: ScopedAuditLogFilter
+            $liveF0: ScopedAuditLogFilter
             $live0On: Boolean!
-            $liveS1: AuditLogFilter
-            $liveF1: AuditLogFilter
+            $liveS1: ScopedAuditLogFilter
+            $liveF1: ScopedAuditLogFilter
             $live1On: Boolean!
           ) {
-            previousSuccess: scopedAuditLogsV2(
-              scope: $scope
+            previousSuccess: scopedAuditLogs(
+              target: $target
               filter: $previousSuccess
               limit: 1
             ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+              totalCount
             }
-            previousFailure: scopedAuditLogsV2(
-              scope: $scope
+            previousFailure: scopedAuditLogs(
+              target: $target
               filter: $previousFailure
               limit: 1
             ) @include(if: $previousOn) @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveS0: scopedAuditLogsV2(scope: $scope, filter: $liveS0, limit: 1)
+            liveS0: scopedAuditLogs(target: $target, filter: $liveS0, limit: 1)
               @include(if: $live0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveF0: scopedAuditLogsV2(scope: $scope, filter: $liveF0, limit: 1)
+            liveF0: scopedAuditLogs(target: $target, filter: $liveF0, limit: 1)
               @include(if: $live0On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveS1: scopedAuditLogsV2(scope: $scope, filter: $liveS1, limit: 1)
+            liveS1: scopedAuditLogs(target: $target, filter: $liveS1, limit: 1)
               @include(if: $live1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
-            liveF1: scopedAuditLogsV2(scope: $scope, filter: $liveF1, limit: 1)
+            liveF1: scopedAuditLogs(target: $target, filter: $liveF1, limit: 1)
               @include(if: $live1On)
               @catch(to: RESULT) {
-              count
+              totalCount
             }
           }
         `,
-    { scope, ...variables },
+    { ...auditTargetVariables(scope), ...variables },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   return children(data);
 };
 
-type ListVariables = Omit<AuditLogPanelScopedListQuery['variables'], 'scope'>;
+type ListVariables = Omit<AuditLogPanelScopedListQuery['variables'], 'target'>;
 type ListData = AuditLogPanelScopedListQuery$data;
 
 export const ScopedAuditLogList: React.FC<
@@ -512,49 +510,43 @@ export const ScopedAuditLogList: React.FC<
     isClusterAuditScope(scope)
       ? graphql`
           query AuditLogPanelClusterListQuery(
-            $filter: AuditLogFilter!
+            $filter: AdminAuditLogFilter!
             $limit: Int!
             $offset: Int!
           ) {
-            logs: adminAuditLogsV2(
+            logs: adminAuditLogs(
               filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
               limit: $limit
               offset: $offset
             ) @catch(to: RESULT) {
-              count
-              edges {
-                node {
-                  ...BAIAuditLogNodesFragment
-                }
+              totalCount
+              items {
+                ...BAIAuditLogNodesFragment
               }
             }
           }
         `
       : graphql`
           query AuditLogPanelScopedListQuery(
-            $scope: AuditLogScope!
-            $filter: AuditLogFilter!
+            $target: AuditLogTargetInput!
+            $filter: ScopedAuditLogFilter!
             $limit: Int!
             $offset: Int!
           ) {
-            logs: scopedAuditLogsV2(
-              scope: $scope
+            logs: scopedAuditLogs(
+              target: $target
               filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
               limit: $limit
               offset: $offset
             ) @catch(to: RESULT) {
-              count
-              edges {
-                node {
-                  ...BAIAuditLogNodesFragment
-                }
+              totalCount
+              items {
+                ...BAIAuditLogNodesFragment
               }
             }
           }
         `,
-    { scope, ...variables },
+    { ...auditTargetVariables(scope), ...variables },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   return children(data);
@@ -612,11 +604,8 @@ export const AuditLogRows: React.FC<{
   const order = auditColumnOrder(hideTriggeredBy);
   return (
     <BAIAuditLogNodes
-      auditLogFrgmt={filterOutNullAndUndefined(
-        logs?.edges.map((edge) => edge?.node),
-      )}
+      auditLogFrgmt={logs?.items ?? []}
       {...(fitCardWidth ? { scroll: { x: undefined } } : {})}
-      disableSorter
       loading={loading}
       customizeColumns={(columns) =>
         _.sortBy(
@@ -688,7 +677,7 @@ export const AuditLogRows: React.FC<{
         pageSize,
         showSizeChanger,
         current,
-        total: logs?.count ?? 0,
+        total: logs?.totalCount ?? 0,
         hideOnSinglePage: false,
         onChange: onChangePage,
       }}
